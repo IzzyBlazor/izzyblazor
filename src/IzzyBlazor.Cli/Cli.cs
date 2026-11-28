@@ -1608,7 +1608,8 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
     {
         var project = ProjectInfo.FromProject(csproj);
         // The versions and the tool manifest are the solution's: a server-only app's are in the folder above its project.
-        var root = SolutionFolder(project);
+        var layout = AppLayout.Of(project);
+        var root = layout.Root;
         var files = project with { Directory = root, ReadFile = ProjectInfo.Reader(root) };
         var inserts = new List<TextInsert>();
         var warnings = new List<string>();
@@ -1616,7 +1617,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         string? from = null;
         var referenced = false;
         var central = false;
-        foreach (var path in VersionFiles(root))
+        foreach (var path in layout.VersionFiles)
         {
             var text = File.ReadAllText(Path.Combine(root, path));
             foreach (Match reference in PackageElements(text))
@@ -1644,7 +1645,8 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         if (unversioned.Count > 0 && !central)
             warnings.Add($"{string.Join(", ", unversioned.Distinct())} references IzzyBlazor with its version set somewhere izzy didn't find: set it to {target} there.");
         // The app's own izzy moves with its library. An app with no manifest, or one without izzy, gets none here.
-        if (ToolManifest.Change(files.ReadFile, target) is { Insert: { Length: > 0 } tool }) inserts.Add(tool);
+        // The manifest dotnet izzy finds from the server project's folder, in the solution.
+        if (ToolManifest.Change(p => files.ReadFile(layout.ManifestFolder + p), target) is { Insert: { Length: > 0 } tool }) inserts.Add(tool with { Path = layout.ManifestFolder + tool.Path });
 
         var changes = new Changeset { Creates = [], Inserts = inserts, Packages = [], Conflicts = [], Warnings = warnings };
         Expect(changes);
@@ -1750,9 +1752,9 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
     }
 
     // The oldest IzzyBlazor version the app's project files name.
-    static string? AppVersion(string root) =>
-        VersionFiles(root)
-            .SelectMany(path => PackageElements(File.ReadAllText(Path.Combine(root, path))))
+    static string? AppVersion(AppLayout layout) =>
+        layout.VersionFiles
+            .SelectMany(path => PackageElements(File.ReadAllText(Path.Combine(layout.Root, path))))
             .Select(m => Regex.Match(m.Value, """\sVersion="([^"]*)" """.TrimEnd(), RegexOptions.IgnoreCase).Groups[1].Value).Where(ToolManifest.Exact)
             .Order(Comparer<string>.Create(Releases.Compare)).FirstOrDefault();
 
@@ -1771,15 +1773,16 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         NoSettings(args);
         if (to is not null && !ToolManifest.Exact(to)) throw new UsageException($"--to takes a version, such as 0.1.0: \"{to}\" isn't one.");
         var project = ProjectInfo.FromProject(FindProject(folder));
-        var root = project.Directory!;
-        var version = to ?? AppVersion(root) ?? Generator.IzzyBlazorVersion;
+        var layout = AppLayout.Of(project);
+        var root = layout.Root;
+        var version = to ?? AppVersion(layout) ?? Generator.IzzyBlazorVersion;
         var warnings = new List<string>();
         if (Releases.Compare(version, Generator.IzzyBlazorVersion) > 0)
             warnings.Add($"This izzy is {Generator.IzzyBlazorVersion}, and doesn't know what the releases after it changed. To update it: izzy update --global");
         var changes = Changes.UpTo(version);
         var uses = new List<ChangeUse>();
         var files = 0;
-        foreach (var path in ReleaseChanges.Files(root))
+        foreach (var path in layout.CodeFiles())
         {
             try
             {
@@ -1841,15 +1844,19 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
             error.WriteLine("izzy upgrade comes with IzzyBlazor Pro. izzy update lists what each release removed or renamed. If your account has Pro, run izzy login.");
             return 3;
         }
-        var project = ProjectInfo.FromProject(FindProject(folder));
-        var root = project.Directory!;
-        if (plan) return PlanMove(project, from, to, restore, flags.Json);
-        var recorded = RecordedFrom(root);
+        var app = ProjectInfo.FromProject(FindProject(folder));
+        if (plan) return PlanMove(app, from, to, restore, flags.Json);
+        // The renames are written from the solution's folder, as izzy update moves the versions there; the record
+        // izzy update keeps is in the app's folder.
+        var layout = AppLayout.Of(app);
+        var root = layout.Root;
+        var project = app with { Directory = root, ReadFile = ProjectInfo.Reader(root) };
+        var recorded = RecordedFrom(app.Directory!);
         // The whole of the move izzy update recorded: only such a run may end it.
         var whole = to is null && recorded is not null && (from is null || Releases.Compare(from, recorded) <= 0);
         from ??= recorded
             ?? throw new UsageException($"Say which release the app came from: izzy upgrade --from <version>. izzy update records it when it moves an app. Usage: {usage}");
-        to ??= AppVersion(root) ?? Generator.IzzyBlazorVersion;
+        to ??= AppVersion(layout) ?? Generator.IzzyBlazorVersion;
         if (Releases.Compare(from, to) >= 0)
             throw new UsageException($"The app is on {to}, which isn't after {from}. Move it first with izzy update, or name the release it came from: izzy upgrade --from <version>.");
         if (!flags.Json) PreviewNote();
@@ -1859,7 +1866,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
 
         var between = Changes.Between(from, to);
         var uses = new List<ChangeUse>();
-        foreach (var path in between.Count == 0 ? [] : ReleaseChanges.Files(root))
+        foreach (var path in between.Count == 0 ? [] : layout.CodeFiles())
         {
             try
             {
@@ -1897,7 +1904,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         }
         foreach (var warning in warnings) error.WriteLine($"warning: {warning}");
         // Nothing is left of the move once every use has its new name.
-        if (whole && !flags.DryRun && (apply || fixes.Count == 0) && byHand == 0 && warnings.Count == 0 && File.Exists(UpgradeRecord(root))) File.Delete(UpgradeRecord(root));
+        if (whole && !flags.DryRun && (apply || fixes.Count == 0) && byHand == 0 && warnings.Count == 0 && File.Exists(UpgradeRecord(app.Directory!))) File.Delete(UpgradeRecord(app.Directory!));
         if (flags.Json) return 0;
         if (found.Count == 0)
         {
@@ -1920,8 +1927,9 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
     // between renamed or removed. Writes nothing.
     int PlanMove(ProjectInfo project, string? from, string? to, bool restore, bool json)
     {
-        var root = SolutionFolder(project);
-        var files = VersionFiles(root).ToList();
+        var layout = AppLayout.Of(project);
+        var root = layout.Root;
+        var files = layout.VersionFiles;
         var warnings = new List<string>();
         var packages = new List<(string Kind, string Id, UpgradePlan.Place At)>();
         var projects = new List<string>();
@@ -1946,7 +1954,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         to ??= (releases ?? Releases.FromEnvironment()).Latest(TimeSpan.FromSeconds(10))
             ?? throw new GenerationException("izzy couldn't reach nuget.org to see the newest release. Try again, or name one: izzy upgrade --plan --to <version>.");
         // The manifest izzy update moves: the solution's own, not one in a folder above it.
-        if (ToolManifest.Pinned(root) is { } tool && Path.GetDirectoryName(Path.GetDirectoryName(tool.File)) is { } above && (Path.GetFullPath(above) == Path.GetFullPath(root) || Path.GetFullPath(Path.GetDirectoryName(tool.File)!) == Path.GetFullPath(root))
+        if (layout.Manifest is { } manifestPath && ToolManifest.Pinned(Path.GetDirectoryName(Path.Combine(root, manifestPath))!) is { } tool
             && File.ReadAllText(tool.File) is var manifest)
         {
             var entry = manifest.IndexOf("izzyblazor.cli", StringComparison.OrdinalIgnoreCase);
@@ -1984,10 +1992,13 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
             foreach (var package in needs.Packages)
             {
                 var have = references.Where(r => r.Id.Equals(package.Id, StringComparison.OrdinalIgnoreCase)).Select(r => r.At).ToList();
+                // A floating version, a range or a property can't be compared: said, and left out of met.
+                foreach (var h in have.Where(h => UpgradePlan.Exact(h.Value) is null))
+                    notChecked.Add(new("package", h.Path, h.Line, $"{package.Id}'s version is {h.Value}, so whether it's {package.Version} or newer wasn't checked."));
                 requires.Add(new JsonObject
                 {
                     ["kind"] = "package", ["name"] = package.Id, ["version"] = package.Version, ["reason"] = package.Reason,
-                    ["met"] = have.All(h => Releases.Compare(h.Value, package.Version) >= 0),
+                    ["met"] = have.All(h => UpgradePlan.Exact(h.Value) is not { } given || Releases.Compare(given, package.Version) >= 0),
                     ["have"] = new JsonArray(have.Select(h => (JsonNode)h.Json()).ToArray()),
                 });
             }
@@ -1997,7 +2008,8 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
                 // ASP.NET Core's, EF Core's and the Extensions' packages are released with .NET, a version each.
                 foreach (var (id, at) in references.Where(r => (r.Id.StartsWith("Microsoft.AspNetCore.", StringComparison.OrdinalIgnoreCase) || r.Id.StartsWith("Microsoft.EntityFrameworkCore", StringComparison.OrdinalIgnoreCase) || r.Id.StartsWith("Microsoft.Extensions.", StringComparison.OrdinalIgnoreCase))
                              && !needs.Packages.Any(p => p.Id.Equals(r.Id, StringComparison.OrdinalIgnoreCase))))
-                    if (int.TryParse(at.Value.Split('.')[0], out var major) && major < needs.Major)
+                    // Its .NET version is the first number, floating (9.*) or not.
+                    if (int.TryParse(at.Value.Trim().Split('.', '-', '*')[0], out var major) && major < needs.Major)
                         needsYou.Add(new("package", at.Path, at.Line, $"{id} {at.Value} is released with .NET {major}: move it to the newest {needs.Major}.0 release with the framework."));
                 notChecked.Add(new("hosting", null, null, $"Where the app runs (a server, App Service, a container platform) needs the .NET {needs.Major} runtime, which izzy can't see from here."));
             }
@@ -2016,7 +2028,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         // What the releases in between renamed or removed, and where the app uses it: izzy upgrade's work after the move.
         var between = from is not null && Releases.Compare(from, to) < 0 ? Changes.Between(from, to) : [];
         var uses = new List<ChangeUse>();
-        foreach (var path in between.Count == 0 ? [] : ReleaseChanges.Files(root))
+        foreach (var path in between.Count == 0 ? [] : layout.CodeFiles())
         {
             try { uses.AddRange(ReleaseChanges.Find(path, File.ReadAllText(Path.Combine(root, path)), between, Library).Where(u => !u.Closing)); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { warnings.Add($"{path} couldn't be read, so it wasn't looked in."); }
@@ -2117,27 +2129,8 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         }
     }
 
-    // The folder of the solution that lists the app's server project: the app's folder or one of the two above
-    // it, not above the repository's. The app's folder when no solution lists it.
-    static string SolutionFolder(ProjectInfo project)
-    {
-        var host = project.Name + ".csproj";
-        var folder = new DirectoryInfo(project.Directory!);
-        try
-        {
-            for (var up = 0; folder is not null && up < 3; folder = folder.Parent, up++)
-            {
-                var solutions = folder.EnumerateFiles("*.sln").Concat(folder.EnumerateFiles("*.slnx"));
-                if (solutions.Any(s => File.ReadAllText(s.FullName).Contains(host, StringComparison.OrdinalIgnoreCase))) return folder.FullName;
-                if (Directory.Exists(Path.Combine(folder.FullName, ".git"))) break;
-            }
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-        return project.Directory!;
-    }
-
     // The project files that may hold IzzyBlazor's version, from the app's folder.
-    static IEnumerable<string> VersionFiles(string root) =>
+    internal static IEnumerable<string> VersionFiles(string root) =>
         Directory.EnumerateFiles(root, "*", new EnumerationOptions { RecurseSubdirectories = true, MaxRecursionDepth = 4, IgnoreInaccessible = true })
             .Where(f => f.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase) || Path.GetFileName(f) is "Directory.Packages.props" or "Directory.Build.props")
             .Select(f => Path.GetRelativePath(root, f).Replace('\\', '/'))

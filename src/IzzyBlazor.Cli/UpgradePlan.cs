@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using IzzyBlazor.Generation;
 
 namespace IzzyBlazor.Cli;
 
@@ -92,13 +93,35 @@ static partial class UpgradePlan
         foreach (var path in files)
         {
             var text = Uncommented(File.ReadAllText(Path.Combine(root, path)));
-            foreach (Match m in Reference().Matches(text))
-            {
-                if (VersionAttribute().Match(m.Value) is not { Success: true } version) continue;
-                found.Add((m.Groups[1].Value, new Place(path, LineOf(text, m.Index + version.Groups[1].Index), version.Groups[1].Value)));
-            }
+            foreach (var (id, at, length) in Versions(text))
+                found.Add((id, new Place(path, LineOf(text, at), text.Substring(at, length))));
         }
         return found;
+    }
+
+    // Each package's id and where its version is: Version="…" on the element, or a <Version> element inside it.
+    static IEnumerable<(string Id, int At, int Length)> Versions(string text)
+    {
+        foreach (Match m in Reference().Matches(text))
+        {
+            if (VersionAttribute().Match(m.Value) is { Success: true } version)
+                yield return (m.Groups[1].Value, m.Index + version.Groups[1].Index, version.Groups[1].Length);
+            else if (!m.Value.EndsWith("/>", StringComparison.Ordinal) && ChildVersion().Match(text, m.Index + m.Length) is { Success: true } child && child.Index == m.Index + m.Length)
+                yield return (m.Groups[1].Value, child.Groups[1].Index, child.Groups[1].Length);
+        }
+    }
+
+    /// <summary>
+    /// A package version as an exact one to compare: 10.0 is 10.0.0. Null for a floating version (10.*), a range or
+    /// a property, which can't be compared.
+    /// </summary>
+    public static string? Exact(string version)
+    {
+        var parts = version.Trim().Split('-', 2);
+        var core = parts[0].Split('.');
+        if (core.Length is < 1 or > 3 || core.Any(c => !int.TryParse(c, out _))) return null;
+        var full = string.Join('.', core.Concat(Enumerable.Repeat("0", 3 - core.Length)));
+        return parts.Length == 2 ? $"{full}-{parts[1]}" : full;
     }
 
     /// <summary>
@@ -129,8 +152,8 @@ static partial class UpgradePlan
 
         foreach (var path in Files(repo, f => Path.GetFileName(f) is var name && (name.Equals("Dockerfile", StringComparison.OrdinalIgnoreCase)
                      || name.EndsWith(".Dockerfile", StringComparison.OrdinalIgnoreCase) || name.StartsWith("Dockerfile.", StringComparison.OrdinalIgnoreCase))))
-            foreach (var (line, image, version) in Images(File.ReadAllText(path), major))
-                findings.Add(new PlanFinding("docker", Relative(path), line, $"The Dockerfile builds or runs on {image}:{version}: use {image}:{major}.0."));
+            foreach (var (line, image, version) in Images(WithArguments(File.ReadAllText(path)), major))
+                findings.Add(new PlanFinding("docker", Relative(path), line, $"The Dockerfile builds or runs on {image}:{version}: use {image}:{Moved(version, major)}."));
 
         foreach (var path in CiFiles(repo))
         {
@@ -138,7 +161,7 @@ static partial class UpgradePlan
             foreach (var (line, version) in CiVersions(text, major))
                 findings.Add(new PlanFinding("ci", Relative(path), line, $"The CI file sets up .NET {version}: set it to {major}.0.x."));
             foreach (var (line, image, version) in Images(text, major))
-                findings.Add(new PlanFinding("ci", Relative(path), line, $"The CI file runs on {image}:{version}: use {image}:{major}.0."));
+                findings.Add(new PlanFinding("ci", Relative(path), line, $"The CI file runs on {image}:{version}: use {image}:{Moved(version, major)}."));
         }
         return findings;
     }
@@ -166,6 +189,22 @@ static partial class UpgradePlan
         return listed.Concat(named).Order(StringComparer.Ordinal);
     }
 
+    // An image's tag on the new .NET, its variant kept: 9.0-alpine is 10.0-alpine.
+    static string Moved(string tag, int major) => tag.IndexOf('-') is var dash and >= 0 ? $"{major}.0{tag[dash..]}" : $"{major}.0";
+
+    // A Dockerfile with each ARG's default put where it's used (${DOTNET_VERSION}, $DOTNET_VERSION), line by line.
+    static string WithArguments(string text)
+    {
+        var defaults = new Dictionary<string, string>(StringComparer.Ordinal);
+        var lines = text.ReplaceLineEndings("\n").Split('\n');
+        for (var i = 0; i < lines.Length; i++)
+        {
+            if (DockerArgument().Match(lines[i]) is { Success: true } argument) { defaults[argument.Groups[1].Value] = argument.Groups[2].Value.Trim('"', '\''); continue; }
+            lines[i] = DockerUse().Replace(lines[i], m => defaults.TryGetValue(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value, out var value) ? value : m.Value);
+        }
+        return string.Join('\n', lines);
+    }
+
     // mcr.microsoft.com/dotnet/sdk:9.0 and the like, older than the major.
     static IEnumerable<(int Line, string Image, string Version)> Images(string text, int major)
     {
@@ -181,10 +220,13 @@ static partial class UpgradePlan
         {
             var key = CiVersionKey().Match(lines[i]);
             if (!key.Success) continue;
-            // UseDotNet@2's version is its own input, a few lines below the task.
-            if (key.Groups["key"].Value == "version" && !lines.Skip(Math.Max(0, i - 4)).Take(Math.Min(i, 4)).Any(l => l.Contains("UseDotNet@", StringComparison.Ordinal))) continue;
+            // UseDotNet@2's version is one of its inputs, below the task and before the next one.
+            if (key.Groups["key"].Value.Equals("version", StringComparison.OrdinalIgnoreCase)
+                && !(Enumerable.Range(0, i).Reverse().Select(k => lines[k]).FirstOrDefault(l => TaskLine().IsMatch(l))?.Contains("UseDotNet@", StringComparison.Ordinal) ?? false)) continue;
             var values = new List<(int, string)>();
-            if (CiVersionValue().Match(key.Groups["value"].Value) is { Success: true } inline) values.Add((i + 1, inline.Value));
+            // A value on the key's line, a flow list there ([ '8.0.x', '9.0.x' ]), or a list or block below it.
+            var inline = CiVersionValue().Matches(key.Groups["value"].Value);
+            if (inline.Count > 0) values.AddRange(inline.Select(v => (i + 1, v.Value)));
             else
             {
                 // A list or a block below the key, indented more than it.
@@ -310,15 +352,13 @@ static partial class UpgradePlan
     {
         var plain = Uncommented(text);
         var edits = new List<(int At, int Length, string With)>();
-        foreach (Match m in Reference().Matches(plain))
+        foreach (var (id, at, length) in Versions(plain))
         {
-            if (VersionAttribute().Match(m.Value) is not { Success: true } version) continue;
-            var id = m.Groups[1].Value;
-            var given = version.Groups[1];
+            var given = Exact(plain.Substring(at, length));
             string? with = id.Equals("IzzyBlazor", StringComparison.OrdinalIgnoreCase) || id.Equals("IzzyBlazor.Core", StringComparison.OrdinalIgnoreCase) ? to
-                : needs?.Packages.FirstOrDefault(p => p.Id.Equals(id, StringComparison.OrdinalIgnoreCase)) is { } needed && Releases.Compare(given.Value, needed.Version) < 0 ? needed.Version
+                : needs?.Packages.FirstOrDefault(p => p.Id.Equals(id, StringComparison.OrdinalIgnoreCase)) is { } needed && given is not null && Releases.Compare(given, needed.Version) < 0 ? needed.Version
                 : null;
-            if (with is not null) edits.Add((m.Index + given.Index, given.Length, with));
+            if (with is not null) edits.Add((at, length, with));
         }
         if (needs is not null)
             foreach (Match m in TargetFramework().Matches(plain))
@@ -354,6 +394,9 @@ static partial class UpgradePlan
     [GeneratedRegex(@"\sVersion=""([^""]*)""", RegexOptions.IgnoreCase)]
     private static partial Regex VersionAttribute();
 
+    [GeneratedRegex(@"\G\s*<Version>\s*([^<\s]+)\s*</Version>", RegexOptions.IgnoreCase)]
+    private static partial Regex ChildVersion();
+
     [GeneratedRegex(@"""sdk""\s*:\s*\{[^{}]*?""version""\s*:\s*""((\d+)\.[^""]*)""")]
     private static partial Regex SdkVersion();
 
@@ -363,11 +406,23 @@ static partial class UpgradePlan
     [GeneratedRegex(@"(mcr\.microsoft\.com/dotnet/(?:core/)?(?:sdk|aspnet|runtime|runtime-deps))(?::|\s*:\s*)(\d+)(\.\d+[\w.-]*)")]
     private static partial Regex DotnetImage();
 
-    [GeneratedRegex(@"^\s*-?\s*(?<key>dotnet-version|version)\s*:\s*(?<value>.*)$")]
+    [GeneratedRegex(@"^\s*ARG\s+(\w+)=(\S+)", RegexOptions.IgnoreCase)]
+    private static partial Regex DockerArgument();
+
+    [GeneratedRegex(@"\$\{(\w+)(?::?-[^}]*)?\}|\$(\w+)")]
+    private static partial Regex DockerUse();
+
+    // setup-dotnet's dotnet-version, a variable or matrix entry for it (DOTNET_VERSION, dotnet), UseDotNet@2's version.
+    [GeneratedRegex(@"^\s*-?\s*(?<key>[\w-]*dotnet[\w-]*version[\w-]*|dotnet|version)\s*:\s*(?<value>.*)$", RegexOptions.IgnoreCase)]
     private static partial Regex CiVersionKey();
 
-    [GeneratedRegex(@"(?<![\w.])\d+\.\d+(?:\.(?:x|\d+(?:-[\w.]+)?))?(?![\w.])")]
+    // The forms setup-dotnet and UseDotNet@2 take: 8, 8.x, 8.0, 8.0.x, 8.0.100, 8.0.4xx, 9.0.100-preview.1.
+    [GeneratedRegex(@"(?<![\w.$])\d+(?:\.(?:x|\d+))?(?:\.(?:x|\d+(?:xx)?(?:-[\w.]+)?))?(?![\w.])")]
     private static partial Regex CiVersionValue();
+
+    // A step that runs a task or an action: where one step's inputs end and the next's begin.
+    [GeneratedRegex(@"^\s*-\s*(?:task|uses|script|bash|pwsh|run|name)\s*:")]
+    private static partial Regex TaskLine();
 
     [GeneratedRegex(@"^(?<file>[^\r\n]*?)\s*:\s*(?:error)\s+(?<code>(?:NU|NETSDK|MSB)\d{4})\s*:\s*(?<message>[^\r\n]*?)(?:\s+\[[^\]\r\n]*\])?\r?$", RegexOptions.Multiline)]
     private static partial Regex RestoreLine();
@@ -377,4 +432,92 @@ static partial class UpgradePlan
 
     [GeneratedRegex("<!--.*?-->", RegexOptions.Singleline)]
     private static partial Regex XmlComment();
+}
+
+/// <summary>
+/// Where izzy update, upgrade, check and the plan read an app: the folder of the solution that lists its server
+/// project, the projects that solution lists, the Directory.Packages.props and Directory.Build.props above them,
+/// and the tool manifest dotnet izzy finds from the server project's folder. With no solution, the app's folder and
+/// the project files in it.
+/// </summary>
+/// <param name="Root">The folder paths are relative to.</param>
+/// <param name="VersionFiles">The project files and props that may set IzzyBlazor's version or the framework.</param>
+/// <param name="Folders">The projects' folders, from <paramref name="Root"/>: where the app's code is. "" is all of it.</param>
+/// <param name="Manifest">The tool manifest, from <paramref name="Root"/>; null when there's none in the solution.</param>
+sealed partial record AppLayout(string Root, List<string> VersionFiles, List<string> Folders, string? Manifest)
+{
+    /// <summary>The manifest's folder from <see cref="Root"/>, ending in a slash ("" for the root's own), as a tool manifest path goes after it.</summary>
+    public string ManifestFolder => Manifest is null ? ""
+        : Manifest.EndsWith(".config/dotnet-tools.json", StringComparison.OrdinalIgnoreCase) ? Manifest[..^".config/dotnet-tools.json".Length]
+        : Manifest[..^"dotnet-tools.json".Length];
+
+    /// <summary>The app's .razor, .cs and .css files, in its projects' folders.</summary>
+    public IEnumerable<string> CodeFiles() =>
+        ReleaseChanges.Files(Root).Where(p => Folders.Any(f => f.Length == 0 || p.StartsWith(f + "/", StringComparison.Ordinal)));
+
+    public static AppLayout Of(ProjectInfo project)
+    {
+        var app = project.Directory!;
+        var host = Path.GetFullPath(Path.Combine(app, project.Host, project.Name + ".csproj"));
+        string root;
+        List<string> versionFiles;
+        if (Solution(host, app) is { } solution)
+        {
+            root = solution.Folder;
+            var props = new List<string>();
+            foreach (var listed in solution.Projects)
+                for (var folder = Path.GetDirectoryName(listed)?.Replace('\\', '/') ?? ""; ; folder = Path.GetDirectoryName(folder)?.Replace('\\', '/') ?? "")
+                {
+                    foreach (var name in new[] { "Directory.Packages.props", "Directory.Build.props" })
+                        if ((folder.Length == 0 ? name : $"{folder}/{name}") is var path && File.Exists(Path.Combine(root, path))) props.Add(path);
+                    if (folder.Length == 0) break;
+                }
+            versionFiles = [.. solution.Projects.Concat(props).Distinct().Order(StringComparer.Ordinal)];
+        }
+        else
+        {
+            root = app;
+            versionFiles = [.. Cli.VersionFiles(root)];
+        }
+        var folders = versionFiles.Where(p => p.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase))
+            .Select(p => Path.GetDirectoryName(p)?.Replace('\\', '/') ?? "").Distinct().ToList();
+        if (folders.Count == 0) folders.Add("");
+        // dotnet izzy finds the manifest from the folder it runs in: the server project's, then up, within the solution.
+        string? manifest = null;
+        for (var folder = new DirectoryInfo(Path.GetDirectoryName(host)!); folder is not null && manifest is null; folder = folder.Parent)
+        {
+            foreach (var name in new[] { ".config/dotnet-tools.json", "dotnet-tools.json" })
+                if (manifest is null && File.Exists(Path.Combine(folder.FullName, name))) manifest = Path.GetRelativePath(root, Path.Combine(folder.FullName, name)).Replace('\\', '/');
+            if (Path.GetFullPath(folder.FullName).TrimEnd(Path.DirectorySeparatorChar) == Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar)) break;
+        }
+        return new(root, versionFiles, folders, manifest);
+    }
+
+    // The solution at the app's folder or one of the two above it (not past a repository's top) that lists the
+    // server project, with the projects it lists that exist, from its folder.
+    static (string Folder, List<string> Projects)? Solution(string host, string app)
+    {
+        try
+        {
+            var folder = new DirectoryInfo(app);
+            for (var up = 0; folder is not null && up < 3; folder = folder.Parent, up++)
+            {
+                foreach (var file in folder.EnumerateFiles("*.sln").Concat(folder.EnumerateFiles("*.slnx")))
+                {
+                    var listed = ListedProject().Matches(File.ReadAllText(file.FullName))
+                        .Select(m => Path.GetFullPath(Path.Combine(folder.FullName, m.Value.Trim().Replace('\\', Path.DirectorySeparatorChar))))
+                        .Where(File.Exists).Distinct().ToList();
+                    if (listed.Any(p => string.Equals(p, host, OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)))
+                        return (folder.FullName, listed.Select(p => Path.GetRelativePath(folder.FullName, p).Replace('\\', '/')).ToList());
+                }
+                // A repository's top: .git is a folder, or a file in a worktree or submodule.
+                if (Directory.Exists(Path.Combine(folder.FullName, ".git")) || File.Exists(Path.Combine(folder.FullName, ".git"))) break;
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        return null;
+    }
+
+    [GeneratedRegex(@"[\w.\-\\/ ]+\.csproj")]
+    private static partial Regex ListedProject();
 }
