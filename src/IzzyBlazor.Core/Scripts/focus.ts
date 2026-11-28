@@ -90,6 +90,90 @@ export function installSkipLinks(): void {
   });
 }
 
+/**
+ * VoiceOver on Safari acts on Home and End too: after the page has moved focus to a widget's first or
+ * last item, it moves its own cursor to the first or last item of the nearest named container (a
+ * named tab panel, section or article), and focus follows when that item can take it: Home in a menu
+ * landed on its trigger, End in a calendar on the form's Book button. It does this to every widget
+ * that takes Home and End (grids, lists, trees, menus, toolbars, sliders, a native range), with no
+ * IzzyBlazor code on the page; a tab list is spared. PhET's sliders meet the same (reported to Apple
+ * in 2021, still open). So after a Home or End the page acted on (its default prevented) or a native
+ * range took, focus that leaves the widget within 300 ms goes back where the widget put it, and
+ * 50 and 200 ms after the key the focused item is focused again, so VoiceOver reads it and not
+ * the container's end. The widget is the nearest one with a role that takes Home and End, else the
+ * component's own element. Any other key or a pointer press first cancels it.
+ */
+const HOME_END_WIDGETS =
+  '[role=grid], [role=treegrid], [role=listbox], [role=tree], [role=menu], [role=menubar], [role=toolbar], ' +
+  '[role=radiogroup], [role=slider], [role=spinbutton], [role=separator], input[type=range]';
+const TEXT_ENTRY = 'textarea, select, input:not([type=range], [type=checkbox], [type=radio], [type=button], [type=submit], [type=reset])';
+
+function homeEndWidget(target: HTMLElement): Element {
+  const byRole = target.closest(HOME_END_WIDGETS);
+  if (byRole) return byRole;
+  for (let el: Element | null = target; el; el = el.parentElement) if (el.localName.startsWith("ib-")) return el;
+  return target;
+}
+
+type Held = { key: KeyboardEvent; widget: Element; last: HTMLElement; at: number; restored?: boolean };
+
+export function installHomeEndGuard(): void {
+  let held: Held | null = null;
+  // Taken first, on the way down, as some widgets stop the key going further (a grid). Whether the
+  // page acted on it is read later, once the key's handlers have all run.
+  const acted = (h: Held) => h.key.defaultPrevented || h.last.matches("input[type=range]");
+  addEventListener(
+    "keydown",
+    (event) => {
+      held = null;
+      if (event.key !== "Home" && event.key !== "End") return;
+      const target = event.target;
+      // In a text box (a grid cell's editor) Home and End move the caret, and a blur could end the edit.
+      if (!(target instanceof HTMLElement) || target.isContentEditable || target.matches(TEXT_ENTRY)) return;
+      const widget = homeEndWidget(target);
+      const mine = (held = { key: event, widget, last: target, at: performance.now() });
+      // When the container's end item can't take focus, focus stays in the widget but VoiceOver
+      // reads that item ("Alert volume", "Delivery") and not the slider's value or the day, with
+      // nothing for the code below to undo. Focused again once VoiceOver has moved, it's read; twice,
+      // as its move sometimes comes after the first. Where its cursor is already there, it says nothing.
+      for (const ms of [50, 200])
+        setTimeout(() => {
+          const now = document.activeElement;
+          if (held !== mine || !acted(mine) || !(now instanceof HTMLElement) || !widget.contains(now)) return;
+          now.blur();
+          now.focus({ preventScroll: true });
+        }, ms);
+    },
+    true
+  );
+  document.addEventListener("pointerdown", () => (held = null), true);
+  document.addEventListener("focusin", (event) => {
+    const target = event.target;
+    if (!held || !(target instanceof HTMLElement)) return;
+    if (performance.now() - held.at > 300) {
+      held = null;
+      return;
+    }
+    // The widget's own move, made while the key is handled.
+    if (held.widget.contains(target)) {
+      held.last = target;
+      return;
+    }
+    if (!acted(held)) {
+      held = null;
+      return;
+    }
+    // Once, and not at once: focused straight back, VoiceOver still took focus to be on the other
+    // element, so a later real move there (Escape to a menu's trigger) wasn't read.
+    if (held.restored) return;
+    held.restored = true;
+    const back = held.last;
+    setTimeout(() => {
+      if (document.activeElement === target && back.isConnected) back.focus({ preventScroll: true });
+    }, 50);
+  });
+}
+
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), ' +
   'textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
