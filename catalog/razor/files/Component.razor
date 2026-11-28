@@ -1,4 +1,23 @@
-@* {{Title}}: use it on a page as <{{Name}} />. *@
+@*#each (Type in TypeParams) *@
+@typeparam {{Type.Name}}
+@*#endeach *@
+@* {{Title}}: use it on a page as {{Usage}}. *@
+@*#if (Css) *@
+
+<div class="{{CssClass}}">
+@*#if (ChildContent) *@
+    @ChildContent
+@*#endif *@
+</div>
+@*#elif (ChildContent) *@
+
+@ChildContent
+@*#endif *@
+@*#if (!CodeBehind) *@
 
 @code {
+@*#each (Member in Members) *@
+    [Parameter] public {{Member.Type}} {{Member.Name}} { get; set; }
+@*#endeach *@
 }
+@*#endif *@

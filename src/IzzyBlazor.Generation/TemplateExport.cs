@@ -98,6 +98,8 @@ public static class TemplateExport
         };
         foreach (var p in manifest.Parameters)
         {
+            if (p.Type == ParameterType.List)
+                throw new GenerationException($"{manifest.Id}: \"{p.Name}\" is a list, which dotnet new can't take; a starter's settings are single values.");
             var symbol = new JsonObject
             {
                 ["type"] = "parameter",

@@ -558,7 +558,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
     {
         if (args.Words.Count > 1 && args.Words[1].Equals("component", StringComparison.OrdinalIgnoreCase)) return DescribeComponent(args);
         if (args.Words.Count > 1 && args.Words[1].Equals("tokens", StringComparison.OrdinalIgnoreCase)) return DescribeTokens(args);
-        var item = Item(args, "izzy describe", "izzy describe starter|kit|block <id> [--json], or izzy describe crud [--model <Model>]|init");
+        var item = Item(args, "izzy describe", "izzy describe starter|kit|block <id> [--json], or izzy describe crud [--model <Model>]|page|razor|init");
         var json = args.Switch("json");
         var m = item.Manifest;
         // izzy describe crud --model Activity: the settings' defaults for that model in this app, as add crud works them out.
@@ -577,6 +577,30 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
                 // A label for a form: the manifest's own, else the name in words.
                 if (property["title"] is null) property["title"] = Titles.For(p.Name);
                 if (defaults?.GetValueOrDefault(p.Name) is { } value) property["default"] = value is bool b ? JsonValue.Create(b) : JsonValue.Create((string)value);
+            }
+            // A new app's name (-n) and folder (-o) come first, so a form builds itself from these as from the rest.
+            if (m.Kind.MakesProject())
+            {
+                var own = schema["properties"]!.AsObject();
+                var all = new JsonObject
+                {
+                    ["Name"] = new JsonObject
+                    {
+                        ["type"] = "string", ["default"] = "", ["x-option"] = "name", ["title"] = "Name", ["x-priority"] = "important",
+                        ["description"] = "The app's name, for its project and namespace: the folder's name by default.",
+                    },
+                    ["Output"] = new JsonObject
+                    {
+                        ["type"] = "string", ["default"] = "", ["x-option"] = "output", ["title"] = "Location", ["x-format"] = "folder", ["x-relative"] = false,
+                        ["description"] = "The folder the app goes in: a new folder named for the app, in the current folder, by default.",
+                    },
+                };
+                foreach (var (key, node) in own.ToList())
+                {
+                    own.Remove(key);
+                    all[key] = node;
+                }
+                schema["properties"] = all;
             }
             Print(new JsonObject
             {
@@ -605,6 +629,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
                 ParameterType.Choice => string.Join(" | ", p.Choices.Select(c => p.ProChoices.Contains(c) ? $"{c} (Pro)" : c)),
                 ParameterType.Bool => "true | false",
                 ParameterType.Int => "<number>",
+                ParameterType.List => "<text>, once per value",
                 _ => "<text>",
             };
             output.WriteLine($"  --{p.Option} {values}{(p.Default.Length > 0 ? $"  (default {p.Default})" : "")}");
@@ -2048,7 +2073,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         var blocked = changes.Conflicts.Count > 0 && !flags.Overwrite;
         var write = !flags.DryRun && !blocked;
         if (flags.Diff) _data.Write(ChangesetWriter.Diff(changes, project));
-        if (flags.Json) Print(ChangesetJson(changes, write));
+        if (flags.Json) Print(ChangesetJson(changes, write, item.Manifest));
         foreach (var warning in changes.Warnings) error.WriteLine($"warning: {warning}");
         if (blocked)
         {
@@ -2087,7 +2112,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         // The app's own izzy, from its tool manifest: with a new app's packages, or when init put it there.
         if ((changes.Restore || existing) && changes.Creates.Select(c => c.Path).Concat(changes.Inserts.Select(i => i.Path)).Any(ToolManifest.Is))
             Dotnet(directory, quiet, "tool", "restore");
-        Record(directory, item.Manifest.Id, changes.Settings);
+        Record(directory, item.Manifest, changes.Settings);
         // A new app says where to go next: its README has how to run it, what was made and, where it has
         // accounts, how to log in.
         if (!quiet && !existing && changes.Creates.Any(c => c.Path == "README.md"))
@@ -2108,8 +2133,9 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
     }
 
     // .izzy/items.json: each item made here, with its version and settings, for izzy upgrade to start from.
-    static void Record(string directory, string id, IReadOnlyDictionary<string, string> settings)
+    static void Record(string directory, ItemManifest item, IReadOnlyDictionary<string, string> settings)
     {
+        var id = item.Id;
         var path = Path.Combine(directory, ".izzy", "items.json");
         JsonObject root;
         try
@@ -2130,7 +2156,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         {
             ["id"] = id,
             ["version"] = Generator.IzzyBlazorVersion,
-            ["settings"] = new JsonObject(settings.Select(kv => KeyValuePair.Create(kv.Key, (JsonNode?)kv.Value))),
+            ["settings"] = SettingsJson(settings, settings.Keys, item),
         });
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, root.ToJsonString(Json) + "\n");
@@ -2210,8 +2236,10 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
             var p = manifest.Parameters.FirstOrDefault(p => p.Option.Equals(option, StringComparison.OrdinalIgnoreCase))
                 ?? manifest.Parameters.FirstOrDefault(p => p.Name.Equals(option, StringComparison.OrdinalIgnoreCase))
                 ?? throw new UsageException($"{manifest.Id} has no setting --{option}. Settings: {string.Join(", ", manifest.Parameters.Where(p => !p.Hidden).Select(p => "--" + p.Option))}.");
-            settings[p.Name] = value ?? (p.Type == ParameterType.Bool ? "true"
+            var given = value ?? (p.Type == ParameterType.Bool ? "true"
                 : throw new UsageException($"--{option} needs a value{(p.Choices.Count > 0 ? ": " + string.Join(", ", p.Choices) : "")}."));
+            // A list setting is given once per value (--parameter Title:string --parameter Count:int), held one per line.
+            settings[p.Name] = p.Type == ParameterType.List && settings.TryGetValue(p.Name, out var earlier) ? earlier + "\n" + given : given;
         }
         return settings;
     }
@@ -2273,7 +2301,13 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         return File.Exists(full) ? File.ReadAllText(full) : null;
     }
 
-    static JsonObject ChangesetJson(Changeset c, bool written) => new()
+    // An item's settings as JSON: a list setting (--parameter, given once per value) as an array of its values.
+    static JsonObject SettingsJson(IReadOnlyDictionary<string, string> settings, IEnumerable<string> names, ItemManifest? item) =>
+        new(names.Select(name => KeyValuePair.Create(name, item?.Parameters.FirstOrDefault(p => p.Name == name) is { Type: ParameterType.List }
+            ? (JsonNode?)new JsonArray(settings[name].Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(v => (JsonNode)v).ToArray())
+            : settings[name])));
+
+    static JsonObject ChangesetJson(Changeset c, bool written, ItemManifest? item = null) => new()
     {
         ["written"] = written,
         ["creates"] = new JsonArray(c.Creates.Select(f => (JsonNode)(f.Text is not null
@@ -2286,8 +2320,8 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         ["packages"] = new JsonArray(c.Packages.Select(p => (JsonNode)new JsonObject { ["id"] = p.Id, ["version"] = p.Version }).ToArray()),
         ["conflicts"] = new JsonArray(c.Conflicts.Select(p => (JsonNode)p).ToArray()),
         ["warnings"] = new JsonArray(c.Warnings.Select(w => (JsonNode)w).ToArray()),
-        ["settings"] = new JsonObject(c.Settings.Select(kv => KeyValuePair.Create(kv.Key, (JsonNode?)kv.Value))),
-        ["generated"] = new JsonObject(c.Generated.Select(name => KeyValuePair.Create(name, (JsonNode?)c.Settings[name]))),
+        ["settings"] = SettingsJson(c.Settings, c.Settings.Keys, item),
+        ["generated"] = SettingsJson(c.Settings, c.Generated, item),
         ["hash"] = c.Hash(),
     };
 

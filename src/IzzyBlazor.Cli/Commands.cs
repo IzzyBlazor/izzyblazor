@@ -46,6 +46,9 @@ static class Commands
         ("describe.modes-note", 2, "describe <item> --json gives modesNote: why the item runs only partly in the modes marked partial."),
         ("describe.crud-defaults", 2, "describe crud --model <Model> --json sets each setting's default to what add crud would pick for that model in this app."),
         ("inspect.choices", 2, "inspect --json gives choices for Accent and Color options, the app's own with the library's."),
+        ("add.razor-options", 2, "add razor takes --parameter <Name:type> (once per value), --child-content, --typeparam, --code-behind and --css; describe razor --json lists them."),
+        ("describe.lists", 2, "A setting given once per value (add razor's --parameter) is \"type\": \"array\" of strings in describe --json, and an array in a changeset's settings."),
+        ("describe.paths", 2, "describe <item> --json marks path settings x-format (folder or file) and x-relative (true: from the app's project; false: anywhere); describe starter|kit gives a new app's Name and Output first."),
     ];
 
     /// <summary>The options every command that answers with a changeset takes.</summary>
@@ -58,10 +61,11 @@ static class Commands
         new("describe component", "izzy describe component <Name> [--json]", "free", null, null),
         new("describe component --all", "izzy describe component --all --json", "free", null, null),
         new("describe tokens", "izzy describe tokens [--json]", "free", null, null),
+        new("describe page|razor", "izzy describe page|razor [--json]", "free", null, null),
         new("describe crud|init", "izzy describe crud [--model <Model>] [--project <path>] [--json], or izzy describe init [--json]", "free", null, null),
         new("add block", "izzy add block <id> [--<setting> <value> ...] [--at <file>:<line>] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]", "item", "The plan is the block's: izzy list --json gives each item's tier.", null),
         new("add page", "izzy add page --name <Name> [--route <path>] [--folder <folder>] [--mode Static|Server|WebAssembly|Auto] [--layout <Layout>] [--nav] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null),
-        new("add razor", "izzy add razor --name <Name> [--folder <folder>] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null),
+        new("add razor", "izzy add razor --name <Name> [--folder <folder>] [--parameter <Name:type> ...] [--child-content] [--typeparam <T>] [--code-behind] [--css] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null),
         new("add component", "izzy add component <Name> [--example <name> | --tag] --at <file>:<line>[:<col>] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null),
         new("add token", "izzy add token <name> --light <color> [--dark <color>] [--on <color>[,<dark color>]] [--types accent,color] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null),
         new("rename token", "izzy rename token <name> <new name> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null),

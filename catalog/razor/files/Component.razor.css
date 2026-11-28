@@ -1,0 +1,3 @@
+/* {{Title}}'s styles. Blazor scopes them to this component's own markup, so they don't reach other components. */
+.{{CssClass}} {
+}

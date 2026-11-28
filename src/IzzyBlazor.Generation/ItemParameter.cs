@@ -63,7 +63,9 @@ public sealed class ItemParameter
                 "integer" => ParameterType.Int,
                 "string" when choices.Count > 0 => ParameterType.Choice,
                 "string" => ParameterType.Text,
-                _ => throw new GenerationException($"Parameter \"{name}\" has type \"{type}\"; use boolean, integer or string (with enum for a choice)."),
+                "array" when (string?)p["items"]?["type"] == "string" && p["default"] is null => ParameterType.List,
+                "array" => throw new GenerationException($"Parameter \"{name}\" is an array, so its items are strings and it has no default."),
+                _ => throw new GenerationException($"Parameter \"{name}\" has type \"{type}\"; use boolean, integer, string (with enum for a choice) or an array of strings."),
             };
             var fallback = kind switch { ParameterType.Bool => "false", ParameterType.Int => "0", ParameterType.Choice => choices[0], _ => "" };
             (int, int)? port = null;
@@ -128,4 +130,9 @@ public enum ParameterType
     Text,
     /// <summary>A whole number.</summary>
     Int,
+    /// <summary>
+    /// Text given any number of times (<c>"type": "array", "items": { "type": "string" }</c>), such as
+    /// <c>--parameter Title:string --parameter Count:int</c>; held as the values one per line, none by default.
+    /// </summary>
+    List,
 }

@@ -64,6 +64,7 @@ static class Pages
             if (project.ReadFile(imports) is { } text)
                 facts["AddUsing"] = !Regex.IsMatch(text, $@"^\s*@using\s+{Regex.Escape(ns)}\s*;?\s*$", RegexOptions.Multiline);
             else notes.Add($"{imports} wasn't found: to use {name} on a page, add @using {ns} there.");
+            Members(project, name, Given, facts, tokens, notes);
             return project with { Facts = facts, Tokens = tokens };
         }
 
@@ -99,6 +100,70 @@ static class Pages
         }
         return project with { Facts = facts, Tokens = tokens };
     }
+
+    // A component's type parameters (--typeparam TItem), its [Parameter] properties (--parameter Title:string, once
+    // each) and ChildContent, as the loops of its files read them; the line that shows how to use it; the class its
+    // scoped CSS styles.
+    static void Members(ProjectInfo project, string name, Func<string, string?> given, Dictionary<string, object> facts, Dictionary<string, string> tokens, List<string> notes)
+    {
+        static Dictionary<string, object> Record(params (string Key, object Value)[] fields) => fields.ToDictionary(f => f.Key, f => f.Value);
+        bool On(string setting) => "true".Equals(given(setting), StringComparison.OrdinalIgnoreCase);
+
+        var typeParams = (given("TypeParam") ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToList();
+        foreach (var t in typeParams)
+            if (!Regex.IsMatch(t, @"^[A-Z][A-Za-z0-9_]*$"))
+                throw new UsageException($"--typeparam is a type parameter's name, such as TItem, not \"{t}\". Separate two with a comma: TKey,TValue.");
+        if (typeParams.Distinct().Count() < typeParams.Count) throw new UsageException("--typeparam names a type parameter twice.");
+
+        var members = new List<(string Name, string Type)>();
+        foreach (var line in (given("Parameters") ?? "").Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            var colon = line.IndexOf(':');
+            var (member, type) = colon < 0 ? (line, "string") : (line[..colon].Trim(), line[(colon + 1)..].Trim());
+            if (!Regex.IsMatch(member, @"^[A-Z][A-Za-z0-9_]*$"))
+                throw new UsageException($"--parameter is a name and a type, such as Title:string, and the name starts with a capital letter: not \"{line}\".");
+            if (!IsType(type)) throw new UsageException($"\"{type}\" isn't a C# type izzy can write for {member}: give one such as string, int, DateTime or List<Order>.");
+            if (member == name) throw new UsageException($"A parameter can't have the component's own name, {name}.");
+            if (member == "ChildContent") throw new UsageException("ChildContent is the content between the component's tags: ask for it with --child-content.");
+            if (typeParams.Contains(member)) throw new UsageException($"{member} is a type parameter's name too. Pick another.");
+            if (members.Any(m => m.Name == member)) throw new UsageException($"--parameter names {member} twice.");
+            members.Add((member, Nullable(type)));
+        }
+        var childContent = On("ChildContent");
+        if (childContent) members.Add(("ChildContent", "RenderFragment?"));
+
+        facts["Members"] = members.Select(m => (IReadOnlyDictionary<string, object>)Record(("Name", m.Name), ("Type", m.Type))).ToList();
+        facts["TypeParams"] = typeParams.Select(t => (IReadOnlyDictionary<string, object>)Record(("Name", t))).ToList();
+        tokens["TypeList"] = typeParams.Count > 0 ? $"<{string.Join(", ", typeParams)}>" : "";
+        // A type parameter no parameter uses can't be inferred, so the page names it.
+        var named = string.Concat(typeParams.Where(t => !members.Any(m => Regex.IsMatch(m.Type, $@"\b{t}\b"))).Select(t => $" {t}=\"string\""));
+        tokens["Usage"] = childContent ? $"<{name}{named}>…</{name}>" : $"<{name}{named} />";
+        tokens["CssClass"] = Kebab(name);
+
+        // Scoped CSS reaches the page through the app's bundle, {assembly}.styles.css, which App.razor links.
+        if (On("Css") && project.ReadFile(project.Host + "Components/App.razor") is { } app && !app.Contains(".styles.css", StringComparison.Ordinal))
+            notes.Add($"{project.Host}Components/App.razor doesn't link {project.Name}.styles.css, so {name}.razor.css won't reach the page. Add <link rel=\"stylesheet\" href=\"@Assets[\"{project.Name}.styles.css\"]\" /> to its head.");
+    }
+
+    // A type as a parameter's: a name, dotted, with type arguments, an array's brackets or a ?.
+    static bool IsType(string type)
+    {
+        if (!Regex.IsMatch(type, @"^[A-Za-z_][\w.]*(<[\w.,\s<>?\[\]()]*>)?(\[\])*\??$")) return false;
+        var depth = 0;
+        foreach (var c in type)
+            if ((depth += c == '<' ? 1 : c == '>' ? -1 : 0) < 0) return false;
+        return depth == 0;
+    }
+
+    static readonly HashSet<string> ValueTypes =
+    [
+        "bool", "byte", "sbyte", "short", "ushort", "int", "uint", "long", "ulong", "nint", "nuint", "float", "double", "decimal", "char",
+        "DateTime", "DateTimeOffset", "DateOnly", "TimeOnly", "TimeSpan", "Guid",
+    ];
+
+    // A parameter that may be left out: a reference type (or a type parameter) takes a ?, a value type keeps its default.
+    static string Nullable(string type) =>
+        type.EndsWith('?') || ValueTypes.Contains(type) ? type : type + "?";
 
     /// <summary>
     /// The namespace Razor gives a .razor file at a path in the app: the <c>@namespace</c> of the nearest

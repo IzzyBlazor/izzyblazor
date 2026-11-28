@@ -6,7 +6,7 @@
   "name": "Page",
   "kind": "page",
   "category": "Pages",
-  "summary": "A new page with a route, a title and a container: izzy add page --name Orders.",
+  "summary": "A new page with a route, a title and a container.",
   "components": ["Container", "PageHeader"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {
@@ -14,7 +14,7 @@
     "properties": {
       "Name": { "type": "string", "default": "", "description": "The component's name and its file, such as Orders. Its words are the page's title." },
       "Route": { "type": "string", "default": "", "description": "The page's address, such as orders or orders/{id:int}: the name in kebab case by default." },
-      "Folder": { "type": "string", "default": "", "description": "The folder the file goes in, from the project's folder: Components/Pages by default." },
+      "Folder": { "type": "string", "default": "", "x-format": "folder", "x-relative": true, "description": "The folder the file goes in, from the project's folder: Components/Pages by default." },
       "Mode": {
         "type": "string", "enum": ["Static", "Server", "WebAssembly", "Auto"], "default": "Static",
         "description": "Where the page's C# runs. Static: on the server, once per request. Server: over a circuit. WebAssembly and Auto: in the browser, for an app with a .Client project."

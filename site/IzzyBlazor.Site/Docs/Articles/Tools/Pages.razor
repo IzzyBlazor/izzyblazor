@@ -49,6 +49,18 @@
             page can write <Code>&lt;OrderSummary /&gt;</Code>. Without <Code>--folder</Code>, the file goes in
             <Code>Components</Code>.
         </TextBlock>
+        <TextBlock>
+            Name its parameters, and izzy writes a <Code>[Parameter]</Code> property for each. Give
+            <Code>--parameter</Code> once per parameter, as its name and type:
+        </TextBlock>
+        <Code Block Language="bash">izzy add razor --name OrderList --parameter Title:string --parameter "Items:List&lt;TItem&gt;" --typeparam TItem --child-content</Code>
+        <Code Block Language="razor" Title="Components/OrderList.razor">@ComponentFile</Code>
+        <Table Items="ComponentOptions" Caption="Options of izzy add razor" Size="ControlSize.Sm" Class="site-params" Bordered="false">
+            <Columns>
+                <TemplateColumn Title="Option" Width="Length.Rem(14)"><code>@context!.Name</code></TemplateColumn>
+                <TemplateColumn Title="What it does">@context!.Text</TemplateColumn>
+            </Columns>
+        </Table>
 
         <Heading Level="2">See the change first</Heading>
         <TextBlock>
@@ -72,6 +84,31 @@
             </Column>
         </Container>
         """;
+
+    private const string ComponentFile = """
+        @typeparam TItem
+        @* Order list: use it on a page as <OrderList>…</OrderList>. *@
+
+        @ChildContent
+
+        @code {
+            [Parameter] public string? Title { get; set; }
+            [Parameter] public List<TItem>? Items { get; set; }
+            [Parameter] public RenderFragment? ChildContent { get; set; }
+        }
+        """;
+
+    private static readonly Row[] ComponentOptions =
+    [
+        new("--name <Name>", "The component's name and its file."),
+        new("--folder <folder>", "The folder the file goes in, from the project's folder. Without it, Components."),
+        new("--parameter <Name:type>", "A [Parameter] property, such as Title:string or Count:int. A name alone is a string. Give it once for each."),
+        new("--child-content", "Takes content between its tags as ChildContent, and shows it."),
+        new("--typeparam <T>", "A generic type parameter, such as TItem. Separate two with a comma."),
+        new("--code-behind", "Writes the C# in a .razor.cs partial class beside the component, instead of an @code block."),
+        new("--css", "Adds a .razor.css file whose styles apply to this component only, and a root element for them to style."),
+        new("--project <path>", "The app's project, when it isn't the folder you run izzy in."),
+    ];
 
     private static readonly Row[] PageOptions =
     [

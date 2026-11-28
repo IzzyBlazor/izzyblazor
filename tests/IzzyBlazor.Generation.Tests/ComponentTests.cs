@@ -105,7 +105,13 @@ public sealed class ComponentTests : IDisposable
         // A folder's name is written as Razor writes it in a namespace.
         Assert.Equal(0, Izzy(ItemTier.Free, "add", "razor", "--name", "AreaNote", "--folder", "Components/my-area").Exit);
         Assert.Contains("@using Acme.Components.my_area", File.ReadAllText(Path.Combine(_work, "Components", "_Imports.razor")));
-        File.AppendAllText(Path.Combine(pages, "MonthlyReports.razor"), "<ReportSummary />\n");
+        // Its parameters, a type parameter, its content, a code-behind class and scoped CSS: used on a page, it builds.
+        var list = Izzy(ItemTier.Free, "add", "razor", "--name", "OrderList", "--folder", "Components/Shared", "--parameter", "Title:string",
+            "--parameter", "Items:List<TItem>", "--typeparam", "TItem", "--child-content", "--code-behind", "--css");
+        Assert.True(list.Exit == 0, list.Error);
+        Assert.Contains("[Parameter] public List<TItem>? Items { get; set; }", File.ReadAllText(Path.Combine(_work, "Components", "Shared", "OrderList.razor.cs")));
+        Assert.True(File.Exists(Path.Combine(_work, "Components", "Shared", "OrderList.razor.css")));
+        File.AppendAllText(Path.Combine(pages, "MonthlyReports.razor"), "<ReportSummary />\n<OrderList Title=\"Recent\" Items=\"new List<int> { 1 }\">Orders</OrderList>\n");
 
         ProjectBuild.PointAtRepo(_work);
         await ProjectBuild.BuildAsync(_work, "Acme with every usage example");
