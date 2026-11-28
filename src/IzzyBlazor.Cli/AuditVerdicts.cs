@@ -354,7 +354,8 @@ static partial class Audit
         text.Append($"Each finding has its rule, the WCAG criterion, a verdict with its reason, the element and where it was found{(run["trace"] is null ? "" : (bool?)run["trace"]!["source"] == true ? ", the component that drew it and its place in the source" : ", and the component that drew it")}. The same results as data are in `results.json`.\n\n");
 
         text.Append("## Summary\n\n");
-        if (groups.Count == 0) text.Append("No findings.\n");
+        text.Append(SignInParagraph(run));
+        if (groups.Count == 0) text.Append($"{NoFindings(run)}\n");
         else
         {
             text.Append("| Verdict | Elements | Meaning |\n|---|---|---|\n");
@@ -404,7 +405,7 @@ static partial class Audit
     {
         var groups = Groups(run);
         var text = new StringBuilder();
-        if (groups.Count == 0) text.Append("No findings.\n");
+        if (groups.Count == 0) text.Append($"{NoFindings(run)}\n");
         else
         {
             var counts = Verdicts.Select(v => (v.Verdict, Count: groups.Where(g => g.Verdict == v.Verdict).Sum(g => g.Findings.Count))).Where(c => c.Count > 0).ToList();
@@ -435,6 +436,13 @@ static partial class Audit
         var text = new StringBuilder();
         text.Append($"# Accessibility audit: {(urls.Count == 1 ? urls[0] : $"{urls.Count} pages")}: tasks\n\n");
         text.Append("From `report.md`, where each has its element, pages and reason.\n");
+        var shut = NeedSignIn(run);
+        if (shut.Count > 0)
+        {
+            text.Append("\n## First\n\n");
+            foreach (var (url, landed) in shut)
+                text.Append($"- [ ] **Sign in for the audit:** {Code(PathOf(url))} led to the sign-in page ({Code(PathOf(landed))}), so it wasn't checked. Audit it again with `--sign-in`.\n");
+        }
         foreach (var (verdict, title) in ((string, string)[])[(Real, "To fix"), (NeedsPerson, "To look at")])
         {
             var open = groups.Where(g => g.Verdict == verdict).ToList();
@@ -453,7 +461,7 @@ static partial class Audit
             foreach (var rule in gone.GroupBy(f => ((string)f!["rule"]!, (string)f["help"]!)))
                 text.Append($"- [x] **{Cell(rule.Key.Item2)}** (`{rule.Key.Item1}`; {Elements(rule.Count())}, such as {Code((string)rule.First()!["page"]!)} {Code((string)rule.First()!["target"]!)})\n");
         }
-        if (!groups.Any(g => g.Verdict is Real or NeedsPerson) && run["baseline"]?["fixed"] is not JsonArray { Count: > 0 }) text.Append("\nNothing to do.\n");
+        if (shut.Count == 0 && !groups.Any(g => g.Verdict is Real or NeedsPerson) && run["baseline"]?["fixed"] is not JsonArray { Count: > 0 }) text.Append("\nNothing to do.\n");
         return text.ToString();
     }
 }

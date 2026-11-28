@@ -52,7 +52,7 @@ static partial class Audit
     /// once more, in forced colors.
     /// </summary>
     public static async Task<JsonObject> Run(string browserPath, IReadOnlyList<string> urls, IReadOnlyList<int> widths, IReadOnlyList<string> schemes, string izzyVersion, Action<string>? progress = null, Judge? judge = null,
-        IReadOnlyList<KeyValuePair<string, string>>? cookies = null, int browsers = 1, Tracer? tracer = null, Pictures? pictures = null, bool sweeps = false, int undecided = 0)
+        IReadOnlyList<KeyValuePair<string, string>>? cookies = null, int browsers = 1, Tracer? tracer = null, Pictures? pictures = null, bool sweeps = false, int undecided = 0, bool signedIn = false)
     {
         var loads = (from width in widths from scheme in schemes from url in urls select (Width: width, Scheme: scheme, Url: url)).ToList();
         // Forced colors once for each address, at the widest width: what it erases is erased at every width.
@@ -97,7 +97,7 @@ static partial class Audit
                         set = (load.Width, load.Scheme);
                     }
                     progress?.Invoke($"{(loads.Count > 8 ? $"[{at + 1}/{loads.Count}] " : "")}{load.Url} at {load.Width}, {load.Scheme}");
-                    pages[at] = await Page(browser, load.Url, load.Width, load.Scheme, judge, tracer, pictures, sweeps, schemes[0], undecided);
+                    pages[at] = await Page(browser, load.Url, load.Width, load.Scheme, judge, tracer, pictures, sweeps, schemes[0], undecided, signedIn);
                     // A page in forced colors leaves them on: the next load sets its own.
                     if (load.Scheme == Forced) set = null;
                     // A browser that died fails every load it is given at once, and so would take the rest of
@@ -127,10 +127,12 @@ static partial class Audit
         if (judge is not null) run["verdicts"] = new JsonObject { ["pack"] = judge.PackVersion, ["project"] = judge.ProjectFile };
         if (tracer is not null) run["trace"] = new JsonObject { ["source"] = tracer.HasSource };
         if (sweeps) run["sweeps"] = new JsonArray([.. Sweeps.Select(s => (JsonNode)s.Id)]);
+        if (NeedSignIn(run) is { Count: > 0 } shut)
+            run["warnings"] = new JsonArray([.. shut.Select(p => (JsonNode)$"{p.Url} needs sign-in: it led to {p.Landed}, so it wasn't checked. {SignInFix(signedIn)}")]);
         return run;
     }
 
-    static async Task<JsonObject> Page(Chromium browser, string url, int width, string scheme, Judge? judge, Tracer? tracer, Pictures? pictures, bool sweeps = false, string colors = "light", int undecided = 0)
+    static async Task<JsonObject> Page(Chromium browser, string url, int width, string scheme, Judge? judge, Tracer? tracer, Pictures? pictures, bool sweeps = false, string colors = "light", int undecided = 0, bool signedIn = false)
     {
         var forced = scheme == Forced;
         var page = new JsonObject { ["url"] = url, ["width"] = width, ["scheme"] = scheme };
@@ -160,6 +162,18 @@ static partial class Audit
                 if ((string?)page["landed"] is { } landed && Uri.TryCreate(landed, UriKind.Absolute, out var there) && Uri.TryCreate(url, UriKind.Absolute, out var asked)
                     && string.Equals(there.AbsolutePath.TrimEnd('/'), asked.AbsolutePath.TrimEnd('/'), StringComparison.OrdinalIgnoreCase))
                     page.Remove("landed");
+                // A sign-in page in front of it: what was checked is the sign-in page, so nothing of this page is
+                // reported, and the page says it needs sign-in (never "no findings").
+                var password = (bool?)page["password"] == true;
+                page.Remove("password");
+                if ((string?)page["landed"] is { } led && Uri.TryCreate(led, UriKind.Absolute, out var shut) && SignInPage(shut, password))
+                {
+                    page["signInRequired"] = true;
+                    page["error"] = signedIn ? $"This page needs sign-in, and the saved sign-in didn't let it in (it may have expired): it led to {led}." : $"This page needs sign-in: it led to {led}.";
+                    page["violations"] = new JsonArray();
+                    page["incomplete"] = new JsonArray();
+                    return page;
+                }
                 // izzy's own checks, after axe's: each answers with a rule as axe does, or with nothing.
                 // A sweep that fails (the page went elsewhere meanwhile, the browser refused a picture) leaves
                 // axe's findings as they are, and the page says its sweeps didn't finish.
@@ -381,6 +395,7 @@ static partial class Audit
             title: document.title,
             status: navigation && navigation.responseStatus || 0,
             landed: location.href,
+            password: !!document.querySelector("input[type=password]"),
             frames: document.querySelectorAll("iframe").length,
             violations: r.violations.map(v => ({ v, nodes: v.nodes.map(n => ({ n, claims: answer(v.id, n) })) })).map(({ v, nodes }) => ({
               id: v.id, impact: v.impact, help: v.help, helpUrl: v.helpUrl, tags: v.tags.filter(t => /^(wcag|best-practice)/.test(t)),
@@ -480,7 +495,8 @@ static partial class Audit
         text.Append("Each finding has its rule, the WCAG criterion, the element and where it was found. The same results as data are in `results.json`.\n\n");
 
         text.Append("## Summary\n\n");
-        if (rules.Count == 0) text.Append("No findings.\n\n");
+        text.Append(SignInParagraph(run));
+        if (rules.Count == 0) text.Append($"{NoFindings(run)}\n\n");
         else
         {
             text.Append("| Severity | Rule | Elements | What it means |\n|---|---|---|---|\n");
@@ -527,7 +543,7 @@ static partial class Audit
             var failed = address.Where(p => p["error"] is not null).ToList();
             var note = failed.Count == address.Count() ? $"Not checked: {Cell((string)failed[0]["error"]!)}" : failed.Count > 0 ? $"{count} ({failed.Count} of {address.Count()} loads failed)" : $"{count}";
             if (address.FirstOrDefault(p => (int?)p["status"] is >= 400) is { } answered) note += $" (the page answered {(int)answered["status"]!})";
-            if (address.FirstOrDefault(p => p["landed"] is not null) is { } led) note += $" (it led to {Cell((string)led["landed"]!)}, which is what was checked)";
+            if (address.FirstOrDefault(p => p["landed"] is not null && p["signInRequired"] is null) is { } led) note += $" (it led to {Cell((string)led["landed"]!)}, which is what was checked)";
             text.Append($"| {Cell(address.Key)} | {note} |\n");
         }
         return text.ToString();
@@ -537,7 +553,7 @@ static partial class Audit
     {
         var count = page["violations"]!.AsArray().Sum(v => v!["nodes"]!.AsArray().Count);
         var note = (string?)page["error"] is { } error ? $"Not checked: {Cell(error)}" : (int?)page["status"] is >= 400 and var status ? $"{count} (the page answered {status})" : $"{count}";
-        if ((string?)page["landed"] is { } landed) note += $" (it led to {Cell(landed)}, which is what was checked)";
+        if ((string?)page["landed"] is { } landed && page["signInRequired"] is null) note += $" (it led to {Cell(landed)}, which is what was checked)";
         if (page["sweepError"] is not null) note += " (izzy's sweeps didn't finish here)";
         return $"| {Cell((string)page["url"]!)} | {(int)page["width"]!} | {(string)page["scheme"]!} | {note} |\n";
     }
@@ -615,19 +631,20 @@ static partial class Audit
         var urls = pages.Select(p => (string)p["url"]!).Distinct().ToList();
         var text = new StringBuilder();
         text.Append($"Audited {(urls.Count == 1 ? urls[0] : $"{urls.Count} pages")} at {string.Join(" and ", run["widths"]!.AsArray().Select(w => $"{w}px"))}, {string.Join(" and ", run["schemes"]!.AsArray().Select(s => (string)s!))}, with axe-core {(string)run["engine"]!["version"]!}{(run["sweeps"] is null ? "" : " and izzy's sweeps, which add a load in forced colors")}.\n");
-        var failed = pages.Where(p => p["error"] is not null).ToList();
+        foreach (var warning in run["warnings"]?.AsArray() ?? []) text.Append($"{(string)warning!}\n");
+        var failed = pages.Where(p => p["error"] is not null && p["signInRequired"] is null).ToList();
         foreach (var page in failed.Take(5))
             text.Append($"Not checked: {(string)page["url"]!} at {(int)page["width"]!}px, {(string)page["scheme"]!}: {(string)page["error"]!}\n");
         if (failed.Count > 5) text.Append($"…and {failed.Count - 5} more loads that weren't checked: the report lists them.\n");
         foreach (var page in pages.Where(p => (int?)p["status"] is >= 400).DistinctBy(p => (string)p["url"]!))
             text.Append($"{(string)page["url"]!} answered {(int)page["status"]!}: what was checked is its error page.\n");
-        foreach (var page in pages.Where(p => p["landed"] is not null).DistinctBy(p => (string)p["url"]!))
+        foreach (var page in pages.Where(p => p["landed"] is not null && p["signInRequired"] is null).DistinctBy(p => (string)p["url"]!))
             text.Append($"{(string)page["url"]!} led to {(string)page["landed"]!}: that is the page that was checked.\n");
         if (pages.Count(p => p["sweepError"] is not null) is > 0 and var unswept)
             text.Append($"izzy's sweeps didn't finish on {unswept} of {pages.Count} page loads ({(string)pages.First(p => p["sweepError"] is not null)["sweepError"]!}): axe's findings there are complete.\n");
         var rules = Rules(run);
         if (run["verdicts"] is not null) text.Append(JudgedSummary(run));
-        else if (rules.Count == 0) text.Append("No findings.\n");
+        else if (rules.Count == 0) text.Append($"{NoFindings(run)}\n");
         else
         {
             var elements = rules.Sum(r => r.Elements);
@@ -639,6 +656,31 @@ static partial class Audit
             text.Append($"{undecided} element{(undecided == 1 ? "" : "s")} axe could not decide (text over a picture or gradient, mostly): a person should look.\n");
         return text.ToString();
     }
+
+    /// <summary>The addresses that led to a sign-in page, each once, with where it led.</summary>
+    public static List<(string Url, string Landed)> NeedSignIn(JsonObject run) =>
+        [.. run["pages"]!.AsArray().Select(p => p!.AsObject()).Where(p => (bool?)p["signInRequired"] == true)
+            .DistinctBy(p => (string)p["url"]!).Select(p => ((string)p["url"]!, (string?)p["landed"] ?? (string)p["url"]!))];
+
+    /// <summary>
+    /// Whether a page is a sign-in page: it has a password field, or it is ASP.NET Core Identity's (<c>/Account/Login</c>,
+    /// <c>/Identity/Account/Login</c>).
+    /// </summary>
+    public static bool SignInPage(Uri address, bool password) =>
+        password || address.AbsolutePath.TrimEnd('/').EndsWith("/Account/Login", StringComparison.OrdinalIgnoreCase);
+
+    static string SignInFix(bool signedIn) => signedIn
+        ? "Sign in again: izzy audit --sign-in."
+        : "Sign in for the audit with --sign-in (for an izzy kit's sample data, --sign-in sample), then audit it again.";
+
+    // What a run with no findings says: none, unless pages weren't checked.
+    static string NoFindings(JsonObject run) =>
+        Unchecked(run).Count == run["pages"]!.AsArray().Count ? "Nothing was checked, so there are no findings to report."
+        : Unchecked(run).Count > 0 ? "No findings on the pages that were checked." : "No findings.";
+
+    // The pages that need sign-in, as a paragraph of a report.
+    static string SignInParagraph(JsonObject run) =>
+        run["warnings"] is JsonArray { Count: > 0 } warnings ? string.Concat(warnings.Select(w => $"{Plain((string)w!)}\n\n")) : "";
 
     /// <summary>
     /// The pages a run didn't check as asked: one that didn't load, or that answered with an error. A build that

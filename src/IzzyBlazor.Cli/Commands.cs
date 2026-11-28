@@ -49,6 +49,8 @@ static class Commands
         ("add.razor-options", 2, "add razor takes --parameter <Name:type> (once per value), --child-content, --typeparam, --code-behind and --css; describe razor --json lists them."),
         ("describe.lists", 2, "A setting given once per value (add razor's --parameter) is \"type\": \"array\" of strings in describe --json, and an array in a changeset's settings."),
         ("describe.paths", 2, "describe <item> --json marks path settings x-format (folder or file) and x-relative (true: from the app's project; false: anywhere); describe starter|kit gives a new app's Name and Output first."),
+        ("audit.sign-in-required", 2, "A page that led to a sign-in page has signInRequired: true beside landed, is not checked (its error says so) and has a line in the run's warnings; the reports say it needs sign-in, never no findings."),
+        ("audit.sign-in", 2, "audit --sign-in opens a browser window to sign in in, --sign-in sample signs in as an izzy kit's sample user, and later audits of the host reuse it (.izzy/sign-in.json) until --sign-out; results have signIn { as, at, kept } when signed in."),
         ("upgrade.plan", 2, "izzy upgrade --plan --json: the app's IzzyBlazor packages and izzy, what the release needs (framework, packages) and whether the app has it, needsYou (global.json, Dockerfiles, CI, a trial restore), unchecked, and the uses of what it renamed."),
     ];
 
@@ -84,7 +86,7 @@ static class Commands
         new("check", "izzy check [--to <version>] [--project <path>] [--json]", "free", null, null),
         new("upgrade", "izzy upgrade [--apply] [--from <version>] [--to <version>] [--project <path>] [--diff] [--json]", "pro", null, null),
         new("upgrade --plan", "izzy upgrade --plan [--to <version>] [--no-restore] [--project <path>] [--json]", "pro", null, null),
-        new("audit", "izzy audit <url> [--sizes 1440,375] [--schemes light,dark] [--cookie <name=value>] [--out <folder>] [--format md,json,tasks,html,sarif] [--fail-on any|real|new] [--baseline <results.json>] [--browser <path>] [--json]", "free", "One page, with everything, free; the verdicts come with a free account (signed out, the checks still run). Several pages in a run are Pro.", null),
+        new("audit", "izzy audit <url> [--sizes 1440,375] [--schemes light,dark] [--sign-in [sample]] [--sign-out] [--cookie <name=value>] [--out <folder>] [--format md,json,tasks,html,sarif] [--fail-on any|real|new] [--baseline <results.json>] [--browser <path>] [--json]", "free", "One page, with everything, free; the verdicts come with a free account (signed out, the checks still run). Several pages in a run are Pro.", null),
         new("audit --site", "izzy audit --site <url> [--max-pages 500], or izzy audit --urls <file>", "pro", null, null),
         new("audit --run", "izzy audit [<path> ...] --run [--site] [--project <path>]", "free", "Free for one page; --site or several pages is Pro.", null),
         new("audit --recheck", "izzy audit --recheck <finding id> [--run] [--project <path>]", "free", null, null),
@@ -165,8 +167,11 @@ static class Commands
         the reports beyond the first two need the account. With IzzyBlazor
         Pro, --site audits every page of a site: those its sitemap.xml lists, else those its links lead to;
         izzy audit --run --site is the whole app. --urls <file> audits a list, one address a line, and
-        several addresses can be given at once. --cookie sends a cookie with every request, for pages
-        behind a sign-in. Closed dialogs, keyboard order and screen reader output are not checked: a report
+        several addresses can be given at once. A page behind a sign-in is reported as needing it, not
+        checked: --sign-in opens a browser window to sign in in, however the app has you do it, and the
+        audits after use that sign-in (kept in .izzy/sign-in.json, never committed) until --sign-out;
+        --sign-in sample signs in as the sample user of an izzy kit's sample data (Izzy CRM's Jamie Davis).
+        --cookie sends a cookie with every request. Closed dialogs, keyboard order and screen reader output are not checked: a report
         with no findings is not a statement of conformance.
         izzy agent writes what a coding agent reads in your project: the IzzyBlazor skill, and the docs server
         and izzy mcp in the MCP settings of Claude Code, Copilot, Cursor and Visual Studio. izzy mcp is the

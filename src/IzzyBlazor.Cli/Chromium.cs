@@ -9,7 +9,7 @@ using IzzyBlazor.Generation;
 namespace IzzyBlazor.Cli;
 
 /// <summary>
-/// A headless Chrome, Edge or Chromium that is already on the machine, driven over its debugging protocol:
+/// A headless Chrome, Edge or Chromium that is already on the machine (or a window of one, for a person to sign in), driven over its debugging protocol:
 /// izzy starts it with a profile of its own, talks to its one page over a WebSocket and ends it. Nothing is
 /// downloaded, and the person's own browser profile is never opened.
 /// </summary>
@@ -60,11 +60,14 @@ sealed class Chromium : IAsyncDisposable
     }
 
     /// <summary>Starts the browser at <paramref name="path"/> and connects to its page.</summary>
-    public static async Task<Chromium> StartAsync(string path)
+    /// <param name="visible">A window the person uses (to sign in), in place of a headless browser.</param>
+    public static async Task<Chromium> StartAsync(string path, bool visible = false)
     {
         var profile = Directory.CreateTempSubdirectory("izzy-browser-").FullName;
         var start = new ProcessStartInfo(path) { RedirectStandardError = true, RedirectStandardOutput = true, UseShellExecute = false };
-        string[] arguments = ["--headless=new", "--remote-debugging-port=0", $"--user-data-dir={profile}", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-gpu",
+        string[] arguments = visible
+            ? ["--remote-debugging-port=0", $"--user-data-dir={profile}", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--window-size=1100,900"]
+            : ["--headless=new", "--remote-debugging-port=0", $"--user-data-dir={profile}", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-gpu",
             // A frame from another site stays in the page's process, so the audit's script reaches it too.
             "--disable-site-isolation-trials", "--disable-features=IsolateOrigins,site-per-process"];
         foreach (var argument in arguments) start.ArgumentList.Add(argument);

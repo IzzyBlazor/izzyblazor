@@ -201,6 +201,56 @@ public sealed class AuditTests : IDisposable
     }
 
     [BrowserFact]
+    public void A_page_behind_a_sign_in_says_so_and_is_audited_once_signed_in_as_the_sample_user()
+    {
+        // An app made from Izzy CRM, whose pages send a visitor without the cookie to Identity's sign-in page.
+        File.WriteAllText(Path.Combine(_work, "App.csproj"), "<Project Sdk=\"Microsoft.NET.Sdk.Web\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>");
+        Directory.CreateDirectory(Path.Combine(_work, ".izzy"));
+        File.WriteAllText(Path.Combine(_work, ".izzy", "items.json"), """{ "items": [ { "id": "crm", "version": "0.1.0-alpha.30", "settings": {} } ] }""");
+        File.WriteAllText(Path.Combine(_work, "appsettings.Development.json"), """{ "Seed": { "SampleData": true, "Domain": "northstar.example", "Password": "Sample-Pass-1" } }""");
+        using var site = new Site((request, response) =>
+        {
+            if (request.Url!.AbsolutePath == "/Account/Login")
+            {
+                if (request.HttpMethod == "POST" && new StreamReader(request.InputStream).ReadToEnd() is var form
+                    && form.Contains("jamie%40northstar.example", StringComparison.Ordinal) && form.Contains("Sample-Pass-1", StringComparison.Ordinal))
+                {
+                    response.AppendHeader("Set-Cookie", "auth=jamie; Path=/; HttpOnly");
+                    response.Redirect(Uri.UnescapeDataString(request.QueryString["ReturnUrl"] ?? "/"));
+                    return null;
+                }
+                return "<!doctype html><html lang=\"en\"><head><title>Log in</title></head><body><main><h1>Log in</h1><form method=\"post\"><label>Email <input type=\"email\" name=\"Input.Email\"></label><label>Password <input type=\"password\" name=\"Input.Password\"></label><button>Log in</button></form></main></body></html>";
+            }
+            if (request.Cookies["auth"]?.Value != "jamie")
+            {
+                response.Redirect($"/Account/Login?ReturnUrl={Uri.EscapeDataString(request.Url.PathAndQuery)}");
+                return null;
+            }
+            return "<!doctype html><html lang=\"en\"><head><title>Orders</title></head><body><main><h1>Orders</h1></main></body></html>";
+        });
+        var orders = site.Url + "orders";
+        JsonNode Audit(params string[] more)
+        {
+            var (output, error) = (new StringWriter(), new StringWriter());
+            var exit = new Cli.Cli(Path.Combine(ProjectBuild.RepoRoot, "catalog"), _work, output, error, access: ItemTier.Free)
+                .Run(["audit", orders, "--sizes", "1440", "--schemes", "light", "--json", .. more]);
+            Assert.True(exit == 0, error.ToString());
+            return JsonNode.Parse(output.ToString())!;
+        }
+
+        // Signed out: the page needs sign-in, and nothing of the sign-in page is reported as the page's.
+        var shut = Audit()["pages"]![0]!;
+        Assert.True((bool?)shut["signInRequired"]);
+        Assert.Contains("needs sign-in", (string)shut["error"]!);
+
+        // As the sample user: the page itself, and the sign-in is kept for the run after.
+        var signedIn = Audit("--sign-in", "sample");
+        Assert.Equal("jamie@northstar.example", (string?)signedIn["signIn"]!["as"]);
+        Assert.Equal("Orders", (string?)signedIn["pages"]![0]!["title"]);
+        Assert.Equal("Orders", (string?)Audit()["pages"]![0]!["title"]);
+    }
+
+    [BrowserFact]
     public void The_sweeps_find_what_axe_does_not_and_pass_what_is_right()
     {
         var pro = Path.Combine(_work, "pro");
@@ -274,7 +324,10 @@ public sealed class AuditTests : IDisposable
 
         public string Url { get; }
 
-        public Site(Func<string> html)
+        public Site(Func<string> html) : this((_, _) => html()) { }
+
+        /// <summary>A site that answers each request with a page, or with null for what the response was given (a redirect).</summary>
+        public Site(Func<HttpListenerRequest, HttpListenerResponse, string?> answer)
         {
             int port;
             using (var probe = new TcpListener(IPAddress.Loopback, 0))
@@ -293,7 +346,7 @@ public sealed class AuditTests : IDisposable
                     try { context = await _server.GetContextAsync(); }
                     catch (Exception e) when (e is HttpListenerException or ObjectDisposedException) { return; }
                     context.Response.ContentType = "text/html; charset=utf-8";
-                    await context.Response.OutputStream.WriteAsync(Encoding.UTF8.GetBytes(html()));
+                    if (answer(context.Request, context.Response) is { } page) await context.Response.OutputStream.WriteAsync(Encoding.UTF8.GetBytes(page));
                     context.Response.Close();
                 }
             });

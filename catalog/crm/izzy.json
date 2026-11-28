@@ -11,6 +11,8 @@
   "summary": "A whole CRM, every page static: contacts, companies, a deal pipeline, activities and reports, with a team, roles, an audit log and sample data.",
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "none", "Auto": "none" },
   "modesNote": "Izzy CRM's pages read the database on the server, so they can't run in the browser as generated.",
+  // The admin Data/SampleData.cs makes, for izzy audit --sign-in sample: the domain and password are the app's Seed settings.
+  "sampleUser": { "name": "Jamie Davis", "email": "jamie@{Seed:Domain}", "password": "{Seed:Password}" },
   "base": {
     "item": "blazor",
     "fixed": {

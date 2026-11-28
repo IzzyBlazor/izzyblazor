@@ -221,7 +221,8 @@ static partial class Audit
         text.Append($"<p class=\"made\">{H(day)}. Checked with axe-core {H((string)run["engine"]!["version"]!)}{H(Swept(run))} in {H((string?)run["browser"] ?? "a browser")}, at {H(Listed(run["widths"]!.AsArray().Select(w => $"{w}px")))}, in {H(Listed(run["schemes"]!.AsArray().Select(s => (string)s!)))}.</p>\n</header>\n<main>\n");
 
         text.Append("<section aria-labelledby=\"summary\">\n<h2 id=\"summary\">Summary</h2>\n");
-        if (groups.Count == 0) text.Append("<p>No findings.</p>\n");
+        foreach (var warning in run["warnings"]?.AsArray() ?? []) text.Append($"<p><strong>{H((string)warning!)}</strong></p>\n");
+        if (groups.Count == 0) text.Append($"<p>{H(NoFindings(run))}</p>\n");
         else
         {
             text.Append("<ul class=\"tiles\">\n");
@@ -269,7 +270,7 @@ static partial class Audit
             {
                 var count = page["violations"]!.AsArray().Sum(v => v!["nodes"]!.AsArray().Count);
                 var note = (string?)page["error"] is { } error ? $"Not checked: {error}" : (int?)page["status"] is >= 400 and var status ? $"{count} (the page answered {status})" : $"{count}";
-                if ((string?)page["landed"] is { } landed) note += $" (it led to {landed}, which is what was checked)";
+                if ((string?)page["landed"] is { } landed && page["signInRequired"] is null) note += $" (it led to {landed}, which is what was checked)";
                 text.Append($"<tr><td>{PageLink((string)page["url"]!)}</td><td>{(int)page["width"]!}px</td><td>{H((string)page["scheme"]!)}</td><td>{H(Spaces().Replace(note, " "))}</td></tr>\n");
             }
         }
@@ -282,7 +283,7 @@ static partial class Audit
                 var failed = address.Where(p => p["error"] is not null).ToList();
                 var note = failed.Count == address.Count() ? $"Not checked: {(string)failed[0]["error"]!}" : failed.Count > 0 ? $"{count} ({failed.Count} of {address.Count()} loads failed)" : $"{count}";
                 if (address.FirstOrDefault(p => (int?)p["status"] is >= 400) is { } answered) note += $" (the page answered {(int)answered["status"]!})";
-                if (address.FirstOrDefault(p => p["landed"] is not null) is { } led) note += $" (it led to {(string)led["landed"]!}, which is what was checked)";
+                if (address.FirstOrDefault(p => p["landed"] is not null && p["signInRequired"] is null) is { } led) note += $" (it led to {(string)led["landed"]!}, which is what was checked)";
                 text.Append($"<tr><td>{PageLink(address.Key)}</td><td>{H(note)}</td></tr>\n");
             }
         }

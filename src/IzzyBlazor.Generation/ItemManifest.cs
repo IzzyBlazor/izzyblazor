@@ -48,6 +48,12 @@ public sealed class ItemManifest
     /// </summary>
     public IReadOnlyList<ItemScreen> Screens { get; init; } = [];
 
+    /// <summary>
+    /// The account a starter's or kit's sample data signs in as (<c>"sampleUser"</c>), which <c>izzy audit --sign-in sample</c>
+    /// uses. Null when it makes none.
+    /// </summary>
+    public SampleUser? SampleUser { get; init; }
+
     /// <summary>The settings, as a JSON Schema object; the IDE forms and the MCP tools take it as is.</summary>
     public JsonObject Schema { get; init; } = new() { ["type"] = "object", ["properties"] = new JsonObject() };
 
@@ -128,6 +134,8 @@ public sealed class ItemManifest
             Modes = (root["modes"] as JsonObject)?.ToDictionary(p => p.Key, p => (string)p.Value!) ?? new Dictionary<string, string>(),
             ModesNote = (string?)root["modesNote"],
             Screens = (root["screens"] as JsonArray)?.Select(s => new ItemScreen((string)s!["file"]!, (string)s["caption"]!, (string)s["alt"]!, (bool?)s["phone"] ?? false)).ToList() ?? [],
+            SampleUser = root["sampleUser"] is JsonObject user
+                ? new SampleUser(Required(user, "name"), Required(user, "email"), Required(user, "password"), (string?)user["signIn"] ?? "/Account/Login") : null,
             Schema = schema,
             Parameters = ItemParameter.FromSchema(schema),
             Computed = (root["computed"] as JsonObject)?.ToDictionary(p => p.Key, p => (string)p.Value!) ?? new Dictionary<string, string>(),
@@ -369,3 +377,13 @@ public sealed record VariationOption(string Label, string Value)
 
 /// <summary>A screenshot of a starter, a kit or what an item makes: its file name without the extension, a short caption, what it shows, and whether it was taken at a phone's width.</summary>
 public sealed record ItemScreen(string File, string Caption, string Alt, bool Phone = false);
+
+/// <summary>
+/// The account an app's sample data makes, to sign in as. <paramref name="Email"/> and <paramref name="Password"/> may
+/// name the app's settings in braces (<c>jamie@{Seed:Domain}</c>), read from appsettings.Development.json, then appsettings.json.
+/// </summary>
+/// <param name="Name">Who it is, as the app shows them, such as Jamie Davis.</param>
+/// <param name="Email">The email address it signs in with.</param>
+/// <param name="Password">Its password.</param>
+/// <param name="SignIn">The app's sign-in page, ASP.NET Core Identity's by default.</param>
+public sealed record SampleUser(string Name, string Email, string Password, string SignIn);

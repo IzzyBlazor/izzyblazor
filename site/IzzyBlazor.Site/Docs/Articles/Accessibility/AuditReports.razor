@@ -28,6 +28,7 @@
         <List Gap="2">
             <ListItem>What was checked: the pages, the widths, the color schemes, the browser and the version of axe-core.</ListItem>
             <ListItem>Each finding: its rule, the WCAG criterion, the element, its selector and where it was found. <Code>report.md</Code> and <Code>results.json</Code> have its id. With an account, also its verdict, its component and its place in your code.</ListItem>
+            <ListItem>The pages that need sign-in: each sent the browser to a sign-in page, so it wasn't checked. In <Code>results.json</Code> such a page has <Code>signInRequired</Code> and <Code>landed</Code>, the address it led to, and the run has a line for it in <Code>warnings</Code>. A run that signed in has <Code>signIn</Code>. See <Anchor Href="docs/accessibility/audit">Pages behind a sign-in</Anchor>.</ListItem>
             <ListItem>What axe couldn't measure, counted apart from the findings.</ListItem>
             <ListItem>What the run did not check. The list is in both, so a short report isn't read as a pass.</ListItem>
         </List>

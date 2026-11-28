@@ -183,13 +183,21 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
     // izzy audit https://localhost:5001/orders: the page in a browser on this machine, checked with axe-core.
     int AuditPages(Args args)
     {
-        const string usage = "izzy audit <url> [--site] [--urls <file>] [--max-pages 500] [--cookie <name=value>] [--sizes 1440,375] [--schemes light,dark] [--out <folder>] [--format md,json,tasks,html,sarif] [--fail-on any|real|new] [--baseline <results.json>] [--browser <path>] [--json], or izzy audit [<path> ...] --run [--site] [--project <path>], or izzy audit --recheck <finding id> [--run]";
+        const string usage = "izzy audit <url> [--site] [--urls <file>] [--max-pages 500] [--sign-in [sample]] [--sign-out] [--cookie <name=value>] [--sizes 1440,375] [--schemes light,dark] [--out <folder>] [--format md,json,tasks,html,sarif] [--fail-on any|real|new] [--baseline <results.json>] [--browser <path>] [--json], or izzy audit [<path> ...] --run [--site] [--project <path>], or izzy audit --recheck <finding id> [--run]";
         var run = args.Switch("run");
         // --site with an address, or alone after one (or with --run, for the app's root).
         var site = args.Has("site");
         var siteStart = site ? args.Options.First(o => o.Name == "site").Value : null;
         args.Options.RemoveAll(o => o.Name == "site");
         var listFile = args.Take("urls");
+        // --sign-in alone opens a window to sign in; --sign-in sample signs in as an izzy kit's sample user; an
+        // address after it is the page, as after --site.
+        var signIn = args.Has("sign-in");
+        var signInWord = signIn ? args.Options.First(o => o.Name == "sign-in").Value : null;
+        args.Options.RemoveAll(o => o.Name == "sign-in");
+        var sample = string.Equals(signInWord, "sample", StringComparison.OrdinalIgnoreCase);
+        var signOut = args.Switch("sign-out");
+        if (signIn && signOut) throw new UsageException("--sign-in and --sign-out can't go together: --sign-out deletes the kept sign-in, --sign-in makes a new one in its place.");
         var maxPages = args.Take("max-pages") is { } most ? int.TryParse(most, out var limit) && limit >= 1 ? limit : throw new UsageException($"--max-pages takes a number of pages: \"{most}\" isn't one.") : 500;
         var cookies = new List<KeyValuePair<string, string>>();
         while (args.Take("cookie") is { } cookie)
@@ -227,6 +235,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         var home = csproj is null ? workingDirectory : Path.GetDirectoryName(csproj)!;
 
         var pages = args.Words.Skip(1).ToList();
+        if (signInWord is not null && !sample) pages.Insert(0, signInWord);
         // --recheck: the page a past run found the finding on, at that run's widths and schemes.
         JsonObject? past = null;
         if (recheck is not null)
@@ -263,6 +272,13 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
                 return 3;
             }
         }
+        // --sign-out alone deletes the kept sign-in and audits nothing.
+        if (signOut && !run && !site && pages.Count == 0)
+        {
+            output.WriteLine(Audit.SignOut(home) ? "Signed out: the audits' kept sign-in (.izzy/sign-in.json) is deleted." : "No sign-in is kept here for audits.");
+            return 0;
+        }
+        if (sample && csproj is null) throw new UsageException("--sign-in sample reads the sample user from the app's own files: run it in the app's folder, or name the app with --project <path>.");
         if (!run && !site && pages.Count == 0) throw new UsageException($"Say which page: izzy audit https://localhost:5001/, or izzy audit --run to start this project's app. Usage: {usage}");
         if (run && !site && pages.Count == 0) pages.Add("/");
         if (pages.Count > 1 && !HasPro)
@@ -317,6 +333,34 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
                 : throw new UsageException(run ? $"\"{page}\" isn't a path in the app (/orders) or an address." : $"\"{page}\" isn't an address: izzy audit https://localhost:5001/orders.");
         }
         var urls = pages.Select(Resolve).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        // A sign-in made now, or the one kept for this site's host: its cookies go with every request of the run.
+        var first = new Uri(site ? Resolve(siteStart!) : urls[0]);
+        if (signOut && Audit.SignOut(home)) Progress("Signed out: the kept sign-in is deleted, so this run is signed out.");
+        Audit.SignedIn? session = null;
+        if (signIn)
+        {
+            string? who = null;
+            List<JsonObject> jar;
+            if (sample)
+            {
+                var user = Audit.SampleUser(home, id => Catalog.Items.TryGetValue(id, out var made) ? made.Manifest : null)
+                    ?? throw new UsageException("This app wasn't made from an izzy kit with sample data (its .izzy/items.json names none), so there's no sample user to sign in as. Sign in yourself with --sign-in.");
+                Progress($"Signing in as {user.Name} ({user.Email})");
+                jar = Audit.SignInAs(browser, first, new Uri(first, user.SignIn), user.Email, user.Password).GetAwaiter().GetResult();
+                who = user.Email;
+            }
+            else jar = Audit.SignInByHand(browser, first, Progress).GetAwaiter().GetResult();
+            session = new Audit.SignedIn(first.Host, DateTimeOffset.Now.ToString("yyyy-MM-ddTHH:mm:sszzz", System.Globalization.CultureInfo.InvariantCulture), who, jar);
+            Audit.SaveSignIn(home, session);
+            Progress("Signed in. The audits after this one use the same sign-in (kept in .izzy/sign-in.json) until the app stops taking it; --sign-out deletes it.");
+        }
+        else if (!signOut && Audit.SavedSignIn(home, first) is { } kept)
+        {
+            session = kept;
+            Progress($"Signed in{(kept.As is { } who ? $" as {who}" : "")} with the sign-in kept on {(kept.At.Length >= 10 ? kept.At[..10] : "an earlier run")}.");
+        }
+        // A cookie given with --cookie wins over the kept one of its name.
+        if (session is not null) cookies.AddRange(session.Pairs.Where(p => !cookies.Any(c => c.Key == p.Key)));
         if (site)
         {
             var start = Resolve(siteStart!);
@@ -336,7 +380,8 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         var pictures = formats.Contains("html") && (!json || outFolder is not null) ? new Audit.Pictures() : null;
         var results = Audit.Run(browser, urls, widths, schemes, Generator.IzzyBlazorVersion, Progress, judge, cookies, browsers, tracer, pictures, sweeps: true,
             // One page names the elements axe couldn't decide, up to 20 of a rule; a site's run would carry tens of thousands.
-            undecided: urls.Count == 1 ? 20 : 0).GetAwaiter().GetResult();
+            undecided: urls.Count == 1 ? 20 : 0, signedIn: session is not null).GetAwaiter().GetResult();
+        if (session is not null) results["signIn"] = new JsonObject { ["as"] = session.As, ["at"] = session.At, ["kept"] = ".izzy/sign-in.json" };
         if (baseline is not null) Audit.Compare(results, baseline, baselineFile!.Replace('\\', '/'));
         if (past is not null) results["recheck"] = Audit.Recheck(results, past, recheck!);
         var failing = failOn switch
@@ -347,7 +392,8 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
             _ => 0,
         };
         var exit = failing > 0 ? 5 : 0;
-        if (results["pages"]!.AsArray().All(p => p!["error"] is not null))
+        // A page behind a sign-in loaded, and its reports say so: that isn't a page that couldn't be opened.
+        if (results["pages"]!.AsArray().All(p => p!["error"] is not null && p["signInRequired"] is null))
         {
             error.WriteLine($"{urls[0]} couldn't be opened: {(string)results["pages"]![0]!["error"]!}");
             return 1;

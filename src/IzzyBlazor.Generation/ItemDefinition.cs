@@ -80,6 +80,7 @@ public sealed class ItemDefinition
             Modes = k.Modes.Count > 0 ? k.Modes : b.Modes,
             ModesNote = k.Modes.Count > 0 ? k.ModesNote : b.ModesNote,
             Screens = k.Screens,
+            SampleUser = k.SampleUser ?? b.SampleUser,
             Schema = schema,
             Parameters = ItemParameter.FromSchema(schema),
             Computed = computed,
