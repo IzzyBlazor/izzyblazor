@@ -51,6 +51,8 @@
       the arrow keys between items, and each item a `treeitem` that says whether it's open and
       whether it's checked (`aria-checked`, "mixed" for a part-checked parent) or selected. With
       JavaScript off it's a list of checkboxes or radio buttons in branches.
+    - VoiceOver on Safari doesn't read `aria-checked` on a tree's items, so with checkboxes it
+      doesn't say whether an item is checked. It does read a single choice's "selected".
     - Searching announces how many items match ("4 matches", `IzzyText.MatchCount`), or
       "No matches", politely.
 
