@@ -165,6 +165,7 @@ function registerEvents(blazor: BlazorLike): void {
 export function afterWebStarted(blazor: BlazorLike): void {
   registerEvents(blazor);
   installKeepPlace();
+  focusMarked();
   blazor.addEventListener?.("enhancedload", () => {
     settlePosted();
     keepPlaceArrived();

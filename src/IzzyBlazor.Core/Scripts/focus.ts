@@ -2,6 +2,8 @@
  * Elements the server marks with data-ib-autofocus (FormErrors after a failed post) also carry the
  * native autofocus attribute, which covers full page loads, with or without script. An enhanced
  * form post patches the page in place instead, so autofocus doesn't fire: this moves focus there.
+ * It also runs once as the page starts, for a full page load: autofocus has focused it, but VoiceOver
+ * on Safari hasn't read it (below).
  */
 export function focusMarked(): void {
   // A static list that grew as it was scrolled (data-view.ts): the reader is scrolling, not
@@ -19,8 +21,26 @@ export function focusMarked(): void {
   const target = [...document.querySelectorAll<HTMLElement>("[data-ib-autofocus]")].find((el) =>
     el.checkVisibility ? el.checkVisibility() : el.offsetParent !== null
   );
-  if (!target || target.contains(document.activeElement)) return;
-  target.focus();
+  if (!target) return;
+  if (!target.contains(document.activeElement)) target.focus();
+  else if (document.activeElement !== target) return;
+  // VoiceOver on Safari doesn't follow focus to an element the patch has only just added: it said
+  // nothing and stayed on the submit button. Focused again a frame and a task later, it's read.
+  // Safari also kept the description it found while the patch was still adding the messages
+  // (none): set again, it reads them. Not if the person has moved on by then.
+  requestAnimationFrame(() =>
+    setTimeout(() => {
+      if (document.activeElement !== target) return;
+      for (const name of ["aria-labelledby", "aria-describedby"]) {
+        const ids = target.getAttribute(name);
+        if (ids === null) continue;
+        target.removeAttribute(name);
+        target.setAttribute(name, ids);
+      }
+      target.blur();
+      target.focus();
+    })
+  );
 }
 
 /**
