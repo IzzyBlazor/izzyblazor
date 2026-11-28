@@ -1,0 +1,50 @@
+name: izzy or a template doesn't work
+description: A bug in the izzy CLI, a starter, block or kit it makes, or izzy mcp.
+labels: [bug, izzy]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For the VS Code extension itself (a view, a command or a form), use **IzzyBlazor: Report a Bug** in VS Code. Never paste your key or anything from `izzy account`. For anything private, write to support@izzyblazor.com.
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      description: The izzy command you ran, or the item you added.
+      placeholder: izzy add crud --model Customer
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you expected, and what izzy printed or wrote instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: izzy version
+      description: What `izzy --version` prints.
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: dropdown
+    id: from
+    attributes:
+      label: Where you ran it
+      options:
+        - A terminal
+        - A coding agent (izzy mcp)
+        - VS Code
+        - Rider
+        - Visual Studio

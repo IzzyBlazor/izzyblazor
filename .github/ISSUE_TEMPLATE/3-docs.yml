@@ -1,0 +1,18 @@
+name: The docs site is wrong
+description: A mistake or a gap on izzyblazor.com, in an article, an example or the API pages.
+labels: [documentation, docs-site]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      placeholder: https://izzyblazor.com/components/select
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What's wrong
+      description: What the page says or does, and what it should.
+    validations:
+      required: true

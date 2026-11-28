@@ -1,0 +1,54 @@
+name: A component doesn't work
+description: A bug in a component, a theme or the library's CSS.
+labels: [bug, components]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a problem with izzy, a template or the docs site, go back and pick that form. For the VS Code extension, use **IzzyBlazor: Report a Bug** in VS Code.
+  - type: input
+    id: component
+    attributes:
+      label: Component
+      description: As written in Razor.
+      placeholder: Select
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you expected, and what happened instead, with any error message.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Markup that shows it
+      description: The smallest .razor markup and code that shows the problem, with sample names.
+      render: razor
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Render mode
+      options:
+        - Static
+        - Interactive Server
+        - Interactive WebAssembly
+        - Interactive Auto
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: IzzyBlazor version
+      placeholder: 0.1.0-alpha.30
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      description: When it matters, with any assistive technology in use.
+      placeholder: Safari 19 with VoiceOver

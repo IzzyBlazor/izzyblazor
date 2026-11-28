@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question
+    url: https://github.com/IzzyBlazor/izzyblazor/discussions/categories/question-answer
+    about: How to do something with IzzyBlazor. Anyone can ask.
+  - name: Suggest an idea
+    url: https://github.com/IzzyBlazor/izzyblazor/discussions/categories/ideas
+    about: A component, an option or a tool you'd like.
+  - name: Private help with Pro
+    url: mailto:support@izzyblazor.com
+    about: Your key, sign-in, or a Pro generator, audit or upgrade that doesn't work.
