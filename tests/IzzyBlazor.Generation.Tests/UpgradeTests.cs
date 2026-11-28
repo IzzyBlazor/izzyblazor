@@ -90,5 +90,67 @@ public sealed class UpgradeTests : IDisposable
         Assert.Contains("1 to change by hand", upgrade.Out);
     }
 
+    // A .NET 9 app in a solution folder, before it moves: the plan names its package and its izzy, the framework the
+    // release needs, what pins .NET 9 outside the project (global.json, the Dockerfile, CI, EF Core), and the uses
+    // of what the releases in between renamed. It writes nothing.
+    [Fact]
+    public void Upgrade_plan_lists_what_a_move_needs_before_it_moves()
+    {
+        Directory.CreateDirectory(Path.Combine(_app, "Acme"));
+        Directory.CreateDirectory(Path.Combine(_app, ".config"));
+        Directory.CreateDirectory(Path.Combine(_app, ".github", "workflows"));
+        File.WriteAllText(Path.Combine(_app, "Acme.slnx"), "<Solution>\n  <Project Path=\"Acme/Acme.csproj\" />\n</Solution>\n");
+        var csproj = Path.Combine(_app, "Acme", "Acme.csproj");
+        File.WriteAllText(csproj, """
+            <Project Sdk="Microsoft.NET.Sdk.Web">
+              <PropertyGroup>
+                <TargetFramework>net9.0</TargetFramework>
+              </PropertyGroup>
+              <ItemGroup>
+                <PackageReference Include="IzzyBlazor" Version="0.1.0-alpha.15" />
+                <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.0" />
+              </ItemGroup>
+            </Project>
+            """);
+        File.WriteAllText(Path.Combine(_app, ".config", "dotnet-tools.json"), ToolManifest.New("0.1.0-alpha.15"));
+        File.WriteAllText(Path.Combine(_app, "global.json"), "{\n  \"sdk\": {\n    \"version\": \"9.0.100\"\n  }\n}\n");
+        File.WriteAllText(Path.Combine(_app, "Acme", "Dockerfile"), "FROM mcr.microsoft.com/dotnet/aspnet:9.0\n");
+        File.WriteAllText(Path.Combine(_app, ".github", "workflows", "ci.yml"), "jobs:\n  build:\n    steps:\n      - uses: actions/setup-dotnet@v4\n        with:\n          dotnet-version: 9.0.x\n");
+        File.WriteAllText(Path.Combine(_app, "Acme", "Home.razor"), "<Icon Role=\"IconRole.Close\" />\n");
+        var before = File.ReadAllText(csproj);
+
+        Assert.Equal(3, Izzy(ItemTier.Free, "upgrade", "--plan", "--to", "0.1.0-alpha.22", "--no-restore").Exit);
+        var plan = Izzy(ItemTier.Pro, "upgrade", "--plan", "--to", "0.1.0-alpha.22", "--no-restore", "--json");
+        Assert.Equal(0, plan.Exit);
+        var json = JsonNode.Parse(plan.Out)!;
+        Assert.Equal("0.1.0-alpha.15", (string?)json["from"]);
+        var packages = json["packages"]!.AsArray().Select(p => ((string)p!["id"]!, (string)p["path"]!, (string?)p["to"])).ToList();
+        Assert.Contains(("IzzyBlazor", "Acme/Acme.csproj", "0.1.0-alpha.22"), packages);
+        Assert.Contains(("IzzyBlazor.Cli", ".config/dotnet-tools.json", "0.1.0-alpha.22"), packages);
+        var framework = json["requires"]!.AsArray().Single(r => (string)r!["kind"]! == "framework")!;
+        Assert.Equal("net10.0", (string?)framework["name"]);
+        Assert.False((bool)framework["met"]!);
+        Assert.Equal("net9.0", (string?)framework["have"]![0]!["value"]);
+        var needsYou = json["needsYou"]!.AsArray().Select(n => ((string)n!["kind"]!, (string?)n["path"])).ToList();
+        Assert.Equal([("global.json", "global.json"), ("docker", "Acme/Dockerfile"), ("ci", ".github/workflows/ci.yml"), ("package", "Acme/Acme.csproj")], needsYou);
+        Assert.Equal(["hosting", "restore"], json["unchecked"]!.AsArray().Select(u => (string)u!["kind"]!));
+        Assert.Contains(json["uses"]!.AsArray(), u => (string)u!["name"]! == "Icon" && (string?)u["to"] == "Purpose");
+        Assert.Equal(before, File.ReadAllText(csproj));
+    }
+
+    // The record of what each release needs: its newest entry is what the library is built with.
+    [Fact]
+    public void Requirements_record_matches_the_library()
+    {
+        string Read(string path) => File.ReadAllText(Path.Combine(ProjectBuild.RepoRoot, path));
+        var props = Read("Directory.Build.props");
+        var version = System.Text.RegularExpressions.Regex.Match(props, "<Version>([^<]+)</Version>").Groups[1].Value;
+        var needs = Requirement.For(Read("site/IzzyBlazor.Site/Api/requirements.json"), version)!;
+        Assert.Equal(System.Text.RegularExpressions.Regex.Match(props, "<TargetFramework>([^<]+)</TargetFramework>").Groups[1].Value, needs.Framework);
+        var core = System.Text.RegularExpressions.Regex.Matches(Read("src/IzzyBlazor.Core/IzzyBlazor.Core.csproj"), """<PackageReference Include="([^"]+)" Version="([^"]+)" />""")
+            .Select(m => (m.Groups[1].Value, m.Groups[2].Value));
+        Assert.Equal(core.Order(), needs.Packages.Select(p => (p.Id, p.Version)).Order());
+    }
+
     public void Dispose() => Directory.Delete(_app, recursive: true);
 }

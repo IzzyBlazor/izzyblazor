@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "about": "What each IzzyBlazor release needs of an app, for izzy upgrade --plan. A release lists its requirements when they change; one not listed needs what the release before it did. The newest entry must match Directory.Build.props and IzzyBlazor.Core.csproj (UpgradeTests checks).",
+  "releases": [
+    {
+      "version": "0.1.0-alpha.1",
+      "framework": "net10.0",
+      "reason": "IzzyBlazor's packages are built for .NET 10 (net10.0) only.",
+      "packages": [
+        {"id": "Microsoft.AspNetCore.Components.Web", "version": "10.0.0", "reason": "IzzyBlazor.Core is built against Blazor 10.0.0, so an app can't reference an older one."}
+      ]
+    }
+  ]
+}

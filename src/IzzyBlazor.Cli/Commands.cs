@@ -49,6 +49,7 @@ static class Commands
         ("add.razor-options", 2, "add razor takes --parameter <Name:type> (once per value), --child-content, --typeparam, --code-behind and --css; describe razor --json lists them."),
         ("describe.lists", 2, "A setting given once per value (add razor's --parameter) is \"type\": \"array\" of strings in describe --json, and an array in a changeset's settings."),
         ("describe.paths", 2, "describe <item> --json marks path settings x-format (folder or file) and x-relative (true: from the app's project; false: anywhere); describe starter|kit gives a new app's Name and Output first."),
+        ("upgrade.plan", 2, "izzy upgrade --plan --json: the app's IzzyBlazor packages and izzy, what the release needs (framework, packages) and whether the app has it, needsYou (global.json, Dockerfiles, CI, a trial restore), unchecked, and the uses of what it renamed."),
     ];
 
     /// <summary>The options every command that answers with a changeset takes.</summary>
@@ -82,6 +83,7 @@ static class Commands
         new("update", "izzy update [--to <version>] [--global] [--project <path>] [--no-build] [--dry-run] [--diff] [--json]", "free", null, null),
         new("check", "izzy check [--to <version>] [--project <path>] [--json]", "free", null, null),
         new("upgrade", "izzy upgrade [--apply] [--from <version>] [--to <version>] [--project <path>] [--diff] [--json]", "pro", null, null),
+        new("upgrade --plan", "izzy upgrade --plan [--to <version>] [--no-restore] [--project <path>] [--json]", "pro", null, null),
         new("audit", "izzy audit <url> [--sizes 1440,375] [--schemes light,dark] [--cookie <name=value>] [--out <folder>] [--format md,json,tasks,html,sarif] [--fail-on any|real|new] [--baseline <results.json>] [--browser <path>] [--json]", "free", "One page, with everything, free; the verdicts come with a free account (signed out, the checks still run). Several pages in a run are Pro.", null),
         new("audit --site", "izzy audit --site <url> [--max-pages 500], or izzy audit --urls <file>", "pro", null, null),
         new("audit --run", "izzy audit [<path> ...] --run [--site] [--project <path>]", "free", "Free for one page; --site or several pages is Pro.", null),

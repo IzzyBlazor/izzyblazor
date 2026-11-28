@@ -84,6 +84,9 @@
     <!-- The components as data for the izzy CLI (the API, the docs' examples), so izzy describes the version an
          app references. The docs' generator makes it, so it's packed only when a build gives it:
          -p:IzzyComponentsData=<path> (release.yml). NuGet doesn't read tools/, so no app's build sees it. -->
+    <!-- What each release needs of an app (its framework, the packages it needs at least), for izzy upgrade with its plan option,
+         which reads it from the package of the release an app would move to. -->
+    <None Include="$(RepoRoot)site/IzzyBlazor.Site/Api/requirements.json" Pack="true" PackagePath="tools\izzy\requirements.json" Visible="false" />
     <None Condition="'$(IzzyComponentsData)' != '' And Exists('$(IzzyComponentsData)')" Include="$(IzzyComponentsData)" Pack="true" PackagePath="tools\izzy\components.json" Visible="false" />
   </ItemGroup>
 

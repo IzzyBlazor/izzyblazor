@@ -79,6 +79,13 @@
             <Code>.izzy/upgrade.json</Code> until nothing is left to change. For an app you updated by hand, name
             that release with <Code>--from</Code>.
         </TextBlock>
+        <TextBlock>
+            Before you move, <Code>izzy upgrade --plan</Code> says what the move takes. It lists your solution's IzzyBlazor
+            packages and izzy, the target framework and packages the release needs, and what you change yourself:
+            <Code>global.json</Code>, Dockerfile images, the .NET version in CI, and packages released with .NET. It then
+            restores a copy of your projects at the new versions, so a package that doesn't support them shows up first.
+            Your app isn't changed. Add <Code>--no-restore</Code> to skip the restore.
+        </TextBlock>
         <Code Block Language="bash">@UpgradeApp</Code>
         <TextBlock>
             Outside an app, or with <Code>--global</Code>, <Code>izzy update</Code> updates the izzy on your machine.
@@ -145,6 +152,7 @@
         """;
 
     private const string UpgradeApp = """
+        izzy upgrade --plan
         izzy upgrade
         izzy upgrade --apply
         izzy upgrade --from 0.1.0-alpha.20
@@ -158,7 +166,7 @@
         new("izzy init", "Sets up IzzyBlazor in an app you already have. See Add to an existing app."),
         new("izzy update", "Moves your app to the newest IzzyBlazor: the package and the app's izzy. Outside an app, it updates the izzy on your machine. See Update."),
         new("izzy check", "Lists where your app uses what a release renamed or removed, CSS variables too, with what replaces each. See Update."),
-        new("izzy upgrade", "Plans the changes for what the releases between your app's old version and the new one removed or renamed. With --apply, renames what has a new name (Pro). See Update."),
+        new("izzy upgrade", "Plans the changes for what the releases between your app's old version and the new one removed or renamed. With --apply, renames what has a new name. With --plan, says what a move needs before you make it (Pro). See Update."),
         new("izzy add block <id>", "Adds a block to your app, such as izzy add block hero."),
         new("izzy add page --name <Name>", "Adds a new page with its route and title, and with --nav a link in the app's nav. See Pages and components."),
         new("izzy add razor --name <Name>", "Adds a component with no route, with its parameters, and the @using its folder needs. See Pages and components."),
