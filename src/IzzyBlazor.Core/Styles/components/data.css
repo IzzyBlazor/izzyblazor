@@ -2921,8 +2921,10 @@
     color: var(--ib-color-primary-text);
   }
 
+  /* Transparent, not none: with none (and the list a flex box) VoiceOver on Safari missed every other
+     move between items, reading nothing. The ring is on the item's line, below. */
   .ib-tree [role=treeitem]:focus {
-    outline: none;
+    outline: 2px solid transparent;
   }
 
   .ib-tree [role=treeitem]:focus-visible > .ib-tree-item {
@@ -3023,6 +3025,11 @@
   }
 
   @media (forced-colors: active) {
+    /* Forced colors would draw the transparent ring round the whole branch; there's no VoiceOver here. */
+    .ib-tree [role=treeitem]:focus {
+      outline: none;
+    }
+
     .ib-tree-current,
     .ib-tree-item:has(> .ib-tree-select[type=radio]:checked) {
       outline: 2px solid Highlight;

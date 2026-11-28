@@ -216,6 +216,7 @@
             @AboveGrid
             @SelectionBar
             @ErrorStatus
+            @SortStatus
             @GridStyleSheet
             @if (HasBands)
             {
@@ -953,6 +954,35 @@
             <span class="ib-table-sort-order"><span aria-hidden="true">@(index + 1)</span><span class="ib-visually-hidden">@string.Format(System.Globalization.CultureInfo.CurrentCulture, text, index + 1)</span></span>
         }
     };
+
+    // The sort in words, in a status region that's there from the first render: only a change is
+    // read, whether a static page's navigation patched it or a render did. Focus stays on the header's
+    // link, and VoiceOver doesn't reread aria-sort there. React Aria's tables say it the same way.
+    private RenderFragment SortStatus => __builder =>
+    {
+        if (_columns.Any(c => c.CanSort))
+        {
+            <span class="ib-visually-hidden ib-table-sort-status" role="status">@SortSaid()</span>
+        }
+    };
+
+    private string SortSaid()
+    {
+        var culture = System.Globalization.CultureInfo.CurrentCulture;
+        string? said = null;
+        foreach (var sort in _sorts)
+        {
+            if (ColumnByKey(sort.Key) is not { } column)
+            {
+                continue;
+            }
+
+            var one = string.Format(culture, sort.Descending ? TextDefaults.SortedDescending : TextDefaults.SortedAscending, column.FullName);
+            said = said is null ? one : string.Format(culture, TextDefaults.SortedThen, said, one);
+        }
+
+        return said is null ? TextDefaults.NotSorted : string.Format(culture, TextDefaults.SortedBy, said);
+    }
 
     private string FilterLabel(ColumnBase<TItem> column) =>
         string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.FilterColumn, column.FullName);

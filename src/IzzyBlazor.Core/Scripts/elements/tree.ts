@@ -124,6 +124,10 @@ class Tree extends IzzyElement {
       this.#mixAll();
     }
     this.#syncAll();
+    // Safari keeps what it made of the list before the roles were here: VoiceOver read each item
+    // of a static page's tree as "group". Put back in the same place, it's read as a tree. Not
+    // while focus is in it, which would be lost.
+    if (!list.contains(document.activeElement)) list.parentNode?.insertBefore(list, list.nextSibling);
     // Blazor adds and changes items on interactive pages, and redraws their state when the
     // selection changes from code (it sets the boxes' checked, which fires nothing).
     const observer = new MutationObserver((records) => {

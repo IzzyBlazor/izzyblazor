@@ -45,12 +45,16 @@ public class TableStateRenderTests : BunitContext
         var urlBefore = Nav.Uri;
 
         Assert.Empty(cut.FindAll("thead a"));
+        // The sort is said in a status region that's there from the start, so each change is read.
+        Assert.Equal("Not sorted", cut.Find(".ib-table-sort-status").TextContent);
         cut.FindAll("thead button.ib-table-sort")[0].Click();
         Assert.Equal(new[] { "a", "b", "c" }, Names(cut));
         Assert.Equal("ascending", cut.FindAll("thead th")[0].GetAttribute("aria-sort"));
+        Assert.Equal("Sorted by Name, ascending", cut.Find(".ib-table-sort-status").TextContent);
 
         cut.FindAll("thead button.ib-table-sort")[0].Click();
         Assert.Equal(new[] { "c", "b", "a" }, Names(cut));
+        Assert.Equal("Sorted by Name, descending", cut.Find(".ib-table-sort-status").TextContent);
 
         Assert.Equal(new[] { "name", "-name" }, reported);
         Assert.Equal(urlBefore, Nav.Uri);

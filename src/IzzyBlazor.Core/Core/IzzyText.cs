@@ -51,6 +51,21 @@ public class IzzyText
     /// <summary>A DataGrid header's place in a sort of several columns, descending: "Sort 2, descending".</summary>
     public virtual string SortOrderDescending { get; set; } = "Sort {0}, descending";
 
+    /// <summary>For screen readers, when a Table or DataGrid's sort changes: "Sorted by Date, descending". {0} is the columns, each as <see cref="SortedAscending"/> or <see cref="SortedDescending"/>, joined by <see cref="SortedThen"/>.</summary>
+    public virtual string SortedBy { get; set; } = "Sorted by {0}";
+
+    /// <summary>A column in <see cref="SortedBy"/>, ascending: "Date, ascending". {0} is the column's name.</summary>
+    public virtual string SortedAscending { get; set; } = "{0}, ascending";
+
+    /// <summary>A column in <see cref="SortedBy"/>, descending: "Date, descending". {0} is the column's name.</summary>
+    public virtual string SortedDescending { get; set; } = "{0}, descending";
+
+    /// <summary>Joins the columns of a sort by several in <see cref="SortedBy"/>: "Status, ascending, then Date, descending".</summary>
+    public virtual string SortedThen { get; set; } = "{0}, then {1}";
+
+    /// <summary>For screen readers, when a Table or DataGrid's sort is cleared: "Not sorted".</summary>
+    public virtual string NotSorted { get; set; } = "Not sorted";
+
     /// <summary>
     /// A column's name with its band's, wherever it's named away from its header (a filter's tag, a
     /// phone's label beside the value): "Q1 Revenue". {0} is the band's title, {1} the column's. For
