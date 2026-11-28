@@ -56,7 +56,9 @@
         <Heading Level="2">Pages behind a sign-in</Heading>
         <TextBlock>
             A page that sends a visitor to a sign-in page isn't checked: what the browser shows is the sign-in page.
-            The report says the page needs sign-in, and names the sign-in page it led to.
+            The report says the page needs sign-in, names the sign-in page it led to, and gives the command that
+            signs in for the audit. A page the signed-in account may not open, which leads to an access denied
+            page, isn't checked either, and the report says so.
         </TextBlock>
         <TextBlock>
             <Code>--sign-in</Code> opens a browser window at the app's sign-in page. Sign in there the way the app has

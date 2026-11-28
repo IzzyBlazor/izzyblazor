@@ -49,7 +49,7 @@ static class Commands
         ("add.razor-options", 2, "add razor takes --parameter <Name:type> (once per value), --child-content, --typeparam, --code-behind and --css; describe razor --json lists them."),
         ("describe.lists", 2, "A setting given once per value (add razor's --parameter) is \"type\": \"array\" of strings in describe --json, and an array in a changeset's settings."),
         ("describe.paths", 2, "describe <item> --json marks path settings x-format (folder or file) and x-relative (true: from the app's project; false: anywhere); describe starter|kit gives a new app's Name and Output first."),
-        ("audit.sign-in-required", 2, "A page that led to a sign-in page has signInRequired: true beside landed, is not checked (its error says so) and has a line in the run's warnings; the reports say it needs sign-in, never no findings."),
+        ("audit.sign-in-required", 2, "A page that led to a sign-in page has signInRequired: true beside landed (one the signed-in account may not open, accessDenied: true), is not checked (its error says so) and has a line in the run's warnings, with signInCommand to run; the reports never say no findings for it."),
         ("audit.sign-in", 2, "audit --sign-in opens a browser window to sign in in, --sign-in sample signs in as an izzy kit's sample user, and later audits of the host reuse it (.izzy/sign-in.json) until --sign-out; results have signIn { as, at, kept } when signed in."),
         ("upgrade.plan", 2, "izzy upgrade --plan --json: the app's IzzyBlazor packages and izzy, what the release needs (framework, packages) and whether the app has it, needsYou (global.json, Dockerfiles, CI, a trial restore), unchecked, and the uses of what it renamed."),
     ];

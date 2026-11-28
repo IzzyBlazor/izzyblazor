@@ -103,20 +103,21 @@ static partial class Audit
     /// <summary>
     /// Opens a browser window at <paramref name="page"/> (or the app's sign-in page, when the page itself doesn't ask
     /// for one) for the person to sign in, however the app has them do it; answers with the site's cookies once the
-    /// page lets them in. The window is izzy's own, with a profile of its own: the person's browser and its sign-ins
-    /// are never opened.
+    /// app has given the window a cookie it didn't have on the way in and the page lets that cookie in. The window
+    /// is izzy's own, with a profile of its own: the person's browser and its sign-ins are never opened.
     /// </summary>
     public static async Task<List<JsonObject>> SignInByHand(string browserPath, Uri page, Action<string> progress, TimeSpan? patience = null)
     {
         await using var browser = await Chromium.StartAsync(browserPath, visible: true);
         await browser.Send("Page.enable");
         await browser.Send("Network.enable");
-        var origin = new Uri(page.GetLeftPart(UriPartial.Authority));
         await browser.Send("Page.navigate", new JsonObject { ["url"] = page.ToString() });
-        progress("Sign in in the browser window izzy opened. The audit starts once you're signed in.");
+        progress("Sign in to the app in the browser window izzy opened. The audit starts once you're signed in.");
 
-        var seen = false;
-        var tried = false;
+        // The cookies the window had before it was signed in: those of its first page, and those of every step of
+        // the sign-in (its pages, a page with a password field, another site's). Signed in is a cookie besides these.
+        var before = new HashSet<string>(StringComparer.Ordinal);
+        var first = true;
         List<JsonObject> jar = [];
         var until = DateTime.UtcNow + (patience ?? TimeSpan.FromMinutes(15));
         while (DateTime.UtcNow < until && !browser.Closed)
@@ -129,22 +130,31 @@ static partial class Audit
                 var state = JsonNode.Parse((string)(await browser.Evaluate("JSON.stringify({ href: location.href, password: !!document.querySelector('input[type=password]'), ready: document.readyState })"))!)!;
                 if ((string?)state["ready"] != "complete" || !Uri.TryCreate((string?)state["href"], UriKind.Absolute, out at)) continue;
                 password = (bool?)state["password"] == true;
-                jar = Cookies(await browser.Send("Network.getCookies", new JsonObject { ["urls"] = new JsonArray(origin.ToString()) }));
+                // The page's own path and the window's address: a cookie of an app under a path, or of its https address.
+                jar = Cookies(await browser.Send("Network.getCookies", new JsonObject { ["urls"] = new JsonArray(page.ToString(), at.ToString()) }));
             }
-            // A page between loads has no document to ask: the next turn asks again.
-            catch (Exception e) when (e is GenerationException or JsonException or InvalidOperationException && !browser.Closed) { continue; }
+            // A page between loads has no document to ask, and a window closed meanwhile ends the loop: either way,
+            // the next turn decides.
+            catch (Exception e) when (e is GenerationException or JsonException or InvalidOperationException) { continue; }
 
-            if (SignInPage(at, password)) seen = true;
-            else if (!seen && !tried && SameSite(at, origin))
+            var mine = SameHost(at, page);
+            if (first)
             {
+                first = false;
+                before.UnionWith(jar.Select(c => (string)c["name"]!));
                 // The page let them in without asking: Identity's sign-in page, when the app has one, else the
                 // person finds the app's own way in.
-                tried = true;
-                var signIn = new Uri(origin, $"/Account/Login?ReturnUrl={Uri.EscapeDataString(page.PathAndQuery)}");
-                if (await Answers(signIn, password: true)) await browser.Send("Page.navigate", new JsonObject { ["url"] = signIn.ToString() });
-                else progress("This page didn't ask for sign-in: go to the app's sign-in page in that window and sign in there.");
+                if (mine && at.AbsolutePath.TrimEnd('/') == page.AbsolutePath.TrimEnd('/'))
+                {
+                    var signIn = new Uri(page, $"/Account/Login?ReturnUrl={Uri.EscapeDataString(page.PathAndQuery)}");
+                    if (await HasSignIn(signIn)) await browser.Send("Page.navigate", new JsonObject { ["url"] = signIn.ToString() });
+                    else progress("This page didn't ask for sign-in: go to the app's sign-in page in that window and sign in there.");
+                }
+                continue;
             }
-            else if (seen && SameSite(at, origin) && !SigningIn(at) && jar.Count > 0 && await LetIn(page, jar)) return jar;
+            var onTheWay = !mine || SigningIn(at) || (password && at.AbsolutePath.TrimEnd('/') != page.AbsolutePath.TrimEnd('/'));
+            if (onTheWay) before.UnionWith(jar.Select(c => (string)c["name"]!));
+            else if (jar.Any(c => !before.Contains((string)c["name"]!)) && await Admitted(page, jar) is In or Denied) return jar;
         }
         throw new GenerationException(browser.Closed
             ? "The browser window closed before you were signed in, so nothing was saved."
@@ -184,19 +194,20 @@ static partial class Audit
             try
             {
                 state = JsonNode.Parse((string)(await browser.Evaluate("JSON.stringify({ href: location.href, password: !!document.querySelector('input[type=password]'), ready: document.readyState, said: [...document.querySelectorAll('[role=alert], .validation-message, .validation-errors')].map(e => e.textContent.trim()).filter(Boolean).join(' ') })"))!)!;
-                jar = Cookies(await browser.Send("Network.getCookies", new JsonObject { ["urls"] = new JsonArray(origin.ToString()) }));
+                jar = Cookies(await browser.Send("Network.getCookies", new JsonObject { ["urls"] = new JsonArray(page.ToString(), origin.ToString()) }));
             }
             // A page between loads has no document to ask: the next turn asks again.
-            catch (Exception e) when (e is GenerationException or JsonException or InvalidOperationException && !browser.Closed) { continue; }
+            catch (Exception e) when (e is JsonException or InvalidOperationException || e is GenerationException && !browser.Closed) { continue; }
             if ((string?)state["ready"] != "complete" || !Uri.TryCreate((string?)state["href"], UriKind.Absolute, out var at)) continue;
-            if (SignInPage(at, (bool?)state["password"] == true))
+            // Still on the sign-in page, or on one of its steps (a second factor).
+            if (at.AbsolutePath.TrimEnd('/').Equals(signIn.AbsolutePath.TrimEnd('/'), StringComparison.OrdinalIgnoreCase) || SigningIn(at))
             {
                 // The form again, with what the app said: after a moment, so it isn't the page as it was sent.
                 if ((string?)state["said"] is { Length: > 0 } said && waited > 2)
                     throw new GenerationException($"The sign-in page didn't let {email} in: {said}");
                 continue;
             }
-            if (jar.Count > 0 && await LetIn(page, jar)) return jar;
+            if (jar.Count > 0 && await Admitted(page, jar) is In or Denied) return jar;
             throw new GenerationException($"izzy signed in as {email}, and {page.PathAndQuery} still asks for sign-in.");
         }
         throw new GenerationException($"The sign-in page didn't let {email} in within 20 seconds.");
@@ -237,44 +248,59 @@ static partial class Audit
             ["expires"] = (double?)c["expires"] ?? -1, ["httpOnly"] = (bool?)c["httpOnly"] ?? false, ["secure"] = (bool?)c["secure"] ?? false,
         })];
 
+    /// <summary>What a page answers a request with: itself or another page of the app (in), a sign-in, or a page the account may not open.</summary>
+    public const string In = "in", Out = "sign-in", Denied = "denied", Unknown = "unknown";
+
     /// <summary>
-    /// Whether <paramref name="page"/>, asked for with <paramref name="cookies"/>, answers with itself or a page of the
-    /// app that isn't a sign-in page, its redirects followed on its site.
+    /// What <paramref name="page"/> answers when asked for with <paramref name="cookies"/>, its redirects followed
+    /// (the cookies go only to its host): <see cref="In"/>, <see cref="Out"/>, <see cref="Denied"/>, or
+    /// <see cref="Unknown"/> when it couldn't be asked.
     /// </summary>
-    public static async Task<bool> LetIn(Uri page, IReadOnlyList<JsonObject> cookies)
+    public static async Task<string> Admitted(Uri page, IReadOnlyList<JsonObject> cookies)
     {
         var header = string.Join("; ", cookies.Select(c => $"{(string)c["name"]!}={(string?)c["value"]}"));
-        return await Answers(page, password: false, header);
-    }
-
-    // Whether the address answers (redirects followed on its site) with a page that is, or isn't, a sign-in page.
-    static async Task<bool> Answers(Uri address, bool password, string? cookies = null)
-    {
         using var client = new HttpClient(new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false, AutomaticDecompression = DecompressionMethods.All }) { Timeout = TimeSpan.FromSeconds(30) };
         client.DefaultRequestHeaders.UserAgent.ParseAdd("izzy-audit");
-        var origin = new Uri(address.GetLeftPart(UriPartial.Authority));
+        var address = page;
         try
         {
             for (var hops = 0; hops < 10; hops++)
             {
                 using var request = new HttpRequestMessage(HttpMethod.Get, address);
-                if (cookies is not null && SameSite(address, origin)) request.Headers.Add("Cookie", cookies);
+                if (header.Length > 0 && SameHost(address, page)) request.Headers.Add("Cookie", header);
                 using var response = await client.SendAsync(request);
                 if ((int)response.StatusCode is 301 or 302 or 303 or 307 or 308 && response.Headers.Location is { } to)
                 {
                     address = new Uri(address, to);
-                    // Off the site: an outside sign-in (Microsoft, Google, the company's own).
-                    if (!SameSite(address, origin)) return password;
+                    if (!SameHost(address, page)) return Shut(page, address, false, false) ?? In;
                     continue;
                 }
-                if (!response.IsSuccessStatusCode) return false;
-                var html = await response.Content.ReadAsStringAsync();
-                return SignInPage(address, PasswordField().IsMatch(html)) == password;
+                if ((int)response.StatusCode is 401) return Out;
+                if ((int)response.StatusCode is 403) return Denied;
+                // The page itself, whatever it holds; a page it led to, unless that is a sign-in.
+                if (address == page) return In;
+                var html = response.IsSuccessStatusCode ? await response.Content.ReadAsStringAsync() : "";
+                return Shut(page, address, PasswordField().IsMatch(html), EmailField().IsMatch(html)) ?? In;
             }
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or UriFormatException) { }
-        return false;
+        return Unknown;
     }
+
+    // Whether the app has a sign-in page there: it answers, on its own host, with a password field.
+    static async Task<bool> HasSignIn(Uri address)
+    {
+        using var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, AutomaticDecompression = DecompressionMethods.All }) { Timeout = TimeSpan.FromSeconds(30) };
+        try
+        {
+            using var response = await client.GetAsync(address);
+            return response.IsSuccessStatusCode && PasswordField().IsMatch(await response.Content.ReadAsStringAsync());
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { return false; }
+    }
+
+    // One host, whatever the scheme and port: a cookie is the host's, as a browser keeps it.
+    static bool SameHost(Uri a, Uri b) => string.Equals(a.Host, b.Host, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// The sample user of the kit or starter this app was made from, as <c>.izzy/items.json</c> records it (in the
@@ -322,4 +348,7 @@ static partial class Audit
 
     [GeneratedRegex("""<input\b[^>]*\btype\s*=\s*["']?password\b""", RegexOptions.IgnoreCase)]
     private static partial Regex PasswordField();
+
+    [GeneratedRegex("""<input\b[^>]*\b(?:type\s*=\s*["']?email\b|autocomplete\s*=\s*["'][^"']*\busername\b)""", RegexOptions.IgnoreCase)]
+    private static partial Regex EmailField();
 }

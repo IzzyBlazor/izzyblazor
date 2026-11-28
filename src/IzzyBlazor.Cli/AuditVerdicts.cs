@@ -334,7 +334,7 @@ static partial class Audit
                 text.Append($"Still there: {what}, at {string.Join("; ", recheck["where"]!.AsArray().Select(w => (string)w!))}.{verdict}\n");
                 break;
             default:
-                text.Append($"Not checked: {what} wasn't found, but the page wasn't checked everywhere the finding was (a load failed, or other widths or schemes were asked for), so this run can't say it is fixed.\n");
+                text.Append($"Not checked: {what} wasn't found, but the page wasn't checked everywhere the finding was (a load failed or needed sign-in, or other widths or schemes were asked for), so this run can't say it is fixed.\n");
                 break;
         }
         if (recheck["others"] is JsonArray { Count: > 0 } others)
@@ -441,7 +441,7 @@ static partial class Audit
         {
             text.Append("\n## First\n\n");
             foreach (var (url, landed) in shut)
-                text.Append($"- [ ] **Sign in for the audit:** {Code(PathOf(url))} led to the sign-in page ({Code(PathOf(landed))}), so it wasn't checked. Audit it again with `--sign-in`.\n");
+                text.Append($"- [ ] **Sign in for the audit:** {Code(PathOf(url))} led to the sign-in page ({Code(PathOf(landed))}), so it wasn't checked. Audit it again signed in: {Code((string?)run["signInCommand"] ?? "izzy audit <page> --sign-in")}.\n");
         }
         foreach (var (verdict, title) in ((string, string)[])[(Real, "To fix"), (NeedsPerson, "To look at")])
         {
