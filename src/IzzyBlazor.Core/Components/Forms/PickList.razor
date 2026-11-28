@@ -29,6 +29,8 @@
       there's nothing to move (`aria-disabled`) rather than leaving the Tab order.
     - After a move, focus stays on the button, or goes to the other list if its own is empty. Each
       move is announced: "Moved Status and Owner to chosen".
+    - Typing in a search box announces how many items match ("4 matches", `IzzyText.MatchCount`),
+      or "No matches", politely.
     - With JavaScript off, it's a native multiple `select`, with the browser's own keys.
 
     Keyboard:
@@ -54,7 +56,10 @@
                   data-ib-reorder="@(Reorderable ? "" : null)"
                   data-ib-to-chosen="@TextDefaults.PickMovedToChosen"
                   data-ib-to-available="@TextDefaults.PickMovedToAvailable"
-                  data-ib-moved="@TextDefaults.MovedTo">
+                  data-ib-moved="@TextDefaults.MovedTo"
+                  data-ib-no-matches="@(Searchable ? TextDefaults.NoMatches : null)"
+                  data-ib-count="@(Searchable ? TextDefaults.MatchCount : null)"
+                  data-ib-count-one="@(Searchable ? TextDefaults.OneMatch : null)">
         <select @attributes="ControlAttributes"
                 id="@FieldId"
                 class="ib-field-input ib-pick-list-select"
@@ -194,8 +199,8 @@
             }
             @if (Searchable)
             {
-                @* Shown by the script when a search matches nothing; read from the status. *@
-                <div class="ib-pick-list-none" role="status" hidden>@TextDefaults.NoMatches</div>
+                @* Shown by the script when a search matches nothing; the count is read from the status after the lists. *@
+                <div class="ib-pick-list-none" hidden>@TextDefaults.NoMatches</div>
             }
             <ul class="ib-pick-list-list" role="listbox" aria-multiselectable="true" aria-labelledby="@($"{LabelId} {headingId}")" tabindex="-1">
                 @foreach (var item in items)

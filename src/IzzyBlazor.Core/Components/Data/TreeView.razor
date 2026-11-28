@@ -51,6 +51,8 @@
       the arrow keys between items, and each item a `treeitem` that says whether it's open and
       whether it's checked (`aria-checked`, "mixed" for a part-checked parent) or selected. With
       JavaScript off it's a list of checkboxes or radio buttons in branches.
+    - Searching announces how many items match ("4 matches", `IzzyText.MatchCount`), or
+      "No matches", politely.
 
     Keyboard:
     - Up, Down | Move to the item above or below
@@ -71,6 +73,8 @@
          data-ib-interactive="@(RendererInfo.IsInteractive ? "" : null)"
          data-ib-tree-key="@(FetchesChildren ? TreeKey : null)"
          data-ib-no-matches="@(Searchable ? TextDefaults.NoMatches : null)"
+         data-ib-count="@(Searchable ? TextDefaults.MatchCount : null)"
+         data-ib-count-one="@(Searchable ? TextDefaults.OneMatch : null)"
          data-ib-field="@(Field is not null ? "" : null)"
          @onibtoggle="OnToggle">
     @if (_answer is not null)

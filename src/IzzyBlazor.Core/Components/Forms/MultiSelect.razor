@@ -34,7 +34,9 @@
     - Backspace in the empty input removes the last chosen option. The chips' remove buttons,
       named "Remove" and the option ("Remove Design", `RemoveLabel`), are left out of the Tab
       order.
-    - When nothing matches, "No matches" (`EmptyText`) is announced politely; with AllowCustom,
+    - While the list is open, a change in how many options it shows is announced politely
+      ("5 options available.", `IzzyText.OptionsAvailable`). When nothing matches, "No matches"
+      (`EmptyText`) is announced; with AllowCustom,
       a typed value is announced as it's added ("Added Design.", `IzzyText.Added`).
     - The label names the input and the list. The chosen options are the input's description,
       before the hint and errors ("Chosen: Design, Writing.", `IzzyText.Chosen`), so they're heard on focus.
@@ -65,6 +67,7 @@
     else
     {
     <ib-combobox class="ib-field-control ib-has-end ib-combobox ib-multiselect"
+                 data-ib-count="@TextDefaults.OptionsAvailable" data-ib-count-one="@TextDefaults.OneOptionAvailable"
                  style="@($"anchor-name:{StyleValues.AnchorName(ListId)}")"
                  data-remove-label="@(RemoveLabel ?? TextDefaults.Remove)"
                  data-chosen-label="@TextDefaults.Chosen"

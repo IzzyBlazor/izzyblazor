@@ -29,8 +29,10 @@
       Tab closes it too.
     - Leaving the field takes an option whose text was typed in full, and clears the value when
       the text was emptied.
-    - When nothing matches, "No matches" (`EmptyText`) is announced politely, as is "Searching…"
-      while a server search runs.
+    - While the list is open, a change in how many options it shows is announced politely
+      ("5 options available.", `IzzyText.OptionsAvailable`), as React Aria's combobox does: VoiceOver
+      doesn't read the highlighted option as it moves while typing. When nothing matches,
+      "No matches" (`EmptyText`) is announced, as is "Searching…" while a server search runs.
     - The label names the input and the list; the chevron button is named "Show options"
       (`ToggleLabel`) and is left out of the Tab order.
     - With JavaScript off, it's a native `select`, with its own keys and announcements.
@@ -59,6 +61,7 @@
     else
     {
     <ib-combobox class="ib-field-control ib-has-end ib-combobox"
+                 data-ib-count="@TextDefaults.OptionsAvailable" data-ib-count-one="@TextDefaults.OneOptionAvailable"
                  style="@($"anchor-name:{StyleValues.AnchorName(ListId)}")"
                  data-server="@(ServerFiltered ? "" : null)"
                  data-ib-suggest-key="@(PageFetches ? SuggestionKey : null)"

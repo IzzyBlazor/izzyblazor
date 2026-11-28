@@ -463,6 +463,18 @@ public class IzzyText
     /// <summary>For screen readers, when a MultiSelect with <c>AllowCustom</c> takes a typed value: "Added {0}." {0} is the value.</summary>
     public virtual string Added { get; set; } = "Added {0}.";
 
+    /// <summary>For screen readers, when typing in a Combobox, MultiSelect or Autocomplete changes how many options the list shows: "5 options available." {0} is how many.</summary>
+    public virtual string OptionsAvailable { get; set; } = "{0} options available.";
+
+    /// <summary><see cref="OptionsAvailable"/> with one option.</summary>
+    public virtual string OneOptionAvailable { get; set; } = "1 option available.";
+
+    /// <summary>For screen readers, when a TreeView's search changes how many items match: "4 matches". {0} is how many.</summary>
+    public virtual string MatchCount { get; set; } = "{0} matches";
+
+    /// <summary><see cref="MatchCount"/> with one item.</summary>
+    public virtual string OneMatch { get; set; } = "1 match";
+
     /// <summary>Combobox and MultiSelect when nothing matches; a table whose filters match no rows.</summary>
     public virtual string NoMatches { get; set; } = "No matches";
 

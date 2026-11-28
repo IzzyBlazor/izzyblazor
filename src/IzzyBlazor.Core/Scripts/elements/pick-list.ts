@@ -77,7 +77,7 @@ class PickList extends IzzyElement {
     });
     on("input", (event) => {
       const box = event.target as HTMLInputElement;
-      if (box.matches("[data-ib-pick-search]")) this.#filter(box);
+      if (box.matches("[data-ib-pick-search]")) this.#filter(box, true, true);
     });
 
     // Blazor redraws the lists on interactive pages.
@@ -366,7 +366,7 @@ class PickList extends IzzyElement {
   }
 
   /** A search box narrows its list to the items whose text holds what's typed. */
-  #filter(box: HTMLInputElement, prepare = true): void {
+  #filter(box: HTMLInputElement, prepare = true, typed = false): void {
     const pane = (box.closest("[data-ib-pane]") as HTMLElement).dataset.ibPane as Pane;
     const query = box.value.trim().toLowerCase();
     for (const o of this.#options(pane)) {
@@ -374,8 +374,15 @@ class PickList extends IzzyElement {
       if (o.hidden) this.#mark(o, false);
     }
     const none = box.closest("[data-ib-pane]")!.querySelector<HTMLElement>(".ib-pick-list-none");
-    if (none) none.hidden = !query || this.#options(pane, true).length > 0;
+    const matched = this.#options(pane, true).length;
+    if (none) none.hidden = !query || matched > 0;
     if (prepare) this.#prepare();
+    // How many match, as a search box's results are announced (WCAG 4.1.3). Only as it's typed in:
+    // after a move, the move's own message is read.
+    if (typed) {
+      const format = !query ? "" : matched === 0 ? this.dataset.ibNoMatches : matched === 1 ? this.dataset.ibCountOne : this.dataset.ibCount;
+      this.#say((format ?? "").replace("{0}", matched.toLocaleString()));
+    }
   }
 
   /** Dragging an item to the other list, or within Chosen when it can be reordered. */

@@ -51,6 +51,8 @@ class Combobox extends IzzyElement {
   #custom = false;
   // AllowCustom: the status says "Added …", which closing the list mustn't clear.
   #added = false;
+  // How many options the status last said were available (-1: none said since the list opened).
+  #counted = -1;
   // Server search: typed text whose results haven't come yet, and what to do once they have.
   #pending = false;
   #after: "choose" | "commit" | null = null;
@@ -277,7 +279,7 @@ class Combobox extends IzzyElement {
     if (this.isOpen) this.#pop.hidePopover();
     this.#input?.setAttribute("aria-expanded", "false");
     this.activate(null);
-    this.announceEmpty(false);
+    this.announce(-1);
   }
 
   /** After Blazor changed the options: filter again and keep a sensible active option. */
@@ -304,21 +306,37 @@ class Combobox extends IzzyElement {
       group.hidden = !group.querySelector("[role=option]:not([hidden])");
     }
     this.#list.toggleAttribute("data-empty", shown === 0);
-    this.announceEmpty(shown === 0 && !this.#custom);
+    this.announce(shown);
   }
 
-  /** Says "No matches" (or "Searching…") through the status beside the list, once per change. */
-  private announceEmpty(empty: boolean): void {
+  /**
+   * The status beside the list: "No matches" (or "Searching…"), or, while the list is open, how many
+   * options it shows when that changes ("5 options available."), as React Aria's combobox does:
+   * VoiceOver doesn't read the active option as it moves while typing, so nothing else says the list
+   * narrowed. `shown` is -1 when the list closes.
+   */
+  private announce(shown: number): void {
     const status = this.querySelector<HTMLElement>(":scope > .ib-combobox-status");
     if (!status) return;
     const busy = this.#list.getAttribute("aria-busy") === "true";
-    const text = empty || busy ? (this.#list.querySelector(".ib-combobox-empty")?.textContent ?? "").trim() : "";
-    if (!text && this.#added) return;
+    const empty = busy || (shown === 0 && !this.#custom);
+    let text = "";
+    if (empty) {
+      text = (this.#list.querySelector(".ib-combobox-empty")?.textContent ?? "").trim();
+    } else if (shown > 0 && this.isOpen) {
+      if (shown === this.#counted) return;
+      const format = shown === 1 ? this.dataset.ibCountOne : this.dataset.ibCount;
+      text = (format ?? "").replace("{0}", shown.toLocaleString());
+    }
+    this.#counted = !empty && shown > 0 && this.isOpen ? shown : -1;
+    // AllowCustom: "Added …" stays until the next typing or a message of its own.
+    if (this.#added && !empty) return;
     this.#added = false;
     if (status.textContent !== text) status.textContent = text;
   }
 
   private onInput(): void {
+    this.#added = false;
     // AllowCustom: a comma or semicolon ends a value.
     if (this.#custom && /[,;]/.test(this.#input.value)) {
       const pieces = this.#input.value.split(/[,;]/);

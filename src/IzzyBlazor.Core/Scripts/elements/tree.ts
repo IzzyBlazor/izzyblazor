@@ -455,6 +455,7 @@ class Tree extends IzzyElement {
     const query = text.trim().toLowerCase();
     const items = this.#items;
     const ranges: Range[] = [];
+    let matched = 0;
     if (!query) {
       for (const li of items) li.hidden = false;
       for (const [details, open] of this.#before) details.open = open;
@@ -467,6 +468,7 @@ class Tree extends IzzyElement {
       // Deepest first, so each parent knows whether any child stays.
       for (const li of items.reverse()) {
         const own = this.#mark(this.#rowOf(li), query, ranges);
+        if (own) matched++;
         const kept = this.#childrenOf(li).some((c) => !c.hidden);
         li.hidden = !own && !kept;
         const details = this.#detailsOf(li);
@@ -480,7 +482,11 @@ class Tree extends IzzyElement {
     // The Tab stop may have been hidden.
     if (this.#selects) this.#prepare();
     const found = this.querySelector<HTMLElement>(":scope > [data-ib-tree-found]");
-    if (found) found.textContent = query && !items.some((li) => !li.hidden) ? this.dataset.ibNoMatches ?? "" : "";
+    // How many items match, as a search box's results are announced (WCAG 4.1.3), or "No matches".
+    const said = !query ? ""
+      : matched === 0 ? this.dataset.ibNoMatches ?? ""
+      : ((matched === 1 ? this.dataset.ibCountOne : this.dataset.ibCount) ?? "").replace("{0}", matched.toLocaleString());
+    if (found && found.textContent !== said) found.textContent = said;
   }
 
   /** Whether a row's text holds the query, adding a range over each place it does. */

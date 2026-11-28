@@ -21,7 +21,8 @@
     - Typing doesn't highlight a suggestion, so Enter keeps what was typed (and submits the form).
       Down and Up move through the suggestions, Enter takes one, and Escape closes the list
       without changing the text.
-    - The list opens only when something matches.
+    - The list opens only when something matches. A change in how many suggestions it shows is
+      announced politely ("3 options available.", `IzzyText.OptionsAvailable`).
     - With JavaScript off, the browser shows its own suggestions (a `datalist`); not every screen
       reader announces them.
 
@@ -53,6 +54,7 @@
     else
     {
     <ib-combobox class="ib-field-control ib-combobox ib-autocomplete"
+                 data-ib-count="@TextDefaults.OptionsAvailable" data-ib-count-one="@TextDefaults.OneOptionAvailable"
                  style="@($"anchor-name:{StyleValues.AnchorName(ListId)}")"
                  data-free
                  data-server="@(ServerFiltered ? "" : null)"
