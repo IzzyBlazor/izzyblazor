@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0-alpha.30",
+  "version": "0.1.0-alpha.31",
   "components": [
     {
       "name": "Accordion",
@@ -10,6 +10,11 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Variant",
+        "Exclusive",
+        "Size"
       ],
       "properties": [
         {
@@ -75,6 +80,12 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Title",
+        "Icon",
+        "Open",
+        "Disabled"
+      ],
       "properties": [
         {
           "name": "Title",
@@ -123,6 +134,9 @@
         "TItem"
       ],
       "bases": [],
+      "important": [
+        "Overflow"
+      ],
       "properties": [
         {
           "name": "ChildContent",
@@ -150,6 +164,12 @@
       "tier": "Free",
       "bases": [
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Title",
+        "Description",
+        "Id",
+        "ShowCancel"
       ],
       "properties": [
         {
@@ -218,6 +238,14 @@
       "tier": "Free",
       "bases": [
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Href",
+        "Submit",
+        "Name",
+        "Value",
+        "Icon",
+        "Accent"
       ],
       "properties": [
         {
@@ -319,6 +347,12 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Status",
+        "Title",
+        "Variant",
+        "Dismissible"
       ],
       "properties": [
         {
@@ -435,6 +469,12 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Href",
+        "External",
+        "Underline",
+        "InheritColor"
+      ],
       "properties": [
         {
           "name": "Href",
@@ -493,6 +533,11 @@
       "tier": "Free",
       "bases": [
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Breakpoint",
+        "SmallScreen",
+        "Width"
       ],
       "properties": [
         {
@@ -560,6 +605,12 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Label",
+        "Href",
+        "Icon",
+        "Description"
       ],
       "properties": [
         {
@@ -681,6 +732,9 @@
       "bases": [
         "IzzyComponentBase"
       ],
+      "important": [
+        "ContentWidth"
+      ],
       "properties": [
         {
           "name": "Id",
@@ -735,6 +789,12 @@
       "bases": [
         "IzzyComponentBase"
       ],
+      "important": [
+        "Variant",
+        "ScrollMode",
+        "ContentWidth",
+        "Dividers"
+      ],
       "properties": [
         {
           "name": "ChildContent",
@@ -777,6 +837,14 @@
       "tier": "Free",
       "bases": [
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Collapsible",
+        "SmallScreen",
+        "Position",
+        "Width",
+        "FullHeight",
+        "Breakpoint"
       ],
       "properties": [
         {
@@ -878,6 +946,10 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "For",
+        "Variant"
+      ],
       "properties": [
         {
           "name": "Label",
@@ -913,6 +985,10 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Ratio",
+        "Radius"
+      ],
       "properties": [
         {
           "name": "Ratio",
@@ -939,6 +1015,14 @@
       "tier": "Free",
       "bases": [
         "FieldBase"
+      ],
+      "important": [
+        "Label",
+        "Hint",
+        "Items",
+        "ItemsProvider",
+        "Search",
+        "Placeholder"
       ],
       "properties": [
         {
@@ -1010,6 +1094,14 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Name",
+        "Src",
+        "Size",
+        "Square",
+        "Variant",
+        "Status"
+      ],
       "properties": [
         {
           "name": "Name",
@@ -1075,6 +1167,11 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Max",
+        "Size",
+        "Label"
+      ],
       "properties": [
         {
           "name": "Max",
@@ -1112,6 +1209,13 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Status",
+        "Variant",
+        "Accent",
+        "Pill",
+        "Dot"
       ],
       "properties": [
         {
@@ -1165,6 +1269,14 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Status",
+        "Title",
+        "Variant",
+        "Accent",
+        "Dismissible",
+        "Remember"
       ],
       "properties": [
         {
@@ -1278,6 +1390,11 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Value",
+        "Type",
+        "Label"
+      ],
       "properties": [
         {
           "name": "Value",
@@ -1332,6 +1449,13 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Author",
+        "Source",
+        "Role",
+        "Variant",
+        "Cite"
       ],
       "properties": [
         {
@@ -1421,6 +1545,13 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Padding",
+        "Bg",
+        "Radius",
+        "Border",
+        "As"
+      ],
       "properties": [
         {
           "name": "As",
@@ -1444,6 +1575,9 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Separator"
       ],
       "properties": [
         {
@@ -1473,6 +1607,12 @@
       "tier": "Free",
       "bases": [
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Href",
+        "Icon",
+        "Current",
+        "TextOnly"
       ],
       "properties": [
         {
@@ -1512,6 +1652,9 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Address"
+      ],
       "properties": [
         {
           "name": "Address",
@@ -1541,6 +1684,16 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Items",
+        "Label",
+        "Value",
+        "Target",
+        "Title",
+        "Ranges",
+        "RangeLabels",
+        "ValueFormat"
       ],
       "properties": [
         {
@@ -1686,6 +1839,14 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Accent",
+        "Variant",
+        "StartIcon",
+        "Href",
+        "Submit",
+        "Size"
+      ],
       "properties": [
         {
           "name": "Href",
@@ -1823,6 +1984,14 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Label",
+        "Accent",
+        "Variant",
+        "Size",
+        "Attached",
+        "Orientation"
+      ],
       "properties": [
         {
           "name": "Label",
@@ -1878,6 +2047,16 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Items",
+        "Date",
+        "Value",
+        "Title",
+        "From",
+        "To",
+        "ValueFormat",
+        "Palette"
       ],
       "properties": [
         {
@@ -2035,6 +2214,14 @@
       "bases": [
         "FieldBase"
       ],
+      "important": [
+        "Label",
+        "Hint",
+        "Min",
+        "Max",
+        "Type",
+        "DateDisabled"
+      ],
       "properties": [
         {
           "name": "ReadOnly",
@@ -2120,6 +2307,14 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Title",
+        "Description",
+        "Variant",
+        "Href",
+        "Orientation",
+        "Dividers"
+      ],
       "properties": [
         {
           "name": "Title",
@@ -2200,6 +2395,11 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Flush",
+        "Gap",
+        "Direction"
+      ],
       "properties": [
         {
           "name": "Direction",
@@ -2256,6 +2456,10 @@
         "StyledComponentBase",
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Justify",
+        "Gap"
       ],
       "properties": [
         {
@@ -2318,6 +2522,9 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Width"
+      ],
       "properties": [
         {
           "name": "Width",
@@ -2345,6 +2552,14 @@
         "StyledComponentBase",
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Label",
+        "ItemsPerView",
+        "Loop",
+        "Dots",
+        "Autoplay",
+        "Transition"
       ],
       "properties": [
         {
@@ -2420,6 +2635,10 @@
       "bases": [
         "IzzyComponentBase"
       ],
+      "important": [
+        "Label",
+        "Thumbnail"
+      ],
       "properties": [
         {
           "name": "Label",
@@ -2468,6 +2687,13 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Height",
+        "Width",
+        "Bg",
+        "Radius",
+        "Inline"
+      ],
       "properties": [
         {
           "name": "Inline",
@@ -2493,6 +2719,11 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Argument",
+        "Value",
+        "Text"
+      ],
       "properties": [
         {
           "name": "Argument",
@@ -2530,6 +2761,12 @@
         "TItem"
       ],
       "bases": [],
+      "important": [
+        "Value",
+        "Name",
+        "SeriesBy",
+        "Curve"
+      ],
       "properties": [
         {
           "name": "LineStyle",
@@ -2651,6 +2888,12 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Title",
+        "Format",
+        "Zoom",
+        "LabelFit"
+      ],
       "properties": [
         {
           "name": "Format",
@@ -2725,6 +2968,14 @@
         "TItem"
       ],
       "bases": [],
+      "important": [
+        "Value",
+        "Name",
+        "SeriesBy",
+        "Labels",
+        "LabelFormat",
+        "Target"
+      ],
       "properties": [
         {
           "name": "Target",
@@ -2832,6 +3083,13 @@
         "TItem"
       ],
       "bases": [],
+      "important": [
+        "Value",
+        "Name",
+        "SeriesBy",
+        "ShowMean",
+        "Whiskers"
+      ],
       "properties": [
         {
           "name": "Value",
@@ -2940,6 +3198,16 @@
         "TItem"
       ],
       "bases": [],
+      "important": [
+        "Low",
+        "Q1",
+        "Median",
+        "Q3",
+        "High",
+        "Name",
+        "Mean",
+        "Outliers"
+      ],
       "properties": [
         {
           "name": "Low",
@@ -3067,6 +3335,15 @@
         "TItem"
       ],
       "bases": [],
+      "important": [
+        "Size",
+        "Value",
+        "Name",
+        "LabelText",
+        "SizeFormat",
+        "SeriesBy",
+        "ShowSizeKey"
+      ],
       "properties": [
         {
           "name": "Size",
@@ -3179,6 +3456,13 @@
         "TItem"
       ],
       "bases": [],
+      "important": [
+        "Open",
+        "High",
+        "Low",
+        "Close",
+        "Name"
+      ],
       "properties": [
         {
           "name": "Open",
@@ -3322,6 +3606,10 @@
         "TItem"
       ],
       "bases": [],
+      "important": [
+        "Argument",
+        "Name"
+      ],
       "properties": [
         {
           "name": "Argument",
@@ -3349,6 +3637,12 @@
         "TItem"
       ],
       "bases": [],
+      "important": [
+        "Value",
+        "Name",
+        "SeriesBy",
+        "Bins"
+      ],
       "properties": [
         {
           "name": "Value",
@@ -3457,6 +3751,14 @@
         "TItem"
       ],
       "bases": [],
+      "important": [
+        "Value",
+        "Name",
+        "SeriesBy",
+        "EndLabel",
+        "Curve",
+        "Markers"
+      ],
       "properties": [
         {
           "name": "LineStyle",
@@ -3581,6 +3883,13 @@
         "TItem"
       ],
       "bases": [],
+      "important": [
+        "High",
+        "Low",
+        "Close",
+        "Open",
+        "Name"
+      ],
       "properties": [
         {
           "name": "Open",
@@ -3724,6 +4033,12 @@
         "TItem"
       ],
       "bases": [],
+      "important": [
+        "Low",
+        "High",
+        "Name",
+        "Curve"
+      ],
       "properties": [
         {
           "name": "LineStyle",
@@ -3843,6 +4158,11 @@
         "TItem"
       ],
       "bases": [],
+      "important": [
+        "Low",
+        "High",
+        "Name"
+      ],
       "properties": [
         {
           "name": "Opacity",
@@ -3947,6 +4267,10 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Ranges",
+        "Presets"
+      ],
       "properties": [
         {
           "name": "Label",
@@ -3989,6 +4313,13 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "From",
+        "To",
+        "ArgumentFrom",
+        "ArgumentTo",
+        "Label"
+      ],
       "properties": [
         {
           "name": "From",
@@ -4033,6 +4364,13 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Value",
+        "Argument",
+        "Label",
+        "Statistic",
+        "Series"
+      ],
       "properties": [
         {
           "name": "Value",
@@ -4114,6 +4452,13 @@
         "TItem"
       ],
       "bases": [],
+      "important": [
+        "Value",
+        "Name",
+        "SeriesBy",
+        "Trend",
+        "LabelText"
+      ],
       "properties": [
         {
           "name": "Value",
@@ -4232,6 +4577,13 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Format",
+        "Title",
+        "Min",
+        "Max",
+        "Name"
+      ],
       "properties": [
         {
           "name": "Name",
@@ -4312,6 +4664,12 @@
         "TItem"
       ],
       "bases": [],
+      "important": [
+        "Value",
+        "Name",
+        "SeriesBy",
+        "ShowMean"
+      ],
       "properties": [
         {
           "name": "Value",
@@ -4414,6 +4772,12 @@
         "TItem"
       ],
       "bases": [],
+      "important": [
+        "Value",
+        "Total",
+        "Labels",
+        "LabelFormat"
+      ],
       "properties": [
         {
           "name": "Total",
@@ -4554,6 +4918,15 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Items",
+        "Argument",
+        "Title",
+        "Stacking",
+        "Orientation",
+        "Height",
+        "Legend"
       ],
       "properties": [
         {
@@ -4733,6 +5106,15 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Label",
+        "Variant",
+        "Status",
+        "FormName",
+        "Placeholder",
+        "Suggestions",
+        "AllowFiles"
+      ],
       "properties": [
         {
           "name": "Label",
@@ -4849,6 +5231,15 @@
       "bases": [
         "IzzyComponentBase"
       ],
+      "important": [
+        "Mine",
+        "Author",
+        "Text",
+        "Markdown",
+        "Time",
+        "Pending",
+        "Initials"
+      ],
       "properties": [
         {
           "name": "Mine",
@@ -4943,6 +5334,12 @@
       "bases": [
         "FieldBase"
       ],
+      "important": [
+        "Label",
+        "Hint",
+        "SubmitOnChange",
+        "Indeterminate"
+      ],
       "properties": [
         {
           "name": "ChildContent",
@@ -4992,6 +5389,16 @@
       ],
       "bases": [
         "FieldBase"
+      ],
+      "important": [
+        "Items",
+        "Label",
+        "Hint",
+        "ItemText",
+        "Orientation",
+        "Chips",
+        "SelectAll",
+        "ItemDescription"
       ],
       "properties": [
         {
@@ -5055,6 +5462,14 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Block",
+        "Language",
+        "Title",
+        "LineNumbers",
+        "HighlightLines",
+        "Copyable"
+      ],
       "properties": [
         {
           "name": "ChildContent",
@@ -5116,6 +5531,13 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Code",
+        "Language",
+        "Title",
+        "Collapsible",
+        "Center"
       ],
       "properties": [
         {
@@ -5184,6 +5606,12 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Title",
+        "Code",
+        "Language",
+        "HighlightLines"
+      ],
       "properties": [
         {
           "name": "Title",
@@ -5215,6 +5643,10 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Label",
+        "Open"
       ],
       "properties": [
         {
@@ -5250,6 +5682,15 @@
       "tier": "Free",
       "bases": [
         "FieldBase"
+      ],
+      "important": [
+        "Label",
+        "Hint",
+        "Swatches",
+        "ShowPicker",
+        "ShowFields",
+        "ShowAlpha",
+        "Clearable"
       ],
       "properties": [
         {
@@ -5316,6 +5757,15 @@
       "tier": "Free",
       "bases": [
         "FieldBase"
+      ],
+      "important": [
+        "Label",
+        "Hint",
+        "Swatches",
+        "SwatchText",
+        "ShowHex",
+        "ShowAlpha",
+        "Clearable"
       ],
       "properties": [
         {
@@ -5394,6 +5844,12 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Variant",
+        "Value",
+        "IconOnly",
+        "Size"
+      ],
       "properties": [
         {
           "name": "Variant",
@@ -5434,6 +5890,11 @@
         "StyledComponentBase",
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Gap",
+        "Align",
+        "Justify"
       ],
       "properties": [
         {
@@ -5479,6 +5940,9 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Title"
+      ],
       "properties": [
         {
           "name": "Title",
@@ -5524,6 +5988,16 @@
       ],
       "bases": [
         "FieldBase"
+      ],
+      "important": [
+        "Label",
+        "Hint",
+        "Items",
+        "ItemText",
+        "Placeholder",
+        "Search",
+        "ItemGroup",
+        "Clearable"
       ],
       "properties": [
         {
@@ -5625,6 +6099,13 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Author",
+        "Time",
+        "RelativeTime",
+        "Text",
+        "Avatar"
+      ],
       "properties": [
         {
           "name": "Author",
@@ -5701,6 +6182,14 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Title",
+        "Message",
+        "ConfirmText",
+        "Accent",
+        "Name",
+        "Value"
       ],
       "properties": [
         {
@@ -5818,6 +6307,13 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "For",
+        "Title",
+        "Message",
+        "ConfirmText",
+        "Accent"
+      ],
       "properties": [
         {
           "name": "For",
@@ -5874,6 +6370,10 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Message",
+        "Options"
+      ],
       "properties": [
         {
           "name": "Message",
@@ -5900,6 +6400,11 @@
         "StyledComponentBase",
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Size",
+        "Align",
+        "Gutters"
       ],
       "properties": [
         {
@@ -5941,6 +6446,10 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "For",
+        "Label"
       ],
       "properties": [
         {
@@ -5996,6 +6505,12 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Text",
+        "For",
+        "Label",
+        "Variant"
       ],
       "properties": [
         {
@@ -6070,6 +6585,11 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Position",
+        "FloatBelow",
+        "ShowLabel"
+      ],
       "properties": [
         {
           "name": "Priority",
@@ -6118,6 +6638,10 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Position",
+        "ShowLabel"
+      ],
       "properties": [
         {
           "name": "Priority",
@@ -6160,6 +6684,10 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Position",
+        "ShowLabel"
+      ],
       "properties": [
         {
           "name": "Priority",
@@ -6202,6 +6730,10 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Label",
+        "Href"
+      ],
       "properties": [
         {
           "name": "Label",
@@ -6226,6 +6758,10 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Column",
+        "Position"
+      ],
       "properties": [
         {
           "name": "Column",
@@ -6257,6 +6793,10 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Position",
+        "ShowLabel"
+      ],
       "properties": [
         {
           "name": "ShowLabel",
@@ -6288,6 +6828,9 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Position"
+      ],
       "properties": [
         {
           "name": "Position",
@@ -6319,6 +6862,16 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Items",
+        "ItemKey",
+        "Searchable",
+        "SelectionMode",
+        "EditMode",
+        "FilterRow",
+        "PageSize",
+        "Caption"
       ],
       "properties": [
         {
@@ -6889,6 +7442,15 @@
       "bases": [
         "FieldBase"
       ],
+      "important": [
+        "Label",
+        "Hint",
+        "Type",
+        "Min",
+        "Max",
+        "Clearable",
+        "DateDisabled"
+      ],
       "properties": [
         {
           "name": "ReadOnly",
@@ -7006,6 +7568,16 @@
       "tier": "Free",
       "bases": [
         "FieldBase"
+      ],
+      "important": [
+        "Label",
+        "Hint",
+        "Min",
+        "Max",
+        "MinDays",
+        "MaxDays",
+        "Presets",
+        "DateDisabled"
       ],
       "properties": [
         {
@@ -7167,6 +7739,9 @@
       "bases": [
         "IzzyComponentBase"
       ],
+      "important": [
+        "Term"
+      ],
       "properties": [
         {
           "name": "Term",
@@ -7195,6 +7770,11 @@
         "StyledComponentBase",
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Orientation",
+        "Columns",
+        "Dividers"
       ],
       "properties": [
         {
@@ -7236,6 +7816,13 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Title",
+        "Id",
+        "Size",
+        "Placement",
+        "Open"
+      ],
       "properties": [
         {
           "name": "Title",
@@ -7274,6 +7861,11 @@
           "type": "bool"
         },
         {
+          "name": "Inline",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.31"
+        },
+        {
           "name": "QueryKey",
           "type": "string?"
         },
@@ -7303,6 +7895,10 @@
         "StyledComponentBase",
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Flush",
+        "Gap"
       ],
       "properties": [
         {
@@ -7359,6 +7955,10 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Variant",
+        "Accent"
       ],
       "properties": [
         {
@@ -7574,6 +8174,12 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "For",
+        "StartIcon",
+        "Variant",
+        "Accent"
+      ],
       "properties": [
         {
           "name": "For",
@@ -7715,6 +8321,15 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "OldText",
+        "NewText",
+        "Title",
+        "Language",
+        "Layout",
+        "Fold",
+        "LineNumbers"
+      ],
       "properties": [
         {
           "name": "OldText",
@@ -7812,6 +8427,11 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Label",
+        "Orientation",
+        "Dashed"
+      ],
       "properties": [
         {
           "name": "Orientation",
@@ -7842,6 +8462,10 @@
         "TItem"
       ],
       "bases": [],
+      "important": [
+        "Value",
+        "Name"
+      ],
       "properties": [
         {
           "name": "Value",
@@ -7868,6 +8492,13 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Title",
+        "Id",
+        "Placement",
+        "Size",
+        "Open"
       ],
       "properties": [
         {
@@ -7907,6 +8538,11 @@
           "type": "bool"
         },
         {
+          "name": "Inline",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.31"
+        },
+        {
           "name": "QueryKey",
           "type": "string?"
         },
@@ -7937,6 +8573,14 @@
       ],
       "bases": [
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Items",
+        "ItemKey",
+        "ZoneOf",
+        "Name",
+        "Order",
+        "SubmitOnMove"
       ],
       "properties": [
         {
@@ -8000,6 +8644,15 @@
       ],
       "bases": [
         "FieldBase"
+      ],
+      "important": [
+        "Label",
+        "Hint",
+        "LargestUnit",
+        "SmallestUnit",
+        "Min",
+        "Max",
+        "Step"
       ],
       "properties": [
         {
@@ -8065,6 +8718,14 @@
         "TItem"
       ],
       "bases": [],
+      "important": [
+        "Field",
+        "Type",
+        "Title",
+        "Format",
+        "Sortable",
+        "Filterable"
+      ],
       "properties": [
         {
           "name": "Field",
@@ -8332,6 +8993,11 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Key",
+        "ColSpan",
+        "Label"
+      ],
       "properties": [
         {
           "name": "Key",
@@ -8369,6 +9035,13 @@
         "StyledComponentBase",
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Icon",
+        "Title",
+        "Description",
+        "Bordered",
+        "Size"
       ],
       "properties": [
         {
@@ -8442,6 +9115,12 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "ResetOnNavigation",
+        "ShowDetails",
+        "Title",
+        "Message"
+      ],
       "properties": [
         {
           "name": "Title",
@@ -8530,6 +9209,10 @@
         "TValue"
       ],
       "bases": [],
+      "important": [
+        "For",
+        "Id"
+      ],
       "properties": [
         {
           "name": "Id",
@@ -8552,6 +9235,15 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Label",
+        "Id",
+        "Hint",
+        "HintId",
+        "Errors",
+        "ErrorId",
+        "Required"
+      ],
       "properties": [
         {
           "name": "Class",
@@ -8638,6 +9330,11 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Label",
+        "Width",
+        "Align"
+      ],
       "properties": [
         {
           "name": "Label",
@@ -8680,6 +9377,16 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Items",
+        "Label",
+        "NewItem",
+        "AddText",
+        "ItemLabel",
+        "MinItems",
+        "MaxItems",
+        "Layout"
       ],
       "properties": [
         {
@@ -8761,6 +9468,13 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Label",
+        "Description",
+        "Columns",
+        "Dividers",
+        "Icon"
+      ],
       "properties": [
         {
           "name": "Label",
@@ -8804,6 +9518,15 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Name",
+        "Label",
+        "Accept",
+        "MaxFileSize",
+        "Multiple",
+        "Hint",
+        "Required"
       ],
       "properties": [
         {
@@ -8915,6 +9638,11 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Fields",
+        "Name",
+        "Value"
+      ],
       "properties": [
         {
           "name": "Fields",
@@ -8967,6 +9695,10 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Name",
+        "Label"
+      ],
       "properties": [
         {
           "name": "Name",
@@ -8994,6 +9726,13 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Name",
+        "Label",
+        "Type",
+        "Min",
+        "Max"
+      ],
       "properties": [
         {
           "name": "Type",
@@ -9044,6 +9783,10 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Live",
+        "CollapseBelow"
+      ],
       "properties": [
         {
           "name": "ChildContent",
@@ -9093,6 +9836,10 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Placeholder",
+        "Name"
+      ],
       "properties": [
         {
           "name": "Placeholder",
@@ -9124,6 +9871,13 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Name",
+        "Label",
+        "Items",
+        "EnumType",
+        "AllText"
+      ],
       "properties": [
         {
           "name": "Items",
@@ -9168,6 +9922,14 @@
       "tier": "Free",
       "bases": [
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Icon",
+        "Label",
+        "ShowLabel",
+        "Href",
+        "Placement",
+        "Accent"
       ],
       "properties": [
         {
@@ -9265,6 +10027,13 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Columns",
+        "Layout",
+        "ConfirmLeave",
+        "Model",
+        "FormName"
       ],
       "properties": [
         {
@@ -9369,6 +10138,9 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Justify"
+      ],
       "properties": [
         {
           "name": "ChildContent",
@@ -9419,6 +10191,15 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Items",
+        "Value",
+        "Argument",
+        "Title",
+        "ValueFormat",
+        "Pyramid",
+        "Labels"
       ],
       "properties": [
         {
@@ -9550,6 +10331,15 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Value",
+        "Label",
+        "Max",
+        "ValueFormat",
+        "Min",
+        "Target",
+        "Palette"
+      ],
       "properties": [
         {
           "name": "Refresh",
@@ -9633,6 +10423,12 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "From",
+        "To",
+        "Label",
+        "Accent"
+      ],
       "properties": [
         {
           "name": "From",
@@ -9669,6 +10465,10 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Value",
+        "Label"
+      ],
       "properties": [
         {
           "name": "Value",
@@ -9703,6 +10503,13 @@
         "StyledComponentBase",
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Columns",
+        "Gap",
+        "MinChildWidth",
+        "Template",
+        "Align"
       ],
       "properties": [
         {
@@ -9756,6 +10563,10 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "ColSpan",
+        "RowSpan"
+      ],
       "properties": [
         {
           "name": "RowSpan",
@@ -9784,6 +10595,12 @@
         "StyledComponentBase",
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Level",
+        "Size",
+        "Anchor",
+        "OnThisPage"
       ],
       "properties": [
         {
@@ -9896,6 +10713,16 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Items",
+        "Column",
+        "Row",
+        "Value",
+        "Title",
+        "ValueFormat",
+        "ColumnFormat",
+        "Palette"
       ],
       "properties": [
         {
@@ -10054,6 +10881,12 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "From",
+        "To",
+        "Color",
+        "Label"
+      ],
       "properties": [
         {
           "name": "From",
@@ -10117,6 +10950,11 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Text",
+        "Query",
+        "Match"
+      ],
       "properties": [
         {
           "name": "Text",
@@ -10149,6 +10987,13 @@
       "tier": "Free",
       "bases": [
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Name",
+        "Purpose",
+        "Size",
+        "Color",
+        "Label"
       ],
       "properties": [
         {
@@ -10198,6 +11043,14 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Label",
+        "Icon",
+        "Variant",
+        "Accent",
+        "Href",
+        "Size"
       ],
       "properties": [
         {
@@ -10310,6 +11163,14 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Src",
+        "Alt",
+        "Ratio",
+        "Fit",
+        "Caption",
+        "DarkSrc"
+      ],
       "properties": [
         {
           "name": "Src",
@@ -10362,6 +11223,16 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Preset",
+        "Brand",
+        "Gray",
+        "ColorScheme",
+        "Radius",
+        "Density",
+        "BodyFont",
+        "HeadingFont"
+      ],
       "properties": [
         {
           "name": "BodyFont",
@@ -10440,6 +11311,12 @@
       "bases": [
         "IzzyComponentBase"
       ],
+      "important": [
+        "Value",
+        "Title",
+        "Limit",
+        "Accent"
+      ],
       "properties": [
         {
           "name": "Value",
@@ -10491,6 +11368,10 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Value",
+        "Title"
+      ],
       "properties": [
         {
           "name": "Value",
@@ -10524,6 +11405,16 @@
       ],
       "bases": [
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Items",
+        "ItemKey",
+        "ColumnOf",
+        "ItemText",
+        "ItemDescription",
+        "LaneOf",
+        "Searchable",
+        "Collapsible"
       ],
       "properties": [
         {
@@ -10764,6 +11655,9 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Keys"
+      ],
       "properties": [
         {
           "name": "ChildContent",
@@ -10792,6 +11686,14 @@
         "StyledComponentBase",
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Label",
+        "Counter",
+        "Nav",
+        "Arrows",
+        "Loop",
+        "Transition"
       ],
       "properties": [
         {
@@ -10863,6 +11765,13 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Src",
+        "Alt",
+        "Caption",
+        "Thumbnail",
+        "DarkSrc"
+      ],
       "properties": [
         {
           "name": "Src",
@@ -10914,6 +11823,16 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Value",
+        "Label",
+        "Max",
+        "ValueFormat",
+        "Pointer",
+        "Orientation",
+        "Step",
+        "Target"
       ],
       "properties": [
         {
@@ -11052,6 +11971,13 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Ordered",
+        "Plain",
+        "Icon",
+        "Dividers",
+        "Gap"
+      ],
       "properties": [
         {
           "name": "Ordered",
@@ -11101,6 +12027,11 @@
       "tier": "Free",
       "bases": [
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Icon",
+        "Description",
+        "IconColor"
       ],
       "properties": [
         {
@@ -11158,6 +12089,16 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Items",
+        "ItemKey",
+        "ItemText",
+        "ItemDescription",
+        "ItemIcon",
+        "ItemHref",
+        "Bordered",
+        "SelectionMode"
       ],
       "properties": [
         {
@@ -11465,6 +12406,10 @@
       "bases": [
         "IzzyComponentBase"
       ],
+      "important": [
+        "Text",
+        "Assertive"
+      ],
       "properties": [
         {
           "name": "Text",
@@ -11492,6 +12437,11 @@
         "StyledComponentBase",
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Text",
+        "TopHeading",
+        "Size"
       ],
       "properties": [
         {
@@ -11542,6 +12492,11 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Text",
+        "Href",
+        "Prefixes"
+      ],
       "properties": [
         {
           "name": "Text",
@@ -11577,6 +12532,16 @@
       ],
       "bases": [
         "FieldBase"
+      ],
+      "important": [
+        "Label",
+        "Hint",
+        "Items",
+        "Search",
+        "ItemText",
+        "Prefixes",
+        "Placeholder",
+        "Rows"
       ],
       "properties": [
         {
@@ -11683,6 +12648,12 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Label",
+        "StartIcon",
+        "ContextFor",
+        "Placement"
+      ],
       "properties": [
         {
           "name": "Label",
@@ -11712,6 +12683,11 @@
         {
           "name": "Trigger",
           "type": "RenderFragment\u003CIReadOnlyDictionary\u003Cstring, object\u003E\u003E?"
+        },
+        {
+          "name": "Inline",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.31"
         },
         {
           "name": "Placement",
@@ -11765,6 +12741,9 @@
       "bases": [
         "IzzyComponentBase"
       ],
+      "important": [
+        "Label"
+      ],
       "properties": [
         {
           "name": "Label",
@@ -11787,6 +12766,16 @@
       "tier": "Free",
       "bases": [
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Icon",
+        "Href",
+        "Submit",
+        "Name",
+        "Value",
+        "Checked",
+        "Shortcut",
+        "Accent"
       ],
       "properties": [
         {
@@ -11867,6 +12856,12 @@
       "bases": [
         "IzzyComponentBase"
       ],
+      "important": [
+        "Label",
+        "Value",
+        "QueryKey",
+        "Name"
+      ],
       "properties": [
         {
           "name": "Label",
@@ -11902,6 +12897,10 @@
       "bases": [
         "IzzyComponentBase"
       ],
+      "important": [
+        "Label",
+        "Icon"
+      ],
       "properties": [
         {
           "name": "Label",
@@ -11935,6 +12934,13 @@
       ],
       "bases": [
         "FieldBase"
+      ],
+      "important": [
+        "Label",
+        "Hint",
+        "Min",
+        "Max",
+        "Clearable"
       ],
       "properties": [
         {
@@ -12036,6 +13042,15 @@
       "bases": [
         "FieldBase"
       ],
+      "important": [
+        "Label",
+        "Hint",
+        "Min",
+        "Max",
+        "Inline",
+        "DateDisabled",
+        "Clearable"
+      ],
       "properties": [
         {
           "name": "ReadOnly",
@@ -12131,6 +13146,15 @@
       "bases": [
         "FieldBase"
       ],
+      "important": [
+        "Label",
+        "Hint",
+        "Items",
+        "ItemText",
+        "Placeholder",
+        "AllowCustom",
+        "Clearable"
+      ],
       "properties": [
         {
           "name": "Clearable",
@@ -12206,6 +13230,16 @@
       ],
       "bases": [
         "FieldBase"
+      ],
+      "important": [
+        "ItemValue",
+        "Label",
+        "Hint",
+        "Items",
+        "ItemChildren",
+        "ItemText",
+        "Placeholder",
+        "Searchable"
       ],
       "properties": [
         {
@@ -12345,6 +13379,12 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Label",
+        "Icon",
+        "Open",
+        "ActivePrefix"
+      ],
       "properties": [
         {
           "name": "Label",
@@ -12379,6 +13419,13 @@
       "tier": "Free",
       "bases": [
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Href",
+        "Icon",
+        "Badge",
+        "BadgeStatus",
+        "Match"
       ],
       "properties": [
         {
@@ -12441,6 +13488,10 @@
       "bases": [
         "IzzyComponentBase"
       ],
+      "important": [
+        "Icon",
+        "Href"
+      ],
       "properties": [
         {
           "name": "Icon",
@@ -12476,6 +13527,9 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Orientation"
+      ],
       "properties": [
         {
           "name": "Orientation",
@@ -12504,6 +13558,12 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Items",
+        "Argument",
+        "Title",
+        "ValueFormat"
       ],
       "properties": [
         {
@@ -12636,6 +13696,15 @@
       "bases": [
         "FieldBase"
       ],
+      "important": [
+        "Label",
+        "Hint",
+        "Min",
+        "Max",
+        "Step",
+        "StepButtons",
+        "Placeholder"
+      ],
       "properties": [
         {
           "name": "Clearable",
@@ -12712,6 +13781,11 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Title",
+        "MinLevel",
+        "MaxLevel"
+      ],
       "properties": [
         {
           "name": "Title",
@@ -12745,6 +13819,14 @@
         "StyledComponentBase",
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Title",
+        "Description",
+        "TitleLevel",
+        "Badge",
+        "BadgeStatus",
+        "Size"
       ],
       "properties": [
         {
@@ -12849,6 +13931,13 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Page",
+        "PageCount",
+        "TotalItems",
+        "PageSize",
+        "QueryKey"
+      ],
       "properties": [
         {
           "name": "Page",
@@ -12918,6 +14007,12 @@
       "tier": "Free",
       "bases": [
         "FieldBase"
+      ],
+      "important": [
+        "Label",
+        "Hint",
+        "AutoComplete",
+        "Requirements"
       ],
       "properties": [
         {
@@ -13011,6 +14106,15 @@
       "bases": [
         "FieldBase"
       ],
+      "important": [
+        "Items",
+        "Label",
+        "Hint",
+        "ItemText",
+        "Reorderable",
+        "Searchable",
+        "AllowMoveAll"
+      ],
       "properties": [
         {
           "name": "Items",
@@ -13085,6 +14189,15 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Value",
+        "Items",
+        "Argument",
+        "Title",
+        "Donut",
+        "Labels",
+        "ValueFormat"
       ],
       "properties": [
         {
@@ -13252,6 +14365,14 @@
       "bases": [
         "FieldBase"
       ],
+      "important": [
+        "Label",
+        "Hint",
+        "Length",
+        "Secret",
+        "Letters",
+        "AutoComplete"
+      ],
       "properties": [
         {
           "name": "Length",
@@ -13303,6 +14424,13 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Label",
+        "Title",
+        "StartIcon",
+        "Placement",
+        "PanelWidth"
       ],
       "properties": [
         {
@@ -13387,6 +14515,12 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "PreviousHref",
+        "PreviousTitle",
+        "NextHref",
+        "NextTitle"
+      ],
       "properties": [
         {
           "name": "PreviousHref",
@@ -13430,6 +14564,14 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Value",
+        "Max",
+        "Label",
+        "ValueText",
+        "ShowValue",
+        "Size"
       ],
       "properties": [
         {
@@ -13477,6 +14619,14 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Value",
+        "Max",
+        "Label",
+        "ValueText",
+        "ShowValue",
+        "Size"
       ],
       "properties": [
         {
@@ -13534,6 +14684,15 @@
         "TValue"
       ],
       "bases": [],
+      "important": [
+        "Property",
+        "Title",
+        "Format",
+        "Sortable",
+        "Filterable",
+        "Width",
+        "Align"
+      ],
       "properties": [
         {
           "name": "Property",
@@ -13762,6 +14921,9 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Size"
+      ],
       "properties": [
         {
           "name": "Size",
@@ -13791,6 +14953,11 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Value",
+        "Label",
+        "Size"
       ],
       "properties": [
         {
@@ -13844,6 +15011,14 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Items",
+        "Argument",
+        "Title",
+        "ValueFormat",
+        "Max",
+        "Grid"
       ],
       "properties": [
         {
@@ -13985,6 +15160,12 @@
         "TItem"
       ],
       "bases": [],
+      "important": [
+        "Value",
+        "Name",
+        "SeriesBy",
+        "Fill"
+      ],
       "properties": [
         {
           "name": "Value",
@@ -14046,6 +15227,15 @@
       "bases": [
         "FieldBase"
       ],
+      "important": [
+        "Label",
+        "Hint",
+        "Items",
+        "ItemText",
+        "Orientation",
+        "Chips",
+        "ItemDescription"
+      ],
       "properties": [
         {
           "name": "Items",
@@ -14094,6 +15284,13 @@
         "TItem"
       ],
       "bases": [],
+      "important": [
+        "Items",
+        "Argument",
+        "Sync",
+        "View",
+        "Ranges"
+      ],
       "properties": [
         {
           "name": "Items",
@@ -14166,6 +15363,16 @@
       ],
       "bases": [
         "FieldBase"
+      ],
+      "important": [
+        "Label",
+        "Hint",
+        "Min",
+        "Max",
+        "Step",
+        "ValueFormat",
+        "ValueTooltip",
+        "ShowEnds"
       ],
       "properties": [
         {
@@ -14267,6 +15474,12 @@
       "bases": [
         "FieldBase"
       ],
+      "important": [
+        "Label",
+        "Hint",
+        "ReadOnly",
+        "Max"
+      ],
       "properties": [
         {
           "name": "Max",
@@ -14337,6 +15550,10 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Value",
+        "Threshold"
+      ],
       "properties": [
         {
           "name": "Value",
@@ -14369,6 +15586,11 @@
         "StyledComponentBase",
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Html",
+        "TopHeading",
+        "Size"
       ],
       "properties": [
         {
@@ -14432,6 +15654,16 @@
       "tier": "Free",
       "bases": [
         "FieldBase"
+      ],
+      "important": [
+        "Label",
+        "Hint",
+        "Tools",
+        "Rows",
+        "Placeholder",
+        "MaxLength",
+        "ShowCount",
+        "ImageUploadUrl"
       ],
       "properties": [
         {
@@ -14565,6 +15797,12 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Gap",
+        "Align",
+        "Justify",
+        "Wrap"
+      ],
       "properties": [
         {
           "name": "Gap",
@@ -14609,6 +15847,11 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Label",
+        "Icon",
+        "Href"
+      ],
       "properties": [
         {
           "name": "Icon",
@@ -14681,6 +15924,16 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Items",
+        "From",
+        "To",
+        "Value",
+        "Title",
+        "ValueFormat",
+        "LinkColor",
+        "NodeOrder"
       ],
       "properties": [
         {
@@ -14820,6 +16073,11 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Name",
+        "Color",
+        "Label"
+      ],
       "properties": [
         {
           "name": "Name",
@@ -14849,6 +16107,9 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Position"
+      ],
       "properties": [
         {
           "name": "Position",
@@ -14875,6 +16136,9 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Position"
+      ],
       "properties": [
         {
           "name": "Position",
@@ -14901,6 +16165,9 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Position"
+      ],
       "properties": [
         {
           "name": "Position",
@@ -14927,6 +16194,9 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Position"
+      ],
       "properties": [
         {
           "name": "Position",
@@ -14953,6 +16223,9 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Position"
+      ],
       "properties": [
         {
           "name": "Position",
@@ -14979,6 +16252,9 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Position"
+      ],
       "properties": [
         {
           "name": "Position",
@@ -15010,6 +16286,16 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Start",
+        "End",
+        "Title",
+        "Items",
+        "View",
+        "Detail",
+        "AllDay",
+        "Category"
       ],
       "properties": [
         {
@@ -15199,6 +16485,11 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Spacing",
+        "Bg",
+        "FullBleed"
+      ],
       "properties": [
         {
           "name": "Spacing",
@@ -15233,6 +16524,14 @@
         "StyledComponentBase",
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Title",
+        "Description",
+        "Eyebrow",
+        "Align",
+        "TitleLevel",
+        "Size"
       ],
       "properties": [
         {
@@ -15296,6 +16595,14 @@
       "bases": [
         "FieldBase"
       ],
+      "important": [
+        "Label",
+        "Hint",
+        "Items",
+        "ItemText",
+        "ItemIcon",
+        "FullWidth"
+      ],
       "properties": [
         {
           "name": "Items",
@@ -15341,6 +16648,14 @@
       ],
       "bases": [
         "FieldBase"
+      ],
+      "important": [
+        "Label",
+        "Hint",
+        "Items",
+        "ItemText",
+        "Placeholder",
+        "ItemGroup"
       ],
       "properties": [
         {
@@ -15398,6 +16713,9 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Lines"
+      ],
       "properties": [
         {
           "name": "ChildContent",
@@ -15433,6 +16751,12 @@
       "tier": "Free",
       "bases": [
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Name",
+        "Description",
+        "Src",
+        "Href"
       ],
       "properties": [
         {
@@ -15558,6 +16882,10 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "For",
+        "Variant"
+      ],
       "properties": [
         {
           "name": "Label",
@@ -15595,6 +16923,10 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Breakpoint",
+        "MenuButtonPosition"
       ],
       "properties": [
         {
@@ -15677,6 +17009,12 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Lines",
+        "Circle",
+        "Height",
+        "Loaded"
+      ],
       "properties": [
         {
           "name": "Lines",
@@ -15710,6 +17048,16 @@
       ],
       "bases": [
         "FieldBase"
+      ],
+      "important": [
+        "Label",
+        "Hint",
+        "Min",
+        "Max",
+        "Step",
+        "ValueTooltip",
+        "ValueFormat",
+        "ShowEnds"
       ],
       "properties": [
         {
@@ -15815,6 +17163,14 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Values",
+        "Label",
+        "Type",
+        "ValueFormat",
+        "Points",
+        "Height"
+      ],
       "properties": [
         {
           "name": "Refresh",
@@ -15908,6 +17264,14 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Label",
+        "Icon",
+        "Direction",
+        "Placement",
+        "OpenOn",
+        "ShowLabels"
+      ],
       "properties": [
         {
           "name": "Label",
@@ -15998,6 +17362,12 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Icon",
+        "Label",
+        "Href",
+        "Submit"
+      ],
       "properties": [
         {
           "name": "Icon",
@@ -16066,6 +17436,11 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Size",
+        "Color",
+        "Label"
+      ],
       "properties": [
         {
           "name": "Size",
@@ -16096,6 +17471,15 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Label",
+        "MenuLabel",
+        "Accent",
+        "Variant",
+        "StartIcon",
+        "Href",
+        "Submit"
       ],
       "properties": [
         {
@@ -16247,6 +17631,11 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Orientation",
+        "LayoutKey",
+        "OnePaneBelow"
+      ],
       "properties": [
         {
           "name": "Orientation",
@@ -16290,6 +17679,13 @@
       "tier": "Free",
       "bases": [
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Size",
+        "Min",
+        "Max",
+        "Collapsible",
+        "Label"
       ],
       "properties": [
         {
@@ -16361,6 +17757,13 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Direction",
+        "Gap",
+        "Align",
+        "Justify",
+        "Wrap"
+      ],
       "properties": [
         {
           "name": "Direction",
@@ -16412,6 +17815,15 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Label",
+        "Value",
+        "Change",
+        "Trend",
+        "Description",
+        "Sparkline",
+        "SparklineLabel"
       ],
       "properties": [
         {
@@ -16499,6 +17911,12 @@
       "bases": [
         "IzzyComponentBase"
       ],
+      "important": [
+        "Label",
+        "Description",
+        "Href",
+        "Icon"
+      ],
       "properties": [
         {
           "name": "Label",
@@ -16536,6 +17954,11 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Current",
+        "Orientation",
+        "Size"
+      ],
       "properties": [
         {
           "name": "ChildContent",
@@ -16570,6 +17993,44 @@
       ]
     },
     {
+      "name": "Swatch",
+      "displayName": "Swatch",
+      "fullName": "IzzyBlazor.Swatch",
+      "package": "IzzyBlazor.Core",
+      "tier": "Free",
+      "bases": [
+        "LayoutItemBase",
+        "IzzyComponentBase"
+      ],
+      "important": [
+        "Color",
+        "Label"
+      ],
+      "properties": [
+        {
+          "name": "Color",
+          "type": "Color",
+          "addedIn": "0.1.0-alpha.31"
+        },
+        {
+          "name": "Label",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.31"
+        },
+        {
+          "name": "TextColor",
+          "type": "Color?",
+          "addedIn": "0.1.0-alpha.31"
+        }
+      ],
+      "events": [],
+      "methods": [],
+      "types": [
+        "Color"
+      ],
+      "addedIn": "0.1.0-alpha.31"
+    },
+    {
       "name": "Switch",
       "displayName": "Switch",
       "fullName": "IzzyBlazor.Switch",
@@ -16577,6 +18038,13 @@
       "tier": "Free",
       "bases": [
         "FieldBase"
+      ],
+      "important": [
+        "Label",
+        "Hint",
+        "ControlPosition",
+        "SubmitOnChange",
+        "Icon"
       ],
       "properties": [
         {
@@ -16619,6 +18087,14 @@
       "tier": "Free",
       "bases": [
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Label",
+        "Value",
+        "Icon",
+        "Badge",
+        "Disabled",
+        "CloseHref"
       ],
       "properties": [
         {
@@ -16684,6 +18160,15 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Href",
+        "Label",
+        "Icon",
+        "Badge",
+        "Disabled",
+        "DisabledReason",
+        "Match"
+      ],
       "properties": [
         {
           "name": "Href",
@@ -16747,6 +18232,12 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Label",
+        "Variant",
+        "Size",
+        "FullWidth"
+      ],
       "properties": [
         {
           "name": "Label",
@@ -16799,6 +18290,14 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Items",
+        "PageSize",
+        "InitialSort",
+        "SelectionMode",
+        "SmallScreen",
+        "Caption"
       ],
       "properties": [
         {
@@ -17044,6 +18543,14 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Label",
+        "Variant",
+        "Orientation",
+        "QueryKey",
+        "Selected",
+        "FullWidth"
+      ],
       "properties": [
         {
           "name": "Selected",
@@ -17125,6 +18632,14 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Label",
+        "Status",
+        "Variant",
+        "Href",
+        "Pill",
+        "RemoveHref"
+      ],
       "properties": [
         {
           "name": "Label",
@@ -17196,6 +18711,13 @@
         "TItem"
       ],
       "bases": [],
+      "important": [
+        "Title",
+        "SortBy",
+        "Sortable",
+        "Width",
+        "Align"
+      ],
       "properties": [
         {
           "name": "ChildContent",
@@ -17426,6 +18948,15 @@
       "bases": [
         "FieldBase"
       ],
+      "important": [
+        "Label",
+        "Hint",
+        "Rows",
+        "Placeholder",
+        "AutoGrow",
+        "MaxLength",
+        "ShowCount"
+      ],
       "properties": [
         {
           "name": "Clearable",
@@ -17484,6 +19015,14 @@
         "StyledComponentBase",
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Size",
+        "Color",
+        "Weight",
+        "As",
+        "Align",
+        "Truncate"
       ],
       "properties": [
         {
@@ -17579,6 +19118,16 @@
       "bases": [
         "FieldBase"
       ],
+      "important": [
+        "Label",
+        "Hint",
+        "Type",
+        "Placeholder",
+        "AutoComplete",
+        "StartIcon",
+        "Mask",
+        "Clearable"
+      ],
       "properties": [
         {
           "name": "Type",
@@ -17668,6 +19217,14 @@
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Brand",
+        "Preset",
+        "ColorScheme",
+        "Gray",
+        "Radius",
+        "Density"
+      ],
       "properties": [
         {
           "name": "ColorScheme",
@@ -17739,6 +19296,16 @@
       "tier": "Free",
       "bases": [
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Title",
+        "Id",
+        "Col",
+        "Row",
+        "ColSpan",
+        "RowSpan",
+        "Icon",
+        "Flush"
       ],
       "properties": [
         {
@@ -17847,6 +19414,14 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Columns",
+        "RowHeight",
+        "Editable",
+        "State",
+        "Rows",
+        "Gap"
+      ],
       "properties": [
         {
           "name": "ChildContent",
@@ -17931,6 +19506,15 @@
       "bases": [
         "FieldBase"
       ],
+      "important": [
+        "Label",
+        "Hint",
+        "Min",
+        "Max",
+        "Step",
+        "TimeDisabled",
+        "Clearable"
+      ],
       "properties": [
         {
           "name": "ReadOnly",
@@ -18009,6 +19593,11 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "TimePlacement",
+        "Marker",
+        "Size"
+      ],
       "properties": [
         {
           "name": "TimePlacement",
@@ -18050,6 +19639,15 @@
       "tier": "Free",
       "bases": [
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Title",
+        "Time",
+        "Value",
+        "Done",
+        "Current",
+        "Status",
+        "Href"
       ],
       "properties": [
         {
@@ -18132,12 +19730,70 @@
       ]
     },
     {
+      "name": "Toast",
+      "displayName": "Toast",
+      "fullName": "IzzyBlazor.Toast",
+      "package": "IzzyBlazor.Core",
+      "tier": "Free",
+      "bases": [
+        "LayoutItemBase",
+        "IzzyComponentBase"
+      ],
+      "important": [
+        "Status",
+        "Title"
+      ],
+      "properties": [
+        {
+          "name": "Status",
+          "type": "Status",
+          "addedIn": "0.1.0-alpha.31"
+        },
+        {
+          "name": "Title",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.31"
+        },
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment?",
+          "addedIn": "0.1.0-alpha.31"
+        },
+        {
+          "name": "Variant",
+          "type": "AlertVariant",
+          "addedIn": "0.1.0-alpha.31"
+        },
+        {
+          "name": "Dismissible",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.31"
+        },
+        {
+          "name": "DismissLabel",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.31"
+        }
+      ],
+      "events": [],
+      "methods": [],
+      "types": [
+        "AlertVariant",
+        "Status"
+      ],
+      "addedIn": "0.1.0-alpha.31"
+    },
+    {
       "name": "ToastRegion",
       "displayName": "ToastRegion",
       "fullName": "IzzyBlazor.ToastRegion",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
       "bases": [],
+      "important": [
+        "Placement",
+        "Duration"
+      ],
       "properties": [
         {
           "name": "Placement",
@@ -18175,6 +19831,14 @@
       "tier": "Free",
       "bases": [
         "FieldBase"
+      ],
+      "important": [
+        "Label",
+        "Hint",
+        "Icon",
+        "CheckedIcon",
+        "IconOnly",
+        "SubmitOnChange"
       ],
       "properties": [
         {
@@ -18241,6 +19905,12 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Label",
+        "Accent",
+        "Variant",
+        "Size"
+      ],
       "properties": [
         {
           "name": "Label",
@@ -18302,6 +19972,14 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Label",
+        "Accent",
+        "Variant",
+        "Size",
+        "Wrap",
+        "CollapseLabels"
       ],
       "properties": [
         {
@@ -18378,6 +20056,15 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "StartIcon",
+        "Position",
+        "Overflow",
+        "Priority",
+        "Accent",
+        "Variant",
+        "Href"
       ],
       "properties": [
         {
@@ -18555,6 +20242,13 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Label",
+        "Position",
+        "Priority",
+        "Overflow",
+        "Variant"
+      ],
       "properties": [
         {
           "name": "Position",
@@ -18633,6 +20327,15 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Label",
+        "Icon",
+        "Position",
+        "Overflow",
+        "Priority",
+        "Href",
+        "Variant"
       ],
       "properties": [
         {
@@ -18778,6 +20481,11 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Position",
+        "Priority",
+        "Overflow"
+      ],
       "properties": [
         {
           "name": "Position",
@@ -18822,6 +20530,13 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Label",
+        "StartIcon",
+        "Position",
+        "Priority",
+        "Overflow"
       ],
       "properties": [
         {
@@ -18875,6 +20590,11 @@
           "addedIn": "0.1.0-alpha.13"
         },
         {
+          "name": "Inline",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.31"
+        },
+        {
           "name": "Placement",
           "type": "Placement",
           "addedIn": "0.1.0-alpha.13"
@@ -18922,6 +20642,9 @@
       "bases": [
         "IzzyComponentBase"
       ],
+      "important": [
+        "Position"
+      ],
       "properties": [
         {
           "name": "Position",
@@ -18945,6 +20668,15 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Label",
+        "MenuLabel",
+        "StartIcon",
+        "Position",
+        "Overflow",
+        "Priority",
+        "Accent"
       ],
       "properties": [
         {
@@ -19112,6 +20844,9 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Position"
+      ],
       "properties": [
         {
           "name": "Position",
@@ -19139,6 +20874,16 @@
       "tier": "Free",
       "bases": [
         "FieldBase"
+      ],
+      "important": [
+        "Label",
+        "Hint",
+        "Icon",
+        "CheckedIcon",
+        "IconOnly",
+        "Position",
+        "Overflow",
+        "Priority"
       ],
       "properties": [
         {
@@ -19222,6 +20967,10 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Text",
+        "Placement"
+      ],
       "properties": [
         {
           "name": "Text",
@@ -19262,6 +21011,15 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Items",
+        "ItemKey",
+        "ItemParentKey",
+        "ItemChildren",
+        "ItemExpanded",
+        "Searchable",
+        "Caption"
       ],
       "properties": [
         {
@@ -19807,6 +21565,16 @@
       "bases": [
         "FieldBase"
       ],
+      "important": [
+        "ItemValue",
+        "Label",
+        "Hint",
+        "Items",
+        "ItemChildren",
+        "ItemText",
+        "Placeholder",
+        "Searchable"
+      ],
       "properties": [
         {
           "name": "ItemValue",
@@ -19932,6 +21700,16 @@
         "StyledComponentBase",
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Items",
+        "ItemChildren",
+        "ItemKey",
+        "ItemText",
+        "ItemHref",
+        "SelectionMode",
+        "Searchable",
+        "Label"
       ],
       "properties": [
         {
@@ -20080,6 +21858,15 @@
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
+      ],
+      "important": [
+        "Items",
+        "Value",
+        "Name",
+        "Group",
+        "Title",
+        "ValueFormat",
+        "ColorValue"
       ],
       "properties": [
         {
@@ -20267,6 +22054,12 @@
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
+      "important": [
+        "Label",
+        "YouTubeId",
+        "Poster",
+        "Ratio"
+      ],
       "properties": [
         {
           "name": "YouTubeId",
@@ -20310,6 +22103,10 @@
       "bases": [
         "IzzyComponentBase"
       ],
+      "important": [
+        "As",
+        "Focusable"
+      ],
       "properties": [
         {
           "name": "As",
@@ -20343,6 +22140,13 @@
       ],
       "bases": [
         "FieldBase"
+      ],
+      "important": [
+        "Label",
+        "Hint",
+        "Min",
+        "Max",
+        "Clearable"
       ],
       "properties": [
         {
