@@ -11,7 +11,7 @@ public sealed record Template(ItemDefinition Definition)
     /// <summary>The id, as in <c>izzy new kit crm</c>, <c>dotnet new kit-crm</c> and <c>/templates/crm</c>.</summary>
     public string Id => Manifest.Id;
 
-    /// <summary>The name, such as "Izzy CRM".</summary>
+    /// <summary>The name, such as "CRM".</summary>
     public string Name => Manifest.Name;
 
     /// <summary>A whole app for a purpose, made over a starter; else a starter, an empty app.</summary>

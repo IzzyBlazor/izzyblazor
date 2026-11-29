@@ -261,7 +261,7 @@ static class Commands
             A page behind a sign-in is reported as needing it, not checked: --sign-in opens a browser window to
             sign in in, however the app has you do it, and the audits after use that sign-in (kept in
             .izzy/sign-in.json, never committed) until --sign-out; --sign-in sample signs in as the sample user
-            of an izzy kit's sample data (Izzy CRM's Jamie Davis). --cookie sends a cookie with every request.
+            of an izzy kit's sample data (the CRM kit's Jamie Davis). --cookie sends a cookie with every request.
             Closed dialogs, keyboard order and screen reader output are not checked: a report with no findings is
             not a statement of conformance. One page a run is free; the verdicts and the reports beyond the
             first two need the account.

@@ -1632,7 +1632,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         }
 
         if (account is null) Check("account", "Account", "info", "This izzy has no account service");
-        else if (!account.SignedIn) Check("account", "Account", "info", "Not signed in", "Everything open works without an account. A free account adds app starters, blocks, Izzy CRM and the audit's verdicts.", "Sign in with a free account.", "izzy login");
+        else if (!account.SignedIn) Check("account", "Account", "info", "Not signed in", "Everything open works without an account. A free account adds app starters, blocks, the CRM kit and the audit's verdicts.", "Sign in with a free account.", "izzy login");
         else Check("account", "Account", "ok", account.Preview ? "Signed in: Pro preview" : account.Plan == ItemTier.Pro ? "Signed in: Pro" : "Signed in: Free");
 
         string? chrome = null;
