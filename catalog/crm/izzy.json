@@ -16,7 +16,7 @@
   "base": {
     "item": "blazor",
     "fixed": {
-      "Interactivity": "None", "AllInteractive": "false", "Auth": "Individual", "UseLocalDB": "false",
+      "Interactivity": "None", "AllInteractive": "false", "Auth": "Individual", "UseLocalDB": "false", "Database": "Sqlite",
       "Empty": "false", "Nav": "Sidebar", "UseProgramMain": "false", "NoHttps": "false",
       "Registration": "false", "Preset": "Compact"
     }

@@ -54,6 +54,8 @@ Pages are static unless they ask to be interactive with `@rendermode` ({{Interac
 <!--#if (IndividualLocalAuth) -->
 | Sign-in pages | `Components/Account/` |
 | Accounts and the database | `Data/` |
+<!--#elif (AppDb) -->
+| The database | `Data/AppDbContext.cs` |
 <!--#endif -->
 
 To add a page, add a `.razor` file with an `@page` line to `Components/Pages/`, then a `NavItem` for it in `MainLayout.razor`.
@@ -71,10 +73,29 @@ The app has its own accounts, kept by ASP.NET Core Identity.
 <!--#endif -->
 <!--#if (UseLocalDB) -->
 - **The database:** SQL Server LocalDB, named in `appsettings.json`. Create it with `dotnet ef database update` before the first sign-in.
+<!--#elif (DbSqlServer) -->
+- **The database:** SQL Server, on this machine to start with (`appsettings.json`). Point it at your server with `dotnet izzy set database`, then create the tables with `dotnet ef database update` before the first sign-in.
+<!--#elif (DbPostgres) -->
+- **The database:** PostgreSQL, on this machine to start with (`appsettings.json`). Point it at your server with `dotnet izzy set database`, then create the tables with `dotnet ef database update` before the first sign-in.
 <!--#else -->
 - **The database:** SQLite, in the file `Data/app.db`. It starts with no accounts.
 <!--#endif -->
 - **Pages only for signed-in people:** add `@attribute [Authorize]` to the page.
+
+<!--#endif -->
+<!--#if (AppDb) -->
+## Database
+
+<!--#if (DbSqlServer) -->
+The app keeps its data in SQL Server through Entity Framework Core: `AppDbContext` in `Data/`, registered in `Program.cs`.
+<!--#elif (DbPostgres) -->
+The app keeps its data in PostgreSQL through Entity Framework Core: `AppDbContext` in `Data/`, registered in `Program.cs`.
+<!--#else -->
+The app keeps its data in SQLite through Entity Framework Core: `AppDbContext` in `Data/`, registered in `Program.cs`. The database is the file `Data/app.db`.
+<!--#endif -->
+
+- **Your models:** give `AppDbContext` a `DbSet` for each, then make the tables with `dotnet ef migrations add <Name>` and `dotnet ef database update`.
+- **The connection:** `dotnet izzy describe database --check` tests it, and `dotnet izzy set database` changes it. A password goes to the project's user secrets, never into `appsettings.json`; in production, set the `ConnectionStrings__DefaultConnection` environment variable.
 
 <!--#endif -->
 ## Add to it

@@ -26,6 +26,7 @@ Microsoft's options work as they do in `dotnet new blazor`:
 | `--all-interactive` | Makes every page interactive. Otherwise pages are static, and you mark the ones that need it. |
 | `--auth None\|Individual` | `Individual` adds accounts stored in the app's database, with Identity's pages. |
 | `--use-local-db` | With `Individual`, uses SQL Server LocalDB instead of SQLite. |
+| `--database None\|Sqlite\|SqlServer\|Postgres` | The app's database, through EF Core. With `Individual` it holds the accounts (SQLite unless another is given); without, it's an empty `AppDbContext` for your models. Default `None`. |
 | `--empty` | Leaves out the sample pages and the sidebar. |
 
 IzzyBlazor adds:

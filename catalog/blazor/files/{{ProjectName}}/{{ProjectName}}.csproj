@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>{{RootNamespace}}</RootNamespace>
-    <!--#if (IndividualLocalAuth) -->
+    <!--#if (HasDatabase) -->
     <UserSecretsId>aspnet-{{RootNamespace}}-{{UserSecretsGuid}}</UserSecretsId>
     <!--#endif -->
     <!--#if (ExcludeLaunchSettings) -->
@@ -22,8 +22,12 @@
     <!--#if (IndividualLocalAuth) -->
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.15" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
-    <!--#if (UseLocalDB) -->
+    <!--#endif -->
+    <!--#if (HasDatabase) -->
+    <!--#if (DbSqlServer) -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
+    <!--#elif (DbPostgres) -->
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <!--#else -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
     <!--#endif -->
@@ -31,7 +35,7 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.15" />
     <!--#endif -->
   </ItemGroup>
-  <!--#if (IndividualLocalAuth && !UseLocalDB) -->
+  <!--#if (IndividualLocalAuth && DbSqlite) -->
 
   <ItemGroup>
     <None Update="Data\app.db" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
