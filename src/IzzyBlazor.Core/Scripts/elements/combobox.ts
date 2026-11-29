@@ -326,7 +326,7 @@ class Combobox extends IzzyElement {
     } else if (shown > 0 && this.isOpen) {
       if (shown === this.#counted) return;
       const format = shown === 1 ? this.dataset.ibCountOne : this.dataset.ibCount;
-      text = (format ?? "").replace("{0}", shown.toLocaleString());
+      text = (format ?? "").replace("{0}", shown.toLocaleString(document.documentElement.lang || undefined));
     }
     this.#counted = !empty && shown > 0 && this.isOpen ? shown : -1;
     // AllowCustom: "Added …" stays until the next typing or a message of its own.

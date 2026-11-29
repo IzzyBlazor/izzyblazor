@@ -2,10 +2,12 @@
  * Elements the server marks with data-ib-autofocus (FormErrors after a failed post) also carry the
  * native autofocus attribute, which covers full page loads, with or without script. An enhanced
  * form post patches the page in place instead, so autofocus doesn't fire: this moves focus there.
- * It also runs once as the page starts, for a full page load: autofocus has focused it, but VoiceOver
- * on Safari hasn't read it (below).
+ * It also runs once as the page starts (`started`), for a full page load: autofocus has focused it,
+ * but VoiceOver on Safari hasn't read it (below). Then it never moves focus itself: rows marked for
+ * Load more have no native autofocus on purpose (a reload starts at the top), and a person may
+ * already have moved on.
  */
-export function focusMarked(): void {
+export function focusMarked(started = false): void {
   // A static list that grew as it was scrolled (data-view.ts): the reader is scrolling, not
   // pressing Load more, so focus stays. A symbol on the document, not an attribute: enhanced
   // navigation resets <html>'s attributes, and the lazy elements have their own copy of modules.
@@ -22,6 +24,7 @@ export function focusMarked(): void {
     el.checkVisibility ? el.checkVisibility() : el.offsetParent !== null
   );
   if (!target) return;
+  if (started && document.activeElement !== target) return;
   if (!target.contains(document.activeElement)) target.focus();
   else if (document.activeElement !== target) return;
   // VoiceOver on Safari doesn't follow focus to an element the patch has only just added: it said
@@ -101,7 +104,10 @@ export function installSkipLinks(): void {
  * range took, focus that leaves the widget within 300 ms goes back where the widget put it, and
  * 50 and 200 ms after the key the focused item is focused again, so VoiceOver reads it and not
  * the container's end. The widget is the nearest one with a role that takes Home and End, else the
- * component's own element. Any other key or a pointer press first cancels it.
+ * component's own element; a move the key's own handlers make (to the next month's grid, another
+ * row's menu button) changes it. Any other key or a pointer press first cancels it. The refocus
+ * runs on Safari only, in a widget with one of the roles: a blur and focus run every blur and focus
+ * handler again (a chart's tooltip hides and shows), and other browsers don't need it.
  */
 const HOME_END_WIDGETS =
   '[role=grid], [role=treegrid], [role=listbox], [role=tree], [role=menu], [role=menubar], [role=toolbar], ' +
@@ -115,10 +121,11 @@ function homeEndWidget(target: HTMLElement): Element {
   return target;
 }
 
-type Held = { key: KeyboardEvent; widget: Element; last: HTMLElement; at: number; restored?: boolean };
+type Held = { key: KeyboardEvent; widget: Element; last: HTMLElement; at: number; restored?: boolean; handling: boolean };
 
 export function installHomeEndGuard(): void {
   let held: Held | null = null;
+  const safari = navigator.vendor?.startsWith("Apple") ?? false;
   // Taken first, on the way down, as some widgets stop the key going further (a grid). Whether the
   // page acted on it is read later, once the key's handlers have all run.
   const acted = (h: Held) => h.key.defaultPrevented || h.last.matches("input[type=range]");
@@ -131,7 +138,12 @@ export function installHomeEndGuard(): void {
       // In a text box (a grid cell's editor) Home and End move the caret, and a blur could end the edit.
       if (!(target instanceof HTMLElement) || target.isContentEditable || target.matches(TEXT_ENTRY)) return;
       const widget = homeEndWidget(target);
-      const mine = (held = { key: event, widget, last: target, at: performance.now() });
+      const mine = (held = { key: event, widget, last: target, at: performance.now(), handling: true });
+      // The key's handlers have all run by the next task; VoiceOver moves after that.
+      setTimeout(() => (mine.handling = false));
+      // Only in a widget with one of those roles, where it was seen: a chart (an application) says
+      // its point in a live region, which its focus handler would write again.
+      if (!safari || !target.closest(HOME_END_WIDGETS)) return;
       // When the container's end item can't take focus, focus stays in the widget but VoiceOver
       // reads that item ("Alert volume", "Delivery") and not the slider's value or the day, with
       // nothing for the code below to undo. Focused again once VoiceOver has moved, it's read; twice,
@@ -139,7 +151,7 @@ export function installHomeEndGuard(): void {
       for (const ms of [50, 200])
         setTimeout(() => {
           const now = document.activeElement;
-          if (held !== mine || !acted(mine) || !(now instanceof HTMLElement) || !widget.contains(now)) return;
+          if (held !== mine || !acted(mine) || !(now instanceof HTMLElement) || !mine.widget.contains(now)) return;
           now.blur();
           now.focus({ preventScroll: true });
         }, ms);
@@ -154,8 +166,10 @@ export function installHomeEndGuard(): void {
       held = null;
       return;
     }
-    // The widget's own move, made while the key is handled.
-    if (held.widget.contains(target)) {
+    // The widget's own move, made while the key is handled: inside it, or out of it by the key's
+    // handlers (the next month's grid), which makes the new place the widget.
+    if (held.handling || held.widget.contains(target)) {
+      if (!held.widget.contains(target)) held.widget = homeEndWidget(target);
       held.last = target;
       return;
     }

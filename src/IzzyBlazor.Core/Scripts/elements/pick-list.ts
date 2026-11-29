@@ -321,7 +321,8 @@ class PickList extends IzzyElement {
 
   #say(text: string): void {
     const say = this.querySelector<HTMLElement>(":scope > [data-ib-say]");
-    if (say) say.textContent = text;
+    // Not again unchanged: each search keystroke would repeat the count.
+    if (say && say.textContent !== text) say.textContent = text;
   }
 
   /** The new chosen order: to Blazor on an interactive page, into the lists and select on a static one. */
@@ -381,7 +382,7 @@ class PickList extends IzzyElement {
     // after a move, the move's own message is read.
     if (typed) {
       const format = !query ? "" : matched === 0 ? this.dataset.ibNoMatches : matched === 1 ? this.dataset.ibCountOne : this.dataset.ibCount;
-      this.#say((format ?? "").replace("{0}", matched.toLocaleString()));
+      this.#say((format ?? "").replace("{0}", matched.toLocaleString(document.documentElement.lang || undefined)));
     }
   }
 

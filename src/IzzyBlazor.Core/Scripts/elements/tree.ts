@@ -126,8 +126,9 @@ class Tree extends IzzyElement {
     this.#syncAll();
     // Safari keeps what it made of the list before the roles were here: VoiceOver read each item
     // of a static page's tree as "group". Put back in the same place, it's read as a tree. Not
-    // while focus is in it, which would be lost.
-    if (!list.contains(document.activeElement)) list.parentNode?.insertBefore(list, list.nextSibling);
+    // while focus is in it, which would be lost, and not on interactive pages, which read right
+    // (moving it would reset its scroll and set up the menus and tooltips in it again).
+    if (!interactive && !list.contains(document.activeElement)) list.parentNode?.insertBefore(list, list.nextSibling);
     // Blazor adds and changes items on interactive pages, and redraws their state when the
     // selection changes from code (it sets the boxes' checked, which fires nothing).
     const observer = new MutationObserver((records) => {
@@ -489,7 +490,7 @@ class Tree extends IzzyElement {
     // How many items match, as a search box's results are announced (WCAG 4.1.3), or "No matches".
     const said = !query ? ""
       : matched === 0 ? this.dataset.ibNoMatches ?? ""
-      : ((matched === 1 ? this.dataset.ibCountOne : this.dataset.ibCount) ?? "").replace("{0}", matched.toLocaleString());
+      : ((matched === 1 ? this.dataset.ibCountOne : this.dataset.ibCount) ?? "").replace("{0}", matched.toLocaleString(document.documentElement.lang || undefined));
     if (found && found.textContent !== said) found.textContent = said;
   }
 

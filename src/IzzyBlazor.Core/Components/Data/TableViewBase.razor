@@ -962,9 +962,27 @@
     {
         if (_columns.Any(c => c.CanSort))
         {
-            <span class="ib-visually-hidden ib-table-sort-status" role="status">@SortSaid()</span>
+            <span class="ib-visually-hidden ib-table-sort-status" role="status">@SortText()</span>
         }
     };
+
+    // An interactive render replaces the prerendered page, adding the region anew: with the sort in
+    // it, VoiceOver read it as the page loaded. So there it's empty until the sort first changes.
+    private string? _sortSaidAtStart;
+    private bool _sortChanged;
+
+    private string SortText()
+    {
+        var said = SortSaid();
+        if (!RendererInfo.IsInteractive)
+        {
+            return said;
+        }
+
+        _sortSaidAtStart ??= said;
+        _sortChanged |= said != _sortSaidAtStart;
+        return _sortChanged ? said : "";
+    }
 
     private string SortSaid()
     {
