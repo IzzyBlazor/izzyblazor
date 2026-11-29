@@ -180,8 +180,10 @@ sealed class LibraryTheme
         var collection = new ServiceCollection();
         if (library is not null)
         {
-            library.GetType("Microsoft.Extensions.DependencyInjection.IzzyBlazorCoreServiceCollectionExtensions")
-                ?.GetMethod("AddIzzyBlazorCore", [typeof(IServiceCollection)])?.Invoke(null, [collection]);
+            // AddIzzyBlazorCore(services) in an older library, AddIzzyBlazorCore(services, configure = null) since AppTitle.
+            var add = library.GetType("Microsoft.Extensions.DependencyInjection.IzzyBlazorCoreServiceCollectionExtensions")
+                ?.GetMethods().FirstOrDefault(m => m.Name == "AddIzzyBlazorCore" && m.GetParameters() is [var first, ..] && first.ParameterType == typeof(IServiceCollection));
+            add?.Invoke(null, [collection, .. add.GetParameters().Skip(1).Select(_ => (object?)null)]);
             collection.AddScoped<NavigationManager, SampleNavigation>();
             collection.AddScoped<Microsoft.JSInterop.IJSRuntime, NoScript>();
             collection.AddScoped<IErrorBoundaryLogger, ErrorLog>();
