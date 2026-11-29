@@ -679,6 +679,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (args.Words.Count > 1 && args.Words[1].Equals("token", StringComparison.OrdinalIgnoreCase)) return DescribeToken(args);
         if (args.Words.Count > 1 && args.Words[1].Equals("app", StringComparison.OrdinalIgnoreCase)) return DescribeApp(args);
         if (args.Words.Count > 1 && args.Words[1].Equals("database", StringComparison.OrdinalIgnoreCase)) return DescribeDatabase(args);
+        if (args.Words.Count > 1 && args.Words[1].Equals("auth", StringComparison.OrdinalIgnoreCase)) return DescribeAuth(args);
         var item = Item(args, "izzy describe", "izzy describe starter|kit|block <id> [--json], or izzy describe crud [--model <Model>]|page|razor|init");
         var json = args.Switch("json");
         var m = item.Manifest;
@@ -779,6 +780,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (args.Words.Count > 1 && args.Words[1].Equals("component", StringComparison.OrdinalIgnoreCase)) return AddComponent(args);
         if (args.Words.Count > 1 && args.Words[1].Equals("token", StringComparison.OrdinalIgnoreCase)) return AddToken(args);
         if (args.Words.Count > 1 && args.Words[1].Equals("database", StringComparison.OrdinalIgnoreCase)) return ChangeDatabase(args, add: true);
+        if (args.Words.Count > 1 && args.Words[1].Equals("auth", StringComparison.OrdinalIgnoreCase)) return AddAuth(args);
         // izzy add block hero: the kind, then the id. izzy add crud <Model>: the model after it.
         // izzy add page --name Orders, izzy add razor --name OrderSummary: a new page, or a component with no route.
         var made = args.Words.Count == 2 && args.Words[1].ToLowerInvariant() is "page" or "razor" ? args.Words[1].ToLowerInvariant() : null;
@@ -1942,8 +1944,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         name ??= Path.GetFileName(directory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
         var flags = Flags(args);
         var project = ProjectInfo.ForNewProject(name) with { ReadFile = path => ReadFile(directory, path) };
+        var (authGiven, authSecret) = NewAuthSettings(item.Manifest, args);
         var given = NewDatabase(item.Manifest, args);
-        var changes = Generator.Generate(item, given, project, merge: BlockMerge(project));
+        var changes = NewAuth(Generator.Generate(item, given, project, merge: BlockMerge(project)), project, directory, authGiven, authSecret, out var authChange);
         NoEditorFilesAlone(changes.Settings);
         // --mcp: the agent files are izzy agent's to write, with izzy's own server and the skill beside the
         // docs server the starter's files name.
@@ -1957,6 +1960,11 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             };
         var exit = Finish(item, changes, project, directory, existing: false, flags);
         if (exit == 0 && agent) AgentFiles.Write(directory, flags.DryRun, flags.Json ? TextWriter.Null : output, error);
+        if (exit == 0 && authChange is not null && !flags.DryRun)
+        {
+            if (authChange.Secret is not null) Auth.Secrets.Set(authChange.SecretsPath!, authChange.SecretKey!, authChange.Secret);
+            if (!flags.Json) AuthNext(authChange);
+        }
         return exit;
     }
 

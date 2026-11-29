@@ -80,7 +80,7 @@ public sealed class DotnetNewTests : IDisposable
 
         var restoreSettings = new[] { "SkipRestore", "NoRestore" };
         var choices = manifest.Parameters.Where(p => p.Type == ParameterType.Choice)
-            .SelectMany(p => p.Choices.Except(p.ProChoices).Where(c => c != p.Default).Select(c => (p.Name, Value: c))).ToList();
+            .SelectMany(p => p.Choices.Except(p.ProChoices).Except(p.IzzyChoices).Where(c => c != p.Default).Select(c => (p.Name, Value: c))).ToList();
         var flips = manifest.Parameters.Where(p => p.Type == ParameterType.Bool && !restoreSettings.Contains(p.Name))
             .Select(p => (p.Name, Value: p.Default == "true" ? "false" : "true")).ToList();
 

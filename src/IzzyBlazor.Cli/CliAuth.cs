@@ -1,0 +1,320 @@
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using IzzyBlazor.Generation;
+
+namespace IzzyBlazor.Cli;
+
+// izzy add auth, describe auth, and izzy new --auth entra|oidc.
+sealed partial class Cli
+{
+    // The options a provider's settings take, by the CLI's names, for add auth and izzy new --auth.
+    static readonly string[] AuthOptions = ["client-id", "tenant-id", "instance", "callback-path", "authority", "scope", "client-secret"];
+
+    // izzy add auth google --client-id … --client-secret-stdin
+    int AddAuth(Args args)
+    {
+        const string usage = "izzy add auth individual|google|microsoft|github|entra|oidc [--<setting> <value> ...] [--client-secret-stdin] [--project <path>] [--dry-run] [--diff] [--json] (izzy describe auth lists the settings)";
+        Words(args, 3, $"Usage: {usage}");
+        var provider = Auth.Find(args.Words[2]);
+        _projectFolder = args.Take("project");
+        var flags = Flags(args);
+        var databaseProvider = args.Take("database");
+        if (databaseProvider is not null && provider.Kind != "individual") throw new UsageException("--database is where Individual accounts are kept: izzy add auth individual --database sqlite|sqlserver|postgres.");
+        var (given, secret) = AuthSettings(args, provider);
+        var project = AppProject();
+        var state = Auth.Read(project, userSecrets);
+        var database = provider.Kind == "individual" && !state.Individual ? Database.Read(project, userSecrets) : null;
+        var change = Auth.Add(state, provider, given, secret, StarterOf(project), StarterFile, database, databaseProvider, created: false);
+        var changes = change.Changeset;
+        Expect(changes);
+        var blocked = changes.Conflicts.Count > 0 && !flags.Overwrite;
+        var secretChanges = secret is not null;
+        var write = !flags.DryRun && !blocked;
+        if (flags.Diff && !flags.Json) _data.Write(ChangesetWriter.Diff(changes, project));
+        if (flags.Json)
+        {
+            var json = ChangesetJson(changes, write);
+            json["provider"] = provider.Id;
+            json["redirectUris"] = new JsonArray([.. change.RedirectUris.Select(u => (JsonNode)u)]);
+            json["registerAt"] = provider.RegisterAt.Length > 0 ? provider.RegisterAt : null;
+            // Where the secret goes, never the secret.
+            json["secrets"] = new JsonObject
+            {
+                ["id"] = change.SecretsId, ["path"] = change.SecretsPath ?? state.SecretsPath, ["key"] = change.SecretKey,
+                ["action"] = secretChanges ? "set" : null, ["written"] = write && secretChanges,
+            };
+            json["notes"] = new JsonArray([.. change.Notes.Select(n => (JsonNode)n)]);
+            Print(json);
+        }
+        foreach (var warning in changes.Warnings) error.WriteLine($"warning: {warning}");
+        if (blocked)
+        {
+            error.WriteLine($"These files exist with other content, so nothing was written: {string.Join(", ", changes.Conflicts)}. Compare them with --diff, or replace them with --overwrite.");
+            return 2;
+        }
+        if (changes.Creates.Count == 0 && changes.Inserts.Count == 0 && !secretChanges)
+        {
+            if (!flags.Json) output.WriteLine($"Nothing to change: {project.Name} signs in with {provider.Title} with these settings.");
+            return 0;
+        }
+        if (!write)
+        {
+            if (!flags.Json)
+            {
+                if (!flags.Diff) Summary(changes, "Would create", "Would change", "Would add package");
+                if (secretChanges) output.WriteLine($"Would put {change.SecretKey} in the user secrets of {project.Name}");
+            }
+            return 0;
+        }
+        ChangesetWriter.Apply(changes, project.Directory!, flags.Overwrite);
+        if (secretChanges) Auth.Secrets.Set(change.SecretsPath!, change.SecretKey!, secret!);
+        RecordAuth(project.Directory!, change.Recorded);
+        if (flags.Json) return 0;
+        Summary(changes, "Created", "Changed", "Added package");
+        if (secretChanges) output.WriteLine($"Put {change.SecretKey} in the user secrets of {project.Name} ({change.SecretsPath})");
+        AuthNext(change);
+        return 0;
+    }
+
+    // Where to register the app, the redirect URIs, and the notes.
+    void AuthNext(Auth.Change change)
+    {
+        var p = change.Provider;
+        if (p.RegisterAt.Length > 0 && change.RedirectUris.Count > 0)
+        {
+            output.WriteLine();
+            output.WriteLine($"Register the app at {p.RegisterAt}.");
+            output.WriteLine($"Redirect URI: {change.RedirectUris[0]}" + (change.RedirectUris.Count > 1 ? $" (and after sign-out: {string.Join(", ", change.RedirectUris.Skip(1))})" : ""));
+            output.WriteLine("Add the same paths at your production address too.");
+        }
+        foreach (var note in change.Notes) output.WriteLine(note);
+        output.WriteLine("izzy describe auth shows the app's sign-in.");
+    }
+
+    // The provider's settings from the command line, and its client secret (from standard input, or given).
+    (Dictionary<string, string> Given, string? Secret) AuthSettings(Args args, Auth.Provider provider)
+    {
+        var fromStdin = args.Switch("client-secret-stdin");
+        var given = new Dictionary<string, string>(StringComparer.Ordinal);
+        string? secret = null;
+        var fields = Auth.Fields.Where(f => f.Provider == provider.Id && !f.ReadOnly).ToList();
+        foreach (var (option, value) in args.Options)
+        {
+            var field = fields.FirstOrDefault(f => f.Option == option || f.Name.Equals(option, StringComparison.OrdinalIgnoreCase))
+                ?? throw new UsageException(fields.Count == 0 && provider.Kind != "individual"
+                    ? $"{provider.Title} has no settings."
+                    : $"{provider.Title} has no setting --{option}. Its settings: {string.Join(", ", fields.Select(f => f.Secret ? "--client-secret-stdin" : "--" + f.Option))}.");
+            if (field.Secret)
+            {
+                secret = value ?? throw new UsageException("--client-secret needs a value; --client-secret-stdin reads it from standard input, so it isn't on the command line.");
+                continue;
+            }
+            given[field.Name] = (value ?? (field.Type == "boolean" ? "true" : throw new UsageException($"--{field.Option} needs a value."))).Trim();
+        }
+        if (fromStdin)
+        {
+            if (secret is not null) throw new UsageException("Give the client secret once: --client-secret or --client-secret-stdin.");
+            if (!fields.Any(f => f.Secret)) throw new UsageException($"{provider.Title} takes no client secret.");
+            secret = ReadStdin().TrimEnd('\r', '\n');
+            if (secret.Length == 0) throw new UsageException("--client-secret-stdin read no secret from standard input.");
+        }
+        args.Options.Clear();
+        return (given, secret);
+    }
+
+    // The starter the app was made from (.izzy/items.json), to make sign-in's files with the app's settings;
+    // the blazor starter with settings read from the app when there's no record.
+    Auth.Starter? StarterOf(ProjectInfo project)
+    {
+        IReadOnlyDictionary<string, string>? recorded = null;
+        ItemDefinition? item = null;
+        var path = Path.Combine(project.Directory!, ".izzy", "items.json");
+        try
+        {
+            if (File.Exists(path) && JsonNode.Parse(File.ReadAllText(path))?["items"] is JsonArray items)
+                foreach (var entry in items.Reverse())
+                    if ((string?)entry?["id"] is { } id && Catalog.Items.TryGetValue(id, out var made) && made.Manifest.Kind == ItemKind.Starter && entry["settings"] is JsonObject settings
+                        && made.Manifest.Parameters.Any(p => p.Name == "Auth"))
+                    {
+                        item = made;
+                        recorded = settings.Where(s => s.Value is JsonValue).ToDictionary(s => s.Key, s => (string)s.Value!, StringComparer.Ordinal);
+                        break;
+                    }
+        }
+        catch (Exception e) when (e is System.Text.Json.JsonException or InvalidOperationException) { }
+        if (item is null)
+        {
+            if (!Catalog.Items.TryGetValue("blazor", out item)) return null;
+            var program = project.ReadFile(project.Host + "Program.cs") ?? "";
+            var serverMode = program.Contains("AddInteractiveServerComponents(", StringComparison.Ordinal);
+            var wasm = program.Contains("AddInteractiveWebAssemblyComponents(", StringComparison.Ordinal);
+            var layout = project.ReadFile(project.Host + "Components/Layout/MainLayout.razor") ?? "";
+            recorded = new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["Interactivity"] = serverMode && wasm ? "Auto" : wasm ? "WebAssembly" : serverMode ? "Server" : "None",
+                ["AllInteractive"] = project.LayoutInBrowser || (project.ReadFile(project.Host + "Components/App.razor") ?? "").Contains("<Routes @rendermode", StringComparison.Ordinal) ? "true" : "false",
+                ["Nav"] = layout.Contains("<SiteNav", StringComparison.Ordinal) ? "Top" : "Sidebar",
+                ["Empty"] = project.ReadFile(project.Host + "Components/Pages/Weather.razor") is null && (project.Client is null || project.ReadFile(project.Client + "Pages/Weather.razor") is null) ? "true" : "false",
+                ["NoRestore"] = "true", ["KestrelHttpPort"] = "5000", ["KestrelHttpsPort"] = "7000", ["UserSecretsGuid"] = "00000000-0000-0000-0000-000000000000",
+            };
+        }
+        var definition = item;
+        var parameters = definition.Manifest.Parameters.Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
+        var known = recorded!.Where(r => parameters.Contains(r.Key)).ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal);
+        return new Auth.Starter(known, settings =>
+        {
+            var given = settings.Where(s => parameters.Contains(s.Key)).ToDictionary(s => s.Key, s => s.Value, StringComparer.Ordinal);
+            var made = Generator.Generate(definition, given, new ProjectInfo(project.Name, project.RootNamespace));
+            var wasm = made.Creates.Any(c => c.Path.StartsWith(project.Name + ".Client/", StringComparison.Ordinal));
+            var files = new Dictionary<string, FileCreate>(StringComparer.Ordinal);
+            foreach (var c in made.Creates)
+            {
+                string? at = c.Path.StartsWith(project.Name + ".Client/", StringComparison.Ordinal)
+                    ? project.Client is { } client ? client + c.Path[(project.Name.Length + 8)..] : null
+                    : wasm && c.Path.StartsWith(project.Name + "/", StringComparison.Ordinal) ? project.Host + c.Path[(project.Name.Length + 1)..]
+                    : wasm ? c.Path : project.Host + c.Path;
+                if (at is not null) files[at] = c with { Path = at };
+            }
+            return files;
+        });
+    }
+
+    // .izzy/items.json's record of the starter: its sign-in settings as they are now.
+    static void RecordAuth(string root, IReadOnlyDictionary<string, string> recorded)
+    {
+        var path = Path.Combine(root, ".izzy", "items.json");
+        try
+        {
+            if (!File.Exists(path) || JsonNode.Parse(File.ReadAllText(path)) is not JsonObject doc || doc["items"] is not JsonArray items) return;
+            var entry = items.LastOrDefault(i => i?["settings"]?["Auth"] is not null);
+            if (entry?["settings"] is not JsonObject settings) return;
+            foreach (var (key, value) in recorded) settings[key] = value;
+            File.WriteAllText(path, doc.ToJsonString(Json) + "\n");
+        }
+        catch (Exception e) when (e is System.Text.Json.JsonException or InvalidOperationException or IOException) { }
+    }
+
+    // izzy new's --auth: what a kit fixed to Individual accounts refuses, and the provider's settings for Entra
+    // and OpenID Connect (taken out, so the rest are the starter's).
+    (Dictionary<string, string> Given, string? Secret) NewAuthSettings(ItemManifest manifest, Args args)
+    {
+        var auth = args.Options.LastOrDefault(o => o.Name == "auth").Value;
+        if (auth is not null && manifest.Fixed.TryGetValue("Auth", out var fixedAuth) && !auth.Equals(fixedAuth as string, StringComparison.OrdinalIgnoreCase))
+            throw new UsageException($"{manifest.Name} signs in with Individual accounts: its team, roles and invites are written for them, so it takes no --auth {auth}. izzy add auth google (or microsoft, github) adds a login on top; izzy new starter blazor --auth {auth.ToLowerInvariant()} starts an app without the kit.");
+        var provider = auth?.ToLowerInvariant() switch { "entra" => "entra", "oidc" => "oidc", _ => null };
+        var options = args.Options.Where(o => AuthOptions.Contains(o.Name) || o.Name == "client-secret-stdin").ToList();
+        if (options.Count == 0) return ([], null);
+        if (provider is null)
+            throw new UsageException($"--{options[0].Name} is a setting of --auth entra or oidc. With Individual accounts, add Google, Microsoft or GitHub after: izzy add auth google --client-id … --client-secret-stdin.");
+        var taken = new Args();
+        foreach (var o in options) { taken.Options.Add(o); args.Options.Remove(o); }
+        return AuthSettings(taken, Auth.Find(provider));
+    }
+
+    // izzy new --auth entra|oidc: the starter's files for it, then add auth's changes to the new app's files, in memory.
+    Changeset NewAuth(Changeset changes, ProjectInfo project, string directory, Dictionary<string, string> given, string? secret, out Auth.Change? change)
+    {
+        change = null;
+        var auth = changes.Settings.GetValueOrDefault("Auth");
+        if (auth is not ("Entra" or "Oidc"))
+        {
+            if (given.Count > 0 || secret is not null)
+                throw new UsageException("--client-id, --tenant-id, --authority and the other provider settings are for --auth entra or oidc. With Individual accounts, add Google, Microsoft or GitHub after: izzy add auth google --client-id … --client-secret-stdin.");
+            return changes;
+        }
+        var files = changes.Creates.ToDictionary(c => c.Path, c => c, StringComparer.Ordinal);
+        var wasm = files.Keys.Any(k => k.StartsWith(project.Name + ".Client/", StringComparison.Ordinal));
+        var made = project with
+        {
+            Directory = directory, Host = wasm ? project.Name + "/" : "", Client = wasm ? project.Name + ".Client/" : null,
+            ClientNamespace = wasm ? project.RootNamespace + ".Client" : null,
+            ReadFile = path => files.TryGetValue(path, out var f) ? f.Text : null,
+        };
+        var state = Auth.Read(made, userSecrets);
+        change = Auth.Add(state, Auth.Find(auth == "Entra" ? "entra" : "oidc"), given, secret, null, StarterFile, null, null, created: true);
+        foreach (var insert in change.Changeset.Inserts)
+        {
+            var file = files[insert.Path];
+            files[insert.Path] = file with { Text = file.Text![..insert.Offset] + insert.Text + file.Text[(insert.Offset + insert.Length)..] };
+        }
+        foreach (var create in change.Changeset.Creates) files[create.Path] = create;
+        return new Changeset
+        {
+            Creates = [.. files.Values.OrderBy(c => c.Path, StringComparer.Ordinal)], Inserts = changes.Inserts, Packages = changes.Packages, Conflicts = changes.Conflicts,
+            Warnings = [.. changes.Warnings, .. change.Changeset.Warnings], Settings = changes.Settings, Generated = changes.Generated, Restore = changes.Restore,
+        };
+    }
+
+    // izzy describe auth: the providers, their settings (a secret only as set or not), the redirect URIs and the
+    // settings as JSON Schema.
+    int DescribeAuth(Args args)
+    {
+        Words(args, 2, "izzy describe auth [--project <path>] [--json]");
+        var json = args.Switch("json");
+        _projectFolder = args.Take("project");
+        NoSettings(args);
+        var project = AppProject();
+        var state = Auth.Read(project, userSecrets);
+        JsonObject Provider(string id)
+        {
+            var p = Auth.Find(id);
+            var settings = new JsonObject();
+            foreach (var f in Auth.Fields.Where(f => f.Provider == id && f.Key is not null && !f.Secret)) settings[f.Name] = state.Values.GetValueOrDefault(f.Key!);
+            var secret = Auth.Fields.FirstOrDefault(f => f.Provider == id && f.Secret);
+            return new JsonObject
+            {
+                ["id"] = p.Id, ["title"] = p.Title, ["kind"] = p.Kind,
+                ["package"] = p.Package,
+                ["settings"] = settings,
+                ["secret"] = secret is null ? null : new JsonObject { ["key"] = secret.Key, ["set"] = state.SecretsSet.Contains(secret.Key!), ["environment"] = secret.Key!.Replace(":", "__", StringComparison.Ordinal) },
+                ["redirectUris"] = new JsonArray([.. Auth.RedirectUris(state, p).Select(u => (JsonNode)u)]),
+                ["registerAt"] = p.RegisterAt.Length > 0 ? p.RegisterAt : null,
+            };
+        }
+        if (json)
+        {
+            Print(new JsonObject
+            {
+                ["version"] = Generator.IzzyBlazorVersion,
+                ["project"] = new JsonObject { ["name"] = project.Name, ["folder"] = project.Directory, ["server"] = project.Host, ["client"] = project.Client },
+                ["providers"] = new JsonArray([.. state.Active.Select(a => (JsonNode)Provider(a))]),
+                ["individual"] = !state.Individual ? null : new JsonObject
+                {
+                    ["registration"] = state.Registration, ["confirmEmail"] = state.ConfirmEmail, ["twoFactor"] = state.TwoFactor, ["passkeys"] = state.Passkeys,
+                },
+                ["devUrl"] = state.DevUrl,
+                ["forwardedHeaders"] = state.ForwardedHeaders,
+                ["authStateSerialization"] = state.UsesWebAssembly ? state.Serialization : null,
+                ["userSecrets"] = new JsonObject { ["id"] = state.SecretsId, ["path"] = state.SecretsPath, ["exists"] = state.SecretsPath is { } sp && File.Exists(sp) },
+                ["settings"] = Auth.Schema(state),
+                ["warnings"] = new JsonArray([.. state.Warnings.Select(w => (JsonNode)w)]),
+            });
+            return 0;
+        }
+        output.WriteLine($"{project.Name} ({project.Host}{project.Name}.csproj)");
+        string Row(string title, string value) => $"  {title,-12}{value}";
+        output.WriteLine(Row("Sign-in", state.Active.Count == 0 ? "(none)" : string.Join(", ", state.Active.Select(a => Auth.Find(a).Title))));
+        if (state.Individual)
+            output.WriteLine(Row("Accounts", string.Join(", ", new[]
+            {
+                state.Registration ? "people register" : "no Register page",
+                state.ConfirmEmail is false ? "no email confirmation" : "email confirmed before sign-in",
+                state.TwoFactor ? "two-factor linked" : "no two-factor",
+                state.Passkeys ? "passkeys" : "no passkeys",
+            })));
+        foreach (var id in state.Active.Where(a => a != "individual"))
+        {
+            var p = Auth.Find(id);
+            var values = Auth.Fields.Where(f => f.Provider == id && f.Key is not null && !f.Secret).Select(f => $"{f.Name} {state.Values.GetValueOrDefault(f.Key!) ?? "(not set)"}");
+            var secret = Auth.Fields.FirstOrDefault(f => f.Provider == id && f.Secret);
+            output.WriteLine(Row(p.Id == "microsoft" ? "Microsoft" : p.Title.Split(' ')[0], string.Join(", ", values) + (secret is null ? "" : state.SecretsSet.Contains(secret.Key!) ? ", secret in user secrets" : ", no secret in user secrets")));
+            foreach (var uri in Auth.RedirectUris(state, p).Take(1)) output.WriteLine(Row("", $"redirect URI {uri}"));
+        }
+        output.WriteLine();
+        output.WriteLine(state.Active.Count == 0
+            ? "izzy add auth individual|entra|oidc adds sign-in."
+            : state.Individual ? "izzy add auth google|microsoft|github --client-id <id> --client-secret-stdin adds a login." : $"izzy add auth {state.Active[0]} --<setting> <value> changes its settings.");
+        foreach (var warning in state.Warnings) error.WriteLine($"warning: {warning}");
+        return 0;
+    }
+}

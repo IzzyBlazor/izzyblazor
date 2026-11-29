@@ -30,13 +30,21 @@
         "description": "Makes every page interactive. Otherwise pages are static by default, and you mark the ones that need it."
       },
       "Auth": {
-        "title": "Sign-in", "type": "string", "enum": ["None", "Individual"], "default": "None",
-        "description": "None, or Individual: accounts kept in the app's database, with ASP.NET Core Identity's pages in IzzyBlazor's style.",
+        "title": "Sign-in", "type": "string", "enum": ["None", "Individual", "Entra", "Oidc"], "default": "None", "x-izzy-only": ["Entra", "Oidc"],
+        "description": "None; Individual: accounts kept in the app's database, with ASP.NET Core Identity's pages in IzzyBlazor's style and passkeys; Entra: your organization's Microsoft Entra ID accounts; Oidc: any OpenID Connect provider, such as Auth0, Okta or Keycloak. izzy add auth adds Google, Microsoft or GitHub logins to Individual, and Entra's or OIDC's IDs.",
         "x-priority": "important"
       },
       "Registration": {
-        "title": "Let people register", "type": "boolean", "default": true, "x-hidden": true,
-        "description": "With Individual authentication, lets people create their own accounts. Off for an app whose accounts are made for people, such as by invite."
+        "title": "Let people register", "type": "boolean", "default": true,
+        "description": "With Individual sign-in, lets people create their own accounts. Off for an app whose accounts are made for people, such as by invite."
+      },
+      "ConfirmEmail": {
+        "title": "Confirm email before sign-in", "type": "boolean", "default": true,
+        "description": "With Individual sign-in, people confirm their email address before they can log in (RequireConfirmedAccount)."
+      },
+      "TwoFactor": {
+        "title": "Two-factor authentication", "type": "boolean", "default": true,
+        "description": "With Individual sign-in, links the pages where people turn on an authenticator app and recovery codes."
       },
       "Database": {
         "title": "Database", "type": "string", "enum": ["None", "Sqlite", "SqlServer", "Postgres"], "default": "None",
@@ -121,6 +129,11 @@
     "HeaderRegister": "Registration",
     "HeaderTitle": "false",
     "IndividualLocalAuth": "Auth == \"Individual\"",
+    "EntraAuth": "Auth == \"Entra\"",
+    "OidcAuth": "Auth == \"Oidc\"",
+    "ExternalAuth": "EntraAuth || OidcAuth",
+    "HasSignIn": "IndividualLocalAuth || ExternalAuth",
+    "IndividualRegistration": "IndividualLocalAuth && Registration",
     "HasDatabase": "IndividualLocalAuth || Database != \"None\"",
     "DbSqlServer": "HasDatabase && (UseLocalDB || Database == \"SqlServer\")",
     "DbPostgres": "HasDatabase && !DbSqlServer && Database == \"Postgres\"",
@@ -143,16 +156,16 @@
       "if": "!IndividualLocalAuth",
       "paths": [
         "{{ProjectName}}/Components/Account/**",
-        "{{ProjectName}}/Components/Layout/AccountMenu.razor",
         "{{ProjectName}}/Data/ApplicationDbContext.cs",
         "{{ProjectName}}/Data/ApplicationUser.cs",
         "{{ProjectName}}/Data/SqlLite/**",
         "{{ProjectName}}/Data/SqlServer/**",
         "{{ProjectName}}/Data/Postgres/**",
-        "{{ProjectName}}/Components/Pages/Auth.razor",
-        "{{ProjectName}}.Client/Pages/Auth.razor"
       ]
     },
+    { "if": "!HasSignIn", "paths": ["{{ProjectName}}/Components/Layout/AccountMenu.razor", "{{ProjectName}}/Components/Pages/Auth.razor", "{{ProjectName}}.Client/Pages/Auth.razor"] },
+    { "if": "!ExternalAuth", "paths": ["{{ProjectName}}/Components/RedirectToLogin.razor"] },
+    { "if": "!OidcAuth", "paths": ["{{ProjectName}}/Authentication/**"] },
     {
       "if": "ShellStarter",
       "paths": [
@@ -186,7 +199,7 @@
     }
   ],
   "rename": [
-    { "if": "UseWebAssembly", "paths": { "{{ProjectName}}/Data/SqlServer/": "{{ProjectName}}/Data/Migrations/", "{{ProjectName}}/Data/SqlLite/": "{{ProjectName}}/Data/Migrations/", "{{ProjectName}}/Data/Postgres/": "{{ProjectName}}/Data/Migrations/", "{{ProjectName}}/Components/Account/Shared/RedirectToLogin.razor": "./{{ProjectName}}.Client/RedirectToLogin.razor" } },
+    { "if": "UseWebAssembly", "paths": { "{{ProjectName}}/Data/SqlServer/": "{{ProjectName}}/Data/Migrations/", "{{ProjectName}}/Data/SqlLite/": "{{ProjectName}}/Data/Migrations/", "{{ProjectName}}/Data/Postgres/": "{{ProjectName}}/Data/Migrations/", "{{ProjectName}}/Components/Account/Shared/RedirectToLogin.razor": "./{{ProjectName}}.Client/RedirectToLogin.razor", "{{ProjectName}}/Components/RedirectToLogin.razor": "./{{ProjectName}}.Client/RedirectToLogin.razor" } },
     { "if": "!UseWebAssembly", "paths": { "{{ProjectName}}/Data/SqlServer/": "Data/Migrations/", "{{ProjectName}}/Data/SqlLite/": "Data/Migrations/", "{{ProjectName}}/Data/Postgres/": "Data/Migrations/" } },
     { "if": "!UseWebAssembly", "paths": { "{{ProjectName}}/": "./" } },
     {

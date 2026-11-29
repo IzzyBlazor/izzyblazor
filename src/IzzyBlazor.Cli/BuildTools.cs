@@ -23,7 +23,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         changes. These tools write files in the project; they never replace a file with other content unless
         overwrite is set, so ask the user first. For component APIs and examples use the izzyblazor docs server
         (https://izzyblazor.com/mcp). To change markup already on a page, inspect_component reads a tag and
-        set_options, wrap_element, unwrap_element and extract_component edit it; find_icons gives an icon's name; describe_app and set_app read and change the app's name, icons and description; describe_database, add_database and set_database its database (a password only ever through the user's own terminal). After you add or change a page, audit_page checks its accessibility and
+        set_options, wrap_element, unwrap_element and extract_component edit it; find_icons gives an icon's name; describe_app and set_app read and change the app's name, icons and description; describe_database, add_database and set_database its database (a password only ever through the user's own terminal); describe_auth and add_auth its sign-in (a client secret only ever through the user's own terminal). After you add or change a page, audit_page checks its accessibility and
         recheck_finding says whether a finding you fixed is gone: they report and change no code, and a report
         with no findings is not a statement of conformance. The tools come with a free IzzyBlazor account: if
         one answers that the user must run izzy login, tell them.
@@ -274,6 +274,32 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
             .. Value("name", name), .. Value("user", user), .. Option("auth", auth), .. Option("encrypt", encrypt),
             .. trustServerCertificate is { } trust ? [$"--trust-server-certificate={(trust ? "true" : "false")}"] : Array.Empty<string>(),
             .. Value("ssl-mode", sslMode), .. Value("file", file), .. Option("project", project), .. Flags(dryRun, false)]);
+
+    [McpServerTool(Name = "describe_auth", Title = "Read the app's sign-in", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("How the app signs people in, as JSON: providers (individual, google, microsoft, github, entra, oidc) each with its IDs, whether its client secret is in user secrets, its redirect URIs and where to register the app; Individual's switches (registration, confirmEmail, twoFactor, passkeys); settings as a JSON schema whose defaults are the app's values; and warnings, such as a secret in appsettings.json. add_auth changes it.")]
+    public string DescribeAuth(
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) =>
+        Run(["describe", "auth", .. Option("project", project), "--json"]);
+
+    [McpServerTool(Name = "add_auth", Title = "Add sign-in to the app", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Adds a way to sign in, or changes its settings: individual (ASP.NET Core Identity's account pages, passkeys and the accounts' database), google, microsoft or github (logins on top of individual), entra (Microsoft Entra ID) or oidc (any OpenID Connect provider; entra and oidc replace individual). IDs go to appsettings.json. No client secret goes through this tool: ask the user to run `izzy add auth <provider> --client-secret-stdin` in a terminal, which keeps it in user secrets. The answer names the redirect URI to register at the provider; tell the user. With dryRun it writes nothing and answers with a diff.")]
+    public string AddAuth(
+        [Description("individual, google, microsoft, github, entra or oidc.")] string provider,
+        [Description("The client (application) ID the provider gave the app (google, microsoft, github, entra, oidc).")] string? clientId = null,
+        [Description("Entra's directory (tenant) ID, or the tenant's domain.")] string? tenantId = null,
+        [Description("The OpenID Connect provider's address, where /.well-known/openid-configuration is (oidc).")] string? authority = null,
+        [Description("More OpenID Connect scopes, separated by spaces (oidc).")] string? scope = null,
+        [Description("Individual: whether people can make their own accounts. Chosen when the accounts are added.")] bool? registration = null,
+        [Description("Individual: whether people confirm their email before they can log in.")] bool? confirmEmail = null,
+        [Description("Individual: whether the two-factor pages are linked.")] bool? twoFactor = null,
+        [Description("Individual: where the accounts go when the app has no database: sqlite, sqlserver or postgres.")] string? database = null,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
+        Run(["add", "auth", provider, .. Value("client-id", clientId), .. Value("tenant-id", tenantId), .. Value("authority", authority), .. Value("scope", scope),
+            .. Bool("registration", registration), .. Bool("confirm-email", confirmEmail), .. Bool("two-factor", twoFactor),
+            .. Option("database", database), .. Option("project", project), .. Flags(dryRun, false)]);
+
+    static string[] Bool(string name, bool? value) => value is { } b ? [$"--{name}={(b ? "true" : "false")}"] : [];
 
     // A setting given, an empty one too: set app takes "" as taking the value out.
     static string[] Value(string name, string? value) => value is null ? [] : [$"--{name}={value}"];

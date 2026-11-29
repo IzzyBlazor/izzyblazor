@@ -51,6 +51,11 @@ Pages are static unless they ask to be interactive with `@rendermode` ({{Interac
 | The theme (preset and brand color) | `IzzyTheme` in `Components/App.razor` |
 | Your own styles | `wwwroot/app.css` |
 | Services and settings | `Program.cs`, `appsettings.json` |
+<!--#if (EntraAuth) -->
+| Sign-in | `Program.cs`, and `AzureAd` in `appsettings.json` |
+<!--#elif (OidcAuth) -->
+| Sign-in and sign-out | `Authentication/`, `Program.cs`, and `Authentication:Oidc` in `appsettings.json` |
+<!--#endif -->
 <!--#if (IndividualLocalAuth) -->
 | Sign-in pages | `Components/Account/` |
 | Accounts and the database | `Data/` |
@@ -81,6 +86,24 @@ The app has its own accounts, kept by ASP.NET Core Identity.
 - **The database:** SQLite, in the file `Data/app.db`. It starts with no accounts.
 <!--#endif -->
 - **Pages only for signed-in people:** add `@attribute [Authorize]` to the page.
+
+<!--#endif -->
+<!--#if (ExternalAuth) -->
+## Sign-in
+
+<!--#if (EntraAuth) -->
+People sign in with their organization's Microsoft Entra ID account. The app keeps no passwords: it sends people to Microsoft, and keeps who they are in its own cookie.
+
+- **Register the app:** in the Microsoft Entra admin center, add an app registration (Web) with the redirect URI `dotnet izzy describe auth` prints, then give its IDs with `dotnet izzy add auth entra --tenant-id <id> --client-id <id> --client-secret-stdin`. The IDs go to `appsettings.json` (`AzureAd`), the client secret to the project's user secrets.
+- **Roles:** app roles you define in the registration arrive in the `roles` claim, so `[Authorize(Roles = "Admin")]` works.
+<!--#else -->
+People sign in with an OpenID Connect provider, such as Auth0, Okta or Keycloak. The app keeps no passwords: it sends people to the provider, and keeps who they are in its own cookie.
+
+- **Register the app:** at your provider, add a web app (a confidential client using the authorization code flow) with the redirect URI `dotnet izzy describe auth` prints, then give its details with `dotnet izzy add auth oidc --authority <url> --client-id <id> --client-secret-stdin`. They go to `appsettings.json` (`Authentication:Oidc`), the client secret to the project's user secrets.
+- **Roles:** the provider's `roles` claim, so `[Authorize(Roles = "Admin")]` works when it sends one.
+<!--#endif -->
+- **Pages only for signed-in people:** add `@attribute [Authorize]` to the page.
+- **In production:** set the client secret as an environment variable or in Azure Key Vault; user secrets are only on this machine.
 
 <!--#endif -->
 <!--#if (AppDb) -->

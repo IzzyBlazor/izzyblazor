@@ -7,7 +7,7 @@
 <Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
 @*#endif *@
     <Found Context="routeData">
-@*#if (IndividualLocalAuth) *@
+@*#if (HasSignIn) *@
         <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
             <NotAuthorized>
                 <RedirectToLogin />

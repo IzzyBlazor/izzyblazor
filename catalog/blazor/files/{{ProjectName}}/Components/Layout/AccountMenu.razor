@@ -1,7 +1,11 @@
 @implements IDisposable
 @inject NavigationManager NavigationManager
 
-@*#if (ShellStarter) *@
+@*#if (ExternalAuth) *@
+@* At the end of the header. Signed out: Log in, which goes to the identity provider (on phones it's at the
+   foot of the menu panel instead, where there is one). Signed in: your avatar, opening a menu headed by
+   your name, to log out of the app and the provider. *@
+@*#elif (ShellStarter) *@
 @* At the end of the header. Signed out: Log in, at every width, and Register where people can make
    accounts (on phones Register is at the foot of the menu instead). Signed in: your avatar, opening a
    menu headed by your email, to manage your account or log out. *@
@@ -20,20 +24,36 @@
                 </IconButton>
             </Trigger>
             <ChildContent>
+@*#if (ExternalAuth) *@
+                <MenuGroup Label="@(context.User.Identity?.Name ?? "Account")">
+                    <MenuItem Submit Form="logout-form" Icon="Lucide.LogOut">Log out</MenuItem>
+                </MenuGroup>
+@*#else *@
                 <MenuGroup Label="@(context.User.Identity?.Name ?? "Account")">
                     <MenuItem Href="Account/Manage" Icon="Lucide.User">Manage account</MenuItem>
                 </MenuGroup>
                 <MenuDivider />
                 <MenuItem Submit Form="logout-form" Icon="Lucide.LogOut">Log out</MenuItem>
+@*#endif *@
             </ChildContent>
         </Menu>
+@*#if (ExternalAuth) *@
+        <form id="logout-form" action="authentication/logout" method="post" hidden>
+            <AntiforgeryToken />
+            <input type="hidden" name="ReturnUrl" value="@("/" + currentUrl)" />
+@*#else *@
         <form id="logout-form" action="Account/Logout" method="post" hidden>
             <AntiforgeryToken />
             <input type="hidden" name="ReturnUrl" value="@currentUrl" />
+@*#endif *@
         </form>
     </Authorized>
     <NotAuthorized>
-        @*#if (ShellStarter) *@
+        @*#if (ExternalAuth && SampleContent && !ShellStarter) *@
+        <Button Href="authentication/login" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" VisibleFrom="Breakpoint.Md">Log in</Button>
+        @*#elif (ExternalAuth) *@
+        <Button Href="authentication/login" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm">Log in</Button>
+        @*#elif (ShellStarter) *@
         @* Log in stays at every width; on phones Register is at the foot of the menu. *@
         <Button Href="Account/Login" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm">Log in</Button>
         @*#if (HeaderRegister) *@

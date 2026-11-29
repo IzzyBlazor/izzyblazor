@@ -64,6 +64,13 @@
             Accounts are stored in a SQLite database. For SQL Server or PostgreSQL, add <Code>--database sqlserver</Code>
             or <Code>--database postgres</Code>; <Code>--use-local-db</Code> is SQL Server LocalDB on Windows.
             The account pages keep Microsoft's code and use IzzyBlazor's components, so Microsoft's fixes still apply to them.
+            Passkeys are on; <Code>--registration false</Code>, <Code>--confirm-email false</Code> and
+            <Code>--two-factor false</Code> turn off registration, email confirmation and the two-factor pages.
+        </TextBlock>
+        <TextBlock>
+            <Code>--auth entra</Code> signs people in with Microsoft Entra ID, and <Code>--auth oidc</Code> with an
+            OpenID Connect provider such as Auth0, Okta or Keycloak. To add Google, Microsoft or GitHub logins and keep
+            client secrets out of your code, see <Anchor Href="docs/tools/sign-in">Sign-in</Anchor>.
         </TextBlock>
 
         <Heading Level="2">Database</Heading>

@@ -109,7 +109,7 @@ public static class TemplateExport
             if (p.Description is not null) symbol["description"] = p.Description;
             if (p.Type == ParameterType.Choice)
                 // dotnet new has no Pro catalog, so it offers only the free choices.
-                symbol["choices"] = new JsonArray(p.Choices.Except(p.ProChoices).Select(c => (JsonNode)new JsonObject { ["choice"] = c }).ToArray());
+                symbol["choices"] = new JsonArray(p.Choices.Except(p.ProChoices).Except(p.IzzyChoices).Select(c => (JsonNode)new JsonObject { ["choice"] = c }).ToArray());
             symbols[p.Name] = symbol;
             if (p.Port is var (low, high))
             {

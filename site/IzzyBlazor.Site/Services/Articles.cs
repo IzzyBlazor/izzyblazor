@@ -50,6 +50,8 @@ public static class Articles
                 "A page to list, add, edit and delete a model's records, from a class in your app."),
             new("database", "Databases", "Database",
                 "Choose SQLite, SQL Server or PostgreSQL, connect it, and keep its password out of your code."),
+            new("sign-in", "Sign-in", "LogIn",
+                "Accounts with passkeys, Google, Microsoft and GitHub logins, Entra ID or OpenID Connect."),
             new("changes", "Previewing changes", "FileDiff",
                 "See a change first as a diff or JSON, keep the files you've changed, and read the exit codes."),
             new("ai-assistants", "AI assistants", "Bot",

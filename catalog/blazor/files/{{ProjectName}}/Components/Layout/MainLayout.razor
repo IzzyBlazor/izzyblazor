@@ -50,6 +50,17 @@
                     </NotAuthorized>
                 </AuthorizeView>
             </SiteNavFooter>
+            @*#elif (ExternalAuth && !ShellStarter) *@
+            <NavItem Href="auth">Auth required</NavItem>
+            <SiteNavFooter>
+                <AuthorizeView>
+                    <NotAuthorized>
+                        <Row Gap="2" Grow>
+                            <Button Href="authentication/login" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Lg" Grow>Log in</Button>
+                        </Row>
+                    </NotAuthorized>
+                </AuthorizeView>
+            </SiteNavFooter>
             @*#elif (IndividualLocalAuth && Registration) *@
             @* On phones the header keeps Log in; Register is at the foot of the menu. *@
             <SiteNavFooter>
@@ -67,7 +78,7 @@
         @*#endif *@
         <Spacer />
         <ColorSchemeSwitch Variant="ColorSchemeSwitchVariant.Menu" />
-        @*#if (IndividualLocalAuth) *@
+        @*#if (HasSignIn) *@
         <AccountMenu />
         @*#endif *@
     </AppHeader>
@@ -81,7 +92,7 @@
             <NavItem Href="weather" Icon="Lucide.CloudSun">Weather</NavItem>
             <NavItem Href="contact" Icon="Lucide.Mail">Contact</NavItem>
             @*#endif *@
-            @*#if (IndividualLocalAuth && !ShellStarter) *@
+            @*#if (HasSignIn && !ShellStarter) *@
             <NavItem Href="auth" Icon="Lucide.Lock">Auth required</NavItem>
             @*#endif *@
         </NavMenu>
@@ -106,6 +117,16 @@
                         @*#if (Registration) *@
                         <Button Href="Account/Register" Size="ControlSize.Lg" Grow>Register</Button>
                         @*#endif *@
+                    </Row>
+                </NotAuthorized>
+            </AuthorizeView>
+        </SidebarFooter>
+        @*#elif (ExternalAuth && !ShellStarter) *@
+        <SidebarFooter>
+            <AuthorizeView>
+                <NotAuthorized>
+                    <Row Gap="2" HiddenFrom="Breakpoint.Md">
+                        <Button Href="authentication/login" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Lg" Grow>Log in</Button>
                     </Row>
                 </NotAuthorized>
             </AuthorizeView>
