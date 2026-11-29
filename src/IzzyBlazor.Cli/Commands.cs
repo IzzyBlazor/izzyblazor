@@ -70,6 +70,7 @@ static class Commands
         ("help.topics", 3, "izzy help <command> and izzy <command> --help print that command's usage and what it does; izzy --help is one line per command, by group."),
         ("mcp.edit-tools", 3, "izzy mcp has inspect_component, set_options, wrap_element (suggest too), unwrap_element and extract_component."),
         ("utf8", 3, "izzy reads standard input and writes its output as UTF-8 whatever the console's code page."),
+        ("add.block-markup", 2, "add block puts the block's markup on the page (--into or --at: any .razor file), its @code in the page's, its ids unique there (hero-title, then hero-2-title); adding it again adds another copy, never a conflict. No Components/Blocks file, except cookies' notice. A block's Into is x-format file."),
     ];
 
     /// <summary>The options every command that answers with a changeset takes.</summary>

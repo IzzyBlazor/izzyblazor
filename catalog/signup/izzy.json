@@ -1,12 +1,11 @@
-// The free sign-up section: one email field and one button for a waitlist or a newsletter, written
-// into the project as a component you own (Components/Blocks/SignUp.razor) and added at the end of
-// a page, such as under the hero on Home.
+// The free sign-up section: one email field and one button for a waitlist or a newsletter. izzy add
+// block signup puts its markup at the end of a page, such as under the hero on Home, and its form's
+// code in the page's @code.
 {
   "id": "signup",
   "name": "Sign-up",
   "kind": "block",
   "tier": "account",
-  "writes": ["Components/Blocks/SignUp.razor"],
   "category": "Calls to action",
   "summary": "One email field and one button for a waitlist or a newsletter, with what they'll get and the reassurance right under it.",
   "components": ["Section", "SectionHeader", "Container", "Column", "Grid", "Card", "Form", "Alert", "TextField", "Checkbox", "Button", "Stack", "TextBlock", "Anchor"],
@@ -27,8 +26,7 @@
         "description": "Adds a required checkbox to agree to the emails. The button waits until it's ticked; with JavaScript off, the server checks it."
       },
       "PrivacyHref": { "type": "string", "default": "privacy", "description": "Where \"Privacy policy\" in the small print goes." },
-      "Name": { "title": "Component name", "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$", "default": "SignUp", "description": "The component's name." },
-      "Into": { "title": "Page to place it on", "type": "string", "default": "Components/Pages/Home.razor", "description": "The page it's added to, at the end." }
+      "Into": { "title": "Page to place it on", "type": "string", "default": "Components/Pages/Home.razor", "x-format": "file", "x-relative": true, "description": "The page it goes on, at the end. Any .razor file, a component with no @page too." }
     }
   },
   "computed": {
@@ -49,7 +47,6 @@
   ],
   "preview": { "PrivacyHref": "#" },
   "inserts": [
-    { "file": "{{Into}}", "position": "end", "place": true, "text": "\n<{{Name}} />\n" },
-    { "file": "Components/_Imports.razor", "anchor": "@using {{UiNamespace}}", "position": "after", "text": "@using {{UiNamespace}}.Blocks\n" }
+    { "file": "{{Into}}", "position": "end", "place": true, "textFrom": "SignUp.razor" }
   ]
 }

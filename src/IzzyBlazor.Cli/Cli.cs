@@ -795,7 +795,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         if (made == "razor" && settings.FirstOrDefault(kv => kv.Key.Equals("Name", StringComparison.OrdinalIgnoreCase)).Value is { } razorName && Library.Options(razorName) is not null)
             throw new UsageException($"{razorName} is an IzzyBlazor component's name. Pick another --name.");
         if (made is not null) project = Pages.Prepare(project, made == "page", settings, notes);
-        var changes = Generator.Generate(item, settings, project, at);
+        var changes = Generator.Generate(item, settings, project, at, BlockMerge(project));
         // What was made is said by the run that makes it, not by one that changes nothing.
         if (changes.Creates.Count > 0 || changes.Inserts.Count > 0 || changes.Packages.Count > 0) notes.InsertRange(0, written);
         if (notes.Count > 0)
@@ -1158,12 +1158,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         }
         else
         {
-            var imports = new StringBuilder();
-            for (var directory = Path.GetDirectoryName(path); directory is not null; directory = Path.GetDirectoryName(directory))
-            {
-                imports.Append(project.ReadFile((directory.Length > 0 ? directory.Replace('\\', '/') + "/" : "") + "_Imports.razor")).Append('\n');
-                if (directory.Length == 0) break;
-            }
+            var imports = Imports(project, path);
             var (offset, _) = Inserts.AtLine(page, path, line, "");
             var where = Path.GetDirectoryName(path)!.Replace('\\', '/');
             // The page's namespace: its files' own, where the example's sample-data files go too. It's the
@@ -1173,13 +1168,13 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
                 : (project.RootNamespace, where);
             var space = string.Join('.', new[] { root }.Concat(inside.Split('/', StringSplitOptions.RemoveEmptyEntries).Select(NamespacePart)));
             var codeBehind = project.ReadFile(path + ".cs");
-            var taken = ExampleInsert.Names(page, imports.ToString(), codeBehind);
+            var taken = ExampleInsert.Names(page, imports, codeBehind);
             var files = Library.Example((string)listed!["id"]!)!["files"]?.AsArray() ?? [];
             // A member of the page with a type's name hides the type inside the page (a Home with an Orders list,
             // and the example's Orders class): there the example reaches the type by a @using name of its own.
             var hidden = files.SelectMany(file => Regex.Matches((string)file!["source"]!, @"\b(?:class|struct|enum|interface|record)\s+(?!class\b|struct\b)(\w+)").Select(m => m.Groups[1].Value))
                 .Where(taken.Contains).Distinct().ToDictionary(type => type, type => $"{space}.{type}", StringComparer.Ordinal);
-            (inserts, warnings) = ExampleInsert.Place(page, path, offset, text.Replace("__PageNamespace__", space, StringComparison.Ordinal), imports.ToString(), Library, codeBehind, hidden);
+            (inserts, warnings) = ExampleInsert.Place(page, path, offset, text.Replace("__PageNamespace__", space, StringComparison.Ordinal), imports, Library, codeBehind, hidden);
             foreach (var file in files)
             {
                 // A model the example keeps in a file of its own goes beside the page, in the page's namespace.
@@ -1209,6 +1204,24 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         if (!flags.Json) Summary(changes, "Created", "Changed", "Added package");
         return 0;
     }
+
+    // A block goes on its page as an example does (ExampleInsert): its markup where it's placed, its directives
+    // with the page's, its @code in the page's, and a name the page has already (a second use's) numbered.
+    PageMerge BlockMerge(ProjectInfo project) => (page, path, offset, source, indent) =>
+    {
+        // At the end of a page that ends in @code, the markup goes above the code, after the page's own markup.
+        var blocks = RazorPage.CodeBlocks(page);
+        if (blocks.Count > 0 && offset > blocks[^1].Close && page[(blocks[^1].Close + 1)..].Trim().Length == 0)
+        {
+            var first = blocks.Count - 1;
+            while (first > 0 && page[(blocks[first - 1].Close + 1)..blocks[first].Start].Trim().Length == 0) first--;
+            offset = blocks[first].Start == 0 ? 0 : page.LastIndexOf('\n', blocks[first].Start - 1) + 1;
+            while (offset >= 2 && page.LastIndexOf('\n', offset - 2) + 1 is var above && page[above..offset].Trim().Length == 0) offset = above;
+            indent = "";
+        }
+        var (inserts, warnings) = ExampleInsert.Place(page, path, offset, source, Imports(project, path), Library, project.ReadFile(path + ".cs"), indent: indent, spaced: true);
+        return (inserts, warnings);
+    };
 
     // What this run may do: the private catalog on this machine (IzzyBlazor's own builds) and a run with no
     // account service stand for the access they were given; otherwise it's the sign-in's.
@@ -1772,7 +1785,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         name ??= Path.GetFileName(directory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
         var flags = Flags(args);
         var project = ProjectInfo.ForNewProject(name) with { ReadFile = path => ReadFile(directory, path) };
-        var changes = Generator.Generate(item, Settings(item.Manifest, args), project);
+        var changes = Generator.Generate(item, Settings(item.Manifest, args), project, merge: BlockMerge(project));
         NoEditorFilesAlone(changes.Settings);
         // --mcp: the agent files are izzy agent's to write, with izzy's own server and the skill beside the
         // docs server the starter's files name.

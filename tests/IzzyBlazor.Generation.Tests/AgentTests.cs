@@ -38,15 +38,17 @@ public sealed class AgentTests : IDisposable
         var app = Path.Combine(_work, "Acme");
         var hero = new Dictionary<string, object?> { ["item"] = "hero", ["settings"] = new Dictionary<string, object?> { ["Layout"] = "Split" }, ["project"] = app };
         var preview = await client.CallToolAsync("add_item", new Dictionary<string, object?>(hero) { ["dryRun"] = true });
-        Assert.Contains("+++ b/Components/Blocks/Hero.razor", Text(preview));
-        Assert.False(File.Exists(Path.Combine(app, "Components", "Blocks", "Hero.razor")));
+        var home = Path.Combine(app, "Components", "Pages", "Home.razor");
+        Assert.Contains("+++ b/Components/Pages/Home.razor", Text(preview));
+        Assert.Contains("<Heading Level=\"1\" id=\"hero-title\"", Text(preview));
+        Assert.DoesNotContain("hero-title", File.ReadAllText(home));
 
-        Assert.Contains("Created Components/Blocks/Hero.razor", Text(await client.CallToolAsync("add_item", hero)));
-        Assert.Contains("<Grid Columns=", File.ReadAllText(Path.Combine(app, "Components", "Blocks", "Hero.razor")));
+        Assert.Contains("Changed Components/Pages/Home.razor", Text(await client.CallToolAsync("add_item", hero)));
+        Assert.Contains("<Grid Columns=", File.ReadAllText(home));
 
-        // Another layout over the file that's there: refused, and the answer names the tool's own arguments.
-        hero["settings"] = new Dictionary<string, object?> { ["Layout"] = "Centered" };
-        var refused = await client.CallToolAsync("add_item", hero);
+        // Another title over the page that's there: refused, and the answer names the tool's own arguments.
+        Assert.NotEqual(true, (await client.CallToolAsync("add_item", new Dictionary<string, object?> { ["item"] = "legal", ["project"] = app })).IsError);
+        var refused = await client.CallToolAsync("add_item", new Dictionary<string, object?> { ["item"] = "legal", ["settings"] = new Dictionary<string, object?> { ["Title"] = "Privacy" }, ["project"] = app });
         Assert.True(refused.IsError);
         Assert.Contains("replace them with overwrite", Text(refused));
     }

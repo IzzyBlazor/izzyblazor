@@ -1,12 +1,11 @@
-// The free testimonials block: one customer's quote with their name and role, written into the
-// project as a component you own (Components/Blocks/Testimonials.razor) and added at the end of a
-// page. Its Cards, Logos and Stats layouts are Pro: their files live only in the Pro catalog.
+// The free testimonials block: one customer's quote with their name and role. izzy add block
+// testimonials puts its markup at the end of a page. Its Cards, Logos and Stats layouts are Pro: their
+// files live only in the Pro catalog.
 {
   "id": "testimonials",
   "name": "Testimonials",
   "kind": "block",
   "tier": "account",
-  "writes": ["Components/Blocks/Testimonials.razor"],
   "category": "Testimonials and logos",
   "summary": "Show that others use and like it: one customer's words, with their name, role and avatar.",
   "components": ["Section", "Container", "Blockquote", "Avatar"],
@@ -23,8 +22,7 @@
       "Author": { "type": "string", "default": "Maya Chen", "description": "Who said it." },
       "Role": { "type": "string", "default": "Engineering lead, Northwind", "description": "Their role and company, under their name." },
       "Photo": { "type": "string", "default": "", "description": "A photo of them, from wwwroot. Empty shows their initials." },
-      "Name": { "title": "Component name", "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$", "default": "Testimonials", "description": "The component's name." },
-      "Into": { "title": "Page to place it on", "type": "string", "default": "Components/Pages/Home.razor", "description": "The page it's added to, at the end." }
+      "Into": { "title": "Page to place it on", "type": "string", "default": "Components/Pages/Home.razor", "x-format": "file", "x-relative": true, "description": "The page it goes on, at the end. Any .razor file, a component with no @page too." }
     }
   },
   "computed": {
@@ -34,10 +32,7 @@
     "The section is a region named \"Customer quote\". The quote is a blockquote in a figure, and the person is its figcaption, so the two are read together.",
     "The quote mark and the avatar are decorative: the name is written beside it."
   ],
-  "exclude": [ { "if": "Layout != \"Quote\"", "paths": ["layouts/Quote.razor"] } ],
-  "rename": [ { "if": "Layout == \"Quote\"", "paths": { "layouts/Quote.razor": "Components/Blocks/{{Name}}.razor" } } ],
   "inserts": [
-    { "file": "{{Into}}", "position": "end", "place": true, "text": "\n<{{Name}} />\n" },
-    { "file": "Components/_Imports.razor", "anchor": "@using {{UiNamespace}}", "position": "after", "text": "@using {{UiNamespace}}.Blocks\n" }
+    { "file": "{{Into}}", "position": "end", "place": true, "textFrom": "layouts/{{Layout}}.razor" }
   ]
 }

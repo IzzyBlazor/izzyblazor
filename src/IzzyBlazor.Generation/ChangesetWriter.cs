@@ -129,7 +129,7 @@ public static class ChangesetWriter
     /// The original text with every change made at its offset, in the order given when offsets tie: an insert
     /// listed after a replacement at the same offset goes after the replacing text. Changes that overlap are refused.
     /// </summary>
-    static string Merge(string original, IEnumerable<TextInsert> inserts)
+    internal static string Merge(string original, IEnumerable<TextInsert> inserts)
     {
         var result = new StringBuilder(original.Length);
         var copied = 0;

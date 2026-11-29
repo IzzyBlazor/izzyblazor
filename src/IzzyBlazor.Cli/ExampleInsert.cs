@@ -24,7 +24,9 @@ static partial class ExampleInsert
     /// <param name="library">The components, to tell an attribute that holds C# from one that holds text.</param>
     /// <param name="codeBehind">The page's <c>.razor.cs</c> file, when it has one: its members' names are taken too.</param>
     /// <param name="qualified">Types of the example's own files that a member of the page hides, each with its full name: the example gets a <c>@using</c> name for it.</param>
-    public static (List<TextInsert> Inserts, List<string> Warnings) Place(string page, string path, int offset, string source, string imports, Components library, string? codeBehind = null, IReadOnlyDictionary<string, string>? qualified = null)
+    /// <param name="indent">The markup's indent; null for the line at the offset's (or the one above it).</param>
+    /// <param name="spaced">A blank line between the markup and the page's own above and below it, as a block, a section of the page, has.</param>
+    public static (List<TextInsert> Inserts, List<string> Warnings) Place(string page, string path, int offset, string source, string imports, Components library, string? codeBehind = null, IReadOnlyDictionary<string, string>? qualified = null, string? indent = null, bool spaced = false)
     {
         var eol = page.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
         var (directives, markup, code) = Split(source.Replace("\r\n", "\n", StringComparison.Ordinal));
@@ -117,8 +119,15 @@ static partial class ExampleInsert
         // Markup: at the line, indented as that line is (or the one before it, when it's blank).
         if (markup.Length > 0)
         {
-            var indent = Indent(page, offset);
+            indent ??= Indent(page, offset);
             var body = string.Join("\n", markup.Split('\n').Select(l => l.Length > 0 ? indent + l : l)) + "\n";
+            if (spaced)
+            {
+                var above = offset == 0 ? "" : page[(page.LastIndexOf('\n', Math.Max(0, offset - 2)) + 1)..offset];
+                var below = page[offset..(page.IndexOf('\n', offset) is var end and >= 0 ? end : page.Length)];
+                if (above.Trim().Length > 0 && !(needed.Count > 0 && DirectivesEnd(page) == offset)) body = "\n" + body;
+                if (below.Trim().Length > 0 && !below.TrimStart().StartsWith("</", StringComparison.Ordinal)) body += "\n";
+            }
             // After directives added at the same place, the break is already there.
             var lead = needed.Count > 0 && DirectivesEnd(page) == offset ? "" : Lead(offset);
             inserts.Add(new TextInsert(path, offset, Lines(lead + body), hash));

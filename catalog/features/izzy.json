@@ -1,12 +1,11 @@
-// The free features block: a grid of icons, titles and sentences, written into the project as a
-// component you own (Components/Blocks/Features.razor) and added at the end of a page. Its Rows
-// layout is Pro: that file lives only in the Pro catalog.
+// The free features block: a grid of icons, titles and sentences. izzy add block features puts its
+// markup at the end of a page and its list in the page's @code. Its Rows layout is Pro: that file
+// lives only in the Pro catalog.
 {
   "id": "features",
   "name": "Features",
   "kind": "block",
   "tier": "account",
-  "writes": ["Components/Blocks/Features.razor"],
   "category": "Features",
   "summary": "What the product does: a heading over a grid of features, each an icon, a title and one sentence.",
   "components": ["Section", "SectionHeader", "Container", "Column", "Grid", "Center", "Icon", "Heading", "TextBlock"],
@@ -24,8 +23,7 @@
       },
       "Title": { "type": "string", "default": "Everything your team needs to ship", "x-priority": "important", "description": "The section's heading." },
       "Lead": { "type": "string", "default": "Plan, track and release in one place, without the busywork.", "description": "The sentence under the heading. Empty leaves it out." },
-      "Name": { "title": "Component name", "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$", "default": "Features", "description": "The component's name." },
-      "Into": { "title": "Page to place it on", "type": "string", "default": "Components/Pages/Home.razor", "description": "The page it's added to, at the end." }
+      "Into": { "title": "Page to place it on", "type": "string", "default": "Components/Pages/Home.razor", "x-format": "file", "x-relative": true, "description": "The page it goes on, at the end. Any .razor file, a component with no @page too." }
     }
   },
   "computed": {
@@ -39,10 +37,7 @@
   "variations": [
     { "key": "columns", "label": "Columns", "setting": "Columns", "options": { "Three": "3", "Two": "2" } }
   ],
-  "exclude": [ { "if": "Layout != \"Grid\"", "paths": ["layouts/Grid.razor"] } ],
-  "rename": [ { "if": "Layout == \"Grid\"", "paths": { "layouts/Grid.razor": "Components/Blocks/{{Name}}.razor" } } ],
   "inserts": [
-    { "file": "{{Into}}", "position": "end", "place": true, "text": "\n<{{Name}} />\n" },
-    { "file": "Components/_Imports.razor", "anchor": "@using {{UiNamespace}}", "position": "after", "text": "@using {{UiNamespace}}.Blocks\n" }
+    { "file": "{{Into}}", "position": "end", "place": true, "textFrom": "layouts/{{Layout}}.razor" }
   ]
 }

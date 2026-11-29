@@ -3,21 +3,21 @@
 @inject ToastService Toasts
 @inject NavigationManager Navigation
 
-@* One email address with as little thought as possible, from izzy add block signup. It's yours: change
-   the words in @code, and store the address in SaveAsync. The form posts with no circuit, is
+@* Sign-up, from izzy add block signup: one email address with as little thought as possible. Change the
+   words in this file's @code, and store the address in SaveAsync. The form posts with no circuit, is
    checked on the server, has a honeypot for bots, and answers with a toast after a redirect. *@
-<Section Spacing="SectionSpacing.Lg" Bg="Color.FillSubtle" BorderY="1" aria-labelledby="Sign_up_split_on-title">
+<Section Spacing="SectionSpacing.Lg" Bg="Color.FillSubtle" BorderY="1" aria-labelledby="signup-title">
     <Container Size="ContainerSize.Lg" Align="ContainerAlign.Center" Gutters="false">
         <Grid Template="@(new Responsive<string> { Base = "1fr", Md = "1fr 1fr" })" Gap="new() { Base = 8, Md = 14 }" Align="Align.Center">
-            <SectionHeader Title="@Title" TitleId="Sign_up_split_on-title" Description="@Lead" Align="TextAlign.Start" />
-            <Form Model="Model" FormName="Sign_up_split_on-signup" Honeypot OnValidSubmit="Join" OnSpam="Done">
+            <SectionHeader Title="@Title" TitleId="signup-title" Description="@Lead" Align="TextAlign.Start" />
+            <Form Model="Model" FormName="signup-form" Honeypot OnValidSubmit="Join" OnSpam="Done">
                 @if (_failed)
                 {
                     <Alert Status="Status.Danger">We couldn't add you to the list. Please try again.</Alert>
                 }
                 <TextField @bind-Value="Model!.Email" Type="TextFieldType.Email" AutoComplete="email" Placeholder="you@example.com" Size="ControlSize.Lg" />
-                <Checkbox @bind-Value="Model!.Consent" id="Sign_up_split_on-consent" />
-                <Button Submit Size="ControlSize.Lg" DisabledUntil="Sign_up_split_on-consent">@Action</Button>
+                <Checkbox @bind-Value="Model!.Consent" id="signup-consent" />
+                <Button Submit Size="ControlSize.Lg" DisabledUntil="signup-consent">@Action</Button>
                 <TextBlock Size="TextSize.Sm" Color="Color.Muted">@Fine <TextBlock As="span" Color="Color.OnSurface" Wrap="TextWrap.NoWrap"><Anchor Href="#" InheritColor>Privacy policy</Anchor></TextBlock></TextBlock>
             </Form>
         </Grid>
@@ -33,12 +33,13 @@
     private const string Joined = "You're on the list";
     private const string ConsentMissing = "Required to join the waitlist.";
 
-    [SupplyParameterFromForm(FormName = "Sign_up_split_on-signup")]
-    private Signup? Model { get; set; }
+    // Null until the form posts: a new sign-up the first time it's read.
+    [SupplyParameterFromForm(FormName = "signup-form")]
+    private Signup Model { get => _signup ??= new(); set => _signup = value; }
+
+    private Signup? _signup;
 
     private bool _failed;
-
-    protected override void OnInitialized() => Model ??= new();
 
     private async Task Join()
     {

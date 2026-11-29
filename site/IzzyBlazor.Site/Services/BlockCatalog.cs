@@ -151,7 +151,7 @@ public sealed class BlockCatalog
         return changes.Inserts.Single(i => i.Path == page).Text;
     }
 
-    /// <summary>The files <c>izzy add</c> writes, such as <c>Components/Blocks/Hero.razor</c>: its code files, with the default name.</summary>
+    /// <summary>The files <c>izzy add</c> writes besides the markup it puts on a page, such as cookies' <c>Consent.cs</c>: its code files, with the default names.</summary>
     public static IReadOnlyList<string> Writes(Block block) => block.Manifest.Writes;
 
     /// <summary>

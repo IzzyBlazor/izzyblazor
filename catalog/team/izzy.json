@@ -1,11 +1,10 @@
-// The free team grid: the people behind the product, written into the project as a component you
-// own (Components/Blocks/Team.razor) and added at the end of a page, such as About.
+// The free team grid: the people behind the product. izzy add block team puts its markup at the end of
+// a page, such as About, and its people in the page's @code.
 {
   "id": "team",
   "name": "Team",
   "kind": "block",
   "tier": "account",
-  "writes": ["Components/Blocks/Team.razor"],
   "category": "Team",
   "summary": "The people behind the product: a photo or initials, a name and a role for each, and a link to open roles.",
   "components": ["Section", "SectionHeader", "Container", "Column", "Grid", "Avatar", "TextBlock", "Anchor", "Icon"],
@@ -17,8 +16,7 @@
       "Lead": { "type": "string", "default": "A small team in four countries, working on one product.", "description": "The sentence under the heading. Empty leaves it out." },
       "HiringText": { "type": "string", "default": "We're hiring: see open roles", "description": "A link under the people. Empty leaves it out." },
       "HiringHref": { "type": "string", "default": "careers", "description": "Where the link goes." },
-      "Name": { "title": "Component name", "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$", "default": "Team", "description": "The component's name." },
-      "Into": { "title": "Page to place it on", "type": "string", "default": "Components/Pages/Home.razor", "description": "The page it's added to, at the end." }
+      "Into": { "title": "Page to place it on", "type": "string", "default": "Components/Pages/Home.razor", "x-format": "file", "x-relative": true, "description": "The page it goes on, at the end. Any .razor file, a component with no @page too." }
     }
   },
   "computed": {
@@ -34,7 +32,6 @@
   ],
   "preview": { "HiringHref": "#" },
   "inserts": [
-    { "file": "{{Into}}", "position": "end", "place": true, "text": "\n<{{Name}} />\n" },
-    { "file": "Components/_Imports.razor", "anchor": "@using {{UiNamespace}}", "position": "after", "text": "@using {{UiNamespace}}.Blocks\n" }
+    { "file": "{{Into}}", "position": "end", "place": true, "textFrom": "Team.razor" }
   ]
 }

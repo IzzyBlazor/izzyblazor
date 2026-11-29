@@ -1,11 +1,10 @@
-// The free pricing block: plans side by side with a monthly or yearly switch, written into the
-// project as a component you own (Components/Blocks/Pricing.razor) and added at the end of a page.
+// The free pricing block: plans side by side with a monthly or yearly switch. izzy add block pricing
+// puts its markup at the end of a page and its plans and switch in the page's @code.
 {
   "id": "pricing",
   "name": "Pricing",
   "kind": "block",
   "tier": "account",
-  "writes": ["Components/Blocks/Pricing.razor"],
   "category": "Pricing",
   "summary": "Plans side by side: what each costs, who it's for and what it includes, with a monthly or yearly switch.",
   "components": ["Section", "SectionHeader", "Container", "Column", "TabNav", "Grid", "Card", "Row", "Heading", "Badge", "TextBlock", "VisuallyHidden", "Button", "Divider", "List", "Anchor"],
@@ -23,8 +22,7 @@
       "HeadingLevel": { "type": "string", "enum": ["2", "1"], "default": "2", "description": "2 under the page's own heading; 1 when the plans are the page, such as /pricing. The plans' names are a level below." },
       "CompareHref": { "type": "string", "default": "features", "description": "Where \"Compare all features\" goes, under the plans. Empty leaves the line out." },
       "LinkBase": { "type": "string", "default": "", "x-hidden": true, "description": "Put before each plan's address; the docs previews use it to keep their links on the page." },
-      "Name": { "title": "Component name", "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$", "default": "Pricing", "description": "The component's name." },
-      "Into": { "title": "Page to place it on", "type": "string", "default": "Components/Pages/Home.razor", "description": "The page it's added to, at the end." }
+      "Into": { "title": "Page to place it on", "type": "string", "default": "Components/Pages/Home.razor", "x-format": "file", "x-relative": true, "description": "The page it goes on, at the end. Any .razor file, a component with no @page too." }
     }
   },
   "computed": {
@@ -43,7 +41,6 @@
   ],
   "preview": { "CompareHref": "#", "LinkBase": "#" },
   "inserts": [
-    { "file": "{{Into}}", "position": "end", "place": true, "text": "\n<{{Name}} />\n" },
-    { "file": "Components/_Imports.razor", "anchor": "@using {{UiNamespace}}", "position": "after", "text": "@using {{UiNamespace}}.Blocks\n" }
+    { "file": "{{Into}}", "position": "end", "place": true, "textFrom": "Pricing.razor" }
   ]
 }
