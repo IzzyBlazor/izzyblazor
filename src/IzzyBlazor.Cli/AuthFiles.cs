@@ -138,12 +138,25 @@ static partial class Auth
             return node is JsonValue;
         }
 
-        /// <summary>Sets the key, flat as dotnet user-secrets writes it, keeping the file's other secrets; the file readable by its owner alone.</summary>
+        /// <summary>
+        /// Sets the key, flat as dotnet user-secrets writes it, or in its section where the file has the key's
+        /// sections nested ({"AzureAd": {…}}): the same key twice would stop the app at startup. The file's other
+        /// secrets stay; the file is readable by its owner alone.
+        /// </summary>
         public static void Set(string path, string key, string value)
         {
             var root = Load(path);
             foreach (var k in root.Select(p => p.Key).Where(k => k.Equals(key, StringComparison.OrdinalIgnoreCase)).ToList()) root.Remove(k);
-            root[key] = value;
+            var parts = key.Split(':');
+            JsonObject? section = root;
+            foreach (var part in parts[..^1])
+                section = section?.FirstOrDefault(p => p.Key.Equals(part, StringComparison.OrdinalIgnoreCase)).Value as JsonObject;
+            if (section is not null && parts.Length > 1)
+            {
+                foreach (var k in section.Select(p => p.Key).Where(k => k.Equals(parts[^1], StringComparison.OrdinalIgnoreCase)).ToList()) section.Remove(k);
+                section[parts[^1]] = value;
+            }
+            else root[key] = value;
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(path, root.ToJsonString(Indented) + "\n");
             if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite);
