@@ -1936,7 +1936,8 @@
       "examples": [
         { "id": "nav-menu-usage", "title": "Labels, groups and badges", "lead": "Put a `NavItem` for each link in a `NavMenu`; the server marks the one for the current page. To organize a sidebar's links, add `NavLabel`, `NavGroup` and `NavDivider`. For a count or a label on an item, set its `Badge`." },
         { "id": "nav-menu-horizontal", "title": "Horizontal", "lead": "For a row of section links, set `Orientation` to `Orientation.Horizontal`." },
-        { "id": "nav-menu-counts", "title": "Quiet counts", "lead": "For totals with no fill, as docs and mail sidebars show them, set an item's `BadgeVariant` to `BadgeVariant.Plain`. Long labels wrap." }
+        { "id": "nav-menu-counts", "title": "Quiet counts", "lead": "For totals with no fill, as docs and mail sidebars show them, set an item's `BadgeVariant` to `BadgeVariant.Plain`. Long labels wrap.",
+          "after": ["To show a link only to people who can open its page, set the item's or group's `Policy` to the policy the page's `[Authorize]` names, such as `Policy=\"Admin\"`. It hides the link only: the page's own `[Authorize]` keeps others out. In an app without sign-in, an item with a policy stays hidden."] }
       ]
     },
 

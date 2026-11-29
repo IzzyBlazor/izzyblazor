@@ -1,6 +1,8 @@
 @namespace IzzyBlazor
 @attribute [ImportantParameters(nameof(Icon), nameof(Open), nameof(ActivePrefix))]
 @inject NavigationManager Navigation
+@inject IServiceProvider Services
+@using Microsoft.AspNetCore.Components.Authorization
 
 @*
     A collapsible group of nav items: a button that shows and hides them. It starts open when
@@ -8,6 +10,8 @@
     the current page also opens itself. With JavaScript off, every group shows open.
 *@
 
+@if (_policy.Allowed)
+{
 <li class="ib-nav-li ib-nav-group">
     <button type="button" class="ib-disclosure-trigger ib-nav-item" aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@_panelId">
         @if (Icon is { } icon)
@@ -24,10 +28,32 @@
         </ul>
     </div>
 </li>
+}
 
 @code {
     /// <summary>The group's heading.</summary>
     [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    /// <summary>
+    /// The policy the signed-in user must meet to see this group and the items in it, such as <c>"Admin"</c>: the one the page's
+    /// <c>[Authorize(Policy = "Admin")]</c> names, so the menu offers only pages the user can open. Unset:
+    /// shown to everyone. In an app without sign-in it stays hidden. It hides the link only; the page's own
+    /// <c>[Authorize]</c> keeps people out.
+    /// </summary>
+    [Parameter] public string? Policy { get; set; }
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthenticationState { get; set; }
+
+    private readonly NavPolicy _policy = new();
+
+    /// <inheritdoc />
+    protected override async Task OnParametersSetAsync()
+    {
+        if (await _policy.CheckAsync(Policy, AuthenticationState, Services))
+        {
+            StateHasChanged();
+        }
+    }
 
     /// <summary>An icon before the heading.</summary>
     [Parameter] public IconData? Icon { get; set; }

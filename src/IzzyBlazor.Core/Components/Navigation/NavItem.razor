@@ -4,6 +4,8 @@
 @implements IDisposable
 @using Microsoft.AspNetCore.Components.Routing
 @inject NavigationManager Navigation
+@inject IServiceProvider Services
+@using Microsoft.AspNetCore.Components.Authorization
 
 @*
     One navigation link. The active state is worked out on the server from the current URL,
@@ -11,7 +13,9 @@
     SiteNav), of links to one page told apart by the query, only one is current (NavLinks).
 *@
 
-@{ UpdateState(Navigation.Uri); }
+@if (_policy.Allowed)
+{
+    UpdateState(Navigation.Uri);
 <li class="@LiClass">
     <a @attributes="AdditionalAttributes"
        class="@_class"
@@ -30,6 +34,7 @@
         }
     </a>
 </li>
+}
 
 @code {
     /// <summary>The destination. Leave it out of a <see cref="Disabled"/> item with nowhere to go yet.</summary>
@@ -79,6 +84,27 @@
 
     /// <summary>The link text.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// The policy the signed-in user must meet to see this item, such as <c>"Admin"</c>: the one the page's
+    /// <c>[Authorize(Policy = "Admin")]</c> names, so the menu offers only pages the user can open. Unset:
+    /// shown to everyone. In an app without sign-in it stays hidden. It hides the link only; the page's own
+    /// <c>[Authorize]</c> keeps people out.
+    /// </summary>
+    [Parameter] public string? Policy { get; set; }
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthenticationState { get; set; }
+
+    private readonly NavPolicy _policy = new();
+
+    /// <inheritdoc />
+    protected override async Task OnParametersSetAsync()
+    {
+        if (await _policy.CheckAsync(Policy, AuthenticationState, Services))
+        {
+            StateHasChanged();
+        }
+    }
 
     private bool _active;
     private string? _class;
