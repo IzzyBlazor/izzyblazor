@@ -39,20 +39,20 @@ public interface I{{Model}}Store
     /// </summary>
     Task ExportAsync(Stream output, string? query, CancellationToken cancellationToken = default);
 
-    /// <summary>The {{SingularLower}} with this {{Key}}, or null when there's none.</summary>
+    /// <summary>The {{ModelSingularLower}} with this {{Key}}, or null when there's none.</summary>
     Task<{{ModelType}}?> GetAsync({{KeyType}} id, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Adds a {{SingularLower}}, giving it its {{Key}} when it has none. False when it can't be added, such as when
+    /// Adds a {{ModelSingularLower}}, giving it its {{Key}} when it has none. False when it can't be added, such as when
     /// its {{Key}} is taken.
     /// </summary>
     Task<bool> AddAsync({{ModelType}} item, CancellationToken cancellationToken = default);
 
-    /// <summary>Saves a {{SingularLower}} read with <see cref="GetAsync"/> and changed.</summary>
+    /// <summary>Saves a {{ModelSingularLower}} read with <see cref="GetAsync"/> and changed.</summary>
     Task UpdateAsync({{ModelType}} item, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Deletes the {{SingularLower}} with this {{Key}}. False when it can't be, because other records point to it.
+    /// Deletes the {{ModelSingularLower}} with this {{Key}}. False when it can't be, because other records point to it.
     /// </summary>
     Task<bool> DeleteAsync({{KeyType}} id, CancellationToken cancellationToken = default);
 }

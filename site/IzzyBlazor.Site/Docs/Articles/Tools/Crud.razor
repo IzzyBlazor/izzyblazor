@@ -51,6 +51,21 @@
             stops. To choose for yourself, set <Code>--store</Code>.
         </TextBlock>
 
+        <Heading Level="2">A second set of pages</Heading>
+        <TextBlock>
+            The store, its interface and <Code>Data/CustomerExport.cs</Code> belong to the model, not to the pages. To give
+            a model a second set of pages, such as an admin grid beside the main one, run the command again with another
+            <Code>--name</Code>. The new set gets its own folder, route and nav link, and uses the store and export the
+            model already has.
+        </TextBlock>
+        <Code Block Language="bash">izzy add crud Customer --name AdminCustomers --route admin/customers</Code>
+        <TextBlock>
+            Every set uses the same store, so the new set takes the model's store, and izzy stops if you ask for another
+            one. The export and the API check sign-in and policies for every set, so the new set needs the same
+            <Code>--authorize</Code> and policies as the first. To move all the sets to another store, run
+            one of the sets again with the new <Code>--store</Code> and <Code>--overwrite</Code>.
+        </TextBlock>
+
         <Heading Level="2">Labels and fields</Heading>
         <TextBlock>
             Each field's label comes from <Code>[Display(Name)]</Code>, or from the property's name split into words. A
