@@ -79,7 +79,7 @@ The app has its own accounts, kept by ASP.NET Core Identity.
 <!--#if (UseLocalDB) -->
 - **The database:** SQL Server LocalDB, named in `appsettings.json`. Create it with `dotnet ef database update` before the first sign-in.
 <!--#elif (DbSqlServer) -->
-- **The database:** SQL Server, on this machine to start with (`appsettings.json`). Point it at your server with `dotnet izzy set database`, then create the tables with `dotnet ef database update` before the first sign-in.
+- **The database:** SQL Server, on this machine to start with (`appsettings.json`), signed in as your Windows account. Point it at your server with `dotnet izzy set database`, then create the tables with `dotnet ef database update` before the first sign-in. For SQL Server in a container (on a Mac, on Linux): `dotnet izzy set database --auth sql --user sa --password-stdin --trust-server-certificate`.
 <!--#elif (DbPostgres) -->
 - **The database:** PostgreSQL, on this machine to start with (`appsettings.json`). Point it at your server with `dotnet izzy set database`, then create the tables with `dotnet ef database update` before the first sign-in.
 <!--#else -->
@@ -111,6 +111,9 @@ People sign in with an OpenID Connect provider, such as Auth0, Okta or Keycloak.
 
 <!--#if (DbSqlServer) -->
 The app keeps its data in SQL Server through Entity Framework Core: `AppDbContext` in `Data/`, registered in `Program.cs`.
+<!--#if (!UseLocalDB) -->
+The connection signs in as your Windows account; for SQL Server in a container (on a Mac, on Linux), run `dotnet izzy set database --auth sql --user sa --password-stdin --trust-server-certificate`.
+<!--#endif -->
 <!--#elif (DbPostgres) -->
 The app keeps its data in PostgreSQL through Entity Framework Core: `AppDbContext` in `Data/`, registered in `Program.cs`.
 <!--#else -->

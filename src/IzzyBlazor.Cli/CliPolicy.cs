@@ -29,7 +29,7 @@ sealed partial class Cli
         var changes = change.Changeset;
         Expect(changes);
         var write = !flags.DryRun;
-        if (flags.Diff && !flags.Json) _data.Write(ChangesetWriter.Diff(changes, project));
+        if (flags.Diff && !flags.Json) _data.Write(MaskedDiff(changes, project));
         if (flags.Json)
         {
             var json = ChangesetJson(changes, write);

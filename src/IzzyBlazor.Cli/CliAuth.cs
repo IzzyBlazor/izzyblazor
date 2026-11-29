@@ -30,7 +30,7 @@ sealed partial class Cli
         var blocked = changes.Conflicts.Count > 0 && !flags.Overwrite;
         var secretChanges = secret is not null;
         var write = !flags.DryRun && !blocked;
-        if (flags.Diff && !flags.Json) _data.Write(ChangesetWriter.Diff(changes, project));
+        if (flags.Diff && !flags.Json) _data.Write(MaskedDiff(changes, project));
         if (flags.Json)
         {
             var json = ChangesetJson(changes, write);

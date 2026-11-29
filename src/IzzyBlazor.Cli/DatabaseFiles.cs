@@ -131,6 +131,78 @@ static partial class Database
     }
 
     /// <summary>
+    /// A settings file's text with its secrets shown as ********, for a diff: a connection string's password (and
+    /// PostgreSQL's SSL Password), and a client secret at a key sign-in keeps one (AzureAd:ClientSecret). The
+    /// rest of the file is as it is, so the old and new text compare line by line.
+    /// </summary>
+    public static string MaskedSettings(string text)
+    {
+        var bom = text.StartsWith('﻿') ? "﻿" : "";
+        var bytes = Encoding.UTF8.GetBytes(text[bom.Length..]);
+        var reader = new Utf8JsonReader(bytes, new JsonReaderOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+        var path = new List<string?>();
+        string? property = null;
+        var replacements = new List<(int Start, int End, string Text)>();
+        try
+        {
+            while (reader.Read())
+            {
+                switch (reader.TokenType)
+                {
+                    case JsonTokenType.PropertyName:
+                        property = reader.GetString();
+                        continue;
+                    case JsonTokenType.StartObject or JsonTokenType.StartArray:
+                        path.Add(property);
+                        break;
+                    case JsonTokenType.EndObject or JsonTokenType.EndArray:
+                        path.RemoveAt(path.Count - 1);
+                        break;
+                    // A value at a key, not in an array (the root object is the path's first, unnamed).
+                    case JsonTokenType.String when property is not null && path.Skip(1).All(p => p is not null):
+                        var key = string.Join(":", path.Skip(1).Append(property));
+                        var value = reader.GetString() ?? "";
+                        var masked = MaskedValue(key, value);
+                        if (masked != value)
+                            replacements.Add(((int)reader.TokenStartIndex, (int)reader.BytesConsumed, JsonSerializer.Serialize(masked, new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping })));
+                        break;
+                }
+                property = null;
+            }
+        }
+        catch (JsonException)
+        {
+            // Not JSON izzy can read: the passwords and client secrets it can see, by their look.
+            var masked = Regex.Replace(text, @"(?i)\b(password|pwd|ssl\s*password)(\s*=\s*)[^;""]*", "$1$2********");
+            return Regex.Replace(masked, @"(?i)(""ClientSecret""\s*:\s*"")[^""]*", "$1********");
+        }
+        if (replacements.Count == 0) return text;
+        var result = new List<byte>(bytes.Length);
+        var at = 0;
+        foreach (var (start, end, replacement) in replacements)
+        {
+            result.AddRange(bytes[at..start]);
+            result.AddRange(Encoding.UTF8.GetBytes(replacement));
+            at = end;
+        }
+        result.AddRange(bytes[at..]);
+        return bom + Encoding.UTF8.GetString([.. result]);
+    }
+
+    static string MaskedValue(string key, string value)
+    {
+        if (value.Length == 0) return value;
+        if (key.StartsWith("ConnectionStrings:", StringComparison.OrdinalIgnoreCase) && key.Count(c => c == ':') == 1)
+        {
+            // Whichever provider's builder reads it: each refuses the others' keywords.
+            foreach (var provider in Providers)
+                if (TryParse(provider, value) is { } parsed && HasSecret(parsed)) return Masked(provider, value);
+            return value;
+        }
+        return Auth.Fields.Any(f => f.Secret && f.Key is not null && f.Key.Equals(key, StringComparison.OrdinalIgnoreCase)) ? "********" : value;
+    }
+
+    /// <summary>
     /// A project's user secrets file (secrets.json in its id's folder, as dotnet user-secrets keeps it): keys
     /// flattened as it writes them (ConnectionStrings:DefaultConnection), a nested one read and changed too.
     /// </summary>
