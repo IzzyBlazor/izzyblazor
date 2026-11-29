@@ -1,0 +1,103 @@
+@page "/docs/tools/permissions"
+
+@* izzy add policy, add page --access, add crud --access and set page --access (src/IzzyBlazor.Cli/Policies.cs,
+   CliPolicy.cs); the nav link's Policy is NavItem's and NavGroup's (src/IzzyBlazor.Core/Components/Navigation). *@
+
+<ArticlePage Section="tools" Slug="permissions">
+    <Lead>
+        A policy names who may open a page: people with a role, a claim, or anyone signed in. izzy writes your app's
+        policies in one file, puts a page behind one, and hides the page's nav link from people who can't open it.
+    </Lead>
+    <ChildContent>
+        <Heading Level="2">Add a policy</Heading>
+        <Code Block Language="bash">@AddPolicies</Code>
+        <TextBlock>
+            <Code>izzy add policy</Code> adds a constant and its rule to <Code>Security/Policies.cs</Code>. A policy with
+            several roles lets in anyone with one of them; a claim with no value asks only that the claim is there. The
+            app needs sign-in first: run <Code>izzy add auth</Code>, as <Anchor Href="docs/tools/sign-in">Sign-in</Anchor> shows.
+        </TextBlock>
+        <Code Block Language="csharp">@PoliciesFile</Code>
+        <TextBlock>
+            The first policy also registers the file in <Code>Program.cs</Code> and adds its namespace to
+            <Code>_Imports.razor</Code>, so every page and layout can name <Code>Policies.Admin</Code>. Change a rule in
+            <Code>AddAppPolicies</Code> whenever you like: the pages and links follow it.
+        </TextBlock>
+
+        <Heading Level="2">Put a page behind a policy</Heading>
+        <Code Block Language="bash">@AddPages</Code>
+        <TextBlock>
+            <Code>--access</Code> takes <Code>Everyone</Code>, <Code>Authenticated</Code> or one of your policies by name. The
+            page gets <Code>@@attribute [Authorize(Policy = Policies.Admin)]</Code>, or <Code>[Authorize]</Code> for anyone
+            signed in. A policy the app doesn't have is refused, with the list of the ones it has.
+        </TextBlock>
+        <TextBlock>
+            With <Code>--nav</Code>, the page's link gets <Code>Policy="@@Policies.Admin"</Code>, so the menu shows it only
+            to people who have the policy. The link only hides: the page's attribute is what keeps people out.
+        </TextBlock>
+        <TextBlock>
+            <Code>izzy add crud</Code> takes <Code>--access</Code> too, for its pages, its export and its API.
+            <Code>izzy set page</Code> changes a page's access later, with its nav link's.
+        </TextBlock>
+
+        <Heading Level="2">Every render mode</Heading>
+        <TextBlock>
+            The server checks the policy before it sends any page, static or interactive: someone signed out goes to
+            Log in, and someone without the policy to Access denied. Pages and links running in the browser check it
+            there too.
+        </TextBlock>
+        <TextBlock>
+            In an app with a <Code>.Client</Code> project, <Code>Policies.cs</Code> goes there, where both projects can
+            reach it. The server's <Code>Program.cs</Code> registers it with <Code>AddAuthorization</Code> and the
+            browser's with <Code>AddAuthorizationCore</Code>, so a WebAssembly or Auto page checks the same rules.
+        </TextBlock>
+
+        <Heading Level="2">Roles and claims</Heading>
+        <TextBlock>
+            With Individual accounts, a role policy adds Identity's roles to <Code>Program.cs</Code>
+            (<Code>AddRoles&lt;IdentityRole&gt;</Code>). Give someone a role with <Code>UserManager.AddToRoleAsync</Code>; it
+            takes effect at their next sign-in.
+        </TextBlock>
+        <TextBlock>
+            With Microsoft Entra ID, roles are the app registration's app roles, and an OpenID Connect provider sends
+            them in the <Code>roles</Code> claim. A claim policy in an app with WebAssembly passes every claim to the
+            browser (<Code>SerializeAllClaims</Code>), which otherwise gets only the name and roles.
+        </TextBlock>
+
+        <Heading Level="2">See the policies</Heading>
+        <Code Block Language="bash">izzy describe auth</Code>
+        <TextBlock>
+            izzy lists the app's policies with the roles and claims each asks for, after its sign-in. With
+            <Code>--json</Code>, each policy has its file and line. Every command here previews with <Code>--dry-run</Code>
+            or <Code>--diff</Code>; see <Anchor Href="docs/tools/changes">Previewing changes</Anchor>.
+        </TextBlock>
+    </ChildContent>
+</ArticlePage>
+
+@code {
+    private const string AddPolicies = """
+        izzy add policy Admin --role Admin
+        izzy add policy Sales --role Manager --role Seller
+        izzy add policy Members --authenticated
+        izzy add policy Europe --claim region=EU
+        """;
+
+    private const string PoliciesFile = """
+        public static class Policies
+        {
+            /// <summary>People with the Admin role.</summary>
+            public const string Admin = nameof(Admin);
+
+            public static void AddAppPolicies(this AuthorizationOptions options)
+            {
+                options.AddPolicy(Admin, policy => policy.RequireRole("Admin"));
+            }
+        }
+        """;
+
+    private const string AddPages = """
+        izzy add page --name Reports --access Admin --nav
+        izzy add page --name Profile --access Authenticated
+        izzy add crud Order --access Sales
+        izzy set page Components/Pages/Reports.razor --access Everyone
+        """;
+}

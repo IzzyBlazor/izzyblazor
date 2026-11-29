@@ -1,6 +1,6 @@
 // izzy add page --name <Name>: a page with a route, a title and a container, written into the project as
 // code you own. The CLI works out where it goes and what it needs (Pages.Prepare): the file, the route,
-// whether the page says its render mode, and the nav link. Free, with no account.
+// whether the page says its render mode, who may open it (Access), and the nav link. Free, with no account.
 {
   "id": "page",
   "name": "Page",
@@ -20,7 +20,11 @@
         "description": "Where the page's C# runs. Static: on the server, once per request. Server: over a circuit. WebAssembly and Auto: in the browser, for an app with a .Client project."
       },
       "Layout": { "type": "string", "default": "", "description": "The layout component, such as EmptyLayout, when the page doesn't use the app's default." },
-      "Nav": { "type": "boolean", "default": false, "description": "Adds a link to the page in the app's nav." }
+      "Nav": { "type": "boolean", "default": false, "description": "Adds a link to the page in the app's nav." },
+      "Access": {
+        "type": "string", "default": "Everyone", "x-suggestions": ["Everyone", "Authenticated"],
+        "description": "Who may open the page: Everyone, Authenticated (anyone signed in) or one of the app's policies, such as Admin (izzy add policy). With a policy, its nav link shows only to the people who have it."
+      }
     }
   },
   "accessibility": [
@@ -30,7 +34,7 @@
     { "if": "Routed", "paths": { "Page.razor": "{{File}}" } }
   ],
   "inserts": [
-    { "if": "AddNav && NavIcons", "file": "{{LayoutFile}}", "pattern": "<NavItem Href=\"\" Match=\"NavLinkMatch.All\"[^>]*\\bIcon=", "position": "after", "text": "<NavItem Href=\"{{NavRoute}}\" Icon=\"Lucide.File\">{{Title}}</NavItem>\n" },
-    { "if": "AddNav && !NavIcons", "file": "{{LayoutFile}}", "pattern": "<NavItem Href=\"\" Match=\"NavLinkMatch.All\"", "position": "after", "text": "<NavItem Href=\"{{NavRoute}}\">{{Title}}</NavItem>\n" }
+    { "if": "AddNav && NavIcons", "file": "{{LayoutFile}}", "pattern": "<NavItem Href=\"\" Match=\"NavLinkMatch.All\"[^>]*\\bIcon=", "position": "after", "text": "<NavItem Href=\"{{NavRoute}}\" Icon=\"Lucide.File\"{{NavPolicy}}>{{Title}}</NavItem>\n" },
+    { "if": "AddNav && !NavIcons", "file": "{{LayoutFile}}", "pattern": "<NavItem Href=\"\" Match=\"NavLinkMatch.All\"", "position": "after", "text": "<NavItem Href=\"{{NavRoute}}\"{{NavPolicy}}>{{Title}}</NavItem>\n" }
   ]
 }

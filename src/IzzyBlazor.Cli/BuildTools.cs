@@ -23,7 +23,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         changes. These tools write files in the project; they never replace a file with other content unless
         overwrite is set, so ask the user first. For component APIs and examples use the izzyblazor docs server
         (https://izzyblazor.com/mcp). To change markup already on a page, inspect_component reads a tag and
-        set_options, wrap_element, unwrap_element and extract_component edit it; find_icons gives an icon's name; describe_app and set_app read and change the app's name, icons and description; describe_database, add_database and set_database its database (a password only ever through the user's own terminal); describe_auth and add_auth its sign-in (a client secret only ever through the user's own terminal). After you add or change a page, audit_page checks its accessibility and
+        set_options, wrap_element, unwrap_element and extract_component edit it; find_icons gives an icon's name; describe_app and set_app read and change the app's name, icons and description; describe_database, add_database and set_database its database (a password only ever through the user's own terminal); describe_auth and add_auth its sign-in (a client secret only ever through the user's own terminal); add_policy, add_page's access and set_page_access who may open a page. After you add or change a page, audit_page checks its accessibility and
         recheck_finding says whether a finding you fixed is gone: they report and change no code, and a report
         with no findings is not a statement of conformance. The tools come with a free IzzyBlazor account: if
         one answers that the user must run izzy login, tell them.
@@ -79,7 +79,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         Run(["add", .. Word(kind), item, .. Settings(settings), .. Option("example", example), .. Option("at", at), .. Option("project", project), .. Flags(dryRun, overwrite)]);
 
     [McpServerTool(Name = "add_crud", Title = "Add a page that edits a model's records", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Adds a page whose grid lists, adds, edits and deletes the records of a model class in the app, read from its source (no build needed), with a store for it. describe_item crud lists the settings (Name, Route, Folder, Layout, Render, Nav, Store, Context, Authorize and more). With dryRun it writes nothing and answers with a diff.")]
+    [Description("Adds a page whose grid lists, adds, edits and deletes the records of a model class in the app, read from its source (no build needed), with a store for it. describe_item crud lists the settings (Name, Route, Folder, Layout, Render, Nav, Store, Context, Access and more). With dryRun it writes nothing and answers with a diff.")]
     public string AddCrud(
         [Description("The model class's name, such as Customer.")] string model,
         [Description("The crud item's settings by name, as describe_item crud lists them.")] Dictionary<string, JsonElement>? settings = null,
@@ -98,10 +98,11 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("Where the page's C# runs: Static, Server, WebAssembly or Auto. Leave out for Static.")] string? mode = null,
         [Description("The layout component, such as EmptyLayout, when the page doesn't use the app's default.")] string? layout = null,
         [Description("Adds a link to the page in the app's nav.")] bool nav = false,
+        [Description("Who may open the page: Everyone, Authenticated (anyone signed in) or one of the app's policies by name, as describe_auth lists them. With a policy the nav link shows only to its people. Leave out for Everyone.")] string? access = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
         Run(["add", component ? "razor" : "page", .. Option("name", name), .. Option("folder", folder),
-            .. component ? [] : (string[])[.. Option("route", route), .. Option("mode", mode), .. Option("layout", layout), .. nav ? ["--nav"] : Array.Empty<string>()],
+            .. component ? [] : (string[])[.. Option("route", route), .. Option("mode", mode), .. Option("layout", layout), .. nav ? ["--nav"] : Array.Empty<string>(), .. Option("access", access)],
             .. Option("project", project), .. Flags(dryRun, false)]);
 
     [McpServerTool(Name = "new_app", Title = "Create a new IzzyBlazor app", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
@@ -276,7 +277,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
             .. Value("ssl-mode", sslMode), .. Value("file", file), .. Option("project", project), .. Flags(dryRun, false)]);
 
     [McpServerTool(Name = "describe_auth", Title = "Read the app's sign-in", ReadOnly = true, Idempotent = true, OpenWorld = false)]
-    [Description("How the app signs people in, as JSON: providers (individual, google, microsoft, github, entra, oidc) each with its IDs, whether its client secret is in user secrets, its redirect URIs and where to register the app; Individual's switches (registration, confirmEmail, twoFactor, passkeys); settings as a JSON schema whose defaults are the app's values; and warnings, such as a secret in appsettings.json. add_auth changes it.")]
+    [Description("How the app signs people in, as JSON: providers (individual, google, microsoft, github, entra, oidc) each with its IDs, whether its client secret is in user secrets, its redirect URIs and where to register the app; Individual's switches (registration, confirmEmail, twoFactor, passkeys); settings as a JSON schema whose defaults are the app's values; policies, the names add_page's access takes, each with its roles and claims; and warnings, such as a secret in appsettings.json. add_auth changes it.")]
     public string DescribeAuth(
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) =>
         Run(["describe", "auth", .. Option("project", project), "--json"]);
@@ -298,6 +299,28 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         Run(["add", "auth", provider, .. Value("client-id", clientId), .. Value("tenant-id", tenantId), .. Value("authority", authority), .. Value("scope", scope),
             .. Bool("registration", registration), .. Bool("confirm-email", confirmEmail), .. Bool("two-factor", twoFactor),
             .. Option("database", database), .. Option("project", project), .. Flags(dryRun, false)]);
+
+    [McpServerTool(Name = "add_policy", Title = "Add an authorization policy", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Adds a named policy to the app's policies file (Security/Policies.cs): a constant pages and nav links name, and its rule, registered on the server and in the browser. Give who has it: roles (any of them will do), authenticated, or claims as type or type=value. It needs sign-in (add_auth) and refuses a name the app has. Then add_page with access, or set_page_access, puts a page behind it. With dryRun it writes nothing and answers with a diff.")]
+    public string AddPolicy(
+        [Description("The policy's name, a C# name such as Admin or EditOrders.")] string name,
+        [Description("Roles that have it; any of them will do.")] string[]? roles = null,
+        [Description("Lets in anyone signed in.")] bool authenticated = false,
+        [Description("Claims it asks for, each type or type=value, such as department=Sales.")] string[]? claims = null,
+        [Description("What it lets people do, in a sentence, for its summary.")] string? description = null,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
+        Run(["add", "policy", Plain(name, "policy name"), .. (roles ?? []).SelectMany(r => Option("role", r)), .. authenticated ? ["--authenticated"] : Array.Empty<string>(),
+            .. (claims ?? []).SelectMany(c => Option("claim", c)), .. Option("description", description), .. Option("project", project), .. Flags(dryRun, false)]);
+
+    [McpServerTool(Name = "set_page_access", Title = "Change who may open a page", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Changes who may open a page: its [Authorize] attribute and its nav link's Policy. access is Everyone, Authenticated or one of the app's policies by name (describe_auth lists them). With dryRun it writes nothing and answers with a diff.")]
+    public string SetPageAccess(
+        [Description("The page's .razor file, from the project's folder, such as Components/Pages/Reports.razor.")] string file,
+        [Description("Everyone, Authenticated or a policy's name.")] string access,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
+        Run(["set", "page", Plain(file, "file"), .. Option("access", access), .. Option("project", project), .. Flags(dryRun, false)]);
 
     static string[] Bool(string name, bool? value) => value is { } b ? [$"--{name}={(b ? "true" : "false")}"] : [];
 

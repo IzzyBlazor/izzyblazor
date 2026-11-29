@@ -103,6 +103,35 @@ public sealed class AuthTests : IDisposable
         Assert.Equal(secret, (string)JsonNode.Parse(File.ReadAllText(Directory.GetFiles(_secrets, "secrets.json", SearchOption.AllDirectories).Single()))!["Authentication:Oidc:ClientSecret"]!);
     }
 
+    [Fact]
+    public void A_policy_puts_a_page_and_its_nav_link_behind_a_role_on_the_server_and_in_the_browser()
+    {
+        Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", ".", "-n", "Shop", "--interactivity", "Auto", "--auth", "individual", "--no-restore").Exit);
+        var policy = Izzy(null, "add", "policy", "Admin", "--role", "Admin");
+        Assert.True(policy.Exit == 0, policy.Error);
+        // In the .Client project, registered by both, so a page or link in the browser checks the same rule.
+        Assert.Contains("options.AddPolicy(Admin, policy => policy.RequireRole(\"Admin\"));", Read("Shop.Client/Security/Policies.cs"));
+        Assert.Contains("builder.Services.AddAuthorization(options => options.AddAppPolicies());", Read("Shop/Program.cs"));
+        Assert.Contains(".AddRoles<IdentityRole>()", Read("Shop/Program.cs"));
+        Assert.Contains("builder.Services.AddAuthorizationCore(options => options.AddAppPolicies());", Read("Shop.Client/Program.cs"));
+        Assert.Contains("@using Shop.Client.Security", Read("Shop/Components/_Imports.razor"));
+
+        var page = Izzy(null, "add", "page", "--name", "Reports", "--mode", "auto", "--access", "admin", "--nav");
+        Assert.True(page.Exit == 0, page.Error);
+        Assert.Contains("@attribute [Authorize(Policy = Policies.Admin)]", Read("Shop.Client/Pages/Reports.razor"));
+        Assert.Contains("<NavItem Href=\"reports\" Icon=\"Lucide.File\" Policy=\"@Policies.Admin\">Reports</NavItem>", Read("Shop/Components/Layout/MainLayout.razor"));
+        var unknown = Izzy(null, "add", "page", "--name", "Sales", "--access", "Sales");
+        Assert.Equal(1, unknown.Exit);
+        Assert.Contains("one of its policies: Admin", unknown.Error);
+
+        var described = JsonNode.Parse(Izzy(null, "describe", "auth", "--json").Out)!;
+        var admin = described["policies"]!.AsArray().Single()!;
+        Assert.Equal("Admin", (string)admin["name"]!);
+        Assert.Equal(["Admin"], admin["roles"]!.AsArray().Select(r => (string)r!));
+        Assert.True((bool)described["policiesFile"]!["client"]!);
+        Assert.Empty(described["warnings"]!.AsArray());
+    }
+
     public void Dispose()
     {
         foreach (var folder in new[] { _work, _secrets })

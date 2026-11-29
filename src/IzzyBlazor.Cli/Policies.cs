@@ -1,0 +1,575 @@
+using System.Text.RegularExpressions;
+using IzzyBlazor.Generation;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace IzzyBlazor.Cli;
+
+/// <summary>
+/// The app's authorization policies (izzy add policy, describe auth) and who may open a page (add page, add crud
+/// and set page --access). The policies are constants in one file, Security/Policies.cs, with one method that
+/// registers their rules: in the .Client project when the app has one, so the server's Program.cs and the
+/// browser's both register the same rules, as a page or nav link running in the browser checks them there. The
+/// CRM kit's file (a list of each policy's roles) is read and added to in its own shape.
+/// </summary>
+static class AppPolicies
+{
+    /// <summary>A policy: its constant, its value, what it asks for and where it's declared.</summary>
+    public sealed record Policy(string Name, string Value, List<string> Roles, bool Authenticated, List<(string Type, List<string> Values)> Claims, string? Summary, int Line);
+
+    /// <summary>The app's policies file as it is, or where it goes.</summary>
+    public sealed record State
+    {
+        public required ProjectInfo Project { get; init; }
+        /// <summary>The policies file, or where izzy add policy writes it.</summary>
+        public required string Path { get; init; }
+        public required string Namespace { get; init; }
+        /// <summary>Its text; null when there's no file yet.</summary>
+        public string? Text { get; init; }
+        /// <summary>izzy's (AddPolicy calls in AddAppPolicies) or the CRM kit's (a list of each policy's roles).</summary>
+        public bool RoleList { get; init; }
+        /// <summary>Whether AddAppPolicies extends AuthorizationBuilder (the CRM kit's: AddAuthorizationBuilder().AddAppPolicies()), not AuthorizationOptions.</summary>
+        public bool OnBuilder { get; init; }
+        public required List<Policy> Policies { get; init; }
+        /// <summary>The CRM kit's roles, by constant: Roles.Admin and its value.</summary>
+        public required Dictionary<string, string> RoleConstants { get; init; }
+        public bool ServerRegisters { get; init; }
+        /// <summary>Whether the .Client project's Program.cs registers them; null without a .Client project.</summary>
+        public bool? ClientRegisters { get; init; }
+
+        public Policy? Find(string name) => Policies.FirstOrDefault(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase) || p.Value.Equals(name, StringComparison.OrdinalIgnoreCase));
+    }
+
+    const string FileName = "Policies.cs";
+
+    public static State Read(ProjectInfo project)
+    {
+        var path = Locate(project);
+        var inClient = project.Client is { } c && path.StartsWith(c, StringComparison.Ordinal);
+        var text = project.ReadFile(path);
+        var ns = inClient ? (project.ClientNamespace ?? project.RootNamespace + ".Client") + ".Security" : project.RootNamespace + ".Security";
+        var policies = new List<Policy>();
+        var roles = new Dictionary<string, string>(StringComparer.Ordinal);
+        var roleList = false;
+        var onBuilder = false;
+        if (text is not null)
+        {
+            var root = CSharpSyntaxTree.ParseText(text).GetCompilationUnitRoot();
+            if (root.DescendantNodes().OfType<BaseNamespaceDeclarationSyntax>().FirstOrDefault() is { } declared) ns = declared.Name.ToString();
+            var classes = root.DescendantNodes().OfType<ClassDeclarationSyntax>().ToList();
+            if (classes.FirstOrDefault(k => k.Identifier.Text == "Roles") is { } roleClass)
+                foreach (var (name, value, _, _) in Constants(roleClass, text)) roles[name] = value;
+            var policyClass = classes.FirstOrDefault(k => k.Identifier.Text == "Policies")
+                ?? throw new UsageException($"{path} has no class Policies for izzy to read.");
+            var constants = Constants(policyClass, text);
+            // The CRM kit's: All, a list of (Name, what it allows, roles).
+            var list = policyClass.Members.OfType<PropertyDeclarationSyntax>().FirstOrDefault(p => p.Identifier.Text == "All")?.Initializer?.Value as CollectionExpressionSyntax;
+            roleList = list is not null;
+            onBuilder = policyClass.Members.OfType<MethodDeclarationSyntax>().FirstOrDefault(m => m.Identifier.Text == "AddAppPolicies")?.ParameterList.Parameters.FirstOrDefault()?.Type?.ToString().EndsWith("AuthorizationBuilder", StringComparison.Ordinal) == true;
+            foreach (var (name, value, summary, line) in constants)
+            {
+                List<string> rolesOf = [];
+                var authenticated = false;
+                List<(string, List<string>)> claims = [];
+                if (list is not null)
+                {
+                    var entry = list.Elements.OfType<ExpressionElementSyntax>().Select(e => e.Expression).OfType<TupleExpressionSyntax>()
+                        .FirstOrDefault(t => t.Arguments.Count >= 3 && t.Arguments[0].Expression.ToString() == name);
+                    if (entry?.Arguments[2].Expression is CollectionExpressionSyntax members)
+                        foreach (var m in members.Elements.OfType<ExpressionElementSyntax>().Select(e => e.Expression))
+                            rolesOf.Add(m is LiteralExpressionSyntax l ? l.Token.ValueText : roles.GetValueOrDefault(m.ToString().Split('.')[^1]) ?? m.ToString());
+                }
+                else if (Rule(policyClass, name) is { } rule)
+                    foreach (var call in rule.DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>().Reverse())
+                    {
+                        var method = call.Expression is MemberAccessExpressionSyntax ma ? ma.Name.Identifier.Text : "";
+                        var args = call.ArgumentList.Arguments.Select(a => a.Expression is LiteralExpressionSyntax lit ? lit.Token.ValueText : a.Expression.ToString()).ToList();
+                        if (method == "RequireRole") rolesOf.AddRange(args);
+                        else if (method == "RequireAuthenticatedUser") authenticated = true;
+                        else if (method == "RequireClaim" && args.Count > 0) claims.Add((args[0], args.Skip(1).ToList()));
+                    }
+                policies.Add(new Policy(name, value, rolesOf, authenticated, claims, summary, line));
+            }
+        }
+        string Program(string? folder) => folder is null ? "" : project.ReadFile(folder + "Program.cs") ?? "";
+        return new State
+        {
+            Project = project, Path = path, Namespace = ns, Text = text, RoleList = roleList, OnBuilder = onBuilder, Policies = policies, RoleConstants = roles,
+            ServerRegisters = Program(project.Host).Contains("AddAppPolicies(", StringComparison.Ordinal),
+            ClientRegisters = project.Client is null ? null : Program(project.Client).Contains("AddAppPolicies(", StringComparison.Ordinal),
+        };
+    }
+
+    // Security/Policies.cs in the .Client project, else the server's; one elsewhere in the app with a class Policies.
+    static string Locate(ProjectInfo project)
+    {
+        var places = new List<string>();
+        if (project.Client is { } client) places.Add(client + "Security/" + FileName);
+        places.Add(project.Host + "Security/" + FileName);
+        if (places.FirstOrDefault(p => project.ReadFile(p) is not null) is { } found) return found;
+        if (project.Directory is { } root && Directory.Exists(root))
+        {
+            var own = Directory.EnumerateFiles(root, FileName, SearchOption.AllDirectories)
+                .Select(f => System.IO.Path.GetRelativePath(root, f).Replace('\\', '/'))
+                .Where(f => !Regex.IsMatch(f, @"(^|/)(bin|obj|\.izzy|node_modules|\.git)/"))
+                .FirstOrDefault(f => Regex.IsMatch(project.ReadFile(f) ?? "", @"\bstatic\s+(partial\s+)?class\s+Policies\b"));
+            if (own is not null) return own;
+        }
+        return places[0];
+    }
+
+    // A class's string constants: name, value (nameof(X) is X), its summary and line.
+    static List<(string Name, string Value, string? Summary, int Line)> Constants(ClassDeclarationSyntax type, string text)
+    {
+        var list = new List<(string, string, string?, int)>();
+        foreach (var field in type.Members.OfType<FieldDeclarationSyntax>().Where(f => f.Modifiers.Any(SyntaxKind.ConstKeyword)))
+            foreach (var v in field.Declaration.Variables)
+            {
+                var value = v.Initializer?.Value switch
+                {
+                    LiteralExpressionSyntax l => l.Token.ValueText,
+                    InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.Text: "nameof" } } n => n.ArgumentList.Arguments[0].ToString().Split('.')[^1],
+                    _ => v.Identifier.Text,
+                };
+                var doc = field.GetLeadingTrivia().Select(t => t.GetStructure()).OfType<DocumentationCommentTriviaSyntax>().FirstOrDefault();
+                var summary = doc?.Content.OfType<XmlElementSyntax>().FirstOrDefault(e => e.StartTag.Name.ToString() == "summary") is { } s
+                    ? Regex.Replace(string.Concat(s.Content.Select(c => c.ToString())).Replace("///", " ", StringComparison.Ordinal), @"\s+", " ").Trim()
+                    : null;
+                list.Add((v.Identifier.Text, value, summary is { Length: > 0 } ? System.Net.WebUtility.HtmlDecode(summary) : null, v.GetLocation().GetLineSpan().StartLinePosition.Line + 1));
+            }
+        return list;
+    }
+
+    // The rule izzy's AddAppPolicies gives a policy: options.AddPolicy(Name, policy => …)'s lambda.
+    static SyntaxNode? Rule(ClassDeclarationSyntax type, string name) =>
+        type.DescendantNodes().OfType<InvocationExpressionSyntax>()
+            .FirstOrDefault(i => i.Expression is MemberAccessExpressionSyntax { Name.Identifier.Text: "AddPolicy" } && i.ArgumentList.Arguments.Count == 2
+                && i.ArgumentList.Arguments[0].Expression.ToString().Split('.')[^1] == name)?.ArgumentList.Arguments[1].Expression;
+
+    /// <summary>What a policy asks for, in words: "role Admin or Manager, claim department Sales".</summary>
+    public static string Describe(Policy p)
+    {
+        var parts = new List<string>();
+        if (p.Authenticated) parts.Add("signed in");
+        if (p.Roles.Count > 0) parts.Add((p.Roles.Count == 1 ? "role " : "roles ") + string.Join(" or ", p.Roles));
+        foreach (var (type, values) in p.Claims) parts.Add($"claim {type}" + (values.Count > 0 ? " " + string.Join(" or ", values) : ""));
+        return parts.Count > 0 ? string.Join(", ", parts) : "its own rule";
+    }
+
+    // ---------------------------------------------------------------- izzy add policy
+
+    /// <summary>What add policy does: the changeset, and what to tell the person.</summary>
+    public sealed record Change(Changeset Changeset, List<string> Notes, string Name);
+
+    /// <summary>
+    /// A new policy: its constant and its rule in the policies file (the file, its registration in both projects'
+    /// Program.cs and the _Imports.razor usings when it's the first), and what the rule needs to work: Identity's
+    /// roles for a role in an app with Individual accounts, every claim passed to the browser for a claim.
+    /// </summary>
+    public static Change Add(State state, Auth.State auth, string name, List<string> roles, bool authenticated, List<(string Type, string? Value)> claims, string? summary)
+    {
+        var project = state.Project;
+        if (!Regex.IsMatch(name, "^[A-Z][A-Za-z0-9_]*$"))
+            throw new UsageException($"A policy's name is a C# name, such as Admin or EditOrders, not \"{name}\": it starts with a capital letter and has no spaces.");
+        if (auth.Active.Count == 0)
+            throw new UsageException($"{project.Name} doesn't sign people in, so a policy has no one to check. izzy add auth individual (or entra, oidc) adds sign-in first.");
+        if (state.Find(name) is { } taken)
+            throw new UsageException($"{state.Path} has a policy named {taken.Name} already (policy names don't depend on case). Pick another name, or change its rule there.");
+        if (roles.Count == 0 && !authenticated && claims.Count == 0)
+            throw new UsageException($"Say who has {name}: --role <Role> (once per role; any of them will do), --authenticated (anyone signed in) or --claim <type>[=<value>].");
+        foreach (var value in roles.Concat(claims.SelectMany(c => new[] { c.Type, c.Value ?? "x" })))
+            if (value.Length == 0 || value.Any(ch => ch is '"' or '\\' || char.IsControl(ch)))
+                throw new UsageException($"\"{value}\" isn't a role or claim izzy can write: give it without quotes or backslashes.");
+        roles = [.. roles.Distinct(StringComparer.Ordinal)];
+        // A claim's values together: any of them will do.
+        var claimRules = claims.GroupBy(c => c.Type, StringComparer.Ordinal)
+            .Select(g => (Type: g.Key, Values: g.Any(c => c.Value is null) ? new List<string>() : g.Select(c => c.Value!).Distinct(StringComparer.Ordinal).ToList())).ToList();
+        summary = summary?.Trim() is { Length: > 0 } given ? given : Summary(roles, authenticated, claimRules);
+
+        var notes = new List<string>();
+        var warnings = new List<string>();
+        var creates = new List<FileCreate>();
+        var texts = new Dictionary<string, (string Original, string Text)>(StringComparer.Ordinal);
+        string? Text(string path)
+        {
+            if (texts.TryGetValue(path, out var t)) return t.Text;
+            if (project.ReadFile(path) is not { } read) return null;
+            texts[path] = (read, read);
+            return read;
+        }
+        void Write(string path, string text) => texts[path] = (texts[path].Original, text);
+
+        if (state.Text is null)
+        {
+            creates.Add(new FileCreate(state.Path, NewFile(state.Namespace, name, summary, Rule(name, roles, authenticated, claimRules, "        ")), null));
+            notes.Add($"{state.Path} has the app's policies: {name} is Policies.{name}. Pages ask for it with @attribute [Authorize(Policy = Policies.{name})], and izzy add page --access {name} writes that and its nav link.");
+        }
+        else if (state.RoleList)
+        {
+            if (authenticated || claims.Count > 0)
+                throw new UsageException($"{state.Path} gives each policy a list of roles (the CRM kit's Policies.All), so izzy adds policies by --role there. For a rule with a claim, add options.AddPolicy(…) to Program.cs's AddAuthorizationBuilder() chain by hand.");
+            var refs = new List<string>();
+            roles = [.. roles.Select(r => state.RoleConstants.Values.FirstOrDefault(v => v.Equals(r, StringComparison.OrdinalIgnoreCase)) ?? r).Distinct(StringComparer.Ordinal)];
+            foreach (var role in roles)
+            {
+                if (state.RoleConstants.FirstOrDefault(r => r.Value.Equals(role, StringComparison.OrdinalIgnoreCase)) is { Key: { } constant }) refs.Add("Security.Roles." + constant);
+                else
+                {
+                    refs.Add($"\"{role}\"");
+                    warnings.Add($"{role} isn't one of the app's roles (Roles in {state.Path}): add it there and to Roles.All, so the app makes it, and to the team list's UserRole, so people can be given it.");
+                }
+            }
+            var text = Text(state.Path)!;
+            text = AddConstant(text, state.Path, name, summary);
+            text = AddToList(text, state.Path, $"({name}, \"{summary.TrimEnd('.').Replace("\"", "'", StringComparison.Ordinal)}\", [{string.Join(", ", refs)}]),");
+            Write(state.Path, text);
+        }
+        else
+        {
+            var text = Text(state.Path)!;
+            text = AddConstant(text, state.Path, name, summary);
+            text = AddRule(text, state.Path, Rule(name, roles, authenticated, claimRules, null));
+            Write(state.Path, text);
+        }
+
+        // Registered where the rules are checked: the server, and the browser when there's a .Client project.
+        var ns = state.Namespace;
+        var serverProgram = project.Host + "Program.cs";
+        var program = Text(serverProgram) ?? throw new UsageException($"{serverProgram} isn't there.");
+        var before = program;
+        if (!program.Contains("AddAppPolicies(", StringComparison.Ordinal))
+        {
+            var bare = Regex.Match(program, @"builder\.Services\.AddAuthorization\(\s*\)");
+            program = state.OnBuilder
+                ? Auth.Code.BeforeBuild(program, [$"// Who may open what: the app's policies ({state.Path}).", "builder.Services.AddAuthorizationBuilder().AddAppPolicies();"], serverProgram)
+                : bare.Success
+                ? program[..bare.Index] + "builder.Services.AddAuthorization(options => options.AddAppPolicies())" + program[(bare.Index + bare.Length)..]
+                : Auth.Code.BeforeBuild(program, [$"// Who may open what: the app's policies ({(state.Path.StartsWith(project.Host, StringComparison.Ordinal) ? state.Path[project.Host.Length..] : state.Path)}, izzy add policy).", "builder.Services.AddAuthorization(options => options.AddAppPolicies());"], serverProgram);
+            program = Auth.Code.Usings(program, [ns]);
+        }
+        // A role in Individual accounts is Identity's: AddRoles before the stores, so they keep the roles too.
+        if (roles.Count > 0 && auth.Individual && !Regex.IsMatch(program, @"\.AddRoles<"))
+        {
+            var stores = Regex.Match(program, @"^(?<i>[ \t]*)\.AddEntityFrameworkStores<", RegexOptions.Multiline);
+            if (stores.Success) program = program.Insert(stores.Index, $"{stores.Groups["i"].Value}.AddRoles<IdentityRole>(){Newline(program)}");
+            else warnings.Add($"{serverProgram} has no .AddEntityFrameworkStores<…>() for izzy to add .AddRoles<IdentityRole>() before: add it to AddIdentityCore's chain, or the accounts have no roles.");
+        }
+        if (roles.Count > 0 && auth.Individual)
+            notes.Add($"Give someone a role with Identity's RoleManager and UserManager: await roleManager.CreateAsync(new IdentityRole(\"{roles[0]}\")) once, then await userManager.AddToRoleAsync(user, \"{roles[0]}\"). They have it from their next sign-in.");
+        else if (roles.Count > 0 && (auth.Entra || auth.Oidc))
+            notes.Add(auth.Entra ? $"Roles are the app registration's app roles (App roles, then assign people under Enterprise applications): the token's roles claim carries them." : "Roles come from the provider's roles claim: have the provider put the role in the ID token under roles.");
+        // Every claim to the browser, or a claim rule fails there: the server passes the name and roles alone.
+        if (claimRules.Count > 0 && auth.UsesWebAssembly)
+        {
+            var serialization = Regex.Match(program, @"\.AddAuthenticationStateSerialization\(\s*\)");
+            if (serialization.Success)
+            {
+                program = program[..serialization.Index] + ".AddAuthenticationStateSerialization(options => options.SerializeAllClaims = true)" + program[(serialization.Index + serialization.Length)..];
+                notes.Add("Components in the browser get every claim now (SerializeAllClaims), so the claim rule holds there too.");
+            }
+            else if (!program.Contains("SerializeAllClaims", StringComparison.Ordinal))
+                warnings.Add($"{serverProgram}'s AddAuthenticationStateSerialization passes the name and roles to the browser alone: set options.SerializeAllClaims = true, or {name} fails in the browser.");
+        }
+        if (program != before) Write(serverProgram, program);
+        if (project.Client is { } client && Text(client + "Program.cs") is { } code && !code.Contains("AddAppPolicies(", StringComparison.Ordinal))
+        {
+            var inClient = state.Path.StartsWith(client, StringComparison.Ordinal);
+            if (state.OnBuilder)
+                warnings.Add($"{state.Path}'s AddAppPolicies takes an AuthorizationBuilder, which the browser's app hasn't: pages and links running there can't check {name}. Give the .Client project its policies in its AddAuthorizationCore(options => ...).");
+            else if (!inClient)
+                warnings.Add($"{state.Path} is in the server project, which the .Client project can't see: pages and links in the browser can't check {name}. Move it to {client}Security/ and call options.AddAppPolicies() in {client}Program.cs's AddAuthorizationCore.");
+            else
+            {
+                var bare = Regex.Match(code, @"builder\.Services\.AddAuthorizationCore\(\s*\)");
+                var run = Regex.Match(code, @"^(?<i>[ \t]*)await\s+builder\.Build\(\)\.RunAsync\(\)\s*;", RegexOptions.Multiline);
+                if (bare.Success) code = code[..bare.Index] + "builder.Services.AddAuthorizationCore(options => options.AddAppPolicies())" + code[(bare.Index + bare.Length)..];
+                else if (run.Success) code = code.Insert(run.Index, $"{run.Groups["i"].Value}builder.Services.AddAuthorizationCore(options => options.AddAppPolicies());{Newline(code)}{Newline(code)}");
+                else warnings.Add($"{client}Program.cs has no AddAuthorizationCore or await builder.Build().RunAsync(); for izzy to register the policies: add builder.Services.AddAuthorizationCore(options => options.AddAppPolicies()).");
+                Write(client + "Program.cs", Auth.Code.Usings(code, [ns]));
+            }
+        }
+
+        // The pages and layouts name Policies.X: its namespace (and [Authorize]'s) in each project's _Imports.razor.
+        foreach (var imports in ImportsFiles(project, state))
+            if (Text(imports) is { } razor)
+            {
+                var edited = Using(razor, "Microsoft.AspNetCore.Authorization");
+                edited = Using(edited, ns);
+                if (edited != razor) Write(imports, edited);
+            }
+
+        var inserts = texts.OrderBy(t => t.Key, StringComparer.Ordinal).Where(t => t.Value.Text != t.Value.Original)
+            .Select(t => AppSettings.Replace(t.Key, t.Value.Original, t.Value.Text)).ToList();
+        var settings = new Dictionary<string, string>(StringComparer.Ordinal) { ["Name"] = name };
+        if (roles.Count > 0) settings["Role"] = string.Join(",", roles);
+        if (authenticated) settings["Authenticated"] = "true";
+        if (claims.Count > 0) settings["Claim"] = string.Join(",", claims.Select(c => c.Value is null ? c.Type : $"{c.Type}={c.Value}"));
+        return new Change(new Changeset { Creates = creates, Inserts = inserts, Packages = [], Conflicts = [], Warnings = warnings, Settings = settings }, notes, name);
+    }
+
+    // The _Imports.razor files whose pages can see the policies: the server's Components and, with the file in the .Client project, the browser's.
+    static IEnumerable<string> ImportsFiles(ProjectInfo project, State state)
+    {
+        yield return project.Host + "Components/_Imports.razor";
+        if (project.Client is { } client && state.Path.StartsWith(client, StringComparison.Ordinal)) yield return client + "_Imports.razor";
+    }
+
+    // An @using line in an _Imports.razor, after its last @using; the text as it is when it's there.
+    static string Using(string text, string ns)
+    {
+        if (Regex.IsMatch(text, $@"^\s*@using\s+{Regex.Escape(ns)}\s*;?\s*$", RegexOptions.Multiline)) return text;
+        var nl = Newline(text);
+        // Microsoft's beside Microsoft's, the app's own after the rest.
+        var framework = ns.StartsWith("Microsoft.", StringComparison.Ordinal) || ns.StartsWith("System", StringComparison.Ordinal);
+        var last = Regex.Matches(text, framework ? @"^@using (Microsoft\.AspNetCore\.Components|System)[^\r\n]*\r?\n" : @"^@using [^\r\n]*\r?\n", RegexOptions.Multiline);
+        if (last.Count == 0) last = Regex.Matches(text, @"^@using [^\r\n]*\r?\n", RegexOptions.Multiline);
+        var at = last.Count > 0 ? last[^1].Index + last[^1].Length : 0;
+        return text.Insert(at, $"@using {ns}{nl}");
+    }
+
+    static string Summary(List<string> roles, bool authenticated, List<(string Type, List<string> Values)> claims)
+    {
+        var parts = new List<string>();
+        if (roles.Count > 0) parts.Add($"the {string.Join(" or ", roles)} role");
+        foreach (var (type, values) in claims) parts.Add(values.Count == 0 ? $"a {type} claim" : $"a {type} claim of {string.Join(" or ", values)}");
+        return parts.Count == 0 ? "People who are signed in." : $"{(authenticated ? "Signed-in people" : "People")} with {string.Join(" and ", parts)}.";
+    }
+
+    // options.AddPolicy(Name, policy => policy.Require…), on one line for one rule, a line each for more.
+    static string Rule(string name, List<string> roles, bool authenticated, List<(string Type, List<string> Values)> claims, string? indent)
+    {
+        static string Quote(string s) => "\"" + s + "\"";
+        var calls = new List<string>();
+        if (authenticated) calls.Add("RequireAuthenticatedUser()");
+        if (roles.Count > 0) calls.Add($"RequireRole({string.Join(", ", roles.Select(Quote))})");
+        foreach (var (type, values) in claims) calls.Add($"RequireClaim({string.Join(", ", new[] { type }.Concat(values).Select(Quote))})");
+        indent ??= "";
+        return calls.Count == 1
+            ? $"{indent}options.AddPolicy({name}, policy => policy.{calls[0]});"
+            : $"{indent}options.AddPolicy({name}, policy => policy\n{string.Join("\n", calls.Select((c, i) => $"{indent}    .{c}{(i == calls.Count - 1 ? ");" : "")}"))}";
+    }
+
+    static string NewFile(string ns, string name, string summary, string rule) => $$"""
+        using Microsoft.AspNetCore.Authorization;
+
+        namespace {{ns}};
+
+        /// <summary>
+        /// The app's authorization policies: who may open a page or see a link, by name. A page asks for one with
+        /// <c>@attribute [Authorize(Policy = Policies.{{name}})]</c>, a nav link with <c>Policy="@Policies.{{name}}"</c>,
+        /// and <c>&lt;AuthorizeView Policy="@Policies.{{name}}"&gt;</c> shows part of a page only to those who have it.
+        /// izzy add policy adds one; change who has it in <see cref="AddAppPolicies"/>.
+        /// </summary>
+        public static class Policies
+        {
+            /// <summary>{{System.Net.WebUtility.HtmlEncode(summary)}}</summary>
+            public const string {{name}} = nameof({{name}});
+
+            /// <summary>
+            /// Each policy's rule. The server's Program.cs registers them (AddAuthorization), and so does the browser's
+            /// when the app has a .Client project (AddAuthorizationCore), so a page or link running there checks the same.
+            /// </summary>
+            public static void AddAppPolicies(this AuthorizationOptions options)
+            {
+        {{rule}}
+            }
+        }
+
+        """;
+
+    // A constant after the class's last one, with its summary.
+    static string AddConstant(string text, string path, string name, string summary)
+    {
+        var nl = Newline(text);
+        var root = CSharpSyntaxTree.ParseText(text).GetCompilationUnitRoot();
+        var type = root.DescendantNodes().OfType<ClassDeclarationSyntax>().First(k => k.Identifier.Text == "Policies");
+        var last = type.Members.OfType<FieldDeclarationSyntax>().LastOrDefault(f => f.Modifiers.Any(SyntaxKind.ConstKeyword));
+        var indent = "    ";
+        int at;
+        if (last is not null)
+        {
+            indent = Indent(text, last.SpanStart);
+            at = LineEnd(text, last.Span.End);
+        }
+        else
+        {
+            at = LineEnd(text, type.OpenBraceToken.Span.End);
+            indent = Indent(text, type.SpanStart) + "    ";
+        }
+        var block = $"{nl}{indent}/// <summary>{System.Net.WebUtility.HtmlEncode(summary)}</summary>{nl}{indent}public const string {name} = nameof({name});{nl}";
+        if (last is null) block = block[nl.Length..] + nl;
+        return text.Insert(at, block);
+    }
+
+    // izzy's rule after the last one in AddAppPolicies.
+    static string AddRule(string text, string path, string rule)
+    {
+        var nl = Newline(text);
+        var root = CSharpSyntaxTree.ParseText(text).GetCompilationUnitRoot();
+        var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>().FirstOrDefault(m => m.Identifier.Text == "AddAppPolicies")
+            ?? throw new UsageException($"{path} has no AddAppPolicies method for izzy to add the rule to.");
+        if (method.Body is not { } body) throw new UsageException($"{path}'s AddAppPolicies has no body for izzy to add the rule to.");
+        var last = body.Statements.LastOrDefault(s => s.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(i => i.Expression is MemberAccessExpressionSyntax { Name.Identifier.Text: "AddPolicy" }));
+        var returns = body.Statements.OfType<ReturnStatementSyntax>().FirstOrDefault();
+        StatementSyntax? near = last ?? returns;
+        var indent = near is not null ? Indent(text, near.SpanStart) : Indent(text, body.SpanStart) + "    ";
+        var lines = string.Join(nl, rule.Split('\n').Select(l => indent + l));
+        if (last is not null) return text.Insert(LineEnd(text, last.Span.End), lines + nl);
+        var lineStart = returns is not null ? text.LastIndexOf('\n', Math.Max(0, returns.SpanStart - 1)) + 1 : LineEnd(text, body.OpenBraceToken.Span.End);
+        return text.Insert(lineStart, lines + nl);
+    }
+
+    // The CRM kit's All: an entry after its last.
+    static string AddToList(string text, string path, string entry)
+    {
+        var nl = Newline(text);
+        var root = CSharpSyntaxTree.ParseText(text).GetCompilationUnitRoot();
+        var list = root.DescendantNodes().OfType<PropertyDeclarationSyntax>().First(p => p.Identifier.Text == "All" && p.Parent is ClassDeclarationSyntax { Identifier.Text: "Policies" })
+            .Initializer!.Value as CollectionExpressionSyntax ?? throw new UsageException($"{path}'s Policies.All isn't a list izzy can add to.");
+        if (list.Elements.LastOrDefault() is not { } last) throw new UsageException($"{path}'s Policies.All is empty: add the policy there by hand.");
+        // After the last entry's comma (one is added when it has none).
+        var end = last.Span.End;
+        var comma = list.Elements.GetSeparators().LastOrDefault();
+        var withComma = comma.Span.End > end ? comma.Span.End : -1;
+        if (withComma < 0) { text = text.Insert(end, ","); end++; }
+        else end = withComma;
+        return text.Insert(LineEnd(text, end), Indent(text, last.SpanStart) + entry + nl);
+    }
+
+    static string Indent(string text, int position)
+    {
+        var lineStart = text.LastIndexOf('\n', Math.Max(0, position - 1)) + 1;
+        return Regex.Match(text[lineStart..], @"^[ \t]*").Value;
+    }
+
+    // Just past the end of the line that position is on.
+    static int LineEnd(string text, int position)
+    {
+        var end = text.IndexOf('\n', Math.Min(position, text.Length));
+        return end < 0 ? text.Length : end + 1;
+    }
+
+    static string Newline(string text) => text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+
+    // ---------------------------------------------------------------- Who may open a page
+
+    /// <summary>A page's access: Everyone, Authenticated, or a policy by its constant and value.</summary>
+    public sealed record Access(string Kind, Policy? Policy)
+    {
+        public string Shown => Policy?.Name ?? Kind;
+    }
+
+    /// <summary>--access as given: everyone, authenticated or a policy's name (any case), refused without sign-in or for an unknown policy.</summary>
+    public static Access Parse(string value, State state, bool signsIn)
+    {
+        value = value.Trim();
+        if (value.Equals("Everyone", StringComparison.OrdinalIgnoreCase)) return new("Everyone", null);
+        if (!signsIn)
+            throw new UsageException($"{state.Project.Name} doesn't sign people in, so --access {value} has no one to let in. izzy add auth individual (or entra, oidc) adds sign-in first.");
+        if (value.Equals("Authenticated", StringComparison.OrdinalIgnoreCase)) return new("Authenticated", null);
+        if (state.Find(value) is { } policy) return new("Policy", policy);
+        throw new UsageException(state.Policies.Count == 0
+            ? $"{state.Project.Name} has no policies yet, so there's no {value}. --access takes Everyone or Authenticated, or a policy izzy add policy {value} --role <Role> adds."
+            : $"{state.Project.Name} has no policy {value}. --access takes Everyone, Authenticated or one of its policies: {string.Join(", ", state.Policies.Select(p => p.Name))} (izzy add policy adds another).");
+    }
+
+    /// <summary>Whether Program.cs makes every page ask for sign-in unless it says otherwise (a fallback policy).</summary>
+    public static bool HasFallback(ProjectInfo project) => Regex.IsMatch(project.ReadFile(project.Host + "Program.cs") ?? "", @"\bFallbackPolicy\b|\bSetFallbackPolicy\s*\(");
+
+    /// <summary>The page's lines for its access (an @using when its _Imports.razor files don't have it, then the @attribute); empty for Everyone without a fallback policy.</summary>
+    public static List<string> PageLines(Access access, State state, string file, bool fallback)
+    {
+        var imports = ImportsOf(state.Project, file);
+        var lines = new List<string>();
+        void Need(string ns) { if (!Imported(imports, ns)) lines.Add($"@using {ns}"); }
+        switch (access.Kind)
+        {
+            case "Everyone" when fallback:
+                Need("Microsoft.AspNetCore.Authorization");
+                lines.Add("@attribute [AllowAnonymous]");
+                break;
+            case "Everyone":
+                break;
+            case "Authenticated":
+                Need("Microsoft.AspNetCore.Authorization");
+                lines.Add("@attribute [Authorize]");
+                break;
+            default:
+                Need("Microsoft.AspNetCore.Authorization");
+                Need(state.Namespace);
+                lines.Add($"@attribute [Authorize(Policy = Policies.{access.Policy!.Name})]");
+                break;
+        }
+        return lines;
+    }
+
+    /// <summary>A nav link's Policy attribute (with its space) for the layout's file: the constant, by its namespace when the layout can't see it.</summary>
+    public static string NavAttribute(Access access, State state, string layoutFile) =>
+        access.Policy is not { } p ? "" : $" Policy=\"@{(Imported(ImportsOf(state.Project, layoutFile), state.Namespace) ? "" : state.Namespace + ".")}Policies.{p.Name}\"";
+
+    static bool Imported(string imports, string ns) => Regex.IsMatch(imports, $@"^\s*@using\s+{Regex.Escape(ns)}\s*;?\s*$", RegexOptions.Multiline);
+
+    // The text of the _Imports.razor files that apply to a file, up to its project's folder.
+    static string ImportsOf(ProjectInfo project, string file)
+    {
+        var all = new System.Text.StringBuilder();
+        for (var dir = System.IO.Path.GetDirectoryName(file)?.Replace('\\', '/'); dir is not null; dir = dir.Length == 0 ? null : System.IO.Path.GetDirectoryName(dir)?.Replace('\\', '/'))
+            all.Append(project.ReadFile((dir.Length > 0 ? dir + "/" : "") + "_Imports.razor")).Append('\n');
+        return all.ToString();
+    }
+
+    // The attribute lines a page has for its access: [Authorize…] and [AllowAnonymous], short or by namespace.
+    static readonly Regex AccessLine = new(@"^[ \t]*@attribute\s+\[\s*(?:global::)?(?:Microsoft\.AspNetCore\.Authorization\.)?(?:Authorize|AllowAnonymous)(?:Attribute)?\b[^\]\r\n]*\][ \t]*\r?\n", RegexOptions.Multiline);
+
+    /// <summary>
+    /// izzy set page --access: the page's attribute in place of the one it has (after its @page, @rendermode and
+    /// @layout lines when it had none), and its nav link's Policy. An unneeded @using is left alone.
+    /// </summary>
+    public static Changeset SetPage(string path, string page, Access access, State state, bool fallback, List<string> warnings)
+    {
+        var project = state.Project;
+        var nl = Newline(page);
+        var lines = PageLines(access, state, path, fallback)
+            // An @using the page has itself already.
+            .Where(l => !l.StartsWith("@using ", StringComparison.Ordinal) || !Imported(page, l["@using ".Length..])).ToList();
+        var existing = AccessLine.Matches(page);
+        var edited = page;
+        int at;
+        if (existing.Count > 0)
+        {
+            at = existing[0].Index;
+            for (var i = existing.Count - 1; i >= 0; i--) edited = edited.Remove(existing[i].Index, existing[i].Length);
+        }
+        else
+        {
+            var directives = Regex.Matches(page, @"^[ \t]*@(page|rendermode|layout)\b[^\r\n]*\r?\n", RegexOptions.Multiline);
+            if (directives.Count == 0) throw new UsageException($"{path} has no @page line: --access is for a page, which has a route.");
+            at = directives[^1].Index + directives[^1].Length;
+        }
+        // A policy's @using goes with the attribute, before it.
+        edited = edited.Insert(Math.Min(at, edited.Length), string.Concat(lines.Select(l => l + nl)));
+        var inserts = new List<TextInsert>();
+        if (edited != page) inserts.Add(AppSettings.Replace(path, page, edited));
+        if (page.Contains("izzy add crud", StringComparison.Ordinal))
+            warnings.Add($"{path} is one of add crud's pages, whose export (and API) check access as add crud set it: run izzy add crud again with --access {access.Shown} to change them all.");
+
+        // The nav link to the page's route, when the layout has one.
+        var route = Regex.Match(page, @"^[ \t]*@page\s+""/?(?<r>[^""]*)""", RegexOptions.Multiline) is { Success: true } r ? r.Groups["r"].Value.TrimEnd('/') : null;
+        var (navFile, nav) = Pages.Nav(project);
+        nav ??= project.ReadFile(navFile);
+        if (route is not null && !route.Contains('{') && nav is not null)
+        {
+            var link = Regex.Match(nav, $@"<NavItem\b[^>]*\bHref=""/?{Regex.Escape(route)}""[^>]*>", RegexOptions.IgnoreCase);
+            if (link.Success)
+            {
+                var tag = Regex.Replace(link.Value, @"\s+Policy=""[^""]*""", "");
+                var attribute = NavAttribute(access, state, navFile);
+                // Last, before the tag's end, as add page writes it.
+                if (attribute.Length > 0) tag = Regex.Replace(tag, @"\s*(/?)>$", m => attribute + (m.Groups[1].Value == "/" ? " />" : ">"));
+                if (tag != link.Value) inserts.Add(AppSettings.Replace(navFile, nav, nav[..link.Index] + tag + nav[(link.Index + link.Length)..]));
+            }
+        }
+        return new Changeset { Creates = [], Inserts = inserts, Packages = [], Conflicts = [], Warnings = warnings, Settings = new Dictionary<string, string>(StringComparer.Ordinal) { ["Access"] = access.Shown } };
+    }
+}

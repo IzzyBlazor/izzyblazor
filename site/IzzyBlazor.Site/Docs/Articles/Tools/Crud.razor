@@ -160,6 +160,7 @@
         new("--nav false", "Leaves the app's nav as it is. Without it, izzy adds a link to the page."),
         new("--store ef|memory", "Sets where the records are kept. ef needs a DbSet of the model. When two DbContexts have one, choose with --context."),
         new("--store http", "Pro, planned. For an app with a .Client project: writes the pages there and adds an API on the server for them to call."),
+        new("--access <who>", "Who may open the page: Everyone, Authenticated or one of the app's policies, such as Admin, whose nav link shows only to its people. It sets --authorize and --view-policy. See Permissions."),
         new("--authorize", "Lets only signed-in people open the page. On by default when the app has accounts."),
         new("--view-policy <name>", "Lets only people the authorization policy allows open the page, such as ViewSales."),
         new("--edit-policy <name>", "Lets only people the policy allows add, edit and delete. Everyone else who can open the pages sees the records read-only."),
