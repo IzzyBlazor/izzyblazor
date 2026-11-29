@@ -63,6 +63,8 @@ static class AppPolicies
             var policyClass = classes.FirstOrDefault(k => k.Identifier.Text == "Policies")
                 ?? throw new UsageException($"{path} has no class Policies for izzy to read.");
             var constants = Constants(policyClass, text);
+            // RequireRole(Roles.Admin): the roles file's constants (izzy add users), by name.
+            var appRoles = AppUsers.RoleConstants(project.ReadFile(AppUsers.RolesPath(path)));
             // The CRM kit's: All, a list of (Name, what it allows, roles).
             var list = policyClass.Members.OfType<PropertyDeclarationSyntax>().FirstOrDefault(p => p.Identifier.Text == "All")?.Initializer?.Value as CollectionExpressionSyntax;
             roleList = list is not null;
@@ -85,7 +87,7 @@ static class AppPolicies
                     {
                         var method = call.Expression is MemberAccessExpressionSyntax ma ? ma.Name.Identifier.Text : "";
                         var args = call.ArgumentList.Arguments.Select(a => a.Expression is LiteralExpressionSyntax lit ? lit.Token.ValueText : a.Expression.ToString()).ToList();
-                        if (method == "RequireRole") rolesOf.AddRange(args);
+                        if (method == "RequireRole") rolesOf.AddRange(args.Select(a => appRoles.GetValueOrDefault(a.Split('.')[^1]) ?? a));
                         else if (method == "RequireAuthenticatedUser") authenticated = true;
                         else if (method == "RequireClaim" && args.Count > 0) claims.Add((args[0], args.Skip(1).ToList()));
                     }
@@ -242,11 +244,12 @@ static class AppPolicies
         var rolesPath = AppUsers.RolesPath(state.Path);
         if (roles.Count > 0 && Text(rolesPath) is { } rolesFile)
         {
-            var withRoles = AppUsers.WithRoles(rolesFile, rolesPath, roles);
-            if (withRoles != rolesFile)
+            var added = roles.Where(r => AppUsers.WithRoles(rolesFile, [r]) is { } one && one != rolesFile).ToList();
+            if (AppUsers.WithRoles(rolesFile, roles) is not { } withRoles) warnings.Add(AppUsers.Unreadable(rolesPath));
+            else if (withRoles != rolesFile)
             {
                 Write(rolesPath, withRoles);
-                notes.Add($"{rolesPath} has {string.Join(" and ", roles)} now, so the Users page (/{AppUsers.Route}) can give {(roles.Count == 1 ? "it" : "them")}.");
+                notes.Add($"{rolesPath} has {string.Join(" and ", added)} now, so the Users page (/{AppUsers.Route}) can give {(added.Count == 1 ? "it" : "them")}.");
             }
         }
 
@@ -265,13 +268,7 @@ static class AppPolicies
                 : Auth.Code.BeforeBuild(program, [$"// Who may open what: the app's policies ({(state.Path.StartsWith(project.Host, StringComparison.Ordinal) ? state.Path[project.Host.Length..] : state.Path)}, izzy add policy).", "builder.Services.AddAuthorization(options => options.AddAppPolicies());"], serverProgram);
             program = Auth.Code.Usings(program, [ns]);
         }
-        // A role in Individual accounts is Identity's: AddRoles before the stores, so they keep the roles too.
-        if (roles.Count > 0 && auth.Individual && !Regex.IsMatch(program, @"\.AddRoles<"))
-        {
-            var stores = Regex.Match(program, @"^(?<i>[ \t]*)\.AddEntityFrameworkStores<", RegexOptions.Multiline);
-            if (stores.Success) program = program.Insert(stores.Index, $"{stores.Groups["i"].Value}.AddRoles<IdentityRole>(){Newline(program)}");
-            else warnings.Add($"{serverProgram} has no .AddEntityFrameworkStores<…>() for izzy to add .AddRoles<IdentityRole>() before: add it to AddIdentityCore's chain, or the accounts have no roles.");
-        }
+        if (roles.Count > 0 && auth.Individual) program = AddIdentityRoles(program, serverProgram, warnings);
         if (roles.Count > 0 && auth.Individual && Text(rolesPath) is null && !state.RoleList)
             notes.Add($"Give people roles on a Users page with izzy add users, or in code with Identity's RoleManager and UserManager: await roleManager.CreateAsync(new IdentityRole(\"{roles[0]}\")) once, then await userManager.AddToRoleAsync(user, \"{roles[0]}\"). They have it from their next sign-in.");
         else if (roles.Count > 0 && (auth.Entra || auth.Oidc))
@@ -323,6 +320,16 @@ static class AppPolicies
         if (authenticated) settings["Authenticated"] = "true";
         if (claims.Count > 0) settings["Claim"] = string.Join(",", claims.Select(c => c.Value is null ? c.Type : $"{c.Type}={c.Value}"));
         return new Change(new Changeset { Creates = creates, Inserts = inserts, Packages = [], Conflicts = [], Warnings = warnings, Settings = settings }, notes, name);
+    }
+
+    /// <summary>Identity's roles in Program.cs: AddRoles before the stores, so they keep the roles too.</summary>
+    public static string AddIdentityRoles(string program, string path, List<string> warnings)
+    {
+        if (Regex.IsMatch(program, @"\.AddRoles<")) return program;
+        var stores = Regex.Match(program, @"^(?<i>[ \t]*)\.AddEntityFrameworkStores<", RegexOptions.Multiline);
+        if (stores.Success) return program.Insert(stores.Index, $"{stores.Groups["i"].Value}.AddRoles<IdentityRole>(){Newline(program)}");
+        warnings.Add($"{path} has no .AddEntityFrameworkStores<…>() on a line of its own for izzy to add .AddRoles<IdentityRole>() before: add it to Identity's chain, or the accounts have no roles.");
+        return program;
     }
 
     // The _Imports.razor files whose pages can see the policies: the server's Components and, with the file in the .Client project, the browser's.
@@ -550,7 +557,7 @@ static class AppPolicies
 
     /// <summary>What to say when the link goes in without its Policy, for an app whose IzzyBlazor predates it.</summary>
     public static string NavPolicyLeftOff(string version, string policy, string route) =>
-        $"The app's IzzyBlazor {version} has no NavItem Policy, so izzy left Policy off the link to /{route}, and everyone sees the link: the page's [Authorize] still keeps out people without {policy}. Update the package (izzy update), then give the link Policy=\"@Policies.{policy}\" (izzy set page --access {policy} does it).";
+        $"The app's IzzyBlazor {version} has no NavItem Policy, so izzy left Policy off the link to /{route}, and everyone sees the link: the page's [Authorize] still keeps out people without {policy}. Update the package (izzy update), then give the link Policy=\"@Policies.{policy}\" (izzy set page <the page's .razor file> --access {policy} does it).";
 
     static bool Imported(string imports, string ns) => Regex.IsMatch(imports, $@"^\s*@using\s+{Regex.Escape(ns)}\s*;?\s*$", RegexOptions.Multiline);
 

@@ -74,12 +74,13 @@
         <TextBlock>
             The roles are your app's own, in <Code>Security/Roles.cs</Code>: Admin, and every role a policy asks for.
             <Code>izzy add policy --role</Code> adds its role there, so the page can give it. Nobody can take Admin from
-            themselves, and the last Admin keeps it.
+            themselves, and the last Admin keeps it. A role given or taken counts from the person's next page.
         </TextBlock>
         <TextBlock>
             <Code>--admin</Code> names the first Admin in <Code>appsettings.json</Code> (<Code>Users:Admins</Code>, emails
-            separated by commas). That person gets the role when they sign in, once their email is confirmed. In
-            production, set <Code>Users__Admins</Code> instead.
+            separated by commas). That person registers the address, and gets the role when they sign in once their email
+            is confirmed. In production, set <Code>Users__Admins</Code> instead, and send email: an app that sends none
+            gives no one the role this way outside Development, since its Register page shows the confirmation link.
         </TextBlock>
         <TextBlock>
             With Microsoft Entra ID or OpenID Connect, people and roles live at the provider, so there's no Users page.
@@ -119,7 +120,7 @@
         """;
 
     private const string AddUsers = """
-        izzy add users --admin you@example.com
+        izzy add users --admin you@example.com --admin ops@example.com
         izzy new starter blazor -n Shop --auth individual --users --admin you@example.com
         """;
 

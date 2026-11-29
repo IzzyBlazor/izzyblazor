@@ -9,19 +9,18 @@ sealed partial class Cli
     // izzy add users --admin you@example.com
     int AddUsers(Args args)
     {
-        const string usage = "izzy add users [--admin <email>] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]";
+        const string usage = "izzy add users [--admin <email> ...] [--project <path>] [--dry-run] [--diff] [--json]";
         Words(args, 2, $"Usage: {usage}");
         _projectFolder = args.Take("project");
-        var admin = args.Take("admin");
+        var admins = Admins(args);
         var flags = Flags(args);
         NoSettings(args);
         var project = AppProject();
         var item = Catalog["users"];
-        var change = AppUsers.Add(project, Auth.Read(project, userSecrets), item, admin);
+        var change = AppUsers.Add(project, Auth.Read(project, userSecrets), item, admins);
         var changes = change.Changeset;
         Expect(changes);
-        var blocked = changes.Conflicts.Count > 0 && !flags.Overwrite;
-        var write = !flags.DryRun && !blocked;
+        var write = !flags.DryRun;
         if (flags.Diff && !flags.Json) _data.Write(MaskedDiff(changes, project));
         if (flags.Json)
         {
@@ -33,11 +32,6 @@ sealed partial class Cli
             Print(json);
         }
         foreach (var warning in changes.Warnings) error.WriteLine($"warning: {warning}");
-        if (blocked)
-        {
-            error.WriteLine($"These files exist with other content, so nothing was written: {string.Join(", ", changes.Conflicts)}. Compare them with --diff, or replace them with --overwrite.");
-            return 2;
-        }
         if (changes.Creates.Count == 0 && changes.Inserts.Count == 0)
         {
             if (!flags.Json) output.WriteLine($"Nothing to change: {project.Name} has the Users page (/{AppUsers.Route}).");
@@ -46,23 +40,40 @@ sealed partial class Cli
         if (!write)
         {
             if (!flags.Json && !flags.Diff) Summary(changes, "Would create", "Would change", "Would add package");
+            if (!flags.Json) foreach (var note in change.Notes) output.WriteLine(note);
             return 0;
         }
-        ChangesetWriter.Apply(changes, project.Directory!, flags.Overwrite);
-        Record(project.Directory!, item.Manifest, changes);
+        ChangesetWriter.Apply(changes, project.Directory!);
+        RecordUsers(project.Directory!, change);
         if (flags.Json) return 0;
         Summary(changes, "Created", "Changed", "Added package");
         foreach (var note in change.Notes) output.WriteLine(note);
         return 0;
     }
 
+    // --admin, once per Admin.
+    static List<string> Admins(Args args)
+    {
+        var admins = new List<string>();
+        while (args.Take("admin") is { } admin) admins.AddRange(admin.Split([',', ';'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
+        return admins;
+    }
+
+    // .izzy/items.json's users entry: the item's own files, one entry however often it runs.
+    void RecordUsers(string directory, AppUsers.Change change) =>
+        Record(directory, Catalog["users"].Manifest, new Changeset
+        {
+            Creates = [.. change.ItemFiles.Select(p => new FileCreate(p, null, null))], Inserts = [], Packages = [], Conflicts = [], Warnings = [],
+        });
+
     // izzy new --users: the Users page added to the new app's files, in memory, as add users adds it. Only with
     // Individual accounts; --admin names the first Admin.
-    Changeset NewUsers(Changeset changes, ProjectInfo project, string directory, bool users, string? admin, List<string> notes)
+    Changeset NewUsers(Changeset changes, ProjectInfo project, string directory, bool users, List<string> admins, List<string> notes, out AppUsers.Change? usersChange)
     {
+        usersChange = null;
         if (!users)
         {
-            if (admin is not null) throw new UsageException("--admin names the Users page's first Admin: izzy new starter blazor --auth individual --users --admin you@example.com.");
+            if (admins.Count > 0) throw new UsageException("--admin names the Users page's first Admin: izzy new starter blazor --auth individual --users --admin you@example.com.");
             return changes;
         }
         if (changes.Settings.GetValueOrDefault("Auth") != "Individual")
@@ -76,7 +87,7 @@ sealed partial class Cli
             LayoutInBrowser = wasm && files.ContainsKey(project.Name + ".Client/Layout/MainLayout.razor"),
             ReadFile = path => files.TryGetValue(path, out var f) ? f.Text : null,
         };
-        var change = AppUsers.Add(made, Auth.Read(made, userSecrets), Catalog["users"], admin);
+        var change = usersChange = AppUsers.Add(made, Auth.Read(made, userSecrets), Catalog["users"], admins);
         foreach (var insert in change.Changeset.Inserts)
         {
             var file = files[insert.Path];
@@ -84,11 +95,10 @@ sealed partial class Cli
         }
         foreach (var create in change.Changeset.Creates) files[create.Path] = create;
         notes.AddRange(change.Notes);
-        var settings = new Dictionary<string, string>(changes.Settings, StringComparer.Ordinal) { ["Users"] = "true" };
         return new Changeset
         {
             Creates = [.. files.Values.OrderBy(c => c.Path, StringComparer.Ordinal)], Inserts = changes.Inserts, Packages = changes.Packages, Conflicts = changes.Conflicts,
-            Warnings = [.. changes.Warnings, .. change.Changeset.Warnings], Settings = settings, Generated = changes.Generated, Restore = changes.Restore,
+            Warnings = [.. changes.Warnings, .. change.Changeset.Warnings], Settings = changes.Settings, Generated = changes.Generated, Restore = changes.Restore,
         };
     }
 }

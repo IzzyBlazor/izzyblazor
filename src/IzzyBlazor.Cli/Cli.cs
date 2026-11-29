@@ -1955,11 +1955,11 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var project = ProjectInfo.ForNewProject(name) with { ReadFile = path => ReadFile(directory, path) };
         var (authGiven, authSecret) = NewAuthSettings(item.Manifest, args);
         var users = args.Switch("users");
-        var admin = args.Take("admin");
+        var admins = Admins(args);
         var given = NewDatabase(item.Manifest, args);
         var usersNotes = new List<string>();
         var changes = NewUsers(NewAuth(Generator.Generate(item, given, project, merge: BlockMerge(project)), project, directory, authGiven, authSecret, out var authChange),
-            project, directory, users, admin, usersNotes);
+            project, directory, users, admins, usersNotes, out var usersChange);
         NoEditorFilesAlone(changes.Settings);
         // --mcp: the agent files are izzy agent's to write, with izzy's own server and the skill beside the
         // docs server the starter's files name.
@@ -1978,7 +1978,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             if (authChange.Secret is not null) Auth.Secrets.Set(authChange.SecretsPath!, authChange.SecretKey!, authChange.Secret);
             if (!flags.Json) AuthNext(authChange);
         }
-        if (exit == 0 && !flags.DryRun && !flags.Json && usersNotes.Count > 0)
+        if (exit == 0 && !flags.DryRun && usersChange is not null) RecordUsers(directory, usersChange);
+        if (exit == 0 && !flags.Json && usersNotes.Count > 0)
         {
             output.WriteLine();
             foreach (var note in usersNotes) output.WriteLine(note);
@@ -2802,6 +2803,13 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         string? key = null;
         // Each set of a model's pages (by Name) is recorded once, as its last run made it: running it again replaces its
         // entry, and keeps its key; another set of pages for the model gets its own.
+        // The Users page is one per app: a run again replaces its entry.
+        if (id == "users")
+            foreach (var earlier in items.Where(i => (string?)i?["id"] == "users").ToList())
+            {
+                key ??= (string?)earlier?["key"];
+                items.Remove(earlier);
+            }
         if (id == "crud" && settings.TryGetValue("Model", out var model))
             foreach (var earlier in items.Where(i => (string?)i?["id"] == "crud" && (string?)i?["settings"]?["Model"] == model
                 && (string?)i?["settings"]?["Name"] == settings.GetValueOrDefault("Name")).ToList())
@@ -2810,7 +2818,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 items.Remove(earlier);
             }
         var taken = items.Select(i => (string?)i?["key"]).OfType<string>().ToHashSet();
-        while (key is null || (taken.Contains(key) && id != "crud"))
+        while (key is null || (taken.Contains(key) && id is not ("crud" or "users")))
             key = Convert.ToHexStringLower(System.Security.Cryptography.RandomNumberGenerator.GetBytes(4));
         var entry = new JsonObject
         {

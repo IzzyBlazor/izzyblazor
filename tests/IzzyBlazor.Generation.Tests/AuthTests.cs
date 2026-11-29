@@ -146,8 +146,8 @@ public sealed class AuthTests : IDisposable
         Assert.Contains("@attribute [Authorize(Policy = Policies.ManageUsers)]", Read("Components/Pages/Admin/Users.razor"));
         Assert.Contains("options.AddPolicy(ManageUsers, policy => policy.RequireRole(\"Admin\"));", Read("Security/Policies.cs"));
         var program = Read("Program.cs");
-        // After AddRoles, which would replace it.
-        Assert.Matches(@"\.AddRoles<IdentityRole>\(\)\s*\.AddEntityFrameworkStores<ApplicationDbContext>\(\)\s*\.AddClaimsPrincipalFactory<ConfiguredAdminsClaimsPrincipalFactory>\(\)\s*\.AddSignInManager\(\)", program);
+        // Last in Identity's chain, after AddRoles, which would replace it.
+        Assert.Matches(@"\.AddRoles<IdentityRole>\(\)[^;]*\.AddClaimsPrincipalFactory<ConfiguredAdminsClaimsPrincipalFactory>\(\);", program);
         Assert.Contains("builder.Services.AddScoped<UserAdmin>();", program);
         Assert.Equal("owner@example.com", (string)JsonNode.Parse(Read("appsettings.json"))!["Users"]!["Admins"]!);
         Assert.Contains("<NavItem Href=\"admin/users\" Icon=\"Lucide.Users\"", Read("Components/Layout/MainLayout.razor"));

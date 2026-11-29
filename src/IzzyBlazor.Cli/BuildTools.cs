@@ -316,10 +316,10 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
     [McpServerTool(Name = "add_users", Title = "Add the Users page", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Adds the Users page (/admin/users) to an app with Individual accounts: everyone with an account and their roles, which an Admin gives and takes there. It writes the app's roles (Security/Roles.cs), the ManageUsers policy, Program.cs's lines and a nav link. admin names the first Admin by email (Users:Admins): they get the role when they sign in, once their email is confirmed. With dryRun it writes nothing and answers with a diff.")]
     public string AddUsers(
-        [Description("The first Admin's email address, for Users:Admins in appsettings.json.")] string? admin = null,
+        [Description("Email addresses of the first Admins, for Users:Admins in appsettings.json.")] string[]? admins = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
-        Run(["add", "users", .. Option("admin", admin), .. Option("project", project), .. Flags(dryRun, false)]);
+        Run(["add", "users", .. (admins ?? []).SelectMany(a => Option("admin", a)), .. Option("project", project), .. Flags(dryRun, false)]);
 
     [McpServerTool(Name = "set_page_access", Title = "Change who may open a page", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Changes who may open a page: its [Authorize] attribute and its nav link's Policy. access is Everyone, Authenticated or one of the app's policies by name (describe_auth lists them). With dryRun it writes nothing and answers with a diff.")]

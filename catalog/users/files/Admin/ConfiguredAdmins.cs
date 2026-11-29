@@ -10,7 +10,8 @@ namespace {{RootNamespace}}.Admin;
 /// The app's first Admins, named in its configuration: Users:Admins in appsettings.json, email addresses
 /// separated by commas (in production, the Users__Admins environment variable). Someone named there gets
 /// the Admin role when they sign in, once their email is confirmed, so an Admin can open the Users page and
-/// give everyone else their roles.
+/// give everyone else their roles. The owner of the address registers it before anyone else: an account
+/// someone else made with it is deleted from the database first.
 /// </summary>
 public static class ConfiguredAdmins
 {
@@ -24,18 +25,26 @@ public static class ConfiguredAdmins
 /// <summary>
 /// Identity's claims for a sign-in (the user's id, name and roles), after giving the Admin role to someone
 /// <see cref="ConfiguredAdmins"/> names. A confirmed email is asked for, so nobody becomes an Admin by
-/// registering with an address before its owner does.
+/// registering with an address before its owner does. Outside Development, an app that sends no email
+/// gives no one the role this way: its Register page hands out the confirmation link to whoever registers.
 /// </summary>
 public sealed class ConfiguredAdminsClaimsPrincipalFactory(
-    UserManager<{{UserType}}> users, RoleManager<IdentityRole> roles, IOptions<IdentityOptions> options, IConfiguration configuration)
+    UserManager<{{UserType}}> users, RoleManager<IdentityRole> roles, IOptions<IdentityOptions> options, IConfiguration configuration,
+    IEnumerable<IEmailSender<{{UserType}}>> senders, IHostEnvironment environment, ILogger<ConfiguredAdminsClaimsPrincipalFactory> log)
     : UserClaimsPrincipalFactory<{{UserType}}, IdentityRole>(users, roles, options)
 {
     protected override async Task<ClaimsIdentity> GenerateClaimsAsync({{UserType}} user)
     {
         if (user.EmailConfirmed && ConfiguredAdmins.Names(configuration, user.Email) && !await UserManager.IsInRoleAsync(user, Roles.Admin))
         {
-            if (!await RoleManager.RoleExistsAsync(Roles.Admin)) await RoleManager.CreateAsync(new IdentityRole(Roles.Admin));
-            await UserManager.AddToRoleAsync(user, Roles.Admin);
+            var sendsEmail = senders.LastOrDefault() is { } sender && sender.GetType().Name != "IdentityNoOpEmailSender";
+            if (!sendsEmail && !environment.IsDevelopment())
+                log.LogWarning("{Email} is in Users:Admins, but the app sends no email, so anyone could have confirmed the address: no Admin role given. Set up an email sender, or give the role in the database.", user.Email);
+            else
+            {
+                if (!await RoleManager.RoleExistsAsync(Roles.Admin)) await RoleManager.CreateAsync(new IdentityRole(Roles.Admin));
+                await UserManager.AddToRoleAsync(user, Roles.Admin);
+            }
         }
         return await base.GenerateClaimsAsync(user);
     }

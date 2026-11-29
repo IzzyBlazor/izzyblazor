@@ -24,21 +24,23 @@ static class AppUsers
 
     const string Admin = "Admin";
 
-    /// <summary>What add users does: the changeset, and what to tell the person.</summary>
-    public sealed record Change(Changeset Changeset, List<string> Notes);
+    /// <summary>What add users does: the changeset, what to tell the person, and the item's own files (for .izzy/items.json).</summary>
+    public sealed record Change(Changeset Changeset, List<string> Notes, List<string> ItemFiles);
 
     /// <summary>
-    /// The page and everything it needs, for an app with Individual accounts. <paramref name="admin"/> is an email
-    /// for Users:Admins, or null to keep what's there.
+    /// The page and everything it needs, for an app with Individual accounts. <paramref name="admins"/> are emails
+    /// to add to Users:Admins. The item's files the app has already are kept as they are, so a run to name another
+    /// Admin leaves a page you've changed alone.
     /// </summary>
-    public static Change Add(ProjectInfo project, Auth.State auth, ItemDefinition item, string? admin)
+    public static Change Add(ProjectInfo project, Auth.State auth, ItemDefinition item, IReadOnlyList<string> admins)
     {
         if (!auth.Individual)
             throw new UsageException(auth.Entra || auth.Oidc
                 ? $"{project.Name} signs in with {(auth.Entra ? "Microsoft Entra ID" : "OpenID Connect")}, whose people and roles are the provider's: give roles there ({(auth.Entra ? "the app registration's App roles" : "the provider's roles claim")}), and izzy add policy --role makes pages ask for them. The Users page is for Individual accounts."
                 : $"{project.Name} doesn't sign people in, so there are no users to list. izzy add auth individual adds accounts first.");
-        if (admin is not null && !Regex.IsMatch(admin.Trim(), @"^[^@\s,;""]+@[^@\s,;""]+$"))
-            throw new UsageException($"--admin is an email address, such as you@example.com, not \"{admin}\". Give it once per Admin.");
+        foreach (var admin in admins)
+            if (!Regex.IsMatch(admin.Trim(), @"^[^@\s,;""]+@[^@\s,;""]+$"))
+                throw new UsageException($"--admin is an email address, such as you@example.com, not \"{admin}\". Give it once per Admin.");
         var policies = AppPolicies.Read(project);
         if (policies.RoleList || policies.RoleConstants.Count > 0)
             throw new UsageException($"{policies.Path} keeps the app's roles and who has them (the CRM kit's), and the app has its own screen for them. izzy add users is for an app whose roles izzy keeps in Security/Roles.cs.");
@@ -61,11 +63,11 @@ static class AppUsers
         var overlay = project with { ReadFile = path => Text(path) };
 
         // The policy the page asks for: the Admin role. One the app has already is kept as it is.
-        var created = new List<FileCreate>();
         if (policies.Find(Policy) is { } existing)
         {
-            if (!existing.Roles.Contains(Admin, StringComparer.Ordinal))
-                warnings.Add($"{policies.Path} has {existing.Name} already, as {AppPolicies.Describe(existing)}: the Users page asks for it, so those people manage users. Give it the Admin role (RequireRole(\"Admin\")) for the Admins Users:Admins names.");
+            // Whoever has it could give themselves Admin on the page.
+            if (existing.Authenticated || existing.Claims.Count > 0 || existing.Roles.Count != 1 || existing.Roles[0] != Admin)
+                throw new UsageException($"{policies.Path} has {existing.Name} already, as {AppPolicies.Describe(existing)}. The Users page asks for it, and whoever has it can give anyone Admin: make it the Admin role alone (policy.RequireRole(\"Admin\")), then run izzy add users again.");
         }
         else
         {
@@ -87,26 +89,40 @@ static class AppUsers
         // The roles: Admin and every role a policy asks for, beside the policies file.
         var rolesPath = RolesPath(policies.Path);
         var wanted = new[] { Admin }.Concat(policies.Policies.SelectMany(p => p.Roles)).Distinct(StringComparer.Ordinal).ToList();
-        Write(rolesPath, Text(rolesPath) is { } roles ? WithRoles(roles, rolesPath, wanted) : RolesFile(policies.Namespace, wanted));
+        Write(rolesPath, Text(rolesPath) is { } roles
+            ? WithRoles(roles, wanted) ?? throw new UsageException(Unreadable(rolesPath))
+            : RolesFile(policies.Namespace, wanted));
 
         // Program.cs: the configured Admins' factory after Identity's roles, and the page's service.
         var programCs = project.Host + "Program.cs";
         var program = Text(programCs)!;
         var before = program;
+        // Identity's roles, which the page and the factory need, whatever made the policy.
+        program = AppPolicies.AddIdentityRoles(program, programCs, warnings);
         var factory = Regex.Match(program, @"\.AddClaimsPrincipalFactory<\s*(?<t>[\w.]+)\s*>");
         if (!factory.Success)
         {
-            var signIn = Regex.Match(program, @"^(?<i>[ \t]*)\.AddSignInManager\b", RegexOptions.Multiline);
-            var stores = Regex.Match(program, @"^(?<i>[ \t]*)\.AddEntityFrameworkStores<[^\r\n]*\r?\n", RegexOptions.Multiline);
-            var line = "{0}.AddClaimsPrincipalFactory<ConfiguredAdminsClaimsPrincipalFactory>()" + Newline(program);
-            if (signIn.Success) program = program.Insert(signIn.Index, string.Format(System.Globalization.CultureInfo.InvariantCulture, line, signIn.Groups["i"].Value));
-            else if (stores.Success) program = program.Insert(stores.Index + stores.Length, string.Format(System.Globalization.CultureInfo.InvariantCulture, line, stores.Groups["i"].Value));
-            else warnings.Add($"{programCs} has no .AddSignInManager() or .AddEntityFrameworkStores<…>() for izzy to add .AddClaimsPrincipalFactory<ConfiguredAdminsClaimsPrincipalFactory>() to: add it to AddIdentityCore's chain after .AddRoles<IdentityRole>(), or nobody Users:Admins names becomes an Admin.");
+            // Last in the chain that has the stores, so after AddRoles, which would replace it.
+            if (Auth.Code.Chain(program, "AddEntityFrameworkStores", [".AddClaimsPrincipalFactory<ConfiguredAdminsClaimsPrincipalFactory>()"]) is { } chained)
+            {
+                program = chained;
+                var addRoles = Regex.Match(program, @"\.AddRoles<");
+                if (!addRoles.Success || addRoles.Index > program.IndexOf(".AddClaimsPrincipalFactory<", StringComparison.Ordinal))
+                    warnings.Add($"{programCs}'s .AddRoles<IdentityRole>() isn't before .AddClaimsPrincipalFactory<ConfiguredAdminsClaimsPrincipalFactory>() in Identity's chain, so it replaces the factory and nobody Users:Admins names becomes an Admin: move it up.");
+            }
+            else warnings.Add($"{programCs} has no .AddEntityFrameworkStores<…>() for izzy to add .AddClaimsPrincipalFactory<ConfiguredAdminsClaimsPrincipalFactory>() to: add it to Identity's chain after .AddRoles<IdentityRole>(), or nobody Users:Admins names becomes an Admin.");
         }
         else if (factory.Groups["t"].Value.Split('.')[^1] != "ConfiguredAdminsClaimsPrincipalFactory")
             warnings.Add($"{programCs} has its own claims factory ({factory.Groups["t"].Value}), so izzy left it: make it give the Admin role to the people Users:Admins names, as Admin/ConfiguredAdmins.cs does, or nobody becomes an Admin.");
         if (!Regex.IsMatch(program, @"AddScoped<\s*([\w.]+\.)?UserAdmin\s*>"))
-            program = Auth.Code.BeforeBuild(program, ["// The Users page's service: people and their roles (Admin/UserAdmin.cs, izzy add users).", "builder.Services.AddScoped<UserAdmin>();"], programCs);
+        {
+            List<string> lines = ["// The Users page's service: people and their roles (Admin/UserAdmin.cs, izzy add users).", "builder.Services.AddScoped<UserAdmin>();"];
+            // Roles count from the next request, and a role taken away ends access at once: the sign-in is checked
+            // against the database every time, not every half hour.
+            if (!program.Contains("SecurityStampValidatorOptions", StringComparison.Ordinal))
+                lines.AddRange(["// A sign-in is checked against the database on every request, so a role given or taken counts at once.", "builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);"]);
+            program = Auth.Code.BeforeBuild(program, lines, programCs);
+        }
         if (program != before) Write(programCs, Auth.Code.Usings(program, [project.RootNamespace + ".Admin"]));
 
         // Users:Admins in appsettings.json: the email given, or what's there.
@@ -114,22 +130,22 @@ static class AppUsers
         if (Text(settingsPath) is { } settings)
         {
             var current = Auth.Settings.Get(settings, "Users:Admins");
-            var admins = admin is null ? current ?? ""
-                : string.Join(", ", (current ?? "").Split([',', ';'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
-                    .Append(admin.Trim()).Distinct(StringComparer.OrdinalIgnoreCase));
-            if (current != admins)
+            var named = (current ?? "").Split([',', ';'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+                .Concat(admins.Select(a => a.Trim())).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            var value = string.Join(", ", named);
+            if ((current ?? "") != value || current is null)
             {
-                if (Auth.Settings.Set(settings, "Users:Admins", admins) is { } set) Write(settingsPath, set);
-                else warnings.Add($"{settingsPath} isn't JSON izzy can read, so set Users:Admins there yourself: \"Users\": {{ \"Admins\": \"{admins}\" }}.");
+                if (Auth.Settings.Set(settings, "Users:Admins", value) is { } set) Write(settingsPath, set);
+                else warnings.Add($"{settingsPath} isn't JSON izzy can read, so set Users:Admins there yourself: \"Users\": {{ \"Admins\": \"{value}\" }}.");
             }
-            if (admins.Length == 0)
-                notes.Add($"Name the first Admin in {settingsPath}: \"Users\": {{ \"Admins\": \"you@example.com\" }} (or izzy add users --admin you@example.com). They get the role when they sign in, once their email is confirmed, and give everyone else theirs at /{Route}.");
+            if (named.Count == 0)
+                notes.Add($"Name the first Admin in {settingsPath}: \"Users\": {{ \"Admins\": \"you@example.com\" }}. They get the role when they sign in, once their email is confirmed, and give everyone else theirs at /{Route}.");
             else
-                notes.Add($"{admins} {(admins.Contains(',', StringComparison.Ordinal) ? "get" : "gets")} the Admin role at sign-in, once {(admins.Contains(',', StringComparison.Ordinal) ? "their" : "the")} email is confirmed: sign in and open /{Route}. In production, set Users__Admins.");
+                notes.Add($"{value} {(named.Count > 1 ? "get" : "gets")} the Admin role at sign-in, once {(named.Count > 1 ? "their" : "the")} email is confirmed: register {(named.Count > 1 ? "them" : "it")}, sign in and open /{Route}. In production, set Users__Admins, and send email: an app that sends none gives no one Admin this way outside Development.");
         }
         else warnings.Add($"{settingsPath} isn't there, so name the first Admin with the Users__Admins environment variable (an email address).");
         if (auth.ConfirmEmail is false)
-            warnings.Add($"{project.Name} doesn't ask people to confirm their email, and an Admin named in Users:Admins needs a confirmed one (so nobody takes the role by registering with the address first): confirm it from Manage account, Email, or set EmailConfirmed in the database.");
+            warnings.Add($"{project.Name} doesn't ask people to confirm their email, and an Admin named in Users:Admins needs a confirmed one, so nobody takes the role by registering with the address first. Confirm it in the database: UPDATE AspNetUsers SET EmailConfirmed = 1 WHERE NormalizedEmail = 'YOU@EXAMPLE.COM' (true on PostgreSQL).");
 
         // The nav link, for those with the policy.
         var (navFile, nav) = Pages.Nav(project);
@@ -143,7 +159,7 @@ static class AppUsers
             if (AppPolicies.WithoutNavPolicy(project) is { } old)
             {
                 attribute = "";
-                notes.Add(AppPolicies.NavPolicyLeftOff(old, Policy, Route));
+                warnings.Add(AppPolicies.NavPolicyLeftOff(old, Policy, Route));
             }
             if (NavLink(nav, attribute) is { } linked) Write(navFile, linked);
             else notes.Add($"izzy couldn't find where {navFile}'s links end, so no link was added: link to /{Route} with Policy=\"@Policies.{Policy}\".");
@@ -154,25 +170,25 @@ static class AppUsers
         var tokens = new Dictionary<string, string>(project.Tokens)
         {
             ["UserType"] = userType,
-            ["UserNamespace"] = Namespace(project, userType) ?? project.RootNamespace + ".Data",
+            ["UserNamespace"] = userType == "IdentityUser" ? "Microsoft.AspNetCore.Identity" : Namespace(project, userType) ?? project.RootNamespace + ".Data",
             ["SecurityNamespace"] = policies.Namespace,
         };
         var generated = Generator.Generate(item, new Dictionary<string, string>(), project with { Tokens = tokens });
 
-        var creates = new List<FileCreate>(generated.Creates);
+        // The item's files the app has are its own now: kept, so a second run only names Admins and adds roles.
+        foreach (var kept in generated.Conflicts) notes.Add($"{kept} is there already, with your changes: izzy kept it.");
+        var creates = generated.Creates.Where(c => project.ReadFile(c.Path) is null).ToList();
         var inserts = new List<TextInsert>(generated.Inserts);
         foreach (var (path, text) in texts.OrderBy(t => t.Key, StringComparer.Ordinal))
         {
             if (originals[path] is not { } original) creates.Add(new FileCreate(path, text, null));
             else if (original != text) inserts.Add(AppSettings.Replace(path, original, text));
         }
-        var recorded = new Dictionary<string, string>(StringComparer.Ordinal);
-        if (admin is not null) recorded["Admin"] = admin.Trim();
         return new Change(new Changeset
         {
-            Creates = [.. creates.OrderBy(c => c.Path, StringComparer.Ordinal)], Inserts = inserts, Packages = generated.Packages, Conflicts = generated.Conflicts,
-            Warnings = [.. warnings, .. generated.Warnings], Settings = recorded,
-        }, notes);
+            Creates = [.. creates.OrderBy(c => c.Path, StringComparer.Ordinal)], Inserts = inserts, Packages = generated.Packages, Conflicts = [],
+            Warnings = [.. warnings, .. generated.Warnings],
+        }, notes, [.. generated.Creates.Select(c => c.Path).Concat(generated.Conflicts).Distinct().Order(StringComparer.Ordinal)]);
     }
 
     /// <summary>The roles file beside the policies file.</summary>
@@ -182,7 +198,8 @@ static class AppUsers
     // The namespace of the app's class named <paramref name="type"/>, from its source; null when izzy can't find it.
     static string? Namespace(ProjectInfo project, string type)
     {
-        if (project.Directory is not { } root || !Directory.Exists(root)) return null;
+        // An app izzy new is making has the starter's ApplicationUser, in Data.
+        if (project.Directory is not { } root || !File.Exists(Path.Combine(root, project.Host, project.Name + ".csproj"))) return null;
         foreach (var file in Directory.EnumerateFiles(Path.Combine(root, project.Host), "*.cs", SearchOption.AllDirectories))
         {
             var relative = Path.GetRelativePath(root, file).Replace('\\', '/');
@@ -240,8 +257,9 @@ static class AppUsers
         {
             var name = Regex.Replace(role, @"[^A-Za-z0-9_]", "");
             if (name.Length > 0) name = char.ToUpperInvariant(name[0]) + name[1..];
-            var literal = SymbolDisplay(role);
-            if (name.Length == 0 || !char.IsLetter(name[0]) || name == "All" || taken.Contains(name) || SyntaxFacts.GetKeywordKind(name) != SyntaxKind.None)
+            var literal = Quoted(role);
+            // Not the class's own name, its list's, a keyword or a constant it has.
+            if (name.Length == 0 || !char.IsLetter(name[0]) || name is "All" or "Roles" || taken.Contains(name) || SyntaxFacts.GetKeywordKind(name) != SyntaxKind.None)
             {
                 entries.Add(literal);
                 continue;
@@ -253,39 +271,61 @@ static class AppUsers
         return (constants, entries);
     }
 
-    static string SymbolDisplay(string text) => "\"" + text.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal) + "\"";
+    static string Quoted(string text) => "\"" + text.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal) + "\"";
+
+    /// <summary>What to say when the roles file isn't one izzy can add to.</summary>
+    public static string Unreadable(string path) =>
+        $"{path} has no class Roles with a list izzy can add to: public static IReadOnlyList<string> All {{ get; }} = [Admin, …]; with each role's constant. The Users page offers the roles in All: add it, then run izzy again.";
+
+    /// <summary>The Roles class's string constants, by name: "Admin", or nameof(Admin).</summary>
+    public static Dictionary<string, string> RoleConstants(string? text)
+    {
+        var found = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (text is null) return found;
+        var type = CSharpSyntaxTree.ParseText(text).GetCompilationUnitRoot().DescendantNodes().OfType<ClassDeclarationSyntax>().FirstOrDefault(k => k.Identifier.Text == "Roles");
+        foreach (var v in type?.Members.OfType<FieldDeclarationSyntax>().Where(f => f.Modifiers.Any(SyntaxKind.ConstKeyword)).SelectMany(f => f.Declaration.Variables) ?? [])
+            if (v.Initializer?.Value switch
+                {
+                    LiteralExpressionSyntax l => l.Token.ValueText,
+                    InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.Text: "nameof" } } n => n.ArgumentList.Arguments[0].ToString().Split('.')[^1],
+                    _ => null,
+                } is { } value)
+                found[v.Identifier.Text] = value;
+        return found;
+    }
 
     /// <summary>
-    /// The roles file with the roles it hasn't yet: a constant after its last one and an entry in All. The file as
-    /// it is when it has them all, or when it has no All izzy can add to (with nothing changed).
+    /// The roles file with the roles it hasn't yet (in any case): a constant after its last one and an entry in
+    /// All. The file as it is when it has them all; null when it has no class Roles with an All list izzy can add to.
     /// </summary>
-    public static string WithRoles(string text, string path, IEnumerable<string> roles)
+    public static string? WithRoles(string text, IEnumerable<string> roles)
     {
         var root = CSharpSyntaxTree.ParseText(text).GetCompilationUnitRoot();
-        if (root.DescendantNodes().OfType<ClassDeclarationSyntax>().FirstOrDefault(k => k.Identifier.Text == "Roles") is not { } type) return text;
+        if (root.DescendantNodes().OfType<ClassDeclarationSyntax>().FirstOrDefault(k => k.Identifier.Text == "Roles") is not { } type) return null;
+        if (type.Members.OfType<PropertyDeclarationSyntax>().FirstOrDefault(p => p.Identifier.Text == "All")?.Initializer?.Value is not CollectionExpressionSyntax list) return null;
         var consts = type.Members.OfType<FieldDeclarationSyntax>().Where(f => f.Modifiers.Any(SyntaxKind.ConstKeyword)).ToList();
-        var values = consts.SelectMany(f => f.Declaration.Variables)
-            .Select(v => (Name: v.Identifier.Text, Value: v.Initializer?.Value is LiteralExpressionSyntax l ? l.Token.ValueText : null)).ToList();
-        if (type.Members.OfType<PropertyDeclarationSyntax>().FirstOrDefault(p => p.Identifier.Text == "All")?.Initializer?.Value is not CollectionExpressionSyntax list) return text;
+        var values = RoleConstants(text);
         var listed = list.Elements.OfType<ExpressionElementSyntax>().Select(e => e.Expression)
-            .Select(e => e is LiteralExpressionSyntax l ? l.Token.ValueText : values.FirstOrDefault(v => v.Name == e.ToString().Split('.')[^1]).Value).ToHashSet(StringComparer.Ordinal);
-        var missing = roles.Where(r => !listed.Contains(r)).Distinct(StringComparer.Ordinal).ToList();
+            .Select(e => e is LiteralExpressionSyntax l ? l.Token.ValueText : values.GetValueOrDefault(e.ToString().Split('.')[^1]))
+            .OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // Identity's role names don't depend on case: Admin and admin are one role.
+        var missing = roles.Where(r => !listed.Contains(r)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         if (missing.Count == 0) return text;
         // A role with a constant already only needs its entry.
-        var known = missing.Where(r => values.Any(v => v.Value == r)).ToDictionary(r => r, r => values.First(v => v.Value == r).Name);
-        var (constants, entries) = RoleMembers(missing.Where(r => !known.ContainsKey(r)), values.Select(v => v.Name).ToList());
+        var known = missing.Where(r => values.ContainsValue(r)).ToDictionary(r => r, r => values.First(v => v.Value == r).Key);
+        var (constants, entries) = RoleMembers(missing.Where(r => !known.ContainsKey(r)), values.Keys.ToList());
         entries.InsertRange(0, missing.Where(known.ContainsKey).Select(r => known[r]));
         var nl = Newline(text);
-        // Back to front, so the earlier position holds.
-        var close = list.CloseBracketToken.SpanStart;
-        text = text.Insert(close, (list.Elements.Count > 0 ? ", " : "") + string.Join(", ", entries));
+        // Both places from the text as it was, the later one first.
+        var edits = new List<(int At, string Text)> { (list.CloseBracketToken.SpanStart, (list.Elements.Count > 0 ? ", " : "") + string.Join(", ", entries)) };
         if (constants.Count > 0)
         {
             var anchor = consts.LastOrDefault();
             var indent = anchor is not null ? Indent(text, anchor.SpanStart) : Indent(text, type.SpanStart) + "    ";
             var at = anchor is not null ? LineEnd(text, anchor.Span.End) : LineEnd(text, type.OpenBraceToken.Span.End);
-            text = text.Insert(at, string.Concat(constants.Select(c => indent + c.Replace("\n    ", nl + indent, StringComparison.Ordinal) + nl)));
+            edits.Add((at, string.Concat(constants.Select(c => indent + c.Replace("\n    ", nl + indent, StringComparison.Ordinal) + nl))));
         }
+        foreach (var (at, insert) in edits.OrderByDescending(e => e.At)) text = text.Insert(at, insert);
         return text;
     }
 

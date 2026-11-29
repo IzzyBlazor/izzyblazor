@@ -28,8 +28,9 @@ public sealed class UserRow
 
 /// <summary>
 /// What the Users page does: lists everyone with their roles, and changes a person's roles. Only the roles in
-/// <see cref="Roles.All"/> are given or taken here; a role the app's code doesn't name stays as it is. Two rules
-/// keep someone able to manage users: nobody takes Admin from themselves, and the last Admin keeps it.
+/// <see cref="Roles.All"/> are given or taken here; a role the app's code doesn't name stays as it is. Only an
+/// Admin changes roles, and two rules keep someone able to manage users: nobody takes Admin from themselves,
+/// and the last Admin keeps it.
 /// </summary>
 public sealed class UserAdmin(UserManager<{{UserType}}> users, RoleManager<IdentityRole> roles, IConfiguration configuration)
 {
@@ -64,6 +65,9 @@ public sealed class UserAdmin(UserManager<{{UserType}}> users, RoleManager<Ident
     /// </summary>
     public async Task<string?> SetRolesAsync({{UserType}} user, IReadOnlyCollection<string> chosen, string? me)
     {
+        // Only someone who is an Admin now, in the database: not by a sign-in made before they lost the role.
+        if (await users.FindByIdAsync(me ?? "") is not { } acting || !await users.IsInRoleAsync(acting, Roles.Admin))
+            return "Only an Admin can change roles.";
         var current = await users.GetRolesAsync(user);
         var give = Roles.All.Where(r => chosen.Contains(r) && !current.Contains(r)).ToList();
         var take = Roles.All.Where(r => !chosen.Contains(r) && current.Contains(r)).ToList();
@@ -78,8 +82,10 @@ public sealed class UserAdmin(UserManager<{{UserType}}> users, RoleManager<Ident
         var result = give.Count > 0 ? await users.AddToRolesAsync(user, give) : IdentityResult.Success;
         if (result.Succeeded && take.Count > 0) result = await users.RemoveFromRolesAsync(user, take);
         if (!result.Succeeded) return string.Join(" ", result.Errors.Select(e => e.Description));
-        // Their open sessions sign in afresh, with the new roles. Not your own, which the page refreshes.
-        if (user.Id != me && (give.Count > 0 || take.Count > 0)) await users.UpdateSecurityStampAsync(user);
+        // A role given counts from their next page: the sign-in is checked against the database on every request
+        // (Program.cs, SecurityStampValidatorOptions). A role taken also ends their sessions, so a page open over a
+        // circuit closes too. Not your own, which the page refreshes.
+        if (user.Id != me && take.Count > 0) await users.UpdateSecurityStampAsync(user);
         return null;
     }
 

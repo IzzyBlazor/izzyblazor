@@ -2,7 +2,7 @@
 @* A page of the server's, static as the account pages are: it reads the accounts through Identity. *@
 @attribute [ExcludeFromInteractiveRouting]
 @*#if (LayoutInBrowser) *@
-@layout {{RootNamespace}}.Client.Layout.MainLayout
+@layout {{UiNamespace}}.Layout.MainLayout
 @*#endif *@
 @attribute [Authorize(Policy = Policies.ManageUsers)]
 @using Microsoft.AspNetCore.Authorization
