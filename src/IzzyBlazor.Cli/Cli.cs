@@ -1245,7 +1245,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var changes = new Changeset { Creates = creates, Inserts = inserts, Packages = [], Conflicts = [], Warnings = warnings };
         Expect(changes);
         var write = !flags.DryRun && !stdin;
-        if (flags.Diff && !stdin && !flags.Json) output.Write(ChangesetWriter.Diff(changes, project));
+        if (flags.Diff && !stdin && !flags.Json) _data.Write(ChangesetWriter.Diff(changes, project));
         if (flags.Json) Print(ChangesetJson(changes, write));
         foreach (var warning in warnings) error.WriteLine($"warning: {warning}");
         if (!write)
@@ -1541,7 +1541,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var changeset = new Changeset { Creates = [], Inserts = edits, Packages = [], Conflicts = [], Warnings = [] };
         Expect(changeset);
         var write = !flags.DryRun && !stdin;
-        if (flags.Diff && !stdin && !flags.Json) output.Write(ChangesetWriter.Diff(changeset, project));
+        if (flags.Diff && !stdin && !flags.Json) _data.Write(ChangesetWriter.Diff(changeset, project));
         if (flags.Json) Print(ChangesetJson(changeset, write));
         if (edits.Count == 0)
         {
@@ -1777,7 +1777,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     {
         Expect(changeset);
         var write = !flags.DryRun && !stdin;
-        if (flags.Diff && !stdin && !flags.Json) output.Write(ChangesetWriter.Diff(changeset, project));
+        if (flags.Diff && !stdin && !flags.Json) _data.Write(ChangesetWriter.Diff(changeset, project));
         if (flags.Json) Print(ChangesetJson(changeset, write));
         foreach (var warning in changeset.Warnings) error.WriteLine($"warning: {warning}");
         if (!write)
@@ -2265,7 +2265,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var write = apply && !flags.DryRun && fixes.Count > 0;
         // Written first: a file that can't be written ends the command before it says anything was.
         if (write) ChangesetWriter.Apply(changeset, root);
-        if (flags.Diff && !flags.Json) output.Write(ChangesetWriter.Diff(changeset, project));
+        if (flags.Diff && !flags.Json) _data.Write(ChangesetWriter.Diff(changeset, project));
         if (flags.Json)
         {
             var json = ChangesetJson(changeset, write);
