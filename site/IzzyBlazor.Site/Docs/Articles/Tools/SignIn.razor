@@ -43,8 +43,10 @@
             <Code>izzy add auth individual</Code> adds accounts to an app made without them: the account pages, the
             account menu in the header, and the accounts' tables. When the app has the empty <Code>AppDbContext</Code>
             izzy wrote, the accounts go in it; otherwise they get their own <Code>ApplicationDbContext</Code>, in your
-            app's database or in SQLite. Run it again with <Code>--confirm-email</Code> or <Code>--two-factor</Code> to
-            change those later.
+            app's database or in SQLite.
+        </TextBlock>
+        <TextBlock>
+            Run it again with <Code>--confirm-email</Code> or <Code>--two-factor</Code> to change those later.
         </TextBlock>
 
         <Heading Level="2">Google, Microsoft and GitHub logins</Heading>
@@ -69,8 +71,10 @@
         </TextBlock>
         <TextBlock>
             OpenID Connect uses the authorization code flow with PKCE, asks for a refresh token, and gets a new access
-            token before the old one expires. Its settings are in <Code>Authentication:Oidc</Code>. The app's
-            <Code>/authentication/login</Code> and <Code>/authentication/logout</Code> sign people in and out of the app
+            token before the old one expires. Its settings are in <Code>Authentication:Oidc</Code>.
+        </TextBlock>
+        <TextBlock>
+            The app's <Code>/authentication/login</Code> and <Code>/authentication/logout</Code> sign people in and out of the app
             and the provider. Register the redirect URI izzy prints, and <Code>/signout-callback-oidc</Code> for after
             sign-out.
         </TextBlock>
@@ -91,9 +95,12 @@
         <TextBlock>
             On Fly, behind Cloudflare or a load balancer, the app sees the proxy's request, so a redirect URI would start
             with <Code>http</Code> and the provider would refuse it. Every sign-in izzy sets up reads the proxy's
-            <Code>X-Forwarded-Proto</Code> and <Code>X-Forwarded-For</Code> headers (<Code>UseForwardedHeaders</Code>) and
-            trusts them from any address, as Microsoft's guidance does for a proxy that isn't on the same machine. Keep
-            the app reachable only through the proxy.
+            <Code>X-Forwarded-Proto</Code> and <Code>X-Forwarded-For</Code> headers (<Code>UseForwardedHeaders</Code>)
+            before <Code>UseAuthentication</Code>, so sign-in sees <Code>https</Code>.
+        </TextBlock>
+        <TextBlock>
+            The app trusts those headers from any address, as Microsoft's guidance does for a proxy that isn't on the
+            same machine. Keep the app reachable only through the proxy.
         </TextBlock>
 
         <Heading Level="2">See the sign-in</Heading>
@@ -101,8 +108,10 @@
         <TextBlock>
             izzy lists the app's ways to sign in, each with its IDs as the app reads them, whether its secret is in
             user secrets, and its redirect URI. Warnings name a secret in <Code>appsettings.json</Code>, an ID that
-            isn't set, and a missing <Code>UseForwardedHeaders</Code>. With <Code>--json</Code>, the settings are a JSON
-            schema with your app's values, for an editor's form. Each change is a preview first with
+            isn't set, and a missing <Code>UseForwardedHeaders</Code> or <Code>UseAuthentication</Code>.
+        </TextBlock>
+        <TextBlock>
+            With <Code>--json</Code>, the settings are a JSON schema with your app's values, for an editor's form. Each change is a preview first with
             <Code>--dry-run</Code> or <Code>--diff</Code>; see <Anchor Href="docs/tools/changes">Previewing changes</Anchor>.
         </TextBlock>
     </ChildContent>

@@ -1,9 +1,15 @@
 @inject NavigationManager NavigationManager
 
-@* A page that needs a signed-in user sends everyone else to the identity provider, and back here after. *@
+@* A page the user can't open: the identity provider to sign in, and back here after; for someone signed in who
+   lacks its policy, Access denied, as the server's cookie sends them there when the page is loaded. *@
 @code {
-    protected override void OnInitialized()
+    [CascadingParameter] private Task<AuthenticationState>? AuthenticationState { get; set; }
+
+    protected override async Task OnInitializedAsync()
     {
-        NavigationManager.NavigateTo($"authentication/login?returnUrl={Uri.EscapeDataString("/" + NavigationManager.ToBaseRelativePath(NavigationManager.Uri))}", forceLoad: true);
+        var user = AuthenticationState is null ? null : (await AuthenticationState).User;
+        NavigationManager.NavigateTo(user?.Identity?.IsAuthenticated == true
+            ? "access-denied"
+            : $"authentication/login?returnUrl={Uri.EscapeDataString("/" + NavigationManager.ToBaseRelativePath(NavigationManager.Uri))}", forceLoad: true);
     }
 }

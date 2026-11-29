@@ -164,7 +164,7 @@
       ]
     },
     { "if": "!HasSignIn", "paths": ["{{ProjectName}}/Components/Layout/AccountMenu.razor", "{{ProjectName}}/Components/Pages/Auth.razor", "{{ProjectName}}.Client/Pages/Auth.razor"] },
-    { "if": "!ExternalAuth", "paths": ["{{ProjectName}}/Components/RedirectToLogin.razor"] },
+    { "if": "!ExternalAuth", "paths": ["{{ProjectName}}/Components/RedirectToLogin.razor", "{{ProjectName}}/Components/Pages/AccessDenied.razor"] },
     { "if": "!OidcAuth", "paths": ["{{ProjectName}}/Authentication/**"] },
     {
       "if": "ShellStarter",

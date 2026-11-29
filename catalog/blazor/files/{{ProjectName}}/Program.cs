@@ -129,6 +129,9 @@ public class Program
         var app = builder.Build();
 #if (HasSignIn)
         app.UseForwardedHeaders();
+        // Authentication runs after the forwarded headers, so sign-in sees the browser's https scheme.
+        app.UseAuthentication();
+        app.UseAuthorization();
 #endif
 
         // Configure the HTTP request pipeline.
@@ -291,6 +294,9 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 var app = builder.Build();
 #if (HasSignIn)
 app.UseForwardedHeaders();
+// Authentication runs after the forwarded headers, so sign-in sees the browser's https scheme.
+app.UseAuthentication();
+app.UseAuthorization();
 #endif
 
 // Configure the HTTP request pipeline.
