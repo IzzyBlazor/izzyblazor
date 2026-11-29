@@ -85,12 +85,14 @@ static class Pages
             facts["HasLayout"] = true;
         }
 
-        // Who may open it: [Authorize] (with a policy) or, where every page asks for sign-in, [AllowAnonymous].
+        // Who may open it: [Authorize] (with a policy) or, where every page asks for sign-in, [AllowAnonymous]
+        // for --access Everyone. Without --access, no attribute: the page is as the app's other pages are.
         var policies = AppPolicies.Read(project);
-        var access = AppPolicies.Parse(Given("Access") ?? "Everyone", policies, Crud.SignsIn(program));
+        var accessGiven = Given("Access");
+        var access = AppPolicies.Parse(accessGiven ?? "Everyone", policies, Crud.SignsIn(program));
         foreach (var key in settings.Keys.Where(k => k.Equals("Access", StringComparison.OrdinalIgnoreCase)).ToList()) settings.Remove(key);
-        settings["Access"] = access.Shown;
-        var accessLines = AppPolicies.PageLines(access, policies, file, AppPolicies.HasFallback(project));
+        if (accessGiven is not null) settings["Access"] = access.Shown;
+        var accessLines = accessGiven is null ? [] : AppPolicies.PageLines(access, policies, file, AppPolicies.HasFallback(project));
         facts["HasAccess"] = accessLines.Count > 0;
         tokens["AccessLines"] = string.Join("\n", accessLines);
         tokens["NavPolicy"] = "";
@@ -98,6 +100,11 @@ static class Pages
         {
             var (navFile, nav) = Nav(project);
             tokens["NavPolicy"] = AppPolicies.NavAttribute(access, policies, navFile);
+            if (tokens["NavPolicy"].Length > 0 && !route.Contains('{') && AppPolicies.WithoutNavPolicy(project) is { } old)
+            {
+                tokens["NavPolicy"] = "";
+                notes.Add(AppPolicies.NavPolicyLeftOff(old, access.Policy!.Name, route));
+            }
             tokens["LayoutFile"] = "~/" + navFile;
             if (route.Contains('{')) notes.Add($"/{route} has a parameter, so no nav link was added: a link needs a whole address.");
             else if (nav is null)

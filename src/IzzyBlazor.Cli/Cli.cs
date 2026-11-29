@@ -2156,7 +2156,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     }
 
     // The oldest IzzyBlazor version the app's project files name.
-    static string? AppVersion(AppLayout layout) =>
+    internal static string? AppVersion(AppLayout layout) =>
         layout.VersionFiles
             .SelectMany(path => PackageElements(File.ReadAllText(Path.Combine(layout.Root, path))))
             .Select(m => Regex.Match(m.Value, """\sVersion="([^"]*)" """.TrimEnd(), RegexOptions.IgnoreCase).Groups[1].Value).Where(ToolManifest.Exact)

@@ -22,8 +22,8 @@
       "Layout": { "type": "string", "default": "", "description": "The layout component, such as EmptyLayout, when the page doesn't use the app's default." },
       "Nav": { "type": "boolean", "default": false, "description": "Adds a link to the page in the app's nav." },
       "Access": {
-        "type": "string", "default": "Everyone", "x-suggestions": ["Everyone", "Authenticated"],
-        "description": "Who may open the page: Everyone, Authenticated (anyone signed in) or one of the app's policies, such as Admin (izzy add policy). With a policy, its nav link shows only to the people who have it."
+        "type": "string", "default": "", "x-suggestions": ["Everyone", "Authenticated"],
+        "description": "Who may open the page: Everyone, Authenticated (anyone signed in) or one of the app's policies, such as Admin (izzy add policy). With a policy, its nav link shows only to the people who have it. Not given, the page has no attribute and follows the app's default."
       }
     }
   },

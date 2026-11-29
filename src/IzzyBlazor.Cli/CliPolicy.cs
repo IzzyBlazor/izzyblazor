@@ -63,7 +63,7 @@ sealed partial class Cli
         var path = PagePath(project, args.Words[2]);
         var page = project.ReadFile(path) ?? throw new UsageException($"{path} isn't in the project.");
         var state = AppPolicies.Read(project);
-        var access = AppPolicies.Parse(given, state, Auth.Read(project, userSecrets).Active.Count > 0);
+        var access = AppPolicies.Parse(given, state, Crud.SignsIn(project.ReadFile(project.Host + "Program.cs") ?? ""));
         var changes = AppPolicies.SetPage(path, page, access, state, AppPolicies.HasFallback(project), []);
         if (changes.Inserts.Count == 0)
         {
