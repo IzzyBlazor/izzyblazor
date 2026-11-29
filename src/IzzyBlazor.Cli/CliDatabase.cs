@@ -1,0 +1,188 @@
+using System.Text.Json.Nodes;
+using IzzyBlazor.Generation;
+
+namespace IzzyBlazor.Cli;
+
+// izzy add database, set database and describe database.
+sealed partial class Cli
+{
+    // izzy new's settings, with what a database setting can't be: another database for a kit fixed to SQLite, or
+    // LocalDB with a database that isn't SQL Server.
+    Dictionary<string, string> NewDatabase(ItemManifest manifest, Args args)
+    {
+        if (args.Has("database") && manifest.Fixed.ContainsKey("Database"))
+            throw new UsageException($"{manifest.Name} keeps its data in SQLite: its queries, sample data and migrations are written for it, so it takes no --database. izzy new starter blazor --database sqlserver (or postgres) starts an app on another, and izzy set database moves an app without migrations of its own.");
+        var settings = Settings(manifest, args);
+        if (settings.TryGetValue("UseLocalDB", out var local) && local.Equals("true", StringComparison.OrdinalIgnoreCase)
+            && settings.TryGetValue("Database", out var database) && database.ToLowerInvariant() is "sqlite" or "postgres")
+            throw new UsageException($"--use-local-db is SQL Server LocalDB, and --database is {database}: give one of them.");
+        return settings;
+    }
+
+    // The blazor starter's files, for the per-provider migrations and AppDbContext.
+    byte[]? StarterFile(string path) =>
+        Catalog.Items.TryGetValue("blazor", out var starter) && starter.Files.TryGetValue(path, out var bytes) ? bytes : null;
+
+    // izzy add database --provider postgres --host db --user app --password-stdin; izzy set database --provider sqlserver.
+    int ChangeDatabase(Args args, bool add)
+    {
+        var usage = add
+            ? "izzy add database [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string \"<string>\"] (izzy describe database lists the settings)"
+            : "izzy set database [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string \"<string>\"] (izzy describe database lists the settings)";
+        Words(args, 2, $"Usage: {usage}");
+        _projectFolder = args.Take("project");
+        var flags = Flags(args);
+        var provider = args.Take("provider");
+        var connection = args.Take("connection-string");
+        var force = args.Switch("force");
+        var fromStdin = args.Switch("password-stdin");
+        var given = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (option, value) in args.Options)
+        {
+            var field = Database.Fields.FirstOrDefault(f => f.Option == option || f.Name.Equals(option, StringComparison.OrdinalIgnoreCase))
+                ?? throw new UsageException($"The database has no setting --{option}. Settings: --provider, --connection-string, {string.Join(", ", Database.Fields.Select(f => "--" + f.Option))}, --password-stdin.");
+            given[field.Name] = (value ?? (field.Type == "boolean" ? "true" : throw new UsageException($"--{field.Option} needs a value."))).Trim();
+        }
+        if (fromStdin)
+        {
+            if (given.ContainsKey("Password")) throw new UsageException("Give the password once: --password or --password-stdin.");
+            var password = ReadStdin().TrimEnd('\r', '\n');
+            if (password.Length == 0) throw new UsageException("--password-stdin read no password from standard input.");
+            given["Password"] = password;
+        }
+        if (connection is not null && provider is null && add) throw new UsageException("Say which database the connection string is for: --provider sqlite, sqlserver or postgres.");
+        var project = AppProject();
+        var state = Database.Read(project, userSecrets);
+        var change = Database.Set(state, add, provider, connection, given, force, StarterFile);
+        var changes = change.Changeset;
+        Expect(changes);
+
+        var secretNow = change.SecretsPath is { } secretsFile && File.Exists(secretsFile) ? Database.Secrets.Get(secretsFile, change.ConnectionName) : null;
+        var secretChanges = change.WritesSecret ? secretNow != change.Secret : change.RemovesSecret;
+        var write = !flags.DryRun;
+        var key = $"ConnectionStrings:{change.ConnectionName}";
+        if (flags.Diff && !flags.Json) _data.Write(ChangesetWriter.Diff(changes, project));
+        if (flags.Json)
+        {
+            var json = ChangesetJson(changes, write);
+            json["provider"] = change.Provider;
+            json["connection"] = new JsonObject { ["name"] = change.ConnectionName, ["value"] = change.Masked };
+            // Where the whole string goes, never the string.
+            json["secrets"] = new JsonObject
+            {
+                ["id"] = change.SecretsId, ["path"] = change.SecretsPath, ["key"] = key,
+                ["action"] = !secretChanges ? null : change.WritesSecret ? "set" : "remove", ["written"] = write && secretChanges,
+            };
+            json["notes"] = new JsonArray([.. change.Notes.Select(n => (JsonNode)n)]);
+            Print(json);
+        }
+        foreach (var warning in changes.Warnings) error.WriteLine($"warning: {warning}");
+        if (changes.Creates.Count == 0 && changes.Inserts.Count == 0 && !secretChanges)
+        {
+            if (!flags.Json) output.WriteLine($"Nothing to change: the app's database is {Database.Title(change.Provider)} with this connection.");
+            return 0;
+        }
+        if (!write)
+        {
+            if (!flags.Json)
+            {
+                if (!flags.Diff) Summary(changes, "Would create", "Would change", "Would add package");
+                if (secretChanges) output.WriteLine(change.WritesSecret ? $"Would put {key} in the user secrets of {project.Name}, password and all" : $"Would take {key} out of the user secrets of {project.Name}");
+            }
+            return 0;
+        }
+        ChangesetWriter.Apply(changes, project.Directory!);
+        if (secretChanges) Database.Secrets.Set(change.SecretsPath!, change.ConnectionName, change.WritesSecret ? change.Secret : null);
+        if (flags.Json) return 0;
+        Summary(changes, "Created", "Changed", "Added package");
+        if (secretChanges) output.WriteLine(change.WritesSecret ? $"Put {key} in the user secrets of {project.Name} ({change.SecretsPath})" : $"Took {key} out of the user secrets of {project.Name}");
+        output.WriteLine($"{Database.Title(change.Provider)}: {change.Masked}");
+        foreach (var note in change.Notes) output.WriteLine(note);
+        output.WriteLine("izzy describe database --check tests the connection.");
+        return 0;
+    }
+
+    // izzy describe database [--check]: the provider, the context, the connection (password masked) and the
+    // settings as JSON Schema; --check opens the connection and compares the migrations.
+    int DescribeDatabase(Args args)
+    {
+        Words(args, 2, "izzy describe database [--check] [--timeout <seconds>] [--project <path>] [--json]");
+        var json = args.Switch("json");
+        var check = args.Switch("check");
+        var timeoutText = args.Take("timeout");
+        _projectFolder = args.Take("project");
+        NoSettings(args);
+        var timeout = TimeSpan.FromSeconds(15);
+        if (timeoutText is not null)
+            timeout = int.TryParse(timeoutText, out var s) && s is > 0 and <= 300 ? TimeSpan.FromSeconds(s) : throw new UsageException($"--timeout is a number of seconds from 1 to 300, not \"{timeoutText}\".");
+        var project = AppProject();
+        var state = Database.Read(project, userSecrets);
+        var registration = state.Registration;
+        var own = state.Own;
+        var folder = own.Count > 0 ? own[0].Path[..Math.Max(0, own[0].Path.LastIndexOf('/'))] : null;
+        var package = state.Provider is { } p ? state.Packages.FirstOrDefault(kv => kv.Key.Equals(Database.PackageOf(p), StringComparison.OrdinalIgnoreCase)) : default;
+        var tested = check ? Database.Check(state, timeout) : null;
+        var values = state.Provider is { } pr && state.Connection is { } cs ? Database.TryValues(pr, cs) : null;
+        if (json)
+        {
+            var described = new JsonObject
+            {
+                ["version"] = Generator.IzzyBlazorVersion,
+                ["project"] = new JsonObject { ["name"] = project.Name, ["folder"] = project.Directory, ["server"] = project.Host, ["client"] = project.Client },
+                ["provider"] = state.Provider,
+                ["context"] = registration is null ? null : new JsonObject
+                {
+                    ["name"] = registration.Context, ["path"] = registration.Path, ["line"] = registration.Line, ["call"] = registration.Call, ["method"] = registration.Method,
+                },
+                ["package"] = package.Key is null ? null : new JsonObject { ["id"] = package.Key, ["version"] = package.Value },
+                ["connection"] = new JsonObject
+                {
+                    ["name"] = state.ConnectionName,
+                    ["value"] = state.Connection is null || state.Provider is null ? null : Database.Masked(state.Provider, state.Connection),
+                    ["source"] = state.Source,
+                    ["environment"] = state.Environment,
+                    ["fields"] = values,
+                },
+                ["userSecrets"] = new JsonObject { ["id"] = state.UserSecretsId, ["path"] = state.SecretsPath, ["exists"] = state.SecretsPath is { } sp && File.Exists(sp) },
+                ["migrations"] = new JsonObject
+                {
+                    ["folder"] = folder,
+                    ["ids"] = new JsonArray([.. own.Select(m => (JsonNode)m.Id)]),
+                    ["provider"] = state.MigrationsProvider,
+                    ["fromStarter"] = own.Count == 1 && own[0].Id == "00000000000000_CreateIdentitySchema",
+                },
+                ["settings"] = Database.Schema(state),
+                ["warnings"] = new JsonArray([.. state.Warnings.Select(w => (JsonNode)w)]),
+            };
+            if (tested is not null) described["check"] = tested;
+            Print(described);
+            return tested is not null && !(bool)tested["ok"]! ? 1 : 0;
+        }
+        output.WriteLine($"{project.Name} ({project.Host}{project.Name}.csproj)");
+        string Row(string title, string value) => $"  {title,-12}{value}";
+        output.WriteLine(Row("Database", state.Provider is null ? "(none)" : Database.Title(state.Provider) + (package.Key is null ? "" : $": {package.Key} {package.Value}")));
+        output.WriteLine(Row("Context", registration is null ? "(none registered)" : $"{registration.Context}, registered in {registration.Path}:{registration.Line}"));
+        output.WriteLine(Row("Connection", state.Connection is null || state.Provider is null ? $"{state.ConnectionName}: (none)" : $"{state.ConnectionName}, from {state.Source}: {Database.Masked(state.Provider, state.Connection)}"));
+        output.WriteLine(Row("Migrations", own.Count == 0 ? "(none)" : $"{own.Count} in {folder}: {string.Join(", ", own.Select(m => m.Id))}"));
+        if (tested is not null)
+        {
+            if ((bool)tested["ok"]!)
+            {
+                var pending = tested["migrations"]!["pending"]!.AsArray();
+                output.WriteLine(Row("Check", $"connected ({state.Provider switch { "sqlite" => "SQLite", "sqlserver" => "SQL Server", _ => "PostgreSQL" }} {(string?)tested["serverVersion"]})"
+                    + (pending.Count == 0 ? ", migrations applied" : $", {pending.Count} {(pending.Count == 1 ? "migration" : "migrations")} to apply: dotnet ef database update")));
+            }
+            else
+            {
+                var e = tested["error"]!;
+                output.WriteLine(Row("Check", $"failed ({(string)e["kind"]!}{((string?)e["field"] is { } f ? ", " + f : "")}): {(string)e["message"]!}"));
+            }
+        }
+        output.WriteLine();
+        output.WriteLine(state.Registration is null
+            ? "izzy add database --provider sqlite|sqlserver|postgres adds one."
+            : "izzy set database --<setting> <value> changes it, such as izzy set database --provider postgres --host localhost; --check tests the connection.");
+        foreach (var warning in state.Warnings) error.WriteLine($"warning: {warning}");
+        return tested is not null && !(bool)tested["ok"]! ? 1 : 0;
+    }
+}

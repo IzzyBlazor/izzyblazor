@@ -61,8 +61,17 @@
         <Heading Level="2">Accounts</Heading>
         <TextBlock>
             <Code>--auth Individual</Code> adds login, registration and account management with ASP.NET Core Identity.
-            Accounts are stored in a SQLite database. To use SQL Server LocalDB instead, add <Code>--use-local-db</Code>.
+            Accounts are stored in a SQLite database. For SQL Server or PostgreSQL, add <Code>--database sqlserver</Code>
+            or <Code>--database postgres</Code>; <Code>--use-local-db</Code> is SQL Server LocalDB on Windows.
             The account pages keep Microsoft's code and use IzzyBlazor's components, so Microsoft's fixes still apply to them.
+        </TextBlock>
+
+        <Heading Level="2">Database</Heading>
+        <TextBlock>
+            Without accounts, an app has no database until you ask for one. <Code>--database sqlite</Code>,
+            <Code>sqlserver</Code> or <Code>postgres</Code> adds an Entity Framework Core <Code>AppDbContext</Code> for your
+            models, registered in <Code>Program.cs</Code>. To connect it to your server and keep its password out of
+            your code, see <Anchor Href="docs/tools/database">Databases</Anchor>.
         </TextBlock>
 
         <Heading Level="2">Theme and layout</Heading>

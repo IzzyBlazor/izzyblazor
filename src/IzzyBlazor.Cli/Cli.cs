@@ -23,7 +23,8 @@ namespace IzzyBlazor.Cli;
 /// <param name="access">What the private catalog holds: all of it, or an account's copy.</param>
 /// <param name="releases">The releases on nuget.org, for izzy update.</param>
 /// <param name="account">This machine's IzzyBlazor account, whose copy of the catalog is used when <paramref name="proRoot"/> is null.</param>
-sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output, TextWriter error, string? proRoot = null, ItemTier access = ItemTier.Pro, AccountSession? account = null, TextReader? input = null, Releases? releases = null)
+/// <param name="userSecrets">The user secrets folder izzy set database writes in (a test's); null for this machine's.</param>
+sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter output, TextWriter error, string? proRoot = null, ItemTier access = ItemTier.Pro, AccountSession? account = null, TextReader? input = null, Releases? releases = null, string? userSecrets = null)
 {
     static string Help => Commands.Help;
 
@@ -187,7 +188,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         {
             var o = new StringWriter();
             var e = new StringWriter();
-            var exit = arguments is ["mcp", ..] ? 1 : new Cli(catalogRoot, workingDirectory, o, e, proRoot, access, account).Run(arguments);
+            var exit = arguments is ["mcp", ..] ? 1 : new Cli(catalogRoot, workingDirectory, o, e, proRoot, access, account, userSecrets: userSecrets).Run(arguments);
             return (exit, o.ToString(), e.ToString());
         },
         // The private catalog on this machine (IzzyBlazor's own builds) stands for a sign-in.
@@ -677,6 +678,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         if (args.Words.Count > 1 && args.Words[1].Equals("icons", StringComparison.OrdinalIgnoreCase)) return DescribeIcons(args);
         if (args.Words.Count > 1 && args.Words[1].Equals("token", StringComparison.OrdinalIgnoreCase)) return DescribeToken(args);
         if (args.Words.Count > 1 && args.Words[1].Equals("app", StringComparison.OrdinalIgnoreCase)) return DescribeApp(args);
+        if (args.Words.Count > 1 && args.Words[1].Equals("database", StringComparison.OrdinalIgnoreCase)) return DescribeDatabase(args);
         var item = Item(args, "izzy describe", "izzy describe starter|kit|block <id> [--json], or izzy describe crud [--model <Model>]|page|razor|init");
         var json = args.Switch("json");
         var m = item.Manifest;
@@ -776,6 +778,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
     {
         if (args.Words.Count > 1 && args.Words[1].Equals("component", StringComparison.OrdinalIgnoreCase)) return AddComponent(args);
         if (args.Words.Count > 1 && args.Words[1].Equals("token", StringComparison.OrdinalIgnoreCase)) return AddToken(args);
+        if (args.Words.Count > 1 && args.Words[1].Equals("database", StringComparison.OrdinalIgnoreCase)) return ChangeDatabase(args, add: true);
         // izzy add block hero: the kind, then the id. izzy add crud <Model>: the model after it.
         // izzy add page --name Orders, izzy add razor --name OrderSummary: a new page, or a component with no route.
         var made = args.Words.Count == 2 && args.Words[1].ToLowerInvariant() is "page" or "razor" ? args.Words[1].ToLowerInvariant() : null;
@@ -1515,6 +1518,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
     int Set(Args args)
     {
         if (args.Words.Count > 1 && args.Words[1].Equals("app", StringComparison.OrdinalIgnoreCase)) return SetApp(args);
+        if (args.Words.Count > 1 && args.Words[1].Equals("database", StringComparison.OrdinalIgnoreCase)) return ChangeDatabase(args, add: false);
         const string usage = "izzy set <file>:<line>:<col> --<option> <value> ... [--unset <option>]";
         Words(args, 2, usage);
         var stdin = args.Switch("stdin");
@@ -1938,7 +1942,8 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         name ??= Path.GetFileName(directory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
         var flags = Flags(args);
         var project = ProjectInfo.ForNewProject(name) with { ReadFile = path => ReadFile(directory, path) };
-        var changes = Generator.Generate(item, Settings(item.Manifest, args), project, merge: BlockMerge(project));
+        var given = NewDatabase(item.Manifest, args);
+        var changes = Generator.Generate(item, given, project, merge: BlockMerge(project));
         NoEditorFilesAlone(changes.Settings);
         // --mcp: the agent files are izzy agent's to write, with izzy's own server and the skill beside the
         // docs server the starter's files name.

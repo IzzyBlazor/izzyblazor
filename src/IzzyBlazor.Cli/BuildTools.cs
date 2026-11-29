@@ -23,7 +23,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         changes. These tools write files in the project; they never replace a file with other content unless
         overwrite is set, so ask the user first. For component APIs and examples use the izzyblazor docs server
         (https://izzyblazor.com/mcp). To change markup already on a page, inspect_component reads a tag and
-        set_options, wrap_element, unwrap_element and extract_component edit it; find_icons gives an icon's name; describe_app and set_app read and change the app's name, icons and description. After you add or change a page, audit_page checks its accessibility and
+        set_options, wrap_element, unwrap_element and extract_component edit it; find_icons gives an icon's name; describe_app and set_app read and change the app's name, icons and description; describe_database, add_database and set_database its database (a password only ever through the user's own terminal). After you add or change a page, audit_page checks its accessibility and
         recheck_finding says whether a finding you fixed is gone: they report and change no code, and a report
         with no findings is not a statement of conformance. The tools come with a free IzzyBlazor account: if
         one answers that the user must run izzy login, tell them.
@@ -226,6 +226,54 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
             .. icons is null ? Array.Empty<string>() : icons.Length == 0 ? ["--icon="] : [.. icons.SelectMany(i => Option("icon", i))], .. Value("brand-icon", brandIcon), .. Value("social-image", socialImage),
             .. Value("social-title", socialTitle), .. Value("author", author), .. Value("company", company), .. Value("copyright", copyright),
             .. Value("license", license), .. Value("repository", repository), .. Value("version", version), .. Option("project", project), .. Flags(dryRun, false)]);
+
+    [McpServerTool(Name = "describe_database", Title = "Read the app's database", ReadOnly = true, Idempotent = true, OpenWorld = true)]
+    [Description("The app's database as JSON: provider (sqlite, sqlserver, postgres or null), the DbContext Program.cs registers, the provider's package, the connection string as the app reads it (password masked) and where from, the migrations, settings as a JSON schema whose defaults are the app's values, and warnings, such as a password in appsettings.json. With check it opens the connection: check.ok, the server's version and the migrations still to apply, or check.error with kind (auth, network, tls, database-missing, other) and field. set_database changes it; add_database adds one.")]
+    public string DescribeDatabase(
+        [Description("Opens the connection and compares the migrations with the database's.")] bool check = false,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null)
+    {
+        // A failed check is the answer, not an error: its JSON says why.
+        if (!signedIn()) return Run(["describe", "database", "--json"]);
+        (int Exit, string Out, string Error) result;
+        lock (_one) result = izzy(["describe", "database", .. check ? ["--check"] : Array.Empty<string>(), .. Option("project", project), "--json"]);
+        return result.Out.Trim().StartsWith('{') ? result.Out.Trim() : throw new McpException(string.Join("\n", new[] { result.Out.Trim(), result.Error.Trim() }.Where(t => t.Length > 0)));
+    }
+
+    [McpServerTool(Name = "add_database", Title = "Give the app a database", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Gives an app without a database one: an empty AppDbContext in Data/, registered in Program.cs for SQLite, SQL Server or PostgreSQL, the provider's package and ConnectionStrings:DefaultConnection in appsettings.json. No password goes through this tool: when the server needs one, ask the user to run `izzy set database --password-stdin` in a terminal. With dryRun it writes nothing and answers with a diff.")]
+    public string AddDatabase(
+        [Description("sqlite (a file beside the app, no server), sqlserver or postgres.")] string provider = "sqlite",
+        [Description("The server's name or address (sqlserver, postgres).")] string? host = null,
+        [Description("The server's port, when it isn't the provider's own.")] int? port = null,
+        [Description("The database's name on the server.")] string? name = null,
+        [Description("The user the app signs in as.")] string? user = null,
+        [Description("SQL Server's sign-in: sql, windows, entra-default, entra-managed-identity or entra-service-principal.")] string? auth = null,
+        [Description("The SQLite file, from the server project's folder, such as Data/app.db.")] string? file = null,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
+        Run(["add", "database", .. Option("provider", provider), .. Option("host", host), .. Option("port", port?.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            .. Option("name", name), .. Option("user", user), .. Option("auth", auth), .. Option("file", file), .. Option("project", project), .. Flags(dryRun, false)]);
+
+    [McpServerTool(Name = "set_database", Title = "Change the app's database or its connection", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
+    [Description("Changes the app's database provider or connection, each where it belongs: Program.cs's Use… call, the project's package, appsettings.json, and for another provider the starter's Identity migration for it (the data isn't moved; migrations of the app's own are refused). Give only what changes; an empty string takes a field out. No password or connection string goes through this tool: ask the user to run `izzy set database --password-stdin` in a terminal, which keeps the password in user secrets. With dryRun it writes nothing and answers with a diff: show it to the user before switching providers.")]
+    public string SetDatabase(
+        [Description("sqlite, sqlserver or postgres.")] string? provider = null,
+        [Description("The server's name or address.")] string? host = null,
+        [Description("The server's port, when it isn't the provider's own.")] int? port = null,
+        [Description("The database's name on the server.")] string? name = null,
+        [Description("The user the app signs in as.")] string? user = null,
+        [Description("SQL Server's sign-in: sql, windows, entra-default, entra-managed-identity or entra-service-principal.")] string? auth = null,
+        [Description("SQL Server's encryption: true, strict or false.")] string? encrypt = null,
+        [Description("Trusts SQL Server's certificate whatever it is: for development only.")] bool? trustServerCertificate = null,
+        [Description("PostgreSQL's TLS: disable, allow, prefer, require, verify-ca or verify-full.")] string? sslMode = null,
+        [Description("The SQLite file, from the server project's folder.")] string? file = null,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
+        Run(["set", "database", .. Option("provider", provider), .. Value("host", host), .. Option("port", port?.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            .. Value("name", name), .. Value("user", user), .. Option("auth", auth), .. Option("encrypt", encrypt),
+            .. trustServerCertificate is { } trust ? [$"--trust-server-certificate={(trust ? "true" : "false")}"] : Array.Empty<string>(),
+            .. Value("ssl-mode", sslMode), .. Value("file", file), .. Option("project", project), .. Flags(dryRun, false)]);
 
     // A setting given, an empty one too: set app takes "" as taking the value out.
     static string[] Value(string name, string? value) => value is null ? [] : [$"--{name}={value}"];

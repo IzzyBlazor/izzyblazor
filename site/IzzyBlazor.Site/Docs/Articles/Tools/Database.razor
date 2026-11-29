@@ -1,0 +1,131 @@
+@page "/docs/tools/database"
+
+@* izzy new --database, izzy add database, set database and describe database (src/IzzyBlazor.Cli/Database*.cs,
+   CliDatabase.cs; catalog/blazor's Database setting and its per-provider Identity migrations in Data/). The survey
+   behind it: artifacts/database-survey-2026-11-29.md. *@
+
+<ArticlePage Section="tools" Slug="database">
+    <Lead>
+        izzy gives your app a database through Entity Framework Core: SQLite, SQL Server or PostgreSQL. It writes the
+        provider into <Code>Program.cs</Code> and the project, connects it, and keeps the password out of your code.
+    </Lead>
+    <ChildContent>
+        <Heading Level="2">Choose a database</Heading>
+        <TextBlock>
+            SQLite is a file beside your app and needs no server, so it's the database to start with and the one an
+            app with accounts gets unless you name another. Choose SQL Server or Azure SQL, or PostgreSQL, for an app
+            that several servers share or that needs a managed database in production.
+        </TextBlock>
+        <Code Block Language="bash">@NewApps</Code>
+        <TextBlock>
+            With <Code>--auth Individual</Code>, the database holds the accounts: <Code>ApplicationDbContext</Code> and
+            ASP.NET Core Identity's migration for that provider. Without accounts, <Code>--database</Code> writes an
+            empty <Code>AppDbContext</Code> in <Code>Data/</Code> for your models, and no option means no database.
+            <Code>--use-local-db</Code> is SQL Server LocalDB, which runs on Windows.
+        </TextBlock>
+        <TextBlock>
+            An app you already have gets one with <Code>izzy add database --provider postgres</Code>. It registers an
+            <Code>AppDbContext</Code> (or your own DbContext, when it isn't registered yet), adds the provider's package
+            at your app's EF Core version, and writes the connection string.
+        </TextBlock>
+
+        <Heading Level="2">Connect it</Heading>
+        <TextBlock>
+            A new app's server database points at <Code>localhost</Code>. <Code>izzy set database</Code> points it at
+            yours. Give the parts of the connection as options, or paste a whole connection string with
+            <Code>--connection-string</Code>; izzy reads a pasted string with the provider's own client, so both are
+            checked the same way.
+        </TextBlock>
+        <Code Block Language="bash">@Connect</Code>
+        <Table Items="Options" Caption="Options of izzy set database and izzy add database" Size="ControlSize.Sm" Class="site-params" Bordered="false">
+            <Columns>
+                <TemplateColumn Title="Option" Width="Length.Rem(17)"><code>@context!.Name</code></TemplateColumn>
+                <TemplateColumn Title="What it does">@context!.Text</TemplateColumn>
+            </Columns>
+        </Table>
+        <TextBlock>
+            Each change is a preview first with <Code>--dry-run</Code> or <Code>--diff</Code>, as every izzy change is. See
+            <Anchor Href="docs/tools/changes">Previewing changes</Anchor>.
+        </TextBlock>
+
+        <Heading Level="2">Where the password goes</Heading>
+        <TextBlock>
+            A password never goes into <Code>appsettings.json</Code>. izzy puts the whole connection string in the
+            project's user secrets on your machine, under <Code>ConnectionStrings:DefaultConnection</Code>, and
+            <Code>appsettings.json</Code> keeps it without the password. It adds a <Code>UserSecretsId</Code> to the
+            project when there's none. <Code>--password-stdin</Code> reads the password from standard input, so it
+            isn't in your shell's history or the list of running processes.
+        </TextBlock>
+        <TextBlock>
+            User secrets are for development: they aren't encrypted, and nothing deploys them. In production, set the
+            <Code>ConnectionStrings__DefaultConnection</Code> environment variable, or read the string from Azure Key
+            Vault. On Azure, <Code>--auth entra-managed-identity</Code> signs in to Azure SQL with the app's managed
+            identity, so there is no password at all.
+        </TextBlock>
+
+        <Heading Level="2">Test the connection</Heading>
+        <Code Block Language="bash">izzy describe database --check</Code>
+        <TextBlock>
+            izzy reads the connection string as your app does, from <Code>appsettings.json</Code>, the environment's
+            settings file, user secrets and environment variables, and names where it found it. <Code>--check</Code>
+            connects, prints the server's version and lists the migrations the database hasn't applied. When the
+            connection fails, it says whether the sign-in, the network, TLS or a missing database is the cause.
+            A SQLite file is opened read only.
+        </TextBlock>
+        <TextBlock>
+            Warnings name a password in <Code>appsettings.json</Code>, LocalDB on a Mac or Linux, a certificate trusted
+            for development, and migrations made for another provider. With <Code>--json</Code>, the settings are a
+            JSON schema with your app's values, for an editor's form.
+        </TextBlock>
+
+        <Heading Level="2">Switch providers</Heading>
+        <Code Block Language="bash">izzy set database --provider postgres</Code>
+        <TextBlock>
+            izzy changes the provider's call in <Code>Program.cs</Code> (<Code>UseSqlite</Code>, <Code>UseSqlServer</Code>,
+            <Code>UseNpgsql</Code>), the package, and the connection string. Migrations belong to one provider, so when
+            the app has only the starter's Identity migration, izzy puts that migration for the new provider in its
+            place. The data stays in the old database.
+        </TextBlock>
+        <TextBlock>
+            When the app has migrations of its own, izzy stops, because they were made for the old provider.
+            <Code>--force</Code> switches anyway and leaves them; then delete them and make a first migration for the new
+            provider with <Code>dotnet ef migrations add InitialCreate</Code>. The CRM kit keeps its data in SQLite.
+        </TextBlock>
+        <TextBlock>
+            After a switch, or when <Code>--check</Code> lists pending migrations, run <Code>dotnet ef database update</Code>
+            to create the tables.
+        </TextBlock>
+    </ChildContent>
+</ArticlePage>
+
+@code {
+    private const string NewApps = """
+        izzy new starter blazor -n Shop --auth Individual --database postgres
+        izzy new starter blazor -n Notes --database sqlite
+        """;
+
+    private const string Connect = """
+        printf '%s' "$DB_PASSWORD" | izzy set database --host db.example.com --name shop --user shop_app --password-stdin
+        izzy set database --provider sqlserver --host localhost --name Shop --auth sql --user sa --password-stdin --trust-server-certificate
+        izzy set database --provider postgres --connection-string "Host=db.example.com;Database=shop;Username=shop_app"
+        """;
+
+    private sealed record OptionRow(string Name, string Text);
+
+    private static readonly OptionRow[] Options =
+    [
+        new("--provider sqlite|sqlserver|postgres", "Sets the database. Without it, the app's stays."),
+        new("--connection-string <string>", "Sets the whole connection, in place of the options below."),
+        new("--host <name>", "Sets the server, such as db.example.com, or for SQL Server an instance (localhost\\SQLEXPRESS) or (localdb)\\mssqllocaldb."),
+        new("--port <number>", "Sets the server's port, when it isn't 1433 (SQL Server) or 5432 (PostgreSQL)."),
+        new("--name <database>", "Sets the database's name on the server."),
+        new("--user <name>", "Sets the user the app signs in as."),
+        new("--password-stdin", "Reads the password from standard input. --password <password> takes it on the command line."),
+        new("--auth <mode>", "SQL Server: sql (a login and password), windows, entra-default, entra-managed-identity or entra-service-principal."),
+        new("--encrypt true|strict|false", "SQL Server: whether the connection is encrypted. true is the default."),
+        new("--trust-server-certificate", "SQL Server: accepts a certificate nothing vouches for, such as a local server's own. For development only."),
+        new("--ssl-mode <mode>", "PostgreSQL: disable, allow, prefer, require, verify-ca or verify-full. Use verify-full in production."),
+        new("--file <path>", "SQLite: the database file, from the project's folder. Defaults to Data/app.db."),
+        new("--force", "Switches the provider even though the app has migrations of its own."),
+    ];
+}

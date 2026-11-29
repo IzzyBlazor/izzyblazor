@@ -448,7 +448,7 @@ static partial class AppSettings
     }
 
     /// <summary>One edit for the part of the file that changed: from the first character that differs to the last.</summary>
-    static TextInsert Replace(string path, string original, string text)
+    internal static TextInsert Replace(string path, string original, string text)
     {
         var start = 0;
         while (start < original.Length && start < text.Length && original[start] == text[start]) start++;
@@ -630,7 +630,7 @@ static partial class AppSettings
         return (start, end - start, "");
     }
 
-    static string Indent(string text, int offset)
+    internal static string Indent(string text, int offset)
     {
         var lineStart = text.LastIndexOf('\n', Math.Max(0, offset - 1)) + 1;
         return Regex.Match(text[lineStart..], @"^[ \t]*").Value;
@@ -736,7 +736,7 @@ static partial class AppSettings
 
     // ---------------------------------------------------------------- The project file
 
-    static string SetProperty(string csproj, string property, string value)
+    internal static string SetProperty(string csproj, string property, string value)
     {
         var nl = csproj.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
         var escaped = System.Security.SecurityElement.Escape(value);
