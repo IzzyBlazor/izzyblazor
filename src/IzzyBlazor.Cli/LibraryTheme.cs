@@ -20,9 +20,10 @@ sealed class LibraryTheme
     readonly Type? _sample;
     readonly Assembly _library;
 
-    LibraryTheme(Assembly library, Type theme, string version, string source, string? assets)
+    LibraryTheme(Assembly library, string folder, Type theme, string version, string source, string? assets)
     {
         _library = library;
+        Folder = folder;
         _theme = theme;
         _sample = library.GetType("IzzyBlazor.ThemeSample");
         Version = version;
@@ -38,6 +39,12 @@ sealed class LibraryTheme
 
     /// <summary>"package" (the app's) or "tool" (this izzy's copy), as describe says it.</summary>
     public string Source { get; }
+
+    /// <summary>The folder of IzzyBlazor.Core.dll, with its XML docs beside it when the build or package has them.</summary>
+    public string Folder { get; }
+
+    /// <summary>The icon classes of this version (Lucide, Brands), read from the library itself.</summary>
+    public LibraryIcons Icons => field ??= new LibraryIcons(_library, Folder);
 
     /// <summary>The folder of the library's stylesheets and fonts (izzyblazor.css), or null when it has none.</summary>
     public string? Assets { get; }
@@ -62,7 +69,7 @@ sealed class LibraryTheme
             if (assembly.GetType("IzzyBlazor.IzzyTheme") is not { } theme) return null;
             var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]
                 ?? assembly.GetName().Version!.ToString();
-            return new LibraryTheme(assembly, theme, version, source,
+            return new LibraryTheme(assembly, folder, theme, version, source,
                 assets is not null && File.Exists(Path.Combine(assets, "izzyblazor.css")) ? assets : null);
         }
         catch (Exception e) when (e is BadImageFormatException or FileLoadException or FileNotFoundException or TypeLoadException)

@@ -23,7 +23,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         changes. These tools write files in the project; they never replace a file with other content unless
         overwrite is set, so ask the user first. For component APIs and examples use the izzyblazor docs server
         (https://izzyblazor.com/mcp). To change markup already on a page, inspect_component reads a tag and
-        set_options, wrap_element, unwrap_element and extract_component edit it. After you add or change a page, audit_page checks its accessibility and
+        set_options, wrap_element, unwrap_element and extract_component edit it; find_icons gives an icon's name. After you add or change a page, audit_page checks its accessibility and
         recheck_finding says whether a finding you fixed is gone: they report and change no code, and a report
         with no findings is not a statement of conformance. The tools come with a free IzzyBlazor account: if
         one answers that the user must run izzy login, tell them.
@@ -186,6 +186,14 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
         Run(["extract", Plain(at, "place"), .. Option("name", name), .. Option("folder", folder), .. Option("project", project), .. Flags(dryRun, false)]);
+
+    [McpServerTool(Name = "find_icons", Title = "Find an IzzyBlazor icon by name or keyword", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("The library's icons a word finds by name and keyword, best first, one a line as an icon option takes them, such as Lucide.Pencil (<Icon Name=\"Lucide.Pencil\" />, StartIcon=\"Lucide.Pencil\"). Lucide is the icon set; Brands are logos (Brands.GitHub). Call it before naming an icon, so the name exists.")]
+    public string FindIcons(
+        [Description("What the icon shows or is for, such as pencil, delete or arrow right.")] string word,
+        [Description("Only this set: lucide or brands. Leave out for both.")] string? set = null,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) =>
+        Run(["describe", "icons", Plain(word, "word"), .. Option("set", set), .. Option("project", project)]);
 
     // A page or an id, never an option of the command.
     static string Plain(string value, string name) =>

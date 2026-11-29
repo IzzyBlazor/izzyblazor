@@ -71,6 +71,8 @@ static class Commands
         ("mcp.edit-tools", 3, "izzy mcp has inspect_component, set_options, wrap_element (suggest too), unwrap_element and extract_component."),
         ("utf8", 3, "izzy reads standard input and writes its output as UTF-8 whatever the console's code page."),
         ("add.block-markup", 2, "add block puts the block's markup on the page (--into or --at: any .razor file), its @code in the page's, its ids unique there (hero-title, then hero-2-title); adding it again adds another copy, never a conflict. No Components/Blocks file, except cookies' notice. A block's Into is x-format file."),
+        ("describe.icons", 3, "izzy describe icons [<word>] [--set <id>] --json: { version, source, sets: [{ id, name, license, count, style, current, note }], icons: [{ name, write, set, keywords, viewBox, body }] }, from the app's own library. A word finds icons by name and keyword, best first; current is null for Brands, logos IconSet never draws. izzy mcp's find_icons gives the names a word finds."),
+        ("options.x-kind-icon", 3, "describe component --json marks IconData options x-kind icon (they were other), for a picker filled from describe icons; set takes the value as write gives it (--start-icon Lucide.Trash2)."),
     ];
 
     /// <summary>The options every command that answers with a changeset takes.</summary>
@@ -84,6 +86,7 @@ static class Commands
         new("describe component", "izzy describe component <Name> [--json]", "free", null, null) { Group = "Find", Summary = "A component's options, content, events and examples." },
         new("describe component --all", "izzy describe component --all --json", "free", null, null) { Group = "For editors and agents", Summary = "Every component and part in one answer." },
         new("describe tokens", "izzy describe tokens [--json]", "free", null, null) { Group = "Find", Summary = "The library's CSS variables and IzzyTheme's settings." },
+        new("describe icons", "izzy describe icons [<word>] [--set <id>] [--project <path>] [--json]", "free", null, null) { Group = "Find", Summary = "The library's icons and logos, found by name and keyword." },
         new("describe token", "izzy describe token [--json]", "free", null, null) { Group = "For editors and agents", Summary = "add token's settings as JSON Schema." },
         new("describe page|razor", "izzy describe page|razor [--project <path>] [--json]", "free", null, null) { Group = "For editors and agents", Summary = "New Page's and New Component's settings as JSON Schema." },
         new("describe crud|init", "izzy describe crud [--model <Model>] [--project <path>] [--json] (with a project, --json lists its models), or izzy describe init [--json]", "free", null, null) { Group = "For editors and agents", Summary = "Pages for a Model's and init's settings as JSON Schema." },
@@ -181,6 +184,13 @@ static class Commands
     static readonly Dictionary<string, string> Details = new()
     {
         ["describe item"] = "Settings are the item's, as izzy describe lists them (izzy describe block hero), such as --layout Split.",
+        ["describe icons"] = """
+            Finds the icons an icon option takes by name and keyword, best first, and prints each as you write it,
+            such as izzy describe icons pencil: Lucide.Pencil first, then the other pencils. Without a word it
+            lists the sets: Lucide, which the components' own icons come from, and Brands, the logos
+            (Brands.GitHub). --set lucide lists one set. --json gives each icon's keywords, view box and SVG, from
+            the app's own library.
+            """,
         ["add block"] = "Its settings are the block's, as izzy describe block <id> lists them, such as --layout Split.",
         ["add component"] = """
             Puts a component's usage example from the docs on a page: its markup at the line, its @using lines at
@@ -271,7 +281,8 @@ static class Commands
             The server izzy agent's settings start: izzy's commands as tools for an agent, with a free account.
             list_items, describe_item, add_item, add_crud, add_page, new_app and init_app make things;
             inspect_component, set_options, wrap_element, unwrap_element and extract_component change markup on a
-            page; audit_page and recheck_finding check one page's accessibility.
+            page; find_icons gives the icons a word finds; audit_page and recheck_finding check one page's
+            accessibility.
             """,
         ["login"] = """
             Signs this machine in to your free IzzyBlazor account, which the app starters, the blocks and the kits
