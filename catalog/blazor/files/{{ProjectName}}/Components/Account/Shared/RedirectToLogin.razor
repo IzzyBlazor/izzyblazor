@@ -1,8 +1,15 @@
 @inject NavigationManager NavigationManager
 
+@* A page the user can't open: Log in, or for someone signed in who lacks its policy, Access denied, as the server's
+   cookie sends them there when the page is loaded. *@
 @code {
-    protected override void OnInitialized()
+    [CascadingParameter] private Task<AuthenticationState>? AuthenticationState { get; set; }
+
+    protected override async Task OnInitializedAsync()
     {
-        NavigationManager.NavigateTo($"Account/Login?returnUrl={Uri.EscapeDataString(NavigationManager.Uri)}", forceLoad: true);
+        var user = AuthenticationState is null ? null : (await AuthenticationState).User;
+        NavigationManager.NavigateTo(user?.Identity?.IsAuthenticated == true
+            ? "Account/AccessDenied"
+            : $"Account/Login?returnUrl={Uri.EscapeDataString(NavigationManager.Uri)}", forceLoad: true);
     }
 }

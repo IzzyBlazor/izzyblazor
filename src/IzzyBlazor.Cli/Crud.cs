@@ -109,7 +109,7 @@ static partial class Crud
             .Select(f => (f, File.ReadAllText(Path.Combine(root, f))))
             .ToList();
 
-    static bool SignsIn(string program) => Regex.IsMatch(program, @"\b(AddIdentityCore|AddDefaultIdentity|AddIdentity|AddAuthentication)\b");
+    internal static bool SignsIn(string program) => Regex.IsMatch(program, @"\b(AddIdentityCore|AddDefaultIdentity|AddIdentity|AddAuthentication)\b");
 
     public static ProjectInfo Prepare(ProjectInfo project, string model, Dictionary<string, string> settings, List<string> notes, List<string> written, bool pro)
     {
@@ -117,6 +117,20 @@ static partial class Crud
 
         // Every set of a model's pages shares its store: one not given is the one the model has already.
         var program = project.ReadFile(project.Host + "Program.cs") ?? "";
+        // --access, as add page takes it: Authorize and ViewPolicy, which the pages, the export and the API check.
+        var policies = AppPolicies.Read(project);
+        if (Given("Access") is { Length: > 0 } accessGiven)
+        {
+            if (Given("Authorize") is not null || Given("ViewPolicy") is { Length: > 0 })
+                throw new UsageException("--access says who may open the pages, as --authorize and --view-policy do: give one or the other.");
+            var access = AppPolicies.Parse(accessGiven, policies, SignsIn(program));
+            settings["Authorize"] = access.Kind == "Everyone" ? "false" : "true";
+            if (access.Policy is { } p) settings["ViewPolicy"] = p.Value;
+        }
+        foreach (var key in settings.Keys.Where(k => k.Equals("Access", StringComparison.OrdinalIgnoreCase)).ToList()) settings.Remove(key);
+        // A policy of the app's by its name, as its file has it.
+        foreach (var key in new[] { "ViewPolicy", "EditPolicy" })
+            if (Given(key) is { Length: > 0 } policyName && policies.Find(policyName) is { } known) settings[settings.Keys.First(k => k.Equals(key, StringComparison.OrdinalIgnoreCase))] = known.Value;
         var inUse = StoreInUse(program, model[(model.LastIndexOf('.') + 1)..]);
         if (Given("Store") is null && inUse is not null) settings["Store"] = inUse.Value.Store;
         // Http: the pages in the .Client project, calling an API crud adds to the server.
@@ -245,9 +259,12 @@ static partial class Crud
         if (http)
         {
             // The pages ask who the person is in the browser too, and the browser's app has its own setup.
-            var policies = new[] { settings.GetValueOrDefault("ViewPolicy"), settings.GetValueOrDefault("EditPolicy") }.Where(p => p is { Length: > 0 }).Distinct().ToList();
-            if (policies.Count > 0)
-                notes.Add($"The pages check {string.Join(" and ", policies)} in the browser as well as on the server: define {(policies.Count == 1 ? "it" : "them")} in {project.Client}Program.cs too (AddAuthorizationCore), or the pages fail there.");
+            var checks = new[] { settings.GetValueOrDefault("ViewPolicy"), settings.GetValueOrDefault("EditPolicy") }.Where(p => p is { Length: > 0 }).Distinct().ToList();
+            // The app's own policies are registered in the browser too when its policies file is the .Client project's.
+            var registered = policies.ClientRegisters == true && policies.Path.StartsWith(project.Client!, StringComparison.Ordinal);
+            if (registered) checks.RemoveAll(a => policies.Find(a!) is not null);
+            if (checks.Count > 0)
+                notes.Add($"The pages check {string.Join(" and ", checks)} in the browser as well as on the server: define {(checks.Count == 1 ? "it" : "them")} in {project.Client}Program.cs too (AddAuthorizationCore), or the pages fail there.");
             else if (authorize == "true" && !Regex.IsMatch(clientProgram, @"\bAddAuthorizationCore\b"))
                 notes.Add($"The pages are behind sign-in, and {project.Client}Program.cs doesn't call AddAuthorizationCore: add it with AddCascadingAuthenticationState and AddAuthenticationStateDeserialization, or the pages fail in the browser.");
         }
@@ -415,6 +432,8 @@ static partial class Crud
             ["ServerOnly"] = http ? "Components/Pages/{{Name}}/-" : "Components/**",
             ["LayoutFile"] = layoutFile,
             ["NavEntry"] = navRenamed ? NavEntry(route, named!) : "",
+            // A link people without the pages' policy don't see (the library's NavItem Policy).
+            ["NavPolicy"] = settings.GetValueOrDefault("ViewPolicy") is { Length: > 0 } viewPolicy ? $" Policy=\"{viewPolicy}\"" : "",
             // The API and the export are the model's, as the store is, whatever --name and --route the pages have.
             ["ApiRoute"] = Kebab(Plural(info.Name)),
             // Auto where the app has circuits too, so the page works before the browser has the app.

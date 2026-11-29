@@ -84,9 +84,20 @@ static class Pages
                 throw new UsageException($"--layout is a layout component's name, such as EmptyLayout, not \"{layout}\".");
             facts["HasLayout"] = true;
         }
+
+        // Who may open it: [Authorize] (with a policy) or, where every page asks for sign-in, [AllowAnonymous].
+        var policies = AppPolicies.Read(project);
+        var access = AppPolicies.Parse(Given("Access") ?? "Everyone", policies, Crud.SignsIn(program));
+        foreach (var key in settings.Keys.Where(k => k.Equals("Access", StringComparison.OrdinalIgnoreCase)).ToList()) settings.Remove(key);
+        settings["Access"] = access.Shown;
+        var accessLines = AppPolicies.PageLines(access, policies, file, AppPolicies.HasFallback(project));
+        facts["HasAccess"] = accessLines.Count > 0;
+        tokens["AccessLines"] = string.Join("\n", accessLines);
+        tokens["NavPolicy"] = "";
         if ("true".Equals(Given("Nav"), StringComparison.OrdinalIgnoreCase))
         {
             var (navFile, nav) = Nav(project);
+            tokens["NavPolicy"] = AppPolicies.NavAttribute(access, policies, navFile);
             tokens["LayoutFile"] = "~/" + navFile;
             if (route.Contains('{')) notes.Add($"/{route} has a parameter, so no nav link was added: a link needs a whole address.");
             else if (nav is null)

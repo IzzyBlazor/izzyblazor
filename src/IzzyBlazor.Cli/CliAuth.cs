@@ -255,6 +255,21 @@ sealed partial class Cli
         NoSettings(args);
         var project = AppProject();
         var state = Auth.Read(project, userSecrets);
+        var policies = AppPolicies.Read(project);
+        if (policies.Text is not null && !policies.ServerRegisters)
+            state.Warnings.Add($"{project.Host}Program.cs doesn't call AddAppPolicies, so a page asking for one of {policies.Path}'s policies fails: builder.Services.AddAuthorization(options => options.AddAppPolicies()).");
+        if (policies.Text is not null && policies.ClientRegisters is false && policies.Path.StartsWith(project.Client!, StringComparison.Ordinal))
+            state.Warnings.Add($"{project.Client}Program.cs doesn't call AddAppPolicies, so pages and links running in the browser can't check the policies: builder.Services.AddAuthorizationCore(options => options.AddAppPolicies()).");
+        if (state.Individual && policies.Policies.Any(p => p.Roles.Count > 0) && !System.Text.RegularExpressions.Regex.IsMatch(state.Program, @"\.AddRoles<"))
+            state.Warnings.Add($"{state.ProgramCs}'s AddIdentityCore has no .AddRoles<IdentityRole>(), so the accounts have no roles and the role policies let no one in.");
+        JsonNode PolicyJson(AppPolicies.Policy p) => new JsonObject
+        {
+            ["name"] = p.Name, ["value"] = p.Value, ["summary"] = p.Summary,
+            ["roles"] = new JsonArray([.. p.Roles.Select(r => (JsonNode)r)]),
+            ["authenticated"] = p.Authenticated,
+            ["claims"] = new JsonArray([.. p.Claims.Select(c => (JsonNode)new JsonObject { ["type"] = c.Type, ["values"] = new JsonArray([.. c.Values.Select(v => (JsonNode)v)]) })]),
+            ["path"] = policies.Path, ["line"] = p.Line,
+        };
         JsonObject Provider(string id)
         {
             var p = Auth.Find(id);
@@ -287,6 +302,12 @@ sealed partial class Cli
                 ["authStateSerialization"] = state.UsesWebAssembly ? state.Serialization : null,
                 ["userSecrets"] = new JsonObject { ["id"] = state.SecretsId, ["path"] = state.SecretsPath, ["exists"] = state.SecretsPath is { } sp && File.Exists(sp) },
                 ["settings"] = Auth.Schema(state),
+                // Who may open what: the app's policies, for add page --access and set page --access.
+                ["policies"] = new JsonArray([.. policies.Policies.Select(PolicyJson)]),
+                ["policiesFile"] = policies.Text is null ? null : new JsonObject
+                {
+                    ["path"] = policies.Path, ["namespace"] = policies.Namespace, ["server"] = policies.ServerRegisters, ["client"] = policies.ClientRegisters,
+                },
                 ["warnings"] = new JsonArray([.. state.Warnings.Select(w => (JsonNode)w)]),
             });
             return 0;
@@ -310,7 +331,14 @@ sealed partial class Cli
             output.WriteLine(Row(p.Id == "microsoft" ? "Microsoft" : p.Title.Split(' ')[0], string.Join(", ", values) + (secret is null ? "" : state.SecretsSet.Contains(secret.Key!) ? ", secret in user secrets" : ", no secret in user secrets")));
             foreach (var uri in Auth.RedirectUris(state, p).Take(1)) output.WriteLine(Row("", $"redirect URI {uri}"));
         }
+        foreach (var (p, i) in policies.Policies.Select((p, i) => (p, i)))
+            output.WriteLine(Row(i == 0 ? "Policies" : "", $"{p.Name}: {AppPolicies.Describe(p)}"));
+        if (policies.Policies.Count > 0) output.WriteLine(Row("", $"in {policies.Path}"));
         output.WriteLine();
+        if (state.Active.Count > 0)
+            output.WriteLine(policies.Policies.Count == 0
+                ? "izzy add policy <Name> --role <Role> adds a policy; izzy add page --access Authenticated puts a page behind sign-in."
+                : "izzy add page --access <Policy> (or set page <file> --access) lets only its people open a page; izzy add policy adds another.");
         output.WriteLine(state.Active.Count == 0
             ? "izzy add auth individual|entra|oidc adds sign-in."
             : state.Individual ? "izzy add auth google|microsoft|github --client-id <id> --client-secret-stdin adds a login." : $"izzy add auth {state.Active[0]} --<setting> <value> changes its settings.");

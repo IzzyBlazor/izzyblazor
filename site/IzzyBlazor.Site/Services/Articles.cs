@@ -52,6 +52,8 @@ public static class Articles
                 "Choose SQLite, SQL Server or PostgreSQL, connect it, and keep its password out of your code."),
             new("sign-in", "Sign-in", "LogIn",
                 "Accounts with passkeys, Google, Microsoft and GitHub logins, Entra ID or OpenID Connect."),
+            new("permissions", "Permissions", "ShieldCheck",
+                "Name who may open a page with a policy, put pages behind it, and hide their links from everyone else."),
             new("changes", "Previewing changes", "FileDiff",
                 "See a change first as a diff or JSON, keep the files you've changed, and read the exit codes."),
             new("ai-assistants", "AI assistants", "Bot",

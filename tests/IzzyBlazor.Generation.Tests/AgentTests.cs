@@ -26,7 +26,7 @@ public sealed class AgentTests : IDisposable
         await using var session = await Session.Start(cli);
         var client = session.Client;
 
-        Assert.Equal(["add_auth", "add_crud", "add_database", "add_item", "add_page", "audit_page", "describe_app", "describe_auth", "describe_database", "describe_item", "extract_component", "find_icons", "init_app", "inspect_component", "list_items", "new_app", "recheck_finding", "set_app", "set_database", "set_options", "unwrap_element", "wrap_element"],
+        Assert.Equal(["add_auth", "add_crud", "add_database", "add_item", "add_page", "add_policy", "audit_page", "describe_app", "describe_auth", "describe_database", "describe_item", "extract_component", "find_icons", "init_app", "inspect_component", "list_items", "new_app", "recheck_finding", "set_app", "set_database", "set_options", "set_page_access", "unwrap_element", "wrap_element"],
             (await client.ListToolsAsync()).Select(t => t.Name).Order(StringComparer.Ordinal));
 
         var created = await client.CallToolAsync("new_app", new Dictionary<string, object?>

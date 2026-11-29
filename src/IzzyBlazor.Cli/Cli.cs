@@ -691,9 +691,14 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var crudProject = m.Id == "crud" && (model is not null || projectPath is not null) ? ProjectInfo.FromProject(FindProject(projectPath)) : null;
         var defaults = model is not null ? Crud.Defaults(crudProject!, model) : null;
         string? navNote = null;
+        List<string>? access = null;
         if (m.Id == "page" && projectPath is not null)
         {
-            var (navFile, nav) = Pages.Nav(ProjectInfo.FromProject(FindProject(projectPath)));
+            var pageProject = ProjectInfo.FromProject(FindProject(projectPath));
+            var (navFile, nav) = Pages.Nav(pageProject);
+            // Everyone, and with sign-in Authenticated and the app's policies.
+            access = ["Everyone"];
+            if (Crud.SignsIn(pageProject.ReadFile(pageProject.Host + "Program.cs") ?? "")) access.AddRange(["Authenticated", .. AppPolicies.Read(pageProject).Policies.Select(p => p.Name)]);
             defaults = new Dictionary<string, object> { ["Nav"] = nav is not null };
             navNote = nav is not null
                 ? $"Adds a link to the page in {navFile}."
@@ -711,6 +716,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 if (property["title"] is null) property["title"] = Titles.For(p.Name);
                 if (defaults?.GetValueOrDefault(p.Name) is { } value) property["default"] = value is bool b ? JsonValue.Create(b) : JsonValue.Create((string)value);
                 if (p.Name == "Nav" && navNote is not null) property["description"] = navNote;
+                if (p.Name == "Access" && access is not null) property["x-suggestions"] = new JsonArray([.. access.Select(a => (JsonNode)a)]);
             }
             // A new app's name (-n) and folder (-o) come first, so a form builds itself from these as from the rest.
             if (m.Kind.MakesProject())
@@ -781,6 +787,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (args.Words.Count > 1 && args.Words[1].Equals("token", StringComparison.OrdinalIgnoreCase)) return AddToken(args);
         if (args.Words.Count > 1 && args.Words[1].Equals("database", StringComparison.OrdinalIgnoreCase)) return ChangeDatabase(args, add: true);
         if (args.Words.Count > 1 && args.Words[1].Equals("auth", StringComparison.OrdinalIgnoreCase)) return AddAuth(args);
+        if (args.Words.Count > 1 && args.Words[1].Equals("policy", StringComparison.OrdinalIgnoreCase)) return AddPolicy(args);
         // izzy add block hero: the kind, then the id. izzy add crud <Model>: the model after it.
         // izzy add page --name Orders, izzy add razor --name OrderSummary: a new page, or a component with no route.
         var made = args.Words.Count == 2 && args.Words[1].ToLowerInvariant() is "page" or "razor" ? args.Words[1].ToLowerInvariant() : null;
@@ -1521,6 +1528,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     {
         if (args.Words.Count > 1 && args.Words[1].Equals("app", StringComparison.OrdinalIgnoreCase)) return SetApp(args);
         if (args.Words.Count > 1 && args.Words[1].Equals("database", StringComparison.OrdinalIgnoreCase)) return ChangeDatabase(args, add: false);
+        if (args.Words.Count > 1 && args.Words[1].Equals("page", StringComparison.OrdinalIgnoreCase)) return SetPage(args);
         const string usage = "izzy set <file>:<line>:<col> --<option> <value> ... [--unset <option>]";
         Words(args, 2, usage);
         var stdin = args.Switch("stdin");

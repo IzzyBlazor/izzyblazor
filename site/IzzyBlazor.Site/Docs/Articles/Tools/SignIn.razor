@@ -64,7 +64,7 @@
         <TextBlock>
             Entra goes through Microsoft.Identity.Web, with the IDs in the <Code>AzureAd</Code> section of
             <Code>appsettings.json</Code>. App roles you define in the registration arrive in the <Code>roles</Code> claim,
-            so <Code>[Authorize(Roles = "Admin")]</Code> and policies work. With a client secret, sign-in uses the
+            so <Code>[Authorize(Roles = "Admin")]</Code> and <Anchor Href="docs/tools/permissions">policies</Anchor> work. With a client secret, sign-in uses the
             authorization code flow; without one, the registration must issue ID tokens.
         </TextBlock>
         <TextBlock>
