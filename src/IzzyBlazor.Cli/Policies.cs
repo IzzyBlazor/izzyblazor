@@ -172,7 +172,12 @@ static class AppPolicies
         var project = state.Project;
         if (!Regex.IsMatch(name, "^[A-Z][A-Za-z0-9_]*$"))
             throw new UsageException($"A policy's name is a C# name, such as Admin or EditOrders, not \"{name}\": it starts with a capital letter and has no spaces.");
-        if (auth.Active.Count == 0)
+        // --access reads Everyone and Authenticated before the policies; the others are the file's own names.
+        if (new[] { "Everyone", "Authenticated", "Policies", "AddAppPolicies", "All", "Roles" }.FirstOrDefault(n => n.Equals(name, StringComparison.OrdinalIgnoreCase)) is { } reserved)
+            throw new UsageException(reserved is "Everyone" or "Authenticated"
+                ? $"{reserved} is what --access takes for {(reserved == "Everyone" ? "a page open to everyone" : "anyone signed in")}, so a policy can't have that name. Pick another, such as {(reserved == "Everyone" ? "Members" : "SignedIn")}."
+                : $"{reserved} is a name the policies file uses itself (Policies.{reserved}), so a policy named {name} wouldn't compile. Pick another.");
+        if (!Crud.SignsIn(project.ReadFile(project.Host + "Program.cs") ?? ""))
             throw new UsageException($"{project.Name} doesn't sign people in, so a policy has no one to check. izzy add auth individual (or entra, oidc) adds sign-in first.");
         if (state.Find(name) is { } taken)
             throw new UsageException($"{state.Path} has a policy named {taken.Name} already (policy names don't depend on case). Pick another name, or change its rule there.");
@@ -481,6 +486,9 @@ static class AppPolicies
     public static List<string> PageLines(Access access, State state, string file, bool fallback)
     {
         var imports = ImportsOf(state.Project, file);
+        // [AllowAnonymous] beside [Authorize] lets everyone in: one in the folder's _Imports.razor would cancel it.
+        if (access.Kind != "Everyone" && AnonymousImports(state.Project, file) is { } open)
+            throw new UsageException($"{open} gives every page in its folder @attribute [AllowAnonymous], which lets everyone in whatever the page asks for, so --access {access.Shown} wouldn't hold. Put the page in another folder (--folder), or take [AllowAnonymous] out of {open}.");
         var lines = new List<string>();
         void Need(string ns) { if (!Imported(imports, ns)) lines.Add($"@using {ns}"); }
         switch (access.Kind)
@@ -508,16 +516,44 @@ static class AppPolicies
     public static string NavAttribute(Access access, State state, string layoutFile) =>
         access.Policy is not { } p ? "" : $" Policy=\"@{(Imported(ImportsOf(state.Project, layoutFile), state.Namespace) ? "" : state.Namespace + ".")}Policies.{p.Name}\"";
 
+    /// <summary>The newest IzzyBlazor without NavItem's Policy, which would be an HTML attribute there: the link shown to everyone.</summary>
+    const string BeforeNavPolicy = "0.1.0-alpha.32";
+
+    /// <summary>
+    /// The app's IzzyBlazor version when it predates NavItem's Policy, else null: a newer package, a project
+    /// reference to the library's source, or a version izzy can't find.
+    /// </summary>
+    public static string? WithoutNavPolicy(ProjectInfo project)
+    {
+        try
+        {
+            var version = project.Directory is null ? null : Cli.AppVersion(AppLayout.Of(project));
+            return version is not null && Releases.Compare(version, BeforeNavPolicy) <= 0 ? version : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or UsageException) { return null; }
+    }
+
+    /// <summary>What to say when the link goes in without its Policy, for an app whose IzzyBlazor predates it.</summary>
+    public static string NavPolicyLeftOff(string version, string policy, string route) =>
+        $"The app's IzzyBlazor {version} has no NavItem Policy, so izzy left Policy off the link to /{route}, and everyone sees the link: the page's [Authorize] still keeps out people without {policy}. Update the package (izzy update), then give the link Policy=\"@Policies.{policy}\" (izzy set page --access {policy} does it).";
+
     static bool Imported(string imports, string ns) => Regex.IsMatch(imports, $@"^\s*@using\s+{Regex.Escape(ns)}\s*;?\s*$", RegexOptions.Multiline);
 
-    // The text of the _Imports.razor files that apply to a file, up to its project's folder.
-    static string ImportsOf(ProjectInfo project, string file)
+    // The _Imports.razor files that apply to a file, its own folder's first, up to its project's folder.
+    static IEnumerable<string> ImportsFilesOf(string file)
     {
-        var all = new System.Text.StringBuilder();
         for (var dir = System.IO.Path.GetDirectoryName(file)?.Replace('\\', '/'); dir is not null; dir = dir.Length == 0 ? null : System.IO.Path.GetDirectoryName(dir)?.Replace('\\', '/'))
-            all.Append(project.ReadFile((dir.Length > 0 ? dir + "/" : "") + "_Imports.razor")).Append('\n');
-        return all.ToString();
+            yield return (dir.Length > 0 ? dir + "/" : "") + "_Imports.razor";
     }
+
+    // Their text, together.
+    static string ImportsOf(ProjectInfo project, string file) =>
+        string.Concat(ImportsFilesOf(file).Select(f => project.ReadFile(f) + "\n"));
+
+    // The _Imports.razor that gives the file's folder [AllowAnonymous], or null.
+    static string? AnonymousImports(ProjectInfo project, string file) =>
+        ImportsFilesOf(file).FirstOrDefault(f => project.ReadFile(f) is { } text
+            && Regex.IsMatch(text, @"^[ \t]*@attribute\s+\[\s*(?:global::)?(?:Microsoft\.AspNetCore\.Authorization\.)?AllowAnonymous(?:Attribute)?\b", RegexOptions.Multiline));
 
     // The attribute lines a page has for its access: [Authorize…] and [AllowAnonymous], short or by namespace.
     static readonly Regex AccessLine = new(@"^[ \t]*@attribute\s+\[\s*(?:global::)?(?:Microsoft\.AspNetCore\.Authorization\.)?(?:Authorize|AllowAnonymous)(?:Attribute)?\b[^\]\r\n]*\][ \t]*\r?\n", RegexOptions.Multiline);
@@ -565,6 +601,11 @@ static class AppPolicies
             {
                 var tag = Regex.Replace(link.Value, @"\s+Policy=""[^""]*""", "");
                 var attribute = NavAttribute(access, state, navFile);
+                if (attribute.Length > 0 && WithoutNavPolicy(project) is { } old)
+                {
+                    attribute = "";
+                    warnings.Add(NavPolicyLeftOff(old, access.Policy!.Name, route));
+                }
                 // Last, before the tag's end, as add page writes it.
                 if (attribute.Length > 0) tag = Regex.Replace(tag, @"\s*(/?)>$", m => attribute + (m.Groups[1].Value == "/" ? " />" : ">"));
                 if (tag != link.Value) inserts.Add(AppSettings.Replace(navFile, nav, nav[..link.Index] + tag + nav[(link.Index + link.Length)..]));

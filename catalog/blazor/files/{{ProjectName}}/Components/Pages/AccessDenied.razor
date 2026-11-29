@@ -1,0 +1,21 @@
+@page "/access-denied"
+@*#if (UseWebAssembly && InteractiveAtRoot) *@
+@* A page of the server's: rendered there, as the cookie sends people to it. *@
+@attribute [ExcludeFromInteractiveRouting]
+@layout {{RootNamespace}}.Client.Layout.MainLayout
+@*#endif *@
+@* Signed in, but without the page's policy: the app shell, so the nav and your account stay in reach. *@
+
+<AppTitle>Access denied</AppTitle>
+
+<Column Gap="6">
+    <PageHeader Title="Access denied" Description="This area is restricted." />
+    <Card>
+        <EmptyState Icon="Lucide.ShieldCheck" Status="Status.Warning" TitleLevel="2" Title="You don’t have access to this page"
+                    Description="Ask whoever manages this app if you need it.">
+            <EmptyStateActions>
+                <Button Href="">Back to home</Button>
+            </EmptyStateActions>
+        </EmptyState>
+    </Card>
+</Column>

@@ -61,7 +61,7 @@ sealed partial class Cli
         var secretChanges = change.WritesSecret ? secretNow != change.Secret : change.RemovesSecret;
         var write = !flags.DryRun;
         var key = $"ConnectionStrings:{change.ConnectionName}";
-        if (flags.Diff && !flags.Json) _data.Write(ChangesetWriter.Diff(changes, project));
+        if (flags.Diff && !flags.Json) _data.Write(MaskedDiff(changes, project));
         if (flags.Json)
         {
             var json = ChangesetJson(changes, write);

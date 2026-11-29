@@ -52,9 +52,11 @@
         <TextBlock>
             A password never goes into <Code>appsettings.json</Code>. izzy puts the whole connection string in the
             project's user secrets on your machine, under <Code>ConnectionStrings:DefaultConnection</Code>, and
-            <Code>appsettings.json</Code> keeps it without the password. It adds a <Code>UserSecretsId</Code> to the
-            project when there's none. <Code>--password-stdin</Code> reads the password from standard input, so it
-            isn't in your shell's history or the list of running processes.
+            <Code>appsettings.json</Code> keeps it without the password.
+        </TextBlock>
+        <TextBlock>
+            izzy adds a <Code>UserSecretsId</Code> to the project when there's none. <Code>--password-stdin</Code> reads
+            the password from standard input, so it isn't in your shell's history or the list of running processes.
         </TextBlock>
         <TextBlock>
             User secrets are for development: they aren't encrypted, and nothing deploys them. In production, set the
@@ -67,10 +69,12 @@
         <Code Block Language="bash">izzy describe database --check</Code>
         <TextBlock>
             izzy reads the connection string as your app does, from <Code>appsettings.json</Code>, the environment's
-            settings file, user secrets and environment variables, and names where it found it. <Code>--check</Code>
-            connects, prints the server's version and lists the migrations the database hasn't applied. When the
-            connection fails, it says whether the sign-in, the network, TLS or a missing database is the cause.
-            A SQLite file is opened read only.
+            settings file, user secrets and environment variables, and names where it found it.
+        </TextBlock>
+        <TextBlock>
+            <Code>--check</Code> connects, prints the server's version and lists the migrations the database hasn't
+            applied. When the connection fails, it says whether the sign-in, the network, TLS or a missing database is
+            the cause. It opens a SQLite file read only.
         </TextBlock>
         <TextBlock>
             Warnings name a password in <Code>appsettings.json</Code>, LocalDB on a Mac or Linux, a certificate trusted

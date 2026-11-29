@@ -1254,7 +1254,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var changes = new Changeset { Creates = creates, Inserts = inserts, Packages = [], Conflicts = [], Warnings = warnings };
         Expect(changes);
         var write = !flags.DryRun && !stdin;
-        if (flags.Diff && !stdin && !flags.Json) _data.Write(ChangesetWriter.Diff(changes, project));
+        if (flags.Diff && !stdin && !flags.Json) _data.Write(MaskedDiff(changes, project));
         if (flags.Json) Print(ChangesetJson(changes, write));
         foreach (var warning in warnings) error.WriteLine($"warning: {warning}");
         if (!write)
@@ -1551,7 +1551,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var changeset = new Changeset { Creates = [], Inserts = edits, Packages = [], Conflicts = [], Warnings = [] };
         Expect(changeset);
         var write = !flags.DryRun && !stdin;
-        if (flags.Diff && !stdin && !flags.Json) _data.Write(ChangesetWriter.Diff(changeset, project));
+        if (flags.Diff && !stdin && !flags.Json) _data.Write(MaskedDiff(changeset, project));
         if (flags.Json) Print(ChangesetJson(changeset, write));
         if (edits.Count == 0)
         {
@@ -1787,7 +1787,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     {
         Expect(changeset);
         var write = !flags.DryRun && !stdin;
-        if (flags.Diff && !stdin && !flags.Json) _data.Write(ChangesetWriter.Diff(changeset, project));
+        if (flags.Diff && !stdin && !flags.Json) _data.Write(MaskedDiff(changeset, project));
         if (flags.Json) Print(ChangesetJson(changeset, write));
         foreach (var warning in changeset.Warnings) error.WriteLine($"warning: {warning}");
         if (!write)
@@ -1973,6 +1973,14 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             if (authChange.Secret is not null) Auth.Secrets.Set(authChange.SecretsPath!, authChange.SecretKey!, authChange.Secret);
             if (!flags.Json) AuthNext(authChange);
         }
+        // SQL Server on this machine signs in as the Windows user; a container (on a Mac, on Linux) takes a SQL login.
+        if (exit == 0 && !flags.DryRun && !flags.Json && changes.Settings.GetValueOrDefault("Database")?.Equals("SqlServer", StringComparison.OrdinalIgnoreCase) == true
+            && changes.Settings.GetValueOrDefault("UseLocalDB")?.Equals("true", StringComparison.OrdinalIgnoreCase) != true)
+        {
+            output.WriteLine();
+            output.WriteLine("The SQL Server connection is this machine's server, signed in as your Windows account. For SQL Server in a container (on a Mac, on Linux), give a SQL login and trust the container's own certificate:");
+            output.WriteLine("izzy set database --auth sql --user sa --password-stdin --trust-server-certificate");
+        }
         return exit;
     }
 
@@ -2049,7 +2057,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var write = !flags.DryRun && inserts.Count > 0;
         // What the releases in between removed or renamed. An izzy without the record still updates the app.
         var between = from is not null && File.Exists(ReleaseChanges.Beside) ? Changes.Between(from, target) : [];
-        if (flags.Diff && !flags.Json) _data.Write(ChangesetWriter.Diff(changes, files));
+        if (flags.Diff && !flags.Json) _data.Write(MaskedDiff(changes, files));
         if (flags.Json)
         {
             var json = ChangesetJson(changes, write);
@@ -2148,7 +2156,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     }
 
     // The oldest IzzyBlazor version the app's project files name.
-    static string? AppVersion(AppLayout layout) =>
+    internal static string? AppVersion(AppLayout layout) =>
         layout.VersionFiles
             .SelectMany(path => PackageElements(File.ReadAllText(Path.Combine(layout.Root, path))))
             .Select(m => Regex.Match(m.Value, """\sVersion="([^"]*)" """.TrimEnd(), RegexOptions.IgnoreCase).Groups[1].Value).Where(ToolManifest.Exact)
@@ -2281,7 +2289,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var write = apply && !flags.DryRun && fixes.Count > 0;
         // Written first: a file that can't be written ends the command before it says anything was.
         if (write) ChangesetWriter.Apply(changeset, root);
-        if (flags.Diff && !flags.Json) _data.Write(ChangesetWriter.Diff(changeset, project));
+        if (flags.Diff && !flags.Json) _data.Write(MaskedDiff(changeset, project));
         if (flags.Json)
         {
             var json = ChangesetJson(changeset, write);
@@ -2702,7 +2710,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         Expect(changes);
         var blocked = changes.Conflicts.Count > 0 && !flags.Overwrite;
         var write = !flags.DryRun && !blocked;
-        if (flags.Diff) _data.Write(ChangesetWriter.Diff(changes, project));
+        if (flags.Diff) _data.Write(MaskedDiff(changes, project));
         if (flags.Json) Print(ChangesetJson(changes, write, item.Manifest));
         foreach (var warning in changes.Warnings) error.WriteLine($"warning: {warning}");
         if (blocked)
@@ -2959,6 +2967,29 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         new(names.Select(name => KeyValuePair.Create(name, item?.Parameters.FirstOrDefault(p => p.Name == name) is { Type: ParameterType.List }
             ? (JsonNode?)new JsonArray(settings[name].Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(v => (JsonNode)v).ToArray())
             : settings[name])));
+
+    /// <summary>
+    /// The changeset as a diff, its settings files (appsettings*.json) old and new with their passwords and client
+    /// secrets as ********: a diff goes to a terminal, a log or an agent.
+    /// </summary>
+    static string MaskedDiff(Changeset changes, ProjectInfo project)
+    {
+        static bool IsSettings(string path) => Path.GetFileName(path) is var n && n.StartsWith("appsettings", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".json", StringComparison.OrdinalIgnoreCase);
+        if (!changes.Creates.Any(c => IsSettings(c.Path)) && !changes.Inserts.Any(i => IsSettings(i.Path))) return ChangesetWriter.Diff(changes, project);
+        var masked = project with { ReadFile = p => project.ReadFile(p) is { } t && IsSettings(p) ? Database.MaskedSettings(t) : project.ReadFile(p) };
+        var inserts = new List<TextInsert>();
+        foreach (var group in changes.Inserts.GroupBy(i => i.Path))
+        {
+            if (!IsSettings(group.Key)) { inserts.AddRange(group); continue; }
+            var original = project.ReadFile(group.Key) ?? "";
+            inserts.Add(AppSettings.Replace(group.Key, Database.MaskedSettings(original), Database.MaskedSettings(ChangesetWriter.Merge(original, group))));
+        }
+        return ChangesetWriter.Diff(new Changeset
+        {
+            Creates = [.. changes.Creates.Select(c => IsSettings(c.Path) && c.Text is not null ? c with { Text = Database.MaskedSettings(c.Text) } : c)],
+            Inserts = inserts, Packages = changes.Packages, Conflicts = changes.Conflicts, Warnings = changes.Warnings,
+        }, masked);
+    }
 
     static JsonObject ChangesetJson(Changeset c, bool written, ItemManifest? item = null) => new()
     {

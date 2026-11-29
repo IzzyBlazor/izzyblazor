@@ -35,7 +35,11 @@ static partial class Auth
         ?? throw new UsageException($"izzy add auth takes {string.Join(", ", Providers.Select(p => p.Id))}, not \"{id}\".");
 
     /// <summary>A setting of a provider: its name in the schema, its option, title, what it says and its key in configuration.</summary>
-    public sealed record Field(string Provider, string Name, string Option, string Title, string Description, string? Key, bool Secret = false, string Type = "string", string? Default = null, bool ReadOnly = false);
+    public sealed record Field(string Provider, string Name, string Option, string Title, string Description, string? Key, bool Secret = false, string Type = "string", string? Default = null, bool ReadOnly = false, string? Placeholder = null)
+    {
+        /// <summary>Whether the app has a value of its own: set, and not the placeholder izzy wrote so the app runs.</summary>
+        public bool IsSet(string? value) => !string.IsNullOrEmpty(value) && value != Placeholder;
+    }
 
     public static readonly Field[] Fields =
     [
@@ -45,12 +49,12 @@ static partial class Auth
         new("individual", "Passkeys", "passkeys", "Passkeys", "People log in with a passkey (Identity schema version 3, as .NET 10's template has it). Always on.", null, Type: "boolean", Default: "true", ReadOnly: true),
         .. External("google", "Google"), .. External("microsoft", "Microsoft"), .. External("github", "GitHub"),
         new("entra", "Instance", "instance", "Instance", "The Microsoft identity platform's address: https://login.microsoftonline.com/ for the public cloud.", "AzureAd:Instance", Default: "https://login.microsoftonline.com/"),
-        new("entra", "TenantId", "tenant-id", "Directory (tenant) ID", "The directory (tenant) ID from the app registration's overview, or your domain, such as contoso.onmicrosoft.com.", "AzureAd:TenantId"),
-        new("entra", "ClientId", "client-id", "Application (client) ID", "The application (client) ID from the app registration's overview.", "AzureAd:ClientId"),
+        new("entra", "TenantId", "tenant-id", "Directory (tenant) ID", "The directory (tenant) ID from the app registration's overview, or your domain, such as contoso.onmicrosoft.com.", "AzureAd:TenantId", Placeholder: "22222222-2222-2222-2222-222222222222"),
+        new("entra", "ClientId", "client-id", "Application (client) ID", "The application (client) ID from the app registration's overview.", "AzureAd:ClientId", Placeholder: "11111111-1111-1111-11111111111111111"),
         new("entra", "CallbackPath", "callback-path", "Redirect path", "The path of the redirect URI the registration has, after the app's address.", "AzureAd:CallbackPath", Default: "/signin-oidc"),
         new("entra", "ClientSecret", "client-secret", "Client secret", "A client secret from the registration's Certificates & secrets. It goes to the project's user secrets on this machine, never into appsettings.json; --client-secret-stdin reads it. Without one, sign-in takes the ID token from the authorization endpoint, which the registration must allow (ID tokens, under Authentication).", "AzureAd:ClientSecret", Secret: true),
-        new("oidc", "Authority", "authority", "Authority", "The provider's address, where /.well-known/openid-configuration is: https://example.auth0.com/, https://example.okta.com/oauth2/default or https://keycloak.example.com/realms/app.", "Authentication:Oidc:Authority"),
-        new("oidc", "ClientId", "client-id", "Client ID", "The client ID the provider gave the app.", "Authentication:Oidc:ClientId"),
+        new("oidc", "Authority", "authority", "Authority", "The provider's address, where /.well-known/openid-configuration is: https://example.auth0.com/, https://example.okta.com/oauth2/default or https://keycloak.example.com/realms/app.", "Authentication:Oidc:Authority", Placeholder: "https://your-provider.example.com/"),
+        new("oidc", "ClientId", "client-id", "Client ID", "The client ID the provider gave the app.", "Authentication:Oidc:ClientId", Placeholder: "your-client-id"),
         new("oidc", "Scope", "scope", "More scopes", "Scopes to ask for beside openid, profile and offline_access, separated by spaces, such as email or an API's scope.", "Authentication:Oidc:Scope"),
         new("oidc", "ClientSecret", "client-secret", "Client secret", "The client secret the provider gave the app. It goes to the project's user secrets on this machine, never into appsettings.json; --client-secret-stdin reads it. A public client has none.", "Authentication:Oidc:ClientSecret", Secret: true),
     ];
@@ -163,7 +167,7 @@ static partial class Auth
         foreach (var id in state.Active.Where(i => i is not "individual"))
         {
             foreach (var field in Fields.Where(f => f.Provider == id && f.Key is not null && !f.Secret && f.Default is null && f.Name is not "Scope"))
-                if (string.IsNullOrEmpty(values[field.Key!]))
+                if (!field.IsSet(values[field.Key!]))
                     warnings.Add($"{field.Key} isn't set, so signing in with {Find(id).Title} fails. izzy add auth {id} --{field.Option} <value> sets it.");
             var secret = Fields.First(f => f.Provider == id && f.Secret);
             if (!secretsSet.Contains(secret.Key!) && id is "google" or "microsoft" or "github")
@@ -171,6 +175,8 @@ static partial class Auth
         }
         if (state.Active.Count > 0 && !state.ForwardedHeaders)
             warnings.Add($"{programCs} has no UseForwardedHeaders: behind a proxy (Fly, Cloudflare, a load balancer) the redirect URI is http and sign-in fails. izzy add auth {state.Active[0]} adds it.");
+        else if (state.Active.Count > 0 && !program.Contains("UseAuthentication(", StringComparison.Ordinal))
+            warnings.Add($"{programCs} has no app.UseAuthentication() after UseForwardedHeaders, so ASP.NET Core runs authentication first and, behind a proxy, sign-in sees http: the redirect URI doesn't match. izzy add auth {state.Active[0]} adds it.");
         if (state.Active.Count > 0 && state.UsesWebAssembly && !state.Serialization)
             warnings.Add($"{programCs} has no AddAuthenticationStateSerialization, so components running in the browser don't know who signed in.");
         return state;
@@ -225,7 +231,7 @@ static partial class Auth
                 "ConfirmEmail" => state.ConfirmEmail is { } ce ? (ce ? "true" : "false") : f.Default,
                 "TwoFactor" => state.Individual ? (state.TwoFactor ? "true" : "false") : f.Default,
                 _ => f.Default,
-            } : state.Values.GetValueOrDefault(f.Key!) is { Length: > 0 } v ? v : f.Default;
+            } : state.Values.GetValueOrDefault(f.Key!) is { Length: > 0 } v && f.IsSet(v) ? v : f.Default;
             if (value is not null) o["default"] = f.Type == "boolean" ? JsonValue.Create(value == "true") : JsonValue.Create(value);
             if (f.Provider == "individual" && f.Name == "Registration" && state.Individual) o["x-fixed"] = true;
             return o;

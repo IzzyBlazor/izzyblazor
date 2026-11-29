@@ -423,6 +423,9 @@ static partial class Crud
             ["HasEditPolicy"] = settings.GetValueOrDefault("EditPolicy") is { Length: > 0 },
         };
         var keyType = info.Key.Type.TrimEnd('?');
+        // A new link with the pages' policy needs an IzzyBlazor whose NavItem has Policy.
+        var navPolicyLibrary = settings.GetValueOrDefault("ViewPolicy") is { Length: > 0 } && !(bool)facts["HasNavLink"] ? AppPolicies.WithoutNavPolicy(project) : null;
+        if (navPolicyLibrary is not null) notes.Add(AppPolicies.NavPolicyLeftOff(navPolicyLibrary, settings["ViewPolicy"], route));
         var tokens = new Dictionary<string, string>(project.Tokens)
         {
             ["ModelType"] = modelType,
@@ -433,7 +436,7 @@ static partial class Crud
             ["LayoutFile"] = layoutFile,
             ["NavEntry"] = navRenamed ? NavEntry(route, named!) : "",
             // A link people without the pages' policy don't see (the library's NavItem Policy).
-            ["NavPolicy"] = settings.GetValueOrDefault("ViewPolicy") is { Length: > 0 } viewPolicy ? $" Policy=\"{viewPolicy}\"" : "",
+            ["NavPolicy"] = settings.GetValueOrDefault("ViewPolicy") is { Length: > 0 } viewPolicy && navPolicyLibrary is null ? $" Policy=\"{viewPolicy}\"" : "",
             // The API and the export are the model's, as the store is, whatever --name and --route the pages have.
             ["ApiRoute"] = Kebab(Plural(info.Name)),
             // Auto where the app has circuits too, so the page works before the browser has the app.

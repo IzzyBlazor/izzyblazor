@@ -119,7 +119,13 @@ public sealed class AuthTests : IDisposable
         var page = Izzy(null, "add", "page", "--name", "Reports", "--mode", "auto", "--access", "admin", "--nav");
         Assert.True(page.Exit == 0, page.Error);
         Assert.Contains("@attribute [Authorize(Policy = Policies.Admin)]", Read("Shop.Client/Pages/Reports.razor"));
-        Assert.Contains("<NavItem Href=\"reports\" Icon=\"Lucide.File\" Policy=\"@Policies.Admin\">Reports</NavItem>", Read("Shop/Components/Layout/MainLayout.razor"));
+        // alpha.32's NavItem has no Policy: the link goes in without it, and izzy says so.
+        if (Read("Shop/Shop.csproj").Contains("Include=\"IzzyBlazor\" Version=\"0.1.0-alpha.32\"", StringComparison.Ordinal))
+        {
+            Assert.Contains("<NavItem Href=\"reports\" Icon=\"Lucide.File\">Reports</NavItem>", Read("Shop/Components/Layout/MainLayout.razor"));
+            Assert.Contains("has no NavItem Policy", page.Error);
+        }
+        else Assert.Contains("<NavItem Href=\"reports\" Icon=\"Lucide.File\" Policy=\"@Policies.Admin\">Reports</NavItem>", Read("Shop/Components/Layout/MainLayout.razor"));
         var unknown = Izzy(null, "add", "page", "--name", "Sales", "--access", "Sales");
         Assert.Equal(1, unknown.Exit);
         Assert.Contains("one of its policies: Admin", unknown.Error);

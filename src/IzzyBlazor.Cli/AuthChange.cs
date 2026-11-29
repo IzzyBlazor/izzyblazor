@@ -316,11 +316,14 @@ static partial class Auth
                 "// App roles from the app registration, for [Authorize(Roles = \"...\")] and policies.",
                 "builder.Services.Configure<OpenIdConnectOptions>(OpenIdConnectDefaults.AuthenticationScheme,",
                 "    options => options.TokenValidationParameters.RoleClaimType = \"roles\");",
+                "// Someone signed in without a page's policy sees Access denied (Components/Pages/AccessDenied.razor).",
+                "builder.Services.Configure<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme,",
+                "    options => options.AccessDeniedPath = \"/access-denied\");",
                 "builder.Services.AddCascadingAuthenticationState();",
                 "builder.Services.AddAuthorization();",
             ], state.ProgramCs);
             program = Code.BeforeRun(program, ["// /authentication/login and /authentication/logout, Microsoft.Identity.Web's.", "app.MapGroup(\"/authentication\").MapLoginAndLogout();"], state.ProgramCs);
-            program = Code.Usings(program, ["Microsoft.AspNetCore.Authentication.OpenIdConnect", "Microsoft.Identity.Web"]);
+            program = Code.Usings(program, ["Microsoft.AspNetCore.Authentication.Cookies", "Microsoft.AspNetCore.Authentication.OpenIdConnect", "Microsoft.Identity.Web"]);
         }
         else if (p.Kind == "oidc" && adding)
         {
@@ -345,7 +348,8 @@ static partial class Auth
                 "        oidcOptions.TokenValidationParameters.NameClaimType = \"name\";",
                 "        oidcOptions.TokenValidationParameters.RoleClaimType = \"roles\";",
                 "    })",
-                "    .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme);",
+                "    // Someone signed in without a page's policy sees Access denied (Components/Pages/AccessDenied.razor).",
+                "    .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options => options.AccessDeniedPath = \"/access-denied\");",
                 "// offline_access and SaveTokens, and a new access token when the old one expires (Authentication/CookieOidcRefresher.cs).",
                 "builder.Services.ConfigureCookieOidc(CookieAuthenticationDefaults.AuthenticationScheme, OpenIdConnectDefaults.AuthenticationScheme);",
                 "builder.Services.AddCascadingAuthenticationState();",
@@ -374,6 +378,15 @@ static partial class Auth
             program = Code.AfterBuild(program, "app.UseForwardedHeaders();");
             program = Code.Usings(program, ["Microsoft.AspNetCore.HttpOverrides"]);
         }
+        // Authentication after the forwarded headers: without the calls, ASP.NET Core runs it before the app's own
+        // middleware, so sign-in sees the proxy's http.
+        if (!program.Contains("UseAuthentication(", StringComparison.Ordinal))
+            program = Code.AfterForwardedHeaders(program,
+            [
+                "// Authentication runs after the forwarded headers, so sign-in sees the browser's https scheme.",
+                "app.UseAuthentication();",
+                .. program.Contains("UseAuthorization(", StringComparison.Ordinal) ? Array.Empty<string>() : ["app.UseAuthorization();"],
+            ]) ?? program;
         if (program != before0) Write(state.ProgramCs, program);
 
         // The project files: the provider's package at the app's ASP.NET Core version.
@@ -444,9 +457,13 @@ static partial class Auth
         foreach (var field in Fields.Where(f => f.Provider == p.Id && f.Key is not null && !f.Secret))
         {
             var current = Settings.Get(json, field.Key!);
-            var value = Given(field.Name) ?? (current is not null ? null : field.Default ?? (field.Name == "Scope" ? null : ""));
+            var value = Given(field.Name) ?? (current is not null ? null : field.Default ?? field.Placeholder ?? (field.Name == "Scope" ? null : ""));
             if (value is not null && value != current) json = SetValue(json, field.Key!, value.Trim());
         }
+        // A placeholder where an ID isn't given, so the app runs and only signing in fails, as dotnet new's templates do.
+        var placeholders = Fields.Where(f => f.Provider == p.Id && f.Placeholder is not null && Settings.Get(json, f.Key!) == f.Placeholder).ToList();
+        if (placeholders.Count > 0)
+            notes.Add($"{string.Join(" and ", placeholders.Select(f => f.Key))} {(placeholders.Count == 1 ? "is a placeholder" : "are placeholders")} in appsettings.json, so the app runs but signing in fails until you set {(placeholders.Count == 1 ? "it" : "them")}: izzy add auth {p.Id} {string.Join(" ", placeholders.Select(f => $"--{f.Option} <value>"))}.");
         if (p.Kind == "entra")
         {
             // Code flow with the client secret; without one, the ID token from the authorization endpoint.
@@ -594,6 +611,16 @@ static partial class Auth
             return code.Insert(run.Index, Lines(lines, run.Groups["indent"].Value, nl) + nl);
         }
 
+        /// <summary>Lines straight after app.UseForwardedHeaders();, null when the app doesn't call it.</summary>
+        public static string? AfterForwardedHeaders(string code, IEnumerable<string> lines)
+        {
+            var forwarded = Regex.Match(code, @"^(?<indent>[ \t]*)app\.UseForwardedHeaders\(\)\s*;[^\r\n]*(?<nl>\r?\n)?", RegexOptions.Multiline);
+            if (!forwarded.Success) return null;
+            var nl = Newline(code);
+            var at = forwarded.Index + forwarded.Length;
+            return code.Insert(at, (forwarded.Groups["nl"].Success ? "" : nl) + Lines(lines, forwarded.Groups["indent"].Value, nl));
+        }
+
         /// <summary>A line run only in development: in the app's if (app.Environment.IsDevelopment()) block, or one of its own.</summary>
         public static string DevOnly(string code, string line)
         {
@@ -605,7 +632,7 @@ static partial class Auth
             var i = build.Groups["indent"].Value;
             var at = build.Index + build.Length;
             // After UseForwardedHeaders, when it's straight after Build.
-            var forwarded = Regex.Match(code[at..], @"^[ \t]*app\.UseForwardedHeaders\(\)\s*;[^\r\n]*\r?\n");
+            var forwarded = Regex.Match(code[at..], @"^[ \t]*app\.UseForwardedHeaders\(\)\s*;[^\r\n]*\r?\n([ \t]*(//|app\.UseAuthentication\(\)\s*;|app\.UseAuthorization\(\)\s*;)[^\r\n]*\r?\n)*");
             if (forwarded.Success) at += forwarded.Length;
             return code.Insert(at, $"{nl}{i}if (app.Environment.IsDevelopment()){nl}{i}{{{nl}{i}    {line}{nl}{i}}}{nl}");
         }

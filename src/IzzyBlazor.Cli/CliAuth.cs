@@ -30,7 +30,7 @@ sealed partial class Cli
         var blocked = changes.Conflicts.Count > 0 && !flags.Overwrite;
         var secretChanges = secret is not null;
         var write = !flags.DryRun && !blocked;
-        if (flags.Diff && !flags.Json) _data.Write(ChangesetWriter.Diff(changes, project));
+        if (flags.Diff && !flags.Json) _data.Write(MaskedDiff(changes, project));
         if (flags.Json)
         {
             var json = ChangesetJson(changes, write);
@@ -326,7 +326,7 @@ sealed partial class Cli
         foreach (var id in state.Active.Where(a => a != "individual"))
         {
             var p = Auth.Find(id);
-            var values = Auth.Fields.Where(f => f.Provider == id && f.Key is not null && !f.Secret).Select(f => $"{f.Name} {state.Values.GetValueOrDefault(f.Key!) ?? "(not set)"}");
+            var values = Auth.Fields.Where(f => f.Provider == id && f.Key is not null && !f.Secret).Select(f => $"{f.Name} {(state.Values.GetValueOrDefault(f.Key!) is { Length: > 0 } v ? f.IsSet(v) ? v : v + " (a placeholder)" : "(not set)")}");
             var secret = Auth.Fields.FirstOrDefault(f => f.Provider == id && f.Secret);
             output.WriteLine(Row(p.Id == "microsoft" ? "Microsoft" : p.Title.Split(' ')[0], string.Join(", ", values) + (secret is null ? "" : state.SecretsSet.Contains(secret.Key!) ? ", secret in user secrets" : ", no secret in user secrets")));
             foreach (var uri in Auth.RedirectUris(state, p).Take(1)) output.WriteLine(Row("", $"redirect URI {uri}"));

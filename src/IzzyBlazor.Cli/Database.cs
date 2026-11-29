@@ -344,16 +344,20 @@ static partial class Database
         _ => null,
     };
 
-    /// <summary>Whether the string holds a secret: a password, or an app registration's client secret.</summary>
-    public static bool HasSecret(DbConnectionStringBuilder b) => !string.IsNullOrEmpty(Password(b));
+    // PostgreSQL's password for the client certificate's key (SSL Password), a secret as the password is.
+    static string? SslPassword(DbConnectionStringBuilder b) => b is NpgsqlConnectionStringBuilder n ? n.SslPassword : null;
+
+    /// <summary>Whether the string holds a secret: a password, an app registration's client secret, or PostgreSQL's SSL Password.</summary>
+    public static bool HasSecret(DbConnectionStringBuilder b) => !string.IsNullOrEmpty(Password(b)) || !string.IsNullOrEmpty(SslPassword(b));
 
     static DbConnectionStringBuilder Copy(string provider, DbConnectionStringBuilder b) => Parse(provider, b.ConnectionString);
 
-    /// <summary>The string without its password, for appsettings.json.</summary>
+    /// <summary>The string without its password (and SSL Password), for appsettings.json.</summary>
     public static string WithoutSecret(string provider, DbConnectionStringBuilder b)
     {
         var copy = Copy(provider, b);
         copy.Remove("Password");
+        if (copy is NpgsqlConnectionStringBuilder) copy.Remove("SSL Password");
         return copy.ConnectionString;
     }
 
@@ -363,7 +367,8 @@ static partial class Database
         if (TryParse(provider, text) is not { } b) return "(a string izzy can't read)";
         if (!HasSecret(b)) return b.ConnectionString;
         var copy = Copy(provider, b);
-        copy["Password"] = "********";
+        if (!string.IsNullOrEmpty(Password(b))) copy["Password"] = "********";
+        if (copy is NpgsqlConnectionStringBuilder n && !string.IsNullOrEmpty(n.SslPassword)) n.SslPassword = "********";
         return copy.ConnectionString;
     }
 
@@ -394,7 +399,7 @@ static partial class Database
                 o["SslMode"] = Kebab(n.SslMode.ToString());
                 break;
         }
-        o["HasPassword"] = HasSecret(b);
+        o["HasPassword"] = !string.IsNullOrEmpty(Password(b));
         foreach (var (key, value) in o.ToList())
             if (value is JsonValue v && v.TryGetValue<string>(out var text) && text.Length == 0) o[key] = null;
         return o;
