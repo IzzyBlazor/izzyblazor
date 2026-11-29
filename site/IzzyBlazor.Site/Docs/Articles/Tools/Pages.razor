@@ -44,14 +44,17 @@
         <Heading Level="2">Add a component</Heading>
         <Code Block Language="bash">izzy add razor --name OrderSummary --folder Components/Shared</Code>
         <TextBlock>
-            izzy writes <Code>Components/Shared/OrderSummary.razor</Code>, an empty component to fill in. When the
+            izzy writes <Code>Components/Shared/OrderSummary.razor</Code>, a component to fill in: a root element that
+            shows its name, so it's there as soon as you put it on a page. When the
             folder is new, it adds the folder's <Code>@@using</Code> line to <Code>_Imports.razor</Code>, so every
             page can write <Code>&lt;OrderSummary /&gt;</Code>. Without <Code>--folder</Code>, the file goes in
             <Code>Components</Code>.
         </TextBlock>
         <TextBlock>
-            Name its parameters, and izzy writes a <Code>[Parameter]</Code> property for each. Give
-            <Code>--parameter</Code> once per parameter, as its name and type:
+            Name its parameters, and izzy writes a <Code>[Parameter]</Code> property for each and shows each once in the
+            markup, as a start to rewrite: a value in a paragraph, a template in place, a list item by item. The first line
+            is how to use it, with a sample value for each. Give <Code>--parameter</Code> once per parameter, as its name
+            and type:
         </TextBlock>
         <Code Block Language="bash">izzy add razor --name OrderList --parameter Title:string --parameter "Items:List&lt;TItem&gt;" --typeparam TItem --child-content</Code>
         <Code Block Language="razor" Title="Components/OrderList.razor">@ComponentFile</Code>
@@ -87,9 +90,13 @@
 
     private const string ComponentFile = """
         @typeparam TItem
-        @* Order list: use it on a page as <OrderList>…</OrderList>. *@
+        @* Order list: use it on a page as <OrderList Title="…" Items="…">…</OrderList>. *@
 
-        @ChildContent
+        <div class="order-list">
+            <p>@Title</p>
+            @foreach (var item in Items ?? []) { <p>@item</p> }
+            @ChildContent
+        </div>
 
         @code {
             [Parameter] public string? Title { get; set; }
@@ -104,9 +111,10 @@
         new("--folder <folder>", "The folder the file goes in, from the project's folder. Without it, Components."),
         new("--parameter <Name:type>", "A [Parameter] property, such as Title:string or Count:int. A name alone is a string. Give it once for each."),
         new("--child-content", "Takes content between its tags as ChildContent, and shows it."),
-        new("--typeparam <T>", "A generic type parameter, such as TItem. Separate two with a comma."),
+        new("--typeparam <T>", "A generic type parameter, such as TItem. Separate two with a comma. One no parameter uses gets a warning: every use has to name it."),
+        new("--item-template", "Draws each item of a list of the type parameter's (Items:List<TItem>) with a template the page gives, as an ItemTemplate RenderFragment<TItem>."),
         new("--code-behind", "Writes the C# in a .razor.cs partial class beside the component, instead of an @code block."),
-        new("--css", "Adds a .razor.css file whose styles apply to this component only, and a root element for them to style."),
+        new("--css", "Adds a .razor.css file whose styles apply to the component's root element and the rest of its own markup."),
         new("--project <path>", "The app's project, when it isn't the folder you run izzy in."),
     ];
 
@@ -117,7 +125,7 @@
         new("--folder <folder>", "The folder the file goes in, from the project's folder. Without it, Components/Pages."),
         new("--mode Static", "Where the page's C# runs: Static, Server, WebAssembly or Auto."),
         new("--layout <Layout>", "The layout component, such as EmptyLayout, when the page doesn't use the app's default."),
-        new("--nav", "Adds a link to the page in the app's nav."),
+        new("--nav", "Adds a link to the page in the app's nav. In an app with no nav, it adds none and says so."),
         new("--project <path>", "The app's project, when it isn't the folder you run izzy in."),
     ];
 }

@@ -1,5 +1,11 @@
 using IzzyBlazor.Cli;
 
+// UTF-8 whatever the console's code page, both ways, before Console.Out and Console.In are first used. In a
+// Windows terminal on code page 437, --json came out in it (a curly quote became a bare " inside a JSON string),
+// and --stdin read a page's · as two characters, so every offset after it was one off.
+try { Console.OutputEncoding = new System.Text.UTF8Encoding(false); } catch (IOException) { } catch (PlatformNotSupportedException) { }
+try { Console.InputEncoding = new System.Text.UTF8Encoding(false); } catch (IOException) { } catch (PlatformNotSupportedException) { }
+
 // IZZY_PRO_CATALOG points at the private catalog (the account items' files, the Pro items) while working on
 // it. Otherwise the account's copy is used, once izzy login has brought it. A folder that isn't that catalog
 // is not taken: the variable alone would otherwise stand for Pro access (izzy upgrade, a whole-site audit) on any machine.

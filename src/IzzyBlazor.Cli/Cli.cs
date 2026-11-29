@@ -43,9 +43,18 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
                 else output.Write(Help.ReplaceLineEndings("\n") + "\n");
                 return 0;
             }
-            if (args.Switch("help"))
+            // izzy help add crud, izzy add crud --help: that command's usage and what it does.
+            if (args.Words[0] == "help" || args.Switch("help"))
             {
-                output.Write(Help.ReplaceLineEndings("\n") + "\n");
+                var topic = string.Join(' ', args.Words[0] == "help" ? args.Words.Skip(1) : args.Words);
+                if (topic.Length == 0)
+                {
+                    output.Write(Help.ReplaceLineEndings("\n") + "\n");
+                    return 0;
+                }
+                var help = Commands.HelpFor(topic) ?? Commands.HelpFor(args.Words[args.Words[0] == "help" ? 1 : 0])
+                    ?? throw new UsageException($"No command is named \"{topic}\". izzy --help lists them.");
+                output.Write(help.ReplaceLineEndings("\n") + "\n");
                 return 0;
             }
             // Only a command that generates may call the account service (to renew the sign-in, or for the
@@ -78,7 +87,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
                 "account" => Account(args, "izzy account [--json]", "json").Status(output, args.Switch("json")),
                 "feedback" => Feedback(args),
                 "capabilities" => Capabilities(args),
-                var other => throw new UsageException($"Unknown command \"{other}\". Commands: list, describe, add, rename, remove, inspect, check, set, wrap, unwrap, extract, new, init, update, upgrade, audit, agent, mcp, doctor, theme, capabilities, login, logout, account, feedback."),
+                var other => throw new UsageException($"Unknown command \"{other}\". Commands: list, describe, add, rename, remove, inspect, check, set, wrap, unwrap, extract, new, init, update, upgrade, audit, agent, mcp, doctor, theme, capabilities, login, logout, account, feedback, help. izzy --help says what each does."),
             };
         }
         catch (PreviewChangedException e)
@@ -552,8 +561,10 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
 
     int List(Args args)
     {
+        // izzy list tokens: the app's own colors.
+        if (args.Words.Count == 2 && args.Words[1].Equals("tokens", StringComparison.OrdinalIgnoreCase)) return ListTokens(args);
         // izzy list block: the kind is a word, as it is in izzy add block hero.
-        const string usage = "izzy list [starter|kit|block|component] [--json]";
+        const string usage = "izzy list [starter|kit|block|component|tokens] [--json]";
         if (args.Words.Count > 2) throw new UsageException($"Usage: {usage}");
         if (args.Take("kind") is { } option) throw new UsageException($"The kind is a word: izzy list {option.ToLowerInvariant()}.");
         var kind = args.Words.Count == 2 ? args.Words[1] : null;
@@ -621,18 +632,63 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         return 0;
     }
 
+    // izzy list tokens: the app's own colors (izzy add token), with their values and where they're used.
+    int ListTokens(Args args)
+    {
+        var json = args.Switch("json");
+        _projectFolder = args.Take("project");
+        NoSettings(args);
+        var project = AppProject();
+        var (tokens, warnings) = AppTokens.List(project);
+        if (json)
+        {
+            Print(new JsonObject
+            {
+                ["version"] = Library.Version,
+                ["tokens"] = new JsonArray(tokens.Select(t => (JsonNode)t).ToArray()),
+                ["warnings"] = new JsonArray(warnings.Select(w => (JsonNode)w).ToArray()),
+            });
+            return 0;
+        }
+        if (tokens.Count == 0) output.WriteLine($"The app has no colors of its own yet ({AppTokens.Stylesheet(project)}). izzy add token <name> --light <color> adds one.");
+        else
+        {
+            var rows = tokens.Select(t => ((string)t["name"]!, (string?)t["light"] ?? "", (string?)t["dark"] ?? "",
+                t["on"] is { } on ? (string?)on["light"] == (string?)on["dark"] ? (string?)on["light"] ?? "" : $"{(string?)on["light"]} | {(string?)on["dark"]}" : "",
+                string.Join(", ", t["members"]!.AsArray().Select(m => (string)m!["write"]!)), (int)t["uses"]!)).ToList();
+            var w = new[] { "Name".Length, "Light".Length, "Dark".Length, "Text on it".Length };
+            foreach (var r in rows) { w[0] = Math.Max(w[0], r.Item1.Length); w[1] = Math.Max(w[1], r.Item2.Length); w[2] = Math.Max(w[2], r.Item3.Length); w[3] = Math.Max(w[3], r.Item4.Length); }
+            output.WriteLine($"{"Name".PadRight(w[0])}  {"Light".PadRight(w[1])}  {"Dark".PadRight(w[2])}  {"Text on it".PadRight(w[3])}  Members, uses");
+            foreach (var r in rows)
+                output.WriteLine($"{r.Item1.PadRight(w[0])}  {r.Item2.PadRight(w[1])}  {r.Item3.PadRight(w[2])}  {r.Item4.PadRight(w[3])}  {(r.Item5.Length > 0 ? r.Item5 : "none")}, {(r.Item6 == 1 ? "1 use" : $"{r.Item6} uses")}");
+        }
+        foreach (var warning in warnings) error.WriteLine($"warning: {warning}");
+        return 0;
+    }
+
     int Describe(Args args)
     {
         if (args.Words.Count > 1 && args.Words[1].Equals("component", StringComparison.OrdinalIgnoreCase)) return DescribeComponent(args);
         if (args.Words.Count > 1 && args.Words[1].Equals("tokens", StringComparison.OrdinalIgnoreCase)) return DescribeTokens(args);
+        if (args.Words.Count > 1 && args.Words[1].Equals("token", StringComparison.OrdinalIgnoreCase)) return DescribeToken(args);
         var item = Item(args, "izzy describe", "izzy describe starter|kit|block <id> [--json], or izzy describe crud [--model <Model>]|page|razor|init");
         var json = args.Switch("json");
         var m = item.Manifest;
         // izzy describe crud --model Activity: the settings' defaults for that model in this app, as add crud works them out.
         var model = m.Id == "crud" ? args.Take("model") : null;
-        var projectPath = model is not null ? args.Take("project") : null;
+        // describe page --project: Nav's default is whether the app has a menu for the link to go in.
+        var projectPath = model is not null || m.Id is "page" or "razor" ? args.Take("project") : null;
         NoSettings(args);
         var defaults = model is not null ? Crud.Defaults(ProjectInfo.FromProject(FindProject(projectPath)), model) : null;
+        string? navNote = null;
+        if (m.Id == "page" && projectPath is not null)
+        {
+            var (navFile, nav) = Pages.Nav(ProjectInfo.FromProject(FindProject(projectPath)));
+            defaults = new Dictionary<string, object> { ["Nav"] = nav is not null };
+            navNote = nav is not null
+                ? $"Adds a link to the page in {navFile}."
+                : $"This app has no navigation menu for the link to go in ({navFile} has none izzy adds to): with it, nothing is added and a note says so.";
+        }
         if (json)
         {
             // The schema as written, with each setting's option and a title, for forms and MCP tool inputs.
@@ -644,6 +700,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
                 // A label for a form: the manifest's own, else the name in words.
                 if (property["title"] is null) property["title"] = Titles.For(p.Name);
                 if (defaults?.GetValueOrDefault(p.Name) is { } value) property["default"] = value is bool b ? JsonValue.Create(b) : JsonValue.Create((string)value);
+                if (p.Name == "Nav" && navNote is not null) property["description"] = navNote;
             }
             // A new app's name (-n) and folder (-o) come first, so a form builds itself from these as from the rest.
             if (m.Kind.MakesProject())
@@ -751,6 +808,8 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
     int AddToken(Args args)
     {
         const string usage = "izzy add token <name> --light <color> [--dark <color>] [--on <color>[,<dark color>]] [--types accent,color]";
+        // A name with a space, unquoted, arrives as two words: the name's rule says what's wrong, not the usage.
+        if (args.Words.Count > 3) AppTokens.CheckName(string.Join(' ', args.Words.Skip(2)));
         Words(args, 3, usage);
         var name = args.Words[2];
         AppTokens.CheckName(name);
@@ -778,6 +837,10 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         if ((dark is null || on is null) && !AppTokens.IsHex(light))
             throw new UsageException("izzy works out the dark color and the text on it from a hex color (--light #7c3aed). For another CSS color, give --dark and --on too.");
         var derived = dark is null || on is null ? Palette(light) : default;
+        // The palette keeps a color that already shows on the dark surface (3:1), as it does the brand color:
+        // said, so the same color in both modes doesn't look like a step left out.
+        if (dark is null && derived.DarkFill == light)
+            warnings.Add($"Dark mode uses {light} too: it already shows on the dark surface, as the brand color would. Give --dark for another.");
         dark = dark is null ? derived.DarkFill : Hex(dark);
         var onLight = on is { Length: > 0 } ? Hex(on[0]) : derived.OnFill;
         var onDark = on is { Length: 2 } ? Hex(on[1]) : on is { Length: 1 } ? onLight : AppTokens.IsHex(dark) && dark != derived.DarkFill ? Palette(dark).OnFill : derived.DarkOnFill;
@@ -802,7 +865,30 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         AppTokens.CheckName(args.Words[2]);
         if (rename) AppTokens.CheckName(args.Words[3], "The new name");
         var project = AppProject();
-        var changes = rename ? AppTokens.Rename(project, args.Words[2], args.Words[3]) : AppTokens.Remove(project, args.Words[2]);
+        if (rename)
+        {
+            var library = Library.HasTokens ? Library : Components.Load(Path.Combine(AppContext.BaseDirectory, "components.json"));
+            var to = args.Words[3];
+            if (library.TokenNames.Contains($"--ib-color-{to}") || library.TokenNames.Contains($"--ib-color-on-{to}"))
+                throw new UsageException($"--ib-color-{to} is the library's. Pick another name.");
+        }
+        Changeset changes;
+        try
+        {
+            changes = rename ? AppTokens.Rename(project, args.Words[2], args.Words[3]) : AppTokens.Remove(project, args.Words[2]);
+        }
+        catch (TokenInUseException e)
+        {
+            // Its own exit code, and with --json the places on standard output, so a front end can offer them.
+            if (flags.Json)
+                Print(new JsonObject
+                {
+                    ["removed"] = false, ["reason"] = "in-use", ["message"] = e.Message,
+                    ["uses"] = new JsonArray(e.Uses.Select(u => (JsonNode)new JsonObject { ["path"] = u.Path, ["line"] = u.Line, ["column"] = u.Column, ["text"] = u.Text }).ToArray()),
+                });
+            error.WriteLine(e.Message);
+            return 7;
+        }
         return Edited(changes, project, flags, stdin: false);
     }
 
@@ -867,6 +953,57 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
             output.WriteLine();
         }
         output.WriteLine($"Any other --ib-* variable ({tokens.Count(t => !(bool)t["public"]!)} in IzzyBlazor {library.Version}) is internal and may change. izzy theme vars lists IzzyTheme's settings.");
+        return 0;
+    }
+
+    // izzy describe token: add token's settings, as describe gives a catalog item's, so a form follows izzy.
+    int DescribeToken(Args args)
+    {
+        Words(args, 2, "izzy describe token [--json]");
+        var json = args.Switch("json");
+        NoSettings(args);
+        JsonObject Setting(string option, string title, string description, string? format = null, string? priority = null)
+        {
+            var o = new JsonObject { ["type"] = "string", ["default"] = "", ["x-option"] = option, ["title"] = title, ["description"] = description };
+            if (format is not null) o["x-format"] = format;
+            if (priority is not null) o["x-priority"] = priority;
+            return o;
+        }
+        var name = Setting("", "Name", "Lowercase letters, digits and dashes, starting with a letter, such as promo or sale-green: --ib-color-<name> and a member named for it. Not one of the library's colors.", priority: "important");
+        name["pattern"] = "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$";
+        name["x-positional"] = true;
+        var schema = new JsonObject
+        {
+            ["type"] = "object",
+            ["required"] = new JsonArray("Name", "Light"),
+            ["properties"] = new JsonObject
+            {
+                ["Name"] = name,
+                ["Light"] = Setting("light", "Color", "The color in light mode, as a hex color such as #c2410c. From a hex color izzy works out what isn't given.", "color", "important"),
+                ["Dark"] = Setting("dark", "Dark mode color", "Empty: worked out from the color, lifted until it shows on the dark surface (a color that already shows stays the same)."),
+                ["On"] = Setting("on", "Text on it", "Empty: worked out for 4.5:1 contrast. One color for both modes, or the light and the dark one: #ffffff,#1c0a00."),
+                ["Types"] = new JsonObject
+                {
+                    ["type"] = "array", ["items"] = new JsonObject { ["type"] = "string", ["enum"] = new JsonArray("accent", "color") },
+                    ["default"] = new JsonArray("accent", "color"), ["x-option"] = "types", ["title"] = "Use as",
+                    ["description"] = "accent makes it an Accent member (a button's or badge's color), color a Color member (a text or background color).",
+                },
+            },
+        };
+        if (json)
+        {
+            Print(new JsonObject
+            {
+                ["id"] = "token", ["name"] = "Color", ["kind"] = "token", ["tier"] = "free",
+                ["summary"] = "The app's own color: a CSS variable for light and dark mode, the text on it, and Accent and Color members.",
+                ["parameters"] = schema,
+            });
+            return 0;
+        }
+        output.WriteLine("Color (token)");
+        output.WriteLine("The app's own color: a CSS variable for light and dark mode, the text on it, and Accent and Color members.");
+        output.WriteLine();
+        output.WriteLine("izzy add token <name> --light <color> [--dark <color>] [--on <color>[,<dark color>]] [--types accent,color]");
         return 0;
     }
 
@@ -2402,7 +2539,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         // The app's own izzy, from its tool manifest: with a new app's packages, or when init put it there.
         if ((changes.Restore || existing) && changes.Creates.Select(c => c.Path).Concat(changes.Inserts.Select(i => i.Path)).Any(ToolManifest.Is))
             Dotnet(directory, quiet, "tool", "restore");
-        Record(directory, item.Manifest, changes.Settings);
+        Record(directory, item.Manifest, changes);
         // A new app says where to go next: its README has how to run it, what was made and, where it has
         // accounts, how to log in.
         if (!quiet && !existing && changes.Creates.Any(c => c.Path == "README.md"))
@@ -2422,9 +2559,12 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         foreach (var p in changes.Packages) output.WriteLine($"{package} {p.Id} {p.Version}");
     }
 
-    // .izzy/items.json: each item made here, with its version and settings, for izzy upgrade to start from.
-    static void Record(string directory, ItemManifest item, IReadOnlyDictionary<string, string> settings)
+    // .izzy/items.json: each item made here, with its version and settings, for izzy upgrade to start from; a key
+    // to name it by, and the files it created (its main one first) and changed. A new app's entry has no files:
+    // they'd be the whole app.
+    static void Record(string directory, ItemManifest item, Changeset changes)
     {
+        var settings = changes.Settings;
         var id = item.Id;
         var path = Path.Combine(directory, ".izzy", "items.json");
         JsonObject root;
@@ -2438,16 +2578,34 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
             throw new UsageException(".izzy/items.json isn't valid JSON, so this item wasn't recorded in it. The files above were written.");
         }
         if (root["items"] is not JsonArray items) root["items"] = items = [];
-        // A model's crud is recorded once, as its last run made it: a second run replaces the first's entry.
+        string? key = null;
+        // A model's crud is recorded once, as its last run made it: a second run replaces the first's entry, and keeps its key.
         if (id == "crud" && settings.TryGetValue("Model", out var model))
             foreach (var earlier in items.Where(i => (string?)i?["id"] == "crud" && (string?)i?["settings"]?["Model"] == model).ToList())
+            {
+                key ??= (string?)earlier?["key"];
                 items.Remove(earlier);
-        items.Add(new JsonObject
+            }
+        var taken = items.Select(i => (string?)i?["key"]).OfType<string>().ToHashSet();
+        while (key is null || (taken.Contains(key) && id != "crud"))
+            key = Convert.ToHexStringLower(System.Security.Cryptography.RandomNumberGenerator.GetBytes(4));
+        var entry = new JsonObject
         {
+            ["key"] = key,
             ["id"] = id,
             ["version"] = Generator.IzzyBlazorVersion,
             ["settings"] = SettingsJson(settings, settings.Keys, item),
-        });
+        };
+        if (!item.Kind.MakesProject())
+        {
+            // Its main file first: a component or page's .razor, else the first file it made.
+            var created = changes.Creates.Select(c => c.Path).Where(p => !p.StartsWith(".izzy/", StringComparison.Ordinal)).ToList();
+            var main = created.FirstOrDefault(p => p.EndsWith(".razor", StringComparison.Ordinal));
+            if (main is not null) created = [main, .. created.Where(p => p != main)];
+            entry["files"] = new JsonArray(created.Select(p => (JsonNode)p).ToArray());
+            entry["changed"] = new JsonArray(changes.Inserts.Select(i => i.Path).Distinct().Where(p => !created.Contains(p)).Select(p => (JsonNode)p).ToArray());
+        }
+        items.Add(entry);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, root.ToJsonString(Json) + "\n");
     }

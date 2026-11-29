@@ -86,11 +86,10 @@ static class Pages
         }
         if ("true".Equals(Given("Nav"), StringComparison.OrdinalIgnoreCase))
         {
-            var navFile = project.LayoutInBrowser ? project.Client + "Layout/MainLayout.razor" : project.Host + "Components/Layout/MainLayout.razor";
-            var nav = project.ReadFile(navFile);
+            var (navFile, nav) = Nav(project);
             tokens["LayoutFile"] = "~/" + navFile;
             if (route.Contains('{')) notes.Add($"/{route} has a parameter, so no nav link was added: a link needs a whole address.");
-            else if (nav is null || !Regex.IsMatch(nav, @"<NavItem Href="""" Match=""NavLinkMatch\.All"""))
+            else if (nav is null)
                 notes.Add($"No nav was found in {navFile}, so no link was added: add one to /{route} where your app's nav is.");
             else if (!Regex.IsMatch(nav, $@"<NavItem\b[^>]*\bHref=""/?{Regex.Escape(route)}""", RegexOptions.IgnoreCase))
             {
@@ -99,6 +98,17 @@ static class Pages
             }
         }
         return project with { Facts = facts, Tokens = tokens };
+    }
+
+    /// <summary>
+    /// The layout a new page's link goes in, and its text when it has the menu izzy adds links to (a NavItem
+    /// for the home page, as the starters' menus have); null text when it hasn't.
+    /// </summary>
+    public static (string File, string? Text) Nav(ProjectInfo project)
+    {
+        var file = project.LayoutInBrowser ? project.Client + "Layout/MainLayout.razor" : project.Host + "Components/Layout/MainLayout.razor";
+        var text = project.ReadFile(file);
+        return (file, text is not null && Regex.IsMatch(text, @"<NavItem Href="""" Match=""NavLinkMatch\.All""") ? text : null);
     }
 
     // A component's type parameters (--typeparam TItem), its [Parameter] properties (--parameter Title:string, once
@@ -130,19 +140,87 @@ static class Pages
             members.Add((member, Nullable(type)));
         }
         var childContent = On("ChildContent");
+        // --item-template: a list of a type parameter's items, each drawn by the page's template (RenderFragment<TItem>).
+        string? templated = null;
+        if (On("ItemTemplate"))
+        {
+            var list = members.FirstOrDefault(m => typeParams.Any(t => ItemOf(m.Type) == t));
+            if (list.Name is null)
+                throw new UsageException("--item-template draws each item of a list of a type parameter's: add --typeparam TItem and --parameter \"Items:List<TItem>\".");
+            templated = list.Name;
+            if (members.Any(m => m.Name == "ItemTemplate")) throw new UsageException("--parameter names ItemTemplate, which --item-template adds.");
+            members.Add(("ItemTemplate", $"RenderFragment<{ItemOf(list.Type)}>?"));
+        }
         if (childContent) members.Add(("ChildContent", "RenderFragment?"));
 
         facts["Members"] = members.Select(m => (IReadOnlyDictionary<string, object>)Record(("Name", m.Name), ("Type", m.Type))).ToList();
         facts["TypeParams"] = typeParams.Select(t => (IReadOnlyDictionary<string, object>)Record(("Name", t))).ToList();
         tokens["TypeList"] = typeParams.Count > 0 ? $"<{string.Join(", ", typeParams)}>" : "";
         // A type parameter no parameter uses can't be inferred, so the page names it.
-        var named = string.Concat(typeParams.Where(t => !members.Any(m => Regex.IsMatch(m.Type, $@"\b{t}\b"))).Select(t => $" {t}=\"string\""));
-        tokens["Usage"] = childContent ? $"<{name}{named}>…</{name}>" : $"<{name}{named} />";
+        var unused = typeParams.Where(t => !members.Any(m => Regex.IsMatch(m.Type, $@"\b{t}\b"))).ToList();
+        foreach (var t in unused)
+            notes.Add($"{t} isn't used by any parameter, so every use has to name it: {t}=\"string\".");
+        tokens["Usage"] = Usage(name, unused, members, templated);
+        tokens["Body"] = Body(tokens.GetValueOrDefault("Title") ?? name, members, templated);
         tokens["CssClass"] = Kebab(name);
 
         // Scoped CSS reaches the page through the app's bundle, {assembly}.styles.css, which App.razor links.
         if (On("Css") && project.ReadFile(project.Host + "Components/App.razor") is { } app && !app.Contains(".styles.css", StringComparison.Ordinal))
             notes.Add($"{project.Host}Components/App.razor doesn't link {project.Name}.styles.css, so {name}.razor.css won't reach the page. Add <link rel=\"stylesheet\" href=\"@Assets[\"{project.Name}.styles.css\"]\" /> to its head.");
+    }
+
+    // The usage line a new component's file starts with: each parameter with a sample value to replace, a
+    // template between the tags, and a type parameter only when no parameter lets Blazor infer it.
+    static string Usage(string name, List<string> unused, List<(string Name, string Type)> members, string? templated)
+    {
+        static string Sample(string type) => type.TrimEnd('?') switch
+        {
+            "int" or "long" or "short" or "decimal" or "double" or "float" => "0",
+            "bool" => "true",
+            _ => "…",
+        };
+        var attributes = string.Concat(unused.Select(t => $" {t}=\"string\""))
+            + string.Concat(members.Where(m => !IsFragment(m.Type)).Select(m => $" {m.Name}=\"{Sample(m.Type)}\""));
+        var fragments = members.Where(m => IsFragment(m.Type)).ToList();
+        if (fragments.Count == 0) return $"<{name}{attributes} />";
+        // ChildContent alone is the content between the tags; beside other templates it's named too.
+        if (fragments.Count == 1 && fragments[0].Name == "ChildContent") return $"<{name}{attributes}>…</{name}>";
+        return $"<{name}{attributes}>{string.Concat(fragments.Select(f => $"<{f.Name}>{(f.Name == "ItemTemplate" && templated is not null ? "@context" : "…")}</{f.Name}>"))}</{name}>";
+    }
+
+    // A new component's markup inside its root element: each parameter once, as a start to rewrite. A value in a
+    // paragraph, a template in place, a list item by item (by ItemTemplate with --item-template), ChildContent
+    // last; an EventCallback has nothing to show.
+    static string Body(string title, List<(string Name, string Type)> members, string? templated)
+    {
+        var lines = new List<string>();
+        foreach (var (member, type) in members.Where(m => m.Name is not ("ChildContent" or "ItemTemplate")))
+        {
+            var bare = type.TrimEnd('?');
+            if (bare.StartsWith("EventCallback", StringComparison.Ordinal)) continue;
+            if (bare == "RenderFragment") lines.Add($"    @{member}");
+            else if (bare.StartsWith("RenderFragment<", StringComparison.Ordinal)) continue;
+            else if (ItemOf(type) is not null)
+                lines.Add(member == templated
+                    ? $"    @foreach (var item in {member} ?? []) {{ @(ItemTemplate?.Invoke(item)) }}"
+                    : $"    @foreach (var item in {member} ?? []) {{ <p>@item</p> }}");
+            else lines.Add($"    <p>@{member}</p>");
+        }
+        if (members.Any(m => m.Name == "ChildContent")) lines.Add("    @ChildContent");
+        // Nothing to show: its name, so a use on a page shows it's there.
+        if (lines.Count == 0) lines.Add($"    <p>{System.Net.WebUtility.HtmlEncode(title)}</p>");
+        return string.Join("\n", lines);
+    }
+
+    static bool IsFragment(string type) => type.TrimEnd('?') is var bare && (bare == "RenderFragment" || bare.StartsWith("RenderFragment<", StringComparison.Ordinal));
+
+    // The item type of a list a page can loop over (List<T>, IEnumerable<T>, T[] and the like), else null; not a string.
+    static string? ItemOf(string type)
+    {
+        var bare = type.TrimEnd('?');
+        if (bare.EndsWith("[]", StringComparison.Ordinal)) return bare[..^2];
+        var m = Regex.Match(bare, @"^(?:System\.Collections\.Generic\.)?(List|IList|IEnumerable|ICollection|IReadOnlyList|IReadOnlyCollection|HashSet)<(.+)>$");
+        return m.Success ? m.Groups[2].Value.Trim() : null;
     }
 
     // A type as a parameter's: a name, dotted, with type arguments, an array's brackets or a ?.
@@ -163,7 +241,7 @@ static class Pages
 
     // A parameter that may be left out: a reference type (or a type parameter) takes a ?, a value type keeps its default.
     static string Nullable(string type) =>
-        type.EndsWith('?') || ValueTypes.Contains(type) ? type : type + "?";
+        type.EndsWith('?') || ValueTypes.Contains(type) || type == "EventCallback" || type.StartsWith("EventCallback<", StringComparison.Ordinal) ? type : type + "?";
 
     /// <summary>
     /// The namespace Razor gives a .razor file at a path in the app: the <c>@namespace</c> of the nearest

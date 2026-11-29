@@ -9,6 +9,12 @@ namespace IzzyBlazor.Cli;
 /// </summary>
 sealed record Command(string Name, string Usage, string Plan, string? Note, Dictionary<string, string[]>? ProChoices)
 {
+    /// <summary>Its group in the help: Find, Create, Change, Check, Update, Account, or For editors and agents.</summary>
+    public string Group { get; init; } = "";
+
+    /// <summary>What it does, in one line of the help.</summary>
+    public string Summary { get; init; } = "";
+
     /// <summary>The options its usage line names (--json, -n), without placeholders such as --&lt;setting&gt;.</summary>
     public List<string> Options => [.. Regex.Matches(Usage, @"(?<![\w-])--?[a-z][a-z-]*\b(?!>)").Select(m => m.Value).Where(o => o != "-" ).Distinct()];
 
@@ -24,9 +30,9 @@ static class Commands
 {
     /// <summary>
     /// The contract with front ends (the VS Code extension, agents): raised when a command's answer changes shape or
-    /// a front end must do something new. 1 is 0.1.0-alpha.30's; <see cref="Features"/> says what each raise added.
+    /// a front end must do something new. 1 is 0.1.0-alpha.30's, 2 alpha.31's (3: remove token's refusal is exit code 7); <see cref="Features"/> says what each raise added.
     /// </summary>
-    public const int Contract = 2;
+    public const int Contract = 3;
 
     /// <summary>What a front end can rely on, each with the contract that brought it.</summary>
     public static readonly (string Id, int Contract, string Summary)[] Features =
@@ -52,6 +58,15 @@ static class Commands
         ("audit.sign-in-required", 2, "A page that led to a sign-in page has signInRequired: true beside landed (one the signed-in account may not open, accessDenied: true), is not checked (its error says so) and has a line in the run's warnings, with signInCommand to run; the reports never say no findings for it."),
         ("audit.sign-in", 2, "audit --sign-in opens a browser window to sign in in, --sign-in sample signs in as an izzy kit's sample user, and later audits of the host reuse it (.izzy/sign-in.json) until --sign-out; results have signIn { as, at, kept } when signed in."),
         ("upgrade.plan", 2, "izzy upgrade --plan --json: the app's IzzyBlazor packages and izzy, what the release needs (framework, packages) and whether the app has it, needsYou (global.json, Dockerfiles, CI, a trial restore), unchecked, and the uses of what it renamed."),
+        ("list.tokens", 3, "izzy list tokens --json: the app's own colors, each with its variable, light and dark values, the text on it, types, where theme.css and its members declare it, and how many places use it; warnings for a half-made one."),
+        ("describe.token", 3, "izzy describe token --json: add token's settings as JSON Schema (Name with its pattern, Light and Dark as x-format color, On, Types)."),
+        ("token.in-use", 3, "remove token refused because the app uses the color exits 7, and with --json prints { removed: false, reason: \"in-use\", message, uses: [{ path, line, column, text }] }. rename and remove find var(--ib-color-…) in .razor and .cs files too; rename refuses a library color's name."),
+        ("items.files", 3, ".izzy/items.json entries made from now have key (a short id, kept when crud remakes its entry), and for an item that isn't a whole app files (the files it created, its main one first) and changed (the files it edited)."),
+        ("describe.page-nav", 3, "describe page --project <path> --json sets Nav's default to whether the app has a menu a link can go in, and its description names the file (or says there's none)."),
+        ("add.razor-starter", 3, "add razor writes a root element and each parameter once inside it, names the parameters in its usage line, warns of a type parameter no parameter uses, and takes --item-template (RenderFragment<TItem> ItemTemplate for a list of TItem). Parameters' items are x-format parameter with x-suggestions."),
+        ("help.topics", 3, "izzy help <command> and izzy <command> --help print that command's usage and what it does; izzy --help is one line per command, by group."),
+        ("mcp.edit-tools", 3, "izzy mcp has inspect_component, set_options, wrap_element (suggest too), unwrap_element and extract_component."),
+        ("utf8", 3, "izzy reads standard input and writes its output as UTF-8 whatever the console's code page."),
     ];
 
     /// <summary>The options every command that answers with a changeset takes.</summary>
@@ -59,132 +74,212 @@ static class Commands
 
     public static readonly Command[] All =
     [
-        new("list", "izzy list [starter|kit|block|component] [--json]", "free", null, null),
-        new("describe item", "izzy describe starter|kit|block <id> [--json]", "free", null, null),
-        new("describe component", "izzy describe component <Name> [--json]", "free", null, null),
-        new("describe component --all", "izzy describe component --all --json", "free", null, null),
-        new("describe tokens", "izzy describe tokens [--json]", "free", null, null),
-        new("describe page|razor", "izzy describe page|razor [--json]", "free", null, null),
-        new("describe crud|init", "izzy describe crud [--model <Model>] [--project <path>] [--json], or izzy describe init [--json]", "free", null, null),
-        new("add block", "izzy add block <id> [--<setting> <value> ...] [--at <file>:<line>] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]", "item", "The plan is the block's: izzy list --json gives each item's tier.", null),
-        new("add page", "izzy add page --name <Name> [--route <path>] [--folder <folder>] [--mode Static|Server|WebAssembly|Auto] [--layout <Layout>] [--nav] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null),
-        new("add razor", "izzy add razor --name <Name> [--folder <folder>] [--parameter <Name:type> ...] [--child-content] [--typeparam <T>] [--code-behind] [--css] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null),
-        new("add component", "izzy add component <Name> [--example <name> | --tag] --at <file>:<line>[:<col>] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null),
-        new("add token", "izzy add token <name> --light <color> [--dark <color>] [--on <color>[,<dark color>]] [--types accent,color] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null),
-        new("rename token", "izzy rename token <name> <new name> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null),
-        new("remove token", "izzy remove token <name> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null),
-        new("inspect", "izzy inspect <file>:<line>:<col> [--stdin] [--project <path>] --json", "account", null, null),
-        new("set", "izzy set <file>:<line>:<col> --<option> <value> ... [--unset <option>] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "account", null, null),
-        new("wrap", "izzy wrap <file>:<line>:<col>[-<line>:<col>] --with <component> [--<option> <value> ...] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "account", null, null),
-        new("wrap --suggest", "izzy wrap <file>:<line>:<col>[-<line>:<col>] --suggest --json", "account", null, null),
-        new("unwrap", "izzy unwrap <file>:<line>:<col> [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "account", null, null),
-        new("extract", "izzy extract <file>:<line>:<col>[-<line>:<col>] --name <Name> [--folder <folder>] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "account", null, null),
-        new("add crud", "izzy add crud <Model> [--folder <folder>] [--layout <Layout>] [--render Server|WebAssembly|Auto] [--nav false] [--name <Plural>] [--singular <words>] [--plural <words>] [--route <path>] [--mode Grid|Pages] [--store Ef|Memory|Http] [--context <DbContext>] [--authorize] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]", "free", "Free in grid mode; --mode Pages and --store Http are Pro (proChoices).", new Dictionary<string, string[]> { ["--mode"] = ["Pages"], ["--store"] = ["Http"] }),
-        new("new", "izzy new starter|kit <id> [-n <name>] [-o <folder>] [--<setting> <value> ...] [--dry-run] [--diff] [--json] [--overwrite]", "item", "The plan is the starter's or kit's: izzy list --json gives each item's tier.", null),
-        new("init", "izzy init [--preset <preset>] [--brand <color>] [--interactivity None|Server] [--keep-css] [--mcp] [--project <path>] [--no-build] [--dry-run] [--diff] [--json] [--overwrite]", "free", null, null),
-        new("update", "izzy update [--to <version>] [--global] [--project <path>] [--no-build] [--dry-run] [--diff] [--json]", "free", null, null),
-        new("check", "izzy check [--to <version>] [--project <path>] [--json]", "free", null, null),
-        new("upgrade", "izzy upgrade [--apply] [--from <version>] [--to <version>] [--project <path>] [--diff] [--json]", "pro", null, null),
-        new("upgrade --plan", "izzy upgrade --plan [--to <version>] [--no-restore] [--project <path>] [--json]", "pro", null, null),
-        new("audit", "izzy audit <url> [--sizes 1440,375] [--schemes light,dark] [--sign-in [sample]] [--sign-out] [--cookie <name=value>] [--out <folder>] [--format md,json,tasks,html,sarif] [--fail-on any|real|new] [--baseline <results.json>] [--browser <path>] [--json]", "free", "One page, with everything, free; the verdicts come with a free account (signed out, the checks still run). Several pages in a run are Pro.", null),
-        new("audit --site", "izzy audit --site <url> [--max-pages 500], or izzy audit --urls <file>", "pro", null, null),
-        new("audit --run", "izzy audit [<path> ...] --run [--site] [--project <path>]", "free", "Free for one page; --site or several pages is Pro.", null),
-        new("audit --recheck", "izzy audit --recheck <finding id> [--run] [--project <path>]", "free", null, null),
-        new("agent", "izzy agent [--project <path>] [--dry-run]", "free", null, null),
-        new("mcp", "izzy mcp", "account", "Its tools follow the commands' plans.", null),
-        new("doctor", "izzy doctor [--build] [--browser <path>] [--project <path>] [--json]", "free", null, null),
-        new("theme vars", "izzy theme vars [--preset <preset>] [--brand <color>] [--gray <color>] [--radius <radius>] [--density <density>] [--chart-palette <palette>] [--scrollbars <scrollbars>] [--color-scheme auto|light|dark] [--body-font <fonts>] [--heading-font <fonts>] [--mono-font <fonts>] [--heading-weight <weight>] [--project <path>] [--json]", "free", null, null),
-        new("theme sample", "izzy theme sample [the same settings] [--base <url>] [--project <path>] [--json]", "free", null, null),
-        new("login", "izzy login [--no-browser]", "free", null, null),
-        new("logout", "izzy logout", "free", null, null),
-        new("account", "izzy account [--json]", "free", null, null),
-        new("capabilities", "izzy capabilities --json", "free", null, null),
-        new("feedback", "izzy feedback [\"<what happened>\"] [--about \"<command>\"] [--yes] [--json]", "pro", "Pro and Pro preview.", null),
+        new("list", "izzy list [starter|kit|block|component] [--json]", "free", null, null) { Group = "Find", Summary = "The catalog's starters, kits, blocks and components." },
+        new("list tokens", "izzy list tokens [--project <path>] [--json]", "free", null, null) { Group = "Find", Summary = "The app's own colors, their values and where they're used." },
+        new("describe item", "izzy describe starter|kit|block <id> [--json]", "free", null, null) { Group = "Find", Summary = "One starter, kit or block: what it is and its settings." },
+        new("describe component", "izzy describe component <Name> [--json]", "free", null, null) { Group = "Find", Summary = "A component's options, content, events and examples." },
+        new("describe component --all", "izzy describe component --all --json", "free", null, null) { Group = "For editors and agents", Summary = "Every component and part in one answer." },
+        new("describe tokens", "izzy describe tokens [--json]", "free", null, null) { Group = "Find", Summary = "The library's CSS variables and IzzyTheme's settings." },
+        new("describe token", "izzy describe token [--json]", "free", null, null) { Group = "For editors and agents", Summary = "add token's settings as JSON Schema." },
+        new("describe page|razor", "izzy describe page|razor [--project <path>] [--json]", "free", null, null) { Group = "For editors and agents", Summary = "New Page's and New Component's settings as JSON Schema." },
+        new("describe crud|init", "izzy describe crud [--model <Model>] [--project <path>] [--json], or izzy describe init [--json]", "free", null, null) { Group = "For editors and agents", Summary = "Pages for a Model's and init's settings as JSON Schema." },
+        new("add block", "izzy add block <id> [--<setting> <value> ...] [--at <file>:<line>] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]", "item", "The plan is the block's: izzy list --json gives each item's tier.", null) { Group = "Create", Summary = "A block on a page: a hero, pricing, a footer." },
+        new("add page", "izzy add page --name <Name> [--route <path>] [--folder <folder>] [--mode Static|Server|WebAssembly|Auto] [--layout <Layout>] [--nav] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A new page with its route." },
+        new("add razor", "izzy add razor --name <Name> [--folder <folder>] [--parameter <Name:type> ...] [--child-content] [--typeparam <T>] [--item-template] [--code-behind] [--css] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A new component, with no route." },
+        new("add component", "izzy add component <Name> [--example <name> | --tag] --at <file>:<line>[:<col>] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A component's usage example from the docs, on a page." },
+        new("add token", "izzy add token <name> --light <color> [--dark <color>] [--on <color>[,<dark color>]] [--types accent,color] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "The app's own color, for light and dark mode." },
+        new("rename token", "izzy rename token <name> <new name> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "Renames one of the app's colors, wherever it's used." },
+        new("remove token", "izzy remove token <name> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "Removes one of the app's colors." },
+        new("inspect", "izzy inspect <file>:<line>:<col> [--stdin] [--project <path>] --json", "account", null, null) { Group = "For editors and agents", Summary = "The component at a place on a page and what its attributes say." },
+        new("set", "izzy set <file>:<line>:<col> --<option> <value> ... [--unset <option>] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "account", null, null) { Group = "Change", Summary = "Changes or removes a component's options on a page." },
+        new("wrap", "izzy wrap <file>:<line>:<col>[-<line>:<col>] --with <component> [--<option> <value> ...] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "account", null, null) { Group = "Change", Summary = "Puts a component around markup on a page." },
+        new("wrap --suggest", "izzy wrap <file>:<line>:<col>[-<line>:<col>] --suggest --json", "account", null, null) { Group = "For editors and agents", Summary = "The wrappers that fit at a place." },
+        new("unwrap", "izzy unwrap <file>:<line>:<col> [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "account", null, null) { Group = "Change", Summary = "Takes a wrapper away and keeps what it holds." },
+        new("extract", "izzy extract <file>:<line>:<col>[-<line>:<col>] --name <Name> [--folder <folder>] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "account", null, null) { Group = "Change", Summary = "Moves markup to a component of its own." },
+        new("add crud", "izzy add crud <Model> [--folder <folder>] [--layout <Layout>] [--render Server|WebAssembly|Auto] [--nav false] [--name <Plural>] [--singular <words>] [--plural <words>] [--route <path>] [--mode Grid|Pages] [--store Ef|Memory|Http] [--context <DbContext>] [--authorize] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]", "free", "Free in grid mode; --mode Pages and --store Http are Pro (proChoices).", new Dictionary<string, string[]> { ["--mode"] = ["Pages"], ["--store"] = ["Http"] }) { Group = "Create", Summary = "Pages that list, add, edit and delete a model's records." },
+        new("new", "izzy new starter|kit <id> [-n <name>] [-o <folder>] [--<setting> <value> ...] [--dry-run] [--diff] [--json] [--overwrite]", "item", "The plan is the starter's or kit's: izzy list --json gives each item's tier.", null) { Group = "Create", Summary = "A new app from a starter or an app kit." },
+        new("init", "izzy init [--preset <preset>] [--brand <color>] [--interactivity None|Server] [--keep-css] [--mcp] [--project <path>] [--no-build] [--dry-run] [--diff] [--json] [--overwrite]", "free", null, null) { Group = "Create", Summary = "IzzyBlazor in the app you have." },
+        new("update", "izzy update [--to <version>] [--global] [--project <path>] [--no-build] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Update", Summary = "The app, or this izzy, to the newest IzzyBlazor." },
+        new("check", "izzy check [--to <version>] [--project <path>] [--json]", "free", null, null) { Group = "Check", Summary = "Where the app uses what a release renamed or removed." },
+        new("upgrade", "izzy upgrade [--apply] [--from <version>] [--to <version>] [--project <path>] [--diff] [--json]", "pro", null, null) { Group = "Update", Summary = "The renames a release needs, made in the app's code (Pro)." },
+        new("upgrade --plan", "izzy upgrade --plan [--to <version>] [--no-restore] [--project <path>] [--json]", "pro", null, null) { Group = "Check", Summary = "What a move to another release takes (Pro)." },
+        new("audit", "izzy audit <url> [--sizes 1440,375] [--schemes light,dark] [--sign-in [sample]] [--sign-out] [--cookie <name=value>] [--out <folder>] [--format md,json,tasks,html,sarif] [--fail-on any|real|new] [--baseline <results.json>] [--browser <path>] [--json]", "free", "One page, with everything, free; the verdicts come with a free account (signed out, the checks still run). Several pages in a run are Pro.", null) { Group = "Check", Summary = "A page's accessibility, with a report to work through." },
+        new("audit --site", "izzy audit --site <url> [--max-pages 500], or izzy audit --urls <file>", "pro", null, null) { Group = "Check", Summary = "Every page of a site (Pro)." },
+        new("audit --run", "izzy audit [<path> ...] --run [--site] [--project <path>]", "free", "Free for one page; --site or several pages is Pro.", null) { Group = "Check", Summary = "Starts this app for the audit and stops it after." },
+        new("audit --recheck", "izzy audit --recheck <finding id> [--run] [--project <path>]", "free", null, null) { Group = "Check", Summary = "Whether a finding is fixed." },
+        new("agent", "izzy agent [--project <path>] [--dry-run]", "free", null, null) { Group = "For editors and agents", Summary = "The IzzyBlazor skill and MCP settings for coding agents." },
+        new("mcp", "izzy mcp", "account", "Its tools follow the commands' plans.", null) { Group = "For editors and agents", Summary = "The MCP server: izzy's commands as tools for an agent." },
+        new("doctor", "izzy doctor [--build] [--browser <path>] [--project <path>] [--json]", "free", null, null) { Group = "Check", Summary = "What izzy needs on this machine and in this app." },
+        new("theme vars", "izzy theme vars [--preset <preset>] [--brand <color>] [--gray <color>] [--radius <radius>] [--density <density>] [--chart-palette <palette>] [--scrollbars <scrollbars>] [--color-scheme auto|light|dark] [--body-font <fonts>] [--heading-font <fonts>] [--mono-font <fonts>] [--heading-weight <weight>] [--project <path>] [--json]", "free", null, null) { Group = "For editors and agents", Summary = "The tags IzzyTheme writes into <head> for these settings." },
+        new("theme sample", "izzy theme sample [the same settings] [--base <url>] [--project <path>] [--json]", "free", null, null) { Group = "For editors and agents", Summary = "A page showing the theme on the library's components." },
+        new("login", "izzy login [--no-browser]", "free", null, null) { Group = "Account", Summary = "Signs this machine in to your free IzzyBlazor account." },
+        new("logout", "izzy logout", "free", null, null) { Group = "Account", Summary = "Signs this machine out." },
+        new("account", "izzy account [--json]", "free", null, null) { Group = "Account", Summary = "Who's signed in and the plan." },
+        new("capabilities", "izzy capabilities --json", "free", null, null) { Group = "For editors and agents", Summary = "What this izzy takes, for a front end." },
+        new("feedback", "izzy feedback [\"<what happened>\"] [--about \"<command>\"] [--yes] [--json]", "pro", "Pro and Pro preview.", null) { Group = "Account", Summary = "Tells us what works and what doesn't (Pro)." },
     ];
 
-    /// <summary>The help: the usage lines, then what the commands do.</summary>
-    public static string Help => $"""
-        izzy: IzzyBlazor apps, blocks and pages from IzzyBlazor's catalog.
+    static readonly string[] Groups = ["Find", "Create", "Change", "Check", "Update", "Account", "For editors and agents"];
 
-        Usage:
-        {string.Join("\n", All.Select(c => "  " + c.Usage))}
+    /// <summary>The help: one line per command, by group.</summary>
+    public static string Help
+    {
+        get
+        {
+            var width = All.Max(c => c.Name.Length) + 2;
+            var lines = new List<string> { "izzy: IzzyBlazor apps, blocks and pages from IzzyBlazor's catalog.", "" };
+            foreach (var group in Groups)
+            {
+                lines.Add(group + ":");
+                lines.AddRange(All.Where(c => c.Group == group).OrderBy(c => c.Name is "new" or "init" ? 0 : 1).Select(c => "  " + c.Name.PadRight(width) + c.Summary));
+                lines.Add("");
+            }
+            lines.Add("izzy help <command> says what a command does and takes, such as izzy help add crud.");
+            lines.AddRange(Changes.Split('\n').Take(2));
+            return string.Join("\n", lines);
+        }
+    }
 
-        {Prose}
-        """;
+    /// <summary>
+    /// izzy help add crud, izzy add crud --help: the usage of each command named so (izzy help add: every add
+    /// command), what it does, and for a command that changes files what --dry-run and the rest do; null when
+    /// no command is named so.
+    /// </summary>
+    public static string? HelpFor(string topic)
+    {
+        topic = string.Join(' ', topic.Split(' ', StringSplitOptions.RemoveEmptyEntries)).ToLowerInvariant();
+        var named = All.Where(c => c.Name == topic || c.Name.StartsWith(topic + " ", StringComparison.Ordinal) || c.Name.Split('|').Contains(topic)
+            || c.Name.StartsWith(topic + "|", StringComparison.Ordinal)).ToList();
+        // izzy help token: the commands with that word in their name.
+        if (named.Count == 0) named = [.. All.Where(c => (" " + c.Name.Replace('|', ' ') + " ").Contains(" " + topic + " ", StringComparison.Ordinal))];
+        if (named.Count == 0) return null;
+        var lines = new List<string>();
+        foreach (var c in named)
+        {
+            lines.Add(c.Usage);
+            lines.Add("  " + c.Summary + (c.Note is null ? "" : " " + c.Note.Replace(" (proChoices)", "", StringComparison.Ordinal)));
+            if (Details.TryGetValue(c.Name, out var details)) lines.AddRange(details.Split('\n').Select(l => "  " + l));
+            lines.Add("");
+        }
+        if (named.Any(c => c.Usage.Contains("--dry-run", StringComparison.Ordinal))) lines.Add(Changes);
+        return string.Join("\n", lines).TrimEnd();
+    }
 
-    const string Prose = """
-        izzy add component puts a component's usage example from the docs on a page: its markup at the line,
-        its @using lines at the top and its @code members in the page's @code. --example takes another of its
-        examples (izzy describe component <Name> lists them); --tag puts the tag alone, at the column too.
-        izzy inspect answers with the component at a place on a page and what each of its attributes says, for
-        an editor's side panel. izzy set changes or removes its options there (both: a free account).
-        izzy wrap puts a component or an HTML element around the element at a place, or around the elements from
-        it to a second place in the same parent; --suggest lists the wrappers that fit there. izzy unwrap takes an
-        element away and keeps what it holds. izzy extract moves markup to a component of its own and passes it
-        what it read from the page's @code as parameters (all three: a free account).
-        izzy add crud makes a page whose grid adds, edits and deletes a model's records (list, detail and
-        form pages are --mode pages, Pro), for a model class in your app read from its source: no build needed.
-        izzy init sets up IzzyBlazor in the app you have: a Blazor Web App, or an MVC or Razor Pages app, which
-        gets a Blazor root beside its pages. It builds the app afterwards and says how to fix a name clash.
-        izzy update moves the app in this folder to the newest IzzyBlazor: the package its projects reference
-        and the izzy in its tool manifest, then it builds the app. Outside an app, or with --global, it updates
-        the izzy on this machine. --to takes a version other than the newest. It ends with what the releases
-        in between removed or renamed. izzy upgrade finds where the app uses those, in its .razor and .cs
-        files (IzzyBlazor Pro). It prints the plan and writes nothing: each rename it would make, and what is
-        left to change by hand, by file and line. izzy upgrade --apply makes the renames. It starts from the
-        release izzy update moved the app from; --from names it for an app updated by hand.
-        Settings are the item's, as izzy describe lists them (izzy describe block hero), such as --layout Split.
+    // What every command that changes files takes.
+    const string Changes = """
         --dry-run writes nothing; --diff shows the changes as a unified diff; --json prints them as data.
         Files that exist with other content are never replaced without --overwrite.
         To write what a preview showed, run the command again without --dry-run, with each of the preview's
         "generated" settings and --expect <its "hash">: if the changes differ, nothing is written (exit code 6).
-        izzy doctor checks what izzy needs on this machine and in this app: the .NET SDK, the app's IzzyBlazor
-        package and its own izzy against this izzy, your account and the browser for the audit. --build builds
-        the app too. It changes nothing.
-        izzy theme vars prints the tags IzzyTheme writes into <head> for these settings, which take IzzyTheme's
-        values (a hex brand or gray, or a built-in name): meta tags for what the theme CSS chooses by name, and
-        a style block for a hex color's palette, the charts' brand colors and the fonts. A preview with
-        izzyblazor.css puts them in its <head> to show a theme with no app running. It renders the IzzyTheme
-        of the app's own IzzyBlazor package once restored, so its options are that version's; else this izzy's.
-        izzy theme sample takes the same settings and prints a page that shows the theme on the library's own
-        components (a project tracker's shell, type, colors, buttons, a form, data, navigation and overlays),
-        drawn with no script. Its stylesheets and fonts are linked from the library's folder (--base sets the
-        address they're served from). Each section has an id and data-izzy-section, to scroll to.
-        izzy audit checks a page's accessibility with axe-core and izzy's own checks (target size, focus
-        hidden under a header that stays in place, and focus and indicators in forced colors), in the Chrome
-        or Edge on this machine, at two widths, in light and dark and once more in forced colors. It writes
-        a report to read (report.md) and the same as data (results.json) in .izzy/audit/. --run starts the
-        app in this project for the audit and stops it after; --fail-on any ends with exit code 5 when
-        there are findings, for CI. It reports and changes no code. With a free account each finding has a
-        verdict (real, needs a person, accepted, demo page, false positive), your own decisions are read
-        from .izzy/audit.json, --format tasks writes tasks.md, and --baseline <results.json> with --fail-on
-        new fails on real findings the past run lacks. Each finding also names the IzzyBlazor component
-        that drew the element and the fix; with --run or --project it has the file and line in your source,
-        and --format sarif writes results.sarif for code scanning. --format html writes report.html, the
-        report as one file with a picture of each element, to hand to a client. --recheck audits again the
-        page a finding of a past run in .izzy/audit/ is on, by the finding's id from report.md, and says
-        whether it is fixed (exit code 5 when it is still there and open). One page a run is free; the verdicts and
-        the reports beyond the first two need the account. With IzzyBlazor
-        Pro, --site audits every page of a site: those its sitemap.xml lists, else those its links lead to;
-        izzy audit --run --site is the whole app. --urls <file> audits a list, one address a line, and
-        several addresses can be given at once. A page behind a sign-in is reported as needing it, not
-        checked: --sign-in opens a browser window to sign in in, however the app has you do it, and the
-        audits after use that sign-in (kept in .izzy/sign-in.json, never committed) until --sign-out;
-        --sign-in sample signs in as the sample user of an izzy kit's sample data (Izzy CRM's Jamie Davis).
-        --cookie sends a cookie with every request. Closed dialogs, keyboard order and screen reader output are not checked: a report
-        with no findings is not a statement of conformance.
-        izzy agent writes what a coding agent reads in your project: the IzzyBlazor skill, and the docs server
-        and izzy mcp in the MCP settings of Claude Code, Copilot, Cursor and Visual Studio. izzy mcp is the
-        server those settings start: izzy's commands as tools, for an agent, with a free account. Two of them,
-        audit_page and recheck_finding, check one page's accessibility. izzy agent
-        replaces the skill with this izzy's, and keeps the other servers a settings file has.
-        izzy login signs this machine in to your free IzzyBlazor account, which the app starters, the blocks
-        and the kits come with. After that they are created on this machine, online or not. In CI, set IZZY_KEY
-        to a key from your account page instead.
-        izzy feedback tells us what works and what doesn't (IzzyBlazor Pro and its preview). It asks what
-        happened, shows the post and asks before sending it to IzzyBlazor's public discussions on GitHub,
-        without your name or email. For anything private, write to support@izzyblazor.com.
         """;
+
+    // What a command does, beyond its line in the help.
+    static readonly Dictionary<string, string> Details = new()
+    {
+        ["describe item"] = "Settings are the item's, as izzy describe lists them (izzy describe block hero), such as --layout Split.",
+        ["add block"] = "Its settings are the block's, as izzy describe block <id> lists them, such as --layout Split.",
+        ["add component"] = """
+            Puts a component's usage example from the docs on a page: its markup at the line, its @using lines at
+            the top and its @code members in the page's @code. --example takes another of its examples (izzy
+            describe component <Name> lists them); --tag puts the tag alone, at the column too.
+            """,
+        ["inspect"] = "Answers with the component at a place on a page and what each of its attributes says, for an editor's side panel (a free account).",
+        ["set"] = "Changes or removes the options of the component at a place (a free account).",
+        ["wrap"] = """
+            Puts a component or an HTML element around the element at a place, or around the elements from it to a
+            second place in the same parent (a free account).
+            """,
+        ["unwrap"] = "Takes an element away and keeps what it holds (a free account).",
+        ["extract"] = "Moves markup to a component of its own and passes it what it read from the page's @code as parameters (a free account).",
+        ["add crud"] = """
+            Makes a page whose grid adds, edits and deletes a model's records (list, detail and form pages are
+            --mode pages, Pro), for a model class in your app read from its source: no build needed.
+            """,
+        ["init"] = """
+            Sets up IzzyBlazor in the app you have: a Blazor Web App, or an MVC or Razor Pages app, which gets a
+            Blazor root beside its pages. It builds the app afterwards and says how to fix a name clash.
+            """,
+        ["update"] = """
+            Moves the app in this folder to the newest IzzyBlazor: the package its projects reference and the izzy
+            in its tool manifest, then it builds the app. Outside an app, or with --global, it updates the izzy on
+            this machine. --to takes a version other than the newest. It ends with what the releases in between
+            removed or renamed: izzy check finds where the app uses them.
+            """,
+        ["upgrade"] = """
+            Finds where the app uses what the releases since izzy update moved it renamed or removed, in its
+            .razor and .cs files. It prints the plan and writes nothing: each rename it would make, and what is
+            left to change by hand, by file and line. --apply makes the renames. --from names the release for
+            an app updated by hand.
+            """,
+        ["doctor"] = """
+            Checks what izzy needs on this machine and in this app: the .NET SDK, the app's IzzyBlazor package and
+            its own izzy against this izzy, your account and the browser for the audit. --build builds the app
+            too. It changes nothing.
+            """,
+        ["theme vars"] = """
+            Prints the tags IzzyTheme writes into <head> for these settings, which take IzzyTheme's values (a hex
+            brand or gray, or a built-in name): meta tags for what the theme CSS chooses by name, and a style block
+            for a hex color's palette, the charts' brand colors and the fonts. A preview with izzyblazor.css puts
+            them in its <head> to show a theme with no app running. It renders the IzzyTheme of the app's own
+            IzzyBlazor package once restored, so its options are that version's; else this izzy's.
+            """,
+        ["theme sample"] = """
+            Takes theme vars' settings and prints a page that shows the theme on the library's own components (a
+            project tracker's shell, type, colors, buttons, a form, data, navigation and overlays), drawn with no
+            script. Its stylesheets and fonts are linked from the library's folder (--base sets the address
+            they're served from). Each section has an id and data-izzy-section, to scroll to.
+            """,
+        ["audit"] = """
+            Checks a page's accessibility with axe-core and izzy's own checks (target size, focus hidden under a
+            header that stays in place, and focus and indicators in forced colors), in the Chrome or Edge on this
+            machine, at two widths, in light and dark and once more in forced colors. It writes a report to read
+            (report.md) and the same as data (results.json) in .izzy/audit/, and changes no code. --fail-on any
+            ends with exit code 5 when there are findings, for CI.
+            With a free account each finding has a verdict (real, needs a person, accepted, demo page, false
+            positive), your own decisions are read from .izzy/audit.json, --format tasks writes tasks.md, and
+            --baseline <results.json> with --fail-on new fails on real findings the past run lacks. Each finding
+            names the IzzyBlazor component that drew the element and the fix; with --run or --project it has the
+            file and line in your source, and --format sarif writes results.sarif for code scanning. --format
+            html writes report.html, one file with a picture of each element, to hand to a client.
+            A page behind a sign-in is reported as needing it, not checked: --sign-in opens a browser window to
+            sign in in, however the app has you do it, and the audits after use that sign-in (kept in
+            .izzy/sign-in.json, never committed) until --sign-out; --sign-in sample signs in as the sample user
+            of an izzy kit's sample data (Izzy CRM's Jamie Davis). --cookie sends a cookie with every request.
+            Closed dialogs, keyboard order and screen reader output are not checked: a report with no findings is
+            not a statement of conformance. One page a run is free; the verdicts and the reports beyond the
+            first two need the account.
+            """,
+        ["audit --site"] = """
+            Audits every page of a site: those its sitemap.xml lists, else those its links lead to; izzy audit
+            --run --site is the whole app. --urls <file> audits a list, one address a line, and several addresses
+            can be given at once (IzzyBlazor Pro).
+            """,
+        ["audit --recheck"] = """
+            Audits again the page a finding of a past run in .izzy/audit/ is on, by the finding's id from
+            report.md, and says whether it is fixed (exit code 5 when it is still there and open).
+            """,
+        ["agent"] = """
+            Writes what a coding agent reads in your project: the IzzyBlazor skill, and the docs server and izzy
+            mcp in the MCP settings of Claude Code, Copilot, Cursor and Visual Studio. It replaces the skill with
+            this izzy's, and keeps the other servers a settings file has.
+            """,
+        ["mcp"] = """
+            The server izzy agent's settings start: izzy's commands as tools for an agent, with a free account.
+            list_items, describe_item, add_item, add_crud, add_page, new_app and init_app make things;
+            inspect_component, set_options, wrap_element, unwrap_element and extract_component change markup on a
+            page; audit_page and recheck_finding check one page's accessibility.
+            """,
+        ["login"] = """
+            Signs this machine in to your free IzzyBlazor account, which the app starters, the blocks and the kits
+            come with. After that they are created on this machine, online or not. In CI, set IZZY_KEY to a key
+            from your account page instead.
+            """,
+        ["feedback"] = """
+            Asks what happened, shows the post and asks before sending it to IzzyBlazor's public discussions on
+            GitHub, without your name or email (IzzyBlazor Pro and its preview). For anything private, write to
+            support@izzyblazor.com.
+            """,
+    };
 
     /// <summary>izzy capabilities --json.</summary>
     public static JsonObject Capabilities(string version) => new()

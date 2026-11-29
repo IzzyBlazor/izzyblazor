@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -187,6 +188,8 @@ static partial class AppTokens
         {
             foreach (Match m in Regex.Matches(text, $@"\b(?:Accent|Color)\s*\.\s*(?<m>{member})\b(?!\s*=>)")) uses.Add((path, m.Groups["m"].Index, m.Groups["m"].Length, "member"));
             foreach (Match m in Regex.Matches(text, $@"\bToken\(\s*""(?<n>{Regex.Escape(name)})""\s*\)")) uses.Add((path, m.Groups["n"].Index, m.Groups["n"].Length, "token"));
+            // A style attribute or a <style> in a page reads the variable as a stylesheet does.
+            foreach (Match m in Regex.Matches(text, $@"var\(\s*--ib-color-(?:on-)?(?<n>{Regex.Escape(name)})(?![\w-])")) uses.Add((path, m.Groups["n"].Index, m.Groups["n"].Length, "var"));
         }
         foreach (var path in Stylesheets(project))
         {
@@ -244,7 +247,8 @@ static partial class AppTokens
         var member = Member(name);
         var uses = Uses(project, name).Where(u => !IsDefinition(project, u, member)).ToList();
         if (uses.Count > 0)
-            throw new UsageException($"The app still uses {name}, so nothing was removed: {string.Join(", ", uses.Select(u => Where(project, u.Path, u.Offset)).Distinct())}. Change those first, or rename it with izzy rename token.");
+            throw new TokenInUseException($"The app still uses {name}, so nothing was removed: {string.Join(", ", uses.Select(u => Where(project, u.Path, u.Offset)).Distinct())}. Change those first, or rename it with izzy rename token.",
+                [.. uses.Select(u => Place(project, u))]);
 
         var inserts = new List<TextInsert>();
         var hash = Inserts.Hash(css);
@@ -258,6 +262,49 @@ static partial class AppTokens
         return new Changeset { Creates = [], Inserts = inserts, Packages = [], Conflicts = [], Warnings = [] };
     }
 
+    /// <summary>
+    /// The app's own colors (izzy list tokens): each token theme.css declares, with its light and dark values and
+    /// the text on it, its members and how many places use it; and warnings for a half-made one.
+    /// </summary>
+    public static (List<JsonObject> Tokens, List<string> Warnings) List(ProjectInfo project)
+    {
+        var path = Stylesheet(project);
+        var css = project.ReadFile(path) ?? "";
+        var declared = Declared(css);
+        var members = new[] { "Accent", "Color" }.SelectMany(type => Own(project, type).Select(m => (Type: type, m.Member, m.Token, m.Path, m.Line))).ToList();
+        var tokens = new List<JsonObject>();
+        var warnings = new List<string>();
+        (string? Light, string? Dark) Values(string name)
+        {
+            if (!declared.TryGetValue(name, out var at)) return (null, null);
+            var value = css.Substring(at.Start, at.Length).Trim();
+            var pair = Regex.Match(value, @"^light-dark\(\s*(?<l>[^,]+?)\s*,\s*(?<d>.+?)\s*\)$");
+            return pair.Success ? (pair.Groups["l"].Value, pair.Groups["d"].Value) : (value, value);
+        }
+        foreach (var name in declared.Keys.Where(k => !k.StartsWith("on-", StringComparison.Ordinal) || !declared.ContainsKey(k[3..])))
+        {
+            var (light, dark) = Values(name);
+            var (onLight, onDark) = Values("on-" + name);
+            var own = members.Where(m => m.Token == name).ToList();
+            var member = Member(name);
+            if (own.Count == 0) warnings.Add($"--ib-color-{name} in {path} has no Accent or Color member: izzy add token {name} --light {light} adds one.");
+            tokens.Add(new JsonObject
+            {
+                ["name"] = name,
+                ["variable"] = $"--ib-color-{name}",
+                ["light"] = light, ["dark"] = dark,
+                ["on"] = onLight is null ? null : new JsonObject { ["light"] = onLight, ["dark"] = onDark },
+                ["types"] = new JsonArray(own.Select(m => (JsonNode)m.Type.ToLowerInvariant()).Distinct().ToArray()),
+                ["css"] = new JsonObject { ["path"] = path, ["line"] = css[..declared[name].Start].Count(c => c == '\n') + 1 },
+                ["members"] = new JsonArray(own.Select(m => (JsonNode)new JsonObject { ["write"] = $"{m.Type}.{m.Member}", ["path"] = m.Path, ["line"] = m.Line }).ToArray()),
+                ["uses"] = Uses(project, name).Count(u => !IsDefinition(project, u, member) && !(u.Kind == "var" && u.Path == path)),
+            });
+        }
+        foreach (var m in members.Where(m => m.Token is not null && !declared.ContainsKey(m.Token)))
+            warnings.Add($"{m.Type}.{m.Member} ({m.Path}:{m.Line}) reads Token(\"{m.Token}\"), and {path} has no --ib-color-{m.Token}.");
+        return (tokens, warnings);
+    }
+
     // A Token("promo") in the member that defines it is the definition, not a use.
     static bool IsDefinition(ProjectInfo project, (string Path, int Offset, int Length, string Kind) use, string member)
     {
@@ -265,6 +312,22 @@ static partial class AppTokens
         var text = project.ReadFile(use.Path) ?? "";
         var lineStart = text.LastIndexOf('\n', Math.Max(0, use.Offset - 1)) + 1;
         return Regex.IsMatch(text[lineStart..use.Offset], $@"\bstatic\s+(?:Accent|Color)\s+{member}\s*=>");
+    }
+
+    // A use as remove's refusal gives it: its file, line and column (1-based, in UTF-16 units) and the text there.
+    static TokenUse Place(ProjectInfo project, (string Path, int Offset, int Length, string Kind) use)
+    {
+        var text = project.ReadFile(use.Path) ?? "";
+        var lineStart = text.LastIndexOf('\n', Math.Max(0, use.Offset - 1)) + 1;
+        // The whole member or variable, as written, and its column: Accent.Promo, var(--ib-color-promo), Token("promo").
+        var (start, end) = use.Kind switch
+        {
+            "member" when Regex.Match(text[lineStart..use.Offset], @"\b(?:Accent|Color)\s*\.\s*$") is { Success: true } t => (lineStart + t.Index, use.Offset + use.Length),
+            "var" => (text.LastIndexOf("var(", use.Offset, StringComparison.Ordinal), text.IndexOf(')', use.Offset) is var close and >= 0 ? close + 1 : use.Offset + use.Length),
+            "token" => (text.LastIndexOf("Token(", use.Offset, StringComparison.Ordinal), text.IndexOf(')', use.Offset) is var close and >= 0 ? close + 1 : use.Offset + use.Length),
+            _ => (use.Offset, use.Offset + use.Length),
+        };
+        return new TokenUse(use.Path, text[..use.Offset].Count(c => c == '\n') + 1, start - lineStart + 1, text[start..end]);
     }
 
     static string Where(ProjectInfo project, string path, int offset)
@@ -306,4 +369,13 @@ static partial class AppTokens
 
     [GeneratedRegex(@"(?<![\w-])(?<name>--ib-[a-z0-9-]+)\s*:(?<value>[^;{}]*)")]
     private static partial Regex Declaration();
+}
+
+/// <summary>A place the app uses one of its own tokens.</summary>
+sealed record TokenUse(string Path, int Line, int Column, string Text);
+
+/// <summary>remove token refused: the app still uses the token, at these places.</summary>
+sealed class TokenInUseException(string message, IReadOnlyList<TokenUse> uses) : Exception(message)
+{
+    public IReadOnlyList<TokenUse> Uses { get; } = uses;
 }

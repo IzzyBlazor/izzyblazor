@@ -2,17 +2,10 @@
 @typeparam {{Type.Name}}
 @*#endeach *@
 @* {{Title}}: use it on a page as {{Usage}}. *@
-@*#if (Css) *@
 
 <div class="{{CssClass}}">
-@*#if (ChildContent) *@
-    @ChildContent
-@*#endif *@
+{{Body}}
 </div>
-@*#elif (ChildContent) *@
-
-@ChildContent
-@*#endif *@
 @*#if (!CodeBehind) *@
 
 @code {

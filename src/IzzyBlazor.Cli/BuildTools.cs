@@ -22,7 +22,8 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         by hand, call list_items, then describe_item for the one that fits and add_item with dryRun to see the
         changes. These tools write files in the project; they never replace a file with other content unless
         overwrite is set, so ask the user first. For component APIs and examples use the izzyblazor docs server
-        (https://izzyblazor.com/mcp). After you add or change a page, audit_page checks its accessibility and
+        (https://izzyblazor.com/mcp). To change markup already on a page, inspect_component reads a tag and
+        set_options, wrap_element, unwrap_element and extract_component edit it. After you add or change a page, audit_page checks its accessibility and
         recheck_finding says whether a finding you fixed is gone: they report and change no code, and a report
         with no findings is not a statement of conformance. The tools come with a free IzzyBlazor account: if
         one answers that the user must run izzy login, tell them.
@@ -138,6 +139,53 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("Starts this project's app for the audit and stops it after, as for audit_page.")] bool run = false,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) =>
         Run(["audit", .. Option("recheck", Plain(finding, "finding")), .. run ? ["--run"] : Array.Empty<string>(), .. Option("project", project), "--format=md,json,tasks"], findings: true);
+
+    [McpServerTool(Name = "inspect_component", Title = "Read the component at a place in a page", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("The IzzyBlazor component or HTML element at a place in a .razor file, as JSON: its name, where its tag starts and ends, and each of its attributes with what it says (the option's type, choices and description, and for Accent and Color the app's own colors beside the library's). Call it before set_options, to see what a tag takes.")]
+    public string InspectComponent(
+        [Description("The place, as <file>:<line>:<col> (1-based), such as Components/Pages/Home.razor:12:5: anywhere in the tag.")] string at,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) =>
+        Run(["inspect", Plain(at, "place"), .. Option("project", project), "--json"], data: true);
+
+    [McpServerTool(Name = "set_options", Title = "Change a component's options", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Sets or removes options on the component at a place in a .razor file, keeping the rest of the tag as it is. Options are named as inspect_component lists them, such as {\"Variant\": \"ButtonVariant.Outline\"}. With dryRun it writes nothing and answers with a diff.")]
+    public string SetOptions(
+        [Description("The place, as <file>:<line>:<col>: anywhere in the tag.")] string at,
+        [Description("The options to set, by name, such as {\"Size\": \"ControlSize.Sm\"}.")] Dictionary<string, JsonElement>? options = null,
+        [Description("Options to remove, by name.")] string[]? unset = null,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
+        Run(["set", Plain(at, "place"), .. Settings(options), .. (unset ?? []).SelectMany(u => Option("unset", u)), .. Option("project", project), .. Flags(dryRun, false)]);
+
+    [McpServerTool(Name = "wrap_element", Title = "Put a component around markup", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Puts a component or an HTML element around the element at a place in a .razor file, or around the elements from it to a second place in the same parent. With suggest it changes nothing and answers with the wrappers that fit there, as JSON. With dryRun it writes nothing and answers with a diff.")]
+    public string WrapElement(
+        [Description("The place, as <file>:<line>:<col>, or a range <file>:<line>:<col>-<line>:<col> for several elements.")] string at,
+        [Description("The component or element to wrap with, such as Card or Stack. Leave out with suggest.")] string? with = null,
+        [Description("The wrapper's options by name, such as {\"Gap\": \"4\"}.")] Dictionary<string, JsonElement>? options = null,
+        [Description("Lists the wrappers that fit there instead of wrapping.")] bool suggest = false,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
+        suggest ? Run(["wrap", Plain(at, "place"), "--suggest", .. Option("project", project), "--json"], data: true)
+            : Run(["wrap", Plain(at, "place"), .. Option("with", with ?? throw new McpException("Give with, the component to wrap with, or set suggest.")), .. Settings(options, "with"), .. Option("project", project), .. Flags(dryRun, false)]);
+
+    [McpServerTool(Name = "unwrap_element", Title = "Take a wrapper away and keep what it holds", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Removes the component or element at a place in a .razor file and keeps its content where it was. With dryRun it writes nothing and answers with a diff.")]
+    public string UnwrapElement(
+        [Description("The place, as <file>:<line>:<col>: anywhere in the wrapper's opening tag.")] string at,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
+        Run(["unwrap", Plain(at, "place"), .. Option("project", project), .. Flags(dryRun, false)]);
+
+    [McpServerTool(Name = "extract_component", Title = "Move markup to a component of its own", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Moves the element at a place in a .razor file, or the elements of a range, to a new component, leaves a tag for it there, and passes it what it read from the page's @code as parameters. With dryRun it writes nothing and answers with a diff.")]
+    public string ExtractComponent(
+        [Description("The place, as <file>:<line>:<col>, or a range <file>:<line>:<col>-<line>:<col>.")] string at,
+        [Description("The new component's name, such as OrderSummary.")] string name,
+        [Description("The folder its file goes in, from the project's folder. Leave out for Components.")] string? folder = null,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
+        Run(["extract", Plain(at, "place"), .. Option("name", name), .. Option("folder", folder), .. Option("project", project), .. Flags(dryRun, false)]);
 
     // A page or an id, never an option of the command.
     static string Plain(string value, string name) =>

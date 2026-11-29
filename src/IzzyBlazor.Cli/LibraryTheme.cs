@@ -132,8 +132,9 @@ sealed class LibraryTheme
     {
         var head = Settings(() => RenderAsync(_theme, parameters, null).GetAwaiter().GetResult());
         var body = RenderAsync(_sample!, [], _library).GetAwaiter().GetResult();
-        // A component's own stylesheet (Chart's chart.css) is linked from _content/IzzyBlazor.Core/, the
-        // library's path in an app: here it's beside izzyblazor.css.
+        // A component's own stylesheet (Chart's chart.css) and IzzyTheme's font preload are linked from
+        // _content/IzzyBlazor.Core/, the library's path in an app: here they're beside izzyblazor.css.
+        head = head.Replace("\"_content/IzzyBlazor.Core/", "\"", StringComparison.Ordinal);
         body = body.Replace("\"_content/IzzyBlazor.Core/", "\"", StringComparison.Ordinal);
         return $"""
             <!DOCTYPE html>
