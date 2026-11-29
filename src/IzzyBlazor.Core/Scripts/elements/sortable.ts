@@ -94,6 +94,18 @@ class Sortable extends IzzyElement {
       this.dropped = false;
       if (event.cancelable) event.preventDefault();
     }, { signal, passive: false });
+    // On an interactive page C# writes what a move did in the render that moves the node, and
+    // VoiceOver on Safari doesn't read a live region written as the focused node moves. Its
+    // region isn't live there: the script says it from its own, once focus is back on the item.
+    const said = this.querySelector<HTMLElement>(":scope > [data-ib-said]");
+    if (this.live && said) {
+      const observer = new MutationObserver(() => {
+        const text = said.textContent ?? "";
+        if (text) requestAnimationFrame(() => this.say(text));
+      });
+      observer.observe(said, { childList: true, characterData: true, subtree: true });
+      signal.addEventListener("abort", () => observer.disconnect());
+    }
   }
 
   /** With data-ib-whole, the movable item a press on this element drags, if not a control's. */
@@ -292,8 +304,9 @@ class Sortable extends IzzyElement {
       // from inside it, or the focus rescue (focus.ts) has passed it to a neighbor as the node
       // went; if the user has gone elsewhere meanwhile, focus stays there.
       const now = this.findItem(key);
+      const trigger = now ? this.ownerOf(now).triggerOf(now) : undefined;
       const lost = !document.activeElement || document.activeElement === document.body || !focused?.isConnected;
-      if (hadFocus && lost && now) this.ownerOf(now).triggerOf(now)?.focus();
+      if (hadFocus && (lost || document.activeElement === trigger)) refocus(trigger);
     };
     // The render applies its moves and data-ib-seq together, before this runs.
     const observer = new MutationObserver(() => {
@@ -350,13 +363,13 @@ class Sortable extends IzzyElement {
     this.refreshEnds();
     zone.refreshEnds();
     this.refreshRoom();
+    this.submitMove(item, list);
     const index = zone.items().indexOf(item);
     zone.say((zone.dataset.ibMovedZone ?? "")
       .replace("{0}", item.dataset.ibLabel ?? "")
       .replace("{1}", zone.dataset.ibZoneLabel ?? name)
       .replace("{2}", String(index + 1))
       .replace("{3}", String(zone.items().length)));
-    this.submitMove(item, list);
   }
 
   /** Every item's "Move to" entries in the group: none to a zone that's full. */
@@ -378,16 +391,18 @@ class Sortable extends IzzyElement {
     const items = this.items();
     const from = items.indexOf(item);
     if (!list || to < 0 || to >= items.length || to === from) return;
-    const rest = items.filter((el) => el !== item);
     const handle = this.triggerOf(item);
-    // Moving a node drops focus from inside it.
+    // The items it passes move to its other side, not the item: moving the node with focus in it
+    // drops focus, and VoiceOver on Safari then loses its place and the message.
     const unit = this.unitOf(item);
-    const hadFocus = unit.some((el) => el.contains(document.activeElement));
-    for (const el of unit) list.insertBefore(el, rest[to] ?? null);
-    if (focus || hadFocus) handle?.focus();
+    const passed = to > from ? items.slice(from + 1, to + 1) : items.slice(to, from);
+    const before = to > from ? unit[0] : unit[unit.length - 1].nextSibling;
+    for (const other of passed) for (const el of this.unitOf(other)) list.insertBefore(el, before);
+    // From a menu's item, focus goes back to the item's button.
+    if (focus && handle && document.activeElement !== handle) handle.focus();
     this.refreshEnds();
-    this.announce(item, to, items.length);
     this.submitMove(item, list);
+    this.announce(item, to, items.length);
   }
 
   /** With data-ib-submit, posts the form after a move; a group's form says which item moved. */
@@ -395,7 +410,13 @@ class Sortable extends IzzyElement {
     if (!this.hasAttribute("data-ib-submit")) return;
     const dropped = this.closest(".ib-dropzone-group")?.querySelector<HTMLInputElement>(":scope > input[data-ib-dropped]");
     if (dropped) dropped.value = item.dataset.ibKey ?? "";
-    list.closest("form")?.requestSubmit();
+    const form = list.closest("form");
+    if (!form) return;
+    // The response's update empties the status region (the server drew it empty), a few ms after
+    // the message went in and before it was read: every zone of the group waits for it.
+    const posted = afterPost();
+    for (const zone of this.group()) zone.posting = posted;
+    form.requestSubmit();
   }
 
   /** Each item's menu: no moving up from the top or down from the bottom. */
@@ -417,13 +438,28 @@ class Sortable extends IzzyElement {
       .replace("{2}", String(count)));
   }
 
+  /** A post this list's move sent, until its response has updated the page. */
+  posting: Promise<void> | null = null;
+
   say(text: string): void {
     // On an interactive page C# owns the first region; the script has its own.
-    const region = this.querySelector(this.live ? ":scope > [data-ib-say]" : ":scope > [role=status]");
-    if (!region) return;
-    // Cleared first, so moving the same item twice in a row is announced again.
-    region.textContent = "";
-    requestAnimationFrame(() => (region.textContent = text));
+    const region = () => this.querySelector(this.live ? ":scope > [data-ib-say]" : ":scope > [role=status]");
+    const write = () => {
+      const el = region();
+      if (!el) return;
+      // Cleared first, so moving the same item twice in a row is announced again.
+      el.textContent = "";
+      requestAnimationFrame(() => (el.textContent = text));
+    };
+    const posting = this.posting;
+    if (posting) {
+      void posting.then(() => {
+        if (this.posting === posting) this.posting = null;
+        write();
+      });
+    } else {
+      write();
+    }
   }
 
   /** On an interactive page, focuses the moved item's menu button once Blazor has moved its node. */
@@ -438,11 +474,36 @@ class Sortable extends IzzyElement {
       const now = place(item);
       if (!item || !now || (now[0] === was?.[0] && now[1] === was?.[1])) return;
       observer.disconnect();
-      this.ownerOf(item).triggerOf(item)?.focus();
+      refocus(this.ownerOf(item).triggerOf(item));
     });
     for (const zone of this.group()) if (zone.list) observer.observe(zone.list, { childList: true });
     setTimeout(() => observer.disconnect(), 2000);
   }
+}
+
+/**
+ * Focuses a moved item's button, again if it has focus already: when Blazor moves the node focus
+ * is in, the browser keeps focus but VoiceOver on Safari loses it ("missing value"), and the next
+ * Alt+arrow went to whatever its cursor found.
+ */
+function refocus(el: HTMLElement | undefined): void {
+  if (!el) return;
+  if (document.activeElement === el) el.blur();
+  el.focus({ preventScroll: true });
+}
+
+/** Resolves once a form post's response has updated the page (Blazor's enhancedload), or after 3s. */
+function afterPost(): Promise<void> {
+  const blazor = (window as { Blazor?: { addEventListener?(name: string, f: () => void): void; removeEventListener?(name: string, f: () => void): void } }).Blazor;
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      blazor?.removeEventListener?.("enhancedload", done);
+      resolve();
+    };
+    const timer = setTimeout(done, 3000);
+    blazor?.addEventListener?.("enhancedload", done);
+  });
 }
 
 function swallow(event: Event): void {

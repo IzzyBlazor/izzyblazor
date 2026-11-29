@@ -111,7 +111,7 @@ public class ListViewReorderTests : BunitContext
         Assert.Null(move.ToZone);
         Assert.Equal(new[] { "b", "a", "c" }, changed!.Select(s => s.Id));
         Assert.Equal(new[] { "Brian", "Ada", "Cleo" }, Shown(cut));
-        Assert.Equal("Moved Ada to position 2 of 3", cut.Find("ib-sortable > [role=status]").TextContent);
+        Assert.Equal("Moved Ada to position 2 of 3", cut.Find("ib-sortable > [data-ib-said]").TextContent);
     }
 
     [Fact]
@@ -127,7 +127,7 @@ public class ListViewReorderTests : BunitContext
 
         Assert.False(changed);
         Assert.Equal(new[] { "Ada", "Brian", "Cleo" }, Shown(cut));
-        Assert.Equal("Cleo wasn't moved", cut.Find("ib-sortable > [role=status]").TextContent);
+        Assert.Equal("Cleo wasn't moved", cut.Find("ib-sortable > [data-ib-said]").TextContent);
     }
 
     [Fact]
@@ -148,7 +148,7 @@ public class ListViewReorderTests : BunitContext
         Assert.Equal(new[] { "b", "c", "a" }, changed!.Select(s => s.Id));
         Assert.Equal(new[] { "Brian", "Cleo", "Ada" }, Shown(cut));
         Assert.Equal("1", cut.Find("ib-sortable").GetAttribute("data-ib-seq"));
-        Assert.Equal("Moved Ada to position 3 of 3", cut.Find("ib-sortable > [role=status]").TextContent);
+        Assert.Equal("Moved Ada to position 3 of 3", cut.Find("ib-sortable > [data-ib-said]").TextContent);
     }
 
     [Fact]

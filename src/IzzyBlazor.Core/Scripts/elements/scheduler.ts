@@ -163,7 +163,8 @@ class Scheduler extends IzzyElement {
   }
 
   // The toolbar's shortcuts, while focus is in the Scheduler and not in a field, a menu (its
-  // type-ahead) or the form.
+  // type-ahead), the form or a tool of the page's own that opens something. Its own period title and
+  // view menu take them: closed, they use no letters.
   // An element in one of its parts outside it (a .ib-part named by its id).
   #outside(selector: string): HTMLElement | null {
     const id = this.dataset.ibSchedulerId;
@@ -173,7 +174,7 @@ class Scheduler extends IzzyElement {
   #key(e: KeyboardEvent): void {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || !/^[a-z]$/i.test(e.key)) return;
     const t = e.target as Element;
-    if (t.closest("input, textarea, select, [contenteditable], dialog, [popover], [role^=menu], [aria-haspopup]:not(.ib-sched-event)")) return;
+    if (t.closest("input, textarea, select, [contenteditable], dialog, [popover], [role^=menu], [aria-haspopup]:not(.ib-sched-event, .ib-sched-title, .ib-sched-views-btn)")) return;
     const key = `[data-ib-key="${e.key.toLowerCase()}"]`;
     const link = this.querySelector<HTMLElement>(key) ?? this.#outside(key);
     if (!link) return;

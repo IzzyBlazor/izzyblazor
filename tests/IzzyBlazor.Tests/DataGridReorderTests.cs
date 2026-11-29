@@ -98,7 +98,7 @@ public class DataGridReorderTests : BunitContext
         Assert.Equal(("a", 0, 1), (move!.Key, move.FromIndex, move.ToIndex));
         Assert.Equal(new[] { "b", "a", "c" }, changed!.Select(t => t.Id));
         Assert.Equal(new[] { "Brian", "Ada", "Cleo" }, Shown(cut));
-        Assert.Equal("Moved Ada to position 2 of 3", cut.Find("ib-sortable > [role=status]").TextContent);
+        Assert.Equal("Moved Ada to position 2 of 3", cut.Find("ib-sortable > [data-ib-said]").TextContent);
     }
 
     [Fact]

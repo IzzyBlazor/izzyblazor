@@ -52,14 +52,16 @@
     Accessibility:
     - It's a region named by Label ("Schedule"); the toolbar's links say where they go
       ("Previous week"), and the view menu is a radio group of links.
-    - The period's title is a button, "November 2026, go to a date", that opens a month (a grid);
-      its period is a polite live region. With no script, a date input and Go do the same.
+    - The period's title is a button, "November 2026, go to a date", that opens a month (a grid).
+      With no script, a date input and Go do the same. A status says the days shown when they
+      change, in full ("Sunday, November 29, 2026 to Saturday, December 5, 2026").
     - Categories is named by how many are hidden too: "Categories, 2 of 4 hidden".
     - Each day's appointments come in time order, each with its category and whole time said:
       "Team meeting, Work, Monday, November 9, 2026, 9:30 AM to 10:30 AM". With a form each is a
       link to it, or to its own page with ItemHref; read-only, a button that opens its card (a
       dialog, which takes focus).
-    - Today is marked with aria-current, not only by its color.
+    - Today is marked for screen readers, not only by its color: aria-current on its link in the month
+      and agenda, "Today" in its column's name in the day and week views.
     - A hover's card is the mouse's alone: it stays while the pointer is on the appointment or the
       card, Escape closes it, and an editable one's card is hidden from screen readers (its link
       opens the form). A press opens a read-only one's card, which takes focus.
@@ -146,6 +148,10 @@
         </CascadingValue>
     </div>
     }
+    @* The days shown, said when they change (an arrow, a shortcut, a view, a date chosen), whatever
+       toolbar there is. Not the title: it's often the same from week to week, and a live region in
+       the button drew VoiceOver's cursor, and focus, to it. *@
+    <span class="ib-visually-hidden" role="status">@PeriodSaid(view, date, first, last, culture)</span>
 
     @if (_moveRefusal is { Count: > 0 } why)
     {
@@ -860,6 +866,13 @@
             : $"{first.ToString("MMM yyyy", culture)} – {last.ToString("MMM yyyy", culture)}";
     }
 
+    // The days shown, in full: "November 2026" for a month, "Saturday, November 28, 2026" for a day,
+    // "Sunday, November 22, 2026 to Saturday, November 28, 2026" for a week or agenda.
+    private string PeriodSaid(SchedulerView view, DateOnly date, DateOnly first, DateOnly last, CultureInfo culture) =>
+        view == SchedulerView.Month ? date.ToString("Y", culture)
+        : first == last ? first.ToString("D", culture)
+        : string.Format(culture, TextDefaults.SchedulerTimeRange, first.ToString("D", culture), last.ToString("D", culture));
+
     private string TitleText(SchedulerEntry e) => _title!(_items[e.Index])?.ToString() ?? "";
 
     private string ColorStyle(SchedulerEntry e)
@@ -969,7 +982,8 @@
                     {
                         var day = first.AddDays(d);
                         var own = boxes.Where(b => b.Day == d).OrderBy(b => b.Top).ThenBy(b => b.Left).ToList();
-                        <div class="@DayClass("ib-sched-col", day, today)" role="group" aria-current="@(day == today ? "date" : null)" aria-label="@day.ToString("D", culture)" data-ib-day="@day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">
+                        @* Today is in the column's name, not aria-current: Safari reads a container's aria-current on everything in it ("current date button" on each appointment). *@
+                        <div class="@DayClass("ib-sched-col", day, today)" role="group" aria-label="@(day == today ? $"{TextDefaults.SchedulerToday}, {day.ToString("D", culture)}" : day.ToString("D", culture))" data-ib-day="@day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">
                             @if (day == today)
                             {
                                 <span class="ib-sched-now" aria-hidden="true" style="top:@Pct((now - now.Date).TotalMinutes / 1440)"></span>
@@ -1060,9 +1074,10 @@
                         var hidden = timed.Count > room ? timed.Count - Math.Max(0, room - 1) : 0;
                         var shown = hidden > 0 ? timed.Take(Math.Max(0, room - 1)) : timed;
                         var outside = day.Month != date.Month;
-                        <div class="@(DayClass("ib-sched-cell", day, today) + (outside ? " ib-sched-outside" : ""))" style="grid-column:@(d + 1)" role="group" aria-current="@(day == today ? "date" : null)" aria-label="@day.ToString("D", culture)" data-ib-day="@day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">
+                        <div class="@(DayClass("ib-sched-cell", day, today) + (outside ? " ib-sched-outside" : ""))" style="grid-column:@(d + 1)" role="group" aria-label="@day.ToString("D", culture)" data-ib-day="@day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">
                             <div class="ib-sched-cell-head">
-                                <a class="ib-sched-day-link" href="@Href(SchedulerView.Day, day)" @onclick="() => GoAsync(SchedulerView.Day, day)" @onclick:preventDefault="Bound" aria-label="@string.Format(culture, TextDefaults.SchedulerShowDay, day.ToString("D", culture))">@if (day.Day == 1)
+                                @* aria-current on the day's link, not the cell: Safari reads a container's on everything in it. *@
+                                <a class="ib-sched-day-link" aria-current="@(day == today ? "date" : null)" href="@Href(SchedulerView.Day, day)" @onclick="() => GoAsync(SchedulerView.Day, day)" @onclick:preventDefault="Bound" aria-label="@string.Format(culture, TextDefaults.SchedulerShowDay, day.ToString("D", culture))">@if (day.Day == 1)
                                 {
                                     @* The month with its first day, where there's room; the number alone on a narrow screen. *@
                                     <span class="ib-sched-day-full">@day.ToString("MMMM d", culture)</span><span class="ib-sched-day-short">@day.Day.ToString(culture)</span>
@@ -1117,9 +1132,9 @@
                 var own = SchedulerLayout.OnDay(entries, day, withBars: true);
                 if (own.Count == 0) continue;
                 any = true;
-                <li class="@DayClass("ib-sched-agenda-day", day, today)" aria-current="@(day == today ? "date" : null)">
+                <li class="@DayClass("ib-sched-agenda-day", day, today)">
                     <div class="ib-sched-agenda-head">
-                        <a class="ib-sched-agenda-date" href="@Href(SchedulerView.Day, day)" @onclick="() => GoAsync(SchedulerView.Day, day)" @onclick:preventDefault="Bound">
+                        <a class="ib-sched-agenda-date" aria-current="@(day == today ? "date" : null)" href="@Href(SchedulerView.Day, day)" @onclick="() => GoAsync(SchedulerView.Day, day)" @onclick:preventDefault="Bound">
                             @* Named by what it shows, so a voice user can say it (WCAG 2.5.3), and the year for screen readers. *@
                             <span class="ib-sched-num">@day.Day</span>
                             <span>@day.ToString("ddd, MMM", culture)</span>
@@ -1260,7 +1275,7 @@
         @* The period, a button to a month to go to any date (Outlook's). *@
         <Popover Placement="Placement.BottomStart" Class="ib-sched-jump">
             <Trigger>
-                <Button Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" EndIcon="IconSet.Current.Get(IconPurpose.ChevronDown)" Class="ib-sched-title" @attributes="context"><span aria-live="polite"><span class="ib-sched-title-long">@TitleOf(view, date, first, last, culture)</span><span class="ib-sched-title-short">@TitleOf(view, date, first, last, culture, "MMM yyyy")</span></span><span class="ib-visually-hidden">, @TextDefaults.SchedulerGoTo.ToLower(culture)</span></Button>
+                <Button Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" EndIcon="IconSet.Current.Get(IconPurpose.ChevronDown)" Class="ib-sched-title" @attributes="context"><span class="ib-sched-title-long">@TitleOf(view, date, first, last, culture)</span><span class="ib-sched-title-short">@TitleOf(view, date, first, last, culture, "MMM yyyy")</span><span class="ib-visually-hidden">, @TextDefaults.SchedulerGoTo.ToLower(culture)</span></Button>
             </Trigger>
             <ChildContent>
                 @* A GET form: with script, a day chosen goes there at once; with none, Go does. *@

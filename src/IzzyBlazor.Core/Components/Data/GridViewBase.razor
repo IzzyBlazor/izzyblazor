@@ -1735,10 +1735,11 @@
                    form, rather than pressing the first row's (disabled) Move up. *@
                 <button type="submit" class="ib-data-default-submit ib-visually-hidden" tabindex="-1" aria-hidden="true"></button>
             }
-            <div role="status">@_moveAnnouncement</div>
+            @* Not live on an interactive page: the script says it from its own once focus is back. *@
+            <div role="@(MovesLive ? null : "status")" data-ib-said>@_moveAnnouncement</div>
             @if (MovesLive)
             {
-                @* The script's own, for a drop no render answered: C# owns the one above. *@
+                @* The script's own: C#'s messages and a drop no render answered. *@
                 <div role="status" data-ib-say></div>
             }
         </ib-sortable>

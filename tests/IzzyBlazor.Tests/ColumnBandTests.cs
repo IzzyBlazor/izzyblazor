@@ -32,7 +32,9 @@ public class ColumnBandTests : BunitContext
         Assert.Equal("2", head[1].QuerySelector("th")!.GetAttribute("colspan"));
         // The outermost bands name their column groups; a band inside one covers its columns.
         Assert.Equal(["colgroup", "colgroup", "col"], head.SelectMany(r => r.QuerySelectorAll("th")).Take(3).Select(c => c.GetAttribute("scope")));
-        Assert.Equal(["Region", "Revenue", "Margin", "Q3", "Total"], head[2].Children.Select(c => c.TextContent.Trim()));
+        Assert.Equal(["Region", "Revenue", "Margin", "Q3", "Total"], head[2].Children.Select(c => c.QuerySelector(".ib-table-title")!.TextContent.Trim()));
+        // A sort control under a band is named in full, so two "Revenue" links by Tab aren't the same.
+        Assert.Equal("Q1 Revenue", head[2].Children[1].QuerySelector(".ib-table-sort .ib-visually-hidden")!.TextContent);
 
         // A column group per band, which scope="colgroup" names, and one per column with none.
         Assert.Equal([1, 2, 2], cut.FindAll("table > colgroup").Select(g => g.Children.Length));

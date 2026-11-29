@@ -917,6 +917,21 @@
         }
     };
 
+    // A sort control's text. Under a band it's named in full ("Week of Oct 27 Logged"), as moving
+    // through the cells says it: by Tab, two "Logged" links would be the same.
+    private RenderFragment SortTitle(ColumnBase<TItem> column) => __builder =>
+    {
+        if (column.Band is not null)
+        {
+            <span class="ib-visually-hidden">@column.FullName</span>
+            <span class="ib-table-title" aria-hidden="true">@TitleText(column)</span>
+        }
+        else
+        {
+            <span class="ib-table-title">@TitleText(column)</span>
+        }
+    };
+
     // The header's title: a sort control (a button when state is in the component, a link
     // otherwise) or plain text.
     private RenderFragment HeaderTitle(ColumnBase<TItem> column) => __builder =>
@@ -924,7 +939,7 @@
         if (column.CanSort && UseState)
         {
             <button type="button" class="ib-table-sort" data-ib-primary="@(GridColumns ? "" : null)" @onclick="e => OnSortClickAsync(column, MultiSort && e.ShiftKey)">
-                <span class="ib-table-title">@TitleText(column)</span>
+                @SortTitle(column)
                 <Icon Purpose="SortIcon(column)" Class="ib-table-sort-icon" />
                 @SortOrder(column)
             </button>
@@ -932,7 +947,7 @@
         else if (column.CanSort)
         {
             <a href="@SortHref(column)" class="ib-table-sort" data-ib-primary="@(GridColumns ? "" : null)" data-ib-sort-add="@(MultiSort ? AddSortHref(column) : null)">
-                <span class="ib-table-title">@TitleText(column)</span>
+                @SortTitle(column)
                 <Icon Purpose="SortIcon(column)" Class="ib-table-sort-icon" />
                 @SortOrder(column)
             </a>

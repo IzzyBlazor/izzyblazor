@@ -144,7 +144,7 @@ public class DropZoneGroupTests : BunitContext
         Assert.Equal(new[] { "Brian" }, Shown(cut, "todo"));
         Assert.Equal(new[] { "Ada", "Eve" }, Shown(cut, "done"));
         Assert.Equal(new[] { "b", "c", "d", "a", "e" }, cut.Instance.Changes!.Select(t => t.Id));
-        Assert.Equal("Moved Ada to Done, position 1 of 2", Zone(cut, "done").QuerySelector("[role=status]")!.TextContent);
+        Assert.Equal("Moved Ada to Done, position 1 of 2", Zone(cut, "done").QuerySelector("[data-ib-said]")!.TextContent);
         // Every zone renders the count: the drop's list waits for it.
         Assert.All(cut.FindAll("ib-sortable"), z => Assert.Equal("1", z.GetAttribute("data-ib-seq")));
     }
@@ -158,7 +158,7 @@ public class DropZoneGroupTests : BunitContext
         Zone(cut, "todo").TriggerEvent("onibmove", new IzzyMoveEventArgs { Key = "a", ToZone = "done", ToIndex = 0, Seq = 1 });
 
         Assert.Equal(new[] { "Ada", "Brian" }, Shown(cut, "todo"));
-        Assert.Equal("Ada wasn't moved", Zone(cut, "todo").QuerySelector("[role=status]")!.TextContent);
+        Assert.Equal("Ada wasn't moved", Zone(cut, "todo").QuerySelector("[data-ib-said]")!.TextContent);
         Assert.All(cut.FindAll("ib-sortable"), z => Assert.Equal("1", z.GetAttribute("data-ib-seq")));
     }
 
@@ -188,7 +188,7 @@ public class DropZoneGroupTests : BunitContext
 
         Zone(cut, "done").QuerySelectorAll("li")[1].QuerySelectorAll("button[data-ib-move=up]").Single().Click();
         Assert.Equal(new[] { "Ada", "Eve" }, Shown(cut, "done"));
-        Assert.Equal("Moved Ada to position 1 of 2", Zone(cut, "done").QuerySelector("[role=status]")!.TextContent);
+        Assert.Equal("Moved Ada to position 1 of 2", Zone(cut, "done").QuerySelector("[data-ib-said]")!.TextContent);
     }
 
     [Fact]

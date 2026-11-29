@@ -166,11 +166,13 @@
                             }
                         </div>
                     }
-                    <div class="ib-visually-hidden" role="status">@_announcement</div>
+                    @* Not live on an interactive page: VoiceOver misses a region written as the focused
+                       node moves, so the script says it from its own once focus is back. *@
+                    <div class="ib-visually-hidden" role="@(Live ? null : "status")" data-ib-said>@_announcement</div>
                     @if (Live)
                     {
-                        @* The script's own, for a drop no render answered: C# owns the one above, and
-                           text the script wrote there would cut Blazor's later announcements off. *@
+                        @* The script's own: C#'s messages and a drop no render answered. Text the script
+                           wrote in C#'s region would cut Blazor's later announcements off. *@
                         <div class="ib-visually-hidden" role="status" data-ib-say></div>
                     }
                 </ib-sortable>
