@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using IzzyBlazor.Generation;
 
@@ -27,14 +28,78 @@ static partial class Crud
     {
         var info = ModelReader.Read(SourceFiles(project.Directory!), model, nullableEnabled: false);
         var name = Plural(info.Name);
+        var program = project.ReadFile(project.Host + "Program.cs") ?? "";
         return new()
         {
             ["Model"] = info.Name, ["Name"] = name, ["Singular"] = Words(info.Name), ["Plural"] = Words(name), ["Route"] = Kebab(name),
-            // An app whose pages all run in the browser takes only the Http store.
-            ["Store"] = project.LayoutInBrowser ? "Http" : info.Contexts.Count > 0 ? "Ef" : "Memory",
+            // The store the model has already, which every set of its pages shares; an app whose pages all run in
+            // the browser takes only the Http store.
+            ["Store"] = StoreInUse(program, info.Name)?.Store ?? (project.LayoutInBrowser ? "Http" : info.Contexts.Count > 0 ? "Ef" : "Memory"),
             ["Context"] = info.Contexts.Count == 1 ? info.Contexts[0].Name : "",
-            ["Authorize"] = SignsIn(project.ReadFile(project.Host + "Program.cs") ?? ""),
+            ["Authorize"] = SignsIn(program),
         };
+    }
+
+    /// <summary>
+    /// The models crud would take in this app (izzy describe crud --project --json): each class with a key, by the name
+    /// add crud takes (its full name when two share it), where it is, the modes it can have and, when it can't have
+    /// both, why. One that can't have pages at all is listed with no modes and crud's reason, so a form can say why
+    /// it isn't offered. The same checks as <see cref="Prepare"/>, so the list and the command agree.
+    /// </summary>
+    public static JsonArray Models(ProjectInfo project)
+    {
+        var trees = ModelReader.Parse(SourceFiles(project.Directory!));
+        var candidates = ModelReader.Candidates(trees);
+        var list = new JsonArray();
+        foreach (var c in candidates)
+        {
+            string[] modes;
+            string? note;
+            try
+            {
+                var info = ModelReader.Read(trees, c.FullName, nullableEnabled: false);
+                note = NothingToEdit(info) ?? (project.LayoutInBrowser ? NotInClient(project, info) : null);
+                if (note is not null) modes = [];
+                else if (GridRefusal(info) is { } grid) (modes, note) = (["Pages"], grid);
+                else modes = ["Grid", "Pages"];
+            }
+            catch (UsageException e)
+            {
+                (modes, note) = ([], e.Message);
+            }
+            list.Add(new JsonObject
+            {
+                ["name"] = candidates.Count(o => o.Name == c.Name) > 1 ? c.FullName : c.Name,
+                ["path"] = c.Path, ["line"] = c.Line,
+                ["modes"] = new JsonArray([.. modes.Select(m => (JsonNode)m)]),
+                ["note"] = note,
+            });
+        }
+        return list;
+    }
+
+    // Why the grid can't have the model: a key people type, which the grid can't ask for only when adding.
+    static string? GridRefusal(ModelInfo info) => !info.KeyGenerated && info.Key.Kind != FieldKind.Guid
+        ? $"{info.Name}'s key {info.Key.Name} is typed by people, and the grid can't ask for a key only when adding. Let the database make the key, or use --mode pages (Pro)."
+        : null;
+
+    static string? NothingToEdit(ModelInfo info) => info.Fields.Any(f => !f.ReadOnly && f.Kind != FieldKind.Guid)
+        ? null : $"{info.Name} has nothing to edit: every property crud shows is read-only.";
+
+    // The pages in the .Client project can't see a class in the server project; the server sees the client's.
+    static string? NotInClient(ProjectInfo project, ModelInfo info) =>
+        !info.File.StartsWith(project.Client!, StringComparison.Ordinal) && (project.Host.Length == 0 || info.File.StartsWith(project.Host, StringComparison.Ordinal))
+            ? $"{info.Name} is in the server project ({info.File}), and the pages --store http writes are in {project.Client!.TrimEnd('/')}, which can't see it. Move {info.Name} and the enums it uses to {project.Client!.TrimEnd('/')}: the server project sees them there too."
+            : null;
+
+    // The store Program.cs gives the model, as crud registers it: Ef or Memory, or Http when the server maps the
+    // model's API (with the Ef or Memory store behind it). Null when there's none.
+    static (string Store, string Class)? StoreInUse(string program, string model)
+    {
+        var m = Regex.Escape(model);
+        if (Regex.Match(program, $@"builder\.Services\.Add\w+<[\w.]*\bI{m}Store,\s*(?:\w+\.)*(?<store>Ef|Memory){m}Store>\(\);") is not { Success: true } match)
+            return null;
+        return Regex.IsMatch(program, $@"\b{m}Api\.Map\(") ? ("Http", $"Http{model}Store") : (match.Groups["store"].Value, match.Groups["store"].Value + model + "Store");
     }
 
     static List<(string, string)> SourceFiles(string root) =>
@@ -50,6 +115,10 @@ static partial class Crud
     {
         string? Given(string name) => settings.FirstOrDefault(s => s.Key.Equals(name, StringComparison.OrdinalIgnoreCase)).Value;
 
+        // Every set of a model's pages shares its store: one not given is the one the model has already.
+        var program = project.ReadFile(project.Host + "Program.cs") ?? "";
+        var inUse = StoreInUse(program, model[(model.LastIndexOf('.') + 1)..]);
+        if (Given("Store") is null && inUse is not null) settings["Store"] = inUse.Value.Store;
         // Http: the pages in the .Client project, calling an API crud adds to the server.
         var http = "Http".Equals(Given("Store"), StringComparison.OrdinalIgnoreCase);
         if (http && project.Client is null)
@@ -73,9 +142,7 @@ static partial class Crud
                 + (pro ? " Pickers for linked records aren't available yet." : " Pickers for linked records are planned for IzzyBlazor Pro."));
         }
 
-        // The pages in the .Client project can't see a class in the server project; the server sees the client's.
-        if (http && !info.File.StartsWith(project.Client!, StringComparison.Ordinal) && (project.Host.Length == 0 || info.File.StartsWith(project.Host, StringComparison.Ordinal)))
-            throw new UsageException($"{info.Name} is in the server project ({info.File}), and the pages --store http writes are in {project.Client!.TrimEnd('/')}, which can't see it. Move {info.Name} and the enums it uses to {project.Client!.TrimEnd('/')}: the server project sees them there too.");
+        if (http && NotInClient(project, info) is { } notInClient) throw new UsageException(notInClient);
 
         var name = Given("Name") ?? Plural(info.Name);
         // The words people see, when the class's name isn't them ("team member" for Member); the plural follows.
@@ -87,7 +154,8 @@ static partial class Crud
         if (route.Length == 0 || route.Contains('{') || route.Contains('?'))
             throw new UsageException($"--route is the address the pages start at, such as customers or admin/customers, not \"{Given("Route")}\".");
 
-        var program = project.ReadFile(project.Host + "Program.cs") ?? "";
+        // What the store, the export and the API call the records: the model's words, whatever the pages are named.
+        var modelPlural = Lower(Words(Plural(info.Name)));
         var contexts = info.Contexts;
         if (Given("Context") is { } wanted)
         {
@@ -104,7 +172,7 @@ static partial class Crud
             context = contexts[0];
             settings["Context"] = context.Name;
         }
-        else if (http) written.Add($"No DbContext has a DbSet<{info.Name}>, so behind the API the {Lower(plural)} are kept in memory until the app stops: Memory{info.Name}Store. When there's one, run again with --overwrite.");
+        else if (http) written.Add($"No DbContext has a DbSet<{info.Name}>, so behind the API the {modelPlural} are kept in memory until the app stops: Memory{info.Name}Store. When there's one, run again with --overwrite.");
         else if (store.Equals("Ef", StringComparison.OrdinalIgnoreCase))
         {
             if (contexts.Count == 0)
@@ -114,11 +182,21 @@ static partial class Crud
             context = contexts[0];
             settings["Context"] = context.Name;
         }
-        else written.Add($"The {Lower(plural)} are kept in memory until the app stops: Memory{info.Name}Store. When there's a DbSet<{info.Name}>, run again with --store ef --overwrite.");
+        else written.Add($"The {modelPlural} are kept in memory until the app stops: Memory{info.Name}Store. When there's a DbSet<{info.Name}>, run again with --store ef --overwrite.");
+
+        // The store and export (and the API) are the model's, shared by every set of its pages: a new set takes the
+        // store the others have. Running a set again with another store moves them all to it.
+        var sets = Sets(project, info.Name);
+        var others = sets.Where(s => (string?)s["Name"] != name).ToList();
+        var newSet = others.Count == sets.Count;
+        var storeWord = http ? "Http" : context is not null ? "Ef" : "Memory";
+        if (newSet && others.Count > 0 && inUse is { } current && !current.Store.Equals(storeWord, StringComparison.OrdinalIgnoreCase))
+            throw new UsageException($"{info.Name}'s records are kept {current.Store switch { "Http" => "over the app's API", "Ef" => "in the database", _ => "in memory" }} ({current.Class}) for {PagesOf(project, others)}, and every set of a model's pages shares its store: use --store {current.Store.ToLowerInvariant()}.");
+
         // A key the database doesn't make (an invoice number, or an int with [DatabaseGenerated(None)]) is typed on New.
         var keyInput = !info.KeyGenerated && info.Key.Kind != FieldKind.Guid;
-        if (keyInput && (Given("Mode") ?? "Grid").Equals("Grid", StringComparison.OrdinalIgnoreCase))
-            throw new UsageException($"{info.Name}'s key {info.Key.Name} is typed by people, and the grid can't ask for a key only when adding. Let the database make the key, or use --mode pages (Pro).");
+        if ((Given("Mode") ?? "Grid").Equals("Grid", StringComparison.OrdinalIgnoreCase) && GridRefusal(info) is { } gridRefusal)
+            throw new UsageException(gridRefusal);
         // The line that registers the store, as crud writes it; a second run with the other store replaces it.
         var registration = new Regex($@"builder\.Services\.Add\w+<[\w.]*\bI{Regex.Escape(info.Name)}Store,\s*[\w.]+>\(\);");
         if (!registration.IsMatch(program) && Regex.IsMatch(program, $@"\bI{Regex.Escape(info.Name)}Store\b"))
@@ -150,6 +228,19 @@ static partial class Crud
         var layout = project.ReadFile(project.LayoutInBrowser ? project.Client + "Layout/MainLayout.razor" : project.Host + "Components/Layout/MainLayout.razor");
         var clientProgram = http ? project.ReadFile(project.Client + "Program.cs") ?? "" : "";
         var authorize = Given("Authorize") ?? (SignsIn(program) ? "true" : "false");
+        // The export (and the API) check who may read and change the records as the first set of pages has them.
+        if (newSet && others.Count > 0)
+        {
+            string Of(JsonObject set, string key) => set[key]?.ToString() ?? "";
+            var theirs = (Authorize: Of(others[0], "Authorize").ToLowerInvariant(), View: Of(others[0], "ViewPolicy"), Edit: http ? Of(others[0], "EditPolicy") : "");
+            var ours = (Authorize: authorize.ToLowerInvariant(), View: Given("ViewPolicy") ?? "", Edit: http ? Given("EditPolicy") ?? "" : "");
+            if (theirs != ours)
+            {
+                var same = new List<string> { $"--authorize {theirs.Authorize}", theirs.View.Length > 0 ? $"--view-policy {theirs.View}" : "no --view-policy" };
+                if (http) same.Add(theirs.Edit.Length > 0 ? $"--edit-policy {theirs.Edit}" : "no --edit-policy");
+                throw new UsageException($"{info.Name}{(http ? "Api and " + info.Name + "Export check" : "Export checks")} who may see the {modelPlural} as {PagesOf(project, others[..1])} has it, and every set of a model's pages shares {(http ? "them" : "it")}: use {string.Join(" and ", same)}.");
+            }
+        }
 
         if (http)
         {
@@ -163,7 +254,7 @@ static partial class Crud
 
         // The nav entry crud wrote on an earlier run, when the words have changed since (--singular, --plural):
         // only the entry that still reads as crud wrote it, so one you renamed, or a kit's, stays.
-        var named = Recorded(project, info.Name, "Plural");
+        var named = sets.FirstOrDefault(s => (string?)s["Name"] == name)?["Plural"]?.ToString();
         var navRenamed = named is not null && named != plural && layout is not null
             && Regex.IsMatch(layout, NavEntry(route, named), RegexOptions.IgnoreCase);
 
@@ -222,7 +313,7 @@ static partial class Crud
         var shown = info.Fields;
         // A Guid other than the key is made by code, not typed: shown, not edited.
         var form = shown.Where(f => !f.ReadOnly && f.Kind != FieldKind.Guid).ToList();
-        if (form.Count == 0) throw new UsageException($"{info.Name} has nothing to edit: every property crud shows is read-only.");
+        if (NothingToEdit(info) is { } nothing) throw new UsageException(nothing);
         // A required text field names a record best; an optional one can be empty, and then the name falls back.
         var title = shown.FirstOrDefault(f => f.Kind == FieldKind.Text && f.Required) ?? shown.FirstOrDefault(f => f.Kind == FieldKind.Text);
         // A first and last name ahead of any other text are the title together ("Ada Lindqvist"), sorted by the
@@ -324,7 +415,7 @@ static partial class Crud
             ["ServerOnly"] = http ? "Components/Pages/{{Name}}/-" : "Components/**",
             ["LayoutFile"] = layoutFile,
             ["NavEntry"] = navRenamed ? NavEntry(route, named!) : "",
-            // The API is the model's, as the store is, whatever --name and --route the pages have.
+            // The API and the export are the model's, as the store is, whatever --name and --route the pages have.
             ["ApiRoute"] = Kebab(Plural(info.Name)),
             // Auto where the app has circuits too, so the page works before the browser has the app.
             ["RenderMode"] = render switch { "server" => "InteractiveServer", "webassembly" => "InteractiveWebAssembly", "auto" => "InteractiveAuto", _ => circuits ? "InteractiveAuto" : "InteractiveWebAssembly" },
@@ -339,7 +430,10 @@ static partial class Crud
             ["PluralLower"] = Lower(plural),
             // The store is the model's, whatever --name the pages have, so a second run with another name matches it.
             ["ModelPlural"] = Words(Plural(info.Name)),
-            ["ModelPluralLower"] = Lower(Words(Plural(info.Name))),
+            ["ModelPluralLower"] = modelPlural,
+            // One record in the store, the export and the API, which are the model's: the class's name in words.
+            ["ModelSingularLower"] = Lower(Words(info.Name)),
+            ["ModelArticle"] = Article(Lower(Words(info.Name))),
             ["Key"] = info.Key.Name,
             ["KeyType"] = keyType,
             ["KeyParse"] = info.Key.Kind switch
@@ -363,9 +457,10 @@ static partial class Crud
                 : $"{singular} {{x.{info.Key.Name}}}",
             ["TitleSortField"] = (last ?? title ?? info.Key).Name,
             // A string key goes in a URL escaped (INV/001); a number or Guid as it is.
-            // The grid's column layout cookie and the export's file name: the pages' name in kebab case.
+            // The grid's column layout cookie: the pages' name in kebab case. The export's file name is the model's,
+            // as the export is, so every set of the model's pages writes the same export.
             ["LayoutKey"] = Kebab(name),
-            ["FileName"] = Kebab(name),
+            ["FileName"] = Kebab(Plural(info.Name)),
             ["UrlKey"] = info.Key.Kind == FieldKind.Text ? "Uri.EscapeDataString(key)" : "key",
             ["KeyLabel"] = info.Key.Label,
             ["KeyLabelLower"] = Lower(info.Key.Label),
@@ -414,18 +509,28 @@ static partial class Crud
     static string NavEntry(string route, string words) =>
         $@"(?i)(?<=<NavItem\b[^>]*\bHref=""/?{Regex.Escape(route)}""[^>]*>){Regex.Escape(words)}(?=</NavItem>)";
 
-    // A setting of the last run of crud for the model, from .izzy/items.json; null when there's none.
-    static string? Recorded(ProjectInfo project, string model, string setting)
+    // The sets of pages crud made for the model, as .izzy/items.json records them (one entry a set, by Name): each
+    // one's settings. Empty when there's none or the record doesn't parse.
+    static List<JsonObject> Sets(ProjectInfo project, string model)
     {
         try
         {
-            var items = System.Text.Json.Nodes.JsonNode.Parse(project.ReadFile(".izzy/items.json") ?? "{}")?["items"] as System.Text.Json.Nodes.JsonArray;
-            return items?.LastOrDefault(i => (string?)i?["id"] == "crud" && (string?)i?["settings"]?["Model"] == model)?["settings"]?[setting]?.GetValue<string>();
+            var items = JsonNode.Parse(project.ReadFile(".izzy/items.json") ?? "{}")?["items"] as JsonArray;
+            return [.. (items ?? []).Where(i => (string?)i?["id"] == "crud" && (string?)i?["settings"]?["Model"] == model && i?["settings"]?["Name"] is JsonValue)
+                .Select(i => i!["settings"]!.AsObject())];
         }
         catch (Exception e) when (e is System.Text.Json.JsonException or InvalidOperationException or FormatException)
         {
-            return null;
+            return [];
         }
+    }
+
+    // Where the sets' pages are, from the app's project: Components/Pages/Notes, or the folder they were given.
+    static string PagesOf(ProjectInfo project, IEnumerable<JsonObject> sets)
+    {
+        var paths = sets.Select(s => (s["Folder"]?.ToString() is { Length: > 0 } folder ? folder.Replace('\\', '/').Trim('/')
+            : "Http".Equals(s["Store"]?.ToString(), StringComparison.OrdinalIgnoreCase) ? project.Client + "Pages" : "Components/Pages") + "/" + s["Name"]).ToList();
+        return paths.Count == 1 ? paths[0] : string.Join(", ", paths[..^1]) + " and " + paths[^1];
     }
 
     static string Global(string ns, string name) => "global::" + (ns.Length > 0 ? ns + "." : "") + name;

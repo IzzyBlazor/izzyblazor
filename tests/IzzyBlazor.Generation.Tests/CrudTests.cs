@@ -4,8 +4,8 @@ namespace IzzyBlazor.Generation.Tests;
 
 /// <summary>
 /// izzy add crud as a free user has it: the grid page, in the starter with accounts, for a model in its DbContext
-/// (the EF store, behind sign-in) and one named like a type the pages use (Task). They build together, and a second
-/// run changes nothing. The list, detail and form pages are Pro; a key people type needs them.
+/// (the EF store, behind sign-in) and one named like a type the pages use (Task), with a second set of pages for
+/// Customer over the same store. They build together, and a second run changes nothing. The list, detail and form pages are Pro; a key people type needs them.
 /// </summary>
 [Collection(ProjectBuild.Collection)]
 public sealed class CrudTests : IDisposable
@@ -73,13 +73,22 @@ public sealed class CrudTests : IDisposable
             "IdentityDbContext<ApplicationUser>(options)\n{\n    public DbSet<Acme.Models.Customer> Customers => Set<Acme.Models.Customer>();\n}"));
 
         // A form asks for the defaults add crud would pick for the model in this app, to show before it runs.
-        var form = System.Text.Json.Nodes.JsonNode.Parse(Izzy(app, "describe", "crud", "--model", "Customer", "--json").Out)!["parameters"]!["properties"]!;
+        var described = System.Text.Json.Nodes.JsonNode.Parse(Izzy(app, "describe", "crud", "--model", "Customer", "--json").Out)!;
+        var form = described["parameters"]!["properties"]!;
         Assert.Equal(("Customers", "Ef", "ApplicationDbContext", true),
             ((string)form["Name"]!["default"]!, (string)form["Store"]!["default"]!, (string)form["Context"]!["default"]!, (bool)form["Authorize"]!["default"]!));
+        // And which models it can have pages for: Invoice's key is typed, so only the Pro pages.
+        Assert.Equal("Customer: Grid Pages; Invoice: Pages; Task: Grid Pages", string.Join("; ", described["models"]!.AsArray()
+            .Select(m => $"{m!["name"]}: {string.Join(' ', m["modes"]!.AsArray().Select(x => (string)x!))}")));
 
         var customers = Izzy(app, "add", "crud", "Customer");
         Assert.True(customers.Exit == 0, customers.Error);
         Assert.Contains("Invoices links to other records, so the pages leave it out. Pickers for linked records aren't available yet.", customers.Error);
+        // A second set of pages for Customer shares its store and export, so only its own pages are new.
+        Assert.Contains("every set of a model's pages shares its store: use --store ef.", Izzy(app, "add", "crud", "Customer", "--name", "Leads", "--store", "memory").Error);
+        var clients = Izzy(app, "add", "crud", "Customer", "--name", "Clients");
+        Assert.True(clients.Exit == 0, clients.Error);
+        Assert.Equal("Created Components/Pages/Clients/Index.razor", clients.Out.Split('\n')[0].Trim());
         // Task's page says where it goes and how it runs, as a page from izzy add page does: its folder, its layout,
         // a circuit, and no link in the nav.
         var tasks = Izzy(app, "add", "crud", "Task", "--folder", "Components/Pages/Admin", "--layout", "MainLayout", "--render", "InteractiveServer", "--nav", "false");

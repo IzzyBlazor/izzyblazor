@@ -80,7 +80,7 @@ public sealed class Memory{{Model}}Store : I{{Model}}Store
         return Task.FromResult(true);
     }
 
-    // The pages change the {{SingularLower}} GetAsync gave them, which is the one in the list.
+    // The pages change the {{ModelSingularLower}} GetAsync gave them, which is the one in the list.
     public Task UpdateAsync({{ModelType}} item, CancellationToken cancellationToken = default) => Task.CompletedTask;
 
     public Task<bool> DeleteAsync({{KeyType}} id, CancellationToken cancellationToken = default)

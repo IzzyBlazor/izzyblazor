@@ -60,9 +60,46 @@ static partial class ModelReader
     /// <param name="files">The app's C# files: path from the app's folder, and text.</param>
     /// <param name="model">The class name, or a full name with its namespace.</param>
     /// <param name="nullableEnabled">Whether the project turns on nullable reference types.</param>
-    public static ModelInfo Read(IReadOnlyList<(string Path, string Text)> files, string model, bool nullableEnabled)
+    public static ModelInfo Read(IReadOnlyList<(string Path, string Text)> files, string model, bool nullableEnabled) =>
+        Read(Parse(files), model, nullableEnabled);
+
+    /// <summary>The app's C# files as syntax trees, for reading several models from one parse.</summary>
+    public static IReadOnlyList<(string Path, CompilationUnitSyntax Root)> Parse(IReadOnlyList<(string Path, string Text)> files) =>
+        [.. files.Select(f => (f.Path, CSharpSyntaxTree.ParseText(f.Text, path: f.Path).GetCompilationUnitRoot()))];
+
+    /// <summary>
+    /// The classes and records that could be models: top-level, not abstract, static or generic, not a DbContext, with
+    /// a key as <see cref="Read"/> finds one (Id, {Name}Id or [Key], in the class or a base it has in the app). Each
+    /// by its full name, with the file and line of its first declaration.
+    /// </summary>
+    public static IReadOnlyList<(string Name, string FullName, string Path, int Line)> Candidates(IReadOnlyList<(string Path, CompilationUnitSyntax Root)> trees)
     {
-        var trees = files.Select(f => (f.Path, Root: CSharpSyntaxTree.ParseText(f.Text, path: f.Path).GetCompilationUnitRoot())).ToList();
+        var all = trees.SelectMany(t => t.Root.DescendantNodes().OfType<TypeDeclarationSyntax>().Where(d => d is ClassDeclarationSyntax or RecordDeclarationSyntax).Select(d => (t.Path, Decl: d))).ToList();
+        var declared = all.GroupBy(d => d.Decl.Identifier.Text).ToDictionary(g => g.Key, g => g.Select(d => d.Decl).ToList());
+        bool HasKey(string name, string model, HashSet<string> seen)
+        {
+            if (!seen.Add(name) || !declared.TryGetValue(name, out var decls)) return false;
+            bool IsKey(string n) => n == "Id" || n == model + "Id";
+            if (decls.Any(d => d.Members.OfType<PropertyDeclarationSyntax>().Any(p => IsKey(p.Identifier.Text) || HasAttribute(p.AttributeLists, "Key"))
+                || d.ParameterList?.Parameters.Any(p => IsKey(p.Identifier.Text)) == true))
+                return true;
+            return decls.SelectMany(d => d.BaseList?.Types ?? []).Any(b => HasKey(BaseName(b.Type), model, seen));
+        }
+        return [.. all
+            .Where(d => d.Decl.Parent is not TypeDeclarationSyntax && d.Decl.TypeParameterList is null
+                && !d.Decl.Identifier.Text.EndsWith("DbContext", StringComparison.Ordinal)
+                && d.Decl.BaseList?.Types.Any(b => BaseName(b.Type).EndsWith("DbContext", StringComparison.Ordinal)) != true)
+            .GroupBy(d => (NamespaceOf(d.Decl), d.Decl.Identifier.Text))
+            // Abstract or static in any of its parts.
+            .Where(g => !g.Any(d => d.Decl.Modifiers.Any(m => m.Kind() is SyntaxKind.AbstractKeyword or SyntaxKind.StaticKeyword)))
+            .Where(g => HasKey(g.Key.Item2, g.Key.Item2, []))
+            .Select(g => g.OrderBy(d => d.Path, StringComparer.Ordinal).First())
+            .Select(d => (d.Decl.Identifier.Text, FullName(d.Decl), d.Path, d.Decl.Identifier.GetLocation().GetLineSpan().StartLinePosition.Line + 1))
+            .OrderBy(c => c.Item1, StringComparer.Ordinal).ThenBy(c => c.Item2, StringComparer.Ordinal)];
+    }
+
+    public static ModelInfo Read(IReadOnlyList<(string Path, CompilationUnitSyntax Root)> trees, string model, bool nullableEnabled)
+    {
         var simple = model.Contains('.') ? model[(model.LastIndexOf('.') + 1)..] : model;
         var wantedNamespace = model.Contains('.') ? model[..model.LastIndexOf('.')] : null;
 

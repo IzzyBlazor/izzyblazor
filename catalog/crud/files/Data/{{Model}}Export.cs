@@ -12,7 +12,7 @@ public static class {{Model}}Export
 {
     public static IEndpointConventionBuilder Map(IEndpointRouteBuilder app)
     {
-        var endpoint = app.MapGet("/{{Route}}/export.xlsx", (HttpContext context, I{{Model}}Store store) => Results.Stream(
+        var endpoint = app.MapGet("/{{ApiRoute}}/export.xlsx", (HttpContext context, I{{Model}}Store store) => Results.Stream(
             stream => store.ExportAsync(stream, context.Request.QueryString.Value, context.RequestAborted),
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "{{FileName}}.xlsx"));
 #if (HasViewPolicy)

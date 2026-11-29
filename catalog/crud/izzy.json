@@ -38,7 +38,7 @@
       },
       "Store": {
         "type": "string", "enum": ["Ef", "Memory", "Http"], "default": "Memory", "x-tiers": { "Http": "pro" }, "x-priority": "important",
-        "description": "Where the records are kept: Ef, through the DbContext with a DbSet of the model (the default when there's one), or Memory, until the app stops. Http is for an app with a .Client project: the pages run in the browser and call an API that crud adds to the server, over the DbContext or memory (Pro)."
+        "description": "Where the records are kept: Ef, through the DbContext with a DbSet of the model (the default when there's one), or Memory, until the app stops. Http is for an app with a .Client project: the pages run in the browser and call an API that crud adds to the server, over the DbContext or memory (Pro). Every set of a model's pages shares one store: a second set takes the one the model has."
       },
       "Render": {
         "type": "string", "enum": ["Default", "Server", "WebAssembly", "Auto"], "default": "Default", "x-priority": "important",

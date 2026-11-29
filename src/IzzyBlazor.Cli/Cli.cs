@@ -630,9 +630,10 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         var m = item.Manifest;
         // izzy describe crud --model Activity: the settings' defaults for that model in this app, as add crud works them out.
         var model = m.Id == "crud" ? args.Take("model") : null;
-        var projectPath = model is not null ? args.Take("project") : null;
+        var projectPath = m.Id == "crud" ? args.Take("project") : null;
         NoSettings(args);
-        var defaults = model is not null ? Crud.Defaults(ProjectInfo.FromProject(FindProject(projectPath)), model) : null;
+        var crudProject = model is not null || projectPath is not null ? ProjectInfo.FromProject(FindProject(projectPath)) : null;
+        var defaults = model is not null ? Crud.Defaults(crudProject!, model) : null;
         if (json)
         {
             // The schema as written, with each setting's option and a title, for forms and MCP tool inputs.
@@ -669,7 +670,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
                 }
                 schema["properties"] = all;
             }
-            Print(new JsonObject
+            var described = new JsonObject
             {
                 ["id"] = m.Id, ["name"] = m.Name, ["kind"] = Lower(m.Kind), ["category"] = m.Category, ["tier"] = Lower(m.Tier),
                 ["summary"] = m.Summary,
@@ -680,7 +681,10 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
                 ["modesNote"] = m.ModesNote,
                 ["accessibility"] = new JsonArray(m.Accessibility.Select(a => (JsonNode)a).ToArray()),
                 ["parameters"] = schema,
-            });
+            };
+            // With a project: the models in it crud would take, each with the modes it can have and why not the other.
+            if (crudProject is not null) described["models"] = Crud.Models(crudProject);
+            Print(described);
             return 0;
         }
         output.WriteLine($"{m.Name} ({m.Id}), {Lower(m.Kind)}{m.Tier switch { ItemTier.Pro => ", Pro", ItemTier.Account => ", free account", _ => "" }}");
@@ -2438,9 +2442,11 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
             throw new UsageException(".izzy/items.json isn't valid JSON, so this item wasn't recorded in it. The files above were written.");
         }
         if (root["items"] is not JsonArray items) root["items"] = items = [];
-        // A model's crud is recorded once, as its last run made it: a second run replaces the first's entry.
+        // Each set of a model's pages (by Name) is recorded once, as its last run made it: running it again replaces its
+        // entry, and another set of pages for the model gets its own.
         if (id == "crud" && settings.TryGetValue("Model", out var model))
-            foreach (var earlier in items.Where(i => (string?)i?["id"] == "crud" && (string?)i?["settings"]?["Model"] == model).ToList())
+            foreach (var earlier in items.Where(i => (string?)i?["id"] == "crud" && (string?)i?["settings"]?["Model"] == model
+                && (string?)i?["settings"]?["Name"] == settings.GetValueOrDefault("Name")).ToList())
                 items.Remove(earlier);
         items.Add(new JsonObject
         {
