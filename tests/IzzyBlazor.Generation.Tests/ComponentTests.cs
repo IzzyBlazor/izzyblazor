@@ -283,8 +283,20 @@ public sealed class ComponentTests : IDisposable
         Assert.Equal(["Acme/wwwroot/icon.svg", "Acme/wwwroot/apple-touch-icon.png"], settings["Icons"]!["default"]!.AsArray().Select(i => (string)i!));
         Assert.Equal("180x180", (string)described["icons"]![1]!["sizes"]!);
         Assert.Contains(described["warnings"]!.AsArray(), w => ((string)w!).StartsWith("No 192 and 512px PNG", StringComparison.Ordinal));
-        // The same settings again change nothing.
+        // An href through @Assets["…"] is read as its file, and the same settings again change nothing, keeping it.
+        var appPath = Path.Combine(_work, "Acme", "Components", "App.razor");
+        File.WriteAllText(appPath, File.ReadAllText(appPath).Replace("href=\"icon.svg\"", "href=\"@Assets[\"icon.svg\"]\"").Replace("href=\"apple-touch-icon.png\"", "href=\"@Assets[\"apple-touch-icon.png\"]\""));
+        var assets = JsonNode.Parse(Izzy(ItemTier.Free, "describe", "app", "--json").Out)!;
+        Assert.Equal(["Acme/wwwroot/icon.svg", "Acme/wwwroot/apple-touch-icon.png"], assets["settings"]!["properties"]!["Icons"]!["default"]!.AsArray().Select(i => (string)i!));
+        Assert.DoesNotContain(assets["warnings"]!.AsArray(), w => ((string)w!).Contains("isn't in the project", StringComparison.Ordinal));
         Assert.Contains("Nothing to change", Izzy(ItemTier.Free, "set", "app", "--name", "Izzy CRM", "--icon", "Acme/wwwroot/icon.svg", "--icon", "Acme/wwwroot/apple-touch-icon.png", "--version", "1.2.0").Out);
+
+        // Only a picture goes into wwwroot: a file of anything else is refused, whatever its name.
+        File.WriteAllText(Path.Combine(images, "secrets.png"), "{\"key\": \"hunter2\"}");
+        var refused = Izzy(ItemTier.Free, "set", "app", "--social-image", Path.Combine(images, "secrets.png"));
+        Assert.Equal(1, refused.Exit);
+        Assert.Contains("--social-image takes a PNG, JPEG, WebP or GIF picture", refused.Error);
+        Assert.Empty(Directory.EnumerateFiles(Path.Combine(_work, "Acme", "wwwroot"), "og-image.*"));
 
         // A PNG of that size: its IHDR is what izzy reads.
         static byte[] Png(int size)

@@ -23,7 +23,12 @@ public static partial class Setup
         if (project.ReadFile(".vscode/launch.json") is not null) return ([], [], []);
         var folder = "${workspaceFolder}" + (project.Host.Length > 0 ? "/" + project.Host.TrimEnd('/') : "");
         var csproj = project.ReadFile(project.Host + project.Name + ".csproj");
-        var xml = csproj is null ? null : XDocument.Parse(csproj);
+        XDocument? xml = null;
+        try { xml = csproj is null ? null : XDocument.Parse(csproj); }
+        catch (System.Xml.XmlException e)
+        {
+            return ([], [], [$"{project.Host}{project.Name}.csproj isn't XML izzy can read ({e.Message}), so .vscode/launch.json and tasks.json weren't added."]);
+        }
         string? Property(string name) => xml?.Descendants().FirstOrDefault(e => e.Name.LocalName == name)?.Value.Trim();
         var assembly = Property("AssemblyName") is { Length: > 0 } named && !named.Contains("$(", StringComparison.Ordinal) ? named : project.Name;
         // A framework set in Directory.Build.props or by a property isn't known here: .NET 10, which init needs.

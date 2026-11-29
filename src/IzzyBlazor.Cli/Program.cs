@@ -2,7 +2,8 @@ using IzzyBlazor.Cli;
 
 // UTF-8 whatever the console's code page, both ways, before Console.Out and Console.In are first used. In a
 // Windows terminal on code page 437, --json came out in it (a curly quote became a bare " inside a JSON string),
-// and --stdin read a page's · as two characters, so every offset after it was one off.
+// and --stdin read a page's · as two characters, so every offset after it was one off. --stdin reads its bytes as
+// UTF-8 itself (Cli.ReadStdin), so it doesn't depend on this; the input encoding is for what a person types.
 try { Console.OutputEncoding = new System.Text.UTF8Encoding(false); } catch (IOException) { } catch (PlatformNotSupportedException) { }
 try { Console.InputEncoding = new System.Text.UTF8Encoding(false); } catch (IOException) { } catch (PlatformNotSupportedException) { }
 

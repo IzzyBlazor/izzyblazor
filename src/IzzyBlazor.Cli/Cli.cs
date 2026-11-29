@@ -29,6 +29,10 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
 
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
+    // What --stdin gives, read as UTF-8 from the bytes themselves, so a console left on another code page
+    // (Console.InputEncoding can fail to set) doesn't turn a page's · into two characters.
+    string ReadStdin() => input?.ReadToEnd() ?? new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false)).ReadToEnd();
+
     public int Run(string[] arguments)
     {
         // In an app that pins izzy as a local tool, the commands izzy names are written as the app runs them.
@@ -1188,7 +1192,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         var (path, line, column) = Position(at, project);
         RazorFile(path);
         if (column is not null && !tag) throw new UsageException("A column places a tag: add --tag, or give the line alone for the example.");
-        var page = stdin ? (input ?? Console.In).ReadToEnd() : project.ReadFile(path) ?? throw new UsageException($"{path} isn't in the project.");
+        var page = stdin ? ReadStdin() : project.ReadFile(path) ?? throw new UsageException($"{path} isn't in the project.");
         var inserts = new List<TextInsert>();
         var creates = new List<FileCreate>();
         var warnings = new List<string>();
@@ -1415,15 +1419,23 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         var project = AppProject();
         AppSettings.Image Image(string given, string option)
         {
-            var full = Path.GetFullPath(given, workingDirectory);
-            // A path from the app's folder, as describe app gives the icons it has.
-            if (!File.Exists(full) && File.Exists(Path.GetFullPath(given, project.Directory!))) full = Path.GetFullPath(given, project.Directory!);
+            // A path from the app's folder first, as describe app gives the icons it has (x-relative), else from here.
+            var full = Path.GetFullPath(given, project.Directory!);
+            if (!File.Exists(full)) full = Path.GetFullPath(given, workingDirectory);
             if (!File.Exists(full)) throw new UsageException($"--{option}: no file at {given}.");
             return new AppSettings.Image(given, full, File.ReadAllBytes(full));
         }
+        // --icon "" alone takes every icon out.
         List<AppSettings.Image>? icons = null;
+        var noIcons = false;
         while (args.Options.FindIndex(o => o.Name == "icon") >= 0)
-            (icons ??= []).Add(Image(args.Take("icon")!, "icon"));
+        {
+            var icon = args.Take("icon")!;
+            icons ??= [];
+            if (icon.Trim().Length == 0) noIcons = true;
+            else icons.Add(Image(icon, "icon"));
+        }
+        if (noIcons && icons!.Count > 0) throw new UsageException("--icon \"\" takes every icon out: give it alone, or give only the icons to keep.");
         AppSettings.Image? social = null;
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (option, value) in args.Options)
@@ -1782,7 +1794,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         var (path, line, column) = Position(range.Success ? range.Groups["first"].Value : at, project);
         RazorFile(path);
         if (column is not { } col) throw new UsageException($"Give the column too. Usage: {usage}");
-        var page = stdin ? (input ?? Console.In).ReadToEnd() : project.ReadFile(path) ?? throw new UsageException($"{path} isn't in the project.");
+        var page = stdin ? ReadStdin() : project.ReadFile(path) ?? throw new UsageException($"{path} isn't in the project.");
         int? end = range.Success ? RazorPage.Offset(page, path, int.Parse(range.Groups["line"].Value), int.Parse(range.Groups["col"].Value)) : null;
         return (page, path, RazorPage.Offset(page, path, line, col), end, project);
     }
@@ -1806,7 +1818,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         var (path, line, column) = Position(at, project);
         RazorFile(path);
         if (column is not { } col) throw new UsageException($"Give the column too. Usage: {usage}");
-        var page = stdin ? (input ?? Console.In).ReadToEnd() : project.ReadFile(path) ?? throw new UsageException($"{path} isn't in the project.");
+        var page = stdin ? ReadStdin() : project.ReadFile(path) ?? throw new UsageException($"{path} isn't in the project.");
         var tag = TagEdit.Find(page, RazorPage.Offset(page, path, line, col), Library)
             ?? throw new UsageException($"No IzzyBlazor component at {path}:{line}:{col}.");
         return (page, path, tag);

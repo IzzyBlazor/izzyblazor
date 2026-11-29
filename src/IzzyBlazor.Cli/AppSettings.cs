@@ -30,9 +30,9 @@ static partial class AppSettings
         new("ShortName", "short-name", "Short name", "The manifest's short_name: the name under an installed app's icon, 12 characters or fewer."),
         new("Description", "description", "Description", "What the app is, in a sentence: <meta name=\"description\">, the manifest's description and og:description. Search results show it under the title."),
         new("Language", "language", "Language", "The language of the app's pages, as a BCP 47 tag such as en or en-US: <html lang>. Screen readers pronounce the pages by it."),
-        new("Icons", "icon", "Site icons", "The images the browser shows for the app (SVG, PNG or ICO, once per file): copied into wwwroot and linked in App.razor's head, with a 180px PNG as the iPhone's home screen icon and 192 and 512px PNGs and the SVG in the manifest. izzy doesn't make or resize images."),
+        new("Icons", "icon", "Site icons", "The images the browser shows for the app (SVG, PNG or ICO, once per file), as paths from the app's folder or full paths: copied into wwwroot and linked in App.razor's head, with a 180px PNG as the iPhone's home screen icon and 192 and 512px PNGs and the SVG in the manifest. --icon \"\" takes them all out. izzy doesn't make or resize images."),
         new("BrandIcon", "brand-icon", "Header icon", "The icon beside the name in each layout's AppBrand, such as Lucide.Handshake."),
-        new("SocialImage", "social-image", "Social image", "The picture a link to the app shows in chat and social posts (1200×630 is usual): copied into wwwroot as og:image, with twitter:card summary_large_image."),
+        new("SocialImage", "social-image", "Social image", "The picture a link to the app shows in chat and social posts (1200×630 is usual), a PNG, JPEG, WebP or GIF as a path from the app's folder or a full path: copied into wwwroot as og:image, with twitter:card summary_large_image."),
         new("SocialTitle", "social-title", "Social title", "The title a link to the app shows in chat and social posts: og:title."),
         new("Author", "author", "Author", "Who made the app: the project's Authors and <meta name=\"author\">."),
         new("Company", "company", "Company", "The project's Company."),
@@ -191,11 +191,12 @@ static partial class AppSettings
             };
             if (s.Name == "Icons")
             {
-                p["items"] = new JsonObject { ["type"] = "string", ["x-format"] = "file", ["x-relative"] = false, ["x-accept"] = new JsonArray(".svg", ".png", ".ico") };
+                // Paths from the app's folder, as the defaults are; set app takes a full path too.
+                p["items"] = new JsonObject { ["type"] = "string", ["x-format"] = "file", ["x-relative"] = true, ["x-accept"] = new JsonArray(".svg", ".png", ".ico") };
                 p["x-format"] = "file";
-                p["x-relative"] = false;
+                p["x-relative"] = true;
             }
-            if (s.Name == "SocialImage") { p["x-format"] = "file"; p["x-relative"] = false; p["x-accept"] = new JsonArray(".png", ".jpg", ".jpeg", ".webp", ".gif"); }
+            if (s.Name == "SocialImage") { p["x-format"] = "file"; p["x-relative"] = true; p["x-accept"] = new JsonArray(".png", ".jpg", ".jpeg", ".webp", ".gif"); }
             if (s.Name == "BrandIcon") p["x-kind"] = "icon";
             if (s.Name == "License") p["x-format"] = "spdx";
             if (s.Name == "Repository") p["x-format"] = "uri";
@@ -237,6 +238,13 @@ static partial class AppSettings
         var name = Given("Name");
         if (name is { Length: 0 }) throw new UsageException("--name needs the app's name, such as --name \"Izzy CRM\".");
         bool? inTitle = Given("NameInTitle") is { } t2 ? (bool.TryParse(t2, out var b) ? b : throw new UsageException($"--name-in-title is true or false, not \"{t2}\".")) : null;
+        if (Given("Language") is { Length: 0 }) throw new UsageException("--language needs a language, such as --language en: the page's <html> keeps one, so screen readers read the pages in it.");
+        // Only images go into wwwroot, each under the name its own bytes give it: a file of anything else is refused.
+        foreach (var icon in icons ?? [])
+            if (Sniff(icon.Bytes).Kind is not ("svg" or "png" or "ico")) throw new UsageException($"--icon takes an SVG, PNG or ICO file: {icon.Given} isn't one.");
+        var socialKind = socialImage is null ? null : Sniff(socialImage.Bytes).Kind;
+        if (socialImage is not null && socialKind is not ("png" or "jpeg" or "webp" or "gif"))
+            throw new UsageException($"--social-image takes a PNG, JPEG, WebP or GIF picture: {socialImage.Given} isn't one.");
 
         // Program.cs, and the .Client project's: the options' lambda.
         if (name is not null || inTitle is not null)
@@ -307,7 +315,7 @@ static partial class AppSettings
         }
         if (socialImage is not null && head is not null)
         {
-            var href = Place(files, socialImage, "og-image" + Path.GetExtension(socialImage.FullPath).ToLowerInvariant(), project, creates, warnings);
+            var href = Place(files, socialImage, "og-image." + (socialKind == "jpeg" ? "jpg" : socialKind), project, creates, warnings);
             var content = "/" + href;
             head.SetMeta("property", "og:image", content);
             head.SetMeta("name", "twitter:card", "summary_large_image");
@@ -321,16 +329,23 @@ static partial class AppSettings
 
         // The site icons: each copied into wwwroot under the name browsers and guides expect, then linked.
         var manifestIcons = new JsonArray();
+        // The icon files no longer linked or listed (said once each, unless one is linked still), and the ones linked now.
+        var dropped = new Dictionary<string, string>(StringComparer.Ordinal);
+        var keep = new HashSet<string>(StringComparer.Ordinal);
         if (icons is not null && head is not null)
         {
             var links = new List<string>();
+            // Written as the app's icon links are: through @Assets["…"] when they were, for its fingerprinted files.
+            var assets = head.Links().Any(l => IconRels.Contains(l.Rel) && l.Href.StartsWith("@Assets[", StringComparison.Ordinal));
+            string Linked(string href) => assets ? $"@Assets[\"{href}\"]" : href;
             var kinds = new List<(string Kind, int Width, int Height)>();
             var placed = new List<(string Kind, int W, int H, string Href, string Sizes)>();
+            var roles = new List<string>();
             foreach (var icon in icons)
             {
-                var (kind, sizes) = Sniff(icon.Bytes);
+                var (sniffed, sizes) = Sniff(icon.Bytes);
+                var kind = sniffed!;
                 if (kind == "png" && sizes is [(0, _) or (_, 0)]) throw new UsageException($"{icon.Given} has no size izzy can read.");
-                if (kind is not ("svg" or "png" or "ico")) throw new UsageException($"--icon takes an SVG, PNG or ICO file: {icon.Given} isn't one.");
                 var (w, h) = sizes.FirstOrDefault();
                 var file = kind switch
                 {
@@ -339,8 +354,10 @@ static partial class AppSettings
                     _ when w == 180 && h == 180 => "apple-touch-icon.png",
                     _ => w == h ? $"icon-{w}.png" : $"icon-{w}x{h}.png",
                 };
-                if (placed.Any(p => p.Href == file || (kind == "svg" && p.Kind == "svg")))
-                    throw new UsageException($"Two --icon files would both be wwwroot/{file}: give one {(kind == "png" ? $"PNG of {w}×{h}" : kind.ToUpperInvariant())}.");
+                // By what the icon is, not where it ends up: one already in wwwroot keeps its own name.
+                if (roles.Contains(file))
+                    throw new UsageException($"Two --icon files are both {(kind == "png" ? $"a PNG of {w}×{h}" : $"an {kind.ToUpperInvariant()}")}: give one.");
+                roles.Add(file);
                 var href = Place(files, icon, file, project, creates, warnings);
                 placed.Add((kind, w, h, href, string.Join(' ', sizes.Select(s => $"{s.Item1}x{s.Item2}"))));
                 kinds.AddRange(kind == "png" && w == 180 && h == 180 ? [("apple", w, h)] : sizes.Count == 0 ? [(kind, 0, 0)] : sizes.Select(s => (kind, s.Item1, s.Item2)));
@@ -351,19 +368,18 @@ static partial class AppSettings
             foreach (var p in placed.OrderBy(p => p.Kind switch { "ico" => 0, "svg" => 1, "png" when p.W == 180 => 3, _ => 2 }).ThenBy(p => p.W))
             {
                 // An ICO names its sizes, not "any", so Chrome takes the SVG over it.
-                if (p.Kind == "ico") links.Add($"<link rel=\"icon\" href=\"{p.Href}\" sizes=\"{p.Sizes}\" />");
-                else if (p.Kind == "svg") links.Add($"<link rel=\"icon\" type=\"image/svg+xml\" href=\"{p.Href}\" />");
-                else if (p.W == 180 && p.H == 180) links.Add($"<link rel=\"apple-touch-icon\" href=\"{p.Href}\" />");
-                else if (p.W < 180 || !small) links.Add($"<link rel=\"icon\" type=\"image/png\" sizes=\"{p.W}x{p.H}\" href=\"{p.Href}\" />");
+                if (p.Kind == "ico") links.Add($"<link rel=\"icon\" href=\"{Linked(p.Href)}\" sizes=\"{p.Sizes}\" />");
+                else if (p.Kind == "svg") links.Add($"<link rel=\"icon\" type=\"image/svg+xml\" href=\"{Linked(p.Href)}\" />");
+                else if (p.W == 180 && p.H == 180) links.Add($"<link rel=\"apple-touch-icon\" href=\"{Linked(p.Href)}\" />");
+                else if (p.W < 180 || !small) links.Add($"<link rel=\"icon\" type=\"image/png\" sizes=\"{p.W}x{p.H}\" href=\"{Linked(p.Href)}\" />");
             }
             foreach (var p in placed.Where(p => p.Kind == "png" && p.W == p.H && p.W is 192 or 512).OrderBy(p => p.W))
                 manifestIcons.Add(new JsonObject { ["src"] = p.Href, ["sizes"] = $"{p.W}x{p.H}", ["type"] = "image/png" });
             if (placed.FirstOrDefault(p => p.Kind == "svg") is { Href: not null } svg) manifestIcons.Add(new JsonObject { ["src"] = svg.Href, ["sizes"] = "any", ["type"] = "image/svg+xml" });
-            var replaced = head.Icons(links);
-            foreach (var href in replaced.Where(h => !placed.Any(p => p.Href == h)))
-                if (Local(files, href) is { } old && ReadBytes(project, old) is not null)
-                    warnings.Add($"{old} is no longer linked: delete it if nothing else uses it.");
-            warnings.AddRange(IconWarnings([.. kinds, .. manifestIcons.Select(i => ("manifest-" + ((string)i!["type"]! == "image/png" ? "png" : "svg"), Size((string)i["sizes"]!), Size((string)i["sizes"]!)))], manifest: true, linked: true));
+            keep.UnionWith(placed.Select(p => files.WwwRoot + p.Href));
+            foreach (var href in head.Icons(links))
+                if (Local(files, href) is { } old) dropped.TryAdd(old, "is no longer linked");
+            warnings.AddRange(IconWarnings([.. kinds, .. manifestIcons.Select(i => ("manifest-" + ((string)i!["type"]! == "image/png" ? "png" : "svg"), Size((string)i["sizes"]!), Size((string)i["sizes"]!)))], manifest: true, linked: placed.Count > 0));
         }
 
         // The manifest: written when a setting only it has is given (the short name, the icons), and kept up to
@@ -384,7 +400,15 @@ static partial class AppSettings
                 if (shortName is not null) SetOrRemove(manifest, "short_name", shortName);
                 var desc = description ?? (make && (string?)before.Values["Description"] is { Length: > 0 } d ? d : null);
                 if (desc is not null) SetOrRemove(manifest, "description", desc);
-                if (icons is not null) manifest["icons"] = manifestIcons;
+                if (icons is not null)
+                {
+                    foreach (var old in manifest["icons"] as JsonArray ?? [])
+                        if (old?["src"] is JsonValue v && v.TryGetValue<string>(out var src) && ManifestFile(files, manifestPath, src) is { } path) dropped.TryAdd(path, "is no longer in the manifest");
+                    // Each src from the manifest's own folder, as the browser reads it.
+                    var up = manifestPath.StartsWith(files.WwwRoot, StringComparison.Ordinal) ? string.Concat(Enumerable.Repeat("../", manifestPath[files.WwwRoot.Length..].Count(c => c == '/'))) : "";
+                    foreach (var icon in manifestIcons) icon!["src"] = up + (string)icon["src"]!;
+                    manifest["icons"] = manifestIcons;
+                }
                 if (make) manifest["start_url"] = "./";
                 var json = manifest.ToJsonString(ManifestJson) + "\n";
                 if (existingText is null) creates.Add(new FileCreate(manifestPath, json, null));
@@ -394,6 +418,8 @@ static partial class AppSettings
             }
             else if (shortName is not null) warnings.Add("The app has no manifest, so there was no short name to clear.");
         }
+        foreach (var (path, what) in dropped)
+            if (!keep.Contains(path) && ReadBytes(project, path) is not null) warnings.Add($"{path} {what}: delete it if nothing else uses it.");
         if (head is not null && head.Text != appText) Write(files.AppRazor, head.Text);
 
         // The server project's package properties.
@@ -636,7 +662,7 @@ static partial class AppSettings
     // A head's href as the app's file: from wwwroot, @Assets["…"] read as its path; null for another site's.
     static string? Local(Files files, string href)
     {
-        if (Regex.Match(href, @"^@Assets\[""(?<p>[^""]+)""\]$") is { Success: true } assets) href = assets.Groups["p"].Value;
+        if (Regex.Match(href, @"^@(?:Assets\[""(?<p>[^""]+)""\]|\(""(?<p>[^""]+)""\))$") is { Success: true } assets) href = assets.Groups["p"].Value;
         if (href.Contains("://", StringComparison.Ordinal) || href.StartsWith("//", StringComparison.Ordinal) || href.StartsWith('@') || href.StartsWith("data:", StringComparison.Ordinal)) return null;
         href = href.Split('?', '#')[0].TrimStart('/');
         if (href.StartsWith("./", StringComparison.Ordinal)) href = href[2..];
@@ -645,9 +671,18 @@ static partial class AppSettings
 
     static string? ManifestFile(Files files, string manifestPath, string src)
     {
-        var folder = manifestPath[..(manifestPath.LastIndexOf('/') + 1)];
         if (src.StartsWith('/')) return Local(files, src);
-        return src.Contains("://", StringComparison.Ordinal) ? null : folder + src.Split('?', '#')[0].Replace("./", "", StringComparison.Ordinal);
+        if (src.Contains("://", StringComparison.Ordinal) || src.StartsWith("data:", StringComparison.Ordinal)) return null;
+        // From the manifest's folder, its . and .. segments resolved: ../icons/a.png is the folder above's icons.
+        var segments = manifestPath[..(manifestPath.LastIndexOf('/') + 1)].Split('/', StringSplitOptions.RemoveEmptyEntries).ToList();
+        foreach (var segment in Uri.UnescapeDataString(src.Split('?', '#')[0]).Split('/'))
+        {
+            if (segment is "" or ".") continue;
+            if (segment != "..") segments.Add(segment);
+            else if (segments.Count > 0) segments.RemoveAt(segments.Count - 1);
+            else return null;
+        }
+        return segments.Count == 0 ? null : string.Join('/', segments);
     }
 
     static string Href(Files files, string path) => path.StartsWith(files.WwwRoot, StringComparison.Ordinal) ? path[files.WwwRoot.Length..] : path;
@@ -682,7 +717,8 @@ static partial class AppSettings
         if (bytes is [(byte)'G', (byte)'I', (byte)'F', ..]) return ("gif", []);
         if (bytes is [(byte)'R', (byte)'I', (byte)'F', (byte)'F', _, _, _, _, (byte)'W', (byte)'E', (byte)'B', (byte)'P', ..]) return ("webp", []);
         var start = Encoding.UTF8.GetString(bytes, 0, Math.Min(bytes.Length, 2048));
-        if (Regex.IsMatch(start, @"<svg\b", RegexOptions.IgnoreCase)) return ("svg", []);
+        // An SVG starts with its <svg>, after an XML declaration, comments or a doctype: not a file that mentions one.
+        if (Regex.IsMatch(start, @"^﻿?\s*(?:<\?xml[^>]*\?>\s*)?(?:(?:<!--[\s\S]*?-->|<!DOCTYPE[^>]*>)\s*)*<svg\b", RegexOptions.IgnoreCase)) return ("svg", []);
         return (null, []);
     }
 
@@ -719,6 +755,9 @@ static partial class AppSettings
             return csproj.Replace("</Project>", $"  <PropertyGroup>{nl}    <{property}>{escaped}</{property}>{nl}  </PropertyGroup>{nl}</Project>", StringComparison.Ordinal);
         var close = group.Index + group.Length - "</PropertyGroup>".Length;
         var lineStart = csproj.LastIndexOf('\n', close - 1) + 1;
+        // A group on one line (<PropertyGroup><X>1</X></PropertyGroup>): right before its end tag.
+        if (lineStart <= group.Index || csproj[lineStart..close].Trim().Length > 0)
+            return csproj[..close] + $"<{property}>{escaped}</{property}>" + csproj[close..];
         var indent = Regex.Matches(group.Groups["body"].Value, @"^([ \t]+)<", RegexOptions.Multiline) is { Count: > 0 } lines ? lines[^1].Groups[1].Value : Indent(csproj, close) + "  ";
         return csproj[..lineStart] + $"{indent}<{property}>{escaped}</{property}>{nl}" + csproj[lineStart..];
     }
@@ -732,6 +771,9 @@ static partial class AppSettings
         public string Href => Attributes.GetValueOrDefault("href", "");
         public string? Type => Attributes.GetValueOrDefault("type");
         public string? Sizes => Attributes.GetValueOrDefault("sizes");
+
+        /// <summary>Where each attribute is in the text, name to value's end.</summary>
+        public Dictionary<string, (int Start, int Length)> Spans { get; init; } = [];
     }
 
     /// <summary>App.razor's text, changed in place: its head's meta and link tags read, set, added and taken out.</summary>
@@ -757,16 +799,131 @@ static partial class AppSettings
             if (Range() is not var (start, end)) return [];
             var tags = new List<HeadTag>();
             var comments = RazorPage.Comments(Text);
-            foreach (Match m in Regex.Matches(Text[start..end], $@"<{element}\b(?<a>[^>]*)>", RegexOptions.IgnoreCase))
+            foreach (Match m in Regex.Matches(Text[start..end], $@"<{element}\b", RegexOptions.IgnoreCase))
             {
                 var at = start + m.Index;
                 if (comments.Any(c => at >= c.Start && at < c.End)) continue;
                 var attributes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                foreach (Match a in Regex.Matches(m.Groups["a"].Value, @"(?<n>[\w:-]+)\s*=\s*(?:""(?<v>[^""]*)""|'(?<v>[^']*)')"))
-                    attributes.TryAdd(a.Groups["n"].Value, Decode(a.Groups["v"].Value));
-                tags.Add(new HeadTag(at, at + m.Length, attributes));
+                var spans = new Dictionary<string, (int, int)>(StringComparer.OrdinalIgnoreCase);
+                var tagEnd = ReadAttributes(Text, at + m.Length, end, attributes, spans);
+                if (tagEnd < 0) continue;
+                tags.Add(new HeadTag(at, tagEnd, attributes) { Spans = spans });
             }
             return tags;
+        }
+
+        /// <summary>
+        /// A tag's attributes from after its name, each value as written (decoded when it's text); the index after
+        /// its &gt;, or -1 when it doesn't end. A value may hold a Razor expression with quotes of its own, as
+        /// href="@Assets["favicon.png"]" and content="@("…")" do: its quotes don't end the value.
+        /// </summary>
+        static int ReadAttributes(string text, int i, int end, Dictionary<string, string> attributes, Dictionary<string, (int, int)> spans)
+        {
+            while (i < end)
+            {
+                while (i < end && char.IsWhiteSpace(text[i])) i++;
+                if (i >= end) return -1;
+                if (text[i] == '>') return i + 1;
+                if (text[i] == '/' && i + 1 < end && text[i + 1] == '>') return i + 2;
+                var nameStart = i;
+                while (i < end && !char.IsWhiteSpace(text[i]) && text[i] is not ('=' or '>') && !(text[i] == '/' && i + 1 < end && text[i + 1] == '>')) i++;
+                if (i == nameStart) { i++; continue; }
+                var name = text[nameStart..i];
+                var j = i;
+                while (j < end && char.IsWhiteSpace(text[j])) j++;
+                if (j >= end || text[j] != '=') { attributes.TryAdd(name, ""); spans.TryAdd(name, (nameStart, i - nameStart)); continue; }
+                j++;
+                while (j < end && char.IsWhiteSpace(text[j])) j++;
+                if (j >= end) return -1;
+                int valueStart, valueEnd;
+                if (text[j] is '"' or '\'')
+                {
+                    valueStart = j + 1;
+                    valueEnd = ValueEnd(text, valueStart, end, text[j]);
+                    if (valueEnd < 0) return -1;
+                    i = valueEnd + 1;
+                }
+                else
+                {
+                    valueStart = j;
+                    valueEnd = ValueEnd(text, valueStart, end, null);
+                    if (valueEnd < 0) return -1;
+                    i = valueEnd;
+                }
+                var value = text[valueStart..valueEnd];
+                attributes.TryAdd(name, Code(value) ? value : Decode(value));
+                spans.TryAdd(name, (nameStart, i - nameStart));
+            }
+            return -1;
+        }
+
+        // Whether a value is Razor code (@Assets["…"], @x, @(…)) rather than text, where @@ is an @.
+        static bool Code(string value) => Regex.IsMatch(value, @"(?<![@\w])@[\w(]");
+
+        /// <summary>
+        /// Where a value ends: its closing quote (or, unquoted, the space or &gt; after it) outside any Razor
+        /// expression. An expression is @( … ) or @name followed by [ … ] or ( … ), maybe .name and more of them,
+        /// and its C# strings and brackets are skipped whole.
+        /// </summary>
+        static int ValueEnd(string text, int i, int end, char? quote)
+        {
+            while (i < end)
+            {
+                var c = text[i];
+                if (quote is { } q ? c == q : char.IsWhiteSpace(c) || c == '>') return i;
+                if (c == '@' && i + 1 < end && text[i + 1] == '@') { i += 2; continue; }
+                if (c == '@' && i + 1 < end)
+                {
+                    var j = i + 1;
+                    if (text[j] == '(') { j = Balanced(text, j, end); if (j < 0) return -1; i = j; continue; }
+                    // @Assets["…"], @Model.Items[0].Name: names, dots and brackets, as long as they go on.
+                    while (j < end)
+                    {
+                        var nameStart = j;
+                        while (j < end && (char.IsLetterOrDigit(text[j]) || text[j] == '_')) j++;
+                        if (j == nameStart) break;
+                        while (j < end && text[j] is '[' or '(') { j = Balanced(text, j, end); if (j < 0) return -1; }
+                        if (j + 1 < end && text[j] == '.' && (char.IsLetter(text[j + 1]) || text[j + 1] == '_')) j++;
+                        else break;
+                    }
+                    i = Math.Max(j, i + 1);
+                    continue;
+                }
+                i++;
+            }
+            return -1;
+        }
+
+        // The index after the bracket that closes the one at i, C# strings and characters skipped.
+        static int Balanced(string text, int i, int end)
+        {
+            var depth = 0;
+            while (i < end)
+            {
+                var c = text[i];
+                if (c is '"' or '\'')
+                {
+                    var verbatim = c == '"' && i > 0 && text[i - 1] == '@';
+                    i++;
+                    while (true)
+                    {
+                        if (i >= end) return -1;
+                        if (text[i] == c)
+                        {
+                            if (verbatim && i + 1 < end && text[i + 1] == '"') { i += 2; continue; }
+                            break;
+                        }
+                        if (!verbatim && text[i] == '\\') i++;
+                        i++;
+                    }
+                    i++;
+                    continue;
+                }
+                if (c is '(' or '[' or '{') depth++;
+                else if (c is ')' or ']' or '}' && --depth == 0) return i + 1;
+                i++;
+            }
+            return -1;
         }
 
         public List<HeadTag> Links() => Tags("link");
@@ -785,11 +942,13 @@ static partial class AppSettings
             {
                 if (content.Length == 0) { Remove(tag); return; }
                 if (tag.Attributes.GetValueOrDefault("content") == content) return;
-                var old = Text[tag.Start..tag.End];
-                var replaced = Regex.IsMatch(old, @"\bcontent\s*=")
-                    ? Regex.Replace(old, @"\bcontent\s*=\s*(?:""[^""]*""|'[^']*')", _ => $"content=\"{Encode(content)}\"")
-                    : old.Insert(old.EndsWith("/>", StringComparison.Ordinal) ? old.Length - 2 : old.Length - 1, $" content=\"{Encode(content)}\" ");
-                Text = Text[..tag.Start] + replaced + Text[tag.End..];
+                // The attribute as it's written replaced whole, an expression in it too.
+                if (tag.Spans.TryGetValue("content", out var span)) Text = Text[..span.Start] + $"content=\"{Encode(content)}\"" + Text[(span.Start + span.Length)..];
+                else
+                {
+                    var old = Text[tag.Start..tag.End];
+                    Text = Text[..tag.Start] + old.Insert(old.EndsWith("/>", StringComparison.Ordinal) ? old.Length - 2 : old.Length - 1, $" content=\"{Encode(content)}\" ") + Text[tag.End..];
+                }
                 return;
             }
             if (content.Length == 0) return;

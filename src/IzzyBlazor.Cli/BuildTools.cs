@@ -202,16 +202,16 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         Run(["describe", "app", .. Option("project", project), "--json"], data: true);
 
     [McpServerTool(Name = "set_app", Title = "Change the app's name, icons and description", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Sets what the app is, each where it belongs: the name in Program.cs (and the .Client project's), the layouts' AppBrand and the manifest; the description, language, icons and social tags in App.razor's head; the publishing properties in the project file. icons are image files the user has (SVG, PNG, ICO): izzy copies and links them, and never makes or resizes one. Give only what changes. With dryRun it writes nothing and answers with a diff.")]
+    [Description("Sets what the app is, each where it belongs: the name in Program.cs (and the .Client project's), the layouts' AppBrand and the manifest; the description, language, icons and social tags in App.razor's head; the publishing properties in the project file. icons are image files the user has (SVG, PNG, ICO): izzy copies and links them, and never makes or resizes one. Give only what changes; an empty string takes a value out, and an empty icons list every icon. With dryRun it writes nothing and answers with a diff.")]
     public string SetApp(
         [Description("The app's name, as page titles end with it, such as Izzy CRM.")] string? name = null,
         [Description("False keeps the name out of page titles.")] bool? nameInTitle = null,
         [Description("The name under an installed app's icon, 12 characters or fewer.")] string? shortName = null,
         [Description("What the app is, in a sentence, for search results and link previews.")] string? description = null,
         [Description("The pages' language, as a BCP 47 tag such as en or en-US.")] string? language = null,
-        [Description("Every site icon, as paths to image files: an SVG, a 180px PNG for the iPhone, 192 and 512px PNGs, an ICO.")] string[]? icons = null,
+        [Description("Every site icon, as paths to image files from the app's folder (as describe_app gives them) or full paths: an SVG, a 180px PNG for the iPhone, 192 and 512px PNGs, an ICO.")] string[]? icons = null,
         [Description("The icon on each layout's AppBrand, such as Lucide.Handshake (find_icons finds one).")] string? brandIcon = null,
-        [Description("A picture for link previews (1200×630 is usual), as a path to the file.")] string? socialImage = null,
+        [Description("A picture for link previews (1200×630 is usual): a PNG, JPEG, WebP or GIF, as a path from the app's folder or a full path.")] string? socialImage = null,
         [Description("The title link previews show.")] string? socialTitle = null,
         [Description("The project's Authors, and the page's author meta tag.")] string? author = null,
         [Description("The project's Company.")] string? company = null,
@@ -221,11 +221,14 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("The project's Version, such as 1.2.0.")] string? version = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
-        Run(["set", "app", .. Option("name", name), .. nameInTitle is { } inTitle ? [$"--name-in-title={(inTitle ? "true" : "false")}"] : Array.Empty<string>(),
-            .. Option("short-name", shortName), .. Option("description", description), .. Option("language", language),
-            .. (icons ?? []).SelectMany(i => Option("icon", i)), .. Option("brand-icon", brandIcon), .. Option("social-image", socialImage),
-            .. Option("social-title", socialTitle), .. Option("author", author), .. Option("company", company), .. Option("copyright", copyright),
-            .. Option("license", license), .. Option("repository", repository), .. Option("version", version), .. Option("project", project), .. Flags(dryRun, false)]);
+        Run(["set", "app", .. Value("name", name), .. nameInTitle is { } inTitle ? [$"--name-in-title={(inTitle ? "true" : "false")}"] : Array.Empty<string>(),
+            .. Value("short-name", shortName), .. Value("description", description), .. Value("language", language),
+            .. icons is null ? Array.Empty<string>() : icons.Length == 0 ? ["--icon="] : [.. icons.SelectMany(i => Option("icon", i))], .. Value("brand-icon", brandIcon), .. Value("social-image", socialImage),
+            .. Value("social-title", socialTitle), .. Value("author", author), .. Value("company", company), .. Value("copyright", copyright),
+            .. Value("license", license), .. Value("repository", repository), .. Value("version", version), .. Option("project", project), .. Flags(dryRun, false)]);
+
+    // A setting given, an empty one too: set app takes "" as taking the value out.
+    static string[] Value(string name, string? value) => value is null ? [] : [$"--{name}={value}"];
 
     // A page or an id, never an option of the command.
     static string Plain(string value, string name) =>
