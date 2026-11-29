@@ -2,7 +2,8 @@
 @using {{RootNamespace}}.Components.Account.Shared
 @*#endif *@
 @*#if (UseWebAssembly && !InteractiveAtRoot) *@
-<Router AppAssembly="typeof(Program).Assembly" AdditionalAssemblies="new[] { typeof(Client._Imports).Assembly }" NotFoundPage="typeof(Pages.NotFound)">
+@* Routes, not Program: with Program.Main, the .Client project has a Program of its own. *@
+<Router AppAssembly="typeof(Routes).Assembly" AdditionalAssemblies="new[] { typeof(Client._Imports).Assembly }" NotFoundPage="typeof(Pages.NotFound)">
 @*#else *@
 <Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
 @*#endif *@
