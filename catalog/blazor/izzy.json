@@ -6,6 +6,9 @@
 // IzzyBlazor's components: Microsoft's code-behind is kept, so its fixes port by diff. Two changes, each
 // commented where it is: Passkeys renames on its own page and deletes through a form (Microsoft's field
 // named Action clobbers form.action), and ConfirmEmailChange says when the user name didn't change.
+// --database adds what Microsoft's template doesn't: PostgreSQL beside SQLite and SQL Server (Data/Postgres, the
+// Identity migration made with dotnet ef against Npgsql 10.0.4, as Data/SqlLite and Data/SqlServer are Microsoft's),
+// and without accounts an empty AppDbContext. izzy set database swaps these migrations when the provider changes.
 {
   "id": "blazor",
   "name": "IzzyBlazor App",
@@ -35,9 +38,13 @@
         "title": "Let people register", "type": "boolean", "default": true, "x-hidden": true,
         "description": "With Individual authentication, lets people create their own accounts. Off for an app whose accounts are made for people, such as by invite."
       },
+      "Database": {
+        "title": "Database", "type": "string", "enum": ["None", "Sqlite", "SqlServer", "Postgres"], "default": "None",
+        "description": "The app's database, through Entity Framework Core: SQLite (a file beside the app, no server), SQL Server or PostgreSQL. None leaves it out, except that Individual sign-in keeps its accounts in SQLite. izzy set database connects it to your server."
+      },
       "UseLocalDB": {
         "title": "Use SQL Server LocalDB", "type": "boolean", "default": false,
-        "description": "With Individual authentication, stores accounts in SQL Server LocalDB instead of SQLite."
+        "description": "Uses SQL Server LocalDB (Windows) for the database: with Individual authentication, the accounts' database instead of SQLite."
       },
       "Starter": {
         "type": "string", "default": "", "x-hidden": true,
@@ -114,6 +121,11 @@
     "HeaderRegister": "Registration",
     "HeaderTitle": "false",
     "IndividualLocalAuth": "Auth == \"Individual\"",
+    "HasDatabase": "IndividualLocalAuth || Database != \"None\"",
+    "DbSqlServer": "HasDatabase && (UseLocalDB || Database == \"SqlServer\")",
+    "DbPostgres": "HasDatabase && !DbSqlServer && Database == \"Postgres\"",
+    "DbSqlite": "HasDatabase && !DbSqlServer && !DbPostgres",
+    "AppDb": "HasDatabase && !IndividualLocalAuth",
     "RequiresHttps": "IndividualLocalAuth",
     "HasHttpsProfile": "RequiresHttps || !NoHttps",
     "SidebarNav": "Nav == \"Sidebar\"",
@@ -132,7 +144,11 @@
       "paths": [
         "{{ProjectName}}/Components/Account/**",
         "{{ProjectName}}/Components/Layout/AccountMenu.razor",
-        "{{ProjectName}}/Data/**",
+        "{{ProjectName}}/Data/ApplicationDbContext.cs",
+        "{{ProjectName}}/Data/ApplicationUser.cs",
+        "{{ProjectName}}/Data/SqlLite/**",
+        "{{ProjectName}}/Data/SqlServer/**",
+        "{{ProjectName}}/Data/Postgres/**",
         "{{ProjectName}}/Components/Pages/Auth.razor",
         "{{ProjectName}}.Client/Pages/Auth.razor"
       ]
@@ -148,11 +164,13 @@
       ]
     },
     { "if": "!Registration", "paths": ["{{ProjectName}}/Components/Account/Pages/Register.razor", "{{ProjectName}}/Components/Account/Pages/RegisterConfirmation.razor"] },
-    { "if": "!(IndividualLocalAuth && !UseLocalDB)", "paths": ["{{ProjectName}}/Data/app.db"] },
+    { "if": "!AppDb", "paths": ["{{ProjectName}}/Data/AppDbContext.cs"] },
+    { "if": "!(IndividualLocalAuth && DbSqlite)", "paths": ["{{ProjectName}}/Data/app.db"] },
     { "if": "UseWebAssembly", "paths": ["{{ProjectName}}/Components/Pages/Auth.razor"] },
     { "if": "!UseServer", "paths": ["{{ProjectName}}/Components/Account/IdentityRevalidatingAuthenticationStateProvider.cs"] },
-    { "if": "UseLocalDB", "paths": ["{{ProjectName}}/Data/SqlLite/**"] },
-    { "if": "!UseLocalDB", "paths": ["{{ProjectName}}/Data/SqlServer/**"] },
+    { "if": "!DbSqlite", "paths": ["{{ProjectName}}/Data/SqlLite/**"] },
+    { "if": "!DbSqlServer", "paths": ["{{ProjectName}}/Data/SqlServer/**"] },
+    { "if": "!DbPostgres", "paths": ["{{ProjectName}}/Data/Postgres/**"] },
     { "if": "ExcludeLaunchSettings", "paths": ["{{ProjectName}}/Properties/launchSettings.json"] },
     {
       "if": "!SampleContent",
@@ -168,8 +186,8 @@
     }
   ],
   "rename": [
-    { "if": "UseWebAssembly", "paths": { "{{ProjectName}}/Data/SqlServer/": "{{ProjectName}}/Data/Migrations/", "{{ProjectName}}/Data/SqlLite/": "{{ProjectName}}/Data/Migrations/", "{{ProjectName}}/Components/Account/Shared/RedirectToLogin.razor": "./{{ProjectName}}.Client/RedirectToLogin.razor" } },
-    { "if": "!UseWebAssembly", "paths": { "{{ProjectName}}/Data/SqlServer/": "Data/Migrations/", "{{ProjectName}}/Data/SqlLite/": "Data/Migrations/" } },
+    { "if": "UseWebAssembly", "paths": { "{{ProjectName}}/Data/SqlServer/": "{{ProjectName}}/Data/Migrations/", "{{ProjectName}}/Data/SqlLite/": "{{ProjectName}}/Data/Migrations/", "{{ProjectName}}/Data/Postgres/": "{{ProjectName}}/Data/Migrations/", "{{ProjectName}}/Components/Account/Shared/RedirectToLogin.razor": "./{{ProjectName}}.Client/RedirectToLogin.razor" } },
+    { "if": "!UseWebAssembly", "paths": { "{{ProjectName}}/Data/SqlServer/": "Data/Migrations/", "{{ProjectName}}/Data/SqlLite/": "Data/Migrations/", "{{ProjectName}}/Data/Postgres/": "Data/Migrations/" } },
     { "if": "!UseWebAssembly", "paths": { "{{ProjectName}}/": "./" } },
     {
       "if": "UseWebAssembly && InteractiveAtRoot",

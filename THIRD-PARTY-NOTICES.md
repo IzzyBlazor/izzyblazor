@@ -277,6 +277,41 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Database clients
+
+The izzy CLI (IzzyBlazor.Cli) includes these ADO.NET clients, unmodified, which `izzy describe database --check`
+uses to open an app's connection:
+
+- Npgsql 10.0.4 (https://github.com/npgsql/npgsql), Copyright (c) 2002-2026, Npgsql, under the PostgreSQL License
+  (https://opensource.org/license/postgresql), copied below.
+- Microsoft.Data.SqlClient 7.1.2 (https://github.com/dotnet/SqlClient), Copyright (c) Microsoft Corporation,
+  under the MIT License, as the Roslyn section above has it.
+- Microsoft.Data.Sqlite.Core 10.0.15 (https://github.com/dotnet/efcore), Copyright (c) .NET Foundation and
+  Contributors, under the MIT License, as above.
+- SQLitePCLRaw 2.1 (https://github.com/ericsink/SQLitePCL.raw), Copyright 2014-2026 SourceGear, LLC, under the
+  Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). izzy uses the machine's own SQLite library
+  through it and ships none.
+
+```
+PostgreSQL License
+
+Permission to use, copy, modify, and distribute this software and its
+documentation for any purpose, without fee, and without a written agreement
+is hereby granted, provided that the above copyright notice and this
+paragraph and the following two paragraphs appear in all copies.
+
+IN NO EVENT SHALL NPGSQL BE LIABLE TO ANY PARTY FOR DIRECT, INDIRECT,
+SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, INCLUDING LOST PROFITS,
+ARISING OUT OF THE USE OF THIS SOFTWARE AND ITS DOCUMENTATION, EVEN IF
+NPGSQL HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+NPGSQL SPECIFICALLY DISCLAIMS ANY WARRANTIES, INCLUDING, BUT NOT LIMITED
+TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE. THE SOFTWARE PROVIDED HEREUNDER IS ON AN "AS IS" BASIS, AND NPGSQL
+HAS NO OBLIGATIONS TO PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS,
+OR MODIFICATIONS.
+```
+
 ## axe-core (Deque Systems)
 
 The izzy CLI (IzzyBlazor.Cli) includes axe-core 4.14.1 (https://github.com/dequelabs/axe-core), unmodified,

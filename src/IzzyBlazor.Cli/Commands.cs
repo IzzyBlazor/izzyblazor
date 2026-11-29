@@ -76,6 +76,11 @@ static class Commands
         ("describe.icons", 3, "izzy describe icons [<word>] [--set <id>] --json: { version, source, sets: [{ id, name, license, count, style, current, note }], icons: [{ name, write, set, keywords, viewBox, body }] }, from the app's own library. A word finds icons by name and keyword, best first; current is null for Brands, logos IconSet never draws. izzy mcp's find_icons gives the names a word finds."),
         ("options.x-kind-icon", 3, "describe component --json marks IconData options x-kind icon (they were other), for a picker filled from describe icons; set takes the value as write gives it (--start-icon Lucide.Trash2)."),
         ("describe.app", 3, "izzy describe app --json: { version, project: { name, folder, server, client }, settings (set app's settings as JSON Schema, each default the app's value; Icons and SocialImage x-format file, x-relative true (from the app's folder; a full path works too); BrandIcon x-kind icon), icons: [{ path, href, rel, type, sizes, exists }] read from the files (rel manifest for one only the manifest lists), warnings }."),
+        ("new.database", 3, "izzy new starter blazor (and the starters made over it) takes --database none|sqlite|sqlserver|postgres: EF Core on that provider, read from ConnectionStrings:DefaultConnection in appsettings.json. With --auth Individual it's ApplicationDbContext with the Identity migration for that provider (SQLite unless another is given); without, --database writes an empty AppDbContext in Data/ registered in Program.cs, and none (the default) writes no database. --use-local-db is SQL Server on LocalDB. The CRM kit is SQLite only: it refuses --database."),
+        ("describe.database", 3, "izzy describe database --json: { version, project, provider (sqlite, sqlserver, postgres or null), context { name, path, line, call, method }, package { id, version }, connection { name, value (the password as ********), source (appsettings.json, appsettings.<Environment>.json, user-secrets, environment), environment, fields }, userSecrets { id, path, exists }, migrations { folder, ids, provider, fromStarter }, settings (add database's and set database's settings as JSON Schema: Provider, ConnectionString, then each field with x-providers, allOf if/then setting the other providers' fields false; Password writeOnly, x-format password, x-has-value, never a default; TrustServerCertificate x-dev-only), warnings }."),
+        ("database.check", 3, "izzy describe database --check [--timeout <seconds>] opens the connection as the app resolves it (appsettings.json, the environment's file, user secrets in Development, environment variables) and adds check: { ok: true, serverVersion, database, migrations { applied, pending, notInApp } } or { ok: false, error { kind: auth|network|tls|database-missing|other, field (the settings property to show it on), message } }, exit code 1 when it fails. A SQLite file is opened read only. Microsoft Entra sign-in isn't tested (kind other, field Auth)."),
+        ("add.database", 3, "izzy add database [--provider sqlite|sqlserver|postgres] with set database's settings: a changeset that writes an AppDbContext in Data/ (or registers the app's one unregistered DbContext), its AddDbContext in Program.cs before builder.Build(), the provider's package and Microsoft.EntityFrameworkCore.Design, and ConnectionStrings:DefaultConnection; refused when Program.cs registers a DbContext already. Its JSON is set database's."),
+        ("set.database", 3, "izzy add database and izzy set database --provider, --connection-string, --file, --host, --port, --name, --auth, --user, --password or --password-stdin, --encrypt, --trust-server-certificate, --ssl-mode, --force: a changeset over Program.cs (AddDbContext and its Use… call), the server project file (the provider's package at the app's EF Core version, a UserSecretsId) and appsettings.json, and for a switch the starter's Identity migration for the new provider; the app's own migrations are refused without --force. Its JSON adds provider, connection { name, value (masked) }, secrets { id, path, key, action: set|remove|null, written } and notes. A connection with a password goes whole to user secrets and without it to appsettings.json; the password is never printed, in the diff or the JSON. izzy mcp has describe_database, add_database and set_database, which take no password."),
         ("set.app", 3, "izzy set app --name, --name-in-title, --short-name, --description, --language, --icon <file> (once per file; SVG, PNG or ICO, checked by its bytes; --icon \"\" takes them all out), --brand-icon, --social-image (PNG, JPEG, WebP or GIF), --social-title, --author, --company, --copyright, --license, --repository, --version: a changeset over Program.cs (both projects'), the layouts' AppBrand, App.razor's head, wwwroot/manifest.webmanifest and the server project file. An empty value takes a tag or property out; the same values again change nothing. izzy mcp has describe_app and set_app."),
     ];
 
@@ -92,6 +97,7 @@ static class Commands
         new("describe tokens", "izzy describe tokens [--json]", "free", null, null) { Group = "Find", Summary = "The library's CSS variables and IzzyTheme's settings." },
         new("describe icons", "izzy describe icons [<word>] [--set <id>] [--project <path>] [--json]", "free", null, null) { Group = "Find", Summary = "The library's icons and logos, found by name and keyword." },
         new("describe app", "izzy describe app [--project <path>] [--json]", "free", null, null) { Group = "Find", Summary = "What the app is: its name, icons, description and the rest." },
+        new("describe database", "izzy describe database [--check] [--timeout <seconds>] [--project <path>] [--json]", "free", null, null) { Group = "Find", Summary = "The app's database: its provider, connection and migrations." },
         new("describe token", "izzy describe token [--json]", "free", null, null) { Group = "For editors and agents", Summary = "add token's settings as JSON Schema." },
         new("describe page|razor", "izzy describe page|razor [--project <path>] [--json]", "free", null, null) { Group = "For editors and agents", Summary = "New Page's and New Component's settings as JSON Schema." },
         new("describe crud|init", "izzy describe crud [--model <Model>] [--project <path>] [--json] (with a project, --json lists its models), or izzy describe init [--json]", "free", null, null) { Group = "For editors and agents", Summary = "Pages for a Model's and init's settings as JSON Schema." },
@@ -99,10 +105,12 @@ static class Commands
         new("add page", "izzy add page --name <Name> [--route <path>] [--folder <folder>] [--mode Static|Server|WebAssembly|Auto] [--layout <Layout>] [--nav] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A new page with its route." },
         new("add razor", "izzy add razor --name <Name> [--folder <folder>] [--parameter <Name:type> ...] [--child-content] [--typeparam <T>] [--item-template] [--code-behind] [--css] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A new component, with no route." },
         new("add component", "izzy add component <Name> [--example <name> | --tag] --at <file>:<line>[:<col>] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A component's usage example from the docs, on a page." },
-        new("add token", "izzy add token <name> --light <color> [--dark <color>] [--on <color>[,<dark color>]] [--types accent,color] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "The app's own color, for light and dark mode." },
+        new("add database", "izzy add database [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string <string>] [--password-stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A database for an app without one: SQLite, SQL Server or PostgreSQL." },
+        new("add token","izzy add token <name> --light <color> [--dark <color>] [--on <color>[,<dark color>]] [--types accent,color] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "The app's own color, for light and dark mode." },
         new("rename token", "izzy rename token <name> <new name> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "Renames one of the app's colors, wherever it's used." },
         new("remove token", "izzy remove token <name> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "Removes one of the app's colors." },
         new("set app", "izzy set app --<setting> <value> ... [--icon <file> ...] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "The app's name, icons, description and the rest." },
+        new("set database", "izzy set database [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string <string>] [--password-stdin] [--force] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "The app's database provider or connection, its password kept out of the code." },
         new("inspect", "izzy inspect <file>:<line>:<col> [--stdin] [--project <path>] --json", "account", null, null) { Group = "For editors and agents", Summary = "The component at a place on a page and what its attributes say." },
         new("set", "izzy set <file>:<line>:<col> --<option> <value> ... [--unset <option>] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "account", null, null) { Group = "Change", Summary = "Changes or removes a component's options on a page." },
         new("wrap", "izzy wrap <file>:<line>:<col>[-<line>:<col>] --with <component> [--<option> <value> ...] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "account", null, null) { Group = "Change", Summary = "Puts a component around markup on a page." },
@@ -219,6 +227,37 @@ static class Commands
             project's Authors, Company, Copyright, PackageLicenseExpression, RepositoryUrl and Version. --short-name
             or --icon makes the manifest when there's none. An empty value takes a tag or property out.
             """,
+        ["describe database"] = """
+            Shows the app's database: the provider (SQLite, SQL Server or PostgreSQL) and its package, the DbContext
+            Program.cs registers, the connection string as the app reads it here (appsettings.json, the
+            environment's file, user secrets, environment variables) with its password masked, and the migrations.
+            Warnings name a password in appsettings.json, no UserSecretsId, LocalDB on a machine that isn't Windows,
+            a trusted certificate, and migrations made for another provider. --check opens the connection, runs
+            SELECT 1 and says which migrations the database hasn't applied; a failure says whether it's the
+            sign-in, the network, TLS or a missing database. --json gives the settings as JSON Schema.
+            """,
+        ["add database"] = """
+            Gives an app without a database one: an empty AppDbContext in Data/ (or the app's own DbContext, when
+            it has one unregistered), registered in Program.cs with UseSqlite, UseSqlServer or UseNpgsql, the
+            provider's package and EF Core's design package, and ConnectionStrings:DefaultConnection. With nothing
+            but --provider it's the starter's: Data/app.db, or a server on localhost. It takes set database's
+            settings.
+            """,
+        ["set database"] = """
+            Changes the database's provider or connection, each where it belongs. Give the fields (--host, --port,
+            --name, --user, --password, --auth sql|windows|entra-default|entra-managed-identity|entra-service-principal
+            and --encrypt for SQL Server, --ssl-mode for PostgreSQL, --file for SQLite) or a whole
+            --connection-string, which izzy reads into the same fields with the provider's own client. A
+            password never goes into appsettings.json: the whole string goes to the project's user secrets (a
+            UserSecretsId is added when there's none) and appsettings.json keeps it without the password.
+            --password-stdin reads the password from standard input, so it isn't on the command line.
+            --trust-server-certificate is for development only. In production, set the
+            ConnectionStrings__DefaultConnection environment variable or use Key Vault; on Azure a managed
+            identity needs no password. --provider changes Program.cs's Use… call and the package, and puts the
+            starter's Identity migration for the new provider in place of the old one's; the data isn't moved.
+            Migrations of the app's own are the old provider's, so it refuses them unless --force, which leaves
+            them for you to replace (dotnet ef migrations add InitialCreate). --dry-run writes no secrets either.
+            """,
         ["add block"] = "Its settings are the block's, as izzy describe block <id> lists them, such as --layout Split.",
         ["add component"] = """
             Puts a component's usage example from the docs on a page: its markup at the line, its @using lines at
@@ -310,7 +349,8 @@ static class Commands
             The server izzy agent's settings start: izzy's commands as tools for an agent, with a free account.
             list_items, describe_item, add_item, add_crud, add_page, new_app and init_app make things;
             inspect_component, set_options, wrap_element, unwrap_element and extract_component change markup on a
-            page; describe_app and set_app read and change the app's name, icons and description; find_icons
+            page; describe_app and set_app read and change the app's name, icons and description;
+            describe_database, add_database and set_database the database (never its password); find_icons
             gives the icons a word finds; audit_page and recheck_finding check one page's
             accessibility.
             """,

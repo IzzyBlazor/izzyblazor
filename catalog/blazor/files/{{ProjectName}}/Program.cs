@@ -3,11 +3,15 @@
 using Microsoft.AspNetCore.Components.Authorization;
 #endif
 using Microsoft.AspNetCore.Identity;
+#endif
+#if (HasDatabase)
 using Microsoft.EntityFrameworkCore;
 #endif
 using {{RootNamespace}}.Components;
 #if (IndividualLocalAuth)
 using {{RootNamespace}}.Components.Account;
+#endif
+#if (HasDatabase)
 using {{RootNamespace}}.Data;
 #endif
 #if (UseProgramMain)
@@ -44,6 +48,19 @@ public class Program
 #else
         builder.Services.AddRazorComponents();
 #endif
+#if (AppDb)
+
+        // The app's database (Data/AppDbContext.cs). izzy describe database shows it; izzy set database changes it.
+        var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+        builder.Services.AddDbContext<AppDbContext>(options =>
+#if (DbSqlServer)
+            options.UseSqlServer(connectionString));
+#elif (DbPostgres)
+            options.UseNpgsql(connectionString));
+#else
+            options.UseSqlite(connectionString));
+#endif
+#endif
 #if (IndividualLocalAuth)
 
         builder.Services.AddCascadingAuthenticationState();
@@ -64,8 +81,10 @@ public class Program
 
         var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
         builder.Services.AddDbContext<ApplicationDbContext>(options =>
-#if (UseLocalDB)
+#if (DbSqlServer)
             options.UseSqlServer(connectionString));
+#elif (DbPostgres)
+            options.UseNpgsql(connectionString));
 #else
             options.UseSqlite(connectionString));
 #endif
@@ -172,6 +191,19 @@ builder.Services.AddRazorComponents()
 #else
 builder.Services.AddRazorComponents();
 #endif
+#if (AppDb)
+
+// The app's database (Data/AppDbContext.cs). izzy describe database shows it; izzy set database changes it.
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+builder.Services.AddDbContext<AppDbContext>(options =>
+#if (DbSqlServer)
+    options.UseSqlServer(connectionString));
+#elif (DbPostgres)
+    options.UseNpgsql(connectionString));
+#else
+    options.UseSqlite(connectionString));
+#endif
+#endif
 #if (IndividualLocalAuth)
 
 builder.Services.AddCascadingAuthenticationState();
@@ -192,8 +224,10 @@ builder.Services.AddAuthorization();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-#if (UseLocalDB)
+#if (DbSqlServer)
     options.UseSqlServer(connectionString));
+#elif (DbPostgres)
+    options.UseNpgsql(connectionString));
 #else
     options.UseSqlite(connectionString));
 #endif

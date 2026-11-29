@@ -29,6 +29,14 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
     <!-- izzy mcp: the commands as tools for a coding agent, over stdio. -->
     <PackageReference Include="ModelContextProtocol.Core" Version="2.2.0" />
+    <!-- izzy describe database with check: opens the app's connection. ADO.NET only, no EF Core. SQLite runs on the
+         machine's own library (libsqlite3, Windows' winsqlite3), not a bundled one for every platform (17 MB);
+         SqlClient 7 has no Entra sign-in without its Azure package (22 MB), so the check leaves those modes out. -->
+    <PackageReference Include="Npgsql" Version="10.0.4" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.15" />
+    <PackageReference Include="SQLitePCLRaw.provider.sqlite3" Version="2.1.13" />
+    <PackageReference Include="SQLitePCLRaw.provider.winsqlite3" Version="2.1.11" />
     <InternalsVisibleTo Include="IzzyBlazor.Generation.Tests" />
     <!-- Built first and run by GenerateComponents below; not referenced as code. It builds the library, whose
          build runs npm: -p:IzzyComponents=false leaves the components out, for the release job that only

@@ -48,6 +48,8 @@ public static class Articles
                 "Put a component around markup you have, take one away, or move part of a page to its own component."),
             new("crud", "Pages for a Model", "Table2",
                 "A page to list, add, edit and delete a model's records, from a class in your app."),
+            new("database", "Databases", "Database",
+                "Choose SQLite, SQL Server or PostgreSQL, connect it, and keep its password out of your code."),
             new("changes", "Previewing changes", "FileDiff",
                 "See a change first as a diff or JSON, keep the files you've changed, and read the exit codes."),
             new("ai-assistants", "AI assistants", "Bot",
