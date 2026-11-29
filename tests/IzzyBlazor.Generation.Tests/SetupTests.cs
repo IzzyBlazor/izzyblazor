@@ -70,6 +70,39 @@ public sealed class SetupTests : IDisposable
         Assert.Equal("1.3.0", (string)System.Text.Json.Nodes.JsonNode.Parse(bumped)!["tools"]!["izzyblazor.cli"]!["version"]!);
     }
 
+    // F5 in VS Code: launch.json and its build task for an app with neither, the build task added to a tasks.json
+    // of the app's, comments kept, and nothing for an app with a launch.json of its own.
+    [Fact]
+    public void Init_writes_the_launch_files_only_where_the_app_has_none()
+    {
+        var files = new Dictionary<string, string>
+        {
+            ["Acme/Acme.csproj"] = "<Project Sdk=\"Microsoft.NET.Sdk.Web\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>",
+            ["Acme/Properties/launchSettings.json"] = """{ "profiles": { "http": { "commandName": "Project" }, "https": { "commandName": "Project" } } }""",
+        };
+        var project = new ProjectInfo("Acme", "Acme") { Host = "Acme/", ReadFile = path => files.GetValueOrDefault(path) };
+
+        var (creates, inserts, _) = Setup.LaunchFiles(project);
+        var launch = System.Text.Json.Nodes.JsonNode.Parse(creates.Single(c => c.Path == ".vscode/launch.json").Text!)!["configurations"]![0]!;
+        Assert.Equal(("${workspaceFolder}/Acme/bin/Debug/net10.0/Acme.dll", "https"), ((string)launch["program"]!, (string)launch["launchSettingsProfile"]!));
+        Assert.Contains(".vscode/tasks.json", creates.Select(c => c.Path));
+        Assert.Empty(inserts);
+
+        files[".vscode/tasks.json"] = "{\n  // Ours\n  \"version\": \"2.0.0\",\n  \"tasks\": [\n    { \"label\": \"watch\", \"command\": \"dotnet\", \"args\": [\"watch\"] }\n  ]\n}\n";
+        (creates, inserts, _) = Setup.LaunchFiles(project);
+        var tasks = files[".vscode/tasks.json"];
+        var merged = tasks[..inserts.Single().Offset] + inserts.Single().Text + tasks[inserts.Single().Offset..];
+        Assert.Contains("// Ours", merged);
+        var labels = System.Text.Json.Nodes.JsonNode.Parse(merged, documentOptions: new() { CommentHandling = System.Text.Json.JsonCommentHandling.Skip })!["tasks"]!.AsArray().Select(t => (string)t!["label"]!);
+        Assert.Equal(["build", "watch"], labels);
+        Assert.Equal([".vscode/launch.json"], creates.Select(c => c.Path));
+
+        files[".vscode/launch.json"] = """{ "version": "0.2.0", "configurations": [] }""";
+        var kept = Setup.LaunchFiles(project);
+        Assert.Empty(kept.Creates);
+        Assert.Empty(kept.Inserts);
+    }
+
     [Fact]
     public void The_clash_list_names_every_component()
     {

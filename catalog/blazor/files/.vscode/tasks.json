@@ -1,0 +1,22 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "build",
+        //#if (UseWebAssembly)
+        "${workspaceFolder}/{{ProjectName}}/{{ProjectName}}.csproj",
+        //#else
+        "${workspaceFolder}/{{ProjectName}}.csproj",
+        //#endif
+        "/property:GenerateFullPaths=true",
+        "/consoleloggerparameters:NoSummary"
+      ],
+      "group": "build",
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}

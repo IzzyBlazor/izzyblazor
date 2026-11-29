@@ -33,6 +33,11 @@
             and Contact pages. Its pages are <Anchor Href="docs/common/render-modes">static</Anchor> by default. A page runs
             on the server over a circuit once you give it a render mode, and Counter already has one.
         </TextBlock>
+        <TextBlock>
+            In VS Code, F5 runs the app in the debugger. The app's <Code>.vscode/launch.json</Code> starts the server project
+            with the <Code>https</Code> profile from <Code>Properties/launchSettings.json</Code>, so it needs only the C#
+            extension: C# Dev Kit is optional, and F5 works in Cursor and VSCodium too.
+        </TextBlock>
 
         <Heading Level="2">Choose the render modes</Heading>
         <TextBlock>The render mode options are Microsoft's, with the same names and defaults:</TextBlock>
@@ -125,5 +130,6 @@
         new("--content-width <rem>", "Sets how wide pages get: Full, or 64, 72 or 80 rem. Auto, the default, fills the space beside a sidebar, and centers a 72 rem page under a top bar."),
         new("--empty", "Leaves out the sample pages and the sidebar."),
         new("--mcp", "Connects Claude Code, VS Code, Visual Studio and Cursor to IzzyBlazor's docs server."),
+        new("--no-editor-files", "Leaves out the editor files: .vscode/launch.json and tasks.json, and with --mcp, the MCP settings and the skill."),
     ];
 }

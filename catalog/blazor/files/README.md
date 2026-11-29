@@ -25,6 +25,10 @@ dotnet run
 <!--#endif -->
 
 Open the address it prints. The home page shows how the app was set up and your theme in a few components.
+<!--#if (!NoEditorFiles) -->
+
+In VS Code, F5 runs it in the debugger with the `https` profile from `launchSettings.json` (`.vscode/launch.json`, with the C# extension).
+<!--#endif -->
 
 ## How pages render
 

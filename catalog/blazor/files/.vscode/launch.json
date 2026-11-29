@@ -1,0 +1,31 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "{{ProjectName}}",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      //#if (UseWebAssembly)
+      "program": "${workspaceFolder}/{{ProjectName}}/bin/Debug/{{Framework}}/{{ProjectName}}.dll",
+      "cwd": "${workspaceFolder}/{{ProjectName}}",
+      //#else
+      "program": "${workspaceFolder}/bin/Debug/{{Framework}}/{{ProjectName}}.dll",
+      "cwd": "${workspaceFolder}",
+      //#endif
+      //#if (ExcludeLaunchSettings)
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      //#elif (HasHttpsProfile)
+      "launchSettingsProfile": "https",
+      //#else
+      "launchSettingsProfile": "http",
+      //#endif
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(https?://\\S+)"
+      }
+    }
+  ]
+}

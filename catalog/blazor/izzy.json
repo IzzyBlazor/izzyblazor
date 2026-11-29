@@ -51,6 +51,10 @@
         "title": "Connect coding agents", "type": "boolean", "default": false,
         "description": "Connects AI assistants to IzzyBlazor's docs server (izzyblazor.com/mcp): .mcp.json for Claude Code and Visual Studio, .vscode/mcp.json for VS Code and .cursor/mcp.json for Cursor."
       },
+      "NoEditorFiles": {
+        "title": "Leave out editor files", "type": "boolean", "default": false,
+        "description": "Leaves out the editor files: .vscode/launch.json and tasks.json, which run the app with F5 in VS Code, and with Connect coding agents, the MCP settings and the skill."
+      },
       "Preset": {
         "title": "Theme preset", "type": "string", "enum": ["Standard", "Compact", "Soft", "Editorial"], "default": "Standard",
         "description": "Standard (36px controls, Blue on Neutral), Compact (dense, for data and admin), Soft (roomy, for consumer apps) or Editorial (for reading and docs)."
@@ -120,7 +124,8 @@
   },
   "exclude": [
     { "if": "!UseWebAssembly", "paths": ["{{ProjectName}}.Client/**", "*.slnx"] },
-    { "if": "!Mcp", "paths": [".mcp.json", ".vscode/**", ".cursor/**"] },
+    { "if": "!Mcp", "paths": [".mcp.json", ".vscode/mcp.json", ".cursor/**"] },
+    { "if": "NoEditorFiles", "paths": [".mcp.json", ".vscode/**", ".cursor/**"] },
     { "if": "UseWebAssembly", "paths": ["{{ProjectName}}/Components/Pages/Counter.razor"] },
     {
       "if": "!IndividualLocalAuth",

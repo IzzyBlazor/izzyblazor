@@ -38,6 +38,7 @@ IzzyBlazor adds:
 | `--content-width Auto\|Full\|64\|72\|80` | How wide pages get, in rem. |
 | `--shell Tinted\|Inset\|Flat\|Canvas` | How the app shell looks. |
 | `--mcp` | Connects AI assistants (Claude Code, VS Code, Visual Studio, Cursor) to IzzyBlazor's docs server. |
+| `--no-editor-files` | Leaves out the editor files: `.vscode/launch.json` and `tasks.json`, which run the app with F5 in VS Code, and the MCP settings. |
 
 Run `dotnet new starter-blazor --help` for every option.
 

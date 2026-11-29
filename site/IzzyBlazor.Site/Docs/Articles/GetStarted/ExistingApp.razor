@@ -160,6 +160,7 @@
         new("--interactivity Server", "For MVC and Razor Pages apps, lets a page run on the server over a circuit. Without it, every new page is static."),
         new("--keep-css", "Leaves Bootstrap where App.razor links it."),
         new("--mcp", "Sets up AI assistants as izzy agent does: the IzzyBlazor skill, the docs server and the izzy server. If you already have an MCP config, init keeps your servers and adds its two; it leaves a config with comments alone and prints the lines to add."),
+        new("--no-editor-files", "Leaves out the editor files. Without it, init adds .vscode/launch.json and its build task, so F5 runs the app in VS Code, when the app has no launch.json. It never changes a launch.json you have, and adds the build task to a tasks.json you have."),
         new("--no-build", "Skips the build at the end."),
     ];
 

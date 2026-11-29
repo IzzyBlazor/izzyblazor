@@ -34,6 +34,10 @@
       "Mcp": {
         "title": "Connect coding agents", "type": "boolean", "default": false,
         "description": "Sets up AI assistants as izzy agent does: the IzzyBlazor skill, and the docs server (izzyblazor.com/mcp) and izzy mcp in .mcp.json for Claude Code and Visual Studio, .vscode/mcp.json for VS Code and .cursor/mcp.json for Cursor."
+      },
+      "NoEditorFiles": {
+        "title": "Leave out editor files", "type": "boolean", "default": false,
+        "description": "Leaves out the editor files: .vscode/launch.json and tasks.json, which run the app with F5 in VS Code when the app has no launch.json, and with Connect coding agents, the MCP settings and the skill."
       }
     }
   },
