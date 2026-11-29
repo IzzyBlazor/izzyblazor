@@ -1632,6 +1632,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         var flags = Flags(args);
         var project = ProjectInfo.ForNewProject(name) with { ReadFile = path => ReadFile(directory, path) };
         var changes = Generator.Generate(item, Settings(item.Manifest, args), project);
+        NoEditorFilesAlone(changes.Settings);
         // --mcp: the agent files are izzy agent's to write, with izzy's own server and the skill beside the
         // docs server the starter's files name.
         var agent = changes.Settings.GetValueOrDefault("Mcp") == "true";
@@ -2287,7 +2288,11 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
             warnings.Add("App.razor has an IzzyTheme already, so it wasn't changed: set Preset and Brand on it there.");
 
         var generated = Generator.Generate(item, settings, project);
+        NoEditorFilesAlone(generated.Settings);
         warnings.InsertRange(0, generated.Warnings);
+        // F5 in VS Code, as a new app has it, unless the app has a launch.json of its own.
+        var launch = generated.Settings.GetValueOrDefault("NoEditorFiles") == "true" ? ([], [], []) : Setup.LaunchFiles(project);
+        warnings.AddRange(launch.Warnings);
         if (blazor && !(bool)project.Facts["HasLayout"])
             warnings.Add("No layout found from the Router's DefaultLayout, so no ToastRegion was added: put <ToastRegion /> in your layout to show toasts.");
         if (blazor && Setup.UnlayeredElementRules(project) is { Count: > 0 } rules)
@@ -2307,8 +2312,8 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         if (tool.Warning is not null) warnings.Add(tool.Warning);
         var changes = new Changeset
         {
-            Creates = [.. generated.Creates.Where(c => !configs.Contains(c.Path)), .. tool.Create is null ? Array.Empty<FileCreate>() : [tool.Create]],
-            Inserts = [.. generated.Inserts, .. Setup.QualifyClashes(project), .. tool.Insert is null ? Array.Empty<TextInsert>() : [tool.Insert]],
+            Creates = [.. generated.Creates.Where(c => !configs.Contains(c.Path)), .. launch.Creates, .. tool.Create is null ? Array.Empty<FileCreate>() : [tool.Create]],
+            Inserts = [.. generated.Inserts, .. Setup.QualifyClashes(project), .. launch.Inserts, .. tool.Insert is null ? Array.Empty<TextInsert>() : [tool.Insert]],
             // A package the project has already is nothing to do.
             Packages = [.. generated.Packages.Where(p => !References(Path.Combine(project.Directory!, p.Project), p.Id))],
             Conflicts = [.. generated.Conflicts.Except(configs)],
@@ -2320,6 +2325,13 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         var exit = Finish(item, changes, project, project.Directory!, existing: true, flags);
         if (exit == 0 && agent) AgentFiles.Write(project.Directory!, flags.DryRun, flags.Json ? TextWriter.Null : output, error);
         return exit == 0 && writes && build ? Build(project, flags.Json) : exit;
+    }
+
+    // --mcp writes the MCP settings and the skill, which --no-editor-files leaves out.
+    static void NoEditorFilesAlone(IReadOnlyDictionary<string, string> settings)
+    {
+        if (settings.GetValueOrDefault("Mcp") == "true" && settings.GetValueOrDefault("NoEditorFiles") == "true")
+            throw new UsageException("--mcp writes editor files (the MCP settings and the skill), and --no-editor-files leaves every editor file out: give one of them.");
     }
 
     static bool References(string folder, string package) =>
