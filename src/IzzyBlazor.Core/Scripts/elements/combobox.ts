@@ -152,7 +152,7 @@ class Combobox extends IzzyElement {
         "click",
         (event) => {
           const chip = (event.target as Element).closest<HTMLElement>(".ib-chip-remove")?.closest<HTMLElement>(".ib-chip");
-          if (chip) this.toggle(chip.dataset.value ?? "", false);
+          if (chip) this.remove(chip.dataset.value ?? "");
           input.focus();
         },
         { signal }
@@ -534,7 +534,7 @@ class Combobox extends IzzyElement {
           const last = [...this.#select.selectedOptions].at(-1);
           if (last) {
             event.preventDefault();
-            this.toggle(last.value, false);
+            this.remove(last.value);
           }
         }
         break;
@@ -616,6 +616,17 @@ class Combobox extends IzzyElement {
     const status = this.querySelector<HTMLElement>(":scope > .ib-combobox-status");
     this.#added = true;
     if (status) status.textContent = (this.dataset.addedLabel ?? "Added {0}.").replace("{0}", () => option.text);
+  }
+
+  /** MultiSelect: takes a chosen option off (Backspace, a chip's button) and says so: "Removed Design." */
+  private remove(value: string): void {
+    const option = [...this.#select.selectedOptions].find((o) => o.value === value);
+    if (!option || this.#select.disabled) return;
+    this.toggle(value, false);
+    const status = this.querySelector<HTMLElement>(":scope > .ib-combobox-status");
+    // Kept, as "Added …" is, until the next typing or a message of its own.
+    this.#added = true;
+    if (status) status.textContent = (this.dataset.removedLabel ?? "Removed {0}.").replace("{0}", () => option.text);
   }
 
   /** AllowCustom: adds what's typed and starts the next value. */

@@ -478,6 +478,9 @@ public class IzzyText
     /// <summary>For screen readers, when a MultiSelect with <c>AllowCustom</c> takes a typed value: "Added {0}." {0} is the value.</summary>
     public virtual string Added { get; set; } = "Added {0}.";
 
+    /// <summary>For screen readers, when Backspace or a chip's remove button takes an option off a MultiSelect: "Removed {0}." {0} is the option's text.</summary>
+    public virtual string Removed { get; set; } = "Removed {0}.";
+
     /// <summary>For screen readers, when typing in a Combobox, MultiSelect or Autocomplete changes how many options the list shows: "5 options available." {0} is how many.</summary>
     public virtual string OptionsAvailable { get; set; } = "{0} options available.";
 

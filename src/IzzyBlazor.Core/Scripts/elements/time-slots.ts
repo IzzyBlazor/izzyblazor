@@ -12,6 +12,16 @@ import { timeParts } from "../time-parts";
  * Where a list makes no sense, as with seconds, it has a box for each part of the time and OK instead:
  * nothing is written until OK, and Tab goes through them before it closes.
  */
+
+/** A time that isn't one of the slots (one with seconds, or off the step), in the page's language as
+ *  the slots are: "9:15:30 AM", not the field's "09:15:30". */
+function spokenTime(value: string): string {
+  const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(value);
+  if (!m) return value;
+  const time = new Date(2000, 0, 1, +m[1]!, +m[2]!, +(m[3] ?? 0));
+  return time.toLocaleTimeString(document.documentElement.lang || undefined, { hour: "numeric", minute: "2-digit", ...(m[3] === undefined ? {} : { second: "2-digit" }) });
+}
+
 class TimeSlots extends IzzyElement {
   protected setup(signal: AbortSignal): void {
     const panel = this.closest<HTMLElement>("[popover]");
@@ -61,7 +71,7 @@ class TimeSlots extends IzzyElement {
           // Where the popover puts focus as it opens.
           put(slot, "autofocus", slot === stop ? "" : null);
         }
-        put(toggle, "aria-label", text.value && data.ibChange ? data.ibChange.replace("{0}", chosen?.textContent?.trim() ?? text.value) : data.ibChoose ?? null);
+        put(toggle, "aria-label", text.value && data.ibChange ? data.ibChange.replace("{0}", chosen?.textContent?.trim() ?? spokenTime(text.value)) : data.ibChoose ?? null);
         // A phone's own picker would open on a tap, and could choose what this field turns off.
         if (control.classList.contains("ib-date-own") && matchMedia("(pointer: coarse)").matches && !text.readOnly) text.readOnly = true;
         if (data.ready === undefined) data.ready = "";
