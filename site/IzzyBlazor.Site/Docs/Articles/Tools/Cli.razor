@@ -133,6 +133,7 @@
             <ListItem><Anchor Href="docs/tools/pages">Pages and components</Anchor>: add a new page or a component with no route.</ListItem>
             <ListItem><Anchor Href="docs/tools/crud">Pages for a Model</Anchor>: create a page to display, add, edit and delete a model's records.</ListItem>
             <ListItem><Anchor Href="docs/tools/database">Databases</Anchor>: choose and connect your app's database, its password kept out of your code.</ListItem>
+            <ListItem><Anchor Href="docs/tools/sign-in">Sign-in</Anchor>: set up accounts, logins, Entra ID or OpenID Connect, the client secret kept out of your code.</ListItem>
             <ListItem><Anchor Href="docs/accessibility/audit">Accessibility audit</Anchor>: check a page with axe-core and get a report.</ListItem>
             <ListItem><Anchor Href="docs/tools/changes">Previewing changes</Anchor>: see a change before izzy makes it.</ListItem>
             <ListItem><Anchor Href="docs/tools/ai-assistants">AI assistants</Anchor>: set up your assistant with <Code>izzy agent</Code>.</ListItem>
@@ -191,6 +192,8 @@
         new("izzy describe database", "Shows your app's database: SQLite, SQL Server or PostgreSQL, the DbContext, the connection string with its password masked and where it comes from, and the migrations. --check connects and says which migrations the database still needs. See Databases."),
         new("izzy add database", "Gives an app without a database one, such as izzy add database --provider postgres: an AppDbContext registered in Program.cs, the provider's package and the connection string. See Databases."),
         new("izzy set database --<setting> <value>", "Changes the database or its connection, such as izzy set database --host db.example.com --user app --password-stdin. The password goes to user secrets, never into appsettings.json. See Databases."),
+        new("izzy describe auth", "Shows how your app signs people in: Individual accounts and their options, Google, Microsoft and GitHub logins, Entra ID or OpenID Connect, each with its IDs, whether its secret is in user secrets, and the redirect URI to register. See Sign-in."),
+        new("izzy add auth <provider>", "Adds a way to sign in, such as izzy add auth google --client-id <id> --client-secret-stdin: individual, google, microsoft, github, entra or oidc. The ID goes to appsettings.json and the secret to user secrets. See Sign-in."),
         new("izzy add token <name>", "Adds a color of your own, such as izzy add token promo --light #7c3aed: its variables in wwwroot/theme.css and its Accent and Color members. izzy rename token and izzy remove token change it everywhere your app has it. See Tokens."),
         new("izzy capabilities --json", "Lists this izzy's commands, their options and the plan each needs, for an editor or agent that drives izzy."),
         new("izzy theme vars", "Writes what IzzyTheme puts in the page's head for the settings you give, such as izzy theme vars --brand \"#0f766e\" --radius full."),

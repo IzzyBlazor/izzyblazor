@@ -1,0 +1,111 @@
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+
+namespace IzzyBlazor.Generation.Tests;
+
+/// <summary>
+/// izzy's sign-in commands as a developer uses them: accounts added to an app made without them, then a Google
+/// login whose secret lands in user secrets, never in the project; and a new app on an OpenID Connect provider.
+/// No build: the files are read as written.
+/// </summary>
+public sealed class AuthTests : IDisposable
+{
+    readonly string _work = Directory.CreateTempSubdirectory("izzy-auth-").FullName;
+    readonly string _secrets = Directory.CreateTempSubdirectory("izzy-secrets-").FullName;
+
+    (int Exit, string Out, string Error) Izzy(string? input, params string[] args)
+    {
+        var output = new StringWriter();
+        var error = new StringWriter();
+        var exit = new Cli.Cli(Path.Combine(ProjectBuild.RepoRoot, "catalog"), _work, output, error, access: ItemTier.Pro,
+            input: input is null ? null : new StringReader(input), userSecrets: _secrets).Run(args);
+        return (exit, output.ToString(), error.ToString());
+    }
+
+    string Read(string path) => File.ReadAllText(Path.Combine(_work, path)).ReplaceLineEndings("\n");
+
+    [Fact]
+    public void Accounts_and_a_Google_login_are_added_to_an_app_made_without_them()
+    {
+        Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", ".", "-n", "Shop", "--no-restore").Exit);
+        var accounts = Izzy(null, "add", "auth", "individual", "--two-factor", "false");
+        Assert.True(accounts.Exit == 0, accounts.Error);
+        // The starter's own files with accounts, as izzy new --auth individual makes them.
+        Assert.Contains("<AccountMenu />", Read("Components/Layout/MainLayout.razor"));
+        Assert.Contains("<AuthorizeRouteView", Read("Components/Routes.razor"));
+        Assert.True(File.Exists(Path.Combine(_work, "Components", "Account", "Pages", "Login.razor")));
+        Assert.True(File.Exists(Path.Combine(_work, "Data", "app.db")));
+        Assert.DoesNotContain("TwoFactorAuthentication", Read("Components/Account/Shared/ManageNavMenu.razor"));
+        var program = Read("Program.cs");
+        Assert.Contains(".AddEntityFrameworkStores<ApplicationDbContext>()", program);
+        Assert.Contains("options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;", program);
+        Assert.Contains("app.UseForwardedHeaders();", program);
+
+        // The secret from standard input: never on the command line, in the JSON or in the project's files.
+        const string secret = "GOCSPX-s3cr3t";
+        var google = Izzy(secret, "add", "auth", "google", "--client-id", "1234.apps.googleusercontent.com", "--client-secret-stdin", "--json");
+        Assert.True(google.Exit == 0, google.Error);
+        Assert.DoesNotContain(secret, google.Out);
+        var json = JsonNode.Parse(google.Out)!;
+        Assert.Equal("set", (string)json["secrets"]!["action"]!);
+        Assert.EndsWith("/signin-google", (string)json["redirectUris"]![0]!);
+        Assert.Contains("    .AddGoogle(options =>", Read("Program.cs"));
+        Assert.Contains("Include=\"Microsoft.AspNetCore.Authentication.Google\" Version=\"10.0.15\"", Read("Shop.csproj"));
+        var settings = Read("appsettings.json");
+        Assert.Contains("\"ClientId\": \"1234.apps.googleusercontent.com\"", settings);
+        Assert.DoesNotContain(secret, settings);
+        var secrets = Directory.GetFiles(_secrets, "secrets.json", SearchOption.AllDirectories).Single();
+        Assert.Contains(Regex.Match(Read("Shop.csproj"), "<UserSecretsId>(.+)</UserSecretsId>").Groups[1].Value, secrets);
+        Assert.Equal(secret, (string)JsonNode.Parse(File.ReadAllText(secrets))!["Authentication:Google:ClientSecret"]!);
+
+        // describe auth reads it as the app does; the form's secret is write-only.
+        var described = Izzy(null, "describe", "auth", "--json");
+        Assert.Equal(0, described.Exit);
+        Assert.DoesNotContain(secret, described.Out);
+        var d = JsonNode.Parse(described.Out)!;
+        Assert.Equal(["individual", "google"], d["providers"]!.AsArray().Select(p => (string)p!["id"]!));
+        Assert.True((bool)d["providers"]![1]!["secret"]!["set"]!);
+        Assert.False((bool)d["individual"]!["twoFactor"]!);
+        var field = d["settings"]!["properties"]!["Google"]!["properties"]!["ClientSecret"]!;
+        Assert.True((bool)field["writeOnly"]! && (bool)field["x-has-value"]!);
+        Assert.Null(field["default"]);
+        Assert.Equal("1234.apps.googleusercontent.com", (string)d["settings"]!["properties"]!["Google"]!["properties"]!["ClientId"]!["default"]!);
+        Assert.Empty(d["warnings"]!.AsArray());
+
+        // Entra replaces Individual accounts: refused, with what to do instead.
+        var entra = Izzy(null, "add", "auth", "entra", "--tenant-id", "contoso.onmicrosoft.com", "--client-id", "x");
+        Assert.Equal(1, entra.Exit);
+        Assert.Contains("replaces Individual accounts", entra.Error);
+    }
+
+    [Fact]
+    public void A_new_app_signs_in_with_an_OpenID_Connect_provider()
+    {
+        const string secret = "kc-s3cr3t";
+        var made = Izzy(secret, "new", "starter", "blazor", "-o", ".", "-n", "Portal", "--interactivity", "Auto", "--auth", "oidc",
+            "--authority", "https://id.example.com/realms/portal", "--client-id", "portal", "--client-secret-stdin", "--no-restore");
+        Assert.True(made.Exit == 0, made.Error);
+        Assert.Contains("https://localhost:", made.Out);
+        Assert.Contains("/signin-oidc", made.Out);
+        var program = Read("Portal/Program.cs");
+        Assert.Contains(".AddOpenIdConnect(OpenIdConnectDefaults.AuthenticationScheme, oidcOptions =>", program);
+        Assert.Contains("builder.Services.ConfigureCookieOidc(", program);
+        Assert.Contains(".AddAuthenticationStateSerialization()", program);
+        Assert.Contains("app.MapGroup(\"/authentication\").MapLoginAndLogout();", program);
+        Assert.Contains("AddAuthenticationStateDeserialization()", Read("Portal.Client/Program.cs"));
+        Assert.True(File.Exists(Path.Combine(_work, "Portal", "Authentication", "CookieOidcRefresher.cs")));
+        Assert.True(File.Exists(Path.Combine(_work, "Portal.Client", "RedirectToLogin.razor")));
+        Assert.Contains("action=\"authentication/logout\"", Read("Portal/Components/Layout/AccountMenu.razor"));
+        Assert.False(Directory.Exists(Path.Combine(_work, "Portal", "Components", "Account")));
+        var settings = Read("Portal/appsettings.json");
+        Assert.Contains("\"Authority\": \"https://id.example.com/realms/portal\"", settings);
+        Assert.DoesNotContain(secret, settings);
+        Assert.Equal(secret, (string)JsonNode.Parse(File.ReadAllText(Directory.GetFiles(_secrets, "secrets.json", SearchOption.AllDirectories).Single()))!["Authentication:Oidc:ClientSecret"]!);
+    }
+
+    public void Dispose()
+    {
+        foreach (var folder in new[] { _work, _secrets })
+            try { Directory.Delete(folder, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+    }
+}

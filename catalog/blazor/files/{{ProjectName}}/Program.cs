@@ -7,6 +7,9 @@ using Microsoft.AspNetCore.Identity;
 #if (HasDatabase)
 using Microsoft.EntityFrameworkCore;
 #endif
+#if (HasSignIn)
+using Microsoft.AspNetCore.HttpOverrides;
+#endif
 using {{RootNamespace}}.Components;
 #if (IndividualLocalAuth)
 using {{RootNamespace}}.Components.Account;
@@ -92,7 +95,11 @@ public class Program
 
         builder.Services.AddIdentityCore<ApplicationUser>(options =>
             {
+#if (ConfirmEmail)
                 options.SignIn.RequireConfirmedAccount = true;
+#else
+                options.SignIn.RequireConfirmedAccount = false;
+#endif
                 // A long password and no rules about what's in it (NIST SP 800-63B). The password fields' hint and
                 // their checks follow these (Components/Account/IdentityPasswordAttribute.cs).
                 options.Password.RequiredLength = 12;
@@ -106,8 +113,23 @@ public class Program
 
         builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 #endif
+#if (HasSignIn)
+
+        // Behind a proxy (Fly, Cloudflare, a load balancer) the app sees the proxy's request, not the browser's: it
+        // takes the scheme and address from X-Forwarded-Proto and X-Forwarded-For, so sign-in's redirect URIs stay https.
+        // The lists are cleared because such a proxy isn't on this machine: keep the app reachable through the proxy alone.
+        builder.Services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.KnownIPNetworks.Clear();
+            options.KnownProxies.Clear();
+        });
+#endif
 
         var app = builder.Build();
+#if (HasSignIn)
+        app.UseForwardedHeaders();
+#endif
 
         // Configure the HTTP request pipeline.
 #if (UseWebAssembly || IndividualLocalAuth)
@@ -235,7 +257,11 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddIdentityCore<ApplicationUser>(options =>
     {
+#if (ConfirmEmail)
         options.SignIn.RequireConfirmedAccount = true;
+#else
+        options.SignIn.RequireConfirmedAccount = false;
+#endif
         // A long password and no rules about what's in it (NIST SP 800-63B). The password fields' hint and
         // their checks follow these (Components/Account/IdentityPasswordAttribute.cs).
         options.Password.RequiredLength = 12;
@@ -249,8 +275,23 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
 
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 #endif
+#if (HasSignIn)
+
+// Behind a proxy (Fly, Cloudflare, a load balancer) the app sees the proxy's request, not the browser's: it
+// takes the scheme and address from X-Forwarded-Proto and X-Forwarded-For, so sign-in's redirect URIs stay https.
+// The lists are cleared because such a proxy isn't on this machine: keep the app reachable through the proxy alone.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+#endif
 
 var app = builder.Build();
+#if (HasSignIn)
+app.UseForwardedHeaders();
+#endif
 
 // Configure the HTTP request pipeline.
 #if (UseWebAssembly || IndividualLocalAuth)

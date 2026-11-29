@@ -44,8 +44,10 @@
             new("Email", "Account/Manage/Email", "Email"),
             new("Password", "Account/Manage/ChangePassword", "ChangePassword", "SetPassword"),
             .. hasExternalLogins ? [new Section("External logins", "Account/Manage/ExternalLogins", "ExternalLogins")] : Array.Empty<Section>(),
+@*#if (TwoFactor) *@
             new("Two-factor authentication", "Account/Manage/TwoFactorAuthentication",
                 "TwoFactorAuthentication", "EnableAuthenticator", "ResetAuthenticator", "Disable2fa", "GenerateRecoveryCodes"),
+@*#endif *@
             new("Passkeys", "Account/Manage/Passkeys", "Passkeys", "RenamePasskey"),
             new("Personal data", "Account/Manage/PersonalData", "PersonalData", "DeletePersonalData"),
         ];

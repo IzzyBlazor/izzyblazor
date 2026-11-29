@@ -776,6 +776,9 @@ static partial class Database
     static string MicrosoftVersion(int major) => major switch { 10 => "10.0.15", 11 => "11.0.0", _ => $"{major}.0.0" };
 
     // Npgsql's provider follows EF Core's major version with versions of its own.
+    /// <summary>Npgsql's EF Core provider for an app on this EF Core (or ASP.NET Core) version.</summary>
+    internal static string NpgsqlVersionOf(string version) => NpgsqlVersion(int.TryParse(version.Split('.')[0], out var major) ? major : 10);
+
     static string NpgsqlVersion(int major) => major switch { 10 => "10.0.4", 11 => "11.0.0", 9 => "9.0.4", _ => $"{major}.0.0" };
 
     /// <summary>Program.cs with the context registered before builder.Build(), and the usings it needs.</summary>

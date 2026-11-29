@@ -81,6 +81,9 @@ static class Commands
         ("database.check", 3, "izzy describe database --check [--timeout <seconds>] opens the connection as the app resolves it (appsettings.json, the environment's file, user secrets in Development, environment variables) and adds check: { ok: true, serverVersion, database, migrations { applied, pending, notInApp } } or { ok: false, error { kind: auth|network|tls|database-missing|other, field (the settings property to show it on), message } }, exit code 1 when it fails. A SQLite file is opened read only. Microsoft Entra sign-in isn't tested (kind other, field Auth)."),
         ("add.database", 3, "izzy add database [--provider sqlite|sqlserver|postgres] with set database's settings: a changeset that writes an AppDbContext in Data/ (or registers the app's one unregistered DbContext), its AddDbContext in Program.cs before builder.Build(), the provider's package and Microsoft.EntityFrameworkCore.Design, and ConnectionStrings:DefaultConnection; refused when Program.cs registers a DbContext already. Its JSON is set database's."),
         ("set.database", 3, "izzy add database and izzy set database --provider, --connection-string, --file, --host, --port, --name, --auth, --user, --password or --password-stdin, --encrypt, --trust-server-certificate, --ssl-mode, --force: a changeset over Program.cs (AddDbContext and its Use… call), the server project file (the provider's package at the app's EF Core version, a UserSecretsId) and appsettings.json, and for a switch the starter's Identity migration for the new provider; the app's own migrations are refused without --force. Its JSON adds provider, connection { name, value (masked) }, secrets { id, path, key, action: set|remove|null, written } and notes. A connection with a password goes whole to user secrets and without it to appsettings.json; the password is never printed, in the diff or the JSON. izzy mcp has describe_database, add_database and set_database, which take no password."),
+        ("new.auth", 3, "izzy new starter blazor (and the starters made over it) takes --auth none|individual|entra|oidc, and with Individual --registration, --confirm-email and --two-factor (true or false, each true by default; passkeys always on). --auth entra takes --tenant-id, --client-id, --instance, --callback-path and --client-secret-stdin; --auth oidc takes --authority, --client-id, --scope and --client-secret-stdin: the same changes izzy add auth makes, on the new app's files. The CRM kit is Individual only: it refuses another --auth."),
+        ("add.auth", 3, "izzy add auth individual|google|microsoft|github|entra|oidc [--<setting> <value> ...] [--client-secret-stdin] [--database sqlite|sqlserver|postgres] [--overwrite]: a changeset over the starter's sign-in files (taken from the starter as the app was made: .izzy/items.json), Program.cs, the project files and appsettings.json (the IDs; never a secret). Google, Microsoft and GitHub need Individual accounts; Entra and OIDC refuse an app with them, and each other. Individual on an app with izzy's empty AppDbContext makes it the accounts' context; with another context, ApplicationDbContext goes beside it. Run again, it changes the provider's settings (--confirm-email and --two-factor too). Its JSON adds provider, redirectUris, registerAt, secrets { id, path, key, action: set|null, written } and notes. izzy mcp has add_auth, which takes no secret."),
+        ("describe.auth", 3, "izzy describe auth --json: { version, project, providers: [{ id, title, kind: individual|external|entra|oidc, package, settings (non-secret values as the app reads them in Development), secret { key, set, environment } or null, redirectUris, registerAt }], individual { registration, confirmEmail, twoFactor, passkeys } or null, devUrl, forwardedHeaders, authStateSerialization (null without WebAssembly), userSecrets { id, path, exists }, settings (JSON Schema: Providers an array of provider ids with x-enum-titles, x-requires and x-exclusive; an object per provider (Individual, Google, Microsoft, GitHub, Entra, Oidc) with x-provider, x-redirect-uris, x-register-at and its fields, each with x-option; a ClientSecret writeOnly, x-secret, x-format password, x-has-value, x-stdin, never a default; allOf hides a provider's object unless it's picked), warnings }."),
         ("set.app", 3, "izzy set app --name, --name-in-title, --short-name, --description, --language, --icon <file> (once per file; SVG, PNG or ICO, checked by its bytes; --icon \"\" takes them all out), --brand-icon, --social-image (PNG, JPEG, WebP or GIF), --social-title, --author, --company, --copyright, --license, --repository, --version: a changeset over Program.cs (both projects'), the layouts' AppBrand, App.razor's head, wwwroot/manifest.webmanifest and the server project file. An empty value takes a tag or property out; the same values again change nothing. izzy mcp has describe_app and set_app."),
     ];
 
@@ -97,6 +100,7 @@ static class Commands
         new("describe tokens", "izzy describe tokens [--json]", "free", null, null) { Group = "Find", Summary = "The library's CSS variables and IzzyTheme's settings." },
         new("describe icons", "izzy describe icons [<word>] [--set <id>] [--project <path>] [--json]", "free", null, null) { Group = "Find", Summary = "The library's icons and logos, found by name and keyword." },
         new("describe app", "izzy describe app [--project <path>] [--json]", "free", null, null) { Group = "Find", Summary = "What the app is: its name, icons, description and the rest." },
+        new("describe auth", "izzy describe auth [--project <path>] [--json]", "free", null, null) { Group = "Find", Summary = "How the app signs people in, and the redirect URIs to register." },
         new("describe database", "izzy describe database [--check] [--timeout <seconds>] [--project <path>] [--json]", "free", null, null) { Group = "Find", Summary = "The app's database: its provider, connection and migrations." },
         new("describe token", "izzy describe token [--json]", "free", null, null) { Group = "For editors and agents", Summary = "add token's settings as JSON Schema." },
         new("describe page|razor", "izzy describe page|razor [--project <path>] [--json]", "free", null, null) { Group = "For editors and agents", Summary = "New Page's and New Component's settings as JSON Schema." },
@@ -105,6 +109,7 @@ static class Commands
         new("add page", "izzy add page --name <Name> [--route <path>] [--folder <folder>] [--mode Static|Server|WebAssembly|Auto] [--layout <Layout>] [--nav] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A new page with its route." },
         new("add razor", "izzy add razor --name <Name> [--folder <folder>] [--parameter <Name:type> ...] [--child-content] [--typeparam <T>] [--item-template] [--code-behind] [--css] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A new component, with no route." },
         new("add component", "izzy add component <Name> [--example <name> | --tag] --at <file>:<line>[:<col>] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A component's usage example from the docs, on a page." },
+        new("add auth", "izzy add auth individual|google|microsoft|github|entra|oidc [--<setting> <value> ...] [--client-secret-stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "Sign-in: accounts, Google, Microsoft or GitHub logins, Entra ID or OpenID Connect." },
         new("add database", "izzy add database [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string <string>] [--password-stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A database for an app without one: SQLite, SQL Server or PostgreSQL." },
         new("add token","izzy add token <name> --light <color> [--dark <color>] [--on <color>[,<dark color>]] [--types accent,color] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "The app's own color, for light and dark mode." },
         new("rename token", "izzy rename token <name> <new name> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "Renames one of the app's colors, wherever it's used." },
@@ -236,6 +241,29 @@ static class Commands
             SELECT 1 and says which migrations the database hasn't applied; a failure says whether it's the
             sign-in, the network, TLS or a missing database. --json gives the settings as JSON Schema.
             """,
+        ["describe auth"] = """
+            Shows how the app signs people in: Individual accounts (and whether people register, confirm their
+            email, use two-factor and passkeys), Google, Microsoft and GitHub logins, Microsoft Entra ID or OpenID
+            Connect, each with its IDs as the app reads them, whether its client secret is in user secrets, and the
+            redirect URI to register at the app's development address. Warnings name a secret in
+            appsettings.json, an ID not set and a missing UseForwardedHeaders. --json gives add auth's settings as
+            JSON Schema.
+            """,
+        ["add auth"] = """
+            Adds a way to sign in, as izzy new --auth makes it. individual adds ASP.NET Core Identity's pages
+            (Components/Account, drawn with IzzyBlazor), passkeys, the account menu, and the accounts' database:
+            the app's own (izzy's empty AppDbContext becomes an IdentityDbContext), or SQLite (--database sqlserver
+            or postgres for a server). --registration, --confirm-email and --two-factor take true or false.
+            google, microsoft and github add a login on top of Individual accounts: --client-id goes to
+            appsettings.json and --client-secret-stdin reads the secret into the project's user secrets. entra
+            (--tenant-id, --client-id) adds Microsoft Entra ID through Microsoft.Identity.Web, app roles as the
+            roles claim; oidc (--authority, --client-id, --scope) any OpenID Connect provider by the code flow
+            with PKCE, refreshing its tokens. Either replaces Individual accounts, so it refuses an app with them.
+            Every one keeps tokens on the server and gives the browser a cookie, passes the sign-in to components
+            in the browser, and trusts a proxy's X-Forwarded-Proto so redirect URIs stay https. It prints where
+            to register the app and the redirect URI; run again, it changes the settings. In production, set the
+            secret as an environment variable (Authentication__Google__ClientSecret) or in Key Vault.
+            """,
         ["add database"] = """
             Gives an app without a database one: an empty AppDbContext in Data/ (or the app's own DbContext, when
             it has one unregistered), registered in Program.cs with UseSqlite, UseSqlServer or UseNpgsql, the
@@ -350,7 +378,8 @@ static class Commands
             list_items, describe_item, add_item, add_crud, add_page, new_app and init_app make things;
             inspect_component, set_options, wrap_element, unwrap_element and extract_component change markup on a
             page; describe_app and set_app read and change the app's name, icons and description;
-            describe_database, add_database and set_database the database (never its password); find_icons
+            describe_database, add_database and set_database the database (never its password); describe_auth
+            and add_auth the sign-in (never a client secret); find_icons
             gives the icons a word finds; audit_page and recheck_finding check one page's
             accessibility.
             """,

@@ -21,6 +21,12 @@ public sealed class ItemParameter
     /// </summary>
     public IReadOnlyList<string> ProChoices { get; init; } = [];
 
+    /// <summary>
+    /// Choices only izzy new makes (<c>"x-izzy-only": ["Entra"]</c>): izzy changes the new app's code after the
+    /// files are made, so a dotnet new template of the item leaves them out.
+    /// </summary>
+    public IReadOnlyList<string> IzzyChoices { get; init; } = [];
+
     /// <summary>The value when none is given, as text (<c>true</c>, <c>Server</c>, <c>3</c>).</summary>
     public required string Default { get; init; }
 
@@ -89,6 +95,9 @@ public sealed class ItemParameter
                     if ((string?)tier == "pro") pro.Add(choice);
                 }
             }
+            var izzy = (p["x-izzy-only"] as JsonArray)?.Select(c => (string)c!).ToList() ?? [];
+            foreach (var choice in izzy)
+                if (!choices.Contains(choice)) throw new GenerationException($"Parameter \"{name}\": x-izzy-only names \"{choice}\", which isn't one of its choices.");
             var fallbackOrDefault = p["default"] is { } dv ? Text(dv) : fallback;
             if (pro.Contains(fallbackOrDefault))
                 throw new GenerationException($"Parameter \"{name}\" defaults to \"{fallbackOrDefault}\", a Pro choice; the default must be free.");
@@ -98,6 +107,7 @@ public sealed class ItemParameter
                 Type = kind,
                 Choices = choices,
                 ProChoices = pro,
+                IzzyChoices = izzy,
                 Default = fallbackOrDefault,
                 Description = (string?)p["description"],
                 Port = port,

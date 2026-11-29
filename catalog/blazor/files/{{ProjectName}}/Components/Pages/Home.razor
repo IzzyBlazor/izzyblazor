@@ -60,6 +60,10 @@
                 </DescriptionItem>
 @*#if (IndividualLocalAuth) *@
                 <DescriptionItem Term="Log in">Individual accounts</DescriptionItem>
+@*#elif (EntraAuth) *@
+                <DescriptionItem Term="Log in">Microsoft Entra ID</DescriptionItem>
+@*#elif (OidcAuth) *@
+                <DescriptionItem Term="Log in">OpenID Connect</DescriptionItem>
 @*#else *@
                 <DescriptionItem Term="Log in">None</DescriptionItem>
 @*#endif *@

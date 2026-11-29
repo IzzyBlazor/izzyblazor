@@ -1,0 +1,138 @@
+@page "/docs/tools/sign-in"
+
+@* izzy new --auth, izzy add auth and describe auth (src/IzzyBlazor.Cli/Auth*.cs, CliAuth.cs; catalog/blazor's Auth,
+   Registration, ConfirmEmail and TwoFactor settings, its Authentication/ files and the AccountMenu's branches). The
+   survey behind it: artifacts/auth-survey-2026-11-29.md. *@
+
+<ArticlePage Section="tools" Slug="sign-in">
+    <Lead>
+        izzy sets up how people sign in to your app: accounts of its own with passkeys, Google, Microsoft and GitHub
+        logins, Microsoft Entra ID, or any OpenID Connect provider. It writes the code, puts the IDs in
+        <Code>appsettings.json</Code> and keeps the client secret out of your code.
+    </Lead>
+    <ChildContent>
+        <Heading Level="2">Choose a sign-in</Heading>
+        <TextBlock>
+            Individual accounts keep people's accounts in your app's database, with ASP.NET Core Identity's pages drawn
+            with IzzyBlazor: log in with a password or a passkey, register, confirm an email address, reset a password,
+            two-factor authentication and the account's own settings. Choose them for an app open to the public, or
+            when you invite people yourself.
+        </TextBlock>
+        <TextBlock>
+            Microsoft Entra ID signs people in with your organization's work accounts, and OpenID Connect with an
+            identity provider you run or rent, such as Auth0, Okta or Keycloak. Either one keeps the passwords at the
+            provider, so the app has no account pages. Each replaces Individual accounts: an app has one of the three.
+        </TextBlock>
+        <Code Block Language="bash">@NewApps</Code>
+        <TextBlock>
+            Every one keeps the tokens on the server and gives the browser a cookie, as Microsoft recommends for a
+            Blazor Web App. Components that run in the browser get who signed in from the server.
+        </TextBlock>
+
+        <Heading Level="2">Individual accounts</Heading>
+        <TextBlock>
+            Passkeys are always on. Three options decide the rest, each <Code>true</Code> unless you say otherwise:
+        </TextBlock>
+        <Table Items="Switches" Caption="Options of Individual accounts" Size="ControlSize.Sm" Class="site-params" Bordered="false">
+            <Columns>
+                <TemplateColumn Title="Option" Width="Length.Rem(17)"><code>@context!.Name</code></TemplateColumn>
+                <TemplateColumn Title="What it does">@context!.Text</TemplateColumn>
+            </Columns>
+        </Table>
+        <TextBlock>
+            <Code>izzy add auth individual</Code> adds accounts to an app made without them: the account pages, the
+            account menu in the header, and the accounts' tables. When the app has the empty <Code>AppDbContext</Code>
+            izzy wrote, the accounts go in it; otherwise they get their own <Code>ApplicationDbContext</Code>, in your
+            app's database or in SQLite. Run it again with <Code>--confirm-email</Code> or <Code>--two-factor</Code> to
+            change those later.
+        </TextBlock>
+
+        <Heading Level="2">Google, Microsoft and GitHub logins</Heading>
+        <TextBlock>
+            These add a button to the Log in page beside the password and the passkey, on top of Individual accounts.
+            Register your app with the provider first, then give izzy the client ID and secret:
+        </TextBlock>
+        <Code Block Language="bash">@Logins</Code>
+        <TextBlock>
+            izzy prints where to register the app and the redirect URI to give, such as
+            <Code>https://localhost:7120/signin-google</Code> at your app's development address. Register the same path at
+            your production address too. A Microsoft login takes personal Microsoft accounts and work accounts alike.
+        </TextBlock>
+
+        <Heading Level="2">Microsoft Entra ID and OpenID Connect</Heading>
+        <Code Block Language="bash">@External</Code>
+        <TextBlock>
+            Entra goes through Microsoft.Identity.Web, with the IDs in the <Code>AzureAd</Code> section of
+            <Code>appsettings.json</Code>. App roles you define in the registration arrive in the <Code>roles</Code> claim,
+            so <Code>[Authorize(Roles = "Admin")]</Code> and policies work. With a client secret, sign-in uses the
+            authorization code flow; without one, the registration must issue ID tokens.
+        </TextBlock>
+        <TextBlock>
+            OpenID Connect uses the authorization code flow with PKCE, asks for a refresh token, and gets a new access
+            token before the old one expires. Its settings are in <Code>Authentication:Oidc</Code>. The app's
+            <Code>/authentication/login</Code> and <Code>/authentication/logout</Code> sign people in and out of the app
+            and the provider. Register the redirect URI izzy prints, and <Code>/signout-callback-oidc</Code> for after
+            sign-out.
+        </TextBlock>
+
+        <Heading Level="2">Where the client secret goes</Heading>
+        <TextBlock>
+            A client secret never goes into <Code>appsettings.json</Code>. <Code>--client-secret-stdin</Code> reads it from
+            standard input, so it isn't in your shell's history, and izzy puts it in the project's user secrets on your
+            machine, adding a <Code>UserSecretsId</Code> when there's none.
+        </TextBlock>
+        <TextBlock>
+            User secrets are for development: they aren't encrypted, and nothing deploys them. In production, set the
+            secret as an environment variable, such as <Code>Authentication__Google__ClientSecret</Code> or
+            <Code>AzureAd__ClientSecret</Code>, or read it from Azure Key Vault.
+        </TextBlock>
+
+        <Heading Level="2">Behind a proxy</Heading>
+        <TextBlock>
+            On Fly, behind Cloudflare or a load balancer, the app sees the proxy's request, so a redirect URI would start
+            with <Code>http</Code> and the provider would refuse it. Every sign-in izzy sets up reads the proxy's
+            <Code>X-Forwarded-Proto</Code> and <Code>X-Forwarded-For</Code> headers (<Code>UseForwardedHeaders</Code>) and
+            trusts them from any address, as Microsoft's guidance does for a proxy that isn't on the same machine. Keep
+            the app reachable only through the proxy.
+        </TextBlock>
+
+        <Heading Level="2">See the sign-in</Heading>
+        <Code Block Language="bash">izzy describe auth</Code>
+        <TextBlock>
+            izzy lists the app's ways to sign in, each with its IDs as the app reads them, whether its secret is in
+            user secrets, and its redirect URI. Warnings name a secret in <Code>appsettings.json</Code>, an ID that
+            isn't set, and a missing <Code>UseForwardedHeaders</Code>. With <Code>--json</Code>, the settings are a JSON
+            schema with your app's values, for an editor's form. Each change is a preview first with
+            <Code>--dry-run</Code> or <Code>--diff</Code>; see <Anchor Href="docs/tools/changes">Previewing changes</Anchor>.
+        </TextBlock>
+    </ChildContent>
+</ArticlePage>
+
+@code {
+    private const string NewApps = """
+        izzy new starter blazor -n Shop --auth individual
+        izzy new starter blazor -n Portal --auth entra --tenant-id contoso.onmicrosoft.com --client-id <id>
+        izzy new starter blazor -n Desk --auth oidc --authority https://example.okta.com/oauth2/default --client-id <id>
+        """;
+
+    private const string Logins = """
+        printf '%s' "$GOOGLE_SECRET" | izzy add auth google --client-id <id>.apps.googleusercontent.com --client-secret-stdin
+        izzy add auth microsoft --client-id <id> --client-secret-stdin
+        izzy add auth github --client-id <id> --client-secret-stdin
+        """;
+
+    private const string External = """
+        izzy add auth entra --tenant-id contoso.onmicrosoft.com --client-id <id> --client-secret-stdin
+        izzy add auth oidc --authority https://id.example.com/realms/app --client-id app --scope email --client-secret-stdin
+        """;
+
+    private sealed record OptionRow(string Name, string Text);
+
+    private static readonly OptionRow[] Switches =
+    [
+        new("--registration true|false", "Lets people make their own accounts. false leaves out Register, for an app whose accounts you make, such as by invite."),
+        new("--confirm-email true|false", "Makes people confirm their email address before they can log in."),
+        new("--two-factor true|false", "Links the pages where people turn on an authenticator app and get recovery codes."),
+        new("--database sqlite|sqlserver|postgres", "With izzy add auth individual on an app without a database, where the accounts go. SQLite unless you say."),
+    ];
+}
