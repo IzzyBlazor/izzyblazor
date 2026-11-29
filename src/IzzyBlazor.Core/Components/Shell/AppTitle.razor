@@ -11,8 +11,8 @@
     The name is the app's AppName, set once in Program.cs (AddIzzyBlazor(o => o.AppName = "Izzy CRM"), and
     AddIzzyBlazorCore in a .Client project). TitleFormat joins the two ("{0} · {1}" by default), and
     AppNameInTitle false leaves the name out of every title. With no AppName it writes the page's title
-    alone. <AppTitle /> with nothing inside, as a home page has, writes the name alone. ShowAppName false
-    leaves the name out of one page's title.
+    alone. <AppTitle /> with nothing inside, as a home page has, writes the name alone, whatever the switches
+    say, so the page is never untitled. ShowAppName false leaves the name out of one page's title.
 
     Accessibility:
     - Screen readers read the title when a page opens, so the name tells people which app they're in as
@@ -22,17 +22,17 @@
     See also: AppShell, AppBrand.
 *@
 
-<PageTitle>@if (_name is null)
-{
-    @ChildContent
-}
-else if (ChildContent is null)
+<PageTitle>@if (ChildContent is null)
 {
     @_name
 }
+else if (!_show)
+{
+    @ChildContent
+}
 else
 {
-    foreach (var part in Parts(_format))
+    foreach (var part in IzzyBlazorOptions.TitleParts(_format))
     {
         if (part == "{0}")
         {
@@ -57,29 +57,14 @@ else
     [Parameter] public bool ShowAppName { get; set; } = true;
 
     private string? _name;
+    private bool _show;
     private string _format = "{0} · {1}";
 
     protected override void OnParametersSet()
     {
         var options = Services.GetService<IzzyBlazorOptions>();
-        _name = ShowAppName && options is { AppNameInTitle: true, AppName: { } name } && !string.IsNullOrWhiteSpace(name) ? name : null;
+        _name = options?.AppName is { } name && !string.IsNullOrWhiteSpace(name) ? name : null;
+        _show = _name is not null && ShowAppName && options!.AppNameInTitle;
         _format = options?.TitleFormat ?? _format;
-    }
-
-    // "{0} · {1}" as "{0}", " · ", "{1}": the two places and the text between and around them.
-    private static IEnumerable<string> Parts(string format)
-    {
-        var start = 0;
-        for (var i = 0; i < format.Length - 2; i++)
-        {
-            if (format[i] == '{' && (format[i + 1] == '0' || format[i + 1] == '1') && format[i + 2] == '}')
-            {
-                if (i > start) yield return format[start..i];
-                yield return format.Substring(i, 3);
-                start = i + 3;
-                i += 2;
-            }
-        }
-        if (start < format.Length) yield return format[start..];
     }
 }

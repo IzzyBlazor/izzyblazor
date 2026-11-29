@@ -305,7 +305,7 @@
         { "id": "app-title-usage", "title": "A page's title", "height": 200, "page": true,
           "lead": "Set the app's name once in Program.cs, with `AddIzzyBlazor(o => o.AppName = \"Izzy CRM\")` (and `AddIzzyBlazorCore` in a .Client project). Then each page writes its own title inside `AppTitle`, and the name follows it.",
           "after": [
-            "`TitleFormat` joins the two, `\"{0} · {1}\"` by default, where `{0}` is the page's title and `{1}` the name. To leave the name out of every title, set `AppNameInTitle` to false; for one page, set `ShowAppName` to false. A home page writes `<AppTitle />` for the name alone.",
+            "`TitleFormat` joins the two, `\"{0} · {1}\"` by default, where `{0}` is the page's title and `{1}` the name. To leave the name out of every title, set `AppNameInTitle` to false; for one page, set `ShowAppName` to false. A home page writes `<AppTitle />` for the name alone, which it keeps with the name turned off, so the page always has a title.",
             "For a tag that wants the same words, such as `og:title`, inject `IzzyBlazorOptions` and call `Title(\"Deals\")`."
           ] }
       ]
@@ -3538,7 +3538,7 @@
     },
 
     {
-      "id": "accordion", "icon": "ChevronsDownUp", "name": "Accordion", "category": "Disclosure", "summary": "Shows sections that open and close, even with JavaScript off.", "keywords": ["expander"], "parts": ["AccordionItem", "AccordionHeader"],
+      "id": "accordion", "icon": "ChevronsDownUp", "name": "Accordion", "category": "Disclosure", "summary": "Shows sections that open and close.", "keywords": ["expander"], "parts": ["AccordionItem", "AccordionHeader"],
       "features": [
         { "feature": "Items open and close, one at a time with Exclusive", "noscript": "none" },
         { "feature": "An item's Open bound to C#", "noscript": "none", "static": "none", "interactive": "full" }

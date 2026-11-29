@@ -43,6 +43,9 @@ public class AppTitleTests : BunitContext
 
         Services.GetRequiredService<IzzyBlazorOptions>().AppNameInTitle = false;
         Assert.Equal("Deals", Title());
+
+        // A home page is never untitled.
+        Assert.Equal("Izzy CRM", Title(_ => { }));
     }
 
     [Fact]
