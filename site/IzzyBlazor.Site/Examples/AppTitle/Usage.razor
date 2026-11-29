@@ -1,0 +1,9 @@
+@inject IzzyBlazorOptions Options
+
+@* A CRM's list of deals. AppTitle gives this window's title the app's name, which Program.cs sets once:
+   here it's this site's, IzzyBlazor. The line under the header shows the title it wrote. *@
+<AppTitle>Deals</AppTitle>
+<Stack Gap="4" Padding="4">
+    <PageHeader Title="Deals" Description="12 open, worth $84,200." />
+    <TextBlock Size="TextSize.Sm" Color="Color.Muted">This window's title: @Options.Title("Deals")</TextBlock>
+</Stack>

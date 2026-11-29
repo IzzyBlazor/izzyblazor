@@ -7,7 +7,8 @@ namespace IzzyBlazor.Site.Tests;
 // list and describe --json and the editors that show them: its first example's preview as its docs page draws it,
 // 720px wide at 1x (an editor shows it at about half that, so it's sharp on a high-DPI screen too), cut off at
 // 900px tall.
-// To retake them after changing a component's first example: set IZZY_UPDATE_PREVIEWS=1 and run this test.
+// To retake them after changing a component's first example: set IZZY_UPDATE_PREVIEWS=1 and run this test. To retake
+// only some, also set IZZY_PREVIEW_ONLY to their ids (app-title,theme-scope).
 public sealed class ComponentPictureTests(SiteFixture site) : IClassFixture<SiteFixture>
 {
     private const int Width = 720;
@@ -31,9 +32,11 @@ public sealed class ComponentPictureTests(SiteFixture site) : IClassFixture<Site
         }
 
         Directory.CreateDirectory(Path.Combine(folder, "img", "components"));
+        var only = Environment.GetEnvironmentVariable("IZZY_PREVIEW_ONLY")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (only is { Length: > 0 }) examples = examples.Where(e => only.Contains(e.Component.Id)).ToList();
         // A picture no component has any more goes.
         var kept = examples.SelectMany(e => new[] { File(e.Component.Id, false), File(e.Component.Id, true) }).Select(p => Path.GetFileName(p)).ToHashSet();
-        foreach (var old in Directory.EnumerateFiles(Path.Combine(folder, "img", "components"), "*.webp").Where(p => !kept.Contains(Path.GetFileName(p))))
+        foreach (var old in Directory.EnumerateFiles(Path.Combine(folder, "img", "components"), "*.webp").Where(p => only is not { Length: > 0 } && !kept.Contains(Path.GetFileName(p))))
             System.IO.File.Delete(old);
 
         var browser = await TestBrowser.OpenAsync();

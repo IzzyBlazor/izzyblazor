@@ -11,11 +11,13 @@ public static class IzzyBlazorServiceCollectionExtensions
     /// Adds IzzyBlazor's services: <see cref="ToastService"/>, plus the server pieces that use the
     /// request: toasts carried over a redirect (in a short-lived cookie) and AppSidebar's remembered
     /// collapsed state. In a WebAssembly (<c>.Client</c>) project, call <c>AddIzzyBlazorCore()</c> instead.
+    /// <paramref name="configure"/> sets the app's <see cref="IzzyBlazorOptions"/>, such as its name for
+    /// <see cref="AppTitle"/>.
     /// </summary>
-    public static IServiceCollection AddIzzyBlazor(this IServiceCollection services)
+    public static IServiceCollection AddIzzyBlazor(this IServiceCollection services, Action<IzzyBlazorOptions>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(services);
-        services.AddIzzyBlazorCore();
+        services.AddIzzyBlazorCore(configure);
         services.AddHttpContextAccessor();
 
         // A static page's ids are counted, so they match between its renders (see IdGenerator).

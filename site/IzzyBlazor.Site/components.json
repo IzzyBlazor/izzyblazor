@@ -299,6 +299,19 @@
     },
 
     {
+      "id": "app-title", "icon": "PanelTop", "name": "AppTitle", "category": "Utilities", "summary": "Gives each page's title the app's name, as in Deals · Izzy CRM.", "keywords": ["page title", "PageTitle", "document title", "browser tab", "site name"],
+      "use": "Use it in place of `PageTitle` on every page, so a browser tab, a bookmark and what a screen reader says when the page opens all name the app as well as the page.",
+      "examples": [
+        { "id": "app-title-usage", "title": "A page's title", "height": 200, "page": true,
+          "lead": "Set the app's name once in Program.cs, with `AddIzzyBlazor(o => o.AppName = \"Izzy CRM\")` (and `AddIzzyBlazorCore` in a .Client project). Then each page writes its own title inside `AppTitle`, and the name follows it.",
+          "after": [
+            "`TitleFormat` joins the two, `\"{0} · {1}\"` by default, where `{0}` is the page's title and `{1}` the name. To leave the name out of every title, set `AppNameInTitle` to false; for one page, set `ShowAppName` to false. A home page writes `<AppTitle />` for the name alone.",
+            "For a tag that wants the same words, such as `og:title`, inject `IzzyBlazorOptions` and call `Title(\"Deals\")`."
+          ] }
+      ]
+    },
+
+    {
       "id": "theme-scope", "icon": "PaintBucket", "name": "ThemeScope", "category": "Utilities", "summary": "Themes part of a page: its brand color, density, shape or color scheme.", "keywords": ["nested theme", "theme provider", "inverse", "dark panel"],
       "examples": [
         { "id": "theme-scope-usage", "title": "A panel in another theme", "lead": "Put the content inside a ThemeScope, and set any of `Brand`, a built-in `Gray`, `Radius`, `Density`, `Preset` (shape, density and depth) and `ColorScheme`, which here can also be `Inverse`. What it doesn't set comes from the theme around it." }

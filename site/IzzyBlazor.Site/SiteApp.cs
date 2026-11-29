@@ -182,7 +182,7 @@ public static class SiteApp
 
         builder.Services.AddRazorComponents()
             .AddInteractiveServerComponents();
-        builder.Services.AddIzzyBlazor();
+        builder.Services.AddIzzyBlazor(o => o.AppName = "IzzyBlazor");
         var api = ApiMetadata.Load();
         builder.Services.AddSingleton(api);
         var registry = Registry.Load(api);

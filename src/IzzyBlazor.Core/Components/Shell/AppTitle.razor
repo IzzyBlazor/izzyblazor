@@ -1,0 +1,85 @@
+@namespace IzzyBlazor
+@using Microsoft.Extensions.DependencyInjection
+@inject IServiceProvider Services
+@attribute [ModeSupport]
+@attribute [ImportantParameters]
+
+@*
+    A page's title, with the app's name: <AppTitle>Deals</AppTitle> makes the browser tab, bookmarks and
+    history read "Deals · Izzy CRM". Use it in place of PageTitle on every page.
+
+    The name is the app's AppName, set once in Program.cs (AddIzzyBlazor(o => o.AppName = "Izzy CRM"), and
+    AddIzzyBlazorCore in a .Client project). TitleFormat joins the two ("{0} · {1}" by default), and
+    AppNameInTitle false leaves the name out of every title. With no AppName it writes the page's title
+    alone. <AppTitle /> with nothing inside, as a home page has, writes the name alone. ShowAppName false
+    leaves the name out of one page's title.
+
+    Accessibility:
+    - Screen readers read the title when a page opens, so the name tells people which app they're in as
+      well as which page (WCAG 2.4.2, Page Titled).
+    - Put what's on the page first and the app's name after, as the default format does, so each tab and
+      each title read out starts with what tells pages apart.
+    See also: AppShell, AppBrand.
+*@
+
+<PageTitle>@if (_name is null)
+{
+    @ChildContent
+}
+else if (ChildContent is null)
+{
+    @_name
+}
+else
+{
+    foreach (var part in Parts(_format))
+    {
+        if (part == "{0}")
+        {
+            @ChildContent
+        }
+        else if (part == "{1}")
+        {
+            @_name
+        }
+        else
+        {
+            @part
+        }
+    }
+}</PageTitle>
+
+@code {
+    /// <summary>The page's own title, such as <c>Deals</c> or <c>@deal.Name</c>. Leave it out on the home page for the app's name alone.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Whether this page's title has the app's name. True by default; false gives the page's title alone.</summary>
+    [Parameter] public bool ShowAppName { get; set; } = true;
+
+    private string? _name;
+    private string _format = "{0} · {1}";
+
+    protected override void OnParametersSet()
+    {
+        var options = Services.GetService<IzzyBlazorOptions>();
+        _name = ShowAppName && options is { AppNameInTitle: true, AppName: { } name } && !string.IsNullOrWhiteSpace(name) ? name : null;
+        _format = options?.TitleFormat ?? _format;
+    }
+
+    // "{0} · {1}" as "{0}", " · ", "{1}": the two places and the text between and around them.
+    private static IEnumerable<string> Parts(string format)
+    {
+        var start = 0;
+        for (var i = 0; i < format.Length - 2; i++)
+        {
+            if (format[i] == '{' && (format[i + 1] == '0' || format[i + 1] == '1') && format[i + 2] == '}')
+            {
+                if (i > start) yield return format[start..i];
+                yield return format.Substring(i, 3);
+                start = i + 3;
+                i += 2;
+            }
+        }
+        if (start < format.Length) yield return format[start..];
+    }
+}
