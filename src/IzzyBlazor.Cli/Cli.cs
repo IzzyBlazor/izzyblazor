@@ -788,6 +788,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (args.Words.Count > 1 && args.Words[1].Equals("database", StringComparison.OrdinalIgnoreCase)) return ChangeDatabase(args, add: true);
         if (args.Words.Count > 1 && args.Words[1].Equals("auth", StringComparison.OrdinalIgnoreCase)) return AddAuth(args);
         if (args.Words.Count > 1 && args.Words[1].Equals("policy", StringComparison.OrdinalIgnoreCase)) return AddPolicy(args);
+        if (args.Words.Count > 1 && args.Words[1].Equals("users", StringComparison.OrdinalIgnoreCase)) return AddUsers(args);
         // izzy add block hero: the kind, then the id. izzy add crud <Model>: the model after it.
         // izzy add page --name Orders, izzy add razor --name OrderSummary: a new page, or a component with no route.
         var made = args.Words.Count == 2 && args.Words[1].ToLowerInvariant() is "page" or "razor" ? args.Words[1].ToLowerInvariant() : null;
@@ -1953,8 +1954,12 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var flags = Flags(args);
         var project = ProjectInfo.ForNewProject(name) with { ReadFile = path => ReadFile(directory, path) };
         var (authGiven, authSecret) = NewAuthSettings(item.Manifest, args);
+        var users = args.Switch("users");
+        var admin = args.Take("admin");
         var given = NewDatabase(item.Manifest, args);
-        var changes = NewAuth(Generator.Generate(item, given, project, merge: BlockMerge(project)), project, directory, authGiven, authSecret, out var authChange);
+        var usersNotes = new List<string>();
+        var changes = NewUsers(NewAuth(Generator.Generate(item, given, project, merge: BlockMerge(project)), project, directory, authGiven, authSecret, out var authChange),
+            project, directory, users, admin, usersNotes);
         NoEditorFilesAlone(changes.Settings);
         // --mcp: the agent files are izzy agent's to write, with izzy's own server and the skill beside the
         // docs server the starter's files name.
@@ -1972,6 +1977,11 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         {
             if (authChange.Secret is not null) Auth.Secrets.Set(authChange.SecretsPath!, authChange.SecretKey!, authChange.Secret);
             if (!flags.Json) AuthNext(authChange);
+        }
+        if (exit == 0 && !flags.DryRun && !flags.Json && usersNotes.Count > 0)
+        {
+            output.WriteLine();
+            foreach (var note in usersNotes) output.WriteLine(note);
         }
         // SQL Server on this machine signs in as the Windows user; a container (on a Mac, on Linux) takes a SQL login.
         if (exit == 0 && !flags.DryRun && !flags.Json && changes.Settings.GetValueOrDefault("Database")?.Equals("SqlServer", StringComparison.OrdinalIgnoreCase) == true

@@ -1,0 +1,77 @@
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Http
+@using Microsoft.AspNetCore.Identity
+@using {{RootNamespace}}.Admin
+@using {{UserNamespace}}
+@using {{SecurityNamespace}}
+@inject UserAdmin Admin
+@inject UserManager<{{UserType}}> UserManager
+@inject SignInManager<{{UserType}}> SignInManager
+@inject NavigationManager Navigation
+@inject ToastService Toasts
+
+@* A person's roles, in a dialog over Users: ?dialog=edit-roles&user={id}. The boxes are the app's roles
+   (Security/Roles.cs); saving gives the ticked ones and takes the others away, then comes back to the list
+   without the ?dialog. *@
+@if (Input is not null && _user is not null)
+{
+    <Dialog Id="@EditId" Title="@($"Roles for {_user.Email}")" CloseOnBackdrop="false">
+        <Form Model="Input" FormName="user-roles" OnValidSubmit="SaveAsync">
+            <CheckboxGroup @bind-Value="Input.Roles" Items="Roles.All" Label="Roles"
+                           Hint="Each role lets them into the pages whose policies ask for it." />
+            <DialogFooter>
+                <DialogClose>Cancel</DialogClose>
+                <Button Submit>Save roles</Button>
+            </DialogFooter>
+        </Form>
+    </Dialog>
+}
+
+@code {
+    /// <summary>The dialog's id, for links: <c>?dialog=edit-roles&amp;user={id}</c>.</summary>
+    public const string EditId = "edit-roles";
+
+    [SupplyParameterFromQuery(Name = "dialog")] private string? Dialog { get; set; }
+
+    [SupplyParameterFromQuery(Name = "user")] private string? UserId { get; set; }
+
+    [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
+
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+
+    // The roles as the form shows them, and as it posts.
+    [SupplyParameterFromForm(FormName = "user-roles")] private RolesInput? Input { get; set; }
+
+    private {{UserType}}? _user;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _user = Dialog == EditId && !string.IsNullOrEmpty(UserId) ? await UserManager.FindByIdAsync(UserId) : null;
+        if (_user is null) return;
+        // A post with every box clear posts no role at all: still the form's, with none.
+        if (HttpMethods.IsPost(HttpContext.Request.Method)) Input ??= new RolesInput();
+        Input ??= new RolesInput { Roles = [.. (await UserManager.GetRolesAsync(_user)).Where(Roles.All.Contains)] };
+    }
+
+    private async Task SaveAsync(EditContext form)
+    {
+        if (Input is null || _user is null) return;
+        var me = UserManager.GetUserId((await AuthState).User);
+        if (await Admin.SetRolesAsync(_user, Input.Roles, me) is { } why)
+        {
+            var errors = new ValidationMessageStore(form);
+            errors.Add(form.Field(nameof(Input.Roles)), why);
+            form.NotifyValidationStateChanged();
+            return;
+        }
+        // Your own roles change at once: your sign-in is made again with them.
+        if (_user.Id == me) await SignInManager.RefreshSignInAsync(_user);
+        Toasts.Success($"{_user.Email} has {(Input.Roles.Count == 0 ? "no roles" : string.Join(", ", Roles.All.Where(Input.Roles.Contains)))} now.", "Roles saved");
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameters(new Dictionary<string, object?> { ["dialog"] = null, ["user"] = null }));
+    }
+
+    private sealed class RolesInput
+    {
+        public List<string> Roles { get; set; } = [];
+    }
+}

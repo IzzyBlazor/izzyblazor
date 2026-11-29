@@ -138,6 +138,32 @@ public sealed class AuthTests : IDisposable
         Assert.Empty(described["warnings"]!.AsArray());
     }
 
+    [Fact]
+    public void A_new_app_has_a_Users_page_whose_roles_follow_the_policies()
+    {
+        var made = Izzy(null, "new", "starter", "blazor", "-o", ".", "-n", "Shop", "--auth", "individual", "--users", "--admin", "owner@example.com", "--no-restore");
+        Assert.True(made.Exit == 0, made.Error);
+        Assert.Contains("@attribute [Authorize(Policy = Policies.ManageUsers)]", Read("Components/Pages/Admin/Users.razor"));
+        Assert.Contains("options.AddPolicy(ManageUsers, policy => policy.RequireRole(\"Admin\"));", Read("Security/Policies.cs"));
+        var program = Read("Program.cs");
+        // After AddRoles, which would replace it.
+        Assert.Matches(@"\.AddRoles<IdentityRole>\(\)\s*\.AddEntityFrameworkStores<ApplicationDbContext>\(\)\s*\.AddClaimsPrincipalFactory<ConfiguredAdminsClaimsPrincipalFactory>\(\)\s*\.AddSignInManager\(\)", program);
+        Assert.Contains("builder.Services.AddScoped<UserAdmin>();", program);
+        Assert.Equal("owner@example.com", (string)JsonNode.Parse(Read("appsettings.json"))!["Users"]!["Admins"]!);
+        Assert.Contains("<NavItem Href=\"admin/users\" Icon=\"Lucide.Users\"", Read("Components/Layout/MainLayout.razor"));
+
+        // A policy's role is one the page can give.
+        Assert.Equal(0, Izzy(null, "add", "policy", "EditPosts", "--role", "Editor").Exit);
+        Assert.Contains("public static IReadOnlyList<string> All { get; } = [Admin, Editor];", Read("Security/Roles.cs"));
+
+        // Run again, nothing changes; an app signing in elsewhere is refused.
+        Assert.Contains("Nothing to change", Izzy(null, "add", "users").Out);
+        Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", "Portal", "-n", "Portal", "--auth", "oidc", "--no-restore").Exit);
+        var refused = Izzy(null, "add", "users", "--project", "Portal");
+        Assert.Equal(1, refused.Exit);
+        Assert.Contains("The Users page is for Individual accounts", refused.Error);
+    }
+
     public void Dispose()
     {
         foreach (var folder in new[] { _work, _secrets })

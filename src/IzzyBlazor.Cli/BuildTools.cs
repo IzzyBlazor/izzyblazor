@@ -23,7 +23,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         changes. These tools write files in the project; they never replace a file with other content unless
         overwrite is set, so ask the user first. For component APIs and examples use the izzyblazor docs server
         (https://izzyblazor.com/mcp). To change markup already on a page, inspect_component reads a tag and
-        set_options, wrap_element, unwrap_element and extract_component edit it; find_icons gives an icon's name; describe_app and set_app read and change the app's name, icons and description; describe_database, add_database and set_database its database (a password only ever through the user's own terminal); describe_auth and add_auth its sign-in (a client secret only ever through the user's own terminal); add_policy, add_page's access and set_page_access who may open a page. After you add or change a page, audit_page checks its accessibility and
+        set_options, wrap_element, unwrap_element and extract_component edit it; find_icons gives an icon's name; describe_app and set_app read and change the app's name, icons and description; describe_database, add_database and set_database its database (a password only ever through the user's own terminal); describe_auth and add_auth its sign-in (a client secret only ever through the user's own terminal); add_policy, add_page's access and set_page_access who may open a page, and add_users a page where admins give people roles. After you add or change a page, audit_page checks its accessibility and
         recheck_finding says whether a finding you fixed is gone: they report and change no code, and a report
         with no findings is not a statement of conformance. The tools come with a free IzzyBlazor account: if
         one answers that the user must run izzy login, tell them.
@@ -312,6 +312,14 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
         Run(["add", "policy", Plain(name, "policy name"), .. (roles ?? []).SelectMany(r => Option("role", r)), .. authenticated ? ["--authenticated"] : Array.Empty<string>(),
             .. (claims ?? []).SelectMany(c => Option("claim", c)), .. Option("description", description), .. Option("project", project), .. Flags(dryRun, false)]);
+
+    [McpServerTool(Name = "add_users", Title = "Add the Users page", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Adds the Users page (/admin/users) to an app with Individual accounts: everyone with an account and their roles, which an Admin gives and takes there. It writes the app's roles (Security/Roles.cs), the ManageUsers policy, Program.cs's lines and a nav link. admin names the first Admin by email (Users:Admins): they get the role when they sign in, once their email is confirmed. With dryRun it writes nothing and answers with a diff.")]
+    public string AddUsers(
+        [Description("The first Admin's email address, for Users:Admins in appsettings.json.")] string? admin = null,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
+        Run(["add", "users", .. Option("admin", admin), .. Option("project", project), .. Flags(dryRun, false)]);
 
     [McpServerTool(Name = "set_page_access", Title = "Change who may open a page", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Changes who may open a page: its [Authorize] attribute and its nav link's Policy. access is Everyone, Authenticated or one of the app's policies by name (describe_auth lists them). With dryRun it writes nothing and answers with a diff.")]

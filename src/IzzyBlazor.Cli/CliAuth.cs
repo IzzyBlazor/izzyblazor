@@ -245,6 +245,14 @@ sealed partial class Cli
         };
     }
 
+    // The Users page izzy add users writes, when the app has it.
+    static string? UsersPage(ProjectInfo project) => project.ReadFile(project.Host + AppUsers.Page) is not null ? project.Host + AppUsers.Page : null;
+
+    // The emails appsettings.json's Users:Admins names.
+    static List<string> Admins(ProjectInfo project) =>
+        [.. (Auth.Settings.Get(project.ReadFile(project.Host + "appsettings.json") ?? "{}", "Users:Admins") ?? "")
+            .Split([',', ';'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)];
+
     // izzy describe auth: the providers, their settings (a secret only as set or not), the redirect URIs and the
     // settings as JSON Schema.
     int DescribeAuth(Args args)
@@ -302,6 +310,12 @@ sealed partial class Cli
                 ["authStateSerialization"] = state.UsesWebAssembly ? state.Serialization : null,
                 ["userSecrets"] = new JsonObject { ["id"] = state.SecretsId, ["path"] = state.SecretsPath, ["exists"] = state.SecretsPath is { } sp && File.Exists(sp) },
                 ["settings"] = Auth.Schema(state),
+                // The Users page (izzy add users) and who Users:Admins makes an Admin.
+                ["users"] = UsersPage(project) is { } page ? new JsonObject
+                {
+                    ["page"] = page, ["route"] = "/" + AppUsers.Route,
+                    ["admins"] = new JsonArray([.. Admins(project).Select(a => (JsonNode)a)]),
+                } : null,
                 // Who may open what: the app's policies, for add page --access and set page --access.
                 ["policies"] = new JsonArray([.. policies.Policies.Select(PolicyJson)]),
                 ["policiesFile"] = policies.Text is null ? null : new JsonObject
@@ -330,6 +344,11 @@ sealed partial class Cli
             var secret = Auth.Fields.FirstOrDefault(f => f.Provider == id && f.Secret);
             output.WriteLine(Row(p.Id == "microsoft" ? "Microsoft" : p.Title.Split(' ')[0], string.Join(", ", values) + (secret is null ? "" : state.SecretsSet.Contains(secret.Key!) ? ", secret in user secrets" : ", no secret in user secrets")));
             foreach (var uri in Auth.RedirectUris(state, p).Take(1)) output.WriteLine(Row("", $"redirect URI {uri}"));
+        }
+        if (UsersPage(project) is not null)
+        {
+            var admins = Admins(project);
+            output.WriteLine(Row("Users", $"/{AppUsers.Route}, Admins from Users:Admins: {(admins.Count == 0 ? "(none named)" : string.Join(", ", admins))}"));
         }
         foreach (var (p, i) in policies.Policies.Select((p, i) => (p, i)))
             output.WriteLine(Row(i == 0 ? "Policies" : "", $"{p.Name}: {AppPolicies.Describe(p)}"));

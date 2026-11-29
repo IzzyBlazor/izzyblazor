@@ -1,7 +1,7 @@
 @page "/docs/tools/permissions"
 
 @* izzy add policy, add page --access, add crud --access and set page --access (src/IzzyBlazor.Cli/Policies.cs,
-   CliPolicy.cs); the nav link's Policy is NavItem's and NavGroup's (src/IzzyBlazor.Core/Components/Navigation). *@
+   CliPolicy.cs); izzy add users (src/IzzyBlazor.Cli/Users.cs, catalog/users); the nav link's Policy is NavItem's and NavGroup's (src/IzzyBlazor.Core/Components/Navigation). *@
 
 <ArticlePage Section="tools" Slug="permissions">
     <Lead>
@@ -54,8 +54,8 @@
         <Heading Level="2">Roles and claims</Heading>
         <TextBlock>
             With Individual accounts, a role policy adds Identity's roles to <Code>Program.cs</Code>
-            (<Code>AddRoles&lt;IdentityRole&gt;</Code>). Give someone a role with <Code>UserManager.AddToRoleAsync</Code>; it
-            takes effect at their next sign-in.
+            (<Code>AddRoles&lt;IdentityRole&gt;</Code>). Give people roles on the Users page below, or in code with
+            <Code>UserManager.AddToRoleAsync</Code>; a role takes effect at their next sign-in.
         </TextBlock>
         <TextBlock>
             With Microsoft Entra ID, roles are the app registration's app roles, and an OpenID Connect provider sends
@@ -63,10 +63,34 @@
             browser (<Code>SerializeAllClaims</Code>), which otherwise gets only the name and roles.
         </TextBlock>
 
+        <Heading Level="2">Users and roles</Heading>
+        <Code Block Language="bash">@AddUsers</Code>
+        <TextBlock>
+            <Code>izzy add users</Code> adds a Users page at <Code>/admin/users</Code> for apps with Individual accounts. It
+            lists everyone with an account and their roles; an Admin opens a person's roles and ticks the ones they get.
+            The page asks for the <Code>ManageUsers</Code> policy, which the Admin role has, and its nav link shows only to
+            Admins.
+        </TextBlock>
+        <TextBlock>
+            The roles are your app's own, in <Code>Security/Roles.cs</Code>: Admin, and every role a policy asks for.
+            <Code>izzy add policy --role</Code> adds its role there, so the page can give it. Nobody can take Admin from
+            themselves, and the last Admin keeps it.
+        </TextBlock>
+        <TextBlock>
+            <Code>--admin</Code> names the first Admin in <Code>appsettings.json</Code> (<Code>Users:Admins</Code>, emails
+            separated by commas). That person gets the role when they sign in, once their email is confirmed. In
+            production, set <Code>Users__Admins</Code> instead.
+        </TextBlock>
+        <TextBlock>
+            With Microsoft Entra ID or OpenID Connect, people and roles live at the provider, so there's no Users page.
+            Invitations, deactivation, an audit log and a permission matrix come with IzzyBlazor Pro.
+        </TextBlock>
+
         <Heading Level="2">See the policies</Heading>
         <Code Block Language="bash">izzy describe auth</Code>
         <TextBlock>
-            izzy lists the app's policies with the roles and claims each asks for, after its sign-in. With
+            izzy lists the app's policies with the roles and claims each asks for, after its sign-in, and the Users
+            page's Admins. With
             <Code>--json</Code>, each policy has its file and line. Every command here previews with <Code>--dry-run</Code>
             or <Code>--diff</Code>; see <Anchor Href="docs/tools/changes">Previewing changes</Anchor>.
         </TextBlock>
@@ -92,6 +116,11 @@
                 options.AddPolicy(Admin, policy => policy.RequireRole("Admin"));
             }
         }
+        """;
+
+    private const string AddUsers = """
+        izzy add users --admin you@example.com
+        izzy new starter blazor -n Shop --auth individual --users --admin you@example.com
         """;
 
     private const string AddPages = """

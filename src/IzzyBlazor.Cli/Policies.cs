@@ -238,6 +238,18 @@ static class AppPolicies
             Write(state.Path, text);
         }
 
+        // The app's roles (izzy add users' Security/Roles.cs), so the Users page can give the new ones.
+        var rolesPath = AppUsers.RolesPath(state.Path);
+        if (roles.Count > 0 && Text(rolesPath) is { } rolesFile)
+        {
+            var withRoles = AppUsers.WithRoles(rolesFile, rolesPath, roles);
+            if (withRoles != rolesFile)
+            {
+                Write(rolesPath, withRoles);
+                notes.Add($"{rolesPath} has {string.Join(" and ", roles)} now, so the Users page (/{AppUsers.Route}) can give {(roles.Count == 1 ? "it" : "them")}.");
+            }
+        }
+
         // Registered where the rules are checked: the server, and the browser when there's a .Client project.
         var ns = state.Namespace;
         var serverProgram = project.Host + "Program.cs";
@@ -260,8 +272,8 @@ static class AppPolicies
             if (stores.Success) program = program.Insert(stores.Index, $"{stores.Groups["i"].Value}.AddRoles<IdentityRole>(){Newline(program)}");
             else warnings.Add($"{serverProgram} has no .AddEntityFrameworkStores<…>() for izzy to add .AddRoles<IdentityRole>() before: add it to AddIdentityCore's chain, or the accounts have no roles.");
         }
-        if (roles.Count > 0 && auth.Individual)
-            notes.Add($"Give someone a role with Identity's RoleManager and UserManager: await roleManager.CreateAsync(new IdentityRole(\"{roles[0]}\")) once, then await userManager.AddToRoleAsync(user, \"{roles[0]}\"). They have it from their next sign-in.");
+        if (roles.Count > 0 && auth.Individual && Text(rolesPath) is null && !state.RoleList)
+            notes.Add($"Give people roles on a Users page with izzy add users, or in code with Identity's RoleManager and UserManager: await roleManager.CreateAsync(new IdentityRole(\"{roles[0]}\")) once, then await userManager.AddToRoleAsync(user, \"{roles[0]}\"). They have it from their next sign-in.");
         else if (roles.Count > 0 && (auth.Entra || auth.Oidc))
             notes.Add(auth.Entra ? $"Roles are the app registration's app roles (App roles, then assign people under Enterprise applications): the token's roles claim carries them." : "Roles come from the provider's roles claim: have the provider put the role in the ID token under roles.");
         // Every claim to the browser, or a claim rule fails there: the server passes the name and roles alone.
@@ -527,7 +539,10 @@ static class AppPolicies
     {
         try
         {
-            var version = project.Directory is null ? null : Cli.AppVersion(AppLayout.Of(project));
+            // An app izzy new is making (its project file not written yet) gets the package izzy writes.
+            var version = project.Directory is null ? null
+                : !File.Exists(Path.Combine(project.Directory, project.Host, project.Name + ".csproj")) ? Generator.IzzyBlazorVersion
+                : Cli.AppVersion(AppLayout.Of(project));
             return version is not null && Releases.Compare(version, BeforeNavPolicy) <= 0 ? version : null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or UsageException) { return null; }

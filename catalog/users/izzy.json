@@ -1,0 +1,29 @@
+// izzy add users (and izzy new … --auth individual --users): the free Users page, where people with the
+// app's Admin role see everyone with an account and give them the app's roles, written into the project as
+// code you own. The roles are the app's own, set in code (Security/Roles.cs, beside Policies.cs), so a role
+// on the page is always one a policy can ask for. The first Admin is named in the app's configuration
+// (Users:Admins) and gets the role at sign-in once their email is confirmed. The CLI writes Roles.cs, the
+// ManageUsers policy, Program.cs's lines, appsettings.json's Users section and the nav link (Users.cs); these
+// files are the page, its dialog and the service behind them. Invitations, deactivation, the audit log and a
+// permission matrix are Pro.
+{
+  "id": "users",
+  "name": "Users and roles",
+  "keywords": ["users", "roles", "admin", "user management", "accounts"],
+  "kind": "page",
+  "category": "Pages",
+  "summary": "A page where admins see everyone with an account and give them the app's roles.",
+  "components": ["Container", "Column", "PageHeader", "DataGrid", "Avatar", "Anchor", "Badge", "EmptyState", "Dialog", "Form", "CheckboxGroup", "Button"],
+  "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
+  "modesNote": "The page is the server's and always static, as the account pages are: it reads the accounts through ASP.NET Core Identity, which only the server has.",
+  "parameters": {
+    "type": "object",
+    "properties": {}
+  },
+  "accessibility": [
+    "The page has one h1, its title; the grid's caption names the list, and a search says how many it found.",
+    "Each person's email is the link that opens their roles, so the row's menu stays a separate stop.",
+    "The roles are a group of checkboxes named by its legend; the dialog's title names the person."
+  ],
+  "server": ["Components/**"]
+}
