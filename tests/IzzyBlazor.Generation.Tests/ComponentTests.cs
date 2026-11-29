@@ -222,8 +222,12 @@ public sealed class ComponentTests : IDisposable
         Assert.Matches(@"--ib-color-on-promo: light-dark\(#ffffff, #[0-9a-f]{6}\);", css);
         Assert.Contains("<link rel=\"stylesheet\" href=\"@Assets[\"theme.css\"]\" />", File.ReadAllText(Path.Combine(_work, "Components", "App.razor")));
         var members = File.ReadAllText(Path.Combine(_work, "Theme", "AppTokens.cs"));
-        Assert.Contains("public static Accent Promo => Accent.Token(\"promo\");", members);
+        Assert.Contains("        /// <summary>A user-defined color.</summary>\n        public static Accent Promo => Accent.Token(\"promo\");", members);
         Assert.Contains("public static Color Promo => Color.Token(\"promo\");", members);
+        // The person's own summary, which add token and rename keep and inspect shows.
+        File.WriteAllText(Path.Combine(_work, "Theme", "AppTokens.cs"), members.Replace("/// <summary>A user-defined color.</summary>\n        public static Accent", "/// <summary>The upgrade banner's color.</summary>\n        public static Accent"));
+        Assert.Equal(0, Izzy("add", "token", "promo", "--light", "#6d28d9").Exit);
+        Assert.Equal(2, File.ReadAllText(Path.Combine(_work, "Theme", "AppTokens.cs")).Split("<summary>").Length - 1);
 
         File.AppendAllText(Path.Combine(_work, "Components", "Pages", "Home.razor"), "<Button Accent=\"Accent.Promo\">Upgrade</Button>\n");
         // A form's choices for the Button's Accent: the library's, then the app's own.
@@ -231,10 +235,11 @@ public sealed class ComponentTests : IDisposable
         var accents = JsonNode.Parse(Izzy("inspect", $"Components/Pages/Home.razor:{line}:1", "--json").Out)!["choices"]!["Accent"]!.AsArray();
         Assert.Equal(["Primary", "Neutral", "Danger", "Promo"], accents.Select(a => (string)a!["name"]!));
         Assert.Equal("promo", (string)accents[3]!["token"]!);
+        Assert.Equal("The upgrade banner's color.", (string)accents[3]!["summary"]!);
 
         Assert.Equal(0, Izzy("rename", "token", "promo", "offer").Exit);
         Assert.Contains("--ib-color-on-offer:", File.ReadAllText(Path.Combine(_work, "wwwroot", "theme.css")));
-        Assert.Contains("public static Accent Offer => Accent.Token(\"offer\");", File.ReadAllText(Path.Combine(_work, "Theme", "AppTokens.cs")));
+        Assert.Contains("/// <summary>The upgrade banner's color.</summary>\n        public static Accent Offer => Accent.Token(\"offer\");", File.ReadAllText(Path.Combine(_work, "Theme", "AppTokens.cs")));
         Assert.Contains("Accent=\"Accent.Offer\"", File.ReadAllText(Path.Combine(_work, "Components", "Pages", "Home.razor")));
     }
 

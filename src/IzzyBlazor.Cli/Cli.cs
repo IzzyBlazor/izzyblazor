@@ -1270,8 +1270,8 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
             var list = new JsonArray();
             foreach (var (name, summary) in values)
                 list.Add(new JsonObject { ["name"] = name, ["write"] = $"{type}.{name}", ["summary"] = summary, ["own"] = false, ["token"] = null, ["path"] = null, ["line"] = null });
-            foreach (var (member, token, file, line) in AppTokens.Own(project, type).Where(o => !values.Any(v => v.Name == o.Member)))
-                list.Add(new JsonObject { ["name"] = member, ["write"] = $"{type}.{member}", ["summary"] = null, ["own"] = true, ["token"] = token, ["path"] = file, ["line"] = line });
+            foreach (var (member, token, file, line, summary) in AppTokens.Own(project, type).Where(o => !values.Any(v => v.Name == o.Member)))
+                list.Add(new JsonObject { ["name"] = member, ["write"] = $"{type}.{member}", ["summary"] = summary, ["own"] = true, ["token"] = token, ["path"] = file, ["line"] = line });
             choices[type] = list;
         }
         return choices;
@@ -1334,7 +1334,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         {
             ["version"] = theme.Version,
             ["source"] = theme.Source,
-            // The folder izzyblazor.css, the other stylesheets and the fonts are in, which the page's <base> points at.
+            // The folder izzyblazor.css, the other stylesheets and the fonts are in, which the page links them from.
             ["assets"] = theme.Assets,
             ["html"] = page,
         });

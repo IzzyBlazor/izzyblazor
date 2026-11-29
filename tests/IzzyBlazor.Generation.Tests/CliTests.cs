@@ -142,7 +142,14 @@ public sealed class CliTests : IDisposable
         Assert.Contains("<meta name=\"ib-preset\" content=\"compact\" />", html);
         Assert.Equal(["shell", "type", "color", "actions", "forms", "data", "navigation", "feedback"],
             Regex.Matches(html, "data-izzy-section=\"([a-z]+)\"").Select(m => m.Groups[1].Value));
-        Assert.Contains("href=\"chart.css\"", html);
+        Assert.Matches("href=\"file:///[^\"]*/chart\\.css\"", html);
+
+        // Under --base, its links still stay on the page: no <base>, its assets at that address.
+        html = Izzy(_work, "theme", "sample", "--base", "https://preview.test/assets/").Out;
+        Assert.DoesNotContain("<base", html);
+        Assert.Contains("href=\"https://preview.test/assets/izzyblazor.css\"", html);
+        Assert.Contains("href=\"#ib-theme-sample-main\"", html);
+        Assert.DoesNotMatch("href=\"(?!#|https://preview\\.test/assets/)", html);
     }
 
     [Fact]
