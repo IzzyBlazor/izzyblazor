@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0-alpha.31",
+  "version": "0.1.0-alpha.32",
   "components": [
     {
       "name": "Accordion",
@@ -935,6 +935,30 @@
         "SidebarSmallScreen",
         "VerticalPosition"
       ]
+    },
+    {
+      "name": "AppTitle",
+      "displayName": "AppTitle",
+      "fullName": "IzzyBlazor.AppTitle",
+      "package": "IzzyBlazor.Core",
+      "tier": "Free",
+      "bases": [],
+      "properties": [
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment?",
+          "addedIn": "0.1.0-alpha.32"
+        },
+        {
+          "name": "ShowAppName",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.32"
+        }
+      ],
+      "events": [],
+      "methods": [],
+      "types": [],
+      "addedIn": "0.1.0-alpha.32"
     },
     {
       "name": "AsideToggle",
@@ -11261,6 +11285,11 @@
         {
           "name": "Nonce",
           "type": "string?"
+        },
+        {
+          "name": "ThemeColor",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.32"
         },
         {
           "name": "Preset",
