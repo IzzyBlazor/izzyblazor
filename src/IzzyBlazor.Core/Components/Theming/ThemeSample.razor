@@ -17,6 +17,10 @@
     ("focus") and the highlighted menu item ("hover"). Each section has an id and
     data-izzy-section, so the Theme page can scroll to what a setting changes.
 
+    Nothing in it goes anywhere. A part that draws the same without a link has none (the brand,
+    the steps done); the links that must be links are to "#", which izzy keeps on the page (it
+    gives the page no <base>). The form has no submit button, so it can't be sent.
+
     Its own rules are in the style block below: the section headers' row and the AppShell fitted
     into a strip (a shell takes the window's height otherwise), its body as tall as the sidebar's four links. Everything else is the
     library's components with their own looks, so a theme moves all of it.
@@ -38,7 +42,7 @@
             <Card Flush Overflow="Overflow.Hidden" class="ib-theme-sample-shell">
                 <AppShell MainId="ib-theme-sample-main">
                     <AppHeader>
-                        <AppBrand Href="#" Label="Relay">
+                        <AppBrand Label="Relay">
                             <Logo><Avatar Initials="R" Square Accent="Accent.Primary" Variant="AvatarVariant.Solid" Size="AvatarSize.Xs" Decorative /></Logo>
                         </AppBrand>
                         <Box As="nav" aria-label="Main">
@@ -288,8 +292,8 @@
                         <TabLink Href="#" Label="Settings" Icon="Lucide.Settings" Current="false" />
                     </TabNav>
                     <Stepper Current="3" Label="Launch plan">
-                        <Step Label="Plan" Href="#" />
-                        <Step Label="Design" Href="#" />
+                        <Step Label="Plan" />
+                        <Step Label="Design" />
                         <Step Label="Build" />
                         <Step Label="Launch" />
                     </Stepper>

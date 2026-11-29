@@ -70,6 +70,8 @@ static class Commands
         ("help.topics", 3, "izzy help <command> and izzy <command> --help print that command's usage and what it does; izzy --help is one line per command, by group."),
         ("mcp.edit-tools", 3, "izzy mcp has inspect_component, set_options, wrap_element (suggest too), unwrap_element and extract_component."),
         ("utf8", 3, "izzy reads standard input and writes its output as UTF-8 whatever the console's code page."),
+        ("theme.sample-links", 3, "theme sample's page has no <base>: its stylesheets and fonts are whole addresses under --base (or the assets folder), and its links stay on the page (#, #id), so a preview needn't catch clicks."),
+        ("tokens.summary", 3, "add token and rename token give each Accent and Color member they write /// <summary>A user-defined color.</summary> when it has none, and keep one that's there; inspect --json fills an own choice's summary from it."),
         ("add.block-markup", 2, "add block puts the block's markup on the page (--into or --at: any .razor file), its @code in the page's, its ids unique there (hero-title, then hero-2-title); adding it again adds another copy, never a conflict. No Components/Blocks file, except cookies' notice. A block's Into is x-format file."),
     ];
 
@@ -231,7 +233,8 @@ static class Commands
             Takes theme vars' settings and prints a page that shows the theme on the library's own components (a
             project tracker's shell, type, colors, buttons, a form, data, navigation and overlays), drawn with no
             script. Its stylesheets and fonts are linked from the library's folder (--base sets the address
-            they're served from). Each section has an id and data-izzy-section, to scroll to.
+            they're served from), and its links stay on the page. Each section has an id and data-izzy-section,
+            to scroll to.
             """,
         ["audit"] = """
             Checks a page's accessibility with axe-core and izzy's own checks (target size, focus hidden under a

@@ -121,11 +121,16 @@ static partial class AppTokens
             var block = sources.Select(s => (s.Path, s.Text, Match: Regex.Match(s.Text, $@"extension\s*\(\s*{type}\s*\)\s*\{{"))).FirstOrDefault(s => s.Match.Success);
             if (block.Match is null) { missing.Add(type); continue; }
             var body = Body(block.Text, block.Match.Index + block.Match.Length);
-            // Already there, by name: left as it is.
-            if (Regex.IsMatch(body, $@"\b{type}\s+{member}\b")) continue;
             var nl = block.Text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+            // Already there, by name: left as it is, with the default summary when it has none.
+            if (Regex.Match(body, $@"\b{type}\s+{member}\b") is { Success: true } there)
+            {
+                if (Summarize(block.Text, block.Match.Index + block.Match.Length + there.Index, nl) is { } summary)
+                    inserts.Add(new TextInsert(block.Path, summary.Offset, summary.Text, Inserts.Hash(block.Text)));
+                continue;
+            }
             var indent = Regex.Match(block.Text[..block.Match.Index], @"[ \t]*$").Value + "    ";
-            inserts.Add(new TextInsert(block.Path, block.Match.Index + block.Match.Length, $"{nl}{indent}public static {type} {member} => {type}.Token(\"{name}\");", Inserts.Hash(block.Text)));
+            inserts.Add(new TextInsert(block.Path, block.Match.Index + block.Match.Length, $"{nl}{indent}{DefaultSummary}{nl}{indent}public static {type} {member} => {type}.Token(\"{name}\");", Inserts.Hash(block.Text)));
         }
         if (missing.Count == 0) return;
         var path = (project.Client ?? project.Host) + "Theme/AppTokens.cs";
@@ -141,7 +146,45 @@ static partial class AppTokens
     }
 
     static string Class(string type, string name, string member) =>
-        $"public static class {type}Extensions\n{{\n    extension({type})\n    {{\n        public static {type} {member} => {type}.Token(\"{name}\");\n    }}\n}}\n";
+        $"public static class {type}Extensions\n{{\n    extension({type})\n    {{\n        {DefaultSummary}\n        public static {type} {member} => {type}.Token(\"{name}\");\n    }}\n}}\n";
+
+    /// <summary>The doc comment izzy gives a member it writes that has none, so its hover says what it is.</summary>
+    const string DefaultSummary = "/// <summary>A user-defined color.</summary>";
+
+    // The default summary for the member on the line at offset, as an insert at that line's start; null when the
+    // member has a doc comment already, which may be the person's own.
+    static (int Offset, string Text)? Summarize(string text, int offset, string nl)
+    {
+        var lineStart = offset == 0 ? 0 : text.LastIndexOf('\n', offset - 1) + 1;
+        if (DocAbove(text, lineStart) is not null) return null;
+        var indent = Regex.Match(text[lineStart..], @"^[ \t]*").Value;
+        return (lineStart, indent + DefaultSummary + nl);
+    }
+
+    // The /// lines just above the line starting at lineStart (over any attributes), or null when there are none.
+    static string? DocAbove(string text, int lineStart)
+    {
+        var lines = new List<string>();
+        var end = lineStart;
+        while (end > 0)
+        {
+            var start = end >= 2 ? text.LastIndexOf('\n', end - 2) + 1 : 0;
+            var line = text[start..(end - 1)].Trim();
+            if (line.StartsWith("///", StringComparison.Ordinal)) lines.Insert(0, line[3..]);
+            else if (lines.Count > 0 || !line.StartsWith('[')) break;
+            end = start;
+        }
+        return lines.Count == 0 ? null : string.Join("\n", lines);
+    }
+
+    // A member's summary as text: what's in its <summary>, tags taken out.
+    static string? Summary(string? doc)
+    {
+        if (doc is null || Regex.Match(doc, @"<summary>([\s\S]*?)</summary>") is not { Success: true } m) return null;
+        var text = Regex.Replace(m.Groups[1].Value, @"<see\s+cref=""(?:\w:)?([^""]+)""\s*/>", "$1");
+        text = System.Net.WebUtility.HtmlDecode(Regex.Replace(text, "<[^>]+>", ""));
+        return Regex.Replace(text, @"\s+", " ").Trim() is { Length: > 0 } s ? s : null;
+    }
 
     // The text of a block from just inside its opening brace to its closing one.
     static string Body(string text, int start)
@@ -161,11 +204,11 @@ static partial class AppTokens
 
     /// <summary>
     /// The app's own values of a type (its <c>extension(Accent)</c> members), each with the token it reads when it
-    /// is <c>Type.Token("name")</c>, and where it's defined.
+    /// is <c>Type.Token("name")</c>, where it's defined and its doc comment's summary.
     /// </summary>
-    public static List<(string Member, string? Token, string Path, int Line)> Own(ProjectInfo project, string type)
+    public static List<(string Member, string? Token, string Path, int Line, string? Summary)> Own(ProjectInfo project, string type)
     {
-        var own = new List<(string, string?, string, int)>();
+        var own = new List<(string, string?, string, int, string?)>();
         foreach (var (path, text) in Sources(project))
             foreach (Match block in Regex.Matches(text, $@"extension\s*\(\s*{Regex.Escape(type)}\s*\)\s*\{{"))
             {
@@ -173,7 +216,8 @@ static partial class AppTokens
                 foreach (Match m in Regex.Matches(Body(text, start), $@"\bpublic\s+static\s+{Regex.Escape(type)}\s+(?<m>[A-Z]\w*)\s*(?:=>|\{{)(?<rest>[^;]*)"))
                 {
                     var token = Regex.Match(m.Groups["rest"].Value, @"\bToken\(\s*""(?<n>[^""]+)""\s*\)") is { Success: true } t ? t.Groups["n"].Value : null;
-                    own.Add((m.Groups["m"].Value, token, path, text[..(start + m.Index)].Count(c => c == '\n') + 1));
+                    var at = start + m.Index;
+                    own.Add((m.Groups["m"].Value, token, path, text[..at].Count(c => c == '\n') + 1, Summary(DocAbove(text, text.LastIndexOf('\n', Math.Max(at - 1, 0)) + 1))));
                 }
             }
         return own;
@@ -223,8 +267,13 @@ static partial class AppTokens
 
         foreach (Match m in Regex.Matches(css, $@"--ib-color-(?:on-)?(?<n>{Regex.Escape(from)})(?![\w-])(?=\s*:)")) Edit(path, m.Groups["n"].Index, m.Groups["n"].Length, to);
         var (oldMember, newMember) = (Member(from), Member(to));
+        // The member keeps its line, so a doc comment above it stays with it; one with none gets the default.
         foreach (var (file, text) in Sources(project))
-            foreach (Match m in Regex.Matches(text, $@"\b(?:Accent|Color)\s+(?<m>{oldMember})\s*=>")) Edit(file, m.Groups["m"].Index, m.Groups["m"].Length, newMember);
+            foreach (Match m in Regex.Matches(text, $@"\b(?:Accent|Color)\s+(?<m>{oldMember})\s*=>"))
+            {
+                Edit(file, m.Groups["m"].Index, m.Groups["m"].Length, newMember);
+                if (Summarize(text, m.Index, text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n") is { } summary) Edit(file, summary.Offset, 0, summary.Text);
+            }
         foreach (var (file, offset, length, kind) in Uses(project, from))
             Edit(file, offset, length, kind == "member" ? newMember : to);
 
@@ -256,7 +305,8 @@ static partial class AppTokens
             inserts.Add(new TextInsert(path, m.Index, "", hash) { Length = m.Length });
         foreach (var (file, text) in Sources(project))
         {
-            var lines = Regex.Matches(text, $@"^[ \t]*public\s+static\s+(?:Accent|Color)\s+{member}\s*=>[^;]*;[^\S\n]*\r?\n?", RegexOptions.Multiline);
+            // With its doc comment, which would otherwise sit on the member below.
+            var lines = Regex.Matches(text, $@"^(?:[ \t]*///[^\n]*\n)*[ \t]*public\s+static\s+(?:Accent|Color)\s+{member}\s*=>[^;]*;[^\S\n]*\r?\n?", RegexOptions.Multiline);
             foreach (Match m in lines) inserts.Add(new TextInsert(file, m.Index, "", Inserts.Hash(text)) { Length = m.Length });
         }
         return new Changeset { Creates = [], Inserts = inserts, Packages = [], Conflicts = [], Warnings = [] };

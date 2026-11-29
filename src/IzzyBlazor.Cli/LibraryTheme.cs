@@ -125,35 +125,54 @@ sealed class LibraryTheme
 
     /// <summary>
     /// The theme sample as a page: the library's stylesheet, what IzzyTheme writes for these settings and the
-    /// sample, with stylesheet links relative to <paramref name="baseHref"/> (the <see cref="Assets"/> folder, or
-    /// where the caller serves it).
+    /// sample, with its stylesheets and fonts linked from <paramref name="assets"/> (the <see cref="Assets"/>
+    /// folder, or where the caller serves it).
     /// </summary>
-    public string Sample(Dictionary<string, object?> parameters, string baseHref)
+    /// <remarks>
+    /// The page has no <c>&lt;base&gt;</c>: under one, a link to <c>#</c> or <c>#id</c> leads to the assets
+    /// folder, not this page. Its asset links are whole addresses instead, so its links stay on the page
+    /// wherever it's shown.
+    /// </remarks>
+    public string Sample(Dictionary<string, object?> parameters, string assets)
     {
         var head = Settings(() => RenderAsync(_theme, parameters, null).GetAwaiter().GetResult());
         var body = RenderAsync(_sample!, [], _library).GetAwaiter().GetResult();
-        // A component's own stylesheet (Chart's chart.css) and IzzyTheme's font preload are linked from
-        // _content/IzzyBlazor.Core/, the library's path in an app: here they're beside izzyblazor.css.
-        head = head.Replace("\"_content/IzzyBlazor.Core/", "\"", StringComparison.Ordinal);
-        body = body.Replace("\"_content/IzzyBlazor.Core/", "\"", StringComparison.Ordinal);
         return $"""
             <!DOCTYPE html>
             <html lang="en">
             <head>
             <meta charset="utf-8" />
             <meta name="viewport" content="width=device-width, initial-scale=1" />
-            <base href="{WebUtility.HtmlEncode(baseHref)}" />
             <title>Theme sample</title>
-            <link rel="stylesheet" href="izzyblazor.css" />
-            {head}
+            <link rel="stylesheet" href="{WebUtility.HtmlEncode(Resolve(assets, "izzyblazor.css"))}" />
+            {Links(head, assets)}
             </head>
             <body>
-            {body}
+            {Links(body, assets)}
             </body>
             </html>
 
             """;
     }
+
+    // The sample's links, for a page with no <base>. A component's own stylesheet (Chart's chart.css) and
+    // IzzyTheme's font preload are linked from _content/IzzyBlazor.Core/, the library's path in an app: here
+    // they're in the assets folder, at its address. A link to a place on the page is the library's ./#id, which
+    // only a <base> needs: #id. A link to the sample's own address (the table's pages) goes nowhere: #.
+    static string Links(string html, string assets) => Regex.Replace(html, @"(?<=\s(?:href|src)="")[^""]*(?="")", m =>
+    {
+        var url = WebUtility.HtmlDecode(m.Value);
+        if (url.StartsWith('#')) return m.Value;
+        if (url.StartsWith("./#", StringComparison.Ordinal)) return WebUtility.HtmlEncode(url[2..]);
+        if (url.StartsWith(SampleNavigation.Address, StringComparison.Ordinal)) return "#";
+        if (Uri.TryCreate(url, UriKind.Absolute, out _) || url.StartsWith('/')) return m.Value;
+        const string library = "_content/IzzyBlazor.Core/";
+        return WebUtility.HtmlEncode(Resolve(assets, url.StartsWith(library, StringComparison.Ordinal) ? url[library.Length..] : url));
+    });
+
+    // A file in the assets folder at the folder's address, as a <base href> of it would resolve it.
+    static string Resolve(string assets, string path) =>
+        Uri.TryCreate(assets, UriKind.Absolute, out var folder) ? new Uri(folder, path).AbsoluteUri : assets + path;
 
     // An error the theme gives for a setting, as a usage error on its option.
     T Settings<T>(Func<T> render)
@@ -215,10 +234,13 @@ sealed class LibraryTheme
         }
     }
 
-    // The sample's address: its links are "#", and a table reads its page from the query (none).
+    // The sample's address: a table reads its page from the query (none), and its links to other pages are to
+    // this address, which Links makes "#".
     sealed class SampleNavigation : NavigationManager
     {
-        public SampleNavigation() => Initialize("https://sample.izzyblazor.invalid/", "https://sample.izzyblazor.invalid/");
+        public const string Address = "https://sample.izzyblazor.invalid/";
+
+        public SampleNavigation() => Initialize(Address, Address);
     }
 
     static string? Kind(Type type) => (Nullable.GetUnderlyingType(type) ?? type) is var t && (t == typeof(string) || t == typeof(int) || t == typeof(bool) || t.IsEnum) ? t.Name : null;
