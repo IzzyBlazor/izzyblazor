@@ -73,4 +73,19 @@ public class ColorSchemeRenderTests : BunitContext
             Assert.Equal(expected, Assert.Single(meta).GetAttribute("content"));
         }
     }
+
+    // The browser's bars take the header's surface: both schemes by the device, or only the page's own.
+    [Fact]
+    public void Theme_gives_browsers_the_header_color_for_each_scheme()
+    {
+        UseCookie(null);
+        var device = Render<IzzyTheme>(p => p.Add(t => t.Preset, ThemePreset.Compact)).FindAll("meta[name='theme-color']");
+        Assert.Equal(["#ffffff (prefers-color-scheme: light)", "#151920 (prefers-color-scheme: dark)"],
+            device.Select(m => $"{m.GetAttribute("content")} {m.GetAttribute("media")}"));
+
+        var dark = Render<IzzyTheme>(p => p.Add(t => t.ColorScheme, ColorScheme.Dark)).FindAll("meta[name='theme-color']");
+        Assert.Equal(["not all", "all"], dark.Select(m => m.GetAttribute("media")));
+
+        Assert.Empty(Render<IzzyTheme>(p => p.Add(t => t.ThemeColor, "none")).FindAll("meta[name='theme-color']"));
+    }
 }

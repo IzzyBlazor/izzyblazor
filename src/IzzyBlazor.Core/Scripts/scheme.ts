@@ -35,6 +35,12 @@ export function apply(scheme: Scheme): void {
   if (meta && scheme === "system") meta.remove();
   else if (meta) meta.content = scheme;
 
+  // IzzyTheme's theme-color tags, one per scheme: the device's again, or only the chosen one.
+  for (const tag of document.head.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"][data-ib-for]')) {
+    const own = tag.dataset.ibFor;
+    tag.media = scheme === "system" ? `(prefers-color-scheme: ${own})` : own === scheme ? "all" : "not all";
+  }
+
   mark(document, scheme);
 }
 

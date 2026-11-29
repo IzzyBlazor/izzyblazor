@@ -16,7 +16,9 @@
     the default light or dark. `Brand` and Gray take a built-in name or a hex
     color. Everything is server-rendered (meta tags the theme CSS matches, and a small <style> block
     for the chart colors, hex colors and the fonts), so it's in place on first paint, needs no script and works in
-    every render mode.
+    every render mode. It also gives browsers the color of the app's header for their own bars (Safari's
+    toolbar, Chrome's address bar on Android, an installed app's title bar), in light and dark: set
+    `ThemeColor` for another, or "none" for no tag.
 
     To theme part of a page, use ThemeScope. For one exact value, use CSS: its variable in your
     stylesheet (izzyblazor.com/docs/theming/tokens).
@@ -44,6 +46,10 @@
 @foreach (var (name, content) in _meta)
 {
     <meta name="@name" content="@content" />
+}
+@foreach (var (color, media, scheme) in _browserColors)
+{
+    <meta name="theme-color" content="@color" media="@media" data-ib-for="@scheme" />
 }
 @if (_css is not null)
 {
@@ -90,9 +96,18 @@
     /// <summary>A CSP nonce for the style element, if your Content-Security-Policy needs one. Toolbars on the page use it too.</summary>
     [Parameter] public string? Nonce { get; set; }
 
+    /// <summary>
+    /// The color browsers give their own bars around the page: Safari's toolbar and status bar, Chrome's
+    /// address bar on Android, and an installed app's title bar (the <c>theme-color</c> meta tag). Unset: the
+    /// surface color the app's header has, in light and dark, so the bar reads as part of the page. A CSS
+    /// color sets one for both schemes; <c>"none"</c> writes no tag, and the browser picks.
+    /// </summary>
+    [Parameter] public string? ThemeColor { get; set; }
+
     private string? _css;
     private IzzyBlazor.ColorScheme? _scheme;
     private List<(string Name, string Content)> _meta = [];
+    private List<(string Color, string? Media, string? Scheme)> _browserColors = [];
 
     /// <inheritdoc />
     protected override void OnParametersSet()
@@ -115,5 +130,45 @@
 
         _meta = ThemeCss.Meta(Preset, BrandColor.Name, GrayColor.Name, Radius, Density, ChartPalette, Scrollbars, _scheme);
         _css = ThemeCss.App(Preset, BrandColor, GrayColor, ChartPalette, BodyFont, HeadingFont, MonoFont, HeadingWeight);
+        _browserColors = BrowserColors();
+    }
+
+    // theme-color: the header's surface in light and dark, each tag marked with its scheme (data-ib-for) and
+    // matching it by media: the device's (prefers-color-scheme), or only the one the page is fixed to (its
+    // ColorScheme, or the user's choice from a ColorSchemeSwitch), which the switch's script moves on a change.
+    private List<(string Color, string? Media, string? Scheme)> BrowserColors()
+    {
+        if (string.Equals(ThemeColor, "none", StringComparison.OrdinalIgnoreCase)) return [];
+        if (!string.IsNullOrWhiteSpace(ThemeColor)) return [(ThemeColor.Trim(), null, null)];
+        var (light, dark) = SurfaceColor();
+        return
+        [
+            (light, Media("light"), "light"),
+            (dark, Media("dark"), "dark"),
+        ];
+
+        string Media(string scheme) => _scheme switch
+        {
+            IzzyBlazor.ColorScheme.Light => scheme == "light" ? "all" : "not all",
+            IzzyBlazor.ColorScheme.Dark => scheme == "dark" ? "all" : "not all",
+            _ => $"(prefers-color-scheme: {scheme})",
+        };
+    }
+
+    // --ib-color-surface for the app's gray: a hex Gray's derived set, else the built-in set's (themes.css and
+    // tokens.css), whose default follows the preset as there: stone for Editorial, slate for Compact.
+    private (string Light, string Dark) SurfaceColor()
+    {
+        if (GrayColor.Hex is { } hex && GrayPalette.From(hex).Colors.FirstOrDefault(c => c.Token == "surface") is { Token: not null } surface)
+        {
+            return (surface.Light, surface.Dark);
+        }
+        var gray = GrayColor.Name ?? Preset switch { ThemePreset.Editorial => "stone", ThemePreset.Compact => "slate", _ => "neutral" };
+        return gray switch
+        {
+            "stone" => ("#ffffff", "#161718"),
+            "slate" => ("#ffffff", "#151920"),
+            _ => ("#ffffff", "#161618"),
+        };
     }
 }
