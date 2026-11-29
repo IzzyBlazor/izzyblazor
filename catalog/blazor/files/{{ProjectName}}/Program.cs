@@ -21,7 +21,7 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
 
         // Add services to the container.
-        builder.Services.AddIzzyBlazor();
+        builder.Services.AddIzzyBlazor(o => o.AppName = "{{ProjectName}}");
 #if (UseServer && UseWebAssembly && IndividualLocalAuth)
         builder.Services.AddRazorComponents()
             .AddInteractiveServerComponents()
@@ -149,7 +149,7 @@ public class Program
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddIzzyBlazor();
+builder.Services.AddIzzyBlazor(o => o.AppName = "{{ProjectName}}");
 #if (UseServer && UseWebAssembly && IndividualLocalAuth)
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()

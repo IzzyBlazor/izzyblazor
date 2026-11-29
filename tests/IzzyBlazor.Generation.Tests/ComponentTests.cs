@@ -59,7 +59,7 @@ public sealed class ComponentTests : IDisposable
         var page2 = Izzy(ItemTier.Free, "add", "page", "--name", "MonthlyReports", "--nav");
         Assert.True(page2.Exit == 0, page2.Error);
         var reports = File.ReadAllText(Path.Combine(pages, "MonthlyReports.razor"));
-        Assert.StartsWith("@page \"/monthly-reports\"\n\n<PageTitle>Monthly reports</PageTitle>", reports.ReplaceLineEndings("\n"));
+        Assert.StartsWith("@page \"/monthly-reports\"\n\n<AppTitle>Monthly reports</AppTitle>", reports.ReplaceLineEndings("\n"));
         Assert.Contains("<NavItem Href=\"monthly-reports\"", File.ReadAllText(Path.Combine(_work, "Components", "Layout", "MainLayout.razor")));
         // The file, and the route under another name, are refused with the file named.
         Assert.Contains("Components/Pages/MonthlyReports.razor is already there", Izzy(ItemTier.Free, "add", "page", "--name", "MonthlyReports").Error);

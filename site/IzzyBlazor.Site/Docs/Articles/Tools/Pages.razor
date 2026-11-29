@@ -17,7 +17,8 @@
         <TextBlock>
             izzy writes <Code>Components/Pages/MonthlyReports.razor</Code> at the address
             <Code>/monthly-reports</Code>, titled "Monthly reports". With <Code>--nav</Code>, it adds a link to the
-            page in the app's nav.
+            page in the app's nav. Its title is an <Anchor Href="docs/components/app-title">AppTitle</Anchor>, so the
+            browser tab reads "Monthly reports" and the app's name.
         </TextBlock>
         <Code Block Language="razor" Title="Components/Pages/MonthlyReports.razor">@PageFile</Code>
         <Table Items="PageOptions" Caption="Options of izzy add page" Size="ControlSize.Sm" Class="site-params" Bordered="false">
@@ -79,7 +80,7 @@
     private const string PageFile = """
         @page "/monthly-reports"
 
-        <PageTitle>Monthly reports</PageTitle>
+        <AppTitle>Monthly reports</AppTitle>
 
         <Container Size="ContainerSize.Md" Align="ContainerAlign.Start" Gutters="false">
             <Column Gap="new() { Base = 6, Md = 8 }">

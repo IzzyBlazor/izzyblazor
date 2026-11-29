@@ -156,7 +156,7 @@ public static class Generator
             if (unless is not null && existing.Contains(unless, StringComparison.Ordinal)) continue;
             if (whole && merge is not null)
             {
-                // A file with nothing to place it by (a component has no <PageTitle>) takes it at its end.
+                // A file with nothing to place it by (a component has no <AppTitle> or <PageTitle>) takes it at its end.
                 var part = Inserts.Place(existing, spec, text, again: true);
                 if (part is null && spec.Position != InsertPosition.End)
                 {

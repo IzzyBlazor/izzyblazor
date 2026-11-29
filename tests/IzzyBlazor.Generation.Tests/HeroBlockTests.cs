@@ -36,7 +36,7 @@ public sealed class HeroBlockTests : IDisposable
 
         ChangesetWriter.Apply(changes, _work);
         var home = File.ReadAllText(Path.Combine(_work, "Components", "Pages", "Home.razor"));
-        Assert.Matches(@"<PageTitle>Home</PageTitle>\s+@\* Hero, from izzy add block hero\.", home);
+        Assert.Matches(@"<AppTitle />\s+@\* Hero, from izzy add block hero\.", home);
         Assert.Contains("<Heading Level=\"2\" id=\"welcome-title\"", home);
 
         // Again, with other words: a copy of its own, whose ids don't repeat the first's, and the image is shared.

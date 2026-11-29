@@ -9,7 +9,7 @@ public class Program
     {
         var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
-        builder.Services.AddIzzyBlazorCore();
+        builder.Services.AddIzzyBlazorCore(o => o.AppName = "{{ProjectName}}");
 #if (IndividualLocalAuth)
         builder.Services.AddAuthorizationCore();
         builder.Services.AddCascadingAuthenticationState();
@@ -23,7 +23,7 @@ public class Program
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
-builder.Services.AddIzzyBlazorCore();
+builder.Services.AddIzzyBlazorCore(o => o.AppName = "{{ProjectName}}");
 #if (IndividualLocalAuth)
 builder.Services.AddAuthorizationCore();
 builder.Services.AddCascadingAuthenticationState();

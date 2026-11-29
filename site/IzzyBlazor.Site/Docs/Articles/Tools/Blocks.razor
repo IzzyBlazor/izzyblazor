@@ -15,7 +15,7 @@
         <Code Block Language="bash">izzy add block hero --layout Split</Code>
         <TextBlock>
             izzy puts the block's markup on a page, with a comment above it that names the block. A hero goes after
-            the page's <Code>&lt;PageTitle&gt;</Code>, most other blocks at the end of <Code>Home.razor</Code>, and a footer in
+            the page's <Code>&lt;AppTitle&gt;</Code> (or <Code>&lt;PageTitle&gt;</Code>), most other blocks at the end of <Code>Home.razor</Code>, and a footer in
             the layout. The page then holds the block's words, buttons and links, so you change them there.
         </TextBlock>
         <TextBlock>
@@ -44,7 +44,7 @@
         <TextBlock>
             To add the block to another page, set <Code>--into</Code>. To add it at a specific line, set
             <Code>--at</Code> with the file and line number. Both take any <Code>.razor</Code> file, a component with no
-            <Code>@@page</Code> too. A file with no <Code>&lt;PageTitle&gt;</Code> for a hero to follow gets it at the end.
+            <Code>@@page</Code> too. A file with no <Code>&lt;AppTitle&gt;</Code> or <Code>&lt;PageTitle&gt;</Code> for a hero to follow gets it at the end.
         </TextBlock>
         <TextBlock>
             Some items are recipes, such as an empty state. A recipe has no usual place on a page, so you always choose

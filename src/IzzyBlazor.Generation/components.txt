@@ -16,6 +16,7 @@ AppHeader
 AppMain
 AppShell
 AppSidebar
+AppTitle
 AsideToggle
 AspectRatio
 Autocomplete
