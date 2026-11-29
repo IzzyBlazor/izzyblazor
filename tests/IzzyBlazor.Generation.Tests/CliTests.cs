@@ -112,6 +112,8 @@ public sealed class CliTests : IDisposable
         Assert.Equal("ButtonVariant.{value}", (string)variant["x-write"]!);
         Assert.Equal("Solid", (string)variant["default"]!);
         Assert.Contains("usage", button["examples"]!.AsArray().Select(e => (string)e!["name"]!));
+        // An IconData option is an icon, for a picker filled from izzy describe icons.
+        Assert.Equal("icon", (string)button["parameters"]!["properties"]!["StartIcon"]!["x-kind"]!);
 
         // Every component and part in one answer, for an editor's inspector.
         var all = JsonNode.Parse(Izzy(_work, "describe", "component", "--all", "--json").Out)!;
@@ -124,6 +126,27 @@ public sealed class CliTests : IDisposable
         Assert.Equal(["Caption", "EditMode", "FilterRow", "ItemKey", "Items", "PageSize", "Searchable", "SelectionMode"], Important("DataGrid"));
         Assert.Contains("Label", Important("Select"));
         Assert.DoesNotContain("Grow", Important("Card"));
+    }
+
+    // An icon picker's data: the sets, and the icons a word finds, best first, as an option takes them, with
+    // Lucide's keywords and the SVG the library draws.
+    [Fact]
+    public void Icons_are_found_by_name_and_keyword()
+    {
+        var found = JsonNode.Parse(Izzy(_work, "describe", "icons", "pencil", "--json").Out)!;
+        var sets = found["sets"]!.AsArray().ToDictionary(s => (string)s!["id"]!);
+        Assert.Equal(("Lucide", "ISC", "stroke", true), ((string)sets["lucide"]!["name"]!, (string)sets["lucide"]!["license"]!, (string)sets["lucide"]!["style"]!, (bool)sets["lucide"]!["current"]!));
+        Assert.True((int)sets["lucide"]!["count"]! > 1000);
+        // The logos aren't a set the components draw from.
+        Assert.Null(sets["brands"]!["current"]);
+
+        var pencil = found["icons"]![0]!;
+        Assert.Equal(("Pencil", "Lucide.Pencil", "lucide", "0 0 24 24"), ((string)pencil["name"]!, (string)pencil["write"]!, (string)pencil["set"]!, (string)pencil["viewBox"]!));
+        Assert.StartsWith("<path ", (string)pencil["body"]!);
+        Assert.Contains("edit", pencil["keywords"]!.AsArray().Select(k => (string)k!));
+
+        // For a person: names, one a line.
+        Assert.Equal("Brands.GitHub", Izzy(_work, "describe", "icons", "github").Out.Split('\n')[0].Trim());
     }
 
     // What IzzyTheme writes, for a preview with no app: a name as a meta tag, a hex as its palette.

@@ -81,6 +81,8 @@
     </MSBuild>
     <ItemGroup>
       <None Include="@(LibraryAssembly)" Link="library/IzzyBlazor.Core.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+      <!-- Its XML docs, as a package has them beside the dll: izzy describe icons reads each Lucide icon's keywords there. -->
+      <None Include="@(LibraryAssembly->'%(RootDir)%(Directory)%(Filename).xml')" Link="library/IzzyBlazor.Core.xml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
       <!-- Its stylesheets and fonts, which izzy theme sample links to. -->
       <LibraryStyle Include="$(RepoRoot)src/IzzyBlazor.Core/wwwroot/*.css" />
       <LibraryFont Include="$(RepoRoot)src/IzzyBlazor.Core/wwwroot/fonts/*" />

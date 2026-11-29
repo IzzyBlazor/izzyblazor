@@ -160,8 +160,9 @@ sealed class Components
         }
         if ((string?)p["summary"] is { } summary) schema["description"] = summary;
         schema["title"] = Titles.For((string)p["name"]!);
-        // What a panel draws: bool, enum, string, number, or other (shown with its type, edited as text).
-        schema["x-kind"] = kind;
+        // What a panel draws: bool, enum, string, number, icon (an IconData: a picker from izzy describe icons),
+        // or other (shown with its type, edited as text).
+        schema["x-kind"] = type.TrimEnd('?') == "IconData" ? "icon" : kind;
         schema["x-type"] = type;
         if ((string?)p["write"] is { } write) schema["x-write"] = write;
         if ((bool?)p["responsive"] == true) schema["x-responsive"] = true;

@@ -670,6 +670,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
     {
         if (args.Words.Count > 1 && args.Words[1].Equals("component", StringComparison.OrdinalIgnoreCase)) return DescribeComponent(args);
         if (args.Words.Count > 1 && args.Words[1].Equals("tokens", StringComparison.OrdinalIgnoreCase)) return DescribeTokens(args);
+        if (args.Words.Count > 1 && args.Words[1].Equals("icons", StringComparison.OrdinalIgnoreCase)) return DescribeIcons(args);
         if (args.Words.Count > 1 && args.Words[1].Equals("token", StringComparison.OrdinalIgnoreCase)) return DescribeToken(args);
         var item = Item(args, "izzy describe", "izzy describe starter|kit|block <id> [--json], or izzy describe crud [--model <Model>]|page|razor|init");
         var json = args.Switch("json");
@@ -957,6 +958,50 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
             output.WriteLine();
         }
         output.WriteLine($"Any other --ib-* variable ({tokens.Count(t => !(bool)t["public"]!)} in IzzyBlazor {library.Version}) is internal and may change. izzy theme vars lists IzzyTheme's settings.");
+        return 0;
+    }
+
+    // izzy describe icons pencil --set lucide: the icons an IconData option takes, found by name and keyword, from
+    // the app's own library (else this izzy's). Without a word or a set it lists the sets; --json gives each icon's SVG.
+    int DescribeIcons(Args args)
+    {
+        const string usage = "izzy describe icons [<word>] [--set <id>] [--project <path>] [--json]";
+        if (args.Words.Count < 2) throw new UsageException($"Usage: {usage}");
+        var word = args.Words.Count > 2 ? string.Join(' ', args.Words.Skip(2)) : null;
+        var json = args.Switch("json");
+        var setId = args.Take("set");
+        _projectFolder = args.Take("project");
+        NoSettings(args);
+        var library = LoadTheme();
+        var sets = library.Icons.Sets;
+        var chosen = setId is null ? sets
+            : sets.Where(s => s.Id.Equals(setId, StringComparison.OrdinalIgnoreCase)).ToList() is { Count: > 0 } one ? one
+            : throw new UsageException($"No icon set \"{setId}\" in IzzyBlazor {library.Version}. The sets: {string.Join(", ", sets.Select(s => s.Id))}.");
+        var icons = chosen.SelectMany(s => s.Icons);
+        if (word is not null) icons = LibraryIcons.Search(icons, word);
+        if (json)
+        {
+            Print(new JsonObject
+            {
+                ["version"] = library.Version,
+                ["source"] = library.Source,
+                ["sets"] = new JsonArray(sets.Select(s => (JsonNode)LibraryIcons.Json(s)).ToArray()),
+                ["icons"] = new JsonArray(icons.Select(i => (JsonNode)LibraryIcons.Json(i)).ToArray()),
+            });
+            return 0;
+        }
+        if (word is null && setId is null)
+        {
+            var width = sets.Max(s => s.Id.Length) + 2;
+            foreach (var s in sets)
+                output.WriteLine($"{s.Id.PadRight(width)}{s.Icons.Count:N0} {(s.Current is null ? "logos" : "icons")}, {s.License}{(s.Current == true ? ". IzzyBlazor's components draw theirs from it." : s.Note is null ? "." : ". " + s.Note.Split(':')[0] + ".")}");
+            output.WriteLine();
+            output.WriteLine("izzy describe icons <word> finds icons by name and keyword; --set <id> lists one set. Write one as Lucide.Pencil.");
+            return 0;
+        }
+        var found = icons.ToList();
+        if (found.Count == 0) output.WriteLine($"No icon matches \"{word}\".");
+        foreach (var icon in found) output.WriteLine(icon.Write);
         return 0;
     }
 
