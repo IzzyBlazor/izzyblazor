@@ -75,6 +75,8 @@ static class Commands
         ("add.block-markup", 2, "add block puts the block's markup on the page (--into or --at: any .razor file), its @code in the page's, its ids unique there (hero-title, then hero-2-title); adding it again adds another copy, never a conflict. No Components/Blocks file, except cookies' notice. A block's Into is x-format file."),
         ("describe.icons", 3, "izzy describe icons [<word>] [--set <id>] --json: { version, source, sets: [{ id, name, license, count, style, current, note }], icons: [{ name, write, set, keywords, viewBox, body }] }, from the app's own library. A word finds icons by name and keyword, best first; current is null for Brands, logos IconSet never draws. izzy mcp's find_icons gives the names a word finds."),
         ("options.x-kind-icon", 3, "describe component --json marks IconData options x-kind icon (they were other), for a picker filled from describe icons; set takes the value as write gives it (--start-icon Lucide.Trash2)."),
+        ("describe.app", 3, "izzy describe app --json: { version, project: { name, folder, server, client }, settings (set app's settings as JSON Schema, each default the app's value; Icons and SocialImage x-format file, x-relative false; BrandIcon x-kind icon), icons: [{ path, href, rel, type, sizes, exists }] read from the files (rel manifest for one only the manifest lists), warnings }."),
+        ("set.app", 3, "izzy set app --name, --name-in-title, --short-name, --description, --language, --icon <file> (once per file), --brand-icon, --social-image, --social-title, --author, --company, --copyright, --license, --repository, --version: a changeset over Program.cs (both projects'), the layouts' AppBrand, App.razor's head, wwwroot/manifest.webmanifest and the server project file. An empty value takes a tag or property out; the same values again change nothing. izzy mcp has describe_app and set_app."),
     ];
 
     /// <summary>The options every command that answers with a changeset takes.</summary>
@@ -89,6 +91,7 @@ static class Commands
         new("describe component --all", "izzy describe component --all --json", "free", null, null) { Group = "For editors and agents", Summary = "Every component and part in one answer." },
         new("describe tokens", "izzy describe tokens [--json]", "free", null, null) { Group = "Find", Summary = "The library's CSS variables and IzzyTheme's settings." },
         new("describe icons", "izzy describe icons [<word>] [--set <id>] [--project <path>] [--json]", "free", null, null) { Group = "Find", Summary = "The library's icons and logos, found by name and keyword." },
+        new("describe app", "izzy describe app [--project <path>] [--json]", "free", null, null) { Group = "Find", Summary = "What the app is: its name, icons, description and the rest." },
         new("describe token", "izzy describe token [--json]", "free", null, null) { Group = "For editors and agents", Summary = "add token's settings as JSON Schema." },
         new("describe page|razor", "izzy describe page|razor [--project <path>] [--json]", "free", null, null) { Group = "For editors and agents", Summary = "New Page's and New Component's settings as JSON Schema." },
         new("describe crud|init", "izzy describe crud [--model <Model>] [--project <path>] [--json] (with a project, --json lists its models), or izzy describe init [--json]", "free", null, null) { Group = "For editors and agents", Summary = "Pages for a Model's and init's settings as JSON Schema." },
@@ -99,6 +102,7 @@ static class Commands
         new("add token", "izzy add token <name> --light <color> [--dark <color>] [--on <color>[,<dark color>]] [--types accent,color] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "The app's own color, for light and dark mode." },
         new("rename token", "izzy rename token <name> <new name> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "Renames one of the app's colors, wherever it's used." },
         new("remove token", "izzy remove token <name> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "Removes one of the app's colors." },
+        new("set app", "izzy set app --<setting> <value> ... [--icon <file> ...] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "The app's name, icons, description and the rest." },
         new("inspect", "izzy inspect <file>:<line>:<col> [--stdin] [--project <path>] --json", "account", null, null) { Group = "For editors and agents", Summary = "The component at a place on a page and what its attributes say." },
         new("set", "izzy set <file>:<line>:<col> --<option> <value> ... [--unset <option>] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "account", null, null) { Group = "Change", Summary = "Changes or removes a component's options on a page." },
         new("wrap", "izzy wrap <file>:<line>:<col>[-<line>:<col>] --with <component> [--<option> <value> ...] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "account", null, null) { Group = "Change", Summary = "Puts a component around markup on a page." },
@@ -193,6 +197,28 @@ static class Commands
             (Brands.GitHub). --set lucide lists one set. --json gives each icon's keywords, view box and SVG, from
             the app's own library.
             """,
+        ["describe app"] = """
+            Shows what the app is, as izzy set app sets it: its name and whether page titles end with it, the
+            short name, description, language, site icons (each read from its file, with its sizes), the header
+            icon, the social image and title, and the project's author, company, copyright, license, repository
+            and version. Warnings say what's missing or half done: a layout's AppBrand with another name, pages
+            still on <PageTitle>, no 180px icon for an iPhone, no 192 and 512px PNGs for the manifest, no
+            description. --json gives the settings as JSON Schema with the app's values as defaults.
+            """,
+        ["set app"] = """
+            Writes each setting where it belongs. --name sets AppName in Program.cs (and the .Client project's),
+            each layout's AppBrand that said the old name, the manifest's name and og:site_name; page titles
+            follow through AppTitle. --name-in-title false keeps the name out of titles. --description writes
+            <meta name="description">, the manifest's and og:description; --language <html lang>. --icon takes
+            an SVG, PNG or ICO you have, once per file: izzy copies each into wwwroot (icon.svg, favicon.ico,
+            apple-touch-icon.png for a 180px PNG, icon-192.png), links it in App.razor's head in place of the
+            old ones and lists the 192 and 512px PNGs and the SVG in manifest.webmanifest; a file there under
+            that name is replaced, and a warning says so. It doesn't make or resize images. --brand-icon Lucide.Handshake is the icon on each AppBrand. --social-image and
+            --social-title write og:image (a path from the site's root), og:title and twitter:card. --author,
+            --company, --copyright, --license (an SPDX id), --repository and --version set the server
+            project's Authors, Company, Copyright, PackageLicenseExpression, RepositoryUrl and Version. --short-name
+            or --icon makes the manifest when there's none. An empty value takes a tag or property out.
+            """,
         ["add block"] = "Its settings are the block's, as izzy describe block <id> lists them, such as --layout Split.",
         ["add component"] = """
             Puts a component's usage example from the docs on a page: its markup at the line, its @using lines at
@@ -284,7 +310,8 @@ static class Commands
             The server izzy agent's settings start: izzy's commands as tools for an agent, with a free account.
             list_items, describe_item, add_item, add_crud, add_page, new_app and init_app make things;
             inspect_component, set_options, wrap_element, unwrap_element and extract_component change markup on a
-            page; find_icons gives the icons a word finds; audit_page and recheck_finding check one page's
+            page; describe_app and set_app read and change the app's name, icons and description; find_icons
+            gives the icons a word finds; audit_page and recheck_finding check one page's
             accessibility.
             """,
         ["login"] = """

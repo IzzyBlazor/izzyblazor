@@ -672,6 +672,7 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         if (args.Words.Count > 1 && args.Words[1].Equals("tokens", StringComparison.OrdinalIgnoreCase)) return DescribeTokens(args);
         if (args.Words.Count > 1 && args.Words[1].Equals("icons", StringComparison.OrdinalIgnoreCase)) return DescribeIcons(args);
         if (args.Words.Count > 1 && args.Words[1].Equals("token", StringComparison.OrdinalIgnoreCase)) return DescribeToken(args);
+        if (args.Words.Count > 1 && args.Words[1].Equals("app", StringComparison.OrdinalIgnoreCase)) return DescribeApp(args);
         var item = Item(args, "izzy describe", "izzy describe starter|kit|block <id> [--json], or izzy describe crud [--model <Model>]|page|razor|init");
         var json = args.Switch("json");
         var m = item.Manifest;
@@ -1404,9 +1405,104 @@ sealed class Cli(string catalogRoot, string workingDirectory, TextWriter output,
         return own;
     }
 
+    // izzy set app --name "Izzy CRM" --icon logo.svg: what the app is, written wherever each setting belongs.
+    int SetApp(Args args)
+    {
+        const string usage = "izzy set app --<setting> <value> ... (izzy describe app lists them)";
+        Words(args, 2, usage);
+        _projectFolder = args.Take("project");
+        var flags = Flags(args);
+        var project = AppProject();
+        AppSettings.Image Image(string given, string option)
+        {
+            var full = Path.GetFullPath(given, workingDirectory);
+            // A path from the app's folder, as describe app gives the icons it has.
+            if (!File.Exists(full) && File.Exists(Path.GetFullPath(given, project.Directory!))) full = Path.GetFullPath(given, project.Directory!);
+            if (!File.Exists(full)) throw new UsageException($"--{option}: no file at {given}.");
+            return new AppSettings.Image(given, full, File.ReadAllBytes(full));
+        }
+        List<AppSettings.Image>? icons = null;
+        while (args.Options.FindIndex(o => o.Name == "icon") >= 0)
+            (icons ??= []).Add(Image(args.Take("icon")!, "icon"));
+        AppSettings.Image? social = null;
+        var values = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (option, value) in args.Options)
+        {
+            var setting = AppSettings.All.FirstOrDefault(s => s.Option == option || s.Name.Equals(option, StringComparison.OrdinalIgnoreCase))
+                ?? throw new UsageException($"The app has no setting --{option}. Settings: {string.Join(", ", AppSettings.All.Select(s => "--" + s.Option))}.");
+            var given = value ?? (setting.Name == "NameInTitle" ? "true" : throw new UsageException($"--{setting.Option} needs a value."));
+            if (setting.Name == "SocialImage" && given.Length > 0) social = Image(given, setting.Option);
+            values[setting.Name] = given.Trim();
+        }
+        if (values.Count == 0 && icons is null) throw new UsageException($"Nothing to set. Usage: {usage}");
+        Check(values, "Language", @"^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8})*$", "--language is a BCP 47 tag, such as en, en-US or pt-BR");
+        Check(values, "License", @"^\(?[A-Za-z0-9.+-]+\)?(?: (?:AND|OR|WITH) \(?[A-Za-z0-9.+-]+\)?)*$", "--license is an SPDX id, such as MIT or Apache-2.0");
+        Check(values, "Version", @"^\d+(?:\.\d+){0,3}(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$", "--version is a version, such as 1.2.0 or 2.0.0-beta.1");
+        if (values.TryGetValue("Repository", out var repository) && repository.Length > 0 && !(Uri.TryCreate(repository, UriKind.Absolute, out var url) && url.Scheme is "https" or "http" or "git" or "ssh"))
+            throw new UsageException($"--repository is the repository's address, such as https://github.com/acme/crm, not \"{repository}\".");
+        HashSet<string>? names = null;
+        if (values.ContainsKey("BrandIcon"))
+            try { names = [.. LoadTheme().Icons.Sets.SelectMany(s => s.Icons).Select(i => i.Write)]; }
+            catch (UsageException) { }
+        var changes = AppSettings.Set(project, Library, values, icons, social, names);
+        var exit = Edited(changes, project, flags, stdin: false);
+        if (changes.Creates.Count == 0 && changes.Inserts.Count == 0 && !flags.Json) output.WriteLine("Nothing to change: the app has these settings.");
+        return exit;
+
+        static void Check(Dictionary<string, string> values, string name, string pattern, string message)
+        {
+            if (values.TryGetValue(name, out var value) && value.Length > 0 && !Regex.IsMatch(value, pattern)) throw new UsageException($"{message}, not \"{value}\".");
+        }
+    }
+
+    // izzy describe app: what the app is now, and set app's settings as JSON Schema with its values as defaults.
+    int DescribeApp(Args args)
+    {
+        Words(args, 2, "izzy describe app [--project <path>] [--json]");
+        var json = args.Switch("json");
+        _projectFolder = args.Take("project");
+        NoSettings(args);
+        var project = AppProject();
+        var state = AppSettings.Read(project);
+        var schema = AppSettings.Schema(state);
+        if (json)
+        {
+            Print(new JsonObject
+            {
+                ["version"] = Generator.IzzyBlazorVersion,
+                ["project"] = new JsonObject
+                {
+                    ["name"] = project.Name, ["folder"] = project.Directory, ["server"] = project.Host, ["client"] = project.Client,
+                },
+                ["settings"] = schema,
+                ["icons"] = new JsonArray(state.Icons.Select(i => (JsonNode)i).ToArray()),
+                ["warnings"] = new JsonArray(state.Warnings.Select(w => (JsonNode)w).ToArray()),
+            });
+            return 0;
+        }
+        output.WriteLine($"{project.Name} ({Path.Combine(project.Host, project.Name + ".csproj")})");
+        var width = AppSettings.All.Max(s => s.Title.Length) + 2;
+        foreach (var s in AppSettings.All)
+        {
+            var value = s.Name == "Icons" ? string.Join(", ", state.Icons.Select(i => $"{(string?)i["path"] ?? (string)i["href"]!} ({(string)i["rel"]!}, {i["sizes"]})")) : state.Values.GetValueOrDefault(s.Name) switch
+            {
+                null => "",
+                JsonArray a => string.Join(", ", a.Select(n => (string?)n)),
+                var v when v.GetValueKind() is JsonValueKind.True or JsonValueKind.False => (bool)v ? "yes" : "no",
+                var v => (string?)v ?? "",
+            };
+            output.WriteLine($"  {s.Title.PadRight(width)}{(value.Length == 0 ? "(none)" : value)}");
+        }
+        output.WriteLine();
+        output.WriteLine("izzy set app --<setting> <value> changes them, such as izzy set app --name \"Izzy CRM\".");
+        foreach (var warning in state.Warnings) error.WriteLine($"warning: {warning}");
+        return 0;
+    }
+
     // izzy set Components/Pages/Home.razor:12:8 --variant Outline --unset size: the edit, as a changeset.
     int Set(Args args)
     {
+        if (args.Words.Count > 1 && args.Words[1].Equals("app", StringComparison.OrdinalIgnoreCase)) return SetApp(args);
         const string usage = "izzy set <file>:<line>:<col> --<option> <value> ... [--unset <option>]";
         Words(args, 2, usage);
         var stdin = args.Switch("stdin");

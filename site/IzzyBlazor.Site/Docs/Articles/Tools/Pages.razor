@@ -20,6 +20,10 @@
             page in the app's nav. Its title is an <Anchor Href="docs/components/app-title">AppTitle</Anchor>, so the
             browser tab reads "Monthly reports" and the app's name.
         </TextBlock>
+        <TextBlock>
+            A new app's name is its project's. <Code>izzy set app --name "Izzy CRM"</Code> changes it in
+            <Code>Program.cs</Code> and in the header's AppBrand, and every page's title follows.
+        </TextBlock>
         <Code Block Language="razor" Title="Components/Pages/MonthlyReports.razor">@PageFile</Code>
         <Table Items="PageOptions" Caption="Options of izzy add page" Size="ControlSize.Sm" Class="site-params" Bordered="false">
             <Columns>
