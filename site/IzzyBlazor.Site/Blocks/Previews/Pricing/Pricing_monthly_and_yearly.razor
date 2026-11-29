@@ -1,16 +1,16 @@
 @* Generated from catalog/pricing by BlockPreviewTests: don't edit. *@
 @inject NavigationManager Navigation
 
-@* Plans side by side, from izzy add block pricing. It's yours: change the plans in @code below. The
+@* Pricing, from izzy add block pricing. Change the heading here and the plans in this file's @code. The
    button sits under the price, so buttons line up whatever the lengths of the lists. *@
-<Section Spacing="SectionSpacing.Lg" aria-labelledby="Pricing_monthly_and_yearly-title">
+<Section Spacing="SectionSpacing.Lg" aria-labelledby="pricing-title">
     <Container Size="ContainerSize.Lg" Align="ContainerAlign.Center" Gutters="false">
         <Column Gap="new() { Base = 8, Md = 10 }" Align="Align.Center">
-            <SectionHeader Eyebrow="Pricing" Title="Simple, fair pricing" TitleId="Pricing_monthly_and_yearly-title" TitleLevel="2" Description="Start free. Upgrade when your team grows." AlignSelf="Align.Stretch" />
+            <SectionHeader Eyebrow="Pricing" Title="Simple, fair pricing" TitleId="pricing-title" TitleLevel="2" Description="Start free. Upgrade when your team grows." AlignSelf="Align.Stretch" />
             @* Links, so the switch works on a static page and a yearly price can be linked to. *@
             <TabNav Label="Billing period" Variant="TabsVariant.Segmented">
-                <TabLink Href="@BillingHref("monthly")" Label="Monthly" Current="!_yearly" />
-                <TabLink Href="@BillingHref("yearly")" Label="Yearly" Badge="2 months free" BadgeStatus="Status.Success" Current="_yearly" />
+                <TabLink Href="@BillingHref("monthly")" Label="Monthly" Current="!ShowYearly" />
+                <TabLink Href="@BillingHref("yearly")" Label="Yearly" Badge="2 months free" BadgeStatus="Status.Success" Current="ShowYearly" />
             </TabNav>
             <Grid Columns="new() { Base = 1, Md = 2, Lg = Tiers.Length }" Gap="5" AlignSelf="Align.Stretch">
                 @foreach (var tier in Tiers)
@@ -94,9 +94,7 @@
     [SupplyParameterFromQuery(Name = "billing")]
     private string? Billing { get; set; }
 
-    private bool _yearly;
-
-    protected override void OnParametersSet() => _yearly = Billing == "yearly";
+    private bool ShowYearly => Billing == "yearly";
 
     private string BillingHref(string billing) => Navigation.GetUriWithQueryParameter("billing", billing);
 
@@ -105,10 +103,10 @@
     {
         null => "Custom",
         0 => "$0",
-        _ => $"${(_yearly ? tier.Yearly : tier.Monthly):N0}",
+        _ => $"${(ShowYearly ? tier.Yearly : tier.Monthly):N0}",
     };
 
-    private string? Period(Tier tier) => tier.Monthly is null or 0 ? null : _yearly ? "year" : "month";
+    private string? Period(Tier tier) => tier.Monthly is null or 0 ? null : ShowYearly ? "year" : "month";
 
     private sealed record Tier(string Name, string For, decimal? Monthly, decimal? Yearly, string? Note, string Action, string Href,
         bool Popular, string? Includes, string[] Features);

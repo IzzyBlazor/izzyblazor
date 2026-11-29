@@ -1,10 +1,10 @@
 @* Generated from catalog/team by BlockPreviewTests: don't edit. *@
-@* The people behind the product, from izzy add block team. It's yours: change the people in @code
-   below. A photo goes in Photo (from wwwroot); without one, the initials show on a tint. *@
-<Section Spacing="SectionSpacing.Lg" aria-labelledby="Team_off-title">
+@* Team, from izzy add block team. Change the heading here and the people in this file's @code. A photo
+   goes in Photo (from wwwroot); without one, the initials show on a tint. *@
+<Section Spacing="SectionSpacing.Lg" aria-labelledby="team-title">
     <Container Size="ContainerSize.Lg" Align="ContainerAlign.Center" Gutters="false">
         <Column Gap="new() { Base = 10, Md = 12 }" Align="Align.Center">
-            <SectionHeader Title="The people behind MyApp" TitleId="Team_off-title" Description="A small team in four countries, working on one product." AlignSelf="Align.Stretch" />
+            <SectionHeader Title="The people behind MyApp" TitleId="team-title" Description="A small team in four countries, working on one product." AlignSelf="Align.Stretch" />
             <Grid As="ul" Columns="new() { Base = 2, Md = 4 }" Gap="new() { Base = 8, Md = 10 }" AlignSelf="Align.Stretch">
                 @foreach (var (person, i) in People.Select((p, i) => (p, i)))
                 {

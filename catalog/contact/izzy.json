@@ -1,12 +1,11 @@
-// The free contact section: ways to reach you beside a form that posts with no circuit, written
-// into the project as a component you own (Components/Blocks/ContactSection.razor) and added at
-// the end of a page. The starter's own Contact page is separate.
+// The free contact section: ways to reach you beside a form that posts with no circuit. izzy add
+// block contact puts its markup at the end of a page and its form's code in the page's @code. The
+// starter's own Contact page is separate.
 {
   "id": "contact",
   "name": "Contact",
   "kind": "block",
   "tier": "account",
-  "writes": ["Components/Blocks/ContactSection.razor"],
   "category": "Contact",
   "summary": "Three ways to reach you beside a short form: checked on the server, answered with a toast, guarded by a honeypot.",
   "components": ["Section", "SectionHeader", "Container", "Grid", "Column", "Row", "Center", "Icon", "Heading", "TextBlock", "Anchor", "Box", "Form", "FormErrors", "TextField", "TextArea", "Button"],
@@ -19,8 +18,7 @@
       "Privacy": { "type": "string", "default": "We'll only use your details to reply.", "description": "The line under the Send button." },
       "PrivacyHref": { "type": "string", "default": "privacy", "description": "Where \"Privacy policy\" after that line goes." },
       "LinkBase": { "type": "string", "default": "", "x-hidden": true, "description": "Put before each way's address; the docs previews use it to keep their links on the page." },
-      "Name": { "title": "Component name", "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$", "default": "ContactSection", "description": "The component's name." },
-      "Into": { "title": "Page to place it on", "type": "string", "default": "Components/Pages/Home.razor", "description": "The page it's added to, at the end." }
+      "Into": { "title": "Page to place it on", "type": "string", "default": "Components/Pages/Home.razor", "x-format": "file", "x-relative": true, "description": "The page it goes on, at the end. Any .razor file, a component with no @page too." }
     }
   },
   "accessibility": [
@@ -31,7 +29,6 @@
   ],
   "preview": { "LinkBase": "#", "PrivacyHref": "#" },
   "inserts": [
-    { "file": "{{Into}}", "position": "end", "place": true, "text": "\n<{{Name}} />\n" },
-    { "file": "Components/_Imports.razor", "anchor": "@using {{UiNamespace}}", "position": "after", "text": "@using {{UiNamespace}}.Blocks\n" }
+    { "file": "{{Into}}", "position": "end", "place": true, "textFrom": "Contact.razor" }
   ]
 }

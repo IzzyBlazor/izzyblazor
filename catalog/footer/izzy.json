@@ -1,12 +1,11 @@
-// The free footer: one line with the brand, the copyright and the legal links, written into the
-// project as a component you own (Components/Blocks/SiteFooter.razor). It belongs to the layout,
-// so it isn't placed anywhere unless --at (or Into, a layout) says where. Its Columns layout is Pro.
+// The free footer: one line with the brand, the copyright and the legal links. It belongs to the
+// layout, so izzy add block footer puts it nowhere unless --at (or Into, a layout) says where: there
+// its markup goes after the page's body and its links in the layout's @code. Its Columns layout is Pro.
 {
   "id": "footer",
   "name": "Footer",
   "kind": "block",
   "tier": "account",
-  "writes": ["Components/Blocks/SiteFooter.razor"],
   "category": "Headers and footers",
   "summary": "The end of every page: your name, the copyright and the links people look for at the bottom.",
   "components": ["Section", "Container", "Stack", "Row", "AppBrand", "TextBlock", "Spacer", "Anchor"],
@@ -22,8 +21,7 @@
       "Holder": { "type": "string", "default": "{{ProjectName}}, Inc.", "description": "Who holds the copyright. Empty uses the project's name." },
       "LinkBase": { "type": "string", "default": "", "x-hidden": true, "description": "Put before each link's address; the docs previews use it to keep their links on the page." },
       "HomeHref": { "type": "string", "default": "", "x-hidden": true, "description": "Where the brand goes, the home page; the docs previews point it nowhere." },
-      "Name": { "title": "Component name", "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$", "default": "SiteFooter", "description": "The component's name." },
-      "Into": { "title": "Page to place it on", "type": "string", "default": "", "description": "The layout to add it to, after the page's body (its ErrorGuard). Empty adds it nowhere: put it in your layout." }
+      "Into": { "title": "Page to place it on", "type": "string", "default": "", "x-format": "file", "x-relative": true, "description": "The layout it goes in, after the page's body (its ErrorGuard). Empty puts it nowhere: izzy shows it, to put in your layout. Any .razor file, a component with no @page too." }
     }
   },
   "computed": {
@@ -37,10 +35,7 @@
     { "key": "brand", "label": "Brand", "setting": "ShowBrand", "options": { "On": "true", "Off": "false" } }
   ],
   "preview": { "LinkBase": "#", "HomeHref": "#" },
-  "exclude": [ { "if": "Layout != \"Simple\"", "paths": ["layouts/Simple.razor"] } ],
-  "rename": [ { "if": "Layout == \"Simple\"", "paths": { "layouts/Simple.razor": "Components/Blocks/{{Name}}.razor" } } ],
   "inserts": [
-    { "file": "{{Into}}", "pattern": "</ErrorGuard>", "position": "after", "place": true, "text": "<{{Name}} />\n" },
-    { "file": "Components/_Imports.razor", "anchor": "@using {{UiNamespace}}", "position": "after", "text": "@using {{UiNamespace}}.Blocks\n" }
+    { "file": "{{Into}}", "pattern": "</ErrorGuard>", "position": "after", "place": true, "textFrom": "layouts/{{Layout}}.razor" }
   ]
 }

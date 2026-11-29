@@ -9,12 +9,13 @@ internal static class Inserts
 {
     /// <summary>
     /// The offset and text for <paramref name="text"/> beside the first line holding the anchor, in the file's
-    /// line endings and ending in one; null when no line holds it, or when the file already holds the text.
+    /// line endings and ending in one; null when no line holds it, or when the file already holds the text
+    /// (unless <paramref name="again"/>: a block's copy goes on a page as often as it's added).
     /// </summary>
-    public static (int Offset, string Text, int Length)? Place(string file, InsertSpec spec, string text)
+    public static (int Offset, string Text, int Length)? Place(string file, InsertSpec spec, string text, bool again = false)
     {
         if (spec.Position == InsertPosition.Replace) return Replace(file, spec, text);
-        if (AlreadyThere(file, text)) return null;
+        if (!again && AlreadyThere(file, text)) return null;
         var eol = file.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
         var body = Normalize(text).Replace("\n", eol, StringComparison.Ordinal);
         if (!body.EndsWith(eol, StringComparison.Ordinal)) body += eol;
@@ -94,12 +95,19 @@ internal static class Inserts
         return string.Join(eol, body.Split(eol).Select(l => l.Length > 0 ? indent + l : l));
     }
 
+    /// <summary>The indent of placed text: its first line's that isn't blank.</summary>
+    public static string IndentOf(string text) =>
+        text.Split('\n').FirstOrDefault(l => l.Trim().Length > 0) is { } line ? line[..(line.Length - line.TrimStart(' ', '\t').Length)] : "";
+
     /// <summary>Whether the file already holds the text, line endings aside, so inserting again would repeat it.</summary>
     public static bool AlreadyThere(string file, string text) =>
         Normalize(file).Contains(Normalize(text).TrimEnd('\n'), StringComparison.Ordinal);
 
     public static string NoAnchor(string id, string path, InsertSpec spec) =>
-        $"{id}: no line in {path} holds {(spec.Anchor is not null ? $"\"{spec.Anchor}\"" : $"a match for /{spec.Pattern}/")}, so this wasn't added; add it by hand:\n{spec.Text}";
+        $"{id}: no line in {path} holds {Sought(spec)}, so this wasn't added; add it by hand:\n{spec.Text}";
+
+    /// <summary>What an insert looks for in a line, as a message says it: <c>"@* izzy:nav *@"</c>, or <c>a match for /&lt;PageTitle&gt;/</c>.</summary>
+    public static string Sought(InsertSpec spec) => spec.Anchor is not null ? $"\"{spec.Anchor}\"" : $"a match for /{spec.Pattern}/";
 
     public static string Hash(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
 

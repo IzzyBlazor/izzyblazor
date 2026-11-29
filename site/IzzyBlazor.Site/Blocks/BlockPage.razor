@@ -227,34 +227,30 @@
         return $"blocks/{_block.Id}{(text.Length > 0 ? "?" + text : "")}#block-preview";
     }
 
-    // "Writes Components/Blocks/Hero.razor and places it on Home, after <PageTitle>."
+    // "Puts its markup on Home, after <PageTitle>, for you to change. Add it again for another copy."
+    // A block that stays a component of its own: "Writes Components/Blocks/CookieNotice.razor … and places it on MainLayout, before </AppShell>."
     private string WritesText
     {
         get
         {
             var files = BlockCatalog.Writes(_block!);
-            if (files.Count == 0)
-            {
-                return "Writes no file: it goes on your page, at the line you give with --at.";
-            }
             var writes = files.Count < 3 ? string.Join(" and ", files) : string.Join(", ", files.SkipLast(1)) + " and " + files[^1];
-            if (_block!.Manifest.Inserts.FirstOrDefault(i => i.File.Contains("{{Into}}", StringComparison.Ordinal)) is not { } insert
+            if (_block!.Manifest.Inserts.FirstOrDefault(i => i.Place && i.File.Contains("{{Into}}", StringComparison.Ordinal)) is not { } insert
                 || _block.Manifest.Parameters.FirstOrDefault(p => p.Name == "Into") is not { } into)
             {
-                return $"Writes {writes}.";
+                return files.Count == 0 ? "Writes no file." : $"Writes {writes}.";
             }
 
             var page = Path.GetFileNameWithoutExtension(into.Default);
-            if (page.Length == 0)
-            {
-                return $"Writes {writes}. Put it in your layout, or place it with --at.";
-            }
-            if (insert.Position == InsertPosition.End)
-            {
-                return $"Writes {writes} and adds it at the end of {page}.";
-            }
             var where = insert.Pattern ?? insert.Anchor;
-            return $"Writes {writes} and places it on {page}, {(insert.Position == InsertPosition.After ? "after" : "before")} {where}.";
+            var place = insert.Position == InsertPosition.End ? $"at the end of {page}"
+                : $"on {page}, {(insert.Position == InsertPosition.After ? "after" : "before")} {where}";
+            if (insert.TextFrom is not null)
+            {
+                var markup = page.Length == 0 ? "Puts its markup at the line you give with --at" : $"Puts its markup {place}";
+                return $"{markup}, for you to change. Add it again for another copy.{(files.Count > 0 ? $" Writes {writes}." : "")}";
+            }
+            return page.Length == 0 ? $"Writes {writes}. Put it in your layout, or place it with --at." : $"Writes {writes} and places it {place}.";
         }
     }
 

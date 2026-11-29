@@ -1,11 +1,12 @@
 @page "/docs/tools/blocks"
 
-@* izzy add block <id>: where a block goes, --into and --at, recipes, settings, and the .Client project. *@
+@* izzy add block <id>: the block's markup on your page, where it goes (--into and --at), its code, recipes,
+   settings, and the .Client project. *@
 
 <ArticlePage Section="tools" Slug="blocks">
     <Lead>
-        A block is a ready-made section of a page, such as a hero, pricing or a sign-up form. <Code>izzy add</Code> adds
-        the block's component to your app and places it on a page. To browse them, see
+        A block is a ready-made section of a page, such as a hero, pricing or a sign-up form. <Code>izzy add</Code> puts
+        the block's markup on your page, with your settings filled in, for you to change. To browse them, see
         <Anchor Href="blocks">Blocks</Anchor>, where each one has a live preview and its settings.
     </Lead>
     <ChildContent>
@@ -13,14 +14,37 @@
         <TextBlock>Run <Code>izzy add</Code> in your app's folder with the block's name. Add its settings as options:</TextBlock>
         <Code Block Language="bash">izzy add block hero --layout Split</Code>
         <TextBlock>
-            izzy puts the block's component in <Code>Components/Blocks</Code> and adds the block to a page. Most blocks go at
-            the end of <Code>Home.razor</Code>. A footer goes in the layout.
+            izzy puts the block's markup on a page, with a comment above it that names the block. A hero goes after
+            the page's <Code>&lt;PageTitle&gt;</Code>, most other blocks at the end of <Code>Home.razor</Code>, and a footer in
+            the layout. The page then holds the block's words, buttons and links, so you change them there.
+        </TextBlock>
+        <TextBlock>
+            Each use is a copy of its own. To use a block twice, add it again with other settings: the second copy's ids
+            get a number, such as <Code>hero-2-title</Code>, so each section stays named by its own heading. Shared files,
+            such as the hero's placeholder image in <Code>wwwroot/images</Code>, are written once.
+        </TextBlock>
+        <TextBlock>
+            To share one section between pages, make it a component of your own: add the block into a new
+            <Code>.razor</Code> file, then use that component on each page.
+        </TextBlock>
+
+        <Heading Level="2">Its code</Heading>
+        <TextBlock>
+            Some blocks keep their data or a form's code in <Code>@@code</Code>, such as the features list or the contact
+            form's model. izzy adds it to the page's <Code>@@code</Code>, and the block's <Code>@@using</Code> and
+            <Code>@@inject</Code> lines after the page's own. A name the page already has, such as <Code>Model</Code> from
+            a second form, gets a number in what's added.
+        </TextBlock>
+        <TextBlock>
+            The cookie consent stays a component of its own (<Code>Components/Blocks/CookieNotice.razor</Code>), placed in
+            the layout once, with its settings page and <Code>Consent.cs</Code>.
         </TextBlock>
 
         <Heading Level="2">Choose where it goes</Heading>
         <TextBlock>
             To add the block to another page, set <Code>--into</Code>. To add it at a specific line, set
-            <Code>--at</Code> with the file and line number.
+            <Code>--at</Code> with the file and line number. Both take any <Code>.razor</Code> file, a component with no
+            <Code>@@page</Code> too. A file with no <Code>&lt;PageTitle&gt;</Code> for a hero to follow gets it at the end.
         </TextBlock>
         <TextBlock>
             Some items are recipes, such as an empty state. A recipe has no usual place on a page, so you always choose
@@ -37,8 +61,8 @@
 
         <Heading Level="2">Apps with WebAssembly or Auto pages</Heading>
         <TextBlock>
-            When your pages are in a <Code>.Client</Code> project, izzy adds blocks there too. Code that reads the request,
-            such as the cookie notice's, stays in the server project.
+            When your pages are in a <Code>.Client</Code> project, blocks go on the pages there. Code that reads the
+            request, such as the cookie notice's, stays in the server project.
         </TextBlock>
     </ChildContent>
 </ArticlePage>

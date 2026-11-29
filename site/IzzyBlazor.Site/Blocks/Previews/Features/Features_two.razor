@@ -1,11 +1,11 @@
 @* Generated from catalog/features by BlockPreviewTests: don't edit. *@
-@* What the product does, from izzy add block features. It's yours: change the intro and the features
-   in @code below. Three to nine read well; each is an icon, a title and one sentence. *@
-<Section Spacing="SectionSpacing.Lg" aria-labelledby="Features_two-title">
+@* Features, from izzy add block features. Change the intro here and the features in this file's @code.
+   Three to nine read well; each is an icon, a title and one sentence. *@
+<Section Spacing="SectionSpacing.Lg" aria-labelledby="features-title">
     <Container Size="ContainerSize.Lg" Align="ContainerAlign.Center" Gutters="false">
         @* The intro is centered over the grid from 768px up; on phones it starts at the edge, like the features. *@
         <Column Gap="new() { Base = 10, Md = 12 }" Align="new() { Base = Align.Start, Md = Align.Center }">
-            <SectionHeader Title="Everything your team needs to ship" TitleId="Features_two-title" Description="Plan, track and release in one place, without the busywork." Align="new() { Base = TextAlign.Start, Md = TextAlign.Center }" AlignSelf="Align.Stretch" />
+            <SectionHeader Title="Everything your team needs to ship" TitleId="features-title" Description="Plan, track and release in one place, without the busywork." Align="new() { Base = TextAlign.Start, Md = TextAlign.Center }" AlignSelf="Align.Stretch" />
             <Grid As="ul" Columns="new() { Base = 1, Md = 2, Lg = 2 }" Gap="10" AlignSelf="Align.Stretch">
                 @foreach (var feature in Items)
                 {

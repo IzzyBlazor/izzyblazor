@@ -23,7 +23,11 @@ public static class Generator
     /// <param name="settings">Settings by name, as text (<c>true</c>, <c>Auto</c>, <c>3</c>); the rest take their defaults.</param>
     /// <param name="project">The project's name and namespace.</param>
     /// <param name="at">A line to put the item at instead of its own place; null for its own place.</param>
-    public static Changeset Generate(ItemDefinition item, IReadOnlyDictionary<string, string> settings, ProjectInfo project, Placement? at = null)
+    /// <param name="merge">
+    /// How a block's whole source (<c>"textFrom"</c>: directives, markup, <c>@code</c>) goes into the page it's placed on:
+    /// the CLI's puts each part where the page has its own and numbers names the page has already. Null puts it in as it is.
+    /// </param>
+    public static Changeset Generate(ItemDefinition item, IReadOnlyDictionary<string, string> settings, ProjectInfo project, Placement? at = null, PageMerge? merge = null)
     {
         var manifest = item.Manifest;
         var place = manifest.Inserts.FirstOrDefault(i => i.Place);
@@ -51,15 +55,20 @@ public static class Generator
             if (Condition.Evaluate(rule.If, values)) excluded.AddRange(rule.Paths.Select(p => new Glob(p)));
         var renames = manifest.Rename.Where(r => Condition.Evaluate(r.If, values)).SelectMany(r => r.Paths).ToList();
 
-        // Files an insert takes its text from are inserted, not written.
-        var snippets = manifest.Inserts.Where(i => i.TextFrom is not null).Select(i => i.TextFrom!).ToHashSet(StringComparer.Ordinal);
-        foreach (var snippet in snippets)
-            if (!item.Files.ContainsKey(snippet)) throw new GenerationException($"{manifest.Id}: an insert's textFrom names {snippet}, which isn't in its files.");
+        // Files an insert takes its text from are inserted, not written: each one a textFrom can name
+        // (layouts/{{Layout}}.razor is any file in layouts/), whichever the settings pick.
+        var snippets = manifest.Inserts.Where(i => i.TextFrom is not null).Select(i => new Glob(Regex.Replace(i.TextFrom!, @"\{\{\w+\}\}", "*"))).ToList();
+        foreach (var written in manifest.Inserts.Where(i => i.TextFrom is not null && (i.If is null || Condition.Evaluate(i.If, values))))
+            if (!item.Files.ContainsKey(TemplateText.ReplaceTokens(written.TextFrom!, tokens)))
+                throw new GenerationException($"{manifest.Id}: an insert's textFrom names {TemplateText.ReplaceTokens(written.TextFrom!, tokens)}, which isn't in its files.");
+
+        // A block's ids, unique on its page: hero-title, then hero-2-title for a second hero there.
+        tokens["Slug"] = Slug(item, values, tokens, typed, at?.Path ?? Placed(manifest, values, tokens, InApp), project, Text);
 
         var creates = new List<FileCreate>();
         foreach (var (path, bytes) in item.Files)
         {
-            if (excluded.Any(e => e.Matches(path)) || snippets.Contains(path)) continue;
+            if (excluded.Any(e => e.Matches(path)) || snippets.Any(s => s.Matches(path))) continue;
             var target = InApp(TemplateText.ReplaceTokens(Renamed(path, renames), tokens));
             if (TemplateText.IsBinary(path))
             {
@@ -81,12 +90,18 @@ public static class Generator
 
         var warnings = new List<string>();
         var inserts = new List<TextInsert>();
+        void Merged((IReadOnlyList<TextInsert> Inserts, IReadOnlyList<string> Warnings) parts)
+        {
+            inserts.AddRange(parts.Inserts);
+            warnings.AddRange(parts.Warnings);
+        }
         foreach (var written in manifest.Inserts)
         {
             if (written.If is not null && !Condition.Evaluate(written.If, values)) continue;
             var path = TemplateText.ReplaceTokens(written.File, tokens);
             if (path.Length > 0) path = InApp(path);
-            var text = written.TextFrom is { } from
+            var from = written.TextFrom is null ? null : TemplateText.ReplaceTokens(written.TextFrom, tokens);
+            var text = from is not null
                 ? TemplateText.Apply(from, Text(from, item.Files[from]), values, tokens, typed)
                 : TemplateText.ReplaceTokens(path, written.Text, tokens, typed);
             // A block that belongs to a layout (a footer) has no page of its own unless one is named.
@@ -97,13 +112,16 @@ public static class Generator
                     : $"{manifest.Id} isn't placed on a page: add {text.Trim()} where it goes, or place it with --at <file>:<line>.");
                 continue;
             }
+            // A block's own source, put on the page: each use is a copy of its own, so a second one goes in too.
+            var whole = written.Place && from is not null;
             if (at is not null && written.Place)
             {
                 path = at.Path;
                 // No check for it already being there: the line was given, and a recipe can go on a page twice.
                 var target = project.ReadFile(path) ?? throw new GenerationException($"{path} isn't in the project.");
                 var (offset, body) = Inserts.AtLine(target, path, at.Line, text);
-                inserts.Add(new TextInsert(path, offset, body, Inserts.Hash(target)));
+                if (whole && merge is not null) Merged(merge(target, path, offset, text.Replace("\r\n", "\n", StringComparison.Ordinal), null));
+                else inserts.Add(new TextInsert(path, offset, body, Inserts.Hash(target)));
                 continue;
             }
             var unless = written.Unless is null ? null : TemplateText.ReplaceTokens(written.Unless, tokens);
@@ -118,7 +136,13 @@ public static class Generator
             {
                 var file = creates[created].Text!;
                 if (unless is not null && file.Contains(unless, StringComparison.Ordinal)) continue;
-                if (Inserts.Place(file, spec, text) is { } spot) creates[created] = creates[created] with { Text = file.Remove(spot.Offset, spot.Length).Insert(spot.Offset, spot.Text) };
+                if (whole && merge is not null && Inserts.Place(file, spec, text, again: true) is { } here)
+                {
+                    var (parts, notes) = merge(file, path, here.Offset, text.Replace("\r\n", "\n", StringComparison.Ordinal), Inserts.IndentOf(here.Text));
+                    creates[created] = creates[created] with { Text = ChangesetWriter.Merge(file, parts) };
+                    warnings.AddRange(notes);
+                }
+                else if (Inserts.Place(file, spec, text, again: whole) is { } spot) creates[created] = creates[created] with { Text = file.Remove(spot.Offset, spot.Length).Insert(spot.Offset, spot.Text) };
                 else if (spec.Position != InsertPosition.Replace && !Inserts.AlreadyThere(file, text)) warnings.Add(Inserts.NoAnchor(manifest.Id, path, spec));
                 continue;
             }
@@ -130,7 +154,19 @@ public static class Generator
             }
             // Made already, and edited since: the file holds what the insert names, not its text.
             if (unless is not null && existing.Contains(unless, StringComparison.Ordinal)) continue;
-            if (Inserts.Place(existing, spec, text) is { } found)
+            if (whole && merge is not null)
+            {
+                // A file with nothing to place it by (a component has no <PageTitle>) takes it at its end.
+                var part = Inserts.Place(existing, spec, text, again: true);
+                if (part is null && spec.Position != InsertPosition.End)
+                {
+                    part = Inserts.Place(existing, spec with { Position = InsertPosition.End, Anchor = null, Pattern = null }, text, again: true);
+                    warnings.Add($"{manifest.Id}: no line in {path} holds {Inserts.Sought(spec)}, so it went at the end: move it where it goes.");
+                }
+                Merged(merge(existing, path, part!.Value.Offset, text.Replace("\r\n", "\n", StringComparison.Ordinal), Inserts.IndentOf(part.Value.Text)));
+                continue;
+            }
+            if (Inserts.Place(existing, spec, text, again: whole) is { } found)
             {
                 // A replacement with the text that's there already changes nothing.
                 if (found.Length > 0 && found.Length == found.Text.Length && string.CompareOrdinal(existing, found.Offset, found.Text, 0, found.Length) == 0) continue;
@@ -183,6 +219,36 @@ public static class Generator
             Generated = [.. manifest.Parameters.Where(p => (p.Port is not null || p.Guid) && !settings.Keys.Any(k => k.Equals(p.Name, StringComparison.OrdinalIgnoreCase))).Select(p => p.Name)],
             Restore = manifest.Restore is not null && Condition.Evaluate(manifest.Restore, values),
         };
+    }
+
+    // The file the item is placed in, as the app has it: its first place whose condition holds. Null for none.
+    static string? Placed(ItemManifest manifest, Dictionary<string, object> values, Dictionary<string, string> tokens, Func<string, string> inApp) =>
+        manifest.Inserts.FirstOrDefault(i => i.Place && (i.If is null || Condition.Evaluate(i.If, values))) is { } place
+            && TemplateText.ReplaceTokens(place.File, tokens) is { Length: > 0 } file ? inApp(file) : null;
+
+    /// <summary>
+    /// What a block's ids start with on the page it's placed on (<c>{{Slug}}-title</c>): its id, such as <c>hero</c>,
+    /// or <c>hero-2</c>, <c>hero-3</c> when the page already has one of the ids that would make.
+    /// </summary>
+    static string Slug(ItemDefinition item, Dictionary<string, object> values, Dictionary<string, string> tokens, IReadOnlySet<string> typed,
+        string? path, ProjectInfo project, Func<string, byte[], string> text)
+    {
+        var slug = item.Manifest.Id;
+        if (path is null || project.ReadFile(path) is not { Length: > 0 } page) return slug;
+        // The ids the block's source makes, each as what follows the slug ("-title"), from the files it inserts.
+        const string mark = "\u0001";
+        var marked = new Dictionary<string, string>(tokens, StringComparer.Ordinal) { ["Slug"] = mark };
+        var ends = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var written in item.Manifest.Inserts.Where(i => i.TextFrom is not null && (i.If is null || Condition.Evaluate(i.If, values))))
+        {
+            var from = TemplateText.ReplaceTokens(written.TextFrom!, tokens);
+            var source = TemplateText.Apply(from, text(from, item.Files[from]), values, marked, typed);
+            foreach (Match m in Regex.Matches(source, "\"" + mark + @"([\w-]*)"""))
+                ends.Add(m.Groups[1].Value);
+        }
+        for (var number = 2; ends.Any(end => page.Contains($"\"{slug}{end}\"", StringComparison.Ordinal)); number++)
+            slug = $"{item.Manifest.Id}-{number}";
+        return slug;
     }
 
     // What the item's access doesn't reach: an account item without its files, a Pro item or a Pro choice.

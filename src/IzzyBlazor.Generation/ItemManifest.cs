@@ -28,7 +28,7 @@ public sealed class ItemManifest
     public IReadOnlyList<string> Keywords { get; init; } = [];
 
     /// <summary>
-    /// The code files it writes with its default settings, such as <c>Components/Blocks/Hero.razor</c>, for its
+    /// The code files it writes with its default settings, such as <c>Consent.cs</c>, for its
     /// docs page, which has the manifest and not the files. None for an item that goes on a page of yours.
     /// </summary>
     public IReadOnlyList<string> Writes { get; init; } = [];
@@ -298,7 +298,9 @@ public sealed record InsertSpec(string File, string? Anchor, string? Pattern, In
     /// <summary>
     /// A file in the item's <c>files</c> folder whose text is inserted instead of <see cref="Text"/>
     /// (<c>"textFrom": "EmptyState.razor"</c>), with its conditions and tokens applied as for any file;
-    /// the file itself isn't written. For a recipe: markup put on a page, too long for a JSON string.
+    /// the file itself isn't written. Its name can hold tokens (<c>layouts/{{Layout}}.razor</c>): no file it could
+    /// name is written. For a block: its whole source, put on the page each time it's added, its ids made unique
+    /// there by <c>{{Slug}}</c> (<c>hero</c>, then <c>hero-2</c>).
     /// </summary>
     public string? TextFrom { get; init; }
 

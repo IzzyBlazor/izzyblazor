@@ -97,3 +97,15 @@ public sealed record PackageReference(string Id, string Version)
 /// <param name="Path">The file, relative to the project folder, with forward slashes.</param>
 /// <param name="Line">The line, from 1; the item goes at its start. One past the last line is the end of the file.</param>
 public sealed record Placement(string Path, int Line);
+
+/// <summary>
+/// Puts a block's whole source on a page: its markup at <paramref name="offset"/> (the start of a line), its
+/// directives and its <c>@code</c> where the page keeps its own. Returns the changes to the page, made against
+/// <paramref name="page"/> as it is, and anything to tell the user.
+/// </summary>
+/// <param name="page">The page's text.</param>
+/// <param name="path">Its path in the project.</param>
+/// <param name="offset">Where the markup goes.</param>
+/// <param name="source">The block's source, settings applied, with <c>\n</c> line breaks.</param>
+/// <param name="indent">The indent its markup takes, from the line it goes beside; null for the line at the offset's.</param>
+public delegate (IReadOnlyList<TextInsert> Inserts, IReadOnlyList<string> Warnings) PageMerge(string page, string path, int offset, string source, string? indent);

@@ -33,12 +33,11 @@ public sealed class ClientProjectTests : IDisposable
             paths.AddRange(changes.Creates.Select(c => c.Path).Concat(changes.Inserts.Select(i => i.Path)));
         }
 
-        Assert.Contains("Acme.Client/Blocks/Hero.razor", paths);
+        Assert.Contains("Acme.Client/Pages/Weather.razor", paths);
         Assert.Contains("Acme.Client/Pages/Home.razor", paths);
         Assert.Contains("Acme.Client/Pages/Privacy.razor", paths);
         Assert.Contains("Acme/Components/Blocks/CookieNotice.razor", paths);
         Assert.Contains("Acme/Components/Pages/Maintenance.razor", paths);
-        Assert.Contains("@using Acme.Client.Blocks", File.ReadAllText(Path.Combine(_work, "Acme.Client", "_Imports.razor")));
         // The notice reads the request, so it's rendered on the server, outside the pages that run in the browser.
         Assert.Matches(@"<Routes [^\n]*/>\s*<CookieNotice />", File.ReadAllText(Path.Combine(_work, "Acme", "Components", "App.razor")));
 

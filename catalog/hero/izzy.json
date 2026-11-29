@@ -1,11 +1,10 @@
-// The hero: the top of a landing page, written into the project as a component you own
-// (Components/Blocks/Hero.razor) and placed on a page after its <PageTitle>.
+// The hero: the top of a landing page. izzy add block hero puts its markup on a page, after its
+// <PageTitle>, with the settings filled in: the page's to change, a copy of its own each time.
 {
   "id": "hero",
   "name": "Hero",
   "kind": "block",
   "tier": "account",
-  "writes": ["Components/Blocks/Hero.razor"],
   "category": "Heroes",
   "summary": "The top of a landing page: a headline, a sentence, two buttons and a screenshot or image.",
   "components": ["Section", "Container", "Grid", "Stack", "Box", "Tag", "Heading", "TextBlock", "Button", "BrowserFrame", "Image"],
@@ -33,8 +32,7 @@
       "ImageSrc": { "type": "string", "default": "", "description": "The image, from wwwroot. Empty uses a placeholder to replace: a dashboard for Screenshot, a landscape for Image." },
       "ImageAlt": { "type": "string", "default": "A screenshot of the app", "description": "What the image shows, for screen readers. Empty marks it decorative." },
       "HeadingLevel": { "type": "string", "enum": ["1", "2"], "default": "1", "description": "1 makes the headline the page's main heading; use 2 when the page has its own." },
-      "Name": { "title": "Component name", "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$", "default": "Hero", "description": "The component's name." },
-      "Into": { "title": "Page to place it on", "type": "string", "default": "Components/Pages/Home.razor", "description": "The page it's placed on: after its <PageTitle>, or under the page's own heading with HeadingLevel 2." }
+      "Into": { "title": "Page to place it on", "type": "string", "default": "Components/Pages/Home.razor", "x-format": "file", "x-relative": true, "description": "The page it goes on: after its <PageTitle>, or under the page's own heading with HeadingLevel 2. Any .razor file, a component with no @page too." }
     }
   },
   "computed": {
@@ -70,11 +68,10 @@
   ],
   "inserts": [
     // The page's main heading comes first: after <PageTitle>, or under the page's own heading for an h2.
-    { "file": "{{Into}}", "pattern": "<PageTitle>", "position": "after", "place": true, "if": "HeadingLevel == \"1\"", "text": "\n<{{Name}} />\n" },
-    { "file": "{{Into}}", "pattern": "<PageHeader[^>]*/>|</PageHeader>|</h1>", "position": "after", "place": true, "if": "HeadingLevel == \"2\"", "text": "<{{Name}} />\n" },
+    { "file": "{{Into}}", "pattern": "<PageTitle>", "position": "after", "place": true, "if": "HeadingLevel == \"1\"", "textFrom": "Hero.razor" },
+    { "file": "{{Into}}", "pattern": "<PageHeader[^>]*/>|</PageHeader>|</h1>", "position": "after", "place": true, "if": "HeadingLevel == \"2\"", "textFrom": "Hero.razor" },
     // On a starter's welcome page the hero's headline is the page's heading, so "Your app is running." becomes a level 2.
-    { "file": "{{Into}}", "anchor": "<Heading Level=\"1\" id=\"welcome-title\"", "position": "replace", "if": "HeadingLevel == \"1\"", "text": "<Heading Level=\"2\" id=\"welcome-title\"" },
-    { "file": "Components/_Imports.razor", "anchor": "@using {{UiNamespace}}", "position": "after", "text": "@using {{UiNamespace}}.Blocks\n" }
+    { "file": "{{Into}}", "anchor": "<Heading Level=\"1\" id=\"welcome-title\"", "position": "replace", "if": "HeadingLevel == \"1\"", "text": "<Heading Level=\"2\" id=\"welcome-title\"" }
   ],
   "checks": [
     {

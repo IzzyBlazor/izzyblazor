@@ -1,12 +1,10 @@
-// The free FAQ block: questions that open to their answers, written into the project as a component
-// you own (Components/Blocks/Faq.razor) and added at the end of a page. Its Split layout is Pro:
-// that file lives only in the Pro catalog.
+// The free FAQ block: questions that open to their answers. izzy add block faq puts its markup at the
+// end of a page, the page's to change. Its Split layout is Pro: that file lives only in the Pro catalog.
 {
   "id": "faq",
   "name": "FAQ",
   "kind": "block",
   "tier": "account",
-  "writes": ["Components/Blocks/Faq.razor"],
   "category": "FAQ",
   "summary": "The questions that stop people signing up, each opening to its answer, with a way to ask your own.",
   "components": ["Section", "SectionHeader", "Container", "Column", "TextBlock", "Accordion", "Anchor", "Icon"],
@@ -25,8 +23,7 @@
       "ContactPrompt": { "type": "string", "default": "Can't find your answer?", "description": "The line over the contact link." },
       "ContactText": { "type": "string", "default": "Contact support", "description": "The contact link. Empty leaves both lines out." },
       "ContactHref": { "type": "string", "default": "contact", "description": "Where the contact link goes." },
-      "Name": { "title": "Component name", "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$", "default": "Faq", "description": "The component's name." },
-      "Into": { "title": "Page to place it on", "type": "string", "default": "Components/Pages/Home.razor", "description": "The page it's added to, at the end." }
+      "Into": { "title": "Page to place it on", "type": "string", "default": "Components/Pages/Home.razor", "x-format": "file", "x-relative": true, "description": "The page it goes on, at the end. Any .razor file, a component with no @page too." }
     }
   },
   "computed": {
@@ -43,10 +40,7 @@
     { "key": "contact", "label": "Contact link", "setting": "ContactText", "options": { "On": "Contact support", "Off": "" } }
   ],
   "preview": { "ContactHref": "#" },
-  "exclude": [ { "if": "Layout != \"Stacked\"", "paths": ["layouts/Stacked.razor"] } ],
-  "rename": [ { "if": "Layout == \"Stacked\"", "paths": { "layouts/Stacked.razor": "Components/Blocks/{{Name}}.razor" } } ],
   "inserts": [
-    { "file": "{{Into}}", "position": "end", "place": true, "text": "\n<{{Name}} />\n" },
-    { "file": "Components/_Imports.razor", "anchor": "@using {{UiNamespace}}", "position": "after", "text": "@using {{UiNamespace}}.Blocks\n" }
+    { "file": "{{Into}}", "position": "end", "place": true, "textFrom": "layouts/{{Layout}}.razor" }
   ]
 }
