@@ -39,7 +39,7 @@ public sealed class ConfiguredAdminsClaimsPrincipalFactory(
         {
             var sendsEmail = senders.LastOrDefault() is { } sender && sender.GetType().Name != "IdentityNoOpEmailSender";
             if (!sendsEmail && !environment.IsDevelopment())
-                log.LogWarning("{Email} is in Users:Admins, but the app sends no email, so anyone could have confirmed the address: no Admin role given. Set up an email sender, or give the role in the database.", user.Email);
+                log.LogWarning("{Email} is in Users:Admins, but the app sends no email, so anyone could have confirmed the address: no Admin role given. Set up an email sender, or give the role with izzy set user {Email} --role Admin.", user.Email, user.Email);
             else
             {
                 if (!await RoleManager.RoleExistsAsync(Roles.Admin)) await RoleManager.CreateAsync(new IdentityRole(Roles.Admin));

@@ -1530,6 +1530,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (args.Words.Count > 1 && args.Words[1].Equals("app", StringComparison.OrdinalIgnoreCase)) return SetApp(args);
         if (args.Words.Count > 1 && args.Words[1].Equals("database", StringComparison.OrdinalIgnoreCase)) return ChangeDatabase(args, add: false);
         if (args.Words.Count > 1 && args.Words[1].Equals("page", StringComparison.OrdinalIgnoreCase)) return SetPage(args);
+        if (args.Words.Count > 1 && args.Words[1].Equals("user", StringComparison.OrdinalIgnoreCase)) return SetUser(args);
         const string usage = "izzy set <file>:<line>:<col> --<option> <value> ... [--unset <option>]";
         Words(args, 2, usage);
         var stdin = args.Switch("stdin");

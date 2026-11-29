@@ -82,6 +82,12 @@
             is confirmed. In production, set <Code>Users__Admins</Code> instead, and send email: an app that sends none
             gives no one the role this way outside Development, since its Register page shows the confirmation link.
         </TextBlock>
+        <Code Block Language="bash">@SetUser</Code>
+        <TextBlock>
+            <Code>izzy set user</Code> confirms an account's email or gives it a role, straight in the app's database. Use it
+            for the first Admin of an app that sends no email yet, or doesn't ask people to confirm their email. The account
+            must exist: register it in the app first.
+        </TextBlock>
         <TextBlock>
             With Microsoft Entra ID or OpenID Connect, people and roles live at the provider, so there's no Users page.
             Invitations, deactivation, an audit log and a permission matrix come with IzzyBlazor Pro.
@@ -122,6 +128,10 @@
     private const string AddUsers = """
         izzy add users --admin you@example.com --admin ops@example.com
         izzy new starter blazor -n Shop --auth individual --users --admin you@example.com
+        """;
+
+    private const string SetUser = """
+        izzy set user you@example.com --confirm-email --role Admin
         """;
 
     private const string AddPages = """

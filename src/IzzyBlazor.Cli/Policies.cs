@@ -270,7 +270,7 @@ static class AppPolicies
         }
         if (roles.Count > 0 && auth.Individual) program = AddIdentityRoles(program, serverProgram, warnings);
         if (roles.Count > 0 && auth.Individual && Text(rolesPath) is null && !state.RoleList)
-            notes.Add($"Give people roles on a Users page with izzy add users, or in code with Identity's RoleManager and UserManager: await roleManager.CreateAsync(new IdentityRole(\"{roles[0]}\")) once, then await userManager.AddToRoleAsync(user, \"{roles[0]}\"). They have it from their next sign-in.");
+            notes.Add($"Give people roles on a Users page with izzy add users, or one at a time with izzy set user <email> --role {roles[0]}. They have it from their next sign-in.");
         else if (roles.Count > 0 && (auth.Entra || auth.Oidc))
             notes.Add(auth.Entra ? $"Roles are the app registration's app roles (App roles, then assign people under Enterprise applications): the token's roles claim carries them." : "Roles come from the provider's roles claim: have the provider put the role in the ID token under roles.");
         // Every claim to the browser, or a claim rule fails there: the server passes the name and roles alone.

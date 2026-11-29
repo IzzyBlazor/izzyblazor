@@ -80,7 +80,7 @@ static partial class Database
     static bool _sqliteReady;
 
     // SQLite through the machine's own library: libsqlite3 (macOS, Linux), winsqlite3 (Windows 10 and later).
-    static void UseSystemSqlite()
+    internal static void UseSystemSqlite()
     {
         if (_sqliteReady) return;
         if (OperatingSystem.IsWindows()) SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_winsqlite3());
@@ -107,36 +107,10 @@ static partial class Database
     /// </summary>
     public static JsonObject Check(State state, TimeSpan timeout)
     {
-        if (state.Provider is not { } provider)
-            return Failed("other", "Provider", "The app has no database to test: izzy add database adds one.");
-        if (state.Connection is not { } text)
-            return Failed("other", "Host", $"The app has no connection string {state.ConnectionName}: izzy set database sets it.");
-        DbConnectionStringBuilder builder;
-        try { builder = Parse(provider, text); }
-        catch (UsageException e) { return Failed("other", "ConnectionString", e.Message); }
         var seconds = Math.Max(1, (int)timeout.TotalSeconds);
-        DbConnection connection;
-        switch (builder)
-        {
-            case SqliteConnectionStringBuilder q:
-                if (q.DataSource is ":memory:" or "") return Failed("other", "File", "The database is in memory, so there's nothing to open before the app runs.");
-                var file = Path.GetFullPath(q.DataSource, state.ContentRoot);
-                if (!File.Exists(file)) return Failed("database-missing", "File", $"{q.DataSource} isn't there ({file}). dotnet ef database update makes it, with the tables.");
-                UseSystemSqlite();
-                // Read only: a test never makes or changes the file.
-                connection = new SqliteConnection(new SqliteConnectionStringBuilder(q.ConnectionString) { DataSource = file, Mode = SqliteOpenMode.ReadOnly, Pooling = false }.ConnectionString);
-                break;
-            case SqlConnectionStringBuilder s:
-                if (AuthOf(s).StartsWith("entra", StringComparison.Ordinal))
-                    return Failed("other", "Auth", "izzy can't sign in with Microsoft Entra ID to test the connection (its client is left out of izzy to keep it small). Run the app to test it.");
-                connection = new SqlConnection(new SqlConnectionStringBuilder(s.ConnectionString) { ConnectTimeout = seconds, ConnectRetryCount = 0, Pooling = false }.ConnectionString);
-                break;
-            case NpgsqlConnectionStringBuilder n:
-                connection = new NpgsqlConnection(new NpgsqlConnectionStringBuilder(n.ConnectionString) { Timeout = seconds, Pooling = false }.ConnectionString);
-                break;
-            default:
-                return Failed("other", null, "izzy can't test this provider.");
-        }
+        var (opened, parsed, failed) = Connect(state, seconds, readOnly: true);
+        if (failed is not null) return failed;
+        var (connection, builder, provider) = (opened!, parsed!, state.Provider!);
         using (connection)
         {
             try
@@ -170,6 +144,42 @@ static partial class Database
             }
         }
     }
+
+    /// <summary>
+    /// The app's connection as it would open it, not yet open: the resolved string, a SQLite file from the server
+    /// project's folder (read only when <paramref name="readOnly"/>); or, when izzy can't, why, as Check reports it.
+    /// </summary>
+    public static (DbConnection? Connection, DbConnectionStringBuilder? Builder, JsonObject? Failed) Connect(State state, int seconds, bool readOnly)
+    {
+        if (state.Provider is not { } provider)
+            return (null, null, Failed("other", "Provider", "The app has no database: izzy add database adds one."));
+        if (state.Connection is not { } text)
+            return (null, null, Failed("other", "Host", $"The app has no connection string {state.ConnectionName}: izzy set database sets it."));
+        DbConnectionStringBuilder builder;
+        try { builder = Parse(provider, text); }
+        catch (UsageException e) { return (null, null, Failed("other", "ConnectionString", e.Message)); }
+        switch (builder)
+        {
+            case SqliteConnectionStringBuilder q:
+                if (q.DataSource is ":memory:" or "") return (null, builder, Failed("other", "File", "The database is in memory, so there's nothing to open before the app runs."));
+                var file = Path.GetFullPath(q.DataSource, state.ContentRoot);
+                if (!File.Exists(file)) return (null, builder, Failed("database-missing", "File", $"{q.DataSource} isn't there ({file}). dotnet ef database update makes it, with the tables."));
+                UseSystemSqlite();
+                // Read only for a test, which never makes or changes the file.
+                return (new SqliteConnection(new SqliteConnectionStringBuilder(q.ConnectionString) { DataSource = file, Mode = readOnly ? SqliteOpenMode.ReadOnly : SqliteOpenMode.ReadWrite, Pooling = false }.ConnectionString), builder, null);
+            case SqlConnectionStringBuilder s:
+                if (AuthOf(s).StartsWith("entra", StringComparison.Ordinal))
+                    return (null, builder, Failed("other", "Auth", "izzy can't sign in with Microsoft Entra ID to the database (its client is left out of izzy to keep it small). Run the app to test it."));
+                return (new SqlConnection(new SqlConnectionStringBuilder(s.ConnectionString) { ConnectTimeout = seconds, ConnectRetryCount = 0, Pooling = false }.ConnectionString), builder, null);
+            case NpgsqlConnectionStringBuilder n:
+                return (new NpgsqlConnection(new NpgsqlConnectionStringBuilder(n.ConnectionString) { Timeout = seconds, Pooling = false }.ConnectionString), builder, null);
+            default:
+                return (null, builder, Failed("other", null, "izzy can't open this provider's database."));
+        }
+    }
+
+    /// <summary>An open connection's error, as Check reports it: what kind, and the form field it belongs to.</summary>
+    public static (string Kind, string? Field) ClassifyError(State state, DbConnectionStringBuilder builder, Exception e) => Classify(state.Provider!, builder, e);
 
     static JsonObject Failed(string kind, string? field, string message) => new()
     {

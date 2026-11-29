@@ -156,6 +156,25 @@ public sealed class AuthTests : IDisposable
         Assert.Equal(0, Izzy(null, "add", "policy", "EditPosts", "--role", "Editor").Exit);
         Assert.Contains("public static IReadOnlyList<string> All { get; } = [Admin, Editor];", Read("Security/Roles.cs"));
 
+        // The first Admin of an app that sends no email: confirmed and given the role in the database.
+        Cli.Database.UseSystemSqlite();
+        using (var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={Path.Combine(_work, "Data", "app.db")};Pooling=False"))
+        {
+            db.Open();
+            using var insert = db.CreateCommand();
+            insert.CommandText = """
+                INSERT INTO AspNetUsers (Id, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, PhoneNumberConfirmed, TwoFactorEnabled, LockoutEnabled, AccessFailedCount)
+                VALUES ('u1', 'owner@example.com', 'OWNER@EXAMPLE.COM', 'owner@example.com', 'OWNER@EXAMPLE.COM', 0, 0, 0, 1, 0)
+                """;
+            insert.ExecuteNonQuery();
+        }
+        var set = Izzy(null, "set", "user", "Owner@example.com", "--confirm-email", "--role", "admin", "--json");
+        Assert.True(set.Exit == 0, set.Error);
+        var changed = JsonNode.Parse(set.Out)!;
+        Assert.True((bool)changed["emailConfirmed"]!);
+        Assert.Equal(["Admin"], changed["rolesGiven"]!.AsArray().Select(r => (string)r!));
+        Assert.Contains("has the Admin role already", Izzy(null, "set", "user", "owner@example.com", "--role", "Admin").Out);
+
         // Run again, nothing changes; an app signing in elsewhere is refused.
         Assert.Contains("Nothing to change", Izzy(null, "add", "users").Out);
         Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", "Portal", "-n", "Portal", "--auth", "oidc", "--no-restore").Exit);

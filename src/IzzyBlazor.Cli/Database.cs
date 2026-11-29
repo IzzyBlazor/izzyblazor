@@ -124,14 +124,15 @@ static partial class Database
     /// file, user secrets in Development, environment variables), the packages and the migrations.
     /// </summary>
     /// <param name="secretsRoot">The user secrets folder (each id's folder in it), or null for the machine's.</param>
-    public static State Read(ProjectInfo project, string? secretsRoot)
+    /// <param name="context">The DbContext whose registration to read (the accounts' one); null for the first.</param>
+    public static State Read(ProjectInfo project, string? secretsRoot, string? context = null)
     {
         var warnings = new List<string>();
         var sources = ServerSources(project);
         var programCs = project.Host + "Program.cs";
         Registration? registration = null;
         foreach (var (path, text) in sources.OrderBy(s => s.Path == programCs ? 0 : 1))
-            if (Registrations(path, text).FirstOrDefault() is { } found) { registration = found; break; }
+            if (Registrations(path, text).FirstOrDefault(r => context is null || r.Context == context || r.Context.EndsWith("." + context, StringComparison.Ordinal)) is { } found) { registration = found; break; }
         var contexts = ContextClasses(sources);
         var csproj = project.Host + project.Name + ".csproj";
         var csprojText = project.ReadFile(csproj) ?? "";
