@@ -9,7 +9,10 @@ import { fetchPart } from "../fetch-part";
  * - With a SelectionMode: an ARIA tree over the server's list of boxes. One Tab stop (roving
  *   tabindex on the items), arrows, Home, End, `*`, typeahead, Space and Enter; each item a
  *   treeitem with its level, open state and aria-checked or aria-selected. The boxes and the
- *   branches' summaries leave the Tab order and the accessibility tree; they still post and click.
+ *   branches' buttons leave the Tab order and the accessibility tree; they still post and click.
+ * - Branches are a button with aria-expanded before a panel with hidden="until-found", not
+ *   <details> (Safari's VoiceOver says nothing when one opens or closes): this opens and closes
+ *   them (#setBranch), and find in page opens one (beforematch).
  * - An item that can't be chosen and has a branch opens and closes it on a click on its line, or
  *   Enter or Space.
  * - With checkboxes and cascade: a box checks or unchecks its branch, and each parent is checked
@@ -33,56 +36,55 @@ class Tree extends IzzyElement {
   #typed = "";
   #typedAt = 0;
   // Each branch's open state before a search opened it, to put back when the search is cleared.
-  #before = new Map<HTMLDetailsElement, boolean>();
+  #before = new Map<HTMLElement, boolean>();
+  #interactive = false;
+  #signal: AbortSignal | null = null;
+  // Branches opened or closed by hand on this page, by item key.
+  #remembered = new Map<string, boolean>();
+  // Items whose children C# was asked to load, on an interactive page.
+  #asked = new WeakSet<Element>();
 
   protected setup(signal: AbortSignal): void {
     const list = this.querySelector<HTMLUListElement>(":scope > .ib-tree-list");
     if (!list) return;
     this.#list = list;
     const interactive = this.hasAttribute("data-ib-interactive");
+    this.#interactive = interactive;
+    this.#signal = signal;
     this.dataset.ibReady = "";
     signal.addEventListener("abort", () => delete this.dataset.ibReady);
     const trees = [...document.querySelectorAll("ib-tree")];
     const id = `${location.pathname}|${this.id || trees.indexOf(this)}`;
     let remembered = memory.get(id);
     if (!remembered) memory.set(id, (remembered = new Map()));
+    this.#remembered = remembered;
     if (!interactive) {
       for (const [key, open] of remembered) {
-        const details = this.#detailsOf(this.#byKey(key));
-        if (details) details.open = open;
+        const branch = this.#branchOf(this.#byKey(key));
+        if (branch) this.#setBranch(branch, open);
       }
       // Open as the page came (the current item's branch): kept open as you move on.
       for (const li of this.#items) {
-        if (li.dataset.ibKey && this.#detailsOf(li)?.open && !remembered.has(li.dataset.ibKey)) remembered.set(li.dataset.ibKey, true);
+        const branch = this.#branchOf(li);
+        if (li.dataset.ibKey && branch && this.#isOpen(branch) && !remembered.has(li.dataset.ibKey)) remembered.set(li.dataset.ibKey, true);
       }
     }
 
-    // By hand: a summary's click (mouse, or Enter and Space on it) and the tree's keys.
-    const byHand = (details: HTMLDetailsElement, open: boolean) => {
-      const key = (details.parentElement as HTMLElement).dataset.ibKey;
-      if (key) remembered!.set(key, open);
-    };
+    // By hand: a branch button's click (mouse, or Enter and Space on it).
     this.addEventListener(
       "click",
       (event) => {
-        const summary = (event.target as Element).closest("summary");
-        const details = summary?.parentElement;
-        if (details instanceof HTMLDetailsElement && details.closest("ib-tree") === this && !event.defaultPrevented) byHand(details, !details.open);
+        const branch = (event.target as Element).closest(".ib-tree-branch > button")?.parentElement;
+        if (branch && branch.closest("ib-tree") === this && !event.defaultPrevented) this.#setBranch(branch, !this.#isOpen(branch), true);
       },
       { signal }
     );
-    this.#byHand = byHand;
-
-    // toggle doesn't bubble: listen as it goes down.
+    // Find in page reveals a closed branch's panel: open the branch properly.
     this.addEventListener(
-      "toggle",
+      "beforematch",
       (event) => {
-        const details = event.target as HTMLDetailsElement;
-        if (!(details instanceof HTMLDetailsElement) || details.closest("ib-tree") !== this) return;
-        const item = details.parentElement as HTMLElement;
-        if (this.#selects) item.setAttribute("aria-expanded", String(details.open));
-        if (interactive && item.dataset.ibKey) this.emit("ibtoggle", { id: item.dataset.ibKey, open: details.open, seq: 0 });
-        else if (details.open && item.hasAttribute("data-ib-lazy")) this.#load(item, signal);
+        const branch = (event.target as Element).parentElement;
+        if (branch?.matches(".ib-tree-branch") && branch.closest("ib-tree") === this) this.#setBranch(branch, true, true);
       },
       { signal, capture: true }
     );
@@ -97,12 +99,18 @@ class Tree extends IzzyElement {
     );
     // Branches that arrived open, before this script was here to hear them open.
     for (const item of this.querySelectorAll<HTMLElement>("li[data-ib-lazy]")) {
-      const details = this.#detailsOf(item);
-      if (!details?.open || item.closest("ib-tree") !== this) continue;
-      if (interactive) {
-        if (item.dataset.ibKey) this.emit("ibtoggle", { id: item.dataset.ibKey, open: true, seq: 0 });
-      } else this.#load(item, signal);
+      const branch = this.#branchOf(item);
+      if (!branch || !this.#isOpen(branch) || item.closest("ib-tree") !== this) continue;
+      if (interactive) this.#ask(item);
+      else this.#load(item, signal);
     }
+    // C# opens and closes branches too on interactive pages (ExpandedItems, a branch that arrives
+    // open): the item's aria-expanded follows, and an open branch still to load asks for its children.
+    const panels = new MutationObserver((records) => {
+      if (records.some((r) => r.type === "childList" || (r.target as Element).classList.contains("ib-tree-panel"))) this.#follow();
+    });
+    panels.observe(list, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] });
+    signal.addEventListener("abort", () => panels.disconnect());
     this.querySelector<HTMLInputElement>(":scope > .ib-tree-search [data-ib-tree-search]")?.addEventListener("input", (event) => this.#search((event.target as HTMLInputElement).value), { signal });
     signal.addEventListener("abort", () => CSS.highlights?.delete("ib-tree-match"));
 
@@ -114,7 +122,7 @@ class Tree extends IzzyElement {
         this.#syncing = true;
         for (const li of this.#items) {
           if (!this.#boxOf(li)?.checked) continue;
-          for (const below of li.querySelectorAll<HTMLElement>(":scope > details li")) {
+          for (const below of li.querySelectorAll<HTMLElement>(":scope > .ib-tree-branch li")) {
             const own = this.#boxOf(below);
             if (own) this.#set(own, true);
           }
@@ -146,7 +154,7 @@ class Tree extends IzzyElement {
 
     list.addEventListener("keydown", (event) => this.#onKey(event), { signal });
     list.addEventListener("change", (event) => this.#onChange(event), { signal });
-    // A click on an item's line focuses the item, not its hidden box or summary; the click still
+    // A click on an item's line focuses the item, not its hidden box or branch button; the click still
     // checks the box or opens the branch.
     list.addEventListener(
       "mousedown",
@@ -165,11 +173,10 @@ class Tree extends IzzyElement {
       (event) => {
         const row = (event.target as Element).closest("label.ib-tree-item");
         const item = row?.parentElement;
-        const details = item && this.#detailsOf(item);
-        if (!details || item.closest("ib-tree") !== this || !this.#boxOf(item)?.disabled) return;
+        const branch = item && this.#branchOf(item);
+        if (!branch || item.closest("ib-tree") !== this || !this.#boxOf(item)?.disabled) return;
         event.preventDefault();
-        details.open = !details.open;
-        this.#byHand(details, details.open);
+        this.#setBranch(branch, !this.#isOpen(branch), true);
       },
       { signal }
     );
@@ -179,7 +186,49 @@ class Tree extends IzzyElement {
     }, { signal });
   }
 
-  #byHand: (details: HTMLDetailsElement, open: boolean) => void = () => {};
+  /**
+   * Opens or closes a branch: its button's aria-expanded and its panel's hidden; in a tree to choose
+   * from, the item's aria-expanded. On an interactive page it's reported (ibtoggle, the item's key);
+   * on a static one, a branch whose children load fetches them the first time it opens. One opened
+   * or closed by hand is remembered for this page.
+   */
+  #setBranch(branch: Element, open: boolean, byHand = false): void {
+    const panel = branch.querySelector<HTMLElement>(":scope > .ib-tree-panel");
+    if (!panel || this.#isOpen(branch) === open) return;
+    branch.querySelector(":scope > button")?.setAttribute("aria-expanded", String(open));
+    if (open) panel.removeAttribute("hidden");
+    else panel.setAttribute("hidden", "until-found");
+    const item = branch.parentElement as HTMLElement;
+    const key = item.dataset.ibKey;
+    if (byHand && key) this.#remembered.set(key, open);
+    if (this.#selects) item.setAttribute("aria-expanded", String(open));
+    if (this.#interactive && key) {
+      this.emit("ibtoggle", { id: key, open, seq: 0 });
+      if (open && item.hasAttribute("data-ib-lazy")) this.#asked.add(item);
+    } else if (open && item.hasAttribute("data-ib-lazy") && this.#signal) this.#load(item, this.#signal);
+  }
+
+  /** Asks C# for an open branch's children, once (OnToggle loads them). */
+  #ask(item: HTMLElement): void {
+    if (!item.dataset.ibKey || this.#asked.has(item)) return;
+    this.#asked.add(item);
+    this.emit("ibtoggle", { id: item.dataset.ibKey, open: true, seq: 0 });
+  }
+
+  /** Each item's aria-expanded from its branch's panel, after a change the script didn't make. */
+  #follow(): void {
+    for (const li of this.#items) {
+      const branch = this.#branchOf(li);
+      if (!branch) continue;
+      const open = this.#isOpen(branch);
+      if (this.#selects) li.setAttribute("aria-expanded", String(open));
+      if (this.#interactive && open && li.hasAttribute("data-ib-lazy")) this.#ask(li);
+    }
+  }
+
+  #isOpen(branch: Element): boolean {
+    return !branch.querySelector(":scope > .ib-tree-panel")?.hasAttribute("hidden");
+  }
 
   get #items(): HTMLElement[] {
     const items: HTMLElement[] = [];
@@ -187,7 +236,7 @@ class Tree extends IzzyElement {
       for (const li of list.children) {
         if (!(li instanceof HTMLLIElement)) continue;
         items.push(li);
-        const group = li.querySelector(":scope > details > ul");
+        const group = li.querySelector(":scope > .ib-tree-branch > .ib-tree-panel > ul");
         if (group) walk(group);
       }
     };
@@ -199,7 +248,7 @@ class Tree extends IzzyElement {
   get #shown(): HTMLElement[] {
     return this.#items.filter((li) => {
       if (li.hidden) return false;
-      for (let d = li.parentElement?.closest("details"); d && this.contains(d); d = d.parentElement?.closest("details")) if (!d.open) return false;
+      for (let p = li.parentElement?.closest(".ib-tree-panel"); p && this.contains(p); p = p.parentElement?.closest(".ib-tree-panel")) if (p.hasAttribute("hidden")) return false;
       return true;
     });
   }
@@ -208,13 +257,13 @@ class Tree extends IzzyElement {
     return this.#items.find((li) => li.dataset.ibKey === key) ?? null;
   }
 
-  #detailsOf(item: Element | null): HTMLDetailsElement | null {
-    return item?.querySelector<HTMLDetailsElement>(":scope > details") ?? null;
+  #branchOf(item: Element | null): HTMLElement | null {
+    return item?.querySelector<HTMLElement>(":scope > .ib-tree-branch") ?? null;
   }
 
-  /** An item's line: its link, label or text, or the summary that opens its branch. */
+  /** An item's line: its link, label or text, or the button that opens its branch. */
   #rowOf(item: Element): HTMLElement | null {
-    return item.querySelector<HTMLElement>(":scope > .ib-tree-item, :scope > details > summary.ib-tree-item");
+    return item.querySelector<HTMLElement>(":scope > .ib-tree-item, :scope > .ib-tree-branch > .ib-tree-item");
   }
 
   #boxOf(item: Element): HTMLInputElement | null {
@@ -226,10 +275,10 @@ class Tree extends IzzyElement {
   }
 
   #childrenOf(item: Element): HTMLElement[] {
-    return [...(item.querySelector(":scope > details > ul")?.children ?? [])].filter((c): c is HTMLElement => c instanceof HTMLLIElement);
+    return [...(item.querySelector(":scope > .ib-tree-branch > .ib-tree-panel > ul")?.children ?? [])].filter((c): c is HTMLElement => c instanceof HTMLLIElement);
   }
 
-  /** Roles, levels and names, and the boxes and summaries out of the way. */
+  /** Roles, levels and names, and the boxes and branch buttons out of the way. */
   #prepare(): void {
     const list = this.#list!;
     list.setAttribute("role", "tree");
@@ -244,13 +293,13 @@ class Tree extends IzzyElement {
       li.setAttribute("aria-level", String(level));
       const name = li.querySelector<HTMLElement>(":scope > .ib-tree-item [data-ib-label]")?.dataset.ibLabel;
       if (name) li.setAttribute("aria-label", name);
-      const details = this.#detailsOf(li);
-      if (details) {
-        li.setAttribute("aria-expanded", String(details.open));
-        details.querySelector(":scope > ul")?.setAttribute("role", "group");
-        const summary = details.querySelector<HTMLElement>(":scope > summary");
-        summary?.setAttribute("tabindex", "-1");
-        summary?.setAttribute("aria-hidden", "true");
+      const branch = this.#branchOf(li);
+      if (branch) {
+        li.setAttribute("aria-expanded", String(this.#isOpen(branch)));
+        branch.querySelector(":scope > .ib-tree-panel > ul")?.setAttribute("role", "group");
+        const button = branch.querySelector<HTMLElement>(":scope > button");
+        button?.setAttribute("tabindex", "-1");
+        button?.setAttribute("aria-hidden", "true");
       }
       const box = this.#boxOf(li);
       if (box) {
@@ -258,7 +307,7 @@ class Tree extends IzzyElement {
         box.setAttribute("aria-hidden", "true");
         // aria-disabled carries down to a branch's items, so only an item without one says it; an
         // item that can't be chosen (data-ib-label-only) is a label for its branch.
-        if (box.disabled && !details && li.dataset.ibLabelOnly === undefined) li.setAttribute("aria-disabled", "true");
+        if (box.disabled && !branch && li.dataset.ibLabelOnly === undefined) li.setAttribute("aria-disabled", "true");
         else li.removeAttribute("aria-disabled");
       }
       if (li.tabIndex === 0) stop = li;
@@ -324,7 +373,7 @@ class Tree extends IzzyElement {
       try {
         box.indeterminate = false;
         // The branch follows the box.
-        for (const li of item.querySelectorAll<HTMLElement>(":scope > details li")) {
+        for (const li of item.querySelectorAll<HTMLElement>(":scope > .ib-tree-branch li")) {
           const own = this.#boxOf(li);
           if (own) {
             this.#set(own, box.checked);
@@ -351,12 +400,8 @@ class Tree extends IzzyElement {
     if (!item || item.closest("ib-tree") !== this || event.altKey || event.ctrlKey || event.metaKey) return;
     const shown = this.#shown;
     const at = shown.indexOf(item);
-    const details = this.#detailsOf(item);
-    const open = (d: HTMLDetailsElement, to: boolean) => {
-      if (d.open === to) return;
-      d.open = to;
-      this.#byHand(d, to);
-    };
+    const branch = this.#branchOf(item);
+    const open = (b: HTMLElement, to: boolean) => this.#setBranch(b, to, true);
     let to: HTMLElement | undefined;
     // Right opens and Left closes; on a right-to-left page, the other way round.
     const rtl = getComputedStyle(this).direction === "rtl";
@@ -375,18 +420,18 @@ class Tree extends IzzyElement {
         to = shown[shown.length - 1];
         break;
       case "ArrowRight":
-        if (!details) break;
-        if (!details.open) open(details, true);
+        if (!branch) break;
+        if (!this.#isOpen(branch)) open(branch, true);
         else to = this.#childrenOf(item)[0];
         break;
       case "ArrowLeft":
-        if (details?.open) open(details, false);
+        if (branch && this.#isOpen(branch)) open(branch, false);
         else to = this.#parentOf(item) ?? undefined;
         break;
       case "*":
         for (const sibling of [...(item.parentElement?.children ?? [])]) {
-          const d = this.#detailsOf(sibling);
-          if (d) open(d, true);
+          const b = this.#branchOf(sibling);
+          if (b) open(b, true);
         }
         break;
       case " ":
@@ -394,7 +439,7 @@ class Tree extends IzzyElement {
         const box = this.#boxOf(item);
         if (box && !box.disabled && !(box.type === "radio" && box.checked)) box.click();
         // One that can't be chosen opens or closes its branch.
-        else if (box?.disabled && details) open(details, !details.open);
+        else if (box?.disabled && branch) open(branch, !this.#isOpen(branch));
         break;
       }
       default:
@@ -410,7 +455,7 @@ class Tree extends IzzyElement {
   async #load(item: HTMLElement, signal: AbortSignal): Promise<void> {
     const tree = this.dataset.ibTreeKey;
     const key = item.dataset.ibKey;
-    const status = item.querySelector<HTMLElement>(":scope > details > .ib-tree-status");
+    const status = item.querySelector<HTMLElement>(":scope > .ib-tree-branch > .ib-tree-panel > .ib-tree-status");
     if (!tree || !key || !status || item.dataset.ibLoading !== undefined) return;
     item.dataset.ibLoading = "";
     status.removeAttribute("data-ib-failed");
@@ -463,12 +508,12 @@ class Tree extends IzzyElement {
     let matched = 0;
     if (!query) {
       for (const li of items) li.hidden = false;
-      for (const [details, open] of this.#before) details.open = open;
+      for (const [branch, open] of this.#before) this.#setBranch(branch, open);
       this.#before.clear();
     } else {
       for (const li of items) {
-        const details = this.#detailsOf(li);
-        if (details && !this.#before.has(details)) this.#before.set(details, details.open);
+        const branch = this.#branchOf(li);
+        if (branch && !this.#before.has(branch)) this.#before.set(branch, this.#isOpen(branch));
       }
       // Deepest first, so each parent knows whether any child stays.
       for (const li of items.reverse()) {
@@ -476,8 +521,8 @@ class Tree extends IzzyElement {
         if (own) matched++;
         const kept = this.#childrenOf(li).some((c) => !c.hidden);
         li.hidden = !own && !kept;
-        const details = this.#detailsOf(li);
-        if (details) details.open = kept;
+        const branch = this.#branchOf(li);
+        if (branch) this.#setBranch(branch, kept);
       }
     }
     if (CSS.highlights) {

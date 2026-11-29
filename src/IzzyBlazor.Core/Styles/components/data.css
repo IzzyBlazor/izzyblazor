@@ -2781,7 +2781,7 @@
   }
 }
 
-/* TreeView: nested lists, each item with children a <details>. In a tree of links the arrow sits at
+/* TreeView: nested lists, each item with children a button over a panel (hidden="until-found"). In a tree of links the arrow sits at
    the end (as in NavGroup), and a link with children gets its own button there; otherwise the
    arrow comes first and items without children leave its room, so every level's text lines up. */
 @layer izzy.components {
@@ -2829,17 +2829,41 @@
     padding-inline-start: calc(var(--ib-space-2) * 2 + var(--ib-tree-arrow));
   }
 
-  .ib-tree-branch > summary {
-    list-style: none;
+  /* No specificity, so .ib-tree-item and .ib-tree-toggle style the buttons. */
+  :where(.ib-tree-branch > button) {
+    appearance: none;
+    margin: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
     cursor: pointer;
   }
 
-  .ib-tree-branch > summary::-webkit-details-marker {
-    display: none;
+  :where(.ib-tree-branch > button.ib-tree-item) {
+    inline-size: 100%;
+  }
+
+  /* With no script nothing can open a branch, so every one shows, with no arrow. */
+  @media (scripting: none) {
+    .ib-tree-panel[hidden] {
+      display: block;
+      content-visibility: visible;
+    }
+
+    .ib-tree-branch .ib-tree-chevron {
+      visibility: hidden;
+    }
+
+    /* A link's or box's own button, with nothing to do. */
+    .ib-tree-toggle {
+      display: none;
+    }
   }
 
   a.ib-tree-item:hover,
-  summary.ib-tree-item:hover,
+  button.ib-tree-item:hover,
   .ib-tree-toggle:hover {
     background-color: var(--ib-state-hover, color-mix(in oklab, var(--ib-color-on-surface) 6%, transparent));
   }
@@ -2866,11 +2890,11 @@
     transition: rotate var(--ib-duration-fast) var(--ib-ease);
   }
 
-  .ib-tree-branch[open] > summary .ib-tree-chevron {
+  .ib-tree-branch > [aria-expanded="true"] .ib-tree-chevron {
     rotate: 90deg;
   }
 
-  .ib-tree-links summary.ib-tree-item .ib-tree-chevron {
+  .ib-tree-links button.ib-tree-item .ib-tree-chevron {
     order: 1;
   }
 
@@ -2897,7 +2921,12 @@
     cursor: pointer;
   }
 
-  .ib-tree-selects .ib-tree-toggle {
+  /* A template's tree (no links): the item's own button at its start, as a box's is. */
+  .ib-tree-templated .ib-tree-has-toggle {
+    padding-inline: calc(var(--ib-space-2) * 2 + var(--ib-tree-arrow)) var(--ib-space-2);
+  }
+
+  :is(.ib-tree-selects, .ib-tree-templated) .ib-tree-toggle {
     inset-inline: 0 auto;
     width: calc(var(--ib-space-2) * 2 + var(--ib-tree-arrow));
   }

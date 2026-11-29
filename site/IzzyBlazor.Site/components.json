@@ -1717,7 +1717,7 @@
           } },
         { "id": "tree-select-team", "title": "Only the ends of branches", "lead": "To make parents labels for their branches, return `false` from `ItemSelectable` for them. A click on one opens or closes its branch. Here departments group the teams, and a ticket goes to a team.",
           "notes": {
-            "noscript": "Departments can't be chosen; their radio buttons are disabled, and only the arrow beside each opens its teams."
+            "noscript": "Departments can't be chosen; their radio buttons are disabled, and every department shows its teams."
           } },
         { "id": "tree-select-folders", "title": "Folders that load", "lead": "For a tree too large to send at once, set `ItemHasChildren` and `ChildrenProvider`: the first time a branch opens, the provider gets the item's key and returns its children. A chosen folder in a branch still to load has no item to name it, so `ValueText` does, here with its path.",
           "notes": {
@@ -3410,7 +3410,8 @@
     {
       "id": "tree-view", "icon": "ListTree", "name": "TreeView", "category": "Data", "summary": "Shows items nested in items, such as folders, as branches that open and close.", "keywords": ["tree", "treeview", "hierarchy", "folders", "nested list", "file browser"],
       "features": [
-        { "feature": "Links, the current item, and branches that open" },
+        { "feature": "Links and the current item" },
+        { "feature": "Branches that open and close", "noscript": "none" },
         { "feature": "Branches opened by hand stay open across pages", "noscript": "none" },
         { "feature": "Selection that posts with a form or binds in C#" },
         { "feature": "Checking a parent checks its branch; mixed parents", "noscript": "none" },
@@ -3526,7 +3527,7 @@
     {
       "id": "accordion", "icon": "ChevronsDownUp", "name": "Accordion", "category": "Disclosure", "summary": "Shows sections that open and close, even with JavaScript off.", "keywords": ["expander"], "parts": ["AccordionItem", "AccordionHeader"],
       "features": [
-        { "feature": "Items open and close, one at a time with Exclusive" },
+        { "feature": "Items open and close, one at a time with Exclusive", "noscript": "none" },
         { "feature": "An item's Open bound to C#", "noscript": "none", "static": "none", "interactive": "full" }
       ],
       "examples": [
@@ -3548,7 +3549,7 @@
     {
       "id": "collapsible", "icon": "ChevronDown", "name": "Collapsible", "category": "Disclosure", "summary": "Hides a section behind a label that opens it.", "keywords": ["details", "disclosure"],
       "features": [
-        { "feature": "Opens and closes" },
+        { "feature": "Opens and closes", "noscript": "none" },
         { "feature": "Open bound to C#", "member": "Open" }
       ],
       "examples": [

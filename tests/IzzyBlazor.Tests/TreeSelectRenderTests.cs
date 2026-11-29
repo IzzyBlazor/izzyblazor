@@ -47,7 +47,7 @@ public class TreeSelectRenderTests : BunitContext
         var radios = cut.FindAll("input[type=radio]");
         Assert.Single(radios.Select(r => r.GetAttribute("name")).Distinct());
         Assert.Equal("12", cut.Find("input[type=radio][checked]").GetAttribute("value"));
-        Assert.Equal("1", cut.Find("details[open]").ParentElement!.GetAttribute("data-ib-key"));
+        Assert.Equal("1", cut.Find(".ib-tree-panel:not([hidden])").ParentElement!.ParentElement!.GetAttribute("data-ib-key"));
     }
 
     [Fact]

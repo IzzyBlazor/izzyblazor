@@ -22,28 +22,40 @@ public class TreeViewRenderTests : BunitContext
             .Add(t => t.Items, Folders).Add(t => t.ItemChildren, f => f.Folders).Add(t => t.ItemText, f => f.Id)
             .Add(t => t.ItemKey, f => f.Id).Add(t => t.ItemHref, f => $"files?folder={f.Id}").Add(t => t.ItemCurrent, f => f.Id == "invoices"));
 
-        var open = cut.FindAll("details[open]").Select(d => d.ParentElement!.GetAttribute("data-ib-key"));
+        var open = cut.FindAll(".ib-tree-panel:not([hidden])").Select(d => d.ParentElement!.ParentElement!.GetAttribute("data-ib-key"));
         Assert.Equal(["docs", "finance"], open);
 
         var current = cut.Find("a[aria-current]");
         Assert.Equal("page", current.GetAttribute("aria-current"));
         Assert.Equal("files?folder=invoices", current.GetAttribute("href"));
 
-        // A linked parent: its link, then a summary of its own named by the item.
+        // A linked parent: its link, then a button of its own named by the item.
         var docs = cut.Find("li[data-ib-key='docs']");
         Assert.Equal("A", docs.Children[0].TagName);
-        Assert.Equal("docs", docs.QuerySelector(":scope > details > summary.ib-tree-toggle")!.TextContent.Trim());
+        Assert.Equal("docs", docs.QuerySelector(":scope > .ib-tree-branch > button.ib-tree-toggle")!.TextContent.Trim());
     }
 
     [Fact]
-    public void A_plain_tree_opens_with_its_summaries_and_disabled_items_lose_their_links()
+    public void A_template_is_never_inside_the_button_that_opens_its_branch()
+    {
+        // A template may hold buttons or links, which can't go inside a button.
+        var cut = Render<TreeView<Folder>>(p => p
+            .Add(t => t.Items, Folders).Add(t => t.ItemChildren, f => f.Folders).Add(t => t.ItemKey, f => f.Id).Add(t => t.ItemText, f => f.Id)
+            .Add(t => t.ChildContent, f => b => { b.OpenElement(0, "button"); b.AddContent(1, f.Id); b.CloseElement(); }));
+
+        Assert.Empty(cut.FindAll("button button"));
+        Assert.Equal("docs", cut.Find("li[data-ib-key='docs'] > .ib-tree-branch > button.ib-tree-toggle").TextContent.Trim());
+    }
+
+    [Fact]
+    public void A_plain_tree_opens_with_its_buttons_and_disabled_items_lose_their_links()
     {
         var cut = Render<TreeView<Folder>>(p => p
             .Add(t => t.Items, Folders).Add(t => t.ItemChildren, f => f.Folders).Add(t => t.ItemText, f => f.Id)
             .Add(t => t.ItemKey, f => f.Id).Add(t => t.ItemExpanded, f => f.Id == "photos"));
 
-        Assert.Equal("photos", cut.Find("details[open]").ParentElement!.GetAttribute("data-ib-key"));
-        Assert.Equal("docs", cut.Find("li[data-ib-key='docs'] > details > summary.ib-tree-item").TextContent.Trim());
+        Assert.Equal("photos", cut.Find(".ib-tree-panel:not([hidden])").ParentElement!.ParentElement!.GetAttribute("data-ib-key"));
+        Assert.Equal("docs", cut.Find("li[data-ib-key='docs'] > .ib-tree-branch > button.ib-tree-item").TextContent.Trim());
         Assert.Equal("SPAN", cut.Find("li[data-ib-key='contracts'] > .ib-tree-item").TagName);
 
         var linked = Render<TreeView<Folder>>(p => p
@@ -64,7 +76,7 @@ public class TreeViewRenderTests : BunitContext
         // What was posted: with no script, a parent's box alone. The script checks its branch.
         Assert.Equal(["finance"], boxes.Where(b => b.HasAttribute("checked")).Select(b => b.GetAttribute("value")));
         Assert.Equal("mixed", cut.Find("li[data-ib-key='docs']").GetAttribute("data-ib-state"));
-        Assert.Equal(["docs"], cut.FindAll("details[open]").Select(d => d.ParentElement!.GetAttribute("data-ib-key")));
+        Assert.Equal(["docs"], cut.FindAll(".ib-tree-panel:not([hidden])").Select(d => d.ParentElement!.ParentElement!.GetAttribute("data-ib-key")));
         Assert.Equal("multiple", cut.Find("ib-tree").GetAttribute("data-ib-select"));
     }
 

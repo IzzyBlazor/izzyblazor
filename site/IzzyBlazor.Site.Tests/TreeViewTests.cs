@@ -40,9 +40,9 @@ public sealed class TreeViewTests(SiteFixture site) : IClassFixture<SiteFixture>
         await page.WaitForFunctionAsync("() => customElements.get('ib-tree')");
         var example = page.Locator("[data-ex='tree-view-load-children']");
 
-        await example.Locator("li[data-ib-key='projects'] > details > summary").ClickAsync();
+        await example.Locator("li[data-ib-key='projects'] > .ib-tree-branch > button").ClickAsync();
         await Assertions.Expect(example.Locator("li[data-ib-key='projects/readme.md']")).ToBeVisibleAsync();
-        await example.Locator("li[data-ib-key='projects/2025'] > details > summary").ClickAsync();
+        await example.Locator("li[data-ib-key='projects/2025'] > .ib-tree-branch > button").ClickAsync();
         await Assertions.Expect(example.Locator("li[data-ib-key='projects/2025/plan.txt']")).ToBeVisibleAsync();
     }
 }
