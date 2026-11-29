@@ -2,6 +2,26 @@ import { IzzyElement, defineElement } from "../izzy-element";
 import { track } from "../position";
 import { fetchPart } from "../fetch-part";
 
+const SAFARI = navigator.vendor?.startsWith("Apple") ?? false;
+
+/** An option's text as a screen reader names it: what's hidden from it left out, an image by its label. */
+function spoken(el: Element): string {
+  const parts: string[] = [];
+  const walk = (node: Node) => {
+    if (node.nodeType === Node.TEXT_NODE) parts.push(node.textContent ?? "");
+    if (!(node instanceof Element) || node.getAttribute("aria-hidden") === "true") return;
+    if (node !== el && node.getAttribute("role") === "img") {
+      parts.push(" ", node.getAttribute("aria-label") ?? "", " ");
+      return;
+    }
+    node.childNodes.forEach(walk);
+    // Blocks and flex items read as separate words.
+    parts.push(" ");
+  };
+  el.childNodes.forEach(walk);
+  return parts.join("").replace(/\s+/g, " ").trim();
+}
+
 /**
  * <ib-mentions> suggests names in a text area as a trigger (data-prefixes, "@" by default) is
  * typed at the start of the text or after a space. The list opens at the caret: a hidden mark
@@ -312,7 +332,12 @@ class Mentions extends IzzyElement {
       case "ArrowUp": {
         event.preventDefault();
         const step = event.key === "ArrowDown" ? 1 : -1;
-        this.activate(options[(index + step + options.length) % options.length] ?? null);
+        const to = options[(index + step + options.length) % options.length] ?? null;
+        this.activate(to);
+        // VoiceOver on Safari doesn't follow aria-activedescendant on a text area (only a combobox
+        // has it read), so the status says the highlighted suggestion, as React Aria's combobox
+        // does on Apple devices. Other browsers read it from the active descendant.
+        if (SAFARI && to) this.say(spoken(to));
         break;
       }
       case "Enter":

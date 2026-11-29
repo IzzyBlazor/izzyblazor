@@ -230,15 +230,17 @@ class Toolbar extends IzzyElement {
     this.#titles(false);
   }
 
-  /** A collapsed button's text is its tooltip; one with a title of its own keeps it. */
+  /** A collapsed button's text is its tooltip; one with a title of its own keeps it. A toggle's
+   *  goes on its checkbox, which covers it: Safari reads a titled label as a group of its own. */
   #titles(collapsed: boolean): void {
     for (const button of this.querySelectorAll<HTMLElement>(".ib-toolbar-collapse")) {
-      if (collapsed && !button.hasAttribute("title")) {
-        button.title = button.querySelector(".ib-btn-label")?.textContent?.trim() ?? "";
-        button.dataset.ibTitle = "";
-      } else if (!collapsed && button.hasAttribute("data-ib-title")) {
-        button.removeAttribute("title");
-        delete button.dataset.ibTitle;
+      const target = (button.localName === "label" && button.querySelector<HTMLElement>(":scope > input")) || button;
+      if (collapsed && !target.hasAttribute("title")) {
+        target.title = button.querySelector(".ib-btn-label")?.textContent?.trim() ?? "";
+        target.dataset.ibTitle = "";
+      } else if (!collapsed && target.hasAttribute("data-ib-title")) {
+        target.removeAttribute("title");
+        delete target.dataset.ibTitle;
       }
     }
   }

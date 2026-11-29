@@ -20,10 +20,13 @@
     See also: ToggleGroup, Checkbox, Switch, SegmentedControl.
 *@
 
-<label class="@_class" style="@_style" title="@(IconOnly ? Name : null)">
+@* The tooltip is on the checkbox, laid over the button: a title on the label makes Safari read
+   the label as a group named by it ("Mute checkbox, Mute group"). *@
+<label class="@_class" style="@_style">
     <input @attributes="ControlAttributes"
            id="@FieldId"
-           class="ib-visually-hidden"
+           class="ib-btn-toggle-input"
+           title="@(IconOnly ? Name : null)"
            type="checkbox"
            name="@NameAttributeValue"
            value="true"

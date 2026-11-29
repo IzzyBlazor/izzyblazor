@@ -1,6 +1,6 @@
 @* A longer list: a search box over each list, and Move all moves only the matches. *@
 <PickList Label="Team" @bind-Value="_team" Items="People" ItemText="p => p.Name" Searchable MaxWidth="36.Rem" Grow Context="person">
-    <ItemTemplate><Avatar Name="@person.Name" Size="AvatarSize.Xs" /> @person.Name</ItemTemplate>
+    <ItemTemplate><Avatar Name="@person.Name" Size="AvatarSize.Xs" Decorative /> @person.Name</ItemTemplate>
 </PickList>
 
 @code {

@@ -41,13 +41,13 @@ public class ToolbarTests : BunitContext
     {
         var cut = RenderToolbar("toggles", interactive: true);
 
-        cut.Find(".ib-toolbar-unit label:not([title]) input[type=checkbox]").Change(true);
+        cut.Find(".ib-toolbar-unit input[type=checkbox]:not([title])").Change(true);
         Assert.True(cut.Instance.Preview);
-        Assert.True(cut.Find(".ib-toolbar-unit label:not([title]) input[type=checkbox]").HasAttribute("checked"));
+        Assert.True(cut.Find(".ib-toolbar-unit input[type=checkbox]:not([title])").HasAttribute("checked"));
 
         MenuPanel(cut).QuerySelectorAll(".ib-menu-item").Single(i => i.TextContent.Trim() == "Bold").Click();
         Assert.False(cut.Instance.Bold);
-        Assert.False(cut.Find(".ib-toolbar-unit label[title='Bold'] input[type=checkbox]").HasAttribute("checked"));
+        Assert.False(cut.Find(".ib-toolbar-unit input[type=checkbox][title='Bold']").HasAttribute("checked"));
     }
 
     [Fact]

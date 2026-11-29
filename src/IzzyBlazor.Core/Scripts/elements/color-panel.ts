@@ -134,6 +134,15 @@ class ColorPanel extends IzzyElement {
     }
   }
 
+  /** The color's name: the chosen swatch's, else a plain one ("dark blue"), or "No color". */
+  get colorName(): string {
+    const swatch = this.querySelector<HTMLInputElement>(".ib-cp-swatch-input:checked");
+    if (swatch?.getAttribute("aria-label")) return swatch.getAttribute("aria-label")!;
+    const value = this.querySelector<HTMLInputElement>(":scope > .ib-cp-value")?.value ?? "";
+    const color = parse(value);
+    return color ? this.nameOf(color) : this.names[15] ?? "";
+  }
+
   /** Chooses a color from outside, such as ColorPicker's hex box, as if picked here. */
   select(value: string): void {
     const color = parse(value);

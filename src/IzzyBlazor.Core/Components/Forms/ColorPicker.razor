@@ -71,7 +71,7 @@
                 <Popover Placement="Placement.BottomStart">
                     <Trigger Context="trigger">
                         <button @attributes="trigger" type="button" class="ib-color-trigger" data-ib-script
-                                style="@TriggerStyle" aria-label="@ResolvedLabel" aria-describedby="@DescribedBy"
+                                style="@TriggerStyle" aria-label="@($"{ResolvedLabel}, {ValueName}")" data-ib-label="@ResolvedLabel" aria-describedby="@DescribedBy"
                                 aria-invalid="@(Invalid ? "true" : null)" disabled="@(IsDisabled || IsReadOnly)"></button>
                     </Trigger>
                     <ChildContent>
@@ -204,6 +204,27 @@
     // The swatch's color and opacity, over a checkerboard.
     private string TriggerStyle => $"--ib-color-current: {(_rgba is { } c ? ColorPanelMath.ToHex(c with { A = 1 }) : "transparent")}; " +
         $"--ib-color-alpha: {(_rgba?.A ?? 1).ToString(System.Globalization.CultureInfo.InvariantCulture)}";
+
+    // The trigger's name says the color, as the swatch shows it: a swatch's own name, else a plain one.
+    private string ValueName
+    {
+        get
+        {
+            if (_rgba is not { } color) return TextDefaults.ColorNone;
+            if (SwatchText is not null && Swatches is not null)
+            {
+                foreach (var swatch in Swatches)
+                {
+                    if (ColorPanelMath.Parse(swatch) is { } c && ColorPanelMath.ToHex(c) == _hex
+                        && SwatchText(swatch) is { } name && !string.IsNullOrWhiteSpace(name))
+                    {
+                        return name;
+                    }
+                }
+            }
+            return ColorPanelMath.Name(color, TextDefaults);
+        }
+    }
 
     private void OnPanelChanged(string? value) => CurrentValueAsString = value;
 

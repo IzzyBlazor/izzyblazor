@@ -21,7 +21,7 @@ function normalize(value: string): string | null {
   return "#" + (digits.length === 3 ? [...digits].map((d) => d + d).join("") : digits);
 }
 
-type Panel = HTMLElement & { select?(value: string): void };
+type Panel = HTMLElement & { select?(value: string): void; colorName?: string };
 
 class ColorPicker extends IzzyElement {
   protected setup(signal: AbortSignal): void {
@@ -44,6 +44,8 @@ class ColorPicker extends IzzyElement {
       const match = /^#([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(value.value);
       trigger?.style.setProperty("--ib-color-current", match ? `#${match[1]}` : "transparent");
       trigger?.style.setProperty("--ib-color-alpha", match?.[2] ? String(parseInt(match[2], 16) / 255) : "1");
+      // The swatch shows the color; its name says it: "Brand color, dark blue".
+      if (trigger?.dataset.ibLabel && panel.colorName !== undefined) trigger.setAttribute("aria-label", `${trigger.dataset.ibLabel}, ${panel.colorName}`);
       if (hex && document.activeElement !== hex) hex.value = value.value;
     };
     for (const type of ["input", "change"]) {

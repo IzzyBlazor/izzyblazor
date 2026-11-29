@@ -88,25 +88,27 @@
         <div class="ib-cp-swatches" role="radiogroup" aria-label="@Text.ColorSwatches" style="@(Swatches is null ? "--ib-cp-columns: 7" : null)">
             @if (Clearable)
             {
-                <label class="ib-cp-swatch ib-cp-swatch-none" title="@Text.ColorNone">
-                    <input type="radio" class="ib-cp-swatch-input" name="@PostName" value="" checked="@(_rgba is null)"
+                <label class="ib-cp-swatch ib-cp-swatch-none">
+                    <input type="radio" class="ib-cp-swatch-input" name="@PostName" value="" checked="@(_rgba is null)" title="@Text.ColorNone"
                            id="@(_firstControl == "swatch" ? ControlId : null)" aria-label="@Text.ColorNone" disabled="@(Disabled || ReadOnly)" />
                 </label>
             }
             @if (_rgba is not null && !IsSwatch(_hex) && !ReadOnly)
             {
                 @* With no script, the value when it isn't a swatch: chosen, so it posts unchanged. *@
-                <label class="ib-cp-swatch" data-ib-noscript style="--ib-cp-swatch: @_hex" title="@NameOf(_hex)">
-                    <input type="radio" class="ib-cp-swatch-input" name="@PostName" value="@_hex" checked aria-label="@NameOf(_hex)" disabled="@Disabled" />
+                <label class="ib-cp-swatch" data-ib-noscript style="--ib-cp-swatch: @_hex">
+                    <input type="radio" class="ib-cp-swatch-input" name="@PostName" value="@_hex" checked aria-label="@NameOf(_hex)" title="@NameOf(_hex)" disabled="@Disabled" />
                 </label>
             }
             @for (var i = 0; i < _swatches.Length; i++)
             {
                 var (swatch, given) = _swatches[i];
                 var name = SwatchText?.Invoke(given) ?? NameOf(swatch);
-                <label class="ib-cp-swatch" style="--ib-cp-swatch: @swatch" title="@name">
+                @* The tooltip is on the radio, which covers the swatch: a title on the label makes Safari
+                   read the label as a group named by it, in place of the group's own name. *@
+                <label class="ib-cp-swatch" style="--ib-cp-swatch: @swatch">
                     <input type="radio" class="ib-cp-swatch-input" name="@PostName" value="@swatch" checked="@(swatch == _hex)"
-                           id="@(_firstControl == "swatch" && i == 0 && !Clearable ? ControlId : null)" aria-label="@name" disabled="@(Disabled || ReadOnly)" />
+                           id="@(_firstControl == "swatch" && i == 0 && !Clearable ? ControlId : null)" aria-label="@name" title="@name" disabled="@(Disabled || ReadOnly)" />
                 </label>
             }
         </div>

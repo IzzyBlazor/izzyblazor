@@ -20,7 +20,8 @@ public class ButtonRenderTests : BunitContext
 
         var label = cut.Find("label.ib-btn.ib-btn-toggle");
         var box = label.QuerySelector("input[type=checkbox]")!;
-        Assert.Equal("Bold", label.GetAttribute("title"));
+        Assert.Null(label.GetAttribute("title"));
+        Assert.Equal("Bold", box.GetAttribute("title"));
         Assert.Equal("Bold", label.QuerySelector(".ib-visually-hidden:not(input)")!.TextContent);
 
         box.Change(true);

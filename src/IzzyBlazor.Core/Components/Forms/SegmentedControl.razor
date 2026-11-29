@@ -33,10 +33,13 @@
             var focus = FocusesGroup && index == FocusIndex;
             var text = TextFor(item);
             var icon = ItemIcon?.Invoke(item);
-            <label class="ib-segment" for="@id" title="@(IconOnly ? text : null)">
+            @* The tooltip is on the radio, which covers the segment: a title on the label makes Safari
+               read the label as a group named by it, in place of the legend. *@
+            <label class="ib-segment" for="@id">
                 <input @attributes="RadioMessageAttributes"
                        id="@id"
                        class="ib-segment-input"
+                       title="@(IconOnly ? text : null)"
                        type="radio"
                        name="@GroupName"
                        value="@value"
