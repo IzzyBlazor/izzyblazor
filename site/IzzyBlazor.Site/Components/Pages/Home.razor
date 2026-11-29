@@ -250,14 +250,14 @@
 
     private string Description => $"Open-source Blazor components, {Registry.ComponentCountLabel} of them, that are interactive in every render mode, even static SSR, with no circuit and no WebAssembly download required.";
 
-    // L4's cards: a picture, the count beside its name (Izzy CRM is its own count), a line and a link.
+    // L4's cards: a picture, the count beside its name (the CRM kit has a word for its count), a line and a link.
     private sealed record FreeItem(string Picture, string Alt, string Count, string Name, string Line, string Link, string Href);
 
     private static readonly FreeItem[] Free =
     [
         new("templates/rail", "Six starters", "6", "app starters", "Six layouts, from a sidebar app to a docs site, each ready to run as soon as it’s generated.", "Browse templates", "templates"),
         new("blocks/pricing", "The pricing block", "15", "blocks", "Finished page sections, such as a hero, pricing and an FAQ, that you add to any page with izzy add.", "Browse blocks", "blocks"),
-        new("templates/crm", "Izzy CRM’s dashboard", "Izzy CRM", "", "A complete app with a deal pipeline, contacts, reports and sign-in that you can build on.", "See Izzy CRM", "templates/crm"),
+        new("templates/crm", "The CRM kit’s dashboard", "CRM", "kit", "A complete app with a deal pipeline, contacts, reports and sign-in that you can build on.", "See the CRM kit", "templates/crm"),
     ];
 
     private static readonly StoryPoints.Point[] Stakes =

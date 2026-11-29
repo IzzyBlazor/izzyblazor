@@ -74,8 +74,8 @@
         </TextBlock>
         <TextBlock>
             An app made from an izzy kit with sample data needs no window: <Code>--sign-in sample</Code> signs in as
-            its sample user, with the email and password from <Code>appsettings.Development.json</Code>. In
-            <Anchor Href="templates/crm">Izzy CRM</Anchor>, that's Jamie Davis, an admin:
+            its sample user, with the email and password from <Code>appsettings.Development.json</Code>. In an
+            app from <Anchor Href="templates/crm">the CRM kit</Anchor>, that's Jamie Davis, an admin:
         </TextBlock>
         <Code Block Language="bash">izzy audit /deals --run --sign-in sample</Code>
         <TextBlock>
@@ -143,7 +143,7 @@
         new("--urls <file>", "Audits the addresses a file lists, one a line. Pro: without it, izzy audits the first and says so."),
         new("--max-pages 500", "The most pages --site audits."),
         new("--sign-in", "Opens a browser window to sign in to the app, then audits signed in. Later audits reuse the sign-in."),
-        new("--sign-in sample", "Signs in as the sample user of an izzy kit's sample data, such as Izzy CRM's Jamie Davis."),
+        new("--sign-in sample", "Signs in as the sample user of an izzy kit's sample data, such as the CRM kit's Jamie Davis."),
         new("--sign-out", "Deletes the sign-in izzy kept. Alone, it audits nothing."),
         new("--cookie name=value", "Sends a cookie with every request. Repeat it for more cookies."),
         new("--sizes 1440,375", "The widths to check, in pixels."),

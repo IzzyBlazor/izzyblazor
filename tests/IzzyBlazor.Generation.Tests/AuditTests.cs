@@ -203,7 +203,7 @@ public sealed class AuditTests : IDisposable
     [BrowserFact]
     public void A_page_behind_a_sign_in_says_so_and_is_audited_once_signed_in_as_the_sample_user()
     {
-        // An app made from Izzy CRM, whose pages send a visitor without the cookie to Identity's sign-in page.
+        // An app made from the CRM kit, whose pages send a visitor without the cookie to Identity's sign-in page.
         File.WriteAllText(Path.Combine(_work, "App.csproj"), "<Project Sdk=\"Microsoft.NET.Sdk.Web\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>");
         Directory.CreateDirectory(Path.Combine(_work, ".izzy"));
         File.WriteAllText(Path.Combine(_work, ".izzy", "items.json"), """{ "items": [ { "id": "crm", "version": "0.1.0-alpha.30", "settings": {} } ] }""");

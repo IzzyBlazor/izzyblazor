@@ -23,7 +23,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         changes. These tools write files in the project; they never replace a file with other content unless
         overwrite is set, so ask the user first. For component APIs and examples use the izzyblazor docs server
         (https://izzyblazor.com/mcp). To change markup already on a page, inspect_component reads a tag and
-        set_options, wrap_element, unwrap_element and extract_component edit it; find_icons gives an icon's name. After you add or change a page, audit_page checks its accessibility and
+        set_options, wrap_element, unwrap_element and extract_component edit it; find_icons gives an icon's name; describe_app and set_app read and change the app's name, icons and description. After you add or change a page, audit_page checks its accessibility and
         recheck_finding says whether a finding you fixed is gone: they report and change no code, and a report
         with no findings is not a statement of conformance. The tools come with a free IzzyBlazor account: if
         one answers that the user must run izzy login, tell them.
@@ -194,6 +194,38 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("Only this set: lucide or brands. Leave out for both.")] string? set = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) =>
         Run(["describe", "icons", Plain(word, "word"), .. Option("set", set), .. Option("project", project)]);
+
+    [McpServerTool(Name = "describe_app", Title = "Read what the app is", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("The app's name, short name, description, language, site icons (with their sizes, read from the files), header icon, social image and title, and the project's author, company, copyright, license, repository and version, as JSON: settings is a JSON schema whose defaults are the app's values, and warnings say what's missing or half done, such as no 180px icon or pages still on PageTitle. set_app changes them.")]
+    public string DescribeApp(
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) =>
+        Run(["describe", "app", .. Option("project", project), "--json"], data: true);
+
+    [McpServerTool(Name = "set_app", Title = "Change the app's name, icons and description", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Sets what the app is, each where it belongs: the name in Program.cs (and the .Client project's), the layouts' AppBrand and the manifest; the description, language, icons and social tags in App.razor's head; the publishing properties in the project file. icons are image files the user has (SVG, PNG, ICO): izzy copies and links them, and never makes or resizes one. Give only what changes. With dryRun it writes nothing and answers with a diff.")]
+    public string SetApp(
+        [Description("The app's name, as page titles end with it, such as Izzy CRM.")] string? name = null,
+        [Description("False keeps the name out of page titles.")] bool? nameInTitle = null,
+        [Description("The name under an installed app's icon, 12 characters or fewer.")] string? shortName = null,
+        [Description("What the app is, in a sentence, for search results and link previews.")] string? description = null,
+        [Description("The pages' language, as a BCP 47 tag such as en or en-US.")] string? language = null,
+        [Description("Every site icon, as paths to image files: an SVG, a 180px PNG for the iPhone, 192 and 512px PNGs, an ICO.")] string[]? icons = null,
+        [Description("The icon on each layout's AppBrand, such as Lucide.Handshake (find_icons finds one).")] string? brandIcon = null,
+        [Description("A picture for link previews (1200×630 is usual), as a path to the file.")] string? socialImage = null,
+        [Description("The title link previews show.")] string? socialTitle = null,
+        [Description("The project's Authors, and the page's author meta tag.")] string? author = null,
+        [Description("The project's Company.")] string? company = null,
+        [Description("The project's Copyright.")] string? copyright = null,
+        [Description("The project's license, as an SPDX id such as MIT.")] string? license = null,
+        [Description("The repository's address, such as https://github.com/acme/crm.")] string? repository = null,
+        [Description("The project's Version, such as 1.2.0.")] string? version = null,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
+        Run(["set", "app", .. Option("name", name), .. nameInTitle is { } inTitle ? [$"--name-in-title={(inTitle ? "true" : "false")}"] : Array.Empty<string>(),
+            .. Option("short-name", shortName), .. Option("description", description), .. Option("language", language),
+            .. (icons ?? []).SelectMany(i => Option("icon", i)), .. Option("brand-icon", brandIcon), .. Option("social-image", socialImage),
+            .. Option("social-title", socialTitle), .. Option("author", author), .. Option("company", company), .. Option("copyright", copyright),
+            .. Option("license", license), .. Option("repository", repository), .. Option("version", version), .. Option("project", project), .. Flags(dryRun, false)]);
 
     // A page or an id, never an option of the command.
     static string Plain(string value, string name) =>

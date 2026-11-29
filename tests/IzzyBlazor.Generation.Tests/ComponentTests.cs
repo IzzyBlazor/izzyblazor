@@ -243,6 +243,57 @@ public sealed class ComponentTests : IDisposable
         Assert.Contains("Accent=\"Accent.Offer\"", File.ReadAllText(Path.Combine(_work, "Components", "Pages", "Home.razor")));
     }
 
+    // What the app is, set from the person's own images and words: the name in both Program.cs files and the
+    // header, App.razor's head, a manifest made for the icons, the project file; then read back by describe app.
+    [Fact]
+    public void An_apps_name_icons_and_description_are_set_and_described()
+    {
+        ChangesetWriter.Apply(Generator.Generate(ProjectBuild.Item("blazor"), ProjectBuild.StarterSettings("Interactivity=Auto"), ProjectInfo.ForNewProject("Acme")), _work);
+        var images = Directory.CreateTempSubdirectory("izzy-images-").FullName;
+        File.WriteAllBytes(Path.Combine(images, "touch.png"), Png(180));
+        File.WriteAllText(Path.Combine(images, "Logo Mark.svg"), "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><circle cx=\"16\" cy=\"16\" r=\"14\" /></svg>");
+
+        var set = Izzy(ItemTier.Free, "set", "app", "--name", "Izzy CRM", "--description", "Deals & contacts for small teams.", "--icon", Path.Combine(images, "touch.png"),
+            "--icon", Path.Combine(images, "Logo Mark.svg"), "--language", "en-US", "--author", "Appforia", "--version", "1.2.0");
+        Assert.True(set.Exit == 0, set.Error);
+        Assert.Contains("builder.Services.AddIzzyBlazor(o => o.AppName = \"Izzy CRM\");", File.ReadAllText(Path.Combine(_work, "Acme", "Program.cs")));
+        Assert.Contains("builder.Services.AddIzzyBlazorCore(o => o.AppName = \"Izzy CRM\");", File.ReadAllText(Path.Combine(_work, "Acme.Client", "Program.cs")));
+        Assert.Contains("<AppBrand Href=\"\" Icon=\"Lucide.Box\" Label=\"Izzy CRM\" />", File.ReadAllText(Path.Combine(_work, "Acme", "Components", "Layout", "MainLayout.razor")));
+        var app = File.ReadAllText(Path.Combine(_work, "Acme", "Components", "App.razor")).ReplaceLineEndings("\n");
+        Assert.Contains("<html lang=\"en-US\">", app);
+        Assert.Contains("    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <meta name=\"description\" content=\"Deals &amp; contacts for small teams.\" />\n    <meta name=\"author\" content=\"Appforia\" />\n", app);
+        // The icons in place of the starter's favicon, and the manifest after them.
+        Assert.Contains("    <link rel=\"icon\" type=\"image/svg+xml\" href=\"icon.svg\" />\n    <link rel=\"apple-touch-icon\" href=\"apple-touch-icon.png\" />\n    <link rel=\"manifest\" href=\"manifest.webmanifest\" />\n", app);
+        Assert.DoesNotContain("favicon.png", app);
+        Assert.Equal(Png(180), File.ReadAllBytes(Path.Combine(_work, "Acme", "wwwroot", "apple-touch-icon.png")));
+        var manifest = JsonNode.Parse(File.ReadAllText(Path.Combine(_work, "Acme", "wwwroot", "manifest.webmanifest")))!;
+        Assert.Equal(("Izzy CRM", "Deals & contacts for small teams."), ((string)manifest["name"]!, (string)manifest["description"]!));
+        Assert.Equal(["icon.svg"], manifest["icons"]!.AsArray().Select(i => (string)i!["src"]!));
+        var csproj = File.ReadAllText(Path.Combine(_work, "Acme", "Acme.csproj"));
+        Assert.Contains("<Authors>Appforia</Authors>", csproj);
+        Assert.Contains("<Version>1.2.0</Version>", csproj);
+        Assert.Contains("No 192 and 512px PNG in the manifest", set.Error);
+
+        var described = JsonNode.Parse(Izzy(ItemTier.Free, "describe", "app", "--json").Out)!;
+        var settings = described["settings"]!["properties"]!;
+        Assert.Equal("Izzy CRM", (string)settings["Name"]!["default"]!);
+        Assert.Equal("en-US", (string)settings["Language"]!["default"]!);
+        Assert.Equal("1.2.0", (string)settings["Version"]!["default"]!);
+        Assert.Equal("icon", (string)settings["BrandIcon"]!["x-kind"]!);
+        Assert.Equal(["Acme/wwwroot/icon.svg", "Acme/wwwroot/apple-touch-icon.png"], settings["Icons"]!["default"]!.AsArray().Select(i => (string)i!));
+        Assert.Equal("180x180", (string)described["icons"]![1]!["sizes"]!);
+        Assert.Contains(described["warnings"]!.AsArray(), w => ((string)w!).StartsWith("No 192 and 512px PNG", StringComparison.Ordinal));
+        // The same settings again change nothing.
+        Assert.Contains("Nothing to change", Izzy(ItemTier.Free, "set", "app", "--name", "Izzy CRM", "--icon", "Acme/wwwroot/icon.svg", "--icon", "Acme/wwwroot/apple-touch-icon.png", "--version", "1.2.0").Out);
+
+        // A PNG of that size: its IHDR is what izzy reads.
+        static byte[] Png(int size)
+        {
+            var header = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, (byte)'I', (byte)'H', (byte)'D', (byte)'R' };
+            return [.. header, .. BitConverter.GetBytes(System.Buffers.Binary.BinaryPrimitives.ReverseEndianness(size)), .. BitConverter.GetBytes(System.Buffers.Binary.BinaryPrimitives.ReverseEndianness(size)), 8, 6, 0, 0, 0, 0, 0, 0, 0];
+        }
+    }
+
     [Fact]
     public void A_tag_is_inspected_with_an_account_and_its_options_set_with_Pro()
     {
