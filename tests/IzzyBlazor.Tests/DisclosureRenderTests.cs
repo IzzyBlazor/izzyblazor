@@ -9,12 +9,15 @@ public class DisclosureRenderTests : BunitContext
     [Fact]
     public void Static_pages_render_open_with_nothing_for_the_script()
     {
-        var details = Render<AccordionItem>(p => p.Add(i => i.Title, "Notes").Add(i => i.Open, true)).Find("details");
+        var cut = Render<AccordionItem>(p => p.Add(i => i.Id, "notes").Add(i => i.Title, "Notes").Add(i => i.Open, true));
+        var root = cut.Find("#notes");
 
-        Assert.True(details.HasAttribute("open"));
-        Assert.False(details.HasAttribute("data-open"));
-        Assert.False(details.HasAttribute("data-ib-seq"));
-        Assert.False(details.HasAttribute("data-ib-interactive"));
+        Assert.Equal("true", cut.Find("button").GetAttribute("aria-expanded"));
+        Assert.Equal("notes-panel", cut.Find("button").GetAttribute("aria-controls"));
+        Assert.False(cut.Find("#notes-panel").HasAttribute("hidden"));
+        Assert.False(root.HasAttribute("data-open"));
+        Assert.False(root.HasAttribute("data-ib-seq"));
+        Assert.False(root.HasAttribute("data-ib-interactive"));
     }
 
     private static RenderFragment Items(params (string Id, string Title, bool Open, bool Disabled)[] items) => builder =>
@@ -39,10 +42,11 @@ public class DisclosureRenderTests : BunitContext
             .Add(i => i.Title, "Notes")
             .Add(i => i.OpenChanged, (bool open) => reported = open));
 
-        cut.Find("details").TriggerEvent("onibtoggle", new IzzyToggleEventArgs { Id = "notes", Open = true });
+        Assert.Equal("until-found", cut.Find("#notes-panel").GetAttribute("hidden"));
+        cut.Find("#notes").TriggerEvent("onibtoggle", new IzzyToggleEventArgs { Id = "notes", Open = true });
 
         Assert.True(reported);
-        Assert.True(cut.Find("details").HasAttribute("open"));
+        Assert.Equal("true", cut.Find("button").GetAttribute("aria-expanded"));
     }
 
     [Fact]
@@ -54,10 +58,10 @@ public class DisclosureRenderTests : BunitContext
             .Add(i => i.Title, "Outer")
             .Add(i => i.OpenChanged, (bool open) => reported = open));
 
-        cut.Find("details").TriggerEvent("onibtoggle", new IzzyToggleEventArgs { Id = "inner", Open = true });
+        cut.Find("#outer").TriggerEvent("onibtoggle", new IzzyToggleEventArgs { Id = "inner", Open = true });
 
         Assert.Null(reported);
-        Assert.False(cut.Find("details").HasAttribute("open"));
+        Assert.Equal("false", cut.Find("button").GetAttribute("aria-expanded"));
     }
 }
 
@@ -68,4 +72,16 @@ public class DisclosureRenderTests : BunitContext
 public class InteractiveDisclosureRenderTests : BunitContext
 {
     public InteractiveDisclosureRenderTests() => SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+
+    [Fact]
+    public void Opening_from_C_sharp_renders_data_open_and_leaves_the_script_its_attributes()
+    {
+        var cut = Render<Collapsible>(p => p.Add(c => c.Id, "more").Add(c => c.Label, "More"));
+
+        cut.Render(p => p.Add(c => c.Open, true));
+
+        Assert.True(cut.Find("#more").HasAttribute("data-open"));
+        Assert.Equal("false", cut.Find("button").GetAttribute("aria-expanded"));
+        Assert.Equal("until-found", cut.Find("#more-panel").GetAttribute("hidden"));
+    }
 }

@@ -1,47 +1,72 @@
-/* Accordion, AccordionItem, Collapsible: all native <details> */
+/* Accordion, AccordionItem, Collapsible, and NavGroup's trigger: a button with aria-expanded and
+   the panel it controls (hidden="until-found"), opened and closed by the script (toggle.ts). */
 @layer izzy.components {
-  .ib-disclosure > summary {
-    list-style: none;
+  /* No specificity, so the component's own trigger styles (.ib-nav-item, .ib-accordion-trigger) win. */
+  :where(.ib-disclosure-trigger) {
+    appearance: none;
+    margin: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
     cursor: pointer;
   }
 
-  .ib-disclosure > summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .ib-disclosure > summary:focus-visible {
+  :where(.ib-disclosure-trigger):focus-visible {
     outline: 2px solid var(--ib-color-focus, var(--ib-color-primary));
     outline-offset: 2px;
   }
 
-  /* Disabled items: no pointer, out of the tab order; the script also blocks the toggle. */
-  .ib-disclosure-disabled > summary {
+  /* Disabled items: no pointer and no hover. */
+  .ib-disclosure-trigger:disabled {
     pointer-events: none;
     color: var(--ib-color-disabled);
   }
 
-  /* Height animation with no script, where the browser supports it. */
-  @supports selector(::details-content) {
+  /* Height animation, where the browser can animate to auto (which also has hidden="until-found",
+     a content-visibility, not a display: none). */
+  @supports (interpolate-size: allow-keywords) {
     .ib-disclosure {
       interpolate-size: allow-keywords;
     }
 
-    .ib-disclosure::details-content {
-      block-size: 0;
+    .ib-disclosure-panel {
       overflow: clip;
       transition:
         block-size var(--ib-duration-normal) var(--ib-ease),
         content-visibility var(--ib-duration-normal) allow-discrete;
     }
 
-    .ib-disclosure[open]::details-content {
-      block-size: auto;
+    .ib-disclosure-panel[hidden] {
+      block-size: 0;
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .ib-disclosure::details-content {
+      .ib-disclosure-panel {
         transition: none;
       }
+    }
+  }
+
+  /* With no script nothing can open a panel, so every one shows, with no chevron. After the
+     animation, whose closed size it undoes. */
+  @media (scripting: none) {
+    .ib-disclosure-panel[hidden] {
+      display: block;
+      block-size: auto;
+      content-visibility: visible;
+    }
+
+    .ib-nav-group > [hidden] {
+      display: block;
+      content-visibility: visible;
+    }
+
+    .ib-accordion-chevron,
+    .ib-collapsible-chevron,
+    .ib-nav-chevron {
+      display: none;
     }
   }
 
@@ -88,12 +113,13 @@
   }
 
   /* With no box around it, the answer starts under its question: the question's own padding is the space between. */
-  .ib-accordion-flush > .ib-accordion-item > .ib-accordion-panel {
+  .ib-accordion-flush > .ib-accordion-item > .ib-disclosure-panel > .ib-accordion-panel {
     padding-top: 0;
   }
 
   .ib-accordion-trigger {
     display: flex;
+    inline-size: 100%;
     align-items: center;
     gap: var(--ib-space-3);
     padding: var(--ib-acc-py) var(--ib-acc-px);
@@ -122,7 +148,7 @@
     transition: rotate var(--ib-duration-normal) var(--ib-ease);
   }
 
-  .ib-accordion-item[open] > summary .ib-accordion-chevron {
+  .ib-accordion-trigger[aria-expanded="true"] .ib-accordion-chevron {
     rotate: 180deg;
   }
 
@@ -156,11 +182,11 @@
     border-top: 1px solid var(--ib-color-border);
   }
 
-  .ib-accordion-bordered > .ib-accordion-item:first-child > summary {
+  .ib-accordion-bordered > .ib-accordion-item:first-child > .ib-accordion-trigger {
     border-radius: var(--ib-radius-md) var(--ib-radius-md) 0 0;
   }
 
-  .ib-accordion-bordered > .ib-accordion-item:last-child:not([open]) > summary {
+  .ib-accordion-bordered > .ib-accordion-item:last-child > .ib-accordion-trigger[aria-expanded="false"] {
     border-radius: 0 0 var(--ib-radius-md) var(--ib-radius-md);
   }
 
@@ -192,7 +218,7 @@
     transition: rotate var(--ib-duration-normal) var(--ib-ease);
   }
 
-  .ib-collapsible[open] > summary .ib-collapsible-chevron {
+  .ib-collapsible-trigger[aria-expanded="true"] .ib-collapsible-chevron {
     rotate: 90deg;
   }
 
@@ -201,7 +227,7 @@
     scale: -1 1;
   }
 
-  .ib-collapsible[open] > summary .ib-collapsible-chevron:dir(rtl) {
+  .ib-collapsible-trigger[aria-expanded="true"] .ib-collapsible-chevron:dir(rtl) {
     rotate: -90deg;
   }
 

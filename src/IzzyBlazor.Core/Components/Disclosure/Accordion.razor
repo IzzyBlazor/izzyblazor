@@ -1,22 +1,22 @@
 @namespace IzzyBlazor
 @inherits LayoutItemBase
-@attribute [ModeSupport]
+@attribute [ModeSupport(NoScript = ModeLevel.Partial, NoScriptNotes = "Without script every item shows, open, and the titles do nothing.")]
 @attribute [ImportantParameters(nameof(Variant), nameof(Exclusive), nameof(Size))]
 
 @*
-    A stack of AccordionItems. Each item is a native <details>, so items open and close with
-    JavaScript off. `Exclusive` gives every item the same name attribute, so the browser keeps
-    only one open at a time, also without script.
+    A stack of AccordionItems, each a title button that shows and hides the content under it.
+    `Exclusive` keeps only one open at a time.
 
     Accessibility:
-    - Each item's `summary` takes Enter and Space and is announced as expanded or collapsed by the
-      browser, with JavaScript off too.
+    - Each title is a button with `aria-expanded` and `aria-controls`, like the ARIA Authoring
+      Practices accordion's trigger, so it's read as expanded or collapsed and as it changes. It
+      takes Enter and Space.
     - Tab moves from item to item; there are no arrow-key or Home/End shortcuts.
     - The title isn't a heading, so items don't appear in a screen reader's list of headings.
-      AccordionHeader is drawn inside the `summary`: keep it to inline content, with no links or
+      AccordionHeader is drawn inside the button: keep it to inline content, with no links or
       buttons.
-    - A `Disabled` item sets `aria-disabled` on its `summary` and leaves the tab order; the script
-      also stops it from toggling.
+    - A `Disabled` item's button is disabled, so it leaves the tab order.
+    - Find in page opens an item to show a match, in browsers with `hidden="until-found"`.
     See also: Collapsible, Tabs.
 *@
 
@@ -49,8 +49,8 @@
     [Parameter] public Responsive<int> ContentGap { get; set; }
 
     /// <summary>
-    /// The shared <c>name</c> for exclusive items. Generated when not set; set it to keep
-    /// several accordions in one group.
+    /// The group exclusive items share. Generated when not set; set the same name on several
+    /// accordions to keep one item open across all of them.
     /// </summary>
     [Parameter] public string? Name { get; set; }
 

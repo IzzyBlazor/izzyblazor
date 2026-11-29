@@ -142,8 +142,9 @@ class OnThisPage extends IzzyElement {
       "click",
       (e) => {
         if (!(e.target as Element | null)?.closest?.("a.ib-toc-link")) return;
-        const details = this.closest("details");
-        if (details?.open) details.open = false;
+        // A click on its trigger, so the disclosure script closes it and reports it to C#.
+        const trigger = this.closest(".ib-disclosure-panel")?.parentElement?.querySelector<HTMLElement>(':scope > .ib-disclosure-trigger[aria-expanded="true"]');
+        trigger?.click();
       },
       { signal }
     );

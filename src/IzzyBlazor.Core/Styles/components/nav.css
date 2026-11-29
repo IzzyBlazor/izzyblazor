@@ -103,19 +103,15 @@
   }
 
   /* Groups */
-  .ib-nav-group > summary {
-    list-style: none;
-  }
-
-  .ib-nav-group > summary::-webkit-details-marker {
-    display: none;
+  .ib-nav-group > .ib-nav-item {
+    inline-size: 100%;
   }
 
   .ib-nav-chevron {
     transition: rotate var(--ib-duration-fast) var(--ib-ease);
   }
 
-  .ib-nav-group[open] > summary .ib-nav-chevron {
+  .ib-nav-group > [aria-expanded="true"] .ib-nav-chevron {
     rotate: 90deg;
   }
 

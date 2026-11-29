@@ -1237,4 +1237,21 @@ public class ChartRenderTests : BunitContext
         Assert.EndsWith(" revenue-heading", summary.GetAttribute("aria-labelledby"));
         Assert.Equal("Show data", cut.Find("#" + summary.GetAttribute("aria-labelledby")!.Split(' ')[0]).TextContent);
     }
+
+    [Fact]
+    public void A_collapsed_data_table_is_a_button_that_controls_its_hidden_table()
+    {
+        var cut = Render<Chart<Month>>(p => p
+            .Add(c => c.Items, Data)
+            .Add(c => c.Argument, m => m.Name)
+            .Add(c => c.Title, "Revenue")
+            .Add(c => c.DataTable, ChartDataTable.Collapsed)
+            .AddChildContent<ChartBarSeries<Month>>(s => s.Add(x => x.Value, m => m.Revenue)));
+
+        var trigger = cut.Find(".ib-chart-data > button.ib-disclosure-trigger");
+        var panel = cut.Find("#" + trigger.GetAttribute("aria-controls"));
+        Assert.Equal("false", trigger.GetAttribute("aria-expanded"));
+        Assert.Equal("until-found", panel.GetAttribute("hidden"));
+        Assert.NotNull(panel.QuerySelector(".ib-chart-table"));
+    }
 }

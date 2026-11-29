@@ -9,7 +9,7 @@
 <Heading Level="2">Organizing a sidebar</Heading>
 <TextBlock>A sidebar's links can be organized into sections. To name a section, add a <Code>NavLabel</Code>; for a line between sections, add a <Code>NavDivider</Code>. To fold some links away, put them in a <Code>NavGroup</Code>.</TextBlock>
 <ExampleViewer Example="nav-menu-usage" />
-<TextBlock>A group is a native <Code>details</Code> element, so it opens and closes with JavaScript off. To start a group open, set <Code>Open</Code>; to open it on the pages at or below a path, such as <Code>/projects</Code>, set <Code>ActivePrefix</Code>. With IzzyBlazor's script, a group that contains the current page also opens itself.</TextBlock>
+<TextBlock>A group opens and closes with IzzyBlazor's script; with JavaScript off, every group shows open. To start a group open, set <Code>Open</Code>; to open it on the pages at or below a path, such as <Code>/projects</Code>, set <Code>ActivePrefix</Code>. With IzzyBlazor's script, a group that contains the current page also opens itself.</TextBlock>
 
 <Heading Level="2">The current page</Heading>
 <TextBlock>By default, an item is current on its own page and the pages below it. To make an item current on its own page only, set <Code>Match="NavLinkMatch.All"</Code>.</TextBlock>

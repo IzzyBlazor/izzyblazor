@@ -7,8 +7,8 @@ namespace IzzyBlazor;
 /// popovers and dialogs.
 /// </summary>
 /// <remarks>
-/// The browser always does the opening and closing, with native <c>details</c>, the Popover
-/// API or <c>dialog</c>. <see cref="Open"/> sets the starting state; on interactive pages the
+/// The browser or IzzyBlazor's script does the opening and closing: the Popover API, <c>dialog</c>,
+/// or a disclosure's button (<see cref="DisclosureBase"/>). <see cref="Open"/> sets the starting state; on interactive pages the
 /// <c>ibtoggle</c> event reports changes back, so <c>@bind-Open</c> follows the page and
 /// setting <see cref="Open"/> from C# opens or closes it: rendered as <c>data-open</c>, which
 /// IzzyBlazor's script applies once C# has caught up with the user's own changes.

@@ -4,7 +4,7 @@
    each mode) and following an item from C#. Accessibility and See also come from the doc
    comment. *@
 
-<TextBlock>An accordion is a stack of sections, each with a title the user clicks to open or close it. It suits sections the user opens one by one, such as FAQs or settings. Each item is a native <Code>details</Code> element, so the browser opens and closes it, <Anchor Href="docs/common/render-modes">with JavaScript off</Anchor> too.</TextBlock>
+<TextBlock>An accordion is a stack of sections, each with a title the user clicks to open or close it. It suits sections the user opens one by one, such as FAQs or settings. Items open and close on static and interactive pages; <Anchor Href="docs/common/render-modes">with JavaScript off</Anchor>, every item shows open.</TextBlock>
 <TextBlock>For a single "show more", see <Anchor Href="docs/components/collapsible">Collapsible</Anchor>. For views the user switches between, see <Anchor Href="docs/components/tabs">Tabs</Anchor>.</TextBlock>
 
 <Heading Level="2">Sections</Heading>
@@ -18,8 +18,7 @@
 <Heading Level="2">One open at a time</Heading>
 <TextBlock>An exclusive accordion keeps one item open: opening another item closes the one that was open. It suits steps or answers the user reads one at a time. Set <Code>Exclusive</Code> to turn it on.</TextBlock>
 <ExampleViewer Example="accordion-exclusive" />
-<TextBlock>The browser does the closing, so it works with JavaScript off.</TextBlock>
-<TextBlock>To stop an item from opening, set <Code>Disabled</Code> on it. Exclusive items share a <Code>name</Code>. To group several accordions so that one item is open across all of them, set the same <Code>Name</Code> on each.</TextBlock>
+<TextBlock>To stop an item from opening, set <Code>Disabled</Code> on it. To group several accordions so that one item is open across all of them, set the same <Code>Name</Code> on each.</TextBlock>
 
 <Heading Level="2">Rich headers and content</Heading>
 <TextBlock>An item's title can contain more than text, such as a badge, and its content can contain text, buttons and lists. For a title with more than text, use an <Code>AccordionHeader</Code>. To show an icon before the title, set <Code>Icon</Code>.</TextBlock>

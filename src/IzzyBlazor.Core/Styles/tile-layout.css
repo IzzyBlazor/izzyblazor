@@ -161,7 +161,7 @@
     }
 
     /* Show data open: the chart at its usual height with the table under it, and the tile scrolls. */
-    &:has(> .ib-chart-data[open]) {
+    &:has(> .ib-chart-data > [aria-expanded="true"]) {
       & > ib-chart,
       & > ib-chart > .ib-chart-main,
       & .ib-chart-frame { flex: none; }

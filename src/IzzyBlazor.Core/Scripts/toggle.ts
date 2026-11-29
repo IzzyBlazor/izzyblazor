@@ -8,9 +8,13 @@
  * user's latest change, so it's ignored (it would undo it); one that has caught up is applied.
  * What sync applies isn't reported back: the server asked for it.
  *
+ * Disclosures (AccordionItem, Collapsible, NavGroup) are a button.ib-disclosure-trigger with
+ * aria-expanded and aria-controls naming a panel with hidden="until-found": a click here opens
+ * or closes it, and find in page opens it (beforematch). Not <details>: Safari's VoiceOver says
+ * nothing when one opens or closes, and ARIA in HTML doesn't allow aria-expanded on its summary.
  * The native `toggle` event doesn't bubble, so one capturing listener on the document covers
- * every <details class="ib-disclosure"> and every [popover].ib-pop outside <ib-popover>.
- * Dialogs and <ib-popover> panels report their own changes (see elements/dialog.ts).
+ * every [popover].ib-pop outside <ib-popover>. Dialogs and <ib-popover> panels report their own
+ * changes (see elements/dialog.ts).
  */
 export interface ToggleDetail {
   id: string;
@@ -38,27 +42,45 @@ export function isBehind(root: HTMLElement, element: HTMLElement): boolean {
   return Number(root.getAttribute("data-ib-seq") ?? 0) < (reported.get(element) ?? 0);
 }
 
-// Disclosures on interactive pages: C# renders data-open rather than open, which Blazor would
-// otherwise set from a late render that changes it.
-const DISCLOSURE = "details.ib-disclosure[data-ib-interactive]";
-// What sync set, so its toggle event isn't reported back.
-const synced = new WeakMap<HTMLDetailsElement, boolean>();
-// Opened or closed by the user (or the browser) and not reported yet: the toggle event comes a
-// moment after the change, and a render arriving in between would undo it.
-const unreported = new WeakSet<HTMLDetailsElement>();
+const TRIGGER = ".ib-disclosure-trigger";
+// Disclosures on interactive pages: C# renders data-open, and the script owns aria-expanded and
+// hidden, which C# renders once and never patches.
+const DISCLOSURE = ".ib-disclosure[data-ib-interactive]";
 
-function syncDisclosure(details: HTMLDetailsElement): void {
-  if (unreported.has(details) || isBehind(details, details)) return;
-  const want = details.hasAttribute("data-open");
-  if (details.open === want) return;
-  synced.set(details, want);
-  details.open = want;
+const triggerOf = (root: Element) => root.querySelector<HTMLElement>(`:scope > ${TRIGGER}`);
+
+/**
+ * Opens or closes the disclosure `trigger` controls. Reports it from the component's root
+ * (.ib-disclosure, which has the id C# checks) unless the server asked for it; opening one of a
+ * named group (an exclusive Accordion) closes the others and reports them.
+ */
+export function setDisclosure(trigger: HTMLElement, open: boolean, report = true): void {
+  const panel = document.getElementById(trigger.getAttribute("aria-controls") ?? "");
+  if (!panel || (trigger.getAttribute("aria-expanded") === "true") === open) return;
+  trigger.setAttribute("aria-expanded", String(open));
+  if (open) panel.removeAttribute("hidden");
+  else panel.setAttribute("hidden", "until-found");
+  const root = trigger.parentElement;
+  // Only a component's own root has an id (ChartTools' data table has none and reports nothing).
+  if (!root?.classList.contains("ib-disclosure") || !root.id) return;
+  if (report) emitToggle(root, open);
+  const name = root.getAttribute("data-ib-name");
+  if (!open || !name) return;
+  document.querySelectorAll(`.ib-disclosure[data-ib-name="${CSS.escape(name)}"]`).forEach((other) => {
+    const t = other !== root && triggerOf(other);
+    if (t) setDisclosure(t, false);
+  });
+}
+
+function syncDisclosure(root: HTMLElement): void {
+  const trigger = triggerOf(root);
+  if (trigger && !isBehind(root, root)) setDisclosure(trigger, root.hasAttribute("data-open"), false);
 }
 
 function syncDisclosuresIn(node: Node): void {
   if (!(node instanceof Element)) return;
-  if (node.matches(DISCLOSURE)) syncDisclosure(node as HTMLDetailsElement);
-  if (node.firstElementChild) node.querySelectorAll<HTMLDetailsElement>(DISCLOSURE).forEach(syncDisclosure);
+  if (node.matches(DISCLOSURE)) syncDisclosure(node as HTMLElement);
+  if (node.firstElementChild) node.querySelectorAll<HTMLElement>(DISCLOSURE).forEach(syncDisclosure);
 }
 
 let installed = false;
@@ -67,16 +89,26 @@ export function installToggleBridge(): void {
   if (installed) return;
   installed = true;
 
+  document.addEventListener("click", (event) => {
+    const trigger = !event.defaultPrevented && (event.target as Element | null)?.closest?.<HTMLElement>(TRIGGER);
+    if (trigger) setDisclosure(trigger, trigger.getAttribute("aria-expanded") !== "true");
+  });
+  // Find in page reveals a hidden="until-found" panel: open it properly.
+  document.addEventListener(
+    "beforematch",
+    (event) => {
+      const id = (event.target as Element).id;
+      const trigger = id && document.querySelector<HTMLElement>(`${TRIGGER}[aria-controls="${CSS.escape(id)}"]`);
+      if (trigger) setDisclosure(trigger, true);
+    },
+    true
+  );
+
   document.addEventListener(
     "toggle",
     (event) => {
       const target = event.target;
-      if (target instanceof HTMLDetailsElement && target.classList.contains("ib-disclosure")) {
-        const fromSync = synced.get(target) === target.open;
-        synced.delete(target);
-        unreported.delete(target);
-        if (!fromSync) emitToggle(target, target.open);
-      } else if (target instanceof HTMLElement && target.classList.contains("ib-pop") && target.parentElement?.localName !== "ib-popover") {
+      if (target instanceof HTMLElement && target.classList.contains("ib-pop") && target.parentElement?.localName !== "ib-popover") {
         emitToggle(target, (event as Event & { newState?: string }).newState === "open");
       }
     },
@@ -90,21 +122,7 @@ export function installToggleBridge(): void {
     const added = new Set<Node>();
     for (const record of records) record.addedNodes.forEach((node) => added.add(node));
     for (const node of added) if (!node.parentNode || !added.has(node.parentNode)) syncDisclosuresIn(node);
-    for (const record of records) {
-      if (record.type !== "attributes") continue;
-      if (record.attributeName !== "open") syncDisclosuresIn(record.target);
-      else if (record.target instanceof HTMLDetailsElement && record.target.matches(DISCLOSURE) && !synced.has(record.target)) unreported.add(record.target);
-    }
-  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-open", "data-ib-seq", "open"] });
+    for (const record of records) if (record.type === "attributes") syncDisclosuresIn(record.target);
+  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-open", "data-ib-seq"] });
   syncDisclosuresIn(document.documentElement);
-
-  // Disabled accordion items: CSS removes the pointer; this also stops keyboard and script clicks.
-  document.addEventListener(
-    "click",
-    (event) => {
-      const summary = (event.target as Element | null)?.closest?.("summary[aria-disabled='true']");
-      if (summary) event.preventDefault();
-    },
-    true
-  );
 }

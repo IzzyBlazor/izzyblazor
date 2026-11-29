@@ -3,25 +3,26 @@
 @inject NavigationManager Navigation
 
 @*
-    A collapsible group of nav items, built on <details>, so it opens and closes with no
-    JavaScript. It starts open when Open is set or the current page is under ActivePrefix;
-    with JavaScript, any group containing the current page also opens itself.
+    A collapsible group of nav items: a button that shows and hides them. It starts open when
+    Open is set or the current page is under ActivePrefix; with JavaScript, any group containing
+    the current page also opens itself. With JavaScript off, every group shows open.
 *@
 
-<li class="ib-nav-li">
-    <details class="ib-nav-group" open="@IsOpen">
-        <summary class="ib-nav-item">
-            @if (Icon is { } icon)
-            {
-                <Icon Name="icon" />
-            }
-            <span class="ib-nav-text">@Label</span>
-            <Icon Purpose="IconPurpose.ChevronRight" Class="ib-nav-chevron" />
-        </summary>
+<li class="ib-nav-li ib-nav-group">
+    <button type="button" class="ib-disclosure-trigger ib-nav-item" aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@_panelId">
+        @if (Icon is { } icon)
+        {
+            <Icon Name="icon" />
+        }
+        <span class="ib-nav-text">@Label</span>
+        <Icon Purpose="IconPurpose.ChevronRight" Class="ib-nav-chevron" />
+    </button>
+    @* The list in a plain panel: ul.ib-nav's display: flex would beat a plain hidden. *@
+    <div id="@_panelId" hidden="@(IsOpen ? null : "until-found")">
         <ul class="ib-nav ib-nav-vertical ib-nav-sub">
             @ChildContent
         </ul>
-    </details>
+    </div>
 </li>
 
 @code {
@@ -39,6 +40,8 @@
 
     /// <summary>The items in the group.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private readonly string _panelId = IdGenerator.Next("ib-nav-group");
 
     private bool IsOpen
     {

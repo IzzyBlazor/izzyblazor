@@ -1,6 +1,6 @@
 @namespace IzzyBlazor
 @inherits LayoutItemBase
-@attribute [ModeSupport]
+@attribute [ModeSupport(NoScript = ModeLevel.Partial, NoScriptNotes = "Without script every NavGroup shows open, and its button does nothing.")]
 @attribute [ImportantParameters(nameof(Orientation))]
 
 @*
@@ -12,8 +12,9 @@
     - The active item has `aria-current="page"`; an item above the current page (`Match` Prefix)
       gets `aria-current="true"`, so screen readers hear one current page. Of links to one page
       told apart by the query (`?view=starred`), only one is current.
-    - A `NavGroup` is a native `details`, so Enter and Space open and close it with no script; with
-      script, a group holding the current page opens itself.
+    - A `NavGroup` is a button with `aria-expanded`, read as expanded or collapsed and as it
+      changes; Enter and Space open and close it. A group holding the current page opens itself.
+      With script off every group shows open.
     - `NavLabel` is a plain list item, read as text before the links under it, not a heading or a
       group name; `NavDivider` is hidden from screen readers, as a list holds only items.
     See also: AppSidebar, SiteNav, Tabs, Breadcrumb.

@@ -97,11 +97,13 @@ class Shell extends IzzyElement {
         }
 
         // In the icon rail a group's items are hidden, so opening a group expands the sidebar.
-        const groupSummary = target.closest<HTMLElement>(".ib-nav-group > summary");
+        // The disclosure script skips a click whose default is prevented.
+        const groupTrigger = target.closest<HTMLElement>(".ib-nav-group > .ib-disclosure-trigger");
         const collapse = this.collapseInput;
-        if (groupSummary && collapse?.checked && this.railShown(collapse)) {
+        if (groupTrigger && collapse?.checked && this.railShown(collapse)) {
           event.preventDefault();
-          (groupSummary.parentElement as HTMLDetailsElement).open = true;
+          groupTrigger.setAttribute("aria-expanded", "true");
+          groupTrigger.nextElementSibling?.removeAttribute("hidden");
           collapse.checked = false;
           collapse.dispatchEvent(new Event("change", { bubbles: true }));
           return;

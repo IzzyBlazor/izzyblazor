@@ -95,19 +95,29 @@ internal static class ChartTools
             return;
         }
 
-        builder.OpenElement(20, "details");
+        // A disclosure like Collapsible's: the script opens and closes it (toggle.ts). Its state is
+        // rendered from the mode alone, so Blazor never patches it over the user's.
+        var open = mode == ChartDataTable.Visible;
+        builder.OpenElement(20, "div");
         builder.AddAttribute(21, "class", "ib-collapsible ib-disclosure ib-chart-data");
-        builder.AddAttribute(22, "open", mode == ChartDataTable.Visible);
-        builder.OpenElement(23, "summary");
-        builder.AddAttribute(24, "class", "ib-collapsible-trigger");
-        builder.AddAttribute(25, "aria-labelledby", labelledBy);
-        builder.OpenComponent<Icon>(26);
-        builder.AddComponentParameter(27, nameof(Icon.Purpose), IconPurpose.ChevronRight);
-        builder.AddComponentParameter(28, nameof(Icon.Class), "ib-collapsible-chevron");
+        builder.OpenElement(22, "button");
+        builder.AddAttribute(23, "type", "button");
+        builder.AddAttribute(24, "class", "ib-disclosure-trigger ib-collapsible-trigger");
+        builder.AddAttribute(25, "aria-expanded", open ? "true" : "false");
+        builder.AddAttribute(26, "aria-controls", $"{labelId}-data");
+        builder.AddAttribute(27, "aria-labelledby", labelledBy);
+        builder.OpenComponent<Icon>(28);
+        builder.AddComponentParameter(29, nameof(Icon.Purpose), IconPurpose.ChevronRight);
+        builder.AddComponentParameter(30, nameof(Icon.Class), "ib-collapsible-chevron");
         builder.CloseComponent();
-        builder.AddContent(29, name);
+        builder.AddContent(31, name);
         builder.CloseElement();
-        builder.AddContent(30, table);
+        builder.OpenElement(32, "div");
+        builder.AddAttribute(33, "class", "ib-disclosure-panel");
+        builder.AddAttribute(34, "id", $"{labelId}-data");
+        builder.AddAttribute(35, "hidden", open ? null : "until-found");
+        builder.AddContent(36, table);
+        builder.CloseElement();
         builder.CloseElement();
     };
 }
