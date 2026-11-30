@@ -83,6 +83,27 @@ public sealed class DatabaseTests : IDisposable
         Assert.Equal(["00000000000000_CreateIdentitySchema"], result["migrations"]!["applied"]!.AsArray().Select(i => (string)i!));
         Assert.Empty(result["migrations"]!["pending"]!.AsArray());
 
+        // database tables reads what a team added beside them as pull would: the link and its delete rule, and
+        // Identity's tables left to the app's migrations.
+        Cli.Database.UseSystemSqlite();
+        using (var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={Path.Combine(_work, "Data", "app.db")};Pooling=False"))
+        {
+            db.Open();
+            using var create = db.CreateCommand();
+            create.CommandText = "CREATE TABLE Customers (CustomerId INTEGER PRIMARY KEY, CompanyName TEXT NOT NULL);"
+                + "CREATE TABLE Orders (OrderId INTEGER PRIMARY KEY, CustomerId INTEGER NOT NULL REFERENCES Customers ON DELETE CASCADE, Placed TEXT NOT NULL);";
+            create.ExecuteNonQuery();
+        }
+        var listed = Izzy(null, "database", "tables", "--json");
+        Assert.True(listed.Exit == 0, listed.Out + listed.Error);
+        var tables = JsonNode.Parse(listed.Out)!["tables"]!.AsArray().ToDictionary(t => (string)t!["name"]!);
+        var orders = tables["Orders"]!;
+        Assert.Equal(("Order", true), ((string)orders["class"]!, (bool)orders["pullable"]!));
+        Assert.Equal(("Customers", "cascade"), ((string)orders["foreignKeys"]![0]!["principal"]!["table"]!, (string)orders["foreignKeys"]![0]!["onDelete"]!));
+        Assert.Equal("on-add", (string)orders["columns"]![0]!["generated"]!);
+        Assert.Equal("ApplicationDbContext", (string)tables["AspNetUsers"]!["migrations"]!);
+        Assert.False((bool)tables["AspNetUsers"]!["pullable"]!);
+
         // Without accounts, --database sqlite is an AppDbContext whose file comes with the first migration.
         var plain = Path.Combine(_work, "Plain");
         Directory.CreateDirectory(plain);

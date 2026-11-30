@@ -102,6 +102,79 @@ sealed partial class Cli
         return 0;
     }
 
+    // izzy database tables: what's in the database, as database pull would read it.
+    int DatabaseTables(Args args)
+    {
+        Words(args, 2, "izzy database tables [--schema <schema> ...] [--timeout <seconds>] [--project <path>] [--json]");
+        var json = args.Switch("json");
+        var schemas = new List<string>();
+        while (args.Take("schema") is { } s) schemas.Add(s);
+        var timeoutText = args.Take("timeout");
+        _projectFolder = args.Take("project");
+        NoSettings(args);
+        var timeout = TimeSpan.FromSeconds(30);
+        if (timeoutText is not null)
+            timeout = int.TryParse(timeoutText, out var t) && t is > 0 and <= 300 ? TimeSpan.FromSeconds(t) : throw new UsageException($"--timeout is a number of seconds from 1 to 300, not \"{timeoutText}\".");
+        var project = AppProject();
+        var state = Database.Read(project, userSecrets);
+        if (state.Provider is null) throw new UsageException("The app has no database: izzy database add adds one.");
+        var read = Database.Tables(state, schemas, timeout);
+        var ok = (bool)read["ok"]!;
+        if (json)
+        {
+            var answer = new JsonObject
+            {
+                ["version"] = Generator.IzzyBlazorVersion,
+                ["project"] = new JsonObject { ["name"] = project.Name, ["folder"] = project.Directory, ["server"] = project.Host },
+                ["provider"] = state.Provider,
+                ["connection"] = state.ConnectionName,
+            };
+            foreach (var (k, v) in read) answer[k] = v?.DeepClone();
+            answer["warnings"] = new JsonArray([.. state.Warnings.Select(w => (JsonNode)w)]);
+            Print(answer);
+            return ok ? 0 : 1;
+        }
+        if (!ok)
+        {
+            var e = read["error"]!;
+            error.WriteLine($"izzy couldn't read the database ({(string)e["kind"]!}{((string?)e["field"] is { } f ? ", " + f : "")}): {(string)e["message"]!}");
+            return 1;
+        }
+        var tables = read["tables"]!.AsArray().Select(t => t!.AsObject()).ToList();
+        var views = tables.Count(t => (string)t["kind"]! == "view");
+        var defaultSchema = (string?)read["defaultSchema"];
+        // The schema only when there's more than one, or the one isn't the default.
+        var showSchema = tables.Select(t => (string?)t["schema"]).Distinct().Count() > 1 || tables.Any(t => (string?)t["schema"] is { } sc && sc != defaultSchema);
+        string Name(JsonNode t) => (showSchema && (string?)t["schema"] is { } sc ? sc + "." : "") + (string)t["name"]!;
+        output.WriteLine($"{(string?)read["database"] ?? project.Name} ({Database.Title(state.Provider)}, {state.ConnectionName}): {tables.Count - views} {(tables.Count - views == 1 ? "table" : "tables")}"
+            + (views > 0 ? $", {views} {(views == 1 ? "view" : "views")}" : ""));
+        if (tables.Count == 0)
+        {
+            output.WriteLine(schemas.Count > 0 ? $"Nothing in {string.Join(", ", schemas)}." : "The database is empty.");
+            return 0;
+        }
+        output.WriteLine();
+        var width = Math.Min(40, tables.Max(t => Name(t).Length)) + 2;
+        foreach (var t in tables)
+        {
+            var columns = t["columns"]!.AsArray().Count;
+            var line = $"  {Name(t).PadRight(width)}{columns,3} {(columns == 1 ? "column " : "columns")}";
+            if ((string?)t["notPulled"] is { } why) line += $"  not pulled: {why}";
+            else
+            {
+                line += $"  key {string.Join(", ", t["key"]!.AsArray().Select(k => (string)k!))}";
+                var links = t["foreignKeys"]!.AsArray().Select(f => (string)f!["principal"]!["table"]! + ((string)f["onDelete"]! is var d && d != "no-action" ? $" ({d})" : "")).ToList();
+                if (links.Count > 0) line += $"  → {string.Join(", ", links)}";
+            }
+            output.WriteLine(line);
+            foreach (var note in t["notes"]!.AsArray()) output.WriteLine($"  {"".PadRight(width)}{(string)note!}");
+        }
+        output.WriteLine();
+        output.WriteLine("izzy database tables --json gives each table's columns. izzy database pull --table <name> makes models of the tables you pick (Pro).");
+        foreach (var warning in state.Warnings) error.WriteLine($"warning: {warning}");
+        return 0;
+    }
+
     // izzy database (and database check): the provider, the context, the connection (password masked) and the
     // settings as JSON Schema; database check opens the connection and compares the migrations.
     int DescribeDatabase(Args args)
