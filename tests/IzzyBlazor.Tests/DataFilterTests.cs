@@ -490,6 +490,15 @@ public sealed class DataFilterTests : IDisposable
         Assert.True(expected.SequenceEqual(InDapper(filter)), $"{what} through Dapper: {string.Join(",", InDapper(filter))}");
     }
 
+    // A record's newest linked records, a page sorted by the key: the key once in ORDER BY, which SQL Server refuses twice.
+    [Fact]
+    public void A_page_sorted_by_its_key_orders_by_it_once()
+    {
+        var query = MemberTable.On(_connection).OrderByDescending(m => m.Id).Take(5);
+        var sql = ((SqlQueryProvider<Member>)query.Provider).Command(query.Expression, count: false).Sql;
+        Assert.Contains(" ORDER BY \"Id\" DESC LIMIT ", sql);
+    }
+
     // A grid's page through Dapper: its search, sort, page and total, as in memory.
     [Fact]
     public async Task A_grid_page_through_dapper_is_the_page_in_memory()

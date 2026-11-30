@@ -157,17 +157,19 @@ internal sealed class SqlQueryProvider<TItem>(SqlTable<TItem> table, DbConnectio
             return new($"SELECT COUNT(*) FROM {Table.From}{where}", writer.Parameters);
         }
 
-        var order = calls.Order.Select(o => writer.Order(o.Key) + (o.Descending ? " DESC" : "")).ToList();
+        // Each column once, at its first place: SQL Server refuses a column twice in ORDER BY, though a later sort
+        // by the same column (or the key below, after a sort by the key) changes nothing.
+        var order = calls.Order.Select(o => (Column: writer.Order(o.Key), o.Descending)).DistinctBy(o => o.Column).ToList();
         // A page needs a stable order: the key, last.
-        if (paged && Table.Key is { } key)
+        if (paged && Table.Key is { } key && order.All(o => o.Column != key))
         {
-            order.Add(key);
+            order.Add((key, false));
         }
 
         var sql = $"SELECT {Table.Select} FROM {Table.From}{where}";
         if (order.Count > 0)
         {
-            sql += " ORDER BY " + string.Join(", ", order.Distinct());
+            sql += " ORDER BY " + string.Join(", ", order.Select(o => o.Column + (o.Descending ? " DESC" : "")));
         }
 
         if (paged)

@@ -30,6 +30,12 @@ sealed record ModelField(string Name, string Label, string ShortLabel, FieldKind
     /// <summary>Its column's name from <c>[Column("…")]</c>; null when it's the property's name.</summary>
     public string? Column { get; init; }
 
+    /// <summary>
+    /// Its validation attributes a form's own class can carry as written, such as <c>StringLength(80)</c>: the
+    /// DataAnnotations checks whose arguments are plain values. Others are checked on the model itself.
+    /// </summary>
+    public IReadOnlyList<string> Checks { get; init; } = [];
+
     public bool Nullable => Type.EndsWith('?');
     public bool Numeric => Kind is FieldKind.Integer or FieldKind.Decimal or FieldKind.Money;
 }
@@ -269,6 +275,7 @@ static partial class ModelReader
                 continue;
             }
             if (Literal(AttributeArgument(attributes, "Column")) is { } column) field = field with { Column = column };
+            field = field with { Checks = Checks(attributes) };
             if (name == keyName)
             {
                 key = field;
@@ -455,6 +462,27 @@ static partial class ModelReader
 
     static int MaxLength(SyntaxList<AttributeListSyntax> lists) =>
         (AttributeArgument(lists, "StringLength") ?? AttributeArgument(lists, "MaxLength")) is { } text && int.TryParse(text, out var n) ? n : 0;
+
+    // The DataAnnotations checks a form's class takes from the model, so the form's fields read their limits from
+    // it (a text field's maxlength, a number's range) and the form checks them as people fill it in.
+    static readonly HashSet<string> FormChecks = ["Required", "StringLength", "MaxLength", "MinLength", "Length", "Range", "RegularExpression",
+        "EmailAddress", "Phone", "Url", "CreditCard", "AllowedValues", "DeniedValues", "Base64String"];
+
+    static List<string> Checks(SyntaxList<AttributeListSyntax> lists) =>
+        [.. lists.SelectMany(l => l.Attributes)
+            .Select(a => (Name: LastName(a.Name) is var n && n.EndsWith("Attribute", StringComparison.Ordinal) ? n[..^"Attribute".Length] : n, Attribute: a))
+            .Where(a => FormChecks.Contains(a.Name) && (a.Attribute.ArgumentList?.Arguments.All(x => PlainValue(x.Expression)) ?? true))
+            .Select(a => a.Name + (a.Attribute.ArgumentList is { } arguments ? arguments.ToString() : ""))];
+
+    // A value that means the same anywhere: a literal, a negative one, or typeof a built-in type. A constant or an
+    // enum would need the model's namespaces.
+    static bool PlainValue(ExpressionSyntax e) => e switch
+    {
+        LiteralExpressionSyntax => true,
+        PrefixUnaryExpressionSyntax { Operand: LiteralExpressionSyntax } => true,
+        TypeOfExpressionSyntax { Type: PredefinedTypeSyntax } => true,
+        _ => false,
+    };
 
     static bool HasAttribute(SyntaxList<AttributeListSyntax> lists, string name) => Attribute(lists, name) is not null;
 

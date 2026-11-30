@@ -485,8 +485,8 @@ static partial class Crud
         var byKey = pageReferences.ToDictionary(r => r.Fk.Name);
 
         var shown = info.Fields;
-        // A Guid other than the key is made by code, not typed: shown, not edited.
-        var form = shown.Where(f => !f.ReadOnly && f.Kind != FieldKind.Guid).ToList();
+        // A Guid other than the key is made by code, not typed: shown, not edited. A Guid link is chosen in its picker.
+        var form = shown.Where(f => !f.ReadOnly && (f.Kind != FieldKind.Guid || byKey.ContainsKey(f.Name))).ToList();
         if (NothingToEdit(info) is { } nothing) throw new UsageException(nothing);
         // A required text field names a record best; an optional one can be empty, and then the name falls back.
         var (title, last) = Title(shown);
@@ -563,6 +563,8 @@ static partial class Crud
             ["Aliases"] = aliases.Select(a => (IReadOnlyDictionary<string, object>)new Dictionary<string, object> { ["Name"] = a.Key, ["Type"] = a.Value }).ToList(),
             ["Fields"] = Records(shown, status, columns, inName, TypeOf, pageRecords),
             ["FormFields"] = Records(form, status, columns, inName, TypeOf, pageRecords),
+            // The key in the form's class, when people type it on New.
+            ["InputKey"] = keyInput ? Records([info.Key], status, columns, inName, TypeOf, pageRecords) : [],
             ["ListFields"] = Records(list, status, columns, inName, TypeOf, pageRecords),
             ["SearchFields"] = Records(search, modelStatus, columns, inName, TypeOf, referenceRecords),
             ["References"] = pageReferences.Select(r => (IReadOnlyDictionary<string, object>)referenceRecords[r.Fk.Name]).ToList(),
@@ -573,7 +575,7 @@ static partial class Crud
             ["HasRequiredReferences"] = pageReferences.Any(r => r.Fk.Required && !r.Fk.Nullable),
             // The same of the whole model, for the files its sets share: the store, its interface and the API.
             ["ModelFields"] = Records(whole.Fields, modelStatus, columns, inName, TypeOf, referenceRecords),
-            ["ModelFormFields"] = Records(whole.Fields.Where(f => !f.ReadOnly && f.Kind != FieldKind.Guid), modelStatus, columns, inName, TypeOf, referenceRecords),
+            ["ModelFormFields"] = Records(whole.Fields.Where(f => !f.ReadOnly && (f.Kind != FieldKind.Guid || referenceRecords.ContainsKey(f.Name))), modelStatus, columns, inName, TypeOf, referenceRecords),
             ["ModelReferences"] = links.References.Select(r => (IReadOnlyDictionary<string, object>)referenceRecords[r.Fk.Name]).ToList(),
             ["HasModelReferences"] = links.References.Count > 0,
             ["ModelChildren"] = childRecords,
@@ -652,6 +654,8 @@ static partial class Crud
             ["PagesFolder"] = pagesFolder ?? (http ? project.Client + "Pages" : "Components/Pages"),
             // A new record's dates start at today, not the type's empty 01/01/0001.
             ["NewItemInit"] = NewItemInit(shown),
+            // The same for the form's own class, which has only the form's fields.
+            ["NewInputInit"] = NewItemInit(form),
             ["Singular"] = singular,
             ["SingularLower"] = Lower(singular),
             ["Article"] = Article(Lower(singular)),
@@ -808,7 +812,7 @@ static partial class Crud
     // new record would lack and every edit would be refused for; a link that must be chosen, whose 0 names no record.
     static IEnumerable<string> NeededFor(ModelInfo info, ModelField f)
     {
-        if (f.ReadOnly || f.Kind == FieldKind.Guid) yield break;
+        if (f.ReadOnly || f.Kind == FieldKind.Guid && info.References.All(r => r.Property != f.Name)) yield break;
         if (f.Required && f.Kind != FieldKind.Bool && (f.Nullable || f.Kind is FieldKind.Text or FieldKind.LongText or FieldKind.Email or FieldKind.Phone or FieldKind.Url))
         {
             yield return "Add";
@@ -1181,6 +1185,12 @@ static partial class Crud
             ["FilterAttr"] = Filtered(f.Kind) ? " Filterable" : "",
             ["WidthAttr"] = Width(f.Kind, f.ShortLabel + Zone(f)) is { } rem ? $" Width=\"Length.Rem({rem.ToString(CultureInfo.InvariantCulture)})\"" : "",
             ["Type"] = f.Type,
+            // Its property in the form's own class (the page's Input): the model's type and checks, and a string
+            // that can't be null starts empty.
+            ["InputType"] = typeOf(f) + (f.Nullable ? "?" : ""),
+            ["InputInit"] = !f.Nullable && typeOf(f) is "string" or "String" or "System.String" ? " = \"\";" : "",
+            ["HasChecks"] = f.Checks.Count > 0,
+            ["Checks"] = string.Join(", ", f.Checks),
             ["EnumType"] = f.Kind == FieldKind.Enum ? typeOf(f) : "",
             // A nullable enum's choices are of the nullable type, as its property is.
             ["EnumParam"] = f.Kind == FieldKind.Enum ? typeOf(f) + (f.Nullable ? "?" : "") : "",
