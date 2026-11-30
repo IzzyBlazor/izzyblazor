@@ -46,7 +46,7 @@ internal static class ProjectBuild
         foreach (var project in Directory.EnumerateFiles(directory, "*.csproj", SearchOption.AllDirectories))
         {
             var text = File.ReadAllText(project);
-            foreach (var package in new[] { "IzzyBlazor", "IzzyBlazor.Core" })
+            foreach (var package in new[] { "IzzyBlazor", "IzzyBlazor.Core", "IzzyBlazor.Dapper" })
                 text = text.Replace(
                     $"<PackageReference Include=\"{package}\" Version=\"{Generator.IzzyBlazorVersion}\" />",
                     $"<ProjectReference Include=\"{Path.Combine(RepoRoot, "src", package, package + ".csproj")}\" />");

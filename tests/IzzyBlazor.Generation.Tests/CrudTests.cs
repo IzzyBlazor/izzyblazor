@@ -194,5 +194,45 @@ public sealed class CrudTests : IDisposable
         await ProjectBuild.BuildAsync(app, "Shop, pages for two pulled tables and a read-only grid");
     }
 
+    [AccountFact]
+    public async Task With_Pro_pulled_tables_get_pages_over_Dapper()
+    {
+        // The same two tables read and written with Dapper: each store's SQL from the pulled models' names, the
+        // order's customer by a join, and the connection's data source registered once.
+        Assert.Equal(0, Izzy(_work, "new", "starter", "blazor", "-n", "Shop", "--auth", "Individual", "--no-restore").Exit);
+        var app = Path.Combine(_work, "Shop");
+        Cli.Database.UseSystemSqlite();
+        using (var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={Path.Combine(app, "Data", "app.db")};Pooling=False"))
+        {
+            db.Open();
+            using var create = db.CreateCommand();
+            create.CommandText = "CREATE TABLE Customers (CustomerId INTEGER PRIMARY KEY, CompanyName TEXT NOT NULL, City TEXT);"
+                + "CREATE TABLE Orders (OrderId INTEGER PRIMARY KEY, CustomerId INTEGER NOT NULL REFERENCES Customers, Placed TEXT NOT NULL, ShipName TEXT);";
+            create.ExecuteNonQuery();
+        }
+        (int Exit, string Error) Pro(params string[] args)
+        {
+            var (output, error) = (new StringWriter(), new StringWriter());
+            return (new Cli.Cli(Path.Combine(ProjectBuild.RepoRoot, "catalog"), app, output, error, proRoot: ProjectBuild.PrivateCatalog).Run(args), error.ToString());
+        }
+        Assert.Equal(0, Pro("database", "pull", "--table", "Customers", "--table", "Orders").Exit);
+        // IzzyBlazor.Dapper comes out with this repo's release: referenced here as add crud would, then pointed at the repo.
+        var csproj = Path.Combine(app, "Shop.csproj");
+        File.WriteAllText(csproj, File.ReadAllText(csproj).Replace("<PackageReference Include=\"IzzyBlazor\"",
+            $"<PackageReference Include=\"IzzyBlazor.Dapper\" Version=\"{Generator.IzzyBlazorVersion}\" />\n    <PackageReference Include=\"IzzyBlazor\""));
+        var run = Pro("add", "crud", "Customer", "Order", "--mode", "pages", "--store", "dapper");
+        Assert.True(run.Exit == 0, run.Error);
+
+        var orders = File.ReadAllText(Path.Combine(app, "Data", "DapperOrderStore.cs"));
+        Assert.Contains("LEFT JOIN \"Customers\" AS j1 ON j1.\"CustomerId\" = x.\"CustomerId\"", orders);
+        Assert.Contains("RETURNING \"OrderId\"", orders);
+        var program = File.ReadAllText(Path.Combine(app, "Program.cs"));
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(program, "AddSqlDataSource\\(\"DefaultConnection\""));
+        Assert.Contains("Shop.Data.DapperCustomerStore>()", program);
+
+        ProjectBuild.PointAtRepo(_work);
+        await ProjectBuild.BuildAsync(app, "Shop, pages for two pulled tables over Dapper");
+    }
+
     public void Dispose() => Directory.Delete(_work, recursive: true);
 }

@@ -156,7 +156,7 @@ static partial class Crud
     static (string Store, string Class)? StoreInUse(string program, string model)
     {
         var m = Regex.Escape(model);
-        if (Regex.Match(program, $@"builder\.Services\.Add\w+<[\w.]*\bI{m}Store,\s*(?:\w+\.)*(?<store>Ef|Memory){m}Store>\(\);") is not { Success: true } match)
+        if (Regex.Match(program, $@"builder\.Services\.Add\w+<[\w.]*\bI{m}Store,\s*(?:\w+\.)*(?<store>Ef|Memory|Dapper){m}Store>\(\);") is not { Success: true } match)
             return null;
         return Regex.IsMatch(program, $@"\b{m}Api\.Map\(") ? ("Http", $"Http{model}Store") : (match.Groups["store"].Value, match.Groups["store"].Value + model + "Store");
     }
@@ -212,6 +212,10 @@ static partial class Crud
         var http = "Http".Equals(Given("Store"), StringComparison.OrdinalIgnoreCase);
         if (http && project.Client is null)
             throw new UsageException($"--store http is for an app with a .Client project, whose pages run in the browser. {project.Name}'s pages run on the server and read the store there: use --store ef or --store memory.");
+        // Dapper (Pro): SQL on a connection of the app's, by name.
+        var dapper = "Dapper".Equals(Given("Store"), StringComparison.OrdinalIgnoreCase);
+        if (!dapper && Given("Connection") is { Length: > 0 })
+            throw new UsageException("--connection names the connection the Dapper store reads: it goes with --store dapper.");
         if (project.LayoutInBrowser && !http)
             throw new UsageException($"{project.Name}'s pages run in the browser (its Routes are in {project.Client}), and crud's pages read the database on the server. Use --store http (Pro), which adds an API for them to call, or add them to a Blazor Web App whose pages are in the server project.");
         var root = project.Directory!;
@@ -272,8 +276,13 @@ static partial class Crud
             contexts = [.. contexts.Where(c => c.Name == wanted)];
             if (contexts.Count == 0) throw new UsageException($"{wanted} has no DbSet<{info.Name}>. Add one, or leave out --context.");
         }
-        var store = http ? "Http" : Given("Store") ?? (contexts.Count > 0 ? "Ef" : "Memory");
+        var store = http ? "Http" : dapper ? "Dapper" : Given("Store") ?? (contexts.Count > 0 ? "Ef" : "Memory");
         ContextInfo? context = null;
+        // For the Dapper store: the DbContext whose DbSets name the tables, and the connection with its provider.
+        ContextInfo? tables = null;
+        (string Name, string Provider, IReadOnlyDictionary<string, string> Packages)? dapperDatabase = null;
+        // A table by [Table], else its DbSet's name in the context (EF's name for it), else the class's plural.
+        string TableName(ModelInfo m) => m.Table ?? m.Contexts.FirstOrDefault(c => tables is null || (c.Name, c.Namespace) == (tables.Name, tables.Namespace))?.SetName ?? Plural(m.Name);
         // Behind the API, the store the server's pages would have: the DbContext with a DbSet of the model, else memory.
         if (http && contexts.Count > 1)
             throw new UsageException($"{string.Join(" and ", contexts.Select(c => c.Name))} each have a DbSet<{info.Name}>: pick one with --context.");
@@ -283,6 +292,22 @@ static partial class Crud
             settings["Context"] = context.Name;
         }
         else if (http) written.Add($"No DbContext has a DbSet<{info.Name}>, so behind the API the {modelPlural} are kept in memory until the app stops: Memory{info.Name}Store. When there's one, run again with --overwrite.");
+        else if (dapper)
+        {
+            // A DbContext is only read for the table's name (its DbSet's) and the connection it's on.
+            if (contexts.Count > 1 && info.Table is null)
+                throw new UsageException($"{string.Join(" and ", contexts.Select(c => c.Name))} each have a DbSet<{info.Name}>, so its table could be either's: pick one with --context, or give {info.Name} [Table(\"…\")].");
+            tables = contexts.Count == 1 ? contexts[0] : null;
+            // The connection given, else the one the model's store reads already (any set of its pages recorded it).
+            var connectionNamed = Given("Connection") is { Length: > 0 } connectionGiven ? connectionGiven
+                : Sets(project, info.Name).Select(s => s["Connection"]?.ToString()).FirstOrDefault(c => c is { Length: > 0 });
+            var state = Database.Read(project, null, connectionNamed is null ? tables?.Name : null, connectionNamed);
+            if (state.Provider is null)
+                throw new UsageException($"izzy can't tell which database {state.ConnectionName} is, so it can't write its SQL. izzy database add{(connectionNamed is null ? "" : " --connection " + connectionNamed)} --provider sqlite|sqlserver|postgres adds it.");
+            dapperDatabase = (state.ConnectionName, state.Provider, state.Packages);
+            settings["Connection"] = state.ConnectionName;
+            written.Add($"The {modelPlural} are read and written with Dapper, in the {TableName(info)} table on {state.ConnectionName} ({Database.Title(state.Provider)}).");
+        }
         else if (store.Equals("Ef", StringComparison.OrdinalIgnoreCase))
         {
             if (contexts.Count == 0)
@@ -300,9 +325,9 @@ static partial class Crud
         var others = sets.Where(s => (string?)s["Name"] != name).ToList();
         // A set planned by this run (several models at once) isn't made yet.
         var newSet = !sets.Any(s => (string?)s["Name"] == name && s["Planned"] is null);
-        var storeWord = http ? "Http" : context is not null ? "Ef" : "Memory";
+        var storeWord = http ? "Http" : dapper ? "Dapper" : context is not null ? "Ef" : "Memory";
         if (newSet && others.Count > 0 && inUse is { } current && !current.Store.Equals(storeWord, StringComparison.OrdinalIgnoreCase))
-            throw new UsageException($"{info.Name}'s records are kept {current.Store switch { "Http" => "over the app's API", "Ef" => "in the database", _ => "in memory" }} ({current.Class}) for {PagesOf(project, others)}, and every set of a model's pages shares its store: use --store {current.Store.ToLowerInvariant()}.");
+            throw new UsageException($"{info.Name}'s records are kept {current.Store switch { "Http" => "over the app's API", "Ef" => "in the database", "Dapper" => "in the database with Dapper", _ => "in memory" }} ({current.Class}) for {PagesOf(project, others)}, and every set of a model's pages shares its store: use --store {current.Store.ToLowerInvariant()}.");
 
         // A key the database doesn't make (an invoice number, or an int with [DatabaseGenerated(None)]) is typed on New.
         var keyInput = !info.KeyGenerated && info.Key.Kind != FieldKind.Guid;
@@ -313,9 +338,12 @@ static partial class Crud
         if (!registration.IsMatch(program) && Regex.IsMatch(program, $@"\bI{Regex.Escape(info.Name)}Store\b"))
             notes.Add($"Program.cs registers I{info.Name}Store in its own way, so it wasn't changed: check it uses the store you want.");
         // A run with the other store leaves the first one's file in the project, where it breaks the build once the interface changes.
-        var other = $"{project.Host}Data/{(context is not null ? "Memory" : "Ef")}{info.Name}Store.cs";
-        if (project.ReadFile(other) is not null)
-            notes.Add($"{other} is from a run with the other store and isn't used now: delete it.");
+        foreach (var kind in new[] { "Ef", "Memory", "Dapper" }.Where(k => k != (http ? (context is not null ? "Ef" : "Memory") : storeWord)))
+        {
+            var other = $"{project.Host}Data/{kind}{info.Name}Store.cs";
+            if (project.ReadFile(other) is not null)
+                notes.Add($"{other} is from a run with another store and isn't used now: delete it.");
+        }
         // The same between the server's pages and the browser's: what the other way wrote breaks the build or doubles the routes.
         var stale = new List<string>();
         void Stale(string path) { if (project.ReadFile(path) is not null) stale.Add(path); }
@@ -431,7 +459,7 @@ static partial class Crud
         // Linked records (Pro): a reference to a model in the same DbContext is a picker that searches it, and shows
         // as its display column; a list of another model's records (Customer's Orders) is on the details page.
         var pages = (Given("Mode") ?? "Grid").Equals("Pages", StringComparison.OrdinalIgnoreCase);
-        var links = Links(project, whole, trees, nullable, context, pro, http, pages, ParseDisplay(Given("Display")), written, displaysUsed);
+        var links = Links(project, whole, trees, nullable, context, dapper, pro, http, pages, ParseDisplay(Given("Display")), written, displaysUsed);
         // Recorded: the display columns this model's pickers use, not every one the run was given.
         settings["Display"] = string.Join(",", links.Displays.Select(d => $"{d.Key}={d.Value}"));
         // The pages' links: the picked ones, and lists of linked records on the details page in Pages mode.
@@ -539,6 +567,8 @@ static partial class Crud
             ["HasSearch"] = search.Count > 0,
             ["HasStatus"] = status is not null,
             ["KeyGenerated"] = info.KeyGenerated,
+            // A whole-number key the database numbers: the Dapper store reads it back after the insert.
+            ["KeyFromDatabase"] = info.KeyGenerated && info.Key.Kind == FieldKind.Integer,
             ["KeyIsText"] = info.Key.Kind == FieldKind.Text,
             ["KeyIsGuid"] = info.Key.Kind == FieldKind.Guid,
             // A key people choose (an invoice number): typed on New, fixed after.
@@ -547,6 +577,13 @@ static partial class Crud
             ["NavIcons"] = layout is not null && Regex.IsMatch(layout, @"<NavItem\b[^>]*\bIcon="),
             ["OverHttp"] = http,
             ["InEf"] = context is not null,
+            ["InDapper"] = dapper,
+            // The connection's data source, registered once for every Dapper store on it.
+            ["HasDataSource"] = dapperDatabase is { } source && Regex.IsMatch(program, $@"\bAddSqlDataSource\(\s*""{Regex.Escape(source.Name)}""", RegexOptions.IgnoreCase),
+            // The provider's ADO.NET client, when no package the app has brings it (EF Core's provider does).
+            ["NeedsSqliteClient"] = NeedsClient(dapperDatabase, "sqlite", "Microsoft.EntityFrameworkCore.Sqlite", "Microsoft.Data.Sqlite", "Microsoft.Data.Sqlite.Core"),
+            ["NeedsSqlServerClient"] = NeedsClient(dapperDatabase, "sqlserver", "Microsoft.EntityFrameworkCore.SqlServer", "Microsoft.Data.SqlClient"),
+            ["NeedsPostgresClient"] = NeedsClient(dapperDatabase, "postgres", "Npgsql.EntityFrameworkCore.PostgreSQL", "Npgsql"),
             // In an app whose pages are static unless they say otherwise, a page in the .Client project says so.
             ["ClientRenderMode"] = !appWide && (http || render == "server"),
             ["HasLayout"] = pageLayout is not null,
@@ -650,8 +687,16 @@ static partial class Crud
             ["StatusPlural"] = modelStatus is null ? "" : Lower(Plural(modelStatus.Label)),
             ["SearchPlaceholder"] = search.Count == 0 ? "" : "Search " + Join(search.Select(f => Lower(f.Label))),
             ["NoMatchHint"] = "Try another " + Join(search.Select(f => Lower(f.Label)).Take(1).Concat(status is null ? [] : [Lower(status.Label)])) + ".",
-            ["StoreClass"] = (context is null ? "Memory" : "Ef") + info.Name + "Store",
-            ["StoreLifetime"] = context is null ? "AddSingleton" : "AddScoped",
+            ["StoreClass"] = (dapper ? "Dapper" : context is null ? "Memory" : "Ef") + info.Name + "Store",
+            ["StoreLifetime"] = context is null && !dapper ? "AddSingleton" : "AddScoped",
+            ["Connection"] = dapperDatabase?.Name ?? "",
+            ["DbFactory"] = dapperDatabase?.Provider switch
+            {
+                "sqlite" => "Microsoft.Data.Sqlite.SqliteFactory.Instance",
+                "sqlserver" => "Microsoft.Data.SqlClient.SqlClientFactory.Instance",
+                "postgres" => "Npgsql.NpgsqlFactory.Instance",
+                _ => "",
+            },
             ["Context"] = context?.Name ?? "",
             ["Set"] = context?.SetName ?? "",
             // The list's filters as the store's arguments (Search, StatusFilter, customerId: CustomerFilter), and
@@ -666,8 +711,14 @@ static partial class Crud
             ["Filtered"] = string.Join(" || ", new[] { search.Count > 0 ? "!string.IsNullOrWhiteSpace(Search)" : null, status is not null ? "StatusFilter is not null" : null }
                 .Concat(pageReferences.Select(r => $"{RefName(r)}Filter is not null")).OfType<string>().DefaultIfEmpty("false")),
         };
+        if (dapper)
+            foreach (var (key, value) in DapperTokens(whole, modelType, links.References, referenceRecords, links.Children, childRecords, search, TableName))
+                tokens[key] = value;
         return project with { Facts = facts, Tokens = tokens };
     }
+
+    static bool NeedsClient((string Name, string Provider, IReadOnlyDictionary<string, string> Packages)? database, string provider, params string[] bringing) =>
+        database is { } d && d.Provider == provider && !d.Packages.Keys.Any(k => bringing.Contains(k, StringComparer.OrdinalIgnoreCase));
 
     static readonly string[] ActionNames = ["View", "Add", "Edit", "Delete"];
 
@@ -810,7 +861,7 @@ static partial class Crud
     // API's over it); the target needs a DbSet in the same context.
     static (List<Linked> References, List<LinkedChildren> Children, Dictionary<string, string> Displays) Links(ProjectInfo project, ModelInfo info,
         IReadOnlyList<(string Path, Microsoft.CodeAnalysis.CSharp.Syntax.CompilationUnitSyntax Root)> trees, bool nullable, ContextInfo? context,
-        bool pro, bool http, bool pages, Dictionary<string, string> displays, List<string> written, HashSet<string>? used)
+        bool dapper, bool pro, bool http, bool pages, Dictionary<string, string> displays, List<string> written, HashSet<string>? used)
     {
         var references = new List<Linked>();
         var children = new List<LinkedChildren>();
@@ -832,7 +883,7 @@ static partial class Crud
             if (displays.Count > 0 && used is null) throw new UsageException("--display picks the column a picker shows, and pickers for linked records are in IzzyBlazor Pro.");
             return (references, children, chosen);
         }
-        if (context is null)
+        if (context is null && !dapper)
         {
             written.Add($"The {Lower(Words(Plural(info.Name)))} are kept in memory, and pickers for linked records search the database: {Them([.. keys, .. info.Collections.Select(c => c.Navigation)])} {(keys.Count + info.Collections.Count == 1 ? "stays" : "stay")} as {(keys.Count > 0 ? "numbers" : "they are")}. Use --store ef when there's a DbSet<{info.Name}>.");
             return (references, children, chosen);
@@ -849,7 +900,9 @@ static partial class Crud
                 return null;
             }
         }
-        ContextInfo? SameContext(ModelInfo m) => m.Contexts.FirstOrDefault(c => c.Name == context.Name && c.Namespace == context.Namespace);
+        // Dapper's SQL reads any model's table on the connection: one with no DbContext too.
+        ContextInfo? SameContext(ModelInfo m) => dapper ? m.Contexts.FirstOrDefault() ?? new ContextInfo("", "", Plural(m.Name))
+            : m.Contexts.FirstOrDefault(c => c.Name == context!.Name && c.Namespace == context.Namespace);
         // Where a model's own pages are, by the first set in Pages mode: its list, and whether it has a page for each record.
         (string Route, bool Details)? ListOf(string model) => Sets(project, model).FirstOrDefault(s => "Pages".Equals(s["Mode"]?.ToString(), StringComparison.OrdinalIgnoreCase)) is { } set
             && set["Route"]?.ToString() is { } route ? (route, ActionsOf(set).Contains("View")) : null;
@@ -862,7 +915,7 @@ static partial class Crud
             if (Read(r.Target, $"{r.Property} stays a number") is not { } target) continue;
             if (SameContext(target) is not { } set)
             {
-                written.Add($"{r.Property} stays a number: {context.Name} has no DbSet<{target.Name}> for its picker to search.");
+                written.Add($"{r.Property} stays a number: {context!.Name} has no DbSet<{target.Name}> for its picker to search.");
                 continue;
             }
             ModelField? display;
@@ -898,7 +951,7 @@ static partial class Crud
                 var back = child.References.FirstOrDefault(r => r.Target == info.Name);
                 if (back is null || SameContext(child) is not { } set)
                 {
-                    shownNotes.Add($"{c.Navigation} isn't shown: {(back is null ? $"{child.Name} has no key property that links back to {info.Name}" : $"{context.Name} has no DbSet<{child.Name}>")}.");
+                    shownNotes.Add($"{c.Navigation} isn't shown: {(back is null ? $"{child.Name} has no key property that links back to {info.Name}" : $"{context!.Name} has no DbSet<{child.Name}>")}.");
                     continue;
                 }
                 var list = ListOf(child.Name);

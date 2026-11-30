@@ -27,6 +27,9 @@ sealed record ModelField(string Name, string Label, string ShortLabel, FieldKind
     /// <summary>An enum's full name, with its namespace and any class it's in (Shop.Models.Ticket.Kind); empty otherwise.</summary>
     public string EnumFullName { get; init; } = "";
 
+    /// <summary>Its column's name from <c>[Column("…")]</c>; null when it's the property's name.</summary>
+    public string? Column { get; init; }
+
     public bool Nullable => Type.EndsWith('?');
     public bool Numeric => Kind is FieldKind.Integer or FieldKind.Decimal or FieldKind.Money;
 }
@@ -52,6 +55,12 @@ sealed record ModelInfo(string Name, string Namespace, string File, ModelField K
 
     /// <summary>The links to a list of another model's records: Customer's Orders.</summary>
     public IReadOnlyList<ModelCollection> Collections { get; init; } = [];
+
+    /// <summary>Its table's name from <c>[Table("…")]</c>; null when the model has none.</summary>
+    public string? Table { get; init; }
+
+    /// <summary>The table's schema from <c>[Table("…", Schema = "…")]</c>; null when it has none.</summary>
+    public string? Schema { get; init; }
 }
 
 /// <summary>
@@ -256,6 +265,7 @@ static partial class ModelReader
                 skipped.Add($"{name}: {why}");
                 continue;
             }
+            if (Literal(AttributeArgument(attributes, "Column")) is { } column) field = field with { Column = column };
             if (name == keyName)
             {
                 key = field;
@@ -307,12 +317,18 @@ static partial class ModelReader
             if (fk is not null && fk.Kind is FieldKind.Integer or FieldKind.Guid or FieldKind.Text && references.All(r => r.Property != fk.Name))
                 references.Add(new ModelReference(navigation, target, fk.Name));
         }
+        var table = parts.Select(p => Attribute(p.Decl.AttributeLists, "Table")).FirstOrDefault(a => a is not null);
         return new ModelInfo(simple, ns, parts[0].Path, key, keyGenerated, fields, skipped, contexts, linked)
         {
             References = references,
             Collections = [.. links.Where(l => l.List).Select(l => new ModelCollection(l.Property.Identifier.Text, l.Target))],
+            Table = Literal(table?.ArgumentList?.Arguments.FirstOrDefault(a => a.NameEquals is null && a.NameColon is null)?.Expression.ToString()),
+            Schema = Literal(table?.ArgumentList?.Arguments.FirstOrDefault(a => a.NameEquals?.Name.Identifier.Text == "Schema")?.Expression.ToString()),
         };
     }
+
+    // A string literal's text ("Customers" is Customers); null for anything else, such as a constant's name.
+    static string? Literal(string? written) => written is { Length: >= 2 } s && s[0] == '"' && s[^1] == '"' && !s.Contains('\\') ? s[1..^1] : null;
 
     // [ForeignKey("CustomerId")] or [ForeignKey(nameof(CustomerId))]: the name it gives.
     static string? ForeignKeyName(SyntaxList<AttributeListSyntax> lists) => AttributeArgument(lists, "ForeignKey") switch

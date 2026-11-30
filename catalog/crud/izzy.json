@@ -9,6 +9,9 @@
 // Store Http (Pro), for an app with a .Client project: the pages, the interface and Http{Model}Store go
 // to the .Client project, where the pages run in the browser, and the server gets {Model}Api, endpoints
 // over the Ef or Memory store (InEf says which). Its two files are in the Pro catalog too.
+// Store Dapper (Pro): Dapper{Model}Store writes SQL with IzzyBlazor.Dapper on a connection by name (Connection), whose
+// DbDataSource Program.cs registers once (AddSqlDataSource); table and column names from [Table] and [Column], else the
+// DbSet's name and the property's.
 {
   "id": "crud",
   "name": "Pages for a Model",
@@ -37,8 +40,8 @@
         "description": "Grid: one page whose grid adds, edits and deletes in a dialog. Pages: a list with filters, a page for each record and a form page, for records with many fields (Pro)."
       },
       "Store": {
-        "type": "string", "enum": ["Ef", "Memory", "Http"], "default": "Memory", "x-tiers": { "Http": "pro" }, "x-priority": "important",
-        "description": "Where the records are kept: Ef, through the DbContext with a DbSet of the model (the default when there's one), or Memory, until the app stops. Http is for an app with a .Client project: the pages run in the browser and call an API that crud adds to the server, over the DbContext or memory (Pro). Every set of a model's pages shares one store: a second set takes the one the model has."
+        "type": "string", "enum": ["Ef", "Memory", "Dapper", "Http"], "default": "Memory", "x-tiers": { "Dapper": "pro", "Http": "pro" }, "x-priority": "important",
+        "description": "Where the records are kept: Ef, through the DbContext with a DbSet of the model (the default when there's one), or Memory, until the app stops. Dapper reads and writes the model's table in SQL on a connection of the app's (Pro). Http is for an app with a .Client project: the pages run in the browser and call an API that crud adds to the server, over the DbContext or memory (Pro). Every set of a model's pages shares one store: a second set takes the one the model has."
       },
       "Render": {
         "type": "string", "enum": ["Default", "Server", "WebAssembly", "Auto"], "default": "Default", "x-priority": "important",
@@ -48,6 +51,7 @@
       "Singular": { "type": "string", "default": "", "description": "What one record is called on the pages, such as team member, when it isn't the class's name in words." },
       "Plural": { "type": "string", "default": "", "description": "What the records are called, such as team members: the title and the nav entry. Defaults to the plural of Singular, else of Name." },
       "Route": { "type": "string", "default": "", "description": "The address the pages start at, such as customers or admin/customers: the name in kebab case by default." },
+      "Connection": { "type": "string", "default": "", "description": "With Store Dapper: the connection in ConnectionStrings whose database has the model's table, such as Legacy. The model's DbContext's by default, else the app's database's." },
       "Context": { "type": "string", "default": "", "description": "The DbContext, when more than one has a DbSet of the model." },
       "Columns": {
         "type": "array", "items": { "type": "string" }, "x-option": "fields", "title": "Columns",
@@ -79,9 +83,17 @@
     { "if": "Mode == \"Pages\"", "paths": ["Components/Pages/{{Name}}/Grid.razor"] },
     { "if": "Mode == \"Pages\" && !CanView", "paths": ["Components/Pages/{{Name}}/Details.razor"] },
     { "if": "Mode == \"Pages\" && !CanAdd && !CanEdit", "paths": ["Components/Pages/{{Name}}/Edit.razor"] },
-    { "if": "InEf", "paths": ["Data/Memory{{Model}}Store.cs"] },
+    { "if": "InEf || InDapper", "paths": ["Data/Memory{{Model}}Store.cs"] },
     { "if": "!InEf", "paths": ["Data/Ef{{Model}}Store.cs"] },
+    { "if": "!InDapper", "paths": ["Data/Dapper{{Model}}Store.cs"] },
     { "if": "!OverHttp", "paths": ["Data/Http{{Model}}Store.cs", "Data/{{Model}}Api.cs"] }
+  ],
+  "packages": [
+    { "if": "InDapper", "id": "Dapper", "version": "2.1.100" },
+    { "if": "InDapper", "id": "IzzyBlazor.Dapper", "version": "{{IzzyBlazorVersion}}" },
+    { "if": "InDapper && NeedsSqliteClient", "id": "Microsoft.Data.Sqlite", "version": "10.0.0" },
+    { "if": "InDapper && NeedsSqlServerClient", "id": "Microsoft.Data.SqlClient", "version": "7.1.2" },
+    { "if": "InDapper && NeedsPostgresClient", "id": "Npgsql", "version": "10.0.4" }
   ],
   "rename": [
     { "if": "OverHttp && Mode == \"Grid\"", "paths": { "Components/Pages/{{Name}}/Grid.razor": "{{PagesFolder}}/{{Name}}/Index.razor" } },
@@ -90,6 +102,7 @@
     { "if": "Mode == \"Pages\"", "paths": { "Components/Pages/{{Name}}/": "{{PagesFolder}}/{{Name}}/" } }
   ],
   "inserts": [
+    { "if": "InDapper && !HasDataSource", "file": "Program.cs", "anchor": "var app = builder.Build();", "position": "before", "text": "builder.Services.AddSqlDataSource(\"{{Connection}}\", {{DbFactory}}, builder.Configuration.GetConnectionString(\"{{Connection}}\"));\n\n" },
     { "if": "!HasStoreRegistration", "file": "Program.cs", "anchor": "var app = builder.Build();", "position": "before", "text": "builder.Services.{{StoreLifetime}}<{{StoreNamespace}}.I{{Model}}Store, {{RootNamespace}}.Data.{{StoreClass}}>();\n\n" },
     {
       "if": "HasStoreRegistration", "file": "Program.cs", "position": "replace",
