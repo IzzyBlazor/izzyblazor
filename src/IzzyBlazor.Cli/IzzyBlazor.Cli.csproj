@@ -26,7 +26,7 @@
   <ItemGroup>
     <ProjectReference Include="..\IzzyBlazor.Generation\IzzyBlazor.Generation.csproj" />
     <!-- izzy add crud reads the model from source: syntax trees only, no build or MSBuild. -->
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
     <!-- izzy mcp: the commands as tools for a coding agent, over stdio. -->
     <PackageReference Include="ModelContextProtocol.Core" Version="2.2.0" />
     <!-- izzy database check: opens the app's connection. ADO.NET only, no EF Core. SQLite runs on the
@@ -38,7 +38,13 @@
     <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.15" />
     <PackageReference Include="SQLitePCLRaw.provider.sqlite3" Version="2.1.13" />
     <PackageReference Include="SQLitePCLRaw.provider.winsqlite3" Version="2.1.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" IncludeAssets="all" PrivateAssets="none" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite.Core" Version="10.0.15" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <InternalsVisibleTo Include="IzzyBlazor.Generation.Tests" />
+    <!-- EF's design package brings Roslyn's Workspaces, which has a ProjectInfo of its own. -->
+    <Using Include="IzzyBlazor.Generation.ProjectInfo" Alias="ProjectInfo" />
     <!-- Built first and run by GenerateComponents below; not referenced as code. It builds the library, whose
          build runs npm: -p:IzzyComponents=false leaves the components out, for the release job that only
          bundles the catalog and must run nothing from npm. -->
