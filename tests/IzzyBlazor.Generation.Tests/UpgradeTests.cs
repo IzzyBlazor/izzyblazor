@@ -4,8 +4,8 @@ using IzzyBlazor.Cli;
 namespace IzzyBlazor.Generation.Tests;
 
 /// <summary>
-/// An app moved across releases that renamed and removed things: izzy update lists them, and izzy upgrade
-/// renames what has a new name in the app's files, once --apply approves the plan, and lists the rest by file and line. The changes are the
+/// An app moved across releases that renamed and removed things: izzy upgrade lists each use in the app, --apply
+/// moves its version and, with Pro, renames what has a new name in the app's files, and lists the rest by file and line. The changes are the
 /// library's own, from alpha.16 to alpha.22.
 /// </summary>
 public sealed class UpgradeTests : IDisposable
@@ -21,7 +21,7 @@ public sealed class UpgradeTests : IDisposable
     // An app on a release lists, for free, what it still uses that its release or one before renamed or removed:
     // a component's option, a type, and a CSS variable in its stylesheet, each with where and what replaces it.
     [Fact]
-    public void Check_lists_uses_of_renamed_names_in_code_and_stylesheets()
+    public void Upgrade_lists_uses_of_renamed_names_in_code_and_stylesheets()
     {
         File.WriteAllText(Path.Combine(_app, "Acme.csproj"), """
             <Project Sdk="Microsoft.NET.Sdk.Web">
@@ -34,7 +34,7 @@ public sealed class UpgradeTests : IDisposable
         Directory.CreateDirectory(Path.Combine(_app, "wwwroot"));
         File.WriteAllText(Path.Combine(_app, "wwwroot", "app.css"), ".promo { background: var(--ib-color-surface-container); }\n");
 
-        var check = Izzy(ItemTier.Free, "check", "--json");
+        var check = Izzy(ItemTier.Free, "upgrade", "--to", "0.1.0-alpha.22", "--json");
         Assert.Equal(0, check.Exit);
         var uses = JsonNode.Parse(check.Out)!["uses"]!.AsArray().Select(u => ((string)u!["path"]!, (int)u["line"]!, (string)u["name"]!, (string?)u["to"])).ToList();
         Assert.Contains(("Home.razor", 1, "Icon", "Purpose"), uses);
@@ -43,7 +43,7 @@ public sealed class UpgradeTests : IDisposable
     }
 
     [Fact]
-    public void Update_lists_what_the_releases_changed_and_upgrade_renames_it_in_the_app()
+    public void Upgrade_moves_the_app_and_renames_what_the_releases_renamed_with_Pro()
     {
         File.WriteAllText(Path.Combine(_app, "Acme.csproj"), """
             <Project Sdk="Microsoft.NET.Sdk.Web">
@@ -63,19 +63,24 @@ public sealed class UpgradeTests : IDisposable
             }
             """);
 
-        var update = Izzy(ItemTier.Free, "update", "--to", "0.1.0-alpha.22", "--no-build");
-        Assert.Equal(0, update.Exit);
-        Assert.Contains("    Icon.Role → Purpose", update.Out);
-        Assert.Contains("    Step.Hidden: Use Visible", update.Out);
-
-        // The plan and the renames are Pro's (izzy check lists the uses for free).
-        Assert.Equal(3, Izzy(ItemTier.Free, "upgrade").Exit);
-
-        // The release the app came from is the one update recorded. Without --apply it is a plan.
+        // Without --apply it is the plan, for free: the version it moves and each use, and nothing is written.
         var before = File.ReadAllText(page);
-        Assert.Contains("Home.razor:1:7  Icon.Role → Purpose", Izzy(ItemTier.Pro, "upgrade").Out);
+        var plan = Izzy(ItemTier.Free, "upgrade", "--to", "0.1.0-alpha.22");
+        Assert.Equal(0, plan.Exit);
+        Assert.Contains("Would update Acme from IzzyBlazor 0.1.0-alpha.15 to 0.1.0-alpha.22", plan.Out);
+        Assert.Contains("Home.razor:1:7  Icon.Role → Purpose", plan.Out);
+        Assert.Contains("Home.razor:3:7  Step.Hidden: Use Visible", plan.Out);
         Assert.Equal(before, File.ReadAllText(page));
-        var upgrade = Izzy(ItemTier.Pro, "upgrade", "--apply");
+
+        // Free, --apply moves the version and leaves the renames, kept for a later run.
+        var moved = Izzy(ItemTier.Free, "upgrade", "--to", "0.1.0-alpha.22", "--apply", "--no-build");
+        Assert.Equal(0, moved.Exit);
+        Assert.Contains("Version=\"0.1.0-alpha.22\"", File.ReadAllText(Path.Combine(_app, "Acme.csproj")));
+        Assert.Contains("IzzyBlazor Pro's izzy upgrade --apply makes the renames", moved.Out);
+        Assert.Equal(before, File.ReadAllText(page));
+
+        // With Pro, the renames from the release the app came from.
+        var upgrade = Izzy(ItemTier.Pro, "upgrade", "--to", "0.1.0-alpha.22", "--apply", "--no-build");
         Assert.Equal(0, upgrade.Exit);
         Assert.Equal("""
             <Icon Purpose="IconPurpose.Close" />

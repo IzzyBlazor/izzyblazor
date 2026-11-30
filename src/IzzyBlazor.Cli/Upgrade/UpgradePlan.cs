@@ -435,7 +435,7 @@ static partial class UpgradePlan
 }
 
 /// <summary>
-/// Where izzy update, upgrade, check and the plan read an app: the folder of the solution that lists its server
+/// Where izzy upgrade and its plan read an app: the folder of the solution that lists its server
 /// project, the projects that solution lists, the Directory.Packages.props and Directory.Build.props above them,
 /// and the tool manifest dotnet izzy finds from the server project's folder. With no solution, the app's folder and
 /// the project files in it.

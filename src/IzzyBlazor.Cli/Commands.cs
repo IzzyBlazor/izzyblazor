@@ -37,6 +37,7 @@ static class Commands
     /// <summary>What a front end can rely on, each with the contract that brought it.</summary>
     public static readonly (string Id, int Contract, string Summary)[] Features =
     [
+        ("upgrade.one", 4, "izzy upgrade is the one command for a move: without --apply its JSON is the plan (from, to, renamesFrom, renamesTo, pro, inserts for the versions and, with Pro, the renames; changes; uses, each renamed: true when Pro renames it), --apply writes it and builds. izzy update and izzy check are gone; --global is dotnet tool update -g IzzyBlazor.Cli."),
         ("cli.groups", 4, "The app's services are noun groups, the bare group showing their state: izzy app [set], database [add|set|check], auth [add <provider>], policy [add], user set <email>, email [add smtp|set|check], color [add|rename|remove] (was add/rename/remove token and list tokens). describe is gone: izzy show starter|kit|block <id> and show component <Name>; list tokens (the library's variables) and list icons [<word>]; a command's settings with --help --json (add page|razor|crud [<Model>], add block <id>, new starter|kit <id>, init, color add). add users is add users-page, set page <file> --access is set <file> --access. MCP: describe_item, describe_app, describe_database and describe_auth are show_*, check_database is its own tool, add_users is add_users_page, and show_email, add_email, set_email and check_email are new."),
         ("capabilities", 2, "izzy capabilities --json: this list."),
         ("changeset.expect", 2, "Every changeset's JSON has hash and generated; --expect <hash> writes only the previewed changes, else exit code 6."),
@@ -46,7 +47,7 @@ static class Commands
         ("theme.sample", 2, "izzy theme sample --json: a page showing the theme on the library's components."),
         ("describe.tokens", 2, "izzy list tokens --json: the library's CSS variables, their values per scheme, renames and token types."),
         ("token.edit", 2, "izzy color add, color rename and color remove: the app's own colors as changesets."),
-        ("check", 2, "izzy check --json: where the app uses what a release renamed or removed, CSS variables too, with the replacement."),
+        ("check", 2, "izzy upgrade --json (was izzy check --json): where the app uses what a release renamed or removed, CSS variables too, with the replacement."),
         ("describe.pictures", 2, "list and show component --json give each component a picture { light, dark }: its first example."),
         ("describe.code", 2, "Option, event and slot descriptions keep code in Markdown backticks (`Refresh=\"TimeSpan.FromSeconds(30)\"`), from libraries after alpha.30."),
         ("item.keywords", 2, "list --json and describe <item> --json give each item keywords: other words people search for it by (CRUD)."),
@@ -139,9 +140,7 @@ static class Commands
         new("add crud", "izzy add crud <Model> [--folder <folder>] [--layout <Layout>] [--render Server|WebAssembly|Auto] [--nav false] [--name <Plural>] [--singular <words>] [--plural <words>] [--route <path>] [--mode Grid|Pages] [--store Ef|Memory|Http] [--context <DbContext>] [--access Everyone|Authenticated|<Policy>] [--authorize] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]", "free", "Free in grid mode; --mode Pages and --store Http are Pro (proChoices).", new Dictionary<string, string[]> { ["--mode"] = ["Pages"], ["--store"] = ["Http"] }) { Group = "Create", Summary = "Pages that list, add, edit and delete a model's records." },
         new("new", "izzy new starter|kit <id> [-n <name>] [-o <folder>] [--<setting> <value> ...] [--dry-run] [--diff] [--json] [--overwrite]", "item", "The plan is the starter's or kit's: izzy list --json gives each item's tier.", null) { Group = "Create", Summary = "A new app from a starter or an app kit." },
         new("init", "izzy init [--preset <preset>] [--brand <color>] [--interactivity None|Server] [--keep-css] [--mcp] [--no-editor-files] [--project <path>] [--no-build] [--dry-run] [--diff] [--json] [--overwrite]", "free", null, null) { Group = "Create", Summary = "IzzyBlazor in the app you have." },
-        new("update", "izzy update [--to <version>] [--global] [--project <path>] [--no-build] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Update", Summary = "The app, or this izzy, to the newest IzzyBlazor." },
-        new("check", "izzy check [--to <version>] [--project <path>] [--json]", "free", null, null) { Group = "Check", Summary = "Where the app uses what a release renamed or removed." },
-        new("upgrade", "izzy upgrade [--apply] [--from <version>] [--to <version>] [--project <path>] [--diff] [--json]", "pro", null, null) { Group = "Update", Summary = "The renames a release needs, made in the app's code (Pro)." },
+        new("upgrade", "izzy upgrade [--to <version>] [--apply] [--from <version>] [--no-build] [--project <path>] [--dry-run] [--diff] [--json]", "free", "The renames with --apply are Pro's.", null) { Group = "Update", Summary = "Moves the app to the newest IzzyBlazor, with what the releases renamed or removed." },
         new("upgrade --plan", "izzy upgrade --plan [--to <version>] [--no-restore] [--project <path>] [--json]", "pro", null, null) { Group = "Check", Summary = "What a move to another release takes (Pro)." },
         new("audit", "izzy audit <url> [--sizes 1440,375] [--schemes light,dark] [--sign-in [sample]] [--sign-out] [--cookie <name=value>] [--out <folder>] [--format md,json,tasks,html,sarif] [--fail-on any|real|new] [--baseline <results.json>] [--browser <path>] [--json]", "free", "One page, with everything, free; the verdicts come with a free account (signed out, the checks still run). Several pages in a run are Pro.", null) { Group = "Check", Summary = "A page's accessibility, with a report to work through." },
         new("audit --site", "izzy audit --site <url> [--max-pages 500], or izzy audit --urls <file>", "pro", null, null) { Group = "Check", Summary = "Every page of a site (Pro)." },
@@ -356,17 +355,15 @@ static class Commands
             Sets up IzzyBlazor in the app you have: a Blazor Web App, or an MVC or Razor Pages app, which gets a
             Blazor root beside its pages. It builds the app afterwards and says how to fix a name clash.
             """,
-        ["update"] = """
-            Moves the app in this folder to the newest IzzyBlazor: the package its projects reference and the izzy
-            in its tool manifest, then it builds the app. Outside an app, or with --global, it updates the izzy on
-            this machine. --to takes a version other than the newest. It ends with what the releases in between
-            removed or renamed: izzy check finds where the app uses them.
-            """,
         ["upgrade"] = """
-            Finds where the app uses what the releases since izzy update moved it renamed or removed, in its
-            .razor and .cs files. It prints the plan and writes nothing: each rename it would make, and what is
-            left to change by hand, by file and line. --apply makes the renames. --from names the release for
-            an app updated by hand.
+            Moves the app in this folder to the newest IzzyBlazor, or --to a version. Without --apply it is the
+            plan and writes nothing: the package versions and the izzy in the app's tool manifest it would move,
+            and every use in the app's .razor, .cs and .css files of what the releases in between renamed or
+            removed, by file, line and column. --apply moves the versions and builds the app (--no-build
+            doesn't), and with IzzyBlazor Pro renames what has a new name; the rest is left to change by hand.
+            An izzy older than the release moves the app's izzy too: run dotnet izzy upgrade --apply again, and
+            the new one finishes. --from names the release for an app moved by hand. To update the izzy on this
+            machine: dotnet tool update -g IzzyBlazor.Cli --prerelease.
             """,
         ["doctor"] = """
             Checks what izzy needs on this machine and in this app: the .NET SDK, the app's IzzyBlazor package and

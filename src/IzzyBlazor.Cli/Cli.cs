@@ -21,7 +21,7 @@ namespace IzzyBlazor.Cli;
 /// <param name="error">Errors and warnings.</param>
 /// <param name="proRoot">The private catalog, with the account items' files and the Pro items (IZZY_PRO_CATALOG); null for the public catalog only.</param>
 /// <param name="access">What the private catalog holds: all of it, or an account's copy.</param>
-/// <param name="releases">The releases on nuget.org, for izzy update.</param>
+/// <param name="releases">The releases on nuget.org, for izzy upgrade.</param>
 /// <param name="account">This machine's IzzyBlazor account, whose copy of the catalog is used when <paramref name="proRoot"/> is null.</param>
 /// <param name="userSecrets">The user secrets folder izzy database set writes in (a test's); null for this machine's.</param>
 sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter output, TextWriter error, string? proRoot = null, ItemTier access = ItemTier.Pro, AccountSession? account = null, TextReader? input = null, Releases? releases = null, string? userSecrets = null)
@@ -82,9 +82,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 "theme" => Theme(args),
                 "new" => New(args),
                 "init" => Init(args),
-                "update" => Update(args),
                 "upgrade" => Upgrade(args),
-                "check" => Check(args),
+                "update" or "check" => throw new UsageException($"izzy upgrade {(args.Words[0] == "check" ? "lists where the app uses what a release renamed or removed" : "moves the app to the newest IzzyBlazor (--apply)")}. To update the izzy on this machine: dotnet tool update -g IzzyBlazor.Cli --prerelease"),
                 "audit" => AuditPages(args),
                 "agent" => Agent(args),
                 "mcp" => Mcp(args),
@@ -96,7 +95,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 "capabilities" => Capabilities(args),
                 "describe" => throw new UsageException("izzy show <kind> <id> shows a starter, kit, block or component; a service shows itself: izzy app, izzy database, izzy auth, izzy email. izzy --help lists the commands."),
                 "rename" or "remove" => throw new UsageException($"The app's own colors are izzy color's: izzy color {args.Words[0]} <name>."),
-                var other => throw new UsageException($"Unknown command \"{other}\". Commands: new, add, set, list, show, inspect, wrap, unwrap, extract, init, app, database, auth, policy, user, email, color, update, upgrade, check, audit, agent, mcp, doctor, theme, capabilities, login, logout, account, feedback, help. izzy --help says what each does."),
+                var other => throw new UsageException($"Unknown command \"{other}\". Commands: new, add, set, list, show, inspect, wrap, unwrap, extract, init, app, database, auth, policy, user, email, color, upgrade, audit, agent, mcp, doctor, theme, capabilities, login, logout, account, feedback, help. izzy --help says what each does."),
             };
         }
         catch (PreviewChangedException e)
@@ -1740,12 +1739,12 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             else if (package == izzy) Check("app", "IzzyBlazor app", "ok", $"{project.Name}: IzzyBlazor {package}");
             else
                 Check("app", "IzzyBlazor app", "warn", $"{project.Name}: IzzyBlazor {package}", $"izzy is {izzy} and the app uses {package}. What izzy adds is written for its own version, so keep the two the same.",
-                    "Move the app to this izzy's version.", "izzy update");
+                    "Move the app to this izzy's version.", $"izzy upgrade --apply --to {izzy}");
 
             if (ToolManifest.Pinned(directory) is not { } pinned)
                 Check("tool", "The app's own izzy", "info", "Not in a tool manifest", "The izzy on this machine is used. An app that lists izzy in .config/dotnet-tools.json gives everyone who works on it the same version.", $"Add it in the app's folder: dotnet new tool-manifest, then dotnet tool install IzzyBlazor.Cli --version {package ?? izzy}.");
             else if (package is not null && pinned.Version != package)
-                Check("tool", "The app's own izzy", "warn", $"{pinned.Version} in {Path.GetRelativePath(directory, pinned.File).Replace('\\', '/')}", $"The app's package is {package}: its izzy should be the same version.", "Move the app's package and its izzy to one version.", "izzy update");
+                Check("tool", "The app's own izzy", "warn", $"{pinned.Version} in {Path.GetRelativePath(directory, pinned.File).Replace('\\', '/')}", $"The app's package is {package}: its izzy should be the same version.", "Move the app's package and its izzy to one version.", "izzy upgrade --apply");
             else Check("tool", "The app's own izzy", "ok", $"{pinned.Version} in {Path.GetRelativePath(directory, pinned.File).Replace('\\', '/')}");
 
             if (build)
@@ -2007,145 +2006,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         return exit;
     }
 
-    // izzy update: the app's IzzyBlazor packages and the izzy in its tool manifest to one version, then a build;
-    // outside an app, or with --global, the izzy on this machine.
-    int Update(Args args)
-    {
-        Words(args, 1, "izzy update [--to <version>] [--global] [--project <path>] [--no-build] [--dry-run] [--diff] [--json]");
-        var to = args.Take("to");
-        var global = args.Switch("global");
-        var folder = args.Take("project");
-        var build = !args.Switch("no-build");
-        var flags = Flags(args);
-        NoSettings(args);
-        if (to is not null && !ToolManifest.Exact(to)) throw new UsageException($"--to takes a version, such as 0.1.0: \"{to}\" isn't one.");
-        if (global && folder is not null) throw new UsageException("--global updates the izzy on this machine, so it takes no --project.");
-        string? csproj = null;
-        if (!global)
-        {
-            try { csproj = FindProject(folder); }
-            catch (UsageException) when (folder is null) { }
-        }
-        var target = to ?? (releases ?? Releases.FromEnvironment()).Latest(TimeSpan.FromSeconds(10))
-            ?? throw new GenerationException("izzy couldn't reach nuget.org to see the newest release. Try again, or name one: izzy update --to <version>.");
-        return csproj is null ? UpdateTool(target, flags.Json, flags.DryRun) : UpdateApp(csproj, target, build, flags);
-    }
-
-    int UpdateApp(string csproj, string target, bool build, (bool Json, bool DryRun, bool Diff, bool Overwrite) flags)
-    {
-        var project = ProjectInfo.FromProject(csproj);
-        // The versions and the tool manifest are the solution's: a server-only app's are in the folder above its project.
-        var layout = AppLayout.Of(project);
-        var root = layout.Root;
-        var files = project with { Directory = root, ReadFile = ProjectInfo.Reader(root) };
-        var inserts = new List<TextInsert>();
-        var warnings = new List<string>();
-        var unversioned = new List<string>();
-        string? from = null;
-        var referenced = false;
-        var central = false;
-        foreach (var path in layout.VersionFiles)
-        {
-            var text = File.ReadAllText(Path.Combine(root, path));
-            foreach (Match reference in PackageElements(text))
-            {
-                var isReference = reference.Groups[1].Value.Equals("PackageReference", StringComparison.OrdinalIgnoreCase);
-                referenced |= isReference;
-                central |= !isReference;
-                if (Regex.Match(reference.Value, """\sVersion="([^"]*)" """.TrimEnd(), RegexOptions.IgnoreCase) is not { Success: true } version)
-                {
-                    if (isReference) unversioned.Add(path);
-                    continue;
-                }
-                var at = version.Groups[1];
-                if (!ToolManifest.Exact(at.Value))
-                {
-                    warnings.Add($"{path} sets {reference.Groups[2].Value}'s version as {at.Value}, which izzy leaves as it is: change it by hand.");
-                    continue;
-                }
-                if (from is null || Releases.Compare(at.Value, from) < 0) from = at.Value;
-                if (at.Value != target) inserts.Add(new TextInsert(path, reference.Index + at.Index, target, Generation.Inserts.Hash(text)) { Length = at.Length });
-            }
-        }
-        if (!referenced)
-            throw new UsageException($"{project.Name} doesn't reference the IzzyBlazor package, so there is nothing to update in it. izzy init sets IzzyBlazor up in an app; izzy update --global updates the izzy on this machine.");
-        if (unversioned.Count > 0 && !central)
-            warnings.Add($"{string.Join(", ", unversioned.Distinct())} references IzzyBlazor with its version set somewhere izzy didn't find: set it to {target} there.");
-        // The app's own izzy moves with its library. An app with no manifest, or one without izzy, gets none here.
-        // The manifest dotnet izzy finds from the server project's folder, in the solution.
-        if (ToolManifest.Change(p => files.ReadFile(layout.ManifestFolder + p), target) is { Insert: { Length: > 0 } tool }) inserts.Add(tool with { Path = layout.ManifestFolder + tool.Path });
-
-        var changes = new Changeset { Creates = [], Inserts = inserts, Packages = [], Conflicts = [], Warnings = warnings };
-        Expect(changes);
-        var write = !flags.DryRun && inserts.Count > 0;
-        // What the releases in between removed or renamed. An izzy without the record still updates the app.
-        var between = from is not null && File.Exists(ReleaseChanges.Beside) ? Changes.Between(from, target) : [];
-        if (flags.Diff && !flags.Json) _data.Write(MaskedDiff(changes, files));
-        if (flags.Json)
-        {
-            var json = ChangesetJson(changes, write);
-            json["from"] = from;
-            json["to"] = target;
-            json["changes"] = new JsonArray(between.Select(c => (JsonNode)c.Json()).ToArray());
-            Print(json);
-        }
-        foreach (var warning in warnings) error.WriteLine($"warning: {warning}");
-        if (inserts.Count == 0)
-        {
-            if (flags.Json) return 0;
-            if (warnings.Count == 0) output.WriteLine($"Nothing to change: {project.Name} is on IzzyBlazor {target}.");
-            if (Releases.Compare(Generator.IzzyBlazorVersion, target) < 0)
-                output.WriteLine($"The izzy that ran this is {Generator.IzzyBlazorVersion}. To update the one on this machine: izzy update --global");
-            return 0;
-        }
-        var move = from is null ? $"to IzzyBlazor {target}" : $"from IzzyBlazor {from} to {target}";
-        if (!write)
-        {
-            if (!flags.Json && !flags.Diff)
-            {
-                Summary(changes, "Would create", "Would change", "Would add package");
-                output.WriteLine($"Would update {project.Name} {move}");
-                Changed(between, from, target);
-            }
-            return 0;
-        }
-        ChangesetWriter.Apply(changes, root);
-        if (between.Count > 0) RecordFrom(project.Directory!, from!);
-        if (!flags.Json)
-        {
-            Summary(changes, "Created", "Changed", "Added package");
-            output.WriteLine($"Updated {project.Name} {move}");
-            Changed(between, from, target);
-        }
-        if (inserts.Any(i => ToolManifest.Is(i.Path))) Dotnet(root, flags.Json, "tool", "restore");
-        var exit = build ? Build(project, flags.Json) : 0;
-        if (!flags.Json) output.WriteLine($"What changed in each release: {Releases.Notes}");
-        return exit;
-    }
-
     ReleaseChanges? _changes;
 
     ReleaseChanges Changes => _changes ??= ReleaseChanges.Load(ReleaseChanges.Beside);
-
-    // What the releases after one, up to another, removed or renamed: a line each, and one line for a
-    // parameter that went from several components the same way.
-    void Changed(List<ReleaseChange> between, string? from, string to)
-    {
-        if (between.Count == 0) return;
-        output.WriteLine($"The releases after {from}, up to {to}, removed or renamed {between.Count} {(between.Count == 1 ? "name" : "names")}:");
-        foreach (var release in between.GroupBy(c => c.Release))
-        {
-            output.WriteLine($"  {release.Key}");
-            foreach (var same in release.GroupBy(c => c is { Of: "component", Member: not null } ? (c.Member, c.To, c.Note) : (c.Subject, null, null)))
-            {
-                var first = same.First();
-                output.WriteLine(same.Count() == 1 ? $"    {first.Line}" : $"    {first.Line.Replace(first.Subject, $"{first.Member} on {string.Join(", ", same.Select(c => c.Name))}")}");
-            }
-        }
-        output.WriteLine("Razor takes an old parameter name without a warning, and the page fails when it's opened.");
-        output.WriteLine("izzy upgrade shows where this app uses these, and izzy upgrade --apply renames what has a new name (IzzyBlazor Pro).");
-        output.WriteLine($"These are names in C# and Razor. CSS variables and classes a release renamed are in its notes: {Releases.Notes}");
-    }
 
     // .izzy/upgrade.json: the release the app came from, for izzy upgrade. An update before izzy upgrade has
     // run keeps the older one.
@@ -2185,72 +2048,65 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             .Select(m => Regex.Match(m.Value, """\sVersion="([^"]*)" """.TrimEnd(), RegexOptions.IgnoreCase).Groups[1].Value).Where(ToolManifest.Exact)
             .Order(Comparer<string>.Create(Releases.Compare)).FirstOrDefault();
 
-    // izzy upgrade: where the app uses what the releases between two versions removed or renamed. It is a plan,
-    // and writes nothing, until --apply says the plan is approved. What has a new name is
-    // renamed, as a changeset; the rest is listed by file and line with what to do.
-    // izzy check: where the app uses what a release renamed or removed, for an editor's warnings. It writes nothing;
-    // izzy upgrade (Pro) makes the renames.
-    int Check(Args args)
+    // The versions izzy upgrade moves: each IzzyBlazor package reference (or central version) to the target, and
+    // the app's own izzy in its tool manifest. The oldest version found is where the app comes from.
+    sealed record VersionMove(ProjectInfo Project, AppLayout Layout, ProjectInfo Files, List<TextInsert> Inserts, List<string> Warnings, string? From);
+
+    VersionMove MoveVersions(ProjectInfo project, string target)
     {
-        const string usage = "izzy check [--to <version>] [--project <path>] [--json]";
-        Words(args, 1, usage);
-        var to = args.Take("to");
-        var folder = args.Take("project");
-        var json = args.Switch("json");
-        NoSettings(args);
-        if (to is not null && !ToolManifest.Exact(to)) throw new UsageException($"--to takes a version, such as 0.1.0: \"{to}\" isn't one.");
-        var project = ProjectInfo.FromProject(FindProject(folder));
+        // The versions and the tool manifest are the solution's: a server-only app's are in the folder above its project.
         var layout = AppLayout.Of(project);
         var root = layout.Root;
-        var version = to ?? AppVersion(layout) ?? Generator.IzzyBlazorVersion;
+        var files = project with { Directory = root, ReadFile = ProjectInfo.Reader(root) };
+        var inserts = new List<TextInsert>();
         var warnings = new List<string>();
-        if (Releases.Compare(version, Generator.IzzyBlazorVersion) > 0)
-            warnings.Add($"This izzy is {Generator.IzzyBlazorVersion}, and doesn't know what the releases after it changed. To update it: izzy update --global");
-        var changes = Changes.UpTo(version);
-        var uses = new List<ChangeUse>();
-        var files = 0;
-        foreach (var path in layout.CodeFiles())
+        var unversioned = new List<string>();
+        string? from = null;
+        var referenced = false;
+        var central = false;
+        foreach (var path in layout.VersionFiles)
         {
-            try
+            var text = File.ReadAllText(Path.Combine(root, path));
+            foreach (Match reference in PackageElements(text))
             {
-                uses.AddRange(ReleaseChanges.Find(path, File.ReadAllText(Path.Combine(root, path)), changes, Library).Where(u => !u.Closing));
-                files++;
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                warnings.Add($"{path} couldn't be read, so it wasn't looked in.");
-            }
-        }
-        foreach (var warning in warnings) error.WriteLine($"warning: {warning}");
-        if (json)
-        {
-            Print(new JsonObject
-            {
-                ["version"] = version,
-                ["files"] = files,
-                ["uses"] = new JsonArray(uses.Select(u =>
+                var isReference = reference.Groups[1].Value.Equals("PackageReference", StringComparison.OrdinalIgnoreCase);
+                referenced |= isReference;
+                central |= !isReference;
+                if (Regex.Match(reference.Value, """\sVersion="([^"]*)" """.TrimEnd(), RegexOptions.IgnoreCase) is not { Success: true } version)
                 {
-                    var use = u.Change.Json();
-                    use["path"] = u.Path;
-                    use["line"] = u.Line;
-                    use["column"] = u.Column;
-                    use["offset"] = u.Offset;
-                    use["length"] = u.Length;
-                    return (JsonNode)use;
-                }).ToArray()),
-                ["warnings"] = new JsonArray(warnings.Select(w => (JsonNode)w).ToArray()),
-            });
-            return 0;
+                    if (isReference) unversioned.Add(path);
+                    continue;
+                }
+                var at = version.Groups[1];
+                if (!ToolManifest.Exact(at.Value))
+                {
+                    warnings.Add($"{path} sets {reference.Groups[2].Value}'s version as {at.Value}, which izzy leaves as it is: change it by hand.");
+                    continue;
+                }
+                if (from is null || Releases.Compare(at.Value, from) < 0) from = at.Value;
+                if (at.Value != target) inserts.Add(new TextInsert(path, reference.Index + at.Index, target, Generation.Inserts.Hash(text)) { Length = at.Length });
+            }
         }
-        foreach (var u in uses) output.WriteLine($"{u.Path}:{u.Line}:{u.Column}: {u.Change.Line} ({(u.Change.To is null ? "removed" : "renamed")} in {u.Change.Release})");
-        output.WriteLine(uses.Count == 0 ? $"Nothing in the app's {files} files uses what IzzyBlazor {version} and earlier renamed or removed."
-            : $"{uses.Count} {(uses.Count == 1 ? "use" : "uses")} of what IzzyBlazor {version} and earlier renamed or removed. izzy upgrade (Pro) makes the renames.");
-        return 0;
+        if (!referenced)
+            throw new UsageException($"{project.Name} doesn't reference the IzzyBlazor package, so there is nothing to upgrade in it. izzy init sets IzzyBlazor up in an app.");
+        if (unversioned.Count > 0 && !central)
+            warnings.Add($"{string.Join(", ", unversioned.Distinct())} references IzzyBlazor with its version set somewhere izzy didn't find: set it to {target} there.");
+        // The app's own izzy moves with its library. An app with no manifest, or one without izzy, gets none here.
+        // The manifest dotnet izzy finds from the server project's folder, in the solution.
+        if (ToolManifest.Change(p => files.ReadFile(layout.ManifestFolder + p), target) is { Insert: { Length: > 0 } tool }) inserts.Add(tool with { Path = layout.ManifestFolder + tool.Path });
+        return new VersionMove(project, layout, files, inserts, warnings, from);
     }
 
+    // izzy upgrade: moves the app to a release (the newest, or --to), with what the releases in between renamed
+    // or removed. Without --apply it is the plan and writes nothing: the versions it would move and every use of
+    // a renamed or removed name, by file and line, CSS variables too (free). --apply moves the IzzyBlazor packages
+    // and the app's izzy, and with IzzyBlazor Pro renames what has a new name; the rest is listed to change by hand.
+    // An izzy older than the release doesn't know its renames: it moves the versions, keeps where the app came
+    // from in .izzy/upgrade.json, and the new izzy finishes with izzy upgrade --apply again.
+    // izzy upgrade --plan (Pro): what the move needs before it moves (PlanMove).
     int Upgrade(Args args)
     {
-        const string usage = "izzy upgrade [--apply] [--from <version>] [--to <version>] [--project <path>] [--diff] [--json], or izzy upgrade --plan [--to <version>] [--no-restore] [--project <path>] [--json]";
+        const string usage = "izzy upgrade [--to <version>] [--apply] [--from <version>] [--no-build] [--project <path>] [--dry-run] [--diff] [--json], or izzy upgrade --plan [--to <version>] [--no-restore] [--project <path>] [--json]";
         Words(args, 1, usage);
         var from = args.Take("from");
         var to = args.Take("to");
@@ -2258,40 +2114,48 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var apply = args.Switch("apply");
         var plan = args.Switch("plan");
         var restore = !args.Switch("no-restore");
+        var build = !args.Switch("no-build");
+        if (args.Has("global")) throw new UsageException("izzy upgrade moves an app. To update the izzy on this machine: dotnet tool update -g IzzyBlazor.Cli --prerelease");
         var flags = Flags(args);
         NoSettings(args);
         foreach (var (name, version) in new[] { ("from", from), ("to", to) })
         {
             if (version is not null && !ToolManifest.Exact(version)) throw new UsageException($"--{name} takes a version, such as 0.1.0: \"{version}\" isn't one.");
         }
-        if (plan && apply) throw new UsageException("--plan says what a move would take and changes nothing, so it takes no --apply. To move the app: izzy update, then izzy upgrade --apply.");
+        if (plan && apply) throw new UsageException("--plan says what a move would take and changes nothing, so it takes no --apply. To move the app: izzy upgrade --apply.");
         if (!restore && !plan) throw new UsageException("--no-restore skips the trial restore of izzy upgrade --plan, so it goes with --plan.");
-        if (!HasPro)
+        string csproj;
+        try { csproj = FindProject(folder); }
+        catch (UsageException) when (folder is null)
         {
-            error.WriteLine("izzy upgrade comes with IzzyBlazor Pro. izzy update lists what each release removed or renamed. If your account has Pro, run izzy login.");
-            return 3;
+            throw new UsageException("izzy upgrade moves an app's IzzyBlazor: run it in the app's folder, or give --project. To update the izzy on this machine: dotnet tool update -g IzzyBlazor.Cli --prerelease");
         }
-        var app = ProjectInfo.FromProject(FindProject(folder));
-        if (plan) return PlanMove(app, from, to, restore, flags.Json);
-        // The renames are written from the solution's folder, as izzy update moves the versions there; the record
-        // izzy update keeps is in the app's folder.
-        var layout = AppLayout.Of(app);
-        var root = layout.Root;
-        var project = app with { Directory = root, ReadFile = ProjectInfo.Reader(root) };
-        var recorded = RecordedFrom(app.Directory!);
-        // The whole of the move izzy update recorded: only such a run may end it.
-        var whole = to is null && recorded is not null && (from is null || Releases.Compare(from, recorded) <= 0);
-        from ??= recorded
-            ?? throw new UsageException($"Say which release the app came from: izzy upgrade --from <version>. izzy update records it when it moves an app. Usage: {usage}");
-        to ??= AppVersion(layout) ?? Generator.IzzyBlazorVersion;
-        if (Releases.Compare(from, to) >= 0)
-            throw new UsageException($"The app is on {to}, which isn't after {from}. Move it first with izzy update, or name the release it came from: izzy upgrade --from <version>.");
-        if (!flags.Json) PreviewNote();
-        var warnings = new List<string>();
-        if (Releases.Compare(to, Generator.IzzyBlazorVersion) > 0)
-            warnings.Add($"This izzy is {Generator.IzzyBlazorVersion}, and doesn't know what the releases after it changed. To update it: izzy update --global");
+        var app = ProjectInfo.FromProject(csproj);
+        if (plan)
+        {
+            if (!HasPro)
+            {
+                error.WriteLine("izzy upgrade --plan comes with IzzyBlazor Pro. izzy upgrade, without it, lists the versions it moves and what the releases renamed or removed. If your account has Pro, run izzy login.");
+                return 3;
+            }
+            return PlanMove(app, from, to, restore, flags.Json);
+        }
 
-        var between = Changes.Between(from, to);
+        var target = to ?? (releases ?? Releases.FromEnvironment()).Latest(TimeSpan.FromSeconds(10))
+            ?? throw new GenerationException("izzy couldn't reach nuget.org to see the newest release. Try again, or name one: izzy upgrade --to <version>.");
+        var move = MoveVersions(app, target);
+        var (project, layout, files) = (move.Project, move.Layout, move.Files);
+        var root = layout.Root;
+        var warnings = move.Warnings;
+        // Where the renames start: --from, or the release an earlier run recorded; else every release up to the
+        // target, so an app still using a name its own release renamed hears of it too (what izzy check did).
+        var start = from ?? RecordedFrom(project.Directory!);
+        // This izzy knows the renames up to its own release.
+        var known = Releases.Compare(target, Generator.IzzyBlazorVersion) > 0 ? Generator.IzzyBlazorVersion : target;
+        var unknown = known != target;
+        if (unknown)
+            warnings.Add($"This izzy is {Generator.IzzyBlazorVersion}, and doesn't know what the releases after it renamed or removed. --apply moves the app's izzy too; run dotnet izzy upgrade --apply again after it, and the new izzy finishes.");
+        var between = !File.Exists(ReleaseChanges.Beside) ? [] : start is null ? Changes.UpTo(known) : Releases.Compare(start, known) < 0 ? Changes.Between(start, known) : [];
         var uses = new List<ChangeUse>();
         foreach (var path in between.Count == 0 ? [] : layout.CodeFiles())
         {
@@ -2304,52 +2168,77 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 warnings.Add($"{path} couldn't be read, so it wasn't looked in.");
             }
         }
-        var fixes = uses.Where(u => u.Fix is not null).Select(u => u.Fix!).DistinctBy(f => (f.Path, f.Offset)).ToList();
+        var pro = HasPro;
+        // The renames are Pro's; without it they're listed.
+        var fixes = pro ? uses.Where(u => u.Fix is not null).Select(u => u.Fix!).DistinctBy(f => (f.Path, f.Offset)).ToList() : [];
         var found = uses.Where(u => !u.Closing).ToList();
-        var byHand = found.Count(u => u.Fix is null);
-        var changeset = new Changeset { Creates = [], Inserts = fixes, Packages = [], Conflicts = [], Warnings = warnings };
+        var byHand = found.Count(u => u.Fix is null || !pro);
+        var changeset = new Changeset { Creates = [], Inserts = [.. move.Inserts, .. fixes], Packages = [], Conflicts = [], Warnings = warnings };
         Expect(changeset);
-        var write = apply && !flags.DryRun && fixes.Count > 0;
+        var write = apply && !flags.DryRun && changeset.Inserts.Count > 0;
         // Written first: a file that can't be written ends the command before it says anything was.
         if (write) ChangesetWriter.Apply(changeset, root);
-        if (flags.Diff && !flags.Json) _data.Write(MaskedDiff(changeset, project));
+        // What's left for a later run: renames without Pro, or the releases this izzy doesn't know.
+        if (apply && !flags.DryRun)
+        {
+            var left = unknown || (!pro && found.Any(u => u.Fix is not null));
+            if (left && (start ?? move.From) is { } came && Releases.Compare(came, target) < 0) RecordFrom(project.Directory!, came);
+            else if (!left && File.Exists(UpgradeRecord(project.Directory!))) File.Delete(UpgradeRecord(project.Directory!));
+        }
+        if (flags.Diff && !flags.Json) _data.Write(MaskedDiff(changeset, files));
         if (flags.Json)
         {
             var json = ChangesetJson(changeset, write);
-            json["from"] = from;
-            json["to"] = to;
+            json["from"] = move.From;
+            json["to"] = target;
+            json["renamesFrom"] = start;
+            json["renamesTo"] = known;
+            json["pro"] = pro;
+            json["changes"] = new JsonArray(between.Select(c => (JsonNode)c.Json()).ToArray());
             json["uses"] = new JsonArray(found.Select(u =>
             {
                 var use = u.Change.Json();
                 use["path"] = u.Path;
                 use["line"] = u.Line;
                 use["column"] = u.Column;
-                use["renamed"] = u.Fix is not null;
+                use["offset"] = u.Offset;
+                use["length"] = u.Length;
+                use["renamed"] = pro && u.Fix is not null;
                 return (JsonNode)use;
             }).ToArray());
             Print(json);
         }
         foreach (var warning in warnings) error.WriteLine($"warning: {warning}");
-        // Nothing is left of the move once every use has its new name.
-        if (whole && !flags.DryRun && (apply || fixes.Count == 0) && byHand == 0 && warnings.Count == 0 && File.Exists(UpgradeRecord(app.Directory!))) File.Delete(UpgradeRecord(app.Directory!));
-        if (flags.Json) return 0;
-        if (found.Count == 0)
+        if (write && move.Inserts.Any(i => ToolManifest.Is(i.Path))) Dotnet(root, flags.Json, "tool", "restore");
+        var exit = write && build && move.Inserts.Count > 0 ? Build(project, flags.Json) : 0;
+        if (flags.Json) return exit;
+
+        if (move.Inserts.Count == 0 && found.Count == 0)
         {
-            output.WriteLine($"Nothing to change: {project.Name} uses nothing that the releases after {from}, up to {to}, removed or renamed.");
-            return 0;
+            output.WriteLine($"Nothing to change: {project.Name} is on IzzyBlazor {target} and uses nothing a release before it renamed or removed.");
+            return exit;
+        }
+        if (move.Inserts.Count > 0)
+        {
+            var versions = move.From is null ? $"to IzzyBlazor {target}" : $"from IzzyBlazor {move.From} to {target}";
+            if (!flags.Diff) foreach (var path in move.Inserts.Select(i => i.Path).Distinct()) output.WriteLine($"{(write ? "Changed" : "Would change")} {path}");
+            output.WriteLine($"{(write ? "Updated" : "Would update")} {project.Name} {versions}");
         }
         // With --diff the renames are in the diff: what's left is listed.
-        foreach (var use in found.Where(u => !flags.Diff || u.Fix is null)) output.WriteLine($"{use.Path}:{use.Line}:{use.Column}  {use.Change.Line}");
-        var renamed = found.Count - byHand;
-        if (renamed > 0) output.WriteLine($"{(write ? "Renamed" : "Would rename")} {renamed} in {fixes.Select(f => f.Path).Distinct().Count()} {(fixes.Select(f => f.Path).Distinct().Count() == 1 ? "file" : "files")}.");
-        if (byHand > 0) output.WriteLine($"{byHand} to change by hand: {(byHand == 1 ? "it has" : "they have")} no plain new name.");
-        if (renamed > 0 && !write) output.WriteLine($"Nothing was written. To make the {(renamed == 1 ? "rename" : "renames")}: izzy upgrade --apply");
-        return 0;
+        foreach (var use in found.Where(u => !flags.Diff || !pro || u.Fix is null)) output.WriteLine($"{use.Path}:{use.Line}:{use.Column}  {use.Change.Line}");
+        var renamable = found.Count(u => u.Fix is not null);
+        if (pro && renamable > 0) output.WriteLine($"{(write ? "Renamed" : "Would rename")} {renamable} in {fixes.Select(f => f.Path).Distinct().Count()} {(fixes.Select(f => f.Path).Distinct().Count() == 1 ? "file" : "files")}.");
+        if (!pro && renamable > 0) output.WriteLine($"{renamable} {(renamable == 1 ? "has" : "have")} a new name: IzzyBlazor Pro's izzy upgrade --apply makes the {(renamable == 1 ? "rename" : "renames")}, or change {(renamable == 1 ? "it" : "them")} by hand.");
+        var noName = found.Count(u => u.Fix is null);
+        if (noName > 0) output.WriteLine($"{noName} to change by hand: {(noName == 1 ? "it has" : "they have")} no plain new name.");
+        if (found.Count > 0) output.WriteLine("Razor takes an old parameter name without a warning, and the page fails when it's opened.");
+        if (!apply) output.WriteLine("Nothing was written. To make the move: izzy upgrade --apply");
+        else if (write) output.WriteLine($"What changed in each release: {Releases.Notes}");
+        return exit;
     }
-
     // izzy upgrade --plan: what moving the app to a release takes, before it moves. Its IzzyBlazor packages and
     // izzy in its tool manifest; what the release needs (framework, packages) and whether the app has it; what
-    // the person must change that izzy update doesn't (global.json, Dockerfiles, CI, packages that move with
+    // the person must change that izzy upgrade --apply doesn't (global.json, Dockerfiles, CI, packages that move with
     // .NET, and what a trial restore refuses); what it couldn't check; and the uses of what the releases in
     // between renamed or removed. Writes nothing.
     int PlanMove(ProjectInfo project, string? from, string? to, bool restore, bool json)
@@ -2370,7 +2259,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 if (Regex.Match(reference.Value, """\sVersion="([^"]*)" """.TrimEnd(), RegexOptions.IgnoreCase) is not { Success: true } version) continue;
                 var value = version.Groups[1].Value;
                 packages.Add(("package", reference.Groups[2].Value, new(path, UpgradePlan.LineOf(text, reference.Index + version.Groups[1].Index), value)));
-                if (!ToolManifest.Exact(value)) warnings.Add($"{path} sets {reference.Groups[2].Value}'s version as {value}, which izzy update leaves as it is: change it by hand.");
+                if (!ToolManifest.Exact(value)) warnings.Add($"{path} sets {reference.Groups[2].Value}'s version as {value}, which izzy upgrade leaves as it is: change it by hand.");
                 else if (oldest is null || Releases.Compare(value, oldest) < 0) oldest = value;
             }
         }
@@ -2380,7 +2269,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         from ??= oldest;
         to ??= (releases ?? Releases.FromEnvironment()).Latest(TimeSpan.FromSeconds(10))
             ?? throw new GenerationException("izzy couldn't reach nuget.org to see the newest release. Try again, or name one: izzy upgrade --plan --to <version>.");
-        // The manifest izzy update moves: the solution's own, not one in a folder above it.
+        // The manifest izzy upgrade moves: the solution's own, not one in a folder above it.
         if (layout.Manifest is { } manifestPath && ToolManifest.Pinned(Path.GetDirectoryName(Path.Combine(root, manifestPath))!) is { } tool
             && File.ReadAllText(tool.File) is var manifest)
         {
@@ -2389,7 +2278,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             packages.Add(("tool", "IzzyBlazor.Cli", new(Path.GetRelativePath(root, tool.File).Replace('\\', '/'), UpgradePlan.LineOf(manifest, Math.Max(at, 0)), tool.Version)));
         }
         if (Releases.Compare(Generator.IzzyBlazorVersion, to) < 0)
-            warnings.Add($"This izzy is {Generator.IzzyBlazorVersion}, and doesn't know what the releases after it renamed or removed. To update it: izzy update --global");
+            warnings.Add($"This izzy is {Generator.IzzyBlazorVersion}, and doesn't know what the releases after it renamed or removed. To update it: dotnet tool update -g IzzyBlazor.Cli --prerelease");
 
         var needs = Requirements(to);
         var requires = new JsonArray();
@@ -2515,7 +2404,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         }
         if (needsYou.Count > 0)
         {
-            output.WriteLine("For you to change (izzy update doesn't):");
+            output.WriteLine("For you to change (izzy upgrade --apply doesn't):");
             foreach (var finding in needsYou) output.WriteLine($"  {Where(finding.Path, finding.Line)}{finding.Message}");
         }
         if (notChecked.Count > 0)
@@ -2526,7 +2415,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (restored == true) output.WriteLine("The trial restore at the new versions passed: NuGet refused no package.");
         if (uses.Count > 0)
             output.WriteLine($"The app uses {uses.Count} {(uses.Count == 1 ? "name" : "names")} the releases after {from} renamed or removed. After the move, izzy upgrade lists them and --apply renames what has a new name.");
-        output.WriteLine(from == to ? "Nothing to move." : $"Nothing was changed. To move the app: izzy update --to {to}");
+        output.WriteLine(from == to ? "Nothing to move." : $"Nothing was changed. To move the app: izzy upgrade --apply --to {to}");
         return 0;
     }
 
@@ -2564,62 +2453,6 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             .Where(p => !p.Split('/').Any(part => part is "bin" or "obj" or "node_modules" || part.StartsWith('.')))
             .Order(StringComparer.Ordinal);
 
-    // The izzy on this machine, with dotnet tool update. A tool can't replace its own files while it runs on
-    // Windows, so there the global izzy starts the update and ends; .NET does it a moment later.
-    int UpdateTool(string target, bool json, bool dryRun)
-    {
-        var mine = Generator.IzzyBlazorVersion;
-        var self = AppContext.BaseDirectory.Contains(Path.Combine(".store", "izzyblazor.cli"), StringComparison.OrdinalIgnoreCase);
-        List<string> arguments = ["tool", "update", "-g", "IzzyBlazor.Cli", "--version", target];
-        if (Releases.Compare(target, mine) < 0) arguments.Add("--allow-downgrade");
-        var command = $"dotnet {string.Join(' ', arguments)}";
-        void Answer(bool written)
-        {
-            if (json) Print(new JsonObject { ["written"] = written, ["from"] = self ? mine : null, ["to"] = target, ["command"] = command });
-        }
-        if (self && target == mine)
-        {
-            Answer(false);
-            if (!json) output.WriteLine($"Nothing to change: izzy is on {mine}.");
-            return 0;
-        }
-        if (dryRun)
-        {
-            Answer(false);
-            if (!json) output.WriteLine($"Would run {command}");
-            return 0;
-        }
-        if (self && OperatingSystem.IsWindows())
-        {
-            var start = new ProcessStartInfo("cmd.exe")
-            {
-                Arguments = $"/c \"ping -n 3 127.0.0.1 >nul & \"{DotnetHost.Path}\" {string.Join(' ', arguments)}{(json ? " >nul 2>&1" : "")}\"",
-                UseShellExecute = false,
-                WorkingDirectory = workingDirectory,
-            };
-            try { Process.Start(start)?.Dispose(); }
-            catch (System.ComponentModel.Win32Exception) { throw new GenerationException($"izzy couldn't start the update. Run it yourself: {command}"); }
-            Answer(true);
-            if (!json) output.WriteLine($"Updating izzy to {target}. .NET replaces it once this command ends, and says so here in a moment.");
-            return 0;
-        }
-        using var process = DotnetHost.Start(workingDirectory, arguments, $"so izzy wasn't updated. Run it yourself: {command}");
-        var stdout = process.StandardOutput.ReadToEndAsync();
-        var stderr = process.StandardError.ReadToEndAsync();
-        process.WaitForExit();
-        Answer(process.ExitCode == 0);
-        if (process.ExitCode != 0)
-        {
-            error.WriteLine($"{command} failed, so izzy wasn't updated:\n{stdout.Result}{stderr.Result}".TrimEnd());
-            return 1;
-        }
-        if (!json)
-        {
-            output.WriteLine($"Updated the izzy on this machine to {target}");
-            output.WriteLine($"What changed in each release: {Releases.Notes}");
-        }
-        return 0;
-    }
 
     // IzzyBlazor into the app here: the init item over what Setup reads from the app, the full names of the
     // app's components named like ours, then a build, so a clash init couldn't fix is reported with its fix.

@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 namespace IzzyBlazor.Cli;
 
 /// <summary>
-/// The IzzyBlazor releases on nuget.org, for the line that says a newer one is out and for <c>izzy update</c>.
+/// The IzzyBlazor releases on nuget.org, for the line that says a newer one is out and for <c>izzy upgrade</c>.
 /// The line's check runs beside the command, at most once a day, and is dropped when the command ends first:
 /// it never holds a command up or fails one. What it learned is kept in <c>update.json</c> under
 /// <paramref name="home"/> (<c>~/.izzy</c>). The request names the package and nothing else.
@@ -45,7 +45,7 @@ sealed class Releases(string home, string version, HttpMessageHandler? handler =
     /// </summary>
     public static bool Wanted(string[] arguments, bool terminal) =>
         terminal
-        && arguments.FirstOrDefault() is not ("update" or "mcp" or "bundle")
+        && arguments.FirstOrDefault() is not ("upgrade" or "mcp" or "bundle")
         && !arguments.Contains("--json")
         && Environment.GetEnvironmentVariable("IZZY_NO_UPDATE_CHECK") is not { Length: > 0 }
         && Environment.GetEnvironmentVariable("CI") is not { Length: > 0 };
@@ -82,7 +82,7 @@ sealed class Releases(string home, string version, HttpMessageHandler? handler =
             if (Time(state, "told") is { } told && Now - told < Every) return null;
             state["told"] = Now.ToString("O");
             Write(state);
-            return $"IzzyBlazor {latest} is out (this is {version}). To update: {izzy} update";
+            return $"IzzyBlazor {latest} is out (this is {version}). To move the app: {izzy} upgrade --apply";
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or FormatException)
         {

@@ -169,6 +169,6 @@ sealed partial class LocalToolWriter(TextWriter inner) : TextWriter
 
     public override void Flush() => inner.Flush();
 
-    [GeneratedRegex(@"(?<![\w./-]|dotnet )izzy (list|show|add|inspect|check|set|wrap|unwrap|extract|new|init|update|upgrade|audit|agent|mcp|doctor|theme|capabilities|login|logout|account|feedback|help|app|database|auth|policy|user|email|color|--version|--help)\b")]
+    [GeneratedRegex(@"(?<![\w./-]|dotnet )izzy (list|show|add|inspect|set|wrap|unwrap|extract|new|init|upgrade|audit|agent|mcp|doctor|theme|capabilities|login|logout|account|feedback|help|app|database|auth|policy|user|email|color|--version|--help)\b")]
     private static partial Regex Command();
 }

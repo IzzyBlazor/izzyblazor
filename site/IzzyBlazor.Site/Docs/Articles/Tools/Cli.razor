@@ -56,46 +56,38 @@
             a command. It never updates by itself.
         </TextBlock>
         <TextBlock>
-            In your app's folder, <Code>izzy update</Code> moves the app to the newest release. It changes the version
-            of the IzzyBlazor package in your project files and of izzy in the app's tool manifest, then builds the
-            app. Add <Code>--dry-run</Code> or <Code>--diff</Code> to see the change first, or
-            <Code>--to</Code> with a version to pick the release.
+            In your app's folder, <Code>izzy upgrade</Code> shows what a move to the newest release takes, and writes
+            nothing. It lists the IzzyBlazor versions in your project files and the izzy in the app's tool manifest it
+            would move, and every place your app uses what the releases in between renamed or removed, by file, line
+            and column, with what replaces each. It looks in the <Code>.razor</Code>, <Code>.cs</Code> and
+            <Code>.css</Code> files, so a renamed CSS variable shows up too. Razor takes an old parameter name without
+            a warning, and the page fails when it opens, so read the list. <Code>--to</Code> picks another release.
         </TextBlock>
         <Code Block Language="bash">@UpdateApp</Code>
         <TextBlock>
-            <Code>izzy update</Code> ends with what the releases in between removed or renamed. Razor takes an old
-            parameter name without a warning, and the page fails when it opens, so read the list.
+            <Code>izzy upgrade --apply</Code> makes the move: it changes the versions, then builds the app. With
+            IzzyBlazor Pro, it also renames what has a new name, and lists what is left to change by hand. Add
+            <Code>--diff</Code> to see the changes first. When the izzy you ran is older than the release, it moves the
+            app's izzy too; run <Code>dotnet izzy upgrade --apply</Code> again and the new one finishes, starting from
+            the release kept in <Code>.izzy/upgrade.json</Code>. For an app you moved by hand, name that release with
+            <Code>--from</Code>.
         </TextBlock>
         <TextBlock>
-            <Code>izzy check</Code> lists where your app still uses them, by file, line and column, with what
-            replaces each. It looks in the <Code>.razor</Code>, <Code>.cs</Code> and <Code>.css</Code> files, so a
-            renamed CSS variable shows up too. Add <Code>--to</Code> with a version to see what moving to it would break.
-        </TextBlock>
-        <TextBlock>
-            With IzzyBlazor Pro, <Code>izzy upgrade</Code> makes the changes. It prints a plan and writes nothing: each rename it
-            would make, and what is left to change by hand, by file and line with what to use instead. Add
-            <Code>--diff</Code> to see the renames as a diff. When the plan is right,
-            <Code>izzy upgrade --apply</Code> makes the renames. It starts from the release <Code>izzy update</Code> moved your app from, kept in
-            <Code>.izzy/upgrade.json</Code> until nothing is left to change. For an app you updated by hand, name
-            that release with <Code>--from</Code>.
-        </TextBlock>
-        <TextBlock>
-            Before you move, <Code>izzy upgrade --plan</Code> says what the move takes. It lists your solution's IzzyBlazor
-            packages and izzy, the target framework and packages the release needs, and what you change yourself:
-            <Code>global.json</Code>, Dockerfile images, the .NET version in CI, and packages released with .NET. It then
-            restores a copy of your projects at the new versions, so a package that doesn't support them shows up first.
-            Your app isn't changed. Add <Code>--no-restore</Code> to skip the restore.
+            Before you move, <Code>izzy upgrade --plan</Code> (Pro) says what else the move takes. It lists the target
+            framework and packages the release needs, and what you change yourself: <Code>global.json</Code>,
+            Dockerfile images, the .NET version in CI, and packages released with .NET. It then restores a copy of your
+            projects at the new versions, so a package that doesn't support them shows up first. Your app isn't
+            changed. Add <Code>--no-restore</Code> to skip the restore.
         </TextBlock>
         <Code Block Language="bash">@UpgradeApp</Code>
         <TextBlock>
-            Outside an app, or with <Code>--global</Code>, <Code>izzy update</Code> updates the izzy on your machine.
-            It runs <Code>dotnet tool update -g IzzyBlazor.Cli</Code> with the version.
+            To update the izzy on your machine, run <Code>dotnet tool update -g IzzyBlazor.Cli --prerelease</Code>.
         </TextBlock>
         <TextBlock>
             To learn of a release, izzy asks nuget.org for the package's versions, at most once a day, while a
             command runs. The request doesn't wait for an answer after the command ends, and it says nothing about
             you or your app. izzy doesn't ask in CI, with <Code>--json</Code>, or when a script or an editor reads its
-            output. To turn it off, set <Code>IZZY_NO_UPDATE_CHECK=1</Code>. <Code>izzy update</Code> itself asks
+            output. To turn it off, set <Code>IZZY_NO_UPDATE_CHECK=1</Code>. <Code>izzy upgrade</Code> itself asks
             each time, unless you give it <Code>--to</Code>.
         </TextBlock>
 
@@ -156,8 +148,8 @@
         """;
 
     private const string UpdateApp = """
-        izzy update --diff
-        izzy update
+        izzy upgrade
+        izzy upgrade --apply
         """;
 
     private const string UpgradeApp = """
@@ -173,9 +165,7 @@
     [
         new("izzy new starter|kit <id> -n <name>", "Creates a new app from a starter or an app kit, as dotnet new does, such as izzy new starter sidebar or izzy new kit crm. See Create an app and Templates."),
         new("izzy init", "Sets up IzzyBlazor in an app you already have. See Add to an existing app."),
-        new("izzy update", "Moves your app to the newest IzzyBlazor: the package and the app's izzy. Outside an app, it updates the izzy on your machine. See Update."),
-        new("izzy check", "Lists where your app uses what a release renamed or removed, CSS variables too, with what replaces each. See Update."),
-        new("izzy upgrade", "Plans the changes for what the releases between your app's old version and the new one removed or renamed. With --apply, renames what has a new name. With --plan, says what a move needs before you make it (Pro). See Update."),
+        new("izzy upgrade", "Shows what moving your app to the newest IzzyBlazor takes: the versions it moves, and every use of what the releases renamed or removed. --apply makes the move, and with IzzyBlazor Pro the renames. See Update."),
         new("izzy add block <id>", "Adds a block to your app, such as izzy add block hero."),
         new("izzy add page --name <Name>", "Adds a new page with its route and title, and with --nav a link in the app's nav. --access Admin puts it behind a policy. See Pages and components and Permissions."),
         new("izzy add razor --name <Name>", "Adds a component with no route, with its parameters, and the @using its folder needs. See Pages and components."),

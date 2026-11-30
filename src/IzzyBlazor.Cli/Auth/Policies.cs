@@ -568,7 +568,7 @@ static class AppPolicies
 
     /// <summary>What to say when the link goes in without its Policy, for an app whose IzzyBlazor predates it.</summary>
     public static string NavPolicyLeftOff(string version, string policy, string route) =>
-        $"The app's IzzyBlazor {version} has no NavItem Policy, so izzy left Policy off the link to /{route}, and everyone sees the link: the page's [Authorize] still keeps out people without {policy}. Update the package (izzy update), then give the link Policy=\"@Policies.{policy}\" (izzy set <the page's .razor file> --access {policy} does it).";
+        $"The app's IzzyBlazor {version} has no NavItem Policy, so izzy left Policy off the link to /{route}, and everyone sees the link: the page's [Authorize] still keeps out people without {policy}. Update the package (izzy upgrade --apply), then give the link Policy=\"@Policies.{policy}\" (izzy set <the page's .razor file> --access {policy} does it).";
 
     static bool Imported(string imports, string ns) => Regex.IsMatch(imports, $@"^\s*@using\s+{Regex.Escape(ns)}\s*;?\s*$", RegexOptions.Multiline);
 

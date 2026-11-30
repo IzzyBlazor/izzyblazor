@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 namespace IzzyBlazor.DocsGen;
 
 /// <summary>
-/// Api/changes.json: what each release removed or renamed, which izzy update lists and izzy upgrade looks
+/// Api/changes.json: what each release removed or renamed, which izzy upgrade lists and looks
 /// for in an app. An entry names a component, a base or a type ("of", "name") and maybe one member of it;
 /// "to" is the new name when the change is a plain rename, and "note" says what to do otherwise. The
 /// entries for a release are added here when it is cut; "to" and "note" are written by hand, and kept.

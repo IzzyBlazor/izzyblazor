@@ -5,7 +5,7 @@ using IzzyBlazor.Cli;
 namespace IzzyBlazor.Generation.Tests;
 
 /// <summary>
-/// izzy and a newer release: which version counts as newer, the line that says so once a day, and izzy update
+/// izzy and a newer release: which version counts as newer, the line that says so once a day, and izzy upgrade
 /// moving an app's package and its own izzy to it. nuget.org is a stand-in.
 /// </summary>
 public sealed class UpdateTests : IDisposable
@@ -51,7 +51,7 @@ public sealed class UpdateTests : IDisposable
             return releases.Notice("dotnet izzy");
         }
 
-        Assert.Equal("IzzyBlazor 0.1.0-alpha.30 is out (this is 0.1.0-alpha.29). To update: dotnet izzy update", Run());
+        Assert.Equal("IzzyBlazor 0.1.0-alpha.30 is out (this is 0.1.0-alpha.29). To move the app: dotnet izzy upgrade --apply", Run());
         now = Now.AddHours(2);
         Assert.Null(Run());
         Assert.Equal(1, nuget.Asked);
@@ -62,7 +62,7 @@ public sealed class UpdateTests : IDisposable
     }
 
     [Fact]
-    public void Update_moves_the_apps_package_and_its_izzy_to_the_newest_release()
+    public void Upgrade_moves_the_apps_package_and_its_izzy_to_the_newest_release()
     {
         var app = Path.Combine(_work, "Acme");
         Directory.CreateDirectory(Path.Combine(app, ".config"));
@@ -82,7 +82,7 @@ public sealed class UpdateTests : IDisposable
             return (new Cli.Cli(Path.Combine(ProjectBuild.RepoRoot, "catalog"), app, output, new StringWriter(), releases: releases).Run(args), output.ToString());
         }
 
-        var preview = Izzy("update", "--dry-run", "--json");
+        var preview = Izzy("upgrade", "--json");
         Assert.Equal(0, preview.Exit);
         var json = JsonNode.Parse(preview.Out)!;
         Assert.Equal(("0.1.0-alpha.20", "99.0.0-alpha.1", false), ((string)json["from"]!, (string)json["to"]!, (bool)json["written"]!));
@@ -90,11 +90,11 @@ public sealed class UpdateTests : IDisposable
 
         // Written, without the manifest: restoring the tool and building are dotnet's, and need the release to exist.
         File.Delete(Path.Combine(app, ".config", "dotnet-tools.json"));
-        Assert.Equal(0, Izzy("update", "--no-build").Exit);
+        Assert.Equal(0, Izzy("upgrade", "--apply", "--no-build").Exit);
         var csproj = File.ReadAllText(Path.Combine(app, "Acme.csproj"));
         Assert.Contains("Include=\"IzzyBlazor\" Version=\"99.0.0-alpha.1\"", csproj);
         Assert.Contains("Include=\"Other\" Version=\"0.1.0-alpha.20\"", csproj);
-        Assert.Contains("Nothing to change", Izzy("update", "--no-build").Out);
+        Assert.Contains("Nothing to change", Izzy("upgrade", "--apply", "--no-build").Out);
     }
 
     public void Dispose() => Directory.Delete(_work, recursive: true);

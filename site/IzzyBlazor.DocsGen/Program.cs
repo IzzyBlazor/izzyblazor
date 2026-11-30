@@ -13,7 +13,7 @@ using IzzyBlazor.DocsGen;
 // With --previous (the last release's file), members new since then get this version as
 // "addedIn", and anything removed is listed for the Upgrade page. The site's build passes
 // Api/released.api.json; --baseline writes that file (names only) when a release is cut, and --changes
-// (Api/changes.json, which izzy update and izzy upgrade read) gets what the release removed.
+// (Api/changes.json, which izzy upgrade reads) gets what the release removed.
 
 var output = Arg("--out") ?? "izzyblazor.api.json";
 var previousPath = Arg("--previous");
