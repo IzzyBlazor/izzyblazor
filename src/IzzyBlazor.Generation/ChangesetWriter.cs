@@ -68,10 +68,14 @@ public static class ChangesetWriter
                 diff.Append("Binary file\n");
                 continue;
             }
-            var oldLines = existing is null ? [] : Lines(existing);
             var newLines = Lines(create.Text);
-            diff.Append($"@@ -{(oldLines.Length == 0 ? 0 : 1)},{oldLines.Length} +1,{newLines.Length} @@\n");
-            foreach (var line in oldLines) diff.Append('-').Append(line).Append('\n');
+            // A file written over one that's there shows only what changes, as an insert's file does.
+            if (existing is not null)
+            {
+                AppendHunks(diff, Lines(existing), newLines);
+                continue;
+            }
+            diff.Append($"@@ -0,0 +1,{newLines.Length} @@\n");
             foreach (var line in newLines) diff.Append('+').Append(line).Append('\n');
         }
         foreach (var delete in changeset.Deletes)

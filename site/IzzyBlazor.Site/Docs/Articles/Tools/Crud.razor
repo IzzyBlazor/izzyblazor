@@ -50,6 +50,12 @@
             <Code>DbSet&lt;Customer&gt;</Code>, the store uses it. Otherwise the records are kept in memory until the app
             stops. To choose for yourself, set <Code>--store</Code>.
         </TextBlock>
+        <TextBlock>
+            With IzzyBlazor Pro, <Code>--store dapper</Code> writes a <Code>DapperCustomerStore</Code> that reads and
+            writes the table in SQL with Dapper, on the model's connection or the one <Code>--connection</Code> names.
+            It searches, sorts, pages and joins linked tables in the database. For a model that
+            <Anchor Href="docs/tools/database-first">izzy database pull --store dapper</Anchor> wrote, it's the default.
+        </TextBlock>
 
         <Heading Level="2">A second set of pages</Heading>
         <TextBlock>
@@ -81,12 +87,38 @@
             says so: "Opened (UTC)". To use another zone, give the field a <Code>TimeZone</Code>.
         </TextBlock>
         <TextBlock>
-            Some properties don't get a field: a key the database creates, read-only properties and computed ones. Related
-            records, such as a customer's orders, aren't included either. izzy lists each property it leaves out.
+            Some properties don't get a field: a key the database creates, read-only properties and computed ones. izzy
+            lists each property it leaves out.
         </TextBlock>
         <TextBlock>
             A key people type in, such as an invoice number, needs the Pro pages. They ask for it when adding a record and
             show it read-only when editing.
+        </TextBlock>
+
+        <Heading Level="2">Linked records, with Pro</Heading>
+        <TextBlock>
+            An order's <Code>CustomerId</Code> is a number box in the free pages. With IzzyBlazor Pro, a property that
+            links to another model, by <Code>[ForeignKey]</Code> or a name such as <Code>CustomerId</Code>, is a picker
+            that searches the customers on the server, so it stays fast however many there are. The grid, the list and
+            the details page show the customer by their first text column, and <Code>--display Customer=CompanyName</Code>
+            picks another one.
+        </TextBlock>
+        <TextBlock>
+            On a customer's details page, their newest orders are listed with a link to all of them. Pickers search
+            the database, so the linked model needs the same DbContext, or the Dapper store.
+        </TextBlock>
+
+        <Heading Level="2">Several models in one run, with Pro</Heading>
+        <Code Block Language="bash">@Several</Code>
+        <TextBlock>
+            With IzzyBlazor Pro, name several models to make pages for each one, with the options applying to all of
+            them. <Code>--fields</Code> picks a model's columns, and a link is named by what it links to, such as
+            <Code>Customer</Code>. A field the form has to fill, such as required text, stays in the form.
+        </TextBlock>
+        <TextBlock>
+            <Code>--actions</Code> says what people can do besides list the records: view, add, edit and delete.
+            <Code>--actions view</Code> is a list to read, as a lookup table often needs, and is free. izzy keeps the
+            columns, actions and display columns you pick for the next run.
         </TextBlock>
 
         <Heading Level="2">Options</Heading>
@@ -97,26 +129,21 @@
             </Columns>
         </Table>
 
-        <Row Gap="3" Align="Align.Center" Wrap>
-            <Heading Level="2">A page per task, with Pro</Heading>
-            <Badge Variant="BadgeVariant.Outline">Planned</Badge>
-        </Row>
+        <Heading Level="2">A page per task, with Pro</Heading>
         <TextBlock>
             The grid page does everything in one place and edits in a dialog. With IzzyBlazor Pro, <Code>--mode pages</Code>
             creates separate pages instead: a list with filters, a details page for each customer, and a form page that
             lists its errors at the top. Records with many fields have more room on pages of their own.
         </TextBlock>
 
-        <Row Gap="3" Align="Align.Center" Wrap>
-            <Heading Level="2">Pages that run in the browser, with Pro</Heading>
-            <Badge Variant="BadgeVariant.Outline">Planned</Badge>
-        </Row>
+        <Heading Level="2">Pages that run in the browser, with Pro</Heading>
         <TextBlock>
             The pages read the store on the server, so izzy doesn't add them to an app whose pages run in WebAssembly.
             With IzzyBlazor Pro, <Code>--store http</Code> does, in any app with a <Code>.Client</Code> project. The
             pages, <Code>ICustomerStore</Code> and an <Code>HttpCustomerStore</Code> go into the
             <Code>.Client</Code> project. The server gets <Code>Data/CustomerApi.cs</Code>, an API at
-            <Code>/api/customers</Code> over the DbContext, or over memory when no DbContext has the model.
+            <Code>/api/customers</Code> over the DbContext, over Dapper for a model pulled for Dapper, or over memory
+            when no DbContext has the model.
         </TextBlock>
         <Code Block Language="bash">izzy add crud Customer --store http</Code>
         <TextBlock>
@@ -146,11 +173,16 @@
 
     private bool Phone => Width == "phone";
 
+    private const string Several = """
+        izzy add crud Customer Order --mode pages --fields Order=OrderDate,Customer,Total --display Customer=CompanyName
+        izzy add crud Shipper --actions view
+        """;
+
     private sealed record OptionRow(string Name, string Text);
 
     private static readonly OptionRow[] CrudOptions =
     [
-        new("--mode pages", "Pro, planned. Creates separate pages to list, show and edit the records, for records with many fields. Without it, izzy creates one grid page that edits in a dialog."),
+        new("--mode pages", "Pro. Creates separate pages to list, show and edit the records, for records with many fields. Without it, izzy creates one grid page that edits in a dialog."),
         new("--name <Plural>", "Sets the folder, the page names and the page title. Defaults to the model's plural, such as Customers."),
         new("--singular <words>", "Sets what one record is called on the page, when it isn't the class name. For example, --singular \"team member\" for a Member class. To set the plural, use --plural."),
         new("--route <path>", "Sets the page's URL. Defaults to the name in kebab case, such as customers."),
@@ -160,7 +192,12 @@
         new("--nav false", "Leaves the app's nav as it is. Without it, izzy adds a link to the page."),
         new("--icon <Icon>", "Sets the nav link's icon when the nav shows icons, such as --icon Users, or Customer=Users with several models. Defaults to Lucide.Rows3. Given again, it changes the link's icon."),
         new("--store ef|memory", "Sets where the records are kept. ef needs a DbSet of the model. When two DbContexts have one, choose with --context."),
-        new("--store http", "Pro, planned. For an app with a .Client project: writes the pages there and adds an API on the server for them to call."),
+        new("--store dapper", "Pro. Reads and writes the model's table in SQL with Dapper, on the connection --connection names."),
+        new("--store http", "Pro. For an app with a .Client project: writes the pages there and adds an API on the server for them to call."),
+        new("--connection <Name>", "Sets the connection Dapper uses, such as Legacy. Defaults to the model's DbContext's, else the one izzy database pull read, else the app's."),
+        new("--fields <Model>=<a,b,c>", "Pro. Picks the columns the pages show, such as --fields Order=OrderDate,Customer,Total. Once per model."),
+        new("--display <Model>=<column>", "Pro. Sets the column a linked model is shown by, such as --display Customer=CompanyName. Defaults to its first text column."),
+        new("--actions <list>", "Sets what people can do besides list the records: view, add, edit and delete, with commas. Defaults to all four."),
         new("--access <who>", "Who may open the page: Everyone, Authenticated or one of the app's policies, such as Admin, whose nav link shows only to its people. It sets --authorize and --view-policy. See Permissions."),
         new("--authorize", "Lets only signed-in people open the page. On by default when the app has accounts."),
         new("--view-policy <name>", "Lets only people the authorization policy allows open the page, such as ViewSales."),

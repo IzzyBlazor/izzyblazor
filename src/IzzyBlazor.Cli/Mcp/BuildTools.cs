@@ -23,7 +23,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         changes. These tools write files in the project; they never replace a file with other content unless
         overwrite is set, so ask the user first. For component APIs and examples use the izzyblazor docs server
         (https://izzyblazor.com/mcp). To change markup already on a page, inspect_component reads a tag and
-        set_options, wrap_element, unwrap_element and extract_component edit it; find_icons gives an icon's name; show_app and set_app read and change the app's name, icons and description; show_database, check_database, add_database and set_database its database (a password only ever through the user's own terminal); show_auth and add_auth its sign-in (a client secret only ever through the user's own terminal); add_policy, add_page's access and set_page_access who may open a page, add_users_page a page where admins give people roles, and set_user an account's confirmed email and roles; show_email, add_email, set_email and check_email the email it sends (a password only ever through the user's own terminal). After you add or change a page, audit_page checks its accessibility and
+        set_options, wrap_element, unwrap_element and extract_component edit it; find_icons gives an icon's name; show_app and set_app read and change the app's name, icons and description; show_database, check_database, add_database and set_database its database (a password only ever through the user's own terminal), list_tables and pull_models models and pages from a database it has already; show_auth and add_auth its sign-in (a client secret only ever through the user's own terminal); add_policy, add_page's access and set_page_access who may open a page, add_users_page a page where admins give people roles, and set_user an account's confirmed email and roles; show_email, add_email, set_email and check_email the email it sends (a password only ever through the user's own terminal). After you add or change a page, audit_page checks its accessibility and
         recheck_finding says whether a finding you fixed is gone: they report and change no code, and a report
         with no findings is not a statement of conformance. The tools come with a free IzzyBlazor account: if
         one answers that the user must run izzy login, tell them.
@@ -289,6 +289,32 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
             .. Value("name", name), .. Value("user", user), .. Option("auth", auth), .. Option("encrypt", encrypt),
             .. trustServerCertificate is { } trust ? [$"--trust-server-certificate={(trust ? "true" : "false")}"] : Array.Empty<string>(),
             .. Value("ssl-mode", sslMode), .. Value("file", file), .. Option("project", project), .. Flags(dryRun, false)]);
+
+    [McpServerTool(Name = "list_tables", Title = "List the database's tables", ReadOnly = true, Idempotent = true, OpenWorld = true)]
+    [Description("The database's tables and views as JSON, read with EF Core's reverse engineering as pull_models reads them: each one's columns (type in the database and in C#, null, key, default, generated), key, foreign keys with what a delete does, the model's class name, whether it can be pulled and why not (a table the app's migrations make, a view, no primary key), the context it was pulled into, and notes, such as a column type EF Core can't map. A connection that fails answers ok false with error, as check_database's. Call it before pull_models, to pick the tables.")]
+    public string ListTables(
+        [Description("Another connection of the app's, by its name in ConnectionStrings (such as Legacy). Leave it out for the app's database.")] string? connection = null,
+        [Description("Only these schemas, such as dbo or sales. Leave out for every schema.")] string[]? schemas = null,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) =>
+        Checked(["database", "tables", .. Option("connection", connection), .. (schemas ?? []).SelectMany(s => Option("schema", s)), .. Option("project", project), "--json"]);
+
+    [McpServerTool(Name = "pull_models", Title = "Write models of the database's tables", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = true)]
+    [Description("Writes models of the tables picked, and a DbContext for them, into Data/Generated with EF Core's reverse engineering (what dotnet ef dbcontext scaffold --data-annotations writes), and registers the context in Program.cs (IzzyBlazor Pro). Called again with no tables, it brings the tables pulled before up to date with the database and deletes the models of tables removed; it never pulls a new table unasked. The generated files are izzy's: put code in partial classes beside them. Its answer names what the app's crud pages are behind (a column they don't show, a column gone they use, by file and line): add_crud with dryRun shows the update. With store dapper the models have no context, for add_crud's Dapper store. With dryRun it writes nothing and answers with a diff.")]
+    public string PullModels(
+        [Description("Tables to add to the pull, by name as list_tables gives them. Leave out to pull the tables pulled before.")] string[]? tables = null,
+        [Description("Pulls every table that can be pulled.")] bool all = false,
+        [Description("Tables to take out of the pull; their models are deleted.")] string[]? remove = null,
+        [Description("Only these schemas.")] string[]? schemas = null,
+        [Description("Another connection of the app's, by its name in ConnectionStrings (such as Legacy). Leave it out for the app's database, or the connection the first pull read.")] string? connection = null,
+        [Description("The pulled DbContext's name. Leave out for one named after the database, such as NorthwindContext.")] string? context = null,
+        [Description("ef (models with a DbContext, the default) or dapper (models with no context, for add_crud's Dapper store).")] string? store = null,
+        [Description("With store dapper, puts the models in the .Client project, as an app whose pages run in the browser gets by default.")] bool client = false,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false,
+        [Description("Writes over generated files that were edited by hand. Ask the user first: their edit is lost.")] bool overwrite = false) =>
+        Run(["database", "pull", .. (tables ?? []).SelectMany(t => Option("table", t)), .. all ? ["--all"] : Array.Empty<string>(), .. (remove ?? []).SelectMany(t => Option("remove", t)),
+            .. (schemas ?? []).SelectMany(s => Option("schema", s)), .. Option("connection", connection), .. Option("context", context), .. Option("store", store),
+            .. client ? ["--client"] : Array.Empty<string>(), .. Option("project", project), .. Flags(dryRun, overwrite)]);
 
     [McpServerTool(Name = "show_auth", Title = "Read the app's sign-in", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("How the app signs people in, as JSON: providers (individual, google, microsoft, github, entra, oidc) each with its IDs, whether its client secret is in user secrets, its redirect URIs and where to register the app; Individual's switches (registration, confirmEmail, twoFactor, passkeys); settings as a JSON schema whose defaults are the app's values; policies, the names add_page's access takes, each with its roles and claims; and warnings, such as a secret in appsettings.json. add_auth changes it.")]

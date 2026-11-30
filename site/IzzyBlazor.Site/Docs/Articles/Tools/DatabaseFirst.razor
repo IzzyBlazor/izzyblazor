@@ -1,0 +1,176 @@
+@page "/docs/tools/database-first"
+
+@* izzy database tables (free) and izzy database pull (Pro): src/IzzyBlazor.Cli/Database/DatabaseTables.cs and
+   DatabasePull.cs; linked records, several models and the Dapper store in Generate/Crud.cs and Crud.Dapper.cs. The
+   design: artifacts/izzyblazor-database-first-design.md. *@
+
+<ArticlePage Section="tools" Slug="database-first">
+    <Lead>
+        Point izzy at a database you already have, such as an older app's SQL Server, and get models and pages for
+        the tables you pick. Foreign keys become pickers, and a customer's page lists their orders. When the database
+        changes, one command brings the models up to date. Pulling models takes IzzyBlazor Pro.
+    </Lead>
+    <ChildContent>
+        <Heading Level="2">See what's in the database</Heading>
+        <Code Block Language="bash">izzy database tables</Code>
+        <TextBlock>
+            izzy reads the database as Entity Framework Core does and lists its tables and views: each one's columns,
+            key and foreign keys, and what a delete does to the rows that link to it. This command is free.
+        </TextBlock>
+        <TextBlock>
+            It says which tables can't be pulled and why: the tables your app's migrations make, such as Identity's,
+            views, and tables with no primary key. Notes name a column type EF Core can't map, a column ending in
+            <Code>Id</Code> with no foreign key, and a join table, which becomes a many-to-many. <Code>--schema</Code>
+            reads one schema, and <Code>--json</Code> gives every column with its type in the database and in C#.
+        </TextBlock>
+
+        <Heading Level="2">Pull models</Heading>
+        <Code Block Language="bash">@Pull</Code>
+        <TextBlock>
+            izzy writes a model for each table, and a DbContext named after the database, into
+            <Code>Data/Generated</Code>. It registers the context in <Code>Program.cs</Code> on your app's connection.
+            The files are what <Code>dotnet ef dbcontext scaffold --data-annotations</Code> writes, because izzy runs EF
+            Core's own reverse engineering, so you can keep using EF's tools on them. Your app needs no build and no
+            <Code>dotnet-ef</Code>.
+        </TextBlock>
+        <TextBlock>
+            The models use attributes, such as <Code>[Key]</Code>, <Code>[StringLength]</Code> and
+            <Code>[ForeignKey]</Code>, so <Code>izzy add crud</Code> reads them as it reads models you wrote. The pulled
+            context has no migrations, because the database owns its schema, and your app's own context keeps Identity
+            and its migrations. <Code>--all</Code> pulls every table that can be pulled.
+        </TextBlock>
+
+        <Heading Level="2">Add your own code</Heading>
+        <TextBlock>
+            <Code>Data/Generated</Code> belongs to izzy, which writes every file in it again on each pull. Put your
+            code in partial classes beside the models, such as <Code>Data/Customer.cs</Code>, and the context's
+            configuration in <Code>OnModelCreatingPartial</Code>. A pull never touches either.
+        </TextBlock>
+        <Code Block Language="csharp">@Partial</Code>
+        <TextBlock>
+            If you edit a generated file anyway, the next pull stops with a conflict and names the file. Move the edit
+            to a partial class, or pull with <Code>--overwrite</Code> to lose it.
+        </TextBlock>
+
+        <Heading Level="2">Pull again when the database changes</Heading>
+        <Code Block Language="bash">@Again</Code>
+        <TextBlock>
+            With no tables named, izzy pulls the tables it pulled before, from the connection it read them from.
+            <Code>--table</Code> adds tables, and <Code>--remove</Code> takes a table out and deletes its model. A new
+            table in the database is listed, never pulled unless you ask.
+        </TextBlock>
+        <TextBlock>
+            izzy never rewrites the pages. The pull ends with what they're behind: a new column the pages don't show,
+            and a column gone that the pages still use, by file and line. Then
+            <Code>izzy add crud Customer --diff</Code> shows the update, and <Code>--overwrite</Code> makes it.
+        </TextBlock>
+
+        <Heading Level="2">Pull from another database</Heading>
+        <TextBlock>
+            Keep your app's own database for its accounts, and pull from the existing one through a second connection.
+            <Code>izzy database add --connection Legacy</Code> adds the connection string, its password in user secrets
+            as the app's is, and <Code>--connection Legacy</Code> on <Code>tables</Code> and <Code>pull</Code> reads
+            from it. The pulled context gets a registration of its own on that connection.
+        </TextBlock>
+        <Code Block Language="bash">@Legacy</Code>
+
+        <Heading Level="2">Pages with linked records</Heading>
+        <Code Block Language="bash">@Pages</Code>
+        <TextBlock>
+            With Pro, one run makes pages for each model you name. A foreign key is a picker that searches the linked
+            table on the server, so it works the same for ten customers or a million. Lists and details show a
+            linked record by its first text column, and link to its details page when it has one.
+            <Code>--display</Code> picks another column. A customer's details page lists their newest orders, with a link to all of them.
+        </TextBlock>
+        <TextBlock>
+            <Code>--fields</Code> picks a model's columns, and <Code>--actions view</Code> makes a list to read, as
+            a lookup table often needs. izzy records each choice and keeps it on later runs. Without Pro, a foreign
+            key is a number box. See <Anchor Href="docs/tools/crud">Pages for a Model</Anchor>.
+        </TextBlock>
+
+        <Heading Level="2">Use Dapper instead of EF Core</Heading>
+        <Code Block Language="bash">@Dapper</Code>
+        <TextBlock>
+            With <Code>--store dapper</Code>, the pull writes the models with no context, each with
+            <Code>[Table]</Code> and none of EF Core's own attributes, so the app needs no EF Core package for them. It
+            registers the connection's data source in <Code>Program.cs</Code> and adds Dapper and
+            <Code>IzzyBlazor.Dapper</Code>.
+        </TextBlock>
+        <TextBlock>
+            <Code>izzy add crud</Code> then writes a store whose SQL lists, searches, sorts, pages and joins in the
+            database, on that connection. When your app's pages run in the browser, the models go in the
+            <Code>.Client</Code> project and the pages call an API with Dapper behind it. <Code>--client</Code>
+            puts them there in any app with a <Code>.Client</Code> project. A connection is pulled for EF Core or for
+            Dapper, not both.
+        </TextBlock>
+
+        <Heading Level="2">Options</Heading>
+        <Table Items="PullOptions" Caption="izzy database pull options" Size="ControlSize.Sm" Class="site-params" Bordered="false">
+            <Columns>
+                <TemplateColumn Title="Option" Width="Length.Rem(14)"><code>@context!.Name</code></TemplateColumn>
+                <TemplateColumn Title="What it does">@context!.Text</TemplateColumn>
+            </Columns>
+        </Table>
+
+        <Heading Level="2">What isn't pulled</Heading>
+        <TextBlock>
+            EF Core's reverse engineering sets the limits. A table needs a primary key, and a link needs a real
+            foreign key. Inheritance, owned types, stored procedures and functions aren't pulled. A column type the
+            provider can't map is left out, and <Code>izzy database tables</Code> names it. izzy reads SQLite, SQL
+            Server, Azure SQL and PostgreSQL, the databases <Anchor Href="docs/tools/database">Databases</Anchor>
+            covers.
+        </TextBlock>
+    </ChildContent>
+</ArticlePage>
+
+@code {
+    private const string Pull = """
+        izzy database pull --table Customers --table Orders --table Shippers
+        """;
+
+    private const string Partial = """
+        namespace Shop.Data;
+
+        public partial class Customer
+        {
+            public string Label => $"{CompanyName} ({City})";
+        }
+        """;
+
+    private const string Again = """
+        izzy database pull
+        izzy database pull --table Products --remove Shippers
+        """;
+
+    private const string Legacy = """
+        printf '%s' "$DB_PASSWORD" | izzy database add --connection Legacy --provider sqlserver --host db.example.com --name Northwind --auth sql --user shop_app --password-stdin
+        izzy database tables --connection Legacy
+        izzy database pull --connection Legacy --table Customers --table Orders
+        """;
+
+    private const string Pages = """
+        izzy add crud Customer Order --mode pages --display Customer=CompanyName
+        izzy add crud Shipper --actions view
+        """;
+
+    private const string Dapper = """
+        izzy database pull --store dapper --table Customers --table Orders
+        izzy add crud Customer Order --mode pages
+        """;
+
+    private sealed record OptionRow(string Name, string Text);
+
+    private static readonly OptionRow[] PullOptions =
+    [
+        new("--table <name>", "Adds a table to the pull, once per table. Without it, izzy pulls the tables it pulled before."),
+        new("--all", "Pulls every table that can be pulled."),
+        new("--remove <name>", "Takes a table out of the pull and deletes its model, once per table."),
+        new("--schema <schema>", "Reads only this schema, once per schema."),
+        new("--connection <Name>", "Pulls from another connection of the app's, such as Legacy. Without it, the app's database, or the connection the first pull read."),
+        new("--context <Name>", "Names the pulled DbContext. Defaults to the database's name, such as NorthwindContext."),
+        new("--store dapper", "Writes the models with no context, for Dapper. ef, the default, writes them with a DbContext."),
+        new("--client", "With --store dapper, puts the models in the .Client project. The default when the app's pages run in the browser."),
+        new("--timeout <seconds>", "Sets how long izzy waits for the database to answer."),
+        new("--overwrite", "Writes over generated files that were edited by hand."),
+    ];
+}

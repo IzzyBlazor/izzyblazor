@@ -73,6 +73,7 @@ static class Commands
         ("describe.page-nav", 3, "add page --help --json --project <path> --json sets Nav's default to whether the app has a menu a link can go in, and its description names the file (or says there's none)."),
         ("add.razor-starter", 3, "add razor writes a root element and each parameter once inside it, names the parameters in its usage line, warns of a type parameter no parameter uses, and takes --item-template (RenderFragment<TItem> ItemTemplate for a list of TItem). Parameters' items are x-format parameter with x-suggestions."),
         ("help.topics", 3, "izzy help <command> and izzy <command> --help print that command's usage and what it does; izzy --help is one line per command, by group."),
+        ("mcp.database-pull", 4, "izzy mcp has list_tables (database tables --json) and pull_models (database pull, Pro: tables, all, remove, schemas, connection, context, store, client, dryRun, overwrite)."),
         ("mcp.edit-tools", 3, "izzy mcp has inspect_component, set_options, wrap_element (suggest too), unwrap_element and extract_component."),
         ("utf8", 3, "izzy reads standard input and writes its output as UTF-8 whatever the console's code page."),
         ("theme.sample-links", 3, "theme sample's page has no <base>: its stylesheets and fonts are whole addresses under --base (or the assets folder), and its links stay on the page (#, #id), so a preview needn't catch clicks."),
@@ -466,8 +467,9 @@ static class Commands
             The server izzy agent's settings start: izzy's commands as tools for an agent, with a free account.
             list_items, show_item, add_item, add_crud, add_page, new_app and init_app make things;
             inspect_component, set_options, wrap_element, unwrap_element and extract_component change markup on a
-            page; describe_app and set_app read and change the app's name, icons and description;
-            show_database, add_database and set_database the database (never its password); show_auth
+            page; show_app and set_app read and change the app's name, icons and description;
+            show_database, check_database, add_database and set_database the database (never its password),
+            list_tables and pull_models models of a database the app has already; show_auth
             and add_auth the sign-in (never a client secret), add_policy and set_page_access who may open a
             page; find_icons
             gives the icons a word finds; audit_page and recheck_finding check one page's

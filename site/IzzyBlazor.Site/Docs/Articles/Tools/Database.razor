@@ -99,6 +99,17 @@
             After a switch, or when the check lists pending migrations, run <Code>dotnet ef database update</Code>
             to create the tables.
         </TextBlock>
+
+        <Heading Level="2">Add a second connection</Heading>
+        <Code Block Language="bash">@Second</Code>
+        <TextBlock>
+            <Code>--connection &lt;Name&gt;</Code> adds a connection beside your app's database, such as an older app's
+            database to pull models from. Its string goes in <Code>ConnectionStrings:Legacy</Code>, and its password in
+            user secrets, as the app's does. izzy writes no context for it: <Code>izzy database pull</Code> makes one.
+            <Code>--connection</Code> also works with <Code>izzy database</Code>, <Code>set</Code> and
+            <Code>check</Code>, and bare <Code>izzy database</Code> lists every connection. See
+            <Anchor Href="docs/tools/database-first">Database-first</Anchor>.
+        </TextBlock>
     </ChildContent>
 </ArticlePage>
 
@@ -112,6 +123,11 @@
         printf '%s' "$DB_PASSWORD" | izzy database set --host db.example.com --name shop --user shop_app --password-stdin
         izzy database set --provider sqlserver --host localhost --name Shop --auth sql --user sa --password-stdin --trust-server-certificate
         izzy database set --provider postgres --connection-string "Host=db.example.com;Database=shop;Username=shop_app"
+        """;
+
+    private const string Second = """
+        printf '%s' "$DB_PASSWORD" | izzy database add --connection Legacy --provider sqlserver --host db.example.com --name Northwind --auth sql --user shop_app --password-stdin
+        izzy database check --connection Legacy
         """;
 
     private sealed record OptionRow(string Name, string Text);
@@ -130,6 +146,7 @@
         new("--trust-server-certificate", "SQL Server: accepts a certificate nothing vouches for, such as a local server's own. For development only."),
         new("--ssl-mode <mode>", "PostgreSQL: disable, allow, prefer, require, verify-ca or verify-full. Use verify-full in production."),
         new("--file <path>", "SQLite: the database file, from the project's folder. Defaults to Data/app.db."),
+        new("--connection <Name>", "Adds or changes another connection, such as Legacy, in place of the app's database."),
         new("--force", "Switches the provider even though the app has migrations of its own."),
     ];
 }
