@@ -120,7 +120,8 @@ public class Program
 #if (EmailLogin)
 
         // Log in with a link or code sent to the address, with no passwords (Components/Account/SignInLinks.cs).
-        // The emails go through the sender above. The log-in pages take 30 requests a minute from an IP address.
+        // The emails go through the sender above. The log-in pages take 30 requests a minute from an IP address: the
+        // client's, from X-Forwarded-For, which only a proxy in front of the app should set.
         builder.Services.AddSingleton<ISignInEmailSender>(services => (ISignInEmailSender)services.GetRequiredService<IEmailSender<ApplicationUser>>());
         builder.Services.AddScoped<SignInLinks>();
         builder.Services.AddSingleton<SignInGuard>();
@@ -305,7 +306,8 @@ builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSe
 #if (EmailLogin)
 
 // Log in with a link or code sent to the address, with no passwords (Components/Account/SignInLinks.cs).
-// The emails go through the sender above. The log-in pages take 30 requests a minute from an IP address.
+// The emails go through the sender above. The log-in pages take 30 requests a minute from an IP address: the
+// client's, from X-Forwarded-For, which only a proxy in front of the app should set.
 builder.Services.AddSingleton<ISignInEmailSender>(services => (ISignInEmailSender)services.GetRequiredService<IEmailSender<ApplicationUser>>());
 builder.Services.AddScoped<SignInLinks>();
 builder.Services.AddSingleton<SignInGuard>();

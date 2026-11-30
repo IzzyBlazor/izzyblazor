@@ -89,6 +89,7 @@ static partial class Auth
         var ns = project.RootNamespace;
         var recorded = new Dictionary<string, string>(StringComparer.Ordinal);
 
+        var emailLogin = p.Kind == "individual" && (adding ? Switch("Passwords") is false : state.EmailLogin);
         // The starter's files for this sign-in: what it makes beside the app's, and the shared files it changes.
         Dictionary<string, FileCreate>? goal = null;
         var context = "ApplicationDbContext";
@@ -115,7 +116,7 @@ static partial class Auth
                     context = "AppDbContext";
                     var path = database.Contexts.First(c => c.Name == "AppDbContext").Path;
                     Text(path);
-                    Write(path, $"using Microsoft.AspNetCore.Identity.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore;\n\nnamespace {ns}.Data;\n\n// The app's database: the accounts' tables (IdentityDbContext), and a DbSet for each of your models.\npublic class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<ApplicationUser>(options)\n{{\n}}\n"
+                    Write(path, $"using Microsoft.AspNetCore.Identity.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore;\n\nnamespace {ns}.Data;\n\n// The app's database: the accounts' tables (IdentityDbContext), and a DbSet for each of your models.\npublic class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<ApplicationUser>(options)\n{{\n{(emailLogin ? "    /// <summary>The sign-in links and codes sent and not used yet (Components/Account/SignInLinks.cs).</summary>\n    public DbSet<SignInLink> SignInLinks => Set<SignInLink>();\n" : "")}}}\n"
                         .ReplaceLineEndings(Newline(project.ReadFile(path)!)));
                     notes.Add($"{path} is the accounts' context now (IdentityDbContext<ApplicationUser>), with the Identity migration for {Database.Title(provider)}.");
                 }
@@ -135,7 +136,6 @@ static partial class Auth
         var auth = p.Kind switch { "individual" or "external" => "Individual", "entra" => "Entra", _ => "Oidc" };
         recorded["Auth"] = auth;
         // With no passwords, people log in by email: there's no email to confirm first and no two-factor.
-        var emailLogin = p.Kind == "individual" && (adding ? Switch("Passwords") is false : state.EmailLogin);
         if (emailLogin)
             foreach (var name in new[] { "ConfirmEmail", "TwoFactor" })
                 if (Given(name) is not null)
@@ -176,6 +176,9 @@ static partial class Auth
                 if (was is not null && Same(was, file)) continue;
                 var at = path;
                 var text = file.Text;
+                // Sign-in links use the accounts' context, which is the app's own AppDbContext when it's reused.
+                if (databaseMode == "reuse" && text is not null && path == host + "Components/Account/SignInLinks.cs")
+                    text = text.Replace("ApplicationDbContext", "AppDbContext", StringComparison.Ordinal);
                 // The accounts' context and its migration, as the app's database has them.
                 if (p.Kind == "individual" && path.StartsWith(host + "Data/", StringComparison.Ordinal))
                 {
@@ -281,7 +284,8 @@ static partial class Auth
                 lines.AddRange([
                     "",
                     "// Log in with a link or code sent to the address, with no passwords (Components/Account/SignInLinks.cs).",
-                    "// The emails go through the sender above. The log-in pages take 30 requests a minute from an IP address.",
+                    "// The emails go through the sender above. The log-in pages take 30 requests a minute from an IP address: the",
+                    "// client's, from X-Forwarded-For, which only a proxy in front of the app should set.",
                     "builder.Services.AddSingleton<ISignInEmailSender>(services => (ISignInEmailSender)services.GetRequiredService<IEmailSender<ApplicationUser>>());",
                     "builder.Services.AddScoped<SignInLinks>();",
                     "builder.Services.AddSingleton<SignInGuard>();",

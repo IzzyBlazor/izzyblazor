@@ -21,7 +21,7 @@ namespace {{RootNamespace}}.Components.Account;
 /// An address with no account is sent nothing: accounts here are made for people.
 #endif
 /// Only hashes are stored (Data/SignInLink.cs). An address is sent one link a minute, a link takes five
-/// wrong codes, and an address ten an hour.
+/// codes, and an address ten an hour.
 /// </remarks>
 public sealed class SignInLinks(
     ApplicationDbContext db,
@@ -58,6 +58,8 @@ public sealed class SignInLinks(
     public async Task<Sent?> SendAsync(HttpContext context, string email, string? returnUrl, string loginLinkUri)
     {
         if (Normalize(email) is not { } address) return null;
+        // Every browser that asks gets the cookie, whatever the address, so its Set-Cookie says nothing about the address.
+        var asker = Asker(context);
         var now = DateTime.UtcNow;
         await db.SignInLinks.Where(l => l.ExpiresUtc < now).ExecuteDeleteAsync();
         var recent = now - Between;
@@ -68,7 +70,6 @@ public sealed class SignInLinks(
 #endif
 
         var token = Secret();
-        var asker = Asker(context);
         var code = RandomNumberGenerator.GetString("0123456789", CodeLength);
         db.SignInLinks.Add(new SignInLink
         {
@@ -77,15 +78,20 @@ public sealed class SignInLinks(
         });
         await db.SaveChangesAsync();
         var link = $"{loginLinkUri}?token={token}";
-        try
+        // Not awaited: the time a mail server takes would tell who has an account. The page says "check your
+        // email" either way; a failure is the app's to see, in the log.
+        var encoded = HtmlEncoder.Default.Encode(link);
+        _ = Task.Run(async () =>
         {
-            await sender.SendSignInLinkAsync(address, HtmlEncoder.Default.Encode(link), code);
-        }
-        catch (Exception e)
-        {
-            // The page says "check your email" either way; the failure is the app's to see.
-            logger.LogError(e, "The sign-in email could not be sent.");
-        }
+            try
+            {
+                await sender.SendSignInLinkAsync(address, encoded, code);
+            }
+            catch (Exception e)
+            {
+                logger.LogError(e, "The sign-in email could not be sent.");
+            }
+        });
         return new Sent(link, code);
     }
 
@@ -105,18 +111,19 @@ public sealed class SignInLinks(
     {
         var code = new string((typed ?? "").Where(char.IsAsciiDigit).ToArray());
         if (Normalize(email) is not { } address || code.Length != CodeLength) return null;
-        if (context.Request.Cookies[AskerCookie] is not { Length: > 0 } asker || !guard.Allows(address)) return null;
+        // Each try counts before it's checked, so tries sent at once can't get past the limits.
+        if (context.Request.Cookies[AskerCookie] is not { Length: > 0 } asker || !guard.TryAttempt(address)) return null;
 
         var now = DateTime.UtcNow;
         var from = Hash(asker);
-        var waiting = await db.SignInLinks.Where(l => l.Email == address && l.Asker == from && l.ExpiresUtc >= now && l.Tries < CodeTries).ToListAsync();
+        var open = db.SignInLinks.Where(l => l.Email == address && l.Asker == from && l.ExpiresUtc >= now && l.Tries < CodeTries);
+        var ids = await open.Select(l => l.Id).ToListAsync();
+        // A link's try is taken in the database (Tries < 5 in the same statement): the links that took it are compared.
+        await db.SignInLinks.Where(l => ids.Contains(l.Id) && l.Tries < CodeTries).ExecuteUpdateAsync(u => u.SetProperty(l => l.Tries, l => l.Tries + 1));
+        var waiting = await db.SignInLinks.AsNoTracking().Where(l => ids.Contains(l.Id) && l.Tries <= CodeTries).ToListAsync();
         var wanted = Encoding.ASCII.GetBytes(Hash($"{code}:{asker}"));
         if (waiting.FirstOrDefault(l => CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(l.Code), wanted)) is { } link)
             return await UseAsync(link) ? link : null;
-
-        guard.Missed(address);
-        foreach (var missed in waiting) missed.Tries++;
-        await db.SaveChangesAsync();
         return null;
     }
 
@@ -152,11 +159,17 @@ public sealed class SignInLinks(
         }
         else if (!await userManager.IsEmailConfirmedAsync(user))
         {
-            // The email shows the address is theirs. An account with a password was made another way: its
-            // password must not stay with someone who only proved the address, so it signs in by email from now on.
+            // The email shows the address is theirs, and nothing else about the account does: whoever made it
+            // unconfirmed (with someone else's address, through their own Google login, say) may have added a
+            // password, a login or a passkey. They go, and every other sign-in of the account ends.
             if (await userManager.HasPasswordAsync(user)) await userManager.RemovePasswordAsync(user);
+            foreach (var login in await userManager.GetLoginsAsync(user))
+                await userManager.RemoveLoginAsync(user, login.LoginProvider, login.ProviderKey);
+            foreach (var passkey in await userManager.GetPasskeysAsync(user))
+                await userManager.RemovePasskeyAsync(user, passkey.CredentialId);
             user.EmailConfirmed = true;
             await userManager.UpdateAsync(user);
+            await userManager.UpdateSecurityStampAsync(user);
         }
 
         if (await userManager.IsLockedOutAsync(user)) return SignInResult.LockedOut;
@@ -167,10 +180,10 @@ public sealed class SignInLinks(
         return SignInResult.Success;
     }
 
-    /// <summary>Where to go after signing in: a path on this site only.</summary>
+    /// <summary>Where to go after signing in: a path on this site only (one slash, then no slash, backslash or control character).</summary>
     public static string Local(string? returnUrl) =>
-        returnUrl is { Length: > 0 } url && url.Length <= 2048 && !url.StartsWith("//", StringComparison.Ordinal) && !url.StartsWith("/\\", StringComparison.Ordinal)
-            && Uri.TryCreate(url, UriKind.Relative, out _) ? url : "";
+        returnUrl is { Length: > 1 and <= 2048 } url && url[0] == '/' && url[1] is not ('/' or '\\') && !url.Any(c => c == '\\' || char.IsControl(c) || char.IsWhiteSpace(c))
+            && Uri.IsWellFormedUriString(url, UriKind.Relative) ? url : "";
 
     // The asking browser's secret, from its cookie, or a new one it's given.
     static string Asker(HttpContext context)
@@ -190,24 +203,23 @@ public sealed class SignInLinks(
 }
 
 /// <summary>
-/// How many wrong codes an address takes in an hour, whoever types them: a link takes five and a new one can be
+/// How many codes an address takes in an hour, whoever types them: a link takes five and a new one can be
 /// asked for each minute, so without this an address could be guessed at all day. Kept in memory: a restart
 /// forgets the count, and the links' own counts are in the database.
 /// </summary>
 public sealed class SignInGuard
 {
     const int AnHour = 10;
-    readonly ConcurrentDictionary<string, (int Missed, DateTime Since)> missed = new(StringComparer.Ordinal);
+    readonly ConcurrentDictionary<string, (int Tries, DateTime Since)> tries = new(StringComparer.Ordinal);
 
-    public bool Allows(string email) =>
-        !missed.TryGetValue(email, out var count) || count.Missed < AnHour || DateTime.UtcNow - count.Since >= TimeSpan.FromHours(1);
-
-    public void Missed(string email)
+    /// <summary>Counts a try for the address; false once it has had ten this hour.</summary>
+    public bool TryAttempt(string email)
     {
         var now = DateTime.UtcNow;
-        // Addresses with no wrong code in the last hour are let go, so the list stays as long as the hour's guesses.
-        if (missed.Count > 10_000)
-            foreach (var old in missed.Where(m => now - m.Value.Since >= TimeSpan.FromHours(1)).ToList()) missed.TryRemove(old.Key, out _);
-        missed.AddOrUpdate(email, (1, now), (_, count) => now - count.Since >= TimeSpan.FromHours(1) ? (1, now) : (count.Missed + 1, count.Since));
+        // Addresses with no try in the last hour are let go, so the list stays as long as the hour's tries.
+        if (tries.Count > 10_000)
+            foreach (var old in tries.Where(m => now - m.Value.Since >= TimeSpan.FromHours(1)).ToList()) tries.TryRemove(old.Key, out _);
+        var count = tries.AddOrUpdate(email, (1, now), (_, count) => now - count.Since >= TimeSpan.FromHours(1) ? (1, now) : (count.Tries + 1, count.Since));
+        return count.Tries <= AnHour;
     }
 }

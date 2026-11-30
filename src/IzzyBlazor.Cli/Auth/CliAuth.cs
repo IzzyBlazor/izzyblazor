@@ -201,6 +201,10 @@ sealed partial class Cli
         var auth = args.Options.LastOrDefault(o => o.Name == "auth").Value;
         if (auth is not null && manifest.Fixed.TryGetValue("Auth", out var fixedAuth) && !auth.Equals(fixedAuth as string, StringComparison.OrdinalIgnoreCase))
             throw new UsageException($"{manifest.Name} signs in with Individual accounts: its team, roles and invites are written for them, so it takes no --auth {auth}. izzy auth add google (or microsoft, github) adds a login on top; izzy new starter blazor --auth {auth.ToLowerInvariant()} starts an app without the kit.");
+        // As auth add has it: with no passwords, logging in by email confirms the address and is the second step.
+        if (string.Equals(args.Options.LastOrDefault(o => o.Name == "passwords").Value, "false", StringComparison.OrdinalIgnoreCase)
+            && args.Options.FirstOrDefault(o => o.Name is "confirm-email" or "two-factor") is { Name: { } refused })
+            throw new UsageException($"--{refused} is for accounts with passwords. With --passwords false, logging in by email confirms the address, and the email is the second step.");
         var provider = auth?.ToLowerInvariant() switch { "entra" => "entra", "oidc" => "oidc", _ => null };
         var options = args.Options.Where(o => AuthOptions.Contains(o.Name) || o.Name == "client-secret-stdin").ToList();
         if (options.Count == 0) return ([], null);

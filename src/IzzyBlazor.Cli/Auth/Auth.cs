@@ -242,7 +242,7 @@ static partial class Auth
                 _ => f.Default,
             } : state.Values.GetValueOrDefault(f.Key!) is { Length: > 0 } v && f.IsSet(v) ? v : f.Default;
             if (value is not null) o["default"] = f.Type == "boolean" ? JsonValue.Create(value == "true") : JsonValue.Create(value);
-            if (f.Provider == "individual" && f.Name is "Registration" or "Passwords" && state.Individual) o["x-fixed"] = true;
+            if (f.Provider == "individual" && state.Individual && (f.Name is "Registration" or "Passwords" || state.EmailLogin && f.Name is "ConfirmEmail" or "TwoFactor")) o["x-fixed"] = true;
             return o;
         }
         var properties = new JsonObject
