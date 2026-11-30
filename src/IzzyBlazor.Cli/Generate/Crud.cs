@@ -170,7 +170,7 @@ static partial class Crud
 
     // Whether a string that isn't nullable is required: the setting of the project the model is in (the .Client
     // project's for --store http).
-    static bool NullableOn(ProjectInfo project, bool client)
+    internal static bool NullableOn(ProjectInfo project, bool client)
     {
         var root = project.Directory!;
         var csproj = client && Directory.EnumerateFiles(Path.Combine(root, project.Client!), "*.csproj").FirstOrDefault() is { } clientProject
@@ -208,22 +208,28 @@ static partial class Crud
             if (Given(key) is { Length: > 0 } policyName && policies.Find(policyName) is { } known) settings[settings.Keys.First(k => k.Equals(key, StringComparison.OrdinalIgnoreCase))] = known.Value;
         var inUse = StoreInUse(program, model[(model.LastIndexOf('.') + 1)..]);
         if (Given("Store") is null && inUse is not null) settings["Store"] = inUse.Value.Store;
-        // A model pulled for Dapper (database pull --store dapper) has no DbContext: its store is Dapper, on the pull's connection.
+        // A model pulled for Dapper (database pull --store dapper) has no DbContext: its store is Dapper, on the pull's
+        // connection; in an app whose pages run in the browser, Http with Dapper behind the API.
+        var modelFile = $"{Database.PullFolder}/{model[(model.LastIndexOf('.') + 1)..]}.cs";
         var pulledForDapper = Database.PullRecords(project).FirstOrDefault(r => Database.StoreOf(r) == "Dapper"
-            && (r["files"] as JsonArray ?? []).Any(f => (string?)f == $"{project.Host}{Database.PullFolder}/{model[(model.LastIndexOf('.') + 1)..]}.cs"));
+            && (r["files"] as JsonArray ?? []).Any(f => (string?)f == project.Host + modelFile || project.Client is { } c && (string?)f == c + modelFile));
         if (Given("Store") is null && pulledForDapper is not null)
         {
             if (!pro) throw new UsageException($"{model} was pulled for Dapper (izzy database pull --store dapper), and crud's Dapper store comes with IzzyBlazor Pro. If your account has Pro, run izzy login.");
-            settings["Store"] = "Dapper";
+            settings["Store"] = project.LayoutInBrowser ? "Http" : "Dapper";
         }
         // Http: the pages in the .Client project, calling an API crud adds to the server.
         var http = "Http".Equals(Given("Store"), StringComparison.OrdinalIgnoreCase);
         if (http && project.Client is null)
             throw new UsageException($"--store http is for an app with a .Client project, whose pages run in the browser. {project.Name}'s pages run on the server and read the store there: use --store ef or --store memory.");
-        // Dapper (Pro): SQL on a connection of the app's, by name.
-        var dapper = "Dapper".Equals(Given("Store"), StringComparison.OrdinalIgnoreCase);
+        // Dapper (Pro): SQL on a connection of the app's, by name. Behind the API too, for a model pulled for Dapper, one
+        // whose store is Dapper already, or with --connection.
+        var dapper = "Dapper".Equals(Given("Store"), StringComparison.OrdinalIgnoreCase)
+            || http && (pulledForDapper is not null || Given("Connection") is { Length: > 0 }
+                || Regex.IsMatch(program, $@"\bDapper{Regex.Escape(model[(model.LastIndexOf('.') + 1)..])}Store>\(\);")
+                || Sets(project, model[(model.LastIndexOf('.') + 1)..]).Any(s => s["Connection"]?.ToString() is { Length: > 0 }));
         if (!dapper && Given("Connection") is { Length: > 0 })
-            throw new UsageException("--connection names the connection the Dapper store reads: it goes with --store dapper.");
+            throw new UsageException("--connection names the connection the Dapper store reads: it goes with --store dapper, or --store http to put Dapper behind the API.");
         if (project.LayoutInBrowser && !http)
             throw new UsageException($"{project.Name}'s pages run in the browser (its Routes are in {project.Client}), and crud's pages read the database on the server. Use --store http (Pro), which adds an API for them to call, or add them to a Blazor Web App whose pages are in the server project.");
         var root = project.Directory!;
@@ -264,7 +270,10 @@ static partial class Crud
         }
         settings["Actions"] = string.Join(",", actions);
 
-        if (http && NotInClient(project, info) is { } notInClient) throw new UsageException(notInClient);
+        if (http && NotInClient(project, info) is { } notInClient)
+            throw new UsageException(pulledForDapper is not null
+                ? $"{info.Name} was pulled for Dapper into the server project ({info.File}), and the pages --store http writes are in {project.Client!.TrimEnd('/')}, which can't see it. izzy database pull --client{((string?)pulledForDapper["settings"]?["Connection"] is { } pc && pc != Database.DefaultName ? " --connection " + pc : "")} moves the pulled models there."
+                : notInClient);
 
         var name = Given("Name") ?? Plural(info.Name);
         // The words people see, when the class's name isn't them ("team member" for Member); the plural follows.
@@ -292,14 +301,14 @@ static partial class Crud
         // A table by [Table], else its DbSet's name in the context (EF's name for it), else the class's plural.
         string TableName(ModelInfo m) => m.Table ?? m.Contexts.FirstOrDefault(c => tables is null || (c.Name, c.Namespace) == (tables.Name, tables.Namespace))?.SetName ?? Plural(m.Name);
         // Behind the API, the store the server's pages would have: the DbContext with a DbSet of the model, else memory.
-        if (http && contexts.Count > 1)
+        if (http && !dapper && contexts.Count > 1)
             throw new UsageException($"{string.Join(" and ", contexts.Select(c => c.Name))} each have a DbSet<{info.Name}>: pick one with --context.");
-        if (http && contexts.Count == 1)
+        if (http && !dapper && contexts.Count == 1)
         {
             context = contexts[0];
             settings["Context"] = context.Name;
         }
-        else if (http) written.Add($"No DbContext has a DbSet<{info.Name}>, so behind the API the {modelPlural} are kept in memory until the app stops: Memory{info.Name}Store. When there's one, run again with --overwrite.");
+        else if (http && !dapper) written.Add($"No DbContext has a DbSet<{info.Name}>, so behind the API the {modelPlural} are kept in memory until the app stops: Memory{info.Name}Store. When there's one, run again with --overwrite.");
         else if (dapper)
         {
             // A DbContext is only read for the table's name (its DbSet's) and the connection it's on.
@@ -315,7 +324,7 @@ static partial class Crud
                 throw new UsageException($"izzy can't tell which database {state.ConnectionName} is, so it can't write its SQL. izzy database add{(connectionNamed is null ? "" : " --connection " + connectionNamed)} --provider sqlite|sqlserver|postgres adds it.");
             dapperDatabase = (state.ConnectionName, state.Provider, state.Packages);
             settings["Connection"] = state.ConnectionName;
-            written.Add($"The {modelPlural} are read and written with Dapper, in the {TableName(info)} table on {state.ConnectionName} ({Database.Title(state.Provider)}).");
+            written.Add($"{(http ? "Behind the API, the" : "The")} {modelPlural} are read and written with Dapper, in the {TableName(info)} table on {state.ConnectionName} ({Database.Title(state.Provider)}).");
         }
         else if (store.Equals("Ef", StringComparison.OrdinalIgnoreCase))
         {
@@ -347,7 +356,7 @@ static partial class Crud
         if (!registration.IsMatch(program) && Regex.IsMatch(program, $@"\bI{Regex.Escape(info.Name)}Store\b"))
             notes.Add($"Program.cs registers I{info.Name}Store in its own way, so it wasn't changed: check it uses the store you want.");
         // A run with the other store leaves the first one's file in the project, where it breaks the build once the interface changes.
-        foreach (var kind in new[] { "Ef", "Memory", "Dapper" }.Where(k => k != (http ? (context is not null ? "Ef" : "Memory") : storeWord)))
+        foreach (var kind in new[] { "Ef", "Memory", "Dapper" }.Where(k => k != (http ? (dapper ? "Dapper" : context is not null ? "Ef" : "Memory") : storeWord)))
         {
             var other = $"{project.Host}Data/{kind}{info.Name}Store.cs";
             if (project.ReadFile(other) is not null)

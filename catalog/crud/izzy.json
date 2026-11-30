@@ -8,7 +8,7 @@
 // kept in memory or over the app's DbContext. Every page works as static SSR, and interactive too.
 // Store Http (Pro), for an app with a .Client project: the pages, the interface and Http{Model}Store go
 // to the .Client project, where the pages run in the browser, and the server gets {Model}Api, endpoints
-// over the Ef or Memory store (InEf says which). Its two files are in the Pro catalog too.
+// over the Ef, Dapper or Memory store (InEf and InDapper say which). Its two files are in the Pro catalog too.
 // Store Dapper (Pro): Dapper{Model}Store writes SQL with IzzyBlazor.Dapper on a connection by name (Connection), whose
 // DbDataSource Program.cs registers once (AddSqlDataSource); table and column names from [Table] and [Column], else the
 // DbSet's name and the property's.
@@ -41,7 +41,7 @@
       },
       "Store": {
         "type": "string", "enum": ["Ef", "Memory", "Dapper", "Http"], "default": "Memory", "x-tiers": { "Dapper": "pro", "Http": "pro" }, "x-priority": "important",
-        "description": "Where the records are kept: Ef, through the DbContext with a DbSet of the model (the default when there's one), or Memory, until the app stops. Dapper reads and writes the model's table in SQL on a connection of the app's (Pro; the default for a model database pull wrote with --store dapper). Http is for an app with a .Client project: the pages run in the browser and call an API that crud adds to the server, over the DbContext or memory (Pro). Every set of a model's pages shares one store: a second set takes the one the model has."
+        "description": "Where the records are kept: Ef, through the DbContext with a DbSet of the model (the default when there's one), or Memory, until the app stops. Dapper reads and writes the model's table in SQL on a connection of the app's (Pro; the default for a model database pull wrote with --store dapper). Http is for an app with a .Client project: the pages run in the browser and call an API that crud adds to the server, over the DbContext, Dapper (a model pulled for Dapper, or with Connection) or memory (Pro). Every set of a model's pages shares one store: a second set takes the one the model has."
       },
       "Render": {
         "type": "string", "enum": ["Default", "Server", "WebAssembly", "Auto"], "default": "Default", "x-priority": "important",
@@ -51,7 +51,7 @@
       "Singular": { "type": "string", "default": "", "description": "What one record is called on the pages, such as team member, when it isn't the class's name in words." },
       "Plural": { "type": "string", "default": "", "description": "What the records are called, such as team members: the title and the nav entry. Defaults to the plural of Singular, else of Name." },
       "Route": { "type": "string", "default": "", "description": "The address the pages start at, such as customers or admin/customers: the name in kebab case by default." },
-      "Connection": { "type": "string", "default": "", "description": "With Store Dapper: the connection in ConnectionStrings whose database has the model's table, such as Legacy. The model's DbContext's by default, else the one database pull read it from, else the app's database's." },
+      "Connection": { "type": "string", "default": "", "description": "With Store Dapper, or Http with Dapper behind the API: the connection in ConnectionStrings whose database has the model's table, such as Legacy. The model's DbContext's by default, else the one database pull read it from, else the app's database's." },
       "Context": { "type": "string", "default": "", "description": "The DbContext, when more than one has a DbSet of the model." },
       "Columns": {
         "type": "array", "items": { "type": "string" }, "x-option": "fields", "title": "Columns",

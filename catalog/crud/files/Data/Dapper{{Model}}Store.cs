@@ -2,6 +2,9 @@ using System.Data.Common;
 using Dapper;
 using IzzyBlazor;
 using IzzyBlazor.Dapper;
+#if (OverHttp)
+using {{StoreNamespace}};
+#endif
 #each (Alias in Aliases)
 using {{Alias.Name}} = {{Alias.Type}};
 #endeach
@@ -43,7 +46,12 @@ public sealed class Dapper{{Model}}Store([FromKeyedServices("{{Connection}}")] D
 #else
         var query = Filter(Table.On(connection), search{{RefArgs}});
 #endif
+#if (OverHttp)
+        // A request that came through the API has no grid with it: its keys are read as the model's fields.
+        return await request.ToResultAsync(query, DataFields.Of<{{ModelType}}>(), (q, ct) => q.CountAsync(ct), (q, ct) => q.ToListAsync(ct));
+#else
         return await request.ToResultAsync(query, (q, ct) => q.CountAsync(ct), (q, ct) => q.ToListAsync(ct));
+#endif
     }
 
     public async Task ExportAsync(Stream output, string? query, CancellationToken cancellationToken = default)

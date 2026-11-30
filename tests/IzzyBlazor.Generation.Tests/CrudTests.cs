@@ -237,5 +237,47 @@ public sealed class CrudTests : IDisposable
         await ProjectBuild.BuildAsync(app, "Shop, pages for two tables pulled for Dapper");
     }
 
+    [AccountFact]
+    public async Task With_Pro_tables_pulled_for_Dapper_get_browser_pages_over_the_API()
+    {
+        // An app whose pages run in the browser: the models for Dapper go to the .Client project, and crud's pages
+        // there call an API with the Dapper store behind it, with no --store given.
+        Assert.Equal(0, Izzy(_work, "new", "starter", "blazor", "-n", "Shop", "--interactivity", "WebAssembly", "--all-interactive", "true", "--no-restore").Exit);
+        var app = Path.Combine(_work, "Shop");
+        Assert.Equal(0, Izzy(app, "database", "add", "--provider", "sqlite").Exit);
+        Cli.Database.UseSystemSqlite();
+        Directory.CreateDirectory(Path.Combine(app, "Shop", "Data"));
+        using (var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={Path.Combine(app, "Shop", "Data", "app.db")};Pooling=False"))
+        {
+            db.Open();
+            using var create = db.CreateCommand();
+            create.CommandText = "CREATE TABLE Customers (CustomerId INTEGER PRIMARY KEY, CompanyName TEXT NOT NULL, City TEXT);"
+                + "CREATE TABLE Orders (OrderId INTEGER PRIMARY KEY, CustomerId INTEGER NOT NULL REFERENCES Customers, Placed TEXT NOT NULL, ShipName TEXT);";
+            create.ExecuteNonQuery();
+        }
+        (int Exit, string Error) Pro(params string[] args)
+        {
+            var (output, error) = (new StringWriter(), new StringWriter());
+            return (new Cli.Cli(Path.Combine(ProjectBuild.RepoRoot, "catalog"), app, output, error, proRoot: ProjectBuild.PrivateCatalog).Run(args), error.ToString());
+        }
+        var csproj = Path.Combine(app, "Shop", "Shop.csproj");
+        File.WriteAllText(csproj, File.ReadAllText(csproj).Replace("<PackageReference Include=\"IzzyBlazor\"",
+            $"<PackageReference Include=\"IzzyBlazor.Dapper\" Version=\"{Generator.IzzyBlazorVersion}\" />\n    <PackageReference Include=\"IzzyBlazor\""));
+        var pull = Pro("database", "pull", "--store", "dapper", "--table", "Customers", "--table", "Orders");
+        Assert.True(pull.Exit == 0, pull.Error);
+        Assert.True(File.Exists(Path.Combine(app, "Shop.Client", "Data", "Generated", "Order.cs")));
+        var run = Pro("add", "crud", "Customer", "Order", "--mode", "pages");
+        Assert.True(run.Exit == 0, run.Error);
+
+        Assert.True(File.Exists(Path.Combine(app, "Shop.Client", "Pages", "Orders", "Edit.razor")));
+        var program = File.ReadAllText(Path.Combine(app, "Shop", "Program.cs"));
+        Assert.Contains("AddScoped<Shop.Client.Data.IOrderStore, Shop.Data.DapperOrderStore>()", program);
+        Assert.Contains("Shop.Data.OrderApi.Map(app);", program);
+        Assert.Contains("DataFields.Of<", File.ReadAllText(Path.Combine(app, "Shop", "Data", "DapperOrderStore.cs")));
+
+        ProjectBuild.PointAtRepo(_work);
+        await ProjectBuild.BuildAsync(Path.Combine(app, "Shop"), "Shop, browser pages over an API with Dapper behind it");
+    }
+
     public void Dispose() => Directory.Delete(_work, recursive: true);
 }

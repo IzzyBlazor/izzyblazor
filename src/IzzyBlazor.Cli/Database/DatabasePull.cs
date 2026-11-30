@@ -27,7 +27,7 @@ static partial class Database
     /// <summary>The id of a pull's entry in .izzy/items.json.</summary>
     public const string PullId = "database-pull";
 
-    /// <summary>The folder pull writes, under the server project.</summary>
+    /// <summary>The folder pull writes, under the server project (or the .Client project, for Dapper models the browser's pages use).</summary>
     public const string PullFolder = "Data/Generated";
 
     /// <summary>What database pull is asked to do.</summary>
@@ -40,6 +40,8 @@ static partial class Database
         public string? Context { get; init; }
         /// <summary>Ef or Dapper; null for the recorded one, else Ef.</summary>
         public string? Store { get; init; }
+        /// <summary>Dapper models in the .Client project (--client): null for the recorded place, else there when the app's pages run in the browser.</summary>
+        public bool? Client { get; init; }
         public TimeSpan Timeout { get; init; } = TimeSpan.FromSeconds(30);
     }
 
@@ -70,6 +72,8 @@ static partial class Database
         public required List<Behind> Behind { get; init; }
         /// <summary>The classes written, by table.</summary>
         public required Dictionary<string, string> Classes { get; init; }
+        /// <summary>The folder the models are in, from the app's folder.</summary>
+        public required string Folder { get; init; }
         public required List<string> Notes { get; init; }
         /// <summary>The record's key, kept from an earlier pull.</summary>
         public string? Key { get; init; }
@@ -124,6 +128,14 @@ static partial class Database
             };
         var store = request.Store ?? (record is null ? "Ef" : StoreOf(record));
         var dapper = store == "Dapper";
+        // Models for Dapper carry no EF Core, so the browser's pages (crud's --store http) can use them: they go to the
+        // .Client project when asked, or when the app's pages run in the browser, and stay where the record has them.
+        var recordedClient = "true".Equals(record?["settings"]?["Client"]?.ToString(), StringComparison.OrdinalIgnoreCase);
+        if (request.Client == true && !dapper)
+            throw new UsageException("--client puts models for Dapper in the .Client project: an EF Core pull's models go with its context on the server. Add --store dapper.");
+        if (request.Client == true && project.Client is null)
+            throw new UsageException($"--client puts the models in the .Client project, and {project.Name} has none.");
+        var inClient = dapper && project.Client is not null && (request.Client ?? (record is null ? project.LayoutInBrowser : recordedClient));
         var recorded = record is null ? [] : RecordedTables(record);
         var schemas = request.Schemas.Count > 0 ? request.Schemas
             : record?["settings"]?["Schemas"] is JsonArray s ? [.. s.Select(x => (string)x!)] : [];
@@ -216,8 +228,8 @@ static partial class Database
         if (!dapper && record is null && state.Contexts.FirstOrDefault(c => c.Name == context) is { } taken)
             throw new UsageException($"{taken.Path} has a {context} already. Name the pulled one with --context <Name>.");
         var csproj = project.ReadFile(state.Csproj) ?? "";
-        var nullable = Regex.IsMatch(csproj, @"<Nullable>\s*enable\s*</Nullable>", RegexOptions.IgnoreCase);
-        var ns = project.RootNamespace + ".Data";
+        var nullable = inClient ? Crud.NullableOn(project, client: true) : Regex.IsMatch(csproj, @"<Nullable>\s*enable\s*</Nullable>", RegexOptions.IgnoreCase);
+        var ns = (inClient ? project.ClientNamespace ?? project.RootNamespace + ".Client" : project.RootNamespace) + ".Data";
         var options = new ModelCodeGenerationOptions
         {
             UseDataAnnotations = true, SuppressOnConfiguring = true, SuppressConnectionStringWarning = true, UseNullableReferenceTypes = nullable,
@@ -226,7 +238,7 @@ static partial class Database
             ContextName = context, ContextNamespace = ns, ModelNamespace = ns, RootNamespace = project.RootNamespace, Language = "C#",
         };
         var code = services.GetRequiredService<IModelCodeGeneratorSelector>().Select(options).GenerateModel(scaffolded, options);
-        var folder = project.Host + PullFolder + "/";
+        var folder = (inClient ? project.Client : project.Host) + PullFolder + "/";
         var classes = new Dictionary<string, string>(StringComparer.Ordinal);
         // Each entity's table, for the [Table] a model for Dapper always has: with no context, it's where the table's name is.
         var tableOf = new Dictionary<string, PulledTable>(StringComparer.Ordinal);
@@ -325,12 +337,12 @@ static partial class Database
             {
                 Creates = creates, Inserts = inserts, Deletes = deletes, Packages = packages, Conflicts = conflicts, Warnings = [],
                 Settings = dapper
-                    ? new Dictionary<string, string> { ["Store"] = store, ["Connection"] = state.ConnectionName }
+                    ? new Dictionary<string, string> { ["Store"] = store, ["Connection"] = state.ConnectionName, ["Client"] = inClient ? "true" : "false" }
                     : new Dictionary<string, string> { ["Context"] = context, ["Connection"] = state.ConnectionName },
             },
             Context = dapper ? null : context, Store = store,
             Label = dapper ? $"the Dapper models from {state.ConnectionName}" : context,
-            Tables = picked, Hashes = written, Available = available, Behind = behind, Classes = classes, Notes = notes,
+            Tables = picked, Hashes = written, Available = available, Behind = behind, Classes = classes, Folder = folder.TrimEnd('/'), Notes = notes,
             Key = (string?)record?["key"],
         };
     }
@@ -477,6 +489,8 @@ static partial class Database
         var settings = pull.Context is null
             ? new JsonObject { ["Store"] = pull.Store, ["Connection"] = pull.Changeset.Settings["Connection"] }
             : new JsonObject { ["Context"] = pull.Context, ["Connection"] = pull.Changeset.Settings["Connection"] };
+        // Dapper models in the .Client project stay there on a pull again.
+        if (pull.Changeset.Settings.GetValueOrDefault("Client") == "true") settings["Client"] = true;
         if (schemas.Count > 0) settings["Schemas"] = new JsonArray([.. schemas.Select(s => (JsonNode)s)]);
         var files = pull.Hashes.Keys.ToList();
         items.Add(new JsonObject

@@ -204,7 +204,7 @@ sealed partial class Cli
     // izzy database pull (Pro): models and a context for the tables picked, kept in step with the database.
     int DatabasePull(Args args)
     {
-        const string usage = "izzy database pull [--table <name> ...] [--all] [--remove <name> ...] [--schema <schema> ...] [--connection <Name>] [--context <Name>] [--store ef|dapper] [--timeout <seconds>] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]";
+        const string usage = "izzy database pull [--table <name> ...] [--all] [--remove <name> ...] [--schema <schema> ...] [--connection <Name>] [--context <Name>] [--store ef|dapper] [--client] [--timeout <seconds>] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]";
         Words(args, 2, usage);
         var flags = Flags(args);
         var add = new List<string>();
@@ -216,6 +216,7 @@ sealed partial class Cli
         var all = args.Switch("all");
         var context = args.Take("context");
         var storeText = args.Take("store");
+        bool? client = args.Has("client") ? args.Switch("client") : null;
         var named = ConnectionOption(args);
         var timeoutText = args.Take("timeout");
         _projectFolder = args.Take("project");
@@ -259,7 +260,7 @@ sealed partial class Cli
         NoConnection(state);
         if (state.Provider is null || state.Registration is null && !state.Named) throw new UsageException("The app has no database: izzy database add adds one, on the database to pull from, or izzy database add --connection <Name> adds a connection to pull from beside it.");
         if (state.Provider is null) throw new UsageException($"izzy doesn't know which database {state.ConnectionName} is: izzy database set --connection {state.ConnectionName} --provider sqlite|sqlserver|postgres says.");
-        var pull = Database.Pull(state, new Database.PullRequest { Add = add, Remove = remove, All = all, Schemas = schemas, Context = context, Store = store, Timeout = timeout }, out var failed);
+        var pull = Database.Pull(state, new Database.PullRequest { Add = add, Remove = remove, All = all, Schemas = schemas, Context = context, Store = store, Client = client, Timeout = timeout }, out var failed);
         if (pull is null)
         {
             var e = failed!["error"]!;
@@ -281,7 +282,7 @@ sealed partial class Cli
             json["ok"] = true;
             json["context"] = pull.Context;
             json["store"] = pull.Store.ToLowerInvariant();
-            json["folder"] = project.Host + Database.PullFolder;
+            json["folder"] = pull.Folder;
             json["tables"] = new JsonArray([.. pull.Tables.Select(t => (JsonNode)new JsonObject { ["schema"] = t.Schema, ["name"] = t.Name, ["class"] = pull.Classes.GetValueOrDefault(t.ToString()) })]);
             json["available"] = new JsonArray([.. pull.Available.Select(t => (JsonNode)new JsonObject { ["schema"] = t.Schema, ["name"] = t.Name })]);
             json["behind"] = new JsonArray([.. pull.Behind.Select(b => (JsonNode)new JsonObject
@@ -324,7 +325,7 @@ sealed partial class Cli
             foreach (var path in changes.Deletes) output.WriteLine($"{would}{(write ? "Deleted" : "delete")} {path}");
             foreach (var package in changes.Packages) output.WriteLine($"{would}{(write ? "Added" : "add")} package {package.Id} {package.Version}");
         }
-        output.WriteLine($"{(pull.Context is null ? "For Dapper, from " + changes.Settings["Connection"] : pull.Context)} ({project.Host}{Database.PullFolder}): {Tables(pull.Tables)}");
+        output.WriteLine($"{(pull.Context is null ? "For Dapper, from " + changes.Settings["Connection"] : pull.Context)} ({pull.Folder}): {Tables(pull.Tables)}");
         foreach (var note in pull.Notes) output.WriteLine(note);
         if (pull.Available.Count > 0)
             output.WriteLine($"Not pulled: {Tables(pull.Available.Take(10))}{(pull.Available.Count > 10 ? $" and {pull.Available.Count - 10} more" : "")}. izzy database pull --table <name> adds one.");
