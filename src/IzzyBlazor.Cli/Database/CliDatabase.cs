@@ -28,20 +28,21 @@ sealed partial class Cli
     int ChangeDatabase(Args args, bool add)
     {
         var usage = add
-            ? "izzy database add [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string \"<string>\"] (izzy database lists the settings)"
-            : "izzy database set [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string \"<string>\"] (izzy database lists the settings)";
+            ? "izzy database add [--connection <Name>] [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string \"<string>\"] (izzy database lists the settings)"
+            : "izzy database set [--connection <Name>] [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string \"<string>\"] (izzy database lists the settings)";
         Words(args, 2, usage);
         _projectFolder = args.Take("project");
         var flags = Flags(args);
         var provider = args.Take("provider");
         var connection = args.Take("connection-string");
+        var named = ConnectionOption(args);
         var force = args.Switch("force");
         var fromStdin = args.Switch("password-stdin");
         var given = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (option, value) in args.Options)
         {
             var field = Database.Fields.FirstOrDefault(f => f.Option == option || f.Name.Equals(option, StringComparison.OrdinalIgnoreCase))
-                ?? throw new UsageException($"The database has no setting --{option}. Settings: --provider, --connection-string, {string.Join(", ", Database.Fields.Select(f => "--" + f.Option))}, --password-stdin.");
+                ?? throw new UsageException($"The database has no setting --{option}. Settings: --connection, --provider, --connection-string, {string.Join(", ", Database.Fields.Select(f => "--" + f.Option))}, --password-stdin.");
             given[field.Name] = (value ?? (field.Type == "boolean" ? "true" : throw new UsageException($"--{field.Option} needs a value."))).Trim();
         }
         if (fromStdin)
@@ -53,7 +54,7 @@ sealed partial class Cli
         }
         if (connection is not null && provider is null && add) throw new UsageException("Say which database the connection string is for: --provider sqlite, sqlserver or postgres.");
         var project = AppProject();
-        var state = Database.Read(project, userSecrets);
+        var state = Database.Read(project, userSecrets, connectionName: named);
         var change = Database.Set(state, add, provider, connection, given, force, StarterFile);
         var changes = change.Changeset;
         Expect(changes);
@@ -80,7 +81,8 @@ sealed partial class Cli
         foreach (var warning in changes.Warnings) error.WriteLine($"warning: {warning}");
         if (changes.Creates.Count == 0 && changes.Inserts.Count == 0 && !secretChanges)
         {
-            if (!flags.Json) output.WriteLine($"Nothing to change: the app's database is {Database.Title(change.Provider)} with this connection.");
+            if (!flags.Json) output.WriteLine(state.Named ? $"Nothing to change: {change.ConnectionName} is {Database.Title(change.Provider)} with this connection." : $"Nothing to change: the app's database is {Database.Title(change.Provider)} with this connection.");
+            if (!flags.DryRun && state.Named) Database.RecordConnection(project.Directory!, change.ConnectionName, change.Provider, Json);
             return 0;
         }
         if (!write)
@@ -94,20 +96,41 @@ sealed partial class Cli
         }
         ChangesetWriter.Apply(changes, project.Directory!);
         if (secretChanges) Database.Secrets.Set(change.SecretsPath!, change.ConnectionName, change.WritesSecret ? change.Secret : null);
+        // Another connection's provider, which no context says until a pull registers one.
+        if (state.Named) Database.RecordConnection(project.Directory!, change.ConnectionName, change.Provider, Json);
         if (flags.Json) return 0;
         Summary(changes, "Created", "Changed", "Added package");
         if (secretChanges) output.WriteLine(change.WritesSecret ? $"Put {key} in the user secrets of {project.Name} ({change.SecretsPath})" : $"Took {key} out of the user secrets of {project.Name}");
-        output.WriteLine($"{Database.Title(change.Provider)}: {change.Masked}");
+        output.WriteLine(state.Named ? $"{change.ConnectionName}, {Database.Title(change.Provider)}: {change.Masked}" : $"{Database.Title(change.Provider)}: {change.Masked}");
         foreach (var note in change.Notes) output.WriteLine(note);
-        output.WriteLine("izzy database check tests the connection.");
+        output.WriteLine(state.Named
+            ? $"izzy database check --connection {change.ConnectionName} tests it; izzy database tables --connection {change.ConnectionName} lists its tables, and izzy database pull --connection {change.ConnectionName} --table <name> makes models of them (Pro)."
+            : "izzy database check tests the connection.");
         return 0;
+    }
+
+    // --connection <Name>: another connection of the app's, a connection string's name.
+    static string? ConnectionOption(Args args)
+    {
+        var name = args.Take("connection");
+        if (name is not null && !Regex.IsMatch(name, @"^[A-Za-z_][\w.-]*$"))
+            throw new UsageException($"--connection is a connection string's name, such as Legacy (ConnectionStrings:Legacy), not \"{name}\".");
+        return name;
+    }
+
+    // Another connection named that the app doesn't have.
+    static void NoConnection(Database.State state)
+    {
+        if (state.Named && state.Connection is null && state.Provider is null && state.Registration is null)
+            throw new UsageException($"{state.Project.Name} has no connection {state.ConnectionName}. izzy database add --connection {state.ConnectionName} --provider sqlite|sqlserver|postgres adds it; izzy database lists the app's connections.");
     }
 
     // izzy database tables: what's in the database, as database pull would read it.
     int DatabaseTables(Args args)
     {
-        Words(args, 2, "izzy database tables [--schema <schema> ...] [--timeout <seconds>] [--project <path>] [--json]");
+        Words(args, 2, "izzy database tables [--connection <Name>] [--schema <schema> ...] [--timeout <seconds>] [--project <path>] [--json]");
         var json = args.Switch("json");
+        var named = ConnectionOption(args);
         var schemas = new List<string>();
         while (args.Take("schema") is { } s) schemas.Add(s);
         var timeoutText = args.Take("timeout");
@@ -117,7 +140,8 @@ sealed partial class Cli
         if (timeoutText is not null)
             timeout = int.TryParse(timeoutText, out var t) && t is > 0 and <= 300 ? TimeSpan.FromSeconds(t) : throw new UsageException($"--timeout is a number of seconds from 1 to 300, not \"{timeoutText}\".");
         var project = AppProject();
-        var state = Database.Read(project, userSecrets);
+        var state = Database.Read(project, userSecrets, connectionName: named);
+        NoConnection(state);
         if (state.Provider is null) throw new UsageException("The app has no database: izzy database add adds one.");
         var read = Database.Tables(state, schemas, timeout);
         var ok = (bool)read["ok"]!;
@@ -171,7 +195,8 @@ sealed partial class Cli
             foreach (var note in t["notes"]!.AsArray()) output.WriteLine($"  {"".PadRight(width)}{(string)note!}");
         }
         output.WriteLine();
-        output.WriteLine("izzy database tables --json gives each table's columns. izzy database pull --table <name> makes models of the tables you pick (Pro).");
+        var on = state.Named ? $" --connection {state.ConnectionName}" : "";
+        output.WriteLine($"izzy database tables{on} --json gives each table's columns. izzy database pull{on} --table <name> makes models of the tables you pick (Pro).");
         foreach (var warning in state.Warnings) error.WriteLine($"warning: {warning}");
         return 0;
     }
@@ -179,7 +204,7 @@ sealed partial class Cli
     // izzy database pull (Pro): models and a context for the tables picked, kept in step with the database.
     int DatabasePull(Args args)
     {
-        const string usage = "izzy database pull [--table <name> ...] [--all] [--remove <name> ...] [--schema <schema> ...] [--context <Name>] [--timeout <seconds>] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]";
+        const string usage = "izzy database pull [--table <name> ...] [--all] [--remove <name> ...] [--schema <schema> ...] [--connection <Name>] [--context <Name>] [--timeout <seconds>] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]";
         Words(args, 2, usage);
         var flags = Flags(args);
         var add = new List<string>();
@@ -190,6 +215,7 @@ sealed partial class Cli
         while (args.Take("schema") is { } s) schemas.Add(s);
         var all = args.Switch("all");
         var context = args.Take("context");
+        var named = ConnectionOption(args);
         var timeoutText = args.Take("timeout");
         _projectFolder = args.Take("project");
         NoSettings(args);
@@ -204,8 +230,24 @@ sealed partial class Cli
             return 3;
         }
         var project = AppProject();
-        var state = Database.Read(project, userSecrets);
-        if (state.Provider is null || state.Registration is null) throw new UsageException("The app has no database: izzy database add adds one, on the database to pull from.");
+        // The connection: as given, else the one the pull was recorded with (its context's, or the only pull's).
+        var records = Database.PullRecords(project);
+        string Of(JsonObject r) => (string?)r["settings"]?["Connection"] ?? Database.DefaultName;
+        var record = context is not null ? records.FirstOrDefault(r => (string?)r["settings"]?["Context"] == context)
+            : named is not null ? records.Where(r => Of(r).Equals(named, StringComparison.OrdinalIgnoreCase)).Take(2).ToList() is [var only] ? only : null
+            : records.Count switch
+            {
+                0 => null,
+                1 => records[0],
+                _ => throw new UsageException($"The app pulls into {string.Join(" and ", records.Select(r => $"{(string?)r["settings"]?["Context"]} (from {Of(r)})"))}: say which with --context or --connection."),
+            };
+        var recordedConnection = record is null ? null : Of(record);
+        if (named is not null && recordedConnection is not null && !named.Equals(recordedConnection, StringComparison.OrdinalIgnoreCase))
+            throw new UsageException($"{(string?)record!["settings"]?["Context"]} is pulled from {recordedConnection}, not {named}. A pull from {named} goes in a context of its own: give it --context <Name>.");
+        var state = Database.Read(project, userSecrets, connectionName: named ?? recordedConnection);
+        NoConnection(state);
+        if (state.Provider is null || state.Registration is null && !state.Named) throw new UsageException("The app has no database: izzy database add adds one, on the database to pull from, or izzy database add --connection <Name> adds a connection to pull from beside it.");
+        if (state.Provider is null) throw new UsageException($"izzy doesn't know which database {state.ConnectionName} is: izzy database set --connection {state.ConnectionName} --provider sqlite|sqlserver|postgres says.");
         var pull = Database.Pull(state, new Database.PullRequest { Add = add, Remove = remove, All = all, Schemas = schemas, Context = context, Timeout = timeout }, out var failed);
         if (pull is null)
         {
@@ -288,9 +330,10 @@ sealed partial class Cli
     // settings as JSON Schema; database check opens the connection and compares the migrations.
     int DescribeDatabase(Args args)
     {
-        Words(args, 2, "izzy database [show] [--project <path>] [--json], or izzy database check [--timeout <seconds>] [--project <path>] [--json]");
+        Words(args, 2, "izzy database [show] [--connection <Name>] [--project <path>] [--json], or izzy database check [--connection <Name>] [--timeout <seconds>] [--project <path>] [--json]");
         var json = args.Switch("json");
         var check = args.Switch("check");
+        var named = ConnectionOption(args);
         var timeoutText = args.Take("timeout");
         _projectFolder = args.Take("project");
         NoSettings(args);
@@ -298,8 +341,10 @@ sealed partial class Cli
         if (timeoutText is not null)
             timeout = int.TryParse(timeoutText, out var s) && s is > 0 and <= 300 ? TimeSpan.FromSeconds(s) : throw new UsageException($"--timeout is a number of seconds from 1 to 300, not \"{timeoutText}\".");
         var project = AppProject();
-        var state = Database.Read(project, userSecrets);
+        var state = Database.Read(project, userSecrets, connectionName: named);
+        NoConnection(state);
         var registration = state.Registration;
+        var connections = Database.Connections(state);
         var own = state.Own;
         var folder = own.Count > 0 ? own[0].Path[..Math.Max(0, own[0].Path.LastIndexOf('/'))] : null;
         var package = state.Provider is { } p ? state.Packages.FirstOrDefault(kv => kv.Key.Equals(Database.PackageOf(p), StringComparison.OrdinalIgnoreCase)) : default;
@@ -317,6 +362,7 @@ sealed partial class Cli
                     ["name"] = registration.Context, ["path"] = registration.Path, ["line"] = registration.Line, ["call"] = registration.Call, ["method"] = registration.Method,
                 },
                 ["package"] = package.Key is null ? null : new JsonObject { ["id"] = package.Key, ["version"] = package.Value },
+                ["main"] = !state.Named,
                 ["connection"] = new JsonObject
                 {
                     ["name"] = state.ConnectionName,
@@ -334,6 +380,10 @@ sealed partial class Cli
                     ["fromStarter"] = own.Count == 1 && own[0].Id == "00000000000000_CreateIdentitySchema",
                 },
                 ["settings"] = Database.Schema(state),
+                ["connections"] = new JsonArray([.. connections.Select(c => (JsonNode)new JsonObject
+                {
+                    ["name"] = c.Name, ["main"] = c.Main, ["provider"] = c.Provider, ["context"] = c.Context, ["value"] = c.Value, ["source"] = c.Source,
+                })]),
                 ["warnings"] = new JsonArray([.. state.Warnings.Select(w => (JsonNode)w)]),
             };
             if (tested is not null) described["check"] = tested;
@@ -343,16 +393,21 @@ sealed partial class Cli
         output.WriteLine($"{project.Name} ({project.Host}{project.Name}.csproj)");
         string Row(string title, string value) => $"  {title,-12}{value}";
         output.WriteLine(Row("Database", state.Provider is null ? "(none)" : Database.Title(state.Provider) + (package.Key is null ? "" : $": {package.Key} {package.Value}")));
-        output.WriteLine(Row("Context", registration is null ? "(none registered)" : $"{registration.Context}, registered in {registration.Path}:{registration.Line}"));
+        output.WriteLine(Row("Context", registration is null ? state.Named ? $"(none yet: izzy database pull --connection {state.ConnectionName} makes one)" : "(none registered)" : $"{registration.Context}, registered in {registration.Path}:{registration.Line}"));
         output.WriteLine(Row("Connection", state.Connection is null || state.Provider is null ? $"{state.ConnectionName}: (none)" : $"{state.ConnectionName}, from {state.Source}: {Database.Masked(state.Provider, state.Connection)}"));
-        output.WriteLine(Row("Migrations", own.Count == 0 ? "(none)" : $"{own.Count} in {folder}: {string.Join(", ", own.Select(m => m.Id))}"));
+        if (!state.Named) output.WriteLine(Row("Migrations", own.Count == 0 ? "(none)" : $"{own.Count} in {folder}: {string.Join(", ", own.Select(m => m.Id))}"));
+        // The app's other connections, each a database to pull from.
+        var others = connections.Where(c => !c.Name.Equals(state.ConnectionName, StringComparison.OrdinalIgnoreCase)).ToList();
+        foreach (var (c, i) in others.Select((c, i) => (c, i)))
+            output.WriteLine(Row(i == 0 ? "Others" : "", $"{c.Name}: {(c.Provider is null ? "provider unknown" : Database.Title(c.Provider))}{(c.Context is null ? "" : $", {c.Context}")}"
+                + (c.Value is null ? "" : $", from {c.Source}: {c.Value}")));
         if (tested is not null)
         {
             if ((bool)tested["ok"]!)
             {
                 var pending = tested["migrations"]!["pending"]!.AsArray();
                 output.WriteLine(Row("Check", $"connected ({state.Provider switch { "sqlite" => "SQLite", "sqlserver" => "SQL Server", _ => "PostgreSQL" }} {(string?)tested["serverVersion"]})"
-                    + (pending.Count == 0 ? ", migrations applied" : $", {pending.Count} {(pending.Count == 1 ? "migration" : "migrations")} to apply: dotnet ef database update")));
+                    + (state.Named ? "" : pending.Count == 0 ? ", migrations applied" : $", {pending.Count} {(pending.Count == 1 ? "migration" : "migrations")} to apply: dotnet ef database update")));
             }
             else
             {
@@ -361,9 +416,11 @@ sealed partial class Cli
             }
         }
         output.WriteLine();
-        output.WriteLine(state.Registration is null
+        output.WriteLine(state.Named
+            ? $"izzy database set --connection {state.ConnectionName} --<setting> <value> changes it; izzy database check --connection {state.ConnectionName} tests it."
+            : state.Registration is null
             ? "izzy database add --provider sqlite|sqlserver|postgres adds one."
-            : "izzy database set --<setting> <value> changes it, such as izzy database set --provider postgres --host localhost; izzy database check tests the connection.");
+            : "izzy database set --<setting> <value> changes it, such as izzy database set --provider postgres --host localhost; izzy database check tests the connection. izzy database add --connection <Name> adds another database to pull from.");
         foreach (var warning in state.Warnings) error.WriteLine($"warning: {warning}");
         return tested is not null && !(bool)tested["ok"]! ? 1 : 0;
     }

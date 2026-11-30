@@ -111,11 +111,92 @@ static partial class Database
         public required Dictionary<string, string> Packages { get; init; }
         public required List<string> Warnings { get; init; }
 
+        /// <summary>
+        /// A connection of the app's beside its database (--connection Legacy): a database to pull from, whose
+        /// registration, when there is one, is the pulled context's. It has no migrations, and nothing of the
+        /// app's database (its context, its migrations, its package) is changed through it.
+        /// </summary>
+        public bool Named { get; init; }
+
+        /// <summary>The app's database's connection, when this is another one.</summary>
+        public string? MainConnectionName { get; init; }
+
         /// <summary>The server project's folder, which a SQLite file's path is from.</summary>
         public string ContentRoot => System.IO.Path.GetFullPath(System.IO.Path.Combine(Project.Directory!, Project.Host));
 
-        /// <summary>The migrations of the registered context.</summary>
-        public List<Migration> Own => [.. Migrations.Where(m => Registration is null || m.Context is null || m.Context == Registration.Context || m.Context.EndsWith("." + Registration.Context, StringComparison.Ordinal))];
+        /// <summary>The migrations of the registered context (none for another connection's).</summary>
+        public List<Migration> Own => Named && Registration is null ? []
+            : [.. Migrations.Where(m => Registration is null || m.Context is null || m.Context == Registration.Context || m.Context.EndsWith("." + Registration.Context, StringComparison.Ordinal))];
+    }
+
+    /// <summary>The id of a connection's entry in .izzy/items.json, which keeps the provider of a connection no context reads yet.</summary>
+    public const string ConnectionId = "database-connection";
+
+    /// <summary>The connections database add --connection recorded: name and provider.</summary>
+    public static Dictionary<string, string> RecordedConnections(ProjectInfo project)
+    {
+        var found = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            if (JsonNode.Parse(project.ReadFile(".izzy/items.json") ?? "{}")?["items"] is JsonArray items)
+                foreach (var item in items.OfType<JsonObject>().Where(i => (string?)i["id"] == ConnectionId))
+                    if ((string?)item["settings"]?["Name"] is { } name && (string?)item["settings"]?["Provider"] is { } provider) found[name] = provider;
+        }
+        catch (System.Text.Json.JsonException) { }
+        return found;
+    }
+
+    /// <summary>.izzy/items.json with a connection's provider recorded (one entry per name).</summary>
+    public static void RecordConnection(string directory, string name, string provider, System.Text.Json.JsonSerializerOptions json)
+    {
+        var path = System.IO.Path.Combine(directory, ".izzy", "items.json");
+        JsonObject root;
+        try { root = File.Exists(path) ? JsonNode.Parse(File.ReadAllText(path)) as JsonObject ?? [] : []; }
+        catch (System.Text.Json.JsonException)
+        {
+            throw new UsageException($".izzy/items.json isn't valid JSON, so the provider of {name} wasn't recorded in it. The files above were written.");
+        }
+        if (root["items"] is not JsonArray items) root["items"] = items = [];
+        var earlier = items.OfType<JsonObject>().FirstOrDefault(i => (string?)i["id"] == ConnectionId && string.Equals((string?)i["settings"]?["Name"], name, StringComparison.OrdinalIgnoreCase));
+        if (earlier is not null && (string?)earlier["settings"]?["Provider"] == provider) return;
+        if (earlier is not null) items.Remove(earlier);
+        items.Add(new JsonObject
+        {
+            ["key"] = (string?)earlier?["key"] ?? Convert.ToHexStringLower(System.Security.Cryptography.RandomNumberGenerator.GetBytes(4)),
+            ["id"] = ConnectionId,
+            ["version"] = Generator.IzzyBlazorVersion,
+            ["settings"] = new JsonObject { ["Name"] = name, ["Provider"] = provider },
+        });
+        Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, root.ToJsonString(json) + "\n");
+    }
+
+    /// <summary>A connection of the app's, as izzy database lists them.</summary>
+    public sealed record ConnectionInfo(string Name, string? Provider, string? Context, string? Value, string? Source, bool Main);
+
+    /// <summary>
+    /// Every connection string the app has (ConnectionStrings in its settings, user secrets and environment, and
+    /// those database add --connection recorded), the app's database's first, each with its provider and the
+    /// context that reads it.
+    /// </summary>
+    public static List<ConnectionInfo> Connections(State state)
+    {
+        var project = state.Project;
+        var config = Configuration(project, state.Environment, state.SecretsPath).Config;
+        var recorded = RecordedConnections(project);
+        var names = config.GetSection("ConnectionStrings").GetChildren().Where(c => !string.IsNullOrWhiteSpace(c.Value)).Select(c => c.Key)
+            .Concat(recorded.Keys).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var main = state.Named ? state.MainConnectionName ?? DefaultName : state.ConnectionName;
+        var registrations = ServerSources(project).SelectMany(s => Registrations(s.Path, s.Text)).ToList();
+        var list = new List<ConnectionInfo>();
+        foreach (var name in names.OrderBy(n => n.Equals(main, StringComparison.OrdinalIgnoreCase) ? 0 : 1).ThenBy(n => n, StringComparer.OrdinalIgnoreCase))
+        {
+            var registration = registrations.FirstOrDefault(r => string.Equals(r.ConnectionName, name, StringComparison.OrdinalIgnoreCase));
+            var provider = registration?.Method is { } m && MethodProviders.TryGetValue(m, out var p) ? p : recorded.GetValueOrDefault(name);
+            var (value, source) = Resolve(project, name, state.Environment, state.SecretsPath);
+            list.Add(new ConnectionInfo(name, provider, registration?.Context, value is null || provider is null ? null : Masked(provider, value), source, name.Equals(main, StringComparison.OrdinalIgnoreCase)));
+        }
+        return list;
     }
 
     /// <summary>
@@ -125,23 +206,29 @@ static partial class Database
     /// </summary>
     /// <param name="secretsRoot">The user secrets folder (each id's folder in it), or null for the machine's.</param>
     /// <param name="context">The DbContext whose registration to read (the accounts' one); null for the first.</param>
-    public static State Read(ProjectInfo project, string? secretsRoot, string? context = null)
+    /// <param name="connectionName">Another connection of the app's to read (--connection Legacy), or null for the app's database's.</param>
+    public static State Read(ProjectInfo project, string? secretsRoot, string? context = null, string? connectionName = null)
     {
         var warnings = new List<string>();
         var sources = ServerSources(project);
         var programCs = project.Host + "Program.cs";
         Registration? registration = null;
-        foreach (var (path, text) in sources.OrderBy(s => s.Path == programCs ? 0 : 1))
-            if (Registrations(path, text).FirstOrDefault(r => context is null || r.Context == context || r.Context.EndsWith("." + context, StringComparison.Ordinal)) is { } found) { registration = found; break; }
+        var all = sources.OrderBy(s => s.Path == programCs ? 0 : 1).SelectMany(s => Registrations(s.Path, s.Text)).ToList();
+        registration = all.FirstOrDefault(r => context is null || r.Context == context || r.Context.EndsWith("." + context, StringComparison.Ordinal));
+        // Another connection: the context that reads it (a pulled one), if any. The app's database's own name is the app's database.
+        var mainName = registration?.ConnectionName ?? DefaultName;
+        var named = connectionName is not null && !connectionName.Equals(mainName, StringComparison.OrdinalIgnoreCase);
+        if (named) registration = all.FirstOrDefault(r => string.Equals(r.ConnectionName, connectionName, StringComparison.OrdinalIgnoreCase));
         var contexts = ContextClasses(sources);
         var csproj = project.Host + project.Name + ".csproj";
         var csprojText = project.ReadFile(csproj) ?? "";
         var packages = PackageReferences(csprojText);
         var provider = registration?.Method is { } m && MethodProviders.TryGetValue(m, out var p) ? p
+            : named ? RecordedConnections(project).GetValueOrDefault(connectionName!)
             : Providers.FirstOrDefault(pr => packages.ContainsKey(Package(pr)));
         var efVersion = packages.Where(kv => Regex.IsMatch(kv.Key, @"^Microsoft\.(EntityFrameworkCore(\.\w+)?|AspNetCore\.(Identity|Diagnostics|DataProtection)\.EntityFrameworkCore)$") && kv.Value.Length > 0)
             .Select(kv => kv.Value).FirstOrDefault();
-        var name = registration?.ConnectionName ?? DefaultName;
+        var name = named ? registration?.ConnectionName ?? connectionName! : registration?.ConnectionName ?? DefaultName;
         var secretsId = Regex.Match(csprojText, @"<UserSecretsId>\s*(?<id>[^<]+?)\s*</UserSecretsId>") is { Success: true } idMatch ? idMatch.Groups["id"].Value : null;
         var secretsPath = secretsId is null ? null : SecretsPath(secretsId, secretsRoot);
         var environment = System.Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? System.Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") ?? "Development";
@@ -149,7 +236,7 @@ static partial class Database
 
         var migrations = MigrationsIn(sources);
         string? snapshotProvider = null;
-        foreach (var (_, text) in sources.Where(s => Regex.IsMatch(s.Text, @":\s*ModelSnapshot\b")))
+        foreach (var (_, text) in sources.Where(s => !named && Regex.IsMatch(s.Text, @":\s*ModelSnapshot\b")))
             if (registration is null || text.Contains($"typeof({registration.Context})", StringComparison.Ordinal) || Regex.IsMatch(text, $@"typeof\([\w.]*\.{Regex.Escape(registration.Context)}\)"))
                 snapshotProvider = text.Contains("NpgsqlModelBuilderExtensions", StringComparison.Ordinal) || text.Contains("Npgsql:", StringComparison.Ordinal) ? "postgres"
                     : text.Contains("SqlServerModelBuilderExtensions", StringComparison.Ordinal) || text.Contains("SqlServer:", StringComparison.Ordinal) ? "sqlserver" : "sqlite";
@@ -159,27 +246,42 @@ static partial class Database
             Project = project, ProgramCs = registration?.Path ?? programCs, Csproj = csproj, Registration = registration, Contexts = contexts,
             Provider = provider, ConnectionName = name, Connection = connection, Source = source, UserSecretsId = secretsId, SecretsPath = secretsPath, SecretsRoot = secretsRoot,
             Environment = environment, Migrations = migrations, MigrationsProvider = snapshotProvider, EfVersion = efVersion, Packages = packages, Warnings = warnings,
+            Named = named, MainConnectionName = named ? mainName : null,
         };
 
         // What's wrong or half done.
-        if (registration is null)
+        if (named)
+        {
+            if (connection is null && provider is null)
+                return state;
+            if (provider is null)
+                warnings.Add($"izzy doesn't know which database {name} is: izzy database set --connection {name} --provider sqlite|sqlserver|postgres says.");
+            else if (!packages.ContainsKey(Package(provider)) && !(provider == "sqlserver" && registration?.Method == "UseAzureSql"))
+                warnings.Add($"{name} is {Title(provider)}, and {csproj} doesn't reference {Package(provider)}: izzy database set --connection {name} adds it.");
+            if (connection is null)
+                warnings.Add($"No connection string {name} in appsettings.json, appsettings.{environment}.json, user secrets or the environment. izzy database add --connection {name} adds it.");
+        }
+        else if (registration is null)
         {
             warnings.Add(contexts.Count > 0
                 ? $"{string.Join(" and ", contexts.Select(c => c.Name))} {(contexts.Count == 1 ? "isn't" : "aren't")} registered in {programCs} (AddDbContext), so the app has no database to use. izzy database add registers {(contexts.Count == 1 ? "it" : "one")}."
                 : "The app has no database. izzy database add --provider sqlite adds one: a DbContext, its registration and its connection.");
             return state;
         }
-        if (registration.Method is null)
-            warnings.Add($"{registration.Path}:{registration.Line} registers {registration.Context} without UseSqlite, UseSqlServer or UseNpgsql in its options, so izzy can't tell its provider.");
-        else if (!packages.ContainsKey(Package(provider!)) && !(provider == "sqlserver" && registration.Method == "UseAzureSql"))
-            warnings.Add($"{registration.Path}:{registration.Line} calls {registration.Method}, and {csproj} doesn't reference {Package(provider!)}: add it, or izzy database set --provider {provider} adds it.");
-        if (connection is null)
-            warnings.Add($"No connection string {name} in appsettings.json, appsettings.{environment}.json, user secrets or the environment, so the app stops at startup. izzy database set sets it.");
+        else
+        {
+            if (registration.Method is null)
+                warnings.Add($"{registration.Path}:{registration.Line} registers {registration.Context} without UseSqlite, UseSqlServer or UseNpgsql in its options, so izzy can't tell its provider.");
+            else if (!packages.ContainsKey(Package(provider!)) && !(provider == "sqlserver" && registration.Method == "UseAzureSql"))
+                warnings.Add($"{registration.Path}:{registration.Line} calls {registration.Method}, and {csproj} doesn't reference {Package(provider!)}: add it, or izzy database set --provider {provider} adds it.");
+            if (connection is null)
+                warnings.Add($"No connection string {name} in appsettings.json, appsettings.{environment}.json, user secrets or the environment, so the app stops at startup. izzy database set sets it.");
+        }
         foreach (var file in new[] { "appsettings.json", $"appsettings.{environment}.json", "appsettings.Production.json" }.Distinct())
             if (project.ReadFile(project.Host + file) is { } json && Json.ConnectionStrings(json) is { } strings)
                 foreach (var (key, value) in strings)
                     if (provider is not null && TryParse(provider, value) is { } parsed && HasSecret(parsed))
-                        warnings.Add($"{project.Host}{file} has the database password in ConnectionStrings:{key}: anyone with the code has it. izzy database set --password-stdin moves it to user secrets (izzy database set with no other change does too), and in production the ConnectionStrings__{key} environment variable or Key Vault holds it. If the file was ever committed, change the password.");
+                        warnings.Add($"{project.Host}{file} has the database password in ConnectionStrings:{key}: anyone with the code has it. izzy database set{(named ? " --connection " + name : "")} --password-stdin moves it to user secrets (izzy database set{(named ? " --connection " + name : "")} with no other change does too), and in production the ConnectionStrings__{key} environment variable or Key Vault holds it. If the file was ever committed, change the password.");
         if (provider is not null && provider != "sqlite" && secretsId is null)
             warnings.Add($"{csproj} has no UserSecretsId, so a password has nowhere to go on this machine but appsettings.json. izzy database set adds one when it writes a password.");
         if (connection is not null && provider is not null && TryParse(provider, connection) is { } current)
@@ -195,7 +297,7 @@ static partial class Database
         if (source == "environment")
             warnings.Add($"The ConnectionStrings__{name} environment variable is set here, so the app (and izzy's check) read it instead of the project's files.");
         if (snapshotProvider is not null && provider is not null && snapshotProvider != provider)
-            warnings.Add($"The migrations of {registration.Context} were made for {Title(snapshotProvider)}, and the app is on {Title(provider)}: they won't make the right tables. Make a first migration for {Title(provider)} (dotnet ef migrations add InitialCreate) in place of them.");
+            warnings.Add($"The migrations of {registration!.Context} were made for {Title(snapshotProvider)}, and the app is on {Title(provider)}: they won't make the right tables. Make a first migration for {Title(provider)} (dotnet ef migrations add InitialCreate) in place of them.");
         return state;
     }
 
@@ -283,6 +385,17 @@ static partial class Database
     /// </summary>
     static (string? Value, string? Source) Resolve(ProjectInfo project, string name, string environment, string? secretsPath)
     {
+        var (config, labels) = Configuration(project, environment, secretsPath);
+        var providers = config.Providers.ToList();
+        for (var i = providers.Count - 1; i >= 0; i--)
+            if (providers[i].TryGet($"ConnectionStrings:{name}", out var value) && !string.IsNullOrWhiteSpace(value))
+                return (value, labels[i]);
+        return (null, null);
+    }
+
+    // The app's configuration as it reads it in an environment, and each source's label.
+    static (IConfigurationRoot Config, List<string> Labels) Configuration(ProjectInfo project, string environment, string? secretsPath)
+    {
         var folder = System.IO.Path.GetFullPath(System.IO.Path.Combine(project.Directory!, project.Host));
         var builder = new ConfigurationBuilder();
         var labels = new List<string>();
@@ -303,11 +416,7 @@ static partial class Database
         {
             throw new UsageException($"A settings file of the app's isn't valid JSON: {e.InnerException?.Message ?? e.Message}");
         }
-        var providers = config.Providers.ToList();
-        for (var i = providers.Count - 1; i >= 0; i--)
-            if (providers[i].TryGet($"ConnectionStrings:{name}", out var value) && !string.IsNullOrWhiteSpace(value))
-                return (value, labels[i]);
-        return (null, null);
+        return (config, labels);
     }
 
     // ---------------------------------------------------------------- Connection strings
@@ -601,23 +710,43 @@ static partial class Database
         if (provider is not null && !Providers.Contains(provider = provider.ToLowerInvariant()))
             throw new UsageException($"--provider is sqlite, sqlserver or postgres, not \"{provider}\".");
         var registration = state.Registration;
-        if (add && registration is not null)
-            throw new UsageException($"{project.Name} has a database: {registration.Context}{(state.Provider is { } on ? " on " + Title(on) : "")} ({registration.Path}:{registration.Line}). izzy database set changes its provider or connection.");
-        if (!add && registration is null)
-            throw new UsageException($"{project.Name} has no database to change. izzy database add --provider sqlite (or sqlserver, postgres) adds one.");
-        if (!add && registration!.Method is null)
-            throw new UsageException($"{registration.Path}:{registration.Line} registers {registration.Context} without UseSqlite, UseSqlServer or UseNpgsql in its options, so izzy can't change its provider. Change it there by hand.");
+        var named = state.Named;
+        if (named)
+        {
+            // Another connection: a database to pull from, kept as the app's database is, with no context of its own until a pull.
+            var exists = state.Connection is not null || RecordedConnections(project).ContainsKey(state.ConnectionName);
+            if (add && exists)
+                throw new UsageException($"{project.Name} has a connection {state.ConnectionName} already{(state.Source is { } from0 ? $" ({from0})" : "")}. izzy database set --connection {state.ConnectionName} changes it.");
+            if (!add && !exists)
+                throw new UsageException($"{project.Name} has no connection {state.ConnectionName}. izzy database add --connection {state.ConnectionName} --provider sqlite|sqlserver|postgres adds it.");
+            if (provider is null && (add || state.Provider is null))
+                throw new UsageException($"Say which database {state.ConnectionName} is: --provider sqlite, sqlserver or postgres.");
+            if (registration is not null && registration.Method is null)
+                throw new UsageException($"{registration.Path}:{registration.Line} registers {registration.Context} without UseSqlite, UseSqlServer or UseNpgsql in its options, so izzy can't change its provider. Change it there by hand.");
+        }
+        else
+        {
+            if (add && registration is not null)
+                throw new UsageException($"{project.Name} has a database: {registration.Context}{(state.Provider is { } on ? " on " + Title(on) : "")} ({registration.Path}:{registration.Line}). izzy database set changes its provider or connection, and izzy database add --connection <Name> adds another connection to pull from.");
+            if (!add && registration is null)
+                throw new UsageException($"{project.Name} has no database to change. izzy database add --provider sqlite (or sqlserver, postgres) adds one.");
+            if (!add && registration!.Method is null)
+                throw new UsageException($"{registration.Path}:{registration.Line} registers {registration.Context} without UseSqlite, UseSqlServer or UseNpgsql in its options, so izzy can't change its provider. Change it there by hand.");
+        }
         var from = add ? null : state.Provider;
         var to = provider ?? from ?? "sqlite";
         var switching = from is not null && to != from;
 
-        // The string: the one given, else the app's (when the provider stays), else the provider's starting one.
-        var start = connectionString ?? (!switching && state.Connection is { } existing ? existing : Default(to, project));
+        // The string: the one given, else the app's (when the provider stays), else the provider's starting one
+        // (another connection starts empty: its server and database are the user's to give).
+        var start = connectionString ?? (!switching && state.Connection is { } existing ? existing : named ? "" : Default(to, project));
         // The app's own string that its client can't read is said, not replaced.
         if (connectionString is null && start != Default(to, project) && TryParse(to, start) is null)
             throw new UsageException($"The app's connection string {state.ConnectionName} ({state.Source}) isn't one {Title(to)}'s client can read, so izzy left it. Give the whole string with --connection-string.");
         var builder = Parse(to, start);
         Apply(to, builder, given, warnings);
+        if (named && builder is SqliteConnectionStringBuilder { DataSource: null or "" })
+            throw new UsageException($"Give {state.ConnectionName}'s database file: --file, such as --file Data/legacy.db.");
         var written = connectionString is null && given.Count == 0 && TryParse(to, start) is { } unchanged && unchanged.EquivalentTo(builder) ? start : builder.ConnectionString;
         var final = Parse(to, written);
         var secret = HasSecret(final);
@@ -631,7 +760,7 @@ static partial class Database
             if (registration.MethodArguments > 1)
                 warnings.Add($"{registration.Path}:{registration.Line}'s {registration.Method} has options of its own after the connection: they're {Title(from!)}'s, so check them for {Title(to)}.");
         }
-        if (add)
+        if (add && !named)
         {
             var context = state.Contexts.Count == 1 ? state.Contexts[0] : null;
             if (state.Contexts.Count > 1)
@@ -657,11 +786,12 @@ static partial class Database
         var major = efVersion is not null && int.TryParse(efVersion.Split('.')[0], out var m) ? m : FrameworkMajor(csproj);
         var microsoftVersion = efVersion ?? MicrosoftVersion(major);
         string VersionOf(string p) => p == "postgres" ? NpgsqlVersion(major) : microsoftVersion;
-        if (from is not null && switching && state.Packages.ContainsKey(Package(from)))
+        // Another connection's old package may be the app's database's too, so it's left.
+        if (from is not null && switching && !named && state.Packages.ContainsKey(Package(from)))
             csproj = Csproj.Replace(csproj, Package(from), Package(to), VersionOf(to));
         else if (!state.Packages.ContainsKey(Package(to)))
             csproj = Csproj.Add(csproj, Package(to), VersionOf(to), privateAssets: false);
-        if (add && !state.Packages.ContainsKey("Microsoft.EntityFrameworkCore.Design"))
+        if (add && !named && !state.Packages.ContainsKey("Microsoft.EntityFrameworkCore.Design"))
             csproj = Csproj.Add(csproj, "Microsoft.EntityFrameworkCore.Design", microsoftVersion, privateAssets: true);
         var secretsId = state.UserSecretsId;
         if (secret && secretsId is null)
@@ -674,8 +804,14 @@ static partial class Database
         Write(state.Csproj, csproj);
 
         // The migrations: the starter's Identity migration for the new provider in place of the old one's; the
-        // app's own are refused (or left, with --force), since they're the old provider's.
-        if (switching)
+        // app's own are refused (or left, with --force), since they're the old provider's. Another connection has
+        // none: its models were pulled from the old database, and a pull brings them over.
+        if (switching && named)
+        {
+            if (registration is not null)
+                notes.Add($"The models of {registration.Context} were pulled from {Title(from!)}: izzy database pull --connection {state.ConnectionName} pulls them again from {Title(to)}.");
+        }
+        else if (switching)
         {
             var own = state.Own;
             var template = own.Count == 1 && own[0].Id == IdentityMigration && registration!.Context == "ApplicationDbContext";
@@ -765,6 +901,7 @@ static partial class Database
         foreach (var (path, (original, text)) in texts.OrderBy(t => t.Key, StringComparer.Ordinal))
             if (text != original) inserts.Add(AppSettings.Replace(path, original, text));
         var settings = new Dictionary<string, string>(StringComparer.Ordinal) { ["Provider"] = to };
+        if (named) settings["Connection"] = name;
         foreach (var (key, value) in given.Where(g => g.Key != "Password")) settings[key] = value;
         return new Change
         {

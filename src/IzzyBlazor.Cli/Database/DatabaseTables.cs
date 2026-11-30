@@ -77,7 +77,7 @@ static partial class Database
         var defaultSchema = model.DefaultSchema ?? provider switch { "sqlserver" => "dbo", "postgres" => "public", _ => null };
         var tables = new JsonArray();
         // The context each table is pulled into, as .izzy/items.json records it.
-        var pulled = PullRecords(state.Project).SelectMany(r => RecordedTables(r).Select(t => (Table: t, Context: (string?)r["settings"]?["Context"]))).ToList();
+        var pulled = PullRecords(state.Project).Where(r => string.Equals((string?)r["settings"]?["Connection"] ?? DefaultName, state.ConnectionName, StringComparison.OrdinalIgnoreCase)).SelectMany(r => RecordedTables(r).Select(t => (Table: t, Context: (string?)r["settings"]?["Context"]))).ToList();
         foreach (var table in model.Tables.OrderBy(t => t.Schema, StringComparer.OrdinalIgnoreCase).ThenBy(t => t.Name, StringComparer.OrdinalIgnoreCase))
         {
             var json = TableJson(table, provider, classes.GetValueOrDefault((table.Schema, table.Name)), owned, defaultSchema);
@@ -204,7 +204,8 @@ static partial class Database
     static List<(string? Schema, string Name, string Context)> MigrationTables(State state)
     {
         var list = new List<(string?, string, string)> { (null, "__EFMigrationsHistory", ""), (null, "__EFMigrationsLock", "") };
-        foreach (var (_, text) in ServerSources(state.Project))
+        // Another connection's database isn't the one the app's migrations make.
+        foreach (var (_, text) in state.Named ? [] : ServerSources(state.Project))
         {
             if (!Regex.IsMatch(text, @":\s*ModelSnapshot\b")) continue;
             var context = Regex.Match(text, @"\[DbContext\(typeof\((?:[\w.]+\.)?(?<c>\w+)\)\)\]").Groups["c"].Value;

@@ -55,6 +55,7 @@ static class Commands
         ("describe.crud-defaults", 2, "add crud --help --json --model <Model> sets each setting's default to what add crud would pick for that model in this app."),
         ("describe.crud-models", 3, "add crud --help --json --project <path> lists models: [{ name, path, line, modes, note }], the classes add crud would take, with the modes each can have (Grid, Pages) and note saying why one isn't possible (null when both are); one it can't take at all has modes [] and crud's reason."),
         ("describe.crud-columns", 4, "add crud --help --json --project <path> gives each model it can take key, contexts, columns: [{ name (as --fields takes it: a link by what it links to), property, label, kind (text, email, integer, money, date, enum, link, ...), type, required, readOnly, shown: true, neededFor (the actions, of add and edit, whose form can't leave it out) }] then those crud leaves out ({ name, property, shown: false, why }), references: [{ name, property, navigation, target, display, displayChoices }] and collections: [{ navigation, target }], for a form's tree of models and columns."),
+        ("database.connections", 4, "--connection <Name> on database add, set, show, check, tables and pull: another connection beside the app's database, ConnectionStrings:<Name> (password in user secrets as the app's), a database to pull models from. database add --connection writes the string and the provider's package, no context, and records the provider in .izzy/items.json (id database-connection: settings { Name, Provider }); pull registers its context on that connection, and a pull again reads the connection recorded with it (settings.Connection). izzy database --json adds main and connections: [{ name, main, provider, context, value (masked), source }]. MCP show_database, check_database, add_database and set_database take connection."),
         ("crud.models", 4, "add crud <Model> <Model> ... (Pro) makes each model's pages in one changeset, the shared options applying to every one (--name, --route, --singular and --plural are refused); each set is recorded on its own. --fields [<Model>=]<a,b,c> (Pro, once a model) picks the columns; --actions view,add,edit,delete (free) what people can do (Pages mode leaves out Details.razor without view and Edit.razor without add and edit; the API maps only the changes some set of the model's pages makes). Columns, Display and Actions are recorded in the set's settings and kept by a run that doesn't give them."),
         ("crud.sets", 3, "add crud for a model with pages already, under another --name, adds a second set of pages that shares the model's store and export; its --store defaults to the model's, and another store is refused before anything is written."),
         ("inspect.choices", 2, "inspect --json gives choices for Accent and Color options, the app's own with the library's."),
@@ -113,7 +114,7 @@ static class Commands
         new("app", "izzy app [show] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "What the app is: its name, icons, description and the rest." },
         new("auth", "izzy auth [show] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "How the app signs people in, and the redirect URIs to register." },
         new("policy", "izzy policy [list] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's policies and who has each." },
-        new("database", "izzy database [show] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's database: its provider, connection and migrations." },
+        new("database", "izzy database [show] [--connection <Name>] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's database: its provider, connection and migrations." },
         new("add block", "izzy add block <id> [--<setting> <value> ...] [--at <file>:<line>] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]", "item", "The plan is the block's: izzy list --json gives each item's tier.", null) { Group = "Create", Summary = "A block on a page: a hero, pricing, a footer." },
         new("add page", "izzy add page --name <Name> [--route <path>] [--folder <folder>] [--mode Static|Server|WebAssembly|Auto] [--layout <Layout>] [--nav] [--access Everyone|Authenticated|<Policy>] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A new page with its route." },
         new("policy add", "izzy policy add <Name> [--role <Role> ...] [--authenticated] [--claim <type>[=<value>] ...] [--description <text>] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "A named rule for who may open a page: a role, a claim or sign-in." },
@@ -121,16 +122,16 @@ static class Commands
         new("add razor", "izzy add razor --name <Name> [--folder <folder>] [--parameter <Name:type> ...] [--child-content] [--typeparam <T>] [--item-template] [--code-behind] [--css] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A new component, with no route." },
         new("add component", "izzy add component <Name> [--example <name> | --tag] --at <file>:<line>[:<col>] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A component's usage example from the docs, on a page." },
         new("auth add", "izzy auth add individual|google|microsoft|github|entra|oidc [--<setting> <value> ...] [--client-secret-stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "Sign-in: accounts, Google, Microsoft or GitHub logins, Entra ID or OpenID Connect." },
-        new("database add", "izzy database add [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string <string>] [--password-stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "A database for an app without one: SQLite, SQL Server or PostgreSQL." },
+        new("database add", "izzy database add [--connection <Name>] [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string <string>] [--password-stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "A database for an app without one: SQLite, SQL Server or PostgreSQL." },
         new("color", "izzy color [list] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's own colors, their values and where they're used." },
         new("color add", "izzy color add <name> --light <color> [--dark <color>] [--on <color>[,<dark color>]] [--types accent,color] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's own color, for light and dark mode." },
         new("color rename", "izzy color rename <name> <new name> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "Renames one of the app's colors, wherever it's used." },
         new("color remove", "izzy color remove <name> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "Removes one of the app's colors." },
         new("app set", "izzy app set --<setting> <value> ... [--icon <file> ...] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's name, icons, description and the rest." },
-        new("database set", "izzy database set [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string <string>] [--password-stdin] [--force] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's database provider or connection, its password kept out of the code." },
-        new("database check", "izzy database check [--timeout <seconds>] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "Opens the database's connection and says which migrations it lacks." },
-        new("database tables", "izzy database tables [--schema <schema> ...] [--timeout <seconds>] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "The database's tables, their columns and links, and which can be pulled." },
-        new("database pull", "izzy database pull [--table <name> ...] [--all] [--remove <name> ...] [--schema <schema> ...] [--context <Name>] [--timeout <seconds>] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]", "pro", null, null) { Group = "Configure", Summary = "Models of the database's tables, kept in step with it (Pro)." },
+        new("database set", "izzy database set [--connection <Name>] [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string <string>] [--password-stdin] [--force] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's database provider or connection, its password kept out of the code." },
+        new("database check", "izzy database check [--connection <Name>] [--timeout <seconds>] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "Opens the database's connection and says which migrations it lacks." },
+        new("database tables", "izzy database tables [--connection <Name>] [--schema <schema> ...] [--timeout <seconds>] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "The database's tables, their columns and links, and which can be pulled." },
+        new("database pull", "izzy database pull [--table <name> ...] [--all] [--remove <name> ...] [--schema <schema> ...] [--connection <Name>] [--context <Name>] [--timeout <seconds>] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]", "pro", null, null) { Group = "Configure", Summary = "Models of the database's tables, kept in step with it (Pro)." },
         new("email", "izzy email [show] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "The email the app sends: its SMTP server and whether Identity's emails go through it." },
         new("email add", "izzy email add smtp [--host <server>] [--port <n>] [--security auto|starttls|ssl|none] [--user <name>] [--from <address>] [--from-name <name>] [--password-stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "Email through an SMTP server, with Identity's emails when the app has accounts." },
         new("email set", "izzy email set [--host <server>] [--port <n>] [--security auto|starttls|ssl|none] [--user <name>] [--from <address>] [--from-name <name>] [--password-stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "The SMTP server's settings, its password kept out of the code." },
@@ -264,6 +265,7 @@ static class Commands
             a trusted certificate, and migrations made for another provider. izzy database check opens the connection, runs
             SELECT 1 and says which migrations the database hasn't applied; a failure says whether it's the
             sign-in, the network, TLS or a missing database. --json gives all of it, and database add's and set's settings as JSON Schema (settings).
+            It lists the app's other connections too, each a database to pull from; --connection <Name> shows one.
             """,
         ["database tables"] = """
             Lists the database's tables and views as EF Core reads them, which is what database pull makes models
@@ -272,6 +274,7 @@ static class Commands
             tables with no primary key. Notes name a column type EF Core can't map, an …Id column with no
             foreign key, and a join table, which becomes a many-to-many. --schema reads one schema (once per
             schema); --json gives every column, its type in the database and in C#, and how it's generated.
+            --connection <Name> reads another connection's database (izzy database add --connection adds one).
             """,
         ["database pull"] = """
             Writes models of the tables you pick, and a context for them, with EF Core's own reverse engineering
@@ -281,7 +284,9 @@ static class Commands
             The generated files are izzy's: put your code in partial classes beside them. A file changed by hand
             is a conflict (exit 2) unless --overwrite. It ends with what crud's pages are behind: a new column
             they don't show, and a column gone that they use. Tables the app's migrations make, views and tables
-            with no primary key aren't pulled.
+            with no primary key aren't pulled. --connection <Name> pulls from another database of the app's
+            (izzy database add --connection Legacy adds it), into a context of its own on that connection; a pull
+            again reads the connection it was made from.
             """,
         ["auth"] = """
             Shows how the app signs people in: Individual accounts (and whether people register, confirm their
@@ -340,7 +345,9 @@ static class Commands
             it has one unregistered), registered in Program.cs with UseSqlite, UseSqlServer or UseNpgsql, the
             provider's package and EF Core's design package, and ConnectionStrings:DefaultConnection. With nothing
             but --provider it's the starter's: Data/app.db, or a server on localhost. It takes database set's
-            settings.
+            settings. --connection <Name> adds another connection beside the app's database instead, a database
+            to pull models from (ConnectionStrings:<Name>, its password in user secrets the same way): give its
+            --provider and its server and database (or --file). It writes no context; database pull makes one.
             """,
         ["database set"] = """
             Changes the database's provider or connection, each where it belongs. Give the fields (--host, --port,
@@ -356,6 +363,8 @@ static class Commands
             starter's Identity migration for the new provider in place of the old one's; the data isn't moved.
             Migrations of the app's own are the old provider's, so it refuses them unless --force, which leaves
             them for you to replace (dotnet ef migrations add InitialCreate). --dry-run writes no secrets either.
+            --connection <Name> changes another connection the same way; its pulled context's Use… call follows
+            a new provider, and a pull again reads the models from the new database.
             """,
         ["add block"] = "Its settings are the block's, as izzy show block <id> lists them, such as --layout Split.",
         ["add component"] = """

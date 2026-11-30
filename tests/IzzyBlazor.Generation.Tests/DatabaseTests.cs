@@ -125,6 +125,22 @@ public sealed class DatabaseTests : IDisposable
         Assert.Equal(2, Izzy(null, "database", "pull", "--remove", "Orders").Exit);
         Assert.True(File.Exists(Path.Combine(_work, "Data", "Generated", "Order.cs")));
 
+        // A second database beside the app's: database add --connection keeps its string, and pull makes its
+        // models in a context of its own on that connection.
+        using (var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={Path.Combine(_work, "Data", "legacy.db")};Pooling=False"))
+        {
+            db.Open();
+            using var create = db.CreateCommand();
+            create.CommandText = "CREATE TABLE Shippers (ShipperId INTEGER PRIMARY KEY, CompanyName TEXT NOT NULL);";
+            create.ExecuteNonQuery();
+        }
+        Assert.Equal(0, Izzy(null, "database", "add", "--connection", "Legacy", "--provider", "sqlite", "--file", "Data/legacy.db").Exit);
+        var legacy = Izzy(null, "database", "pull", "--connection", "Legacy", "--table", "Shippers");
+        Assert.True(legacy.Exit == 0, legacy.Out + legacy.Error);
+        Assert.Contains("builder.Services.AddDbContextFactory<LegacyContext>(options => options.UseSqlite(builder.Configuration.GetConnectionString(\"Legacy\")));", File.ReadAllText(Path.Combine(_work, "Program.cs")));
+        var connections = JsonNode.Parse(Izzy(null, "database", "--json").Out)!["connections"]!.AsArray();
+        Assert.Equal(("Legacy", "LegacyContext"), ((string)connections[1]!["name"]!, (string)connections[1]!["context"]!));
+
         // Without accounts, --database sqlite is an AppDbContext whose file comes with the first migration.
         var plain = Path.Combine(_work, "Plain");
         Directory.CreateDirectory(plain);

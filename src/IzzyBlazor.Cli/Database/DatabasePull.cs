@@ -90,14 +90,16 @@ static partial class Database
         failed = null;
         var project = state.Project;
         var provider = state.Provider!;
+        // The pull: the context named, else the one pulled from this connection.
         var records = PullRecords(project);
+        var fromHere = records.Where(r => string.Equals((string?)r["settings"]?["Connection"] ?? DefaultName, state.ConnectionName, StringComparison.OrdinalIgnoreCase)).ToList();
         JsonObject? record = request.Context is { } named
             ? records.FirstOrDefault(r => (string?)r["settings"]?["Context"] == named)
-            : records.Count switch
+            : fromHere.Count switch
             {
                 0 => null,
-                1 => records[0],
-                _ => throw new UsageException($"The app pulls into {string.Join(" and ", records.Select(r => (string?)r["settings"]?["Context"]))}: say which with --context."),
+                1 => fromHere[0],
+                _ => throw new UsageException($"The app pulls from {state.ConnectionName} into {string.Join(" and ", fromHere.Select(r => (string?)r["settings"]?["Context"]))}: say which with --context."),
             };
         var recorded = record is null ? [] : RecordedTables(record);
         var schemas = request.Schemas.Count > 0 ? request.Schemas

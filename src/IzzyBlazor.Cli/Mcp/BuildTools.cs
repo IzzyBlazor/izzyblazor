@@ -232,15 +232,17 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
             .. Value("license", license), .. Value("repository", repository), .. Value("version", version), .. Option("project", project), .. Flags(dryRun, false)]);
 
     [McpServerTool(Name = "show_database", Title = "Read the app's database", ReadOnly = true, Idempotent = true, OpenWorld = false)]
-    [Description("The app's database as JSON: provider (sqlite, sqlserver, postgres or null), the DbContext Program.cs registers, the provider's package, the connection string as the app reads it (password masked) and where from, the migrations, settings as a JSON schema whose defaults are the app's values, and warnings, such as a password in appsettings.json. check_database opens the connection; set_database changes it; add_database adds one.")]
+    [Description("The app's database as JSON: provider (sqlite, sqlserver, postgres or null), the DbContext Program.cs registers, the provider's package, the connection string as the app reads it (password masked) and where from, the migrations, settings as a JSON schema whose defaults are the app's values, connections (every connection string the app has, each with its provider and the context that reads it), and warnings, such as a password in appsettings.json. check_database opens the connection; set_database changes it; add_database adds one.")]
     public string ShowDatabase(
+        [Description("Another connection of the app's, by its name in ConnectionStrings (such as Legacy): a database to pull models from beside the app's own. Leave it out for the app's database.")] string? connection = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) =>
-        Run(["database", "show", .. Option("project", project), "--json"]);
+        Run(["database", "show", .. Option("connection", connection), .. Option("project", project), "--json"]);
 
     [McpServerTool(Name = "check_database", Title = "Test the app's database connection", ReadOnly = true, Idempotent = true, OpenWorld = true)]
     [Description("Opens the app's database connection as the app would and compares the migrations, answering show_database's JSON with check: check.ok, the server's version and the migrations still to apply, or check.error with kind (auth, network, tls, database-missing, other) and field.")]
     public string CheckDatabase(
-        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) => Checked(["database", "check", .. Option("project", project), "--json"]);
+        [Description("Another connection of the app's, by its name in ConnectionStrings (such as Legacy): a database to pull models from beside the app's own. Leave it out for the app's database.")] string? connection = null,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) => Checked(["database", "check", .. Option("connection", connection), .. Option("project", project), "--json"]);
 
     // A failed check is the answer, not an error: its JSON says why.
     string Checked(string[] arguments)
@@ -252,9 +254,10 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
     }
 
     [McpServerTool(Name = "add_database", Title = "Give the app a database", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
-    [Description("Gives an app without a database one: an empty AppDbContext in Data/, registered in Program.cs for SQLite, SQL Server or PostgreSQL, the provider's package and ConnectionStrings:DefaultConnection in appsettings.json. No password goes through this tool: when the server needs one, ask the user to run `izzy database set --password-stdin` in a terminal. With dryRun it writes nothing and answers with a diff.")]
+    [Description("Gives an app without a database one: an empty AppDbContext in Data/, registered in Program.cs for SQLite, SQL Server or PostgreSQL, the provider's package and ConnectionStrings:DefaultConnection in appsettings.json. With connection, it adds another connection beside the app's database instead (its string and the provider's package, no context: database pull makes one), a database to pull models from. No password goes through this tool: when the server needs one, ask the user to run `izzy database set --password-stdin` (with --connection <Name> for another connection) in a terminal. With dryRun it writes nothing and answers with a diff.")]
     public string AddDatabase(
         [Description("sqlite (a file beside the app, no server), sqlserver or postgres.")] string provider = "sqlite",
+        [Description("A name for another connection (ConnectionStrings:<Name>, such as Legacy), to add a database to pull from beside the app's own.")] string? connection = null,
         [Description("The server's name or address (sqlserver, postgres).")] string? host = null,
         [Description("The server's port, when it isn't the provider's own.")] int? port = null,
         [Description("The database's name on the server.")] string? name = null,
@@ -263,13 +266,14 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("The SQLite file, from the server project's folder, such as Data/app.db.")] string? file = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
-        Run(["database", "add", .. Option("provider", provider), .. Option("host", host), .. Option("port", port?.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+        Run(["database", "add", .. Option("connection", connection), .. Option("provider", provider), .. Option("host", host), .. Option("port", port?.ToString(System.Globalization.CultureInfo.InvariantCulture)),
             .. Option("name", name), .. Option("user", user), .. Option("auth", auth), .. Option("file", file), .. Option("project", project), .. Flags(dryRun, false)]);
 
     [McpServerTool(Name = "set_database", Title = "Change the app's database or its connection", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
     [Description("Changes the app's database provider or connection, each where it belongs: Program.cs's Use… call, the project's package, appsettings.json, and for another provider the starter's Identity migration for it (the data isn't moved; migrations of the app's own are refused). Give only what changes; an empty string takes a field out. No password or connection string goes through this tool: ask the user to run `izzy database set --password-stdin` in a terminal, which keeps the password in user secrets. With dryRun it writes nothing and answers with a diff: show it to the user before switching providers.")]
     public string SetDatabase(
         [Description("sqlite, sqlserver or postgres.")] string? provider = null,
+        [Description("Another connection of the app's, by its name in ConnectionStrings (such as Legacy): a database to pull models from beside the app's own. Leave it out for the app's database.")] string? connection = null,
         [Description("The server's name or address.")] string? host = null,
         [Description("The server's port, when it isn't the provider's own.")] int? port = null,
         [Description("The database's name on the server.")] string? name = null,
@@ -281,7 +285,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("The SQLite file, from the server project's folder.")] string? file = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
-        Run(["database", "set", .. Option("provider", provider), .. Value("host", host), .. Option("port", port?.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+        Run(["database", "set", .. Option("connection", connection), .. Option("provider", provider), .. Value("host", host), .. Option("port", port?.ToString(System.Globalization.CultureInfo.InvariantCulture)),
             .. Value("name", name), .. Value("user", user), .. Option("auth", auth), .. Option("encrypt", encrypt),
             .. trustServerCertificate is { } trust ? [$"--trust-server-certificate={(trust ? "true" : "false")}"] : Array.Empty<string>(),
             .. Value("ssl-mode", sslMode), .. Value("file", file), .. Option("project", project), .. Flags(dryRun, false)]);
