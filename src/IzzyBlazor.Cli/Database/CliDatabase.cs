@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using IzzyBlazor.Generation;
 
 namespace IzzyBlazor.Cli;
@@ -172,6 +173,114 @@ sealed partial class Cli
         output.WriteLine();
         output.WriteLine("izzy database tables --json gives each table's columns. izzy database pull --table <name> makes models of the tables you pick (Pro).");
         foreach (var warning in state.Warnings) error.WriteLine($"warning: {warning}");
+        return 0;
+    }
+
+    // izzy database pull (Pro): models and a context for the tables picked, kept in step with the database.
+    int DatabasePull(Args args)
+    {
+        const string usage = "izzy database pull [--table <name> ...] [--all] [--remove <name> ...] [--schema <schema> ...] [--context <Name>] [--timeout <seconds>] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]";
+        Words(args, 2, usage);
+        var flags = Flags(args);
+        var add = new List<string>();
+        while (args.Take("table") is { } t) add.Add(t);
+        var remove = new List<string>();
+        while (args.Take("remove") is { } r) remove.Add(r);
+        var schemas = new List<string>();
+        while (args.Take("schema") is { } s) schemas.Add(s);
+        var all = args.Switch("all");
+        var context = args.Take("context");
+        var timeoutText = args.Take("timeout");
+        _projectFolder = args.Take("project");
+        NoSettings(args);
+        if (all && add.Count > 0) throw new UsageException("--all pulls every table it can, so it takes no --table.");
+        if (context is not null && !Regex.IsMatch(context, @"^[A-Z_a-z]\w*$")) throw new UsageException($"--context is a C# class name, such as NorthwindContext, not \"{context}\".");
+        var timeout = TimeSpan.FromSeconds(30);
+        if (timeoutText is not null)
+            timeout = int.TryParse(timeoutText, out var sec) && sec is > 0 and <= 300 ? TimeSpan.FromSeconds(sec) : throw new UsageException($"--timeout is a number of seconds from 1 to 300, not \"{timeoutText}\".");
+        if (!HasPro)
+        {
+            error.WriteLine("izzy database pull comes with IzzyBlazor Pro. Without it, dotnet ef dbcontext scaffold writes the models, and izzy add crud makes pages for each. If your account has Pro, run izzy login.");
+            return 3;
+        }
+        var project = AppProject();
+        var state = Database.Read(project, userSecrets);
+        if (state.Provider is null || state.Registration is null) throw new UsageException("The app has no database: izzy database add adds one, on the database to pull from.");
+        var pull = Database.Pull(state, new Database.PullRequest { Add = add, Remove = remove, All = all, Schemas = schemas, Context = context, Timeout = timeout }, out var failed);
+        if (pull is null)
+        {
+            var e = failed!["error"]!;
+            if (flags.Json) Print(failed);
+            else error.WriteLine($"izzy couldn't read the database ({(string)e["kind"]!}{((string?)e["field"] is { } f ? ", " + f : "")}): {(string)e["message"]!}");
+            return 1;
+        }
+        var changes = pull.Changeset;
+        Expect(changes);
+        var blocked = changes.Conflicts.Count > 0 && !flags.Overwrite;
+        var write = !flags.DryRun && !blocked;
+        var nothing = changes.Creates.Count == 0 && changes.Inserts.Count == 0 && changes.Deletes.Count == 0;
+        var recordedSchemas = schemas.Count > 0 ? schemas
+            : Database.PullRecords(project).FirstOrDefault(r => (string?)r["settings"]?["Context"] == pull.Context)?["settings"]?["Schemas"] is JsonArray rs ? [.. rs.Select(x => (string)x!)] : [];
+        if (flags.Diff) _data.Write(ChangesetWriter.Diff(changes, project));
+        if (flags.Json)
+        {
+            var json = ChangesetJson(changes, write);
+            json["ok"] = true;
+            json["context"] = pull.Context;
+            json["folder"] = project.Host + Database.PullFolder;
+            json["tables"] = new JsonArray([.. pull.Tables.Select(t => (JsonNode)new JsonObject { ["schema"] = t.Schema, ["name"] = t.Name, ["class"] = pull.Classes.GetValueOrDefault(t.ToString()) })]);
+            json["available"] = new JsonArray([.. pull.Available.Select(t => (JsonNode)new JsonObject { ["schema"] = t.Schema, ["name"] = t.Name })]);
+            json["behind"] = new JsonArray([.. pull.Behind.Select(b => (JsonNode)new JsonObject
+            {
+                ["model"] = b.Model,
+                ["added"] = new JsonArray([.. b.Added.Select(a => (JsonNode)a)]),
+                ["removed"] = new JsonArray([.. b.Removed.Select(r => (JsonNode)new JsonObject
+                {
+                    ["property"] = r.Property,
+                    ["uses"] = new JsonArray([.. r.Uses.Select(u => (JsonNode)new JsonObject { ["path"] = u.Path, ["line"] = u.Line })]),
+                })]),
+            })]);
+            json["notes"] = new JsonArray([.. pull.Notes.Select(n => (JsonNode)n)]);
+            Print(json);
+        }
+        if (blocked)
+        {
+            error.WriteLine($"These files were changed by hand since izzy wrote them, so nothing was written: {string.Join(", ", changes.Conflicts)}. "
+                + "Move your changes to a partial class beside them (Data/<Class>.cs) or to OnModelCreatingPartial, then pull again; --diff shows what pull would write, and --overwrite writes it over your changes.");
+            return 2;
+        }
+        // A generated file written again is updated, not created.
+        var existed = changes.Creates.Where(c => project.ReadFile(c.Path) is not null).Select(c => c.Path).ToHashSet();
+        if (write && !nothing) ChangesetWriter.Apply(changes, project.Directory!, flags.Overwrite);
+        // Recorded on every run that writes, so a table added or removed with no file to change is kept.
+        if (!flags.DryRun) Database.RecordPull(project.Directory!, pull, recordedSchemas, Json);
+        if (flags.Json) return 0;
+
+        string Tables(IEnumerable<Database.PulledTable> list) => string.Join(", ", list);
+        if (nothing) output.WriteLine($"Nothing to change: the models of {pull.Context} match the database.");
+        else if (!write || !flags.Diff)
+        {
+            var would = write ? "" : "Would ";
+            foreach (var c in changes.Creates) output.WriteLine($"{would}{(existed.Contains(c.Path) ? write ? "Updated" : "update" : write ? "Created" : "create")} {c.Path}");
+            foreach (var path in changes.Inserts.Select(i => i.Path).Distinct()) output.WriteLine($"{would}{(write ? "Changed" : "change")} {path}");
+            foreach (var path in changes.Deletes) output.WriteLine($"{would}{(write ? "Deleted" : "delete")} {path}");
+        }
+        output.WriteLine($"{pull.Context} ({project.Host}{Database.PullFolder}): {Tables(pull.Tables)}");
+        foreach (var note in pull.Notes) output.WriteLine(note);
+        if (pull.Available.Count > 0)
+            output.WriteLine($"Not pulled: {Tables(pull.Available.Take(10))}{(pull.Available.Count > 10 ? $" and {pull.Available.Count - 10} more" : "")}. izzy database pull --table <name> adds one.");
+        foreach (var b in pull.Behind)
+        {
+            foreach (var a in b.Added) output.WriteLine($"{b.Model}.{a} is new, and {b.Model}'s pages don't show it.");
+            foreach (var (property, uses) in b.Removed)
+                output.WriteLine(uses.Count == 0
+                    ? $"{b.Model}.{property} is gone."
+                    : $"{b.Model}.{property} is gone, and {b.Model}'s pages use it (the build fails there): {string.Join(", ", uses.Select(u => $"{u.Path}:{u.Line}"))}.");
+            output.WriteLine($"izzy add crud {b.Model} --diff shows the pages made again; --overwrite writes them.");
+        }
+        foreach (var warning in state.Warnings) error.WriteLine($"warning: {warning}");
+        if (write && !nothing && pull.Behind.Count == 0)
+            output.WriteLine($"Your own code goes in partial classes beside them, which pull never touches. izzy add crud <Model> makes pages for one, such as izzy add crud {pull.Classes.Values.FirstOrDefault() ?? "Customer"}.");
         return 0;
     }
 

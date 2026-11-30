@@ -76,8 +76,15 @@ static partial class Database
         var owned = MigrationTables(state);
         var defaultSchema = model.DefaultSchema ?? provider switch { "sqlserver" => "dbo", "postgres" => "public", _ => null };
         var tables = new JsonArray();
+        // The context each table is pulled into, as .izzy/items.json records it.
+        var pulled = PullRecords(state.Project).SelectMany(r => RecordedTables(r).Select(t => (Table: t, Context: (string?)r["settings"]?["Context"]))).ToList();
         foreach (var table in model.Tables.OrderBy(t => t.Schema, StringComparer.OrdinalIgnoreCase).ThenBy(t => t.Name, StringComparer.OrdinalIgnoreCase))
-            tables.Add(TableJson(table, provider, classes.GetValueOrDefault((table.Schema, table.Name)), owned, defaultSchema));
+        {
+            var json = TableJson(table, provider, classes.GetValueOrDefault((table.Schema, table.Name)), owned, defaultSchema);
+            json["pulled"] = pulled.FirstOrDefault(p => p.Table.Name.Equals(table.Name, StringComparison.OrdinalIgnoreCase)
+                && (p.Table.Schema ?? defaultSchema ?? "").Equals(table.Schema ?? defaultSchema ?? "", StringComparison.OrdinalIgnoreCase)).Context;
+            tables.Add(json);
+        }
         return new JsonObject
         {
             ["ok"] = true,
@@ -145,13 +152,7 @@ static partial class Database
         if (join)
             notes.Add($"A join table: pulled, it's a many-to-many between {table.ForeignKeys[0].PrincipalTable.Name} and {table.ForeignKeys[1].PrincipalTable.Name}, with no model of its own.");
 
-        string SchemaOf(string? s) => s ?? defaultSchema ?? "";
-        var owner = owned.FirstOrDefault(o => o.Name.Equals(table.Name, StringComparison.OrdinalIgnoreCase) && SchemaOf(o.Schema).Equals(SchemaOf(table.Schema), StringComparison.OrdinalIgnoreCase));
-        string? notPulled = owner.Name is not null
-            ? owner.Context.Length == 0 ? "EF Core's own, for migrations." : $"The app's migrations make it ({owner.Context}), so the app has its model."
-            : view ? "A view: database pull makes models of tables."
-            : key.Count == 0 ? "It has no primary key, and a model needs one to update or delete a row."
-            : null;
+        var (notPulled, owner) = Pullable(table, owned, defaultSchema);
         return new JsonObject
         {
             ["schema"] = table.Schema,
@@ -169,6 +170,19 @@ static partial class Database
             // What pull would do with a table it won't pull doesn't matter.
             ["notes"] = owner.Name is null ? notes : new JsonArray(),
         };
+    }
+
+    // Why database pull won't make a model of the table (null: it will), and the migrations' context that owns it.
+    static (string? Why, (string? Schema, string Name, string Context) Owner) Pullable(DatabaseTable table, List<(string? Schema, string Name, string Context)> owned, string? defaultSchema)
+    {
+        string SchemaOf(string? s) => s ?? defaultSchema ?? "";
+        var owner = owned.FirstOrDefault(o => o.Name.Equals(table.Name, StringComparison.OrdinalIgnoreCase) && SchemaOf(o.Schema).Equals(SchemaOf(table.Schema), StringComparison.OrdinalIgnoreCase));
+        var why = owner.Name is not null
+            ? owner.Context.Length == 0 ? "EF Core's own, for migrations." : $"The app's migrations make it ({owner.Context}), so the app has its model."
+            : table is DatabaseView ? "A view: database pull makes models of tables."
+            : table.PrimaryKey is null ? "It has no primary key, and a model needs one to update or delete a row."
+            : null;
+        return (why, owner);
     }
 
     // A CLR type as C# writes it: int, string, DateTime, byte[], List<string>.

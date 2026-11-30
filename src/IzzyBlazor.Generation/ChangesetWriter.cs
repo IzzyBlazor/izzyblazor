@@ -11,7 +11,7 @@ public static class ChangesetWriter
     /// <summary>
     /// Creates the files and makes the inserts. Refuses, writing nothing, when a file to create already exists
     /// with other content (unless <paramref name="overwrite"/>) or a file to insert into has changed since the
-    /// changeset was made. Packages are left to the caller (<c>dotnet add package</c>), which knows the project's
+    /// changeset was made. Deletes go last. Packages are left to the caller (<c>dotnet add package</c>), which knows the project's
     /// central package management and sources.
     /// </summary>
     public static void Apply(Changeset changeset, string projectDirectory, bool overwrite = false)
@@ -51,6 +51,8 @@ public static class ChangesetWriter
             else File.WriteAllBytes(full, create.Bytes!);
         }
         foreach (var (full, bytes) in edits) File.WriteAllBytes(full, bytes);
+        foreach (var delete in changeset.Deletes)
+            if (FullPath(projectDirectory, delete) is var full && File.Exists(full)) File.Delete(full);
     }
 
     /// <summary>The changeset as a unified diff against <paramref name="project"/>'s files: new files whole, changes with three lines around them.</summary>
@@ -71,6 +73,12 @@ public static class ChangesetWriter
             diff.Append($"@@ -{(oldLines.Length == 0 ? 0 : 1)},{oldLines.Length} +1,{newLines.Length} @@\n");
             foreach (var line in oldLines) diff.Append('-').Append(line).Append('\n');
             foreach (var line in newLines) diff.Append('+').Append(line).Append('\n');
+        }
+        foreach (var delete in changeset.Deletes)
+        {
+            var lines = project.ReadFile(delete) is { } gone ? Lines(gone) : [];
+            diff.Append($"--- a/{delete}\n+++ /dev/null\n@@ -1,{lines.Length} +0,0 @@\n");
+            foreach (var line in lines) diff.Append('-').Append(line).Append('\n');
         }
         foreach (var group in changeset.Inserts.GroupBy(i => i.Path))
         {

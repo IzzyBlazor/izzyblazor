@@ -104,6 +104,27 @@ public sealed class DatabaseTests : IDisposable
         Assert.Equal("ApplicationDbContext", (string)tables["AspNetUsers"]!["migrations"]!);
         Assert.False((bool)tables["AspNetUsers"]!["pullable"]!);
 
+        // database pull makes models of the two, registers their context, and brings them up to date when the
+        // database changes; a generated file edited by hand is never written over unasked.
+        var pulled = Izzy(null, "database", "pull", "--table", "Customers", "--table", "Orders");
+        Assert.True(pulled.Exit == 0, pulled.Out + pulled.Error);
+        var order = File.ReadAllText(Path.Combine(_work, "Data", "Generated", "Order.cs"));
+        Assert.Contains("[ForeignKey(\"CustomerId\")]", order);
+        Assert.DoesNotContain("ValueGeneratedNever", File.ReadAllText(Path.Combine(_work, "Data", "Generated", "AppDataContext.cs")));
+        Assert.Contains("builder.Services.AddDbContextFactory<AppDataContext>(options => options.UseSqlite(builder.Configuration.GetConnectionString(\"DefaultConnection\")));", File.ReadAllText(Path.Combine(_work, "Program.cs")));
+        using (var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={Path.Combine(_work, "Data", "app.db")};Pooling=False"))
+        {
+            db.Open();
+            using var alter = db.CreateCommand();
+            alter.CommandText = "ALTER TABLE Customers ADD COLUMN Fax TEXT;";
+            alter.ExecuteNonQuery();
+        }
+        Assert.Equal(0, Izzy(null, "database", "pull").Exit);
+        Assert.Contains("public string? Fax { get; set; }", File.ReadAllText(Path.Combine(_work, "Data", "Generated", "Customer.cs")));
+        File.AppendAllText(Path.Combine(_work, "Data", "Generated", "Order.cs"), "// mine\n");
+        Assert.Equal(2, Izzy(null, "database", "pull", "--remove", "Orders").Exit);
+        Assert.True(File.Exists(Path.Combine(_work, "Data", "Generated", "Order.cs")));
+
         // Without accounts, --database sqlite is an AppDbContext whose file comes with the first migration.
         var plain = Path.Combine(_work, "Plain");
         Directory.CreateDirectory(plain);

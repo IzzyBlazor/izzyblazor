@@ -13,6 +13,9 @@ public sealed class Changeset
     /// <summary>Text to add to files already in the project.</summary>
     public required IReadOnlyList<TextInsert> Inserts { get; init; }
 
+    /// <summary>Files to delete, by path relative to the project folder: generated files whose source is gone (izzy database pull).</summary>
+    public IReadOnlyList<string> Deletes { get; init; } = [];
+
     /// <summary>NuGet packages to reference.</summary>
     public required IReadOnlyList<PackageReference> Packages { get; init; }
 
@@ -61,6 +64,7 @@ public sealed class Changeset
             Add("insert"); Add(i.Path); Add(i.Offset.ToString(System.Globalization.CultureInfo.InvariantCulture));
             Add(i.Length.ToString(System.Globalization.CultureInfo.InvariantCulture)); Add(i.Text); Add(i.OriginalHash);
         }
+        foreach (var d in Deletes) { Add("delete"); Add(d); }
         foreach (var p in Packages) { Add("package"); Add(p.Project); Add(p.Id); Add(p.Version); }
         foreach (var c in Conflicts) { Add("conflict"); Add(c); }
         return Convert.ToHexStringLower(sha.GetHashAndReset());

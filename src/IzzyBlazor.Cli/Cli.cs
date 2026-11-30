@@ -2630,6 +2630,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     {
         foreach (var c in changes.Creates) output.WriteLine($"{create} {c.Path}");
         foreach (var path in changes.Inserts.Select(i => i.Path).Distinct()) output.WriteLine($"{change} {path}");
+        foreach (var path in changes.Deletes) output.WriteLine($"{(create.StartsWith("Would", StringComparison.Ordinal) ? "Would delete" : "Deleted")} {path}");
         foreach (var p in changes.Packages) output.WriteLine($"{package} {p.Id} {p.Version}");
     }
 
@@ -2871,6 +2872,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         {
             ["path"] = i.Path, ["offset"] = i.Offset, ["length"] = i.Length, ["text"] = i.Text, ["originalHash"] = i.OriginalHash,
         }).ToArray()),
+        ["deletes"] = new JsonArray(c.Deletes.Select(p => (JsonNode)p).ToArray()),
         ["packages"] = new JsonArray(c.Packages.Select(p => (JsonNode)new JsonObject { ["id"] = p.Id, ["version"] = p.Version }).ToArray()),
         ["conflicts"] = new JsonArray(c.Conflicts.Select(p => (JsonNode)p).ToArray()),
         ["warnings"] = new JsonArray(c.Warnings.Select(w => (JsonNode)w).ToArray()),
