@@ -127,6 +127,9 @@ static partial class Database
                 _ => throw new UsageException($"The app pulls from {state.ConnectionName} into {string.Join(" and ", fromHere.Select(LabelOf))}: say which with --context."),
             };
         var store = request.Store ?? (record is null ? "Ef" : StoreOf(record));
+        // A new pull (a context not pulled before) is held to the store the connection is pulled for already.
+        if (record is null && request.Store is null && fromHere.FirstOrDefault(r => StoreOf(r) != store) is { } pulledOther)
+            throw new UsageException($"{state.ConnectionName} is pulled for Dapper, with no context, so pull doesn't write {request.Context ?? "one"} beside it. izzy database pull{(state.Named ? " --connection " + state.ConnectionName : "")} keeps {LabelOf(pulledOther)} up to date.");
         var dapper = store == "Dapper";
         // Models for Dapper carry no EF Core, so the browser's pages (crud's --store http) can use them: they go to the
         // .Client project when asked, or when the app's pages run in the browser, and stay where the record has them.
@@ -203,6 +206,8 @@ static partial class Database
             : request.Add.Select(a => Find(a, "table")).ToList();
         foreach (var table in adding)
         {
+            // --all with --remove: every table but those.
+            if (request.All && request.Remove.Any(x => Named(Of(table), x))) continue;
             if (Pullable(table, owned, defaultSchema).Why is { } why) throw new UsageException($"{Of(table)} can't be pulled: {why}");
             if (!picked.Any(p => Same(p, Of(table)))) picked.Add(Of(table));
         }
@@ -253,6 +258,7 @@ static partial class Database
         foreach (var f in dapper ? code.AdditionalFiles : new[] { code.ContextFile }.Concat(code.AdditionalFiles))
         {
             var text = f.Code.ReplaceLineEndings("\n");
+            if (scaffolded.FindEntityType(Path.GetFileNameWithoutExtension(f.Path)) is { } entity) text = Generated(text, entity);
             if (dapper && tableOf.GetValueOrDefault(Path.GetFileNameWithoutExtension(f.Path)) is { } t) text = ForDapper(text, t);
             files.Add((folder + Path.GetFileName(f.Path), Header + text));
         }
@@ -264,7 +270,13 @@ static partial class Database
         var creates = new List<FileCreate>();
         var conflicts = new List<string>();
         var deletes = new List<string>();
-        var written = new Dictionary<string, string>(StringComparer.Ordinal);
+        // Case-blind, as the file systems of Windows and macOS are: a class renamed only in case is one file.
+        var written = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        // Every pull writes to Data/Generated: another pull's model of the same name is refused, never written over.
+        var others = records.Where(r => r != record).SelectMany(r => ((r["hashes"] as JsonObject ?? []).Select(h => (Path: h.Key, Pull: r)))).ToList();
+        foreach (var (path, _) in files)
+            if (others.FirstOrDefault(o => o.Path.Equals(path, StringComparison.OrdinalIgnoreCase)) is { Pull: { } owner })
+                throw new UsageException($"{Path.GetFileNameWithoutExtension(path)} is pulled already, with {LabelOf(owner)} ({path}). Every pull writes to {PullFolder}, so two pulls can't both have a model named {Path.GetFileNameWithoutExtension(path)}: pull that table into one of them only.");
         foreach (var (path, text) in files)
         {
             written[path] = Inserts.Hash(text);
@@ -328,6 +340,10 @@ static partial class Database
         }
 
         var notes = new List<string>();
+        // A model this pull deletes that crud's pages still use: the build fails until they go too.
+        foreach (var gone in deletes.Select(d => Path.GetFileNameWithoutExtension(d)).Distinct())
+            if (crud.Where(c => (string?)c["settings"]?["Model"] is { } mo && (mo == gone || mo.EndsWith("." + gone, StringComparison.Ordinal))).SelectMany(c => c["files"] as JsonArray ?? []).Select(f => (string?)f).OfType<string>().Distinct().ToList() is { Count: > 0 } usedBy)
+                notes.Add($"{gone}'s model is deleted, and its pages and store use it (the build fails there until they're deleted too): {string.Join(", ", usedBy)}.");
         var unmapped = selected.SelectMany(t => t.Columns.Where(c => scaffolded.FindEntityType(classes.GetValueOrDefault(Of(t).ToString()) ?? "") is { } et
             && !et.GetProperties().Any(p => p.GetColumnName() == c.Name)).Select(c => $"{Of(t)}.{c.Name} ({c.StoreType})")).ToList();
         if (unmapped.Count > 0) notes.Add($"Left out, since EF Core can't map their type: {string.Join(", ", unmapped)}.");
@@ -355,6 +371,36 @@ static partial class Database
     /// An entity as a model for Dapper: [Table] always (with no context, it's the only place the table's name is),
     /// EF Core's own attributes and using left out. A key of several columns stays [Key] on each.
     /// </summary>
+    // What EF writes as fluent code in the context, as [DatabaseGenerated] on the entity, where crud's model reader
+    // (and Dapper, with no context) sees it: a whole-number or Guid key the database doesn't make (None: it's typed in,
+    // not left to the database), and a computed column (Computed: never written).
+    static string Generated(string code, IReadOnlyEntityType entity)
+    {
+        var marks = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var p in entity.GetProperties())
+        {
+            var type = Nullable.GetUnderlyingType(p.ClrType) ?? p.ClrType;
+            if (p.GetComputedColumnSql() is not null) marks[p.Name] = "Computed";
+            else if (p.IsPrimaryKey() && entity.FindPrimaryKey()!.Properties.Count == 1 && p.ValueGenerated == ValueGenerated.Never
+                     && (type == typeof(int) || type == typeof(long) || type == typeof(short) || type == typeof(Guid)))
+                marks[p.Name] = "None";
+        }
+        if (marks.Count == 0) return code;
+        var root = (CompilationUnitSyntax)CSharpSyntaxTree.ParseText(code).GetRoot();
+        var edits = new List<(int At, string Text)>();
+        foreach (var property in root.DescendantNodes().OfType<PropertyDeclarationSyntax>())
+        {
+            if (!marks.TryGetValue(property.Identifier.Text, out var mark)
+                || property.AttributeLists.SelectMany(l => l.Attributes).Any(a => a.Name.ToString().StartsWith("DatabaseGenerated", StringComparison.Ordinal))) continue;
+            var line = code.LastIndexOf('\n', Math.Max(0, property.SpanStart - 1)) + 1;
+            edits.Add((line, $"{code[line..property.SpanStart]}[DatabaseGenerated(DatabaseGeneratedOption.{mark})]\n"));
+        }
+        foreach (var (at, text) in edits.OrderByDescending(e => e.At)) code = code[..at] + text + code[at..];
+        if (edits.Count > 0 && !Regex.IsMatch(code, @"^using System\.ComponentModel\.DataAnnotations\.Schema;", RegexOptions.Multiline))
+            code = Regex.Replace(code, @"^(namespace )", "using System.ComponentModel.DataAnnotations.Schema;\n\n$1", RegexOptions.Multiline);
+        return code;
+    }
+
     static string ForDapper(string code, PulledTable table)
     {
         var root = (CompilationUnitSyntax)CSharpSyntaxTree.ParseText(code).GetRoot();

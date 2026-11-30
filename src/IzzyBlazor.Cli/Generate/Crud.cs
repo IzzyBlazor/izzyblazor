@@ -203,6 +203,14 @@ static partial class Crud
             if (access.Policy is { } p) settings["ViewPolicy"] = p.Value;
         }
         foreach (var key in settings.Keys.Where(k => k.Equals("Access", StringComparison.OrdinalIgnoreCase)).ToList()) settings.Remove(key);
+        // A run again of a set keeps what it was made with when it isn't given (as its columns, actions and icon,
+        // below): a run after a database pull updates the pages it has, not a grid in their place.
+        var modelName = model[(model.LastIndexOf('.') + 1)..];
+        if (Sets(project, modelName).FirstOrDefault(s => (string?)s["Name"] == (Given("Name") ?? Plural(modelName))) is { } madeWith)
+            foreach (var key in new[] { "Mode", "Render", "Route", "Singular", "Plural", "Folder", "Layout", "Nav", "Authorize", "ViewPolicy", "EditPolicy" })
+                if (Given(key) is null && madeWith[key] is JsonValue kept && kept.ToString() is { Length: > 0 } value
+                    && !(key is "Authorize" or "ViewPolicy" && accessShown is not null))
+                    settings[key] = value;
         // A policy of the app's by its name, as its file has it.
         foreach (var key in new[] { "ViewPolicy", "EditPolicy" })
             if (Given(key) is { Length: > 0 } policyName && policies.Find(policyName) is { } known) settings[settings.Keys.First(k => k.Equals(key, StringComparison.OrdinalIgnoreCase))] = known.Value;

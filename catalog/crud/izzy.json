@@ -51,7 +51,7 @@
       "Singular": { "type": "string", "default": "", "description": "What one record is called on the pages, such as team member, when it isn't the class's name in words." },
       "Plural": { "type": "string", "default": "", "description": "What the records are called, such as team members: the title and the nav entry. Defaults to the plural of Singular, else of Name." },
       "Route": { "type": "string", "default": "", "description": "The address the pages start at, such as customers or admin/customers: the name in kebab case by default." },
-      "Connection": { "type": "string", "default": "", "description": "With Store Dapper, or Http with Dapper behind the API: the connection in ConnectionStrings whose database has the model's table, such as Legacy. The model's DbContext's by default, else the one database pull read it from, else the app's database's." },
+      "Connection": { "type": "string", "default": "", "description": "With Store Dapper, or Http with Dapper behind the API: the connection in ConnectionStrings whose database has the model's table, such as Legacy. By default the one the model's pages use already, else the one database pull read it from, else the model's DbContext's, else the app's database's." },
       "Context": { "type": "string", "default": "", "description": "The DbContext, when more than one has a DbSet of the model." },
       "Columns": {
         "type": "array", "items": { "type": "string" }, "x-option": "fields", "title": "Columns",
@@ -61,7 +61,7 @@
         "type": "string", "default": "View,Add,Edit,Delete", "x-suggestions": ["View,Add,Edit,Delete", "View", "View,Edit", "View,Add,Edit"],
         "description": "What people can do besides list the records: View (a page for each record, Pages mode), Add, Edit and Delete, with commas. View alone is a list to read, as a lookup table often needs. Kept for later runs."
       },
-      "Display": { "type": "string", "default": "", "description": "The column a linked model is shown by in pickers, lists and details, such as Customer=CompanyName (several with commas): its first text column by default. Kept for later runs (Pro)." },
+      "Display": { "type": "string", "default": "", "description": "The column a linked model is shown by in pickers, lists and details, such as Customer=CompanyName (several with commas): its first required text column by default. Kept for later runs (Pro)." },
       "Folder": { "type": "string", "default": "", "x-format": "folder", "x-relative": true, "description": "The folder the pages' own folder goes in, from the project's folder: Components/Pages by default, or the .Client project's Pages when Store is Http." },
       "Layout": { "type": "string", "default": "", "description": "The layout component, such as EmptyLayout, when the pages don't use the app's default." },
       "Nav": { "type": "boolean", "default": true, "description": "Adds a link to the pages in the app's nav. Off leaves the nav as it is." },

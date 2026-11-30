@@ -328,7 +328,7 @@ sealed partial class Cli
         output.WriteLine($"{(pull.Context is null ? "For Dapper, from " + changes.Settings["Connection"] : pull.Context)} ({pull.Folder}): {Tables(pull.Tables)}");
         foreach (var note in pull.Notes) output.WriteLine(note);
         if (pull.Available.Count > 0)
-            output.WriteLine($"Not pulled: {Tables(pull.Available.Take(10))}{(pull.Available.Count > 10 ? $" and {pull.Available.Count - 10} more" : "")}. izzy database pull --table <name> adds one.");
+            output.WriteLine($"Not pulled: {Tables(pull.Available.Take(10))}{(pull.Available.Count > 10 ? $" and {pull.Available.Count - 10} more" : "")}. izzy database pull{(changes.Settings["Connection"] is { } pulledFrom && pulledFrom != Database.DefaultName ? " --connection " + pulledFrom : "")} --table <name> adds one.");
         foreach (var b in pull.Behind)
         {
             foreach (var a in b.Added) output.WriteLine($"{b.Model}.{a} is new, and {b.Model}'s pages don't show it.");

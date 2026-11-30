@@ -80,11 +80,14 @@ public sealed class Dapper{{Model}}Store([FromKeyedServices("{{Connection}}")] D
         {
 #if (KeyFromDatabase)
             // The new {{Key}} back from the database, which SQL Server gives by OUTPUT and the others by RETURNING.
+            // SQL Server's OUTPUT goes INTO a table, which it allows on a table with triggers too.
             var sql = SqlDialects.Of(connection) == SqlDialect.SqlServer
                 ? """
+                  DECLARE @inserted TABLE (k sql_variant);
                   INSERT INTO {{SqlTable}} ({{InsertColumns}})
-                  OUTPUT INSERTED.{{KeyColumn}}
-                  VALUES ({{InsertValues}})
+                  OUTPUT INSERTED.{{KeyColumn}} INTO @inserted
+                  VALUES ({{InsertValues}});
+                  SELECT k FROM @inserted;
                   """
                 : """
                   INSERT INTO {{SqlTable}} ({{InsertColumns}})

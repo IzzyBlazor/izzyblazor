@@ -950,14 +950,15 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             root = [];
         }
         if (root["items"] is not JsonArray items) root["items"] = items = [];
-        var mode = settings.GetValueOrDefault("Mode") ?? "Grid";
+        // A set made before keeps its mode unless one is given, as a run for one model does.
+        var mode = settings.GetValueOrDefault("Mode");
         foreach (var model in models.Select(Simple))
         {
             var name = Crud.Plural(model);
             var set = items.OfType<JsonObject>().FirstOrDefault(i => (string?)i["id"] == "crud" && (string?)i["settings"]?["Model"] == model && (string?)i["settings"]?["Name"] == name)?["settings"] as JsonObject;
             if (set is null) items.Add(new JsonObject { ["id"] = "crud", ["settings"] = set = new JsonObject { ["Model"] = model, ["Name"] = name, ["Planned"] = true } });
-            set["Mode"] = mode;
-            set["Route"] = Crud.Kebab(name);
+            set["Mode"] = mode ?? set["Mode"]?.ToString() ?? "Grid";
+            set["Route"] ??= Crud.Kebab(name);
             if (settings.GetValueOrDefault("Actions") is { } actions) set["Actions"] = string.Join(",", Crud.ParseActions(actions));
             if (picked.FirstOrDefault(p => Simple(p.Key) == model).Value is { } columns)
                 set["Columns"] = new JsonArray([.. columns.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Select(c => (JsonNode)c)]);

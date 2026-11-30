@@ -98,9 +98,9 @@
         <Heading Level="2">Linked records, with Pro</Heading>
         <TextBlock>
             An order's <Code>CustomerId</Code> is a number box in the free pages. With IzzyBlazor Pro, a property that
-            links to another model, by <Code>[ForeignKey]</Code> or a name such as <Code>CustomerId</Code>, is a picker
-            that searches the customers on the server, so it stays fast however many there are. The grid, the list and
-            the details page show the customer by their first text column, and <Code>--display Customer=CompanyName</Code>
+            links to another model, such as <Code>Customer</Code> with its <Code>CustomerId</Code>, is a picker that
+            searches the customers on the server, so it stays fast however many there are. The grid, the list and
+            the details page show the customer by their first required text column, and <Code>--display Customer=CompanyName</Code>
             picks another one.
         </TextBlock>
         <TextBlock>
@@ -163,7 +163,8 @@
         <Heading Level="2">After the model changes</Heading>
         <TextBlock>
             Run the command again with <Code>--diff</Code> to see what would change. Then run it with
-            <Code>--overwrite</Code> to update the files. See <Anchor Href="docs/tools/changes">Previewing changes</Anchor>.
+            <Code>--overwrite</Code> to update the files. A run again keeps the options the pages were made with,
+            unless you give others. See <Anchor Href="docs/tools/changes">Previewing changes</Anchor>.
         </TextBlock>
     </ChildContent>
 </ArticlePage>
@@ -194,9 +195,9 @@
         new("--store ef|memory", "Sets where the records are kept. ef needs a DbSet of the model. When two DbContexts have one, choose with --context."),
         new("--store dapper", "Pro. Reads and writes the model's table in SQL with Dapper, on the connection --connection names."),
         new("--store http", "Pro. For an app with a .Client project: writes the pages there and adds an API on the server for them to call."),
-        new("--connection <Name>", "Sets the connection Dapper uses, such as Legacy. Defaults to the model's DbContext's, else the one izzy database pull read, else the app's."),
+        new("--connection <Name>", "Sets the connection Dapper uses, such as Legacy. Defaults to the one the model's pages use already, else the one izzy database pull read, else the model's DbContext's, else the app's."),
         new("--fields <Model>=<a,b,c>", "Pro. Picks the columns the pages show, such as --fields Order=OrderDate,Customer,Total. Once per model."),
-        new("--display <Model>=<column>", "Pro. Sets the column a linked model is shown by, such as --display Customer=CompanyName. Defaults to its first text column."),
+        new("--display <Model>=<column>", "Pro. Sets the column a linked model is shown by, such as --display Customer=CompanyName. Defaults to its first required text column."),
         new("--actions <list>", "Sets what people can do besides list the records: view, add, edit and delete, with commas. Defaults to all four."),
         new("--access <who>", "Who may open the page: Everyone, Authenticated or one of the app's policies, such as Admin, whose nav link shows only to its people. It sets --authorize and --view-policy. See Permissions."),
         new("--authorize", "Lets only signed-in people open the page. On by default when the app has accounts."),
