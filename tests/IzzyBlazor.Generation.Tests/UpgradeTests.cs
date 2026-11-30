@@ -144,8 +144,10 @@ public sealed class UpgradeTests : IDisposable
     {
         string Read(string path) => File.ReadAllText(Path.Combine(ProjectBuild.RepoRoot, path));
         var props = Read("Directory.Build.props");
-        var version = System.Text.RegularExpressions.Regex.Match(props, "<Version>([^<]+)</Version>").Groups[1].Value;
-        var needs = Requirement.For(Read("site/IzzyBlazor.Site/Api/requirements.json"), version)!;
+        // The newest entry: the release in the making lists what it will need before Directory.Build.props says its version.
+        var record = Read("site/IzzyBlazor.Site/Api/requirements.json");
+        var newest = (string)System.Text.Json.Nodes.JsonNode.Parse(record)!["releases"]!.AsArray()[^1]!["version"]!;
+        var needs = Requirement.For(record, newest)!;
         Assert.Equal(System.Text.RegularExpressions.Regex.Match(props, "<TargetFramework>([^<]+)</TargetFramework>").Groups[1].Value, needs.Framework);
         var core = System.Text.RegularExpressions.Regex.Matches(Read("src/IzzyBlazor.Core/IzzyBlazor.Core.csproj"), """<PackageReference Include="([^"]+)" Version="([^"]+)" />""")
             .Select(m => (m.Groups[1].Value, m.Groups[2].Value));

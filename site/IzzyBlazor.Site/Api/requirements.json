@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "about": "What each IzzyBlazor release needs of an app, for izzy upgrade --plan. A release lists its requirements when they change; one not listed needs what the release before it did. The newest entry must match Directory.Build.props and IzzyBlazor.Core.csproj (UpgradeTests checks).",
+  "about": "What each IzzyBlazor release needs of an app, for izzy upgrade --plan. A release lists its requirements when they change; one not listed needs what the release before it did. The newest entry, which may be the release in the making, must match Directory.Build.props's framework and IzzyBlazor.Core.csproj's packages (UpgradeTests checks).",
   "releases": [
     {
       "version": "0.1.0-alpha.1",
@@ -8,6 +8,15 @@
       "reason": "IzzyBlazor's packages are built for .NET 10 (net10.0) only.",
       "packages": [
         {"id": "Microsoft.AspNetCore.Components.Web", "version": "10.0.0", "reason": "IzzyBlazor.Core is built against Blazor 10.0.0, so an app can't reference an older one."}
+      ]
+    },
+    {
+      "version": "0.1.0-alpha.33",
+      "framework": "net10.0",
+      "reason": "IzzyBlazor's packages are built for .NET 10 (net10.0) only.",
+      "packages": [
+        {"id": "Microsoft.AspNetCore.Components.Web", "version": "10.0.0", "reason": "IzzyBlazor.Core is built against Blazor 10.0.0, so an app can't reference an older one."},
+        {"id": "Microsoft.AspNetCore.Components.Authorization", "version": "10.0.0", "reason": "NavItem's and NavGroup's Policy reads the sign-in through Blazor's authorization, built against 10.0.0."}
       ]
     }
   ]
