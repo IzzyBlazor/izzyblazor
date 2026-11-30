@@ -70,7 +70,15 @@ To add a page, add a `.razor` file with an `@page` line to `Components/Pages/`, 
 
 The app has its own accounts, kept by ASP.NET Core Identity.
 
+<!--#if (EmailLogin) -->
+- **No passwords:** people log in with a link or a six-digit code emailed to them, a passkey, or a login such as Google (`izzy auth add google`). The link works once, for 15 minutes (`Components/Account/SignInLinks.cs`).
 <!--#if (Registration) -->
+- **Make an account:** run the app, choose Log in and enter any email address. The first link or code it opens makes the account.
+<!--#else -->
+- **Accounts:** an address with no account is sent nothing, so people can't make their own. Create accounts in your own code with `UserManager<ApplicationUser>`.
+<!--#endif -->
+- **Sending email:** the app can't send email yet, so in Development the Login page shows the link and code itself; anywhere else nobody can log in until it can. `izzy email add smtp` sends real email through your provider's SMTP server (`izzy email set --host … --password-stdin`).
+<!--#elif (Registration) -->
 - **Make an account:** run the app and choose Register. Nobody has an account until someone registers.
 - **Confirming an email address:** the app can't send email yet, so the page after Register shows the confirmation link itself. `izzy email add smtp` sends real email through your provider's SMTP server (`izzy email set --host … --password-stdin`).
 <!--#else -->

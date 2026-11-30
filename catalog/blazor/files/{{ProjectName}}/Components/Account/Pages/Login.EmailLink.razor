@@ -1,0 +1,222 @@
+@page "/Account/Login"
+@attribute [EnableRateLimiting(SignInLinks.RateLimit)]
+
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.RateLimiting
+@using {{RootNamespace}}.Data
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject SignInLinks Links
+@inject IEmailSender<ApplicationUser> EmailSender
+@inject IWebHostEnvironment Environment
+@inject ILogger<Login> Logger
+@inject NavigationManager NavigationManager
+@inject IdentityRedirectManager RedirectManager
+
+<AppTitle>Log in</AppTitle>
+
+@* No passwords: the email's link or code, a passkey, or a login such as Google. *@
+@if (sentTo is not null)
+{
+    <AccountPanel Title="Check your email" Description="@SentDescription">
+        <StatusMessage Message="@errorMessage" />
+        @if (shown is not null)
+        {
+            <Alert Status="Status.Warning" Title="Development only">
+                No email sender is set up, so the link and code are shown here instead of emailed.
+            </Alert>
+            <Button Href="@shown.Link" FullWidth>Open the sign-in link</Button>
+            <TextBlock Size="TextSize.Sm" Color="Color.Muted">Code: <Code>@shown.Code</Code></TextBlock>
+        }
+        @* The code, for mail read on another device: it logs in this browser, where the link was asked for. *@
+        <Form Model="Entered" FormName="code" OnSubmit="EnterCode">
+            <input type="hidden" name="CodeAddress" value="@sentTo" />
+            <PinField @bind-Value="Entered.Code" Label="Code from the email" Length="SignInLinks.CodeLength" AutoComplete="one-time-code" />
+            <Button Submit FullWidth>Log in</Button>
+        </Form>
+        <Row Gap="4" Align="Align.Center" Justify="Justify.Center" Wrap>
+            <form method="post" @formname="again" @onsubmit="SendAgain">
+                <AntiforgeryToken />
+                <input type="hidden" name="AgainAddress" value="@sentTo" />
+                <Button Submit Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Send it again</Button>
+            </form>
+            <Anchor Href="@LoginAgain">Use another address</Anchor>
+        </Row>
+        <AccountFoot>The link works once and expires after @((int)SignInLinks.Lifetime.TotalMinutes) minutes. Nothing there? Check your spam folder.</AccountFoot>
+    </AccountPanel>
+}
+else
+{
+    <AccountPanel Title="Welcome back" Description="Log in with a link we email you.">
+        <StatusMessage Message="@errorMessage" />
+        <Column Gap="3">
+            <Form EditContext="editContext" OnSubmit="LoginUser" FormName="login">
+                <TextField @bind-Value="Input.Email" Label="Email address" Type="TextFieldType.Email" AutoComplete="username webauthn" />
+                <Button Submit FullWidth>Email me a sign-in link</Button>
+                @* The passkey button stays in the form: Microsoft's passkey-submit element posts it. *@
+                <Column Gap="3" MarginTop="6">
+                    <Divider Label="or" />
+                    <PasskeySubmit Operation="PasskeyOperation.Request" Name="Input.Passkey" EmailName="Input.Email"
+                                   Accent="Accent.Neutral" StartIcon="Lucide.FingerprintPattern" FullWidth>Log in with a passkey</PasskeySubmit>
+                </Column>
+            </Form>
+            <ExternalLoginPicker Divider="false" />
+        </Column>
+@*#if (Registration) *@
+        <AccountFoot>New here? Your first link makes your account.</AccountFoot>
+@*#endif *@
+    </AccountPanel>
+}
+
+@code {
+    private string? errorMessage;
+    private EditContext editContext = default!;
+    private string? sentTo;
+    private SignInLinks.Sent? shown;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm(FormName = "login")]
+    private InputModel Input { get; set; } = default!;
+
+    // The code typed on "Check your email", with the address its email went to.
+    [SupplyParameterFromForm(FormName = "code")]
+    private CodeModel Entered { get; set; } = default!;
+
+    [SupplyParameterFromForm(FormName = "code")]
+    private string? CodeAddress { get; set; }
+
+    // "Send it again" posts the address the first email went to.
+    [SupplyParameterFromForm(FormName = "again")]
+    private string? AgainAddress { get; set; }
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+@*#if (Registration) *@
+    private string SentDescription => $"We sent a link and a code to {sentTo}.";
+@*#else *@
+    // The same words whether or not the address has an account.
+    private string SentDescription => $"If {sentTo} has an account, we sent it a link and a code.";
+@*#endif *@
+
+    private string LoginAgain => NavigationManager.GetUriWithQueryParameters("Account/Login", new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl });
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+        Entered ??= new();
+        editContext = new EditContext(Input);
+
+        if (HttpMethods.IsGet(HttpContext.Request.Method))
+        {
+            // Clear the existing external cookie to ensure a clean login process
+            await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
+        }
+        // A post from "Check your email" (its code, or "Send it again") is to a form only that state draws:
+        // the page is in that state again for the post to find its form.
+        else if (HttpContext.Request.HasFormContentType)
+        {
+            sentTo = HttpContext.Request.Form["_handler"].ToString() switch
+            {
+                "code" => SignInLinks.Normalize(CodeAddress),
+                "again" => SignInLinks.Normalize(AgainAddress),
+                _ => null,
+            };
+        }
+    }
+
+    public async Task LoginUser()
+    {
+        if (!string.IsNullOrEmpty(Input.Passkey?.Error))
+        {
+            errorMessage = $"Error: {Input.Passkey.Error}";
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(Input.Passkey?.CredentialJson))
+        {
+            // When performing passkey login, don't perform form validation.
+            var result = await SignInManager.PasskeySignInAsync(Input.Passkey.CredentialJson);
+            if (result.Succeeded)
+            {
+                Logger.LogInformation("User logged in with a passkey.");
+                RedirectManager.RedirectTo(ReturnUrl);
+            }
+            else if (result.IsLockedOut)
+            {
+                Logger.LogWarning("User account locked out.");
+                RedirectManager.RedirectTo("Account/Lockout");
+            }
+            else
+            {
+                errorMessage = "Error: That passkey didn't log you in. Try again, or have a link emailed to you.";
+            }
+            return;
+        }
+
+        if (!editContext.Validate())
+        {
+            return;
+        }
+        await SendAsync(Input.Email);
+    }
+
+    // One email a minute goes to an address, so a second press inside the minute sends nothing new.
+    private async Task SendAgain()
+    {
+        if (sentTo is not null) await SendAsync(sentTo);
+    }
+
+    private async Task SendAsync(string email)
+    {
+        var sent = await Links.SendAsync(HttpContext, email, ReturnUrl, NavigationManager.ToAbsoluteUri("Account/LoginLink").AbsoluteUri);
+        sentTo = SignInLinks.Normalize(email);
+        // Until the app can send email, the link and code are shown here: in Development only, since anywhere
+        // else they would log anyone in as any address.
+        if (Environment.IsDevelopment() && EmailSender is IdentityNoOpEmailSender) shown = sent;
+    }
+
+    // The right code logs this browser in and goes where the link would have. A wrong one stays on the page.
+    private async Task EnterCode()
+    {
+        if (sentTo is null) return;
+        if (await Links.UseCodeAsync(HttpContext, sentTo, Entered.Code) is not { } link)
+        {
+            errorMessage = "Error: That code didn't work. Check the latest email, or send a new one. A code works in the browser that asked for it.";
+            return;
+        }
+        var result = await Links.SignInAsync(link);
+        if (result.Succeeded)
+        {
+            RedirectManager.RedirectTo(link.ReturnUrl);
+        }
+        else if (result.IsLockedOut)
+        {
+            RedirectManager.RedirectTo("Account/Lockout");
+        }
+        else
+        {
+            errorMessage = "Error: This account can't log in.";
+        }
+    }
+
+    private sealed class CodeModel
+    {
+        public string? Code { get; set; }
+    }
+
+    private sealed class InputModel
+    {
+        [Required]
+        [EmailAddress]
+        [StringLength(256)]
+        [Display(Name = "Email address")]
+        public string Email { get; set; } = "";
+
+        public PasskeyInputModel? Passkey { get; set; }
+    }
+}

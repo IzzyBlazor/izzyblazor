@@ -134,7 +134,10 @@ static class AppEmail
                 tokens["UserType"] = model.UserType;
                 tokens["UserNamespace"] = model.UserType == "IdentityUser" ? "Microsoft.AspNetCore.Identity" : AppUsers.Namespace(project, model.UserType) ?? ns + ".Data";
             }
-            var generated = Generator.Generate(item, new Dictionary<string, string> { ["Identity"] = auth.Individual ? "true" : "false" }, project with { Tokens = tokens });
+            var generated = Generator.Generate(item, new Dictionary<string, string>
+            {
+                ["Identity"] = auth.Individual ? "true" : "false", ["SignInLinks"] = auth.EmailLogin ? "true" : "false",
+            }, project with { Tokens = tokens });
             foreach (var kept in generated.Conflicts) notes.Add($"{kept} is there already, with your changes: izzy kept it.");
             creates.AddRange(generated.Creates.Where(c => project.ReadFile(c.Path) is null));
             itemFiles.AddRange(generated.Creates.Select(c => c.Path).Concat(generated.Conflicts).Distinct().Order(StringComparer.Ordinal));
@@ -165,6 +168,13 @@ static class AppEmail
                         ?? throw new UsageException($"{auth.ProgramCs} has no Identity chain with .AddEntityFrameworkStores<…>() for izzy to register Identity's emails after: add builder.Services.AddSingleton<IEmailSender<{tokens["UserType"]}>, IdentityEmailSender>(); there.");
                 else if (state.IdentitySender != "IdentityEmailSender")
                     warnings.Add($"{auth.ProgramCs} sends Identity's emails with {state.IdentitySender}, its own, so izzy left it: register IdentityEmailSender in its place to send them through Email/EmailSender.cs.");
+
+                // The log-in page shows the sign-in link and code while the app only logs email, in Development.
+                var login = host + "Components/Account/Pages/Login.razor";
+                if (auth.EmailLogin && Text(login) is { } loginPage && loginPage.Contains("EmailSender is IdentityNoOpEmailSender", StringComparison.Ordinal))
+                    Write(login, loginPage
+                        .Replace("EmailSender is IdentityNoOpEmailSender", "EmailSender is IdentityEmailSender { ShowsLinks: true }", StringComparison.Ordinal)
+                        .Replace("No email sender is set up, so the link and code are shown here instead of emailed.", "No SMTP server is set (Email:Host), so the link and code are shown here instead of emailed.", StringComparison.Ordinal));
 
                 // The page after Register shows the link while the app only logs email.
                 var confirmation = host + "Components/Account/Pages/RegisterConfirmation.razor";
@@ -209,7 +219,7 @@ static class AppEmail
         // The values the app will have, for the notes.
         string? Value(string name) => given.TryGetValue(name, out var v) ? v : state.Values.GetValueOrDefault(name);
         if (string.IsNullOrWhiteSpace(Value("Host")))
-            notes.Add("No SMTP server is set, so in Development each email goes to the log (and the page after Register shows its link). izzy email set --host smtp.example.com --from noreply@example.com --user … --password-stdin sends real email; Mailpit on this machine is --host localhost --port 1025 --security none.");
+            notes.Add($"No SMTP server is set, so in Development each email goes to the log ({(state.Auth.EmailLogin ? "and the Login page shows the sign-in link and code" : "and the page after Register shows its link")}). izzy email set --host smtp.example.com --from noreply@example.com --user … --password-stdin sends real email; Mailpit on this machine is --host localhost --port 1025 --security none.");
         else if (string.IsNullOrWhiteSpace(Value("From")))
             notes.Add("Set the address email comes from, which your provider allows: izzy email set --from noreply@example.com.");
         if (password is null && !state.PasswordSet && !string.IsNullOrWhiteSpace(Value("UserName")))

@@ -10,6 +10,9 @@ using Microsoft.EntityFrameworkCore;
 #if (HasSignIn)
 using Microsoft.AspNetCore.HttpOverrides;
 #endif
+#if (EmailLogin)
+using System.Threading.RateLimiting;
+#endif
 using {{RootNamespace}}.Components;
 #if (IndividualLocalAuth)
 using {{RootNamespace}}.Components.Account;
@@ -95,16 +98,18 @@ public class Program
 
         builder.Services.AddIdentityCore<ApplicationUser>(options =>
             {
-#if (ConfirmEmail)
+#if (ConfirmBeforeSignIn)
                 options.SignIn.RequireConfirmedAccount = true;
 #else
                 options.SignIn.RequireConfirmedAccount = false;
 #endif
+#if (Passwords)
                 // A long password and no rules about what's in it (NIST SP 800-63B). The password fields' hint and
                 // their checks follow these (Components/Account/IdentityPasswordAttribute.cs).
                 options.Password.RequiredLength = 12;
                 options.Password.RequireDigit = options.Password.RequireLowercase = false;
                 options.Password.RequireUppercase = options.Password.RequireNonAlphanumeric = false;
+#endif
                 options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
             })
             .AddEntityFrameworkStores<ApplicationDbContext>()
@@ -112,6 +117,21 @@ public class Program
             .AddDefaultTokenProviders();
 
         builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
+#if (EmailLogin)
+
+        // Log in with a link or code sent to the address, with no passwords (Components/Account/SignInLinks.cs).
+        // The emails go through the sender above. The log-in pages take 30 requests a minute from an IP address.
+        builder.Services.AddSingleton<ISignInEmailSender>(services => (ISignInEmailSender)services.GetRequiredService<IEmailSender<ApplicationUser>>());
+        builder.Services.AddScoped<SignInLinks>();
+        builder.Services.AddSingleton<SignInGuard>();
+        builder.Services.AddRateLimiter(options =>
+        {
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.AddPolicy(SignInLinks.RateLimit, http => RateLimitPartition.GetFixedWindowLimiter(
+                http.Connection.RemoteIpAddress?.ToString() ?? "",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
+        });
+#endif
 #endif
 #if (HasSignIn)
 
@@ -132,6 +152,9 @@ public class Program
         // Authentication runs after the forwarded headers, so sign-in sees the browser's https scheme.
         app.UseAuthentication();
         app.UseAuthorization();
+#if (EmailLogin)
+        app.UseRateLimiter();
+#endif
 #endif
 
         // Configure the HTTP request pipeline.
@@ -260,16 +283,18 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddIdentityCore<ApplicationUser>(options =>
     {
-#if (ConfirmEmail)
+#if (ConfirmBeforeSignIn)
         options.SignIn.RequireConfirmedAccount = true;
 #else
         options.SignIn.RequireConfirmedAccount = false;
 #endif
+#if (Passwords)
         // A long password and no rules about what's in it (NIST SP 800-63B). The password fields' hint and
         // their checks follow these (Components/Account/IdentityPasswordAttribute.cs).
         options.Password.RequiredLength = 12;
         options.Password.RequireDigit = options.Password.RequireLowercase = false;
         options.Password.RequireUppercase = options.Password.RequireNonAlphanumeric = false;
+#endif
         options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
@@ -277,6 +302,21 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
     .AddDefaultTokenProviders();
 
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
+#if (EmailLogin)
+
+// Log in with a link or code sent to the address, with no passwords (Components/Account/SignInLinks.cs).
+// The emails go through the sender above. The log-in pages take 30 requests a minute from an IP address.
+builder.Services.AddSingleton<ISignInEmailSender>(services => (ISignInEmailSender)services.GetRequiredService<IEmailSender<ApplicationUser>>());
+builder.Services.AddScoped<SignInLinks>();
+builder.Services.AddSingleton<SignInGuard>();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(SignInLinks.RateLimit, http => RateLimitPartition.GetFixedWindowLimiter(
+        http.Connection.RemoteIpAddress?.ToString() ?? "",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
+});
+#endif
 #endif
 #if (HasSignIn)
 
@@ -297,6 +337,9 @@ app.UseForwardedHeaders();
 // Authentication runs after the forwarded headers, so sign-in sees the browser's https scheme.
 app.UseAuthentication();
 app.UseAuthorization();
+#if (EmailLogin)
+app.UseRateLimiter();
+#endif
 #endif
 
 // Configure the HTTP request pipeline.

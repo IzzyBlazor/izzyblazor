@@ -211,6 +211,40 @@ public sealed class AuthTests : IDisposable
         Assert.Contains("Nothing to change", Izzy(null, "email", "add", "smtp").Out);
     }
 
+    [Fact]
+    public void Accounts_with_no_passwords_log_in_by_email_once_the_app_sends_it()
+    {
+        Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", ".", "-n", "Shop", "--no-restore").Exit);
+        var accounts = Izzy(null, "auth", "add", "individual", "--passwords", "false");
+        Assert.True(accounts.Exit == 0, accounts.Error);
+        // The email's link and code in place of passwords: no password or two-factor pages, and the links' table.
+        Assert.Contains("Email me a sign-in link", Read("Components/Account/Pages/Login.razor"));
+        Assert.True(File.Exists(Path.Combine(_work, "Components", "Account", "Pages", "LoginLink.razor")));
+        Assert.False(File.Exists(Path.Combine(_work, "Components", "Account", "Pages", "Register.razor")));
+        Assert.False(File.Exists(Path.Combine(_work, "Components", "Account", "Pages", "Manage", "ChangePassword.razor")));
+        Assert.True(File.Exists(Path.Combine(_work, "Data", "Migrations", "00000000000001_AddSignInLinks.cs")));
+        var program = Read("Program.cs");
+        Assert.Contains("builder.Services.AddScoped<SignInLinks>();", program);
+        Assert.Contains("app.UseRateLimiter();", program);
+        Assert.DoesNotContain("options.Password.RequiredLength", program);
+
+        // Until it sends email, izzy auth says nobody can log in outside Development.
+        var described = JsonNode.Parse(Izzy(null, "auth", "--json").Out)!;
+        Assert.False((bool)described["individual"]!["passwords"]!);
+        Assert.True((bool)described["individual"]!["registration"]!);
+        Assert.Contains(described["warnings"]!.AsArray(), w => ((string)w!).Contains("no email sender", StringComparison.Ordinal));
+        var mail = Izzy(null, "email", "add", "smtp");
+        Assert.True(mail.Exit == 0, mail.Error);
+        Assert.Contains(", ISignInEmailSender", Read("Components/Account/IdentityEmailSender.cs"));
+        Assert.Contains("EmailSender is IdentityEmailSender { ShowsLinks: true }", Read("Components/Account/Pages/Login.razor"));
+        Assert.Empty(JsonNode.Parse(Izzy(null, "auth", "--json").Out)!["warnings"]!.AsArray());
+
+        // Chosen when the accounts are added.
+        var passwords = Izzy(null, "auth", "add", "individual", "--passwords", "true");
+        Assert.Equal(1, passwords.Exit);
+        Assert.Contains("log in by email", passwords.Error);
+    }
+
     public void Dispose()
     {
         foreach (var folder in new[] { _work, _secrets })

@@ -14,7 +14,8 @@
   "parameters": {
     "type": "object",
     "properties": {
-      "Identity": { "type": "boolean", "default": false, "description": "Whether the app has Individual accounts, whose emails IdentityEmailSender writes." }
+      "Identity": { "type": "boolean", "default": false, "description": "Whether the app has Individual accounts, whose emails IdentityEmailSender writes." },
+      "SignInLinks": { "type": "boolean", "default": false, "description": "Whether the accounts log in by email with no passwords (--passwords false), so IdentityEmailSender writes the sign-in email too." }
     }
   },
   "exclude": [

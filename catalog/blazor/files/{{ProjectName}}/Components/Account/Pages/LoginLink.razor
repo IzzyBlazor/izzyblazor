@@ -1,0 +1,65 @@
+@page "/Account/LoginLink"
+@attribute [EnableRateLimiting(SignInLinks.RateLimit)]
+
+@using Microsoft.AspNetCore.RateLimiting
+@using {{RootNamespace}}.Data
+
+@inject SignInLinks Links
+@inject IdentityRedirectManager RedirectManager
+
+<AppTitle>Log in</AppTitle>
+
+@* Where the emailed link lands. Opening it logs nobody in: the button does, so a mail scanner that opens
+   the link first doesn't use it up. *@
+@if (link is not null)
+{
+    <AccountPanel Title="Log in" Description="@($"You're logging in as {link.Email}.")">
+        <form method="post" @formname="login-link" @onsubmit="LogIn">
+            <AntiforgeryToken />
+            <Button Submit FullWidth>Log in</Button>
+        </form>
+    </AccountPanel>
+}
+
+@code {
+    private SignInLink? link;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? Token { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        // The token is in this page's address: it must not travel on to another site.
+        HttpContext.Response.Headers["Referrer-Policy"] = "no-referrer";
+        link = await Links.FindAsync(Token);
+        if (link is null)
+        {
+            RedirectManager.RedirectToWithStatus("Account/Login", "Error: That link has expired or was used already. Each link works once, for 15 minutes: have a new one emailed to you.", HttpContext);
+        }
+    }
+
+    private async Task LogIn()
+    {
+        if (link is null || !await Links.UseAsync(link))
+        {
+            RedirectManager.RedirectToWithStatus("Account/Login", "Error: That link has expired or was used already. Each link works once, for 15 minutes: have a new one emailed to you.", HttpContext);
+            return;
+        }
+        var result = await Links.SignInAsync(link);
+        if (result.Succeeded)
+        {
+            RedirectManager.RedirectTo(link.ReturnUrl);
+        }
+        else if (result.IsLockedOut)
+        {
+            RedirectManager.RedirectTo("Account/Lockout");
+        }
+        else
+        {
+            RedirectManager.RedirectToWithStatus("Account/Login", "Error: This account can't log in.", HttpContext);
+        }
+    }
+}

@@ -303,7 +303,7 @@ sealed partial class Cli
                 ["providers"] = new JsonArray([.. state.Active.Select(a => (JsonNode)Provider(a))]),
                 ["individual"] = !state.Individual ? null : new JsonObject
                 {
-                    ["registration"] = state.Registration, ["confirmEmail"] = state.ConfirmEmail, ["twoFactor"] = state.TwoFactor, ["passkeys"] = state.Passkeys,
+                    ["registration"] = state.Registration, ["passwords"] = !state.EmailLogin, ["confirmEmail"] = state.ConfirmEmail, ["twoFactor"] = state.TwoFactor, ["passkeys"] = state.Passkeys,
                 },
                 ["devUrl"] = state.DevUrl,
                 ["forwardedHeaders"] = state.ForwardedHeaders,
@@ -330,7 +330,12 @@ sealed partial class Cli
         string Row(string title, string value) => $"  {title,-12}{value}";
         output.WriteLine(Row("Sign-in", state.Active.Count == 0 ? "(none)" : string.Join(", ", state.Active.Select(a => Auth.Find(a).Title))));
         if (state.Individual)
-            output.WriteLine(Row("Accounts", string.Join(", ", new[]
+            output.WriteLine(Row("Accounts", string.Join(", ", state.EmailLogin ? new[]
+            {
+                "no passwords: a link or code by email",
+                state.Registration ? "the first sign-in makes the account" : "accounts made for people",
+                state.Passkeys ? "passkeys" : "no passkeys",
+            } : new[]
             {
                 state.Registration ? "people register" : "no Register page",
                 state.ConfirmEmail is false ? "no email confirmation" : "email confirmed before sign-in",

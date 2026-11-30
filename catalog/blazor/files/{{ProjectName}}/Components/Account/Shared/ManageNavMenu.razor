@@ -42,9 +42,11 @@
         [
             new("Profile", "Account/Manage", ""),
             new("Email", "Account/Manage/Email", "Email"),
+@*#if (Passwords) *@
             new("Password", "Account/Manage/ChangePassword", "ChangePassword", "SetPassword"),
+@*#endif *@
             .. hasExternalLogins ? [new Section("External logins", "Account/Manage/ExternalLogins", "ExternalLogins")] : Array.Empty<Section>(),
-@*#if (TwoFactor) *@
+@*#if (LinkedTwoFactor) *@
             new("Two-factor authentication", "Account/Manage/TwoFactorAuthentication",
                 "TwoFactorAuthentication", "EnableAuthenticator", "ResetAuthenticator", "Disable2fa", "GenerateRecoveryCodes"),
 @*#endif *@

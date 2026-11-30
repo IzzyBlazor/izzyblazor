@@ -31,7 +31,7 @@
 
         <Heading Level="2">Individual accounts</Heading>
         <TextBlock>
-            Passkeys are always on. Three options decide the rest, each <Code>true</Code> unless you say otherwise:
+            Passkeys are always on. Four options decide the rest, each <Code>true</Code> unless you say otherwise:
         </TextBlock>
         <Table Items="Switches" Caption="Options of Individual accounts" Size="ControlSize.Sm" Class="site-params" Bordered="false">
             <Columns>
@@ -47,6 +47,24 @@
         </TextBlock>
         <TextBlock>
             Run it again with <Code>--confirm-email</Code> or <Code>--two-factor</Code> to change those later.
+        </TextBlock>
+
+        <Heading Level="2">Accounts with no passwords</Heading>
+        <TextBlock>
+            With <Code>--passwords false</Code>, the Log in page asks for an email address and sends a link and a
+            six-digit code. The link opens a page whose Log in button signs in, so a mail scanner that opens it first
+            doesn't use it up. The code signs in the browser that asked, for mail read on a phone. Both work once, for
+            15 minutes, and every address gets the same reply. Passkeys and Google, Microsoft or GitHub logins work
+            as they do with passwords.
+        </TextBlock>
+        <TextBlock>
+            When people can register, an address's first sign-in makes its account; with <Code>--registration false</Code>,
+            an address with no account is sent nothing. The choice is made when the accounts are added, and
+            <Code>--confirm-email</Code> and <Code>--two-factor</Code> don't apply: the email confirms the address.
+        </TextBlock>
+        <TextBlock>
+            The app needs an email sender (<Code>izzy email add smtp</Code>) to work outside Development. Until it has
+            one, the Log in page shows the link and code in Development, and <Code>izzy auth</Code> warns.
         </TextBlock>
 
         <Heading Level="2">Google, Microsoft and GitHub logins</Heading>
@@ -144,6 +162,7 @@
 
     private static readonly OptionRow[] Switches =
     [
+        new("--passwords true|false", "Lets people log in with a password. false logs them in with a link or code emailed to them, with no password pages; the first sign-in makes the account."),
         new("--registration true|false", "Lets people make their own accounts. false leaves out Register, for an app whose accounts you make, such as by invite."),
         new("--confirm-email true|false", "Makes people confirm their email address before they can log in."),
         new("--two-factor true|false", "Links the pages where people turn on an authenticator app and get recovery codes."),

@@ -44,6 +44,7 @@ static partial class Auth
     public static readonly Field[] Fields =
     [
         new("individual", "Registration", "registration", "Let people register", "Whether people can make their own accounts (Register). Off for an app whose accounts are made for people, such as by invite. Chosen when the accounts are added.", null, Type: "boolean", Default: "true"),
+        new("individual", "Passwords", "passwords", "Passwords", "People log in with a password. Off: no passwords; they log in with a link or code emailed to them, a passkey, or a login such as Google, and the first sign-in makes the account when people can register. Chosen when the accounts are added.", null, Type: "boolean", Default: "true"),
         new("individual", "ConfirmEmail", "confirm-email", "Confirm email before sign-in", "People confirm their email address before they can log in (RequireConfirmedAccount in Program.cs).", null, Type: "boolean", Default: "true"),
         new("individual", "TwoFactor", "two-factor", "Two-factor authentication", "Links the pages where people turn on an authenticator app and recovery codes.", null, Type: "boolean", Default: "true"),
         new("individual", "Passkeys", "passkeys", "Passkeys", "People log in with a passkey (Identity schema version 3, as .NET 10's template has it). Always on.", null, Type: "boolean", Default: "true", ReadOnly: true),
@@ -84,6 +85,8 @@ static partial class Auth
         public bool Registration { get; init; }
         public bool TwoFactor { get; init; }
         public bool Passkeys { get; init; }
+        /// <summary>Whether the accounts log in by email with no passwords (Components/Account/SignInLinks.cs).</summary>
+        public bool EmailLogin { get; init; }
         public bool ForwardedHeaders { get; init; }
         public bool UsesServer { get; init; }
         public bool UsesWebAssembly { get; init; }
@@ -150,9 +153,12 @@ static partial class Auth
         {
             Project = project, ProgramCs = programCs, Program = program, Csproj = csproj,
             Individual = individual, Entra = entra, Oidc = oidc, External = external, ConfirmEmail = confirm,
-            Registration = project.ReadFile(host + "Components/Account/Pages/Register.razor") is not null,
+            // People make their own accounts: Register, or with no passwords, the first sign-in by email.
+            Registration = project.ReadFile(host + "Components/Account/Pages/Register.razor") is not null
+                || (project.ReadFile(host + "Components/Account/SignInLinks.cs")?.Contains("userManager.CreateAsync(", StringComparison.Ordinal) ?? false),
             TwoFactor = nav?.Contains("Account/Manage/TwoFactorAuthentication", StringComparison.Ordinal) ?? individual,
             Passkeys = program.Contains("IdentitySchemaVersions.Version3", StringComparison.Ordinal),
+            EmailLogin = individual && Regex.IsMatch(program, @"\bAdd\w+<\s*([\w.]+\.)?SignInLinks\s*>"),
             ForwardedHeaders = program.Contains("UseForwardedHeaders(", StringComparison.Ordinal),
             UsesServer = program.Contains("AddInteractiveServerComponents(", StringComparison.Ordinal),
             UsesWebAssembly = program.Contains("AddInteractiveWebAssemblyComponents(", StringComparison.Ordinal),
@@ -177,6 +183,8 @@ static partial class Auth
             warnings.Add($"{programCs} has no UseForwardedHeaders: behind a proxy (Fly, Cloudflare, a load balancer) the redirect URI is http and sign-in fails. izzy auth add {state.Active[0]} adds it.");
         else if (state.Active.Count > 0 && !program.Contains("UseAuthentication(", StringComparison.Ordinal))
             warnings.Add($"{programCs} has no app.UseAuthentication() after UseForwardedHeaders, so ASP.NET Core runs authentication first and, behind a proxy, sign-in sees http: the redirect URI doesn't match. izzy auth add {state.Active[0]} adds it.");
+        if (state.EmailLogin && Regex.IsMatch(program, @"\bAdd\w+<\s*IEmailSender<[^>]+>\s*,\s*([\w.]+\.)?IdentityNoOpEmailSender\s*>"))
+            warnings.Add("The accounts log in by email, and the app has no email sender: in Development the Login page shows the link and code, but anywhere else nobody can log in. izzy email add smtp adds one.");
         if (state.Active.Count > 0 && state.UsesWebAssembly && !state.Serialization)
             warnings.Add($"{programCs} has no AddAuthenticationStateSerialization, so components running in the browser don't know who signed in.");
         return state;
@@ -228,12 +236,13 @@ static partial class Auth
             var value = f.Provider == "individual" ? f.Name switch
             {
                 "Registration" => state.Individual ? (state.Registration ? "true" : "false") : f.Default,
+                "Passwords" => state.Individual ? (state.EmailLogin ? "false" : "true") : f.Default,
                 "ConfirmEmail" => state.ConfirmEmail is { } ce ? (ce ? "true" : "false") : f.Default,
                 "TwoFactor" => state.Individual ? (state.TwoFactor ? "true" : "false") : f.Default,
                 _ => f.Default,
             } : state.Values.GetValueOrDefault(f.Key!) is { Length: > 0 } v && f.IsSet(v) ? v : f.Default;
             if (value is not null) o["default"] = f.Type == "boolean" ? JsonValue.Create(value == "true") : JsonValue.Create(value);
-            if (f.Provider == "individual" && f.Name == "Registration" && state.Individual) o["x-fixed"] = true;
+            if (f.Provider == "individual" && f.Name is "Registration" or "Passwords" && state.Individual) o["x-fixed"] = true;
             return o;
         }
         var properties = new JsonObject

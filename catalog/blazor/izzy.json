@@ -38,6 +38,10 @@
         "title": "Let people register", "type": "boolean", "default": true,
         "description": "With Individual sign-in, lets people create their own accounts. Off for an app whose accounts are made for people, such as by invite."
       },
+      "Passwords": {
+        "title": "Passwords", "type": "boolean", "default": true,
+        "description": "With Individual sign-in, people log in with a password. Off: no passwords; people log in with a link or code sent to their email, a passkey or a login such as Google, and the first sign-in makes the account when people can register. Needs an email sender (izzy email add smtp) outside Development."
+      },
       "ConfirmEmail": {
         "title": "Confirm email before sign-in", "type": "boolean", "default": true,
         "description": "With Individual sign-in, people confirm their email address before they can log in (RequireConfirmedAccount)."
@@ -126,7 +130,7 @@
     "InteractiveAtRoot": "AllInteractive && Interactivity != \"None\"",
     "SampleContent": "!Empty",
     "ShellStarter": "Starter != \"\"",
-    "HeaderRegister": "Registration",
+    "HeaderRegister": "Registration && Passwords",
     "HeaderTitle": "false",
     "IndividualLocalAuth": "Auth == \"Individual\"",
     "EntraAuth": "Auth == \"Entra\"",
@@ -134,6 +138,11 @@
     "ExternalAuth": "EntraAuth || OidcAuth",
     "HasSignIn": "IndividualLocalAuth || ExternalAuth",
     "IndividualRegistration": "IndividualLocalAuth && Registration",
+    "PasswordLogin": "IndividualLocalAuth && Passwords",
+    "EmailLogin": "IndividualLocalAuth && !Passwords",
+    "RegisterPage": "IndividualRegistration && Passwords",
+    "LinkedTwoFactor": "TwoFactor && Passwords",
+    "ConfirmBeforeSignIn": "ConfirmEmail || !Passwords",
     "HasDatabase": "IndividualLocalAuth || Database != \"None\"",
     "DbSqlServer": "HasDatabase && (UseLocalDB || Database == \"SqlServer\")",
     "DbPostgres": "HasDatabase && !DbSqlServer && Database == \"Postgres\"",
@@ -177,6 +186,44 @@
       ]
     },
     { "if": "!Registration", "paths": ["{{ProjectName}}/Components/Account/Pages/Register.razor", "{{ProjectName}}/Components/Account/Pages/RegisterConfirmation.razor"] },
+    {
+      "if": "!Passwords",
+      "paths": [
+        "{{ProjectName}}/Components/Account/Pages/Login.razor",
+        "{{ProjectName}}/Components/Account/Pages/Register.razor",
+        "{{ProjectName}}/Components/Account/Pages/ForgotPassword.razor",
+        "{{ProjectName}}/Components/Account/Pages/ForgotPasswordConfirmation.razor",
+        "{{ProjectName}}/Components/Account/Pages/ResetPassword.razor",
+        "{{ProjectName}}/Components/Account/Pages/ResetPasswordConfirmation.razor",
+        "{{ProjectName}}/Components/Account/Pages/InvalidPasswordReset.razor",
+        "{{ProjectName}}/Components/Account/Pages/ResendEmailConfirmation.razor",
+        "{{ProjectName}}/Components/Account/Pages/LoginWith2fa.razor",
+        "{{ProjectName}}/Components/Account/Pages/LoginWithRecoveryCode.razor",
+        "{{ProjectName}}/Components/Account/Pages/Manage/ChangePassword.razor",
+        "{{ProjectName}}/Components/Account/Pages/Manage/SetPassword.razor",
+        "{{ProjectName}}/Components/Account/Pages/Manage/TwoFactorAuthentication.razor",
+        "{{ProjectName}}/Components/Account/Pages/Manage/EnableAuthenticator.razor",
+        "{{ProjectName}}/Components/Account/Pages/Manage/ResetAuthenticator.razor",
+        "{{ProjectName}}/Components/Account/Pages/Manage/Disable2fa.razor",
+        "{{ProjectName}}/Components/Account/Pages/Manage/GenerateRecoveryCodes.razor",
+        "{{ProjectName}}/Components/Account/Shared/ShowRecoveryCodes.razor",
+        "{{ProjectName}}/Components/Account/IdentityPasswordAttribute.cs",
+        "{{ProjectName}}/Data/app.db"
+      ]
+    },
+    {
+      "if": "Passwords",
+      "paths": [
+        "{{ProjectName}}/Components/Account/Pages/Login.EmailLink.razor",
+        "{{ProjectName}}/Components/Account/Pages/LoginLink.razor",
+        "{{ProjectName}}/Components/Account/SignInLinks.cs",
+        "{{ProjectName}}/Components/Account/ISignInEmailSender.cs",
+        "{{ProjectName}}/Data/SignInLink.cs",
+        "{{ProjectName}}/Data/*/00000000000001_AddSignInLinks*",
+        "{{ProjectName}}/Data/app.email-login.db"
+      ]
+    },
+    { "if": "!(EmailLogin && DbSqlite)", "paths": ["{{ProjectName}}/Data/app.email-login.db"] },
     { "if": "!AppDb", "paths": ["{{ProjectName}}/Data/AppDbContext.cs"] },
     { "if": "!(IndividualLocalAuth && DbSqlite)", "paths": ["{{ProjectName}}/Data/app.db"] },
     { "if": "UseWebAssembly", "paths": ["{{ProjectName}}/Components/Pages/Auth.razor"] },
@@ -199,6 +246,8 @@
     }
   ],
   "rename": [
+    { "if": "UseWebAssembly", "paths": { "{{ProjectName}}/Components/Account/Pages/Login.EmailLink.razor": "./{{ProjectName}}/Components/Account/Pages/Login.razor", "{{ProjectName}}/Data/app.email-login.db": "./{{ProjectName}}/Data/app.db" } },
+    { "if": "!UseWebAssembly", "paths": { "{{ProjectName}}/Components/Account/Pages/Login.EmailLink.razor": "./Components/Account/Pages/Login.razor", "{{ProjectName}}/Data/app.email-login.db": "./Data/app.db" } },
     { "if": "UseWebAssembly", "paths": { "{{ProjectName}}/Data/SqlServer/": "{{ProjectName}}/Data/Migrations/", "{{ProjectName}}/Data/SqlLite/": "{{ProjectName}}/Data/Migrations/", "{{ProjectName}}/Data/Postgres/": "{{ProjectName}}/Data/Migrations/", "{{ProjectName}}/Components/Account/Shared/RedirectToLogin.razor": "./{{ProjectName}}.Client/RedirectToLogin.razor", "{{ProjectName}}/Components/RedirectToLogin.razor": "./{{ProjectName}}.Client/RedirectToLogin.razor" } },
     { "if": "!UseWebAssembly", "paths": { "{{ProjectName}}/Data/SqlServer/": "Data/Migrations/", "{{ProjectName}}/Data/SqlLite/": "Data/Migrations/", "{{ProjectName}}/Data/Postgres/": "Data/Migrations/" } },
     { "if": "!UseWebAssembly", "paths": { "{{ProjectName}}/": "./" } },

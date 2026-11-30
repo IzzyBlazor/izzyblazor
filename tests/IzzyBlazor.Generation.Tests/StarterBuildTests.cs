@@ -21,6 +21,7 @@ public sealed class StarterBuildTests : IDisposable
         { "MyApp", "Auth=Individual" },
         { "MyApp", "Interactivity=None;UseProgramMain=true;Auth=Individual" },
         { "My-App.2", "Interactivity=Auto;AllInteractive=true;Auth=Individual;UseLocalDB=true" },
+        { "MyApp", "Interactivity=Auto;Auth=Individual;Passwords=false;Registration=false" },
         { "MyApp", "Nav=Top;Preset=Compact;Brand=#0a7d5a;Shell=Inset;ContentWidth=64;Empty=true" },
     };
 

@@ -43,7 +43,7 @@
                     <NotAuthorized>
                         <Row Gap="2" Grow>
                             <Button Href="Account/Login" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Lg" Grow>Log in</Button>
-                            @*#if (Registration) *@
+                            @*#if (RegisterPage) *@
                             <Button Href="Account/Register" Size="ControlSize.Lg" Grow>Register</Button>
                             @*#endif *@
                         </Row>
@@ -61,7 +61,7 @@
                     </NotAuthorized>
                 </AuthorizeView>
             </SiteNavFooter>
-            @*#elif (IndividualLocalAuth && Registration) *@
+            @*#elif (RegisterPage) *@
             @* On phones the header keeps Log in; Register is at the foot of the menu. *@
             <SiteNavFooter>
                 <AuthorizeView>
@@ -96,7 +96,7 @@
             <NavItem Href="auth" Icon="Lucide.Lock">Auth required</NavItem>
             @*#endif *@
         </NavMenu>
-        @*#if (IndividualLocalAuth && ShellStarter && Registration) *@
+        @*#if (ShellStarter && RegisterPage) *@
         @* On phones the header keeps Log in; Register is at the foot of the drawer. *@
         <SidebarFooter>
             <AuthorizeView>
@@ -114,7 +114,7 @@
                 <NotAuthorized>
                     <Row Gap="2" HiddenFrom="Breakpoint.Md">
                         <Button Href="Account/Login" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Lg" Grow>Log in</Button>
-                        @*#if (Registration) *@
+                        @*#if (RegisterPage) *@
                         <Button Href="Account/Register" Size="ControlSize.Lg" Grow>Register</Button>
                         @*#endif *@
                     </Row>

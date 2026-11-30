@@ -134,15 +134,30 @@ static partial class Auth
         }
         var auth = p.Kind switch { "individual" or "external" => "Individual", "entra" => "Entra", _ => "Oidc" };
         recorded["Auth"] = auth;
+        // With no passwords, people log in by email: there's no email to confirm first and no two-factor.
+        var emailLogin = p.Kind == "individual" && (adding ? Switch("Passwords") is false : state.EmailLogin);
+        if (emailLogin)
+            foreach (var name in new[] { "ConfirmEmail", "TwoFactor" })
+                if (Given(name) is not null)
+                    throw new UsageException($"--{Fields.First(f => f.Name == name).Option} is for accounts with passwords. With --passwords false, logging in by email confirms the address, and the email is the second step.");
         if (p.Kind == "individual")
         {
             if (adding)
-                foreach (var name in new[] { "Registration", "ConfirmEmail", "TwoFactor" })
+            {
+                foreach (var name in new[] { "Registration", "ConfirmEmail", "TwoFactor", "Passwords" })
                     recorded[name] = Switch(name) is false ? "false" : "true";
+                if (emailLogin) recorded["TwoFactor"] = "false";
+            }
             else
             {
+                if (Switch("Passwords") is { } passwords && passwords == state.EmailLogin)
+                    throw new UsageException(passwords
+                        ? $"{project.Name}'s accounts log in by email, with no passwords: izzy chooses that when it adds the accounts, and doesn't add the password pages after."
+                        : $"{project.Name}'s accounts have passwords: izzy chooses that when it adds the accounts, and doesn't take the password pages out. A new app made with --auth individual --passwords false logs in by email.");
                 if (Switch("Registration") is { } open && open != state.Registration)
-                    throw new UsageException(open
+                    throw new UsageException(state.EmailLogin
+                        ? $"{project.Name}'s accounts were made {(open ? "for people, with no sign-up" : "on their first sign-in")}: change that in Components/Account/SignInLinks.cs and its Login page. izzy chooses it when it adds the accounts."
+                        : open
                         ? $"{project.Name}'s accounts were made without Register, so izzy can't add its pages to them. Add Components/Account/Pages/Register.razor from a new app made with --auth individual."
                         : $"{project.Name}'s accounts have Register: delete Components/Account/Pages/Register.razor and RegisterConfirmation.razor and the links to them to close it. izzy doesn't take pages out.");
             }
@@ -245,12 +260,15 @@ static partial class Auth
                 "",
                 "builder.Services.AddIdentityCore<ApplicationUser>(options =>",
                 "    {",
-                $"        options.SignIn.RequireConfirmedAccount = {(Switch("ConfirmEmail") is false ? "false" : "true")};",
-                "        // A long password and no rules about what's in it (NIST SP 800-63B). The password fields' hint and",
-                "        // their checks follow these (Components/Account/IdentityPasswordAttribute.cs).",
-                "        options.Password.RequiredLength = 12;",
-                "        options.Password.RequireDigit = options.Password.RequireLowercase = false;",
-                "        options.Password.RequireUppercase = options.Password.RequireNonAlphanumeric = false;",
+                $"        options.SignIn.RequireConfirmedAccount = {(Switch("ConfirmEmail") is false && !emailLogin ? "false" : "true")};",
+                .. emailLogin ? Array.Empty<string>() :
+                [
+                    "        // A long password and no rules about what's in it (NIST SP 800-63B). The password fields' hint and",
+                    "        // their checks follow these (Components/Account/IdentityPasswordAttribute.cs).",
+                    "        options.Password.RequiredLength = 12;",
+                    "        options.Password.RequireDigit = options.Password.RequireLowercase = false;",
+                    "        options.Password.RequireUppercase = options.Password.RequireNonAlphanumeric = false;",
+                ],
                 "        options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;",
                 "    })",
                 $"    .AddEntityFrameworkStores<{context}>()",
@@ -259,10 +277,26 @@ static partial class Auth
                 "",
                 "builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();",
             ]);
+            if (emailLogin)
+                lines.AddRange([
+                    "",
+                    "// Log in with a link or code sent to the address, with no passwords (Components/Account/SignInLinks.cs).",
+                    "// The emails go through the sender above. The log-in pages take 30 requests a minute from an IP address.",
+                    "builder.Services.AddSingleton<ISignInEmailSender>(services => (ISignInEmailSender)services.GetRequiredService<IEmailSender<ApplicationUser>>());",
+                    "builder.Services.AddScoped<SignInLinks>();",
+                    "builder.Services.AddSingleton<SignInGuard>();",
+                    "builder.Services.AddRateLimiter(options =>",
+                    "{",
+                    "    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;",
+                    "    options.AddPolicy(SignInLinks.RateLimit, http => RateLimitPartition.GetFixedWindowLimiter(",
+                    "        http.Connection.RemoteIpAddress?.ToString() ?? \"\",",
+                    "        _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));",
+                    "});",
+                ]);
             program = Code.BeforeBuild(program, lines, state.ProgramCs);
             program = Code.DevOnly(program, "app.UseMigrationsEndPoint();");
             program = Code.BeforeRun(program, ["// Add additional endpoints required by the Identity /Account Razor components.", "app.MapAdditionalIdentityEndpoints();"], state.ProgramCs);
-            program = Code.Usings(program, [.. server ? ["Microsoft.AspNetCore.Components.Authorization"] : Array.Empty<string>(), "Microsoft.AspNetCore.Identity", "Microsoft.EntityFrameworkCore"]);
+            program = Code.Usings(program, [.. server ? ["Microsoft.AspNetCore.Components.Authorization"] : Array.Empty<string>(), "Microsoft.AspNetCore.Identity", "Microsoft.EntityFrameworkCore", .. emailLogin ? ["System.Threading.RateLimiting"] : Array.Empty<string>()]);
             program = Code.Usings(program, [ns + ".Components.Account", ns + ".Data"]);
         }
         else if (p.Kind == "individual")
@@ -389,6 +423,12 @@ static partial class Auth
                 "app.UseAuthentication();",
                 .. program.Contains("UseAuthorization(", StringComparison.Ordinal) ? Array.Empty<string>() : ["app.UseAuthorization();"],
             ]) ?? program;
+        if (emailLogin && adding)
+            notes.Add("People log in by email, with no passwords. In Development the Login page shows the link and code; izzy email add smtp sends them, which the app needs anywhere else.");
+        // The log-in pages' rate limit, after authentication.
+        if (emailLogin && adding && !program.Contains("UseRateLimiter(", StringComparison.Ordinal))
+            program = Code.AfterStatement(program, "UseAuthorization", ["app.UseRateLimiter();"])
+                ?? throw new UsageException($"{state.ProgramCs} has no app.UseAuthorization(); for izzy to add app.UseRateLimiter() after: add it there.");
         if (program != before0) Write(state.ProgramCs, program);
 
         // The project files: the provider's package at the app's ASP.NET Core version.

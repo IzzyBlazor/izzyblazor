@@ -19,9 +19,16 @@
 }
 else
 {
+@*#if (Passwords) *@
     <AccountPanel Title="This link didn't work" Description="It's invalid or has expired. Send yourself a new one.">
         <Button Href="Account/ResendEmailConfirmation" FullWidth>Send a new confirmation link</Button>
     </AccountPanel>
+@*#else *@
+    @* Logging in by email confirms the address too. *@
+    <AccountPanel Title="This link didn't work" Description="It's invalid or has expired. Log in by email: that confirms your address too.">
+        <Button Href="Account/Login" FullWidth>Log in</Button>
+    </AccountPanel>
+@*#endif *@
 }
 
 @code {
