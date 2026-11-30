@@ -10,7 +10,7 @@ sealed partial class Cli
     int AddUsers(Args args)
     {
         const string usage = "izzy add users [--admin <email> ...] [--project <path>] [--dry-run] [--diff] [--json]";
-        Words(args, 2, $"Usage: {usage}");
+        Words(args, 2, usage);
         _projectFolder = args.Take("project");
         var admins = Admins(args);
         var flags = Flags(args);

@@ -10,7 +10,7 @@ sealed partial class Cli
     int AddPolicy(Args args)
     {
         const string usage = "izzy add policy <Name> [--role <Role> ...] [--authenticated] [--claim <type>[=<value>] ...] [--description <text>] [--project <path>] [--dry-run] [--diff] [--json]";
-        Words(args, 3, $"Usage: {usage}");
+        Words(args, 3, usage);
         _projectFolder = args.Take("project");
         var roles = new List<string>();
         while (args.Take("role") is { } role) roles.AddRange(role.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
@@ -54,7 +54,7 @@ sealed partial class Cli
     int SetPage(Args args)
     {
         const string usage = "izzy set page <file> --access Everyone|Authenticated|<Policy> [--project <path>] [--dry-run] [--diff] [--json]";
-        Words(args, 3, $"Usage: {usage}");
+        Words(args, 3, usage);
         _projectFolder = args.Take("project");
         var given = args.Take("access") ?? throw new UsageException($"Say who may open the page. Usage: {usage}");
         var flags = Flags(args);

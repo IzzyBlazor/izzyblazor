@@ -29,7 +29,7 @@ sealed partial class Cli
         var usage = add
             ? "izzy add database [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string \"<string>\"] (izzy describe database lists the settings)"
             : "izzy set database [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string \"<string>\"] (izzy describe database lists the settings)";
-        Words(args, 2, $"Usage: {usage}");
+        Words(args, 2, usage);
         _projectFolder = args.Take("project");
         var flags = Flags(args);
         var provider = args.Take("provider");

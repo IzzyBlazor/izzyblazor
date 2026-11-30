@@ -14,7 +14,7 @@ sealed partial class Cli
     int AddAuth(Args args)
     {
         const string usage = "izzy add auth individual|google|microsoft|github|entra|oidc [--<setting> <value> ...] [--client-secret-stdin] [--project <path>] [--dry-run] [--diff] [--json] (izzy describe auth lists the settings)";
-        Words(args, 3, $"Usage: {usage}");
+        Words(args, 3, usage);
         var provider = Auth.Find(args.Words[2]);
         _projectFolder = args.Take("project");
         var flags = Flags(args);
