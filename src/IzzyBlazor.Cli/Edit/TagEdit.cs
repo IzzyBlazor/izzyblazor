@@ -152,7 +152,7 @@ static partial class TagEdit
         foreach (var (option, value) in changes)
         {
             var parameter = parameters.FirstOrDefault(p => Same((string)p["name"]!, option))
-                ?? throw new UsageException($"{tag.Name} has no option named \"{option}\". izzy describe component {tag.Name} lists them.");
+                ?? throw new UsageException($"{tag.Name} has no option named \"{option}\". izzy show component {tag.Name} lists them.");
             var name = (string)parameter["name"]!;
             if (tag.Attributes.Any(a => a.Name == $"@bind-{name}" || a.Name.StartsWith($"@bind-{name}:", StringComparison.Ordinal)))
                 throw new UsageException($"{name} is bound with @bind-{name}: change what it's bound to on the page.");

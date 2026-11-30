@@ -72,16 +72,16 @@ The app has its own accounts, kept by ASP.NET Core Identity.
 
 <!--#if (Registration) -->
 - **Make an account:** run the app and choose Register. Nobody has an account until someone registers.
-- **Confirming an email address:** the app can't send email yet, so the page after Register shows the confirmation link itself. To send real email, replace `IdentityNoOpEmailSender` in `Program.cs` with a sender of your own.
+- **Confirming an email address:** the app can't send email yet, so the page after Register shows the confirmation link itself. `izzy email add smtp` sends real email through your provider's SMTP server (`izzy email set --host … --password-stdin`).
 <!--#else -->
 - **Accounts:** there is no Register page, so people can't make their own. Create accounts in your own code with `UserManager<ApplicationUser>`.
 <!--#endif -->
 <!--#if (UseLocalDB) -->
 - **The database:** SQL Server LocalDB, named in `appsettings.json`. Create it with `dotnet ef database update` before the first sign-in.
 <!--#elif (DbSqlServer) -->
-- **The database:** SQL Server, on this machine to start with (`appsettings.json`), signed in as your Windows account. Point it at your server with `dotnet izzy set database`, then create the tables with `dotnet ef database update` before the first sign-in. For SQL Server in a container (on a Mac, on Linux): `dotnet izzy set database --auth sql --user sa --password-stdin --trust-server-certificate`.
+- **The database:** SQL Server, on this machine to start with (`appsettings.json`), signed in as your Windows account. Point it at your server with `dotnet izzy database set`, then create the tables with `dotnet ef database update` before the first sign-in. For SQL Server in a container (on a Mac, on Linux): `dotnet izzy database set --auth sql --user sa --password-stdin --trust-server-certificate`.
 <!--#elif (DbPostgres) -->
-- **The database:** PostgreSQL, on this machine to start with (`appsettings.json`). Point it at your server with `dotnet izzy set database`, then create the tables with `dotnet ef database update` before the first sign-in.
+- **The database:** PostgreSQL, on this machine to start with (`appsettings.json`). Point it at your server with `dotnet izzy database set`, then create the tables with `dotnet ef database update` before the first sign-in.
 <!--#else -->
 - **The database:** SQLite, in the file `Data/app.db`. It starts with no accounts.
 <!--#endif -->
@@ -94,12 +94,12 @@ The app has its own accounts, kept by ASP.NET Core Identity.
 <!--#if (EntraAuth) -->
 People sign in with their organization's Microsoft Entra ID account. The app keeps no passwords: it sends people to Microsoft, and keeps who they are in its own cookie.
 
-- **Register the app:** in the Microsoft Entra admin center, add an app registration (Web) with the redirect URI `dotnet izzy describe auth` prints, then give its IDs with `dotnet izzy add auth entra --tenant-id <id> --client-id <id> --client-secret-stdin`. The IDs go to `appsettings.json` (`AzureAd`), the client secret to the project's user secrets.
+- **Register the app:** in the Microsoft Entra admin center, add an app registration (Web) with the redirect URI `dotnet izzy auth` prints, then give its IDs with `dotnet izzy auth add entra --tenant-id <id> --client-id <id> --client-secret-stdin`. The IDs go to `appsettings.json` (`AzureAd`), the client secret to the project's user secrets.
 - **Roles:** app roles you define in the registration arrive in the `roles` claim, so `[Authorize(Roles = "Admin")]` works.
 <!--#else -->
 People sign in with an OpenID Connect provider, such as Auth0, Okta or Keycloak. The app keeps no passwords: it sends people to the provider, and keeps who they are in its own cookie.
 
-- **Register the app:** at your provider, add a web app (a confidential client using the authorization code flow) with the redirect URI `dotnet izzy describe auth` prints, then give its details with `dotnet izzy add auth oidc --authority <url> --client-id <id> --client-secret-stdin`. They go to `appsettings.json` (`Authentication:Oidc`), the client secret to the project's user secrets.
+- **Register the app:** at your provider, add a web app (a confidential client using the authorization code flow) with the redirect URI `dotnet izzy auth` prints, then give its details with `dotnet izzy auth add oidc --authority <url> --client-id <id> --client-secret-stdin`. They go to `appsettings.json` (`Authentication:Oidc`), the client secret to the project's user secrets.
 - **Roles:** the provider's `roles` claim, so `[Authorize(Roles = "Admin")]` works when it sends one.
 <!--#endif -->
 - **Pages only for signed-in people:** add `@attribute [Authorize]` to the page.
@@ -112,7 +112,7 @@ People sign in with an OpenID Connect provider, such as Auth0, Okta or Keycloak.
 <!--#if (DbSqlServer) -->
 The app keeps its data in SQL Server through Entity Framework Core: `AppDbContext` in `Data/`, registered in `Program.cs`.
 <!--#if (!UseLocalDB) -->
-The connection signs in as your Windows account; for SQL Server in a container (on a Mac, on Linux), run `dotnet izzy set database --auth sql --user sa --password-stdin --trust-server-certificate`.
+The connection signs in as your Windows account; for SQL Server in a container (on a Mac, on Linux), run `dotnet izzy database set --auth sql --user sa --password-stdin --trust-server-certificate`.
 <!--#endif -->
 <!--#elif (DbPostgres) -->
 The app keeps its data in PostgreSQL through Entity Framework Core: `AppDbContext` in `Data/`, registered in `Program.cs`.
@@ -121,7 +121,7 @@ The app keeps its data in SQLite through Entity Framework Core: `AppDbContext` i
 <!--#endif -->
 
 - **Your models:** give `AppDbContext` a `DbSet` for each, then make the tables with `dotnet ef migrations add <Name>` and `dotnet ef database update`.
-- **The connection:** `dotnet izzy describe database --check` tests it, and `dotnet izzy set database` changes it. A password goes to the project's user secrets, never into `appsettings.json`; in production, set the `ConnectionStrings__DefaultConnection` environment variable.
+- **The connection:** `dotnet izzy database check` tests it, and `dotnet izzy database set` changes it. A password goes to the project's user secrets, never into `appsettings.json`; in production, set the `ConnectionStrings__DefaultConnection` environment variable.
 
 <!--#endif -->
 ## Add to it

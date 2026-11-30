@@ -8,7 +8,7 @@
 // named Action clobbers form.action), and ConfirmEmailChange says when the user name didn't change.
 // --database adds what Microsoft's template doesn't: PostgreSQL beside SQLite and SQL Server (Data/Postgres, the
 // Identity migration made with dotnet ef against Npgsql 10.0.4, as Data/SqlLite and Data/SqlServer are Microsoft's),
-// and without accounts an empty AppDbContext. izzy set database swaps these migrations when the provider changes.
+// and without accounts an empty AppDbContext. izzy database set swaps these migrations when the provider changes.
 {
   "id": "blazor",
   "name": "IzzyBlazor App",
@@ -31,7 +31,7 @@
       },
       "Auth": {
         "title": "Sign-in", "type": "string", "enum": ["None", "Individual", "Entra", "Oidc"], "default": "None", "x-izzy-only": ["Entra", "Oidc"],
-        "description": "None; Individual: accounts kept in the app's database, with ASP.NET Core Identity's pages in IzzyBlazor's style and passkeys; Entra: your organization's Microsoft Entra ID accounts; Oidc: any OpenID Connect provider, such as Auth0, Okta or Keycloak. izzy add auth adds Google, Microsoft or GitHub logins to Individual, and Entra's or OIDC's IDs.",
+        "description": "None; Individual: accounts kept in the app's database, with ASP.NET Core Identity's pages in IzzyBlazor's style and passkeys; Entra: your organization's Microsoft Entra ID accounts; Oidc: any OpenID Connect provider, such as Auth0, Okta or Keycloak. izzy auth add adds Google, Microsoft or GitHub logins to Individual, and Entra's or OIDC's IDs.",
         "x-priority": "important"
       },
       "Registration": {
@@ -48,7 +48,7 @@
       },
       "Database": {
         "title": "Database", "type": "string", "enum": ["None", "Sqlite", "SqlServer", "Postgres"], "default": "None",
-        "description": "The app's database, through Entity Framework Core: SQLite (a file beside the app, no server), SQL Server or PostgreSQL. None leaves it out, except that Individual sign-in keeps its accounts in SQLite. izzy set database connects it to your server."
+        "description": "The app's database, through Entity Framework Core: SQLite (a file beside the app, no server), SQL Server or PostgreSQL. None leaves it out, except that Individual sign-in keeps its accounts in SQLite. izzy database set connects it to your server."
       },
       "UseLocalDB": {
         "title": "Use SQL Server LocalDB", "type": "boolean", "default": false,

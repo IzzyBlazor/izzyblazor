@@ -22,7 +22,7 @@ static partial class Crud
     /// <param name="pro">Whether the account has Pro, a preview too: the note on linked records says what Pro will add.</param>
     /// <summary>
     /// What <see cref="Prepare"/> gives a model's settings when none is given, for a form to show before it runs
-    /// (izzy describe crud --model): Model as the class is named, Name, Singular, Plural, Route, Store, Context and Authorize.
+    /// (izzy add crud --help --json --model): Model as the class is named, Name, Singular, Plural, Route, Store, Context and Authorize.
     /// </summary>
     public static Dictionary<string, object> Defaults(ProjectInfo project, string model)
     {
@@ -41,7 +41,7 @@ static partial class Crud
     }
 
     /// <summary>
-    /// The models crud would take in this app (izzy describe crud --project --json): each class with a key, by the name
+    /// The models crud would take in this app (izzy add crud --help --json --project --json): each class with a key, by the name
     /// add crud takes (its full name when two share it), where it is, the modes it can have and, when it can't have
     /// both, why. One that can't have pages at all is listed with no modes and crud's reason, so a form can say why
     /// it isn't offered. The same checks as <see cref="Prepare"/>, so the list and the command agree.

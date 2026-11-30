@@ -35,7 +35,7 @@ public sealed record CliFile
     /// </summary>
     public List<CliTokenType>? TokenTypes { get; init; }
 
-    /// <summary>The library's CSS variables, public and internal (izzy describe tokens); null when not asked for.</summary>
+    /// <summary>The library's CSS variables, public and internal (izzy list tokens); null when not asked for.</summary>
     public List<CliToken>? Tokens { get; init; }
 }
 

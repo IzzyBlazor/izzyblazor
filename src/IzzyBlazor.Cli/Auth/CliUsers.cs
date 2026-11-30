@@ -3,13 +3,13 @@ using IzzyBlazor.Generation;
 
 namespace IzzyBlazor.Cli;
 
-// izzy add users, and izzy new … --auth individual --users.
+// izzy add users-page, and izzy new … --auth individual --users.
 sealed partial class Cli
 {
-    // izzy add users --admin you@example.com
+    // izzy add users-page --admin you@example.com
     int AddUsers(Args args)
     {
-        const string usage = "izzy add users [--admin <email> ...] [--project <path>] [--dry-run] [--diff] [--json]";
+        const string usage = "izzy add users-page [--admin <email> ...] [--project <path>] [--dry-run] [--diff] [--json]";
         Words(args, 2, usage);
         _projectFolder = args.Take("project");
         var admins = Admins(args);
@@ -66,7 +66,7 @@ sealed partial class Cli
             Creates = [.. change.ItemFiles.Select(p => new FileCreate(p, null, null))], Inserts = [], Packages = [], Conflicts = [], Warnings = [],
         });
 
-    // izzy new --users: the Users page added to the new app's files, in memory, as add users adds it. Only with
+    // izzy new --users: the Users page added to the new app's files, in memory, as add users-page adds it. Only with
     // Individual accounts; --admin names the first Admin.
     Changeset NewUsers(Changeset changes, ProjectInfo project, string directory, bool users, List<string> admins, List<string> notes, out AppUsers.Change? usersChange)
     {

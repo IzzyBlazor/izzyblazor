@@ -14,7 +14,7 @@ static partial class Database
     // ---------------------------------------------------------------- The settings as JSON Schema
 
     /// <summary>
-    /// add database's and set database's settings as JSON Schema, each default the app's value: every field with
+    /// database add's and database set's settings as JSON Schema, each default the app's value: every field with
     /// x-providers (the providers it's for), and allOf's if/then saying which fields don't apply to a provider
     /// (false), so a form shows each provider's own. The password is writeOnly and never has a default.
     /// </summary>
@@ -152,9 +152,9 @@ static partial class Database
     public static (DbConnection? Connection, DbConnectionStringBuilder? Builder, JsonObject? Failed) Connect(State state, int seconds, bool readOnly)
     {
         if (state.Provider is not { } provider)
-            return (null, null, Failed("other", "Provider", "The app has no database: izzy add database adds one."));
+            return (null, null, Failed("other", "Provider", "The app has no database: izzy database add adds one."));
         if (state.Connection is not { } text)
-            return (null, null, Failed("other", "Host", $"The app has no connection string {state.ConnectionName}: izzy set database sets it."));
+            return (null, null, Failed("other", "Host", $"The app has no connection string {state.ConnectionName}: izzy database set sets it."));
         DbConnectionStringBuilder builder;
         try { builder = Parse(provider, text); }
         catch (UsageException e) { return (null, null, Failed("other", "ConnectionString", e.Message)); }

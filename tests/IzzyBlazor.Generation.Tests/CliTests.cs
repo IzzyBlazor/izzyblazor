@@ -106,17 +106,17 @@ public sealed class CliTests : IDisposable
     [Fact]
     public void A_component_is_described_with_its_options_as_a_form_draws_them()
     {
-        var button = JsonNode.Parse(Izzy(_work, "describe", "component", "button", "--json").Out)!;
+        var button = JsonNode.Parse(Izzy(_work, "show", "component", "button", "--json").Out)!;
         var variant = button["parameters"]!["properties"]!["Variant"]!;
         Assert.Contains("Outline", variant["enum"]!.AsArray().Select(v => (string)v!));
         Assert.Equal("ButtonVariant.{value}", (string)variant["x-write"]!);
         Assert.Equal("Solid", (string)variant["default"]!);
         Assert.Contains("usage", button["examples"]!.AsArray().Select(e => (string)e!["name"]!));
-        // An IconData option is an icon, for a picker filled from izzy describe icons.
+        // An IconData option is an icon, for a picker filled from izzy list icons.
         Assert.Equal("icon", (string)button["parameters"]!["properties"]!["StartIcon"]!["x-kind"]!);
 
         // Every component and part in one answer, for an editor's inspector.
-        var all = JsonNode.Parse(Izzy(_work, "describe", "component", "--all", "--json").Out)!;
+        var all = JsonNode.Parse(Izzy(_work, "show", "component", "--all", "--json").Out)!;
         Assert.Contains("ActionColumn", all["components"]!.AsArray().Select(c => (string)c!["name"]!));
 
         // What a form shows first, as the library names it ([ImportantParameters]): a field's Label and Hint
@@ -133,7 +133,7 @@ public sealed class CliTests : IDisposable
     [Fact]
     public void Icons_are_found_by_name_and_keyword()
     {
-        var found = JsonNode.Parse(Izzy(_work, "describe", "icons", "pencil", "--json").Out)!;
+        var found = JsonNode.Parse(Izzy(_work, "list", "icons", "pencil", "--json").Out)!;
         var sets = found["sets"]!.AsArray().ToDictionary(s => (string)s!["id"]!);
         Assert.Equal(("Lucide", "ISC", "stroke", true), ((string)sets["lucide"]!["name"]!, (string)sets["lucide"]!["license"]!, (string)sets["lucide"]!["style"]!, (bool)sets["lucide"]!["current"]!));
         Assert.True((int)sets["lucide"]!["count"]! > 1000);
@@ -146,7 +146,7 @@ public sealed class CliTests : IDisposable
         Assert.Contains("edit", pencil["keywords"]!.AsArray().Select(k => (string)k!));
 
         // For a person: names, one a line.
-        Assert.Equal("Brands.GitHub", Izzy(_work, "describe", "icons", "github").Out.Split('\n')[0].Trim());
+        Assert.Equal("Brands.GitHub", Izzy(_work, "list", "icons", "github").Out.Split('\n')[0].Trim());
     }
 
     // What IzzyTheme writes, for a preview with no app: a name as a meta tag, a hex as its palette.

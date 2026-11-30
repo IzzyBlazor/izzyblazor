@@ -53,7 +53,7 @@ public class Program
 #endif
 #if (AppDb)
 
-        // The app's database (Data/AppDbContext.cs). izzy describe database shows it; izzy set database changes it.
+        // The app's database (Data/AppDbContext.cs). izzy database shows it; izzy database set changes it.
         var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
         builder.Services.AddDbContext<AppDbContext>(options =>
 #if (DbSqlServer)
@@ -218,7 +218,7 @@ builder.Services.AddRazorComponents();
 #endif
 #if (AppDb)
 
-// The app's database (Data/AppDbContext.cs). izzy describe database shows it; izzy set database changes it.
+// The app's database (Data/AppDbContext.cs). izzy database shows it; izzy database set changes it.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<AppDbContext>(options =>
 #if (DbSqlServer)

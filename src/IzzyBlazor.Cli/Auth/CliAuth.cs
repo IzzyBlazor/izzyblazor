@@ -4,22 +4,22 @@ using IzzyBlazor.Generation;
 
 namespace IzzyBlazor.Cli;
 
-// izzy add auth, describe auth, and izzy new --auth entra|oidc.
+// izzy auth add, izzy auth, and izzy new --auth entra|oidc.
 sealed partial class Cli
 {
-    // The options a provider's settings take, by the CLI's names, for add auth and izzy new --auth.
+    // The options a provider's settings take, by the CLI's names, for auth add and izzy new --auth.
     static readonly string[] AuthOptions = ["client-id", "tenant-id", "instance", "callback-path", "authority", "scope", "client-secret"];
 
-    // izzy add auth google --client-id … --client-secret-stdin
+    // izzy auth add google --client-id … --client-secret-stdin
     int AddAuth(Args args)
     {
-        const string usage = "izzy add auth individual|google|microsoft|github|entra|oidc [--<setting> <value> ...] [--client-secret-stdin] [--project <path>] [--dry-run] [--diff] [--json] (izzy describe auth lists the settings)";
+        const string usage = "izzy auth add individual|google|microsoft|github|entra|oidc [--<setting> <value> ...] [--client-secret-stdin] [--project <path>] [--dry-run] [--diff] [--json] (izzy auth lists the settings)";
         Words(args, 3, usage);
         var provider = Auth.Find(args.Words[2]);
         _projectFolder = args.Take("project");
         var flags = Flags(args);
         var databaseProvider = args.Take("database");
-        if (databaseProvider is not null && provider.Kind != "individual") throw new UsageException("--database is where Individual accounts are kept: izzy add auth individual --database sqlite|sqlserver|postgres.");
+        if (databaseProvider is not null && provider.Kind != "individual") throw new UsageException("--database is where Individual accounts are kept: izzy auth add individual --database sqlite|sqlserver|postgres.");
         var (given, secret) = AuthSettings(args, provider);
         var project = AppProject();
         var state = Auth.Read(project, userSecrets);
@@ -88,7 +88,7 @@ sealed partial class Cli
             output.WriteLine("Add the same paths at your production address too.");
         }
         foreach (var note in change.Notes) output.WriteLine(note);
-        output.WriteLine("izzy describe auth shows the app's sign-in.");
+        output.WriteLine("izzy auth shows the app's sign-in.");
     }
 
     // The provider's settings from the command line, and its client secret (from standard input, or given).
@@ -200,18 +200,18 @@ sealed partial class Cli
     {
         var auth = args.Options.LastOrDefault(o => o.Name == "auth").Value;
         if (auth is not null && manifest.Fixed.TryGetValue("Auth", out var fixedAuth) && !auth.Equals(fixedAuth as string, StringComparison.OrdinalIgnoreCase))
-            throw new UsageException($"{manifest.Name} signs in with Individual accounts: its team, roles and invites are written for them, so it takes no --auth {auth}. izzy add auth google (or microsoft, github) adds a login on top; izzy new starter blazor --auth {auth.ToLowerInvariant()} starts an app without the kit.");
+            throw new UsageException($"{manifest.Name} signs in with Individual accounts: its team, roles and invites are written for them, so it takes no --auth {auth}. izzy auth add google (or microsoft, github) adds a login on top; izzy new starter blazor --auth {auth.ToLowerInvariant()} starts an app without the kit.");
         var provider = auth?.ToLowerInvariant() switch { "entra" => "entra", "oidc" => "oidc", _ => null };
         var options = args.Options.Where(o => AuthOptions.Contains(o.Name) || o.Name == "client-secret-stdin").ToList();
         if (options.Count == 0) return ([], null);
         if (provider is null)
-            throw new UsageException($"--{options[0].Name} is a setting of --auth entra or oidc. With Individual accounts, add Google, Microsoft or GitHub after: izzy add auth google --client-id … --client-secret-stdin.");
+            throw new UsageException($"--{options[0].Name} is a setting of --auth entra or oidc. With Individual accounts, add Google, Microsoft or GitHub after: izzy auth add google --client-id … --client-secret-stdin.");
         var taken = new Args();
         foreach (var o in options) { taken.Options.Add(o); args.Options.Remove(o); }
         return AuthSettings(taken, Auth.Find(provider));
     }
 
-    // izzy new --auth entra|oidc: the starter's files for it, then add auth's changes to the new app's files, in memory.
+    // izzy new --auth entra|oidc: the starter's files for it, then auth add's changes to the new app's files, in memory.
     Changeset NewAuth(Changeset changes, ProjectInfo project, string directory, Dictionary<string, string> given, string? secret, out Auth.Change? change)
     {
         change = null;
@@ -219,7 +219,7 @@ sealed partial class Cli
         if (auth is not ("Entra" or "Oidc"))
         {
             if (given.Count > 0 || secret is not null)
-                throw new UsageException("--client-id, --tenant-id, --authority and the other provider settings are for --auth entra or oidc. With Individual accounts, add Google, Microsoft or GitHub after: izzy add auth google --client-id … --client-secret-stdin.");
+                throw new UsageException("--client-id, --tenant-id, --authority and the other provider settings are for --auth entra or oidc. With Individual accounts, add Google, Microsoft or GitHub after: izzy auth add google --client-id … --client-secret-stdin.");
             return changes;
         }
         var files = changes.Creates.ToDictionary(c => c.Path, c => c, StringComparer.Ordinal);
@@ -245,7 +245,7 @@ sealed partial class Cli
         };
     }
 
-    // The Users page izzy add users writes, when the app has it.
+    // The Users page izzy add users-page writes, when the app has it.
     static string? UsersPage(ProjectInfo project) => project.ReadFile(project.Host + AppUsers.Page) is not null ? project.Host + AppUsers.Page : null;
 
     // The emails appsettings.json's Users:Admins names.
@@ -253,11 +253,11 @@ sealed partial class Cli
         [.. (Auth.Settings.Get(project.ReadFile(project.Host + "appsettings.json") ?? "{}", "Users:Admins") ?? "")
             .Split([',', ';'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)];
 
-    // izzy describe auth: the providers, their settings (a secret only as set or not), the redirect URIs and the
+    // izzy auth: the providers, their settings (a secret only as set or not), the redirect URIs and the
     // settings as JSON Schema.
     int DescribeAuth(Args args)
     {
-        Words(args, 2, "izzy describe auth [--project <path>] [--json]");
+        Words(args, 2, "izzy auth [--project <path>] [--json]");
         var json = args.Switch("json");
         _projectFolder = args.Take("project");
         NoSettings(args);
@@ -310,13 +310,13 @@ sealed partial class Cli
                 ["authStateSerialization"] = state.UsesWebAssembly ? state.Serialization : null,
                 ["userSecrets"] = new JsonObject { ["id"] = state.SecretsId, ["path"] = state.SecretsPath, ["exists"] = state.SecretsPath is { } sp && File.Exists(sp) },
                 ["settings"] = Auth.Schema(state),
-                // The Users page (izzy add users) and who Users:Admins makes an Admin.
+                // The Users page (izzy add users-page) and who Users:Admins makes an Admin.
                 ["users"] = UsersPage(project) is { } page ? new JsonObject
                 {
                     ["page"] = page, ["route"] = "/" + AppUsers.Route,
                     ["admins"] = new JsonArray([.. Admins(project).Select(a => (JsonNode)a)]),
                 } : null,
-                // Who may open what: the app's policies, for add page --access and set page --access.
+                // Who may open what: the app's policies, for add page --access and set --access.
                 ["policies"] = new JsonArray([.. policies.Policies.Select(PolicyJson)]),
                 ["policiesFile"] = policies.Text is null ? null : new JsonObject
                 {
@@ -356,11 +356,11 @@ sealed partial class Cli
         output.WriteLine();
         if (state.Active.Count > 0)
             output.WriteLine(policies.Policies.Count == 0
-                ? "izzy add policy <Name> --role <Role> adds a policy; izzy add page --access Authenticated puts a page behind sign-in."
-                : "izzy add page --access <Policy> (or set page <file> --access) lets only its people open a page; izzy add policy adds another.");
+                ? "izzy policy add <Name> --role <Role> adds a policy; izzy add page --access Authenticated puts a page behind sign-in."
+                : "izzy add page --access <Policy> (or set <file> --access) lets only its people open a page; izzy policy add adds another.");
         output.WriteLine(state.Active.Count == 0
-            ? "izzy add auth individual|entra|oidc adds sign-in."
-            : state.Individual ? "izzy add auth google|microsoft|github --client-id <id> --client-secret-stdin adds a login." : $"izzy add auth {state.Active[0]} --<setting> <value> changes its settings.");
+            ? "izzy auth add individual|entra|oidc adds sign-in."
+            : state.Individual ? "izzy auth add google|microsoft|github --client-id <id> --client-secret-stdin adds a login." : $"izzy auth add {state.Active[0]} --<setting> <value> changes its settings.");
         foreach (var warning in state.Warnings) error.WriteLine($"warning: {warning}");
         return 0;
     }

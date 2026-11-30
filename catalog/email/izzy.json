@@ -1,4 +1,4 @@
-// izzy add email smtp: the app sends email through an SMTP server (your mail provider's, or Mailpit on this
+// izzy email add smtp: the app sends email through an SMTP server (your mail provider's, or Mailpit on this
 // machine), with MailKit, written into the project as code you own. Email/EmailSender.cs sends a message;
 // with Individual accounts, Components/Account/IdentityEmailSender.cs writes Identity's emails (confirm the
 // address, reset the password) and replaces IdentityNoOpEmailSender. In Development with no server set, a

@@ -10,13 +10,13 @@ using Npgsql;
 
 namespace IzzyBlazor.Cli;
 
-// izzy set user: an account's confirmed email and roles, in the app's database.
+// izzy user set: an account's confirmed email and roles, in the app's database.
 sealed partial class Cli
 {
-    // izzy set user you@example.com --confirm-email --role Admin
+    // izzy user set you@example.com --confirm-email --role Admin
     int SetUser(Args args)
     {
-        const string usage = "izzy set user <email> [--confirm-email] [--role <Role> ...] [--project <path>] [--dry-run] [--json]";
+        const string usage = "izzy user set <email> [--confirm-email] [--role <Role> ...] [--project <path>] [--dry-run] [--json]";
         Words(args, 3, usage);
         _projectFolder = args.Take("project");
         var confirm = args.Switch("confirm-email");
@@ -32,7 +32,7 @@ sealed partial class Cli
         if (!auth.Individual)
             throw new UsageException(auth.Entra || auth.Oidc
                 ? $"{project.Name} signs in with {(auth.Entra ? "Microsoft Entra ID" : "OpenID Connect")}, which keeps people's accounts and roles: change them at the provider."
-                : $"{project.Name} has no accounts. izzy add auth individual adds them.");
+                : $"{project.Name} has no accounts. izzy auth add individual adds them.");
 
         // The accounts' database: the context Identity's stores use, and its tables as its migrations made them.
         var context = IdentityModel.ContextOf(auth.Program);
@@ -48,10 +48,10 @@ sealed partial class Cli
         if (roles.Count > 0 && model.Roles is null)
             throw new UsageException($"{context} is an IdentityUserContext, which keeps no roles, so izzy can't give one. Make it an IdentityDbContext with roles, or give access with claims.");
         if (roles.Count > 0 && !model.HasRoles)
-            throw new UsageException($"{auth.ProgramCs}'s Identity has no .AddRoles<{model.RoleType}>(), so a role given here wouldn't reach anyone's sign-in. izzy add users (or izzy add policy --role) adds it.");
+            throw new UsageException($"{auth.ProgramCs}'s Identity has no .AddRoles<{model.RoleType}>(), so a role given here wouldn't reach anyone's sign-in. izzy add users-page (or izzy policy add --role) adds it.");
 
         // A role as the app spells it: a sign-in's role claim is the role's name, and RequireRole compares it by case.
-        // The app's roles are Security/Roles.cs's (izzy add users), else the roles its policies ask for.
+        // The app's roles are Security/Roles.cs's (izzy add users-page), else the roles its policies ask for.
         var policies = AppPolicies.Read(project);
         var rolesPath = AppUsers.RolesPath(policies.Path);
         var rolesFile = project.ReadFile(rolesPath);
@@ -60,10 +60,10 @@ sealed partial class Cli
         for (var i = 0; i < roles.Count; i++)
             roles[i] = known.FirstOrDefault(k => k.Equals(roles[i], StringComparison.OrdinalIgnoreCase))
                 ?? throw new UsageException(rolesFile is not null
-                    ? $"{roles[i]} isn't one of the app's roles in {rolesPath}: {string.Join(", ", known)}. izzy add policy --role adds one."
+                    ? $"{roles[i]} isn't one of the app's roles in {rolesPath}: {string.Join(", ", known)}. izzy policy add --role adds one."
                     : known.Count == 0
-                        ? $"No policy of {project.Name}'s asks for a role, so {roles[i]} would let no one in. izzy add policy <Name> --role {roles[i]} adds one."
-                        : $"No policy of {project.Name}'s asks for the role {roles[i]}: {string.Join(", ", known)}. izzy add policy <Name> --role {roles[i]} adds one.");
+                        ? $"No policy of {project.Name}'s asks for a role, so {roles[i]} would let no one in. izzy policy add <Name> --role {roles[i]} adds one."
+                        : $"No policy of {project.Name}'s asks for the role {roles[i]}: {string.Join(", ", known)}. izzy policy add <Name> --role {roles[i]} adds one.");
         roles = [.. roles.Distinct(StringComparer.OrdinalIgnoreCase)];
 
         var (connection, builder, failed) = Database.Connect(database, 15, readOnly: dryRun);
@@ -94,7 +94,7 @@ sealed partial class Cli
             if (confirm) output.WriteLine((bool)result["emailConfirmedBefore"]! ? $"{email}'s email is confirmed already." : $"{verb}{(dryRun ? "confirm" : "Confirmed")} {email}'s email.");
             foreach (var given in result["rolesGiven"]!.AsArray()) output.WriteLine($"{verb}{(dryRun ? "give" : "Gave")} {email} the {given} role.");
             foreach (var had in result["rolesHad"]!.AsArray()) output.WriteLine($"{email} has the {had} role already.");
-            // With add users' check on every request, a role counts from the next page; otherwise from the next sign-in.
+            // With add users-page's check on every request, a role counts from the next page; otherwise from the next sign-in.
             if (!dryRun && result["rolesGiven"]!.AsArray().Count > 0)
                 output.WriteLine(Regex.IsMatch(auth.Program, @"ValidationInterval\s*=\s*TimeSpan\.Zero") ? "It counts from their next page." : "It counts from their next sign-in.");
             return 0;

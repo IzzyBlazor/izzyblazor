@@ -3,7 +3,7 @@ using IzzyBlazor.Generation;
 
 namespace IzzyBlazor.Cli;
 
-// izzy add database, set database and describe database.
+// izzy database add, database set and izzy database.
 sealed partial class Cli
 {
     // izzy new's settings, with what a database setting can't be: another database for a kit fixed to SQLite, or
@@ -11,7 +11,7 @@ sealed partial class Cli
     Dictionary<string, string> NewDatabase(ItemManifest manifest, Args args)
     {
         if (args.Has("database") && manifest.Fixed.ContainsKey("Database"))
-            throw new UsageException($"{manifest.Name} keeps its data in SQLite: its queries, sample data and migrations are written for it, so it takes no --database. izzy new starter blazor --database sqlserver (or postgres) starts an app on another, and izzy set database moves an app without migrations of its own.");
+            throw new UsageException($"{manifest.Name} keeps its data in SQLite: its queries, sample data and migrations are written for it, so it takes no --database. izzy new starter blazor --database sqlserver (or postgres) starts an app on another, and izzy database set moves an app without migrations of its own.");
         var settings = Settings(manifest, args);
         if (settings.TryGetValue("UseLocalDB", out var local) && local.Equals("true", StringComparison.OrdinalIgnoreCase)
             && settings.TryGetValue("Database", out var database) && database.ToLowerInvariant() is "sqlite" or "postgres")
@@ -23,12 +23,12 @@ sealed partial class Cli
     byte[]? StarterFile(string path) =>
         Catalog.Items.TryGetValue("blazor", out var starter) && starter.Files.TryGetValue(path, out var bytes) ? bytes : null;
 
-    // izzy add database --provider postgres --host db --user app --password-stdin; izzy set database --provider sqlserver.
+    // izzy database add --provider postgres --host db --user app --password-stdin; izzy database set --provider sqlserver.
     int ChangeDatabase(Args args, bool add)
     {
         var usage = add
-            ? "izzy add database [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string \"<string>\"] (izzy describe database lists the settings)"
-            : "izzy set database [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string \"<string>\"] (izzy describe database lists the settings)";
+            ? "izzy database add [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string \"<string>\"] (izzy database lists the settings)"
+            : "izzy database set [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string \"<string>\"] (izzy database lists the settings)";
         Words(args, 2, usage);
         _projectFolder = args.Take("project");
         var flags = Flags(args);
@@ -98,15 +98,15 @@ sealed partial class Cli
         if (secretChanges) output.WriteLine(change.WritesSecret ? $"Put {key} in the user secrets of {project.Name} ({change.SecretsPath})" : $"Took {key} out of the user secrets of {project.Name}");
         output.WriteLine($"{Database.Title(change.Provider)}: {change.Masked}");
         foreach (var note in change.Notes) output.WriteLine(note);
-        output.WriteLine("izzy describe database --check tests the connection.");
+        output.WriteLine("izzy database check tests the connection.");
         return 0;
     }
 
-    // izzy describe database [--check]: the provider, the context, the connection (password masked) and the
+    // izzy database [--check]: the provider, the context, the connection (password masked) and the
     // settings as JSON Schema; --check opens the connection and compares the migrations.
     int DescribeDatabase(Args args)
     {
-        Words(args, 2, "izzy describe database [--check] [--timeout <seconds>] [--project <path>] [--json]");
+        Words(args, 2, "izzy database [--check] [--timeout <seconds>] [--project <path>] [--json]");
         var json = args.Switch("json");
         var check = args.Switch("check");
         var timeoutText = args.Take("timeout");
@@ -180,8 +180,8 @@ sealed partial class Cli
         }
         output.WriteLine();
         output.WriteLine(state.Registration is null
-            ? "izzy add database --provider sqlite|sqlserver|postgres adds one."
-            : "izzy set database --<setting> <value> changes it, such as izzy set database --provider postgres --host localhost; --check tests the connection.");
+            ? "izzy database add --provider sqlite|sqlserver|postgres adds one."
+            : "izzy database set --<setting> <value> changes it, such as izzy database set --provider postgres --host localhost; --check tests the connection.");
         foreach (var warning in state.Warnings) error.WriteLine($"warning: {warning}");
         return tested is not null && !(bool)tested["ok"]! ? 1 : 0;
     }

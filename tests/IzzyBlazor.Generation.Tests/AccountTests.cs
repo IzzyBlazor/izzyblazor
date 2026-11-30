@@ -122,7 +122,7 @@ public sealed class AccountTests : IDisposable
         Assert.Equal("""{"signedIn":true,"plan":"preview"}""", Izzy("account", "--json").Out.Trim());
         // Pro's copy of the catalog: the pack izzy audit judges with, and crud's Pro pages.
         Assert.True(File.Exists(Path.Combine(_home, "catalog", "9.9.9.pro", ".audit", "pack.json")));
-        var pages = Izzy("describe", "crud", "--json");
+        var pages = Izzy("add", "crud", "--help", "--json");
         Assert.True(pages.Exit == 0, pages.Error);
     }
 

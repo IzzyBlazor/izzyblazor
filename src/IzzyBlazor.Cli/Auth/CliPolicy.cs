@@ -3,13 +3,13 @@ using IzzyBlazor.Generation;
 
 namespace IzzyBlazor.Cli;
 
-// izzy add policy and izzy set page --access.
+// izzy policy add and izzy set --access.
 sealed partial class Cli
 {
-    // izzy add policy Admin --role Admin
+    // izzy policy add Admin --role Admin
     int AddPolicy(Args args)
     {
-        const string usage = "izzy add policy <Name> [--role <Role> ...] [--authenticated] [--claim <type>[=<value>] ...] [--description <text>] [--project <path>] [--dry-run] [--diff] [--json]";
+        const string usage = "izzy policy add <Name> [--role <Role> ...] [--authenticated] [--claim <type>[=<value>] ...] [--description <text>] [--project <path>] [--dry-run] [--diff] [--json]";
         Words(args, 3, usage);
         _projectFolder = args.Take("project");
         var roles = new List<string>();
@@ -50,10 +50,10 @@ sealed partial class Cli
         return 0;
     }
 
-    // izzy set page Components/Pages/Reports.razor --access Admin
+    // izzy set Components/Pages/Reports.razor --access Admin
     int SetPage(Args args)
     {
-        const string usage = "izzy set page <file> --access Everyone|Authenticated|<Policy> [--project <path>] [--dry-run] [--diff] [--json]";
+        const string usage = "izzy set <file> --access Everyone|Authenticated|<Policy> [--project <path>] [--dry-run] [--diff] [--json]";
         Words(args, 3, usage);
         _projectFolder = args.Take("project");
         var given = args.Take("access") ?? throw new UsageException($"Say who may open the page. Usage: {usage}");

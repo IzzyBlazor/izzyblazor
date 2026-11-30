@@ -82,7 +82,7 @@
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)..\..\brand\nuget\icon.png" Pack="true" PackagePath="\" Visible="false" />
     <None Include="$(RepoRoot)docs\nuget-readme.md" Pack="true" PackagePath="\README.md" Visible="false" />
-    <!-- The components as data for the izzy CLI (the API, the docs' examples), so izzy describes the version an
+    <!-- The components as data for the izzy CLI (the API, the docs' examples), so izzy shows the version an
          app references. The docs' generator makes it, so it's packed only when a build gives it:
          -p:IzzyComponentsData=<path> (release.yml). NuGet doesn't read tools/, so no app's build sees it. -->
     <!-- What each release needs of an app (its framework, the packages it needs at least), for izzy upgrade with its plan option,

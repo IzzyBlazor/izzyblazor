@@ -1,0 +1,79 @@
+@page "/docs/tools/email"
+
+@* izzy email add smtp, email set, email check and izzy email (src/IzzyBlazor.Cli/Email/; catalog/email: Email/EmailOptions.cs,
+   Email/EmailSender.cs, Components/Account/IdentityEmailSender.cs). *@
+
+<ArticlePage Section="tools" Slug="email">
+    <Lead>
+        izzy sends your app's email through an SMTP server, the way most mail providers take it: SendGrid, Mailgun,
+        Postmark, Resend, Amazon SES, Microsoft 365 or Gmail. The sender is code in your app, and the password stays
+        out of it.
+    </Lead>
+    <ChildContent>
+        <Heading Level="2">Add the sender</Heading>
+        <Code Block Language="bash">izzy email add smtp</Code>
+        <TextBlock>
+            izzy writes <Code>Email/EmailSender.cs</Code> and its settings class, registers them in <Code>Program.cs</Code>,
+            adds MailKit to the project and puts an <Code>Email</Code> section in <Code>appsettings.json</Code>. Send a
+            message from your own code with <Code>EmailSender.SendAsync</Code>, which takes the same words as HTML and
+            as plain text.
+        </TextBlock>
+        <TextBlock>
+            With Individual accounts, the confirmation and password reset emails go through it too:
+            <Code>IdentityEmailSender</Code> takes the place of the template's <Code>IdentityNoOpEmailSender</Code>. A
+            message that can't be sent is logged and the page goes on, so the page says the same whether or not an
+            address has an account.
+        </TextBlock>
+
+        <Heading Level="2">Before you have a server</Heading>
+        <TextBlock>
+            With no server set, in Development each email is written to the app's log, links and all, and the page
+            after Register shows the confirmation link. Outside Development, sending without a server fails. To see
+            real messages on your own machine, run <Anchor Href="https://mailpit.axllent.org" External>Mailpit</Anchor>
+            and point the app at it.
+        </TextBlock>
+        <Code Block Language="bash">izzy email set --host localhost --port 1025 --security none --from noreply@example.com</Code>
+
+        <Heading Level="2">Connect your provider</Heading>
+        <Code Block Language="bash">@Connect</Code>
+        <Table Items="Options" Caption="Options of izzy email add smtp and izzy email set" Size="ControlSize.Sm" Class="site-params" Bordered="false">
+            <Columns>
+                <TemplateColumn Title="Option" Width="Length.Rem(17)"><code>@context!.Name</code></TemplateColumn>
+                <TemplateColumn Title="What it does">@context!.Text</TemplateColumn>
+            </Columns>
+        </Table>
+        <TextBlock>
+            The password goes into the project's user secrets on your machine, under <Code>Email:Password</Code>, never
+            into <Code>appsettings.json</Code>. In production, set the <Code>Email__Password</Code> environment
+            variable, or read it from Azure Key Vault.
+        </TextBlock>
+
+        <Heading Level="2">Test the server</Heading>
+        <Code Block Language="bash">izzy email check</Code>
+        <TextBlock>
+            izzy connects to the server and signs in as your app would, and sends nothing. A failure says whether it
+            was the sign-in, the network or TLS. <Code>izzy email</Code> shows the settings, whether the password is
+            set, and whether Identity's emails go through the sender.
+        </TextBlock>
+    </ChildContent>
+</ArticlePage>
+
+@code {
+    private const string Connect = """
+        printf '%s' "$SMTP_PASSWORD" | izzy email set --host smtp.resend.com --user resend --from noreply@example.com --password-stdin
+        izzy email set --host smtp.sendgrid.net --user apikey --from-name "Shop" --password-stdin
+        """;
+
+    private sealed record OptionRow(string Name, string Text);
+
+    private static readonly OptionRow[] Options =
+    [
+        new("--host <server>", "Sets the SMTP server, such as smtp.example.com."),
+        new("--port <number>", "Sets the port: 587 for STARTTLS (the default), 465 for TLS from the start."),
+        new("--security <mode>", "auto, starttls, ssl or none. auto uses TLS on 465 and STARTTLS when the server offers it."),
+        new("--user <name>", "Sets the account the app signs in as; an API-key provider names it (apikey, resend)."),
+        new("--password-stdin", "Reads the password or API key from standard input. --password <password> takes it on the command line."),
+        new("--from <address>", "Sets the address email comes from, which your provider must allow."),
+        new("--from-name <name>", "Sets the name shown beside it. A new sender starts with the project's name."),
+    ];
+}

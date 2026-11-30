@@ -89,7 +89,7 @@ sealed class Components
     };
 
     /// <summary>
-    /// A component for <c>izzy describe component --json</c>: its options as the JSON Schema a block's settings
+    /// A component for <c>izzy show component --json</c>: its options as the JSON Schema a block's settings
     /// use, so one form draws both, with what a form can't edit (content, events) listed by name beside it.
     /// </summary>
     public JsonObject Describe(JsonObject c)
@@ -160,7 +160,7 @@ sealed class Components
         }
         if ((string?)p["summary"] is { } summary) schema["description"] = summary;
         schema["title"] = Titles.For((string)p["name"]!);
-        // What a panel draws: bool, enum, string, number, icon (an IconData: a picker from izzy describe icons),
+        // What a panel draws: bool, enum, string, number, icon (an IconData: a picker from izzy list icons),
         // or other (shown with its type, edited as text).
         schema["x-kind"] = type.TrimEnd('?') == "IconData" ? "icon" : kind;
         schema["x-type"] = type;
@@ -212,7 +212,7 @@ sealed class Components
     public bool HasTokens => _file["tokens"] is JsonArray;
 
     /// <summary>
-    /// The CSS variables for <c>izzy describe tokens --json</c>: every field present, public ones first in their
+    /// The CSS variables for <c>izzy list tokens --json</c>: every field present, public ones first in their
     /// groups, and each with the old names releases renamed to it.
     /// </summary>
     public IEnumerable<JsonObject> Tokens(IReadOnlyList<ReleaseChange> renames) =>

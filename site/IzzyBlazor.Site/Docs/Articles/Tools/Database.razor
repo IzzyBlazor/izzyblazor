@@ -1,6 +1,6 @@
 @page "/docs/tools/database"
 
-@* izzy new --database, izzy add database, set database and describe database (src/IzzyBlazor.Cli/Database*.cs,
+@* izzy new --database, izzy database add, database set and izzy database (src/IzzyBlazor.Cli/Database*.cs,
    CliDatabase.cs; catalog/blazor's Database setting and its per-provider Identity migrations in Data/). The survey
    behind it: artifacts/database-survey-2026-11-29.md. *@
 
@@ -24,20 +24,20 @@
             <Code>--use-local-db</Code> is SQL Server LocalDB, which runs on Windows.
         </TextBlock>
         <TextBlock>
-            An app you already have gets one with <Code>izzy add database --provider postgres</Code>. It registers an
+            An app you already have gets one with <Code>izzy database add --provider postgres</Code>. It registers an
             <Code>AppDbContext</Code> (or your own DbContext, when it isn't registered yet), adds the provider's package
             at your app's EF Core version, and writes the connection string.
         </TextBlock>
 
         <Heading Level="2">Connect it</Heading>
         <TextBlock>
-            A new app's server database points at <Code>localhost</Code>. <Code>izzy set database</Code> points it at
+            A new app's server database points at <Code>localhost</Code>. <Code>izzy database set</Code> points it at
             yours. Give the parts of the connection as options, or paste a whole connection string with
             <Code>--connection-string</Code>; izzy reads a pasted string with the provider's own client, so both are
             checked the same way.
         </TextBlock>
         <Code Block Language="bash">@Connect</Code>
-        <Table Items="Options" Caption="Options of izzy set database and izzy add database" Size="ControlSize.Sm" Class="site-params" Bordered="false">
+        <Table Items="Options" Caption="Options of izzy database set and izzy database add" Size="ControlSize.Sm" Class="site-params" Bordered="false">
             <Columns>
                 <TemplateColumn Title="Option" Width="Length.Rem(17)"><code>@context!.Name</code></TemplateColumn>
                 <TemplateColumn Title="What it does">@context!.Text</TemplateColumn>
@@ -66,13 +66,13 @@
         </TextBlock>
 
         <Heading Level="2">Test the connection</Heading>
-        <Code Block Language="bash">izzy describe database --check</Code>
+        <Code Block Language="bash">izzy database check</Code>
         <TextBlock>
             izzy reads the connection string as your app does, from <Code>appsettings.json</Code>, the environment's
             settings file, user secrets and environment variables, and names where it found it.
         </TextBlock>
         <TextBlock>
-            <Code>--check</Code> connects, prints the server's version and lists the migrations the database hasn't
+            The check connects, prints the server's version and lists the migrations the database hasn't
             applied. When the connection fails, it says whether the sign-in, the network, TLS or a missing database is
             the cause. It opens a SQLite file read only.
         </TextBlock>
@@ -83,7 +83,7 @@
         </TextBlock>
 
         <Heading Level="2">Switch providers</Heading>
-        <Code Block Language="bash">izzy set database --provider postgres</Code>
+        <Code Block Language="bash">izzy database set --provider postgres</Code>
         <TextBlock>
             izzy changes the provider's call in <Code>Program.cs</Code> (<Code>UseSqlite</Code>, <Code>UseSqlServer</Code>,
             <Code>UseNpgsql</Code>), the package, and the connection string. Migrations belong to one provider, so when
@@ -96,7 +96,7 @@
             provider with <Code>dotnet ef migrations add InitialCreate</Code>. The CRM kit keeps its data in SQLite.
         </TextBlock>
         <TextBlock>
-            After a switch, or when <Code>--check</Code> lists pending migrations, run <Code>dotnet ef database update</Code>
+            After a switch, or when the check lists pending migrations, run <Code>dotnet ef database update</Code>
             to create the tables.
         </TextBlock>
     </ChildContent>
@@ -109,9 +109,9 @@
         """;
 
     private const string Connect = """
-        printf '%s' "$DB_PASSWORD" | izzy set database --host db.example.com --name shop --user shop_app --password-stdin
-        izzy set database --provider sqlserver --host localhost --name Shop --auth sql --user sa --password-stdin --trust-server-certificate
-        izzy set database --provider postgres --connection-string "Host=db.example.com;Database=shop;Username=shop_app"
+        printf '%s' "$DB_PASSWORD" | izzy database set --host db.example.com --name shop --user shop_app --password-stdin
+        izzy database set --provider sqlserver --host localhost --name Shop --auth sql --user sa --password-stdin --trust-server-certificate
+        izzy database set --provider postgres --connection-string "Host=db.example.com;Database=shop;Username=shop_app"
         """;
 
     private sealed record OptionRow(string Name, string Text);

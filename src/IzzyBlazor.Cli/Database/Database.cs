@@ -14,7 +14,7 @@ using Npgsql;
 namespace IzzyBlazor.Cli;
 
 /// <summary>
-/// The app's database (izzy add database, set database, describe database): the DbContext Program.cs registers
+/// The app's database (izzy database add, database set, izzy database): the DbContext Program.cs registers
 /// and the provider its options call (UseSqlite, UseSqlServer, UseNpgsql), the provider's package, the connection
 /// string (ConnectionStrings:DefaultConnection) as the app reads it, and the migrations. A password never goes
 /// into appsettings.json: the whole string goes to the project's user secrets, and appsettings.json keeps it
@@ -165,31 +165,31 @@ static partial class Database
         if (registration is null)
         {
             warnings.Add(contexts.Count > 0
-                ? $"{string.Join(" and ", contexts.Select(c => c.Name))} {(contexts.Count == 1 ? "isn't" : "aren't")} registered in {programCs} (AddDbContext), so the app has no database to use. izzy add database registers {(contexts.Count == 1 ? "it" : "one")}."
-                : "The app has no database. izzy add database --provider sqlite adds one: a DbContext, its registration and its connection.");
+                ? $"{string.Join(" and ", contexts.Select(c => c.Name))} {(contexts.Count == 1 ? "isn't" : "aren't")} registered in {programCs} (AddDbContext), so the app has no database to use. izzy database add registers {(contexts.Count == 1 ? "it" : "one")}."
+                : "The app has no database. izzy database add --provider sqlite adds one: a DbContext, its registration and its connection.");
             return state;
         }
         if (registration.Method is null)
             warnings.Add($"{registration.Path}:{registration.Line} registers {registration.Context} without UseSqlite, UseSqlServer or UseNpgsql in its options, so izzy can't tell its provider.");
         else if (!packages.ContainsKey(Package(provider!)) && !(provider == "sqlserver" && registration.Method == "UseAzureSql"))
-            warnings.Add($"{registration.Path}:{registration.Line} calls {registration.Method}, and {csproj} doesn't reference {Package(provider!)}: add it, or izzy set database --provider {provider} adds it.");
+            warnings.Add($"{registration.Path}:{registration.Line} calls {registration.Method}, and {csproj} doesn't reference {Package(provider!)}: add it, or izzy database set --provider {provider} adds it.");
         if (connection is null)
-            warnings.Add($"No connection string {name} in appsettings.json, appsettings.{environment}.json, user secrets or the environment, so the app stops at startup. izzy set database sets it.");
+            warnings.Add($"No connection string {name} in appsettings.json, appsettings.{environment}.json, user secrets or the environment, so the app stops at startup. izzy database set sets it.");
         foreach (var file in new[] { "appsettings.json", $"appsettings.{environment}.json", "appsettings.Production.json" }.Distinct())
             if (project.ReadFile(project.Host + file) is { } json && Json.ConnectionStrings(json) is { } strings)
                 foreach (var (key, value) in strings)
                     if (provider is not null && TryParse(provider, value) is { } parsed && HasSecret(parsed))
-                        warnings.Add($"{project.Host}{file} has the database password in ConnectionStrings:{key}: anyone with the code has it. izzy set database --password-stdin moves it to user secrets (izzy set database with no other change does too), and in production the ConnectionStrings__{key} environment variable or Key Vault holds it. If the file was ever committed, change the password.");
+                        warnings.Add($"{project.Host}{file} has the database password in ConnectionStrings:{key}: anyone with the code has it. izzy database set --password-stdin moves it to user secrets (izzy database set with no other change does too), and in production the ConnectionStrings__{key} environment variable or Key Vault holds it. If the file was ever committed, change the password.");
         if (provider is not null && provider != "sqlite" && secretsId is null)
-            warnings.Add($"{csproj} has no UserSecretsId, so a password has nowhere to go on this machine but appsettings.json. izzy set database adds one when it writes a password.");
+            warnings.Add($"{csproj} has no UserSecretsId, so a password has nowhere to go on this machine but appsettings.json. izzy database set adds one when it writes a password.");
         if (connection is not null && provider is not null && TryParse(provider, connection) is { } current)
         {
             if (current is SqlConnectionStringBuilder sql)
             {
                 if (sql.DataSource.Contains("(localdb)", StringComparison.OrdinalIgnoreCase) && !OperatingSystem.IsWindows())
-                    warnings.Add("The connection is SQL Server LocalDB, which runs only on Windows. On this machine, run SQL Server in a container and point the app at it: izzy set database --host localhost --auth sql --user sa --password-stdin --trust-server-certificate.");
+                    warnings.Add("The connection is SQL Server LocalDB, which runs only on Windows. On this machine, run SQL Server in a container and point the app at it: izzy database set --host localhost --auth sql --user sa --password-stdin --trust-server-certificate.");
                 if (sql.TrustServerCertificate)
-                    warnings.Add("The connection trusts the server's certificate whatever it is (TrustServerCertificate): for development only. In production, give the server a certificate the machine trusts and take it out (izzy set database --trust-server-certificate false).");
+                    warnings.Add("The connection trusts the server's certificate whatever it is (TrustServerCertificate): for development only. In production, give the server a certificate the machine trusts and take it out (izzy database set --trust-server-certificate false).");
             }
         }
         if (source == "environment")
@@ -558,7 +558,7 @@ static partial class Database
 
     // ---------------------------------------------------------------- Changing it
 
-    /// <summary>What add database or set database does: the changeset, and the user secrets to write after it.</summary>
+    /// <summary>What database add or database set does: the changeset, and the user secrets to write after it.</summary>
     public sealed record Change
     {
         public required Changeset Changeset { get; init; }
@@ -602,9 +602,9 @@ static partial class Database
             throw new UsageException($"--provider is sqlite, sqlserver or postgres, not \"{provider}\".");
         var registration = state.Registration;
         if (add && registration is not null)
-            throw new UsageException($"{project.Name} has a database: {registration.Context}{(state.Provider is { } on ? " on " + Title(on) : "")} ({registration.Path}:{registration.Line}). izzy set database changes its provider or connection.");
+            throw new UsageException($"{project.Name} has a database: {registration.Context}{(state.Provider is { } on ? " on " + Title(on) : "")} ({registration.Path}:{registration.Line}). izzy database set changes its provider or connection.");
         if (!add && registration is null)
-            throw new UsageException($"{project.Name} has no database to change. izzy add database --provider sqlite (or sqlserver, postgres) adds one.");
+            throw new UsageException($"{project.Name} has no database to change. izzy database add --provider sqlite (or sqlserver, postgres) adds one.");
         if (!add && registration!.Method is null)
             throw new UsageException($"{registration.Path}:{registration.Line} registers {registration.Context} without UseSqlite, UseSqlServer or UseNpgsql in its options, so izzy can't change its provider. Change it there by hand.");
         var from = add ? null : state.Provider;
@@ -635,7 +635,7 @@ static partial class Database
         {
             var context = state.Contexts.Count == 1 ? state.Contexts[0] : null;
             if (state.Contexts.Count > 1)
-                throw new UsageException($"{project.Name} has more than one DbContext ({string.Join(", ", state.Contexts.Select(c => c.Name))}) and registers none: register the one to use in Program.cs (AddDbContext), then izzy set database.");
+                throw new UsageException($"{project.Name} has more than one DbContext ({string.Join(", ", state.Contexts.Select(c => c.Name))}) and registers none: register the one to use in Program.cs (AddDbContext), then izzy database set.");
             if (context is null)
             {
                 var path = project.Host + "Data/AppDbContext.cs";

@@ -53,7 +53,7 @@ static partial class AppTokens
         var on = $"light-dark({colors.OnLight}, {colors.OnDark})";
         if (project.ReadFile(path) is not { } css)
         {
-            creates.Add(new FileCreate(path, $"/* The app's own tokens: izzy add token writes them here. */\n:root {{\n  --ib-color-{name}: {fill};\n  --ib-color-on-{name}: {on};\n}}\n", null));
+            creates.Add(new FileCreate(path, $"/* The app's own tokens: izzy color add writes them here. */\n:root {{\n  --ib-color-{name}: {fill};\n  --ib-color-on-{name}: {on};\n}}\n", null));
             Link(project, inserts, warnings);
         }
         else
@@ -142,7 +142,7 @@ static partial class AppTokens
             inserts.Add(new TextInsert(path, existing.Length, (existing.EndsWith('\n') ? "" : nl) + classes, Inserts.Hash(existing)));
             return;
         }
-        creates.Add(new FileCreate(path, $"using IzzyBlazor;\n\nnamespace {project.RootNamespace};\n\n// The app's own tokens as Accent and Color members (izzy add token), beside the built-in ones.\n" + string.Join("\n", missing.Select(t => Class(t, name, member))), null));
+        creates.Add(new FileCreate(path, $"using IzzyBlazor;\n\nnamespace {project.RootNamespace};\n\n// The app's own tokens as Accent and Color members (izzy color add), beside the built-in ones.\n" + string.Join("\n", missing.Select(t => Class(t, name, member))), null));
     }
 
     static string Class(string type, string name, string member) =>
@@ -296,7 +296,7 @@ static partial class AppTokens
         var member = Member(name);
         var uses = Uses(project, name).Where(u => !IsDefinition(project, u, member)).ToList();
         if (uses.Count > 0)
-            throw new TokenInUseException($"The app still uses {name}, so nothing was removed: {string.Join(", ", uses.Select(u => Where(project, u.Path, u.Offset)).Distinct())}. Change those first, or rename it with izzy rename token.",
+            throw new TokenInUseException($"The app still uses {name}, so nothing was removed: {string.Join(", ", uses.Select(u => Where(project, u.Path, u.Offset)).Distinct())}. Change those first, or rename it with izzy color rename.",
                 [.. uses.Select(u => Place(project, u))]);
 
         var inserts = new List<TextInsert>();
@@ -313,7 +313,7 @@ static partial class AppTokens
     }
 
     /// <summary>
-    /// The app's own colors (izzy list tokens): each token theme.css declares, with its light and dark values and
+    /// The app's own colors (izzy color): each token theme.css declares, with its light and dark values and
     /// the text on it, its members and how many places use it; and warnings for a half-made one.
     /// </summary>
     public static (List<JsonObject> Tokens, List<string> Warnings) List(ProjectInfo project)
@@ -337,7 +337,7 @@ static partial class AppTokens
             var (onLight, onDark) = Values("on-" + name);
             var own = members.Where(m => m.Token == name).ToList();
             var member = Member(name);
-            if (own.Count == 0) warnings.Add($"--ib-color-{name} in {path} has no Accent or Color member: izzy add token {name} --light {light} adds one.");
+            if (own.Count == 0) warnings.Add($"--ib-color-{name} in {path} has no Accent or Color member: izzy color add {name} --light {light} adds one.");
             tokens.Add(new JsonObject
             {
                 ["name"] = name,
@@ -424,7 +424,7 @@ static partial class AppTokens
 /// <summary>A place the app uses one of its own tokens.</summary>
 sealed record TokenUse(string Path, int Line, int Column, string Text);
 
-/// <summary>remove token refused: the app still uses the token, at these places.</summary>
+/// <summary>color remove refused: the app still uses the token, at these places.</summary>
 sealed class TokenInUseException(string message, IReadOnlyList<TokenUse> uses) : Exception(message)
 {
     public IReadOnlyList<TokenUse> Uses { get; } = uses;

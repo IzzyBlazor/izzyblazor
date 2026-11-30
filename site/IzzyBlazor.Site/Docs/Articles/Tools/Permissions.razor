@@ -1,7 +1,7 @@
 @page "/docs/tools/permissions"
 
-@* izzy add policy, add page --access, add crud --access and set page --access (src/IzzyBlazor.Cli/Auth/Policies.cs,
-   CliPolicy.cs); izzy add users (src/IzzyBlazor.Cli/Auth/Users.cs, catalog/users); the nav link's Policy is NavItem's and NavGroup's (src/IzzyBlazor.Core/Components/Navigation). *@
+@* izzy policy add, add page --access, add crud --access and set --access (src/IzzyBlazor.Cli/Auth/Policies.cs,
+   CliPolicy.cs); izzy add users-page (src/IzzyBlazor.Cli/Auth/Users.cs, catalog/users); the nav link's Policy is NavItem's and NavGroup's (src/IzzyBlazor.Core/Components/Navigation). *@
 
 <ArticlePage Section="tools" Slug="permissions">
     <Lead>
@@ -12,9 +12,9 @@
         <Heading Level="2">Add a policy</Heading>
         <Code Block Language="bash">@AddPolicies</Code>
         <TextBlock>
-            <Code>izzy add policy</Code> adds a constant and its rule to <Code>Security/Policies.cs</Code>. A policy with
+            <Code>izzy policy add</Code> adds a constant and its rule to <Code>Security/Policies.cs</Code>. A policy with
             several roles lets in anyone with one of them; a claim with no value asks only that the claim is there. The
-            app needs sign-in first: run <Code>izzy add auth</Code>, as <Anchor Href="docs/tools/sign-in">Sign-in</Anchor> shows.
+            app needs sign-in first: run <Code>izzy auth add</Code>, as <Anchor Href="docs/tools/sign-in">Sign-in</Anchor> shows.
         </TextBlock>
         <Code Block Language="csharp">@PoliciesFile</Code>
         <TextBlock>
@@ -66,14 +66,14 @@
         <Heading Level="2">Users and roles</Heading>
         <Code Block Language="bash">@AddUsers</Code>
         <TextBlock>
-            <Code>izzy add users</Code> adds a Users page at <Code>/admin/users</Code> for apps with Individual accounts. It
+            <Code>izzy add users-page</Code> adds a Users page at <Code>/admin/users</Code> for apps with Individual accounts. It
             lists everyone with an account and their roles; an Admin opens a person's roles and ticks the ones they get.
             The page asks for the <Code>ManageUsers</Code> policy, which the Admin role has, and its nav link shows only to
             Admins.
         </TextBlock>
         <TextBlock>
             The roles are your app's own, in <Code>Security/Roles.cs</Code>: Admin, and every role a policy asks for.
-            <Code>izzy add policy --role</Code> adds its role there, so the page can give it. Nobody can take Admin from
+            <Code>izzy policy add --role</Code> adds its role there, so the page can give it. Nobody can take Admin from
             themselves, and the last Admin keeps it. A role given or taken counts from the person's next page.
         </TextBlock>
         <TextBlock>
@@ -84,7 +84,7 @@
         </TextBlock>
         <Code Block Language="bash">@SetUser</Code>
         <TextBlock>
-            <Code>izzy set user</Code> confirms an account's email or gives it a role, straight in the app's database. Use it
+            <Code>izzy user set</Code> confirms an account's email or gives it a role, straight in the app's database. Use it
             for the first Admin of an app that sends no email yet, or doesn't ask people to confirm their email. The account
             must exist: register it in the app first. It works with string, Guid and int keys, and with the table and
             column names your migrations use.
@@ -95,7 +95,7 @@
         </TextBlock>
 
         <Heading Level="2">See the policies</Heading>
-        <Code Block Language="bash">izzy describe auth</Code>
+        <Code Block Language="bash">izzy auth</Code>
         <TextBlock>
             izzy lists the app's policies with the roles and claims each asks for, after its sign-in, and the Users
             page's Admins. With
@@ -107,10 +107,10 @@
 
 @code {
     private const string AddPolicies = """
-        izzy add policy Admin --role Admin
-        izzy add policy Sales --role Manager --role Seller
-        izzy add policy Members --authenticated
-        izzy add policy Europe --claim region=EU
+        izzy policy add Admin --role Admin
+        izzy policy add Sales --role Manager --role Seller
+        izzy policy add Members --authenticated
+        izzy policy add Europe --claim region=EU
         """;
 
     private const string PoliciesFile = """
@@ -127,18 +127,18 @@
         """;
 
     private const string AddUsers = """
-        izzy add users --admin you@example.com --admin ops@example.com
+        izzy add users-page --admin you@example.com --admin ops@example.com
         izzy new starter blazor -n Shop --auth individual --users --admin you@example.com
         """;
 
     private const string SetUser = """
-        izzy set user you@example.com --confirm-email --role Admin
+        izzy user set you@example.com --confirm-email --role Admin
         """;
 
     private const string AddPages = """
         izzy add page --name Reports --access Admin --nav
         izzy add page --name Profile --access Authenticated
         izzy add crud Order --access Sales
-        izzy set page Components/Pages/Reports.razor --access Everyone
+        izzy set Components/Pages/Reports.razor --access Everyone
         """;
 }

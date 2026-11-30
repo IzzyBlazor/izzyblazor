@@ -73,7 +73,7 @@ public sealed class CrudTests : IDisposable
             "IdentityDbContext<ApplicationUser>(options)\n{\n    public DbSet<Acme.Models.Customer> Customers => Set<Acme.Models.Customer>();\n}"));
 
         // A form asks for the defaults add crud would pick for the model in this app, to show before it runs.
-        var described = System.Text.Json.Nodes.JsonNode.Parse(Izzy(app, "describe", "crud", "--model", "Customer", "--json").Out)!;
+        var described = System.Text.Json.Nodes.JsonNode.Parse(Izzy(app, "add", "crud", "Customer", "--help", "--json").Out)!;
         var form = described["parameters"]!["properties"]!;
         Assert.Equal(("Customers", "Ef", "ApplicationDbContext", true),
             ((string)form["Name"]!["default"]!, (string)form["Store"]!["default"]!, (string)form["Context"]!["default"]!, (bool)form["Authorize"]!["default"]!));

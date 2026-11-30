@@ -28,7 +28,7 @@ public sealed class AuthTests : IDisposable
     public void Accounts_and_a_Google_login_are_added_to_an_app_made_without_them()
     {
         Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", ".", "-n", "Shop", "--no-restore").Exit);
-        var accounts = Izzy(null, "add", "auth", "individual", "--two-factor", "false");
+        var accounts = Izzy(null, "auth", "add", "individual", "--two-factor", "false");
         Assert.True(accounts.Exit == 0, accounts.Error);
         // The starter's own files with accounts, as izzy new --auth individual makes them.
         Assert.Contains("<AccountMenu />", Read("Components/Layout/MainLayout.razor"));
@@ -43,7 +43,7 @@ public sealed class AuthTests : IDisposable
 
         // The secret from standard input: never on the command line, in the JSON or in the project's files.
         const string secret = "GOCSPX-s3cr3t";
-        var google = Izzy(secret, "add", "auth", "google", "--client-id", "1234.apps.googleusercontent.com", "--client-secret-stdin", "--json");
+        var google = Izzy(secret, "auth", "add", "google", "--client-id", "1234.apps.googleusercontent.com", "--client-secret-stdin", "--json");
         Assert.True(google.Exit == 0, google.Error);
         Assert.DoesNotContain(secret, google.Out);
         var json = JsonNode.Parse(google.Out)!;
@@ -58,8 +58,8 @@ public sealed class AuthTests : IDisposable
         Assert.Contains(Regex.Match(Read("Shop.csproj"), "<UserSecretsId>(.+)</UserSecretsId>").Groups[1].Value, secrets);
         Assert.Equal(secret, (string)JsonNode.Parse(File.ReadAllText(secrets))!["Authentication:Google:ClientSecret"]!);
 
-        // describe auth reads it as the app does; the form's secret is write-only.
-        var described = Izzy(null, "describe", "auth", "--json");
+        // izzy auth reads it as the app does; the form's secret is write-only.
+        var described = Izzy(null, "auth", "--json");
         Assert.Equal(0, described.Exit);
         Assert.DoesNotContain(secret, described.Out);
         var d = JsonNode.Parse(described.Out)!;
@@ -73,7 +73,7 @@ public sealed class AuthTests : IDisposable
         Assert.Empty(d["warnings"]!.AsArray());
 
         // Entra replaces Individual accounts: refused, with what to do instead.
-        var entra = Izzy(null, "add", "auth", "entra", "--tenant-id", "contoso.onmicrosoft.com", "--client-id", "x");
+        var entra = Izzy(null, "auth", "add", "entra", "--tenant-id", "contoso.onmicrosoft.com", "--client-id", "x");
         Assert.Equal(1, entra.Exit);
         Assert.Contains("replaces Individual accounts", entra.Error);
     }
@@ -107,7 +107,7 @@ public sealed class AuthTests : IDisposable
     public void A_policy_puts_a_page_and_its_nav_link_behind_a_role_on_the_server_and_in_the_browser()
     {
         Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", ".", "-n", "Shop", "--interactivity", "Auto", "--auth", "individual", "--no-restore").Exit);
-        var policy = Izzy(null, "add", "policy", "Admin", "--role", "Admin");
+        var policy = Izzy(null, "policy", "add", "Admin", "--role", "Admin");
         Assert.True(policy.Exit == 0, policy.Error);
         // In the .Client project, registered by both, so a page or link in the browser checks the same rule.
         Assert.Contains("options.AddPolicy(Admin, policy => policy.RequireRole(\"Admin\"));", Read("Shop.Client/Security/Policies.cs"));
@@ -130,7 +130,7 @@ public sealed class AuthTests : IDisposable
         Assert.Equal(1, unknown.Exit);
         Assert.Contains("one of its policies: Admin", unknown.Error);
 
-        var described = JsonNode.Parse(Izzy(null, "describe", "auth", "--json").Out)!;
+        var described = JsonNode.Parse(Izzy(null, "auth", "--json").Out)!;
         var admin = described["policies"]!.AsArray().Single()!;
         Assert.Equal("Admin", (string)admin["name"]!);
         Assert.Equal(["Admin"], admin["roles"]!.AsArray().Select(r => (string)r!));
@@ -153,7 +153,7 @@ public sealed class AuthTests : IDisposable
         Assert.Contains("<NavItem Href=\"admin/users\" Icon=\"Lucide.Users\"", Read("Components/Layout/MainLayout.razor"));
 
         // A policy's role is one the page can give.
-        Assert.Equal(0, Izzy(null, "add", "policy", "EditPosts", "--role", "Editor").Exit);
+        Assert.Equal(0, Izzy(null, "policy", "add", "EditPosts", "--role", "Editor").Exit);
         Assert.Contains("public static IReadOnlyList<string> All { get; } = [Admin, Editor];", Read("Security/Roles.cs"));
 
         // The first Admin of an app that sends no email: confirmed and given the role in the database.
@@ -168,17 +168,17 @@ public sealed class AuthTests : IDisposable
                 """;
             insert.ExecuteNonQuery();
         }
-        var set = Izzy(null, "set", "user", "Owner@example.com", "--confirm-email", "--role", "admin", "--json");
+        var set = Izzy(null, "user", "set", "Owner@example.com", "--confirm-email", "--role", "admin", "--json");
         Assert.True(set.Exit == 0, set.Error);
         var changed = JsonNode.Parse(set.Out)!;
         Assert.True((bool)changed["emailConfirmed"]!);
         Assert.Equal(["Admin"], changed["rolesGiven"]!.AsArray().Select(r => (string)r!));
-        Assert.Contains("has the Admin role already", Izzy(null, "set", "user", "owner@example.com", "--role", "Admin").Out);
+        Assert.Contains("has the Admin role already", Izzy(null, "user", "set", "owner@example.com", "--role", "Admin").Out);
 
         // Run again, nothing changes; an app signing in elsewhere is refused.
-        Assert.Contains("Nothing to change", Izzy(null, "add", "users").Out);
+        Assert.Contains("Nothing to change", Izzy(null, "add", "users-page").Out);
         Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", "Portal", "-n", "Portal", "--auth", "oidc", "--no-restore").Exit);
-        var refused = Izzy(null, "add", "users", "--project", "Portal");
+        var refused = Izzy(null, "add", "users-page", "--project", "Portal");
         Assert.Equal(1, refused.Exit);
         Assert.Contains("The Users page is for Individual accounts", refused.Error);
     }
@@ -188,7 +188,7 @@ public sealed class AuthTests : IDisposable
     {
         Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", ".", "-n", "Shop", "--auth", "individual", "--no-restore").Exit);
         const string password = "re_s3cr3t";
-        var added = Izzy(password, "add", "email", "smtp", "--host", "smtp.example.com", "--from", "noreply@example.com", "--user", "resend", "--password-stdin", "--json");
+        var added = Izzy(password, "email", "add", "smtp", "--host", "smtp.example.com", "--from", "noreply@example.com", "--user", "resend", "--password-stdin", "--json");
         Assert.True(added.Exit == 0, added.Error);
         Assert.DoesNotContain(password, added.Out);
         var program = Read("Program.cs");
@@ -204,11 +204,11 @@ public sealed class AuthTests : IDisposable
         var secrets = Directory.GetFiles(_secrets, "secrets.json", SearchOption.AllDirectories).Single();
         Assert.Equal(password, (string)JsonNode.Parse(File.ReadAllText(secrets))!["Email:Password"]!);
 
-        var described = JsonNode.Parse(Izzy(null, "describe", "email", "--json").Out)!;
+        var described = JsonNode.Parse(Izzy(null, "email", "--json").Out)!;
         Assert.Equal("smtp", (string)described["provider"]!);
         Assert.True((bool)described["identity"]!["throughEmailSender"]!);
         Assert.True((bool)described["password"]!["set"]!);
-        Assert.Contains("Nothing to change", Izzy(null, "add", "email", "smtp").Out);
+        Assert.Contains("Nothing to change", Izzy(null, "email", "add", "smtp").Out);
     }
 
     public void Dispose()

@@ -23,7 +23,7 @@ namespace IzzyBlazor.Cli;
 /// <param name="access">What the private catalog holds: all of it, or an account's copy.</param>
 /// <param name="releases">The releases on nuget.org, for izzy update.</param>
 /// <param name="account">This machine's IzzyBlazor account, whose copy of the catalog is used when <paramref name="proRoot"/> is null.</param>
-/// <param name="userSecrets">The user secrets folder izzy set database writes in (a test's); null for this machine's.</param>
+/// <param name="userSecrets">The user secrets folder izzy database set writes in (a test's); null for this machine's.</param>
 sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter output, TextWriter error, string? proRoot = null, ItemTier access = ItemTier.Pro, AccountSession? account = null, TextReader? input = null, Releases? releases = null, string? userSecrets = null)
 {
     static string Help => Commands.Help;
@@ -49,6 +49,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 return 0;
             }
             // izzy help add crud, izzy add crud --help: that command's usage and what it does.
+            // izzy add crud --help --json: the command's settings as JSON Schema, from the app when --project is given.
+            if (args.Words[0] != "help" && args.Has("help") && args.Has("json") && Schema(args) is { } schema) return schema;
             if (args.Words[0] == "help" || args.Switch("help"))
             {
                 var topic = string.Join(' ', args.Words[0] == "help" ? args.Words.Skip(1) : args.Words);
@@ -64,15 +66,15 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             }
             // Only a command that generates may call the account service (to renew the sign-in, or for the
             // templates after an update).
-            _generates = args.Words[0] is "add" or "new";
+            _generates = args.Words[0] is "add" or "new" || (IsGroup(args.Words[0]) && args.Words.Count > 1 && args.Words[1] == "add");
             return args.Words[0] switch
             {
                 "list" => List(args),
-                "describe" => Describe(args),
+                "show" => Describe(args),
                 "add" => Add(args),
                 "inspect" => Inspect(args),
-                "rename" or "remove" => ChangeToken(args),
                 "set" => Set(args),
+                var group when IsGroup(group) => Group(args),
                 "wrap" => Wrap(args),
                 "unwrap" => Unwrap(args),
                 "extract" => Extract(args),
@@ -92,7 +94,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 "account" => Account(args, "izzy account [--json]", "json").Status(output, args.Switch("json")),
                 "feedback" => Feedback(args),
                 "capabilities" => Capabilities(args),
-                var other => throw new UsageException($"Unknown command \"{other}\". Commands: list, describe, add, rename, remove, inspect, check, set, wrap, unwrap, extract, new, init, update, upgrade, audit, agent, mcp, doctor, theme, capabilities, login, logout, account, feedback, help. izzy --help says what each does."),
+                "describe" => throw new UsageException("izzy show <kind> <id> shows a starter, kit, block or component; a service shows itself: izzy app, izzy database, izzy auth, izzy email. izzy --help lists the commands."),
+                "rename" or "remove" => throw new UsageException($"The app's own colors are izzy color's: izzy color {args.Words[0]} <name>."),
+                var other => throw new UsageException($"Unknown command \"{other}\". Commands: new, add, set, list, show, inspect, wrap, unwrap, extract, init, app, database, auth, policy, user, email, color, update, upgrade, check, audit, agent, mcp, doctor, theme, capabilities, login, logout, account, feedback, help. izzy --help says what each does."),
             };
         }
         catch (PreviewChangedException e)
@@ -566,10 +570,11 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
 
     int List(Args args)
     {
-        // izzy list tokens: the app's own colors.
-        if (args.Words.Count == 2 && args.Words[1].Equals("tokens", StringComparison.OrdinalIgnoreCase)) return ListTokens(args);
+        // izzy list tokens: the library's CSS variables; izzy list icons [<word>]: its icons.
+        if (args.Words.Count == 2 && args.Words[1].Equals("tokens", StringComparison.OrdinalIgnoreCase)) return DescribeTokens(args);
+        if (args.Words.Count >= 2 && args.Words[1].Equals("icons", StringComparison.OrdinalIgnoreCase)) return DescribeIcons(args);
         // izzy list block: the kind is a word, as it is in izzy add block hero.
-        const string usage = "izzy list [starter|kit|block|component|tokens] [--json]";
+        const string usage = "izzy list [starter|kit|block|component|tokens|icons] [--json]";
         if (args.Words.Count > 2) throw new UsageException($"Usage: {usage}");
         if (args.Take("kind") is { } option) throw new UsageException($"The kind is a word: izzy list {option.ToLowerInvariant()}.");
         var kind = args.Words.Count == 2 ? args.Words[1] : null;
@@ -613,8 +618,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         {
             if (kind is null)
             {
-                // crud is described by its id alone: izzy describe crud.
-                var describe = group.Key is ItemKind.Starter or ItemKind.Kit or ItemKind.Block ? $"each described by izzy describe {Lower(group.Key)} <id>" : $"described by izzy describe {string.Join("|", group.Select(m => m.Id))}";
+                // crud is described by its id alone: izzy add crud --help --json.
+                var describe = group.Key is ItemKind.Starter or ItemKind.Kit or ItemKind.Block ? $"each described by izzy show {Lower(group.Key)} <id>" : $"each with its settings from izzy add {string.Join("|", group.Select(m => m.Id))} --help --json";
                 output.WriteLine($"{group.Key}s ({group.Count()}), {describe}:");
             }
             foreach (var m in group)
@@ -631,13 +636,13 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         {
             // With everything else, the components are names only, a line a group: izzy list component has their rows.
             var groups = Library.Documented.GroupBy(c => (string)c["category"]!).ToList();
-            output.WriteLine($"Components ({groups.Sum(g => g.Count())}), each described by izzy describe component <Name>:");
+            output.WriteLine($"Components ({groups.Sum(g => g.Count())}), each described by izzy show component <Name>:");
             foreach (var g in groups) output.WriteLine($"  {g.Key}: {string.Join(", ", g.Select(c => (string)c["name"]!))}");
         }
         return 0;
     }
 
-    // izzy list tokens: the app's own colors (izzy add token), with their values and where they're used.
+    // izzy color: the app's own colors (izzy color add), with their values and where they're used.
     int ListTokens(Args args)
     {
         var json = args.Switch("json");
@@ -655,7 +660,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             });
             return 0;
         }
-        if (tokens.Count == 0) output.WriteLine($"The app has no colors of its own yet ({AppTokens.Stylesheet(project)}). izzy add token <name> --light <color> adds one.");
+        if (tokens.Count == 0) output.WriteLine($"The app has no colors of its own yet ({AppTokens.Stylesheet(project)}). izzy color add <name> --light <color> adds one.");
         else
         {
             var rows = tokens.Select(t => ((string)t["name"]!, (string?)t["light"] ?? "", (string?)t["dark"] ?? "",
@@ -674,19 +679,22 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     int Describe(Args args)
     {
         if (args.Words.Count > 1 && args.Words[1].Equals("component", StringComparison.OrdinalIgnoreCase)) return DescribeComponent(args);
-        if (args.Words.Count > 1 && args.Words[1].Equals("tokens", StringComparison.OrdinalIgnoreCase)) return DescribeTokens(args);
-        if (args.Words.Count > 1 && args.Words[1].Equals("icons", StringComparison.OrdinalIgnoreCase)) return DescribeIcons(args);
-        if (args.Words.Count > 1 && args.Words[1].Equals("token", StringComparison.OrdinalIgnoreCase)) return DescribeToken(args);
-        if (args.Words.Count > 1 && args.Words[1].Equals("app", StringComparison.OrdinalIgnoreCase)) return DescribeApp(args);
-        if (args.Words.Count > 1 && args.Words[1].Equals("database", StringComparison.OrdinalIgnoreCase)) return DescribeDatabase(args);
-        if (args.Words.Count > 1 && args.Words[1].Equals("auth", StringComparison.OrdinalIgnoreCase)) return DescribeAuth(args);
-        if (args.Words.Count > 1 && args.Words[1].Equals("email", StringComparison.OrdinalIgnoreCase)) return DescribeEmail(args);
-        var item = Item(args, "izzy describe", "izzy describe starter|kit|block <id> [--json], or izzy describe crud [--model <Model>]|page|razor|init");
+        if (args.Words[0] == "show" && args.Words.Count > 1 && args.Words[1].ToLowerInvariant() is "app" or "database" or "auth" or "email" or "token" or "tokens" or "icons" or "page" or "razor" or "crud" or "init")
+            throw args.Words[1].ToLowerInvariant() switch
+            {
+                "tokens" => new UsageException("izzy list tokens lists the library's CSS variables."),
+                "icons" => new UsageException("izzy list icons [<word>] finds the library's icons."),
+                "token" => new UsageException("izzy color add --help --json gives a color's settings."),
+                "page" or "razor" or "crud" => new UsageException($"izzy add {args.Words[1].ToLowerInvariant()} --help --json gives its settings."),
+                "init" => new UsageException("izzy init --help --json gives its settings."),
+                var service => MovedToGroup("describe", service),
+            };
+        var item = Item(args, "izzy show", "izzy show starter|kit|block <id> [--json]; izzy add crud|page|razor --help --json and izzy init --help --json give those commands' settings");
         var json = args.Switch("json");
         var m = item.Manifest;
-        // izzy describe crud --model Activity: the settings' defaults for that model in this app, as add crud works them out.
+        // izzy add crud Activity: --help --json the settings' defaults for that model in this app, as add crud works them out.
         var model = m.Id == "crud" ? args.Take("model") : null;
-        // describe crud --project: the models; describe page --project: Nav's default is whether the app has a menu for the link to go in.
+        // add crud --help --json --project: the models; add page --help --json --project: Nav's default is whether the app has a menu for the link to go in.
         var projectPath = model is not null || m.Id is "crud" or "page" or "razor" ? args.Take("project") : null;
         NoSettings(args);
         var crudProject = m.Id == "crud" && (model is not null || projectPath is not null) ? ProjectInfo.FromProject(FindProject(projectPath)) : null;
@@ -785,12 +793,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     int Add(Args args)
     {
         if (args.Words.Count > 1 && args.Words[1].Equals("component", StringComparison.OrdinalIgnoreCase)) return AddComponent(args);
-        if (args.Words.Count > 1 && args.Words[1].Equals("token", StringComparison.OrdinalIgnoreCase)) return AddToken(args);
-        if (args.Words.Count > 1 && args.Words[1].Equals("database", StringComparison.OrdinalIgnoreCase)) return ChangeDatabase(args, add: true);
-        if (args.Words.Count > 1 && args.Words[1].Equals("auth", StringComparison.OrdinalIgnoreCase)) return AddAuth(args);
-        if (args.Words.Count > 1 && args.Words[1].Equals("email", StringComparison.OrdinalIgnoreCase)) return ChangeEmail(args, add: true);
-        if (args.Words.Count > 1 && args.Words[1].Equals("policy", StringComparison.OrdinalIgnoreCase)) return AddPolicy(args);
-        if (args.Words.Count > 1 && args.Words[1].Equals("users", StringComparison.OrdinalIgnoreCase)) return AddUsers(args);
+        if (args.Words.Count > 1 && args.Words[1].Equals("users-page", StringComparison.OrdinalIgnoreCase)) return AddUsers(args);
+        if (args.Words.Count > 1 && args.Words[1].ToLowerInvariant() is "token" or "database" or "auth" or "email" or "policy" or "users")
+            throw MovedToGroup("add", args.Words[1]);
         // izzy add block hero: the kind, then the id. izzy add crud <Model>: the model after it.
         // izzy add page --name Orders, izzy add razor --name OrderSummary: a new page, or a component with no route.
         var made = args.Words.Count == 2 && args.Words[1].ToLowerInvariant() is "page" or "razor" ? args.Words[1].ToLowerInvariant() : null;
@@ -828,11 +833,11 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         return Finish(item, changes, project, project.Directory!, existing: true, flags);
     }
 
-    // izzy add token promo --light #7c3aed: the app's own color, as the Tokens docs describe it. What isn't given
+    // izzy color add promo --light #7c3aed: the app's own color, as the Tokens docs describe it. What isn't given
     // is worked out by the library's BrandPalette: the dark fill, and the text on each.
     int AddToken(Args args)
     {
-        const string usage = "izzy add token <name> --light <color> [--dark <color>] [--on <color>[,<dark color>]] [--types accent,color]";
+        const string usage = "izzy color add <name> --light <color> [--dark <color>] [--on <color>[,<dark color>]] [--types accent,color]";
         // A name with a space, unquoted, arrives as two words: the name's rule says what's wrong, not the usage.
         if (args.Words.Count > 3) AppTokens.CheckName(string.Join(' ', args.Words.Skip(2)));
         Words(args, 3, usage);
@@ -877,11 +882,11 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         return Edited(changes, project, flags, stdin: false);
     }
 
-    // izzy rename token promo offer, izzy remove token promo: the app's own token, wherever it has it.
+    // izzy color rename promo offer, izzy color remove promo: the app's own token, wherever it has it.
     int ChangeToken(Args args)
     {
         var rename = args.Words[0] == "rename";
-        var usage = rename ? "izzy rename token <name> <new name>" : "izzy remove token <name>";
+        var usage = rename ? "izzy color rename <name> <new name>" : "izzy color remove <name>";
         if (args.Words.Count < 2 || !args.Words[1].Equals("token", StringComparison.OrdinalIgnoreCase)) throw new UsageException($"Usage: {usage}");
         Words(args, rename ? 4 : 3, usage);
         _projectFolder = args.Take("project");
@@ -937,11 +942,11 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         return 0;
     }
 
-    // izzy describe tokens: the library's CSS variables (the public ones by group, with their light and dark values,
+    // izzy list tokens: the library's CSS variables (the public ones by group, with their light and dark values,
     // then the internal ones by name) and IzzyTheme's settings, from the app's own version of the library.
     int DescribeTokens(Args args)
     {
-        Words(args, 2, "izzy describe tokens [--json] [--project <path>]");
+        Words(args, 2, "izzy list tokens [--json] [--project <path>]");
         var json = args.Switch("json");
         var folder = _projectFolder = args.Take("project");
         NoSettings(args);
@@ -981,11 +986,11 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         return 0;
     }
 
-    // izzy describe icons pencil --set lucide: the icons an IconData option takes, found by name and keyword, from
+    // izzy list icons pencil --set lucide: the icons an IconData option takes, found by name and keyword, from
     // the app's own library (else this izzy's). Without a word or a set it lists the sets; --json gives each icon's SVG.
     int DescribeIcons(Args args)
     {
-        const string usage = "izzy describe icons [<word>] [--set <id>] [--project <path>] [--json]";
+        const string usage = "izzy list icons [<word>] [--set <id>] [--project <path>] [--json]";
         if (args.Words.Count < 2) throw new UsageException($"Usage: {usage}");
         var word = args.Words.Count > 2 ? string.Join(' ', args.Words.Skip(2)) : null;
         var json = args.Switch("json");
@@ -1016,7 +1021,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             foreach (var s in sets)
                 output.WriteLine($"{s.Id.PadRight(width)}{s.Icons.Count:N0} {(s.Current is null ? "logos" : "icons")}, {s.License}{(s.Current == true ? ". IzzyBlazor's components draw theirs from it." : s.Note is null ? "." : ". " + s.Note.Split(':')[0] + ".")}");
             output.WriteLine();
-            output.WriteLine("izzy describe icons <word> finds icons by name and keyword; --set <id> lists one set. Write one as Lucide.Pencil.");
+            output.WriteLine("izzy list icons <word> finds icons by name and keyword; --set <id> lists one set. Write one as Lucide.Pencil.");
             return 0;
         }
         var found = icons.ToList();
@@ -1025,10 +1030,10 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         return 0;
     }
 
-    // izzy describe token: add token's settings, as describe gives a catalog item's, so a form follows izzy.
+    // izzy color add --help --json: color add's settings, as describe gives a catalog item's, so a form follows izzy.
     int DescribeToken(Args args)
     {
-        Words(args, 2, "izzy describe token [--json]");
+        Words(args, 2, "izzy color add --help --json [--json]");
         var json = args.Switch("json");
         NoSettings(args);
         JsonObject Setting(string option, string title, string description, string? format = null, string? priority = null)
@@ -1072,7 +1077,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         output.WriteLine("Color (token)");
         output.WriteLine("The app's own color: a CSS variable for light and dark mode, the text on it, and Accent and Color members.");
         output.WriteLine();
-        output.WriteLine("izzy add token <name> --light <color> [--dark <color>] [--on <color>[,<dark color>]] [--types accent,color]");
+        output.WriteLine("izzy color add <name> --light <color> [--dark <color>] [--on <color>[,<dark color>]] [--types accent,color]");
         return 0;
     }
 
@@ -1086,16 +1091,16 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
 
     static string Kebab(string name) => Regex.Replace(name, "(?<=[a-z0-9])(?=[A-Z])", "-").ToLowerInvariant();
 
-    // izzy describe component Button: its options, content and events. --all --json is every component and
+    // izzy show component Button: its options, content and events. --all --json is every component and
     // part in one answer, for an editor's inspector to keep.
     int DescribeComponent(Args args)
     {
-        const string usage = "izzy describe component <Name> [--json], or izzy describe component --all --json";
+        const string usage = "izzy show component <Name> [--json], or izzy show component --all --json";
         var json = args.Switch("json");
         if (args.Switch("all"))
         {
             Words(args, 2, usage);
-            if (!json) throw new UsageException("--all answers as data: izzy describe component --all --json.");
+            if (!json) throw new UsageException("--all answers as data: izzy show component --all --json.");
             var folder = _projectFolder = args.Take("project");
             NoSettings(args);
             Print(new JsonObject
@@ -1187,8 +1192,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             listed = examples.FirstOrDefault(e => ((string)e!["name"]!).Equals(wanted ?? "usage", StringComparison.OrdinalIgnoreCase) || ((string)e["id"]!).Equals(wanted, StringComparison.OrdinalIgnoreCase));
             if (listed is null)
                 throw new UsageException(wanted is null
-                    ? $"{name} has no usage example. izzy describe component {name} lists its examples, and --tag adds the tag alone."
-                    : $"{name} has no example named \"{wanted}\". izzy describe component {name} lists them.");
+                    ? $"{name} has no usage example. izzy show component {name} lists its examples, and --tag adds the tag alone."
+                    : $"{name} has no example named \"{wanted}\". izzy show component {name} lists them.");
             text = (string)Library.Example((string)listed["id"]!)!["source"]!;
         }
         if (at is null)
@@ -1424,17 +1429,17 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         return own;
     }
 
-    // izzy set app --name "Izzy CRM" --icon logo.svg: what the app is, written wherever each setting belongs.
+    // izzy app set --name "Izzy CRM" --icon logo.svg: what the app is, written wherever each setting belongs.
     int SetApp(Args args)
     {
-        const string usage = "izzy set app --<setting> <value> ... (izzy describe app lists them)";
+        const string usage = "izzy app set --<setting> <value> ... (izzy app lists them)";
         Words(args, 2, usage);
         _projectFolder = args.Take("project");
         var flags = Flags(args);
         var project = AppProject();
         AppSettings.Image Image(string given, string option)
         {
-            // A path from the app's folder first, as describe app gives the icons it has (x-relative), else from here.
+            // A path from the app's folder first, as izzy app gives the icons it has (x-relative), else from here.
             var full = Path.GetFullPath(given, project.Directory!);
             if (!File.Exists(full)) full = Path.GetFullPath(given, workingDirectory);
             if (!File.Exists(full)) throw new UsageException($"--{option}: no file at {given}.");
@@ -1482,10 +1487,10 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         }
     }
 
-    // izzy describe app: what the app is now, and set app's settings as JSON Schema with its values as defaults.
+    // izzy app: what the app is now, and app set's settings as JSON Schema with its values as defaults.
     int DescribeApp(Args args)
     {
-        Words(args, 2, "izzy describe app [--project <path>] [--json]");
+        Words(args, 2, "izzy app [--project <path>] [--json]");
         var json = args.Switch("json");
         _projectFolder = args.Take("project");
         NoSettings(args);
@@ -1521,7 +1526,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             output.WriteLine($"  {s.Title.PadRight(width)}{(value.Length == 0 ? "(none)" : value)}");
         }
         output.WriteLine();
-        output.WriteLine("izzy set app --<setting> <value> changes them, such as izzy set app --name \"Izzy CRM\".");
+        output.WriteLine("izzy app set --<setting> <value> changes them, such as izzy app set --name \"Izzy CRM\".");
         foreach (var warning in state.Warnings) error.WriteLine($"warning: {warning}");
         return 0;
     }
@@ -1529,11 +1534,14 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     // izzy set Components/Pages/Home.razor:12:8 --variant Outline --unset size: the edit, as a changeset.
     int Set(Args args)
     {
-        if (args.Words.Count > 1 && args.Words[1].Equals("app", StringComparison.OrdinalIgnoreCase)) return SetApp(args);
-        if (args.Words.Count > 1 && args.Words[1].Equals("database", StringComparison.OrdinalIgnoreCase)) return ChangeDatabase(args, add: false);
-        if (args.Words.Count > 1 && args.Words[1].Equals("email", StringComparison.OrdinalIgnoreCase)) return ChangeEmail(args, add: false);
-        if (args.Words.Count > 1 && args.Words[1].Equals("page", StringComparison.OrdinalIgnoreCase)) return SetPage(args);
-        if (args.Words.Count > 1 && args.Words[1].Equals("user", StringComparison.OrdinalIgnoreCase)) return SetUser(args);
+        if (args.Words.Count > 1 && args.Words[1].ToLowerInvariant() is "app" or "database" or "email" or "user")
+            throw MovedToGroup("set", args.Words[1]);
+        // izzy set Components/Pages/Orders.razor --access Admin: a file with no position is the page itself.
+        if (args.Words.Count == 2 && args.Has("access") && !System.Text.RegularExpressions.Regex.IsMatch(args.Words[1], @":\d+(:\d+)?$"))
+        {
+            args.Words.Insert(1, "page");
+            return SetPage(args);
+        }
         const string usage = "izzy set <file>:<line>:<col> --<option> <value> ... [--unset <option>]";
         Words(args, 2, usage);
         var stdin = args.Switch("stdin");
@@ -1994,7 +2002,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         {
             output.WriteLine();
             output.WriteLine("The SQL Server connection is this machine's server, signed in as your Windows account. For SQL Server in a container (on a Mac, on Linux), give a SQL login and trust the container's own certificate:");
-            output.WriteLine("izzy set database --auth sql --user sa --password-stdin --trust-server-certificate");
+            output.WriteLine("izzy database set --auth sql --user sa --password-stdin --trust-server-certificate");
         }
         return exit;
     }
@@ -2861,7 +2869,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         else if (!quiet && arguments[0] == "tool") output.WriteLine("Restored izzy as a tool of the app: dotnet izzy runs it here");
     }
 
-    // The item a command names by its kind and id (izzy describe block hero). crud and init are named alone,
+    // The item a command names by its kind and id (izzy show block hero). crud and init are named alone,
     // as their own commands name them. An id with no kind is answered with the command to type.
     ItemDefinition Item(Args args, string command, string usage)
     {

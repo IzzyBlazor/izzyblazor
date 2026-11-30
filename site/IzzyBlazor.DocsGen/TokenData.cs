@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 namespace IzzyBlazor.DocsGen;
 
 /// <summary>
-/// A CSS variable as izzy describe tokens gives it. <see cref="Value"/> is as tokens.css writes it, and
+/// A CSS variable as izzy list tokens gives it. <see cref="Value"/> is as tokens.css writes it, and
 /// <see cref="Light"/> and <see cref="Dark"/> are that with each light-dark() pair and each variable it reads
 /// from tokens.css worked out; a variable tokens.css doesn't declare has <see cref="Default"/> in words instead.
 /// </summary>

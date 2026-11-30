@@ -13,7 +13,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace IzzyBlazor.Cli;
 
 /// <summary>
-/// What the app is (izzy describe app, izzy set app): its name in Program.cs (<c>AddIzzyBlazor(o =&gt; o.AppName = …)</c>)
+/// What the app is (izzy app, izzy app set): its name in Program.cs (<c>AddIzzyBlazor(o =&gt; o.AppName = …)</c>)
 /// and on each layout's AppBrand, App.razor's head (language, description, site icons, social tags, the
 /// manifest's link), wwwroot/manifest.webmanifest, and the server project's package properties. izzy points the
 /// app at images the person has; it never makes or resizes one.
@@ -87,13 +87,13 @@ static partial class AppSettings
         values["NameInTitle"] = server?.GetValueOrDefault("AppNameInTitle") is "false" ? false : true;
         if (program is null) warnings.Add($"{files.ProgramCs} isn't there, so izzy can't read the app's name.");
         else if (server is null) warnings.Add($"{files.ProgramCs} doesn't call AddIzzyBlazor(), so the library's services and the app's name aren't set up. izzy init sets it up.");
-        else if (name is null) warnings.Add($"{files.ProgramCs} gives the app no name (AddIzzyBlazor's AppName), so page titles don't end with it. izzy set app --name \"<name>\" sets it.");
+        else if (name is null) warnings.Add($"{files.ProgramCs} gives the app no name (AddIzzyBlazor's AppName), so page titles don't end with it. izzy app set --name \"<name>\" sets it.");
         if (files.ClientProgramCs is { } clientPath && project.ReadFile(clientPath) is { } clientCode)
         {
             var client = ReadOptions(clientCode, "AddIzzyBlazorCore");
             if (client is null) warnings.Add($"{clientPath} doesn't call AddIzzyBlazorCore(), so pages the browser renders don't get the app's name.");
             else if (client.GetValueOrDefault("AppName") != name || (client.GetValueOrDefault("AppNameInTitle") ?? "true") != (server?.GetValueOrDefault("AppNameInTitle") ?? "true"))
-                warnings.Add($"{clientPath} names the app {Quote(client.GetValueOrDefault("AppName"))} and {files.ProgramCs} {Quote(name)}: a page's title changes when the browser takes it over. izzy set app --name writes both.");
+                warnings.Add($"{clientPath} names the app {Quote(client.GetValueOrDefault("AppName"))} and {files.ProgramCs} {Quote(name)}: a page's title changes when the browser takes it over. izzy app set --name writes both.");
         }
 
         var brands = Brands(project);
@@ -111,10 +111,10 @@ static partial class AppSettings
         var head = app is null ? null : new Head(app) is { Valid: true } h ? h : null;
         if (app is null) warnings.Add($"{files.AppRazor} isn't there, so izzy can't read the page's head.");
         values["Language"] = app is not null && Regex.Match(app, @"<html\b[^>]*\blang\s*=\s*""(?<l>[^""]*)""", RegexOptions.IgnoreCase) is { Success: true } lang ? lang.Groups["l"].Value : "";
-        if (app is not null && (string?)values["Language"] == "") warnings.Add($"{files.AppRazor}'s <html> has no lang, so a screen reader guesses the language. izzy set app --language en sets it.");
+        if (app is not null && (string?)values["Language"] == "") warnings.Add($"{files.AppRazor}'s <html> has no lang, so a screen reader guesses the language. izzy app set --language en sets it.");
         var description = head?.Meta("name", "description");
         values["Description"] = description ?? "";
-        if (head is not null && description is null) warnings.Add("The app has no description (<meta name=\"description\">), so search results make one from the page. izzy set app --description sets it.");
+        if (head is not null && description is null) warnings.Add("The app has no description (<meta name=\"description\">), so search results make one from the page. izzy app set --description sets it.");
         values["SocialTitle"] = head?.Meta("property", "og:title") ?? "";
         var image = head?.Meta("property", "og:image");
         values["SocialImage"] = image is null ? "" : Local(files, image) ?? image;
@@ -191,7 +191,7 @@ static partial class AppSettings
             };
             if (s.Name == "Icons")
             {
-                // Paths from the app's folder, as the defaults are; set app takes a full path too.
+                // Paths from the app's folder, as the defaults are; app set takes a full path too.
                 p["items"] = new JsonObject { ["type"] = "string", ["x-format"] = "file", ["x-relative"] = true, ["x-accept"] = new JsonArray(".svg", ".png", ".ico") };
                 p["x-format"] = "file";
                 p["x-relative"] = true;
@@ -264,9 +264,9 @@ static partial class AppSettings
 
         // Each layout's AppBrand: the label that said the old name (or the project's), and the icon.
         var brandIcon = Given("BrandIcon");
-        if (brandIcon is { Length: 0 }) throw new UsageException("--brand-icon needs an icon, such as --brand-icon Lucide.Handshake (izzy describe icons <word> finds one).");
+        if (brandIcon is { Length: 0 }) throw new UsageException("--brand-icon needs an icon, such as --brand-icon Lucide.Handshake (izzy list icons <word> finds one).");
         if (brandIcon is not null && iconNames is not null && !iconNames.Contains(brandIcon))
-            throw new UsageException($"IzzyBlazor has no icon {brandIcon}. izzy describe icons <word> finds one, written as Lucide.Handshake.");
+            throw new UsageException($"IzzyBlazor has no icon {brandIcon}. izzy list icons <word> finds one, written as Lucide.Handshake.");
         if (name is not null || brandIcon is not null)
         {
             var brands = Brands(project);
@@ -478,7 +478,7 @@ static partial class AppSettings
     // What accepted practice wants of a site's icons and is missing.
     static IEnumerable<string> IconWarnings(List<(string Kind, int Width, int Height)> found, bool manifest, bool linked)
     {
-        if (!linked) { yield return "The app links no site icon, so browsers show a blank one in the tab. izzy set app --icon <file> links yours (an SVG, a PNG or an ICO)."; yield break; }
+        if (!linked) { yield return "The app links no site icon, so browsers show a blank one in the tab. izzy app set --icon <file> links yours (an SVG, a PNG or an ICO)."; yield break; }
         if (!found.Any(f => f.Kind is "svg" or "ico" || (f.Kind == "png" && f.Width is >= 32 and < 180)))
             yield return "No SVG and no 32px icon, so the browser scales a big picture down for the tab, or shows none.";
         if (!found.Any(f => f.Kind == "apple" && f.Width == 180))

@@ -306,7 +306,7 @@ SOFTWARE.
 
 ## Database clients
 
-The izzy CLI (IzzyBlazor.Cli) includes these ADO.NET clients, unmodified, which `izzy describe database --check`
+The izzy CLI (IzzyBlazor.Cli) includes these ADO.NET clients, unmodified, which `izzy database check`
 uses to open an app's connection:
 
 - Npgsql 10.0.4 (https://github.com/npgsql/npgsql), Copyright (c) 2002-2026, Npgsql, under the PostgreSQL License

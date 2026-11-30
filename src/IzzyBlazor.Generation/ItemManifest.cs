@@ -220,13 +220,13 @@ public static class ItemKinds
         manifest.Id switch
         {
             "crud" => "izzy add crud <Model>",
-            "users" => "izzy add users",
+            "users" => "izzy add users-page",
             "page" => "izzy add page --name <Name>",
             "razor" => "izzy add razor --name <Name>",
             _ => $"izzy add {manifest.Kind.ToString().ToLowerInvariant()} {manifest.Id}",
         };
 
-    /// <summary>An item its own command names with no kind before it: <c>izzy add crud</c>, <c>izzy add page</c>, <c>izzy add razor</c>, <c>izzy add users</c>.</summary>
+    /// <summary>An item its own command names with no kind before it: <c>izzy add crud</c>, <c>izzy add page</c>, <c>izzy add razor</c>, <c>izzy add users-page</c>.</summary>
     public static bool NamedAlone(this ItemManifest manifest) => manifest.Id is "crud" or "page" or "razor" or "users";
 }
 

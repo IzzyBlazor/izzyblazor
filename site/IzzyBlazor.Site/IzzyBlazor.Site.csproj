@@ -41,7 +41,7 @@
     <None Include="Api\released.api.json" />
     <Content Remove="Api\changes.json" />
     <None Include="Api\changes.json" />
-    <!-- The CSS variables' registry, which DocsGen reads for izzy describe tokens. -->
+    <!-- The CSS variables' registry, which DocsGen reads for izzy list tokens. -->
     <Content Remove="tokens.json" />
     <None Include="tokens.json" />
     <!-- Each example's source, shown under its preview: example:{Folder}/{Name}. -->

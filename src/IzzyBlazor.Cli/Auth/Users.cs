@@ -7,11 +7,11 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace IzzyBlazor.Cli;
 
 /// <summary>
-/// izzy add users (and izzy new … --users): the free Users page, for Individual accounts. The catalog's users item
+/// izzy add users-page (and izzy new … --users): the free Users page, for Individual accounts. The catalog's users item
 /// is the page, its roles dialog and the service behind them; this writes what depends on the app: the roles
 /// (Security/Roles.cs, beside the policies file), the ManageUsers policy the page asks for, Program.cs's lines
 /// (Identity's roles, the factory that makes the configured Admins Admins, the service), appsettings.json's
-/// Users:Admins and the nav link. A role is the app's when it's in Roles.All, so izzy add policy --role puts its
+/// Users:Admins and the nav link. A role is the app's when it's in Roles.All, so izzy policy add --role puts its
 /// roles there too once the file exists.
 /// </summary>
 static class AppUsers
@@ -24,7 +24,7 @@ static class AppUsers
 
     const string Admin = "Admin";
 
-    /// <summary>What add users does: the changeset, what to tell the person, and the item's own files (for .izzy/items.json).</summary>
+    /// <summary>What add users-page does: the changeset, what to tell the person, and the item's own files (for .izzy/items.json).</summary>
     public sealed record Change(Changeset Changeset, List<string> Notes, List<string> ItemFiles);
 
     /// <summary>
@@ -36,14 +36,14 @@ static class AppUsers
     {
         if (!auth.Individual)
             throw new UsageException(auth.Entra || auth.Oidc
-                ? $"{project.Name} signs in with {(auth.Entra ? "Microsoft Entra ID" : "OpenID Connect")}, whose people and roles are the provider's: give roles there ({(auth.Entra ? "the app registration's App roles" : "the provider's roles claim")}), and izzy add policy --role makes pages ask for them. The Users page is for Individual accounts."
-                : $"{project.Name} doesn't sign people in, so there are no users to list. izzy add auth individual adds accounts first.");
+                ? $"{project.Name} signs in with {(auth.Entra ? "Microsoft Entra ID" : "OpenID Connect")}, whose people and roles are the provider's: give roles there ({(auth.Entra ? "the app registration's App roles" : "the provider's roles claim")}), and izzy policy add --role makes pages ask for them. The Users page is for Individual accounts."
+                : $"{project.Name} doesn't sign people in, so there are no users to list. izzy auth add individual adds accounts first.");
         foreach (var admin in admins)
             if (!Regex.IsMatch(admin.Trim(), @"^[^@\s,;""]+@[^@\s,;""]+$"))
                 throw new UsageException($"--admin is an email address, such as you@example.com, not \"{admin}\". Give it once per Admin.");
         var policies = AppPolicies.Read(project);
         if (policies.RoleList || policies.RoleConstants.Count > 0)
-            throw new UsageException($"{policies.Path} keeps the app's roles and who has them (the CRM kit's), and the app has its own screen for them. izzy add users is for an app whose roles izzy keeps in Security/Roles.cs.");
+            throw new UsageException($"{policies.Path} keeps the app's roles and who has them (the CRM kit's), and the app has its own screen for them. izzy add users-page is for an app whose roles izzy keeps in Security/Roles.cs.");
 
         var notes = new List<string>();
         var warnings = new List<string>();
@@ -67,7 +67,7 @@ static class AppUsers
         {
             // Whoever has it could give themselves Admin on the page.
             if (existing.Authenticated || existing.Claims.Count > 0 || existing.Roles.Count != 1 || existing.Roles[0] != Admin)
-                throw new UsageException($"{policies.Path} has {existing.Name} already, as {AppPolicies.Describe(existing)}. The Users page asks for it, and whoever has it can give anyone Admin: make it the Admin role alone (policy.RequireRole(\"Admin\")), then run izzy add users again.");
+                throw new UsageException($"{policies.Path} has {existing.Name} already, as {AppPolicies.Describe(existing)}. The Users page asks for it, and whoever has it can give anyone Admin: make it the Admin role alone (policy.RequireRole(\"Admin\")), then run izzy add users-page again.");
         }
         else
         {
@@ -117,7 +117,7 @@ static class AppUsers
             warnings.Add($"{programCs} has its own claims factory ({factory.Groups["t"].Value}), so izzy left it: make it give the Admin role to the people Users:Admins names, as Admin/ConfiguredAdmins.cs does, or nobody becomes an Admin.");
         if (!Regex.IsMatch(program, @"AddScoped<\s*([\w.]+\.)?UserAdmin\s*>"))
         {
-            List<string> lines = ["// The Users page's service: people and their roles (Admin/UserAdmin.cs, izzy add users).", "builder.Services.AddScoped<UserAdmin>();"];
+            List<string> lines = ["// The Users page's service: people and their roles (Admin/UserAdmin.cs, izzy add users-page).", "builder.Services.AddScoped<UserAdmin>();"];
             // Roles count from the next request, and a role taken away ends access at once: the sign-in is checked
             // against the database every time, not every half hour.
             if (!program.Contains("SecurityStampValidatorOptions", StringComparison.Ordinal))
@@ -142,11 +142,11 @@ static class AppUsers
             if (named.Count == 0)
                 notes.Add($"Name the first Admin in {settingsPath}: \"Users\": {{ \"Admins\": \"you@example.com\" }}. They get the role when they sign in, once their email is confirmed, and give everyone else theirs at /{Route}.");
             else
-                notes.Add($"{value} {(named.Count > 1 ? "get" : "gets")} the Admin role at sign-in, once {(named.Count > 1 ? "their" : "the")} email is confirmed: register {(named.Count > 1 ? "them" : "it")}, sign in and open /{Route}. In production, set Users__Admins, and send email: an app that sends none gives no one Admin this way outside Development (izzy set user <email> --role Admin gives it in the database).");
+                notes.Add($"{value} {(named.Count > 1 ? "get" : "gets")} the Admin role at sign-in, once {(named.Count > 1 ? "their" : "the")} email is confirmed: register {(named.Count > 1 ? "them" : "it")}, sign in and open /{Route}. In production, set Users__Admins, and send email: an app that sends none gives no one Admin this way outside Development (izzy user set <email> --role Admin gives it in the database).");
         }
         else warnings.Add($"{settingsPath} isn't there, so name the first Admin with the Users__Admins environment variable (an email address).");
         if (auth.ConfirmEmail is false)
-            warnings.Add($"{project.Name} doesn't ask people to confirm their email, and an Admin named in Users:Admins needs a confirmed one, so nobody takes the role by registering with the address first. Once they've registered, confirm it with izzy set user you@example.com --confirm-email.");
+            warnings.Add($"{project.Name} doesn't ask people to confirm their email, and an Admin named in Users:Admins needs a confirmed one, so nobody takes the role by registering with the address first. Once they've registered, confirm it with izzy user set you@example.com --confirm-email.");
 
         // The nav link, for those with the policy.
         var (navFile, nav) = Pages.Nav(project);
@@ -238,7 +238,7 @@ static class AppUsers
 
             /// <summary>
             /// The app's roles, set here in code. The Users page (/{{Route}}) gives people any of <see cref="All"/>,
-            /// and the policies in Policies.cs ask for them by name. izzy add policy --role adds a role here; one
+            /// and the policies in Policies.cs ask for them by name. izzy policy add --role adds a role here; one
             /// added by hand is a constant and an entry in All. A role is made in the database the first time
             /// someone is given it.
             /// </summary>

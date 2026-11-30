@@ -23,7 +23,7 @@ public sealed class EmailSender(IOptionsMonitor<EmailOptions> options, IHostEnvi
         if (string.IsNullOrWhiteSpace(settings.Host))
         {
             if (!environment.IsDevelopment())
-                throw new InvalidOperationException("Email:Host isn't set, so the app can't send email. Set the Email section (izzy set email --host …), with the password in Email__Password.");
+                throw new InvalidOperationException("Email:Host isn't set, so the app can't send email. Set the Email section (izzy email set --host …), with the password in Email__Password.");
             log.LogWarning("No SMTP server is set (Email:Host), so this email wasn't sent.\nTo: {To}\nSubject: {Subject}\n\n{Text}", message.To, message.Subject, message.Text);
             return;
         }

@@ -5,7 +5,7 @@ using System.Xml.Linq;
 
 namespace IzzyBlazor.Cli;
 
-/// <summary>One icon as izzy describe icons gives it: its member (Pencil), what an option takes (Lucide.Pencil) and its SVG.</summary>
+/// <summary>One icon as izzy list icons gives it: its member (Pencil), what an option takes (Lucide.Pencil) and its SVG.</summary>
 sealed record LibraryIcon(string Set, string Class, string Name, string Id, string ViewBox, string Body, IReadOnlyList<string> Keywords)
 {
     /// <summary>The C# an IconData option takes: <c>Lucide.Pencil</c>.</summary>

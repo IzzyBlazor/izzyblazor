@@ -26,7 +26,7 @@ public sealed class AgentTests : IDisposable
         await using var session = await Session.Start(cli);
         var client = session.Client;
 
-        Assert.Equal(["add_auth", "add_crud", "add_database", "add_item", "add_page", "add_policy", "add_users", "audit_page", "describe_app", "describe_auth", "describe_database", "describe_item", "extract_component", "find_icons", "init_app", "inspect_component", "list_items", "new_app", "recheck_finding", "set_app", "set_database", "set_options", "set_page_access", "set_user", "unwrap_element", "wrap_element"],
+        Assert.Equal(["add_auth", "add_crud", "add_database", "add_email", "add_item", "add_page", "add_policy", "add_users_page", "audit_page", "check_database", "check_email", "extract_component", "find_icons", "init_app", "inspect_component", "list_items", "new_app", "recheck_finding", "set_app", "set_database", "set_email", "set_options", "set_page_access", "set_user", "show_app", "show_auth", "show_database", "show_email", "show_item", "unwrap_element", "wrap_element"],
             (await client.ListToolsAsync()).Select(t => t.Name).Order(StringComparer.Ordinal));
 
         var created = await client.CallToolAsync("new_app", new Dictionary<string, object?>
@@ -93,7 +93,7 @@ public sealed class AgentTests : IDisposable
         var code = JsonNode.Parse(File.ReadAllText(Path.Combine(app, ".vscode", "mcp.json")))!["servers"]!["izzy"]!;
         Assert.Equal(("stdio", "${workspaceFolder}"), ((string)code["type"]!, (string)code["cwd"]!));
         // And the commands izzy names there are the app's.
-        Assert.Contains("dotnet izzy describe block <id>", Izzy(app, "list").Out);
+        Assert.Contains("dotnet izzy show block <id>", Izzy(app, "list").Out);
 
         // An app without the manifest gets the izzy on the PATH.
         Assert.Equal(0, Izzy(_work, "new", "starter", "blazor", "-n", "Plain", "--no-restore").Exit);

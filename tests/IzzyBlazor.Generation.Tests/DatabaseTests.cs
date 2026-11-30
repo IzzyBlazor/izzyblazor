@@ -33,7 +33,7 @@ public sealed class DatabaseTests : IDisposable
 
         // The password from standard input: never on the command line, in the JSON or in the project's files.
         const string password = "pa$$-w0rd;x";
-        var set = Izzy(password, "set", "database", "--host", "127.0.0.1", "--port", "1", "--name", "shop", "--user", "shop_app", "--password-stdin", "--json");
+        var set = Izzy(password, "database", "set", "--host", "127.0.0.1", "--port", "1", "--name", "shop", "--user", "shop_app", "--password-stdin", "--json");
         Assert.True(set.Exit == 0, set.Error);
         Assert.DoesNotContain(password, set.Out);
         Assert.Equal("set", (string)JsonNode.Parse(set.Out)!["secrets"]!["action"]!);
@@ -45,8 +45,8 @@ public sealed class DatabaseTests : IDisposable
         Assert.Equal("Host=127.0.0.1;Database=shop;Username=shop_app;Port=1;Password=\"pa$$-w0rd;x\"",
             (string)JsonNode.Parse(File.ReadAllText(secrets))!["ConnectionStrings:DefaultConnection"]!);
 
-        // describe database reads it as the app does, user secrets last; the form's password is write-only.
-        var described = Izzy(null, "describe", "database", "--check", "--timeout", "5", "--json");
+        // izzy database reads it as the app does, user secrets last; the form's password is write-only.
+        var described = Izzy(null, "database", "check", "--timeout", "5", "--json");
         Assert.Equal(1, described.Exit);
         Assert.DoesNotContain("pa$$", described.Out);
         var json = JsonNode.Parse(described.Out)!;
@@ -64,7 +64,7 @@ public sealed class DatabaseTests : IDisposable
         Assert.Equal(("network", "Host"), ((string)json["check"]!["error"]!["kind"]!, (string)json["check"]!["error"]!["field"]!));
 
         // To SQL Server: its call and package, its Identity migration, and the old password out of the way.
-        Assert.Equal(0, Izzy(null, "set", "database", "--provider", "sqlserver", "--host", "localhost", "--name", "Shop", "--auth", "windows").Exit);
+        Assert.Equal(0, Izzy(null, "database", "set", "--provider", "sqlserver", "--host", "localhost", "--name", "Shop", "--auth", "windows").Exit);
         Assert.Contains("options.UseSqlServer(connectionString)", File.ReadAllText(Path.Combine(_work, "Program.cs")));
         Assert.Contains("Include=\"Microsoft.EntityFrameworkCore.SqlServer\" Version=\"10.0.15\"", File.ReadAllText(Path.Combine(_work, "Shop.csproj")));
         Assert.Contains("SqlServerModelBuilderExtensions", File.ReadAllText(Path.Combine(_work, "Data", "Migrations", "ApplicationDbContextModelSnapshot.cs")));
@@ -76,7 +76,7 @@ public sealed class DatabaseTests : IDisposable
     {
         // With accounts, the starter's database file has the Identity migration applied.
         Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", ".", "-n", "Notes", "--auth", "Individual", "--no-restore").Exit);
-        var check = Izzy(null, "describe", "database", "--check", "--json");
+        var check = Izzy(null, "database", "check", "--json");
         Assert.True(check.Exit == 0, check.Out + check.Error);
         var result = JsonNode.Parse(check.Out)!["check"]!;
         Assert.True((bool)result["ok"]!);
@@ -88,7 +88,7 @@ public sealed class DatabaseTests : IDisposable
         Directory.CreateDirectory(plain);
         Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", "Plain", "--database", "sqlite", "--no-restore").Exit);
         Assert.Contains("builder.Services.AddDbContext<AppDbContext>(options =>\n    options.UseSqlite(connectionString));", File.ReadAllText(Path.Combine(plain, "Program.cs")).ReplaceLineEndings("\n"));
-        var missing = JsonNode.Parse(Izzy(null, "describe", "database", "--check", "--project", "Plain", "--json").Out)!["check"]!["error"]!;
+        var missing = JsonNode.Parse(Izzy(null, "database", "check", "--project", "Plain", "--json").Out)!["check"]!["error"]!;
         Assert.Equal(("database-missing", "File"), ((string)missing["kind"]!, (string)missing["field"]!));
         Assert.False(File.Exists(Path.Combine(plain, "Data", "app.db")));
     }

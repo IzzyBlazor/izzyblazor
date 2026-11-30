@@ -4,7 +4,7 @@ using IzzyBlazor.Generation;
 namespace IzzyBlazor.Cli;
 
 /// <summary>
-/// The app's email (izzy add email smtp, set email, describe email): an SMTP server, through MailKit, written
+/// The app's email (izzy email add smtp, email set, izzy email): an SMTP server, through MailKit, written
 /// into the app as Email/EmailSender.cs, with Identity's emails on top of it for Individual accounts. The
 /// server's settings go to appsettings.json's Email section, its password to the project's user secrets.
 /// </summary>
@@ -66,7 +66,7 @@ static class AppEmail
             values[field.Name] = (development is null ? null : Get(development, field.Key)) ?? (settings is null ? null : Get(settings, field.Key));
         var inSettings = settings is not null && Get(settings, PasswordKey) is { Length: > 0 };
         var warnings = new List<string>();
-        if (inSettings) warnings.Add($"{SettingsPath(project)} has Email:Password: move it to user secrets (izzy set email --password-stdin) and out of the repo.");
+        if (inSettings) warnings.Add($"{SettingsPath(project)} has Email:Password: move it to user secrets (izzy email set --password-stdin) and out of the repo.");
         return new State
         {
             Project = project, Auth = auth, Registered = registered, Identity = identitySender == "IdentityEmailSender", IdentitySender = identitySender,
@@ -88,7 +88,7 @@ static class AppEmail
         catch (System.Text.Json.JsonException) { return null; }
     }
 
-    /// <summary>What add or set email does: the changeset, the password to write after it and what to tell the user.</summary>
+    /// <summary>What add or email set does: the changeset, the password to write after it and what to tell the user.</summary>
     public sealed record Change(Changeset Changeset, List<string> Notes, List<string> ItemFiles, string? Password, string? SecretsPath);
 
     /// <summary>
@@ -101,7 +101,7 @@ static class AppEmail
         var project = state.Project;
         var host = project.Host;
         if (!add && !state.Registered)
-            throw new UsageException($"{project.Name} doesn't send email yet: izzy add email smtp adds the sender, with these settings.");
+            throw new UsageException($"{project.Name} doesn't send email yet: izzy email add smtp adds the sender, with these settings.");
         foreach (var (name, value) in given) Check(Fields.First(f => f.Name == name), value);
 
         var notes = new List<string>();
@@ -146,7 +146,7 @@ static class AppEmail
             if (!state.Registered)
                 program = Auth.Code.BeforeBuild(program,
                 [
-                    "// Email through an SMTP server (Email/EmailSender.cs, izzy add email smtp): the Email section of",
+                    "// Email through an SMTP server (Email/EmailSender.cs, izzy email add smtp): the Email section of",
                     "// appsettings.json, the password in user secrets. In Development with no Email:Host, each email goes to the log.",
                     "builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.Section));",
                     "builder.Services.AddSingleton<EmailSender>();",
@@ -172,7 +172,7 @@ static class AppEmail
                     Write(confirmation, page
                         .Replace("EmailSender is IdentityNoOpEmailSender", "EmailSender is IdentityEmailSender { ShowsLinks: true }", StringComparison.Ordinal)
                         .Replace("No email sender is set up, so the confirmation link is shown here instead of emailed.", "No SMTP server is set (Email:Host), so the confirmation link is shown here instead of emailed.", StringComparison.Ordinal)
-                        .Replace("To send real email, see <Anchor Href=\"https://aka.ms/aspaccountconf\" External>Microsoft's guide to account confirmation</Anchor>.", "izzy set email --host … sends real email.", StringComparison.Ordinal));
+                        .Replace("To send real email, see <Anchor Href=\"https://aka.ms/aspaccountconf\" External>Microsoft's guide to account confirmation</Anchor>.", "izzy email set --host … sends real email.", StringComparison.Ordinal));
             }
             if (program != before)
                 Write(auth.ProgramCs, Auth.Code.Usings(program, [ns + ".Email", .. auth.Individual ? [ns + ".Components.Account"] : Array.Empty<string>()]));
@@ -209,11 +209,11 @@ static class AppEmail
         // The values the app will have, for the notes.
         string? Value(string name) => given.TryGetValue(name, out var v) ? v : state.Values.GetValueOrDefault(name);
         if (string.IsNullOrWhiteSpace(Value("Host")))
-            notes.Add("No SMTP server is set, so in Development each email goes to the log (and the page after Register shows its link). izzy set email --host smtp.example.com --from noreply@example.com --user … --password-stdin sends real email; Mailpit on this machine is --host localhost --port 1025 --security none.");
+            notes.Add("No SMTP server is set, so in Development each email goes to the log (and the page after Register shows its link). izzy email set --host smtp.example.com --from noreply@example.com --user … --password-stdin sends real email; Mailpit on this machine is --host localhost --port 1025 --security none.");
         else if (string.IsNullOrWhiteSpace(Value("From")))
-            notes.Add("Set the address email comes from, which your provider allows: izzy set email --from noreply@example.com.");
+            notes.Add("Set the address email comes from, which your provider allows: izzy email set --from noreply@example.com.");
         if (password is null && !state.PasswordSet && !string.IsNullOrWhiteSpace(Value("UserName")))
-            notes.Add("The server's password isn't set: izzy set email --password-stdin keeps it in user secrets.");
+            notes.Add("The server's password isn't set: izzy email set --password-stdin keeps it in user secrets.");
         if (password is not null || state.PasswordSet)
             notes.Add("In production, set the Email__Password environment variable, or keep it in Azure Key Vault. User secrets are for development on this machine: they aren't encrypted, and nothing deploys them.");
 
@@ -228,7 +228,7 @@ static class AppEmail
             && Regex.Match(written, @"<UserSecretsId>\s*(?<id>[^<]+?)\s*</UserSecretsId>") is { Success: true } id)
             secretsPath = Database.SecretsPath(id.Groups["id"].Value, auth.SecretsRoot);
         if (password is not null && secretsPath is null)
-            throw new UsageException($"{auth.Csproj} has no UserSecretsId for the password: izzy add email smtp gives it one, or run dotnet user-secrets init.");
+            throw new UsageException($"{auth.Csproj} has no UserSecretsId for the password: izzy email add smtp gives it one, or run dotnet user-secrets init.");
         return new Change(new Changeset
         {
             Creates = [.. creates.OrderBy(c => c.Path, StringComparer.Ordinal)], Inserts = inserts, Packages = [], Conflicts = [], Warnings = warnings,

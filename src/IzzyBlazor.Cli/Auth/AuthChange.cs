@@ -15,7 +15,7 @@ static partial class Auth
     /// </summary>
     public sealed record Starter(IReadOnlyDictionary<string, string> Settings, Func<IReadOnlyDictionary<string, string>, Dictionary<string, FileCreate>> Render);
 
-    /// <summary>What add auth does: the changeset, the secret to write after it and what to tell the user.</summary>
+    /// <summary>What auth add does: the changeset, the secret to write after it and what to tell the user.</summary>
     public sealed record Change
     {
         public required Changeset Changeset { get; init; }
@@ -73,13 +73,13 @@ static partial class Auth
             case "external" when !state.Individual:
                 throw new UsageException(hasOther is not null
                     ? $"{p.Title} logins go on top of Individual accounts, and {project.Name} signs in with {hasOther}: add {p.Title} to {hasOther}'s own sign-in page at the provider instead."
-                    : $"{p.Title} logins go on top of Individual accounts, which {project.Name} doesn't have. izzy add auth individual adds them, then izzy add auth {p.Id}.");
+                    : $"{p.Title} logins go on top of Individual accounts, which {project.Name} doesn't have. izzy auth add individual adds them, then izzy auth add {p.Id}.");
             case "entra" or "oidc" when state.Individual:
                 throw new UsageException($"{p.Title} replaces Individual accounts, and {project.Name} has them: izzy doesn't take an app's accounts and pages out. Make the app with izzy new … --auth {p.Id}"
-                    + (p.Kind == "entra" ? ", or keep Individual accounts and add work and school accounts with izzy add auth microsoft (a Microsoft account login takes both)." : "."));
+                    + (p.Kind == "entra" ? ", or keep Individual accounts and add work and school accounts with izzy auth add microsoft (a Microsoft account login takes both)." : "."));
             case "entra" when state.Oidc:
             case "oidc" when state.Entra:
-                throw new UsageException($"{project.Name} signs in with {hasOther}: izzy sets up one provider. Change {hasOther}'s settings with izzy add auth {(state.Entra ? "entra" : "oidc")}.");
+                throw new UsageException($"{project.Name} signs in with {hasOther}: izzy sets up one provider. Change {hasOther}'s settings with izzy auth add {(state.Entra ? "entra" : "oidc")}.");
         }
 
         var adding = p.Kind switch { "individual" => !state.Individual, "entra" => !state.Entra, "oidc" => !state.Oidc, _ => !state.External.Contains(p.Id) };
@@ -102,7 +102,7 @@ static partial class Auth
             {
                 provider = database!.Provider ?? throw new UsageException($"{registration.Path}:{registration.Line} registers {registration.Context} without UseSqlite, UseSqlServer or UseNpgsql, so izzy can't tell which database the accounts go in.");
                 if (databaseProvider is not null && !databaseProvider.Equals(provider, StringComparison.OrdinalIgnoreCase))
-                    throw new UsageException($"{project.Name}'s database is {Database.Title(provider)}: the accounts go in it. izzy set database --provider {databaseProvider} moves it first.");
+                    throw new UsageException($"{project.Name}'s database is {Database.Title(provider)}: the accounts go in it. izzy database set --provider {databaseProvider} moves it first.");
                 connectionName = registration.ConnectionName ?? Database.DefaultName;
                 var own = database.Own;
                 var empty = registration.Context == "AppDbContext" && database.Contexts.FirstOrDefault(c => c.Name == "AppDbContext") is { } app
@@ -215,7 +215,7 @@ static partial class Auth
             var use = provider switch { "sqlserver" => "UseSqlServer", "postgres" => "UseNpgsql", _ => "UseSqlite" };
             List<string> lines =
             [
-                "// Sign-in: accounts kept by ASP.NET Core Identity in the app's database, with passkeys (izzy add auth individual).",
+                "// Sign-in: accounts kept by ASP.NET Core Identity in the app's database, with passkeys (izzy auth add individual).",
                 "builder.Services.AddCascadingAuthenticationState();",
                 "builder.Services.AddScoped<IdentityRedirectManager>();",
                 .. server ? ["builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();"] : Array.Empty<string>(),
@@ -297,7 +297,7 @@ static partial class Auth
                 $"    options.ClientId = builder.Configuration[\"{section}:ClientId\"] ?? throw new InvalidOperationException(\"{section}:ClientId isn't set.\");",
                 $"    // Without the secret, Development still runs and only signing in with {p.Title} fails.",
                 $"    options.ClientSecret = builder.Configuration[\"{section}:ClientSecret\"]",
-                $"        ?? (builder.Environment.IsDevelopment() ? \"not-set\" : throw new InvalidOperationException(\"{section}:ClientSecret isn't set: dotnet izzy add auth {p.Id} --client-secret-stdin, or the {section.Replace(":", "__", StringComparison.Ordinal)}__ClientSecret environment variable.\"));",
+                $"        ?? (builder.Environment.IsDevelopment() ? \"not-set\" : throw new InvalidOperationException(\"{section}:ClientSecret isn't set: dotnet izzy auth add {p.Id} --client-secret-stdin, or the {section.Replace(":", "__", StringComparison.Ordinal)}__ClientSecret environment variable.\"));",
             };
             if (p.Id == "github") body.Add("    options.Scope.Add(\"user:email\");");
             body.Add("})");
@@ -465,7 +465,7 @@ static partial class Auth
         // A placeholder where an ID isn't given, so the app runs and only signing in fails, as dotnet new's templates do.
         var placeholders = Fields.Where(f => f.Provider == p.Id && f.Placeholder is not null && Settings.Get(json, f.Key!) == f.Placeholder).ToList();
         if (placeholders.Count > 0)
-            notes.Add($"{string.Join(" and ", placeholders.Select(f => f.Key))} {(placeholders.Count == 1 ? "is a placeholder" : "are placeholders")} in appsettings.json, so the app runs but signing in fails until you set {(placeholders.Count == 1 ? "it" : "them")}: izzy add auth {p.Id} {string.Join(" ", placeholders.Select(f => $"--{f.Option} <value>"))}.");
+            notes.Add($"{string.Join(" and ", placeholders.Select(f => f.Key))} {(placeholders.Count == 1 ? "is a placeholder" : "are placeholders")} in appsettings.json, so the app runs but signing in fails until you set {(placeholders.Count == 1 ? "it" : "them")}: izzy auth add {p.Id} {string.Join(" ", placeholders.Select(f => $"--{f.Option} <value>"))}.");
         if (p.Kind == "entra")
         {
             // Code flow with the client secret; without one, the ID token from the authorization endpoint.
@@ -509,7 +509,7 @@ static partial class Auth
 
     static string Newline(string text) => text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
 
-    // The files add auth writes as code (Program.cs, the project files, settings) or leaves (the README, launch settings).
+    // The files auth add writes as code (Program.cs, the project files, settings) or leaves (the README, launch settings).
     static bool Skipped(string path, ProjectInfo project)
     {
         var name = path[(path.LastIndexOf('/') + 1)..];

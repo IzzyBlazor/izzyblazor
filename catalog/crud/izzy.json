@@ -52,7 +52,7 @@
       "Folder": { "type": "string", "default": "", "x-format": "folder", "x-relative": true, "description": "The folder the pages' own folder goes in, from the project's folder: Components/Pages by default, or the .Client project's Pages when Store is Http." },
       "Layout": { "type": "string", "default": "", "description": "The layout component, such as EmptyLayout, when the pages don't use the app's default." },
       "Nav": { "type": "boolean", "default": true, "description": "Adds a link to the pages in the app's nav. Off leaves the nav as it is." },
-      "Access": { "type": "string", "default": "", "x-suggestions": ["Everyone", "Authenticated"], "description": "Who may open the pages: Everyone, Authenticated or one of the app's policies, such as Admin (izzy add policy). It sets Authorize and ViewPolicy, and with a policy the nav link shows only to its people." },
+      "Access": { "type": "string", "default": "", "x-suggestions": ["Everyone", "Authenticated"], "description": "Who may open the pages: Everyone, Authenticated or one of the app's policies, such as Admin (izzy policy add). It sets Authorize and ViewPolicy, and with a policy the nav link shows only to its people." },
       "Authorize": { "type": "boolean", "default": false, "description": "Only signed-in people can open the pages. On by default when the app signs people in." },
       "ViewPolicy": { "type": "string", "default": "", "description": "The authorization policy people need to open the pages, such as ViewSales." },
       "EditPolicy": { "type": "string", "default": "", "description": "The policy people need to add, edit and delete; others see the records read-only." }

@@ -158,7 +158,7 @@ public sealed class ComponentTests : IDisposable
     public void An_app_is_described_by_the_data_in_its_own_package()
     {
         ChangesetWriter.Apply(Generator.Generate(ProjectBuild.Item("blazor"), ProjectBuild.StarterSettings(), ProjectInfo.ForNewProject("Acme")), _work);
-        Assert.Equal("tool", (string)JsonNode.Parse(Izzy("describe", "component", "--all", "--json").Out)!["source"]!);
+        Assert.Equal("tool", (string)JsonNode.Parse(Izzy("show", "component", "--all", "--json").Out)!["source"]!);
 
         // What a restore leaves: obj/project.assets.json naming the package's folder, and the package with its data.
         var packages = Path.Combine(_work, "packages");
@@ -173,7 +173,7 @@ public sealed class ComponentTests : IDisposable
             ["packageFolders"] = new JsonObject { [packages + Path.DirectorySeparatorChar] = new JsonObject() },
         }.ToJsonString());
 
-        var described = JsonNode.Parse(Izzy("describe", "component", "--all", "--json").Out)!;
+        var described = JsonNode.Parse(Izzy("show", "component", "--all", "--json").Out)!;
         Assert.Equal("package", (string)described["source"]!);
         Assert.Equal("9.9.9", (string)described["version"]!);
         // A component's picture is of its docs page's first example.
@@ -181,7 +181,7 @@ public sealed class ComponentTests : IDisposable
         Assert.Equal("https://izzyblazor.com/img/components/button-dark.webp", (string)button["picture"]!["dark"]!);
 
         // The docs' code comes through as Markdown code, for a form to show in the editor's font.
-        var chart = JsonNode.Parse(Izzy("describe", "component", "chart", "--json").Out)!;
+        var chart = JsonNode.Parse(Izzy("show", "component", "chart", "--json").Out)!;
         Assert.Contains("such as `Refresh=\"TimeSpan.FromSeconds(5)\"`.", (string)chart["parameters"]!["properties"]!["Refresh"]!["description"]!);
     }
 
@@ -190,7 +190,7 @@ public sealed class ComponentTests : IDisposable
     [Fact]
     public void The_tokens_are_described_with_their_values_and_old_names()
     {
-        var described = JsonNode.Parse(Izzy("describe", "tokens", "--json").Out)!;
+        var described = JsonNode.Parse(Izzy("list", "tokens", "--json").Out)!;
         var tokens = described["tokens"]!.AsArray().ToDictionary(t => (string)t!["name"]!);
 
         var fill = tokens["--ib-color-fill"]!;
@@ -214,7 +214,7 @@ public sealed class ComponentTests : IDisposable
     public void An_apps_own_token_is_added_and_renamed()
     {
         ChangesetWriter.Apply(Generator.Generate(ProjectBuild.Item("blazor"), ProjectBuild.StarterSettings(), ProjectInfo.ForNewProject("Acme")), _work);
-        var result = Izzy("add", "token", "promo", "--light", "#7c3aed");
+        var result = Izzy("color", "add", "promo", "--light", "#7c3aed");
         Assert.Equal(0, result.Exit);
 
         var css = File.ReadAllText(Path.Combine(_work, "wwwroot", "theme.css"));
@@ -224,9 +224,9 @@ public sealed class ComponentTests : IDisposable
         var members = File.ReadAllText(Path.Combine(_work, "Theme", "AppTokens.cs"));
         Assert.Contains("        /// <summary>A user-defined color.</summary>\n        public static Accent Promo => Accent.Token(\"promo\");", members);
         Assert.Contains("public static Color Promo => Color.Token(\"promo\");", members);
-        // The person's own summary, which add token and rename keep and inspect shows.
+        // The person's own summary, which color add and rename keep and inspect shows.
         File.WriteAllText(Path.Combine(_work, "Theme", "AppTokens.cs"), members.Replace("/// <summary>A user-defined color.</summary>\n        public static Accent", "/// <summary>The upgrade banner's color.</summary>\n        public static Accent"));
-        Assert.Equal(0, Izzy("add", "token", "promo", "--light", "#6d28d9").Exit);
+        Assert.Equal(0, Izzy("color", "add", "promo", "--light", "#6d28d9").Exit);
         Assert.Equal(2, File.ReadAllText(Path.Combine(_work, "Theme", "AppTokens.cs")).Split("<summary>").Length - 1);
 
         File.AppendAllText(Path.Combine(_work, "Components", "Pages", "Home.razor"), "<Button Accent=\"Accent.Promo\">Upgrade</Button>\n");
@@ -237,14 +237,14 @@ public sealed class ComponentTests : IDisposable
         Assert.Equal("promo", (string)accents[3]!["token"]!);
         Assert.Equal("The upgrade banner's color.", (string)accents[3]!["summary"]!);
 
-        Assert.Equal(0, Izzy("rename", "token", "promo", "offer").Exit);
+        Assert.Equal(0, Izzy("color", "rename", "promo", "offer").Exit);
         Assert.Contains("--ib-color-on-offer:", File.ReadAllText(Path.Combine(_work, "wwwroot", "theme.css")));
         Assert.Contains("/// <summary>The upgrade banner's color.</summary>\n        public static Accent Offer => Accent.Token(\"offer\");", File.ReadAllText(Path.Combine(_work, "Theme", "AppTokens.cs")));
         Assert.Contains("Accent=\"Accent.Offer\"", File.ReadAllText(Path.Combine(_work, "Components", "Pages", "Home.razor")));
     }
 
     // What the app is, set from the person's own images and words: the name in both Program.cs files and the
-    // header, App.razor's head, a manifest made for the icons, the project file; then read back by describe app.
+    // header, App.razor's head, a manifest made for the icons, the project file; then read back by izzy app.
     [Fact]
     public void An_apps_name_icons_and_description_are_set_and_described()
     {
@@ -253,7 +253,7 @@ public sealed class ComponentTests : IDisposable
         File.WriteAllBytes(Path.Combine(images, "touch.png"), Png(180));
         File.WriteAllText(Path.Combine(images, "Logo Mark.svg"), "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><circle cx=\"16\" cy=\"16\" r=\"14\" /></svg>");
 
-        var set = Izzy(ItemTier.Free, "set", "app", "--name", "Izzy CRM", "--description", "Deals & contacts for small teams.", "--icon", Path.Combine(images, "touch.png"),
+        var set = Izzy(ItemTier.Free, "app", "set", "--name", "Izzy CRM", "--description", "Deals & contacts for small teams.", "--icon", Path.Combine(images, "touch.png"),
             "--icon", Path.Combine(images, "Logo Mark.svg"), "--language", "en-US", "--author", "Appforia", "--version", "1.2.0");
         Assert.True(set.Exit == 0, set.Error);
         Assert.Contains("builder.Services.AddIzzyBlazor(o => o.AppName = \"Izzy CRM\");", File.ReadAllText(Path.Combine(_work, "Acme", "Program.cs")));
@@ -274,7 +274,7 @@ public sealed class ComponentTests : IDisposable
         Assert.Contains("<Version>1.2.0</Version>", csproj);
         Assert.Contains("No 192 and 512px PNG in the manifest", set.Error);
 
-        var described = JsonNode.Parse(Izzy(ItemTier.Free, "describe", "app", "--json").Out)!;
+        var described = JsonNode.Parse(Izzy(ItemTier.Free, "app", "--json").Out)!;
         var settings = described["settings"]!["properties"]!;
         Assert.Equal("Izzy CRM", (string)settings["Name"]!["default"]!);
         Assert.Equal("en-US", (string)settings["Language"]!["default"]!);
@@ -286,14 +286,14 @@ public sealed class ComponentTests : IDisposable
         // An href through @Assets["…"] is read as its file, and the same settings again change nothing, keeping it.
         var appPath = Path.Combine(_work, "Acme", "Components", "App.razor");
         File.WriteAllText(appPath, File.ReadAllText(appPath).Replace("href=\"icon.svg\"", "href=\"@Assets[\"icon.svg\"]\"").Replace("href=\"apple-touch-icon.png\"", "href=\"@Assets[\"apple-touch-icon.png\"]\""));
-        var assets = JsonNode.Parse(Izzy(ItemTier.Free, "describe", "app", "--json").Out)!;
+        var assets = JsonNode.Parse(Izzy(ItemTier.Free, "app", "--json").Out)!;
         Assert.Equal(["Acme/wwwroot/icon.svg", "Acme/wwwroot/apple-touch-icon.png"], assets["settings"]!["properties"]!["Icons"]!["default"]!.AsArray().Select(i => (string)i!));
         Assert.DoesNotContain(assets["warnings"]!.AsArray(), w => ((string)w!).Contains("isn't in the project", StringComparison.Ordinal));
-        Assert.Contains("Nothing to change", Izzy(ItemTier.Free, "set", "app", "--name", "Izzy CRM", "--icon", "Acme/wwwroot/icon.svg", "--icon", "Acme/wwwroot/apple-touch-icon.png", "--version", "1.2.0").Out);
+        Assert.Contains("Nothing to change", Izzy(ItemTier.Free, "app", "set", "--name", "Izzy CRM", "--icon", "Acme/wwwroot/icon.svg", "--icon", "Acme/wwwroot/apple-touch-icon.png", "--version", "1.2.0").Out);
 
         // Only a picture goes into wwwroot: a file of anything else is refused, whatever its name.
         File.WriteAllText(Path.Combine(images, "secrets.png"), "{\"key\": \"hunter2\"}");
-        var refused = Izzy(ItemTier.Free, "set", "app", "--social-image", Path.Combine(images, "secrets.png"));
+        var refused = Izzy(ItemTier.Free, "app", "set", "--social-image", Path.Combine(images, "secrets.png"));
         Assert.Equal(1, refused.Exit);
         Assert.Contains("--social-image takes a PNG, JPEG, WebP or GIF picture", refused.Error);
         Assert.Empty(Directory.EnumerateFiles(Path.Combine(_work, "Acme", "wwwroot"), "og-image.*"));

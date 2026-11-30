@@ -7,8 +7,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace IzzyBlazor.Cli;
 
 /// <summary>
-/// The app's authorization policies (izzy add policy, describe auth) and who may open a page (add page, add crud
-/// and set page --access). The policies are constants in one file, Security/Policies.cs, with one method that
+/// The app's authorization policies (izzy policy add, izzy auth) and who may open a page (add page, add crud
+/// and set --access). The policies are constants in one file, Security/Policies.cs, with one method that
 /// registers their rules: in the .Client project when the app has one, so the server's Program.cs and the
 /// browser's both register the same rules, as a page or nav link running in the browser checks them there. The
 /// CRM kit's file (a list of each policy's roles) is read and added to in its own shape.
@@ -22,7 +22,7 @@ static class AppPolicies
     public sealed record State
     {
         public required ProjectInfo Project { get; init; }
-        /// <summary>The policies file, or where izzy add policy writes it.</summary>
+        /// <summary>The policies file, or where izzy policy add writes it.</summary>
         public required string Path { get; init; }
         public required string Namespace { get; init; }
         /// <summary>Its text; null when there's no file yet.</summary>
@@ -63,7 +63,7 @@ static class AppPolicies
             var policyClass = classes.FirstOrDefault(k => k.Identifier.Text == "Policies")
                 ?? throw new UsageException($"{path} has no class Policies for izzy to read.");
             var constants = Constants(policyClass, text);
-            // RequireRole(Roles.Admin): the roles file's constants (izzy add users), by name.
+            // RequireRole(Roles.Admin): the roles file's constants (izzy add users-page), by name.
             var appRoles = AppUsers.RoleConstants(project.ReadFile(AppUsers.RolesPath(path)));
             // The CRM kit's: All, a list of (Name, what it allows, roles).
             var list = policyClass.Members.OfType<PropertyDeclarationSyntax>().FirstOrDefault(p => p.Identifier.Text == "All")?.Initializer?.Value as CollectionExpressionSyntax;
@@ -159,9 +159,9 @@ static class AppPolicies
         return parts.Count > 0 ? string.Join(", ", parts) : "its own rule";
     }
 
-    // ---------------------------------------------------------------- izzy add policy
+    // ---------------------------------------------------------------- izzy policy add
 
-    /// <summary>What add policy does: the changeset, and what to tell the person.</summary>
+    /// <summary>What policy add does: the changeset, and what to tell the person.</summary>
     public sealed record Change(Changeset Changeset, List<string> Notes, string Name);
 
     /// <summary>
@@ -180,7 +180,7 @@ static class AppPolicies
                 ? $"{reserved} is what --access takes for {(reserved == "Everyone" ? "a page open to everyone" : "anyone signed in")}, so a policy can't have that name. Pick another, such as {(reserved == "Everyone" ? "Members" : "SignedIn")}."
                 : $"{reserved} is a name the policies file uses itself (Policies.{reserved}), so a policy named {name} wouldn't compile. Pick another.");
         if (!Crud.SignsIn(project.ReadFile(project.Host + "Program.cs") ?? ""))
-            throw new UsageException($"{project.Name} doesn't sign people in, so a policy has no one to check. izzy add auth individual (or entra, oidc) adds sign-in first.");
+            throw new UsageException($"{project.Name} doesn't sign people in, so a policy has no one to check. izzy auth add individual (or entra, oidc) adds sign-in first.");
         if (state.Find(name) is { } taken)
             throw new UsageException($"{state.Path} has a policy named {taken.Name} already (policy names don't depend on case). Pick another name, or change its rule there.");
         if (roles.Count == 0 && !authenticated && claims.Count == 0)
@@ -240,7 +240,7 @@ static class AppPolicies
             Write(state.Path, text);
         }
 
-        // The app's roles (izzy add users' Security/Roles.cs), so the Users page can give the new ones.
+        // The app's roles (izzy add users-page' Security/Roles.cs), so the Users page can give the new ones.
         var rolesPath = AppUsers.RolesPath(state.Path);
         if (roles.Count > 0 && Text(rolesPath) is { } rolesFile)
         {
@@ -265,12 +265,12 @@ static class AppPolicies
                 ? Auth.Code.BeforeBuild(program, [$"// Who may open what: the app's policies ({state.Path}).", "builder.Services.AddAuthorizationBuilder().AddAppPolicies();"], serverProgram)
                 : bare.Success
                 ? program[..bare.Index] + "builder.Services.AddAuthorization(options => options.AddAppPolicies())" + program[(bare.Index + bare.Length)..]
-                : Auth.Code.BeforeBuild(program, [$"// Who may open what: the app's policies ({(state.Path.StartsWith(project.Host, StringComparison.Ordinal) ? state.Path[project.Host.Length..] : state.Path)}, izzy add policy).", "builder.Services.AddAuthorization(options => options.AddAppPolicies());"], serverProgram);
+                : Auth.Code.BeforeBuild(program, [$"// Who may open what: the app's policies ({(state.Path.StartsWith(project.Host, StringComparison.Ordinal) ? state.Path[project.Host.Length..] : state.Path)}, izzy policy add).", "builder.Services.AddAuthorization(options => options.AddAppPolicies());"], serverProgram);
             program = Auth.Code.Usings(program, [ns]);
         }
         if (roles.Count > 0 && auth.Individual) program = AddIdentityRoles(project, program, serverProgram, warnings);
         if (roles.Count > 0 && auth.Individual && Text(rolesPath) is null && !state.RoleList)
-            notes.Add($"Give people roles on a Users page with izzy add users, or one at a time with izzy set user <email> --role {roles[0]}. They have it from their next sign-in.");
+            notes.Add($"Give people roles on a Users page with izzy add users-page, or one at a time with izzy user set <email> --role {roles[0]}. They have it from their next sign-in.");
         else if (roles.Count > 0 && (auth.Entra || auth.Oidc))
             notes.Add(auth.Entra ? $"Roles are the app registration's app roles (App roles, then assign people under Enterprise applications): the token's roles claim carries them." : "Roles come from the provider's roles claim: have the provider put the role in the ID token under roles.");
         // Every claim to the browser, or a claim rule fails there: the server passes the name and roles alone.
@@ -386,7 +386,7 @@ static class AppPolicies
         /// The app's authorization policies: who may open a page or see a link, by name. A page asks for one with
         /// <c>@attribute [Authorize(Policy = Policies.{{name}})]</c>, a nav link with <c>Policy="@Policies.{{name}}"</c>,
         /// and <c>&lt;AuthorizeView Policy="@Policies.{{name}}"&gt;</c> shows part of a page only to those who have it.
-        /// izzy add policy adds one; change who has it in <see cref="AddAppPolicies"/>.
+        /// izzy policy add adds one; change who has it in <see cref="AddAppPolicies"/>.
         /// </summary>
         public static class Policies
         {
@@ -493,12 +493,12 @@ static class AppPolicies
         value = value.Trim();
         if (value.Equals("Everyone", StringComparison.OrdinalIgnoreCase)) return new("Everyone", null);
         if (!signsIn)
-            throw new UsageException($"{state.Project.Name} doesn't sign people in, so --access {value} has no one to let in. izzy add auth individual (or entra, oidc) adds sign-in first.");
+            throw new UsageException($"{state.Project.Name} doesn't sign people in, so --access {value} has no one to let in. izzy auth add individual (or entra, oidc) adds sign-in first.");
         if (value.Equals("Authenticated", StringComparison.OrdinalIgnoreCase)) return new("Authenticated", null);
         if (state.Find(value) is { } policy) return new("Policy", policy);
         throw new UsageException(state.Policies.Count == 0
-            ? $"{state.Project.Name} has no policies yet, so there's no {value}. --access takes Everyone or Authenticated, or a policy izzy add policy {value} --role <Role> adds."
-            : $"{state.Project.Name} has no policy {value}. --access takes Everyone, Authenticated or one of its policies: {string.Join(", ", state.Policies.Select(p => p.Name))} (izzy add policy adds another).");
+            ? $"{state.Project.Name} has no policies yet, so there's no {value}. --access takes Everyone or Authenticated, or a policy izzy policy add {value} --role <Role> adds."
+            : $"{state.Project.Name} has no policy {value}. --access takes Everyone, Authenticated or one of its policies: {string.Join(", ", state.Policies.Select(p => p.Name))} (izzy policy add adds another).");
     }
 
     /// <summary>Whether Program.cs makes every page ask for sign-in unless it says otherwise (a fallback policy).</summary>
@@ -568,7 +568,7 @@ static class AppPolicies
 
     /// <summary>What to say when the link goes in without its Policy, for an app whose IzzyBlazor predates it.</summary>
     public static string NavPolicyLeftOff(string version, string policy, string route) =>
-        $"The app's IzzyBlazor {version} has no NavItem Policy, so izzy left Policy off the link to /{route}, and everyone sees the link: the page's [Authorize] still keeps out people without {policy}. Update the package (izzy update), then give the link Policy=\"@Policies.{policy}\" (izzy set page <the page's .razor file> --access {policy} does it).";
+        $"The app's IzzyBlazor {version} has no NavItem Policy, so izzy left Policy off the link to /{route}, and everyone sees the link: the page's [Authorize] still keeps out people without {policy}. Update the package (izzy update), then give the link Policy=\"@Policies.{policy}\" (izzy set <the page's .razor file> --access {policy} does it).";
 
     static bool Imported(string imports, string ns) => Regex.IsMatch(imports, $@"^\s*@using\s+{Regex.Escape(ns)}\s*;?\s*$", RegexOptions.Multiline);
 
@@ -592,7 +592,7 @@ static class AppPolicies
     static readonly Regex AccessLine = new(@"^[ \t]*@attribute\s+\[\s*(?:global::)?(?:Microsoft\.AspNetCore\.Authorization\.)?(?:Authorize|AllowAnonymous)(?:Attribute)?\b[^\]\r\n]*\][ \t]*\r?\n", RegexOptions.Multiline);
 
     /// <summary>
-    /// izzy set page --access: the page's attribute in place of the one it has (after its @page, @rendermode and
+    /// izzy set --access: the page's attribute in place of the one it has (after its @page, @rendermode and
     /// @layout lines when it had none), and its nav link's Policy. An unneeded @using is left alone.
     /// </summary>
     public static Changeset SetPage(string path, string page, Access access, State state, bool fallback, List<string> warnings)

@@ -7,7 +7,7 @@ namespace IzzyBlazor.Cli;
 /// The app's ASP.NET Core Identity model, as its code has it: the user and role types, the key type
 /// (string, as dotnet new writes it, or Guid, int and the like), whether Identity keeps roles, and the
 /// accounts' tables with their schema and column names, read from the context's migration snapshot.
-/// izzy set user writes those tables; add users and add policy write the role type.
+/// izzy user set writes those tables; add users-page and policy add write the role type.
 /// </summary>
 sealed record IdentityModel
 {

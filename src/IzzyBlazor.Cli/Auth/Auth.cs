@@ -10,14 +10,14 @@ using Microsoft.Extensions.FileProviders;
 namespace IzzyBlazor.Cli;
 
 /// <summary>
-/// The app's sign-in (izzy new --auth, add auth, describe auth): Individual accounts (ASP.NET Core Identity, with
+/// The app's sign-in (izzy new --auth, auth add, izzy auth): Individual accounts (ASP.NET Core Identity, with
 /// Google, Microsoft and GitHub logins on top), Microsoft Entra ID (Microsoft.Identity.Web) or any OpenID Connect
 /// provider. Every one keeps tokens on the server and gives the browser a cookie. IDs go to appsettings.json, a
 /// client secret to the project's user secrets, never into the repo.
 /// </summary>
 static partial class Auth
 {
-    /// <summary>A way to sign in: its id (as add auth names it), title, kind, package, Program.cs call and where it's registered.</summary>
+    /// <summary>A way to sign in: its id (as auth add names it), title, kind, package, Program.cs call and where it's registered.</summary>
     public sealed record Provider(string Id, string Title, string Kind, string? Package, string Method, string? Callback, string RegisterAt, string? Section);
 
     public static readonly Provider[] Providers =
@@ -32,7 +32,7 @@ static partial class Auth
 
     public static Provider Find(string id) =>
         Providers.FirstOrDefault(p => p.Id.Equals(id, StringComparison.OrdinalIgnoreCase))
-        ?? throw new UsageException($"izzy add auth takes {string.Join(", ", Providers.Select(p => p.Id))}, not \"{id}\".");
+        ?? throw new UsageException($"izzy auth add takes {string.Join(", ", Providers.Select(p => p.Id))}, not \"{id}\".");
 
     /// <summary>A setting of a provider: its name in the schema, its option, title, what it says and its key in configuration.</summary>
     public sealed record Field(string Provider, string Name, string Option, string Title, string Description, string? Key, bool Secret = false, string Type = "string", string? Default = null, bool ReadOnly = false, string? Placeholder = null)
@@ -140,7 +140,7 @@ static partial class Auth
             {
                 if (Secrets.Has(secretsPath, field.Key!)) secretsSet.Add(field.Key!);
                 if (!string.IsNullOrEmpty(config[field.Key!]))
-                    warnings.Add($"{host}appsettings.json (or its Development file) has {field.Key}: anyone with the code has it. izzy add auth {field.Provider} --client-secret-stdin moves it to user secrets; take it out of the file, and if it was ever committed, make a new secret.");
+                    warnings.Add($"{host}appsettings.json (or its Development file) has {field.Key}: anyone with the code has it. izzy auth add {field.Provider} --client-secret-stdin moves it to user secrets; take it out of the file, and if it was ever committed, make a new secret.");
                 continue;
             }
             values[field.Key!] = config[field.Key!];
@@ -168,15 +168,15 @@ static partial class Auth
         {
             foreach (var field in Fields.Where(f => f.Provider == id && f.Key is not null && !f.Secret && f.Default is null && f.Name is not "Scope"))
                 if (!field.IsSet(values[field.Key!]))
-                    warnings.Add($"{field.Key} isn't set, so signing in with {Find(id).Title} fails. izzy add auth {id} --{field.Option} <value> sets it.");
+                    warnings.Add($"{field.Key} isn't set, so signing in with {Find(id).Title} fails. izzy auth add {id} --{field.Option} <value> sets it.");
             var secret = Fields.First(f => f.Provider == id && f.Secret);
             if (!secretsSet.Contains(secret.Key!) && id is "google" or "microsoft" or "github")
-                warnings.Add($"The {Find(id).Title} client secret isn't in this machine's user secrets ({secret.Key}). izzy add auth {id} --client-secret-stdin puts it there.");
+                warnings.Add($"The {Find(id).Title} client secret isn't in this machine's user secrets ({secret.Key}). izzy auth add {id} --client-secret-stdin puts it there.");
         }
         if (state.Active.Count > 0 && !state.ForwardedHeaders)
-            warnings.Add($"{programCs} has no UseForwardedHeaders: behind a proxy (Fly, Cloudflare, a load balancer) the redirect URI is http and sign-in fails. izzy add auth {state.Active[0]} adds it.");
+            warnings.Add($"{programCs} has no UseForwardedHeaders: behind a proxy (Fly, Cloudflare, a load balancer) the redirect URI is http and sign-in fails. izzy auth add {state.Active[0]} adds it.");
         else if (state.Active.Count > 0 && !program.Contains("UseAuthentication(", StringComparison.Ordinal))
-            warnings.Add($"{programCs} has no app.UseAuthentication() after UseForwardedHeaders, so ASP.NET Core runs authentication first and, behind a proxy, sign-in sees http: the redirect URI doesn't match. izzy add auth {state.Active[0]} adds it.");
+            warnings.Add($"{programCs} has no app.UseAuthentication() after UseForwardedHeaders, so ASP.NET Core runs authentication first and, behind a proxy, sign-in sees http: the redirect URI doesn't match. izzy auth add {state.Active[0]} adds it.");
         if (state.Active.Count > 0 && state.UsesWebAssembly && !state.Serialization)
             warnings.Add($"{programCs} has no AddAuthenticationStateSerialization, so components running in the browser don't know who signed in.");
         return state;
@@ -209,7 +209,7 @@ static partial class Auth
 
     // ---------------------------------------------------------------- The settings, as JSON Schema
 
-    /// <summary>add auth's settings: the providers as a multi-select, then each one's fields, its defaults the app's values.</summary>
+    /// <summary>auth add's settings: the providers as a multi-select, then each one's fields, its defaults the app's values.</summary>
     public static JsonObject Schema(State state)
     {
         JsonObject Of(Field f)

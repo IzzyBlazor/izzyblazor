@@ -36,8 +36,8 @@ sealed class Args
             string? value = null;
             var equals = name.IndexOf('=');
             if (equals >= 0) (name, value) = (name[..equals], name[(equals + 1)..]);
-            // izzy set app --version 1.2.0: the app's version, not izzy's.
-            else if ((!Switches.Contains(name) || (name == "version" && parsed.Words is ["set", "app"])) && i + 1 < args.Length && (!args[i + 1].StartsWith('-') || Number(args[i + 1]))) value = args[++i];
+            // izzy app set --version 1.2.0: the app's version, not izzy's.
+            else if ((!Switches.Contains(name) || (name == "version" && parsed.Words is ["app", "set"])) && i + 1 < args.Length && (!args[i + 1].StartsWith('-') || Number(args[i + 1]))) value = args[++i];
             parsed.Options.Add((name.ToLowerInvariant(), value));
         }
         return parsed;

@@ -19,11 +19,11 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
     public const string Instructions = """
         izzy builds with IzzyBlazor's catalog in this project: starters, app kits, pages and blocks made of
         IzzyBlazor components, accessible and working in every render mode. Before you write a page or section
-        by hand, call list_items, then describe_item for the one that fits and add_item with dryRun to see the
+        by hand, call list_items, then show_item for the one that fits and add_item with dryRun to see the
         changes. These tools write files in the project; they never replace a file with other content unless
         overwrite is set, so ask the user first. For component APIs and examples use the izzyblazor docs server
         (https://izzyblazor.com/mcp). To change markup already on a page, inspect_component reads a tag and
-        set_options, wrap_element, unwrap_element and extract_component edit it; find_icons gives an icon's name; describe_app and set_app read and change the app's name, icons and description; describe_database, add_database and set_database its database (a password only ever through the user's own terminal); describe_auth and add_auth its sign-in (a client secret only ever through the user's own terminal); add_policy, add_page's access and set_page_access who may open a page, add_users a page where admins give people roles, and set_user an account's confirmed email and roles. After you add or change a page, audit_page checks its accessibility and
+        set_options, wrap_element, unwrap_element and extract_component edit it; find_icons gives an icon's name; show_app and set_app read and change the app's name, icons and description; show_database, check_database, add_database and set_database its database (a password only ever through the user's own terminal); show_auth and add_auth its sign-in (a client secret only ever through the user's own terminal); add_policy, add_page's access and set_page_access who may open a page, add_users_page a page where admins give people roles, and set_user an account's confirmed email and roles; show_email, add_email, set_email and check_email the email it sends (a password only ever through the user's own terminal). After you add or change a page, audit_page checks its accessibility and
         recheck_finding says whether a finding you fixed is gone: they report and change no code, and a report
         with no findings is not a statement of conformance. The tools come with a free IzzyBlazor account: if
         one answers that the user must run izzy login, tell them.
@@ -53,25 +53,25 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
     }
 
     [McpServerTool(Name = "list_items", Title = "List IzzyBlazor catalog items", ReadOnly = true, Idempotent = true, OpenWorld = false)]
-    [Description("The catalog as JSON: each item's id, kind (starter, kit, page, block, component), category, summary and tier (free, account for a free account, pro), and any setting choices that are Pro. Call it before writing a page or section by hand. The components are the library's own: describe_item gives one's options, and add_item puts its usage example on a page.")]
+    [Description("The catalog as JSON: each item's id, kind (starter, kit, page, block, component), category, summary and tier (free, account for a free account, pro), and any setting choices that are Pro. Call it before writing a page or section by hand. The components are the library's own: show_item gives one's options, and add_item puts its usage example on a page.")]
     public string ListItems(
         [Description("Only this kind: starter, kit, page, block or component. Leave out for all.")] string? kind = null) =>
         Run(["list", .. Word(kind), "--json"], data: true);
 
-    [McpServerTool(Name = "describe_item", Title = "Describe an IzzyBlazor catalog item", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [McpServerTool(Name = "show_item", Title = "Show an IzzyBlazor catalog item", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("An item as JSON: its summary, the components it uses, render mode support, accessibility notes and its settings as a JSON schema (each with its choices, default and description). The settings' names are what add_item, new_app and init_app take. For a component (kind component, by its name): its options as a JSON schema, its content, events, parts and examples.")]
     public string DescribeItem(
         [Description("The item's id, from list_items.")] string item,
         [Description("The item's kind, from list_items: starter, kit, block or component. Leave out only for crud and init.")] string? kind = null) =>
-        Run(["describe", .. Word(kind), item, "--json"], data: true);
+        Run(["show", .. Word(kind), item, "--json"], data: true);
 
     [McpServerTool(Name = "add_item", Title = "Add a catalog item to the app", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Adds a block to the app, or with kind component a component's usage example from the docs to a page (give at): its markup at the line, its @using lines at the page's top and its @code members in the page's @code. For a block it creates its files, places it on a page and adds the packages it needs. Answers with the files created and changed and any warnings. With dryRun it writes nothing and answers with a diff. Adding the same item again with the same settings changes nothing.")]
     public string AddItem(
         [Description("The item's id, from list_items.")] string item,
         [Description("The item's kind, from list_items: block or component.")] string kind = "block",
-        [Description("For a component: another of its examples by name, as describe_item lists them. Leave out for its usage example.")] string? example = null,
-        [Description("The item's settings by name, as describe_item lists them, such as {\"Layout\": \"Split\"}. Leave out for the defaults.")] Dictionary<string, JsonElement>? settings = null,
+        [Description("For a component: another of its examples by name, as show_item lists them. Leave out for its usage example.")] string? example = null,
+        [Description("The item's settings by name, as show_item lists them, such as {\"Layout\": \"Split\"}. Leave out for the defaults.")] Dictionary<string, JsonElement>? settings = null,
         [Description("Where to place it, as <file>:<line>, such as Components/Pages/Home.razor:12. Leave out for the item's own place.")] string? at = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false,
@@ -79,10 +79,10 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         Run(["add", .. Word(kind), item, .. Settings(settings), .. Option("example", example), .. Option("at", at), .. Option("project", project), .. Flags(dryRun, overwrite)]);
 
     [McpServerTool(Name = "add_crud", Title = "Add a page that edits a model's records", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Adds a page whose grid lists, adds, edits and deletes the records of a model class in the app, read from its source (no build needed), with a store for it. describe_item crud lists the settings (Name, Route, Folder, Layout, Render, Nav, Store, Context, Access and more). With dryRun it writes nothing and answers with a diff.")]
+    [Description("Adds a page whose grid lists, adds, edits and deletes the records of a model class in the app, read from its source (no build needed), with a store for it. show_item crud lists the settings (Name, Route, Folder, Layout, Render, Nav, Store, Context, Access and more). With dryRun it writes nothing and answers with a diff.")]
     public string AddCrud(
         [Description("The model class's name, such as Customer.")] string model,
-        [Description("The crud item's settings by name, as describe_item crud lists them.")] Dictionary<string, JsonElement>? settings = null,
+        [Description("The crud item's settings by name, as show_item crud lists them.")] Dictionary<string, JsonElement>? settings = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false,
         [Description("Replaces files that exist with other content. Ask the user first.")] bool overwrite = false) =>
@@ -98,7 +98,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("Where the page's C# runs: Static, Server, WebAssembly or Auto. Leave out for Static.")] string? mode = null,
         [Description("The layout component, such as EmptyLayout, when the page doesn't use the app's default.")] string? layout = null,
         [Description("Adds a link to the page in the app's nav.")] bool nav = false,
-        [Description("Who may open the page: Everyone, Authenticated (anyone signed in) or one of the app's policies by name, as describe_auth lists them. With a policy the nav link shows only to its people. Leave out for Everyone.")] string? access = null,
+        [Description("Who may open the page: Everyone, Authenticated (anyone signed in) or one of the app's policies by name, as show_auth lists them. With a policy the nav link shows only to its people. Leave out for Everyone.")] string? access = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
         Run(["add", component ? "razor" : "page", .. Option("name", name), .. Option("folder", folder),
@@ -112,15 +112,15 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("The item's id, from list_items.")] string item,
         [Description("The app's name, which is also its namespace, such as Acme.")] string name,
         [Description("The folder to create it in. Leave out for a folder named after the app, where the server runs.")] string? output = null,
-        [Description("The item's settings by name, as describe_item lists them.")] Dictionary<string, JsonElement>? settings = null,
+        [Description("The item's settings by name, as show_item lists them.")] Dictionary<string, JsonElement>? settings = null,
         [Description("Writes nothing and lists the files it would create.")] bool dryRun = false,
         [Description("Replaces files that exist with other content. Ask the user first.")] bool overwrite = false) =>
         Run(["new", kind, item, .. Option("name", name), .. Option("output", output), .. Settings(settings, "name", "output"), .. dryRun ? ["--dry-run"] : Array.Empty<string>(), .. overwrite ? ["--overwrite"] : Array.Empty<string>()]);
 
     [McpServerTool(Name = "init_app", Title = "Set up IzzyBlazor in the app", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Sets up IzzyBlazor in an app that doesn't have it: a Blazor Web App, or an MVC or Razor Pages app, which gets a Blazor root beside its pages. It adds the package, the stylesheet, the theme and the services, then builds the app and says how to fix a name clash. describe_item init lists the settings (Preset, Brand, Interactivity, KeepCss, Mcp). With dryRun it writes nothing and answers with a diff.")]
+    [Description("Sets up IzzyBlazor in an app that doesn't have it: a Blazor Web App, or an MVC or Razor Pages app, which gets a Blazor root beside its pages. It adds the package, the stylesheet, the theme and the services, then builds the app and says how to fix a name clash. show_item init lists the settings (Preset, Brand, Interactivity, KeepCss, Mcp). With dryRun it writes nothing and answers with a diff.")]
     public string InitApp(
-        [Description("The setup's settings by name, as describe_item init lists them.")] Dictionary<string, JsonElement>? settings = null,
+        [Description("The setup's settings by name, as show_item init lists them.")] Dictionary<string, JsonElement>? settings = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
         Run(["init", .. Settings(settings), .. Option("project", project), .. Flags(dryRun, overwrite: false)]);
@@ -194,13 +194,13 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("What the icon shows or is for, such as pencil, delete or arrow right.")] string word,
         [Description("Only this set: lucide or brands. Leave out for both.")] string? set = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) =>
-        Run(["describe", "icons", Plain(word, "word"), .. Option("set", set), .. Option("project", project)]);
+        Run(["list", "icons", Plain(word, "word"), .. Option("set", set), .. Option("project", project)]);
 
-    [McpServerTool(Name = "describe_app", Title = "Read what the app is", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [McpServerTool(Name = "show_app", Title = "Read what the app is", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("The app's name, short name, description, language, site icons (with their sizes, read from the files), header icon, social image and title, and the project's author, company, copyright, license, repository and version, as JSON: settings is a JSON schema whose defaults are the app's values, and warnings say what's missing or half done, such as no 180px icon or pages still on PageTitle. set_app changes them.")]
     public string DescribeApp(
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) =>
-        Run(["describe", "app", .. Option("project", project), "--json"], data: true);
+        Run(["app", "show", .. Option("project", project), "--json"], data: true);
 
     [McpServerTool(Name = "set_app", Title = "Change the app's name, icons and description", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Sets what the app is, each where it belongs: the name in Program.cs (and the .Client project's), the layouts' AppBrand and the manifest; the description, language, icons and social tags in App.razor's head; the publishing properties in the project file. icons are image files the user has (SVG, PNG, ICO): izzy copies and links them, and never makes or resizes one. Give only what changes; an empty string takes a value out, and an empty icons list every icon. With dryRun it writes nothing and answers with a diff.")]
@@ -210,7 +210,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("The name under an installed app's icon, 12 characters or fewer.")] string? shortName = null,
         [Description("What the app is, in a sentence, for search results and link previews.")] string? description = null,
         [Description("The pages' language, as a BCP 47 tag such as en or en-US.")] string? language = null,
-        [Description("Every site icon, as paths to image files from the app's folder (as describe_app gives them) or full paths: an SVG, a 180px PNG for the iPhone, 192 and 512px PNGs, an ICO.")] string[]? icons = null,
+        [Description("Every site icon, as paths to image files from the app's folder (as show_app gives them) or full paths: an SVG, a 180px PNG for the iPhone, 192 and 512px PNGs, an ICO.")] string[]? icons = null,
         [Description("The icon on each layout's AppBrand, such as Lucide.Handshake (find_icons finds one).")] string? brandIcon = null,
         [Description("A picture for link previews (1200×630 is usual): a PNG, JPEG, WebP or GIF, as a path from the app's folder or a full path.")] string? socialImage = null,
         [Description("The title link previews show.")] string? socialTitle = null,
@@ -222,27 +222,34 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("The project's Version, such as 1.2.0.")] string? version = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
-        Run(["set", "app", .. Value("name", name), .. nameInTitle is { } inTitle ? [$"--name-in-title={(inTitle ? "true" : "false")}"] : Array.Empty<string>(),
+        Run(["app", "set", .. Value("name", name), .. nameInTitle is { } inTitle ? [$"--name-in-title={(inTitle ? "true" : "false")}"] : Array.Empty<string>(),
             .. Value("short-name", shortName), .. Value("description", description), .. Value("language", language),
             .. icons is null ? Array.Empty<string>() : icons.Length == 0 ? ["--icon="] : [.. icons.SelectMany(i => Option("icon", i))], .. Value("brand-icon", brandIcon), .. Value("social-image", socialImage),
             .. Value("social-title", socialTitle), .. Value("author", author), .. Value("company", company), .. Value("copyright", copyright),
             .. Value("license", license), .. Value("repository", repository), .. Value("version", version), .. Option("project", project), .. Flags(dryRun, false)]);
 
-    [McpServerTool(Name = "describe_database", Title = "Read the app's database", ReadOnly = true, Idempotent = true, OpenWorld = true)]
-    [Description("The app's database as JSON: provider (sqlite, sqlserver, postgres or null), the DbContext Program.cs registers, the provider's package, the connection string as the app reads it (password masked) and where from, the migrations, settings as a JSON schema whose defaults are the app's values, and warnings, such as a password in appsettings.json. With check it opens the connection: check.ok, the server's version and the migrations still to apply, or check.error with kind (auth, network, tls, database-missing, other) and field. set_database changes it; add_database adds one.")]
-    public string DescribeDatabase(
-        [Description("Opens the connection and compares the migrations with the database's.")] bool check = false,
-        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null)
+    [McpServerTool(Name = "show_database", Title = "Read the app's database", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("The app's database as JSON: provider (sqlite, sqlserver, postgres or null), the DbContext Program.cs registers, the provider's package, the connection string as the app reads it (password masked) and where from, the migrations, settings as a JSON schema whose defaults are the app's values, and warnings, such as a password in appsettings.json. check_database opens the connection; set_database changes it; add_database adds one.")]
+    public string ShowDatabase(
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) =>
+        Run(["database", "show", .. Option("project", project), "--json"]);
+
+    [McpServerTool(Name = "check_database", Title = "Test the app's database connection", ReadOnly = true, Idempotent = true, OpenWorld = true)]
+    [Description("Opens the app's database connection as the app would and compares the migrations, answering show_database's JSON with check: check.ok, the server's version and the migrations still to apply, or check.error with kind (auth, network, tls, database-missing, other) and field.")]
+    public string CheckDatabase(
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) => Checked(["database", "check", .. Option("project", project), "--json"]);
+
+    // A failed check is the answer, not an error: its JSON says why.
+    string Checked(string[] arguments)
     {
-        // A failed check is the answer, not an error: its JSON says why.
-        if (!signedIn()) return Run(["describe", "database", "--json"]);
+        if (!signedIn()) return Run(arguments);
         (int Exit, string Out, string Error) result;
-        lock (_one) result = izzy(["describe", "database", .. check ? ["--check"] : Array.Empty<string>(), .. Option("project", project), "--json"]);
+        lock (_one) result = izzy(arguments);
         return result.Out.Trim().StartsWith('{') ? result.Out.Trim() : throw new McpException(string.Join("\n", new[] { result.Out.Trim(), result.Error.Trim() }.Where(t => t.Length > 0)));
     }
 
     [McpServerTool(Name = "add_database", Title = "Give the app a database", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
-    [Description("Gives an app without a database one: an empty AppDbContext in Data/, registered in Program.cs for SQLite, SQL Server or PostgreSQL, the provider's package and ConnectionStrings:DefaultConnection in appsettings.json. No password goes through this tool: when the server needs one, ask the user to run `izzy set database --password-stdin` in a terminal. With dryRun it writes nothing and answers with a diff.")]
+    [Description("Gives an app without a database one: an empty AppDbContext in Data/, registered in Program.cs for SQLite, SQL Server or PostgreSQL, the provider's package and ConnectionStrings:DefaultConnection in appsettings.json. No password goes through this tool: when the server needs one, ask the user to run `izzy database set --password-stdin` in a terminal. With dryRun it writes nothing and answers with a diff.")]
     public string AddDatabase(
         [Description("sqlite (a file beside the app, no server), sqlserver or postgres.")] string provider = "sqlite",
         [Description("The server's name or address (sqlserver, postgres).")] string? host = null,
@@ -253,11 +260,11 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("The SQLite file, from the server project's folder, such as Data/app.db.")] string? file = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
-        Run(["add", "database", .. Option("provider", provider), .. Option("host", host), .. Option("port", port?.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+        Run(["database", "add", .. Option("provider", provider), .. Option("host", host), .. Option("port", port?.ToString(System.Globalization.CultureInfo.InvariantCulture)),
             .. Option("name", name), .. Option("user", user), .. Option("auth", auth), .. Option("file", file), .. Option("project", project), .. Flags(dryRun, false)]);
 
     [McpServerTool(Name = "set_database", Title = "Change the app's database or its connection", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
-    [Description("Changes the app's database provider or connection, each where it belongs: Program.cs's Use… call, the project's package, appsettings.json, and for another provider the starter's Identity migration for it (the data isn't moved; migrations of the app's own are refused). Give only what changes; an empty string takes a field out. No password or connection string goes through this tool: ask the user to run `izzy set database --password-stdin` in a terminal, which keeps the password in user secrets. With dryRun it writes nothing and answers with a diff: show it to the user before switching providers.")]
+    [Description("Changes the app's database provider or connection, each where it belongs: Program.cs's Use… call, the project's package, appsettings.json, and for another provider the starter's Identity migration for it (the data isn't moved; migrations of the app's own are refused). Give only what changes; an empty string takes a field out. No password or connection string goes through this tool: ask the user to run `izzy database set --password-stdin` in a terminal, which keeps the password in user secrets. With dryRun it writes nothing and answers with a diff: show it to the user before switching providers.")]
     public string SetDatabase(
         [Description("sqlite, sqlserver or postgres.")] string? provider = null,
         [Description("The server's name or address.")] string? host = null,
@@ -271,19 +278,19 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("The SQLite file, from the server project's folder.")] string? file = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
-        Run(["set", "database", .. Option("provider", provider), .. Value("host", host), .. Option("port", port?.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+        Run(["database", "set", .. Option("provider", provider), .. Value("host", host), .. Option("port", port?.ToString(System.Globalization.CultureInfo.InvariantCulture)),
             .. Value("name", name), .. Value("user", user), .. Option("auth", auth), .. Option("encrypt", encrypt),
             .. trustServerCertificate is { } trust ? [$"--trust-server-certificate={(trust ? "true" : "false")}"] : Array.Empty<string>(),
             .. Value("ssl-mode", sslMode), .. Value("file", file), .. Option("project", project), .. Flags(dryRun, false)]);
 
-    [McpServerTool(Name = "describe_auth", Title = "Read the app's sign-in", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [McpServerTool(Name = "show_auth", Title = "Read the app's sign-in", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("How the app signs people in, as JSON: providers (individual, google, microsoft, github, entra, oidc) each with its IDs, whether its client secret is in user secrets, its redirect URIs and where to register the app; Individual's switches (registration, confirmEmail, twoFactor, passkeys); settings as a JSON schema whose defaults are the app's values; policies, the names add_page's access takes, each with its roles and claims; and warnings, such as a secret in appsettings.json. add_auth changes it.")]
     public string DescribeAuth(
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) =>
-        Run(["describe", "auth", .. Option("project", project), "--json"]);
+        Run(["auth", "show", .. Option("project", project), "--json"]);
 
     [McpServerTool(Name = "add_auth", Title = "Add sign-in to the app", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Adds a way to sign in, or changes its settings: individual (ASP.NET Core Identity's account pages, passkeys and the accounts' database), google, microsoft or github (logins on top of individual), entra (Microsoft Entra ID) or oidc (any OpenID Connect provider; entra and oidc replace individual). IDs go to appsettings.json. No client secret goes through this tool: ask the user to run `izzy add auth <provider> --client-secret-stdin` in a terminal, which keeps it in user secrets. The answer names the redirect URI to register at the provider; tell the user. With dryRun it writes nothing and answers with a diff.")]
+    [Description("Adds a way to sign in, or changes its settings: individual (ASP.NET Core Identity's account pages, passkeys and the accounts' database), google, microsoft or github (logins on top of individual), entra (Microsoft Entra ID) or oidc (any OpenID Connect provider; entra and oidc replace individual). IDs go to appsettings.json. No client secret goes through this tool: ask the user to run `izzy auth add <provider> --client-secret-stdin` in a terminal, which keeps it in user secrets. The answer names the redirect URI to register at the provider; tell the user. With dryRun it writes nothing and answers with a diff.")]
     public string AddAuth(
         [Description("individual, google, microsoft, github, entra or oidc.")] string provider,
         [Description("The client (application) ID the provider gave the app (google, microsoft, github, entra, oidc).")] string? clientId = null,
@@ -296,7 +303,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("Individual: where the accounts go when the app has no database: sqlite, sqlserver or postgres.")] string? database = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
-        Run(["add", "auth", provider, .. Value("client-id", clientId), .. Value("tenant-id", tenantId), .. Value("authority", authority), .. Value("scope", scope),
+        Run(["auth", "add", provider, .. Value("client-id", clientId), .. Value("tenant-id", tenantId), .. Value("authority", authority), .. Value("scope", scope),
             .. Bool("registration", registration), .. Bool("confirm-email", confirmEmail), .. Bool("two-factor", twoFactor),
             .. Option("database", database), .. Option("project", project), .. Flags(dryRun, false)]);
 
@@ -310,16 +317,16 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("What it lets people do, in a sentence, for its summary.")] string? description = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
-        Run(["add", "policy", Plain(name, "policy name"), .. (roles ?? []).SelectMany(r => Option("role", r)), .. authenticated ? ["--authenticated"] : Array.Empty<string>(),
+        Run(["policy", "add", Plain(name, "policy name"), .. (roles ?? []).SelectMany(r => Option("role", r)), .. authenticated ? ["--authenticated"] : Array.Empty<string>(),
             .. (claims ?? []).SelectMany(c => Option("claim", c)), .. Option("description", description), .. Option("project", project), .. Flags(dryRun, false)]);
 
-    [McpServerTool(Name = "add_users", Title = "Add the Users page", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [McpServerTool(Name = "add_users_page", Title = "Add the Users page", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Adds the Users page (/admin/users) to an app with Individual accounts: everyone with an account and their roles, which an Admin gives and takes there. It writes the app's roles (Security/Roles.cs), the ManageUsers policy, Program.cs's lines and a nav link. admin names the first Admin by email (Users:Admins): they get the role when they sign in, once their email is confirmed. With dryRun it writes nothing and answers with a diff.")]
     public string AddUsers(
         [Description("Email addresses of the first Admins, for Users:Admins in appsettings.json.")] string[]? admins = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
-        Run(["add", "users", .. (admins ?? []).SelectMany(a => Option("admin", a)), .. Option("project", project), .. Flags(dryRun, false)]);
+        Run(["add", "users-page", .. (admins ?? []).SelectMany(a => Option("admin", a)), .. Option("project", project), .. Flags(dryRun, false)]);
 
     [McpServerTool(Name = "set_user", Title = "Confirm an account or give it roles", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Changes an Individual account in the app's database: confirms its email, gives it roles, or both. The account must exist. With dryRun it changes nothing and says what it would do.")]
@@ -329,21 +336,61 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("Roles to give the account, such as Admin.")] string[]? roles = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Changes nothing and says what it would do.")] bool dryRun = false) =>
-        Run(["set", "user", Plain(email, "email"), .. confirmEmail ? ["--confirm-email"] : Array.Empty<string>(), .. (roles ?? []).SelectMany(r => Option("role", r)),
+        Run(["user", "set", Plain(email, "email"), .. confirmEmail ? ["--confirm-email"] : Array.Empty<string>(), .. (roles ?? []).SelectMany(r => Option("role", r)),
             .. Option("project", project), .. dryRun ? ["--dry-run"] : Array.Empty<string>()]);
 
+    [McpServerTool(Name = "show_email", Title = "Read the email the app sends", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("The app's email as JSON: provider (smtp or null), the sender's file, whether Identity's emails go through it, logsOnly (no server set: in Development each email goes to the log), whether the password is set (never the password), and settings as a JSON schema whose defaults are the app's values. add_email adds the sender; set_email changes it; check_email tests the server.")]
+    public string ShowEmail(
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) =>
+        Run(["email", "show", .. Option("project", project), "--json"]);
+
+    [McpServerTool(Name = "add_email", Title = "Send the app's email through an SMTP server", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Adds an SMTP sender (MailKit) to the app as code it owns, Email/EmailSender.cs, and with Individual accounts sends Identity's confirmation and reset emails through it. The server's settings go to appsettings.json's Email section. No password goes through this tool: ask the user to run `izzy email set --password-stdin` in a terminal, which keeps it in user secrets. Without a host, in Development each email goes to the log. With dryRun it writes nothing and answers with a diff.")]
+    public string AddEmail(
+        [Description("The SMTP server's name, such as smtp.example.com.")] string? host = null,
+        [Description("The server's port: 587 for STARTTLS, 465 for TLS from the start.")] int? port = null,
+        [Description("auto, starttls, ssl or none.")] string? security = null,
+        [Description("The account to sign in to the server with.")] string? user = null,
+        [Description("The address email comes from, such as noreply@example.com.")] string? from = null,
+        [Description("The name shown beside it.")] string? fromName = null,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
+        Run(["email", "add", "smtp", .. EmailOptions(host, port, security, user, from, fromName), .. Option("project", project), .. Flags(dryRun, false)]);
+
+    [McpServerTool(Name = "set_email", Title = "Change the app's SMTP server", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Changes the app's SMTP settings in appsettings.json's Email section. Give only what changes; an empty string takes a value out. No password goes through this tool: ask the user to run `izzy email set --password-stdin` in a terminal. With dryRun it writes nothing and answers with a diff.")]
+    public string SetEmail(
+        [Description("The SMTP server's name.")] string? host = null,
+        [Description("The server's port.")] int? port = null,
+        [Description("auto, starttls, ssl or none.")] string? security = null,
+        [Description("The account to sign in to the server with.")] string? user = null,
+        [Description("The address email comes from.")] string? from = null,
+        [Description("The name shown beside it.")] string? fromName = null,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
+        Run(["email", "set", .. EmailOptions(host, port, security, user, from, fromName), .. Option("project", project), .. Flags(dryRun, false)]);
+
+    [McpServerTool(Name = "check_email", Title = "Test the app's SMTP server", ReadOnly = true, Idempotent = true, OpenWorld = true)]
+    [Description("Connects to the app's SMTP server and signs in as the app would, sending nothing: show_email's JSON with check: check.ok and whether it signed in, or check.error with kind (auth, network, tls, other).")]
+    public string CheckEmail(
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) => Checked(["email", "check", .. Option("project", project), "--json"]);
+
+    static string[] EmailOptions(string? host, int? port, string? security, string? user, string? from, string? fromName) =>
+        [.. Value("host", host), .. Option("port", port?.ToString(System.Globalization.CultureInfo.InvariantCulture)), .. Option("security", security), .. Value("user", user), .. Value("from", from), .. Value("from-name", fromName)];
+
     [McpServerTool(Name = "set_page_access", Title = "Change who may open a page", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Changes who may open a page: its [Authorize] attribute and its nav link's Policy. access is Everyone, Authenticated or one of the app's policies by name (describe_auth lists them). With dryRun it writes nothing and answers with a diff.")]
+    [Description("Changes who may open a page: its [Authorize] attribute and its nav link's Policy. access is Everyone, Authenticated or one of the app's policies by name (show_auth lists them). With dryRun it writes nothing and answers with a diff.")]
     public string SetPageAccess(
         [Description("The page's .razor file, from the project's folder, such as Components/Pages/Reports.razor.")] string file,
         [Description("Everyone, Authenticated or a policy's name.")] string access,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
-        Run(["set", "page", Plain(file, "file"), .. Option("access", access), .. Option("project", project), .. Flags(dryRun, false)]);
+        Run(["set", Plain(file, "file"), .. Option("access", access), .. Option("project", project), .. Flags(dryRun, false)]);
 
     static string[] Bool(string name, bool? value) => value is { } b ? [$"--{name}={(b ? "true" : "false")}"] : [];
 
-    // A setting given, an empty one too: set app takes "" as taking the value out.
+    // A setting given, an empty one too: app set takes "" as taking the value out.
     static string[] Value(string name, string? value) => value is null ? [] : [$"--{name}={value}"];
 
     // A page or an id, never an option of the command.

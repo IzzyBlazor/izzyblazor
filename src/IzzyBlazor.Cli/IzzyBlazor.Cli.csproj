@@ -29,7 +29,7 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
     <!-- izzy mcp: the commands as tools for a coding agent, over stdio. -->
     <PackageReference Include="ModelContextProtocol.Core" Version="2.2.0" />
-    <!-- izzy describe database with check: opens the app's connection. ADO.NET only, no EF Core. SQLite runs on the
+    <!-- izzy database check: opens the app's connection. ADO.NET only, no EF Core. SQLite runs on the
          machine's own library (libsqlite3, Windows' winsqlite3), not a bundled one for every platform (17 MB);
          SqlClient 7 has no Entra sign-in without its Azure package (22 MB), so the check leaves those modes out. -->
     <PackageReference Include="MailKit" Version="4.18.2" />
@@ -90,7 +90,7 @@
     </MSBuild>
     <ItemGroup>
       <None Include="@(LibraryAssembly)" Link="library/IzzyBlazor.Core.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
-      <!-- Its XML docs, as a package has them beside the dll: izzy describe icons reads each Lucide icon's keywords there. -->
+      <!-- Its XML docs, as a package has them beside the dll: izzy list icons reads each Lucide icon's keywords there. -->
       <None Include="@(LibraryAssembly->'%(RootDir)%(Directory)%(Filename).xml')" Link="library/IzzyBlazor.Core.xml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
       <!-- Its stylesheets and fonts, which izzy theme sample links to. -->
       <LibraryStyle Include="$(RepoRoot)src/IzzyBlazor.Core/wwwroot/*.css" />

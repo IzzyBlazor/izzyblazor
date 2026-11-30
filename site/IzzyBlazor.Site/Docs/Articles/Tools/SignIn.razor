@@ -1,6 +1,6 @@
 @page "/docs/tools/sign-in"
 
-@* izzy new --auth, izzy add auth and describe auth (src/IzzyBlazor.Cli/Auth*.cs, CliAuth.cs; catalog/blazor's Auth,
+@* izzy new --auth, izzy auth add and izzy auth (src/IzzyBlazor.Cli/Auth*.cs, CliAuth.cs; catalog/blazor's Auth,
    Registration, ConfirmEmail and TwoFactor settings, its Authentication/ files and the AccountMenu's branches). The
    survey behind it: artifacts/auth-survey-2026-11-29.md. *@
 
@@ -40,7 +40,7 @@
             </Columns>
         </Table>
         <TextBlock>
-            <Code>izzy add auth individual</Code> adds accounts to an app made without them: the account pages, the
+            <Code>izzy auth add individual</Code> adds accounts to an app made without them: the account pages, the
             account menu in the header, and the accounts' tables. When the app has the empty <Code>AppDbContext</Code>
             izzy wrote, the accounts go in it; otherwise they get their own <Code>ApplicationDbContext</Code>, in your
             app's database or in SQLite.
@@ -109,7 +109,7 @@
         </TextBlock>
 
         <Heading Level="2">See the sign-in</Heading>
-        <Code Block Language="bash">izzy describe auth</Code>
+        <Code Block Language="bash">izzy auth</Code>
         <TextBlock>
             izzy lists the app's ways to sign in, each with its IDs as the app reads them, whether its secret is in
             user secrets, and its redirect URI. Warnings name a secret in <Code>appsettings.json</Code>, an ID that
@@ -130,14 +130,14 @@
         """;
 
     private const string Logins = """
-        printf '%s' "$GOOGLE_SECRET" | izzy add auth google --client-id <id>.apps.googleusercontent.com --client-secret-stdin
-        izzy add auth microsoft --client-id <id> --client-secret-stdin
-        izzy add auth github --client-id <id> --client-secret-stdin
+        printf '%s' "$GOOGLE_SECRET" | izzy auth add google --client-id <id>.apps.googleusercontent.com --client-secret-stdin
+        izzy auth add microsoft --client-id <id> --client-secret-stdin
+        izzy auth add github --client-id <id> --client-secret-stdin
         """;
 
     private const string External = """
-        izzy add auth entra --tenant-id contoso.onmicrosoft.com --client-id <id> --client-secret-stdin
-        izzy add auth oidc --authority https://id.example.com/realms/app --client-id app --scope email --client-secret-stdin
+        izzy auth add entra --tenant-id contoso.onmicrosoft.com --client-id <id> --client-secret-stdin
+        izzy auth add oidc --authority https://id.example.com/realms/app --client-id app --scope email --client-secret-stdin
         """;
 
     private sealed record OptionRow(string Name, string Text);
@@ -147,6 +147,6 @@
         new("--registration true|false", "Lets people make their own accounts. false leaves out Register, for an app whose accounts you make, such as by invite."),
         new("--confirm-email true|false", "Makes people confirm their email address before they can log in."),
         new("--two-factor true|false", "Links the pages where people turn on an authenticator app and get recovery codes."),
-        new("--database sqlite|sqlserver|postgres", "With izzy add auth individual on an app without a database, where the accounts go. SQLite unless you say."),
+        new("--database sqlite|sqlserver|postgres", "With izzy auth add individual on an app without a database, where the accounts go. SQLite unless you say."),
     ];
 }

@@ -30,66 +30,67 @@ static class Commands
 {
     /// <summary>
     /// The contract with front ends (the VS Code extension, agents): raised when a command's answer changes shape or
-    /// a front end must do something new. 1 is 0.1.0-alpha.30's, 2 alpha.31's (3: remove token's refusal is exit code 7); <see cref="Features"/> says what each raise added.
+    /// a front end must do something new. 1 is 0.1.0-alpha.30's, 2 alpha.31's (3: color remove's refusal is exit code 7); <see cref="Features"/> says what each raise added.
     /// </summary>
-    public const int Contract = 3;
+    public const int Contract = 4;
 
     /// <summary>What a front end can rely on, each with the contract that brought it.</summary>
     public static readonly (string Id, int Contract, string Summary)[] Features =
     [
+        ("cli.groups", 4, "The app's services are noun groups, the bare group showing their state: izzy app [set], database [add|set|check], auth [add <provider>], policy [add], user set <email>, email [add smtp|set|check], color [add|rename|remove] (was add/rename/remove token and list tokens). describe is gone: izzy show starter|kit|block <id> and show component <Name>; list tokens (the library's variables) and list icons [<word>]; a command's settings with --help --json (add page|razor|crud [<Model>], add block <id>, new starter|kit <id>, init, color add). add users is add users-page, set page <file> --access is set <file> --access. MCP: describe_item, describe_app, describe_database and describe_auth are show_*, check_database is its own tool, add_users is add_users_page, and show_email, add_email, set_email and check_email are new."),
         ("capabilities", 2, "izzy capabilities --json: this list."),
         ("changeset.expect", 2, "Every changeset's JSON has hash and generated; --expect <hash> writes only the previewed changes, else exit code 6."),
         ("audit.files-with-json", 2, "audit --json --out writes every --format, report.html with its pictures."),
-        ("describe.important", 2, "describe component marks up to 8 options x-priority: important, as the library names them."),
+        ("describe.important", 2, "show component marks up to 8 options x-priority: important, as the library names them."),
         ("theme.vars", 2, "izzy theme vars --json: IzzyTheme's head for the given settings, from the app's own library."),
         ("theme.sample", 2, "izzy theme sample --json: a page showing the theme on the library's components."),
-        ("describe.tokens", 2, "izzy describe tokens --json: the library's CSS variables, their values per scheme, renames and token types."),
-        ("token.edit", 2, "izzy add token, rename token and remove token: the app's own colors as changesets."),
+        ("describe.tokens", 2, "izzy list tokens --json: the library's CSS variables, their values per scheme, renames and token types."),
+        ("token.edit", 2, "izzy color add, color rename and color remove: the app's own colors as changesets."),
         ("check", 2, "izzy check --json: where the app uses what a release renamed or removed, CSS variables too, with the replacement."),
-        ("describe.pictures", 2, "list and describe component --json give each component a picture { light, dark }: its first example."),
+        ("describe.pictures", 2, "list and show component --json give each component a picture { light, dark }: its first example."),
         ("describe.code", 2, "Option, event and slot descriptions keep code in Markdown backticks (`Refresh=\"TimeSpan.FromSeconds(30)\"`), from libraries after alpha.30."),
         ("item.keywords", 2, "list --json and describe <item> --json give each item keywords: other words people search for it by (CRUD)."),
         ("describe.modes-note", 2, "describe <item> --json gives modesNote: why the item runs only partly in the modes marked partial."),
-        ("describe.crud-defaults", 2, "describe crud --model <Model> --json sets each setting's default to what add crud would pick for that model in this app."),
-        ("describe.crud-models", 3, "describe crud --project <path> --json lists models: [{ name, path, line, modes, note }], the classes add crud would take, with the modes each can have (Grid, Pages) and note saying why one isn't possible (null when both are); one it can't take at all has modes [] and crud's reason."),
+        ("describe.crud-defaults", 2, "add crud --help --json --model <Model> --json sets each setting's default to what add crud would pick for that model in this app."),
+        ("describe.crud-models", 3, "add crud --help --json --project <path> --json lists models: [{ name, path, line, modes, note }], the classes add crud would take, with the modes each can have (Grid, Pages) and note saying why one isn't possible (null when both are); one it can't take at all has modes [] and crud's reason."),
         ("crud.sets", 3, "add crud for a model with pages already, under another --name, adds a second set of pages that shares the model's store and export; its --store defaults to the model's, and another store is refused before anything is written."),
         ("inspect.choices", 2, "inspect --json gives choices for Accent and Color options, the app's own with the library's."),
-        ("add.razor-options", 2, "add razor takes --parameter <Name:type> (once per value), --child-content, --typeparam, --code-behind and --css; describe razor --json lists them."),
+        ("add.razor-options", 2, "add razor takes --parameter <Name:type> (once per value), --child-content, --typeparam, --code-behind and --css; add razor --help --json --json lists them."),
         ("describe.lists", 2, "A setting given once per value (add razor's --parameter) is \"type\": \"array\" of strings in describe --json, and an array in a changeset's settings."),
         ("describe.paths", 2, "describe <item> --json marks path settings x-format (folder or file) and x-relative (true: from the app's project; false: anywhere); describe starter|kit gives a new app's Name and Output first."),
         ("audit.sign-in-required", 2, "A page that led to a sign-in page has signInRequired: true beside landed (one the signed-in account may not open, accessDenied: true), is not checked (its error says so) and has a line in the run's warnings, with signInCommand to run; the reports never say no findings for it."),
         ("audit.sign-in", 2, "audit --sign-in opens a browser window to sign in in, --sign-in sample signs in as an izzy kit's sample user, and later audits of the host reuse it (.izzy/sign-in.json) until --sign-out; results have signIn { as, at, kept } when signed in."),
         ("new.editor-files", 3, "new and init write .vscode/launch.json and tasks.json, so F5 runs the app in VS Code without C# Dev Kit (init only when the app has no launch.json); --no-editor-files leaves out every editor file: those, the MCP settings and the skill."),
         ("upgrade.plan", 2, "izzy upgrade --plan --json: the app's IzzyBlazor packages and izzy, what the release needs (framework, packages) and whether the app has it, needsYou (global.json, Dockerfiles, CI, a trial restore), unchecked, and the uses of what it renamed."),
-        ("list.tokens", 3, "izzy list tokens --json: the app's own colors, each with its variable, light and dark values, the text on it, types, where theme.css and its members declare it, and how many places use it; warnings for a half-made one."),
-        ("describe.token", 3, "izzy describe token --json: add token's settings as JSON Schema (Name with its pattern, Light and Dark as x-format color, On, Types)."),
-        ("token.in-use", 3, "remove token refused because the app uses the color exits 7, and with --json prints { removed: false, reason: \"in-use\", message, uses: [{ path, line, column, text }] }. rename and remove find var(--ib-color-…) in .razor and .cs files too; rename refuses a library color's name."),
+        ("list.tokens", 3, "izzy color --json: the app's own colors, each with its variable, light and dark values, the text on it, types, where theme.css and its members declare it, and how many places use it; warnings for a half-made one."),
+        ("describe.token", 3, "izzy color add --help --json --json: color add's settings as JSON Schema (Name with its pattern, Light and Dark as x-format color, On, Types)."),
+        ("token.in-use", 3, "color remove refused because the app uses the color exits 7, and with --json prints { removed: false, reason: \"in-use\", message, uses: [{ path, line, column, text }] }. rename and remove find var(--ib-color-…) in .razor and .cs files too; rename refuses a library color's name."),
         ("items.files", 3, ".izzy/items.json entries made from now have key (a short id, kept when crud remakes its entry), and for an item that isn't a whole app files (the files it created, its main one first) and changed (the files it edited)."),
-        ("describe.page-nav", 3, "describe page --project <path> --json sets Nav's default to whether the app has a menu a link can go in, and its description names the file (or says there's none)."),
+        ("describe.page-nav", 3, "add page --help --json --project <path> --json sets Nav's default to whether the app has a menu a link can go in, and its description names the file (or says there's none)."),
         ("add.razor-starter", 3, "add razor writes a root element and each parameter once inside it, names the parameters in its usage line, warns of a type parameter no parameter uses, and takes --item-template (RenderFragment<TItem> ItemTemplate for a list of TItem). Parameters' items are x-format parameter with x-suggestions."),
         ("help.topics", 3, "izzy help <command> and izzy <command> --help print that command's usage and what it does; izzy --help is one line per command, by group."),
         ("mcp.edit-tools", 3, "izzy mcp has inspect_component, set_options, wrap_element (suggest too), unwrap_element and extract_component."),
         ("utf8", 3, "izzy reads standard input and writes its output as UTF-8 whatever the console's code page."),
         ("theme.sample-links", 3, "theme sample's page has no <base>: its stylesheets and fonts are whole addresses under --base (or the assets folder), and its links stay on the page (#, #id), so a preview needn't catch clicks."),
-        ("tokens.summary", 3, "add token and rename token give each Accent and Color member they write /// <summary>A user-defined color.</summary> when it has none, and keep one that's there; inspect --json fills an own choice's summary from it."),
+        ("tokens.summary", 3, "color add and color rename give each Accent and Color member they write /// <summary>A user-defined color.</summary> when it has none, and keep one that's there; inspect --json fills an own choice's summary from it."),
         ("add.block-markup", 3, "add block puts the block's markup on the page (--into or --at: any .razor file), its @code in the page's, its ids unique there (hero-title, then hero-2-title); adding it again adds another copy, never a conflict. No Components/Blocks file, except cookies' notice. A block's Into is x-format file."),
-        ("describe.icons", 3, "izzy describe icons [<word>] [--set <id>] --json: { version, source, sets: [{ id, name, license, count, style, current, note }], icons: [{ name, write, set, keywords, viewBox, body }] }, from the app's own library. A word finds icons by name and keyword, best first; current is null for Brands, logos IconSet never draws. izzy mcp's find_icons gives the names a word finds."),
-        ("options.x-kind-icon", 3, "describe component --json marks IconData options x-kind icon (they were other), for a picker filled from describe icons; set takes the value as write gives it (--start-icon Lucide.Trash2)."),
-        ("describe.app", 3, "izzy describe app --json: { version, project: { name, folder, server, client }, settings (set app's settings as JSON Schema, each default the app's value; Icons and SocialImage x-format file, x-relative true (from the app's folder; a full path works too); BrandIcon x-kind icon), icons: [{ path, href, rel, type, sizes, exists }] read from the files (rel manifest for one only the manifest lists), warnings }."),
+        ("describe.icons", 3, "izzy list icons [<word>] [--set <id>] --json: { version, source, sets: [{ id, name, license, count, style, current, note }], icons: [{ name, write, set, keywords, viewBox, body }] }, from the app's own library. A word finds icons by name and keyword, best first; current is null for Brands, logos IconSet never draws. izzy mcp's find_icons gives the names a word finds."),
+        ("options.x-kind-icon", 3, "show component --json marks IconData options x-kind icon (they were other), for a picker filled from list icons; set takes the value as write gives it (--start-icon Lucide.Trash2)."),
+        ("describe.app", 3, "izzy app --json: { version, project: { name, folder, server, client }, settings (app set's settings as JSON Schema, each default the app's value; Icons and SocialImage x-format file, x-relative true (from the app's folder; a full path works too); BrandIcon x-kind icon), icons: [{ path, href, rel, type, sizes, exists }] read from the files (rel manifest for one only the manifest lists), warnings }."),
         ("new.database", 3, "izzy new starter blazor (and the starters made over it) takes --database none|sqlite|sqlserver|postgres: EF Core on that provider, read from ConnectionStrings:DefaultConnection in appsettings.json. With --auth Individual it's ApplicationDbContext with the Identity migration for that provider (SQLite unless another is given); without, --database writes an empty AppDbContext in Data/ registered in Program.cs, and none (the default) writes no database. --use-local-db is SQL Server on LocalDB. The CRM kit is SQLite only: it refuses --database."),
-        ("describe.database", 3, "izzy describe database --json: { version, project, provider (sqlite, sqlserver, postgres or null), context { name, path, line, call, method }, package { id, version }, connection { name, value (the password as ********), source (appsettings.json, appsettings.<Environment>.json, user-secrets, environment), environment, fields }, userSecrets { id, path, exists }, migrations { folder, ids, provider, fromStarter }, settings (add database's and set database's settings as JSON Schema: Provider, ConnectionString, then each field with x-providers, allOf if/then setting the other providers' fields false; Password writeOnly, x-format password, x-has-value, never a default; TrustServerCertificate x-dev-only), warnings }."),
-        ("database.check", 3, "izzy describe database --check [--timeout <seconds>] opens the connection as the app resolves it (appsettings.json, the environment's file, user secrets in Development, environment variables) and adds check: { ok: true, serverVersion, database, migrations { applied, pending, notInApp } } or { ok: false, error { kind: auth|network|tls|database-missing|other, field (the settings property to show it on), message } }, exit code 1 when it fails. A SQLite file is opened read only. Microsoft Entra sign-in isn't tested (kind other, field Auth)."),
-        ("add.database", 3, "izzy add database [--provider sqlite|sqlserver|postgres] with set database's settings: a changeset that writes an AppDbContext in Data/ (or registers the app's one unregistered DbContext), its AddDbContext in Program.cs before builder.Build(), the provider's package and Microsoft.EntityFrameworkCore.Design, and ConnectionStrings:DefaultConnection; refused when Program.cs registers a DbContext already. Its JSON is set database's."),
-        ("set.database", 3, "izzy add database and izzy set database --provider, --connection-string, --file, --host, --port, --name, --auth, --user, --password or --password-stdin, --encrypt, --trust-server-certificate, --ssl-mode, --force: a changeset over Program.cs (AddDbContext and its Use… call), the server project file (the provider's package at the app's EF Core version, a UserSecretsId) and appsettings.json, and for a switch the starter's Identity migration for the new provider; the app's own migrations are refused without --force. Its JSON adds provider, connection { name, value (masked) }, secrets { id, path, key, action: set|remove|null, written } and notes. A connection with a password goes whole to user secrets and without it to appsettings.json; the password is never printed, in the diff or the JSON. izzy mcp has describe_database, add_database and set_database, which take no password."),
-        ("new.auth", 3, "izzy new starter blazor (and the starters made over it) takes --auth none|individual|entra|oidc, and with Individual --registration, --confirm-email and --two-factor (true or false, each true by default; passkeys always on). --auth entra takes --tenant-id, --client-id, --instance, --callback-path and --client-secret-stdin; --auth oidc takes --authority, --client-id, --scope and --client-secret-stdin: the same changes izzy add auth makes, on the new app's files. The CRM kit is Individual only: it refuses another --auth."),
-        ("add.auth", 3, "izzy add auth individual|google|microsoft|github|entra|oidc [--<setting> <value> ...] [--client-secret-stdin] [--database sqlite|sqlserver|postgres] [--overwrite]: a changeset over the starter's sign-in files (taken from the starter as the app was made: .izzy/items.json), Program.cs, the project files and appsettings.json (the IDs; never a secret). Google, Microsoft and GitHub need Individual accounts; Entra and OIDC refuse an app with them, and each other. Individual on an app with izzy's empty AppDbContext makes it the accounts' context; with another context, ApplicationDbContext goes beside it. Run again, it changes the provider's settings (--confirm-email and --two-factor too). Its JSON adds provider, redirectUris, registerAt, secrets { id, path, key, action: set|null, written } and notes. izzy mcp has add_auth, which takes no secret."),
-        ("describe.auth", 3, "izzy describe auth --json: { version, project, providers: [{ id, title, kind: individual|external|entra|oidc, package, settings (non-secret values as the app reads them in Development), secret { key, set, environment } or null, redirectUris, registerAt }], individual { registration, confirmEmail, twoFactor, passkeys } or null, devUrl, forwardedHeaders, authStateSerialization (null without WebAssembly), userSecrets { id, path, exists }, settings (JSON Schema: Providers an array of provider ids with x-enum-titles, x-requires and x-exclusive; an object per provider (Individual, Google, Microsoft, GitHub, Entra, Oidc) with x-provider, x-redirect-uris, x-register-at and its fields, each with x-option; a ClientSecret writeOnly, x-secret, x-format password, x-has-value, x-stdin, never a default; allOf hides a provider's object unless it's picked), warnings }."),
-        ("add.policy", 3, "izzy add policy <Name> [--role <Role> ...] [--authenticated] [--claim <type>[=<value>] ...] [--description <text>]: a changeset that writes the app's policies file (Security/Policies.cs, in the .Client project when there is one) with the policy's constant and its rule, registers it in the server's Program.cs (AddAuthorization(options => options.AddAppPolicies())) and the .Client project's (AddAuthorizationCore), and adds its namespace and Microsoft.AspNetCore.Authorization to the _Imports.razor files; later ones add a constant and a rule. A role in Individual accounts adds .AddRoles<IdentityRole>(); a claim in an app with WebAssembly sets SerializeAllClaims. The CRM kit's file takes --role only, in its Policies.All. Refused for a name the app has (any case) and for an app without sign-in. Its JSON adds policy and notes. izzy mcp has add_policy."),
-        ("page.access", 3, "add page and add crud take --access Everyone|Authenticated|<Policy> (a policy of the app's by name, any case; an unknown one is refused with the list): the page gets @attribute [Authorize] or [Authorize(Policy = Policies.X)] (Everyone: nothing, or [AllowAnonymous] when Program.cs sets a fallback policy; no --access: no attribute) and its nav link Policy=\"@Policies.X\". izzy set page <file> --access changes a page's attribute and its nav link's Policy. describe page --project --json gives Access x-suggestions: Everyone, and with sign-in Authenticated and the app's policies. izzy mcp has access on add_page and set_page_access."),
-        ("describe.auth-policies", 3, "describe auth --json adds policies: [{ name, value, summary, roles, authenticated, claims: [{ type, values }], path, line }] and policiesFile { path, namespace, server, client } (whether each Program.cs registers them; client null without a .Client project) or null; warnings name a policies file Program.cs doesn't register and role policies in Individual accounts without AddRoles."),
-        ("add.users", 3, "izzy add users [--admin <email> ...] (and izzy new starter blazor --auth individual --users [--admin <email> ...]): a changeset that writes the free Users page (Components/Pages/Admin/Users.razor at /admin/users, static, with UserRolesDialog.razor), Admin/UserAdmin.cs and Admin/ConfiguredAdmins.cs, the app's roles in Security/Roles.cs beside the policies file (Admin and every role a policy asks for; add policy --role adds to it after), the ManageUsers policy (role Admin) the page asks for, Program.cs's .AddRoles<IdentityRole>(), .AddClaimsPrincipalFactory<ConfiguredAdminsClaimsPrincipalFactory>() and AddScoped<UserAdmin>(), Users:Admins in appsettings.json (--admin appends an email) and a nav link with Policy. Someone Users:Admins names gets Admin at sign-in once their email is confirmed. Individual accounts only; refused for the CRM kit, which has its own team screen. Its JSON adds page, route, policy and notes; describe auth --json adds users { page, route, admins } (null without the page). izzy mcp has add_users."),
-        ("set.user", 3, "izzy set user <email> [--confirm-email] [--role <Role> ...] [--dry-run] [--json], for Individual accounts: confirms the account's email and gives it roles in the accounts' database (the context AddEntityFrameworkStores names), opened as describe database --check opens it, read-write; SQLite, SQL Server and PostgreSQL. String, Guid and int keys (IdentityUser<TKey>); the tables, schema and columns are the context's migration snapshot's (renamed tables, HasDefaultSchema, naming conventions), and an app that renames them in code without migrations is refused. A role missing from AspNetRoles is made (a Guid key, or the database's for a number); a role is one of Security/Roles.cs's roles, or without that file one a policy asks for (any case, written as the app spells it). Refused without .AddRoles, without an account of that email, with several, or when the accounts' context's registration isn't found. JSON: { user { id, email }, emailConfirmedBefore, emailConfirmed, rolesGiven, rolesHad, written }. izzy mcp has set_user."),
-        ("set.app", 3, "izzy set app --name, --name-in-title, --short-name, --description, --language, --icon <file> (once per file; SVG, PNG or ICO, checked by its bytes; --icon \"\" takes them all out), --brand-icon, --social-image (PNG, JPEG, WebP or GIF), --social-title, --author, --company, --copyright, --license, --repository, --version: a changeset over Program.cs (both projects'), the layouts' AppBrand, App.razor's head, wwwroot/manifest.webmanifest and the server project file. An empty value takes a tag or property out; the same values again change nothing. izzy mcp has describe_app and set_app."),
+        ("describe.database", 3, "izzy database --json: { version, project, provider (sqlite, sqlserver, postgres or null), context { name, path, line, call, method }, package { id, version }, connection { name, value (the password as ********), source (appsettings.json, appsettings.<Environment>.json, user-secrets, environment), environment, fields }, userSecrets { id, path, exists }, migrations { folder, ids, provider, fromStarter }, settings (database add's and database set's settings as JSON Schema: Provider, ConnectionString, then each field with x-providers, allOf if/then setting the other providers' fields false; Password writeOnly, x-format password, x-has-value, never a default; TrustServerCertificate x-dev-only), warnings }."),
+        ("database.check", 3, "izzy database check [--timeout <seconds>] opens the connection as the app resolves it (appsettings.json, the environment's file, user secrets in Development, environment variables) and adds check: { ok: true, serverVersion, database, migrations { applied, pending, notInApp } } or { ok: false, error { kind: auth|network|tls|database-missing|other, field (the settings property to show it on), message } }, exit code 1 when it fails. A SQLite file is opened read only. Microsoft Entra sign-in isn't tested (kind other, field Auth)."),
+        ("add.database", 3, "izzy database add [--provider sqlite|sqlserver|postgres] with database set's settings: a changeset that writes an AppDbContext in Data/ (or registers the app's one unregistered DbContext), its AddDbContext in Program.cs before builder.Build(), the provider's package and Microsoft.EntityFrameworkCore.Design, and ConnectionStrings:DefaultConnection; refused when Program.cs registers a DbContext already. Its JSON is database set's."),
+        ("set.database", 3, "izzy database add and izzy database set --provider, --connection-string, --file, --host, --port, --name, --auth, --user, --password or --password-stdin, --encrypt, --trust-server-certificate, --ssl-mode, --force: a changeset over Program.cs (AddDbContext and its Use… call), the server project file (the provider's package at the app's EF Core version, a UserSecretsId) and appsettings.json, and for a switch the starter's Identity migration for the new provider; the app's own migrations are refused without --force. Its JSON adds provider, connection { name, value (masked) }, secrets { id, path, key, action: set|remove|null, written } and notes. A connection with a password goes whole to user secrets and without it to appsettings.json; the password is never printed, in the diff or the JSON. izzy mcp has describe_database, add_database and set_database, which take no password."),
+        ("new.auth", 3, "izzy new starter blazor (and the starters made over it) takes --auth none|individual|entra|oidc, and with Individual --registration, --confirm-email and --two-factor (true or false, each true by default; passkeys always on). --auth entra takes --tenant-id, --client-id, --instance, --callback-path and --client-secret-stdin; --auth oidc takes --authority, --client-id, --scope and --client-secret-stdin: the same changes izzy auth add makes, on the new app's files. The CRM kit is Individual only: it refuses another --auth."),
+        ("add.auth", 3, "izzy auth add individual|google|microsoft|github|entra|oidc [--<setting> <value> ...] [--client-secret-stdin] [--database sqlite|sqlserver|postgres] [--overwrite]: a changeset over the starter's sign-in files (taken from the starter as the app was made: .izzy/items.json), Program.cs, the project files and appsettings.json (the IDs; never a secret). Google, Microsoft and GitHub need Individual accounts; Entra and OIDC refuse an app with them, and each other. Individual on an app with izzy's empty AppDbContext makes it the accounts' context; with another context, ApplicationDbContext goes beside it. Run again, it changes the provider's settings (--confirm-email and --two-factor too). Its JSON adds provider, redirectUris, registerAt, secrets { id, path, key, action: set|null, written } and notes. izzy mcp has add_auth, which takes no secret."),
+        ("describe.auth", 3, "izzy auth --json: { version, project, providers: [{ id, title, kind: individual|external|entra|oidc, package, settings (non-secret values as the app reads them in Development), secret { key, set, environment } or null, redirectUris, registerAt }], individual { registration, confirmEmail, twoFactor, passkeys } or null, devUrl, forwardedHeaders, authStateSerialization (null without WebAssembly), userSecrets { id, path, exists }, settings (JSON Schema: Providers an array of provider ids with x-enum-titles, x-requires and x-exclusive; an object per provider (Individual, Google, Microsoft, GitHub, Entra, Oidc) with x-provider, x-redirect-uris, x-register-at and its fields, each with x-option; a ClientSecret writeOnly, x-secret, x-format password, x-has-value, x-stdin, never a default; allOf hides a provider's object unless it's picked), warnings }."),
+        ("add.policy", 3, "izzy policy add <Name> [--role <Role> ...] [--authenticated] [--claim <type>[=<value>] ...] [--description <text>]: a changeset that writes the app's policies file (Security/Policies.cs, in the .Client project when there is one) with the policy's constant and its rule, registers it in the server's Program.cs (AddAuthorization(options => options.AddAppPolicies())) and the .Client project's (AddAuthorizationCore), and adds its namespace and Microsoft.AspNetCore.Authorization to the _Imports.razor files; later ones add a constant and a rule. A role in Individual accounts adds .AddRoles<IdentityRole>(); a claim in an app with WebAssembly sets SerializeAllClaims. The CRM kit's file takes --role only, in its Policies.All. Refused for a name the app has (any case) and for an app without sign-in. Its JSON adds policy and notes. izzy mcp has add_policy."),
+        ("page.access", 3, "add page and add crud take --access Everyone|Authenticated|<Policy> (a policy of the app's by name, any case; an unknown one is refused with the list): the page gets @attribute [Authorize] or [Authorize(Policy = Policies.X)] (Everyone: nothing, or [AllowAnonymous] when Program.cs sets a fallback policy; no --access: no attribute) and its nav link Policy=\"@Policies.X\". izzy set <file> --access changes a page's attribute and its nav link's Policy. add page --help --json --project --json gives Access x-suggestions: Everyone, and with sign-in Authenticated and the app's policies. izzy mcp has access on add_page and set_page_access."),
+        ("describe.auth-policies", 3, "izzy auth --json adds policies: [{ name, value, summary, roles, authenticated, claims: [{ type, values }], path, line }] and policiesFile { path, namespace, server, client } (whether each Program.cs registers them; client null without a .Client project) or null; warnings name a policies file Program.cs doesn't register and role policies in Individual accounts without AddRoles."),
+        ("add.users", 3, "izzy add users-page [--admin <email> ...] (and izzy new starter blazor --auth individual --users [--admin <email> ...]): a changeset that writes the free Users page (Components/Pages/Admin/Users.razor at /admin/users, static, with UserRolesDialog.razor), Admin/UserAdmin.cs and Admin/ConfiguredAdmins.cs, the app's roles in Security/Roles.cs beside the policies file (Admin and every role a policy asks for; policy add --role adds to it after), the ManageUsers policy (role Admin) the page asks for, Program.cs's .AddRoles<IdentityRole>(), .AddClaimsPrincipalFactory<ConfiguredAdminsClaimsPrincipalFactory>() and AddScoped<UserAdmin>(), Users:Admins in appsettings.json (--admin appends an email) and a nav link with Policy. Someone Users:Admins names gets Admin at sign-in once their email is confirmed. Individual accounts only; refused for the CRM kit, which has its own team screen. Its JSON adds page, route, policy and notes; izzy auth --json adds users { page, route, admins } (null without the page). izzy mcp has add_users."),
+        ("set.user", 3, "izzy user set <email> [--confirm-email] [--role <Role> ...] [--dry-run] [--json], for Individual accounts: confirms the account's email and gives it roles in the accounts' database (the context AddEntityFrameworkStores names), opened as database check opens it, read-write; SQLite, SQL Server and PostgreSQL. String, Guid and int keys (IdentityUser<TKey>); the tables, schema and columns are the context's migration snapshot's (renamed tables, HasDefaultSchema, naming conventions), and an app that renames them in code without migrations is refused. A role missing from AspNetRoles is made (a Guid key, or the database's for a number); a role is one of Security/Roles.cs's roles, or without that file one a policy asks for (any case, written as the app spells it). Refused without .AddRoles, without an account of that email, with several, or when the accounts' context's registration isn't found. JSON: { user { id, email }, emailConfirmedBefore, emailConfirmed, rolesGiven, rolesHad, written }. izzy mcp has set_user."),
+        ("set.app", 3, "izzy app set --name, --name-in-title, --short-name, --description, --language, --icon <file> (once per file; SVG, PNG or ICO, checked by its bytes; --icon \"\" takes them all out), --brand-icon, --social-image (PNG, JPEG, WebP or GIF), --social-title, --author, --company, --copyright, --license, --repository, --version: a changeset over Program.cs (both projects'), the layouts' AppBrand, App.razor's head, wwwroot/manifest.webmanifest and the server project file. An empty value takes a tag or property out; the same values again change nothing. izzy mcp has describe_app and set_app."),
     ];
 
     /// <summary>The options every command that answers with a changeset takes.</summary>
@@ -98,33 +99,37 @@ static class Commands
     public static readonly Command[] All =
     [
         new("list", "izzy list [starter|kit|block|component] [--json]", "free", null, null) { Group = "Find", Summary = "The catalog's starters, kits, blocks and components." },
-        new("list tokens", "izzy list tokens [--project <path>] [--json]", "free", null, null) { Group = "Find", Summary = "The app's own colors, their values and where they're used." },
-        new("describe item", "izzy describe starter|kit|block <id> [--json]", "free", null, null) { Group = "Find", Summary = "One starter, kit or block: what it is and its settings." },
-        new("describe component", "izzy describe component <Name> [--json]", "free", null, null) { Group = "Find", Summary = "A component's options, content, events and examples." },
-        new("describe component --all", "izzy describe component --all --json", "free", null, null) { Group = "For editors and agents", Summary = "Every component and part in one answer." },
-        new("describe tokens", "izzy describe tokens [--json]", "free", null, null) { Group = "Find", Summary = "The library's CSS variables and IzzyTheme's settings." },
-        new("describe icons", "izzy describe icons [<word>] [--set <id>] [--project <path>] [--json]", "free", null, null) { Group = "Find", Summary = "The library's icons and logos, found by name and keyword." },
-        new("describe app", "izzy describe app [--project <path>] [--json]", "free", null, null) { Group = "Find", Summary = "What the app is: its name, icons, description and the rest." },
-        new("describe auth", "izzy describe auth [--project <path>] [--json]", "free", null, null) { Group = "Find", Summary = "How the app signs people in, and the redirect URIs to register." },
-        new("describe database", "izzy describe database [--check] [--timeout <seconds>] [--project <path>] [--json]", "free", null, null) { Group = "Find", Summary = "The app's database: its provider, connection and migrations." },
-        new("describe token", "izzy describe token [--json]", "free", null, null) { Group = "For editors and agents", Summary = "add token's settings as JSON Schema." },
-        new("describe page|razor", "izzy describe page|razor [--project <path>] [--json]", "free", null, null) { Group = "For editors and agents", Summary = "New Page's and New Component's settings as JSON Schema." },
-        new("describe crud|init", "izzy describe crud [--model <Model>] [--project <path>] [--json] (with a project, --json lists its models), or izzy describe init [--json]", "free", null, null) { Group = "For editors and agents", Summary = "Pages for a Model's and init's settings as JSON Schema." },
+        new("color", "izzy color [list] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's own colors, their values and where they're used." },
+        new("show", "izzy show starter|kit|block <id> [--json]", "free", null, null) { Group = "Find", Summary = "One starter, kit or block: what it is and its settings." },
+        new("show component", "izzy show component <Name> [--json]", "free", null, null) { Group = "Find", Summary = "A component's options, content, events and examples." },
+        new("show component --all", "izzy show component --all --json", "free", null, null) { Group = "For editors and agents", Summary = "Every component and part in one answer." },
+        new("list tokens", "izzy list tokens [--json]", "free", null, null) { Group = "Find", Summary = "The library's CSS variables and IzzyTheme's settings." },
+        new("list icons", "izzy list icons [<word>] [--set <id>] [--project <path>] [--json]", "free", null, null) { Group = "Find", Summary = "The library's icons and logos, found by name and keyword." },
+        new("--help --json", "izzy <command> --help --json, for add page|razor|crud [<Model>] [--project <path>], add block <id>, new starter|kit <id>, init and color add", "free", null, null) { Group = "For editors and agents", Summary = "A command's settings as JSON Schema." },
+        new("app", "izzy app [show] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "What the app is: its name, icons, description and the rest." },
+        new("auth", "izzy auth [show] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "How the app signs people in, and the redirect URIs to register." },
+        new("policy", "izzy policy [list] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's policies and who has each." },
+        new("database", "izzy database [show] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's database: its provider, connection and migrations." },
+        new("database check", "izzy database check [--timeout <seconds>] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "Opens the database's connection and says which migrations it lacks." },
         new("add block", "izzy add block <id> [--<setting> <value> ...] [--at <file>:<line>] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]", "item", "The plan is the block's: izzy list --json gives each item's tier.", null) { Group = "Create", Summary = "A block on a page: a hero, pricing, a footer." },
         new("add page", "izzy add page --name <Name> [--route <path>] [--folder <folder>] [--mode Static|Server|WebAssembly|Auto] [--layout <Layout>] [--nav] [--access Everyone|Authenticated|<Policy>] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A new page with its route." },
-        new("add policy", "izzy add policy <Name> [--role <Role> ...] [--authenticated] [--claim <type>[=<value>] ...] [--description <text>] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A named rule for who may open a page: a role, a claim or sign-in." },
-        new("add users", "izzy add users [--admin <email> ...] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A Users page where admins give people the app's roles." },
+        new("policy add", "izzy policy add <Name> [--role <Role> ...] [--authenticated] [--claim <type>[=<value>] ...] [--description <text>] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "A named rule for who may open a page: a role, a claim or sign-in." },
+        new("add users-page", "izzy add users-page [--admin <email> ...] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A Users page where admins give people the app's roles." },
         new("add razor", "izzy add razor --name <Name> [--folder <folder>] [--parameter <Name:type> ...] [--child-content] [--typeparam <T>] [--item-template] [--code-behind] [--css] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A new component, with no route." },
         new("add component", "izzy add component <Name> [--example <name> | --tag] --at <file>:<line>[:<col>] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A component's usage example from the docs, on a page." },
-        new("add auth", "izzy add auth individual|google|microsoft|github|entra|oidc [--<setting> <value> ...] [--client-secret-stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "Sign-in: accounts, Google, Microsoft or GitHub logins, Entra ID or OpenID Connect." },
-        new("add database", "izzy add database [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string <string>] [--password-stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A database for an app without one: SQLite, SQL Server or PostgreSQL." },
-        new("add token","izzy add token <name> --light <color> [--dark <color>] [--on <color>[,<dark color>]] [--types accent,color] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "The app's own color, for light and dark mode." },
-        new("rename token", "izzy rename token <name> <new name> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "Renames one of the app's colors, wherever it's used." },
-        new("remove token", "izzy remove token <name> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "Removes one of the app's colors." },
-        new("set app", "izzy set app --<setting> <value> ... [--icon <file> ...] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "The app's name, icons, description and the rest." },
-        new("set database", "izzy set database [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string <string>] [--password-stdin] [--force] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "The app's database provider or connection, its password kept out of the code." },
-        new("set user", "izzy set user <email> [--confirm-email] [--role <Role> ...] [--project <path>] [--dry-run] [--json]", "free", null, null) { Group = "Change", Summary = "Confirms an account's email or gives it roles, in the app's database." },
-        new("set page", "izzy set page <file> --access Everyone|Authenticated|<Policy> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "Who may open a page, and who sees its nav link." },
+        new("auth add", "izzy auth add individual|google|microsoft|github|entra|oidc [--<setting> <value> ...] [--client-secret-stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "Sign-in: accounts, Google, Microsoft or GitHub logins, Entra ID or OpenID Connect." },
+        new("database add", "izzy database add [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string <string>] [--password-stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "A database for an app without one: SQLite, SQL Server or PostgreSQL." },
+        new("color add", "izzy color add <name> --light <color> [--dark <color>] [--on <color>[,<dark color>]] [--types accent,color] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's own color, for light and dark mode." },
+        new("color rename", "izzy color rename <name> <new name> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "Renames one of the app's colors, wherever it's used." },
+        new("color remove", "izzy color remove <name> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "Removes one of the app's colors." },
+        new("app set", "izzy app set --<setting> <value> ... [--icon <file> ...] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's name, icons, description and the rest." },
+        new("database set", "izzy database set [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string <string>] [--password-stdin] [--force] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's database provider or connection, its password kept out of the code." },
+        new("email", "izzy email [show] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "The email the app sends: its SMTP server and whether Identity's emails go through it." },
+        new("email add", "izzy email add smtp [--host <server>] [--port <n>] [--security auto|starttls|ssl|none] [--user <name>] [--from <address>] [--from-name <name>] [--password-stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "Email through an SMTP server, with Identity's emails when the app has accounts." },
+        new("email set", "izzy email set [--host <server>] [--port <n>] [--security auto|starttls|ssl|none] [--user <name>] [--from <address>] [--from-name <name>] [--password-stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "The SMTP server's settings, its password kept out of the code." },
+        new("email check", "izzy email check [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "Connects to the SMTP server and signs in, sending nothing." },
+        new("user set", "izzy user set <email> [--confirm-email] [--role <Role> ...] [--project <path>] [--dry-run] [--json]", "free", null, null) { Group = "Configure", Summary = "Confirms an account's email or gives it roles, in the app's database." },
+        new("set --access", "izzy set <file> --access Everyone|Authenticated|<Policy> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "Who may open a page, and who sees its nav link." },
         new("inspect", "izzy inspect <file>:<line>:<col> [--stdin] [--project <path>] --json", "account", null, null) { Group = "For editors and agents", Summary = "The component at a place on a page and what its attributes say." },
         new("set", "izzy set <file>:<line>:<col> --<option> <value> ... [--unset <option>] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "account", null, null) { Group = "Change", Summary = "Changes or removes a component's options on a page." },
         new("wrap", "izzy wrap <file>:<line>:<col>[-<line>:<col>] --with <component> [--<option> <value> ...] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "account", null, null) { Group = "Change", Summary = "Puts a component around markup on a page." },
@@ -154,7 +159,9 @@ static class Commands
         new("feedback", "izzy feedback [\"<what happened>\"] [--about \"<command>\"] [--yes] [--json]", "pro", "Pro and Pro preview.", null) { Group = "Account", Summary = "Tells us what works and what doesn't (Pro)." },
     ];
 
-    static readonly string[] Groups = ["Find", "Create", "Change", "Check", "Update", "Account", "For editors and agents"];
+    static readonly string[] Services = ["app", "auth", "policy", "user", "database", "email", "color"];
+
+    static readonly string[] Groups = ["Find", "Create", "Change", "Configure", "Check", "Update", "Account", "For editors and agents"];
 
     /// <summary>The help: one line per command, by group.</summary>
     public static string Help
@@ -166,7 +173,10 @@ static class Commands
             foreach (var group in Groups)
             {
                 lines.Add(group + ":");
-                lines.AddRange(All.Where(c => c.Group == group).OrderBy(c => c.Name is "new" or "init" ? 0 : 1).Select(c => "  " + c.Name.PadRight(width) + c.Summary));
+                lines.AddRange(All.Where(c => c.Group == group).OrderBy(c => c.Name is "new" or "init" ? 0 : 1)
+                    // Configure by service, each group's own state first, then its verbs.
+                    .ThenBy(c => group == "Configure" ? Array.IndexOf(Services, c.Name.Split(' ')[0]) : 0).ThenBy(c => group == "Configure" && c.Name.Contains(' ') ? 1 : 0)
+                    .Select(c => "  " + c.Name.PadRight(width) + c.Summary));
                 lines.Add("");
             }
             lines.Add("izzy help <command> says what a command does and takes, such as izzy help add crud.");
@@ -211,23 +221,23 @@ static class Commands
     // What a command does, beyond its line in the help.
     static readonly Dictionary<string, string> Details = new()
     {
-        ["describe item"] = "Settings are the item's, as izzy describe lists them (izzy describe block hero), such as --layout Split.",
-        ["describe icons"] = """
+        ["show"] = "Settings are the item's, as izzy show lists them (izzy show block hero), such as --layout Split.",
+        ["list icons"] = """
             Finds the icons an icon option takes by name and keyword, best first, and prints each as you write it,
-            such as izzy describe icons pencil: Lucide.Pencil first, then the other pencils. Without a word it
+            such as izzy list icons pencil: Lucide.Pencil first, then the other pencils. Without a word it
             lists the sets: Lucide, which the components' own icons come from, and Brands, the logos
             (Brands.GitHub). --set lucide lists one set. --json gives each icon's keywords, view box and SVG, from
             the app's own library.
             """,
-        ["describe app"] = """
-            Shows what the app is, as izzy set app sets it: its name and whether page titles end with it, the
+        ["app"] = """
+            Shows what the app is, as izzy app set sets it: its name and whether page titles end with it, the
             short name, description, language, site icons (each read from its file, with its sizes), the header
             icon, the social image and title, and the project's author, company, copyright, license, repository
             and version. Warnings say what's missing or half done: a layout's AppBrand with another name, pages
             still on <PageTitle>, no 180px icon for an iPhone, no 192 and 512px PNGs for the manifest, no
             description. --json gives the settings as JSON Schema with the app's values as defaults.
             """,
-        ["set app"] = """
+        ["app set"] = """
             Writes each setting where it belongs. --name sets AppName in Program.cs (and the .Client project's),
             each layout's AppBrand that said the old name, the manifest's name and og:site_name; page titles
             follow through AppTitle. --name-in-title false keeps the name out of titles. --description writes
@@ -241,7 +251,7 @@ static class Commands
             project's Authors, Company, Copyright, PackageLicenseExpression, RepositoryUrl and Version. --short-name
             or --icon makes the manifest when there's none. An empty value takes a tag or property out.
             """,
-        ["describe database"] = """
+        ["database"] = """
             Shows the app's database: the provider (SQLite, SQL Server or PostgreSQL) and its package, the DbContext
             Program.cs registers, the connection string as the app reads it here (appsettings.json, the
             environment's file, user secrets, environment variables) with its password masked, and the migrations.
@@ -250,44 +260,44 @@ static class Commands
             SELECT 1 and says which migrations the database hasn't applied; a failure says whether it's the
             sign-in, the network, TLS or a missing database. --json gives the settings as JSON Schema.
             """,
-        ["describe auth"] = """
+        ["auth"] = """
             Shows how the app signs people in: Individual accounts (and whether people register, confirm their
             email, use two-factor and passkeys), Google, Microsoft and GitHub logins, Microsoft Entra ID or OpenID
             Connect, each with its IDs as the app reads them, whether its client secret is in user secrets, and the
             redirect URI to register at the app's development address, then the app's policies and what each
             asks for. Warnings name a secret in appsettings.json, an ID not set, a missing UseForwardedHeaders and
-            policies Program.cs doesn't register. --json gives add auth's settings as JSON Schema.
+            policies Program.cs doesn't register. --json gives auth add's settings as JSON Schema.
             """,
-        ["add policy"] = """
+        ["policy add"] = """
             Adds a named policy: a constant in the app's policies file (Security/Policies.cs, in the .Client
             project when the app has one) and its rule. --role takes a role, once per role (any of them will do);
             --authenticated lets in anyone signed in; --claim department=Sales asks for a claim, with or without
             a value. The first one writes the file, registers it in Program.cs (and the .Client project's, so
             pages and links in the browser check the same rules) and adds its namespace to _Imports.razor. With
-            Individual accounts a role adds Identity's roles (AddRoles). It needs sign-in: izzy add auth first.
+            Individual accounts a role adds Identity's roles (AddRoles). It needs sign-in: izzy auth add first.
             """,
-        ["add users"] = """
+        ["add users-page"] = """
             Adds a Users page at /admin/users, for apps with Individual accounts: everyone with an account, their
             roles, and a dialog that gives and takes them. The roles are the app's own, in Security/Roles.cs:
-            Admin, and every role a policy asks for (izzy add policy --role adds one there). The page asks for
+            Admin, and every role a policy asks for (izzy policy add --role adds one there). The page asks for
             the ManageUsers policy, which the Admin role has. --admin names the first Admin in appsettings.json
             (Users:Admins; Users__Admins in production): they get the role when they sign in, once their email is
             confirmed, and outside Development only in an app that sends email. A run again keeps the page's
             files as you've changed them. izzy new starter blazor --auth individual --users makes an app with it.
             """,
-        ["set user"] = """
+        ["user set"] = """
             Changes an account in the app's database, for Individual accounts: --confirm-email confirms its email,
             and --role gives it a role (once per role; Security/Roles.cs's roles when the app has the Users page,
             else the roles its policies ask for).
             It's how the first Admin gets the role when the app sends no email, and it works on any database izzy
-            can open: the connection as the app reads it here (izzy describe database --check tests it). The
+            can open: the connection as the app reads it here (izzy database check tests it). The
             account must exist: register it in the app first.
             """,
-        ["set page"] = """
+        ["set --access"] = """
             Changes who may open a page: its @attribute [Authorize] (with the policy, or none for Everyone) and
             the Policy of its nav link, so the menu hides the link from people without the policy.
             """,
-        ["add auth"] = """
+        ["auth add"] = """
             Adds a way to sign in, as izzy new --auth makes it. individual adds ASP.NET Core Identity's pages
             (Components/Account, drawn with IzzyBlazor), passkeys, the account menu, and the accounts' database:
             the app's own (izzy's empty AppDbContext becomes an IdentityDbContext), or SQLite (--database sqlserver
@@ -302,14 +312,14 @@ static class Commands
             to register the app and the redirect URI; run again, it changes the settings. In production, set the
             secret as an environment variable (Authentication__Google__ClientSecret) or in Key Vault.
             """,
-        ["add database"] = """
+        ["database add"] = """
             Gives an app without a database one: an empty AppDbContext in Data/ (or the app's own DbContext, when
             it has one unregistered), registered in Program.cs with UseSqlite, UseSqlServer or UseNpgsql, the
             provider's package and EF Core's design package, and ConnectionStrings:DefaultConnection. With nothing
-            but --provider it's the starter's: Data/app.db, or a server on localhost. It takes set database's
+            but --provider it's the starter's: Data/app.db, or a server on localhost. It takes database set's
             settings.
             """,
-        ["set database"] = """
+        ["database set"] = """
             Changes the database's provider or connection, each where it belongs. Give the fields (--host, --port,
             --name, --user, --password, --auth sql|windows|entra-default|entra-managed-identity|entra-service-principal
             and --encrypt for SQL Server, --ssl-mode for PostgreSQL, --file for SQLite) or a whole
@@ -324,11 +334,11 @@ static class Commands
             Migrations of the app's own are the old provider's, so it refuses them unless --force, which leaves
             them for you to replace (dotnet ef migrations add InitialCreate). --dry-run writes no secrets either.
             """,
-        ["add block"] = "Its settings are the block's, as izzy describe block <id> lists them, such as --layout Split.",
+        ["add block"] = "Its settings are the block's, as izzy show block <id> lists them, such as --layout Split.",
         ["add component"] = """
             Puts a component's usage example from the docs on a page: its markup at the line, its @using lines at
             the top and its @code members in the page's @code. --example takes another of its examples (izzy
-            describe component <Name> lists them); --tag puts the tag alone, at the column too.
+            show component <Name> lists them); --tag puts the tag alone, at the column too.
             """,
         ["inspect"] = "Answers with the component at a place on a page and what each of its attributes says, for an editor's side panel (a free account).",
         ["set"] = "Changes or removes the options of the component at a place (a free account).",

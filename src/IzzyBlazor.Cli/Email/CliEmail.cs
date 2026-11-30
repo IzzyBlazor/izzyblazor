@@ -3,18 +3,18 @@ using IzzyBlazor.Generation;
 
 namespace IzzyBlazor.Cli;
 
-// izzy add email smtp, set email and describe email.
+// izzy email add smtp, email set and izzy email.
 sealed partial class Cli
 {
-    // izzy add email smtp --host smtp.example.com --from noreply@example.com --user apikey --password-stdin
+    // izzy email add smtp --host smtp.example.com --from noreply@example.com --user apikey --password-stdin
     int ChangeEmail(Args args, bool add)
     {
         var usage = add
-            ? "izzy add email smtp [--host <server>] [--port <n>] [--security auto|starttls|ssl|none] [--user <name>] [--from <address>] [--from-name <name>] [--password-stdin] [--project <path>] [--dry-run] [--diff] [--json]"
-            : "izzy set email [--host <server>] [--port <n>] [--security auto|starttls|ssl|none] [--user <name>] [--from <address>] [--from-name <name>] [--password-stdin] [--project <path>] [--dry-run] [--diff] [--json]";
+            ? "izzy email add smtp [--host <server>] [--port <n>] [--security auto|starttls|ssl|none] [--user <name>] [--from <address>] [--from-name <name>] [--password-stdin] [--project <path>] [--dry-run] [--diff] [--json]"
+            : "izzy email set [--host <server>] [--port <n>] [--security auto|starttls|ssl|none] [--user <name>] [--from <address>] [--from-name <name>] [--password-stdin] [--project <path>] [--dry-run] [--diff] [--json]";
         Words(args, add ? 3 : 2, usage);
         if (add && !args.Words[2].Equals("smtp", StringComparison.OrdinalIgnoreCase))
-            throw new UsageException($"izzy add email takes smtp, not \"{args.Words[2]}\": an SMTP server is how most providers take mail (SendGrid, Mailgun, Postmark, Resend, Amazon SES, Microsoft 365, Gmail).");
+            throw new UsageException($"izzy email add takes smtp, not \"{args.Words[2]}\": an SMTP server is how most providers take mail (SendGrid, Mailgun, Postmark, Resend, Amazon SES, Microsoft 365, Gmail).");
         _projectFolder = args.Take("project");
         var flags = Flags(args);
         var fromStdin = args.Switch("password-stdin");
@@ -80,15 +80,15 @@ sealed partial class Cli
         Summary(changes, "Created", "Changed", "Added package");
         if (secretChanges) output.WriteLine($"Put {AppEmail.PasswordKey} in the user secrets of {project.Name} ({change.SecretsPath})");
         foreach (var note in change.Notes) output.WriteLine(note);
-        output.WriteLine("izzy describe email --check signs in to the server.");
+        output.WriteLine("izzy email check signs in to the server.");
         return 0;
     }
 
-    // izzy describe email [--check]: the server's settings (the password only as set or not), whether Identity's
+    // izzy email [--check]: the server's settings (the password only as set or not), whether Identity's
     // emails go through it, the settings as JSON Schema; --check connects and signs in, sending nothing.
     int DescribeEmail(Args args)
     {
-        Words(args, 2, "izzy describe email [--check] [--project <path>] [--json]");
+        Words(args, 2, "izzy email [--check] [--project <path>] [--json]");
         var json = args.Switch("json");
         var check = args.Switch("check");
         _projectFolder = args.Take("project");
@@ -99,8 +99,8 @@ sealed partial class Cli
         JsonObject? tested = null;
         if (check)
         {
-            if (!state.Registered) throw new UsageException($"{project.Name} doesn't send email: izzy add email smtp adds the sender.");
-            if (string.IsNullOrWhiteSpace(host)) throw new UsageException("No SMTP server is set (Email:Host), so there's nothing to check: izzy set email --host smtp.example.com.");
+            if (!state.Registered) throw new UsageException($"{project.Name} doesn't send email: izzy email add smtp adds the sender.");
+            if (string.IsNullOrWhiteSpace(host)) throw new UsageException("No SMTP server is set (Email:Host), so there's nothing to check: izzy email set --host smtp.example.com.");
             var secret = state.Auth.SecretsPath is { } secrets && File.Exists(secrets) ? EmailCheck.Password(secrets) : null;
             tested = EmailCheck.Run(state.Values, secret, TimeSpan.FromSeconds(15));
         }
@@ -144,7 +144,7 @@ sealed partial class Cli
         {
             output.WriteLine(Row("Email", state.IdentitySender is { } own ? $"none of izzy's (Identity's emails: {own})" : "(none)"));
             output.WriteLine();
-            output.WriteLine("izzy add email smtp adds an SMTP sender.");
+            output.WriteLine("izzy email add smtp adds an SMTP sender.");
             foreach (var warning in state.Warnings) error.WriteLine($"warning: {warning}");
             return 0;
         }
@@ -161,13 +161,13 @@ sealed partial class Cli
                 ? $"connected{((bool)tested["authenticated"]! ? " and signed in" : "")}"
                 : $"failed ({(string)tested["error"]!["kind"]!}): {(string)tested["error"]!["message"]!}"));
         output.WriteLine();
-        output.WriteLine("izzy set email --<setting> <value> changes it; --check signs in to the server.");
+        output.WriteLine("izzy email set --<setting> <value> changes it; --check signs in to the server.");
         foreach (var warning in state.Warnings) error.WriteLine($"warning: {warning}");
         return tested is not null && !(bool)tested["ok"]! ? 1 : 0;
     }
 }
 
-/// <summary>describe email --check: connects to the server and signs in as the app would, sending nothing.</summary>
+/// <summary>email check: connects to the server and signs in as the app would, sending nothing.</summary>
 static class EmailCheck
 {
     public static string? Password(string secretsPath)
@@ -196,7 +196,7 @@ static class EmailCheck
             var authenticated = false;
             if (!string.IsNullOrEmpty(user))
             {
-                if (password is null) return Failed("auth", "The server's password isn't in user secrets: izzy set email --password-stdin.");
+                if (password is null) return Failed("auth", "The server's password isn't in user secrets: izzy email set --password-stdin.");
                 client.AuthenticateAsync(user, password, limit.Token).GetAwaiter().GetResult();
                 authenticated = true;
             }
