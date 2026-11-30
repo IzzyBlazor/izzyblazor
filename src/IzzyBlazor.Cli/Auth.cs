@@ -61,7 +61,7 @@ static partial class Auth
 
     static Field[] External(string id, string section) =>
     [
-        new(id, "ClientId", "client-id", "Client ID", $"The client ID {Title(id)} gave the app.", $"Authentication:{section}:ClientId"),
+        new(id, "ClientId", "client-id", "Client ID", $"The client ID {Title(id)} gave the app.", $"Authentication:{section}:ClientId", Placeholder: "your-client-id"),
         new(id, "ClientSecret", "client-secret", "Client secret", $"The client secret {Title(id)} gave the app. It goes to the project's user secrets on this machine, never into appsettings.json; --client-secret-stdin reads it.", $"Authentication:{section}:ClientSecret", Secret: true),
     ];
 

@@ -60,6 +60,11 @@
             <Code>https://localhost:7120/signin-google</Code> at your app's development address. Register the same path at
             your production address too. A Microsoft login takes personal Microsoft accounts and work accounts alike.
         </TextBlock>
+        <TextBlock>
+            You can add the login before registering. izzy writes a placeholder client ID, and in Development the app
+            runs without the secret: only that login fails until you run the command again with both. Outside
+            Development, a missing secret stops the app at its first request.
+        </TextBlock>
 
         <Heading Level="2">Microsoft Entra ID and OpenID Connect</Heading>
         <Code Block Language="bash">@External</Code>

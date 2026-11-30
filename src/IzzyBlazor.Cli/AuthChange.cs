@@ -295,7 +295,9 @@ static partial class Auth
                 $".{p.Method}(options =>",
                 "{",
                 $"    options.ClientId = builder.Configuration[\"{section}:ClientId\"] ?? throw new InvalidOperationException(\"{section}:ClientId isn't set.\");",
-                $"    options.ClientSecret = builder.Configuration[\"{section}:ClientSecret\"] ?? throw new InvalidOperationException(\"{section}:ClientSecret isn't set: dotnet izzy add auth {p.Id} --client-secret-stdin, or the {section.Replace(":", "__", StringComparison.Ordinal)}__ClientSecret environment variable.\");",
+                $"    // Without the secret, Development still runs and only signing in with {p.Title} fails.",
+                $"    options.ClientSecret = builder.Configuration[\"{section}:ClientSecret\"]",
+                $"        ?? (builder.Environment.IsDevelopment() ? \"not-set\" : throw new InvalidOperationException(\"{section}:ClientSecret isn't set: dotnet izzy add auth {p.Id} --client-secret-stdin, or the {section.Replace(":", "__", StringComparison.Ordinal)}__ClientSecret environment variable.\"));",
             };
             if (p.Id == "github") body.Add("    options.Scope.Add(\"user:email\");");
             body.Add("})");
@@ -484,7 +486,7 @@ static partial class Auth
             notes.Add(secret is not null
                 ? $"The client secret is in this machine's user secrets for {project.Name} ({secretField.Key}); appsettings.json has the IDs only."
                 : state.SecretsSet.Contains(secretField.Key!) ? $"The client secret stays in this machine's user secrets ({secretField.Key})."
-                : p.Kind is "external" ? $"Give the client secret with --client-secret-stdin: izzy puts it in user secrets ({secretField.Key})." : $"A client secret, when the provider gives one, goes in with --client-secret-stdin ({secretField.Key} in user secrets).");
+                : p.Kind is "external" ? $"Give the client secret with --client-secret-stdin: izzy puts it in user secrets ({secretField.Key}). Until then, signing in with {p.Title} fails in Development, and elsewhere the app stops at its first request." : $"A client secret, when the provider gives one, goes in with --client-secret-stdin ({secretField.Key} in user secrets).");
             notes.Add($"In production, set the {env} environment variable, or keep it in Azure Key Vault. User secrets are for development on this machine: they aren't encrypted, and nothing deploys them.");
         }
 
