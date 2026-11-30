@@ -2741,15 +2741,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var quiet = flags.Json;
         if (!quiet) Summary(changes, "Created", "Changed", "Added package");
         // A new starter's packages are in the project files it wrote; an existing app's go in the project each names.
-        if (existing)
-            foreach (var package in changes.Packages)
-            {
-                var folder = Path.Combine(directory, package.Project);
-                var csproj = Directory.GetFiles(folder, "*.csproj").FirstOrDefault()
-                    ?? throw new UsageException($"No .csproj file in {package.Project} for {package.Id}.");
-                if (!Regex.IsMatch(File.ReadAllText(csproj), $"Include=\"{Regex.Escape(package.Id)}\"", RegexOptions.IgnoreCase))
-                    Dotnet(directory, quiet, "add", csproj, "package", package.Id, "--version", package.Version);
-            }
+        if (existing) AddPackages(directory, changes, quiet);
         if (changes.Restore) Dotnet(directory, quiet, "restore");
         // The app's own izzy, from its tool manifest: with a new app's packages, or when init put it there.
         if ((changes.Restore || existing) && changes.Creates.Select(c => c.Path).Concat(changes.Inserts.Select(i => i.Path)).Any(ToolManifest.Is))
@@ -2765,6 +2757,19 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             output.WriteLine("It says how to run the app, what was made and where to go from here.");
         }
         return 0;
+    }
+
+    // A changeset's packages, each in the project it names, with dotnet add package when that project hasn't it.
+    void AddPackages(string directory, Changeset changes, bool quiet)
+    {
+        foreach (var package in changes.Packages)
+        {
+            var folder = Path.Combine(directory, package.Project);
+            var csproj = Directory.GetFiles(folder, "*.csproj").FirstOrDefault()
+                ?? throw new UsageException($"No .csproj file in {package.Project} for {package.Id}.");
+            if (!Regex.IsMatch(File.ReadAllText(csproj), $"Include=\"{Regex.Escape(package.Id)}\"", RegexOptions.IgnoreCase))
+                Dotnet(directory, quiet, "add", csproj, "package", package.Id, "--version", package.Version);
+        }
     }
 
     void Summary(Changeset changes, string create, string change, string package)

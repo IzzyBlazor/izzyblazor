@@ -77,7 +77,7 @@ static partial class Database
         var defaultSchema = model.DefaultSchema ?? provider switch { "sqlserver" => "dbo", "postgres" => "public", _ => null };
         var tables = new JsonArray();
         // The context each table is pulled into, as .izzy/items.json records it.
-        var pulled = PullRecords(state.Project).Where(r => string.Equals((string?)r["settings"]?["Connection"] ?? DefaultName, state.ConnectionName, StringComparison.OrdinalIgnoreCase)).SelectMany(r => RecordedTables(r).Select(t => (Table: t, Context: (string?)r["settings"]?["Context"]))).ToList();
+        var pulled = PullRecords(state.Project).Where(r => string.Equals((string?)r["settings"]?["Connection"] ?? DefaultName, state.ConnectionName, StringComparison.OrdinalIgnoreCase)).SelectMany(r => RecordedTables(r).Select(t => (Table: t, Context: (string?)r["settings"]?["Context"] ?? StoreOf(r)))).ToList();
         foreach (var table in model.Tables.OrderBy(t => t.Schema, StringComparer.OrdinalIgnoreCase).ThenBy(t => t.Name, StringComparer.OrdinalIgnoreCase))
         {
             var json = TableJson(table, provider, classes.GetValueOrDefault((table.Schema, table.Name)), owned, defaultSchema);

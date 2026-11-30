@@ -208,6 +208,14 @@ static partial class Crud
             if (Given(key) is { Length: > 0 } policyName && policies.Find(policyName) is { } known) settings[settings.Keys.First(k => k.Equals(key, StringComparison.OrdinalIgnoreCase))] = known.Value;
         var inUse = StoreInUse(program, model[(model.LastIndexOf('.') + 1)..]);
         if (Given("Store") is null && inUse is not null) settings["Store"] = inUse.Value.Store;
+        // A model pulled for Dapper (database pull --store dapper) has no DbContext: its store is Dapper, on the pull's connection.
+        var pulledForDapper = Database.PullRecords(project).FirstOrDefault(r => Database.StoreOf(r) == "Dapper"
+            && (r["files"] as JsonArray ?? []).Any(f => (string?)f == $"{project.Host}{Database.PullFolder}/{model[(model.LastIndexOf('.') + 1)..]}.cs"));
+        if (Given("Store") is null && pulledForDapper is not null)
+        {
+            if (!pro) throw new UsageException($"{model} was pulled for Dapper (izzy database pull --store dapper), and crud's Dapper store comes with IzzyBlazor Pro. If your account has Pro, run izzy login.");
+            settings["Store"] = "Dapper";
+        }
         // Http: the pages in the .Client project, calling an API crud adds to the server.
         var http = "Http".Equals(Given("Store"), StringComparison.OrdinalIgnoreCase);
         if (http && project.Client is null)
@@ -300,7 +308,8 @@ static partial class Crud
             tables = contexts.Count == 1 ? contexts[0] : null;
             // The connection given, else the one the model's store reads already (any set of its pages recorded it).
             var connectionNamed = Given("Connection") is { Length: > 0 } connectionGiven ? connectionGiven
-                : Sets(project, info.Name).Select(s => s["Connection"]?.ToString()).FirstOrDefault(c => c is { Length: > 0 });
+                : Sets(project, info.Name).Select(s => s["Connection"]?.ToString()).FirstOrDefault(c => c is { Length: > 0 })
+                ?? (string?)pulledForDapper?["settings"]?["Connection"];
             var state = Database.Read(project, null, connectionNamed is null ? tables?.Name : null, connectionNamed);
             if (state.Provider is null)
                 throw new UsageException($"izzy can't tell which database {state.ConnectionName} is, so it can't write its SQL. izzy database add{(connectionNamed is null ? "" : " --connection " + connectionNamed)} --provider sqlite|sqlserver|postgres adds it.");
@@ -579,7 +588,7 @@ static partial class Crud
             ["InEf"] = context is not null,
             ["InDapper"] = dapper,
             // The connection's data source, registered once for every Dapper store on it.
-            ["HasDataSource"] = dapperDatabase is { } source && Regex.IsMatch(program, $@"\bAddSqlDataSource\(\s*""{Regex.Escape(source.Name)}""", RegexOptions.IgnoreCase),
+            ["HasDataSource"] = dapperDatabase is { } source && Database.HasDataSource(program, source.Name),
             // The provider's ADO.NET client, when no package the app has brings it (EF Core's provider does).
             ["NeedsSqliteClient"] = NeedsClient(dapperDatabase, "sqlite", "Microsoft.EntityFrameworkCore.Sqlite", "Microsoft.Data.Sqlite", "Microsoft.Data.Sqlite.Core"),
             ["NeedsSqlServerClient"] = NeedsClient(dapperDatabase, "sqlserver", "Microsoft.EntityFrameworkCore.SqlServer", "Microsoft.Data.SqlClient"),
@@ -690,13 +699,7 @@ static partial class Crud
             ["StoreClass"] = (dapper ? "Dapper" : context is null ? "Memory" : "Ef") + info.Name + "Store",
             ["StoreLifetime"] = context is null && !dapper ? "AddSingleton" : "AddScoped",
             ["Connection"] = dapperDatabase?.Name ?? "",
-            ["DbFactory"] = dapperDatabase?.Provider switch
-            {
-                "sqlite" => "Microsoft.Data.Sqlite.SqliteFactory.Instance",
-                "sqlserver" => "Microsoft.Data.SqlClient.SqlClientFactory.Instance",
-                "postgres" => "Npgsql.NpgsqlFactory.Instance",
-                _ => "",
-            },
+            ["DbFactory"] = dapperDatabase is { } db ? Database.DbFactory(db.Provider) : "",
             ["Context"] = context?.Name ?? "",
             ["Set"] = context?.SetName ?? "",
             // The list's filters as the store's arguments (Search, StatusFilter, customerId: CustomerFilter), and

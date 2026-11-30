@@ -204,7 +204,7 @@ sealed partial class Cli
     // izzy database pull (Pro): models and a context for the tables picked, kept in step with the database.
     int DatabasePull(Args args)
     {
-        const string usage = "izzy database pull [--table <name> ...] [--all] [--remove <name> ...] [--schema <schema> ...] [--connection <Name>] [--context <Name>] [--timeout <seconds>] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]";
+        const string usage = "izzy database pull [--table <name> ...] [--all] [--remove <name> ...] [--schema <schema> ...] [--connection <Name>] [--context <Name>] [--store ef|dapper] [--timeout <seconds>] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]";
         Words(args, 2, usage);
         var flags = Flags(args);
         var add = new List<string>();
@@ -215,11 +215,20 @@ sealed partial class Cli
         while (args.Take("schema") is { } s) schemas.Add(s);
         var all = args.Switch("all");
         var context = args.Take("context");
+        var storeText = args.Take("store");
         var named = ConnectionOption(args);
         var timeoutText = args.Take("timeout");
         _projectFolder = args.Take("project");
         NoSettings(args);
         if (all && add.Count > 0) throw new UsageException("--all pulls every table it can, so it takes no --table.");
+        var store = storeText?.ToLowerInvariant() switch
+        {
+            null => null,
+            "ef" => "Ef",
+            "dapper" => "Dapper",
+            _ => throw new UsageException($"--store is ef (models and a context for EF Core, the default) or dapper (models for crud's Dapper store, with no context), not \"{storeText}\"."),
+        };
+        if (store == "Dapper" && context is not null) throw new UsageException("--context names the DbContext pull writes, and --store dapper writes none.");
         if (context is not null && !Regex.IsMatch(context, @"^[A-Z_a-z]\w*$")) throw new UsageException($"--context is a C# class name, such as NorthwindContext, not \"{context}\".");
         var timeout = TimeSpan.FromSeconds(30);
         if (timeoutText is not null)
@@ -233,22 +242,24 @@ sealed partial class Cli
         // The connection: as given, else the one the pull was recorded with (its context's, or the only pull's).
         var records = Database.PullRecords(project);
         string Of(JsonObject r) => (string?)r["settings"]?["Connection"] ?? Database.DefaultName;
+        // A pull for the store asked for; a connection's pull for the other is refused by the pull itself.
+        if (store is not null && context is null) records = [.. records.Where(r => Database.StoreOf(r) == store)];
         var record = context is not null ? records.FirstOrDefault(r => (string?)r["settings"]?["Context"] == context)
             : named is not null ? records.Where(r => Of(r).Equals(named, StringComparison.OrdinalIgnoreCase)).Take(2).ToList() is [var only] ? only : null
             : records.Count switch
             {
                 0 => null,
                 1 => records[0],
-                _ => throw new UsageException($"The app pulls into {string.Join(" and ", records.Select(r => $"{(string?)r["settings"]?["Context"]} (from {Of(r)})"))}: say which with --context or --connection."),
+                _ => throw new UsageException($"The app pulls into {string.Join(" and ", records.Select(r => $"{Database.LabelOf(r)} (from {Of(r)})"))}: say which with --context or --connection."),
             };
         var recordedConnection = record is null ? null : Of(record);
         if (named is not null && recordedConnection is not null && !named.Equals(recordedConnection, StringComparison.OrdinalIgnoreCase))
-            throw new UsageException($"{(string?)record!["settings"]?["Context"]} is pulled from {recordedConnection}, not {named}. A pull from {named} goes in a context of its own: give it --context <Name>.");
+            throw new UsageException($"{Database.LabelOf(record!)} is pulled from {recordedConnection}, not {named}. A pull from {named} goes in a context of its own: give it --context <Name>.");
         var state = Database.Read(project, userSecrets, connectionName: named ?? recordedConnection);
         NoConnection(state);
         if (state.Provider is null || state.Registration is null && !state.Named) throw new UsageException("The app has no database: izzy database add adds one, on the database to pull from, or izzy database add --connection <Name> adds a connection to pull from beside it.");
         if (state.Provider is null) throw new UsageException($"izzy doesn't know which database {state.ConnectionName} is: izzy database set --connection {state.ConnectionName} --provider sqlite|sqlserver|postgres says.");
-        var pull = Database.Pull(state, new Database.PullRequest { Add = add, Remove = remove, All = all, Schemas = schemas, Context = context, Timeout = timeout }, out var failed);
+        var pull = Database.Pull(state, new Database.PullRequest { Add = add, Remove = remove, All = all, Schemas = schemas, Context = context, Store = store, Timeout = timeout }, out var failed);
         if (pull is null)
         {
             var e = failed!["error"]!;
@@ -260,15 +271,16 @@ sealed partial class Cli
         Expect(changes);
         var blocked = changes.Conflicts.Count > 0 && !flags.Overwrite;
         var write = !flags.DryRun && !blocked;
-        var nothing = changes.Creates.Count == 0 && changes.Inserts.Count == 0 && changes.Deletes.Count == 0;
+        var nothing = changes.Creates.Count == 0 && changes.Inserts.Count == 0 && changes.Deletes.Count == 0 && changes.Packages.Count == 0;
         var recordedSchemas = schemas.Count > 0 ? schemas
-            : Database.PullRecords(project).FirstOrDefault(r => (string?)r["settings"]?["Context"] == pull.Context)?["settings"]?["Schemas"] is JsonArray rs ? [.. rs.Select(x => (string)x!)] : [];
+            : Database.PullRecords(project).FirstOrDefault(r => (string?)r["key"] == pull.Key)?["settings"]?["Schemas"] is JsonArray rs ? [.. rs.Select(x => (string)x!)] : [];
         if (flags.Diff) _data.Write(ChangesetWriter.Diff(changes, project));
         if (flags.Json)
         {
             var json = ChangesetJson(changes, write);
             json["ok"] = true;
             json["context"] = pull.Context;
+            json["store"] = pull.Store.ToLowerInvariant();
             json["folder"] = project.Host + Database.PullFolder;
             json["tables"] = new JsonArray([.. pull.Tables.Select(t => (JsonNode)new JsonObject { ["schema"] = t.Schema, ["name"] = t.Name, ["class"] = pull.Classes.GetValueOrDefault(t.ToString()) })]);
             json["available"] = new JsonArray([.. pull.Available.Select(t => (JsonNode)new JsonObject { ["schema"] = t.Schema, ["name"] = t.Name })]);
@@ -288,26 +300,31 @@ sealed partial class Cli
         if (blocked)
         {
             error.WriteLine($"These files were changed by hand since izzy wrote them, so nothing was written: {string.Join(", ", changes.Conflicts)}. "
-                + "Move your changes to a partial class beside them (Data/<Class>.cs) or to OnModelCreatingPartial, then pull again; --diff shows what pull would write, and --overwrite writes it over your changes.");
+                + $"Move your changes to a partial class beside them (Data/<Class>.cs){(pull.Context is null ? "" : " or to OnModelCreatingPartial")}, then pull again; --diff shows what pull would write, and --overwrite writes it over your changes.");
             return 2;
         }
         // A generated file written again is updated, not created.
         var existed = changes.Creates.Where(c => project.ReadFile(c.Path) is not null).Select(c => c.Path).ToHashSet();
-        if (write && !nothing) ChangesetWriter.Apply(changes, project.Directory!, flags.Overwrite);
+        if (write && !nothing)
+        {
+            ChangesetWriter.Apply(changes, project.Directory!, flags.Overwrite);
+            AddPackages(project.Directory!, changes, flags.Json);
+        }
         // Recorded on every run that writes, so a table added or removed with no file to change is kept.
         if (!flags.DryRun) Database.RecordPull(project.Directory!, pull, recordedSchemas, Json);
         if (flags.Json) return 0;
 
         string Tables(IEnumerable<Database.PulledTable> list) => string.Join(", ", list);
-        if (nothing) output.WriteLine($"Nothing to change: the models of {pull.Context} match the database.");
+        if (nothing) output.WriteLine($"Nothing to change: {(pull.Context is null ? pull.Label : "the models of " + pull.Context)} match the database.");
         else if (!write || !flags.Diff)
         {
             var would = write ? "" : "Would ";
             foreach (var c in changes.Creates) output.WriteLine($"{would}{(existed.Contains(c.Path) ? write ? "Updated" : "update" : write ? "Created" : "create")} {c.Path}");
             foreach (var path in changes.Inserts.Select(i => i.Path).Distinct()) output.WriteLine($"{would}{(write ? "Changed" : "change")} {path}");
             foreach (var path in changes.Deletes) output.WriteLine($"{would}{(write ? "Deleted" : "delete")} {path}");
+            foreach (var package in changes.Packages) output.WriteLine($"{would}{(write ? "Added" : "add")} package {package.Id} {package.Version}");
         }
-        output.WriteLine($"{pull.Context} ({project.Host}{Database.PullFolder}): {Tables(pull.Tables)}");
+        output.WriteLine($"{(pull.Context is null ? "For Dapper, from " + changes.Settings["Connection"] : pull.Context)} ({project.Host}{Database.PullFolder}): {Tables(pull.Tables)}");
         foreach (var note in pull.Notes) output.WriteLine(note);
         if (pull.Available.Count > 0)
             output.WriteLine($"Not pulled: {Tables(pull.Available.Take(10))}{(pull.Available.Count > 10 ? $" and {pull.Available.Count - 10} more" : "")}. izzy database pull --table <name> adds one.");

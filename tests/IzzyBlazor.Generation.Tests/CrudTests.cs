@@ -197,8 +197,8 @@ public sealed class CrudTests : IDisposable
     [AccountFact]
     public async Task With_Pro_pulled_tables_get_pages_over_Dapper()
     {
-        // The same two tables read and written with Dapper: each store's SQL from the pulled models' names, the
-        // order's customer by a join, and the connection's data source registered once.
+        // The same two tables pulled for Dapper, with no context: each model names its table, crud takes the Dapper
+        // store without being told, its SQL joins the order's customer, and the data source is registered once.
         Assert.Equal(0, Izzy(_work, "new", "starter", "blazor", "-n", "Shop", "--auth", "Individual", "--no-restore").Exit);
         var app = Path.Combine(_work, "Shop");
         Cli.Database.UseSystemSqlite();
@@ -215,12 +215,15 @@ public sealed class CrudTests : IDisposable
             var (output, error) = (new StringWriter(), new StringWriter());
             return (new Cli.Cli(Path.Combine(ProjectBuild.RepoRoot, "catalog"), app, output, error, proRoot: ProjectBuild.PrivateCatalog).Run(args), error.ToString());
         }
-        Assert.Equal(0, Pro("database", "pull", "--table", "Customers", "--table", "Orders").Exit);
-        // IzzyBlazor.Dapper comes out with this repo's release: referenced here as add crud would, then pointed at the repo.
+        // IzzyBlazor.Dapper comes out with this repo's release: referenced here as pull would, then pointed at the repo.
         var csproj = Path.Combine(app, "Shop.csproj");
         File.WriteAllText(csproj, File.ReadAllText(csproj).Replace("<PackageReference Include=\"IzzyBlazor\"",
             $"<PackageReference Include=\"IzzyBlazor.Dapper\" Version=\"{Generator.IzzyBlazorVersion}\" />\n    <PackageReference Include=\"IzzyBlazor\""));
-        var run = Pro("add", "crud", "Customer", "Order", "--mode", "pages", "--store", "dapper");
+        var pull = Pro("database", "pull", "--store", "dapper", "--table", "Customers", "--table", "Orders");
+        Assert.True(pull.Exit == 0, pull.Error);
+        Assert.Contains("[Table(\"Orders\")]", File.ReadAllText(Path.Combine(app, "Data", "Generated", "Order.cs")));
+        Assert.Equal(["Customer.cs", "Order.cs"], Directory.GetFiles(Path.Combine(app, "Data", "Generated")).Select(Path.GetFileName).Order());
+        var run = Pro("add", "crud", "Customer", "Order", "--mode", "pages");
         Assert.True(run.Exit == 0, run.Error);
 
         var orders = File.ReadAllText(Path.Combine(app, "Data", "DapperOrderStore.cs"));
@@ -231,7 +234,7 @@ public sealed class CrudTests : IDisposable
         Assert.Contains("Shop.Data.DapperCustomerStore>()", program);
 
         ProjectBuild.PointAtRepo(_work);
-        await ProjectBuild.BuildAsync(app, "Shop, pages for two pulled tables over Dapper");
+        await ProjectBuild.BuildAsync(app, "Shop, pages for two tables pulled for Dapper");
     }
 
     public void Dispose() => Directory.Delete(_work, recursive: true);

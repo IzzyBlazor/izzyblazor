@@ -7,6 +7,7 @@ using IzzyBlazor.Generation;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.EntityFrameworkCore.Metadata;
@@ -37,6 +38,8 @@ static partial class Database
         public bool All { get; init; }
         public List<string> Schemas { get; init; } = [];
         public string? Context { get; init; }
+        /// <summary>Ef or Dapper; null for the recorded one, else Ef.</summary>
+        public string? Store { get; init; }
         public TimeSpan Timeout { get; init; } = TimeSpan.FromSeconds(30);
     }
 
@@ -53,7 +56,12 @@ static partial class Database
     public sealed record PullResult
     {
         public required Changeset Changeset { get; init; }
-        public required string Context { get; init; }
+        /// <summary>The context written; null for a pull for Dapper, which writes none.</summary>
+        public required string? Context { get; init; }
+        /// <summary>Ef or Dapper.</summary>
+        public required string Store { get; init; }
+        /// <summary>What the pull is called in what izzy says: its context, or the Dapper models from a connection.</summary>
+        public required string Label { get; init; }
         public required List<PulledTable> Tables { get; init; }
         /// <summary>Each generated file's hash, by path, as written.</summary>
         public required Dictionary<string, string> Hashes { get; init; }
@@ -79,6 +87,13 @@ static partial class Database
         catch (System.Text.Json.JsonException) { return []; }
     }
 
+    /// <summary>A pull's store as recorded: Dapper, or Ef (a pull from before --store has none).</summary>
+    public static string StoreOf(JsonObject record) => "Dapper".Equals((string?)record["settings"]?["Store"], StringComparison.OrdinalIgnoreCase) ? "Dapper" : "Ef";
+
+    /// <summary>A pull as izzy names it: its context, or the Dapper models from its connection.</summary>
+    public static string LabelOf(JsonObject record) => (string?)record["settings"]?["Context"]
+        ?? $"the Dapper models from {(string?)record["settings"]?["Connection"] ?? DefaultName}";
+
     static List<PulledTable> RecordedTables(JsonObject record) =>
         [.. (record["tables"] as JsonArray ?? []).OfType<JsonObject>().Select(t => new PulledTable((string?)t["schema"], (string)t["name"]!))];
 
@@ -93,14 +108,22 @@ static partial class Database
         // The pull: the context named, else the one pulled from this connection.
         var records = PullRecords(project);
         var fromHere = records.Where(r => string.Equals((string?)r["settings"]?["Connection"] ?? DefaultName, state.ConnectionName, StringComparison.OrdinalIgnoreCase)).ToList();
+        // A connection's tables are pulled for Dapper or into EF Core's contexts, not both: both write the same classes
+        // in Data/Generated, and the Dapper store reads a context's models too.
+        if (request.Store is { } asked && fromHere.FirstOrDefault(r => StoreOf(r) != asked) is { } other)
+            throw new UsageException(asked == "Dapper"
+                ? $"{state.ConnectionName} is pulled into {LabelOf(other)} (EF Core), so pull doesn't write models of it for Dapper as well. izzy add crud <Model> --store dapper reads the models {LabelOf(other)} has."
+                : $"{state.ConnectionName} is pulled for Dapper, with no context, so pull doesn't write one beside it. izzy database pull{(state.Named ? " --connection " + state.ConnectionName : "")} keeps those models up to date.");
         JsonObject? record = request.Context is { } named
             ? records.FirstOrDefault(r => (string?)r["settings"]?["Context"] == named)
             : fromHere.Count switch
             {
                 0 => null,
                 1 => fromHere[0],
-                _ => throw new UsageException($"The app pulls from {state.ConnectionName} into {string.Join(" and ", fromHere.Select(r => (string?)r["settings"]?["Context"]))}: say which with --context."),
+                _ => throw new UsageException($"The app pulls from {state.ConnectionName} into {string.Join(" and ", fromHere.Select(LabelOf))}: say which with --context."),
             };
+        var store = request.Store ?? (record is null ? "Ef" : StoreOf(record));
+        var dapper = store == "Dapper";
         var recorded = record is null ? [] : RecordedTables(record);
         var schemas = request.Schemas.Count > 0 ? request.Schemas
             : record?["settings"]?["Schemas"] is JsonArray s ? [.. s.Select(x => (string)x!)] : [];
@@ -188,9 +211,9 @@ static partial class Database
         }
         var scaffolded = services.GetRequiredService<IScaffoldingModelFactory>().Create(model, new ModelReverseEngineerOptions());
 
-        // The context: as recorded, given, or named from the database.
+        // The context: as recorded, given, or named from the database. A pull for Dapper writes none.
         var context = (string?)record?["settings"]?["Context"] ?? request.Context ?? ContextName(model.DatabaseName ?? connection.Database, state.Contexts.Select(c => c.Name));
-        if (record is null && state.Contexts.FirstOrDefault(c => c.Name == context) is { } taken)
+        if (!dapper && record is null && state.Contexts.FirstOrDefault(c => c.Name == context) is { } taken)
             throw new UsageException($"{taken.Path} has a {context} already. Name the pulled one with --context <Name>.");
         var csproj = project.ReadFile(state.Csproj) ?? "";
         var nullable = Regex.IsMatch(csproj, @"<Nullable>\s*enable\s*</Nullable>", RegexOptions.IgnoreCase);
@@ -204,12 +227,23 @@ static partial class Database
         };
         var code = services.GetRequiredService<IModelCodeGeneratorSelector>().Select(options).GenerateModel(scaffolded, options);
         var folder = project.Host + PullFolder + "/";
-        var files = new List<(string Path, string Text)>();
-        foreach (var f in new[] { code.ContextFile }.Concat(code.AdditionalFiles))
-            files.Add((folder + Path.GetFileName(f.Path), Header + f.Code.ReplaceLineEndings("\n")));
         var classes = new Dictionary<string, string>(StringComparer.Ordinal);
+        // Each entity's table, for the [Table] a model for Dapper always has: with no context, it's where the table's name is.
+        var tableOf = new Dictionary<string, PulledTable>(StringComparer.Ordinal);
         foreach (var et in scaffolded.GetEntityTypes())
-            if (et.GetTableName() is { } tn) classes[new PulledTable(et.GetSchema() is { } sc && !sc.Equals(defaultSchema, StringComparison.OrdinalIgnoreCase) ? sc : null, tn).ToString()] = et.Name;
+            if (et.GetTableName() is { } tn)
+            {
+                var pulledTable = new PulledTable(et.GetSchema() is { } sc && !sc.Equals(defaultSchema, StringComparison.OrdinalIgnoreCase) ? sc : null, tn);
+                classes[pulledTable.ToString()] = et.Name;
+                tableOf[et.Name] = pulledTable;
+            }
+        var files = new List<(string Path, string Text)>();
+        foreach (var f in dapper ? code.AdditionalFiles : new[] { code.ContextFile }.Concat(code.AdditionalFiles))
+        {
+            var text = f.Code.ReplaceLineEndings("\n");
+            if (dapper && tableOf.GetValueOrDefault(Path.GetFileNameWithoutExtension(f.Path)) is { } t) text = ForDapper(text, t);
+            files.Add((folder + Path.GetFileName(f.Path), Header + text));
+        }
 
         // Each file against the record: izzy's own (its hash as recorded) is written again; one edited by hand, or
         // one izzy didn't write, is a conflict. Files the pull no longer makes are deleted, unless edited.
@@ -234,9 +268,19 @@ static partial class Database
             deletes.Add(path);
         }
 
-        // Program.cs: the context on the app's connection, as a factory (crud's stores use it), once.
+        // Program.cs: the context on the app's connection, as a factory (crud's stores use it), once. For Dapper, the
+        // connection's data source, as crud's Dapper stores register it, and the packages it needs.
         var inserts = new List<TextInsert>();
-        if (!ServerSources(project).Any(s => Registrations(s.Path, s.Text).Any(r => r.Context == context || r.Context.EndsWith("." + context, StringComparison.Ordinal))))
+        var packages = new List<PackageReference>();
+        if (dapper)
+        {
+            var program = project.ReadFile(state.ProgramCs) ?? throw new UsageException($"{state.ProgramCs} isn't there, so izzy can't register the {state.ConnectionName} data source.");
+            if (!HasDataSource(program, state.ConnectionName))
+                inserts.Add(AppSettings.Replace(state.ProgramCs, program, RegisterDataSource(program, provider, state.ConnectionName, state.ProgramCs)));
+            foreach (var (id, version) in DapperPackages(provider, state.Packages))
+                packages.Add(new PackageReference(id, version) { Project = project.Host });
+        }
+        else if (!ServerSources(project).Any(s => Registrations(s.Path, s.Text).Any(r => r.Context == context || r.Context.EndsWith("." + context, StringComparison.Ordinal))))
         {
             var program = project.ReadFile(state.ProgramCs) ?? throw new UsageException($"{state.ProgramCs} isn't there, so izzy can't register {context}.");
             var method = state.Registration?.Method is { } m && MethodProviders.ContainsKey(m) ? m : Method(provider);
@@ -279,12 +323,103 @@ static partial class Database
         {
             Changeset = new Changeset
             {
-                Creates = creates, Inserts = inserts, Deletes = deletes, Packages = [], Conflicts = conflicts, Warnings = [],
-                Settings = new Dictionary<string, string> { ["Context"] = context, ["Connection"] = state.ConnectionName },
+                Creates = creates, Inserts = inserts, Deletes = deletes, Packages = packages, Conflicts = conflicts, Warnings = [],
+                Settings = dapper
+                    ? new Dictionary<string, string> { ["Store"] = store, ["Connection"] = state.ConnectionName }
+                    : new Dictionary<string, string> { ["Context"] = context, ["Connection"] = state.ConnectionName },
             },
-            Context = context, Tables = picked, Hashes = written, Available = available, Behind = behind, Classes = classes, Notes = notes,
+            Context = dapper ? null : context, Store = store,
+            Label = dapper ? $"the Dapper models from {state.ConnectionName}" : context,
+            Tables = picked, Hashes = written, Available = available, Behind = behind, Classes = classes, Notes = notes,
             Key = (string?)record?["key"],
         };
+    }
+
+    // EF Core's own attributes, which a model for Dapper leaves out so the app needs no EF Core package. Those of
+    // System.ComponentModel.DataAnnotations stay: crud reads [Key], [StringLength], [Column] and [ForeignKey].
+    static readonly HashSet<string> EfAttributes = ["Index", "PrimaryKey", "Keyless", "Precision", "Unicode", "DeleteBehavior", "Comment", "BackingField", "Owned", "EntityTypeConfiguration"];
+
+    /// <summary>
+    /// An entity as a model for Dapper: [Table] always (with no context, it's the only place the table's name is),
+    /// EF Core's own attributes and using left out. A key of several columns stays [Key] on each.
+    /// </summary>
+    static string ForDapper(string code, PulledTable table)
+    {
+        var root = (CompilationUnitSyntax)CSharpSyntaxTree.ParseText(code).GetRoot();
+        static string Name(AttributeSyntax a) => a.Name.ToString() is var n && n.EndsWith("Attribute", StringComparison.Ordinal) ? n[..^"Attribute".Length] : n;
+        var cls = root.DescendantNodes().OfType<ClassDeclarationSyntax>().First();
+        var classAttributes = cls.AttributeLists.SelectMany(l => l.Attributes).ToList();
+
+        // Edits by span, made last first: a list that's all EF Core's goes with its line, others lose those attributes.
+        var edits = new List<(int Start, int End, string Text)>();
+        (int, int) Line(TextSpan span)
+        {
+            var start = code.LastIndexOf('\n', Math.Max(0, span.Start - 1)) + 1;
+            var end = code.IndexOf('\n', span.End) is var e and >= 0 ? e + 1 : code.Length;
+            return code[start..span.Start].Trim().Length == 0 && code[span.End..end].Trim().Length == 0 ? (start, end) : (span.Start, span.End);
+        }
+        foreach (var list in root.DescendantNodes().OfType<AttributeListSyntax>())
+        {
+            var kept = list.Attributes.Where(a => !EfAttributes.Contains(Name(a))).ToList();
+            if (kept.Count == list.Attributes.Count) continue;
+            if (kept.Count == 0) { var (s, e) = Line(list.Span); edits.Add((s, e, "")); }
+            else edits.Add((list.Span.Start, list.Span.End, $"[{string.Join(", ", kept)}]"));
+        }
+        foreach (var u in root.Usings.Where(u => u.Name?.ToString() == "Microsoft.EntityFrameworkCore"))
+        {
+            var (s, e) = Line(u.Span);
+            edits.Add((s, e, ""));
+        }
+        // [Table] on the class's own line (its modifiers, after its attributes).
+        if (!classAttributes.Any(a => Name(a) == "Table"))
+        {
+            var classLine = code.LastIndexOf('\n', cls.Modifiers.Count > 0 ? cls.Modifiers[0].SpanStart : cls.Keyword.SpanStart) + 1;
+            edits.Add((classLine, classLine, $"[Table(\"{table.Name}\"{(table.Schema is { } schema ? $", Schema = \"{schema}\"" : "")})]\n"));
+        }
+        foreach (var (start, end, text) in edits.OrderByDescending(e => e.Start).ThenByDescending(e => e.End))
+            code = code[..start] + text + code[end..];
+        if (!Regex.IsMatch(code, @"^using System\.ComponentModel\.DataAnnotations\.Schema;", RegexOptions.Multiline))
+            code = Regex.Replace(code, @"^(using System\.ComponentModel\.DataAnnotations;\n)", "$1using System.ComponentModel.DataAnnotations.Schema;\n", RegexOptions.Multiline);
+        return code;
+    }
+
+    /// <summary>
+    /// The packages a Dapper store needs that the app hasn't: Dapper, IzzyBlazor.Dapper, and the provider's ADO.NET
+    /// client when no package of the app's brings it (EF Core's provider does). The versions are catalog/crud/izzy.json's.
+    /// </summary>
+    internal static IEnumerable<(string Id, string Version)> DapperPackages(string provider, IReadOnlyDictionary<string, string> have)
+    {
+        (string Id, string Version, string[] Bringing) client = provider switch
+        {
+            "sqlite" => ("Microsoft.Data.Sqlite", "10.0.0", ["Microsoft.EntityFrameworkCore.Sqlite", "Microsoft.Data.Sqlite", "Microsoft.Data.Sqlite.Core"]),
+            "sqlserver" => ("Microsoft.Data.SqlClient", "7.1.2", ["Microsoft.EntityFrameworkCore.SqlServer", "Microsoft.Data.SqlClient"]),
+            _ => ("Npgsql", "10.0.4", ["Npgsql.EntityFrameworkCore.PostgreSQL", "Npgsql"]),
+        };
+        if (!have.ContainsKey("Dapper")) yield return ("Dapper", "2.1.100");
+        if (!have.ContainsKey("IzzyBlazor.Dapper")) yield return ("IzzyBlazor.Dapper", Generator.IzzyBlazorVersion);
+        if (!client.Bringing.Any(have.ContainsKey)) yield return (client.Id, client.Version);
+    }
+
+    /// <summary>The ADO.NET factory a provider's data source is made with.</summary>
+    internal static string DbFactory(string provider) => provider switch
+    {
+        "sqlite" => "Microsoft.Data.Sqlite.SqliteFactory.Instance",
+        "sqlserver" => "Microsoft.Data.SqlClient.SqlClientFactory.Instance",
+        _ => "Npgsql.NpgsqlFactory.Instance",
+    };
+
+    /// <summary>Whether Program.cs registers the connection's data source (AddSqlDataSource), as pull and crud's Dapper stores do.</summary>
+    internal static bool HasDataSource(string program, string connectionName) =>
+        Regex.IsMatch(program, $@"\bAddSqlDataSource\(\s*""{Regex.Escape(connectionName)}""", RegexOptions.IgnoreCase);
+
+    /// <summary>Program.cs with the connection's data source registered before builder.Build().</summary>
+    static string RegisterDataSource(string code, string provider, string connectionName, string path)
+    {
+        var nl = code.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+        var call = $"builder.Services.AddSqlDataSource(\"{connectionName}\", {DbFactory(provider)}, builder.Configuration.GetConnectionString(\"{connectionName}\"));";
+        var build = Regex.Match(code, @"^(?<indent>[ \t]*)var\s+app\s*=\s*builder\.Build\(\)\s*;", RegexOptions.Multiline);
+        if (!build.Success) throw new UsageException($"{path} has no var app = builder.Build(); for izzy to register the {connectionName} data source before. Register it by hand: {call}");
+        return code.Insert(build.Index, $"{build.Groups["indent"].Value}{call}{nl}{nl}");
     }
 
     const string Header = "// Made by izzy database pull from the database: pulling again writes it over. Put your code in a partial class beside it.\n";
@@ -333,12 +468,15 @@ static partial class Database
         }
         if (root["items"] is not JsonArray items) root["items"] = items = [];
         var changed = pull.Changeset.Inserts.Select(i => i.Path).ToList();
-        foreach (var earlier in items.OfType<JsonObject>().Where(i => (string?)i["id"] == PullId && (string?)i["settings"]?["Context"] == pull.Context).ToList())
+        foreach (var earlier in items.OfType<JsonObject>().Where(i => (string?)i["id"] == PullId
+            && (pull.Key is not null ? (string?)i["key"] == pull.Key : pull.Context is not null && (string?)i["settings"]?["Context"] == pull.Context)).ToList())
         {
             changed.AddRange((earlier["changed"] as JsonArray ?? []).Select(c => (string)c!));
             items.Remove(earlier);
         }
-        var settings = new JsonObject { ["Context"] = pull.Context, ["Connection"] = pull.Changeset.Settings["Connection"] };
+        var settings = pull.Context is null
+            ? new JsonObject { ["Store"] = pull.Store, ["Connection"] = pull.Changeset.Settings["Connection"] }
+            : new JsonObject { ["Context"] = pull.Context, ["Connection"] = pull.Changeset.Settings["Connection"] };
         if (schemas.Count > 0) settings["Schemas"] = new JsonArray([.. schemas.Select(s => (JsonNode)s)]);
         var files = pull.Hashes.Keys.ToList();
         items.Add(new JsonObject

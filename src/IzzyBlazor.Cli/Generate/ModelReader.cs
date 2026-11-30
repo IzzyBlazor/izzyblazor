@@ -221,7 +221,10 @@ static partial class ModelReader
         if (properties.FirstOrDefault(p => p.Modifiers.Any(SyntaxKind.RequiredKeyword)) is { } requiredMember)
             throw new UsageException($"{simple}.{requiredMember.Identifier.Text} is a required member, so new {simple}() needs it set, and crud's form makes one empty and fills it in. Use [Required] instead of the required keyword.");
 
-        string? keyName = properties.FirstOrDefault(p => HasAttribute(p.AttributeLists, "Key"))?.Identifier.Text;
+        var keys = properties.Where(p => HasAttribute(p.AttributeLists, "Key")).Select(p => p.Identifier.Text).ToList();
+        if (keys.Count > 1)
+            throw new UsageException($"{simple} has a key of more than one property ({string.Join(", ", keys)}): crud's pages need one key, such as an Id.");
+        string? keyName = keys.FirstOrDefault();
         var names = properties.Select(p => p.Identifier.Text).Concat(positional.Select(p => p.Identifier.Text)).ToList();
         keyName ??= names.FirstOrDefault(n => n == "Id") ?? names.FirstOrDefault(n => n == simple + "Id");
 
