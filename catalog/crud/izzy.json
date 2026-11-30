@@ -49,6 +49,7 @@
       "Plural": { "type": "string", "default": "", "description": "What the records are called, such as team members: the title and the nav entry. Defaults to the plural of Singular, else of Name." },
       "Route": { "type": "string", "default": "", "description": "The address the pages start at, such as customers or admin/customers: the name in kebab case by default." },
       "Context": { "type": "string", "default": "", "description": "The DbContext, when more than one has a DbSet of the model." },
+      "Display": { "type": "string", "default": "", "description": "The column a linked model is shown by in pickers, lists and details, such as Customer=CompanyName (several with commas): its first text column by default (Pro)." },
       "Folder": { "type": "string", "default": "", "x-format": "folder", "x-relative": true, "description": "The folder the pages' own folder goes in, from the project's folder: Components/Pages by default, or the .Client project's Pages when Store is Http." },
       "Layout": { "type": "string", "default": "", "description": "The layout component, such as EmptyLayout, when the pages don't use the app's default." },
       "Nav": { "type": "boolean", "default": true, "description": "Adds a link to the pages in the app's nav. Off leaves the nav as it is." },

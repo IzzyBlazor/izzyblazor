@@ -13,10 +13,10 @@ public interface I{{Model}}Store
 {
 #if (HasStatus)
     /// <summary>How many {{ModelPluralLower}} the list's filters keep; with none, how many there are.</summary>
-    Task<int> CountAsync(string? search = null, {{StatusType}}? status = null, CancellationToken cancellationToken = default);
+    Task<int> CountAsync(string? search = null, {{StatusType}}? status = null{{RefParams}}, CancellationToken cancellationToken = default);
 #else
     /// <summary>How many {{ModelPluralLower}} the list's search keeps; with none, how many there are.</summary>
-    Task<int> CountAsync(string? search = null, CancellationToken cancellationToken = default);
+    Task<int> CountAsync(string? search = null{{RefParams}}, CancellationToken cancellationToken = default);
 #endif
 
 #if (HasStatus)
@@ -24,13 +24,13 @@ public interface I{{Model}}Store
     /// The page of {{ModelPluralLower}} the grid asks for, sorted as it asks, after the list's own filters:
     /// text to look for (<paramref name="search"/>), and a {{StatusLabel}}.
     /// </summary>
-    ValueTask<DataResult<{{ModelType}}>> FindAsync(DataRequest<{{ModelType}}> request, string? search, {{StatusType}}? status);
+    ValueTask<DataResult<{{ModelType}}>> FindAsync(DataRequest<{{ModelType}}> request, string? search, {{StatusType}}? status{{RefParams}});
 #else
     /// <summary>
     /// The page of {{ModelPluralLower}} the grid asks for, sorted as it asks, after the list's own search
     /// (<paramref name="search"/>), when it has one.
     /// </summary>
-    ValueTask<DataResult<{{ModelType}}>> FindAsync(DataRequest<{{ModelType}}> request, string? search);
+    ValueTask<DataResult<{{ModelType}}>> FindAsync(DataRequest<{{ModelType}}> request, string? search{{RefParams}});
 #endif
 
     /// <summary>
@@ -55,4 +55,23 @@ public interface I{{Model}}Store
     /// Deletes the {{ModelSingularLower}} with this {{Key}}. False when it can't be, because other records point to it.
     /// </summary>
     Task<bool> DeleteAsync({{KeyType}} id, CancellationToken cancellationToken = default);
+#each (Ref in References)
+
+    /// <summary>
+    /// The {{Ref.LabelLower}} picker's choices: the first {{Ref.TargetSingular}} records whose text has <paramref name="search"/>,
+    /// each by its key and its text.
+    /// </summary>
+    Task<IReadOnlyList<KeyValuePair<{{Ref.KeyType}}, string>>> Find{{Ref.Name}}Async(string search, CancellationToken cancellationToken = default);
+
+    /// <summary>The text of the {{Ref.TargetSingular}} with this key, as its picker shows it; null when there's none.</summary>
+    Task<string?> {{Ref.Name}}NameAsync({{Ref.KeyType}} key, CancellationToken cancellationToken = default);
+#endeach
+#each (Child in Children)
+
+    /// <summary>
+    /// The {{Child.LabelLower}} of the {{ModelSingularLower}} with this {{Key}}: the first <paramref name="take"/>, and how many
+    /// there are.
+    /// </summary>
+    Task<DataResult<{{Child.Type}}>> {{Child.Nav}}Async({{KeyType}} id, int take, CancellationToken cancellationToken = default);
+#endeach
 }

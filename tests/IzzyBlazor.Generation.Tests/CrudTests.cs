@@ -83,7 +83,7 @@ public sealed class CrudTests : IDisposable
 
         var customers = Izzy(app, "add", "crud", "Customer");
         Assert.True(customers.Exit == 0, customers.Error);
-        Assert.Contains("Invoices links to other records, so the pages leave it out. Pickers for linked records aren't available yet.", customers.Error);
+        Assert.Contains("Invoices isn't shown: lists of linked records are on the details page, with --mode pages.", customers.Error);
         // A second set of pages for Customer shares its store and export, so only its own pages are new.
         Assert.Contains("every set of a model's pages shares its store: use --store ef.", Izzy(app, "add", "crud", "Customer", "--name", "Leads", "--store", "memory").Error);
         var clients = Izzy(app, "add", "crud", "Customer", "--name", "Clients");

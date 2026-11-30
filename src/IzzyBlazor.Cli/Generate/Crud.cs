@@ -148,15 +148,9 @@ static partial class Crud
             ? File.ReadAllText(clientProject) : File.ReadAllText(Path.Combine(root, project.Host, project.Name + ".csproj"));
         var nullable = Regex.IsMatch(csproj, @"<Nullable>\s*enable\s*</Nullable>", RegexOptions.IgnoreCase)
             || DirectoryBuildProps(root).Any(p => Regex.IsMatch(p, @"<Nullable>\s*enable\s*</Nullable>", RegexOptions.IgnoreCase));
-        var info = ModelReader.Read(files, model, nullable);
+        var trees = ModelReader.Parse(files);
+        var info = ModelReader.Read(trees, model, nullable);
         foreach (var skipped in info.Skipped) written.Add($"{info.Name}.{skipped}: left out.");
-        // One sentence for the properties that link to other records: pickers for them aren't made yet.
-        if (info.Linked.Count > 0)
-        {
-            var them = info.Linked.Count == 1 ? info.Linked[0] : $"{string.Join(", ", info.Linked.Take(info.Linked.Count - 1))} and {info.Linked[^1]}";
-            written.Add((info.Linked.Count == 1 ? $"{them} links to other records, so the pages leave it out." : $"{them} link to other records, so the pages leave them out.")
-                + (pro ? " Pickers for linked records aren't available yet." : " Pickers for linked records are planned for IzzyBlazor Pro."));
-        }
 
         if (http && NotInClient(project, info) is { } notInClient) throw new UsageException(notInClient);
 
@@ -333,25 +327,26 @@ static partial class Crud
         settings["Store"] = store;
         settings["Authorize"] = authorize;
 
+        // Linked records (Pro): a reference to a model in the same DbContext is a picker that searches it, and shows
+        // as its display column; a list of another model's records (Customer's Orders) is on the details page.
+        var pages = (Given("Mode") ?? "Grid").Equals("Pages", StringComparison.OrdinalIgnoreCase);
+        var links = Links(project, info, trees, nullable, context, pro, http, pages, ParseDisplay(Given("Display")), written);
+        if (links.Displays.Count > 0) settings["Display"] = string.Join(",", links.Displays.Select(d => $"{d.Key}={d.Value}"));
+        var byKey = links.References.ToDictionary(r => r.Fk.Name);
+
         var shown = info.Fields;
         // A Guid other than the key is made by code, not typed: shown, not edited.
         var form = shown.Where(f => !f.ReadOnly && f.Kind != FieldKind.Guid).ToList();
         if (NothingToEdit(info) is { } nothing) throw new UsageException(nothing);
         // A required text field names a record best; an optional one can be empty, and then the name falls back.
-        var title = shown.FirstOrDefault(f => f.Kind == FieldKind.Text && f.Required) ?? shown.FirstOrDefault(f => f.Kind == FieldKind.Text);
-        // A first and last name ahead of any other text are the title together ("Ada Lindqvist"), sorted by the
-        // last; after a Subject, they name the requester, not the record.
-        var first = shown.FirstOrDefault(f => f.Kind == FieldKind.Text && f.Name is "FirstName" or "GivenName" or "Forename");
-        var last = shown.FirstOrDefault(f => f.Kind == FieldKind.Text && f.Name is "LastName" or "Surname" or "FamilyName");
-        if (first is not null && last is not null && first == shown.FirstOrDefault(f => f.Kind == FieldKind.Text)) title = first;
-        else last = null;
+        var (title, last) = Title(shown);
         var subtitle = shown.FirstOrDefault(f => f.Kind == FieldKind.Email);
         var search = shown.Where(f => f.Kind is FieldKind.Text or FieldKind.Email && !f.ReadOnly).Take(SearchColumns).ToList();
         var status = shown.FirstOrDefault(f => f.Kind == FieldKind.Enum && f.Name == "Status") ?? shown.FirstOrDefault(f => f.Kind == FieldKind.Enum);
         // The list's columns after the title (with the email under it): the status first, as the design has it.
         // Then what a list compares: choices, numbers and dates, then other required text. Contact details
         // and optional text (phone, website, notes) are for the detail page.
-        int Rank(ModelField f) => f.Kind switch
+        int Rank(ModelField f) => byKey.ContainsKey(f.Name) ? 1 : f.Kind switch
         {
             FieldKind.Enum or FieldKind.Bool => 0,
             FieldKind.Integer or FieldKind.Decimal or FieldKind.Money => 1,
@@ -388,6 +383,19 @@ static partial class Crud
             aliases[enumName] = "global::" + e.EnumFullName;
         }
         string TypeOf(ModelField f) => f.Kind == FieldKind.Enum ? enumTypes[f.EnumFullName] : f.Type.TrimEnd('?');
+        // The linked models by aliases too, the model itself by its own.
+        var linkedTypes = new Dictionary<string, string> { [Global(info.Namespace, info.Name)] = modelType };
+        string LinkedType(ModelInfo m)
+        {
+            var full = Global(m.Namespace, m.Name);
+            if (linkedTypes.TryGetValue(full, out var known)) return known;
+            var alias = Alias(m.Name, "Item");
+            for (var n = 2; aliases.ContainsKey(alias); n++) alias = Alias(m.Name, "Item") + n;
+            aliases[alias] = full;
+            return linkedTypes[full] = alias;
+        }
+        var referenceRecords = links.References.ToDictionary(r => r.Fk.Name, r => ReferenceRecord(r, LinkedType(r.Target), http));
+        var childRecords = links.Children.Select(c => ChildRecord(c, LinkedType(c.Child), info)).ToList();
 
         // The DbContext too, for the EF store, unless it's in the store's own namespace.
         if (context is not null && context.Namespace != project.RootNamespace + ".Data")
@@ -398,10 +406,16 @@ static partial class Crud
         var facts = new Dictionary<string, object>(project.Facts)
         {
             ["Aliases"] = aliases.Select(a => (IReadOnlyDictionary<string, object>)new Dictionary<string, object> { ["Name"] = a.Key, ["Type"] = a.Value }).ToList(),
-            ["Fields"] = Records(shown, status, columns, inName, TypeOf),
-            ["FormFields"] = Records(form, status, columns, inName, TypeOf),
-            ["ListFields"] = Records(list, status, columns, inName, TypeOf),
-            ["SearchFields"] = Records(search, status, columns, inName, TypeOf),
+            ["Fields"] = Records(shown, status, columns, inName, TypeOf, referenceRecords),
+            ["FormFields"] = Records(form, status, columns, inName, TypeOf, referenceRecords),
+            ["ListFields"] = Records(list, status, columns, inName, TypeOf, referenceRecords),
+            ["SearchFields"] = Records(search, status, columns, inName, TypeOf, referenceRecords),
+            ["References"] = links.References.Select(r => (IReadOnlyDictionary<string, object>)referenceRecords[r.Fk.Name]).ToList(),
+            ["HasReferences"] = links.References.Count > 0,
+            ["Children"] = childRecords,
+            ["HasChildren"] = childRecords.Count > 0,
+            // Pickers for references a person must choose: the form checks them itself, as a number key is never empty.
+            ["HasRequiredReferences"] = links.References.Any(r => r.Fk.Required && !r.Fk.Nullable),
             ["StatusValues"] = status is null ? new List<IReadOnlyDictionary<string, object>>() : Values(status),
             ["HasTitle"] = title is not null,
             ["HasSubtitle"] = subtitle is not null,
@@ -429,6 +443,10 @@ static partial class Crud
             ["HasEditPolicy"] = settings.GetValueOrDefault("EditPolicy") is { Length: > 0 },
         };
         var keyType = info.Key.Type.TrimEnd('?');
+        // The list's own filters, as the store takes them: its search, its status, and the references in the address.
+        var filters = new List<string> { search.Count > 0 ? "Search" : "null" };
+        if (status is not null) filters.Add("StatusFilter");
+        foreach (var r in links.References) filters.Add($"{Camel(r.Fk.Name)}: {RefName(r)}Filter");
         // A new link with the pages' policy needs an IzzyBlazor whose NavItem has Policy.
         var navPolicyLibrary = settings.GetValueOrDefault("ViewPolicy") is { Length: > 0 } && !(bool)facts["HasNavLink"] ? AppPolicies.WithoutNavPolicy(project) : null;
         if (navPolicyLibrary is not null) notes.Add(AppPolicies.NavPolicyLeftOff(navPolicyLibrary, settings["ViewPolicy"], route));
@@ -479,10 +497,7 @@ static partial class Crud
             },
             ["TitleField"] = title?.Name ?? info.Key.Name,
             // A record's name in an interpolated string over x: its title field, or "Reading 3" when it has none.
-            ["RowName"] = last is not null ? $"{{x.{title!.Name}}} {{x.{last.Name}}}"
-                : title is { Required: true } ? $"{{x.{title.Name}}}"
-                : title is not null ? $"{{(string.IsNullOrWhiteSpace(x.{title.Name}) ? \"{singular} \" + x.{info.Key.Name} : x.{title.Name})}}"
-                : $"{singular} {{x.{info.Key.Name}}}",
+            ["RowName"] = RowName(info, singular),
             ["TitleSortField"] = (last ?? title ?? info.Key).Name,
             // A string key goes in a URL escaped (INV/001); a number or Guid as it is.
             // The grid's column layout cookie: the pages' name in kebab case. The export's file name is the model's,
@@ -511,8 +526,263 @@ static partial class Crud
             ["StoreLifetime"] = context is null ? "AddSingleton" : "AddScoped",
             ["Context"] = context?.Name ?? "",
             ["Set"] = context?.SetName ?? "",
+            // The list's filters as the store's arguments (Search, StatusFilter, customerId: CustomerFilter), and
+            // whether one is set.
+            ["ListArgs"] = string.Join(", ", filters),
+            // The references' filters on the store's list methods: , int? customerId = null; and passed on: , customerId.
+            ["RefParams"] = string.Concat(links.References.Select(r => $", {referenceRecords[r.Fk.Name]["FilterType"]} {Camel(r.Fk.Name)} = null")),
+            ["RefFilterParams"] = string.Concat(links.References.Select(r => $", {referenceRecords[r.Fk.Name]["FilterType"]} {Camel(r.Fk.Name)}")),
+            ["RefArgs"] = string.Concat(links.References.Select(r => $", {Camel(r.Fk.Name)}")),
+            // The API reads them from the address by the list's names: ?customer=42.
+            ["RefApiParams"] = string.Concat(links.References.Select(r => $", [Microsoft.AspNetCore.Mvc.FromQuery(Name = \"{Camel(RefName(r))}\")] {referenceRecords[r.Fk.Name]["FilterType"]} {Camel(r.Fk.Name)}")),
+            ["Filtered"] = string.Join(" || ", new[] { search.Count > 0 ? "!string.IsNullOrWhiteSpace(Search)" : null, status is not null ? "StatusFilter is not null" : null }
+                .Concat(links.References.Select(r => $"{RefName(r)}Filter is not null")).OfType<string>().DefaultIfEmpty("false")),
         };
         return project with { Facts = facts, Tokens = tokens };
+    }
+
+    // A record's title: a required text field names it best; an optional one can be empty, and then the name falls
+    // back. A first and last name ahead of any other text are the title together ("Ada Lindqvist"), sorted by the
+    // last; after a Subject, they name the requester, not the record.
+    static (ModelField? Title, ModelField? Last) Title(IReadOnlyList<ModelField> shown)
+    {
+        var title = shown.FirstOrDefault(f => f.Kind == FieldKind.Text && f.Required) ?? shown.FirstOrDefault(f => f.Kind == FieldKind.Text);
+        var first = shown.FirstOrDefault(f => f.Kind == FieldKind.Text && f.Name is "FirstName" or "GivenName" or "Forename");
+        var last = shown.FirstOrDefault(f => f.Kind == FieldKind.Text && f.Name is "LastName" or "Surname" or "FamilyName");
+        return first is not null && last is not null && first == shown.FirstOrDefault(f => f.Kind == FieldKind.Text) ? (first, last) : (title, null);
+    }
+
+    // A record's name in an interpolated string over the variable: its title, or "Order 3" when it has none.
+    static string RowName(ModelInfo m, string singular, string x = "x")
+    {
+        var (title, last) = Title(m.Fields);
+        return last is not null ? $"{{{x}.{title!.Name}}} {{{x}.{last.Name}}}"
+            : title is { Required: true } ? $"{{{x}.{title.Name}}}"
+            : title is not null ? $"{{(string.IsNullOrWhiteSpace({x}.{title.Name}) ? \"{singular} \" + {x}.{m.Key.Name} : {x}.{title.Name})}}"
+            : $"{singular} {{{x}.{m.Key.Name}}}";
+    }
+
+    /// <summary>A reference crud makes a picker for: Order's Customer, by its CustomerId.</summary>
+    /// <param name="Display">The target's column people know a record by: its title, or <c>--display</c>; null shows the key.</param>
+    /// <param name="Route">Where the target's own pages are (Pages mode), for a link; null when it has none.</param>
+    sealed record Linked(ModelReference Reference, ModelField Fk, ModelInfo Target, ContextInfo Set, ModelField? Display, string? Route);
+
+    /// <summary>A list of another model's records shown on the details page: Customer's Orders, by Order.CustomerId.</summary>
+    sealed record LinkedChildren(ModelCollection Collection, ModelInfo Child, ContextInfo Set, ModelField Fk, ModelReference Back, string? Route);
+
+    // --display Customer=CompanyName,Employee=LastName: the column each linked model is known by.
+    static Dictionary<string, string> ParseDisplay(string? given)
+    {
+        var map = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var pair in (given ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            var parts = pair.Split('=', StringSplitOptions.TrimEntries);
+            if (parts.Length != 2 || parts[0].Length == 0 || parts[1].Length == 0)
+                throw new UsageException($"--display is a model and its column, such as --display Customer=CompanyName, not \"{pair}\".");
+            map[parts[0][(parts[0].LastIndexOf('.') + 1)..]] = parts[1];
+        }
+        return map;
+    }
+
+    // The references that get pickers and the lists that show on the details page, with what's said about the
+    // others. Pickers search the database, so they need Pro and the model in a DbContext (the EF store, or the
+    // API's over it); the target needs a DbSet in the same context.
+    static (List<Linked> References, List<LinkedChildren> Children, Dictionary<string, string> Displays) Links(ProjectInfo project, ModelInfo info,
+        IReadOnlyList<(string Path, Microsoft.CodeAnalysis.CSharp.Syntax.CompilationUnitSyntax Root)> trees, bool nullable, ContextInfo? context,
+        bool pro, bool http, bool pages, Dictionary<string, string> displays, List<string> written)
+    {
+        var references = new List<Linked>();
+        var children = new List<LinkedChildren>();
+        var chosen = new Dictionary<string, string>(StringComparer.Ordinal);
+        var unlinked = info.Linked.Where(n => info.References.All(r => r.Navigation != n) && info.Collections.All(c => c.Navigation != n)).ToList();
+        if (unlinked.Count > 0) written.Add($"{Them(unlinked)} {(unlinked.Count == 1 ? "links" : "link")} to other records with no key property crud can read, so the pages leave {(unlinked.Count == 1 ? "it" : "them")} out.");
+        if (info.References.Count == 0 && info.Collections.Count == 0)
+        {
+            if (displays.Count > 0) throw new UsageException($"--display names the column a linked model is shown by, and {info.Name} links to none.");
+            return (references, children, chosen);
+        }
+        var keys = info.References.Select(r => r.Property).ToList();
+        if (!pro)
+        {
+            var said = new List<string>();
+            if (keys.Count > 0) said.Add($"{Them(keys)} {(keys.Count == 1 ? "is a number box" : "are number boxes")}");
+            if (info.Collections.Count > 0) said.Add($"{Them([.. info.Collections.Select(c => c.Navigation)])} {(info.Collections.Count == 1 ? "isn't" : "aren't")} shown");
+            written.Add($"{string.Join(" and ", said)}: pickers and lists of linked records are in IzzyBlazor Pro.");
+            if (displays.Count > 0) throw new UsageException("--display picks the column a picker shows, and pickers for linked records are in IzzyBlazor Pro.");
+            return (references, children, chosen);
+        }
+        if (context is null)
+        {
+            written.Add($"The {Lower(Words(Plural(info.Name)))} are kept in memory, and pickers for linked records search the database: {Them([.. keys, .. info.Collections.Select(c => c.Navigation)])} {(keys.Count + info.Collections.Count == 1 ? "stays" : "stay")} as {(keys.Count > 0 ? "numbers" : "they are")}. Use --store ef when there's a DbSet<{info.Name}>.");
+            return (references, children, chosen);
+        }
+        ModelInfo? Read(string name, string what)
+        {
+            try
+            {
+                return ModelReader.Read(trees, name, nullable);
+            }
+            catch (UsageException e)
+            {
+                written.Add($"{what}: {e.Message}");
+                return null;
+            }
+        }
+        ContextInfo? SameContext(ModelInfo m) => m.Contexts.FirstOrDefault(c => c.Name == context.Name && c.Namespace == context.Namespace);
+        // Where a model's own pages are, by the first set in Pages mode.
+        string? RouteOf(string model) => Sets(project, model).FirstOrDefault(s => "Pages".Equals(s["Mode"]?.ToString(), StringComparison.OrdinalIgnoreCase))?["Route"]?.ToString();
+
+        foreach (var r in info.References)
+        {
+            var fk = info.Fields.First(f => f.Name == r.Property);
+            if (Read(r.Target, $"{r.Property} stays a number") is not { } target) continue;
+            if (SameContext(target) is not { } set)
+            {
+                written.Add($"{r.Property} stays a number: {context.Name} has no DbSet<{target.Name}> for its picker to search.");
+                continue;
+            }
+            ModelField? display;
+            if (displays.TryGetValue(target.Name, out var column))
+            {
+                display = target.Fields.FirstOrDefault(f => f.Name.Equals(column, StringComparison.OrdinalIgnoreCase) && f.Kind is FieldKind.Text or FieldKind.Email or FieldKind.Phone)
+                    ?? throw new UsageException($"--display {target.Name}={column}: {target.Name} has no text column {column}. Its text columns: "
+                        + (string.Join(", ", target.Fields.Where(f => f.Kind is FieldKind.Text or FieldKind.Email or FieldKind.Phone).Select(f => f.Name)) is { Length: > 0 } all ? all : "none") + ".");
+                chosen[target.Name] = display.Name;
+            }
+            else display = Title(target.Fields).Title;
+            references.Add(new Linked(r, fk, target, set, display, RouteOf(target.Name)));
+        }
+        foreach (var name in displays.Keys.Where(k => references.All(r => r.Target.Name != k)))
+            throw new UsageException($"--display {name}=…: {info.Name} has no picker for a {name}. It links to {(Them([.. references.Select(r => r.Target.Name).Distinct()]) is { Length: > 0 } t ? t : "none")}.");
+
+        if (!pages && info.Collections.Count > 0)
+            written.Add($"{Them([.. info.Collections.Select(c => c.Navigation)])} {(info.Collections.Count == 1 ? "isn't" : "aren't")} shown: lists of linked records are on the details page, with --mode pages.");
+        if (pages)
+            foreach (var c in info.Collections)
+            {
+                if (Read(c.Target, $"{c.Navigation} isn't shown") is not { } child) continue;
+                var back = child.References.FirstOrDefault(r => r.Target == info.Name);
+                if (back is null || SameContext(child) is not { } set)
+                {
+                    written.Add($"{c.Navigation} isn't shown: {(back is null ? $"{child.Name} has no key property that links back to {info.Name}" : $"{context.Name} has no DbSet<{child.Name}>")}.");
+                    continue;
+                }
+                children.Add(new LinkedChildren(c, child, set, child.Fields.First(f => f.Name == back.Property), back, RouteOf(child.Name)));
+            }
+        return (references, children, chosen);
+    }
+
+    static string Them(IReadOnlyList<string> names) => names.Count switch
+    {
+        0 => "",
+        1 => names[0],
+        _ => $"{string.Join(", ", names.Take(names.Count - 1))} and {names[^1]}",
+    };
+
+    static string RefName(Linked r) => r.Fk.Name.Length > 2 && (r.Fk.Name.EndsWith("Id", StringComparison.Ordinal) || r.Fk.Name.EndsWith("ID", StringComparison.Ordinal)) ? r.Fk.Name[..^2] : r.Fk.Name;
+
+    static string Camel(string name) => name.Length == 0 ? name : char.ToLowerInvariant(name[0]) + name[1..];
+
+    // What the templates need of a reference: its picker, its text in lists, its link, and its filter in the address.
+    static Dictionary<string, object> ReferenceRecord(Linked r, string type, bool http)
+    {
+        var nav = r.Reference.Navigation;
+        var keyType = r.Fk.Type.TrimEnd('?');
+        var text = r.Fk.Kind == FieldKind.Text;
+        // Named by its key property without the Id (CustomerId is Customer, ShipVia stays): EF names a navigation
+        // ShipViaNavigation when the key doesn't end in Id.
+        var name = RefName(r);
+        var label = r.Fk.Label != Words(r.Fk.Name) ? r.Fk.Label : Words(name);
+        var singular = Lower(Words(r.Target.Name));
+        var display = r.Display;
+        // The display column as text from the target (c) and from the row's navigation (x).
+        string Of(string c) => display is null ? $"\"{Words(r.Target.Name)} \" + {c}.{r.Target.Key.Name}" : display.Required ? $"{c}.{display.Name}" : $"({c}.{display.Name} ?? \"\")";
+        return new()
+        {
+            ["Nav"] = nav,
+            ["Name"] = name,
+            ["Camel"] = Camel(name),
+            ["Fk"] = r.Fk.Name,
+            ["FkCamel"] = Camel(r.Fk.Name),
+            ["FkType"] = r.Fk.Type,
+            ["KeyType"] = keyType,
+            // The filter in the list's address: ?customer=42.
+            ["FilterType"] = text ? "string?" : keyType + "?",
+            ["Query"] = Camel(name),
+            ["Type"] = type,
+            ["Set"] = r.Set.SetName,
+            ["TargetKey"] = r.Target.Key.Name,
+            ["Label"] = label,
+            ["LabelLower"] = Lower(label),
+            ["Article"] = Article(Lower(label)),
+            ["TargetSingular"] = singular,
+            ["TargetArticle"] = Article(singular),
+            ["Searchable"] = display is not null,
+            ["DisplayField"] = display?.Name ?? r.Target.Key.Name,
+            ["Choice"] = $"new KeyValuePair<{keyType}, string>(c.{r.Target.Key.Name}, {Of("c")})",
+            ["DisplayOf"] = Of("c"),
+            // The same from a variable named for the navigation, where several are in one method.
+            ["DisplayOfCamel"] = Of(Camel(name) + "Item"),
+            // Its text in a list's row (x): the linked record's display column, or its key.
+            ["Text"] = display is not null ? $"x.{nav}?.{display.Name}"
+                : r.Fk.Nullable ? $"(x.{r.Fk.Name} is null ? null : $\"{Words(r.Target.Name)} {{x.{r.Fk.Name}}}\")" : $"$\"{Words(r.Target.Name)} {{x.{r.Fk.Name}}}\"",
+            // Sorted by its display column, which a request over the API can't name: there it sorts by the key.
+            ["SortBy"] = display is null || http ? $"x => x.{r.Fk.Name}" : $"x => x.{nav}!.{display.Name}",
+            ["SortKey"] = http ? r.Fk.Name.ToLowerInvariant() : name.ToLowerInvariant(),
+            // Whether a required one is still unchosen, around the field's value: string.IsNullOrEmpty(…), or … == default
+            // (a new record's 0, which no picker offers).
+            ["UnsetStart"] = text ? "string.IsNullOrEmpty(" : "",
+            ["UnsetEnd"] = text ? ")" : " == default",
+            ["Required"] = r.Fk.Required && !r.Fk.Nullable,
+            ["Choose"] = $"Choose {Article(Lower(label))} {Lower(label)}.",
+            ["Route"] = r.Route ?? "",
+            ["HasRoute"] = r.Route is not null,
+            // A text key goes in an address escaped, around the value.
+            ["EscapeStart"] = text ? "Uri.EscapeDataString(" : "",
+            ["EscapeEnd"] = text ? ")" : "",
+        };
+    }
+
+    // What the details page needs of a list of linked records: the first few rows, their columns and where they go.
+    static IReadOnlyDictionary<string, object> ChildRecord(LinkedChildren c, string type, ModelInfo parent)
+    {
+        var child = c.Child;
+        var (title, last) = Title(child.Fields);
+        var singular = Words(child.Name);
+        // A few columns after its name: what a list compares (status, numbers, dates), never the link back.
+        var columns = child.Fields.Where(f => f != title && f != last && f != c.Fk && f.Kind is FieldKind.Enum or FieldKind.Integer or FieldKind.Decimal or FieldKind.Money or FieldKind.Date or FieldKind.DateTime or FieldKind.Bool)
+            .Where(f => child.References.All(r => r.Property != f.Name))
+            .Take(3).ToList();
+        var label = Words(c.Collection.Navigation);
+        return new Dictionary<string, object>
+        {
+            ["Nav"] = c.Collection.Navigation,
+            ["Camel"] = Camel(c.Collection.Navigation),
+            ["Type"] = type,
+            ["Set"] = c.Set.SetName,
+            ["Fk"] = c.Fk.Name,
+            ["Key"] = child.Key.Name,
+            ["Label"] = label,
+            ["LabelLower"] = Lower(label),
+            ["Singular"] = singular,
+            ["RowName"] = RowName(child, singular),
+            ["Route"] = c.Route ?? "",
+            ["HasRoute"] = c.Route is not null,
+            ["UrlKey"] = child.Key.Kind == FieldKind.Text ? "Uri.EscapeDataString(x." + child.Key.Name + ")" : "x." + child.Key.Name,
+            // Its list filtered to this record: ?customer=42.
+            ["Query"] = Camel(c.Fk.Name.Length > 2 && (c.Fk.Name.EndsWith("Id", StringComparison.Ordinal) || c.Fk.Name.EndsWith("ID", StringComparison.Ordinal)) ? c.Fk.Name[..^2] : c.Fk.Name),
+            ["ViewAllNote"] = c.Route is null ? $". With pages of its own (izzy add crud {child.Name} --mode pages), run this again for View all" : ", and View all opens the rest on their list",
+            // Newest first when the database numbers them.
+            ["OrderBy"] = child.KeyGenerated && child.Key.Kind != FieldKind.Guid ? "OrderByDescending" : "OrderBy",
+            ["Sent"] = string.Join(", ", new[] { child.Key, c.Fk, title, last }.Concat(columns).OfType<ModelField>().Select(f => $"nameof({type}.{f.Name})")),
+            ["Columns"] = columns.Select(f => (IReadOnlyDictionary<string, object>)new Dictionary<string, object>
+            {
+                ["Name"] = f.Name,
+                ["Column"] = f.ShortLabel + Zone(f),
+                ["FormatAttr"] = Format(f.Kind) is { Length: > 0 } format ? $" Format=\"{format}\"" : "",
+                ["IsBool"] = f.Kind == FieldKind.Bool,
+            }).ToList(),
+        };
     }
 
     // Names the generated files use for their own types and the library's: a model or enum named one of these is
@@ -578,10 +848,13 @@ static partial class Crud
         return dates.Count == 0 ? "()" : $" {{ {string.Join(", ", dates)} }}";
     }
 
-    static List<IReadOnlyDictionary<string, object>> Records(IEnumerable<ModelField> fields, ModelField? status, IReadOnlyCollection<ModelField> columns, IReadOnlyCollection<ModelField> inName, Func<ModelField, string> typeOf) =>
-        [.. fields.Select(f => (IReadOnlyDictionary<string, object>)new Dictionary<string, object>
+    static List<IReadOnlyDictionary<string, object>> Records(IEnumerable<ModelField> fields, ModelField? status, IReadOnlyCollection<ModelField> columns, IReadOnlyCollection<ModelField> inName, Func<ModelField, string> typeOf,
+        IReadOnlyDictionary<string, Dictionary<string, object>> references) =>
+        [.. fields.Select(f => (IReadOnlyDictionary<string, object>)Merge(references.GetValueOrDefault(f.Name), new Dictionary<string, object>
         {
             ["Name"] = f.Name,
+            // A picker of another model's records (Pro): its record's keys under Ref, as Field.Ref.Label is spelled.
+            ["IsReference"] = references.ContainsKey(f.Name),
             // A date and time is kept and shown in UTC, and its label says so.
             ["Label"] = f.Label + Zone(f),
             ["Column"] = f.ShortLabel + Zone(f),
@@ -630,7 +903,33 @@ static partial class Crud
             // Cleared, it shows its placeholder again, as the design's optional Country ("Choose a country").
             ["ClearableAttr"] = f.Nullable && f.Kind is FieldKind.Enum ? $" Placeholder=\"Choose {Article(Lower(f.Label))} {Lower(f.Label)}\" Clearable" : "",
             ["Values"] = Values(f),
-        })];
+        }))];
+
+    // A reference's keys beside the field's, as Ref… (Field.RefLabel): every field has them, empty when it isn't one.
+    static Dictionary<string, object> Merge(Dictionary<string, object>? reference, Dictionary<string, object> field)
+    {
+        foreach (var key in Empty.Keys) field["Ref" + key] = reference?.GetValueOrDefault(key) ?? Empty[key];
+        if (reference is null) return field;
+        // In lists, a reference is its display text: no width for a number, no format.
+        field["WidthAttr"] = "";
+        field["FormatAttr"] = "";
+        field["HasFormat"] = false;
+        field["Label"] = reference["Label"];
+        field["Column"] = reference["Label"];
+        // Its picker is marked required when one must be chosen, and can be emptied when it needn't.
+        field["RequiredAttr"] = (bool)reference["Required"] ? " Required" : "";
+        field["ClearableAttr"] = field["Nullable"] is true ? " Clearable" : "";
+        return field;
+    }
+
+    // Every key a reference's record has, with an empty value, so a template can ask a field that isn't one.
+    static readonly Dictionary<string, object> Empty = new()
+    {
+        ["Nav"] = "", ["Name"] = "", ["Camel"] = "", ["Fk"] = "", ["FkCamel"] = "", ["FkType"] = "", ["KeyType"] = "", ["FilterType"] = "", ["Query"] = "", ["Type"] = "", ["Set"] = "",
+        ["TargetKey"] = "", ["Label"] = "", ["LabelLower"] = "", ["Article"] = "", ["TargetSingular"] = "", ["TargetArticle"] = "", ["Searchable"] = false,
+        ["DisplayField"] = "", ["Choice"] = "", ["DisplayOf"] = "", ["DisplayOfCamel"] = "", ["Text"] = "", ["SortBy"] = "", ["SortKey"] = "", ["UnsetStart"] = "", ["UnsetEnd"] = "", ["Required"] = false,
+        ["Choose"] = "", ["Route"] = "", ["HasRoute"] = false, ["EscapeStart"] = "", ["EscapeEnd"] = "",
+    };
 
     static List<IReadOnlyDictionary<string, object>> Values(ModelField field) =>
         [.. field.Values.Select(v => (IReadOnlyDictionary<string, object>)new Dictionary<string, object>

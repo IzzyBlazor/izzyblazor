@@ -21,9 +21,9 @@ public sealed class Ef{{Model}}Store(IServiceScopeFactory scopes) : I{{Model}}St
 #endif
 {
 #if (HasStatus)
-    public async Task<int> CountAsync(string? search = null, {{StatusType}}? status = null, CancellationToken cancellationToken = default)
+    public async Task<int> CountAsync(string? search = null, {{StatusType}}? status = null{{RefParams}}, CancellationToken cancellationToken = default)
 #else
-    public async Task<int> CountAsync(string? search = null, CancellationToken cancellationToken = default)
+    public async Task<int> CountAsync(string? search = null{{RefParams}}, CancellationToken cancellationToken = default)
 #endif
     {
 #if (HasFactory)
@@ -33,16 +33,16 @@ public sealed class Ef{{Model}}Store(IServiceScopeFactory scopes) : I{{Model}}St
         var db = scope.ServiceProvider.GetRequiredService<{{Context}}>();
 #endif
 #if (HasStatus)
-        return await Filter(db.{{Set}}, search, status).CountAsync(cancellationToken);
+        return await Filter(db.{{Set}}, search, status{{RefArgs}}).CountAsync(cancellationToken);
 #else
-        return await Filter(db.{{Set}}, search).CountAsync(cancellationToken);
+        return await Filter(db.{{Set}}, search{{RefArgs}}).CountAsync(cancellationToken);
 #endif
     }
 
 #if (HasStatus)
-    public async ValueTask<DataResult<{{ModelType}}>> FindAsync(DataRequest<{{ModelType}}> request, string? search, {{StatusType}}? status)
+    public async ValueTask<DataResult<{{ModelType}}>> FindAsync(DataRequest<{{ModelType}}> request, string? search, {{StatusType}}? status{{RefParams}})
 #else
-    public async ValueTask<DataResult<{{ModelType}}>> FindAsync(DataRequest<{{ModelType}}> request, string? search)
+    public async ValueTask<DataResult<{{ModelType}}>> FindAsync(DataRequest<{{ModelType}}> request, string? search{{RefParams}})
 #endif
     {
 #if (HasFactory)
@@ -52,10 +52,14 @@ public sealed class Ef{{Model}}Store(IServiceScopeFactory scopes) : I{{Model}}St
         var db = scope.ServiceProvider.GetRequiredService<{{Context}}>();
 #endif
 #if (HasStatus)
-        var query = Filter(db.{{Set}}.AsNoTracking(), search, status);
+        var query = Filter(db.{{Set}}.AsNoTracking(), search, status{{RefArgs}});
 #else
-        var query = Filter(db.{{Set}}.AsNoTracking(), search);
+        var query = Filter(db.{{Set}}.AsNoTracking(), search{{RefArgs}});
 #endif
+#each (Ref in References)
+        // The {{Ref.LabelLower}}, for its text in the list.
+        query = query.Include(x => x.{{Ref.Nav}});
+#endeach
 #if (OverHttp)
         // A request that came through the API has no grid with it: its keys are read as the model's fields.
         return await request.ToResultAsync(query, DataFields.Of<{{ModelType}}>(), (q, ct) => q.CountAsync(ct), (q, ct) => q.ToListAsync(ct));
@@ -83,7 +87,16 @@ public sealed class Ef{{Model}}Store(IServiceScopeFactory scopes) : I{{Model}}St
         await using var scope = scopes.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<{{Context}}>();
 #endif
+#if (HasReferences)
+        // With what it links to, for their text on its page.
+        return await db.{{Set}}
+#each (Ref in References)
+            .Include(x => x.{{Ref.Nav}})
+#endeach
+            .FirstOrDefaultAsync(x => x.{{Key}} == id, cancellationToken);
+#else
         return await db.{{Set}}.FindAsync([id], cancellationToken);
+#endif
     }
 
     public async Task<bool> AddAsync({{ModelType}} item, CancellationToken cancellationToken = default)
@@ -121,6 +134,10 @@ public sealed class Ef{{Model}}Store(IServiceScopeFactory scopes) : I{{Model}}St
         await using var scope = scopes.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<{{Context}}>();
 #endif
+#each (Ref in References)
+        // Saved by its {{Ref.Fk}} alone: the {{Ref.TargetSingular}} read with it isn't saved too, or put back in place of a new choice.
+        item.{{Ref.Nav}} = null!;
+#endeach
         db.{{Set}}.Update(item);
         await db.SaveChangesAsync(cancellationToken);
     }
@@ -153,9 +170,9 @@ public sealed class Ef{{Model}}Store(IServiceScopeFactory scopes) : I{{Model}}St
     }
 
 #if (HasStatus)
-    private static IQueryable<{{ModelType}}> Filter(IQueryable<{{ModelType}}> query, string? search, {{StatusType}}? status)
+    private static IQueryable<{{ModelType}}> Filter(IQueryable<{{ModelType}}> query, string? search, {{StatusType}}? status{{RefFilterParams}})
 #else
-    private static IQueryable<{{ModelType}}> Filter(IQueryable<{{ModelType}}> query, string? search)
+    private static IQueryable<{{ModelType}}> Filter(IQueryable<{{ModelType}}> query, string? search{{RefFilterParams}})
 #endif
     {
 #if (HasSearch)
@@ -176,6 +193,60 @@ public sealed class Ef{{Model}}Store(IServiceScopeFactory scopes) : I{{Model}}St
 #if (HasStatus)
         if (status is { } wanted) query = query.Where(x => x.{{StatusField}} == wanted);
 #endif
+#each (Ref in References)
+        if ({{Ref.FkCamel}} is { } {{Ref.Camel}}Key) query = query.Where(x => x.{{Ref.Fk}} == {{Ref.Camel}}Key);
+#endeach
         return query;
     }
+#each (Ref in References)
+
+    public async Task<IReadOnlyList<KeyValuePair<{{Ref.KeyType}}, string>>> Find{{Ref.Name}}Async(string search, CancellationToken cancellationToken = default)
+    {
+#if (HasFactory)
+        await using var db = await factory.CreateDbContextAsync(cancellationToken);
+#else
+        await using var scope = scopes.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<{{Context}}>();
+#endif
+        var query = db.{{Ref.Set}}.AsNoTracking();
+#if (Ref.Searchable)
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var pattern = "%" + search.Trim().Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
+            query = query.Where(c => EF.Functions.Like(c.{{Ref.DisplayField}}, pattern, "\\"));
+        }
+#endif
+        return await query.OrderBy(c => c.{{Ref.DisplayField}}).Take(Choices).Select(c => {{Ref.Choice}}).ToListAsync(cancellationToken);
+    }
+
+    public async Task<string?> {{Ref.Name}}NameAsync({{Ref.KeyType}} key, CancellationToken cancellationToken = default)
+    {
+#if (HasFactory)
+        await using var db = await factory.CreateDbContextAsync(cancellationToken);
+#else
+        await using var scope = scopes.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<{{Context}}>();
+#endif
+        return await db.{{Ref.Set}}.AsNoTracking().Where(c => c.{{Ref.TargetKey}} == key).Select(c => {{Ref.DisplayOf}}).FirstOrDefaultAsync(cancellationToken);
+    }
+#endeach
+#each (Child in Children)
+
+    public async Task<DataResult<{{Child.Type}}>> {{Child.Nav}}Async({{KeyType}} id, int take, CancellationToken cancellationToken = default)
+    {
+#if (HasFactory)
+        await using var db = await factory.CreateDbContextAsync(cancellationToken);
+#else
+        await using var scope = scopes.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<{{Context}}>();
+#endif
+        var query = db.{{Child.Set}}.AsNoTracking().Where(x => x.{{Child.Fk}} == id);
+        return new(await query.{{Child.OrderBy}}(x => x.{{Child.Key}}).Take(take).ToListAsync(cancellationToken), await query.CountAsync(cancellationToken));
+    }
+#endeach
+#if (HasReferences)
+
+    // The most choices a picker lists at once: typing narrows them.
+    private const int Choices = 20;
+#endif
 }

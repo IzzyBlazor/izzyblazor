@@ -373,9 +373,10 @@
         {
             if (Search is not null)
             {
-                // The first results lead with the choice when they leave it out, so the list opens on it.
+                // The first results lead with the choice when they leave it out, so the list opens on it. A value
+                // with no text (a new record's key of 0, before one is chosen) isn't one to list.
                 var results = _results ?? [];
-                return _resultsQuery.Length == 0 && HasValue && !results.Any(r => FormatValueAsString(r) == CurrentValueAsString)
+                return _resultsQuery.Length == 0 && HasValue && SelectedText.Length > 0 && !results.Any(r => FormatValueAsString(r) == CurrentValueAsString)
                     ? results.Prepend(CurrentValue!)
                     : results;
             }

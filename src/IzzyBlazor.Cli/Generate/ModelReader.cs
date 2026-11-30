@@ -45,7 +45,24 @@ sealed record ContextInfo(string Name, string Namespace, string SetName);
 /// <param name="Contexts">The DbContexts with a DbSet of it.</param>
 /// <param name="Linked">Properties left out because they link to other records: another model, or a list of them.</param>
 sealed record ModelInfo(string Name, string Namespace, string File, ModelField Key, bool KeyGenerated,
-    IReadOnlyList<ModelField> Fields, IReadOnlyList<string> Skipped, IReadOnlyList<ContextInfo> Contexts, IReadOnlyList<string> Linked);
+    IReadOnlyList<ModelField> Fields, IReadOnlyList<string> Skipped, IReadOnlyList<ContextInfo> Contexts, IReadOnlyList<string> Linked)
+{
+    /// <summary>The links to one record of another model whose key property is one of <see cref="Fields"/>: Order's Customer by its CustomerId.</summary>
+    public IReadOnlyList<ModelReference> References { get; init; } = [];
+
+    /// <summary>The links to a list of another model's records: Customer's Orders.</summary>
+    public IReadOnlyList<ModelCollection> Collections { get; init; } = [];
+}
+
+/// <summary>
+/// A link to one record of another model, as EF Core reads it: the navigation property (Customer), the model it
+/// points at, and the property holding that record's key (CustomerId), from <c>[ForeignKey]</c> on either one, else
+/// {Navigation}Id, else {Model}Id.
+/// </summary>
+sealed record ModelReference(string Navigation, string Target, string Property);
+
+/// <summary>A link to a list of another model's records: the navigation (Orders) and the model of each (Order).</summary>
+sealed record ModelCollection(string Navigation, string Target);
 
 /// <summary>
 /// Reads a model class from the app's source, with no build: Roslyn's syntax trees, not a compilation, so
@@ -123,6 +140,8 @@ static partial class ModelReader
         var fields = new List<ModelField>();
         var skipped = new List<string>();
         var linked = new List<string>();
+        // The type each linked property names: one model, or a list of them.
+        var links = new List<(PropertyDeclarationSyntax Property, string Target, bool List)>();
         ModelField? key = null;
         var keyGenerated = false;
         // Its base classes in the app come first (an Entity with the Id), as their properties come first at run time.
@@ -223,6 +242,13 @@ static partial class ModelReader
             if (field is null && why is null)
             {
                 linked.Add(name);
+                var linkType = TypeOf(p) is NullableTypeSyntax wrapped ? wrapped.ElementType : TypeOf(p);
+                links.Add(linkType switch
+                {
+                    ArrayTypeSyntax array => (p, LastName(array.ElementType), true),
+                    GenericNameSyntax generic => (p, LastName(generic.TypeArgumentList.Arguments.Last()), true),
+                    _ => (p, LastName(linkType), false),
+                });
                 continue;
             }
             if (field is null)
@@ -268,8 +294,33 @@ static partial class ModelReader
             .DistinctBy(c => (c.Namespace, c.Name))
             .ToList();
 
-        return new ModelInfo(simple, ns, parts[0].Path, key, keyGenerated, fields, skipped, contexts, linked);
+        // A link's key property, as EF Core finds it: [ForeignKey] on the navigation (naming the property) or on the
+        // property (naming the navigation), else {Navigation}Id, else {Model}Id. Only one crud shows, never the key.
+        var references = new List<ModelReference>();
+        foreach (var (property, target, _) in links.Where(l => !l.List))
+        {
+            var navigation = property.Identifier.Text;
+            var named = ForeignKeyName(property.AttributeLists)
+                ?? properties.FirstOrDefault(o => ForeignKeyName(o.AttributeLists) == navigation)?.Identifier.Text;
+            var fk = named is not null ? fields.FirstOrDefault(f => f.Name == named)
+                : fields.FirstOrDefault(f => f.Name == navigation + "Id") ?? fields.FirstOrDefault(f => f.Name == target + "Id");
+            if (fk is not null && fk.Kind is FieldKind.Integer or FieldKind.Guid or FieldKind.Text && references.All(r => r.Property != fk.Name))
+                references.Add(new ModelReference(navigation, target, fk.Name));
+        }
+        return new ModelInfo(simple, ns, parts[0].Path, key, keyGenerated, fields, skipped, contexts, linked)
+        {
+            References = references,
+            Collections = [.. links.Where(l => l.List).Select(l => new ModelCollection(l.Property.Identifier.Text, l.Target))],
+        };
     }
+
+    // [ForeignKey("CustomerId")] or [ForeignKey(nameof(CustomerId))]: the name it gives.
+    static string? ForeignKeyName(SyntaxList<AttributeListSyntax> lists) => AttributeArgument(lists, "ForeignKey") switch
+    {
+        null => null,
+        var text when text.StartsWith("nameof(", StringComparison.Ordinal) => text[7..^1].Split('.')[^1].Trim(),
+        var text => text.Trim('"').Split(',')[0].Trim(),
+    };
 
     static ModelField? Field(string name, TypeSyntax type, SyntaxList<AttributeListSyntax> attributes, bool writable, bool required,
         Func<TypeSyntax, EnumDeclarationSyntax?> enumFor, HashSet<string> classes, bool nullableEnabled, out string? why)
