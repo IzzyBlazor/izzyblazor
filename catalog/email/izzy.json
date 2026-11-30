@@ -1,0 +1,27 @@
+// izzy add email smtp: the app sends email through an SMTP server (your mail provider's, or Mailpit on this
+// machine), with MailKit, written into the project as code you own. Email/EmailSender.cs sends a message;
+// with Individual accounts, Components/Account/IdentityEmailSender.cs writes Identity's emails (confirm the
+// address, reset the password) and replaces IdentityNoOpEmailSender. In Development with no server set, a
+// message is written to the log instead, and the page after Register still shows the confirmation link.
+// The CLI writes Program.cs's lines, appsettings.json's Email section and the password to user secrets.
+{
+  "id": "email",
+  "name": "Email (SMTP)",
+  "keywords": ["email", "smtp", "mail", "mailkit", "email sender"],
+  "kind": "recipe",
+  "category": "Services",
+  "summary": "Sends the app's email through an SMTP server, with Identity's emails when the app has accounts.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "Identity": { "type": "boolean", "default": false, "description": "Whether the app has Individual accounts, whose emails IdentityEmailSender writes." }
+    }
+  },
+  "exclude": [
+    { "if": "!Identity", "paths": ["Components/Account/IdentityEmailSender.cs"] }
+  ],
+  "packages": [
+    { "id": "MailKit", "version": "4.18.2" }
+  ],
+  "server": ["Email/**", "Components/**"]
+}

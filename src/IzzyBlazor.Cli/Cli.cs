@@ -680,6 +680,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (args.Words.Count > 1 && args.Words[1].Equals("app", StringComparison.OrdinalIgnoreCase)) return DescribeApp(args);
         if (args.Words.Count > 1 && args.Words[1].Equals("database", StringComparison.OrdinalIgnoreCase)) return DescribeDatabase(args);
         if (args.Words.Count > 1 && args.Words[1].Equals("auth", StringComparison.OrdinalIgnoreCase)) return DescribeAuth(args);
+        if (args.Words.Count > 1 && args.Words[1].Equals("email", StringComparison.OrdinalIgnoreCase)) return DescribeEmail(args);
         var item = Item(args, "izzy describe", "izzy describe starter|kit|block <id> [--json], or izzy describe crud [--model <Model>]|page|razor|init");
         var json = args.Switch("json");
         var m = item.Manifest;
@@ -787,6 +788,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (args.Words.Count > 1 && args.Words[1].Equals("token", StringComparison.OrdinalIgnoreCase)) return AddToken(args);
         if (args.Words.Count > 1 && args.Words[1].Equals("database", StringComparison.OrdinalIgnoreCase)) return ChangeDatabase(args, add: true);
         if (args.Words.Count > 1 && args.Words[1].Equals("auth", StringComparison.OrdinalIgnoreCase)) return AddAuth(args);
+        if (args.Words.Count > 1 && args.Words[1].Equals("email", StringComparison.OrdinalIgnoreCase)) return ChangeEmail(args, add: true);
         if (args.Words.Count > 1 && args.Words[1].Equals("policy", StringComparison.OrdinalIgnoreCase)) return AddPolicy(args);
         if (args.Words.Count > 1 && args.Words[1].Equals("users", StringComparison.OrdinalIgnoreCase)) return AddUsers(args);
         // izzy add block hero: the kind, then the id. izzy add crud <Model>: the model after it.
@@ -1529,6 +1531,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     {
         if (args.Words.Count > 1 && args.Words[1].Equals("app", StringComparison.OrdinalIgnoreCase)) return SetApp(args);
         if (args.Words.Count > 1 && args.Words[1].Equals("database", StringComparison.OrdinalIgnoreCase)) return ChangeDatabase(args, add: false);
+        if (args.Words.Count > 1 && args.Words[1].Equals("email", StringComparison.OrdinalIgnoreCase)) return ChangeEmail(args, add: false);
         if (args.Words.Count > 1 && args.Words[1].Equals("page", StringComparison.OrdinalIgnoreCase)) return SetPage(args);
         if (args.Words.Count > 1 && args.Words[1].Equals("user", StringComparison.OrdinalIgnoreCase)) return SetUser(args);
         const string usage = "izzy set <file>:<line>:<col> --<option> <value> ... [--unset <option>]";

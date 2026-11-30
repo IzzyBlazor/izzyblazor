@@ -200,7 +200,7 @@ static class AppUsers
         (policiesPath.LastIndexOf('/') is var slash and >= 0 ? policiesPath[..(slash + 1)] : "") + "Roles.cs";
 
     // The namespace of the app's class named <paramref name="type"/>, from its source; null when izzy can't find it.
-    static string? Namespace(ProjectInfo project, string type)
+    internal static string? Namespace(ProjectInfo project, string type)
     {
         // An app izzy new is making has the starter's ApplicationUser, in Data.
         if (project.Directory is not { } root || !File.Exists(Path.Combine(root, project.Host, project.Name + ".csproj"))) return null;

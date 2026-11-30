@@ -183,6 +183,34 @@ public sealed class AuthTests : IDisposable
         Assert.Contains("The Users page is for Individual accounts", refused.Error);
     }
 
+    [Fact]
+    public void Identity_emails_go_through_an_SMTP_server_whose_password_is_in_user_secrets()
+    {
+        Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", ".", "-n", "Shop", "--auth", "individual", "--no-restore").Exit);
+        const string password = "re_s3cr3t";
+        var added = Izzy(password, "add", "email", "smtp", "--host", "smtp.example.com", "--from", "noreply@example.com", "--user", "resend", "--password-stdin", "--json");
+        Assert.True(added.Exit == 0, added.Error);
+        Assert.DoesNotContain(password, added.Out);
+        var program = Read("Program.cs");
+        Assert.Contains("builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityEmailSender>();", program);
+        Assert.Contains("builder.Services.AddSingleton<EmailSender>();", program);
+        Assert.Contains("Include=\"MailKit\"", Read("Shop.csproj"));
+        // The page after Register shows the link only while email goes to the log.
+        Assert.Contains("EmailSender is IdentityEmailSender { ShowsLinks: true }", Read("Components/Account/Pages/RegisterConfirmation.razor"));
+        var email = JsonNode.Parse(Read("appsettings.json"))!["Email"]!;
+        Assert.Equal("smtp.example.com", (string)email["Host"]!);
+        Assert.Equal("Shop", (string)email["FromName"]!);
+        Assert.Null(email["Password"]);
+        var secrets = Directory.GetFiles(_secrets, "secrets.json", SearchOption.AllDirectories).Single();
+        Assert.Equal(password, (string)JsonNode.Parse(File.ReadAllText(secrets))!["Email:Password"]!);
+
+        var described = JsonNode.Parse(Izzy(null, "describe", "email", "--json").Out)!;
+        Assert.Equal("smtp", (string)described["provider"]!);
+        Assert.True((bool)described["identity"]!["throughEmailSender"]!);
+        Assert.True((bool)described["password"]!["set"]!);
+        Assert.Contains("Nothing to change", Izzy(null, "add", "email", "smtp").Out);
+    }
+
     public void Dispose()
     {
         foreach (var folder in new[] { _work, _secrets })
