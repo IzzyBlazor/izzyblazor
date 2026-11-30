@@ -65,6 +65,7 @@
       "Folder": { "type": "string", "default": "", "x-format": "folder", "x-relative": true, "description": "The folder the pages' own folder goes in, from the project's folder: Components/Pages by default, or the .Client project's Pages when Store is Http." },
       "Layout": { "type": "string", "default": "", "description": "The layout component, such as EmptyLayout, when the pages don't use the app's default." },
       "Nav": { "type": "boolean", "default": true, "description": "Adds a link to the pages in the app's nav. Off leaves the nav as it is." },
+      "Icon": { "type": "string", "default": "", "description": "The nav link's icon when the app's nav shows icons, a Lucide name such as Users (izzy list icons <word> finds one); with several models, Customer=Users,Order=ShoppingCart. Lucide.Rows3 by default. Given again, it changes the link's icon. Kept for later runs." },
       "Access": { "type": "string", "default": "", "x-suggestions": ["Everyone", "Authenticated"], "description": "Who may open the pages: Everyone, Authenticated or one of the app's policies, such as Admin (izzy policy add). It sets Authorize and ViewPolicy, and with a policy the nav link shows only to its people." },
       "Authorize": { "type": "boolean", "default": false, "description": "Only signed-in people can open the pages. On by default when the app signs people in." },
       "ViewPolicy": { "type": "string", "default": "", "description": "The authorization policy people need to open the pages, such as ViewSales." },
@@ -114,7 +115,8 @@
     { "if": "OverHttp", "file": "{{Client}}Program.cs", "anchor": "await builder.Build().RunAsync();", "position": "before", "text": "builder.Services.AddScoped<{{StoreNamespace}}.I{{Model}}Store, {{StoreNamespace}}.Http{{Model}}Store>();\n\n" },
     { "file": "Program.cs", "anchor": "app.Run();", "position": "before", "text": "{{RootNamespace}}.Data.{{Model}}Export.Map(app);\n\n" },
     { "if": "NavRenamed", "file": "{{LayoutFile}}", "position": "replace", "pattern": "{{NavEntry}}", "text": "{{Plural}}" },
-    { "if": "NavIcons && !HasNavLink", "file": "{{LayoutFile}}", "pattern": "<NavItem Href=\"\" Match=\"NavLinkMatch.All\"[^>]*\\bIcon=", "position": "after", "text": "<NavItem Href=\"{{Route}}\" Icon=\"Lucide.Rows3\"{{NavPolicy}}>{{Plural}}</NavItem>\n" },
+    { "if": "NavIcons && !HasNavLink", "file": "{{LayoutFile}}", "pattern": "<NavItem Href=\"\" Match=\"NavLinkMatch.All\"[^>]*\\bIcon=", "position": "after", "text": "<NavItem Href=\"{{Route}}\" Icon=\"{{NavIcon}}\"{{NavPolicy}}>{{Plural}}</NavItem>\n" },
+    { "if": "NavIconChanged", "file": "{{LayoutFile}}", "position": "replace", "pattern": "{{NavIconEntry}}", "text": "{{NavIcon}}" },
     { "if": "!NavIcons && !HasNavLink", "file": "{{LayoutFile}}", "pattern": "<NavItem Href=\"\" Match=\"NavLinkMatch.All\"", "position": "after", "text": "<NavItem Href=\"{{Route}}\"{{NavPolicy}}>{{Plural}}</NavItem>\n" }
   ]
 }

@@ -823,6 +823,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         {
             var models = args.Words.Skip(2).ToList();
             var picked = CrudFields(settings, models);
+            var navIcons = CrudIcons(settings, models);
             if (models.Count > 1 && !HasPro)
             {
                 error.WriteLine("Pages for several models in one run come with IzzyBlazor Pro. Without it, run izzy add crud once for each model. If your account has Pro, run izzy login.");
@@ -833,8 +834,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 error.WriteLine("Picking the columns (--fields) comes with IzzyBlazor Pro. Without it, crud shows every column it can, and the pages are yours to change. If your account has Pro, run izzy login.");
                 return 3;
             }
-            if (models.Count > 1) return AddCrudModels(item, project, models, settings, picked, flags);
+            if (models.Count > 1) return AddCrudModels(item, project, models, settings, picked, navIcons, flags);
             if (picked.Count > 0) settings["Columns"] = picked.Values.Single();
+            if (navIcons.Count > 0) settings["Icon"] = navIcons.Values.Single();
             project = Crud.Prepare(project, models[0], settings, notes, written, Plan == ItemTier.Pro);
         }
         // A component named as one of the library's makes its tag mean two things on every page that has both.
@@ -882,11 +884,52 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         return picked;
     }
 
+    // --icon Users, or Customer=Users,Order=ShoppingCart: each model's nav icon, as the library writes it
+    // (Lucide.Users), checked against the library's icons. Taken out of the settings.
+    Dictionary<string, string> CrudIcons(Dictionary<string, string> settings, List<string> models)
+    {
+        var icons = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (!settings.Remove("Icon", out var given) || given.Trim().Length == 0) return icons;
+        static string Simple(string name) => name[(name.LastIndexOf('.') + 1)..];
+        List<LibraryIcon>? known = null;
+        try { known = [.. LoadTheme().Icons.Sets.SelectMany(s => s.Icons)]; }
+        catch (UsageException) { }
+        foreach (var pair in given.Split([',', '\n'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            var equals = pair.IndexOf('=');
+            string model;
+            if (equals < 0)
+            {
+                if (models.Count > 1) throw new UsageException($"--icon names its model when there are several: --icon {Simple(models[0])}={pair}.");
+                model = models[0];
+            }
+            else
+            {
+                var named = pair[..equals].Trim();
+                model = models.FirstOrDefault(m => m.Equals(named, StringComparison.OrdinalIgnoreCase) || Simple(m).Equals(Simple(named), StringComparison.OrdinalIgnoreCase))
+                    ?? throw new UsageException($"--icon {named}=…: {named} isn't one of the models this run makes pages for ({string.Join(", ", models)}).");
+            }
+            var word = (equals < 0 ? pair : pair[(equals + 1)..]).Trim();
+            if (word.Length == 0) throw new UsageException($"--icon {Simple(model)}= names no icon: give one, such as --icon {Simple(model)}=Users.");
+            var write = word.Contains('.') ? word : "Lucide." + word;
+            if (known is not null)
+            {
+                write = known.FirstOrDefault(i => i.Write.Equals(write, StringComparison.OrdinalIgnoreCase))?.Write
+                    ?? throw new UsageException($"IzzyBlazor has no icon {word}."
+                        + (LibraryIcons.Search(known, word[(word.LastIndexOf('.') + 1)..]).Take(5).Select(i => i.Write).ToList() is { Count: > 0 } near ? $" Near it: {string.Join(", ", near)}." : "")
+                        + " izzy list icons <word> finds one.");
+            }
+            if (icons.TryGetValue(model, out var earlier) && earlier != write) throw new UsageException($"--icon gives {Simple(model)} two icons, {earlier} and {write}.");
+            icons[model] = write;
+        }
+        return icons;
+    }
+
     // izzy add crud Customer Order (Pro): each model's pages, made one after another against the app as the models
     // before left it, checked together, written together. The shared options apply to every model; the ones that
     // name one set of pages (--name, --route, --singular, --plural) don't. Each model's set is recorded on its own.
     int AddCrudModels(ItemDefinition item, ProjectInfo project, List<string> models, Dictionary<string, string> settings, Dictionary<string, string> picked,
-        (bool Json, bool DryRun, bool Diff, bool Overwrite) flags)
+        Dictionary<string, string> navIcons, (bool Json, bool DryRun, bool Diff, bool Overwrite) flags)
     {
         foreach (var one in new[] { "Name", "Route", "Singular", "Plural" })
             if (settings.ContainsKey(one))
@@ -932,6 +975,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         {
             var own = new Dictionary<string, string>(settings, StringComparer.Ordinal);
             if (picked.TryGetValue(model, out var columns)) own["Columns"] = columns;
+            if (navIcons.TryGetValue(model, out var navIcon)) own["Icon"] = navIcon;
             var prepared = Crud.Prepare(current, model, own, notes[model] = [], written[model] = [], Plan == ItemTier.Pro, used);
             var changes = Generator.Generate(item, own, prepared, null, BlockMerge(prepared));
             made[model] = changes;

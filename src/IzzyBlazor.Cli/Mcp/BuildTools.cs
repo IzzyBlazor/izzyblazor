@@ -82,7 +82,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         Run(["add", .. Word(kind), item, .. Settings(settings), .. Option("example", example), .. Option("at", at), .. Option("project", project), .. Flags(dryRun, overwrite)]);
 
     [McpServerTool(Name = "add_crud", Title = "Add a page that edits a model's records", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Adds a page whose grid lists, adds, edits and deletes the records of a model class in the app, read from its source (no build needed), with a store for it. show_item crud lists the settings (Name, Route, Folder, Layout, Render, Nav, Store, Context, Access, Actions, Columns, Display and more) and, with project, the app's models and their columns. With dryRun it writes nothing and answers with a diff.")]
+    [Description("Adds a page whose grid lists, adds, edits and deletes the records of a model class in the app, read from its source (no build needed), with a store for it. show_item crud lists the settings (Name, Route, Folder, Layout, Render, Nav, Icon, Store, Context, Access, Actions, Columns, Display and more) and, with project, the app's models and their columns. With dryRun it writes nothing and answers with a diff.")]
     public string AddCrud(
         [Description("The model class's name, such as Customer. Several, separated by spaces, make pages for each in one run (Pro); Columns then names each model's (Order=OrderDate,Total).")] string model,
         [Description("The crud item's settings by name, as show_item crud lists them.")] Dictionary<string, JsonElement>? settings = null,

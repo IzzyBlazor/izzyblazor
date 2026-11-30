@@ -176,7 +176,7 @@ public sealed class CrudTests : IDisposable
             return (new Cli.Cli(Path.Combine(ProjectBuild.RepoRoot, "catalog"), app, output, error, proRoot: ProjectBuild.PrivateCatalog).Run(args), error.ToString());
         }
         Assert.Equal(0, Pro("database", "pull", "--table", "Customers", "--table", "Orders").Exit);
-        var run = Pro("add", "crud", "Customer", "Order", "--mode", "pages", "--fields", "Order=Customer,Placed,ShipName");
+        var run = Pro("add", "crud", "Customer", "Order", "--mode", "pages", "--fields", "Order=Customer,Placed,ShipName", "--icon", "Customer=Users");
         Assert.True(run.Exit == 0, run.Error);
         var grid = Pro("add", "crud", "Customer", "--name", "CustomerList", "--actions", "view");
         Assert.True(grid.Exit == 0, grid.Error);
@@ -189,6 +189,10 @@ public sealed class CrudTests : IDisposable
         Assert.DoesNotContain("OnSave", File.ReadAllText(Path.Combine(app, "Components", "Pages", "CustomerList", "Index.razor")));
         var items = File.ReadAllText(Path.Combine(app, ".izzy", "items.json"));
         Assert.Contains("\"Placed\"", items);
+        // Each model's nav icon: the one picked, else Rows3.
+        var nav = File.ReadAllText(Path.Combine(app, "Components", "Layout", "MainLayout.razor"));
+        Assert.Contains("<NavItem Href=\"customers\" Icon=\"Lucide.Users\">", nav);
+        Assert.Contains("<NavItem Href=\"orders\" Icon=\"Lucide.Rows3\">", nav);
 
         ProjectBuild.PointAtRepo(_work);
         await ProjectBuild.BuildAsync(app, "Shop, pages for two pulled tables and a read-only grid");

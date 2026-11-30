@@ -62,8 +62,8 @@ sealed class LibraryIcons
     public IReadOnlyList<LibraryIconSet> Sets { get; }
 
     /// <summary>
-    /// The icons a word finds, best first: the name itself, then names that start with it, a keyword, names that
-    /// have it, and keywords that have it. "arrow right" finds ArrowRight.
+    /// The icons a word finds, best first: the name itself, then names that start or end with it, a keyword, names
+    /// that have it, and keywords that have it. "arrow right" finds ArrowRight.
     /// </summary>
     public static IEnumerable<LibraryIcon> Search(IEnumerable<LibraryIcon> icons, string word)
     {
@@ -73,7 +73,8 @@ sealed class LibraryIcons
         {
             var name = i.Name.TrimStart('_').ToLowerInvariant();
             if (name == squeezed || i.Id == text) return 0;
-            if (name.StartsWith(squeezed, StringComparison.Ordinal)) return 1;
+            // A name that starts or ends with the word: "cart" finds Carton and ShoppingCart.
+            if (name.StartsWith(squeezed, StringComparison.Ordinal) || name.EndsWith(squeezed, StringComparison.Ordinal)) return 1;
             if (i.Keywords.Any(k => k.Equals(text, StringComparison.OrdinalIgnoreCase))) return 2;
             if (name.Contains(squeezed, StringComparison.Ordinal)) return 3;
             if (i.Keywords.Any(k => k.Contains(text, StringComparison.OrdinalIgnoreCase))) return 4;

@@ -269,6 +269,11 @@ static partial class Crud
             displaysUsed ??= [];
         }
         settings["Actions"] = string.Join(",", actions);
+        // The nav link's icon (the command checks a given --icon), else the last run's: Rows3 unless one was picked.
+        var iconGiven = Given("Icon") is { Length: > 0 };
+        var navIcon = Given("Icon") is { Length: > 0 } icon ? icon : Recorded("Icon") ?? "";
+        settings["Icon"] = navIcon;
+        if (navIcon.Length == 0) navIcon = "Lucide.Rows3";
 
         if (http && NotInClient(project, info) is { } notInClient)
             throw new UsageException(pulledForDapper is not null
@@ -612,6 +617,8 @@ static partial class Crud
             ["HasStoreRegistration"] = registration.IsMatch(program),
             // The nav links to the pages already (a second run, or a kit's nav): no second link.
             ["NavRenamed"] = navRenamed && !noNav,
+            // A given --icon changes the icon of the link at the pages' address, when it has another.
+            ["NavIconChanged"] = iconGiven && !noNav && layout is not null && Regex.Match(layout, NavIconEntry(route)) is { Success: true } linkIcon && linkIcon.Value != navIcon,
             ["HasNavLink"] = noNav || layout is not null && Regex.IsMatch(layout, $@"<NavItem\b[^>]*\bHref=""/?{Regex.Escape(route)}""", RegexOptions.IgnoreCase),
             // What people can do besides list the records (--actions): each record's page, add, edit and delete.
             ["CanView"] = actions.Contains("View"),
@@ -644,6 +651,8 @@ static partial class Crud
             ["ServerOnly"] = http ? "Components/Pages/{{Name}}/-" : "Components/**",
             ["LayoutFile"] = layoutFile,
             ["NavEntry"] = navRenamed ? NavEntry(route, named!) : "",
+            ["NavIcon"] = navIcon,
+            ["NavIconEntry"] = NavIconEntry(route),
             // A link people without the pages' policy don't see (the library's NavItem Policy).
             ["NavPolicy"] = settings.GetValueOrDefault("ViewPolicy") is { Length: > 0 } viewPolicy && navPolicyLibrary is null ? $" Policy=\"{viewPolicy}\"" : "",
             // The API and the export are the model's, as the store is, whatever --name and --route the pages have.
@@ -1111,6 +1120,10 @@ static partial class Crud
     // The text of the nav entry at the route, when it is these words: a pattern for the manifest's replacement.
     static string NavEntry(string route, string words) =>
         $@"(?i)(?<=<NavItem\b[^>]*\bHref=""/?{Regex.Escape(route)}""[^>]*>){Regex.Escape(words)}(?=</NavItem>)";
+
+    // The icon of the nav entry at the route: a pattern for the manifest's replacement.
+    static string NavIconEntry(string route) =>
+        $@"(?i)(?<=<NavItem\b[^>]*\bHref=""/?{Regex.Escape(route)}""[^>]*\bIcon="")[^""]*(?="")";
 
     // The sets of pages crud made for the model, as .izzy/items.json records them (one entry a set, by Name): each
     // one's settings. Empty when there's none or the record doesn't parse.

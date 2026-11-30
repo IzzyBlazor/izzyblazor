@@ -158,6 +158,7 @@
         new("--layout <Layout>", "Names the layout component, such as EmptyLayout, when the page doesn't use the app's default."),
         new("--render server", "Runs the page over a circuit (@rendermode InteractiveServer). Without it, the page is static and works with no circuit. webassembly and auto need --store http."),
         new("--nav false", "Leaves the app's nav as it is. Without it, izzy adds a link to the page."),
+        new("--icon <Icon>", "Sets the nav link's icon when the nav shows icons, such as --icon Users, or Customer=Users with several models. Defaults to Lucide.Rows3. Given again, it changes the link's icon."),
         new("--store ef|memory", "Sets where the records are kept. ef needs a DbSet of the model. When two DbContexts have one, choose with --context."),
         new("--store http", "Pro, planned. For an app with a .Client project: writes the pages there and adds an API on the server for them to call."),
         new("--access <who>", "Who may open the page: Everyone, Authenticated or one of the app's policies, such as Admin, whose nav link shows only to its people. It sets --authorize and --view-policy. See Permissions."),
