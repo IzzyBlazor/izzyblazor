@@ -1,0 +1,12 @@
+# IzzyBlazor.Dapper
+
+Dapper for IzzyBlazor's grids. A `SqlTable<T>` names a query's columns, and `table.On(connection)` is an `IQueryable<T>` whose filters, search, sort and paging run as parameterized SQL, so a grid's request works the way it does over EF Core:
+
+```csharp
+await using var connection = await source.OpenConnectionAsync(request.CancellationToken);
+return await request.ToResultAsync(Orders.On(connection), (q, ct) => q.CountAsync(ct), (q, ct) => q.ToListAsync(ct));
+```
+
+SQLite, SQL Server and PostgreSQL, read from the connection. `AddSqlDataSource` registers a connection's `DbDataSource` by name and the type handlers SQLite needs for `Guid`, `DateTimeOffset` and `decimal`.
+
+`izzy add crud <Model> --store dapper` writes a store that uses it. Docs: https://izzyblazor.com

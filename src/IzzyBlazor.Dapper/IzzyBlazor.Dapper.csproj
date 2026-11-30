@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageId>IzzyBlazor.Dapper</PackageId>
+    <RootNamespace>IzzyBlazor.Dapper</RootNamespace>
+    <Description>Dapper for IzzyBlazor's grids: a grid's filters, search, sort and paging as parameterized SQL on SQLite, SQL Server and PostgreSQL, and the type handlers SQLite needs. izzy add crud --store dapper adds it.</Description>
+    <PackageTags>blazor;dapper;sql;sqlite;sqlserver;postgresql;datagrid</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.1.100" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\IzzyBlazor.Core\IzzyBlazor.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="IzzyBlazor.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)..\..\brand\nuget\icon.png" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

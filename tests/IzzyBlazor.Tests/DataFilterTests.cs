@@ -2,6 +2,8 @@ using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Linq.Expressions;
 using System.Text.Json;
+using Dapper;
+using IzzyBlazor.Dapper;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
@@ -122,6 +124,22 @@ public sealed class DataFilterTests : IDisposable
 
     private int[] InSqlite(Filter filter) =>
         new DataRequest<Member> { Filter = filter }.Apply(_db.Members.AsNoTracking(), Fields).Select(m => m.Id).ToList().OrderBy(i => i).ToArray();
+
+    // The same table through IzzyBlazor.Dapper: the filter as SQL, on the table EF Core made (its text decimals, Guids and dates).
+    private static readonly SqlTable<Member> MemberTable = new(
+        string.Join(", ", new[] { "Id", "Name", "Email", "Qty", "Score", "Rank", "Tier", "Active", "Joined", "Birthday", "Left", "Key", "Secret" }.Select(c => $"\"{c}\" AS \"{c}\"")),
+        "\"Members\"")
+    {
+        Columns = new[] { "Id", "Name", "Email", "Qty", "Score", "Rank", "Tier", "Active", "Joined", "Birthday", "Left", "Key", "Secret" }
+            .ToDictionary(c => c, c => $"\"{c}\"", StringComparer.OrdinalIgnoreCase),
+        Key = "\"Id\"",
+    };
+
+    private int[] InDapper(Filter filter)
+    {
+        SqlTypes.Register();
+        return new DataRequest<Member> { Filter = filter }.Apply(MemberTable.On(_connection), Fields).ToList().Select(m => m.Id).OrderBy(i => i).ToArray();
+    }
 
     private static DataField<Person>[] PeopleFields(FilterCase textCase) =>
     [
@@ -329,6 +347,8 @@ public sealed class DataFilterTests : IDisposable
         _db.ChangeTracker.Clear();
         var inSqlite = InSqlite(filter);
         Assert.True(expected.SequenceEqual(inSqlite), $"{what} in SQLite: {string.Join(",", inSqlite)}");
+        var inDapper = InDapper(filter);
+        Assert.True(expected.SequenceEqual(inDapper), $"{what} through Dapper: {string.Join(",", inDapper)}");
     }
 
     public sealed class Stamped
@@ -364,6 +384,18 @@ public sealed class DataFilterTests : IDisposable
         ];
         var ids = new DataRequest<Stamped> { Filter = filter }.Apply(rows.AsQueryable(), DataFields.Of<Stamped>()).Select(m => m.Id).OrderBy(i => i).ToArray();
         Assert.True(expected.SequenceEqual(ids), $"{what}: {string.Join(",", ids)}");
+
+        // EF Core can't write this on SQLite; Dapper reads the day off the text Microsoft.Data.Sqlite stores.
+        SqlTypes.Register();
+        _connection.Execute("""CREATE TABLE "Stamps" ("Id" INTEGER PRIMARY KEY, "At" TEXT NOT NULL)""");
+        foreach (var row in rows)
+        {
+            _connection.Execute("""INSERT INTO "Stamps" ("Id", "At") VALUES (@Id, @At)""", row);
+        }
+
+        var table = new SqlTable<Stamped>("\"Id\" AS \"Id\", \"At\" AS \"At\"", "\"Stamps\"") { Columns = new() { ["Id"] = "\"Id\"", ["At"] = "\"At\"" } };
+        var inDapper = new DataRequest<Stamped> { Filter = filter }.Apply(table.On(_connection), DataFields.Of<Stamped>()).ToList().Select(m => m.Id).OrderBy(i => i).ToArray();
+        Assert.True(expected.SequenceEqual(inDapper), $"{what} through Dapper: {string.Join(",", inDapper)}");
     }
 
     [Fact]
@@ -455,6 +487,28 @@ public sealed class DataFilterTests : IDisposable
     {
         Assert.True(expected.SequenceEqual(InMemory(filter)), $"{what} in memory: {string.Join(",", InMemory(filter))}");
         Assert.True(expected.SequenceEqual(InSqlite(filter)), $"{what} in SQLite: {string.Join(",", InSqlite(filter))}");
+        Assert.True(expected.SequenceEqual(InDapper(filter)), $"{what} through Dapper: {string.Join(",", InDapper(filter))}");
+    }
+
+    // A grid's page through Dapper: its search, sort, page and total, as in memory.
+    [Fact]
+    public async Task A_grid_page_through_dapper_is_the_page_in_memory()
+    {
+        SqlTypes.Register();
+        DataRequest<Member>[] requests =
+        [
+            new() { Search = "a", Sort = [new("qty", Descending: true)], Skip = 1, Take = 2 },
+            new() { Filter = Filter.Where("active", FilterOperator.Equals, true), Sort = [new("tier"), new("name", Descending: true)], Take = 10 },
+            new() { Sort = [new("rank")], Skip = 2 },
+            new() { Take = 0 },
+        ];
+        foreach (var request in requests)
+        {
+            var inMemory = request.ToResult(Members.AsQueryable(), Fields);
+            var page = await request.ToResultAsync(MemberTable.On(_connection), Fields, (q, ct) => SqlQueryableExtensions.CountAsync(q, ct), (q, ct) => SqlQueryableExtensions.ToListAsync(q, ct));
+            Assert.Equal(inMemory.Items.Select(m => m.Id), page.Items.Select(m => m.Id));
+            Assert.Equal(inMemory.Total, page.Total);
+        }
     }
 
     [Fact]

@@ -209,12 +209,12 @@ jobs:
 
       - name: Push to nuget.org
         # The key goes in through the environment, never pasted into the script the log shows.
-        # The .snupkg symbol packages go up with their .nupkg. Core first: IzzyBlazor depends on it.
+        # The .snupkg symbol packages go up with their .nupkg. Core first: IzzyBlazor and IzzyBlazor.Dapper depend on it.
         # The templates and the izzy tool last: the projects they make reference this version of IzzyBlazor.
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
-          for package in artifacts/IzzyBlazor.Core.*.nupkg artifacts/IzzyBlazor.[0-9]*.nupkg artifacts/IzzyBlazor.Templates.*.nupkg artifacts/IzzyBlazor.Cli.*.nupkg; do
+          for package in artifacts/IzzyBlazor.Core.*.nupkg artifacts/IzzyBlazor.[0-9]*.nupkg artifacts/IzzyBlazor.Dapper.*.nupkg artifacts/IzzyBlazor.Templates.*.nupkg artifacts/IzzyBlazor.Cli.*.nupkg; do
             dotnet nuget push "$package" --api-key "$NUGET_API_KEY" \
               --source https://api.nuget.org/v3/index.json --skip-duplicate
           done
