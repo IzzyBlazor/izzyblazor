@@ -85,10 +85,10 @@ sealed partial class Cli
     }
 
     // izzy email [--check]: the server's settings (the password only as set or not), whether Identity's
-    // emails go through it, the settings as JSON Schema; --check connects and signs in, sending nothing.
+    // emails go through it, the settings as JSON Schema; email check connects and signs in, sending nothing.
     int DescribeEmail(Args args)
     {
-        Words(args, 2, "izzy email [--check] [--project <path>] [--json]");
+        Words(args, 2, "izzy email [show] [--project <path>] [--json], or izzy email check [--project <path>] [--json]");
         var json = args.Switch("json");
         var check = args.Switch("check");
         _projectFolder = args.Take("project");
@@ -113,12 +113,12 @@ sealed partial class Cli
                 if (field.Choices is { } choices) property["enum"] = new JsonArray([.. choices.Select(c => (JsonNode)c)]);
                 var value = AppEmail.Shown(field, state.Values.GetValueOrDefault(field.Name)) ?? field.Default;
                 property["default"] = field.Name == "Port" && int.TryParse(value, out var port) ? port : value;
-                property["x-option"] = "--" + field.Option;
+                property["x-option"] = field.Option;
                 settings[field.Name] = property;
             }
             settings["Password"] = new JsonObject
             {
-                ["title"] = "Password", ["type"] = "string", ["writeOnly"] = true, ["x-option"] = "--password-stdin",
+                ["title"] = "Password", ["type"] = "string", ["writeOnly"] = true, ["x-option"] = "password-stdin",
                 ["description"] = "The account's password or API key. It goes to the project's user secrets on this machine, never into appsettings.json; --password-stdin reads it.",
             };
             var described = new JsonObject
@@ -151,7 +151,7 @@ sealed partial class Cli
         string? V(string name) => state.Values.GetValueOrDefault(name) is { Length: > 0 } v ? v : null;
         output.WriteLine(Row("Email", string.IsNullOrWhiteSpace(host)
             ? "SMTP, no server set: in Development each email goes to the log"
-            : $"SMTP, {host}:{V("Port") ?? "587"} ({AppEmail.Shown(AppEmail.Fields[2], V("Security")) ?? "auto"})"));
+            : $"SMTP, {host}:{V("Port") ?? "587"}, {(AppEmail.Shown(AppEmail.Fields[2], V("Security")) ?? "auto") switch { "none" => "no TLS", "ssl" => "TLS", "starttls" => "STARTTLS", _ => "TLS or STARTTLS as the server offers" }}"));
         output.WriteLine(Row("Sign-in", V("UserName") is { } user ? $"{user}, password {(state.PasswordSet ? "in user secrets" : "not set")}" : "(none)"));
         output.WriteLine(Row("From", V("From") is { } from ? (V("FromName") is { } name ? $"{name} <{from}>" : from) : "(not set)"));
         if (state.Auth.Individual)
@@ -161,7 +161,7 @@ sealed partial class Cli
                 ? $"connected{((bool)tested["authenticated"]! ? " and signed in" : "")}"
                 : $"failed ({(string)tested["error"]!["kind"]!}): {(string)tested["error"]!["message"]!}"));
         output.WriteLine();
-        output.WriteLine("izzy email set --<setting> <value> changes it; --check signs in to the server.");
+        output.WriteLine("izzy email set --<setting> <value> changes it; izzy email check signs in to the server.");
         foreach (var warning in state.Warnings) error.WriteLine($"warning: {warning}");
         return tested is not null && !(bool)tested["ok"]! ? 1 : 0;
     }

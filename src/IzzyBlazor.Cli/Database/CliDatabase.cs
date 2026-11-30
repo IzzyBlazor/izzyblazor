@@ -102,11 +102,11 @@ sealed partial class Cli
         return 0;
     }
 
-    // izzy database [--check]: the provider, the context, the connection (password masked) and the
-    // settings as JSON Schema; --check opens the connection and compares the migrations.
+    // izzy database (and database check): the provider, the context, the connection (password masked) and the
+    // settings as JSON Schema; database check opens the connection and compares the migrations.
     int DescribeDatabase(Args args)
     {
-        Words(args, 2, "izzy database [--check] [--timeout <seconds>] [--project <path>] [--json]");
+        Words(args, 2, "izzy database [show] [--project <path>] [--json], or izzy database check [--timeout <seconds>] [--project <path>] [--json]");
         var json = args.Switch("json");
         var check = args.Switch("check");
         var timeoutText = args.Take("timeout");
@@ -181,7 +181,7 @@ sealed partial class Cli
         output.WriteLine();
         output.WriteLine(state.Registration is null
             ? "izzy database add --provider sqlite|sqlserver|postgres adds one."
-            : "izzy database set --<setting> <value> changes it, such as izzy database set --provider postgres --host localhost; --check tests the connection.");
+            : "izzy database set --<setting> <value> changes it, such as izzy database set --provider postgres --host localhost; izzy database check tests the connection.");
         foreach (var warning in state.Warnings) error.WriteLine($"warning: {warning}");
         return tested is not null && !(bool)tested["ok"]! ? 1 : 0;
     }

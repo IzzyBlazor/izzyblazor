@@ -62,8 +62,11 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
     [Description("An item as JSON: its summary, the components it uses, render mode support, accessibility notes and its settings as a JSON schema (each with its choices, default and description). The settings' names are what add_item, new_app and init_app take. For a component (kind component, by its name): its options as a JSON schema, its content, events, parts and examples.")]
     public string DescribeItem(
         [Description("The item's id, from list_items.")] string item,
-        [Description("The item's kind, from list_items: starter, kit, block or component. Leave out only for crud and init.")] string? kind = null) =>
-        Run(["show", .. Word(kind), item, "--json"], data: true);
+        [Description("The item's kind, from list_items: starter, kit, block or component. Leave out only for crud, page, razor and init.")] string? kind = null) =>
+        // crud, page, razor and init are commands of their own: their settings are the command's --help --json.
+        kind is null && item.ToLowerInvariant() is "crud" or "page" or "razor" ? Run(["add", item.ToLowerInvariant(), "--help", "--json"], data: true)
+            : kind is null && item.Equals("init", StringComparison.OrdinalIgnoreCase) ? Run(["init", "--help", "--json"], data: true)
+            : Run(["show", .. Word(kind), item, "--json"], data: true);
 
     [McpServerTool(Name = "add_item", Title = "Add a catalog item to the app", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Adds a block to the app, or with kind component a component's usage example from the docs to a page (give at): its markup at the line, its @using lines at the page's top and its @code members in the page's @code. For a block it creates its files, places it on a page and adds the packages it needs. Answers with the files created and changed and any warnings. With dryRun it writes nothing and answers with a diff. Adding the same item again with the same settings changes nothing.")]

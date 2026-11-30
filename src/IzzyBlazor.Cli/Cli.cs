@@ -59,7 +59,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                     output.Write(Help.ReplaceLineEndings("\n") + "\n");
                     return 0;
                 }
-                var help = Commands.HelpFor(topic) ?? Commands.HelpFor(args.Words[args.Words[0] == "help" ? 1 : 0])
+                // izzy auth add google --help: the longest command the words start with.
+                var words = (args.Words[0] == "help" ? args.Words.Skip(1) : args.Words).ToList();
+                var help = Enumerable.Range(1, words.Count).Reverse().Select(n => Commands.HelpFor(string.Join(' ', words.Take(n)))).FirstOrDefault(h => h is not null)
                     ?? throw new UsageException($"No command is named \"{topic}\". izzy --help lists them.");
                 output.Write(help.ReplaceLineEndings("\n") + "\n");
                 return 0;
@@ -83,7 +85,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 "new" => New(args),
                 "init" => Init(args),
                 "upgrade" => Upgrade(args),
-                "update" or "check" => throw new UsageException($"izzy upgrade {(args.Words[0] == "check" ? "lists where the app uses what a release renamed or removed" : "moves the app to the newest IzzyBlazor (--apply)")}. To update the izzy on this machine: dotnet tool update -g IzzyBlazor.Cli --prerelease"),
+                "update" or "check" => throw new UsageException($"izzy {args.Words[0]} is izzy upgrade now: it {(args.Words[0] == "check" ? "lists where the app uses what a release renamed or removed" : "shows the move, and --apply makes it, the app's izzy too")}. The izzy on this machine updates with dotnet tool update -g IzzyBlazor.Cli --prerelease."),
                 "audit" => AuditPages(args),
                 "agent" => Agent(args),
                 "mcp" => Mcp(args),
@@ -93,7 +95,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 "account" => Account(args, "izzy account [--json]", "json").Status(output, args.Switch("json")),
                 "feedback" => Feedback(args),
                 "capabilities" => Capabilities(args),
-                "describe" => throw new UsageException("izzy show <kind> <id> shows a starter, kit, block or component; a service shows itself: izzy app, izzy database, izzy auth, izzy email. izzy --help lists the commands."),
+                "describe" => throw (args.Words.Count > 1 ? Described(args.Words[1].ToLowerInvariant(), args.Words.ElementAtOrDefault(2)) : new UsageException("izzy show <kind> <id> shows a starter, kit, block or component; a service shows itself: izzy app, izzy database, izzy auth, izzy email.")),
                 "rename" or "remove" => throw new UsageException($"The app's own colors are izzy color's: izzy color {args.Words[0]} <name>."),
                 var other => throw new UsageException($"Unknown command \"{other}\". Commands: new, add, set, list, show, inspect, wrap, unwrap, extract, init, app, database, auth, policy, user, email, color, upgrade, audit, agent, mcp, doctor, theme, capabilities, login, logout, account, feedback, help. izzy --help says what each does."),
             };
@@ -644,6 +646,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     // izzy color: the app's own colors (izzy color add), with their values and where they're used.
     int ListTokens(Args args)
     {
+        Words(args, 2, "izzy color [list] [--project <path>] [--json]");
         var json = args.Switch("json");
         _projectFolder = args.Take("project");
         NoSettings(args);
@@ -1535,6 +1538,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     {
         if (args.Words.Count > 1 && args.Words[1].ToLowerInvariant() is "app" or "database" or "email" or "user")
             throw MovedToGroup("set", args.Words[1]);
+        if (args.Words.Count is 2 or 3 && args.Words[1].Equals("page", StringComparison.OrdinalIgnoreCase))
+            throw new UsageException($"izzy set page <file> is izzy set <file> now: izzy set {args.Words.ElementAtOrDefault(2) ?? "<file>"} --access <who>.");
         // izzy set Components/Pages/Orders.razor --access Admin: a file with no position is the page itself.
         if (args.Words.Count == 2 && args.Has("access") && !System.Text.RegularExpressions.Regex.IsMatch(args.Words[1], @":\d+(:\d+)?$"))
         {
@@ -2154,7 +2159,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var known = Releases.Compare(target, Generator.IzzyBlazorVersion) > 0 ? Generator.IzzyBlazorVersion : target;
         var unknown = known != target;
         if (unknown)
-            warnings.Add($"This izzy is {Generator.IzzyBlazorVersion}, and doesn't know what the releases after it renamed or removed. --apply moves the app's izzy too; run dotnet izzy upgrade --apply again after it, and the new izzy finishes.");
+            warnings.Add(move.Inserts.Any(t => ToolManifest.Is(t.Path))
+                ? $"This izzy is {Generator.IzzyBlazorVersion}, and doesn't know what the releases after it renamed or removed. --apply moves the app's izzy too; run dotnet izzy upgrade --apply again after it, and the new izzy finishes."
+                : $"This izzy is {Generator.IzzyBlazorVersion}, and doesn't know what the releases after it renamed or removed. Update it (dotnet tool update -g IzzyBlazor.Cli --prerelease), then run izzy upgrade --apply again.");
         var between = !File.Exists(ReleaseChanges.Beside) ? [] : start is null ? Changes.UpTo(known) : Releases.Compare(start, known) < 0 ? Changes.Between(start, known) : [];
         var uses = new List<ChangeUse>();
         foreach (var path in between.Count == 0 ? [] : layout.CodeFiles())
@@ -2210,7 +2217,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         }
         foreach (var warning in warnings) error.WriteLine($"warning: {warning}");
         if (write && move.Inserts.Any(i => ToolManifest.Is(i.Path))) Dotnet(root, flags.Json, "tool", "restore");
-        var exit = write && build && move.Inserts.Count > 0 ? Build(project, flags.Json) : 0;
+        var exit = write && build ? Build(project, flags.Json) : 0;
         if (flags.Json) return exit;
 
         if (move.Inserts.Count == 0 && found.Count == 0)
@@ -2232,7 +2239,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var noName = found.Count(u => u.Fix is null);
         if (noName > 0) output.WriteLine($"{noName} to change by hand: {(noName == 1 ? "it has" : "they have")} no plain new name.");
         if (found.Count > 0) output.WriteLine("Razor takes an old parameter name without a warning, and the page fails when it's opened.");
-        if (!apply) output.WriteLine("Nothing was written. To make the move: izzy upgrade --apply");
+        if (!apply) output.WriteLine($"Nothing was written. To make the move: izzy upgrade --apply{(to is null ? "" : $" --to {to}")}");
         else if (write) output.WriteLine($"What changed in each release: {Releases.Notes}");
         return exit;
     }

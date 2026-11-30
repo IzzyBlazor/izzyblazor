@@ -37,7 +37,8 @@ sealed partial class Cli
             args.Words.AddRange(words);
             args.Words.AddRange(rest);
         }
-        // check is describe's --check.
+        // check is describe's --check, which the groups take as a verb.
+        if (args.Has("check")) throw new UsageException($"izzy {group.Group} check tests it: check is a command of its own now.");
         if (verb == "check") args.Options.Add(("check", null));
         switch (group.Group, verb)
         {
@@ -64,10 +65,16 @@ sealed partial class Cli
     // A service under a verb, as izzy had them: the group's command instead.
     static UsageException MovedToGroup(string verb, string noun)
     {
-        var group = noun.ToLowerInvariant() switch { "token" or "tokens" => "color", "users" => null, var n => n };
-        return new UsageException(group is null
-            ? "izzy add users-page adds the Users page."
-            : $"The app's {Groups.First(g => g.Group == group).What} are izzy {group}'s: izzy {group} {(verb == "describe" ? "" : verb == "set" && group == "user" ? "set <email>" : verb)}".TrimEnd() + ". izzy --help lists the commands.");
+        noun = noun.ToLowerInvariant();
+        var now = (verb, noun) switch
+        {
+            (_, "users") => "izzy add users-page",
+            ("describe", "token" or "tokens") => "izzy color",
+            ("describe", _) => $"izzy {noun}",
+            (_, "token") => $"izzy color {verb}",
+            _ => $"izzy {noun} {verb}",
+        };
+        return new UsageException($"izzy {verb} {noun} is {now} now. izzy --help lists the commands.");
     }
 
     // izzy policy: the app's policies, each with who has it.
@@ -83,6 +90,8 @@ sealed partial class Cli
         {
             Print(new JsonObject
             {
+                ["version"] = IzzyBlazor.Generation.Generator.IzzyBlazorVersion,
+                ["project"] = new JsonObject { ["name"] = project.Name, ["folder"] = project.Directory, ["server"] = project.Host },
                 ["path"] = policies.Text is not null ? policies.Path : null,
                 ["policies"] = new JsonArray([.. policies.Policies.Select(p => (JsonNode)new JsonObject
                 {
@@ -121,7 +130,13 @@ sealed partial class Cli
             ["color", "add", ..] => ["describe", "token"],
             _ => null,
         };
-        if (described is null) return null;
+        if (described is null)
+        {
+            // A service's settings are in its own --json; the rest take no settings of their own.
+            if (w.Count > 1 && IsGroup(w[0]) && w[1] is "add" or "set" && w[0] is "app" or "database" or "auth" or "email")
+                throw new UsageException($"izzy {w[0]} --json gives {w[0]} {w[1]}'s settings as JSON Schema, under settings.");
+            throw new UsageException($"izzy {string.Join(' ', args.Words)} has no settings schema: izzy help {string.Join(' ', args.Words.Take(2))} gives its usage.");
+        }
         args.Switch("help");
         // izzy add crud Customer --help --json: the defaults for that model.
         if (w is ["add", "crud", _] && !args.Has("model")) args.Options.Add(("model", args.Words[2]));
@@ -129,4 +144,20 @@ sealed partial class Cli
         args.Words.AddRange(described);
         return described[1] == "token" ? DescribeToken(args) : Describe(args);
     }
+}
+
+sealed partial class Cli
+{
+    // izzy describe <word>: what to type now.
+    static UsageException Described(string word, string? id) => word switch
+    {
+        "starter" or "kit" or "block" or "component" => new UsageException($"izzy describe {word} is izzy show {word} now: izzy show {word} {id ?? "<id>"}."),
+        "tokens" => new UsageException("izzy describe tokens is izzy list tokens now."),
+        "icons" => new UsageException($"izzy describe icons is izzy list icons now: izzy list icons {id ?? "<word>"}."),
+        "token" => new UsageException("izzy describe token is izzy color add --help --json now."),
+        "page" or "razor" or "crud" => new UsageException($"izzy describe {word} is izzy add {word} --help --json now."),
+        "init" => new UsageException("izzy describe init is izzy init --help --json now."),
+        "app" or "database" or "auth" or "email" => new UsageException($"izzy describe {word} is izzy {word} now{(word is "database" or "email" ? $", and --check is izzy {word} check" : "")}."),
+        _ => new UsageException($"izzy describe is izzy show now: izzy show {word} {id ?? "<id>"}."),
+    };
 }

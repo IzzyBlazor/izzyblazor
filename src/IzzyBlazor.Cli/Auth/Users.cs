@@ -126,6 +126,8 @@ static class AppUsers
         }
         if (program != before) Write(programCs, Auth.Code.Usings(program, [project.RootNamespace + ".Admin"]));
 
+        // Whether Identity's emails are sent: the factory gives a configured Admin the role outside Development only then.
+        var sendsEmail = !Regex.IsMatch(program, @"\bIdentityNoOpEmailSender\b");
         // Users:Admins in appsettings.json: the email given, or what's there.
         var settingsPath = project.Host + "appsettings.json";
         if (Text(settingsPath) is { } settings)
@@ -142,7 +144,7 @@ static class AppUsers
             if (named.Count == 0)
                 notes.Add($"Name the first Admin in {settingsPath}: \"Users\": {{ \"Admins\": \"you@example.com\" }}. They get the role when they sign in, once their email is confirmed, and give everyone else theirs at /{Route}.");
             else
-                notes.Add($"{value} {(named.Count > 1 ? "get" : "gets")} the Admin role at sign-in, once {(named.Count > 1 ? "their" : "the")} email is confirmed: register {(named.Count > 1 ? "them" : "it")}, sign in and open /{Route}. In production, set Users__Admins, and send email: an app that sends none gives no one Admin this way outside Development (izzy user set <email> --role Admin gives it in the database).");
+                notes.Add($"{value} {(named.Count > 1 ? "get" : "gets")} the Admin role at sign-in, once {(named.Count > 1 ? "their" : "the")} email is confirmed: register {(named.Count > 1 ? "them" : "it")}, sign in and open /{Route}. In production, set Users__Admins{(sendsEmail ? "" : ", and send email (izzy email add smtp): an app that sends none gives no one Admin this way outside Development, and izzy user set <email> --role Admin gives it in the database")}.");
         }
         else warnings.Add($"{settingsPath} isn't there, so name the first Admin with the Users__Admins environment variable (an email address).");
         if (auth.ConfirmEmail is false)
