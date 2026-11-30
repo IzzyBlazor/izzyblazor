@@ -505,9 +505,7 @@ static class AppPolicies
     public static List<string> PageLines(Access access, State state, string file, bool fallback)
     {
         var imports = ImportsOf(state.Project, file);
-        // [AllowAnonymous] beside [Authorize] lets everyone in: one in the folder's _Imports.razor would cancel it.
-        if (access.Kind != "Everyone" && AnonymousImports(state.Project, file) is { } open)
-            throw new UsageException($"{open} gives every page in its folder @attribute [AllowAnonymous], which lets everyone in whatever the page asks for, so --access {access.Shown} wouldn't hold. Put the page in another folder (--folder), or take [AllowAnonymous] out of {open}.");
+        if (access.Kind != "Everyone") RefuseOpenFolder(state.Project, file, "--access " + access.Shown, "the page");
         var lines = new List<string>();
         void Need(string ns) { if (!Imported(imports, ns)) lines.Add($"@using {ns}"); }
         switch (access.Kind)
@@ -529,6 +527,16 @@ static class AppPolicies
                 break;
         }
         return lines;
+    }
+
+    /// <summary>
+    /// Refuses a page that asks for sign-in in a folder whose _Imports.razor gives it [AllowAnonymous]:
+    /// beside [Authorize] it lets everyone in. <paramref name="asked"/> is the option that asked ("--access Admins").
+    /// </summary>
+    public static void RefuseOpenFolder(ProjectInfo project, string file, string asked, string what)
+    {
+        if (AnonymousImports(project, file) is { } open)
+            throw new UsageException($"{open} gives every page in its folder @attribute [AllowAnonymous], which lets everyone in whatever the page asks for, so {asked} wouldn't hold. Put {what} in another folder (--folder), or take [AllowAnonymous] out of {open}.");
     }
 
     /// <summary>A nav link's Policy attribute (with its space) for the layout's file: the constant, by its namespace when the layout can't see it.</summary>

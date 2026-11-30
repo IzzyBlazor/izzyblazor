@@ -119,11 +119,13 @@ static partial class Crud
         var program = project.ReadFile(project.Host + "Program.cs") ?? "";
         // --access, as add page takes it: Authorize and ViewPolicy, which the pages, the export and the API check.
         var policies = AppPolicies.Read(project);
+        string? accessShown = null;
         if (Given("Access") is { Length: > 0 } accessGiven)
         {
             if (Given("Authorize") is not null || Given("ViewPolicy") is { Length: > 0 })
                 throw new UsageException("--access says who may open the pages, as --authorize and --view-policy do: give one or the other.");
             var access = AppPolicies.Parse(accessGiven, policies, SignsIn(program));
+            accessShown = access.Shown;
             settings["Authorize"] = access.Kind == "Everyone" ? "false" : "true";
             if (access.Policy is { } p) settings["ViewPolicy"] = p.Value;
         }
@@ -314,6 +316,10 @@ static partial class Crud
                 throw new UsageException($"{folder} is in the .Client project, and these pages read the store on the server. Give --folder a folder of the server project, or use --store http (Pro).");
             pagesFolder = "~/" + Pages.InApp(project, folder);
         }
+        // [Authorize] on the pages means nothing in a folder whose _Imports.razor gives it [AllowAnonymous].
+        if (authorize.Equals("true", StringComparison.OrdinalIgnoreCase))
+            AppPolicies.RefuseOpenFolder(project, (pagesFolder?[2..] ?? (http ? project.Client + "Pages" : project.Host + "Components/Pages")) + $"/{name}/Index.razor",
+                accessShown is not null ? "--access " + accessShown : Given("Authorize") is not null ? "--authorize true" : "the pages' [Authorize] (on because the app signs people in)", "the pages");
         var pageLayout = Given("Layout") is { Length: > 0 } named2 ? named2 : null;
         if (pageLayout is not null && !Regex.IsMatch(pageLayout, @"^[A-Za-z_]\w*(\.[A-Za-z_]\w*)*$"))
             throw new UsageException($"--layout is a layout component's name, such as EmptyLayout, not \"{pageLayout}\".");
