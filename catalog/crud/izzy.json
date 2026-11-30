@@ -49,7 +49,15 @@
       "Plural": { "type": "string", "default": "", "description": "What the records are called, such as team members: the title and the nav entry. Defaults to the plural of Singular, else of Name." },
       "Route": { "type": "string", "default": "", "description": "The address the pages start at, such as customers or admin/customers: the name in kebab case by default." },
       "Context": { "type": "string", "default": "", "description": "The DbContext, when more than one has a DbSet of the model." },
-      "Display": { "type": "string", "default": "", "description": "The column a linked model is shown by in pickers, lists and details, such as Customer=CompanyName (several with commas): its first text column by default (Pro)." },
+      "Columns": {
+        "type": "array", "items": { "type": "string" }, "x-option": "fields", "title": "Columns",
+        "description": "The columns the pages show, in the model's order, such as Order=OrderDate,Customer,Total (once a model; the model can be left out when there's one): every column crud can show by default. A link is named by what it links to (Customer). A column the form has to fill stays while people add or edit. Kept for later runs (Pro)."
+      },
+      "Actions": {
+        "type": "string", "default": "View,Add,Edit,Delete", "x-suggestions": ["View,Add,Edit,Delete", "View", "View,Edit", "View,Add,Edit"],
+        "description": "What people can do besides list the records: View (a page for each record, Pages mode), Add, Edit and Delete, with commas. View alone is a list to read, as a lookup table often needs. Kept for later runs."
+      },
+      "Display": { "type": "string", "default": "", "description": "The column a linked model is shown by in pickers, lists and details, such as Customer=CompanyName (several with commas): its first text column by default. Kept for later runs (Pro)." },
       "Folder": { "type": "string", "default": "", "x-format": "folder", "x-relative": true, "description": "The folder the pages' own folder goes in, from the project's folder: Components/Pages by default, or the .Client project's Pages when Store is Http." },
       "Layout": { "type": "string", "default": "", "description": "The layout component, such as EmptyLayout, when the pages don't use the app's default." },
       "Nav": { "type": "boolean", "default": true, "description": "Adds a link to the pages in the app's nav. Off leaves the nav as it is." },
@@ -69,6 +77,8 @@
   "exclude": [
     { "if": "Mode == \"Grid\"", "paths": ["Components/Pages/{{Name}}/Index.razor", "Components/Pages/{{Name}}/Details.razor", "Components/Pages/{{Name}}/Edit.razor"] },
     { "if": "Mode == \"Pages\"", "paths": ["Components/Pages/{{Name}}/Grid.razor"] },
+    { "if": "Mode == \"Pages\" && !CanView", "paths": ["Components/Pages/{{Name}}/Details.razor"] },
+    { "if": "Mode == \"Pages\" && !CanAdd && !CanEdit", "paths": ["Components/Pages/{{Name}}/Edit.razor"] },
     { "if": "InEf", "paths": ["Data/Memory{{Model}}Store.cs"] },
     { "if": "!InEf", "paths": ["Data/Ef{{Model}}Store.cs"] },
     { "if": "!OverHttp", "paths": ["Data/Http{{Model}}Store.cs", "Data/{{Model}}Api.cs"] }

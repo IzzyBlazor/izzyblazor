@@ -802,8 +802,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // izzy add page --name Orders, izzy add razor --name OrderSummary: a new page, or a component with no route.
         var made = args.Words.Count == 2 && args.Words[1].ToLowerInvariant() is "page" or "razor" ? args.Words[1].ToLowerInvariant() : null;
         var isCrud = args.Words.Count > 1 && args.Words[1].Equals("crud", StringComparison.OrdinalIgnoreCase);
-        var crud = args.Words.Count == 3 && isCrud;
-        if (args.Words.Count == 2 && isCrud) throw new UsageException("Usage: izzy add crud <Model>, such as izzy add crud Customer.");
+        // izzy add crud Customer Order: pages for each model, in one run (Pro).
+        var crud = args.Words.Count >= 3 && isCrud;
+        if (args.Words.Count == 2 && isCrud) throw new UsageException("Usage: izzy add crud <Model> [<Model> ...], such as izzy add crud Customer.");
         var item = crud ? Catalog["crud"] : made is not null ? Catalog[made] : Item(args, "izzy add", "izzy add block <id>");
         if (item.Manifest.Kind == ItemKind.Setup) throw new UsageException("IzzyBlazor's setup runs with izzy init.");
         if (item.Manifest.Kind.MakesProject())
@@ -818,7 +819,24 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var settings = Settings(item.Manifest, args);
         var notes = new List<string>();
         var written = new List<string>();
-        if (crud) project = Crud.Prepare(project, args.Words[2], settings, notes, written, Plan == ItemTier.Pro);
+        if (crud)
+        {
+            var models = args.Words.Skip(2).ToList();
+            var picked = CrudFields(settings, models);
+            if (models.Count > 1 && !HasPro)
+            {
+                error.WriteLine("Pages for several models in one run come with IzzyBlazor Pro. Without it, run izzy add crud once for each model. If your account has Pro, run izzy login.");
+                return 3;
+            }
+            if (picked.Count > 0 && !HasPro)
+            {
+                error.WriteLine("Picking the columns (--fields) comes with IzzyBlazor Pro. Without it, crud shows every column it can, and the pages are yours to change. If your account has Pro, run izzy login.");
+                return 3;
+            }
+            if (models.Count > 1) return AddCrudModels(item, project, models, settings, picked, flags);
+            if (picked.Count > 0) settings["Columns"] = picked.Values.Single();
+            project = Crud.Prepare(project, models[0], settings, notes, written, Plan == ItemTier.Pro);
+        }
         // A component named as one of the library's makes its tag mean two things on every page that has both.
         if (made == "razor" && settings.FirstOrDefault(kv => kv.Key.Equals("Name", StringComparison.OrdinalIgnoreCase)).Value is { } razorName && Library.Options(razorName) is not null)
             throw new UsageException($"{razorName} is an IzzyBlazor component's name. Pick another --name.");
@@ -833,6 +851,127 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 Warnings = [.. notes, .. changes.Warnings], Settings = changes.Settings, Generated = changes.Generated, Restore = changes.Restore,
             };
         return Finish(item, changes, project, project.Directory!, existing: true, flags);
+    }
+
+    // --fields Order=OrderDate,Customer,Total, once a model: each model's columns, by its name as given (Order, or
+    // Shop.Order). With one model the name can be left out (--fields OrderDate,Total). Taken out of the settings.
+    static Dictionary<string, string> CrudFields(Dictionary<string, string> settings, List<string> models)
+    {
+        var picked = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (!settings.Remove("Columns", out var given)) return picked;
+        static string Simple(string name) => name[(name.LastIndexOf('.') + 1)..];
+        foreach (var line in given.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            var equals = line.IndexOf('=');
+            string model;
+            if (equals < 0)
+            {
+                if (models.Count > 1) throw new UsageException($"--fields names its model when there are several: --fields {Simple(models[0])}={line}.");
+                model = models[0];
+            }
+            else
+            {
+                var named = line[..equals].Trim();
+                model = models.FirstOrDefault(m => m.Equals(named, StringComparison.OrdinalIgnoreCase) || Simple(m).Equals(Simple(named), StringComparison.OrdinalIgnoreCase))
+                    ?? throw new UsageException($"--fields {named}=…: {named} isn't one of the models this run makes pages for ({string.Join(", ", models)}).");
+            }
+            var columns = (equals < 0 ? line : line[(equals + 1)..]).Trim();
+            if (columns.Length == 0) throw new UsageException($"--fields {Simple(model)}= picks no columns: give them with commas, such as --fields {Simple(model)}=Name,Email.");
+            picked[model] = picked.TryGetValue(model, out var earlier) ? earlier + "," + columns : columns;
+        }
+        return picked;
+    }
+
+    // izzy add crud Customer Order (Pro): each model's pages, made one after another against the app as the models
+    // before left it, checked together, written together. The shared options apply to every model; the ones that
+    // name one set of pages (--name, --route, --singular, --plural) don't. Each model's set is recorded on its own.
+    int AddCrudModels(ItemDefinition item, ProjectInfo project, List<string> models, Dictionary<string, string> settings, Dictionary<string, string> picked,
+        (bool Json, bool DryRun, bool Diff, bool Overwrite) flags)
+    {
+        foreach (var one in new[] { "Name", "Route", "Singular", "Plural" })
+            if (settings.ContainsKey(one))
+                throw new UsageException($"--{item.Manifest.Parameters.First(p => p.Name == one).Option} names one set of pages: with several models, each gets its own from its class (Customers at customers). Run add crud for that model alone to change it.");
+        static string Simple(string name) => name[(name.LastIndexOf('.') + 1)..];
+        if (models.GroupBy(m => Simple(m), StringComparer.OrdinalIgnoreCase).FirstOrDefault(g => g.Count() > 1) is { } twice)
+            throw new UsageException($"{twice.Key} is named twice.");
+
+        // The sets this run makes, as if recorded already: a model's pages link to another's made in the same run
+        // (an order's customer to its page, a customer's orders to their list).
+        JsonObject root;
+        try
+        {
+            root = JsonNode.Parse(project.ReadFile(".izzy/items.json") ?? "{}") as JsonObject ?? [];
+        }
+        catch (JsonException)
+        {
+            root = [];
+        }
+        if (root["items"] is not JsonArray items) root["items"] = items = [];
+        var mode = settings.GetValueOrDefault("Mode") ?? "Grid";
+        foreach (var model in models.Select(Simple))
+        {
+            var name = Crud.Plural(model);
+            var set = items.OfType<JsonObject>().FirstOrDefault(i => (string?)i["id"] == "crud" && (string?)i["settings"]?["Model"] == model && (string?)i["settings"]?["Name"] == name)?["settings"] as JsonObject;
+            if (set is null) items.Add(new JsonObject { ["id"] = "crud", ["settings"] = set = new JsonObject { ["Model"] = model, ["Name"] = name, ["Planned"] = true } });
+            set["Mode"] = mode;
+            set["Route"] = Crud.Kebab(name);
+            if (settings.GetValueOrDefault("Actions") is { } actions) set["Actions"] = string.Join(",", Crud.ParseActions(actions));
+            if (picked.FirstOrDefault(p => Simple(p.Key) == model).Value is { } columns)
+                set["Columns"] = new JsonArray([.. columns.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Select(c => (JsonNode)c)]);
+        }
+        var planned = root.ToJsonString();
+        var current = project with { ReadFile = path => path == ".izzy/items.json" ? planned : project.ReadFile(path) };
+
+        var notes = new Dictionary<string, List<string>>();
+        var written = new Dictionary<string, List<string>>();
+        var warnings = new Dictionary<string, IReadOnlyList<string>>();
+        var used = new HashSet<string>(StringComparer.Ordinal);
+        var made = new Dictionary<string, Changeset>();
+        // The last model first: each one's nav link goes in at the top of the menu, so they end in the order given.
+        foreach (var model in Enumerable.Reverse(models))
+        {
+            var own = new Dictionary<string, string>(settings, StringComparer.Ordinal);
+            if (picked.TryGetValue(model, out var columns)) own["Columns"] = columns;
+            var prepared = Crud.Prepare(current, model, own, notes[model] = [], written[model] = [], Plan == ItemTier.Pro, used);
+            var changes = Generator.Generate(item, own, prepared, null, BlockMerge(prepared));
+            made[model] = changes;
+            warnings[model] = changes.Warnings;
+            // The next model is made against the files as this one leaves them.
+            var before = current;
+            var creates = changes.Creates.Where(c => c.Text is not null).ToDictionary(c => c.Path, c => c.Text!);
+            var inserted = changes.Inserts.GroupBy(i => i.Path).ToDictionary(g => g.Key, g => g.ToList());
+            current = current with
+            {
+                ReadFile = path => creates.TryGetValue(path, out var text) ? text
+                    : inserted.TryGetValue(path, out var group) && before.ReadFile(path) is { } original ? ChangesetWriter.Merge(original, group) : before.ReadFile(path),
+            };
+        }
+        if (settings.GetValueOrDefault("Display") is { } display)
+            foreach (var pair in display.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+                if (Simple(pair.Split('=')[0].Trim()) is var target && !used.Contains(target))
+                    throw new UsageException($"--display {pair}: none of {string.Join(", ", models)} links to {target}.");
+
+        // One changeset: each file as the last model left it, a file already in the app changed once from how it is now.
+        var ordered = models.Select(m => made[m]).ToList();
+        var creates2 = new Dictionary<string, FileCreate>(StringComparer.Ordinal);
+        foreach (var c in ordered.SelectMany(m => m.Creates)) creates2[c.Path] = c;
+        var inserts = new List<TextInsert>();
+        foreach (var path in ordered.SelectMany(m => m.Inserts).Select(i => i.Path).Distinct())
+        {
+            var final = current.ReadFile(path) ?? "";
+            if (creates2.TryGetValue(path, out var create)) creates2[path] = create with { Text = final };
+            else inserts.Add(AppSettings.Replace(path, project.ReadFile(path) ?? "", final));
+        }
+        var any = creates2.Count > 0 || inserts.Count > 0;
+        var combined = new Changeset
+        {
+            Creates = [.. creates2.Values.OrderBy(c => c.Path, StringComparer.Ordinal)],
+            Inserts = inserts,
+            Packages = [.. ordered.SelectMany(m => m.Packages).DistinctBy(p => (p.Project, p.Id))],
+            Conflicts = [.. ordered.SelectMany(m => m.Conflicts).Distinct()],
+            Warnings = [.. any ? models.SelectMany(m => written[m]) : [], .. models.SelectMany(m => notes[m]), .. models.SelectMany(m => warnings[m]).Distinct()],
+        };
+        return Finish(item, combined, project, project.Directory!, existing: true, flags, ordered);
     }
 
     // izzy color add promo --light #7c3aed: the app's own color, as the Tokens docs describe it. What isn't given
@@ -2568,7 +2707,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     }
 
     // Shows or writes a changeset, then adds packages, restores and records the item.
-    int Finish(ItemDefinition item, Changeset changes, ProjectInfo project, string directory, bool existing, (bool Json, bool DryRun, bool Diff, bool Overwrite) flags)
+    /// <param name="records">Each item the changeset makes, when it makes several (add crud over several models): each is recorded on its own.</param>
+    int Finish(ItemDefinition item, Changeset changes, ProjectInfo project, string directory, bool existing, (bool Json, bool DryRun, bool Diff, bool Overwrite) flags,
+        IReadOnlyList<Changeset>? records = null)
     {
         Expect(changes);
         var blocked = changes.Conflicts.Count > 0 && !flags.Overwrite;
@@ -2613,7 +2754,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // The app's own izzy, from its tool manifest: with a new app's packages, or when init put it there.
         if ((changes.Restore || existing) && changes.Creates.Select(c => c.Path).Concat(changes.Inserts.Select(i => i.Path)).Any(ToolManifest.Is))
             Dotnet(directory, quiet, "tool", "restore");
-        Record(directory, item.Manifest, changes);
+        foreach (var record in records ?? [changes]) Record(directory, item.Manifest, record);
         // A new app says where to go next: its README has how to run it, what was made and, where it has
         // accounts, how to log in.
         if (!quiet && !existing && changes.Creates.Any(c => c.Path == "README.md"))

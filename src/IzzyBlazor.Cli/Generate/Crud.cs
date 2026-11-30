@@ -50,14 +50,16 @@ static partial class Crud
     {
         var trees = ModelReader.Parse(SourceFiles(project.Directory!));
         var candidates = ModelReader.Candidates(trees);
+        var nullable = NullableOn(project, project.LayoutInBrowser);
         var list = new JsonArray();
         foreach (var c in candidates)
         {
             string[] modes;
             string? note;
+            ModelInfo? info = null;
             try
             {
-                var info = ModelReader.Read(trees, c.FullName, nullableEnabled: false);
+                info = ModelReader.Read(trees, c.FullName, nullable);
                 note = NothingToEdit(info) ?? (project.LayoutInBrowser ? NotInClient(project, info) : null);
                 if (note is not null) modes = [];
                 else if (GridRefusal(info) is { } grid) (modes, note) = (["Pages"], grid);
@@ -67,15 +69,72 @@ static partial class Crud
             {
                 (modes, note) = ([], e.Message);
             }
-            list.Add(new JsonObject
+            var entry = new JsonObject
             {
                 ["name"] = candidates.Count(o => o.Name == c.Name) > 1 ? c.FullName : c.Name,
                 ["path"] = c.Path, ["line"] = c.Line,
                 ["modes"] = new JsonArray([.. modes.Select(m => (JsonNode)m)]),
                 ["note"] = note,
-            });
+            };
+            if (info is not null && modes.Length > 0) Describe(entry, info, trees);
+            list.Add(entry);
         }
         return list;
+    }
+
+    // For the IDE's form, a model's tree: its key, its DbContexts, and its columns as --fields names them (a link by
+    // what it links to), each with whether crud can show it and why not; its links with the column each is shown by.
+    static void Describe(JsonObject entry, ModelInfo info, IReadOnlyList<(string Path, Microsoft.CodeAnalysis.CSharp.Syntax.CompilationUnitSyntax Root)> trees)
+    {
+        entry["key"] = info.Key.Name;
+        entry["contexts"] = new JsonArray([.. info.Contexts.Select(x => (JsonNode)x.Name)]);
+        var columns = new JsonArray();
+        foreach (var f in info.Fields)
+        {
+            var link = info.References.FirstOrDefault(r => r.Property == f.Name);
+            columns.Add(new JsonObject
+            {
+                ["name"] = link is null ? f.Name : Keyless(f.Name),
+                ["property"] = f.Name,
+                ["label"] = link is null ? f.Label : Words(Keyless(f.Name)),
+                ["kind"] = link is null ? Lower(f.Kind.ToString()) : "link",
+                ["type"] = f.Type,
+                ["required"] = f.Required,
+                ["readOnly"] = f.ReadOnly,
+                ["shown"] = true,
+                // The actions whose form needs it: a form keeps it ticked while they're on.
+                ["neededFor"] = new JsonArray([.. NeededFor(info, f).Select(a => (JsonNode)a.ToLowerInvariant())]),
+            });
+        }
+        // What crud leaves out, and why: "Photo: binary data (a file or a row version)".
+        foreach (var skipped in info.Skipped)
+        {
+            var colon = skipped.IndexOf(':');
+            columns.Add(new JsonObject { ["name"] = skipped[..colon], ["property"] = skipped[..colon], ["shown"] = false, ["why"] = skipped[(colon + 1)..].Trim() });
+        }
+        entry["columns"] = columns;
+        var references = new JsonArray();
+        foreach (var r in info.References)
+        {
+            ModelInfo? target = null;
+            try
+            {
+                target = ModelReader.Read(trees, r.Target, nullableEnabled: false);
+            }
+            catch (UsageException)
+            {
+            }
+            references.Add(new JsonObject
+            {
+                ["name"] = Keyless(r.Property), ["property"] = r.Property, ["navigation"] = r.Navigation, ["target"] = r.Target,
+                // The column it's shown by (--display), and the ones it could be.
+                ["display"] = target is null ? null : Title(target.Fields).Title?.Name,
+                ["displayChoices"] = target is null ? new JsonArray()
+                    : new JsonArray([.. target.Fields.Where(f => f.Kind is FieldKind.Text or FieldKind.Email or FieldKind.Phone).Select(f => (JsonNode)f.Name)]),
+            });
+        }
+        entry["references"] = references;
+        entry["collections"] = new JsonArray([.. info.Collections.Select(x => (JsonNode)new JsonObject { ["navigation"] = x.Navigation, ["target"] = x.Target })]);
     }
 
     // Why the grid can't have the model: a key people type, which the grid can't ask for only when adding.
@@ -109,9 +168,23 @@ static partial class Crud
             .Select(f => (f, File.ReadAllText(Path.Combine(root, f))))
             .ToList();
 
+    // Whether a string that isn't nullable is required: the setting of the project the model is in (the .Client
+    // project's for --store http).
+    static bool NullableOn(ProjectInfo project, bool client)
+    {
+        var root = project.Directory!;
+        var csproj = client && Directory.EnumerateFiles(Path.Combine(root, project.Client!), "*.csproj").FirstOrDefault() is { } clientProject
+            ? File.ReadAllText(clientProject) : File.ReadAllText(Path.Combine(root, project.Host, project.Name + ".csproj"));
+        return Regex.IsMatch(csproj, @"<Nullable>\s*enable\s*</Nullable>", RegexOptions.IgnoreCase)
+            || DirectoryBuildProps(root).Any(p => Regex.IsMatch(p, @"<Nullable>\s*enable\s*</Nullable>", RegexOptions.IgnoreCase));
+    }
+
     internal static bool SignsIn(string program) => Regex.IsMatch(program, @"\b(AddIdentityCore|AddDefaultIdentity|AddIdentity|AddAuthentication)\b");
 
-    public static ProjectInfo Prepare(ProjectInfo project, string model, Dictionary<string, string> settings, List<string> notes, List<string> written, bool pro)
+    /// <param name="displaysUsed">With several models in one run: the linked models their pickers show, gathered here, so
+    /// the run can say which --display none of them uses; null for one model, which says so itself.</param>
+    public static ProjectInfo Prepare(ProjectInfo project, string model, Dictionary<string, string> settings, List<string> notes, List<string> written, bool pro,
+        HashSet<string>? displaysUsed = null)
     {
         string? Given(string name) => settings.FirstOrDefault(s => s.Key.Equals(name, StringComparison.OrdinalIgnoreCase)).Value;
 
@@ -143,14 +216,41 @@ static partial class Crud
             throw new UsageException($"{project.Name}'s pages run in the browser (its Routes are in {project.Client}), and crud's pages read the database on the server. Use --store http (Pro), which adds an API for them to call, or add them to a Blazor Web App whose pages are in the server project.");
         var root = project.Directory!;
         var files = SourceFiles(root);
-        // Whether a string that isn't nullable is required is the setting of the project the model is in.
-        var csproj = http && Directory.EnumerateFiles(Path.Combine(root, project.Client!), "*.csproj").FirstOrDefault() is { } clientProject
-            ? File.ReadAllText(clientProject) : File.ReadAllText(Path.Combine(root, project.Host, project.Name + ".csproj"));
-        var nullable = Regex.IsMatch(csproj, @"<Nullable>\s*enable\s*</Nullable>", RegexOptions.IgnoreCase)
-            || DirectoryBuildProps(root).Any(p => Regex.IsMatch(p, @"<Nullable>\s*enable\s*</Nullable>", RegexOptions.IgnoreCase));
+        var nullable = NullableOn(project, http);
         var trees = ModelReader.Parse(files);
         var info = ModelReader.Read(trees, model, nullable);
         foreach (var skipped in info.Skipped) written.Add($"{info.Name}.{skipped}: left out.");
+
+        // What a run again keeps of the set's last run when it isn't given: its columns, display columns and actions,
+        // which were picked (the IDE's form, or --fields), so a run after a database pull compares against them.
+        var recorded = Sets(project, info.Name).FirstOrDefault(s => (string?)s["Name"] == (Given("Name") ?? Plural(info.Name)));
+        string? Recorded(string key) => recorded?[key] switch
+        {
+            JsonArray list => string.Join("\n", list.Select(v => v?.ToString()).OfType<string>()),
+            JsonValue value => value.ToString(),
+            _ => null,
+        };
+        var actions = ParseActions(Given("Actions") ?? Recorded("Actions"));
+        var pagesMode = (Given("Mode") ?? "Grid").Equals("Pages", StringComparison.OrdinalIgnoreCase);
+        if (pagesMode && actions.Contains("Delete") && !actions.Contains("View"))
+            throw new UsageException("In Pages mode, Delete is on each record's page: --actions with delete needs view too.");
+        // Picked columns are Pro (the command checks a given --fields): a record of them is used only with Pro.
+        var picksGiven = Given("Columns") is not null;
+        // The store, its interface, the export and the API are the model's, shared by every set of its pages: they're
+        // made from the whole model, and only the pages from the columns picked.
+        var whole = info;
+        if ((picksGiven || pro) && (Given("Columns") ?? Recorded("Columns")) is { Length: > 0 } picks)
+        {
+            info = PickFields(info, picks, picksGiven, actions, written);
+            settings["Columns"] = string.Join("\n", info.Fields.Select(f => f.Name));
+        }
+        // A recorded display column whose link isn't shown now is passed over, not refused.
+        if (pro && Given("Display") is null && Recorded("Display") is { Length: > 0 } display)
+        {
+            settings["Display"] = display;
+            displaysUsed ??= [];
+        }
+        settings["Actions"] = string.Join(",", actions);
 
         if (http && NotInClient(project, info) is { } notInClient) throw new UsageException(notInClient);
 
@@ -198,7 +298,8 @@ static partial class Crud
         // store the others have. Running a set again with another store moves them all to it.
         var sets = Sets(project, info.Name);
         var others = sets.Where(s => (string?)s["Name"] != name).ToList();
-        var newSet = others.Count == sets.Count;
+        // A set planned by this run (several models at once) isn't made yet.
+        var newSet = !sets.Any(s => (string?)s["Name"] == name && s["Planned"] is null);
         var storeWord = http ? "Http" : context is not null ? "Ef" : "Memory";
         if (newSet && others.Count > 0 && inUse is { } current && !current.Store.Equals(storeWord, StringComparison.OrdinalIgnoreCase))
             throw new UsageException($"{info.Name}'s records are kept {current.Store switch { "Http" => "over the app's API", "Ef" => "in the database", _ => "in memory" }} ({current.Class}) for {PagesOf(project, others)}, and every set of a model's pages shares its store: use --store {current.Store.ToLowerInvariant()}.");
@@ -330,9 +431,12 @@ static partial class Crud
         // Linked records (Pro): a reference to a model in the same DbContext is a picker that searches it, and shows
         // as its display column; a list of another model's records (Customer's Orders) is on the details page.
         var pages = (Given("Mode") ?? "Grid").Equals("Pages", StringComparison.OrdinalIgnoreCase);
-        var links = Links(project, info, trees, nullable, context, pro, http, pages, ParseDisplay(Given("Display")), written);
-        if (links.Displays.Count > 0) settings["Display"] = string.Join(",", links.Displays.Select(d => $"{d.Key}={d.Value}"));
-        var byKey = links.References.ToDictionary(r => r.Fk.Name);
+        var links = Links(project, whole, trees, nullable, context, pro, http, pages, ParseDisplay(Given("Display")), written, displaysUsed);
+        // Recorded: the display columns this model's pickers use, not every one the run was given.
+        settings["Display"] = string.Join(",", links.Displays.Select(d => $"{d.Key}={d.Value}"));
+        // The pages' links: the picked ones, and lists of linked records on the details page in Pages mode.
+        var pageReferences = links.References.Where(r => info.Fields.Any(f => f.Name == r.Fk.Name)).ToList();
+        var byKey = pageReferences.ToDictionary(r => r.Fk.Name);
 
         var shown = info.Fields;
         // A Guid other than the key is made by code, not typed: shown, not edited.
@@ -341,8 +445,10 @@ static partial class Crud
         // A required text field names a record best; an optional one can be empty, and then the name falls back.
         var (title, last) = Title(shown);
         var subtitle = shown.FirstOrDefault(f => f.Kind == FieldKind.Email);
-        var search = shown.Where(f => f.Kind is FieldKind.Text or FieldKind.Email && !f.ReadOnly).Take(SearchColumns).ToList();
-        var status = shown.FirstOrDefault(f => f.Kind == FieldKind.Enum && f.Name == "Status") ?? shown.FirstOrDefault(f => f.Kind == FieldKind.Enum);
+        // The store's search and status filter are the whole model's; the list filters by the status when it's picked.
+        var search = whole.Fields.Where(f => f.Kind is FieldKind.Text or FieldKind.Email && !f.ReadOnly).Take(SearchColumns).ToList();
+        var modelStatus = whole.Fields.FirstOrDefault(f => f.Kind == FieldKind.Enum && f.Name == "Status") ?? whole.Fields.FirstOrDefault(f => f.Kind == FieldKind.Enum);
+        var status = modelStatus is not null && shown.Contains(modelStatus) ? modelStatus : null;
         // The list's columns after the title (with the email under it): the status first, as the design has it.
         // Then what a list compares: choices, numbers and dates, then other required text. Contact details
         // and optional text (phone, website, notes) are for the detail page.
@@ -374,7 +480,7 @@ static partial class Crud
         var aliases = new Dictionary<string, string> { [modelType] = Global(info.Namespace, info.Name) };
         // Each enum by its full name (a nested Ticket.Kind, or two Status enums in different namespaces).
         var enumTypes = new Dictionary<string, string>();
-        foreach (var e in shown.Where(f => f.Kind == FieldKind.Enum))
+        foreach (var e in whole.Fields.Where(f => f.Kind == FieldKind.Enum))
         {
             if (enumTypes.ContainsKey(e.EnumFullName)) continue;
             var enumName = Alias(e.EnumFullName[(e.EnumFullName.LastIndexOf('.') + 1)..], "Value");
@@ -395,7 +501,9 @@ static partial class Crud
             return linkedTypes[full] = alias;
         }
         var referenceRecords = links.References.ToDictionary(r => r.Fk.Name, r => ReferenceRecord(r, LinkedType(r.Target), http));
+        var pageRecords = referenceRecords.Where(r => byKey.ContainsKey(r.Key)).ToDictionary();
         var childRecords = links.Children.Select(c => ChildRecord(c, LinkedType(c.Child), info)).ToList();
+        var pageChildren = pages ? childRecords : new List<IReadOnlyDictionary<string, object>>();
 
         // The DbContext too, for the EF store, unless it's in the store's own namespace.
         if (context is not null && context.Namespace != project.RootNamespace + ".Data")
@@ -403,19 +511,28 @@ static partial class Crud
         // A type in the global namespace is in scope everywhere, and an alias of its own name would clash with it.
         foreach (var plain in aliases.Where(a => a.Value == "global::" + a.Key).Select(a => a.Key).ToList()) aliases.Remove(plain);
 
+        var apiActions = others.SelectMany(ActionsOf).Concat(actions).ToHashSet();
         var facts = new Dictionary<string, object>(project.Facts)
         {
             ["Aliases"] = aliases.Select(a => (IReadOnlyDictionary<string, object>)new Dictionary<string, object> { ["Name"] = a.Key, ["Type"] = a.Value }).ToList(),
-            ["Fields"] = Records(shown, status, columns, inName, TypeOf, referenceRecords),
-            ["FormFields"] = Records(form, status, columns, inName, TypeOf, referenceRecords),
-            ["ListFields"] = Records(list, status, columns, inName, TypeOf, referenceRecords),
-            ["SearchFields"] = Records(search, status, columns, inName, TypeOf, referenceRecords),
-            ["References"] = links.References.Select(r => (IReadOnlyDictionary<string, object>)referenceRecords[r.Fk.Name]).ToList(),
-            ["HasReferences"] = links.References.Count > 0,
-            ["Children"] = childRecords,
-            ["HasChildren"] = childRecords.Count > 0,
+            ["Fields"] = Records(shown, status, columns, inName, TypeOf, pageRecords),
+            ["FormFields"] = Records(form, status, columns, inName, TypeOf, pageRecords),
+            ["ListFields"] = Records(list, status, columns, inName, TypeOf, pageRecords),
+            ["SearchFields"] = Records(search, modelStatus, columns, inName, TypeOf, referenceRecords),
+            ["References"] = pageReferences.Select(r => (IReadOnlyDictionary<string, object>)referenceRecords[r.Fk.Name]).ToList(),
+            ["HasReferences"] = pageReferences.Count > 0,
+            ["Children"] = pageChildren,
+            ["HasChildren"] = pageChildren.Count > 0,
             // Pickers for references a person must choose: the form checks them itself, as a number key is never empty.
-            ["HasRequiredReferences"] = links.References.Any(r => r.Fk.Required && !r.Fk.Nullable),
+            ["HasRequiredReferences"] = pageReferences.Any(r => r.Fk.Required && !r.Fk.Nullable),
+            // The same of the whole model, for the files its sets share: the store, its interface and the API.
+            ["ModelFields"] = Records(whole.Fields, modelStatus, columns, inName, TypeOf, referenceRecords),
+            ["ModelFormFields"] = Records(whole.Fields.Where(f => !f.ReadOnly && f.Kind != FieldKind.Guid), modelStatus, columns, inName, TypeOf, referenceRecords),
+            ["ModelReferences"] = links.References.Select(r => (IReadOnlyDictionary<string, object>)referenceRecords[r.Fk.Name]).ToList(),
+            ["HasModelReferences"] = links.References.Count > 0,
+            ["ModelChildren"] = childRecords,
+            ["HasModelChildren"] = childRecords.Count > 0,
+            ["HasModelStatus"] = modelStatus is not null,
             ["StatusValues"] = status is null ? new List<IReadOnlyDictionary<string, object>>() : Values(status),
             ["HasTitle"] = title is not null,
             ["HasSubtitle"] = subtitle is not null,
@@ -439,14 +556,25 @@ static partial class Crud
             // The nav links to the pages already (a second run, or a kit's nav): no second link.
             ["NavRenamed"] = navRenamed && !noNav,
             ["HasNavLink"] = noNav || layout is not null && Regex.IsMatch(layout, $@"<NavItem\b[^>]*\bHref=""/?{Regex.Escape(route)}""", RegexOptions.IgnoreCase),
+            // What people can do besides list the records (--actions): each record's page, add, edit and delete.
+            ["CanView"] = actions.Contains("View"),
+            ["CanAdd"] = actions.Contains("Add"),
+            ["CanEdit"] = actions.Contains("Edit"),
+            ["CanDelete"] = actions.Contains("Delete"),
+            // The API is the model's, shared by its sets of pages: it takes the changes any of them makes.
+            ["ApiAdd"] = apiActions.Contains("Add"),
+            ["ApiEdit"] = apiActions.Contains("Edit"),
+            ["ApiDelete"] = apiActions.Contains("Delete"),
             ["HasViewPolicy"] = settings.GetValueOrDefault("ViewPolicy") is { Length: > 0 },
             ["HasEditPolicy"] = settings.GetValueOrDefault("EditPolicy") is { Length: > 0 },
+            // The pages check it when they change records: read-only pages have nothing for it to guard (the API still does).
+            ["CheckEdit"] = settings.GetValueOrDefault("EditPolicy") is { Length: > 0 } && actions.Any(a => a != "View"),
         };
         var keyType = info.Key.Type.TrimEnd('?');
         // The list's own filters, as the store takes them: its search, its status, and the references in the address.
         var filters = new List<string> { search.Count > 0 ? "Search" : "null" };
-        if (status is not null) filters.Add("StatusFilter");
-        foreach (var r in links.References) filters.Add($"{Camel(r.Fk.Name)}: {RefName(r)}Filter");
+        if (modelStatus is not null) filters.Add(status is not null ? "StatusFilter" : "null");
+        foreach (var r in pageReferences) filters.Add($"{Camel(r.Fk.Name)}: {RefName(r)}Filter");
         // A new link with the pages' policy needs an IzzyBlazor whose NavItem has Policy.
         var navPolicyLibrary = settings.GetValueOrDefault("ViewPolicy") is { Length: > 0 } && !(bool)facts["HasNavLink"] ? AppPolicies.WithoutNavPolicy(project) : null;
         if (navPolicyLibrary is not null) notes.Add(AppPolicies.NavPolicyLeftOff(navPolicyLibrary, settings["ViewPolicy"], route));
@@ -516,10 +644,10 @@ static partial class Crud
             ["TitleSortKey"] = titleKey,
             ["InitialSort"] = sortDate is not null ? "-" + sortDate.Name.ToLowerInvariant() : titleKey,
             ["SubtitleField"] = subtitle?.Name ?? "",
-            ["StatusField"] = status?.Name ?? "",
-            ["StatusType"] = status is null ? "" : TypeOf(status),
-            ["StatusLabel"] = status?.Label ?? "",
-            ["StatusPlural"] = status is null ? "" : Lower(Plural(status.Label)),
+            ["StatusField"] = modelStatus?.Name ?? "",
+            ["StatusType"] = modelStatus is null ? "" : TypeOf(modelStatus),
+            ["StatusLabel"] = modelStatus?.Label ?? "",
+            ["StatusPlural"] = modelStatus is null ? "" : Lower(Plural(modelStatus.Label)),
             ["SearchPlaceholder"] = search.Count == 0 ? "" : "Search " + Join(search.Select(f => Lower(f.Label))),
             ["NoMatchHint"] = "Try another " + Join(search.Select(f => Lower(f.Label)).Take(1).Concat(status is null ? [] : [Lower(status.Label)])) + ".",
             ["StoreClass"] = (context is null ? "Memory" : "Ef") + info.Name + "Store",
@@ -536,10 +664,98 @@ static partial class Crud
             // The API reads them from the address by the list's names: ?customer=42.
             ["RefApiParams"] = string.Concat(links.References.Select(r => $", [Microsoft.AspNetCore.Mvc.FromQuery(Name = \"{Camel(RefName(r))}\")] {referenceRecords[r.Fk.Name]["FilterType"]} {Camel(r.Fk.Name)}")),
             ["Filtered"] = string.Join(" || ", new[] { search.Count > 0 ? "!string.IsNullOrWhiteSpace(Search)" : null, status is not null ? "StatusFilter is not null" : null }
-                .Concat(links.References.Select(r => $"{RefName(r)}Filter is not null")).OfType<string>().DefaultIfEmpty("false")),
+                .Concat(pageReferences.Select(r => $"{RefName(r)}Filter is not null")).OfType<string>().DefaultIfEmpty("false")),
         };
         return project with { Facts = facts, Tokens = tokens };
     }
+
+    static readonly string[] ActionNames = ["View", "Add", "Edit", "Delete"];
+
+    /// <summary>
+    /// --actions view,add,edit,delete: what people can do with the records besides list them (all by default). View is
+    /// each record's page in Pages mode; in Grid mode the grid is the view. In the order above, however given.
+    /// </summary>
+    internal static List<string> ParseActions(string? given)
+    {
+        if (given is null) return [.. ActionNames];
+        var list = given.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        var unknown = list.FirstOrDefault(a => !ActionNames.Contains(a, StringComparer.OrdinalIgnoreCase));
+        if (unknown is not null || list.Length == 0)
+            throw new UsageException($"--actions is what people can do with the records: view, add, edit and delete (all by default), such as --actions view for a list to read{(unknown is null ? "" : $", not \"{unknown}\"")}.");
+        return [.. ActionNames.Where(a => list.Contains(a, StringComparer.OrdinalIgnoreCase))];
+    }
+
+    // A set's actions as recorded: all of them when it has none (made before --actions) or they don't parse.
+    static List<string> ActionsOf(JsonObject set)
+    {
+        try
+        {
+            return ParseActions(set["Actions"]?.ToString());
+        }
+        catch (UsageException)
+        {
+            return [.. ActionNames];
+        }
+    }
+
+    /// <summary>
+    /// --fields Order=OrderDate,Customer,Total: the columns the pages show, in the model's order. A link is named by its
+    /// key property or by what it links to (CustomerId or Customer); the key is always there. A column the form has to
+    /// fill can't be left out while people add or edit: a new record would be saved without it, and the model's
+    /// attributes would refuse every edit.
+    /// </summary>
+    /// <param name="given">Picked on this run; otherwise recorded by an earlier one, and a column gone since is left out.</param>
+    static ModelInfo PickFields(ModelInfo info, string picks, bool given, IReadOnlyCollection<string> actions, List<string> written)
+    {
+        var picked = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var name in picks.Split(['\n', ','], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            var field = info.Fields.FirstOrDefault(f => f.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+                ?? (info.References.FirstOrDefault(r => r.Navigation.Equals(name, StringComparison.OrdinalIgnoreCase) || Keyless(r.Property).Equals(name, StringComparison.OrdinalIgnoreCase)) is { } r
+                    ? info.Fields.First(f => f.Name == r.Property) : null);
+            if (field is not null)
+            {
+                picked.Add(field.Name);
+                continue;
+            }
+            if (name.Equals(info.Key.Name, StringComparison.OrdinalIgnoreCase)) continue;
+            if (!given)
+            {
+                written.Add($"{info.Name}.{name} was picked on an earlier run and crud can't show it now: left out.");
+                continue;
+            }
+            throw new UsageException(info.Skipped.FirstOrDefault(s => s.StartsWith(name + ":", StringComparison.OrdinalIgnoreCase)) is { } why
+                ? $"--fields {info.Name}: {info.Name}.{why}, so crud can't show it."
+                : $"--fields {info.Name}: {info.Name} has no column {name}. Its columns: {string.Join(", ", info.Fields.Select(f => info.References.FirstOrDefault(r => r.Property == f.Name) is { } link ? Keyless(link.Property) : f.Name))}.");
+        }
+        if (picked.Count == 0) throw new UsageException($"--fields {info.Name} picks none of its columns: give at least one, such as {info.Fields[0].Name}.");
+        var needed = info.Fields.Where(f => !picked.Contains(f.Name) && NeededFor(info, f).Any(actions.Contains)).Select(f => Named(f.Name)).ToList();
+        if (needed.Count > 0)
+            throw new UsageException($"{info.Name} has to have {Them(needed)}, so the form needs {(needed.Count == 1 ? "it" : "them")}: add {(needed.Count == 1 ? "it" : "them")} to --fields, or let people only view and delete (--actions view,delete).");
+        // Named as --fields takes them: a link by what it links to.
+        string Named(string field) => info.References.FirstOrDefault(r => r.Property == field) is { } link ? Keyless(link.Property) : field;
+        return info with
+        {
+            Fields = [.. info.Fields.Where(f => picked.Contains(f.Name))],
+            References = [.. info.References.Where(r => picked.Contains(r.Property))],
+        };
+    }
+
+    // The actions whose form can't do without the field: one the model's attributes or the database require, which a
+    // new record would lack and every edit would be refused for; a link that must be chosen, whose 0 names no record.
+    static IEnumerable<string> NeededFor(ModelInfo info, ModelField f)
+    {
+        if (f.ReadOnly || f.Kind == FieldKind.Guid) yield break;
+        if (f.Required && f.Kind != FieldKind.Bool && (f.Nullable || f.Kind is FieldKind.Text or FieldKind.LongText or FieldKind.Email or FieldKind.Phone or FieldKind.Url))
+        {
+            yield return "Add";
+            yield return "Edit";
+        }
+        else if (!f.Nullable && info.References.Any(r => r.Property == f.Name)) yield return "Add";
+    }
+
+    // A key property's name without its Id: CustomerId is Customer, ShipVia stays.
+    static string Keyless(string name) => name.Length > 2 && (name.EndsWith("Id", StringComparison.Ordinal) || name.EndsWith("ID", StringComparison.Ordinal)) ? name[..^2] : name;
 
     // A record's title: a required text field names it best; an optional one can be empty, and then the name falls
     // back. A first and last name ahead of any other text are the title together ("Ada Lindqvist"), sorted by the
@@ -568,7 +784,12 @@ static partial class Crud
     sealed record Linked(ModelReference Reference, ModelField Fk, ModelInfo Target, ContextInfo Set, ModelField? Display, string? Route);
 
     /// <summary>A list of another model's records shown on the details page: Customer's Orders, by Order.CustomerId.</summary>
-    sealed record LinkedChildren(ModelCollection Collection, ModelInfo Child, ContextInfo Set, ModelField Fk, ModelReference Back, string? Route);
+    /// <param name="Route">Where the child's own list is (Pages mode), for View all; null when it has none.</param>
+    sealed record LinkedChildren(ModelCollection Collection, ModelInfo Child, ContextInfo Set, ModelField Fk, ModelReference Back, string? Route)
+    {
+        /// <summary>Whether the child's pages have a page for each record, for a link from its row.</summary>
+        public bool Details { get; init; }
+    }
 
     // --display Customer=CompanyName,Employee=LastName: the column each linked model is known by.
     static Dictionary<string, string> ParseDisplay(string? given)
@@ -589,7 +810,7 @@ static partial class Crud
     // API's over it); the target needs a DbSet in the same context.
     static (List<Linked> References, List<LinkedChildren> Children, Dictionary<string, string> Displays) Links(ProjectInfo project, ModelInfo info,
         IReadOnlyList<(string Path, Microsoft.CodeAnalysis.CSharp.Syntax.CompilationUnitSyntax Root)> trees, bool nullable, ContextInfo? context,
-        bool pro, bool http, bool pages, Dictionary<string, string> displays, List<string> written)
+        bool pro, bool http, bool pages, Dictionary<string, string> displays, List<string> written, HashSet<string>? used)
     {
         var references = new List<Linked>();
         var children = new List<LinkedChildren>();
@@ -598,7 +819,7 @@ static partial class Crud
         if (unlinked.Count > 0) written.Add($"{Them(unlinked)} {(unlinked.Count == 1 ? "links" : "link")} to other records with no key property crud can read, so the pages leave {(unlinked.Count == 1 ? "it" : "them")} out.");
         if (info.References.Count == 0 && info.Collections.Count == 0)
         {
-            if (displays.Count > 0) throw new UsageException($"--display names the column a linked model is shown by, and {info.Name} links to none.");
+            if (displays.Count > 0 && used is null) throw new UsageException($"--display names the column a linked model is shown by, and {info.Name} links to none.");
             return (references, children, chosen);
         }
         var keys = info.References.Select(r => r.Property).ToList();
@@ -608,7 +829,7 @@ static partial class Crud
             if (keys.Count > 0) said.Add($"{Them(keys)} {(keys.Count == 1 ? "is a number box" : "are number boxes")}");
             if (info.Collections.Count > 0) said.Add($"{Them([.. info.Collections.Select(c => c.Navigation)])} {(info.Collections.Count == 1 ? "isn't" : "aren't")} shown");
             written.Add($"{string.Join(" and ", said)}: pickers and lists of linked records are in IzzyBlazor Pro.");
-            if (displays.Count > 0) throw new UsageException("--display picks the column a picker shows, and pickers for linked records are in IzzyBlazor Pro.");
+            if (displays.Count > 0 && used is null) throw new UsageException("--display picks the column a picker shows, and pickers for linked records are in IzzyBlazor Pro.");
             return (references, children, chosen);
         }
         if (context is null)
@@ -616,7 +837,7 @@ static partial class Crud
             written.Add($"The {Lower(Words(Plural(info.Name)))} are kept in memory, and pickers for linked records search the database: {Them([.. keys, .. info.Collections.Select(c => c.Navigation)])} {(keys.Count + info.Collections.Count == 1 ? "stays" : "stay")} as {(keys.Count > 0 ? "numbers" : "they are")}. Use --store ef when there's a DbSet<{info.Name}>.");
             return (references, children, chosen);
         }
-        ModelInfo? Read(string name, string what)
+        ModelInfo? Read(string name, string what, List<string>? to = null)
         {
             try
             {
@@ -624,13 +845,16 @@ static partial class Crud
             }
             catch (UsageException e)
             {
-                written.Add($"{what}: {e.Message}");
+                (to ?? written).Add($"{what}: {e.Message}");
                 return null;
             }
         }
         ContextInfo? SameContext(ModelInfo m) => m.Contexts.FirstOrDefault(c => c.Name == context.Name && c.Namespace == context.Namespace);
-        // Where a model's own pages are, by the first set in Pages mode.
-        string? RouteOf(string model) => Sets(project, model).FirstOrDefault(s => "Pages".Equals(s["Mode"]?.ToString(), StringComparison.OrdinalIgnoreCase))?["Route"]?.ToString();
+        // Where a model's own pages are, by the first set in Pages mode: its list, and whether it has a page for each record.
+        (string Route, bool Details)? ListOf(string model) => Sets(project, model).FirstOrDefault(s => "Pages".Equals(s["Mode"]?.ToString(), StringComparison.OrdinalIgnoreCase)) is { } set
+            && set["Route"]?.ToString() is { } route ? (route, ActionsOf(set).Contains("View")) : null;
+        // A record's own page, for a link to it.
+        string? RouteOf(string model) => ListOf(model) is { Details: true } list ? list.Route : null;
 
         foreach (var r in info.References)
         {
@@ -652,22 +876,33 @@ static partial class Crud
             else display = Title(target.Fields).Title;
             references.Add(new Linked(r, fk, target, set, display, RouteOf(target.Name)));
         }
-        foreach (var name in displays.Keys.Where(k => references.All(r => r.Target.Name != k)))
+        // With several models, the run says once which --display none of them uses.
+        if (used is not null) used.UnionWith(references.Select(r => r.Target.Name));
+        else foreach (var name in displays.Keys.Where(k => references.All(r => r.Target.Name != k)))
             throw new UsageException($"--display {name}=…: {info.Name} has no picker for a {name}. It links to {(Them([.. references.Select(r => r.Target.Name).Distinct()]) is { Length: > 0 } t ? t : "none")}.");
 
         if (!pages && info.Collections.Count > 0)
             written.Add($"{Them([.. info.Collections.Select(c => c.Navigation)])} {(info.Collections.Count == 1 ? "isn't" : "aren't")} shown: lists of linked records are on the details page, with --mode pages.");
-        if (pages)
-            foreach (var c in info.Collections)
+        // The store has each list whatever the mode, as every set of the model's pages shares it; only Pages mode shows
+        // them, and says why one can't be.
+        var shownNotes = pages ? written : [];
+        foreach (var c in info.Collections)
             {
-                if (Read(c.Target, $"{c.Navigation} isn't shown") is not { } child) continue;
+                if (Read(c.Target, $"{c.Navigation} isn't shown", shownNotes) is not { } child) continue;
+                // Its rows named and shown by the columns picked for its own pages.
+                if (Sets(project, child.Name).Select(s => s["Columns"]).OfType<JsonArray>().FirstOrDefault(a => a.Count > 0) is { } columns)
+                {
+                    var names = columns.Select(n => n?.ToString()).ToHashSet();
+                    child = child with { Fields = [.. child.Fields.Where(f => names.Contains(f.Name) || child.References.Any(r => r.Target == info.Name && r.Property == f.Name))] };
+                }
                 var back = child.References.FirstOrDefault(r => r.Target == info.Name);
                 if (back is null || SameContext(child) is not { } set)
                 {
-                    written.Add($"{c.Navigation} isn't shown: {(back is null ? $"{child.Name} has no key property that links back to {info.Name}" : $"{context.Name} has no DbSet<{child.Name}>")}.");
+                    shownNotes.Add($"{c.Navigation} isn't shown: {(back is null ? $"{child.Name} has no key property that links back to {info.Name}" : $"{context.Name} has no DbSet<{child.Name}>")}.");
                     continue;
                 }
-                children.Add(new LinkedChildren(c, child, set, child.Fields.First(f => f.Name == back.Property), back, RouteOf(child.Name)));
+                var list = ListOf(child.Name);
+                children.Add(new LinkedChildren(c, child, set, child.Fields.First(f => f.Name == back.Property), back, list?.Route) { Details = list?.Details == true });
             }
         return (references, children, chosen);
     }
@@ -768,6 +1003,7 @@ static partial class Crud
             ["RowName"] = RowName(child, singular),
             ["Route"] = c.Route ?? "",
             ["HasRoute"] = c.Route is not null,
+            ["HasDetails"] = c.Route is not null && c.Details,
             ["UrlKey"] = child.Key.Kind == FieldKind.Text ? "Uri.EscapeDataString(x." + child.Key.Name + ")" : "x." + child.Key.Name,
             // Its list filtered to this record: ?customer=42.
             ["Query"] = Camel(c.Fk.Name.Length > 2 && (c.Fk.Name.EndsWith("Id", StringComparison.Ordinal) || c.Fk.Name.EndsWith("ID", StringComparison.Ordinal)) ? c.Fk.Name[..^2] : c.Fk.Name),
@@ -1018,7 +1254,7 @@ static partial class Crud
     static string? Display(string? text) =>
         string.IsNullOrWhiteSpace(text) ? null : ModelReader.Safe(char.ToUpperInvariant(text.Trim()[0]) + text.Trim()[1..]);
 
-    static string Kebab(string name) => Regex.Replace(name, @"(?<=[a-z0-9])(?=[A-Z])", "-").ToLowerInvariant();
+    internal static string Kebab(string name) => Regex.Replace(name, @"(?<=[a-z0-9])(?=[A-Z])", "-").ToLowerInvariant();
 
     static string Words(string name) => ModelReader.Words(name);
 

@@ -82,14 +82,14 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         Run(["add", .. Word(kind), item, .. Settings(settings), .. Option("example", example), .. Option("at", at), .. Option("project", project), .. Flags(dryRun, overwrite)]);
 
     [McpServerTool(Name = "add_crud", Title = "Add a page that edits a model's records", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Adds a page whose grid lists, adds, edits and deletes the records of a model class in the app, read from its source (no build needed), with a store for it. show_item crud lists the settings (Name, Route, Folder, Layout, Render, Nav, Store, Context, Access and more). With dryRun it writes nothing and answers with a diff.")]
+    [Description("Adds a page whose grid lists, adds, edits and deletes the records of a model class in the app, read from its source (no build needed), with a store for it. show_item crud lists the settings (Name, Route, Folder, Layout, Render, Nav, Store, Context, Access, Actions, Columns, Display and more) and, with project, the app's models and their columns. With dryRun it writes nothing and answers with a diff.")]
     public string AddCrud(
-        [Description("The model class's name, such as Customer.")] string model,
+        [Description("The model class's name, such as Customer. Several, separated by spaces, make pages for each in one run (Pro); Columns then names each model's (Order=OrderDate,Total).")] string model,
         [Description("The crud item's settings by name, as show_item crud lists them.")] Dictionary<string, JsonElement>? settings = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false,
         [Description("Replaces files that exist with other content. Ask the user first.")] bool overwrite = false) =>
-        Run(["add", "crud", model, .. Settings(settings), .. Option("project", project), .. Flags(dryRun, overwrite)]);
+        Run(["add", "crud", .. model.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries), .. Settings(settings), .. Option("project", project), .. Flags(dryRun, overwrite)]);
 
     [McpServerTool(Name = "add_page", Title = "Add a new page or component", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Adds a new page to the app with its route, title and a container to start in, or with component a component with no route. For a page that lists or edits a model's records, use add_crud. It stops, naming the file, when the file is there or another page has the route. With dryRun it writes nothing and answers with a diff.")]
@@ -438,6 +438,13 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
             if (name.Length == 0 || name.Any(c => c == '=' || char.IsWhiteSpace(c))) throw new McpException($"\"{key}\" isn't a setting's name.");
             // The CLI's own options are the tool's own arguments, never settings.
             if (Args.Reserved(name.ToLowerInvariant()) || own.Contains(name, StringComparer.OrdinalIgnoreCase)) throw new McpException($"{key} isn't a setting: it is one of the tool's own arguments, where the tool has it.");
+            // A setting given once per value (Columns, add razor's Parameter): each value as its own option.
+            if (value.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var one in value.EnumerateArray())
+                    yield return $"--{name}=" + (one.ValueKind == JsonValueKind.String ? one.GetString() : throw new McpException($"The setting {key} takes a list of text."));
+                continue;
+            }
             yield return $"--{name}=" + value.ValueKind switch
             {
                 JsonValueKind.String => value.GetString(),

@@ -11,7 +11,7 @@ namespace {{StoreNamespace}};
 /// </summary>
 public interface I{{Model}}Store
 {
-#if (HasStatus)
+#if (HasModelStatus)
     /// <summary>How many {{ModelPluralLower}} the list's filters keep; with none, how many there are.</summary>
     Task<int> CountAsync(string? search = null, {{StatusType}}? status = null{{RefParams}}, CancellationToken cancellationToken = default);
 #else
@@ -19,7 +19,7 @@ public interface I{{Model}}Store
     Task<int> CountAsync(string? search = null{{RefParams}}, CancellationToken cancellationToken = default);
 #endif
 
-#if (HasStatus)
+#if (HasModelStatus)
     /// <summary>
     /// The page of {{ModelPluralLower}} the grid asks for, sorted as it asks, after the list's own filters:
     /// text to look for (<paramref name="search"/>), and a {{StatusLabel}}.
@@ -55,7 +55,7 @@ public interface I{{Model}}Store
     /// Deletes the {{ModelSingularLower}} with this {{Key}}. False when it can't be, because other records point to it.
     /// </summary>
     Task<bool> DeleteAsync({{KeyType}} id, CancellationToken cancellationToken = default);
-#each (Ref in References)
+#each (Ref in ModelReferences)
 
     /// <summary>
     /// The {{Ref.LabelLower}} picker's choices: the first {{Ref.TargetSingular}} records whose text has <paramref name="search"/>,
@@ -66,7 +66,7 @@ public interface I{{Model}}Store
     /// <summary>The text of the {{Ref.TargetSingular}} with this key, as its picker shows it; null when there's none.</summary>
     Task<string?> {{Ref.Name}}NameAsync({{Ref.KeyType}} key, CancellationToken cancellationToken = default);
 #endeach
-#each (Child in Children)
+#each (Child in ModelChildren)
 
     /// <summary>
     /// The {{Child.LabelLower}} of the {{ModelSingularLower}} with this {{Key}}: the first <paramref name="take"/>, and how many

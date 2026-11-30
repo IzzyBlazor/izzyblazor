@@ -15,7 +15,7 @@
 @using {{Alias.Name}} = {{Alias.Type}}
 @*#endeach *@
 @inject I{{Model}}Store Store
-@*#if (HasEditPolicy) *@
+@*#if (CheckEdit) *@
 @inject Microsoft.AspNetCore.Authorization.IAuthorizationService Authorization
 @*#endif *@
 
@@ -26,10 +26,11 @@
    post, so it works with no circuit. Columns are kept per person in a cookie; Export downloads what's shown,
    from {{Model}}Export.cs. *@
 <Stack Gap="new() { Base = 6, Md = 8 }">
+@*#if (CanAdd) *@
     <PageHeader Title="{{Plural}}">
         @* The page's main action, at the header's end; it opens the grid's add dialog. On a phone it
            floats at the bottom corner, under the thumb. *@
-@*#if (HasEditPolicy) *@
+@*#if (CheckEdit) *@
         @if (_canEdit)
         {
             <PageHeaderActions>
@@ -42,23 +43,49 @@
         </PageHeaderActions>
 @*#endif *@
     </PageHeader>
+@*#else *@
+    <PageHeader Title="{{Plural}}" />
+@*#endif *@
 
     <DataGrid id="{{LayoutKey}}" TItem="{{ModelType}}" ItemsProvider="Find" FindItem="FindAsync" ItemKey="x => x.{{Key}}.ToString()!" RowLabel="@(x => $"{{RowName}}")" Caption="{{Plural}}" PageSize="10"
               InitialSort="{{InitialSort}}" SmallScreen="DataGridSmallScreen.HideColumns" Searchable ColumnPicker LayoutKey="{{LayoutKey}}" ExportExcelHref="{{ApiRoute}}/export.xlsx" ToolbarLabels
+@*#if (CanAdd || CanEdit) *@
               EditMode="DataGridEditMode.Dialog" EditColumns="2" EditDialogTitle="@(x => x is null ? "New {{SingularLower}}" : "Edit {{SingularLower}}")"
               EditSaveText="@(x => x is null ? "Create {{SingularLower}}" : "Save changes")"
-@*#if (HasEditPolicy) *@
+@*#endif *@
+@*#if (CanAdd && CanEdit && CanDelete && CheckEdit) *@
               NewItem="@(_canEdit ? () => new {{ModelType}}{{NewItemInit}} : null)" ItemEditable="_ => _canEdit" ItemDeletable="_ => _canEdit"
               AddText="New {{SingularLower}}" OnSave="SaveAsync" OnDelete="DeleteAsync"
-@*#else *@
+@*#elif (CanAdd && CanEdit && CanDelete) *@
               NewItem="() => new {{ModelType}}{{NewItemInit}}" AddText="New {{SingularLower}}" OnSave="SaveAsync" OnDelete="DeleteAsync"
+@*#else *@
+@*#if (CanAdd && CheckEdit) *@
+              NewItem="@(_canEdit ? () => new {{ModelType}}{{NewItemInit}} : null)" AddText="New {{SingularLower}}"
+@*#elif (CanAdd) *@
+              NewItem="() => new {{ModelType}}{{NewItemInit}}" AddText="New {{SingularLower}}"
+@*#endif *@
+@*#if (CanEdit && CheckEdit) *@
+              ItemEditable="_ => _canEdit" OnSave="SaveAsync"
+@*#elif (CanEdit) *@
+              OnSave="SaveAsync"
+@*#elif (CanAdd && !CanDelete) *@
+              ItemEditable="_ => false" OnSave="SaveAsync" RowActions="false"
+@*#elif (CanAdd) *@
+              ItemEditable="_ => false" OnSave="SaveAsync"
+@*#endif *@
+@*#if (CanDelete && CheckEdit) *@
+              ItemDeletable="_ => _canEdit" OnDelete="DeleteAsync"
+@*#elif (CanDelete) *@
+              OnDelete="DeleteAsync"
+@*#endif *@
 @*#endif *@
               NoMatchesText="No {{PluralLower}} match “{0}”" Grow>
         <EmptyContent>
+@*#if (CanAdd) *@
             @* New {{SingularLower}} is in the page header above it; on a phone, where it floats once there are
                {{PluralLower}}, the empty state holds the button. *@
             <EmptyState Icon="Lucide.Inbox" Title="No {{PluralLower}} yet" Description="Add your first {{SingularLower}} to see them here.">
-@*#if (HasEditPolicy) *@
+@*#if (CheckEdit) *@
                 @if (_canEdit)
                 {
                     <Button Href="{{Route}}?add=1" StartIcon="Lucide.Plus" HiddenFrom="Breakpoint.Sm">New {{SingularLower}}</Button>
@@ -67,6 +94,9 @@
                 <Button Href="{{Route}}?add=1" StartIcon="Lucide.Plus" HiddenFrom="Breakpoint.Sm">New {{SingularLower}}</Button>
 @*#endif *@
             </EmptyState>
+@*#else *@
+            <EmptyState Icon="Lucide.Inbox" Title="No {{PluralLower}} yet" />
+@*#endif *@
         </EmptyContent>
         <Columns>
 @*#if (HasTitle) *@
@@ -109,7 +139,7 @@
 </Stack>
 
 @code {
-@*#if (HasEditPolicy) *@
+@*#if (CheckEdit) *@
     [CascadingParameter] private Task<Microsoft.AspNetCore.Components.Authorization.AuthenticationState> AuthState { get; set; } = default!;
 
     // Who may add, edit and delete: the {{EditPolicy}} policy. Everyone else who can open the page sees the
@@ -124,7 +154,7 @@
 @*#if (HasReferences) *@
     private async ValueTask<DataResult<{{ModelType}}>> Find(DataRequest<{{ModelType}}> request)
     {
-@*#if (HasStatus) *@
+@*#if (HasModelStatus) *@
         var result = await Store.FindAsync(request with { Search = null }, request.Search, null);
 @*#else *@
         var result = await Store.FindAsync(request with { Search = null }, request.Search);
@@ -149,7 +179,7 @@
 @*#endeach *@
     }
 @*#else *@
-@*#if (HasStatus) *@
+@*#if (HasModelStatus) *@
     private ValueTask<DataResult<{{ModelType}}>> Find(DataRequest<{{ModelType}}> request) => Store.FindAsync(request with { Search = null }, request.Search, null);
 @*#else *@
     private ValueTask<DataResult<{{ModelType}}>> Find(DataRequest<{{ModelType}}> request) => Store.FindAsync(request with { Search = null }, request.Search);
@@ -158,10 +188,11 @@
     // The row an edit address (?edit=42) names, which may be on another page.
     private Task<{{ModelType}}?> FindAsync(string key) => {{KeyParse}} is { } id ? Store.GetAsync(id) : Task.FromResult<{{ModelType}}?>(null);
 @*#endif *@
+@*#if (CanAdd || CanEdit) *@
 
     private async Task SaveAsync(DataGridSave<{{ModelType}}> save)
     {
-@*#if (HasEditPolicy) *@
+@*#if (CheckEdit) *@
         if (!_canEdit) return;
 @*#endif *@
         var missing = false;
@@ -206,15 +237,18 @@
             await Store.UpdateAsync(saved);
         }
     }
+@*#endif *@
+@*#if (CanDelete) *@
 
     private async Task DeleteAsync(DataGridDelete<{{ModelType}}> delete)
     {
-@*#if (HasEditPolicy) *@
+@*#if (CheckEdit) *@
         if (!_canEdit) return;
 @*#endif *@
         if (!await Store.DeleteAsync(delete.Item.{{Key}}))
             delete.AddError("Other records point to this {{SingularLower}}. Delete or change those first.");
     }
+@*#endif *@
 @*#each (Ref in References) *@
 
     // The {{Ref.LabelLower}} picker: {{Ref.TargetSingular}} records found as people type, and the text of each one seen.

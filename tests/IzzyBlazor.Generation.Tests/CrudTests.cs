@@ -154,5 +154,45 @@ public sealed class CrudTests : IDisposable
         await ProjectBuild.BuildAsync(Path.Combine(app, "Shop"), "Shop, a WebAssembly app with a crud grid over HTTP");
     }
 
+    [AccountFact]
+    public async Task With_Pro_pulled_tables_get_pages_for_several_models_with_picked_columns()
+    {
+        // Database-first as a team does it: two related tables beside the app's accounts, pulled, then pages for both
+        // in one run with the order's columns picked, and a read-only grid of customers beside them.
+        Assert.Equal(0, Izzy(_work, "new", "starter", "blazor", "-n", "Shop", "--auth", "Individual", "--no-restore").Exit);
+        var app = Path.Combine(_work, "Shop");
+        Cli.Database.UseSystemSqlite();
+        using (var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={Path.Combine(app, "Data", "app.db")};Pooling=False"))
+        {
+            db.Open();
+            using var create = db.CreateCommand();
+            create.CommandText = "CREATE TABLE Customers (CustomerId INTEGER PRIMARY KEY, CompanyName TEXT NOT NULL, City TEXT);"
+                + "CREATE TABLE Orders (OrderId INTEGER PRIMARY KEY, CustomerId INTEGER NOT NULL REFERENCES Customers ON DELETE CASCADE, Placed TEXT NOT NULL, ShipName TEXT, Notes TEXT);";
+            create.ExecuteNonQuery();
+        }
+        (int Exit, string Error) Pro(params string[] args)
+        {
+            var (output, error) = (new StringWriter(), new StringWriter());
+            return (new Cli.Cli(Path.Combine(ProjectBuild.RepoRoot, "catalog"), app, output, error, proRoot: ProjectBuild.PrivateCatalog).Run(args), error.ToString());
+        }
+        Assert.Equal(0, Pro("database", "pull", "--table", "Customers", "--table", "Orders").Exit);
+        var run = Pro("add", "crud", "Customer", "Order", "--mode", "pages", "--fields", "Order=Customer,Placed,ShipName");
+        Assert.True(run.Exit == 0, run.Error);
+        var grid = Pro("add", "crud", "Customer", "--name", "CustomerList", "--actions", "view");
+        Assert.True(grid.Exit == 0, grid.Error);
+
+        // The order's pages show what was picked; the customer's page lists its orders, linked to their pages.
+        var orderForm = File.ReadAllText(Path.Combine(app, "Components", "Pages", "Orders", "Edit.razor"));
+        Assert.Contains("Search=\"FindCustomer\"", orderForm);
+        Assert.DoesNotContain("Model.Notes", orderForm);
+        Assert.Contains("orders/{x.OrderId}", File.ReadAllText(Path.Combine(app, "Components", "Pages", "Customers", "Details.razor")));
+        Assert.DoesNotContain("OnSave", File.ReadAllText(Path.Combine(app, "Components", "Pages", "CustomerList", "Index.razor")));
+        var items = File.ReadAllText(Path.Combine(app, ".izzy", "items.json"));
+        Assert.Contains("\"Placed\"", items);
+
+        ProjectBuild.PointAtRepo(_work);
+        await ProjectBuild.BuildAsync(app, "Shop, pages for two pulled tables and a read-only grid");
+    }
+
     public void Dispose() => Directory.Delete(_work, recursive: true);
 }

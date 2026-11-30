@@ -18,7 +18,7 @@ public sealed class Memory{{Model}}Store : I{{Model}}Store
     private readonly List<{{ModelType}}> _items = [];
     private readonly Lock _lock = new();
 
-#if (HasStatus)
+#if (HasModelStatus)
     public Task<int> CountAsync(string? search = null, {{StatusType}}? status = null, CancellationToken cancellationToken = default)
     {
         lock (_lock) return Task.FromResult(Filter(search, status).Count());
@@ -89,7 +89,7 @@ public sealed class Memory{{Model}}Store : I{{Model}}Store
         return Task.FromResult(true);
     }
 
-#if (HasStatus)
+#if (HasModelStatus)
     private IEnumerable<{{ModelType}}> Filter(string? search, {{StatusType}}? status)
 #else
     private IEnumerable<{{ModelType}}> Filter(string? search)
@@ -110,7 +110,7 @@ public sealed class Memory{{Model}}Store : I{{Model}}Store
 #endeach
         }
 #endif
-#if (HasStatus)
+#if (HasModelStatus)
         if (status is { } wanted) found = found.Where(x => x.{{StatusField}} == wanted);
 #endif
         return found;
