@@ -46,7 +46,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        _user = Dialog == EditId && !string.IsNullOrEmpty(UserId) ? await UserManager.FindByIdAsync(UserId) : null;
+        _user = Dialog == EditId ? await Admin.FindAsync(UserId) : null;
         if (_user is null) return;
         // A post with every box clear posts no role at all: still the form's, with none.
         if (HttpMethods.IsPost(HttpContext.Request.Method)) Input ??= new RolesInput();
@@ -65,7 +65,7 @@
             return;
         }
         // Your own roles change at once: your sign-in is made again with them.
-        if (_user.Id == me) await SignInManager.RefreshSignInAsync(_user);
+        if (_user.Id.ToString() == me) await SignInManager.RefreshSignInAsync(_user);
         Toasts.Success($"{_user.Email} has {(Input.Roles.Count == 0 ? "no roles" : string.Join(", ", Roles.All.Where(Input.Roles.Contains)))} now.", "Roles saved");
         Navigation.NavigateTo(Navigation.GetUriWithQueryParameters(new Dictionary<string, object?> { ["dialog"] = null, ["user"] = null }));
     }

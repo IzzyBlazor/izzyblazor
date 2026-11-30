@@ -268,7 +268,7 @@ static class AppPolicies
                 : Auth.Code.BeforeBuild(program, [$"// Who may open what: the app's policies ({(state.Path.StartsWith(project.Host, StringComparison.Ordinal) ? state.Path[project.Host.Length..] : state.Path)}, izzy add policy).", "builder.Services.AddAuthorization(options => options.AddAppPolicies());"], serverProgram);
             program = Auth.Code.Usings(program, [ns]);
         }
-        if (roles.Count > 0 && auth.Individual) program = AddIdentityRoles(program, serverProgram, warnings);
+        if (roles.Count > 0 && auth.Individual) program = AddIdentityRoles(project, program, serverProgram, warnings);
         if (roles.Count > 0 && auth.Individual && Text(rolesPath) is null && !state.RoleList)
             notes.Add($"Give people roles on a Users page with izzy add users, or one at a time with izzy set user <email> --role {roles[0]}. They have it from their next sign-in.");
         else if (roles.Count > 0 && (auth.Entra || auth.Oidc))
@@ -323,12 +323,15 @@ static class AppPolicies
     }
 
     /// <summary>Identity's roles in Program.cs: AddRoles before the stores, so they keep the roles too.</summary>
-    public static string AddIdentityRoles(string program, string path, List<string> warnings)
+    /// <remarks>The role type is the app's (<see cref="IdentityModel.RoleType"/>): IdentityRole&lt;Guid&gt; for Guid keys, or its own class.</remarks>
+    public static string AddIdentityRoles(ProjectInfo project, string program, string path, List<string> warnings)
     {
-        if (Regex.IsMatch(program, @"\.AddRoles<")) return program;
+        var model = IdentityModel.Read(project, program, IdentityModel.ContextOf(program));
+        if (model.HasRoles) return program;
+        var role = model.RoleTypeFor(program);
         var stores = Regex.Match(program, @"^(?<i>[ \t]*)\.AddEntityFrameworkStores<", RegexOptions.Multiline);
-        if (stores.Success) return program.Insert(stores.Index, $"{stores.Groups["i"].Value}.AddRoles<IdentityRole>(){Newline(program)}");
-        warnings.Add($"{path} has no .AddEntityFrameworkStores<…>() on a line of its own for izzy to add .AddRoles<IdentityRole>() before: add it to Identity's chain, or the accounts have no roles.");
+        if (stores.Success) return program.Insert(stores.Index, $"{stores.Groups["i"].Value}.AddRoles<{role}>(){Newline(program)}");
+        warnings.Add($"{path} has no .AddEntityFrameworkStores<…>() on a line of its own for izzy to add .AddRoles<{role}>() before: add it to Identity's chain, or the accounts have no roles.");
         return program;
     }
 

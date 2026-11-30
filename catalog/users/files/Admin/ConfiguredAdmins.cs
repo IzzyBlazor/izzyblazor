@@ -29,9 +29,9 @@ public static class ConfiguredAdmins
 /// gives no one the role this way: its Register page hands out the confirmation link to whoever registers.
 /// </summary>
 public sealed class ConfiguredAdminsClaimsPrincipalFactory(
-    UserManager<{{UserType}}> users, RoleManager<IdentityRole> roles, IOptions<IdentityOptions> options, IConfiguration configuration,
+    UserManager<{{UserType}}> users, RoleManager<{{RoleType}}> roles, IOptions<IdentityOptions> options, IConfiguration configuration,
     IEnumerable<IEmailSender<{{UserType}}>> senders, IHostEnvironment environment, ILogger<ConfiguredAdminsClaimsPrincipalFactory> log)
-    : UserClaimsPrincipalFactory<{{UserType}}, IdentityRole>(users, roles, options)
+    : UserClaimsPrincipalFactory<{{UserType}}, {{RoleType}}>(users, roles, options)
 {
     protected override async Task<ClaimsIdentity> GenerateClaimsAsync({{UserType}} user)
     {
@@ -42,7 +42,7 @@ public sealed class ConfiguredAdminsClaimsPrincipalFactory(
                 log.LogWarning("{Email} is in Users:Admins, but the app sends no email, so anyone could have confirmed the address: no Admin role given. Set up an email sender, or give the role with izzy set user {Email} --role Admin.", user.Email, user.Email);
             else
             {
-                if (!await RoleManager.RoleExistsAsync(Roles.Admin)) await RoleManager.CreateAsync(new IdentityRole(Roles.Admin));
+                if (!await RoleManager.RoleExistsAsync(Roles.Admin)) await RoleManager.CreateAsync(new {{RoleType}} { Name = Roles.Admin });
                 await UserManager.AddToRoleAsync(user, Roles.Admin);
             }
         }

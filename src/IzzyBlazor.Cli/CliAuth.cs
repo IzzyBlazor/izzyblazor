@@ -268,8 +268,8 @@ sealed partial class Cli
             state.Warnings.Add($"{project.Host}Program.cs doesn't call AddAppPolicies, so a page asking for one of {policies.Path}'s policies fails: builder.Services.AddAuthorization(options => options.AddAppPolicies()).");
         if (policies.Text is not null && policies.ClientRegisters is false && policies.Path.StartsWith(project.Client!, StringComparison.Ordinal))
             state.Warnings.Add($"{project.Client}Program.cs doesn't call AddAppPolicies, so pages and links running in the browser can't check the policies: builder.Services.AddAuthorizationCore(options => options.AddAppPolicies()).");
-        if (state.Individual && policies.Policies.Any(p => p.Roles.Count > 0) && !System.Text.RegularExpressions.Regex.IsMatch(state.Program, @"\.AddRoles<"))
-            state.Warnings.Add($"{state.ProgramCs}'s AddIdentityCore has no .AddRoles<IdentityRole>(), so the accounts have no roles and the role policies let no one in.");
+        if (state.Individual && policies.Policies.Any(p => p.Roles.Count > 0) && IdentityModel.Read(project, state.Program, IdentityModel.ContextOf(state.Program)) is { HasRoles: false } model)
+            state.Warnings.Add($"{state.ProgramCs}'s AddIdentityCore has no .AddRoles<{model.RoleType}>(), so the accounts have no roles and the role policies let no one in.");
         JsonNode PolicyJson(AppPolicies.Policy p) => new JsonObject
         {
             ["name"] = p.Name, ["value"] = p.Value, ["summary"] = p.Summary,

@@ -98,7 +98,8 @@ static class AppUsers
         var program = Text(programCs)!;
         var before = program;
         // Identity's roles, which the page and the factory need, whatever made the policy.
-        program = AppPolicies.AddIdentityRoles(program, programCs, warnings);
+        program = AppPolicies.AddIdentityRoles(project, program, programCs, warnings);
+        var model = IdentityModel.Read(project, program, IdentityModel.ContextOf(program));
         var factory = Regex.Match(program, @"\.AddClaimsPrincipalFactory<\s*(?<t>[\w.]+)\s*>");
         if (!factory.Success)
         {
@@ -108,9 +109,9 @@ static class AppUsers
                 program = chained;
                 var addRoles = Regex.Match(program, @"\.AddRoles<");
                 if (!addRoles.Success || addRoles.Index > program.IndexOf(".AddClaimsPrincipalFactory<", StringComparison.Ordinal))
-                    warnings.Add($"{programCs}'s .AddRoles<IdentityRole>() isn't before .AddClaimsPrincipalFactory<ConfiguredAdminsClaimsPrincipalFactory>() in Identity's chain, so it replaces the factory and nobody Users:Admins names becomes an Admin: move it up.");
+                    warnings.Add($"{programCs}'s .AddRoles<{model.RoleType}>() isn't before .AddClaimsPrincipalFactory<ConfiguredAdminsClaimsPrincipalFactory>() in Identity's chain, so it replaces the factory and nobody Users:Admins names becomes an Admin: move it up.");
             }
-            else warnings.Add($"{programCs} has no .AddEntityFrameworkStores<…>() for izzy to add .AddClaimsPrincipalFactory<ConfiguredAdminsClaimsPrincipalFactory>() to: add it to Identity's chain after .AddRoles<IdentityRole>(), or nobody Users:Admins names becomes an Admin.");
+            else warnings.Add($"{programCs} has no .AddEntityFrameworkStores<…>() for izzy to add .AddClaimsPrincipalFactory<ConfiguredAdminsClaimsPrincipalFactory>() to: add it to Identity's chain after .AddRoles<{model.RoleType}>(), or nobody Users:Admins names becomes an Admin.");
         }
         else if (factory.Groups["t"].Value.Split('.')[^1] != "ConfiguredAdminsClaimsPrincipalFactory")
             warnings.Add($"{programCs} has its own claims factory ({factory.Groups["t"].Value}), so izzy left it: make it give the Admin role to the people Users:Admins names, as Admin/ConfiguredAdmins.cs does, or nobody becomes an Admin.");
@@ -166,11 +167,14 @@ static class AppUsers
         }
 
         // The item's own files, with the app's names.
-        var userType = Regex.Match(program, @"\bAdd(?:IdentityCore|DefaultIdentity|Identity)<\s*(?<t>[\w.]+)").Groups["t"].Value is { Length: > 0 } t ? t.Split('.')[^1] : "ApplicationUser";
+        var userType = model.UserType;
+        var userNamespace = userType == "IdentityUser" ? "Microsoft.AspNetCore.Identity" : Namespace(project, userType) ?? project.RootNamespace + ".Data";
         var tokens = new Dictionary<string, string>(project.Tokens)
         {
             ["UserType"] = userType,
-            ["UserNamespace"] = userType == "IdentityUser" ? "Microsoft.AspNetCore.Identity" : Namespace(project, userType) ?? project.RootNamespace + ".Data",
+            ["UserNamespace"] = userNamespace,
+            // IdentityRole, IdentityRole<Guid> or the app's own: the files import Identity's namespace and the user's.
+            ["RoleType"] = model.RoleTypeFor($"using {userNamespace};"),
             ["SecurityNamespace"] = policies.Namespace,
         };
         var generated = Generator.Generate(item, new Dictionary<string, string>(), project with { Tokens = tokens });

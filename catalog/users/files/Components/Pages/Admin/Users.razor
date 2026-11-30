@@ -66,12 +66,22 @@
     </Column>
 </Container>
 
-<UserRolesDialog />
+@* After the list: the page and the dialog read the accounts through one DbContext, which takes one query at a time. *@
+@if (_loaded)
+{
+    <UserRolesDialog />
+}
 
 @code {
     private List<UserRow> _users = [];
 
-    protected override async Task OnInitializedAsync() => _users = await Admin.ListAsync();
+    private bool _loaded;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _users = await Admin.ListAsync();
+        _loaded = true;
+    }
 
     // Under a person's email: what stands out about their account, if anything.
     private static string? Line(UserRow user) =>

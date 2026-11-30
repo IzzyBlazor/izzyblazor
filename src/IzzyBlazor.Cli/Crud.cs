@@ -102,7 +102,7 @@ static partial class Crud
         return Regex.IsMatch(program, $@"\b{m}Api\.Map\(") ? ("Http", $"Http{model}Store") : (match.Groups["store"].Value, match.Groups["store"].Value + model + "Store");
     }
 
-    static List<(string, string)> SourceFiles(string root) =>
+    internal static List<(string Path, string Text)> SourceFiles(string root) =>
         Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
             .Select(f => Path.GetRelativePath(root, f).Replace('\\', '/'))
             .Where(f => !Regex.IsMatch(f, @"(^|/)(bin|obj|\.izzy|node_modules|\.git)/"))
