@@ -760,6 +760,9 @@ static partial class Crud
                     notes.Add($"{folder}{file} has a TODO about {made[part].What}, which this run makes: delete it.");
         }
         facts["HasPartTodo"] = partTodo.Count > 0;
+        // With the audit log in the app (izzy add page audit-log), a record's page ends with its history; one in the
+        // .Client project can't read the log, so it has none.
+        facts["HasHistory"] = AppAuditLog.In(project) && !http && pages && actions.Contains("View");
 
         var keyType = info.Key.Type.TrimEnd('?');
         // A new link with the pages' policy needs an IzzyBlazor whose NavItem has Policy.
@@ -770,6 +773,9 @@ static partial class Crud
             ["ModelType"] = modelType,
             // A part's TODOs, one comment a line, and the command that made the page.
             ["PartTodo"] = string.Join("\n", partTodo.Select(t => $"@* TODO: {t} *@")),
+            // The record page the audit log links the model's entries to (Audited's Page): its route, or none.
+            ["AuditedModel"] = info.Name,
+            ["AuditedPage"] = pages && actions.Contains("View") ? route : "",
             ["MadeBy"] = part is null ? "izzy add crud" : $"izzy add page {part.ToLowerInvariant()}",
             // What a record's page does besides show it: Edit, and Delete, as its actions have them.
             ["DetailsDoes"] = (actions.Contains("Edit"), actions.Contains("Delete")) switch

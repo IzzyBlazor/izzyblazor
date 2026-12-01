@@ -211,8 +211,31 @@ static class AppAuditLog
         return Auth.Code.Usings(text, [auditing]);
     }
 
+    /// <summary>Whether the app has the audit log (izzy add page audit-log): its attribute's file is there.</summary>
+    public static bool In(ProjectInfo project) => project.ReadFile(project.Host + "Auditing/Audited.cs") is not null;
+
+    /// <summary>What a details page puts at its end to show a record's history (RecordHistory, K7).</summary>
+    public static string HistoryLine(string model) => $"<RecordHistory Type=\"{model}\" Id=\"@FormattableString.Invariant($\"{{Id}}\")\" />";
+
+    /// <summary>
+    /// izzy add crud in an app with the audit log: [Audited] on the model it makes pages for, linked to its record page
+    /// (null when it has none). The file it writes and its text (the model's, or a pulled model's partial), or null
+    /// when the model has the attribute already or it couldn't be put on (then a note says so).
+    /// </summary>
+    public static (string Path, string Text)? AuditOne(ProjectInfo project, string model, string? page, List<string> notes)
+    {
+        if (project.Directory is not { } root || !Directory.Exists(root)) return null;
+        ModelInfo info;
+        try { info = ModelReader.Read(ModelReader.Parse(Crud.SourceFiles(root)), model, nullableEnabled: false); }
+        catch (UsageException) { return null; }
+        (string Path, string Text)? change = null;
+        Audit(project, info, page, project.ReadFile, (p, t) => change = (p, t), notes);
+        return change;
+    }
+
     // [Audited] on each model a crud set made pages for (.izzy/items.json), named as its pages name it and linked to
-    // its record page (Pages mode); the models' names, for the note.
+    // its record page (Pages mode); the models' names, for the note. A record page made before the log gets a note
+    // with the line that shows its history (generators run once).
     static List<string> AuditModels(ProjectInfo project, IReadOnlyList<(string Path, string Text)> sources, Func<string, string?> text, Action<string, string> write, List<string> notes)
     {
         var done = new List<string>();
@@ -225,29 +248,42 @@ static class AppAuditLog
             ModelInfo info;
             try { info = ModelReader.Read(trees, set.Key!, nullableEnabled: false); }
             catch (UsageException) { continue; }
-            if (text(info.File) is not { } file || Regex.IsMatch(file, @"\[\s*(?:[\w.]+\.)?Audited\b")) { done.Add(info.Name); continue; }
             // A record page: the Pages set's details, at its route.
-            var page = set.Where(s => (string?)s["Mode"] == "Pages" && (string?)s["Part"] is null or "" or "Details"
-                    && ((string?)s["Actions"] ?? "View").Split(',').Contains("View"))
-                .Select(s => (string?)s["Route"]).FirstOrDefault(r => !string.IsNullOrEmpty(r));
-            var names = Crud.NameFields(info);
-            var attribute = $"[Audited({string.Join(", ", names.Select(n => $"nameof({n})"))}{(page is null ? "" : (names.Count > 0 ? ", " : "") + $"Page = \"{page.TrimStart('/')}\"")})]";
-            // A pulled model's file is izzy's to write again: the attribute goes on a partial of its own beside it.
-            if (Regex.IsMatch(info.File, @"(^|/)Generated/"))
+            var details = set.Where(s => (string?)s["Mode"] == "Pages" && (string?)s["Part"] is null or "" or "Details"
+                && ((string?)s["Actions"] ?? "View").Split(',').Contains("View") && !string.IsNullOrEmpty((string?)s["Route"])).ToList();
+            if (Audit(project, info, (string?)details.FirstOrDefault()?["Route"], text, write, notes)) done.Add(info.Name);
+            // Its history goes on a record page in the server project, which reads the log; one in the .Client project can't.
+            foreach (var s in details.Where(s => !"Http".Equals((string?)s["Store"], StringComparison.OrdinalIgnoreCase)))
             {
-                var partial = Regex.Replace(info.File, @"(^|/)Generated/[^/]+$", $"$1{info.Name}.Audited.cs");
-                if (text(partial) is not null) { done.Add(info.Name); continue; }
-                write(partial, $"using {project.RootNamespace}.Auditing;\n\nnamespace {info.Namespace};\n\n// Its changes go in the audit log (izzy add page audit-log).\n{attribute}\npublic partial class {info.Name};\n");
+                var file = project.Host + ((string?)s["Folder"] is { Length: > 0 } folder ? folder.Replace('\\', '/').Trim('/') : "Components/Pages") + $"/{s["Name"]}/Details.razor";
+                if (text(file) is { } page && !page.Contains("<RecordHistory", StringComparison.Ordinal))
+                    notes.Add($"{file} was made before the audit log: put {HistoryLine(info.Name)} at its end, with @using {project.RootNamespace}.Components.Audit, to show each {Crud.Kebab(info.Name).Replace('-', ' ')}'s history.");
             }
-            else if (WithAttribute(file, info.Name, attribute, project.RootNamespace + ".Auditing") is { } changed) write(info.File, changed);
-            else
-            {
-                notes.Add($"izzy couldn't put {attribute} on {info.Name} in {info.File}: add it by hand to log its changes.");
-                continue;
-            }
-            done.Add(info.Name);
         }
         return done;
+    }
+
+    // [Audited] on one model, linked to its record page (null when it has none): true when it has it, already or now.
+    static bool Audit(ProjectInfo project, ModelInfo info, string? page, Func<string, string?> text, Action<string, string> write, List<string> notes)
+    {
+        if (text(info.File) is not { } file || Regex.IsMatch(file, @"\[\s*(?:[\w.]+\.)?Audited\b")) return true;
+        var names = Crud.NameFields(info);
+        var attribute = $"[Audited({string.Join(", ", names.Select(n => $"nameof({n})"))}{(page is null ? "" : (names.Count > 0 ? ", " : "") + $"Page = \"{page.TrimStart('/')}\"")})]";
+        // A pulled model's file is izzy's to write again: the attribute goes on a partial of its own beside it.
+        if (Regex.IsMatch(info.File, @"(^|/)Generated/"))
+        {
+            var partial = Regex.Replace(info.File, @"(^|/)Generated/[^/]+$", $"$1{info.Name}.Audited.cs");
+            if (text(partial) is null)
+                write(partial, $"using {project.RootNamespace}.Auditing;\n\nnamespace {info.Namespace};\n\n// Its changes go in the audit log (izzy add page audit-log).\n{attribute}\npublic partial class {info.Name};\n");
+            return true;
+        }
+        if (WithAttribute(file, info.Name, attribute, project.RootNamespace + ".Auditing") is { } changed)
+        {
+            write(info.File, changed);
+            return true;
+        }
+        notes.Add($"izzy couldn't put {attribute} on {info.Name} in {info.File}: add it by hand to log its changes.");
+        return false;
     }
 
     // The attribute on the line before the class (after its other attributes), and its namespace imported.

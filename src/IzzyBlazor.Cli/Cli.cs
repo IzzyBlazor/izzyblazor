@@ -901,6 +901,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             throw new UsageException($"{razorName} is an IzzyBlazor component's name. Pick another --name.");
         if (made is not null) project = Pages.Prepare(project, made == "page", settings, notes);
         var changes = Generator.Generate(item, settings, project, at, BlockMerge(project));
+        if (item.Manifest.Id == "crud") changes = WithAudited(changes, project, notes);
         // What was made is said by the run that makes it, not by one that changes nothing.
         if (changes.Creates.Count > 0 || changes.Inserts.Count > 0 || changes.Packages.Count > 0) notes.InsertRange(0, written);
         if (notes.Count > 0)
@@ -910,6 +911,23 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 Warnings = [.. notes, .. changes.Warnings], Settings = changes.Settings, Generated = changes.Generated, Restore = changes.Restore,
             };
         return Finish(item, changes, project, project.Directory!, existing: true, flags);
+    }
+
+    // izzy add crud in an app with the audit log: the model it makes pages for is logged too, [Audited] on it (or on a
+    // pulled model's partial), linked to its record page.
+    static Changeset WithAudited(Changeset changes, ProjectInfo project, List<string> notes)
+    {
+        if (!AppAuditLog.In(project) || !project.Tokens.TryGetValue("AuditedModel", out var model)
+            || AppAuditLog.AuditOne(project, model, project.Tokens.GetValueOrDefault("AuditedPage") is { Length: > 0 } page ? page : null, notes) is not var (path, text))
+            return changes;
+        var original = project.ReadFile(path);
+        return new Changeset
+        {
+            Creates = original is null ? [.. changes.Creates, new FileCreate(path, text, null)] : changes.Creates,
+            Inserts = original is null ? changes.Inserts : [.. changes.Inserts, AppSettings.Replace(path, original, text)],
+            Packages = changes.Packages, Conflicts = changes.Conflicts, Warnings = changes.Warnings, Deletes = changes.Deletes,
+            Settings = changes.Settings, Generated = changes.Generated, Restore = changes.Restore,
+        };
     }
 
     // --fields Order=OrderDate,Customer,Total, once a model: each model's columns, by its name as given (Order, or
@@ -1036,7 +1054,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             foreach (var (key, value) in picks.GetValueOrDefault(model) ?? []) own[key] = value;
             if (navIcons.TryGetValue(model, out var navIcon)) own["Icon"] = navIcon;
             var prepared = Crud.Prepare(current, model, own, notes[model] = [], written[model] = [], Plan == ItemTier.Pro, used);
-            var changes = Generator.Generate(item, own, prepared, null, BlockMerge(prepared));
+            var changes = WithAudited(Generator.Generate(item, own, prepared, null, BlockMerge(prepared)), prepared, notes[model]);
             made[model] = changes;
             warnings[model] = changes.Warnings;
             // The next model is made against the files as this one leaves them.
