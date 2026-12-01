@@ -20,11 +20,7 @@ public sealed class Ef{{Model}}Store(IDbContextFactory<{{Context}}> factory) : I
 public sealed class Ef{{Model}}Store(IServiceScopeFactory scopes) : I{{Model}}Store
 #endif
 {
-#if (HasModelStatus)
-    public async Task<int> CountAsync(string? search = null, {{StatusType}}? status = null{{RefParams}}, CancellationToken cancellationToken = default)
-#else
-    public async Task<int> CountAsync(string? search = null{{RefParams}}, CancellationToken cancellationToken = default)
-#endif
+    public async Task<int> CountAsync(string? search = null, Filter? filter = null, CancellationToken cancellationToken = default)
     {
 #if (HasFactory)
         await using var db = await factory.CreateDbContextAsync(cancellationToken);
@@ -32,18 +28,12 @@ public sealed class Ef{{Model}}Store(IServiceScopeFactory scopes) : I{{Model}}St
         await using var scope = scopes.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<{{Context}}>();
 #endif
-#if (HasModelStatus)
-        return await Filter(db.{{Set}}, search, status{{RefArgs}}).CountAsync(cancellationToken);
-#else
-        return await Filter(db.{{Set}}, search{{RefArgs}}).CountAsync(cancellationToken);
-#endif
+        var query = Search(db.{{Set}}, search);
+        query = new DataRequest<{{ModelType}}> { Filter = filter }.ApplyFiltering(query, Fields);
+        return await query.CountAsync(cancellationToken);
     }
 
-#if (HasModelStatus)
-    public async ValueTask<DataResult<{{ModelType}}>> FindAsync(DataRequest<{{ModelType}}> request, string? search, {{StatusType}}? status{{RefParams}})
-#else
-    public async ValueTask<DataResult<{{ModelType}}>> FindAsync(DataRequest<{{ModelType}}> request, string? search{{RefParams}})
-#endif
+    public async ValueTask<DataResult<{{ModelType}}>> FindAsync(DataRequest<{{ModelType}}> request, string? search)
     {
 #if (HasFactory)
         await using var db = await factory.CreateDbContextAsync(request.CancellationToken);
@@ -51,21 +41,12 @@ public sealed class Ef{{Model}}Store(IServiceScopeFactory scopes) : I{{Model}}St
         await using var scope = scopes.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<{{Context}}>();
 #endif
-#if (HasModelStatus)
-        var query = Filter(db.{{Set}}.AsNoTracking(), search, status{{RefArgs}});
-#else
-        var query = Filter(db.{{Set}}.AsNoTracking(), search{{RefArgs}});
-#endif
+        var query = Search(db.{{Set}}.AsNoTracking(), search);
 #each (Ref in ModelReferences)
         // The {{Ref.LabelLower}}, for its text in the list.
         query = query.Include(x => x.{{Ref.Nav}});
 #endeach
-#if (OverHttp)
-        // A request that came through the API has no grid with it: its keys are read as the model's fields.
-        return await request.ToResultAsync(query, DataFields.Of<{{ModelType}}>(), (q, ct) => q.CountAsync(ct), (q, ct) => q.ToListAsync(ct));
-#else
-        return await request.ToResultAsync(query, (q, ct) => q.CountAsync(ct), (q, ct) => q.ToListAsync(ct));
-#endif
+        return await request.ToResultAsync(query, Fields, (q, ct) => q.CountAsync(ct), (q, ct) => q.ToListAsync(ct));
     }
 
     public async Task ExportAsync(Stream output, string? query, CancellationToken cancellationToken = default)
@@ -169,11 +150,8 @@ public sealed class Ef{{Model}}Store(IServiceScopeFactory scopes) : I{{Model}}St
         }
     }
 
-#if (HasModelStatus)
-    private static IQueryable<{{ModelType}}> Filter(IQueryable<{{ModelType}}> query, string? search, {{StatusType}}? status{{RefFilterParams}})
-#else
-    private static IQueryable<{{ModelType}}> Filter(IQueryable<{{ModelType}}> query, string? search{{RefFilterParams}})
-#endif
+    // The list's search, which looks for the text in each searched field.
+    private static IQueryable<{{ModelType}}> Search(IQueryable<{{ModelType}}> query, string? search)
     {
 #if (HasSearch)
         if (!string.IsNullOrWhiteSpace(search))
@@ -190,14 +168,10 @@ public sealed class Ef{{Model}}Store(IServiceScopeFactory scopes) : I{{Model}}St
 #endeach
         }
 #endif
-#if (HasModelStatus)
-        if (status is { } wanted) query = query.Where(x => x.{{StatusField}} == wanted);
-#endif
-#each (Ref in ModelReferences)
-        if ({{Ref.FkCamel}} is { } {{Ref.Camel}}Key) query = query.Where(x => x.{{Ref.Fk}} == {{Ref.Camel}}Key);
-#endeach
         return query;
     }
+
+{{StoreFields}}
 #each (Ref in ModelReferences)
 
     public async Task<IReadOnlyList<KeyValuePair<{{Ref.KeyType}}, string>>> Find{{Ref.Name}}Async(string search, CancellationToken cancellationToken = default)

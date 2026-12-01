@@ -154,11 +154,7 @@
 @*#if (HasReferences) *@
     private async ValueTask<DataResult<{{ModelType}}>> Find(DataRequest<{{ModelType}}> request)
     {
-@*#if (HasModelStatus) *@
-        var result = await Store.FindAsync(request with { Search = null }, request.Search, null);
-@*#else *@
         var result = await Store.FindAsync(request with { Search = null }, request.Search);
-@*#endif *@
         foreach (var row in result.Items) Remember(row);
         return result;
     }
@@ -179,11 +175,7 @@
 @*#endeach *@
     }
 @*#else *@
-@*#if (HasModelStatus) *@
-    private ValueTask<DataResult<{{ModelType}}>> Find(DataRequest<{{ModelType}}> request) => Store.FindAsync(request with { Search = null }, request.Search, null);
-@*#else *@
     private ValueTask<DataResult<{{ModelType}}>> Find(DataRequest<{{ModelType}}> request) => Store.FindAsync(request with { Search = null }, request.Search);
-@*#endif *@
 
     // The row an edit address (?edit=42) names, which may be on another page.
     private Task<{{ModelType}}?> FindAsync(string key) => {{KeyParse}} is { } id ? Store.GetAsync(id) : Task.FromResult<{{ModelType}}?>(null);

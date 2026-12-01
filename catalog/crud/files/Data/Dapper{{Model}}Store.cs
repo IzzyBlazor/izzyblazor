@@ -20,38 +20,19 @@ public sealed class Dapper{{Model}}Store([FromKeyedServices("{{Connection}}")] D
 {
 {{DapperTables}}
 
-#if (HasModelStatus)
-    public async Task<int> CountAsync(string? search = null, {{StatusType}}? status = null{{RefParams}}, CancellationToken cancellationToken = default)
-#else
-    public async Task<int> CountAsync(string? search = null{{RefParams}}, CancellationToken cancellationToken = default)
-#endif
+    public async Task<int> CountAsync(string? search = null, Filter? filter = null, CancellationToken cancellationToken = default)
     {
         await using var connection = await source.OpenConnectionAsync(cancellationToken);
-#if (HasModelStatus)
-        return await Filter(Table.On(connection), search, status{{RefArgs}}).CountAsync(cancellationToken);
-#else
-        return await Filter(Table.On(connection), search{{RefArgs}}).CountAsync(cancellationToken);
-#endif
+        var query = Search(Table.On(connection), search);
+        query = new DataRequest<{{ModelType}}> { Filter = filter }.ApplyFiltering(query, Fields);
+        return await query.CountAsync(cancellationToken);
     }
 
-#if (HasModelStatus)
-    public async ValueTask<DataResult<{{ModelType}}>> FindAsync(DataRequest<{{ModelType}}> request, string? search, {{StatusType}}? status{{RefParams}})
-#else
-    public async ValueTask<DataResult<{{ModelType}}>> FindAsync(DataRequest<{{ModelType}}> request, string? search{{RefParams}})
-#endif
+    public async ValueTask<DataResult<{{ModelType}}>> FindAsync(DataRequest<{{ModelType}}> request, string? search)
     {
         await using var connection = await source.OpenConnectionAsync(request.CancellationToken);
-#if (HasModelStatus)
-        var query = Filter(Table.On(connection), search, status{{RefArgs}});
-#else
-        var query = Filter(Table.On(connection), search{{RefArgs}});
-#endif
-#if (OverHttp)
-        // A request that came through the API has no grid with it: its keys are read as the model's fields.
-        return await request.ToResultAsync(query, DataFields.Of<{{ModelType}}>(), (q, ct) => q.CountAsync(ct), (q, ct) => q.ToListAsync(ct));
-#else
-        return await request.ToResultAsync(query, (q, ct) => q.CountAsync(ct), (q, ct) => q.ToListAsync(ct));
-#endif
+        var query = Search(Table.On(connection), search);
+        return await request.ToResultAsync(query, Fields, (q, ct) => q.CountAsync(ct), (q, ct) => q.ToListAsync(ct));
     }
 
     public async Task ExportAsync(Stream output, string? query, CancellationToken cancellationToken = default)
@@ -141,11 +122,8 @@ public sealed class Dapper{{Model}}Store([FromKeyedServices("{{Connection}}")] D
         }
     }
 
-#if (HasModelStatus)
-    private static IQueryable<{{ModelType}}> Filter(IQueryable<{{ModelType}}> query, string? search, {{StatusType}}? status{{RefFilterParams}})
-#else
-    private static IQueryable<{{ModelType}}> Filter(IQueryable<{{ModelType}}> query, string? search{{RefFilterParams}})
-#endif
+    // The list's search, which looks for the text in each searched field.
+    private static IQueryable<{{ModelType}}> Search(IQueryable<{{ModelType}}> query, string? search)
     {
 #if (HasSearch)
         if (!string.IsNullOrWhiteSpace(search))
@@ -156,14 +134,10 @@ public sealed class Dapper{{Model}}Store([FromKeyedServices("{{Connection}}")] D
 {{DapperSearch}});
         }
 #endif
-#if (HasModelStatus)
-        if (status is { } wanted) query = query.Where(x => x.{{StatusField}} == wanted);
-#endif
-#each (Ref in ModelReferences)
-        if ({{Ref.FkCamel}} is { } {{Ref.Camel}}Key) query = query.Where(x => x.{{Ref.Fk}} == {{Ref.Camel}}Key);
-#endeach
         return query;
     }
+
+{{StoreFields}}
 #each (Ref in ModelReferences)
 
     public async Task<IReadOnlyList<KeyValuePair<{{Ref.KeyType}}, string>>> Find{{Ref.Name}}Async(string search, CancellationToken cancellationToken = default)

@@ -18,37 +18,20 @@ public sealed class Memory{{Model}}Store : I{{Model}}Store
     private readonly List<{{ModelType}}> _items = [];
     private readonly Lock _lock = new();
 
-#if (HasModelStatus)
-    public Task<int> CountAsync(string? search = null, {{StatusType}}? status = null, CancellationToken cancellationToken = default)
+    public Task<int> CountAsync(string? search = null, Filter? filter = null, CancellationToken cancellationToken = default)
     {
-        lock (_lock) return Task.FromResult(Filter(search, status).Count());
-    }
-
-    public ValueTask<DataResult<{{ModelType}}>> FindAsync(DataRequest<{{ModelType}}> request, string? search, {{StatusType}}? status)
-    {
-#if (OverHttp)
-        // A request that came through the API has no grid with it: its keys are read as the model's fields.
-        lock (_lock) return ValueTask.FromResult(request.ToResult(Filter(search, status).ToList().AsQueryable(), DataFields.Of<{{ModelType}}>()));
-#else
-        lock (_lock) return ValueTask.FromResult(request.ToResult(Filter(search, status).ToList().AsQueryable()));
-#endif
-    }
-#else
-    public Task<int> CountAsync(string? search = null, CancellationToken cancellationToken = default)
-    {
-        lock (_lock) return Task.FromResult(Filter(search).Count());
+        lock (_lock)
+        {
+            var found = Search(search).AsQueryable();
+            found = new DataRequest<{{ModelType}}> { Filter = filter }.ApplyFiltering(found, Fields);
+            return Task.FromResult(found.Count());
+        }
     }
 
     public ValueTask<DataResult<{{ModelType}}>> FindAsync(DataRequest<{{ModelType}}> request, string? search)
     {
-#if (OverHttp)
-        // A request that came through the API has no grid with it: its keys are read as the model's fields.
-        lock (_lock) return ValueTask.FromResult(request.ToResult(Filter(search).ToList().AsQueryable(), DataFields.Of<{{ModelType}}>()));
-#else
-        lock (_lock) return ValueTask.FromResult(request.ToResult(Filter(search).ToList().AsQueryable()));
-#endif
+        lock (_lock) return ValueTask.FromResult(request.ToResult(Search(search).ToList().AsQueryable(), Fields));
     }
-#endif
 
     public Task ExportAsync(Stream output, string? query, CancellationToken cancellationToken = default)
     {
@@ -89,11 +72,8 @@ public sealed class Memory{{Model}}Store : I{{Model}}Store
         return Task.FromResult(true);
     }
 
-#if (HasModelStatus)
-    private IEnumerable<{{ModelType}}> Filter(string? search, {{StatusType}}? status)
-#else
-    private IEnumerable<{{ModelType}}> Filter(string? search)
-#endif
+    // The list's search, which looks for the text in each searched field.
+    private IEnumerable<{{ModelType}}> Search(string? search)
     {
         IEnumerable<{{ModelType}}> found = _items;
 #if (HasSearch)
@@ -110,9 +90,8 @@ public sealed class Memory{{Model}}Store : I{{Model}}Store
 #endeach
         }
 #endif
-#if (HasModelStatus)
-        if (status is { } wanted) found = found.Where(x => x.{{StatusField}} == wanted);
-#endif
         return found;
     }
+
+{{StoreFields}}
 }

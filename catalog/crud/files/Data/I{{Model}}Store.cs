@@ -11,27 +11,18 @@ namespace {{StoreNamespace}};
 /// </summary>
 public interface I{{Model}}Store
 {
-#if (HasModelStatus)
-    /// <summary>How many {{ModelPluralLower}} the list's filters keep; with none, how many there are.</summary>
-    Task<int> CountAsync(string? search = null, {{StatusType}}? status = null{{RefParams}}, CancellationToken cancellationToken = default);
-#else
-    /// <summary>How many {{ModelPluralLower}} the list's search keeps; with none, how many there are.</summary>
-    Task<int> CountAsync(string? search = null{{RefParams}}, CancellationToken cancellationToken = default);
-#endif
+    /// <summary>
+    /// How many {{ModelPluralLower}} the list's search and filter keep; with neither, how many there are. The filter names
+    /// fields as <see cref="FindAsync"/>'s do.
+    /// </summary>
+    Task<int> CountAsync(string? search = null, Filter? filter = null, CancellationToken cancellationToken = default);
 
-#if (HasModelStatus)
     /// <summary>
-    /// The page of {{ModelPluralLower}} the grid asks for, sorted as it asks, after the list's own filters:
-    /// text to look for (<paramref name="search"/>), and a {{StatusLabel}}.
+    /// The page of {{ModelPluralLower}} the grid asks for: its filter, sort and range, after the list's own search
+    /// (<paramref name="search"/>). A filter or sort names a field by the {{ModelSingularLower}}'s property in lower case
+    /// (<c>status</c>){{RefFieldsDoc}}.
     /// </summary>
-    ValueTask<DataResult<{{ModelType}}>> FindAsync(DataRequest<{{ModelType}}> request, string? search, {{StatusType}}? status{{RefParams}});
-#else
-    /// <summary>
-    /// The page of {{ModelPluralLower}} the grid asks for, sorted as it asks, after the list's own search
-    /// (<paramref name="search"/>), when it has one.
-    /// </summary>
-    ValueTask<DataResult<{{ModelType}}>> FindAsync(DataRequest<{{ModelType}}> request, string? search{{RefParams}});
-#endif
+    ValueTask<DataResult<{{ModelType}}>> FindAsync(DataRequest<{{ModelType}}> request, string? search);
 
     /// <summary>
     /// Writes the {{ModelPluralLower}} to an Excel file, as the grid's address asks (<paramref name="query"/>: its search,

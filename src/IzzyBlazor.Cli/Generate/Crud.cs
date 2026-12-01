@@ -559,7 +559,7 @@ static partial class Crud
             aliases[alias] = full;
             return linkedTypes[full] = alias;
         }
-        var referenceRecords = links.References.ToDictionary(r => r.Fk.Name, r => ReferenceRecord(r, LinkedType(r.Target), http));
+        var referenceRecords = links.References.ToDictionary(r => r.Fk.Name, r => ReferenceRecord(r, LinkedType(r.Target)));
         var pageRecords = referenceRecords.Where(r => byKey.ContainsKey(r.Key)).ToDictionary();
         var childRecords = links.Children.Select(c => ChildRecord(c, LinkedType(c.Child), info)).ToList();
         var pageChildren = pages ? childRecords : new List<IReadOnlyDictionary<string, object>>();
@@ -593,7 +593,6 @@ static partial class Crud
             ["HasModelReferences"] = links.References.Count > 0,
             ["ModelChildren"] = childRecords,
             ["HasModelChildren"] = childRecords.Count > 0,
-            ["HasModelStatus"] = modelStatus is not null,
             ["StatusValues"] = status is null ? new List<IReadOnlyDictionary<string, object>>() : Values(status),
             ["HasTitle"] = title is not null,
             ["HasSubtitle"] = subtitle is not null,
@@ -643,10 +642,6 @@ static partial class Crud
             ["CheckEdit"] = settings.GetValueOrDefault("EditPolicy") is { Length: > 0 } && actions.Any(a => a != "View"),
         };
         var keyType = info.Key.Type.TrimEnd('?');
-        // The list's own filters, as the store takes them: its search, its status, and the references in the address.
-        var filters = new List<string> { search.Count > 0 ? "Search" : "null" };
-        if (modelStatus is not null) filters.Add(status is not null ? "StatusFilter" : "null");
-        foreach (var r in pageReferences) filters.Add($"{Camel(r.Fk.Name)}: {RefName(r)}Filter");
         // A new link with the pages' policy needs an IzzyBlazor whose NavItem has Policy.
         var navPolicyLibrary = settings.GetValueOrDefault("ViewPolicy") is { Length: > 0 } && !(bool)facts["HasNavLink"] ? AppPolicies.WithoutNavPolicy(project) : null;
         if (navPolicyLibrary is not null) notes.Add(AppPolicies.NavPolicyLeftOff(navPolicyLibrary, settings["ViewPolicy"], route));
@@ -732,17 +727,18 @@ static partial class Crud
             ["DbFactory"] = dapperDatabase is { } db ? Database.DbFactory(db.Provider) : "",
             ["Context"] = context?.Name ?? "",
             ["Set"] = context?.SetName ?? "",
-            // The list's filters as the store's arguments (Search, StatusFilter, customerId: CustomerFilter), and
-            // whether one is set.
-            ["ListArgs"] = string.Join(", ", filters),
-            // The references' filters on the store's list methods: , int? customerId = null; and passed on: , customerId.
-            ["RefParams"] = string.Concat(links.References.Select(r => $", {referenceRecords[r.Fk.Name]["FilterType"]} {Camel(r.Fk.Name)} = null")),
-            ["RefFilterParams"] = string.Concat(links.References.Select(r => $", {referenceRecords[r.Fk.Name]["FilterType"]} {Camel(r.Fk.Name)}")),
-            ["RefArgs"] = string.Concat(links.References.Select(r => $", {Camel(r.Fk.Name)}")),
-            // The API reads them from the address by the list's names: ?customer=42.
-            ["RefApiParams"] = string.Concat(links.References.Select(r => $", [Microsoft.AspNetCore.Mvc.FromQuery(Name = \"{Camel(RefName(r))}\")] {referenceRecords[r.Fk.Name]["FilterType"]} {Camel(r.Fk.Name)}")),
-            ["Filtered"] = string.Join(" || ", new[] { search.Count > 0 ? "!string.IsNullOrWhiteSpace(Search)" : null, status is not null ? "StatusFilter is not null" : null }
-                .Concat(pageReferences.Select(r => $"{RefName(r)}Filter is not null")).OfType<string>().DefaultIfEmpty("false")),
+            // The list's search and filter as the store's arguments (Search, _filter), and whether either is set.
+            ["ListArgs"] = (search.Count > 0 ? "Search" : "null") + (status is not null || pageReferences.Count > 0 ? ", _filter" : ""),
+            ["SearchArg"] = search.Count > 0 ? "Search" : "null",
+            ["Filtered"] = string.Join(" || ", new[] { search.Count > 0 ? "!string.IsNullOrWhiteSpace(Search)" : null,
+                status is not null || pageReferences.Count > 0 ? "_filter is not null" : null }.OfType<string>().DefaultIfEmpty("false")),
+            // The keys the list's filters name: the store's fields, by name in lower case.
+            ["StatusKey"] = status?.Name.ToLowerInvariant() ?? "",
+            ["FilterKeys"] = string.Join(", ", (status is null ? [] : new[] { $"{status.Name.ToLowerInvariant()} ({Lower(status.Label)})" })
+                .Concat(pageReferences.Select(r => $"{r.Fk.Name.ToLowerInvariant()} (?{Camel(RefName(r))}=)"))),
+            ["StoreFields"] = StoreFields(modelType, Lower(Words(info.Name)), [.. links.References.Select(r => referenceRecords[r.Fk.Name])]),
+            ["RefFieldsDoc"] = links.References.Count == 0 ? ""
+                : $", and a link by what the list shows of it ({string.Join(", ", links.References.Select(r => (string)referenceRecords[r.Fk.Name]["SortKey"]))})",
         };
         if (dapper)
         {
@@ -1008,8 +1004,36 @@ static partial class Crud
 
     static string Camel(string name) => name.Length == 0 ? name : char.ToLowerInvariant(name[0]) + name[1..];
 
+    /// <summary>
+    /// The store's Fields: what a request's filters and sorts name. The model's fields by name in lower case
+    /// (DataFields.Of), and each link by its navigation, read as its display column or its key, so the grid's
+    /// column and the list's filters name the same field in the server's pages and over the API.
+    /// </summary>
+    static string StoreFields(string modelType, string model, IReadOnlyList<Dictionary<string, object>> references)
+    {
+        var lines = new List<string>
+        {
+            $"    // What a request's filters and sorts can name: the {model}'s fields, by name in lower case{(references.Count == 0 ? "" : ", and each link by what the list shows of it")}.",
+        };
+        if (references.Count == 0)
+        {
+            lines.Add($"    private static readonly IReadOnlyList<DataField<{modelType}>> Fields = DataFields.Of<{modelType}>();");
+            return string.Join("\n", lines);
+        }
+        lines.Add($"    private static readonly IReadOnlyList<DataField<{modelType}>> Fields =");
+        lines.Add("    [");
+        lines.Add($"        .. DataFields.Of<{modelType}>(),");
+        lines.AddRange(references.Select(r => $"        Link(\"{r["SortKey"]}\", {r["SortBy"]}),"));
+        lines.Add("    ];");
+        lines.Add("");
+        lines.Add("    // A field read through a link: sorted and filtered, as the grid's column for it is.");
+        lines.Add($"    private static DataField<{modelType}> Link<TValue>(string key, System.Linq.Expressions.Expression<Func<{modelType}, TValue>> value) =>");
+        lines.Add("        new() { Key = key, Value = value, Sortable = true, Filterable = true };");
+        return string.Join("\n", lines);
+    }
+
     // What the templates need of a reference: its picker, its text in lists, its link, and its filter in the address.
-    static Dictionary<string, object> ReferenceRecord(Linked r, string type, bool http)
+    static Dictionary<string, object> ReferenceRecord(Linked r, string type)
     {
         var nav = r.Reference.Navigation;
         var keyType = r.Fk.Type.TrimEnd('?');
@@ -1051,9 +1075,11 @@ static partial class Crud
             // Its text in a list's row (x): the linked record's display column, or its key.
             ["Text"] = display is not null ? $"x.{nav}?.{display.Name}"
                 : r.Fk.Nullable ? $"(x.{r.Fk.Name} is null ? null : $\"{Words(r.Target.Name)} {{x.{r.Fk.Name}}}\")" : $"$\"{Words(r.Target.Name)} {{x.{r.Fk.Name}}}\"",
-            // Sorted by its display column, which a request over the API can't name: there it sorts by the key.
-            ["SortBy"] = display is null || http ? $"x => x.{r.Fk.Name}" : $"x => x.{nav}!.{display.Name}",
-            ["SortKey"] = http ? r.Fk.Name.ToLowerInvariant() : name.ToLowerInvariant(),
+            // Sorted and filtered by its display column (or its key), named by its navigation: the store's fields name it so,
+            // in the server's pages and over the API. Its key property keeps its own name (customerid, or shipvia).
+            ["SortBy"] = display is null ? $"x => x.{r.Fk.Name}" : $"x => x.{nav}!.{display.Name}",
+            ["SortKey"] = nav.ToLowerInvariant(),
+            ["FkKey"] = r.Fk.Name.ToLowerInvariant(),
             // Whether a required one is still unchosen, around the field's value: string.IsNullOrEmpty(…), or … == default
             // (a new record's 0, which no picker offers).
             ["UnsetStart"] = text ? "string.IsNullOrEmpty(" : "",
@@ -1263,7 +1289,7 @@ static partial class Crud
     {
         ["Nav"] = "", ["Name"] = "", ["Camel"] = "", ["Fk"] = "", ["FkCamel"] = "", ["FkType"] = "", ["KeyType"] = "", ["FilterType"] = "", ["Query"] = "", ["Type"] = "", ["Set"] = "",
         ["TargetKey"] = "", ["Label"] = "", ["LabelLower"] = "", ["Article"] = "", ["TargetSingular"] = "", ["TargetArticle"] = "", ["Searchable"] = false,
-        ["DisplayField"] = "", ["Choice"] = "", ["DisplayOf"] = "", ["DisplayOfCamel"] = "", ["Text"] = "", ["SortBy"] = "", ["SortKey"] = "", ["UnsetStart"] = "", ["UnsetEnd"] = "", ["Required"] = false,
+        ["DisplayField"] = "", ["Choice"] = "", ["DisplayOf"] = "", ["DisplayOfCamel"] = "", ["Text"] = "", ["SortBy"] = "", ["SortKey"] = "", ["FkKey"] = "", ["UnsetStart"] = "", ["UnsetEnd"] = "", ["Required"] = false,
         ["Choose"] = "", ["Route"] = "", ["HasRoute"] = false, ["EscapeStart"] = "", ["EscapeEnd"] = "",
     };
 
