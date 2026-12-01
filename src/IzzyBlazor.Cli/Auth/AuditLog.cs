@@ -252,6 +252,10 @@ static class AppAuditLog
             var details = set.Where(s => (string?)s["Mode"] == "Pages" && (string?)s["Part"] is null or "" or "Details"
                 && ((string?)s["Actions"] ?? "View").Split(',').Contains("View") && !string.IsNullOrEmpty((string?)s["Route"])).ToList();
             if (Audit(project, info, (string?)details.FirstOrDefault()?["Route"], text, write, notes)) done.Add(info.Name);
+            // A Dapper store made before the log writes without EF Core, so its changes aren't logged until it records them.
+            var dapperStore = project.Host + $"Data/Dapper{info.Name}Store.cs";
+            if (text(dapperStore) is { } store && !store.Contains("RecordChangeAsync", StringComparison.Ordinal))
+                notes.Add($"{dapperStore} writes with Dapper, which the log doesn't see: inject Audit and call audit.RecordChangeAsync(\"{info.Key.Name}\", key, before, after) after each add, update and delete (before null for an add, after null for a delete), or its changes aren't logged.");
             // Its history goes on a record page in the server project, which reads the log; one in the .Client project can't.
             foreach (var s in details.Where(s => !"Http".Equals((string?)s["Store"], StringComparison.OrdinalIgnoreCase)))
             {
@@ -267,6 +271,12 @@ static class AppAuditLog
     static bool Audit(ProjectInfo project, ModelInfo info, string? page, Func<string, string?> text, Action<string, string> write, List<string> notes)
     {
         if (text(info.File) is not { } file || Regex.IsMatch(file, @"\[\s*(?:[\w.]+\.)?Audited\b")) return true;
+        // A model in the .Client project can't see the attribute, which is the server's (Auditing/).
+        if (project.Client is { Length: > 0 } client && info.File.StartsWith(client, StringComparison.Ordinal))
+        {
+            notes.Add($"{info.Name} is in {client.TrimEnd('/')}, which can't see the audit log's [Audited] (it's the server's), so its changes aren't logged.");
+            return false;
+        }
         var names = Crud.NameFields(info);
         var attribute = $"[Audited({string.Join(", ", names.Select(n => $"nameof({n})"))}{(page is null ? "" : (names.Count > 0 ? ", " : "") + $"Page = \"{page.TrimStart('/')}\"")})]";
         // A pulled model's file is izzy's to write again: the attribute goes on a partial of its own beside it.

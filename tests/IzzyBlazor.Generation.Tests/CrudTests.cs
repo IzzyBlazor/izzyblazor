@@ -254,10 +254,15 @@ public sealed class CrudTests : IDisposable
         Assert.True(pull.Exit == 0, pull.Error);
         Assert.Contains("[Table(\"Orders\")]", File.ReadAllText(Path.Combine(app, "Data", "Generated", "Order.cs")));
         Assert.Equal(["Customer.cs", "Order.cs"], Directory.GetFiles(Path.Combine(app, "Data", "Generated")).Select(Path.GetFileName).Order());
+        // With the audit log, the Dapper stores record their own changes (the interceptor sees only EF Core's saves).
+        var log = Pro("add", "page", "audit-log");
+        Assert.True(log.Exit == 0, log.Error);
         var run = Pro("add", "crud", "Customer", "Order", "--mode", "pages");
         Assert.True(run.Exit == 0, run.Error);
 
         var orders = File.ReadAllText(Path.Combine(app, "Data", "DapperOrderStore.cs"));
+        Assert.Contains("await audit.RecordChangeAsync(\"OrderId\", item.OrderId!, before, item);", orders);
+        Assert.Contains("[Audited(", File.ReadAllText(Path.Combine(app, "Data", "Order.Audited.cs")));
         Assert.Contains("LEFT JOIN \"Customers\" AS j1 ON j1.\"CustomerId\" = x.\"CustomerId\"", orders);
         Assert.Contains("RETURNING \"OrderId\"", orders);
         var program = File.ReadAllText(Path.Combine(app, "Program.cs"));
