@@ -68,7 +68,7 @@
         <Image Src="img/templates/users/list.webp" DarkSrc="img/templates/users/list-dark.webp" Ratio="16 / 10.0"
                Alt="The Users page: a search and everyone with an account, each email with its roles as badges, such as Editor and Support, and an Edit roles button on each row" />
         <TextBlock>
-            <Code>izzy add page users</Code> adds a Users page at <Code>/admin/users</Code> for apps with Individual accounts. It
+            With IzzyBlazor Pro, <Code>izzy add page users</Code> adds a Users page at <Code>/admin/users</Code> for apps with Individual accounts. It
             lists everyone with an account and their roles; an Admin opens a person's roles and ticks the ones they get.
             The page asks for the <Code>ManageUsers</Code> policy, which the Admin role has, and its nav link shows only to
             Admins.
@@ -86,8 +86,9 @@
         </TextBlock>
         <Code Block Language="bash">@SetUser</Code>
         <TextBlock>
-            <Code>izzy user set</Code> confirms an account's email or gives it a role, straight in the app's database. Use it
-            for the first Admin of an app that sends no email yet, or doesn't ask people to confirm their email. The account
+            <Code>izzy user set</Code> confirms an account's email or gives it a role, straight in the app's database, with or
+            without Pro. Use it for the first Admin of an app that sends no email yet, or doesn't ask people to confirm their
+            email, and to give roles in an app with no Users page. The account
             must exist: register it in the app first. It works with string, Guid and int keys, and with the table and
             column names your migrations use.
         </TextBlock>

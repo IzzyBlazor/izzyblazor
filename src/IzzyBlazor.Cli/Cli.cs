@@ -2242,6 +2242,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var (authGiven, authSecret) = NewAuthSettings(item.Manifest, args);
         var users = args.Switch("users");
         var admins = Admins(args);
+        if (users && !HasPro) return UsersNeedPro();
         var given = NewDatabase(item.Manifest, args);
         var usersNotes = new List<string>();
         var changes = NewUsers(NewAuth(Generator.Generate(item, given, project, merge: BlockMerge(project)), project, directory, authGiven, authSecret, out var authChange),

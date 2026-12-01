@@ -1,16 +1,16 @@
-// izzy add page users (and izzy new … --auth individual --users): the free Users page, where people with the
+// izzy add page users (and izzy new … --auth individual --users), Pro: the Users page, where people with the
 // app's Admin role see everyone with an account and give them the app's roles, written into the project as
 // code you own. The roles are the app's own, set in code (Security/Roles.cs, beside Policies.cs), so a role
 // on the page is always one a policy can ask for. The first Admin is named in the app's configuration
 // (Users:Admins) and gets the role at sign-in once their email is confirmed. The CLI writes Roles.cs, the
 // ManageUsers policy, Program.cs's lines, appsettings.json's Users section and the nav link (Users.cs); these
-// files are the page, its dialog and the service behind them. Invitations, deactivation, the audit log and a
-// permission matrix are Pro.
+// files (in the private catalog) are the page, its dialog and the service behind them.
 {
   "id": "users",
   "name": "Users and roles",
   "keywords": ["users", "roles", "admin", "user management", "accounts"],
   "kind": "page",
+  "tier": "pro",
   "tags": ["Account", "Records"],
   "summary": "A page where admins see everyone with an account and give them the app's roles.",
   "screens": [

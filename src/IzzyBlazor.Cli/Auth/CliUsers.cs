@@ -15,6 +15,7 @@ sealed partial class Cli
         var admins = Admins(args);
         var flags = Flags(args);
         NoSettings(args);
+        if (!HasPro) return UsersNeedPro();
         var project = AppProject();
         var item = Catalog["users"];
         var change = AppUsers.Add(project, Auth.Read(project, userSecrets), item, admins);
@@ -49,6 +50,12 @@ sealed partial class Cli
         Summary(changes, "Created", "Changed", "Added package");
         foreach (var note in change.Notes) output.WriteLine(note);
         return 0;
+    }
+
+    int UsersNeedPro()
+    {
+        error.WriteLine("The Users page (izzy add page users) comes with IzzyBlazor Pro. If your account has Pro, run izzy login. Without it, izzy user set --role gives an account a role.");
+        return 3;
     }
 
     // --admin, once per Admin.

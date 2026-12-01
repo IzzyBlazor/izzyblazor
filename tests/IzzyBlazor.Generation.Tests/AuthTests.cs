@@ -17,7 +17,7 @@ public sealed class AuthTests : IDisposable
     {
         var output = new StringWriter();
         var error = new StringWriter();
-        var exit = new Cli.Cli(Path.Combine(ProjectBuild.RepoRoot, "catalog"), _work, output, error, access: ItemTier.Pro,
+        var exit = new Cli.Cli(Path.Combine(ProjectBuild.RepoRoot, "catalog"), _work, output, error, proRoot: ProjectBuild.PrivateCatalog, access: ItemTier.Pro,
             input: input is null ? null : new StringReader(input), userSecrets: _secrets).Run(args);
         return (exit, output.ToString(), error.ToString());
     }
@@ -138,7 +138,8 @@ public sealed class AuthTests : IDisposable
         Assert.Empty(described["warnings"]!.AsArray());
     }
 
-    [Fact]
+    // The Users page is Pro: its files are in the private catalog.
+    [AccountFact]
     public void A_new_app_has_a_Users_page_whose_roles_follow_the_policies()
     {
         var made = Izzy(null, "new", "starter", "blazor", "-o", ".", "-n", "Shop", "--auth", "individual", "--users", "--admin", "owner@example.com", "--no-restore");

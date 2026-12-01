@@ -38,10 +38,9 @@ public sealed class TemplateGallery
     /// <summary>
     /// The gallery over the catalog's starters and kits (<paramref name="templates"/>), its blocks and page templates,
     /// crud's configurations at its manifest's tier (<paramref name="crudTier"/>; its Pages mode is Pro), and the page
-    /// templates shown by screens (<paramref name="screened"/>: each manifest, the docs section it links to, and whether it's Pro: the audit log's
-    /// tier is account, every file of it Pro).
+    /// templates shown by screens (<paramref name="screened"/>: each manifest and the docs section it links to; Pro by its tier).
     /// </summary>
-    public TemplateGallery(TemplateCatalog templates, BlockCatalog blocks, ItemTier crudTier, IEnumerable<(ItemManifest Manifest, string Href, bool Pro)> screened)
+    public TemplateGallery(TemplateCatalog templates, BlockCatalog blocks, ItemTier crudTier, IEnumerable<(ItemManifest Manifest, string Href)> screened)
     {
         List<GalleryItem> items =
         [
@@ -60,7 +59,7 @@ public sealed class TemplateGallery
             // Pages that read the app's accounts or database (the Users page, the audit log) are shown by screenshots of
             // an app with them (their manifests' screens, the first on the card) and their docs section, not a live preview.
             .. screened.Select(s => new GalleryItem(TemplateKind.Pages, s.Manifest.Id, s.Manifest.Name, s.Manifest.Summary, s.Manifest.Tags,
-                s.Pro || s.Manifest.Tier == ItemTier.Pro, !s.Pro && s.Manifest.Tier == ItemTier.Free, s.Href,
+                s.Manifest.Tier == ItemTier.Pro, s.Manifest.Tier == ItemTier.Free, s.Href,
                 $"img/templates/{s.Manifest.Id}/{s.Manifest.Screens[0].File}.webp", $"img/templates/{s.Manifest.Id}/{s.Manifest.Screens[0].File}-dark.webp")),
         ];
         All = [.. items.OrderBy(i => i.Kind).ThenBy(i => i.Name, StringComparer.OrdinalIgnoreCase)];
