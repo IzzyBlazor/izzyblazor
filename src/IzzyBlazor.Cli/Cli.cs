@@ -815,6 +815,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // izzy add page users: the Users page, which writes the app's roles and policy as well as its files.
         if (args.Words.Count == 3 && args.Words[1].Equals("page", StringComparison.OrdinalIgnoreCase) && args.Words[2].Equals("users", StringComparison.OrdinalIgnoreCase))
             return AddUsers(args);
+        // izzy add page audit-log (Pro): the audit log, which writes the app's policy, context and models as well as its files.
+        if (args.Words.Count == 3 && args.Words[1].Equals("page", StringComparison.OrdinalIgnoreCase) && args.Words[2].Equals("audit-log", StringComparison.OrdinalIgnoreCase))
+            return AddAuditLog(args);
         // izzy add page list|details|form <Model> (Pro): one of crud's Pages-mode pages alone, on crud's engine and options.
         string? part = null;
         if (args.Words.Count >= 3 && args.Words[1].Equals("page", StringComparison.OrdinalIgnoreCase) && args.Words[2].ToLowerInvariant() is "list" or "details" or "form")
@@ -2903,8 +2906,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // Each set of a model's pages (by Name) is recorded once, as its last run made it: running it again replaces its
         // entry, and keeps its key; another set of pages for the model gets its own.
         // The Users page is one per app: a run again replaces its entry.
-        if (id == "users")
-            foreach (var earlier in items.Where(i => (string?)i?["id"] == "users").ToList())
+        if (id is "users" or "audit-log")
+            foreach (var earlier in items.Where(i => (string?)i?["id"] == id).ToList())
             {
                 key ??= (string?)earlier?["key"];
                 items.Remove(earlier);
@@ -2917,7 +2920,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 items.Remove(earlier);
             }
         var taken = items.Select(i => (string?)i?["key"]).OfType<string>().ToHashSet();
-        while (key is null || (taken.Contains(key) && id is not ("crud" or "users")))
+        while (key is null || (taken.Contains(key) && id is not ("crud" or "users" or "audit-log")))
             key = Convert.ToHexStringLower(System.Security.Cryptography.RandomNumberGenerator.GetBytes(4));
         var entry = new JsonObject
         {

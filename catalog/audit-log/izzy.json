@@ -1,0 +1,37 @@
+// izzy add page audit-log (Pro): the audit log, written into the project as code you own. Every [Audited] record
+// created, changed or deleted is written to it as it's saved, with each field's value before and after
+// (Auditing/AuditInterceptor.cs, on each of the app's DbContexts), and so are sign-ins (AuditingSignInManager.cs,
+// Individual accounts). The log is a table in the app's main context (ContextType), whatever database a record is in.
+// Pages: the log at /admin/audit (K5), one event (K6), and RecordHistory (K7), a section for a details page.
+// The CLI (AuditLog.cs) writes what depends on the app: the ViewAudit policy, the context's DbSet, Program.cs's
+// lines, [Audited] on the models crud made pages for, and the nav link. Every file is in the private catalog.
+{
+  "id": "audit-log",
+  "name": "Audit log",
+  "keywords": ["audit log", "audit trail", "history", "change log", "activity log"],
+  "kind": "page",
+  "tier": "account",
+  "tags": ["Account", "Records"],
+  "proFiles": [
+    "Auditing/AuditEvent.cs", "Auditing/Audited.cs", "Auditing/AuditInterceptor.cs", "Auditing/Audit.cs",
+    "Auditing/AuditingSignInManager.cs", "Auditing/AuditText.cs",
+    "Components/Pages/Admin/AuditLog.razor", "Components/Pages/Admin/AuditEntry.razor", "Components/Audit/RecordHistory.razor"
+  ],
+  "summary": "Who changed what, and when: every change to your records and every sign-in, with a record's history on its page.",
+  "components": ["PageHeader", "FilterForm", "DataGrid", "ListView", "Badge", "Avatar", "RelativeTime", "EmptyState", "Breadcrumb", "DescriptionList", "Table", "Diff", "Timeline"],
+  "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
+  "modesNote": "The pages are the server's and always static: they read the log from the database, which only the server has.",
+  "parameters": {
+    "type": "object",
+    "properties": {}
+  },
+  "exclude": [
+    { "if": "!Individual", "paths": ["Auditing/AuditingSignInManager.cs"] }
+  ],
+  "accessibility": [
+    "The log's filters are a search form named by its label, and a status line says how many events match.",
+    "Each event's time is a time element with its exact time; a change's before and after are read in order, the arrow as \"to\".",
+    "A record's history is an ordered list, newest first, under a level-two heading."
+  ],
+  "server": ["Components/**", "Auditing/**"]
+}

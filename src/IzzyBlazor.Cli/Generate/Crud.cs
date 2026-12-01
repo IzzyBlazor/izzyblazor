@@ -1226,6 +1226,13 @@ static partial class Crud
         return first is not null && last is not null && first == shown.FirstOrDefault(f => f.Kind == FieldKind.Text) ? (first, last) : (title, null);
     }
 
+    /// <summary>The properties that name a record, as its pages name it: its title, or a first and last name; none when it has no text field.</summary>
+    internal static IReadOnlyList<string> NameFields(ModelInfo m)
+    {
+        var (title, last) = Title(m.Fields);
+        return last is not null ? [title!.Name, last.Name] : title is not null ? [title.Name] : [];
+    }
+
     // A record's name in an interpolated string over the variable: its title, or "Order 3" when it has none.
     static string RowName(ModelInfo m, string singular, string x = "x")
     {

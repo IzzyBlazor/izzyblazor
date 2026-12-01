@@ -164,7 +164,7 @@ static class AppUsers
                 attribute = "";
                 warnings.Add(AppPolicies.NavPolicyLeftOff(old, Policy, Route));
             }
-            if (NavLink(nav, attribute) is { } linked) Write(navFile, linked);
+            if (NavLink(nav, Route, "Lucide.Users", "Users", attribute) is { } linked) Write(navFile, linked);
             else notes.Add($"izzy couldn't find where {navFile}'s links end, so no link was added: link to /{Route} with Policy=\"@Policies.{Policy}\".");
         }
 
@@ -217,8 +217,8 @@ static class AppUsers
         return null;
     }
 
-    // A link to the page after the last one in the nav that has the home page's (the starters' menus).
-    static string? NavLink(string nav, string attribute)
+    /// <summary>A link to <paramref name="route"/> after the last one in the nav that has the home page's (the starters' menus); null when there's none.</summary>
+    internal static string? NavLink(string nav, string route, string icon, string text, string attribute)
     {
         var home = Regex.Match(nav, @"<NavItem Href="""" Match=""NavLinkMatch\.All""[^\r\n]*");
         if (!home.Success) return null;
@@ -229,7 +229,7 @@ static class AppUsers
         if (last is null) return null;
         var lineStart = nav.LastIndexOf('\n', Math.Max(0, last.Index - 1)) + 1;
         var indent = Regex.Match(nav[lineStart..], @"^[ \t]*").Value;
-        return nav.Insert(last.Index + last.Length, $"{indent}<NavItem Href=\"{Route}\"{(icons ? " Icon=\"Lucide.Users\"" : "")}{attribute}>Users</NavItem>{Newline(nav)}");
+        return nav.Insert(last.Index + last.Length, $"{indent}<NavItem Href=\"{route}\"{(icons ? $" Icon=\"{icon}\"" : "")}{attribute}>{text}</NavItem>{Newline(nav)}");
     }
 
     static string RolesFile(string ns, List<string> roles)
