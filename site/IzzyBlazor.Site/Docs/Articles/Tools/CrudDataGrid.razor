@@ -228,10 +228,12 @@
         new("--display <Model>=<column>", "Pro. Sets the column a linked model is shown by, such as --display Customer=CompanyName. Defaults to its first required text column."),
         new("--search <a,b>|none", "Picks the text columns the search looks in (Pro), such as --search Order=ShipName, or turns the search off with none (free). Defaults to the record's name and the list's text, up to 3."),
         new("--filters <a,b>|none", "Pro. Picks the list's filters, such as --filters Order=Status,Customer,OrderDate, or none. Defaults to the status, the links and the main date in a bar, and every column that isn't text in the headers."),
-        new("--access <who>", "Who may open the page: Everyone, Authenticated or one of the app's policies, such as Admin, whose nav link shows only to its people. It sets --authorize and --view-policy. See Permissions."),
+        new("--access <who>", "Who may open the page: Everyone, Authenticated or one of the app's policies, such as Admin, whose nav link shows only to its people. It sets --authorize and --view-policy. Left out in an app with the Roles page, the pages ask for the model's own permissions, such as Customers.View. See Permissions."),
         new("--authorize", "Lets only signed-in people open the page. On by default when the app has accounts."),
         new("--view-policy <name>", "Lets only people the authorization policy allows open the page, such as ViewSales."),
         new("--edit-policy <name>", "Lets only people the policy allows add, edit and delete. Everyone else who can open the pages sees the records read-only."),
+        new("--add-policy <name>", "Lets only people the policy allows add records, when it isn't --edit-policy's."),
+        new("--delete-policy <name>", "Lets only people the policy allows delete records, when it isn't --edit-policy's."),
     ];
 
     private static readonly OptionRow[] CrudOptions =

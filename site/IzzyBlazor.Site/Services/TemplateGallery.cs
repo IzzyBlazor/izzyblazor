@@ -56,7 +56,7 @@ public sealed class TemplateGallery
             new(TemplateKind.Pages, "crud-pages", "CRUD Pages",
                 "A list with filters, a page for each record and a form page, for records with many fields.",
                 ["Records"], Pro: true, NoAccount: false, "docs/tools/crud-pages", "img/templates/crud/pages-list.webp", "img/templates/crud/pages-list-dark.webp"),
-            // Pages that read the app's accounts or database (the Users page, the audit log) are shown by screenshots of
+            // Pages that read the app's accounts or database (the Users page, the audit log, the Roles pages) are shown by screenshots of
             // an app with them (their manifests' screens, the first on the card) and their docs section, not a live preview.
             .. screened.Select(s => new GalleryItem(TemplateKind.Pages, s.Manifest.Id, s.Manifest.Name, s.Manifest.Summary, s.Manifest.Tags,
                 s.Manifest.Tier == ItemTier.Pro, s.Manifest.Tier == ItemTier.Free, s.Href,

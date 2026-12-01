@@ -14,10 +14,10 @@
   "tags": ["Account", "Records"],
   "summary": "Roles your admins add and change in the app, each with the permissions it gives.",
   "screens": [
-    {"file": "list", "caption": "The roles", "alt": "Roles: Admin, built in, then Manager, Viewer and Billing, each with what it's for and how many people have it"},
-    {"file": "role", "caption": "A role's permissions", "alt": "Manager: its name and description, then its permissions as checkboxes, such as Manage users and roles and See the audit log, with Save and Cancel"}
+    {"file": "list", "caption": "The roles", "alt": "Roles: Admin, built in, then Billing, Manager and Viewer, each with what it's for and how many people have it"},
+    {"file": "role", "caption": "A role's permissions", "alt": "Manager: its name and description, then Records, a table of View, Add, Edit and Delete for Customers, Orders and Invoices, with View ticked and held wherever another is, then Other permissions such as See the audit log"}
   ],
-  "components": ["PageHeader", "DataGrid", "Badge", "Alert", "EmptyState", "Dialog", "Breadcrumb", "Card", "TextField", "Checkbox"],
+  "components": ["PageHeader", "DataGrid", "Badge", "Alert", "EmptyState", "Dialog", "Breadcrumb", "Card", "TextField", "Checkbox", "CheckboxGrid"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "modesNote": "The pages are the server's and always static: they read the roles through Identity. A WebAssembly app's browser checks the same permissions, from the person's claims.",
   "parameters": {
@@ -26,7 +26,7 @@
   },
   "accessibility": [
     "The roles are a table with a caption; an added role's actions are in a menu named for it.",
-    "A role's permissions are checkboxes, each named by its title and described by what it lets people do.",
+    "A role's record permissions are a table of checkboxes in a fieldset, each named by its action and record, such as View Customers; its other permissions are checkboxes named by their titles and described by what they let people do.",
     "A refused delete is an alert at the top of the page, naming how many people still have the role."
   ],
   "server": ["Components/**", "Admin/**"]

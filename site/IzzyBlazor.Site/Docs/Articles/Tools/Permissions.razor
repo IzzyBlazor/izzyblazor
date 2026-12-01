@@ -1,7 +1,7 @@
 @page "/docs/tools/permissions"
 
 @* izzy policy add, add page --access, add crud --access and set --access (src/IzzyBlazor.Cli/Auth/Policies.cs,
-   CliPolicy.cs); izzy add page users (src/IzzyBlazor.Cli/Auth/Users.cs, catalog/users; screenshots in img/templates/users); the nav link's Policy is NavItem's and NavGroup's (src/IzzyBlazor.Core/Components/Navigation). *@
+   CliPolicy.cs); izzy add page users (src/IzzyBlazor.Cli/Auth/Users.cs, catalog/users; screenshots in img/templates/users); izzy add page roles (Auth/Roles.cs, AppPolicies.ToPermissions and WithRecordPermissions in Auth/Policies.cs, catalog/roles; img/templates/roles); the nav link's Policy is NavItem's and NavGroup's (src/IzzyBlazor.Core/Components/Navigation). *@
 
 <ArticlePage Section="tools" Slug="permissions">
     <Lead>
@@ -76,7 +76,8 @@
         <TextBlock>
             The roles are your app's own, in <Code>Security/Roles.cs</Code>: Admin, and every role a policy asks for.
             <Code>izzy policy add --role</Code> adds its role there, so the page can give it. Nobody can take Admin from
-            themselves, and the last Admin keeps it. A role given or taken counts from the person's next page.
+            themselves, and the last Admin keeps it. A role given or taken counts from the person's next page. With the
+            Roles page below, the roles are the ones your Admins add there.
         </TextBlock>
         <TextBlock>
             <Code>--admin</Code> names the first Admin in <Code>appsettings.json</Code> (<Code>Users:Admins</Code>, emails
@@ -94,7 +95,46 @@
         </TextBlock>
         <TextBlock>
             With Microsoft Entra ID or OpenID Connect, people and roles live at the provider, so there's no Users page.
-            Invitations, deactivation and a permission matrix come with IzzyBlazor Pro.
+            Invitations and deactivation come with IzzyBlazor Pro.
+        </TextBlock>
+
+        <Heading Level="2">Roles and permissions</Heading>
+        <Code Block Language="bash">@AddRoles</Code>
+        <Image Src="img/templates/roles/role.webp" DarkSrc="img/templates/roles/role-dark.webp" Ratio="16 / 10.0"
+               Alt="Manager: its name and description, then Records, a table of View, Add, Edit and Delete for Customers, Orders and Invoices, with View ticked and held wherever another is, then Other permissions such as See the audit log" />
+        <TextBlock>
+            With IzzyBlazor Pro, <Code>izzy add page roles</Code> lets your Admins add roles and choose what each one can
+            do, in the app, for apps with Individual accounts. The roles are at <Code>/admin/roles</Code>, with what each is
+            for and who has it. A role's page has its name and description, a Records table of what it can do with each kind
+            of record, and its other permissions. Admin is built in and has every permission, and a role people still have
+            can't be deleted. A change counts from each member's next page, with no new sign-in.
+        </TextBlock>
+        <TextBlock>
+            Your policies become permissions. Each policy that asks only for roles is listed in <Code>Policies.All</Code>
+            with a title and a description, and the roles it named get it once, at the app's next start; after that, the
+            Roles page says who has it. A policy that asks for a claim, or for anyone signed in, keeps its rule.
+            <Code>izzy policy add</Code> then adds a permission that Admin has, which you tick for other roles on the page;
+            it refuses <Code>--role</Code>.
+        </TextBlock>
+        <Code Block Language="csharp">@PermissionsFile</Code>
+        <TextBlock>
+            In an app with the Roles page, <Code>izzy add crud</Code> gives the model's pages their own permissions:
+            <Code>Customers.View</Code> to open them, and <Code>Customers.Add</Code>, <Code>.Edit</Code> and
+            <Code>.Delete</Code> for what they do. They're a row of the Records table. Ticking Edit for a role ticks View
+            too, and View stays ticked while Edit is. Someone without Add doesn't see New customer, and the form tells them
+            they can't add customers. <Code>--access</Code> or a policy says who may instead, with no permissions of the
+            model's own.
+        </TextBlock>
+        <TextBlock>
+            Pages made before the Roles page keep the access they had. <Code>izzy add page roles</Code> adds their model's
+            permissions to the Records table and prints the line that puts each page behind its View permission. Check
+            Add, Edit and Delete in those pages yourself, as newer pages do.
+        </TextBlock>
+        <Code Block Language="bash">@SetOlder</Code>
+        <TextBlock>
+            The server checks permissions on every request. The sign-in cookie carries only the person's roles; their
+            permissions come from the roles, kept in memory until the Roles page changes one. With several servers, the
+            others see a change within ten minutes. A WebAssembly or Auto page checks the same permissions in the browser.
         </TextBlock>
 
         <Heading Level="2">Audit log</Heading>
@@ -154,6 +194,47 @@
     private const string AddUsers = """
         izzy add page users --admin you@example.com --admin ops@example.com
         izzy new starter blazor -n Shop --auth individual --users --admin you@example.com
+        """;
+
+    private const string AddRoles = """
+        izzy add page roles
+        izzy add crud Customer Order Invoice --mode pages
+        """;
+
+    private const string PermissionsFile = """
+        public static class Policies
+        {
+            /// <summary>Manage users and their roles.</summary>
+            public const string ManageUsers = nameof(ManageUsers);
+
+            public static class Customers
+            {
+                public const string View = "Customers.View";
+                public const string Add = "Customers.Add";
+                public const string Edit = "Customers.Edit";
+                public const string Delete = "Customers.Delete";
+            }
+
+            public static IReadOnlyList<Permission> All { get; } =
+            [
+                new(ManageUsers, "Manage users and roles", "Give people roles, and change what each role can do"),
+                new(Customers.View, "View customers", "", "Customers"),
+                new(Customers.Add, "Add customers", "", "Customers"),
+                new(Customers.Edit, "Edit customers", "", "Customers"),
+                new(Customers.Delete, "Delete customers", "", "Customers"),
+            ];
+
+            public static void AddAppPolicies(this AuthorizationOptions options)
+            {
+                foreach (var permission in All)
+                    options.AddPolicy(permission.Name, policy => policy.RequireAssertion(context =>
+                        context.User.IsInRole(Roles.Admin) || context.User.HasClaim(Permission.ClaimType, permission.Name)));
+            }
+        }
+        """;
+
+    private const string SetOlder = """
+        izzy set Components/Pages/Products/Index.razor --access Products.View
         """;
 
     private const string AddAuditLog = """

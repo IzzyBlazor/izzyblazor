@@ -1078,6 +1078,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var warnings = new Dictionary<string, IReadOnlyList<string>>();
         var used = new HashSet<string>(StringComparer.Ordinal);
         var made = new Dictionary<string, Changeset>();
+        var preparedOf = new Dictionary<string, ProjectInfo>();
         // The last model first: each one's nav link goes in at the top of the menu, so they end in the order given.
         foreach (var model in Enumerable.Reverse(models))
         {
@@ -1085,8 +1086,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             foreach (var (key, value) in picks.GetValueOrDefault(model) ?? []) own[key] = value;
             if (navIcons.TryGetValue(model, out var navIcon)) own["Icon"] = navIcon;
             var prepared = Crud.Prepare(current, model, own, notes[model] = [], written[model] = [], Plan == ItemTier.Pro, used);
-            var changes = WithRecordPermissions(WithAudited(Generator.Generate(item, own, prepared, null, BlockMerge(prepared)), prepared, notes[model]), prepared, notes[model]);
+            var changes = WithAudited(Generator.Generate(item, own, prepared, null, BlockMerge(prepared)), prepared, notes[model]);
             made[model] = changes;
+            preparedOf[model] = prepared;
             warnings[model] = changes.Warnings;
             // The next model is made against the files as this one leaves them.
             var before = current;
@@ -1097,6 +1099,20 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 ReadFile = path => creates.TryGetValue(path, out var text) ? text
                     : inserted.TryGetValue(path, out var group) && before.ReadFile(path) is { } original ? ChangesetWriter.Merge(original, group) : before.ReadFile(path),
             };
+        }
+        // The models' permissions in the order given (the Roles page's Records rows), so after the pages, which went
+        // in last first.
+        foreach (var model in models)
+        {
+            var before = current;
+            var withPermissions = WithRecordPermissions(made[model], preparedOf[model] with { ReadFile = before.ReadFile }, notes[model]);
+            var extra = withPermissions.Inserts.Skip(made[model].Inserts.Count).GroupBy(i => i.Path).ToDictionary(g => g.Key, g => g.ToList());
+            made[model] = withPermissions;
+            if (extra.Count > 0)
+                current = current with
+                {
+                    ReadFile = path => extra.TryGetValue(path, out var group) && before.ReadFile(path) is { } original ? ChangesetWriter.Merge(original, group) : before.ReadFile(path),
+                };
         }
         if (settings.GetValueOrDefault("Display") is { } display)
             foreach (var pair in display.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
