@@ -221,12 +221,12 @@ static partial class Crud
         // below): a run after a database pull updates the pages it has, not a grid in their place.
         var modelName = model[(model.LastIndexOf('.') + 1)..];
         if (Sets(project, modelName).FirstOrDefault(s => (string?)s["Name"] == (Given("Name") ?? Plural(modelName))) is { } madeWith)
-            foreach (var key in new[] { "Mode", "Render", "Route", "Singular", "Plural", "Folder", "Layout", "Nav", "Authorize", "ViewPolicy", "EditPolicy", "FilterStyle" })
+            foreach (var key in new[] { "Mode", "Render", "Route", "Singular", "Plural", "Folder", "Layout", "Nav", "Authorize", "ViewPolicy", "AddPolicy", "EditPolicy", "DeletePolicy", "FilterStyle" })
                 if (Given(key) is null && madeWith[key] is JsonValue kept && kept.ToString() is { Length: > 0 } value
                     && !(key is "Authorize" or "ViewPolicy" && accessShown is not null))
                     settings[key] = value;
         // A policy of the app's by its name, as its file has it.
-        foreach (var key in new[] { "ViewPolicy", "EditPolicy" })
+        foreach (var key in new[] { "ViewPolicy", "AddPolicy", "EditPolicy", "DeletePolicy" })
             if (Given(key) is { Length: > 0 } policyName && policies.Find(policyName) is { } known) settings[settings.Keys.First(k => k.Equals(key, StringComparison.OrdinalIgnoreCase))] = known.Value;
         var inUse = StoreInUse(program, model[(model.LastIndexOf('.') + 1)..]);
         if (Given("Store") is null && inUse is not null) settings["Store"] = inUse.Value.Store;
@@ -327,6 +327,26 @@ static partial class Crud
 
         // What the store, the export and the API call the records: the model's words, whatever the pages are named.
         var modelPlural = Lower(Words(Plural(info.Name)));
+
+        // Record permissions: in an app whose policies are permissions (izzy add page roles), the pages ask for the
+        // model's own, Customers.View to open them and .Add, .Edit and .Delete for what they do, each a box in the
+        // Roles page's Records table. Not when the run says who may (--access, a policy), or the pages are for everyone.
+        // Every set of the model's pages shares them, as they share the export and the API.
+        string? permissionsOf = null;
+        List<string> permissionActions = [];
+        if (policies.Permissions && accessShown is null && !"false".Equals(Given("Authorize"), StringComparison.OrdinalIgnoreCase)
+            && new[] { "ViewPolicy", "AddPolicy", "EditPolicy", "DeletePolicy" }.All(k => Given(k) is not { Length: > 0 }))
+        {
+            permissionsOf = Plural(info.Name);
+            var sharing = Sets(project, info.Name).Where(s => (string?)s["Name"] != (Given("Name") ?? Plural(info.Name))).SelectMany(ActionsOf);
+            permissionActions = ["View", .. AppPolicies.RecordActions.Skip(1).Where(a => actions.Contains(a) || sharing.Contains(a))];
+            settings["Authorize"] = "true";
+            foreach (var action in AppPolicies.RecordActions) settings[action + "Policy"] = $"{permissionsOf}.{action}";
+        }
+        // One policy for adding, editing and deleting (--edit-policy) unless each is given its own.
+        if (Given("EditPolicy") is { Length: > 0 } editPolicy)
+            foreach (var key in new[] { "AddPolicy", "DeletePolicy" })
+                if (Given(key) is not { Length: > 0 }) settings[key] = editPolicy;
         var contexts = info.Contexts;
         if (Given("Context") is { } wanted)
         {
@@ -442,7 +462,7 @@ static partial class Crud
         if (http)
         {
             // The pages ask who the person is in the browser too, and the browser's app has its own setup.
-            var checks = new[] { settings.GetValueOrDefault("ViewPolicy"), settings.GetValueOrDefault("EditPolicy") }.Where(p => p is { Length: > 0 }).Distinct().ToList();
+            var checks = new[] { "ViewPolicy", "AddPolicy", "EditPolicy", "DeletePolicy" }.Select(k => settings.GetValueOrDefault(k)).Where(p => p is { Length: > 0 }).Distinct().ToList();
             // The app's own policies are registered in the browser too when its policies file is the .Client project's.
             var registered = policies.ClientRegisters == true && policies.Path.StartsWith(project.Client!, StringComparison.Ordinal);
             if (registered) checks.RemoveAll(a => policies.Find(a!) is not null);
@@ -720,6 +740,33 @@ static partial class Crud
             // The pages check it when they change records: read-only pages have nothing for it to guard (the API still does).
             ["CheckEdit"] = settings.GetValueOrDefault("EditPolicy") is { Length: > 0 } && actions.Any(a => a != "View"),
         };
+        // Adding, editing and deleting each with a policy of its own (record permissions): a flag each on the pages.
+        string PolicyOf(string action) => settings.GetValueOrDefault(action + "Policy") ?? "";
+        var split = (bool)facts["CheckEdit"] && (PolicyOf("Add") != PolicyOf("Edit") || PolicyOf("Delete") != PolicyOf("Edit"));
+        facts["SplitChecks"] = split;
+        string Flag(string action) => !(bool)facts["CheckEdit"] ? "true" : !split ? "_canEdit" : actions.Contains(action) ? "_can" + action : "false";
+        string Checks(IEnumerable<string> doing) => doing.Select(PolicyOf).Distinct().ToList() is var named && named.Count == 1
+            ? $"the {named[0]} {(permissionsOf is null ? "policy" : "permission")}"
+            : $"the {Join(named)} {(permissionsOf is null ? "policies" : "permissions")}";
+        var pageActions = AppPolicies.RecordActions.Skip(1).Where(actions.Contains).ToList();
+        var apiDoing = new[] { ("Add", (bool)facts["ApiAdd"]), ("Edit", (bool)facts["ApiEdit"]), ("Delete", (bool)facts["ApiDelete"]) }.Where(a => a.Item2).Select(a => a.Item1).ToList();
+        var formActions = new[] { "Add", "Edit" }.Where(actions.Contains).ToList();
+        var flagTokens = new Dictionary<string, string>
+        {
+            ["AddFlag"] = Flag("Add"),
+            ["EditFlag"] = Flag("Edit"),
+            ["DeleteFlag"] = Flag("Delete"),
+            // Details' Edit and Delete buttons: shown to those who may do either.
+            ["ChangeFlag"] = split ? string.Join(" || ", new[] { "Edit", "Delete" }.Where(actions.Contains).Select(Flag).DefaultIfEmpty("false")) : Flag("Edit"),
+            ["ChecksText"] = pageActions.Count == 0 ? "" : Checks(pageActions),
+            ["ApiChecksText"] = apiDoing.Count == 0 ? "" : Checks(apiDoing),
+            ["FormPolicies"] = string.Join(" and ", formActions.Select(PolicyOf)),
+            ["FormPolicyExpr"] = formActions.Count == 2 ? $"IsNew ? \"{PolicyOf("Add")}\" : \"{PolicyOf("Edit")}\"" : formActions.Count == 1 ? $"\"{PolicyOf(formActions[0])}\"" : "\"\"",
+            // The permissions crud declares in Policies.cs after making the pages (Cli.WithRecordPermissions).
+            ["PermissionsOf"] = permissionsOf ?? "",
+            ["PermissionsRecord"] = permissionsOf is null ? "" : char.ToUpperInvariant(modelPlural[0]) + modelPlural[1..],
+            ["PermissionActions"] = string.Join(",", permissionActions),
+        };
         // izzy add page list|details|form <Model> (Part): one of Pages mode's pages alone. It links to the model's other
         // pages as a whole set does; one that isn't made yet gets a TODO in the page, and the same note here (Israel, Dec 1).
         var part = settings.GetValueOrDefault("Part") is { Length: > 0 } p0 ? p0 : null;
@@ -901,6 +948,7 @@ static partial class Crud
                 tokens[key] = value;
             facts["HasInsertSetup"] = tokens["InsertSetup"].Length > 0;
         }
+        foreach (var (key, value) in flagTokens) tokens[key] = value;
         return project with { Facts = facts, Tokens = tokens };
     }
 
@@ -1570,6 +1618,38 @@ static partial class Crud
         {
             return [];
         }
+    }
+
+    /// <summary>
+    /// izzy add page roles: the models whose pages were made with no policy (before the Roles page), each with its
+    /// permissions' prefix (Customers), its row's title, the actions its sets have and their pages' files.
+    /// </summary>
+    internal static List<(string Prefix, string Record, List<string> Actions, List<string> Pages)> Unchecked(ProjectInfo project)
+    {
+        JsonArray items;
+        try
+        {
+            items = JsonNode.Parse(project.ReadFile(".izzy/items.json") ?? "{}")?["items"] as JsonArray ?? [];
+        }
+        catch (Exception e) when (e is System.Text.Json.JsonException or InvalidOperationException or FormatException)
+        {
+            return [];
+        }
+        var crud = items.OfType<JsonObject>().Where(i => (string?)i["id"] == "crud" && i["settings"]?["Model"] is JsonValue && i["settings"]?["Name"] is JsonValue).ToList();
+        var result = new List<(string, string, List<string>, List<string>)>();
+        foreach (var model in crud.GroupBy(i => (string)i["settings"]!["Model"]!))
+        {
+            var sets = model.Select(i => i["settings"]!.AsObject()).ToList();
+            if (sets.Any(s => new[] { "ViewPolicy", "AddPolicy", "EditPolicy", "DeletePolicy" }.Any(k => s[k]?.ToString() is { Length: > 0 }))) continue;
+            var doing = sets.SelectMany(ActionsOf).ToHashSet();
+            var words = Lower(Words(Plural(model.Key)));
+            var pages = model.SelectMany(i => i["files"] as JsonArray ?? []).Select(f => (string?)f).OfType<string>()
+                .Where(f => f.EndsWith(".razor", StringComparison.Ordinal) && project.ReadFile(f) is { } text && Regex.IsMatch(text, @"^@page\b", RegexOptions.Multiline))
+                .Distinct().ToList();
+            result.Add((Plural(model.Key), char.ToUpperInvariant(words[0]) + words[1..],
+                ["View", .. AppPolicies.RecordActions.Skip(1).Where(doing.Contains)], pages));
+        }
+        return result;
     }
 
     // Where the sets' pages are, from the app's project: Components/Pages/Notes, or the folder they were given.

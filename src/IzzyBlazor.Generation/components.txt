@@ -75,6 +75,7 @@ ChartZoom
 Chat
 ChatEntry
 Checkbox
+CheckboxGrid
 CheckboxGroup
 Code
 CodeExample

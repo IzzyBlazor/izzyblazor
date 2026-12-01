@@ -5,8 +5,9 @@ namespace IzzyBlazor.Generation.Tests;
 /// <summary>
 /// izzy add page roles as a Pro developer uses it: an app with accounts, the Users page and a policy for an Editor
 /// role gets the Roles pages; its policies become permissions, the Editor keeps EditPosts through the one-time seed,
-/// a policy added after is a permission Admin has (and --role is refused), and the app builds. A free account is
-/// told it's Pro, and a second run changes nothing.
+/// a policy added after is a permission Admin has (and --role is refused), and the app builds. Record permissions:
+/// pages crud made before get their model's (Products.View, …) declared and the izzy set lines that use them, and
+/// pages made after ask for their own (Customers.Add, …). A free account is told it's Pro, and a second run changes nothing.
 /// </summary>
 [Collection(ProjectBuild.Collection)]
 public sealed class RolesTests : IDisposable
@@ -29,11 +30,34 @@ public sealed class RolesTests : IDisposable
         Assert.Equal(0, Izzy(_work, ItemTier.Pro, "new", "starter", "blazor", "-n", "Acme", "--auth", "Individual", "--users", "--no-restore").Exit);
         var app = Path.Combine(_work, "Acme");
         Assert.Equal(0, Izzy(app, ItemTier.Pro, "policy", "add", "EditPosts", "--role", "Editor", "--description", "Write and change posts.").Exit);
+        Directory.CreateDirectory(Path.Combine(app, "Models"));
+        File.WriteAllText(Path.Combine(app, "Models", "Models.cs"), """
+            using System.ComponentModel.DataAnnotations;
+
+            namespace Acme.Models;
+
+            public class Product
+            {
+                public int Id { get; set; }
+                [Required, StringLength(60)] public string Name { get; set; } = "";
+                public decimal Price { get; set; }
+            }
+
+            public class Customer
+            {
+                public int Id { get; set; }
+                [Required, StringLength(60)] public string Name { get; set; } = "";
+                [Required, EmailAddress] public string Email { get; set; } = "";
+            }
+            """);
+        // Made before the Roles page: a list to read, with no policy.
+        Assert.Equal(0, Izzy(app, ItemTier.Pro, "add", "crud", "Product", "--mode", "pages", "--actions", "view,add").Exit);
 
         Assert.Equal(3, Izzy(app, ItemTier.Account, "add", "page", "roles").Exit);
         var added = Izzy(app, ItemTier.Pro, "add", "page", "roles");
         Assert.True(added.Exit == 0, added.Error);
         Assert.Contains("given it once, at the app's next start", added.Out);
+        Assert.Contains("izzy set Components/Pages/Products/Index.razor --access Products.View", added.Out);
 
         // The policies are permissions: listed, given to Admin and to roles with the claim, their role rules gone.
         var policies = Read(app, "Security", "Policies.cs");
@@ -41,7 +65,10 @@ public sealed class RolesTests : IDisposable
         Assert.Contains("new(ManageUsers, \"Manage users and roles\",", policies);
         Assert.Contains("context.User.IsInRole(Roles.Admin) || context.User.HasClaim(Permission.ClaimType, permission.Name)", policies);
         Assert.DoesNotContain("RequireRole", policies);
-        Assert.Contains("public sealed record Permission(string Name, string Title, string Description)", policies);
+        Assert.Contains("public sealed record Permission(string Name, string Title, string Description, string? Record = null)", policies);
+        Assert.Contains("public const string Add = \"Products.Add\";", policies);
+        Assert.Contains("new(Products.View, \"View products\", \"\", \"Products\"),", policies);
+        Assert.DoesNotContain("Products.Edit", policies);
         // Who had them before keeps them, once.
         Assert.Contains("(\"Editor\", \"EditPosts\"),", Read(app, "Admin", "PermissionSeed.cs"));
         var program = Read(app, "Program.cs");
@@ -54,6 +81,13 @@ public sealed class RolesTests : IDisposable
         Assert.Equal(1, Izzy(app, ItemTier.Pro, "policy", "add", "Publish", "--role", "Editor").Exit);
         Assert.Equal(0, Izzy(app, ItemTier.Pro, "policy", "add", "Publish", "--description", "Publish posts.").Exit);
         Assert.Contains("new(Publish, \"Publish posts\", \"\"),", Read(app, "Security", "Policies.cs"));
+
+        // Made after: the pages ask for the model's own permissions, which Admin has.
+        var crud = Izzy(app, ItemTier.Pro, "add", "crud", "Customer", "--mode", "pages");
+        Assert.True(crud.Exit == 0, crud.Error);
+        Assert.Contains("new(Customers.Delete, \"Delete customers\", \"\", \"Customers\"),", Read(app, "Security", "Policies.cs"));
+        Assert.Contains("[Microsoft.AspNetCore.Authorization.Authorize(Policy = \"Customers.View\")]", Read(app, "Components", "Pages", "Customers", "Index.razor"));
+        Assert.Contains("IsNew ? \"Customers.Add\" : \"Customers.Edit\"", Read(app, "Components", "Pages", "Customers", "Edit.razor"));
 
         ProjectBuild.PointAtRepo(_work);
         await ProjectBuild.BuildAsync(app, "Acme with the Roles pages");

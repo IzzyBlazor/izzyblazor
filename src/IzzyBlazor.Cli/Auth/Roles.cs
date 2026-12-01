@@ -71,6 +71,20 @@ static class AppRoles
             policies = AppPolicies.Read(overlay);
         }
 
+        // Pages izzy add crud made before: their model's permissions, for the Roles page's Records table, and the
+        // lines that put the pages behind View. Generators run once, so their add, edit and delete stay as they are.
+        foreach (var (prefix, record, actions, pages) in Crud.Unchecked(overlay))
+        {
+            var added = new List<string>();
+            Write(policies.Path, AppPolicies.WithRecordPermissions(policies, prefix, record, actions, added));
+            policies = AppPolicies.Read(overlay);
+            if (added.Count == 0) continue;
+            var lines = pages.Select(p => $"  izzy set {p} --access {prefix}.View").ToList();
+            notes.Add($"The pages for {record.ToLowerInvariant()} were made before the Roles page, so they ask for none of its permissions. {Words(added)} {(added.Count == 1 ? "is" : "are")} in {policies.Path} now, for Admin and the roles you give {(added.Count == 1 ? "it" : "them")}."
+                + (lines.Count > 0 ? $" To put the pages behind {prefix}.View:\n{string.Join("\n", lines)}" : "")
+                + (actions.Count > 1 ? $"\nTheir {Words(actions.Skip(1))} {(actions.Count == 2 ? "button shows" : "buttons show")} to anyone who can open them: check {Words(actions.Skip(1).Select(a => $"{prefix}.{a}"))} there by hand, as pages izzy add crud makes now do." : ""));
+        }
+
         // The roles file, with Admin: the pages name Roles.Admin.
         var rolesPath = AppUsers.RolesPath(policies.Path);
         var wanted = new[] { Admin }.Concat(seed.Select(g => g.Role)).Distinct(StringComparer.Ordinal).ToList();
@@ -161,6 +175,9 @@ static class AppRoles
             warnings.AddRange(change.Changeset.Warnings);
         }
     }
+
+    // "Add, Edit and Delete".
+    static string Words(IEnumerable<string> actions) => actions.ToList() is var list && list.Count > 1 ? string.Join(", ", list[..^1]) + " and " + list[^1] : string.Join("", list);
 
     static string Quoted(string text) => "\"" + text.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal) + "\"";
 }

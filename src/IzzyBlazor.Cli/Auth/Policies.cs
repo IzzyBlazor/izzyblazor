@@ -104,6 +104,11 @@ static class AppPolicies
                     }
                 policies.Add(new Policy(name, value, rolesOf, authenticated, claims, summary, line));
             }
+            // Record permissions (crud's, with the Roles page): a class per kind of record, Policies.Customers.View.
+            if (permissions)
+                foreach (var record in policyClass.Members.OfType<ClassDeclarationSyntax>())
+                    foreach (var (name, value, summary, line) in Constants(record, text))
+                        policies.Add(new Policy(record.Identifier.Text + "." + name, value, [], false, [], summary, line));
         }
         string Program(string? folder) => folder is null ? "" : project.ReadFile(folder + "Program.cs") ?? "";
         return new State
@@ -542,11 +547,101 @@ static class AppPolicies
             + $"{indent}];{nl}{nl}";
         text = text.Insert(docStart, all);
         text = text.TrimEnd() + nl + nl
-            + $"/// <summary>A permission: its name (a constant of <see cref=\"Policies\"/>), its title on the Roles page and what it lets people do.</summary>{nl}"
-            + $"public sealed record {PermissionType}(string Name, string Title, string Description){nl}{{{nl}"
+            + $"/// <summary>{nl}"
+            + $"/// A permission: its name (a constant of <see cref=\"Policies\"/>), its title and what it lets people do. A{nl}"
+            + $"/// record's (Customers.View, .Add, .Edit, .Delete) names its kind of record, a row of the Roles page's Records table;{nl}"
+            + $"/// the rest are its Other permissions.{nl}"
+            + $"/// </summary>{nl}"
+            + $"public sealed record {PermissionType}(string Name, string Title, string Description, string? Record = null){nl}{{{nl}"
             + $"    /// <summary>The claim type a role's permissions are kept in (Identity role claims), and that a person's are added as on each request.</summary>{nl}"
             + $"    public const string ClaimType = \"permission\";{nl}}}{nl}";
         return (text, seed, kept);
+    }
+
+    /// <summary>The actions a kind of record's permissions are for, in the Roles page's order.</summary>
+    public static readonly string[] RecordActions = ["View", "Add", "Edit", "Delete"];
+
+    /// <summary>
+    /// A kind of record's permissions in an app whose policies are permissions: a class of constants in Policies
+    /// (Policies.Customers.View is "Customers.View") and an entry each in Policies.All, for the Roles page's Records
+    /// table. Only those missing are added; the text is returned as it is when none are. <paramref name="prefix"/> is
+    /// the class's name, <paramref name="record"/> the row's title ("Sales orders").
+    /// </summary>
+    public static string WithRecordPermissions(State state, string prefix, string record, IEnumerable<string> actions, List<string> added)
+    {
+        if (!state.Permissions || state.Text is not { } text) throw new InvalidOperationException("Record permissions go in a permissions file.");
+        var wanted = RecordActions.Where(a => actions.Contains(a, StringComparer.Ordinal)).ToList();
+        var nl = Newline(text);
+        var root = CSharpSyntaxTree.ParseText(text).GetCompilationUnitRoot();
+        var policyClass = root.DescendantNodes().OfType<ClassDeclarationSyntax>().First(k => k.Identifier.Text == "Policies");
+        if (Constants(policyClass, text).Any(c => c.Name == prefix))
+            throw new UsageException($"{state.Path} has a permission named {prefix}, which is the name izzy gives the {Lower(record)}'s permissions (Policies.{prefix}.View). Rename it, then run again.");
+        var nested = policyClass.Members.OfType<ClassDeclarationSyntax>().FirstOrDefault(k => k.Identifier.Text == prefix);
+        var have = nested is null ? [] : Constants(nested, text).Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
+        var missing = wanted.Where(a => !have.Contains(a)).ToList();
+        var listed = AllEntries(policyClass);
+        var unlisted = wanted.Where(a => !listed.Contains($"{prefix}.{a}")).ToList();
+        if (missing.Count == 0 && unlisted.Count == 0) return text;
+
+        // The constants: the class after Policies' own constants, or the missing ones after its last.
+        if (missing.Count > 0)
+        {
+            string Line(string indent, string action) => $"{indent}public const string {action} = \"{prefix}.{action}\";{nl}";
+            if (nested is null)
+            {
+                var anchor = policyClass.Members.OfType<ClassDeclarationSyntax>().LastOrDefault() as MemberDeclarationSyntax
+                    ?? policyClass.Members.OfType<FieldDeclarationSyntax>().LastOrDefault(f => f.Modifiers.Any(SyntaxKind.ConstKeyword));
+                var indent = anchor is not null ? Indent(text, anchor.SpanStart) : Indent(text, policyClass.SpanStart) + "    ";
+                var at = anchor is not null ? LineEnd(text, anchor.Span.End) : LineEnd(text, policyClass.OpenBraceToken.Span.End);
+                var block = $"{nl}{indent}/// <summary>What people may do with {Lower(record)}: a row of the Roles page's Records table.</summary>{nl}"
+                    + $"{indent}public static class {prefix}{nl}{indent}{{{nl}"
+                    + string.Concat(missing.Select(a => Line(indent + "    ", a)))
+                    + $"{indent}}}{nl}";
+                text = text.Insert(at, block);
+            }
+            else
+            {
+                var last = nested.Members.OfType<FieldDeclarationSyntax>().LastOrDefault();
+                var indent = last is not null ? Indent(text, last.SpanStart) : Indent(text, nested.SpanStart) + "    ";
+                var at = last is not null ? LineEnd(text, last.Span.End) : LineEnd(text, nested.OpenBraceToken.Span.End);
+                text = text.Insert(at, string.Concat(missing.Select(a => Line(indent, a))));
+            }
+        }
+        // Policies.All: in the actions' order, after the record's last entry, else at the end.
+        foreach (var action in unlisted)
+        {
+            var entry = $"new({prefix}.{action}, {Quoted($"{action} {Lower(record)}")}, \"\", {Quoted(record)}),";
+            var after = RecordActions.TakeWhile(a => a != action).Reverse().Select(a => $"{prefix}.{a}").FirstOrDefault(AllEntries(text).Contains);
+            text = after is null ? AddToList(text, state.Path, entry) : AddToListAfter(text, after, entry);
+            added.Add($"{prefix}.{action}");
+        }
+        return text;
+    }
+
+    static string Lower(string words) => words.Length > 1 && char.IsUpper(words[0]) && !char.IsUpper(words[1]) ? char.ToLowerInvariant(words[0]) + words[1..] : words;
+
+    // The names Policies.All lists, as written (ManageUsers, Customers.View).
+    static HashSet<string> AllEntries(ClassDeclarationSyntax policyClass) =>
+        policyClass.Members.OfType<PropertyDeclarationSyntax>().FirstOrDefault(p => p.Identifier.Text == "All")?.Initializer?.Value is CollectionExpressionSyntax list
+            ? [.. list.Elements.OfType<ExpressionElementSyntax>().Select(e => e.Expression).OfType<BaseObjectCreationExpressionSyntax>()
+                .Select(o => o.ArgumentList?.Arguments.FirstOrDefault()?.Expression.ToString()).OfType<string>()]
+            : [];
+
+    static HashSet<string> AllEntries(string text) =>
+        AllEntries(CSharpSyntaxTree.ParseText(text).GetCompilationUnitRoot().DescendantNodes().OfType<ClassDeclarationSyntax>().First(k => k.Identifier.Text == "Policies"));
+
+    // Policies.All: an entry after the one whose name is written <paramref name="name"/>.
+    static string AddToListAfter(string text, string name, string entry)
+    {
+        var nl = Newline(text);
+        var root = CSharpSyntaxTree.ParseText(text).GetCompilationUnitRoot();
+        var list = (CollectionExpressionSyntax)root.DescendantNodes().OfType<PropertyDeclarationSyntax>().First(p => p.Identifier.Text == "All" && p.Parent is ClassDeclarationSyntax { Identifier.Text: "Policies" }).Initializer!.Value;
+        var element = list.Elements.OfType<ExpressionElementSyntax>().First(e => e.Expression is BaseObjectCreationExpressionSyntax o && o.ArgumentList?.Arguments.FirstOrDefault()?.Expression.ToString() == name);
+        var index = list.Elements.IndexOf(element);
+        var end = element.Span.End;
+        if (index < list.Elements.SeparatorCount) end = list.Elements.GetSeparator(index).Span.End;
+        else { text = text.Insert(end, ","); end++; }
+        return text.Insert(LineEnd(text, end), Indent(text, element.SpanStart) + entry + nl);
     }
 
     // The CRM kit's All: an entry after its last.

@@ -906,7 +906,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             throw new UsageException($"{razorName} is an IzzyBlazor component's name. Pick another --name.");
         if (made is not null) project = Pages.Prepare(project, made == "page", settings, notes);
         var changes = Generator.Generate(item, settings, project, at, BlockMerge(project));
-        if (item.Manifest.Id == "crud") changes = WithAudited(changes, project, notes);
+        if (item.Manifest.Id == "crud") changes = WithRecordPermissions(WithAudited(changes, project, notes), project, notes);
         // What was made is said by the run that makes it, not by one that changes nothing.
         if (changes.Creates.Count > 0 || changes.Inserts.Count > 0 || changes.Packages.Count > 0) notes.InsertRange(0, written);
         if (notes.Count > 0)
@@ -938,6 +938,24 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         return new Changeset
         {
             Creates = creates, Inserts = inserts,
+            Packages = changes.Packages, Conflicts = changes.Conflicts, Warnings = changes.Warnings, Deletes = changes.Deletes,
+            Settings = changes.Settings, Generated = changes.Generated, Restore = changes.Restore,
+        };
+    }
+
+    // izzy add crud in an app with the Roles page: the model's permissions (Customers.View, .Add, …) in Policies.cs,
+    // which the pages ask for; Admin has them, and the Roles page gives them to other roles.
+    static Changeset WithRecordPermissions(Changeset changes, ProjectInfo project, List<string> notes)
+    {
+        if (project.Tokens.GetValueOrDefault("PermissionsOf") is not { Length: > 0 } prefix) return changes;
+        var policies = AppPolicies.Read(project);
+        var added = new List<string>();
+        var text = AppPolicies.WithRecordPermissions(policies, prefix, project.Tokens["PermissionsRecord"], project.Tokens["PermissionActions"].Split(','), added);
+        if (added.Count == 0) return changes;
+        notes.Add($"The pages ask for {string.Join(", ", added)} ({policies.Path}). Admin has {(added.Count == 1 ? "it" : "them")}: give {(added.Count == 1 ? "it" : "them")} to other roles on the Roles page (/{AppRoles.Route}).");
+        return new Changeset
+        {
+            Creates = changes.Creates, Inserts = [.. changes.Inserts, AppSettings.Replace(policies.Path, policies.Text!, text)],
             Packages = changes.Packages, Conflicts = changes.Conflicts, Warnings = changes.Warnings, Deletes = changes.Deletes,
             Settings = changes.Settings, Generated = changes.Generated, Restore = changes.Restore,
         };
@@ -1067,7 +1085,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             foreach (var (key, value) in picks.GetValueOrDefault(model) ?? []) own[key] = value;
             if (navIcons.TryGetValue(model, out var navIcon)) own["Icon"] = navIcon;
             var prepared = Crud.Prepare(current, model, own, notes[model] = [], written[model] = [], Plan == ItemTier.Pro, used);
-            var changes = WithAudited(Generator.Generate(item, own, prepared, null, BlockMerge(prepared)), prepared, notes[model]);
+            var changes = WithRecordPermissions(WithAudited(Generator.Generate(item, own, prepared, null, BlockMerge(prepared)), prepared, notes[model]), prepared, notes[model]);
             made[model] = changes;
             warnings[model] = changes.Warnings;
             // The next model is made against the files as this one leaves them.
