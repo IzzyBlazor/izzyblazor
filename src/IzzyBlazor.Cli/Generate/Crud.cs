@@ -45,7 +45,7 @@ static partial class Crud
     /// both, why. One that can't have pages at all is listed with no modes and crud's reason, so a form can say why
     /// it isn't offered. The same checks as <see cref="Prepare"/>, so the list and the command agree.
     /// </summary>
-    public static JsonArray Models(ProjectInfo project)
+    public static JsonArray Models(ProjectInfo project, bool pro)
     {
         var trees = ModelReader.Parse(SourceFiles(project.Directory!));
         var candidates = ModelReader.Candidates(trees);
@@ -75,7 +75,7 @@ static partial class Crud
                 ["modes"] = new JsonArray([.. modes.Select(m => (JsonNode)m)]),
                 ["note"] = note,
             };
-            if (info is not null && modes.Length > 0) Describe(entry, info, trees);
+            if (info is not null && modes.Length > 0) Describe(entry, info, trees, pro);
             list.Add(entry);
         }
         return list;
@@ -83,20 +83,21 @@ static partial class Crud
 
     // For the IDE's form, a model's tree: its key, its DbContexts, and its columns as --fields names them (a link by
     // what it links to), each with whether crud can show it and why not; its links with the column each is shown by.
-    static void Describe(JsonObject entry, ModelInfo info, IReadOnlyList<(string Path, Microsoft.CodeAnalysis.CSharp.Syntax.CompilationUnitSyntax Root)> trees)
+    static void Describe(JsonObject entry, ModelInfo info, IReadOnlyList<(string Path, Microsoft.CodeAnalysis.CSharp.Syntax.CompilationUnitSyntax Root)> trees, bool pro)
     {
         entry["key"] = info.Key.Name;
         entry["contexts"] = new JsonArray([.. info.Contexts.Select(x => (JsonNode)x.Name)]);
         var columns = new JsonArray();
-        // The search and filters by rule, a link as its picker (Pro, in a DbContext): what --search and --filters replace.
-        var links = info.References.Select(r => r.Property).ToHashSet();
+        // The search and filters by rule, a link as its picker (Pro; without it a link is its key): what --search and
+        // --filters replace.
+        var links = pro ? info.References.Select(r => r.Property).ToHashSet() : [];
         var shape = Shape(info, info, links);
         var search = DefaultSearch(shape);
         var filters = DefaultFilters(shape, links);
         foreach (var f in info.Fields)
         {
             var link = info.References.FirstOrDefault(r => r.Property == f.Name);
-            var (filter, filterWhy) = FilterOf(f, link is not null);
+            var (filter, filterWhy) = FilterOf(f, links.Contains(f.Name));
             columns.Add(new JsonObject
             {
                 ["name"] = link is null ? f.Name : Keyless(f.Name),
@@ -567,7 +568,7 @@ static partial class Crud
         // The store's search is the model's, shared by every set of its pages: the rule over the whole model, and each
         // set's picks. A set without a search (none) leaves it, so a second set doesn't change the store.
         var modelSearch = DefaultSearch(Shape(whole, whole, links.References.Select(r => r.Fk.Name)));
-        var storeSearch = whole.Fields.Where(f => modelSearch.Contains(f) || search.Contains(f) || others.Any(o => SearchOf(o, whole).Contains(f))).ToList();
+        var storeSearch = whole.Fields.Where(f => modelSearch.Contains(f) || search.Contains(f) || others.Any(o => SearchOf(o, whole, links.References.Select(r => r.Fk.Name)).Contains(f))).ToList();
         // Newest first by the last date shown, else by the title.
         var sortDate = list.LastOrDefault(f => f.Kind is FieldKind.Date or FieldKind.DateTime);
         var titleKey = (last ?? title ?? info.Key).Name.ToLowerInvariant();
@@ -719,6 +720,10 @@ static partial class Crud
             ["NavPolicy"] = settings.GetValueOrDefault("ViewPolicy") is { Length: > 0 } viewPolicy && navPolicyLibrary is null ? $" Policy=\"{viewPolicy}\"" : "",
             // The API and the export are the model's, as the store is, whatever --name and --route the pages have.
             ["ApiRoute"] = Kebab(Plural(info.Name)),
+            // The grid's Export: in the bar styles the page adds the bar's search and filters to its address.
+            ["ExportHref"] = style.Bar && (search.Count > 0 || barFilters.Count > 0) ? "@ExportHref" : Kebab(Plural(info.Name)) + "/export.xlsx",
+            ["ExportSearch"] = search.Count > 0 ? "Search" : "(string?)null",
+            ["ExportFilter"] = listFiltered ? "_filter" : "((Filter?)null)",
             // Auto where the app has circuits too, so the page works before the browser has the app.
             ["RenderMode"] = render switch { "server" => "InteractiveServer", "webassembly" => "InteractiveWebAssembly", "auto" => "InteractiveAuto", _ => circuits ? "InteractiveAuto" : "InteractiveWebAssembly" },
             ["Layout"] = pageLayout ?? "",
@@ -986,6 +991,15 @@ static partial class Crud
         _ => (null, $"{Lower(Words(f.Kind.ToString()))}, which the bar doesn't filter"),
     };
 
+    // A number range's ends as the page reads them from the address: Blazor's query parameters take int, long,
+    // decimal, double and float, so a short, byte or unsigned column reads its ends as a long (a ulong as a decimal).
+    static string QueryNumberType(string type) => type.TrimEnd('?') switch
+    {
+        "short" or "Int16" or "byte" or "Byte" or "sbyte" or "ushort" or "uint" => "long?",
+        "ulong" => "decimal?",
+        var t => t + "?",
+    };
+
     // A column as --fields and --filters name it: a link by what it links to.
     static string FieldName(ModelInfo info, ModelField f) => info.References.FirstOrDefault(r => r.Property == f.Name) is { } link ? Keyless(link.Property) : f.Name;
 
@@ -1063,13 +1077,28 @@ static partial class Crud
         return picked.Count == 0 ? null : picked;
     }
 
-    // Another set's picked search, for the store they share (the rule's columns are the store's anyway).
-    static List<ModelField> SearchOf(JsonObject set, ModelInfo whole) => set["Search"] switch
+    // Another set's search, for the store they share: its picks, else the rule over the columns it shows (a set
+    // with --fields can search other text than the whole model's rule).
+    static List<ModelField> SearchOf(JsonObject set, ModelInfo whole, IEnumerable<string> links) => set["Search"] switch
     {
         JsonArray list when list.Count == 1 && IsNone(list[0]?.ToString() ?? "") => [],
-        JsonArray list => [.. list.Select(n => FieldNamed(whole, n?.ToString() ?? "")).OfType<ModelField>().Where(Searchable)],
+        JsonArray { Count: > 0 } list => [.. list.Select(n => FieldNamed(whole, n?.ToString() ?? "")).OfType<ModelField>().Where(Searchable)],
+        _ when set["Columns"] is JsonArray { Count: > 0 } columns => RuleSearchOf(whole, columns, ActionsOf(set), links),
         _ => [],
     };
+
+    static List<ModelField> RuleSearchOf(ModelInfo whole, JsonArray columns, List<string> actions, IEnumerable<string> links)
+    {
+        try
+        {
+            var shown = PickFields(whole, string.Join("\n", columns.Select(c => c?.ToString())), false, actions, []);
+            return DefaultSearch(Shape(shown, whole, links));
+        }
+        catch (UsageException)
+        {
+            return [];
+        }
+    }
 
     // A filter's key in the address: a link's (?customer=), else the column's (?status=, ?orderDate-from=).
     static string FilterQuery(ListFilter f, IReadOnlyDictionary<string, Dictionary<string, object>> references) =>
@@ -1089,7 +1118,7 @@ static partial class Crud
             own["IsDates"] = f.Kind == FilterKind.Dates;
             own["IsNumbers"] = f.Kind == FilterKind.Numbers;
             // A number range's ends, as the page reads them: the column's number type, empty for no limit.
-            own["NumberType"] = f.Field.Type.TrimEnd('?') + "?";
+            own["NumberType"] = QueryNumberType(f.Field.Type);
             own["Query"] = query;
             own["Prop"] = prop;
             own["Var"] = Camel(prop);

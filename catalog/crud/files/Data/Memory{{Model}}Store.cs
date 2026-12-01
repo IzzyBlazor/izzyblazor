@@ -35,9 +35,11 @@ public sealed class Memory{{Model}}Store : I{{Model}}Store
 
     public Task ExportAsync(Stream output, string? query, CancellationToken cancellationToken = default)
     {
+        // The bar's search and filters, then the grid's own filter, sort and columns, as the list shows them.
+        var (search, filter) = {{Model}}Export.Bar(query);
         List<{{ModelType}}> rows;
-        lock (_lock) rows = [.. _items];
-        return DataExport.WriteExcelAsync(output, rows.AsQueryable(), query, DataFields.Of<{{ModelType}}>(), "{{ModelPlural}}", cancellationToken: cancellationToken);
+        lock (_lock) rows = [.. Search(search)];
+        return DataExport.WriteExcelAsync(output, new DataRequest<{{ModelType}}> { Filter = filter }.ApplyFiltering(rows.AsQueryable(), Fields), query, Fields, "{{ModelPlural}}", cancellationToken: cancellationToken);
     }
 
     public Task<{{ModelType}}?> GetAsync({{KeyType}} id, CancellationToken cancellationToken = default)

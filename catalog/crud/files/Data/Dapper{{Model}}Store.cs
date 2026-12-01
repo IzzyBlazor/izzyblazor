@@ -38,7 +38,10 @@ public sealed class Dapper{{Model}}Store([FromKeyedServices("{{Connection}}")] D
     public async Task ExportAsync(Stream output, string? query, CancellationToken cancellationToken = default)
     {
         await using var connection = await source.OpenConnectionAsync(cancellationToken);
-        await DataExport.WriteExcelAsync(output, Table.On(connection), query, DataFields.Of<{{ModelType}}>(), "{{ModelPlural}}", cancellationToken: cancellationToken);
+        // The bar's search and filters, then the grid's own filter, sort and columns, as the list shows them.
+        var (search, filter) = {{Model}}Export.Bar(query);
+        var rows = new DataRequest<{{ModelType}}> { Filter = filter }.ApplyFiltering(Search(Table.On(connection), search), Fields);
+        await DataExport.WriteExcelAsync(output, rows, query, Fields, "{{ModelPlural}}", cancellationToken: cancellationToken);
     }
 
     public async Task<{{ModelType}}?> GetAsync({{KeyType}} id, CancellationToken cancellationToken = default)

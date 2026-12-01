@@ -70,7 +70,7 @@
 
 @*#endif *@
     <DataGrid id="{{LayoutKey}}" TItem="{{ModelType}}" ItemsProvider="Find" FindItem="FindAsync" ItemKey="x => x.{{Key}}.ToString()!" RowLabel="@(x => $"{{RowName}}")" Caption="{{Plural}}" PageSize="10"
-              InitialSort="{{InitialSort}}" SmallScreen="DataGridSmallScreen.HideColumns"{{SearchableAttr}} ColumnPicker LayoutKey="{{LayoutKey}}" ExportExcelHref="{{ApiRoute}}/export.xlsx" ToolbarLabels
+              InitialSort="{{InitialSort}}" SmallScreen="DataGridSmallScreen.HideColumns"{{SearchableAttr}} ColumnPicker LayoutKey="{{LayoutKey}}" ExportExcelHref="{{ExportHref}}" ToolbarLabels
 @*#if (CanAdd || CanEdit) *@
               EditMode="DataGridEditMode.Dialog" EditColumns="2" EditDialogTitle="@(x => x is null ? "New {{SingularLower}}" : "Edit {{SingularLower}}")"
               EditSaveText="@(x => x is null ? "Create {{SingularLower}}" : "Save changes")"
@@ -175,6 +175,10 @@
 
 @code {
 @*#if (HasBar) *@
+    // Export's address carries the bar's search (q=) and filters (where=); the grid adds its own sort, filters and columns.
+    private string ExportHref => "{{ApiRoute}}/export.xlsx?" + string.Join("&", new[] { ("q", {{ExportSearch}}), ("where", {{ExportFilter}}?.ToString()) }
+        .Where(p => !string.IsNullOrEmpty(p.Item2)).Select(p => $"{p.Item1}={Uri.EscapeDataString(p.Item2!)}"));
+
 @*#if (HasPageSearch) *@
     [SupplyParameterFromQuery(Name = "q")] private string? Search { get; set; }
 @*#endif *@

@@ -57,7 +57,13 @@ public sealed class Ef{{Model}}Store(IServiceScopeFactory scopes) : I{{Model}}St
         await using var scope = scopes.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<{{Context}}>();
 #endif
-        await DataExport.WriteExcelAsync(output, db.{{Set}}.AsNoTracking(), query, DataFields.Of<{{ModelType}}>(), "{{ModelPlural}}", cancellationToken: cancellationToken);
+        // The bar's search and filters, then the grid's own filter, sort and columns, as the list shows them.
+        var (search, filter) = {{Model}}Export.Bar(query);
+        var rows = new DataRequest<{{ModelType}}> { Filter = filter }.ApplyFiltering(Search(db.{{Set}}.AsNoTracking(), search), Fields);
+#each (Ref in ModelReferences)
+        rows = rows.Include(x => x.{{Ref.Nav}});
+#endeach
+        await DataExport.WriteExcelAsync(output, rows, query, Fields, "{{ModelPlural}}", cancellationToken: cancellationToken);
     }
 
     public async Task<{{ModelType}}?> GetAsync({{KeyType}} id, CancellationToken cancellationToken = default)

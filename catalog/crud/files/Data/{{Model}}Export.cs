@@ -2,6 +2,8 @@
 using {{StoreNamespace}};
 
 #endif
+using IzzyBlazor;
+
 namespace {{RootNamespace}}.Data;
 
 /// <summary>
@@ -21,5 +23,19 @@ public static class {{Model}}Export
         endpoint.RequireAuthorization();
 #endif
         return endpoint;
+    }
+
+    /// <summary>
+    /// The list's own search and filters in Export's address, when the page has them in a bar: q= and where=
+    /// (a filter as <see cref="Filter.ToString"/> writes it; one that doesn't parse matches nothing).
+    /// </summary>
+    public static (string? Search, Filter? Filter) Bar(string? query)
+    {
+        var values = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(query);
+        var search = values.TryGetValue("q", out var q) && q.ToString() is { Length: > 0 } text ? text : null;
+        Filter? filter = values.TryGetValue("where", out var where) && where.ToString() is { Length: > 0 } written
+            ? Filter.TryParse(written, out var parsed) ? parsed : Filter.Any()
+            : null;
+        return (search, filter);
     }
 }

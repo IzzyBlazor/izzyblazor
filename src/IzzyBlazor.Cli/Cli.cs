@@ -766,7 +766,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 ["parameters"] = schema,
             };
             // With a project: the models in it crud would take, each with the modes it can have and why not the other.
-            if (crudProject is not null) described["models"] = Crud.Models(crudProject);
+            if (crudProject is not null) described["models"] = Crud.Models(crudProject, Plan == ItemTier.Pro);
             Print(described);
             return 0;
         }
@@ -839,7 +839,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             // Turning the search off is free; picking its columns, and the filters, is Pro.
             if (!HasPro && (searched.Values.Any(s => !s.Trim().Equals("none", StringComparison.OrdinalIgnoreCase)) || filtered.Count > 0))
             {
-                error.WriteLine($"Picking the {(filtered.Count > 0 ? "filters (--filters)" : "search's columns (--search)")} comes with IzzyBlazor Pro. Without it, crud searches the record's name and the list's text, and --search none turns the search off. If your account has Pro, run izzy login.");
+                error.WriteLine($"Picking the {(filtered.Count > 0 ? "filters (--filters)" : "search's columns (--search)")} comes with IzzyBlazor Pro. {(filtered.Count > 0 ? "Without it, crud filters the list's status and main date, and --filter-style sets where the filters go." : "Without it, crud searches the record's name and the list's text, and --search none turns the search off.")} If your account has Pro, run izzy login.");
                 return 3;
             }
             // Each model's picks, by the setting they go in.
