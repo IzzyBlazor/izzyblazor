@@ -2510,9 +2510,34 @@
     border-end-start-radius: 0;
   }
 
+  /* FilterNumberRange: its name, then the lowest and highest boxes joined at one seam. */
+  .ib-filter-numberrange {
+    flex: 0 1 18rem;
+    min-width: 0;
+  }
+
+  /* The two boxes share the width, so they stay side by side under the name in a panel. */
+  .ib-filter-numberrange .ib-field-control {
+    flex: 1 1 0;
+  }
+
+  .ib-filter-numberrange .ib-field-control + .ib-field-control {
+    margin-inline-start: -1px;
+  }
+
+  .ib-filter-numberrange .ib-field-control:not(:last-child) .ib-field-input {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .ib-filter-numberrange .ib-field-control + .ib-field-control .ib-field-input {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
   /* Phones: the search, selects and dates each take the row, so they stack at one width. */
   @media (width < 640px) {
-    .ib-filter-row > :is(.ib-filter-search, .ib-filter-select, .ib-filter-date, .ib-filter-combobox, .ib-filter-daterange) {
+    .ib-filter-row > :is(.ib-filter-search, .ib-filter-select, .ib-filter-date, .ib-filter-combobox, .ib-filter-daterange, .ib-filter-numberrange) {
       flex: 1 1 100%;
       max-width: none;
     }
@@ -2610,6 +2635,30 @@
       border-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
     }
 
+    /* A number range too: its name above as a label, the two boxes under it. */
+    .ib-filter-collapse-sm .ib-filter-more > .ib-filter-numberrange > .ib-field-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .ib-filter-collapse-sm .ib-filter-more > .ib-filter-numberrange .ib-field-addon {
+      grid-column: 1 / -1;
+      width: auto;
+      min-height: 0;
+      margin: 0 0 var(--ib-space-1);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--ib-color-on-surface);
+      font-size: var(--ib-field-label-font);
+      font-weight: var(--ib-weight-medium);
+    }
+
+    .ib-filter-collapse-sm .ib-filter-more > .ib-filter-numberrange .ib-field-control:first-of-type .ib-field-input {
+      border-start-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
+      border-end-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
+    }
+
     .ib-filter-collapse-sm .ib-filter-more > .ib-filter-field {
       flex: none;
       max-width: none;
@@ -2692,6 +2741,30 @@
 
     .ib-filter-collapse-md .ib-filter-more > .ib-filter-daterange > .ib-date-range-box {
       border-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
+    }
+
+    /* A number range too: its name above as a label, the two boxes under it. */
+    .ib-filter-collapse-md .ib-filter-more > .ib-filter-numberrange > .ib-field-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .ib-filter-collapse-md .ib-filter-more > .ib-filter-numberrange .ib-field-addon {
+      grid-column: 1 / -1;
+      width: auto;
+      min-height: 0;
+      margin: 0 0 var(--ib-space-1);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--ib-color-on-surface);
+      font-size: var(--ib-field-label-font);
+      font-weight: var(--ib-weight-medium);
+    }
+
+    .ib-filter-collapse-md .ib-filter-more > .ib-filter-numberrange .ib-field-control:first-of-type .ib-field-input {
+      border-start-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
+      border-end-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
     }
 
     .ib-filter-collapse-md .ib-filter-more > .ib-filter-field {
@@ -2778,6 +2851,30 @@
       border-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
     }
 
+    /* A number range too: its name above as a label, the two boxes under it. */
+    .ib-filter-collapse-lg .ib-filter-more > .ib-filter-numberrange > .ib-field-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .ib-filter-collapse-lg .ib-filter-more > .ib-filter-numberrange .ib-field-addon {
+      grid-column: 1 / -1;
+      width: auto;
+      min-height: 0;
+      margin: 0 0 var(--ib-space-1);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--ib-color-on-surface);
+      font-size: var(--ib-field-label-font);
+      font-weight: var(--ib-weight-medium);
+    }
+
+    .ib-filter-collapse-lg .ib-filter-more > .ib-filter-numberrange .ib-field-control:first-of-type .ib-field-input {
+      border-start-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
+      border-end-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
+    }
+
     .ib-filter-collapse-lg .ib-filter-more > .ib-filter-field {
       flex: none;
       max-width: none;
@@ -2860,6 +2957,30 @@
 
     .ib-filter-collapse-xl .ib-filter-more > .ib-filter-daterange > .ib-date-range-box {
       border-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
+    }
+
+    /* A number range too: its name above as a label, the two boxes under it. */
+    .ib-filter-collapse-xl .ib-filter-more > .ib-filter-numberrange > .ib-field-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .ib-filter-collapse-xl .ib-filter-more > .ib-filter-numberrange .ib-field-addon {
+      grid-column: 1 / -1;
+      width: auto;
+      min-height: 0;
+      margin: 0 0 var(--ib-space-1);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--ib-color-on-surface);
+      font-size: var(--ib-field-label-font);
+      font-weight: var(--ib-weight-medium);
+    }
+
+    .ib-filter-collapse-xl .ib-filter-more > .ib-filter-numberrange .ib-field-control:first-of-type .ib-field-input {
+      border-start-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
+      border-end-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
     }
 
     .ib-filter-collapse-xl .ib-filter-more > .ib-filter-field {

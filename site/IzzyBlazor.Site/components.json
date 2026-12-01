@@ -1556,12 +1556,12 @@
     },
 
     {
-      "id": "filter-form", "icon": "Funnel", "name": "FilterForm", "category": "Data", "summary": "Puts a search and filters in the URL for the page to read.", "keywords": ["search bar", "filters"], "parts": ["FilterSearch", "FilterSelect", "FilterCombobox", "FilterDate", "FilterDateRange", "FilterCheckbox"],
+      "id": "filter-form", "icon": "Funnel", "name": "FilterForm", "category": "Data", "summary": "Puts a search and filters in the URL for the page to read.", "keywords": ["search bar", "filters"], "parts": ["FilterSearch", "FilterSelect", "FilterCombobox", "FilterDate", "FilterDateRange", "FilterNumberRange", "FilterCheckbox"],
       "features": [
         { "feature": "Filters in the URL, applied with Apply or Enter; Clear removes them" },
         { "feature": "Keeps the rest of the URL and goes back to page 1" },
         { "feature": "Applies as the user types and on each change, without a full reload", "noscript": "none", "static": "full", "interactive": "full" },
-        { "feature": "Searchable record pickers, and date ranges with presets" },
+        { "feature": "Searchable record pickers, date ranges with presets, and number ranges" },
         { "feature": "Folds the filters into a panel on a phone, with a count of those set" }
       ],
       "examples": [
@@ -1591,6 +1591,11 @@
           "notes": {
             "noscript": "Two of the browser's date inputs, with no presets; press Enter or Apply to filter.",
             "static": "A preset or the second day chosen in the months applies the range without a full reload."
+          } },
+        { "id": "filter-form-number-range", "title": "Number ranges", "lead": "A number range narrows the list to values between a lowest and a highest, both included, such as an order's total. Add a `FilterNumberRange`. The URL holds `{Name}-from` and `{Name}-to`, each read as the number's type, such as a `decimal?`.",
+          "notes": {
+            "noscript": "Press Enter or Apply to filter.",
+            "static": "Filters apply after a pause in typing, without a full reload."
           } },
         { "id": "filter-form-collapse", "title": "On a phone", "height": 460, "page": true, "widthSwitch": true,
           "notes": {

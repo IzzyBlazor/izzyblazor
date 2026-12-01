@@ -533,6 +533,65 @@ public sealed class FilterDateRange : FilterFieldBase
     }
 }
 
+/// <summary>
+/// A number range for a <see cref="FilterForm"/>, such as an order's total: a lowest and a highest
+/// value, both included, either left empty for no limit, as a grid's number filter has them. The URL
+/// holds <c>?{Name}-from=</c> and <c>?{Name}-to=</c>, which the page reads as the number's type, such
+/// as a <c>decimal?</c>. Its <c>Label</c> shows before the boxes.
+/// </summary>
+[ImportantParameters(nameof(Name), nameof(Label))]
+public sealed class FilterNumberRange : FilterFieldBase
+{
+    /// <summary>The query key of the lowest value: <c>{Name}-from</c>.</summary>
+    public string FromKey => $"{Name}-from";
+
+    /// <summary>The query key of the highest value: <c>{Name}-to</c>.</summary>
+    public string ToKey => $"{Name}-to";
+
+    private protected override bool RequiresLabel => true;
+
+    private protected override IEnumerable<string> Keys => [FromKey, ToKey];
+
+    /// <inheritdoc />
+    protected override void BuildRenderTree(RenderTreeBuilder builder)
+    {
+        builder.OpenElement(0, "div");
+        builder.AddAttribute(1, "class", FieldClass("numberrange"));
+        builder.OpenElement(2, "div");
+        builder.AddAttribute(3, "class", "ib-field-group");
+        builder.OpenElement(4, "label");
+        builder.AddAttribute(5, "class", "ib-field-addon ib-field-addon-start");
+        builder.AddAttribute(6, "for", ControlId);
+        builder.AddContent(7, Label);
+        builder.CloseElement();
+        Box(builder, 10, ControlId, FromKey, TextDefaults.FilterMin);
+        Box(builder, 30, ControlId + "-to", ToKey, TextDefaults.FilterMax);
+        builder.CloseElement();
+        builder.CloseElement();
+    }
+
+    // A box for one end: text with a number keyboard, as the grid's, so a typed "1,000" isn't dropped
+    // by the browser; the page's number parameter reads what it can.
+    private void Box(RenderTreeBuilder builder, int seq, string id, string key, string end)
+    {
+        builder.OpenElement(seq, "div");
+        builder.AddAttribute(seq + 1, "class", "ib-field-control");
+        builder.OpenElement(seq + 2, "input");
+        builder.AddMultipleAttributes(seq + 3, AdditionalAttributes);
+        builder.AddAttribute(seq + 4, "type", "text");
+        builder.AddAttribute(seq + 5, "inputmode", "decimal");
+        builder.AddAttribute(seq + 6, "autocomplete", "off");
+        builder.AddAttribute(seq + 7, "id", id);
+        builder.AddAttribute(seq + 8, "name", key);
+        builder.AddAttribute(seq + 9, "value", ValueOf(key));
+        builder.AddAttribute(seq + 10, "placeholder", end);
+        builder.AddAttribute(seq + 11, "aria-label", $"{Label}, {end}");
+        builder.AddAttribute(seq + 12, "class", "ib-field-input");
+        builder.CloseElement();
+        builder.CloseElement();
+    }
+}
+
 /// <summary>A <see cref="FilterDateRange"/>'s field: its inputs post as the filter's two query keys.</summary>
 internal sealed class FilterDateRangeInput : DateRangeField
 {

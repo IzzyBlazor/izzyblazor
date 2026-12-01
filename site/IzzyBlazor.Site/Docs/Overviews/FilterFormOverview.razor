@@ -68,13 +68,13 @@
 </List>
 
 <Heading Level="2">Custom inputs</Heading>
-<TextBlock>A filter form can contain inputs of your own, such as a number. Put any input with a <Code>name</Code> in the form, and list the names in <Code>Fields</Code>, so the form doesn't also carry their old values over from the URL.</TextBlock>
+<TextBlock>A filter form can contain inputs of your own, such as a time of day. Put any input with a <Code>name</Code> in the form, and list the names in <Code>Fields</Code>, so the form doesn't also carry their old values over from the URL.</TextBlock>
 <Code Block Language="razor">@OwnFields</Code>
 <TextBlock>With IzzyBlazor's script, each input applies as a filter field of its kind does:</TextBlock>
 <List>
     <ListItem>A text, search, email, phone or URL input applies after a pause in typing, like <Code>FilterSearch</Code>.</ListItem>
     <ListItem>A select or checkbox applies when it changes.</ListItem>
-    <ListItem>Any other input, such as a number, applies a moment after it changes.</ListItem>
+    <ListItem>Any other input, such as a time, applies a moment after it changes.</ListItem>
 </List>
 <TextBlock>Give each input a label, such as an <Code>aria-label</Code>; the form doesn't add one.</TextBlock>
 
@@ -92,6 +92,16 @@
     ["`FiltersText`", "The text of the button that opens the panel", "\"Filters\""],
 ])" />
 <TextBlock>Each filter field's <Code>Label</Code> works differently:</TextBlock>
+<Heading Level="2">Number ranges</Heading>
+<TextBlock>A number range narrows the list to values between a lowest and a highest, both included, such as an order's total. Add a <Code>FilterNumberRange</Code>.</TextBlock>
+<ExampleViewer Example="filter-form-number-range" />
+<List>
+    <ListItem>The URL holds the two ends as <Code>{Name}-from</Code> and <Code>{Name}-to</Code>, such as <Code>?total-from=100&amp;total-to=500</Code>. Either can be left out for no limit.</ListItem>
+    <ListItem>The page reads each as the number's type, such as a <Code>decimal?</Code>.</ListItem>
+    <ListItem>Each box applies after a pause in typing, and phones show a number keyboard.</ListItem>
+    <ListItem>Name the unit in the <Code>Label</Code>, as in "Total (USD)".</ListItem>
+</List>
+
 <Prose Class="site-table ib-scroll" tabindex="0" role="group" aria-label="Table">
     <table>
         <thead><tr><th>Field</th><th><Code>Label</Code></th></tr></thead>
@@ -102,6 +112,7 @@
             <tr><td><Code>FilterCombobox</Code></td><td>Required and hidden; names the field. The empty field reads "Label: All" unless you set <Code>AllText</Code>.</td></tr>
             <tr><td><Code>FilterDate</Code></td><td>Required; shown before the date.</td></tr>
             <tr><td><Code>FilterDateRange</Code></td><td>Required; shown before the dates, and names the group.</td></tr>
+            <tr><td><Code>FilterNumberRange</Code></td><td>Required; shown before the boxes, and with Min and Max names each one.</td></tr>
         </tbody>
     </table>
 </Prose>
@@ -135,13 +146,13 @@
 
 
     private const string OwnFields = """
-        <FilterForm Fields="@(["over"])">
-            <FilterSearch Placeholder="Search invoices" />
-            <input type="number" name="over" value="@Over" min="0" aria-label="Over (USD)" />
+        <FilterForm Fields="@(["after"])">
+            <FilterSearch Placeholder="Search bookings" />
+            <input type="time" name="after" value="@After?.ToString("HH:mm")" aria-label="Starts after" />
         </FilterForm>
 
         @code {
-            [SupplyParameterFromQuery(Name = "over")] private decimal? Over { get; set; }
+            [SupplyParameterFromQuery(Name = "after")] private TimeOnly? After { get; set; }
         }
         """;
 }

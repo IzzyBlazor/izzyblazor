@@ -240,6 +240,10 @@ public class DataRenderTests : BunitContext
         builder.AddComponentParameter(18, nameof(FilterDateRange.Name), "placed");
         builder.AddComponentParameter(19, nameof(FilterDateRange.Label), "Placed");
         builder.CloseComponent();
+        builder.OpenComponent<FilterNumberRange>(20);
+        builder.AddComponentParameter(21, nameof(FilterNumberRange.Name), "total");
+        builder.AddComponentParameter(22, nameof(FilterNumberRange.Label), "Total");
+        builder.CloseComponent();
     };
 
     [Fact]
@@ -260,7 +264,7 @@ public class DataRenderTests : BunitContext
     [Fact]
     public void A_collapsing_filter_form_keeps_the_search_in_its_row_and_counts_the_panels_filters()
     {
-        GoTo("/orders?q=ada&status=Paid&large=true&placed-from=2026-11-01&placed-to=2026-11-30");
+        GoTo("/orders?q=ada&status=Paid&large=true&placed-from=2026-11-01&placed-to=2026-11-30&total-from=100&total-to=500");
         var cut = Render<FilterForm>(p => p.Add(f => f.CollapseBelow, Breakpoint.Sm).Add(f => f.ChildContent, FilterFields));
 
         // The search is the row's, with its value; the other fields are the panel's, which the button opens.
@@ -271,8 +275,9 @@ public class DataRenderTests : BunitContext
         var button = cut.Find("button.ib-filter-more-button");
         Assert.Equal(panel.Id, button.GetAttribute("popovertarget"));
 
-        // The count is of the panel's filters: the search shows its own, and a range's two days are one.
-        Assert.Equal("3", cut.Find(".ib-filter-count").TextContent.Trim());
+        // The count is of the panel's filters: the search shows its own, and a range's two ends are one.
+        Assert.Equal("4", cut.Find(".ib-filter-count").TextContent.Trim());
+        Assert.Equal(["100", "500"], panel.QuerySelectorAll(".ib-filter-numberrange input").Select(i => i.GetAttribute("value")));
     }
 
     [Fact]

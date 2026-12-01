@@ -1,0 +1,40 @@
+@* Orders by their total: the lowest and highest in the URL as total-from and total-to. *@
+<Stack Gap="4" MaxWidth="34.Rem" Grow>
+    <FilterForm Label="Filter orders">
+        <FilterNumberRange Name="total" Label="Total (USD)" />
+    </FilterForm>
+    <TextBlock Size="TextSize.Sm" Color="Color.Muted" aria-live="polite">@Found.Count() of @All.Length orders</TextBlock>
+    <List Plain Gap="2">
+        @foreach (var order in Found)
+        {
+            <ListItem>
+                <Row Gap="3"><TextBlock As="span">@order.Customer</TextBlock><Spacer /><TextBlock As="span" TabularNums>@order.Total.ToString("C0", Usd)</TextBlock></Row>
+            </ListItem>
+        }
+    </List>
+</Stack>
+
+@code {
+    [SupplyParameterFromQuery(Name = "total-from")] private decimal? From { get; set; }
+    [SupplyParameterFromQuery(Name = "total-to")] private decimal? To { get; set; }
+
+    // Both ends are included.
+    private IEnumerable<Order> Found => All.Where(o => (From is null || o.Total >= From) && (To is null || o.Total <= To));
+
+    @* hide *@
+    private static readonly System.Globalization.CultureInfo Usd = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+
+    private static Order[] All =>
+    [
+        new("Northwind Traders", 1840m),
+        new("Fabrikam Outfitters", 312m),
+        new("Contoso Coffee", 96m),
+        new("Adventure Works", 4250m),
+        new("Tailspin Toys", 728m),
+        new("Wide World Importers", 2105m),
+        new("Litware", 54m),
+    ];
+
+    private sealed record Order(string Customer, decimal Total);
+    @* /hide *@
+}

@@ -762,7 +762,7 @@ static partial class Crud
             ["Filtered"] = string.Join(" || ", new[] { search.Count > 0 ? "!string.IsNullOrWhiteSpace(Search)" : null,
                 listFiltered ? "_filter is not null" : null }.OfType<string>().DefaultIfEmpty("false")),
             // The keys the list's filters name: the store's fields, by name in lower case.
-            ["FilterKeys"] = string.Join(", ", filters.Select(f => $"{f.Field.Name.ToLowerInvariant()} (?{FilterQuery(f, referenceRecords)}{(f.Kind == FilterKind.Dates ? "-from= and -to" : "")}=)")
+            ["FilterKeys"] = string.Join(", ", filters.Select(f => $"{f.Field.Name.ToLowerInvariant()} (?{FilterQuery(f, referenceRecords)}{(f.Kind is FilterKind.Dates or FilterKind.Numbers ? "-from= and -to" : "")}=)")
                 .Concat(addressReferences.Select(r => $"{r.Fk.Name.ToLowerInvariant()} (?{Camel(RefName(r))}=)"))),
             ["StoreFields"] = StoreFields(modelType, Lower(Words(info.Name)), [.. links.References.Select(r => referenceRecords[r.Fk.Name])]),
             ["RefFieldsDoc"] = links.References.Count == 0 ? ""
@@ -895,8 +895,8 @@ static partial class Crud
         return new(title, last, subtitle, modelStatus, status, list);
     }
 
-    /// <summary>How the list's bar filters a column: an enum's select, Yes and No, a record picker, or a range of days.</summary>
-    enum FilterKind { Choice, YesNo, Record, Dates }
+    /// <summary>How the list's bar filters a column: an enum's select, Yes and No, a record picker, a range of days or of numbers.</summary>
+    enum FilterKind { Choice, YesNo, Record, Dates, Numbers }
 
     sealed record ListFilter(ModelField Field, FilterKind Kind);
 
@@ -920,7 +920,7 @@ static partial class Crud
         Regex.IsMatch(name, @"^(Created|Updated|Modified|LastModified|Changed|Deleted|Inserted|RowVersion|Timestamp)(At|On|Date|Time|Utc|DateUtc)?$", RegexOptions.IgnoreCase);
 
     // The filters by rule: the status, the links the list shows (up to 2), and its main date, the first required one
-    // that isn't an audit date. At most 4. Yes-no, other choices and numbers only when picked.
+    // that isn't an audit date. At most 4. Yes-no, other choices, other dates and numbers only when picked.
     static List<ListFilter> DefaultFilters(ListShape shape, IEnumerable<string> links)
     {
         var linked = links.ToHashSet();
@@ -939,7 +939,7 @@ static partial class Crud
         FieldKind.Bool => (FilterKind.YesNo, null),
         FieldKind.Date or FieldKind.DateTime => (FilterKind.Dates, null),
         FieldKind.Text or FieldKind.LongText or FieldKind.Email or FieldKind.Phone or FieldKind.Url => (null, "text, which the search covers (--search)"),
-        FieldKind.Integer or FieldKind.Decimal or FieldKind.Money => (null, "a number, and the list's bar has no number range yet"),
+        FieldKind.Integer or FieldKind.Decimal or FieldKind.Money => (FilterKind.Numbers, null),
         FieldKind.Guid => (null, "a Guid, made by code"),
         _ => (null, $"{Lower(Words(f.Kind.ToString()))}, which the bar doesn't filter"),
     };
@@ -1045,6 +1045,9 @@ static partial class Crud
             own["IsYesNo"] = f.Kind == FilterKind.YesNo;
             own["IsRecord"] = linked;
             own["IsDates"] = f.Kind == FilterKind.Dates;
+            own["IsNumbers"] = f.Kind == FilterKind.Numbers;
+            // A number range's ends, as the page reads them: the column's number type, empty for no limit.
+            own["NumberType"] = f.Field.Type.TrimEnd('?') + "?";
             own["Query"] = query;
             own["Prop"] = prop;
             own["Var"] = Camel(prop);

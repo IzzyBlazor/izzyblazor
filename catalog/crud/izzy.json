@@ -63,7 +63,7 @@
       },
       "Filters": {
         "type": "array", "items": { "type": "string" }, "title": "Filters",
-        "description": "The list's filters, in the bar above it, such as Order=Status,Customer,OrderDate (once a model; the model can be left out when there's one), or none. Each by its kind: a choice (enum) as a select, a yes-no as Yes and No, a link by what it links to as a record picker, a date as a range with presets. By default the status, the links the list shows (up to 2) and its main date, at most 4. Kept for later runs (Pro)."
+        "description": "The list's filters, in the bar above it, such as Order=Status,Customer,OrderDate (once a model; the model can be left out when there's one), or none. Each by its kind: a choice (enum) as a select, a yes-no as Yes and No, a link by what it links to as a record picker, a date as a range with presets, a number as a lowest and highest. By default the status, the links the list shows (up to 2) and its main date, at most 4. Kept for later runs (Pro)."
       },
       "Actions": {
         "type": "string", "default": "View,Add,Edit,Delete", "x-suggestions": ["View,Add,Edit,Delete", "View", "View,Edit", "View,Add,Edit"],
