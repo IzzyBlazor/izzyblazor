@@ -48,10 +48,10 @@ sealed partial class Cli
         if (roles.Count > 0 && model.Roles is null)
             throw new UsageException($"{context} is an IdentityUserContext, which keeps no roles, so izzy can't give one. Make it an IdentityDbContext with roles, or give access with claims.");
         if (roles.Count > 0 && !model.HasRoles)
-            throw new UsageException($"{auth.ProgramCs}'s Identity has no .AddRoles<{model.RoleType}>(), so a role given here wouldn't reach anyone's sign-in. izzy add users-page (or izzy policy add --role) adds it.");
+            throw new UsageException($"{auth.ProgramCs}'s Identity has no .AddRoles<{model.RoleType}>(), so a role given here wouldn't reach anyone's sign-in. izzy add page users (or izzy policy add --role) adds it.");
 
         // A role as the app spells it: a sign-in's role claim is the role's name, and RequireRole compares it by case.
-        // The app's roles are Security/Roles.cs's (izzy add users-page), else the roles its policies ask for.
+        // The app's roles are Security/Roles.cs's (izzy add page users), else the roles its policies ask for.
         var policies = AppPolicies.Read(project);
         var rolesPath = AppUsers.RolesPath(policies.Path);
         var rolesFile = project.ReadFile(rolesPath);
@@ -94,7 +94,7 @@ sealed partial class Cli
             if (confirm) output.WriteLine((bool)result["emailConfirmedBefore"]! ? $"{email}'s email is confirmed already." : $"{verb}{(dryRun ? "confirm" : "Confirmed")} {email}'s email.");
             foreach (var given in result["rolesGiven"]!.AsArray()) output.WriteLine($"{verb}{(dryRun ? "give" : "Gave")} {email} the {given} role.");
             foreach (var had in result["rolesHad"]!.AsArray()) output.WriteLine($"{email} has the {had} role already.");
-            // With add users-page's check on every request, a role counts from the next page; otherwise from the next sign-in.
+            // With add page users's check on every request, a role counts from the next page; otherwise from the next sign-in.
             if (!dryRun && result["rolesGiven"]!.AsArray().Count > 0)
                 output.WriteLine(Regex.IsMatch(auth.Program, @"ValidationInterval\s*=\s*TimeSpan\.Zero") ? "It counts from their next page." : "It counts from their next sign-in.");
             return 0;

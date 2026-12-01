@@ -193,8 +193,12 @@ public static class SiteApp
         // The blocks' manifests and templates, copied beside the site from catalog/ (see the .csproj).
         builder.Services.AddSingleton(new BlockCatalog(Path.Combine(AppContext.BaseDirectory, "catalog")));
         builder.Services.AddSingleton(new TemplateCatalog(Path.Combine(AppContext.BaseDirectory, "catalog")));
-        builder.Services.AddSingleton(services => new TemplateGallery(services.GetRequiredService<TemplateCatalog>(), services.GetRequiredService<BlockCatalog>(),
-            IzzyBlazor.Generation.Catalog.Load(Path.Combine(AppContext.BaseDirectory, "catalog")).Items.GetValueOrDefault("crud")?.Manifest.Tier ?? IzzyBlazor.Generation.ItemTier.Free));
+        builder.Services.AddSingleton(services =>
+        {
+            var items = IzzyBlazor.Generation.Catalog.Load(Path.Combine(AppContext.BaseDirectory, "catalog")).Items;
+            return new TemplateGallery(services.GetRequiredService<TemplateCatalog>(), services.GetRequiredService<BlockCatalog>(),
+                items.GetValueOrDefault("crud")?.Manifest.Tier ?? IzzyBlazor.Generation.ItemTier.Free, items.GetValueOrDefault("users")?.Manifest);
+        });
         // The Chat examples' stand-in model (canned answers, no API key).
         builder.Services.AddSingleton<Microsoft.Extensions.AI.IChatClient, Services.CannedChatClient>();
 

@@ -1,7 +1,7 @@
 @page "/docs/tools/permissions"
 
 @* izzy policy add, add page --access, add crud --access and set --access (src/IzzyBlazor.Cli/Auth/Policies.cs,
-   CliPolicy.cs); izzy add users-page (src/IzzyBlazor.Cli/Auth/Users.cs, catalog/users); the nav link's Policy is NavItem's and NavGroup's (src/IzzyBlazor.Core/Components/Navigation). *@
+   CliPolicy.cs); izzy add page users (src/IzzyBlazor.Cli/Auth/Users.cs, catalog/users; screenshots in img/templates/users); the nav link's Policy is NavItem's and NavGroup's (src/IzzyBlazor.Core/Components/Navigation). *@
 
 <ArticlePage Section="tools" Slug="permissions">
     <Lead>
@@ -65,8 +65,10 @@
 
         <Heading Level="2">Users and roles</Heading>
         <Code Block Language="bash">@AddUsers</Code>
+        <Image Src="img/templates/users/list.webp" DarkSrc="img/templates/users/list-dark.webp" Ratio="16 / 10.0"
+               Alt="The Users page: a search and everyone with an account, each email with its roles as badges, such as Editor and Support, and an Edit roles button on each row" />
         <TextBlock>
-            <Code>izzy add users-page</Code> adds a Users page at <Code>/admin/users</Code> for apps with Individual accounts. It
+            <Code>izzy add page users</Code> adds a Users page at <Code>/admin/users</Code> for apps with Individual accounts. It
             lists everyone with an account and their roles; an Admin opens a person's roles and ticks the ones they get.
             The page asks for the <Code>ManageUsers</Code> policy, which the Admin role has, and its nav link shows only to
             Admins.
@@ -127,7 +129,7 @@
         """;
 
     private const string AddUsers = """
-        izzy add users-page --admin you@example.com --admin ops@example.com
+        izzy add page users --admin you@example.com --admin ops@example.com
         izzy new starter blazor -n Shop --auth individual --users --admin you@example.com
         """;
 

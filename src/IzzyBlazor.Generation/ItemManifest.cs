@@ -231,14 +231,22 @@ public static class ItemKinds
         manifest.Id switch
         {
             "crud" => "izzy add crud <Model>",
-            "users" => "izzy add users-page",
+            "users" => "izzy add page users",
             "page" => "izzy add page --name <Name>",
             "razor" => "izzy add razor --name <Name>",
             _ => $"izzy add {manifest.Kind.ToString().ToLowerInvariant()} {manifest.Id}",
         };
 
-    /// <summary>An item its own command names with no kind before it: <c>izzy add crud</c>, <c>izzy add page</c>, <c>izzy add razor</c>, <c>izzy add users-page</c>.</summary>
-    public static bool NamedAlone(this ItemManifest manifest) => manifest.Id is "crud" or "page" or "razor" or "users";
+    /// <summary>An item its own command names with no kind before it: <c>izzy add crud</c>, <c>izzy add page</c>, <c>izzy add razor</c>.</summary>
+    public static bool NamedAlone(this ItemManifest manifest) => manifest.Id is "crud" or "page" or "razor";
+
+    /// <summary>
+    /// A block or page template the docs site previews live (<c>/templates/{blocks|pages}/{id}</c>, a picture taken from
+    /// its first preview). A page shown by screenshots of an app instead (<see cref="ItemManifest.Screens"/>: the Users
+    /// page, which reads Identity's accounts) and one named alone are not.
+    /// </summary>
+    public static bool Previewed(this ItemManifest manifest) =>
+        manifest.Kind == ItemKind.Block || manifest.Kind == ItemKind.Page && !manifest.NamedAlone() && manifest.Screens.Count == 0;
 }
 
 /// <summary>The item a kit is made over.</summary>

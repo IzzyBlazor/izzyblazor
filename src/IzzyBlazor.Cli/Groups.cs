@@ -70,7 +70,7 @@ sealed partial class Cli
         noun = noun.ToLowerInvariant();
         var now = (verb, noun) switch
         {
-            (_, "users") => "izzy add users-page",
+            (_, "users") => "izzy add page users",
             ("describe", "token" or "tokens") => "izzy color",
             ("describe", _) => $"izzy {noun}",
             (_, "token") => $"izzy color {verb}",

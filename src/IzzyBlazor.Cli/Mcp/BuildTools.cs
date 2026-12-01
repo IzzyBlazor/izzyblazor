@@ -359,7 +359,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("Email addresses of the first Admins, for Users:Admins in appsettings.json.")] string[]? admins = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
-        Run(["add", "users-page", .. (admins ?? []).SelectMany(a => Option("admin", a)), .. Option("project", project), .. Flags(dryRun, false)]);
+        Run(["add", "page", "users", .. (admins ?? []).SelectMany(a => Option("admin", a)), .. Option("project", project), .. Flags(dryRun, false)]);
 
     [McpServerTool(Name = "set_user", Title = "Confirm an account or give it roles", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Changes an Individual account in the app's database: confirms its email, gives it roles, or both. The account must exist. With dryRun it changes nothing and says what it would do.")]

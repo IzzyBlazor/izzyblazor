@@ -63,7 +63,7 @@ static class AppPolicies
             var policyClass = classes.FirstOrDefault(k => k.Identifier.Text == "Policies")
                 ?? throw new UsageException($"{path} has no class Policies for izzy to read.");
             var constants = Constants(policyClass, text);
-            // RequireRole(Roles.Admin): the roles file's constants (izzy add users-page), by name.
+            // RequireRole(Roles.Admin): the roles file's constants (izzy add page users), by name.
             var appRoles = AppUsers.RoleConstants(project.ReadFile(AppUsers.RolesPath(path)));
             // The CRM kit's: All, a list of (Name, what it allows, roles).
             var list = policyClass.Members.OfType<PropertyDeclarationSyntax>().FirstOrDefault(p => p.Identifier.Text == "All")?.Initializer?.Value as CollectionExpressionSyntax;
@@ -240,7 +240,7 @@ static class AppPolicies
             Write(state.Path, text);
         }
 
-        // The app's roles (izzy add users-page' Security/Roles.cs), so the Users page can give the new ones.
+        // The app's roles (izzy add page users's Security/Roles.cs), so the Users page can give the new ones.
         var rolesPath = AppUsers.RolesPath(state.Path);
         if (roles.Count > 0 && Text(rolesPath) is { } rolesFile)
         {
@@ -270,7 +270,7 @@ static class AppPolicies
         }
         if (roles.Count > 0 && auth.Individual) program = AddIdentityRoles(project, program, serverProgram, warnings);
         if (roles.Count > 0 && auth.Individual && Text(rolesPath) is null && !state.RoleList)
-            notes.Add($"Give people roles on a Users page with izzy add users-page, or one at a time with izzy user set <email> --role {roles[0]}. They have it from their next sign-in.");
+            notes.Add($"Give people roles on a Users page with izzy add page users, or one at a time with izzy user set <email> --role {roles[0]}. They have it from their next sign-in.");
         else if (roles.Count > 0 && (auth.Entra || auth.Oidc))
             notes.Add(auth.Entra ? $"Roles are the app registration's app roles (App roles, then assign people under Enterprise applications): the token's roles claim carries them." : "Roles come from the provider's roles claim: have the provider put the role in the ID token under roles.");
         // Every claim to the browser, or a claim rule fails there: the server passes the name and roles alone.

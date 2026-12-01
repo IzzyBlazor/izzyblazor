@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace IzzyBlazor.Cli;
 
 /// <summary>
-/// izzy add users-page (and izzy new … --users): the free Users page, for Individual accounts. The catalog's users item
+/// izzy add page users (and izzy new … --users): the free Users page, for Individual accounts. The catalog's users item
 /// is the page, its roles dialog and the service behind them; this writes what depends on the app: the roles
 /// (Security/Roles.cs, beside the policies file), the ManageUsers policy the page asks for, Program.cs's lines
 /// (Identity's roles, the factory that makes the configured Admins Admins, the service), appsettings.json's
@@ -24,7 +24,7 @@ static class AppUsers
 
     const string Admin = "Admin";
 
-    /// <summary>What add users-page does: the changeset, what to tell the person, and the item's own files (for .izzy/items.json).</summary>
+    /// <summary>What add page users does: the changeset, what to tell the person, and the item's own files (for .izzy/items.json).</summary>
     public sealed record Change(Changeset Changeset, List<string> Notes, List<string> ItemFiles);
 
     /// <summary>
@@ -43,7 +43,7 @@ static class AppUsers
                 throw new UsageException($"--admin is an email address, such as you@example.com, not \"{admin}\". Give it once per Admin.");
         var policies = AppPolicies.Read(project);
         if (policies.RoleList || policies.RoleConstants.Count > 0)
-            throw new UsageException($"{policies.Path} keeps the app's roles and who has them (the CRM kit's), and the app has its own screen for them. izzy add users-page is for an app whose roles izzy keeps in Security/Roles.cs.");
+            throw new UsageException($"{policies.Path} keeps the app's roles and who has them (the CRM kit's), and the app has its own screen for them. izzy add page users is for an app whose roles izzy keeps in Security/Roles.cs.");
 
         var notes = new List<string>();
         var warnings = new List<string>();
@@ -67,7 +67,7 @@ static class AppUsers
         {
             // Whoever has it could give themselves Admin on the page.
             if (existing.Authenticated || existing.Claims.Count > 0 || existing.Roles.Count != 1 || existing.Roles[0] != Admin)
-                throw new UsageException($"{policies.Path} has {existing.Name} already, as {AppPolicies.Describe(existing)}. The Users page asks for it, and whoever has it can give anyone Admin: make it the Admin role alone (policy.RequireRole(\"Admin\")), then run izzy add users-page again.");
+                throw new UsageException($"{policies.Path} has {existing.Name} already, as {AppPolicies.Describe(existing)}. The Users page asks for it, and whoever has it can give anyone Admin: make it the Admin role alone (policy.RequireRole(\"Admin\")), then run izzy add page users again.");
         }
         else
         {
@@ -117,7 +117,7 @@ static class AppUsers
             warnings.Add($"{programCs} has its own claims factory ({factory.Groups["t"].Value}), so izzy left it: make it give the Admin role to the people Users:Admins names, as Admin/ConfiguredAdmins.cs does, or nobody becomes an Admin.");
         if (!Regex.IsMatch(program, @"AddScoped<\s*([\w.]+\.)?UserAdmin\s*>"))
         {
-            List<string> lines = ["// The Users page's service: people and their roles (Admin/UserAdmin.cs, izzy add users-page).", "builder.Services.AddScoped<UserAdmin>();"];
+            List<string> lines = ["// The Users page's service: people and their roles (Admin/UserAdmin.cs, izzy add page users).", "builder.Services.AddScoped<UserAdmin>();"];
             // Roles count from the next request, and a role taken away ends access at once: the sign-in is checked
             // against the database every time, not every half hour.
             if (!program.Contains("SecurityStampValidatorOptions", StringComparison.Ordinal))

@@ -624,7 +624,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         {
             if (kind is null)
             {
-                // A page template is described as a block is; crud, page, razor and users by their own command's --help --json.
+                // A page template is described as a block is; crud, page and razor by their own command's --help --json.
                 var alone = group.Where(m => m.NamedAlone()).Select(m => m.Id).ToList();
                 var describe = group.Key is ItemKind.Starter or ItemKind.Kit or ItemKind.Block or ItemKind.Page ? $"each described by izzy show {Lower(group.Key)} <id>" : $"each with its settings from izzy add {string.Join("|", group.Select(m => m.Id))} --help --json";
                 if (group.Key == ItemKind.Page && alone.Count > 0) describe += $" ({string.Join(", ", alone)}: izzy add <command> --help --json)";
@@ -804,7 +804,11 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     int Add(Args args)
     {
         if (args.Words.Count > 1 && args.Words[1].Equals("component", StringComparison.OrdinalIgnoreCase)) return AddComponent(args);
-        if (args.Words.Count > 1 && args.Words[1].Equals("users-page", StringComparison.OrdinalIgnoreCase)) return AddUsers(args);
+        if (args.Words.Count > 1 && args.Words[1].Equals("users-page", StringComparison.OrdinalIgnoreCase))
+            throw new UsageException("izzy add users-page is izzy add page users now.");
+        // izzy add page users: the Users page, which writes the app's roles and policy as well as its files.
+        if (args.Words.Count == 3 && args.Words[1].Equals("page", StringComparison.OrdinalIgnoreCase) && args.Words[2].Equals("users", StringComparison.OrdinalIgnoreCase))
+            return AddUsers(args);
         if (args.Words.Count > 1 && args.Words[1].ToLowerInvariant() is "token" or "database" or "auth" or "email" or "policy" or "users")
             throw MovedToGroup("add", args.Words[1]);
         // izzy add block hero: the kind, then the id. izzy add crud <Model>: the model after it.

@@ -176,9 +176,9 @@ public sealed class AuthTests : IDisposable
         Assert.Contains("has the Admin role already", Izzy(null, "user", "set", "owner@example.com", "--role", "Admin").Out);
 
         // Run again, nothing changes; an app signing in elsewhere is refused.
-        Assert.Contains("Nothing to change", Izzy(null, "add", "users-page").Out);
+        Assert.Contains("Nothing to change", Izzy(null, "add", "page", "users").Out);
         Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", "Portal", "-n", "Portal", "--auth", "oidc", "--no-restore").Exit);
-        var refused = Izzy(null, "add", "users-page", "--project", "Portal");
+        var refused = Izzy(null, "add", "page", "users", "--project", "Portal");
         Assert.Equal(1, refused.Exit);
         Assert.Contains("The Users page is for Individual accounts", refused.Error);
     }

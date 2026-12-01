@@ -249,7 +249,7 @@ sealed partial class Cli
         };
     }
 
-    // The Users page izzy add users-page writes, when the app has it.
+    // The Users page izzy add page users writes, when the app has it.
     static string? UsersPage(ProjectInfo project) => project.ReadFile(project.Host + AppUsers.Page) is not null ? project.Host + AppUsers.Page : null;
 
     // The emails appsettings.json's Users:Admins names.
@@ -314,7 +314,7 @@ sealed partial class Cli
                 ["authStateSerialization"] = state.UsesWebAssembly ? state.Serialization : null,
                 ["userSecrets"] = new JsonObject { ["id"] = state.SecretsId, ["path"] = state.SecretsPath, ["exists"] = state.SecretsPath is { } sp && File.Exists(sp) },
                 ["settings"] = Auth.Schema(state),
-                // The Users page (izzy add users-page) and who Users:Admins makes an Admin.
+                // The Users page (izzy add page users) and who Users:Admins makes an Admin.
                 ["users"] = UsersPage(project) is { } page ? new JsonObject
                 {
                     ["page"] = page, ["route"] = "/" + AppUsers.Route,

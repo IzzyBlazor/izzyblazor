@@ -86,7 +86,7 @@ public sealed class BlockCatalog
     {
         _byId = Directory.Exists(catalogRoot)
             ? Catalog.Load(catalogRoot, privateRoot).Items.Values
-                .Where(d => d.Manifest.Kind == ItemKind.Block || d.Manifest.Kind == ItemKind.Page && !d.Manifest.NamedAlone())
+                .Where(d => d.Manifest.Previewed())
                 .Select(d => new Block(d))
                 .ToDictionary(b => b.Id, StringComparer.OrdinalIgnoreCase)
             : [];
