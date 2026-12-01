@@ -8,7 +8,8 @@
     <Lead>
         <Code>izzy add crud</Code> creates a <Anchor Href="docs/components/data-grid">DataGrid</Anchor> page to display,
         add, edit and delete a model's records (CRUD), for internal tools and admin screens. Name a class from your app; izzy
-        reads it from the source, so the app doesn't have to build first.
+        reads it from the source, so the app doesn't have to build first. It comes with a free IzzyBlazor account:
+        run <Code>izzy login</Code> once.
     </Lead>
     <ChildContent>
         <Heading Level="2">Add the page</Heading>
@@ -96,7 +97,7 @@
 
         <Heading Level="2">Linked records, with Pro</Heading>
         <TextBlock>
-            An order's <Code>CustomerId</Code> is a number box in the free page. With IzzyBlazor Pro, a property that
+            An order's <Code>CustomerId</Code> is a number box without Pro. With IzzyBlazor Pro, a property that
             links to another model, such as <Code>Customer</Code> with its <Code>CustomerId</Code>, is a picker that
             searches the customers on the server, so it stays fast however many there are. The grid shows the customer
             by their first required text column, and <Code>--display Customer=CompanyName</Code> picks another one.
@@ -121,7 +122,7 @@
         <TextBlock>
             With IzzyBlazor Pro, <Code>--search</Code> picks the columns the search looks in, and <Code>--filters</Code>
             picks the filters by field name, a link by what it links to. <Code>--search none</Code> removes the search
-            box, and is free, as is <Code>--filter-style</Code>.
+            box, and needs no Pro, as <Code>--filter-style</Code> doesn't.
         </TextBlock>
 
         <Heading Level="2">Several models in one run, with Pro</Heading>
@@ -133,7 +134,7 @@
         </TextBlock>
         <TextBlock>
             <Code>--actions</Code> says what people can do besides list the records: add, edit and delete.
-            <Code>--actions view</Code> is a list to read, as a lookup table often needs, and is free.
+            <Code>--actions view</Code> is a list to read, as a lookup table often needs, and needs no Pro.
         </TextBlock>
 
         <Heading Level="2">Options</Heading>

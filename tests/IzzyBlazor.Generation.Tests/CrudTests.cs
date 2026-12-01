@@ -3,7 +3,7 @@ using IzzyBlazor.Generation;
 namespace IzzyBlazor.Generation.Tests;
 
 /// <summary>
-/// izzy add crud as a free user has it: the grid page, in the starter with accounts, for a model in its DbContext
+/// izzy add crud as a free account has it: the grid page, in the starter with accounts, for a model in its DbContext
 /// (the EF store, behind sign-in) and one named like a type the pages use (Task), with a second set of pages for
 /// Customer over the same store. They build together, and a second run changes nothing. The list, detail and form pages are Pro; a key people type needs them.
 /// </summary>
@@ -16,11 +16,12 @@ public sealed class CrudTests : IDisposable
     {
         var output = new StringWriter();
         var error = new StringWriter();
-        var exit = new Cli.Cli(Path.Combine(ProjectBuild.RepoRoot, "catalog"), directory, output, error).Run(args);
+        // A free account: crud's grid comes with one, its Pages mode is Pro.
+        var exit = new Cli.Cli(Path.Combine(ProjectBuild.RepoRoot, "catalog"), directory, output, error, proRoot: ProjectBuild.PrivateCatalog, access: ItemTier.Account).Run(args);
         return (exit, output.ToString(), error.ToString());
     }
 
-    [Fact]
+    [AccountFact]
     public async Task The_free_grid_builds_for_two_models_and_pages_are_Pro()
     {
         Assert.Equal(0, Izzy(_work, "new", "starter", "blazor", "-n", "Acme", "--auth", "Individual", "--no-restore").Exit);
@@ -83,7 +84,8 @@ public sealed class CrudTests : IDisposable
 
         var customers = Izzy(app, "add", "crud", "Customer");
         Assert.True(customers.Exit == 0, customers.Error);
-        Assert.Contains("Invoices isn't shown: lists of linked records are on the details page, with --mode pages.", customers.Error);
+        // A free account: a list of linked records, as a picker, is Pro's.
+        Assert.Contains("Invoices isn't shown: pickers and lists of linked records are in IzzyBlazor Pro.", customers.Error);
         // A second set of pages for Customer shares its store and export, so only its own pages are new.
         Assert.Contains("every set of a model's pages shares its store: use --store ef.", Izzy(app, "add", "crud", "Customer", "--name", "Leads", "--store", "memory").Error);
         // With --filter-style both: the search and status in a bar, the other columns that can filter in their headers.

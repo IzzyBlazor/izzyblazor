@@ -36,6 +36,13 @@ public sealed class ItemManifest
     /// </summary>
     public IReadOnlyList<string> Writes { get; init; } = [];
 
+    /// <summary>
+    /// An account item's files that only Pro may have, by path in its <c>files</c> folder, such as crud's Pages-mode
+    /// screens: a free account's copy of the private catalog leaves them out, as it leaves out a block's Pro
+    /// layouts. Its Pro choices write them, so a free account never asks for them.
+    /// </summary>
+    public IReadOnlyList<string> ProFiles { get; init; } = [];
+
     /// <summary>The IzzyBlazor components it uses.</summary>
     public IReadOnlyList<string> Components { get; init; } = [];
 
@@ -133,6 +140,7 @@ public sealed class ItemManifest
             Summary = (string?)root["summary"],
             Keywords = (root["keywords"] as JsonArray)?.Select(k => Text(k, "keywords")).ToList() ?? [],
             Writes = (root["writes"] as JsonArray)?.Select(c => (string)c!).ToList() ?? [],
+            ProFiles = (root["proFiles"] as JsonArray)?.Select(c => Text(c, "proFiles")).ToList() ?? [],
             Components = (root["components"] as JsonArray)?.Select(c => (string)c!).ToList() ?? [],
             Modes = (root["modes"] as JsonObject)?.ToDictionary(p => p.Key, p => (string)p.Value!) ?? new Dictionary<string, string>(),
             ModesNote = (string?)root["modesNote"],

@@ -55,8 +55,9 @@ public sealed class AccountTests : IDisposable
         // With the items, the pack izzy audit judges one page's findings with.
         Assert.Equal(all.Items.Values.Where(i => i.Manifest.Tier == ItemTier.Account).Select(i => i.Manifest.Id).Append(".audit").Order(StringComparer.Ordinal), ids.Order(StringComparer.Ordinal));
         Assert.Contains(zip.Entries, e => e.FullName == ".audit/pack.json");
-        // crud's Pages mode is Pro: its files are in the private catalog and stay there.
-        Assert.DoesNotContain(zip.Entries, e => e.FullName.StartsWith("crud/", StringComparison.Ordinal));
+        // crud's grid comes with the account; its Pages mode, Http and Dapper stores are Pro and stay out (proFiles).
+        Assert.Contains(zip.Entries, e => e.FullName == "crud/files/Components/Pages/{{Name}}/Grid.razor");
+        Assert.DoesNotContain(zip.Entries, e => e.FullName == "crud/files/Components/Pages/{{Name}}/Details.razor" || e.FullName == "crud/files/Data/Http{{Model}}Store.cs");
     }
 
     [AccountFact]

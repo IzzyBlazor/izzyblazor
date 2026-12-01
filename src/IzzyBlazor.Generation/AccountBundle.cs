@@ -54,6 +54,8 @@ public static partial class AccountBundle
                 foreach (var (path, bytes) in ItemDefinition.ReadFiles(folder))
                 {
                     if (path.StartsWith("layouts/", StringComparison.Ordinal) && pro.Contains(Path.GetFileNameWithoutExtension(path))) continue;
+                    // An account item's Pro files (crud's Pages-mode screens): only Pro's copy has them.
+                    if (manifest.ProFiles.Contains(path, StringComparer.Ordinal)) continue;
                     if (!TemplateText.IsBinary(path))
                     {
                         var text = Encoding.UTF8.GetString(bytes);

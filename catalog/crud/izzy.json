@@ -2,9 +2,10 @@
 // project as code you own. The CLI reads the model from the app's source (no build) and gives the
 // item its fields as lists (Fields, FormFields, ListFields, SearchFields, StatusValues), so the
 // templates loop over them; the settings it leaves out get their defaults there (Crud.Prepare).
-// Grid (C4, free, the default): one page whose DataGrid adds, edits and deletes in a dialog. Pages
-// (C1-C3, Pro): a list, a detail page and one form for new and edit; their files are in the private
-// Pro catalog (izzyblazor-pro-catalog/crud), never here. Both read and write through I{Model}Store,
+// Grid (C4, a free account, the default; Israel, Dec 1: "it should need a free account"): one page whose
+// DataGrid adds, edits and deletes in a dialog. Pages (C1-C3, Pro): a list, a detail page and one form for
+// new and edit. Every file is in the private catalog (izzyblazor-pro-catalog/crud), never here; proFiles are
+// the ones a free account's copy leaves out. Both read and write through I{Model}Store,
 // kept in memory or over the app's DbContext. Every page works as static SSR, and interactive too.
 // Store Http (Pro), for an app with a .Client project: the pages, the interface and Http{Model}Store go
 // to the .Client project, where the pages run in the browser, and the server gets {Model}Api, endpoints
@@ -17,7 +18,12 @@
   "name": "CRUD",
   "keywords": ["Pages for a Model", "admin pages", "list and form", "data grid"],
   "kind": "page",
+  "tier": "account",
   "tags": ["Records"],
+  "proFiles": [
+    "Components/Pages/{{Name}}/Index.razor", "Components/Pages/{{Name}}/Details.razor", "Components/Pages/{{Name}}/Edit.razor",
+    "Data/Http{{Model}}Store.cs", "Data/{{Model}}Api.cs", "Data/Dapper{{Model}}Store.cs"
+  ],
   "summary": "Pages to list, show, add, edit and delete a model's records, from the model class in your app.",
   "components": ["PageHeader", "FilterForm", "DataGrid", "EmptyState", "FloatingButton", "Breadcrumb", "DescriptionList", "ConfirmButton", "Form", "FormErrors", "FormActions", "Badge"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "partial", "Auto": "partial" },
