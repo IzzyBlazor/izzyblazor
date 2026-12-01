@@ -51,6 +51,20 @@
     --ib-card-bg: var(--ib-color-fill-subtle);
   }
 
+  /* Status: the border and the title in the status's color, as a danger zone draws them. */
+  .ib-card-info { --_card-accent: var(--ib-color-info); --_card-accent-text: var(--ib-color-info-text); }
+  .ib-card-success { --_card-accent: var(--ib-color-success); --_card-accent-text: var(--ib-color-success-text); }
+  .ib-card-warning { --_card-accent: var(--ib-color-warning); --_card-accent-text: var(--ib-color-warning-text); }
+  .ib-card-danger { --_card-accent: var(--ib-color-danger); --_card-accent-text: var(--ib-color-danger-text); }
+
+  :is(.ib-card-info, .ib-card-success, .ib-card-warning, .ib-card-danger) {
+    border-color: color-mix(in oklab, var(--_card-accent) 45%, transparent);
+  }
+
+  :is(.ib-card-info, .ib-card-success, .ib-card-warning, .ib-card-danger) > .ib-card-header .ib-card-title {
+    color: var(--_card-accent-text);
+  }
+
   /* Sections share the padding; the space between them is the gap. */
   .ib-card-header,
   .ib-card-body {

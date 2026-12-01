@@ -1,0 +1,12 @@
+@* The end of a project's settings: what can't be undone, in a card of its own. The button and its
+   confirmation say it too; the card's color only groups it. *@
+<Card Title="Danger zone" TitleLevel="2" Status="Status.Danger" MaxWidth="40.Rem">
+    <Row Gap="4" Justify="Justify.Between" Align="Align.Center" Wrap>
+        <Stack Gap="0" Grow>
+            <TextBlock Weight="FontWeight.Medium">Delete project</TextBlock>
+            <TextBlock Size="TextSize.Sm" Color="Color.Muted">Its 38 tasks and 12 files go for everyone.</TextBlock>
+        </Stack>
+        <ConfirmButton Title="Delete Website redesign?" Message="This can’t be undone." ConfirmText="Delete project"
+                       Variant="ButtonVariant.Outline" Accent="Accent.Danger" Href="#">Delete project</ConfirmButton>
+    </Row>
+</Card>

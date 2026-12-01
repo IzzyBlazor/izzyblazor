@@ -2211,6 +2211,7 @@
             "noscript": "Save posts the form, and the page reloads with the result under the card.",
             "static": "Save posts the form without a full reload.",
             "interactive": "Save runs C# on the server, and nothing is posted." } },
+        { "id": "card-danger", "title": "A danger zone", "lead": "For the actions at the end of a settings page that can't be undone, set `Status` to `Danger`: the border and the title take the danger color. Keep it for those actions; the button and its confirmation still say what happens." },
         { "id": "card-projects", "title": "Cards in a grid", "lead": "To fit as many cards to a row as there's room for, put them in a `Grid` with `MinChildWidth`. Cards in a row share its height, and each `CardFooter` stays at the bottom." }
       ]
     },

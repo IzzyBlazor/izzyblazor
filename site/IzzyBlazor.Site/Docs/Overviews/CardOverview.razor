@@ -50,6 +50,10 @@
 <ExampleViewer Example="card-settings" />
 <TextBlock>A form inside the card would reach none of the card's own parts. A <Code>CardFooter</Code> inside a form is an ordinary row, and <Code>CardMedia</Code>, <Code>CardHeader</Code> and <Code>CardActions</Code> belong to the card itself. A form whose buttons are in its own <Code>FormActions</Code> can go inside.</TextBlock>
 
+<Heading Level="2">A danger zone</Heading>
+<TextBlock>A settings page often ends with the actions that can't be undone, such as deleting the project. Set <Code>Status</Code> to <Code>Danger</Code> on their card, and its border and title take the danger color. Keep it for those actions: the button and its <Anchor Href="docs/components/confirm-button">ConfirmButton</Anchor> dialog still say what happens.</TextBlock>
+<ExampleViewer Example="card-danger" />
+
 <Heading Level="2">Cards in a grid</Heading>
 <TextBlock>A grid of cards fits as many cards to a row as there's room for. Put the cards in a <Anchor Href="docs/components/grid">Grid</Anchor> and set <Code>MinChildWidth</Code>. The cards in a row share its height, and each <Code>CardFooter</Code> stays at the bottom.</TextBlock>
 <ExampleViewer Example="card-projects" />
