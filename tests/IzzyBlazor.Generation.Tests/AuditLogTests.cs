@@ -6,7 +6,8 @@ namespace IzzyBlazor.Generation.Tests;
 /// izzy add page audit-log as a Pro developer uses it: an app with accounts and a customer's pages gets the log, the
 /// customer is logged under its name and linked to its page, sign-ins are recorded, and the app builds. A free
 /// account is told it's Pro, and a second run changes nothing. The customer's page, made before the log, gets the line
-/// that shows its history; pages crud makes after it log their model and show its history themselves.
+/// that shows its history; pages crud makes after it, here over a second database pulled after the log, log their
+/// model and show its history themselves.
 /// </summary>
 [Collection(ProjectBuild.Collection)]
 public sealed class AuditLogTests : IDisposable
@@ -43,21 +44,10 @@ public sealed class AuditLogTests : IDisposable
                 public string? Notes { get; set; }
             }
             """);
-        File.WriteAllText(Path.Combine(app, "Models", "Supplier.cs"), """
-            using System.ComponentModel.DataAnnotations;
-
-            namespace Acme.Models;
-
-            public class Supplier
-            {
-                public int Id { get; set; }
-                [Required, StringLength(80)] public string Name { get; set; } = "";
-            }
-            """);
         var context = Path.Combine(app, "Data", "ApplicationDbContext.cs");
         File.WriteAllText(context, File.ReadAllText(context).Replace(
             "IdentityDbContext<ApplicationUser>(options)\n{\n}",
-            "IdentityDbContext<ApplicationUser>(options)\n{\n    public DbSet<Acme.Models.Customer> Customers => Set<Acme.Models.Customer>();\n    public DbSet<Acme.Models.Supplier> Suppliers => Set<Acme.Models.Supplier>();\n}"));
+            "IdentityDbContext<ApplicationUser>(options)\n{\n    public DbSet<Acme.Models.Customer> Customers => Set<Acme.Models.Customer>();\n}"));
         var pages = Izzy(app, ItemTier.Pro, "add", "crud", "Customer", "--mode", "pages");
         Assert.True(pages.Exit == 0, pages.Error);
 
@@ -77,10 +67,23 @@ public sealed class AuditLogTests : IDisposable
         Assert.Contains("<NavItem Href=\"admin/audit\"", Read(app, "Components", "Layout", "MainLayout.razor"));
         Assert.Contains("Nothing to change", Izzy(app, ItemTier.Pro, "add", "page", "audit-log").Out);
 
-        // Pages made after the log: the supplier is logged, and its page ends with its history.
+        // Pages made after the log, over a second database pulled after it: the supplier is logged (its context gets
+        // the interceptor), and its page ends with its history.
+        Cli.Database.UseSystemSqlite();
+        using (var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={Path.Combine(app, "Data", "legacy.db")};Pooling=False"))
+        {
+            db.Open();
+            using var create = db.CreateCommand();
+            create.CommandText = "CREATE TABLE Suppliers (SupplierId INTEGER PRIMARY KEY, Name TEXT NOT NULL);";
+            create.ExecuteNonQuery();
+        }
+        Assert.Equal(0, Izzy(app, ItemTier.Pro, "database", "add", "--connection", "Legacy", "--provider", "sqlite", "--file", "Data/legacy.db").Exit);
+        var pulled = Izzy(app, ItemTier.Pro, "database", "pull", "--connection", "Legacy", "--table", "Suppliers");
+        Assert.True(pulled.Exit == 0, pulled.Out + pulled.Error);
         var suppliers = Izzy(app, ItemTier.Pro, "add", "crud", "Supplier", "--mode", "pages");
         Assert.True(suppliers.Exit == 0, suppliers.Error);
-        Assert.Contains("[Audited(nameof(Name), Page = \"suppliers\")]\npublic class Supplier", Read(app, "Models", "Supplier.cs"));
+        Assert.Contains("[Audited(nameof(Name), Page = \"suppliers\")]\npublic partial class Supplier", Read(app, "Data", "Supplier.Audited.cs"));
+        Assert.Contains("builder.Services.ConfigureDbContext<LegacyContext>((services, options) => options.AddInterceptors(services.GetRequiredService<AuditInterceptor>()));", Read(app, "Program.cs"));
         Assert.Contains("<RecordHistory Type=\"Supplier\" Id=\"@FormattableString.Invariant($\"{Id}\")\" />", Read(app, "Components", "Pages", "Suppliers", "Details.razor"));
 
         ProjectBuild.PointAtRepo(_work);

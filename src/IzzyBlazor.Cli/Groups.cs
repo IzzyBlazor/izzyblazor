@@ -1,3 +1,4 @@
+using IzzyBlazor.Generation;
 using System.Text.Json.Nodes;
 
 namespace IzzyBlazor.Cli;
@@ -129,6 +130,8 @@ sealed partial class Cli
             // izzy add page list Customer --help --json: crud's settings, as the part takes them.
             ["add", "page", "list" or "details" or "form", ..] => ["describe", "crud"],
             ["add", "block", var id] => ["describe", "block", id],
+            // izzy add page legal --help --json: a page template's settings, as show page legal --json gives them.
+            ["add", "page", var id] when Catalog.Items.TryGetValue(id, out var template) && template.Manifest.Kind == ItemKind.Page => ["describe", "page", id],
             ["new", "starter" or "kit", var id] => ["describe", w[1], id],
             ["init"] => ["describe", "init"],
             ["color", "add", ..] => ["describe", "token"],

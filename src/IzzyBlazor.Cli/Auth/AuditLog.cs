@@ -100,12 +100,12 @@ static class AppAuditLog
                 "builder.Services.AddSingleton<AuditInterceptor>();",
                 "builder.Services.AddScoped<Audit>();",
             ];
-            lines.AddRange(contexts.Select(c => $"builder.Services.ConfigureDbContext<{c}>((services, options) => options.AddInterceptors(services.GetRequiredService<AuditInterceptor>()));"));
+            lines.AddRange(contexts.Select(Intercept));
             program = Auth.Code.BeforeBuild(program, lines, programCs);
         }
         else
             foreach (var c in contexts.Where(c => !Regex.IsMatch(program, $@"ConfigureDbContext<\s*(?:[\w.]+\.)?{c}\s*>")))
-                warnings.Add($"{programCs} doesn't add the audit log's interceptor to {c}: add builder.Services.ConfigureDbContext<{c}>((services, options) => options.AddInterceptors(services.GetRequiredService<AuditInterceptor>())); or its records' changes aren't logged.");
+                warnings.Add($"{programCs} doesn't add the audit log's interceptor to {c}: add {Intercept(c)} or its records' changes aren't logged.");
         if (auth.Individual)
         {
             var signIn = Regex.Match(program, @"\.AddSignInManager(?:<\s*(?<t>[\w.]+)\s*>)?\(\)");
@@ -213,6 +213,28 @@ static class AppAuditLog
 
     /// <summary>Whether the app has the audit log (izzy add page audit-log): its events' file is there (the server's).</summary>
     public static bool In(ProjectInfo project) => project.ReadFile(project.Host + "Auditing/AuditEvent.cs") is not null;
+
+    /// <summary>
+    /// izzy add crud in an app with the audit log, over a context the log doesn't watch yet (one pulled or added after
+    /// it, such as a second connection's): the line that adds the interceptor to it, after the log's others in
+    /// Program.cs. Null when the context has it already; with no line of the log's to go after, a note says what to add.
+    /// </summary>
+    public static TextInsert? InterceptOne(ProjectInfo project, string context, List<string> notes)
+    {
+        var programCs = project.Host + "Program.cs";
+        if (project.ReadFile(programCs) is not { } program || Regex.IsMatch(program, $@"ConfigureDbContext<\s*(?:[\w.]+\.)?{Regex.Escape(context)}\s*>")) return null;
+        var line = Intercept(context);
+        var last = Regex.Matches(program, @"^[ \t]*builder\.Services\.ConfigureDbContext<[^\n]*AuditInterceptor[^\n]*$", RegexOptions.Multiline).LastOrDefault();
+        if (last is null)
+        {
+            notes.Add($"{programCs} doesn't add the audit log's interceptor to {context}: add {line} or its records' changes aren't logged.");
+            return null;
+        }
+        var newline = program.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+        return new TextInsert(programCs, last.Index + last.Length, newline + line, Inserts.Hash(program));
+    }
+
+    static string Intercept(string context) => $"builder.Services.ConfigureDbContext<{context}>((services, options) => options.AddInterceptors(services.GetRequiredService<AuditInterceptor>()));";
 
     /// <summary>What a details page puts at its end to show a record's history (RecordHistory, K7).</summary>
     public static string HistoryLine(string model) => $"<RecordHistory Type=\"{model}\" Id=\"@FormattableString.Invariant($\"{{Id}}\")\" />";

@@ -690,7 +690,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     int Describe(Args args)
     {
         if (args.Words.Count > 1 && args.Words[1].Equals("component", StringComparison.OrdinalIgnoreCase)) return DescribeComponent(args);
-        if (args.Words[0] == "show" && args.Words.Count > 1 && args.Words[1].ToLowerInvariant() is "app" or "database" or "auth" or "email" or "token" or "tokens" or "icons" or "page" or "razor" or "crud" or "init")
+        // show page <id> is a page template (legal, audit-log); show page alone is the page generator, whose settings are add page's.
+        if (args.Words[0] == "show" && args.Words.Count > 1 && args.Words[1].ToLowerInvariant() is "app" or "database" or "auth" or "email" or "token" or "tokens" or "icons" or "page" or "razor" or "crud" or "init"
+            && !(args.Words.Count > 2 && args.Words[1].Equals("page", StringComparison.OrdinalIgnoreCase)))
             throw args.Words[1].ToLowerInvariant() switch
             {
                 "tokens" => new UsageException("izzy list tokens lists the library's CSS variables."),
@@ -700,7 +702,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 "init" => new UsageException("izzy init --help --json gives its settings."),
                 var service => MovedToGroup("describe", service),
             };
-        var item = Item(args, "izzy show", "izzy show starter|kit|block <id> [--json]; izzy add crud|page|razor --help --json and izzy init --help --json give those commands' settings");
+        var item = Item(args, "izzy show", "izzy show starter|kit|page|block <id> [--json]; izzy add crud|page|razor --help --json and izzy init --help --json give those commands' settings");
         var json = args.Switch("json");
         var m = item.Manifest;
         // izzy add crud Activity: --help --json the settings' defaults for that model in this app, as add crud works them out.
@@ -915,16 +917,24 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
 
     // izzy add crud in an app with the audit log: the model it makes pages for is logged too, [Audited] on it (or on a
     // pulled model's partial), linked to its record page.
+    // An EF store's context the log doesn't watch yet (a second connection's, pulled after the log) gets its interceptor.
     static Changeset WithAudited(Changeset changes, ProjectInfo project, List<string> notes)
     {
-        if (!AppAuditLog.In(project) || !project.Tokens.TryGetValue("AuditedModel", out var model)
-            || AppAuditLog.AuditOne(project, model, project.Tokens.GetValueOrDefault("AuditedPage") is { Length: > 0 } page ? page : null, notes) is not var (path, text))
-            return changes;
-        var original = project.ReadFile(path);
+        if (!AppAuditLog.In(project) || !project.Tokens.TryGetValue("AuditedModel", out var model)) return changes;
+        var audited = AppAuditLog.AuditOne(project, model, project.Tokens.GetValueOrDefault("AuditedPage") is { Length: > 0 } page ? page : null, notes);
+        var intercept = project.Tokens.GetValueOrDefault("Context") is { Length: > 0 } context ? AppAuditLog.InterceptOne(project, context, notes) : null;
+        if (audited is null && intercept is null) return changes;
+        List<FileCreate> creates = [.. changes.Creates];
+        List<TextInsert> inserts = [.. changes.Inserts];
+        if (audited is var (path, text))
+        {
+            if (project.ReadFile(path) is { } original) inserts.Add(AppSettings.Replace(path, original, text));
+            else creates.Add(new FileCreate(path, text, null));
+        }
+        if (intercept is not null) inserts.Add(intercept);
         return new Changeset
         {
-            Creates = original is null ? [.. changes.Creates, new FileCreate(path, text, null)] : changes.Creates,
-            Inserts = original is null ? changes.Inserts : [.. changes.Inserts, AppSettings.Replace(path, original, text)],
+            Creates = creates, Inserts = inserts,
             Packages = changes.Packages, Conflicts = changes.Conflicts, Warnings = changes.Warnings, Deletes = changes.Deletes,
             Settings = changes.Settings, Generated = changes.Generated, Restore = changes.Restore,
         };
