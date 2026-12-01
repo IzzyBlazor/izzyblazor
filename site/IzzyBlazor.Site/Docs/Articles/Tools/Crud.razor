@@ -189,9 +189,20 @@
 
         <Heading Level="2">After the model changes</Heading>
         <TextBlock>
-            Run the command again with <Code>--diff</Code> to see what would change. Then run it with
-            <Code>--overwrite</Code> to update the files. A run again keeps the options the pages were made with,
-            unless you give others. See <Anchor Href="docs/tools/changes">Previewing changes</Anchor>.
+            Once made, the pages, the store and the export are yours to change, and izzy doesn't make them again. Run
+            the command again and it stops, naming the files that differ from what it would write. To show a column the
+            model gained, add it to the grid:
+        </TextBlock>
+        <Code Block Language="razor">@NewColumn</Code>
+        <TextBlock>
+            The edit dialog builds its fields from the grid's columns, so the form gets it too, checked against the
+            model's attributes. With <Code>--mode pages</Code>, add it to the list, the form and the details page,
+            beside the fields there. The EF store needs nothing. The Dapper store names each column in its SQL, so add
+            it to the select, the insert and the update.
+        </TextBlock>
+        <TextBlock>
+            To start over from the model, run the command with <Code>--overwrite</Code>, which replaces your changes.
+            <Code>--diff</Code> shows what it would write first. See <Anchor Href="docs/tools/changes">Previewing changes</Anchor>.
         </TextBlock>
     </ChildContent>
 </ArticlePage>
@@ -204,6 +215,10 @@
     private const string Several = """
         izzy add crud Customer Order --mode pages --fields Order=OrderDate,Customer,Total --display Customer=CompanyName
         izzy add crud Shipper --actions view
+        """;
+
+    private const string NewColumn = """
+        <PropertyColumn Property="x => x.Phone" Title="Phone" Sortable />
         """;
 
     private const string Filters = """
