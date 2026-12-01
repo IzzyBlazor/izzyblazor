@@ -22,6 +22,7 @@ static class Pictures
         ItemKind.Kit => Site + "templates/kits/" + m.Id,
         _ when m.Id == "crud" => Site + "docs/tools/crud-datagrid",
         _ when m.Id == "users" => Site + "docs/tools/permissions#users-and-roles",
+        _ when m.Id == "audit-log" => Site + "docs/tools/permissions#audit-log",
         _ => null,
     };
 
@@ -30,7 +31,7 @@ static class Pictures
         ? new JsonObject { ["light"] = $"{Site}img/{folder}/{m.Id}.webp", ["dark"] = $"{Site}img/{folder}/{m.Id}-dark.webp" }
         : null;
 
-    /// <summary>A starter's or kit's screens, or the pages crud or users makes, in order, each with its full picture and a thumbnail in both schemes.</summary>
+    /// <summary>A starter's or kit's screens, or the pages crud, users or audit-log makes, in order, each with its full picture and a thumbnail in both schemes.</summary>
     public static JsonArray Screens(ItemManifest m)
     {
         var at = $"{Site}img/templates/{m.Id}/";

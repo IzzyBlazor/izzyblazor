@@ -37,10 +37,11 @@ public sealed class TemplateGallery
 {
     /// <summary>
     /// The gallery over the catalog's starters and kits (<paramref name="templates"/>), its blocks and page templates,
-    /// crud's configurations at its manifest's tier (<paramref name="crudTier"/>; its Pages mode is Pro), and the Users
-    /// page (<paramref name="users"/>, its manifest).
+    /// crud's configurations at its manifest's tier (<paramref name="crudTier"/>; its Pages mode is Pro), and the page
+    /// templates shown by screens (<paramref name="screened"/>: each manifest, the docs section it links to, and whether it's Pro: the audit log's
+    /// tier is account, every file of it Pro).
     /// </summary>
-    public TemplateGallery(TemplateCatalog templates, BlockCatalog blocks, ItemTier crudTier, ItemManifest? users)
+    public TemplateGallery(TemplateCatalog templates, BlockCatalog blocks, ItemTier crudTier, IEnumerable<(ItemManifest Manifest, string Href, bool Pro)> screened)
     {
         List<GalleryItem> items =
         [
@@ -56,10 +57,11 @@ public sealed class TemplateGallery
             new(TemplateKind.Pages, "crud-pages", "CRUD Pages",
                 "A list with filters, a page for each record and a form page, for records with many fields.",
                 ["Records"], Pro: true, NoAccount: false, "docs/tools/crud-pages", "img/templates/crud/pages-list.webp", "img/templates/crud/pages-list-dark.webp"),
-            // The Users page (izzy add page users) reads Identity's accounts, so it's shown by screenshots of an app
-            // with it (catalog/users' screens) and its section of Permissions rather than a live preview.
-            .. users is null ? [] : new[] { new GalleryItem(TemplateKind.Pages, users.Id, users.Name, users.Summary, users.Tags, users.Tier == ItemTier.Pro,
-                users.Tier == ItemTier.Free, "docs/tools/permissions#users-and-roles", "img/templates/users/list.webp", "img/templates/users/list-dark.webp") },
+            // Pages that read the app's accounts or database (the Users page, the audit log) are shown by screenshots of
+            // an app with them (their manifests' screens, the first on the card) and their docs section, not a live preview.
+            .. screened.Select(s => new GalleryItem(TemplateKind.Pages, s.Manifest.Id, s.Manifest.Name, s.Manifest.Summary, s.Manifest.Tags,
+                s.Pro || s.Manifest.Tier == ItemTier.Pro, !s.Pro && s.Manifest.Tier == ItemTier.Free, s.Href,
+                $"img/templates/{s.Manifest.Id}/{s.Manifest.Screens[0].File}.webp", $"img/templates/{s.Manifest.Id}/{s.Manifest.Screens[0].File}-dark.webp")),
         ];
         All = [.. items.OrderBy(i => i.Kind).ThenBy(i => i.Name, StringComparer.OrdinalIgnoreCase)];
         Tags = [.. All.SelectMany(i => i.Tags).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)];
