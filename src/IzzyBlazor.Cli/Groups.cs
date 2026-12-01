@@ -126,6 +126,8 @@ sealed partial class Cli
         string[]? described = w switch
         {
             ["add", "page"] or ["add", "razor"] or ["add", "crud", ..] => ["describe", w[1]],
+            // izzy add page list Customer --help --json: crud's settings, as the part takes them.
+            ["add", "page", "list" or "details" or "form", ..] => ["describe", "crud"],
             ["add", "block", var id] => ["describe", "block", id],
             ["new", "starter" or "kit", var id] => ["describe", w[1], id],
             ["init"] => ["describe", "init"],
@@ -142,6 +144,11 @@ sealed partial class Cli
         args.Switch("help");
         // izzy add crud Customer --help --json: the defaults for that model.
         if (w is ["add", "crud", _] && !args.Has("model")) args.Options.Add(("model", args.Words[2]));
+        if (w is ["add", "page", "list" or "details" or "form", ..])
+        {
+            _describedPart = char.ToUpperInvariant(w[2][0]) + w[2][1..];
+            if (w.Count == 4 && !args.Has("model")) args.Options.Add(("model", args.Words[3]));
+        }
         args.Words.Clear();
         args.Words.AddRange(described);
         return described[1] == "token" ? DescribeToken(args) : Describe(args);

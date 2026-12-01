@@ -120,6 +120,7 @@ static class Commands
         new("add block", "izzy add block <id> [--<setting> <value> ...] [--at <file>:<line>] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]", "item", "The plan is the block's: izzy list --json gives each item's tier.", null) { Group = "Create", Summary = "A block on a page: a hero, pricing, a footer." },
         new("add page", "izzy add page --name <Name> [--route <path>] [--folder <folder>] [--mode Static|Server|WebAssembly|Auto] [--layout <Layout>] [--nav] [--access Everyone|Authenticated|<Policy>] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A new page with its route." },
         new("policy add", "izzy policy add <Name> [--role <Role> ...] [--authenticated] [--claim <type>[=<value>] ...] [--description <text>] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "A named rule for who may open a page: a role, a claim or sign-in." },
+        new("add page list|add page details|add page form", "izzy add page list|details|form <Model> [--actions view,add,edit,delete] [--fields <a,b,c>] [--search <a,b>|none] [--filters <a,b>|none] [--filter-style Bar|Header|Both] [--store Ef|Memory|Dapper|Http] [--connection <Name>] [--context <DbContext>] [--folder <folder>] [--layout <Layout>] [--render Server|WebAssembly|Auto] [--nav false] [--icon <Icon>] [--name <Plural>] [--singular <words>] [--plural <words>] [--route <path>] [--access Everyone|Authenticated|<Policy>] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]", "pro", null, null) { Group = "Create", Summary = "One of a model's pages alone: its list, a record's page or its form." },
         new("add page users", "izzy add page users [--admin <email> ...] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A Users page where admins give people the app's roles." },
         new("add razor", "izzy add razor --name <Name> [--folder <folder>] [--parameter <Name:type> ...] [--child-content] [--typeparam <T>] [--item-template] [--code-behind] [--css] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A new component, with no route." },
         new("add component", "izzy add component <Name> [--example <name> | --tag] --at <file>:<line>[:<col>] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A component's usage example from the docs, on a page." },
@@ -312,6 +313,15 @@ static class Commands
             a value. The first one writes the file, registers it in Program.cs (and the .Client project's, so
             pages and links in the browser check the same rules) and adds its namespace to _Imports.razor. With
             Individual accounts a role adds Identity's roles (AddRoles). It needs sign-in: izzy auth add first.
+            """,
+        ["add page list|add page details|add page form"] = """
+            Makes one of crud's Pages-mode pages for a model, on crud's options: the list (with its search, filters,
+            export and nav link), a record's page, or the form for new and edit. Each does only what it's for unless
+            --actions says more: the list is a list to read (view links each record to its page; add and edit link to
+            the form), a record's page is read-only (edit links to the form, delete deletes there), and the form adds
+            and edits. The pages share the model's store, made by the first one. A page links to the model's other
+            pages at their usual addresses; one that isn't made yet gets a TODO comment in the page, and izzy says
+            which command makes it. Pro.
             """,
         ["add page users"] = """
             Adds a Users page at /admin/users, for apps with Individual accounts: everyone with an account, their

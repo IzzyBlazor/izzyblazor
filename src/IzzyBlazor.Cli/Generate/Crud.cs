@@ -264,13 +264,24 @@ static partial class Crud
         // What a run again keeps of the set's last run when it isn't given: its columns, display columns and actions,
         // which were picked (the IDE's form, or --fields), so a run after a database pull compares against them.
         var recorded = Sets(project, info.Name).FirstOrDefault(s => (string?)s["Name"] == (Given("Name") ?? Plural(info.Name)));
-        string? Recorded(string key) => recorded?[key] switch
+        // A page made alone (izzy add page list|details|form) records the actions it was for, not the set's.
+        string? Recorded(string key) => key == "Actions" && recorded?["Part"]?.ToString() is { Length: > 0 } ? null : recorded?[key] switch
         {
             JsonArray list => string.Join("\n", list.Select(v => v?.ToString()).OfType<string>()),
             JsonValue value => value.ToString(),
             _ => null,
         };
-        var actions = ParseActions(Given("Actions") ?? Recorded("Actions"));
+        // A page alone (izzy add page list|details|form) does what it's for, not the whole of crud (Israel, Dec 1: "we
+        // should not assume crud on a list page"): a list to read, a record's page to read, the form to add and edit.
+        // --actions adds the rest; a set's recorded actions aren't a part's.
+        var partOf = Given("Part") is { Length: > 0 } partGiven ? partGiven : null;
+        var actions = partOf is null ? ParseActions(Given("Actions") ?? Recorded("Actions"))
+            : Given("Actions") is { } partActions ? ParseActions(partActions)
+            : partOf switch { "Details" => ["View"], "Form" => ["Add", "Edit"], _ => [] };
+        if (partOf == "Details" && !actions.Contains("View"))
+            throw new UsageException("izzy add page details makes each record's page: --actions with it includes view.");
+        if (partOf == "Form" && !actions.Contains("Add") && !actions.Contains("Edit"))
+            throw new UsageException("izzy add page form makes the form to add and edit records: --actions with it includes add, edit or both.");
         var pagesMode = (Given("Mode") ?? "Grid").Equals("Pages", StringComparison.OrdinalIgnoreCase);
         if (pagesMode && actions.Contains("Delete") && !actions.Contains("View"))
             throw new UsageException("In Pages mode, Delete is on each record's page: --actions with delete needs view too.");
@@ -290,7 +301,9 @@ static partial class Crud
             settings["Display"] = display;
             displaysUsed ??= [];
         }
-        settings["Actions"] = string.Join(",", actions);
+        // A list alone with nothing more to do records no actions, so a later run of the set isn't held to none.
+        if (actions.Count > 0) settings["Actions"] = string.Join(",", actions);
+        else settings.Remove("Actions");
         // The nav link's icon (the command checks a given --icon), else the last run's: Rows3 unless one was picked.
         var iconGiven = Given("Icon") is { Length: > 0 };
         var navIcon = Given("Icon") is { Length: > 0 } icon ? icon : Recorded("Icon") ?? "";
@@ -707,6 +720,47 @@ static partial class Crud
             // The pages check it when they change records: read-only pages have nothing for it to guard (the API still does).
             ["CheckEdit"] = settings.GetValueOrDefault("EditPolicy") is { Length: > 0 } && actions.Any(a => a != "View"),
         };
+        // izzy add page list|details|form <Model> (Part): one of Pages mode's pages alone. It links to the model's other
+        // pages as a whole set does; one that isn't made yet gets a TODO in the page, and the same note here (Israel, Dec 1).
+        var part = settings.GetValueOrDefault("Part") is { Length: > 0 } p0 ? p0 : null;
+        facts["MakesList"] = part is null or "List";
+        facts["MakesDetails"] = part is null or "Details";
+        facts["MakesForm"] = part is null or "Form";
+        var partTodo = new List<string>();
+        if (part is not null)
+        {
+            var folder = (pagesFolder?[2..] ?? (http ? project.Client + "Pages" : project.Host + "Components/Pages")) + $"/{name}/";
+            var made = new Dictionary<string, (string File, string What, string Address)>
+            {
+                ["List"] = ("Index.razor", $"the {Lower(plural)} list", "/" + route),
+                ["Details"] = ("Details.razor", $"each {Lower(singular)}'s page", $"/{route}/{{id}}"),
+                ["Form"] = ("Edit.razor", $"the {Lower(singular)} form", $"/{route}/new and /{route}/{{id}}/edit"),
+            };
+            // What each page links to: the list links to a record's page and the form, a record's page to the list and
+            // the form, the form to the list and the record's page; only where the actions have the link at all.
+            var partLinks = part switch
+            {
+                "List" => new[] { actions.Contains("View") ? "Details" : null, actions.Contains("Add") || actions.Contains("Edit") ? "Form" : null },
+                "Details" => ["List", actions.Contains("Edit") ? "Form" : null],
+                _ => ["List", actions.Contains("View") ? "Details" : null],
+            };
+            // The command that makes another page of this set: its name and address when they aren't the model's own.
+            var command = $"izzy add page {{0}} {info.Name}" + (name != Plural(info.Name) ? $" --name {name}" : "")
+                + (route != Kebab(name) ? $" --route {route}" : "") + (pagesFolder is not null ? $" --folder {Given("Folder")}" : "");
+            foreach (var linked in partLinks.OfType<string>())
+            {
+                var (file, what, address) = made[linked];
+                if (project.ReadFile(folder + file) is not null) continue;
+                partTodo.Add($"This page links to {what} ({address}), which isn't made yet: {string.Format(command, linked.ToLowerInvariant())} makes it.");
+                notes.Add($"{folder}{made[part].File} links to {what} ({address}), which isn't made yet: {string.Format(command, linked.ToLowerInvariant())} makes it. The page has a TODO there.");
+            }
+            // A page made before that said this one was missing: its TODO can go.
+            foreach (var (other, (file, _, _)) in made.Where(m => m.Key != part))
+                if (project.ReadFile(folder + file) is { } text && text.Contains($"TODO: This page links to {made[part].What}", StringComparison.Ordinal))
+                    notes.Add($"{folder}{file} has a TODO about {made[part].What}, which this run makes: delete it.");
+        }
+        facts["HasPartTodo"] = partTodo.Count > 0;
+
         var keyType = info.Key.Type.TrimEnd('?');
         // A new link with the pages' policy needs an IzzyBlazor whose NavItem has Policy.
         var navPolicyLibrary = settings.GetValueOrDefault("ViewPolicy") is { Length: > 0 } && !(bool)facts["HasNavLink"] ? AppPolicies.WithoutNavPolicy(project) : null;
@@ -714,6 +768,17 @@ static partial class Crud
         var tokens = new Dictionary<string, string>(project.Tokens)
         {
             ["ModelType"] = modelType,
+            // A part's TODOs, one comment a line, and the command that made the page.
+            ["PartTodo"] = string.Join("\n", partTodo.Select(t => $"@* TODO: {t} *@")),
+            ["MadeBy"] = part is null ? "izzy add crud" : $"izzy add page {part.ToLowerInvariant()}",
+            // What a record's page does besides show it: Edit, and Delete, as its actions have them.
+            ["DetailsDoes"] = (actions.Contains("Edit"), actions.Contains("Delete")) switch
+            {
+                (true, true) => ", Edit, and Delete, which asks first.\n   Delete posts this page's form, so it works with no circuit and no script.",
+                (false, true) => ", and Delete, which asks first.\n   Delete posts this page's form, so it works with no circuit and no script.",
+                (true, false) => ", and Edit.",
+                _ => ".",
+            },
             // Where the interface is: beside the stores, or with --store http in the .Client project, which the pages are in.
             ["StoreNamespace"] = http ? project.ClientNamespace + ".Data" : project.RootNamespace + ".Data",
             // The pages are the server's alone, unless they run in the browser.

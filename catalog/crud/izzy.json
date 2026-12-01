@@ -87,7 +87,8 @@
       "Access": { "type": "string", "default": "", "x-suggestions": ["Everyone", "Authenticated"], "description": "Who may open the pages: Everyone, Authenticated or one of the app's policies, such as Admin (izzy policy add). It sets Authorize and ViewPolicy, and with a policy the nav link shows only to its people." },
       "Authorize": { "type": "boolean", "default": false, "description": "Only signed-in people can open the pages. On by default when the app signs people in." },
       "ViewPolicy": { "type": "string", "default": "", "description": "The authorization policy people need to open the pages, such as ViewSales." },
-      "EditPolicy": { "type": "string", "default": "", "description": "The policy people need to add, edit and delete; others see the records read-only." }
+      "EditPolicy": { "type": "string", "default": "", "description": "The policy people need to add, edit and delete; others see the records read-only." },
+      "Part": { "type": "string", "enum": ["", "List", "Details", "Form"], "default": "", "x-hidden": true, "description": "One of Pages mode's pages alone (izzy add page list|details|form <Model>): the others aren't made, and the store is the model's." }
     }
   },
   "accessibility": [
@@ -102,6 +103,9 @@
     { "if": "Mode == \"Pages\"", "paths": ["Components/Pages/{{Name}}/Grid.razor"] },
     { "if": "Mode == \"Pages\" && !CanView", "paths": ["Components/Pages/{{Name}}/Details.razor"] },
     { "if": "Mode == \"Pages\" && !CanAdd && !CanEdit", "paths": ["Components/Pages/{{Name}}/Edit.razor"] },
+    { "if": "!MakesList", "paths": ["Components/Pages/{{Name}}/Index.razor", "Components/Pages/{{Name}}/Grid.razor", "Data/{{Model}}Export.cs"] },
+    { "if": "!MakesDetails", "paths": ["Components/Pages/{{Name}}/Details.razor"] },
+    { "if": "!MakesForm", "paths": ["Components/Pages/{{Name}}/Edit.razor"] },
     { "if": "InEf || InDapper", "paths": ["Data/Memory{{Model}}Store.cs"] },
     { "if": "!InEf", "paths": ["Data/Ef{{Model}}Store.cs"] },
     { "if": "!InDapper", "paths": ["Data/Dapper{{Model}}Store.cs"] },
@@ -131,10 +135,10 @@
     { "if": "OverHttp", "file": "Program.cs", "anchor": "app.Run();", "position": "before", "text": "{{RootNamespace}}.Data.{{Model}}Api.Map(app);\n" },
     { "if": "OverHttp && !HasHttpClient", "file": "{{Client}}Program.cs", "anchor": "await builder.Build().RunAsync();", "position": "before", "text": "builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });\n" },
     { "if": "OverHttp", "file": "{{Client}}Program.cs", "anchor": "await builder.Build().RunAsync();", "position": "before", "text": "builder.Services.AddScoped<{{StoreNamespace}}.I{{Model}}Store, {{StoreNamespace}}.Http{{Model}}Store>();\n\n" },
-    { "file": "Program.cs", "anchor": "app.Run();", "position": "before", "text": "{{RootNamespace}}.Data.{{Model}}Export.Map(app);\n\n" },
-    { "if": "NavRenamed", "file": "{{LayoutFile}}", "position": "replace", "pattern": "{{NavEntry}}", "text": "{{Plural}}" },
-    { "if": "NavIcons && !HasNavLink", "file": "{{LayoutFile}}", "pattern": "<NavItem Href=\"\" Match=\"NavLinkMatch.All\"[^>]*\\bIcon=", "position": "after", "text": "<NavItem Href=\"{{Route}}\" Icon=\"{{NavIcon}}\"{{NavPolicy}}>{{Plural}}</NavItem>\n" },
-    { "if": "NavIconChanged", "file": "{{LayoutFile}}", "position": "replace", "pattern": "{{NavIconEntry}}", "text": "{{NavIcon}}" },
-    { "if": "!NavIcons && !HasNavLink", "file": "{{LayoutFile}}", "pattern": "<NavItem Href=\"\" Match=\"NavLinkMatch.All\"", "position": "after", "text": "<NavItem Href=\"{{Route}}\"{{NavPolicy}}>{{Plural}}</NavItem>\n" }
+    { "if": "MakesList", "file": "Program.cs", "anchor": "app.Run();", "position": "before", "text": "{{RootNamespace}}.Data.{{Model}}Export.Map(app);\n\n" },
+    { "if": "MakesList && NavRenamed", "file": "{{LayoutFile}}", "position": "replace", "pattern": "{{NavEntry}}", "text": "{{Plural}}" },
+    { "if": "MakesList && NavIcons && !HasNavLink", "file": "{{LayoutFile}}", "pattern": "<NavItem Href=\"\" Match=\"NavLinkMatch.All\"[^>]*\\bIcon=", "position": "after", "text": "<NavItem Href=\"{{Route}}\" Icon=\"{{NavIcon}}\"{{NavPolicy}}>{{Plural}}</NavItem>\n" },
+    { "if": "MakesList && NavIconChanged", "file": "{{LayoutFile}}", "position": "replace", "pattern": "{{NavIconEntry}}", "text": "{{NavIcon}}" },
+    { "if": "MakesList && !NavIcons && !HasNavLink", "file": "{{LayoutFile}}", "pattern": "<NavItem Href=\"\" Match=\"NavLinkMatch.All\"", "position": "after", "text": "<NavItem Href=\"{{Route}}\"{{NavPolicy}}>{{Plural}}</NavItem>\n" }
   ]
 }

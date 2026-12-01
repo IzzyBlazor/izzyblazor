@@ -762,6 +762,12 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 }
                 schema["properties"] = all;
             }
+            // izzy add page list|details|form: crud's settings but Mode, which the command fixes, and the part's own actions.
+            if (_describedPart is { } describedPart && m.Id == "crud")
+            {
+                schema["properties"]!.AsObject().Remove("Mode");
+                schema["properties"]!["Actions"]!["default"] = describedPart switch { "Details" => "View", "Form" => "Add,Edit", _ => "" };
+            }
             var described = new JsonObject
             {
                 ["id"] = m.Id, ["name"] = m.Name, ["kind"] = Lower(m.Kind), ["tags"] = new JsonArray([.. m.Tags.Select(t => (JsonNode)t)]), ["tier"] = Lower(m.Tier),
@@ -809,6 +815,23 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // izzy add page users: the Users page, which writes the app's roles and policy as well as its files.
         if (args.Words.Count == 3 && args.Words[1].Equals("page", StringComparison.OrdinalIgnoreCase) && args.Words[2].Equals("users", StringComparison.OrdinalIgnoreCase))
             return AddUsers(args);
+        // izzy add page list|details|form <Model> (Pro): one of crud's Pages-mode pages alone, on crud's engine and options.
+        string? part = null;
+        if (args.Words.Count >= 3 && args.Words[1].Equals("page", StringComparison.OrdinalIgnoreCase) && args.Words[2].ToLowerInvariant() is "list" or "details" or "form")
+        {
+            var which = args.Words[2].ToLowerInvariant();
+            if (args.Words.Count != 4) throw new UsageException($"Usage: izzy add page {which} <Model>, such as izzy add page {which} Customer.");
+            if (args.Has("mode")) throw new UsageException($"izzy add page {which} makes one page of Pages mode: --mode goes with izzy add crud.");
+            if (args.Has("part")) throw new UsageException($"izzy add page {which} has no setting --part.");
+            if (!HasPro)
+            {
+                error.WriteLine($"A model's {which} page alone (izzy add page {which}) comes with IzzyBlazor Pro, as crud's Pages mode does. izzy add crud {args.Words[3]} makes the grid page with a free account. If your account has Pro, run izzy login.");
+                return 3;
+            }
+            part = char.ToUpperInvariant(which[0]) + which[1..];
+            args.Words.RemoveAt(2);
+            args.Words[1] = "crud";
+        }
         if (args.Words.Count > 1 && args.Words[1].ToLowerInvariant() is "token" or "database" or "auth" or "email" or "policy" or "users")
             throw MovedToGroup("add", args.Words[1]);
         // izzy add block hero: the kind, then the id. izzy add crud <Model>: the model after it.
@@ -834,6 +857,11 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var written = new List<string>();
         if (crud)
         {
+            if (part is not null)
+            {
+                settings["Mode"] = "Pages";
+                settings["Part"] = part;
+            }
             var models = args.Words.Skip(2).ToList();
             var picked = CrudFields(settings, models);
             var navIcons = CrudIcons(settings, models);
@@ -2930,6 +2958,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
 
     // The item a command names by its kind and id (izzy show block hero). crud and init are named alone,
     // as their own commands name them. An id with no kind is answered with the command to type.
+    // izzy add page list|details|form --help --json: the part whose settings are described, as crud's.
+    string? _describedPart;
+
     ItemDefinition Item(Args args, string command, string usage)
     {
         if (args.Words.Count == 2)

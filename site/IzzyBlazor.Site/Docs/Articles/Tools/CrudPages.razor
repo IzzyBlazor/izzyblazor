@@ -106,6 +106,19 @@
             <Code>--actions view</Code> is a list with a page for each record and no form.
         </TextBlock>
 
+        <Heading Level="2">One page at a time</Heading>
+        <Code Block Language="bash">@OnePage</Code>
+        <TextBlock>
+            <Code>izzy add page list</Code>, <Code>details</Code> and <Code>form</Code> make one of these pages for a model,
+            with the same options and the model's store. Each page does only what it's for: the list is a list to read, a
+            record's page is read-only, and the form adds and edits. <Code>--actions</Code> adds the rest, such as
+            <Code>--actions view,add</Code> for a list that links to each record's page and to the form.
+        </TextBlock>
+        <TextBlock>
+            A page links to the model's other pages at their usual addresses. When one isn't made yet, the page gets a
+            <Code>TODO</Code> comment that names the command to make it, and izzy prints the same note.
+        </TextBlock>
+
         <Heading Level="2">Options</Heading>
         <Table Items="Options" Caption="izzy add crud --mode pages options" Size="ControlSize.Sm" Class="site-params" Bordered="false">
             <Columns>
@@ -136,6 +149,11 @@
     private const string Filters = """
         izzy add crud Order --mode pages --search Number,ShipName --filters Status,Customer,OrderDate,Freight
         izzy add crud Order --mode pages --filter-style header
+        """;
+
+    private const string OnePage = """
+        izzy add page list Customer --actions view
+        izzy add page details Customer
         """;
 
     private const string Several = """

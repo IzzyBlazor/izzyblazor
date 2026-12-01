@@ -115,6 +115,7 @@ public sealed class CrudTests : IDisposable
         Assert.Contains("Href=\"customers\"", nav);
         Assert.DoesNotContain("Href=\"tasks\"", nav);
         Assert.Contains("Nothing to change", Izzy(app, "add", "crud", "Customer").Out);
+        Assert.Equal(3, Izzy(app, "add", "page", "details", "Customer").Exit);
 
         ProjectBuild.PointAtRepo(_work);
         await ProjectBuild.BuildAsync(app, "Acme with crud grids for Customer and Task");
@@ -164,7 +165,8 @@ public sealed class CrudTests : IDisposable
     public async Task With_Pro_pulled_tables_get_pages_for_several_models_with_picked_columns()
     {
         // Database-first as a team does it: two related tables beside the app's accounts, pulled, then pages for both
-        // in one run with the order's columns picked, and a read-only grid of orders beside them.
+        // in one run with the order's columns picked, a read-only grid of orders beside them, and a record's page and a
+        // list made one at a time (izzy add page details|list).
         Assert.Equal(0, Izzy(_work, "new", "starter", "blazor", "-n", "Shop", "--auth", "Individual", "--no-restore").Exit);
         var app = Path.Combine(_work, "Shop");
         Cli.Database.UseSystemSqlite();
@@ -207,8 +209,20 @@ public sealed class CrudTests : IDisposable
         Assert.Contains("<NavItem Href=\"customers\" Icon=\"Lucide.Users\">", nav);
         Assert.Contains("<NavItem Href=\"orders\" Icon=\"Lucide.Rows3\">", nav);
 
+        // One of Pages mode's pages alone: a record's page made first links to a list that isn't made yet, with a TODO
+        // in the page and a note. The list made after says the TODO can go, and is a list to read.
+        var details = Pro("add", "page", "details", "Order", "--name", "Shipments");
+        Assert.True(details.Exit == 0, details.Error);
+        Assert.Contains("links to the shipments list (/shipments), which isn't made yet:", details.Error);
+        Assert.Contains("izzy add page list Order --name Shipments makes it.", details.Error);
+        Assert.Contains("@* TODO: This page links to the shipments list (/shipments)", File.ReadAllText(Path.Combine(app, "Components", "Pages", "Shipments", "Details.razor")));
+        var list = Pro("add", "page", "list", "Order", "--name", "Shipments");
+        Assert.True(list.Exit == 0, list.Error);
+        Assert.Contains("Shipments/Details.razor has a TODO about the shipments list, which this run makes: delete it.", list.Error);
+        Assert.DoesNotContain("shipments/new", File.ReadAllText(Path.Combine(app, "Components", "Pages", "Shipments", "Index.razor")));
+
         ProjectBuild.PointAtRepo(_work);
-        await ProjectBuild.BuildAsync(app, "Shop, pages for two pulled tables and a read-only grid");
+        await ProjectBuild.BuildAsync(app, "Shop, pages for two pulled tables, a read-only grid, and a list and record's page made one at a time");
     }
 
     [AccountFact]
