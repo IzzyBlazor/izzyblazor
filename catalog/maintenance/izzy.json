@@ -5,10 +5,10 @@
 {
   "id": "maintenance",
   "name": "Maintenance page",
-  "kind": "block",
+  "kind": "page",
   "tier": "account",
   "writes": ["Components/Pages/Maintenance.razor", "Maintenance.cs"],
-  "category": "Empty and error states",
+  "tags": ["Errors and status"],
   "summary": "Take the app down for planned work: every request gets a page saying when it's back, with status 503.",
   "components": ["Container", "Column", "EmptyState", "Button", "TextBlock", "IzzyTheme"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },

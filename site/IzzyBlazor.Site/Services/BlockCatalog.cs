@@ -2,20 +2,26 @@ using IzzyBlazor.Generation;
 
 namespace IzzyBlazor.Site.Services;
 
-/// <summary>A block in the catalog (<c>catalog/&lt;id&gt;/izzy.json</c>), for the Blocks pages.</summary>
+/// <summary>
+/// A block or a page template in the catalog (<c>catalog/&lt;id&gt;/izzy.json</c>), for the Templates gallery: both are
+/// previewed and pictured alike. A page owns its route (access denied, legal, maintenance); a block goes on a page.
+/// </summary>
 public sealed record Block(ItemDefinition Definition)
 {
     /// <summary>The manifest.</summary>
     public ItemManifest Manifest => Definition.Manifest;
 
-    /// <summary>The id, as in <c>izzy add block hero</c> and <c>/blocks/hero</c>.</summary>
+    /// <summary>The id, as in <c>izzy add block hero</c> and <c>/templates/blocks/hero</c>.</summary>
     public string Id => Manifest.Id;
 
     /// <summary>The name, such as "Hero".</summary>
     public string Name => Manifest.Name;
 
-    /// <summary>The category heading it's listed under, such as "Heroes".</summary>
-    public string Category => Manifest.Category ?? "Other";
+    /// <summary>A page template, which owns its route, rather than a block.</summary>
+    public bool IsPage => Manifest.Kind == ItemKind.Page;
+
+    /// <summary>What it's for, such as Marketing.</summary>
+    public IReadOnlyList<string> Tags => Manifest.Tags;
 
     /// <summary>Free to use, with or without an account; Pro ones are generated on IzzyBlazor's server.</summary>
     public bool Free => Manifest.Tier != ItemTier.Pro;
@@ -24,7 +30,7 @@ public sealed record Block(ItemDefinition Definition)
     public bool Account => Manifest.Tier == ItemTier.Account;
 
     /// <summary>Its page.</summary>
-    public string Href => $"blocks/{Id}";
+    public string Href => $"templates/{(IsPage ? "pages" : "blocks")}/{Id}";
 
     /// <summary>Its name as a C# identifier, for its previews' folder and namespace, such as <c>FeatureGrid</c>.</summary>
     public string TypeName => BlockCatalog.Identifier(Name.Replace(" ", ""));
@@ -80,25 +86,24 @@ public sealed class BlockCatalog
     {
         _byId = Directory.Exists(catalogRoot)
             ? Catalog.Load(catalogRoot, privateRoot).Items.Values
-                .Where(d => d.Manifest.Kind == ItemKind.Block)
+                .Where(d => d.Manifest.Kind == ItemKind.Block || d.Manifest.Kind == ItemKind.Page && !d.Manifest.NamedAlone())
                 .Select(d => new Block(d))
                 .ToDictionary(b => b.Id, StringComparer.OrdinalIgnoreCase)
             : [];
         All = _byId.Values.OrderBy(b => b.Name, StringComparer.OrdinalIgnoreCase).ToList();
-        Categories = All.Select(b => b.Category).Distinct().Order(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
-    /// <summary>Every block, A to Z.</summary>
+    /// <summary>Every block and page template, A to Z.</summary>
     public IReadOnlyList<Block> All { get; }
 
-    /// <summary>The categories, A to Z.</summary>
-    public IReadOnlyList<string> Categories { get; }
+    /// <summary>The blocks, A to Z.</summary>
+    public IEnumerable<Block> Blocks => All.Where(b => !b.IsPage);
+
+    /// <summary>The page templates, A to Z.</summary>
+    public IEnumerable<Block> Pages => All.Where(b => b.IsPage);
 
     /// <summary>A block by its id, or null.</summary>
     public Block? ById(string id) => _byId.GetValueOrDefault(id);
-
-    /// <summary>A category's blocks, A to Z.</summary>
-    public IEnumerable<Block> InCategory(string category) => All.Where(b => b.Category == category);
 
     /// <summary>Text as a C# identifier: anything but letters, digits and underscores becomes an underscore.</summary>
     public static string Identifier(string text)
@@ -106,9 +111,6 @@ public sealed class BlockCatalog
         var name = new string(text.Select(c => char.IsAsciiLetterOrDigit(c) ? c : '_').ToArray());
         return name.Length == 0 || char.IsAsciiDigit(name[0]) ? "_" + name : name;
     }
-
-    /// <summary>A category's anchor and filter value, such as <c>heroes</c>.</summary>
-    public static string CategoryAnchor(string category) => Heading.SlugOf(category);
 
     /// <summary>The blocks that use a component, by its name, such as <c>BrowserFrame</c>.</summary>
     public IEnumerable<Block> Using(string component) => All.Where(b => b.Manifest.Components.Contains(component));

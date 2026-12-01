@@ -5,7 +5,6 @@
   "id": "razor",
   "name": "Component",
   "kind": "page",
-  "category": "Pages",
   "summary": "A new component with no route, ready to use on a page.",
   "components": [],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },

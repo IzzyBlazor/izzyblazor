@@ -15,8 +15,11 @@ public sealed class ItemManifest
     /// <summary>What it creates: a whole project, a page, a block on a page, and so on.</summary>
     public required ItemKind Kind { get; init; }
 
-    /// <summary>The catalog group, such as Starters or Marketing.</summary>
-    public string? Category { get; init; }
+    /// <summary>
+    /// What it's for, a few words that the site's gallery, <c>izzy list --tag</c> and the IDE filter by, such as
+    /// Marketing or Records. Several per item, unlike a category: a pricing page and the pricing block share Pricing.
+    /// </summary>
+    public IReadOnlyList<string> Tags { get; init; } = [];
 
     /// <summary>Free and account items run in the CLI; Pro items run on IzzyBlazor's server.</summary>
     public ItemTier Tier { get; init; } = ItemTier.Free;
@@ -125,7 +128,7 @@ public sealed class ItemManifest
             Id = Required(root, "id"),
             Name = Required(root, "name"),
             Kind = ParseEnum<ItemKind>(Required(root, "kind"), "kind"),
-            Category = (string?)root["category"],
+            Tags = (root["tags"] as JsonArray)?.Select(t => Text(t, "tags")).ToList() ?? [],
             Tier = root["tier"] is { } tier ? ParseEnum<ItemTier>((string)tier!, "tier") : ItemTier.Free,
             Summary = (string?)root["summary"],
             Keywords = (root["keywords"] as JsonArray)?.Select(k => Text(k, "keywords")).ToList() ?? [],

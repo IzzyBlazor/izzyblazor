@@ -5,7 +5,7 @@
   "name": "Sidebar app",
   "kind": "starter",
   "tier": "account",
-  "category": "Starters",
+  "tags": ["App shell", "Navigation"],
   "summary": "An app shell with a header and a sidebar that becomes a drawer on phones.",
   "base": {
     "item": "blazor",

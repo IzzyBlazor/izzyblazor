@@ -6,7 +6,7 @@
   "name": "Sign-up",
   "kind": "block",
   "tier": "account",
-  "category": "Calls to action",
+  "tags": ["Marketing", "Contact"],
   "summary": "One email field and one button for a waitlist or a newsletter, with what they'll get and the reassurance right under it.",
   "components": ["Section", "SectionHeader", "Container", "Column", "Grid", "Card", "Form", "Alert", "TextField", "Checkbox", "Button", "Stack", "TextBlock", "Anchor"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },

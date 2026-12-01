@@ -5,7 +5,7 @@
   "name": "Top navigation app",
   "kind": "starter",
   "tier": "account",
-  "category": "Starters",
+  "tags": ["App shell", "Navigation"],
   "summary": "An app shell with its links across the header, folding into a menu on phones, and a centered page column.",
   "base": {
     "item": "blazor",

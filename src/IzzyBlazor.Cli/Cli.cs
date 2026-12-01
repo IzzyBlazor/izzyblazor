@@ -575,11 +575,13 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (args.Words.Count == 2 && args.Words[1].Equals("tokens", StringComparison.OrdinalIgnoreCase)) return DescribeTokens(args);
         if (args.Words.Count >= 2 && args.Words[1].Equals("icons", StringComparison.OrdinalIgnoreCase)) return DescribeIcons(args);
         // izzy list block: the kind is a word, as it is in izzy add block hero.
-        const string usage = "izzy list [starter|kit|block|component|tokens|icons] [--json]";
+        const string usage = "izzy list [starter|kit|page|block|component|tokens|icons] [--tag <tag>] [--json]";
         if (args.Words.Count > 2) throw new UsageException($"Usage: {usage}");
         if (args.Take("kind") is { } option) throw new UsageException($"The kind is a word: izzy list {option.ToLowerInvariant()}.");
         var kind = args.Words.Count == 2 ? args.Words[1] : null;
-        var components = kind is null || kind.Equals("component", StringComparison.OrdinalIgnoreCase);
+        // --tag Marketing: the items with that tag (what they're for); components have none.
+        var tag = args.Take("tag");
+        var components = tag is null && (kind is null || kind.Equals("component", StringComparison.OrdinalIgnoreCase));
         if (kind is not null && !components && !Enum.GetValues<ItemKind>().Any(k => k != ItemKind.Setup && k.ToString().Equals(kind, StringComparison.OrdinalIgnoreCase)))
             throw new UsageException($"\"{kind}\" isn't a kind of item. Usage: {usage}");
         var json = args.Switch("json");
@@ -592,12 +594,15 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         }
         var items = Catalog.Items.Values.Select(i => i.Manifest)
             .Where(m => m.Kind != ItemKind.Setup)
-            .Where(m => kind is null || m.Kind.ToString().Equals(kind, StringComparison.OrdinalIgnoreCase)).ToList();
+            .Where(m => kind is null || m.Kind.ToString().Equals(kind, StringComparison.OrdinalIgnoreCase))
+            .Where(m => tag is null || m.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase)).ToList();
+        if (tag is not null && items.Count == 0)
+            throw new UsageException($"No item has the tag \"{tag}\". The tags: {string.Join(", ", Catalog.Items.Values.SelectMany(i => i.Manifest.Tags).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase))}.");
         if (json)
         {
             Print(new JsonArray(items.Select(m => (JsonNode)new JsonObject
             {
-                ["id"] = m.Id, ["name"] = m.Name, ["kind"] = Lower(m.Kind), ["category"] = m.Category,
+                ["id"] = m.Id, ["name"] = m.Name, ["kind"] = Lower(m.Kind), ["tags"] = new JsonArray([.. m.Tags.Select(t => (JsonNode)t)]),
                 ["tier"] = Lower(m.Tier), ["summary"] = m.Summary,
                 ["keywords"] = new JsonArray(m.Keywords.Select(k => (JsonNode)k).ToArray()),
                 ["docs"] = Pictures.Docs(m), ["picture"] = Pictures.Card(m),
@@ -615,18 +620,22 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         }
         // A heading a kind when everything is listed (starters, kits, blocks, then the components); one kind is its rows alone.
         var width = items.Count == 0 ? 0 : items.Max(m => m.Id.Length);
-        foreach (var group in items.GroupBy(m => m.Kind).OrderBy(g => g.Key switch { ItemKind.Starter => 0, ItemKind.Kit => 1, ItemKind.Block => 2, _ => 3 }))
+        foreach (var group in items.GroupBy(m => m.Kind).OrderBy(g => g.Key switch { ItemKind.Starter => 0, ItemKind.Kit => 1, ItemKind.Page => 2, ItemKind.Block => 3, _ => 4 }))
         {
             if (kind is null)
             {
-                // crud is described by its id alone: izzy add crud --help --json.
-                var describe = group.Key is ItemKind.Starter or ItemKind.Kit or ItemKind.Block ? $"each described by izzy show {Lower(group.Key)} <id>" : $"each with its settings from izzy add {string.Join("|", group.Select(m => m.Id))} --help --json";
+                // A page template is described as a block is; crud, page, razor and users by their own command's --help --json.
+                var alone = group.Where(m => m.NamedAlone()).Select(m => m.Id).ToList();
+                var describe = group.Key is ItemKind.Starter or ItemKind.Kit or ItemKind.Block or ItemKind.Page ? $"each described by izzy show {Lower(group.Key)} <id>" : $"each with its settings from izzy add {string.Join("|", group.Select(m => m.Id))} --help --json";
+                if (group.Key == ItemKind.Page && alone.Count > 0) describe += $" ({string.Join(", ", alone)}: izzy add <command> --help --json)";
                 output.WriteLine($"{group.Key}s ({group.Count()}), {describe}:");
             }
             foreach (var m in group)
             {
                 var pro = m.Parameters.Where(p => p.ProChoices.Count > 0).Select(p => $"{p.Name} {string.Join(", ", p.ProChoices)}").ToList();
-                output.WriteLine($"{(kind is null ? "  " : "")}{m.Id.PadRight(width)}  {m.Summary}{(m.Tier == ItemTier.Account ? " (free account)" : "")}{(pro.Count > 0 ? $" (Pro: {string.Join("; ", pro)})" : "")}");
+                // An item that's free without an account says so where it has Pro choices too: crud's grid is free.
+                var tier = m.Tier == ItemTier.Account ? " (free account)" : m.Tier == ItemTier.Free && pro.Count > 0 ? " (free)" : "";
+                output.WriteLine($"{(kind is null ? "  " : "")}{m.Id.PadRight(width)}  {m.Summary}{tier}{(pro.Count > 0 ? $" (Pro: {string.Join("; ", pro)})" : "")}");
             }
             if (kind is null)
             {
@@ -755,7 +764,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             }
             var described = new JsonObject
             {
-                ["id"] = m.Id, ["name"] = m.Name, ["kind"] = Lower(m.Kind), ["category"] = m.Category, ["tier"] = Lower(m.Tier),
+                ["id"] = m.Id, ["name"] = m.Name, ["kind"] = Lower(m.Kind), ["tags"] = new JsonArray([.. m.Tags.Select(t => (JsonNode)t)]), ["tier"] = Lower(m.Tier),
                 ["summary"] = m.Summary,
                 ["keywords"] = new JsonArray(m.Keywords.Select(k => (JsonNode)k).ToArray()),
                 ["docs"] = Pictures.Docs(m), ["picture"] = Pictures.Card(m), ["screens"] = Pictures.Screens(m),

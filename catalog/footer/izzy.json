@@ -6,7 +6,7 @@
   "name": "Footer",
   "kind": "block",
   "tier": "account",
-  "category": "Headers and footers",
+  "tags": ["Navigation", "Website"],
   "summary": "The end of every page: your name, the copyright and the links people look for at the bottom.",
   "components": ["Section", "Container", "Stack", "Row", "AppBrand", "TextBlock", "Spacer", "Anchor"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },

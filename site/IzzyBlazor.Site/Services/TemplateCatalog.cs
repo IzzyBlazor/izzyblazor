@@ -8,7 +8,7 @@ public sealed record Template(ItemDefinition Definition)
     /// <summary>The manifest, a kit's over its base.</summary>
     public ItemManifest Manifest => Definition.Manifest;
 
-    /// <summary>The id, as in <c>izzy new kit crm</c>, <c>dotnet new kit-crm</c> and <c>/templates/crm</c>.</summary>
+    /// <summary>The id, as in <c>izzy new kit crm</c>, <c>dotnet new kit-crm</c> and <c>/templates/kits/crm</c>.</summary>
     public string Id => Manifest.Id;
 
     /// <summary>The name, such as "CRM".</summary>
@@ -27,7 +27,10 @@ public sealed record Template(ItemDefinition Definition)
     public bool Account => Manifest.Tier == ItemTier.Account;
 
     /// <summary>Its page.</summary>
-    public string Href => $"templates/{Id}";
+    public string Href => $"templates/{(IsKit ? "kits" : "starters")}/{Id}";
+
+    /// <summary>What it's for, such as App shell.</summary>
+    public IReadOnlyList<string> Tags => Manifest.Tags;
 
     /// <summary>The picture on its card (<c>wwwroot/img/templates</c>), and the same in the dark scheme.</summary>
     public string Picture => $"img/templates/{Id}.webp";

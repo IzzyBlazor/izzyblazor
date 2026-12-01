@@ -6,7 +6,7 @@
   "name": "Testimonials",
   "kind": "block",
   "tier": "account",
-  "category": "Testimonials and logos",
+  "tags": ["Marketing"],
   "summary": "Show that others use and like it: one customer's words, with their name, role and avatar.",
   "components": ["Section", "Container", "Blockquote", "Avatar"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },

@@ -106,7 +106,7 @@ static class Commands
 
     public static readonly Command[] All =
     [
-        new("list", "izzy list [starter|kit|block|component] [--json]", "free", null, null) { Group = "Find", Summary = "The catalog's starters, kits, blocks and components." },
+        new("list", "izzy list [starter|kit|page|block|component] [--tag <tag>] [--json]", "free", null, null) { Group = "Find", Summary = "The catalog's starters, kits, pages, blocks and components, or those with a tag." },
         new("show", "izzy show starter|kit|block <id> [--json]", "free", null, null) { Group = "Find", Summary = "One starter, kit or block: what it is and its settings." },
         new("show component", "izzy show component <Name> [--json]", "free", null, null) { Group = "Find", Summary = "A component's options, content, events and examples." },
         new("show component --all", "izzy show component --all --json", "free", null, null) { Group = "For editors and agents", Summary = "Every component and part in one answer." },

@@ -16,8 +16,11 @@ static class Pictures
     /// <summary>The item's page on the docs site; null for an item without one.</summary>
     public static JsonNode? Docs(ItemManifest m) => m.Kind switch
     {
-        ItemKind.Block => Site + "blocks/" + m.Id,
-        ItemKind.Starter or ItemKind.Kit => Site + "templates/" + m.Id,
+        ItemKind.Block => Site + "templates/blocks/" + m.Id,
+        ItemKind.Page when !m.NamedAlone() => Site + "templates/pages/" + m.Id,
+        ItemKind.Starter => Site + "templates/starters/" + m.Id,
+        ItemKind.Kit => Site + "templates/kits/" + m.Id,
+        _ when m.Id == "crud" => Site + "docs/tools/crud-datagrid",
         _ => null,
     };
 
@@ -48,7 +51,9 @@ static class Pictures
 
     static string? Folder(ItemManifest m) => m.Kind switch
     {
+        // A page template's picture is taken as a block's is (BlockPictureTests).
         ItemKind.Block => "blocks",
+        ItemKind.Page when !m.NamedAlone() => "blocks",
         ItemKind.Starter or ItemKind.Kit => "templates",
         _ => null,
     };

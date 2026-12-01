@@ -17,7 +17,7 @@
   "name": "CRUD",
   "keywords": ["Pages for a Model", "admin pages", "list and form", "data grid"],
   "kind": "page",
-  "category": "Data",
+  "tags": ["Records"],
   "summary": "Pages to list, show, add, edit and delete a model's records, from the model class in your app.",
   "components": ["PageHeader", "FilterForm", "DataGrid", "EmptyState", "FloatingButton", "Breadcrumb", "DescriptionList", "ConfirmButton", "Form", "FormErrors", "FormActions", "Badge"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "partial", "Auto": "partial" },

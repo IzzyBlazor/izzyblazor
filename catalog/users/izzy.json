@@ -11,7 +11,7 @@
   "name": "Users and roles",
   "keywords": ["users", "roles", "admin", "user management", "accounts"],
   "kind": "page",
-  "category": "Pages",
+  "tags": ["Account", "Records"],
   "summary": "A page where admins see everyone with an account and give them the app's roles.",
   "components": ["Container", "Column", "PageHeader", "DataGrid", "Avatar", "Anchor", "Badge", "EmptyState", "Dialog", "Form", "CheckboxGroup", "Button"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },

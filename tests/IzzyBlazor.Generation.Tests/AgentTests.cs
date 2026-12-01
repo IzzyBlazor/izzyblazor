@@ -47,8 +47,8 @@ public sealed class AgentTests : IDisposable
         Assert.Contains("<Grid Columns=", File.ReadAllText(home));
 
         // Another title over the page that's there: refused, and the answer names the tool's own arguments.
-        Assert.NotEqual(true, (await client.CallToolAsync("add_item", new Dictionary<string, object?> { ["item"] = "legal", ["project"] = app })).IsError);
-        var refused = await client.CallToolAsync("add_item", new Dictionary<string, object?> { ["item"] = "legal", ["settings"] = new Dictionary<string, object?> { ["Title"] = "Privacy" }, ["project"] = app });
+        Assert.NotEqual(true, (await client.CallToolAsync("add_item", new Dictionary<string, object?> { ["item"] = "legal", ["kind"] = "page", ["project"] = app })).IsError);
+        var refused = await client.CallToolAsync("add_item", new Dictionary<string, object?> { ["item"] = "legal", ["kind"] = "page", ["settings"] = new Dictionary<string, object?> { ["Title"] = "Privacy" }, ["project"] = app });
         Assert.True(refused.IsError);
         Assert.Contains("replace them with overwrite", Text(refused));
     }

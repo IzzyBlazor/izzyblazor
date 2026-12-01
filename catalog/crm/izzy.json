@@ -7,7 +7,7 @@
   "name": "CRM",
   "kind": "kit",
   "tier": "account",
-  "category": "App kits",
+  "tags": ["Records"],
   "summary": "A whole CRM, every page static: contacts, companies, a deal pipeline, activities and reports, with a team, roles, an audit log and sample data.",
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "none", "Auto": "none" },
   "modesNote": "The CRM kit's pages read the database on the server, so they can't run in the browser as generated.",

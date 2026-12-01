@@ -12,9 +12,6 @@ public enum DocsArea
     /// <summary>The components: docs/components/.</summary>
     Components,
 
-    /// <summary>The blocks: blocks/.</summary>
-    Blocks,
-
-    /// <summary>The starters and app kits: templates/.</summary>
+    /// <summary>The starters, app kits, pages and blocks: templates/.</summary>
     Templates,
 }

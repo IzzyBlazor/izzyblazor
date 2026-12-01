@@ -1,11 +1,12 @@
-@page "/blocks/{Id}"
+@page "/templates/blocks/{Id}"
+@page "/templates/pages/{Id}"
 @using IzzyBlazor.Generation
 @inject BlockCatalog Blocks
 @inject Registry Registry
 @inject NavigationManager Navigation
 
 @*
-    A block's page, generated from its manifest (catalog/<id>/izzy.json), in the component page's
+    A block's or a page template's page (/templates/blocks/hero, /templates/pages/legal), generated from its manifest (catalog/<id>/izzy.json), in the component page's
     frame: the command, a preview switched between its variations (links), its settings, mode
     support, accessibility and the components it uses. The page has the manifest only: a block's
     template is in the private catalog, so its code isn't shown. Blocks are static SSR, so there's no mode switch.
@@ -13,14 +14,13 @@
 
 @if (_block is not null)
 {
-    <PageMeta Title="@($"{_block.Name} block · IzzyBlazor")" Description="@(_block.Manifest.Summary ?? _block.Name)" />
+    <PageMeta Title="@($"{_block.Name} {(_block.IsPage ? "page" : "block")} · IzzyBlazor")" Description="@(_block.Manifest.Summary ?? _block.Name)" />
 
     <article class="site-article">
         <Stack Gap="4" Class="site-pagehead">
             <Breadcrumb>
-                <BreadcrumbItem Href="docs">Docs</BreadcrumbItem>
-                <BreadcrumbItem Href="blocks">Blocks</BreadcrumbItem>
-                <BreadcrumbItem Href="@($"blocks?category={BlockCatalog.CategoryAnchor(_block.Category)}")">@_block.Category</BreadcrumbItem>
+                <BreadcrumbItem Href="templates">Templates</BreadcrumbItem>
+                <BreadcrumbItem Href="@(_block.IsPage ? "templates?kind=pages" : "templates?kind=blocks")">@(_block.IsPage ? "Pages" : "Blocks")</BreadcrumbItem>
             </Breadcrumb>
             <Row Gap="3" Align="Align.Center" Wrap>
                 <Heading Level="1" Size="TextSize.Xl3">@_block.Name</Heading>
@@ -91,18 +91,18 @@
         <div class="site-item-get">
         @if (!_block.Free)
         {
-            <GetIt Title="Add it to your project" Pro Command="@($"izzy add block {_block.Id}")" />
+            <GetIt Title="Add it to your project" Pro Command="@_block.Manifest.AddCommand()" />
         }
         else if (_block.Account)
         {
-            <GetIt Title="Add it to your project" Account Step="Add the block" Command="@($"izzy add block {_block.Id}")">
+            <GetIt Title="Add it to your project" Account Step="@(_block.IsPage ? "Add the page" : "Add the block")" Command="@_block.Manifest.AddCommand()">
                 <LoginNote>The account is free. <Anchor Href="@AccountService.SignIn" InheritColor>Create a free account</Anchor></LoginNote>
                 <StepNote>@WritesText</StepNote>
             </GetIt>
         }
         else
         {
-            <GetIt Title="Add it to your project" Command="@($"izzy add block {_block.Id}")">
+            <GetIt Title="Add it to your project" Command="@_block.Manifest.AddCommand()">
                 <TextBlock Size="TextSize.Sm" Color="Color.Muted">@WritesText</TextBlock>
             </GetIt>
         }
@@ -190,6 +190,11 @@
     protected override void OnParametersSet()
     {
         _block = Blocks.ById(Id);
+        // Each at its own kind's address: a page at /templates/pages/legal, never /templates/blocks/legal.
+        if (_block is not null && Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("templates/pages/", StringComparison.OrdinalIgnoreCase) != _block.IsPage)
+        {
+            _block = null;
+        }
         if (_block is null)
         {
             Navigation.NotFound();
@@ -203,8 +208,8 @@
         _phone = _block.Free && _query.GetValueOrDefault("width") == "phone";
         _settings = _block.Manifest.Parameters.Where(p => !p.Hidden).ToList();
 
-        // In the catalog's order: by category, then A to Z, as the sidebar lists them.
-        var order = Blocks.Categories.SelectMany(Blocks.InCategory).ToList();
+        // A to Z within its kind, as the sidebar lists them.
+        var order = (_block.IsPage ? Blocks.Pages : Blocks.Blocks).ToList();
         var index = order.IndexOf(_block);
         _previous = index > 0 ? order[index - 1] : null;
         _next = index < order.Count - 1 ? order[index + 1] : null;
@@ -224,7 +229,7 @@
         var keys = _block!.Manifest.Variations.Select(v => v.Key).Append("width");
         var parts = keys.Where(query.ContainsKey).Select(k => $"{k}={Uri.EscapeDataString(query[k])}");
         var text = string.Join('&', parts);
-        return $"blocks/{_block.Id}{(text.Length > 0 ? "?" + text : "")}#block-preview";
+        return $"{_block.Href}{(text.Length > 0 ? "?" + text : "")}#block-preview";
     }
 
     // "Puts its markup on Home, after its <AppTitle>, for you to change. Add it again for another copy."
@@ -266,7 +271,7 @@
                 var value = option.Value.Contains(' ') ? $"\"{option.Value}\"" : option.Value;
                 return $"--{flag} {value}";
             });
-            return $"izzy add block {_block.Id} {string.Join(' ', flags)}";
+            return $"{_block.Manifest.AddCommand()} {string.Join(' ', flags)}";
         }
     }
 

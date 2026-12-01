@@ -6,7 +6,7 @@
   "name": "Empty state",
   "kind": "block",
   "tier": "account",
-  "category": "Empty and error states",
+  "tags": ["Records", "Errors and status"],
   "summary": "What a list shows when it's empty: the one action that fills it, or a way to clear the search.",
   "components": ["EmptyState", "Button"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },

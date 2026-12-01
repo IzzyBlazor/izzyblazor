@@ -193,6 +193,8 @@ public static class SiteApp
         // The blocks' manifests and templates, copied beside the site from catalog/ (see the .csproj).
         builder.Services.AddSingleton(new BlockCatalog(Path.Combine(AppContext.BaseDirectory, "catalog")));
         builder.Services.AddSingleton(new TemplateCatalog(Path.Combine(AppContext.BaseDirectory, "catalog")));
+        builder.Services.AddSingleton(services => new TemplateGallery(services.GetRequiredService<TemplateCatalog>(), services.GetRequiredService<BlockCatalog>(),
+            IzzyBlazor.Generation.Catalog.Load(Path.Combine(AppContext.BaseDirectory, "catalog")).Items.GetValueOrDefault("crud")?.Manifest.Tier ?? IzzyBlazor.Generation.ItemTier.Free));
         // The Chat examples' stand-in model (canned answers, no API key).
         builder.Services.AddSingleton<Microsoft.Extensions.AI.IChatClient, Services.CannedChatClient>();
 
@@ -630,6 +632,11 @@ public static class SiteApp
             app.MapGet($"/{section.Href}", () => Results.Redirect(target, permanent: true));
         }
         // Accessibility was one article under Common features until Nov 10, 2026; it's a section now.
+        // The Blocks and Templates galleries became one, Templates, on Nov 30, 2026: starters, kits, pages and blocks,
+        // each at templates/<kind>/<id>. Access denied, legal and maintenance were blocks and are pages now.
+        app.MapGet("/blocks", () => Results.Redirect("/templates?kind=blocks", permanent: true));
+        app.MapGet("/blocks/{id}", (string id, BlockCatalog blocks) => blocks.ById(id) is { } block ? Results.Redirect("/" + block.Href, permanent: true) : Results.NotFound());
+        app.MapGet("/templates/{id}", (string id, TemplateCatalog templates) => templates.ById(id) is { } template ? Results.Redirect("/" + template.Href, permanent: true) : Results.NotFound());
         // Pages for a Model became two articles, CRUD DataGrid and CRUD Pages, on Nov 30, 2026.
         app.MapGet("/docs/tools/crud", () => Results.Redirect("/docs/tools/crud-datagrid", permanent: true));
         app.MapGet("/docs/common/accessibility", () => Results.Redirect("/docs/accessibility/overview", permanent: true));

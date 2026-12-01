@@ -5,7 +5,6 @@
   "id": "page",
   "name": "Page",
   "kind": "page",
-  "category": "Pages",
   "summary": "A new page with a route, a title and a container.",
   "components": ["Container", "PageHeader"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },

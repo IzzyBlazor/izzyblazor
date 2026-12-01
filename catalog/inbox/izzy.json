@@ -6,7 +6,7 @@
   "name": "List and detail app",
   "kind": "starter",
   "tier": "account",
-  "category": "Starters",
+  "tags": ["App shell", "Records"],
   "summary": "An app that fills the window: a sidebar of views, a list, and the chosen item beside it. On phones the list and the item are two screens.",
   "components": ["EmptyState", "ListView", "Menu", "SidebarToggle", "Splitter"],
   "base": {

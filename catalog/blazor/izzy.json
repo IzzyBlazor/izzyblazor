@@ -13,7 +13,7 @@
   "id": "blazor",
   "name": "IzzyBlazor App",
   "kind": "starter",
-  "category": "Starters",
+  "tags": ["App shell"],
   "summary": "Microsoft's Blazor Web App with IzzyBlazor's components and theme, in every render mode, with the same options.",
   "components": ["Alert", "Anchor", "AppShell", "AppSidebar", "Avatar", "Badge", "Box", "Button", "Card", "Checkbox", "Code", "Collapsible", "ColorSchemeSwitch", "Column", "Container", "CopyButton", "DataGrid", "DateField", "DescriptionList", "Divider", "EmptyState", "ErrorGuard", "Form", "Grid", "Heading", "IzzyTheme", "LinearGauge", "List", "ListView", "LiveRegion", "Menu", "NavMenu", "PageHeader", "PasswordField", "PinField", "Popover", "QrCode", "RadioGroup", "ReconnectDialog", "Row", "Section", "Select", "SiteNav", "Spacer", "TabNav", "TextArea", "TextBlock", "TextField", "ToastRegion"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },

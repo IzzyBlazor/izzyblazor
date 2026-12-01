@@ -1,7 +1,6 @@
 @using Microsoft.AspNetCore.WebUtilities
 @inject Registry Registry
-@inject BlockCatalog Blocks
-@inject TemplateCatalog Templates
+@inject TemplateGallery Gallery
 @inject NavigationManager Navigation
 
 @* The docs sidebar, one of two by the header's area (as ng-zorro's): on the articles, every
@@ -63,41 +62,23 @@
 else
 {
 <NavMenu>
-    @if (_area == DocsArea.Blocks)
+    @if (_area == DocsArea.Templates)
     {
-        @* Every block under its category's heading; the free ones say so, in small text, not a chip. *@
-        <NavItem Href="blocks" Match="NavLinkMatch.All">Overview</NavItem>
-        @foreach (var category in Blocks.Categories)
-        {
-            <NavLabel>@category</NavLabel>
-            @foreach (var block in Blocks.InCategory(category))
-            {
-                <NavItem Href="@block.Href">
-                    @block.Name
-                    @if (!block.Free)
-                    {
-                        <Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="BadgeVariant.Solid" Pill Class="site-nav-pro">Pro</Badge>
-                    }
-                </NavItem>
-            }
-        }
-    }
-    else if (_area == DocsArea.Templates)
-    {
-        @* Every starter and kit under its group's heading, as the blocks are. *@
+        @* Every template under its kind's heading (Starters, App kits, Pages, Blocks), A to Z: tags filter the
+           gallery, and kinds are few enough that no heading holds one item. *@
         <NavItem Href="templates" Match="NavLinkMatch.All">Overview</NavItem>
-        @foreach (var group in Templates.Groups)
+        @foreach (var kind in Enum.GetValues<TemplateKind>())
         {
-            <NavLabel>@group</NavLabel>
-            @foreach (var template in Templates.InGroup(group))
+            <NavLabel>@TemplateGallery.Heading(kind)</NavLabel>
+            @foreach (var item in Gallery.OfKind(kind))
             {
-                <NavItem Href="@template.Href">
-                    @template.Name
-                    @if (!template.Free)
+                <NavItem Href="@item.Href">
+                    @item.Name
+                    @if (item.Pro)
                     {
                         <Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="BadgeVariant.Solid" Pill Class="site-nav-pro">Pro</Badge>
                     }
-                    else if (!template.Account)
+                    else if (item.NoAccount)
                     {
                         <Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="BadgeVariant.Soft" Pill Class="site-nav-pro">No account</Badge>
                     }
@@ -184,12 +165,11 @@ else
     // On docs/components, the group it shows (?group=), whose heading is current.
     private string? _group;
 
-    /// <summary>Which sidebar a docs page has: the components' under docs/components, the blocks' under blocks, the templates' under templates, else the articles'.</summary>
+    /// <summary>Which sidebar a docs page has: the components' under docs/components, the templates' under templates, else the articles'.</summary>
     public static DocsArea AreaOf(NavigationManager navigation) => Parts(navigation) switch
     {
         ["docs", "components", ..] => DocsArea.Components,
         ["docs", ..] => DocsArea.Articles,
-        ["blocks", ..] => DocsArea.Blocks,
         ["templates", ..] => DocsArea.Templates,
         _ => DocsArea.None,
     };

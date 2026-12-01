@@ -50,7 +50,6 @@ public static class Sitemap
 
         if (blocks is not null)
         {
-            yield return "blocks";
             foreach (var block in blocks.All)
             {
                 yield return block.Href;

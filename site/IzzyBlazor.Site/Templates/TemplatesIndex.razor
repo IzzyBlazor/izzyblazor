@@ -1,15 +1,17 @@
 @page "/templates"
-@inject TemplateCatalog Templates
+@inject TemplateGallery Gallery
 
-@* Every starter and app kit, under its group's heading: a card with a picture of it, its name, its
-   summary and, a "Pro" label on a Pro one and "No account" on the open one (IzzyBlazor App). *@
+@* Every template, by kind (Starters, App kits, Pages, Blocks), each a card with its picture, name, summary and
+   a "Pro" or "No account" label. A filter (a GET form, so it works with JavaScript off) narrows them by kind,
+   by tag (what they're for) and by tier. Blocks were a gallery of their own until Nov 30, 2026 (/blocks
+   redirects here); artifacts/izzyblazor-templates-design.md. *@
 
-<PageMeta Title="Templates · IzzyBlazor" Description="Each template is a working app that izzy generates into your project, and the code is yours to change." />
+<PageMeta Title="Templates · IzzyBlazor" Description="Starters, app kits, pages and blocks that izzy generates into your project, as code you own." />
 
 <article class="site-article site-article-wide">
     <Stack Gap="3" Class="site-pagehead">
         <Heading Level="1" Size="TextSize.Xl3">Templates</Heading>
-        <div class="site-lead">Each template is a working app that izzy generates into your project, and the code is yours to change.</div>
+        <div class="site-lead">Starters, app kits, pages and blocks that izzy generates into your project, as code you own.</div>
     </Stack>
 
     @if (AccountService.SignedIn(HttpContext?.Request) is not null)
@@ -21,57 +23,117 @@
         <Heading Level="2" Size="TextSize.Md" id="how-templates-work">How templates work</Heading>
         <Grid Columns="new() { Base = 1, Md = 3 }" Gap="5">
             <div class="site-blocks-point">
-                <span class="site-blocks-point-icon"><Icon Name="Lucide.Terminal" /></span>
-                <div>
-                    <Heading Level="3" Size="TextSize.Sm" OnThisPage="false">Create it with one command</Heading>
-                    <TextBlock Size="TextSize.Sm" Color="Color.Muted">With <code>izzy new</code>.</TextBlock>
-                </div>
-            </div>
-            <div class="site-blocks-point">
-                <span class="site-blocks-point-icon"><Icon Name="Lucide.PanelsTopLeft" /></span>
-                <div>
-                    <Heading Level="3" Size="TextSize.Sm" OnThisPage="false">A starter is an empty app</Heading>
-                    <TextBlock Size="TextSize.Sm" Color="Color.Muted">The layout, the theme and login.</TextBlock>
-                </div>
-            </div>
-            <div class="site-blocks-point">
                 <span class="site-blocks-point-icon"><Icon Name="Lucide.AppWindow" /></span>
                 <div>
-                    <Heading Level="3" Size="TextSize.Sm" OnThisPage="false">A kit is a working app</Heading>
-                    <TextBlock Size="TextSize.Sm" Color="Color.Muted">Pages, data and roles to build on.</TextBlock>
+                    <Heading Level="3" Size="TextSize.Sm" OnThisPage="false">Start an app</Heading>
+                    <TextBlock Size="TextSize.Sm" Color="Color.Muted">A starter or a kit, with <code>izzy new</code>.</TextBlock>
+                </div>
+            </div>
+            <div class="site-blocks-point">
+                <span class="site-blocks-point-icon"><Icon Name="Lucide.FilePlus" /></span>
+                <div>
+                    <Heading Level="3" Size="TextSize.Sm" OnThisPage="false">Add to the app you have</Heading>
+                    <TextBlock Size="TextSize.Sm" Color="Color.Muted">A page or a block, with <code>izzy add</code>.</TextBlock>
+                </div>
+            </div>
+            <div class="site-blocks-point">
+                <span class="site-blocks-point-icon"><Icon Name="Lucide.CodeXml" /></span>
+                <div>
+                    <Heading Level="3" Size="TextSize.Sm" OnThisPage="false">It's your code</Heading>
+                    <TextBlock Size="TextSize.Sm" Color="Color.Muted">Edit it like any file of yours.</TextBlock>
                 </div>
             </div>
         </Grid>
     </section>
 
-    @foreach (var group in Templates.Groups)
+    <div class="site-filter-row">
+        <FilterForm Label="Filter the templates">
+            <FilterSelect Name="kind" Label="Kind" AllText="All kinds" Items="Kinds" ItemText="KindText" />
+            <FilterSelect Name="tag" Label="For" AllText="Anything" Items="Gallery.Tags.Select(TemplateGallery.TagSlug)" ItemText="TagText" />
+            <FilterSelect Name="tier" Label="Tier" AllText="All tiers" Items="Tiers" ItemText="TierText" />
+        </FilterForm>
+        <p role="status" class="site-search-count">@($"{_shown.Count} of {Gallery.All.Count} templates")</p>
+    </div>
+
+    @if (_shown.Count == 0)
     {
-        var anchor = TemplateCatalog.GroupAnchor(group);
-        <section class="site-blocks-group" aria-labelledby="@anchor">
-            <div class="site-blocks-group-head">
-                <Heading Level="2" Size="TextSize.Xl" id="@anchor">@group</Heading>
-                <span class="site-blocks-count">@Templates.InGroup(group).Count()</span>
-            </div>
-            <Grid Columns="new() { Base = 1, Md = 3 }" Gap="4" Class="site-block-cards">
-                @foreach (var template in Templates.InGroup(group))
-                {
-                    <Card Title="@template.Name" TitleLevel="3" Description="@template.Manifest.Summary" Href="@template.Href" Class="site-block-card">
-                        <CardMedia><TemplatePicture Template="template" /></CardMedia>
-                        @if (!template.Free)
-                        {
-                            <CardActions><Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="BadgeVariant.Solid" Pill>Pro</Badge></CardActions>
-                        }
-                        else if (!template.Account)
-                        {
-                            <CardActions><Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="BadgeVariant.Soft" Pill>No account</Badge></CardActions>
-                        }
-                    </Card>
-                }
-            </Grid>
-        </section>
+        <EmptyState Icon="Lucide.Funnel" Title="No templates match" TitleLevel="2" Description="Try another kind or tag, or clear the filters." Bordered>
+            <EmptyStateActions>
+                <Button Href="templates" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Clear filters</Button>
+            </EmptyStateActions>
+        </EmptyState>
+    }
+    else
+    {
+        @foreach (var group in _shown.GroupBy(i => i.Kind))
+        {
+            var anchor = TemplateGallery.Slug(group.Key);
+            <section class="site-blocks-group" aria-labelledby="@anchor">
+                <div class="site-blocks-group-head">
+                    <Heading Level="2" Size="TextSize.Xl" id="@anchor">@TemplateGallery.Heading(group.Key)</Heading>
+                    <span class="site-blocks-count">@group.Count()</span>
+                </div>
+                <Grid Columns="new() { Base = 1, Md = 3 }" Gap="5" Class="site-block-cards">
+                    @foreach (var item in group)
+                    {
+                        <Card Title="@item.Name" TitleLevel="3" Description="@item.Summary" Href="@item.Href" Class="site-block-card"
+                              Orientation="new() { Base = Orientation.Horizontal, Md = Orientation.Vertical }">
+                            <CardMedia Width="Length.Px(120)">
+                                <Image Src="@item.Picture" Alt="" Ratio="16 / 10.0" Fit="ImageFit.Cover" Class="site-block-picture site-pic-light" />
+                                <Image Src="@item.PictureDark" Alt="" Ratio="16 / 10.0" Fit="ImageFit.Cover" Class="site-block-picture site-pic-dark" />
+                            </CardMedia>
+                            @if (item.Pro)
+                            {
+                                <CardActions><Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="BadgeVariant.Solid" Pill>Pro</Badge></CardActions>
+                            }
+                            else if (item.NoAccount)
+                            {
+                                <CardActions><Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="BadgeVariant.Soft" Pill>No account</Badge></CardActions>
+                            }
+                        </Card>
+                    }
+                </Grid>
+            </section>
+        }
     }
 </article>
 
 @code {
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    [SupplyParameterFromQuery(Name = "kind")] public string? Kind { get; set; }
+
+    [SupplyParameterFromQuery(Name = "tag")] public string? Tag { get; set; }
+
+    [SupplyParameterFromQuery(Name = "tier")] public string? Tier { get; set; }
+
+    private static readonly string[] Kinds = [.. Enum.GetValues<TemplateKind>().Select(TemplateGallery.Slug)];
+
+    private static readonly string[] Tiers = ["free", "pro"];
+
+    private List<GalleryItem> _shown = [];
+
+    private string KindText(string slug)
+    {
+        var kind = Enum.GetValues<TemplateKind>().First(k => TemplateGallery.Slug(k) == slug);
+        return $"{TemplateGallery.Heading(kind)} ({Gallery.OfKind(kind).Count()})";
+    }
+
+    private string TagText(string slug)
+    {
+        var tag = Gallery.Tags.First(t => TemplateGallery.TagSlug(t) == slug);
+        return $"{tag} ({Gallery.All.Count(i => i.Tags.Contains(tag))})";
+    }
+
+    private static string TierText(string tier) => tier == "free" ? "Free" : "Pro";
+
+    protected override void OnParametersSet()
+    {
+        var tag = Gallery.Tags.FirstOrDefault(t => TemplateGallery.TagSlug(t) == Tag);
+        _shown = Gallery.All
+            .Where(i => Kind is null || TemplateGallery.Slug(i.Kind) == Kind || !Kinds.Contains(Kind))
+            .Where(i => tag is null || i.Tags.Contains(tag))
+            .Where(i => Tier switch { "free" => !i.Pro, "pro" => i.Pro, _ => true })
+            .ToList();
+    }
 }

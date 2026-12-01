@@ -53,7 +53,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
     }
 
     [McpServerTool(Name = "list_items", Title = "List IzzyBlazor catalog items", ReadOnly = true, Idempotent = true, OpenWorld = false)]
-    [Description("The catalog as JSON: each item's id, kind (starter, kit, page, block, component), category, summary and tier (free, account for a free account, pro), and any setting choices that are Pro. Call it before writing a page or section by hand. The components are the library's own: show_item gives one's options, and add_item puts its usage example on a page.")]
+    [Description("The catalog as JSON: each item's id, kind (starter, kit, page, block, component), tags (what it's for, such as Marketing), summary and tier (free, account for a free account, pro), and any setting choices that are Pro. Call it before writing a page or section by hand. The components are the library's own: show_item gives one's options, and add_item puts its usage example on a page.")]
     public string ListItems(
         [Description("Only this kind: starter, kit, page, block or component. Leave out for all.")] string? kind = null) =>
         Run(["list", .. Word(kind), "--json"], data: true);
@@ -69,10 +69,10 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
             : Run(["show", .. Word(kind), item, "--json"], data: true);
 
     [McpServerTool(Name = "add_item", Title = "Add a catalog item to the app", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Adds a block to the app, or with kind component a component's usage example from the docs to a page (give at): its markup at the line, its @using lines at the page's top and its @code members in the page's @code. For a block it creates its files, places it on a page and adds the packages it needs. Answers with the files created and changed and any warnings. With dryRun it writes nothing and answers with a diff. Adding the same item again with the same settings changes nothing.")]
+    [Description("Adds a block or a page template (kind page, such as legal) to the app, or with kind component a component's usage example from the docs to a page (give at): its markup at the line, its @using lines at the page's top and its @code members in the page's @code. For a block it creates its files, places it on a page and adds the packages it needs. Answers with the files created and changed and any warnings. With dryRun it writes nothing and answers with a diff. Adding the same item again with the same settings changes nothing.")]
     public string AddItem(
         [Description("The item's id, from list_items.")] string item,
-        [Description("The item's kind, from list_items: block or component.")] string kind = "block",
+        [Description("The item's kind, from list_items: block, page (a page template such as legal or access-denied) or component.")] string kind = "block",
         [Description("For a component: another of its examples by name, as show_item lists them. Leave out for its usage example.")] string? example = null,
         [Description("The item's settings by name, as show_item lists them, such as {\"Layout\": \"Split\"}. Leave out for the defaults.")] Dictionary<string, JsonElement>? settings = null,
         [Description("Where to place it, as <file>:<line>, such as Components/Pages/Home.razor:12. Leave out for the item's own place.")] string? at = null,

@@ -6,7 +6,7 @@
   "name": "Features",
   "kind": "block",
   "tier": "account",
-  "category": "Features",
+  "tags": ["Marketing"],
   "summary": "What the product does: a heading over a grid of features, each an icon, a title and one sentence.",
   "components": ["Section", "SectionHeader", "Container", "Column", "Grid", "Center", "Icon", "Heading", "TextBlock"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },

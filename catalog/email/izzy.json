@@ -9,7 +9,6 @@
   "name": "Email (SMTP)",
   "keywords": ["email", "smtp", "mail", "mailkit", "email sender"],
   "kind": "recipe",
-  "category": "Services",
   "summary": "Sends the app's email through an SMTP server, with Identity's emails when the app has accounts.",
   "parameters": {
     "type": "object",

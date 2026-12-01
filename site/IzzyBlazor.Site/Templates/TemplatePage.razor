@@ -1,4 +1,5 @@
-@page "/templates/{Id}"
+@page "/templates/starters/{Id}"
+@page "/templates/kits/{Id}"
 @using IzzyBlazor.Generation
 @inject TemplateCatalog Templates
 @inject NavigationManager Navigation
@@ -17,9 +18,8 @@
     <article class="site-article">
         <Stack Gap="4" Class="site-pagehead">
             <Breadcrumb>
-                <BreadcrumbItem Href="docs">Docs</BreadcrumbItem>
                 <BreadcrumbItem Href="templates">Templates</BreadcrumbItem>
-                <BreadcrumbItem Href="@($"templates#{TemplateCatalog.GroupAnchor(_template.Group)}")">@_template.Group</BreadcrumbItem>
+                <BreadcrumbItem Href="@(_template.IsKit ? "templates?kind=kits" : "templates?kind=starters")">@_template.Group</BreadcrumbItem>
             </Breadcrumb>
             <Row Gap="3" Align="Align.Center" Wrap>
                 <Heading Level="1" Size="TextSize.Xl3">@_template.Name</Heading>
@@ -183,6 +183,11 @@
     protected override void OnParametersSet()
     {
         _template = Templates.ById(Id);
+        // Each at its own kind's address: a kit at /templates/kits/crm, a starter at /templates/starters/sidebar.
+        if (_template is not null && Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("templates/kits/", StringComparison.OrdinalIgnoreCase) != _template.IsKit)
+        {
+            _template = null;
+        }
         if (_template is null)
         {
             Navigation.NotFound();

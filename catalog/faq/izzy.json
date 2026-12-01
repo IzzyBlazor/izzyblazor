@@ -5,7 +5,7 @@
   "name": "FAQ",
   "kind": "block",
   "tier": "account",
-  "category": "FAQ",
+  "tags": ["Marketing", "Content"],
   "summary": "The questions that stop people signing up, each opening to its answer, with a way to ask your own.",
   "components": ["Section", "SectionHeader", "Container", "Column", "TextBlock", "Accordion", "Anchor", "Icon"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
