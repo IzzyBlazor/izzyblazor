@@ -86,9 +86,13 @@ public sealed class CrudTests : IDisposable
         Assert.Contains("Invoices isn't shown: lists of linked records are on the details page, with --mode pages.", customers.Error);
         // A second set of pages for Customer shares its store and export, so only its own pages are new.
         Assert.Contains("every set of a model's pages shares its store: use --store ef.", Izzy(app, "add", "crud", "Customer", "--name", "Leads", "--store", "memory").Error);
-        var clients = Izzy(app, "add", "crud", "Customer", "--name", "Clients");
+        // With --filter-style both: the search and status in a bar, the other columns that can filter in their headers.
+        var clients = Izzy(app, "add", "crud", "Customer", "--name", "Clients", "--filter-style", "both");
         Assert.True(clients.Exit == 0, clients.Error);
         Assert.Equal("Created Components/Pages/Clients/Index.razor", clients.Out.Split('\n')[0].Trim());
+        var clientsPage = File.ReadAllText(Path.Combine(app, "Components", "Pages", "Clients", "Index.razor"));
+        Assert.Contains("<FilterSelect Name=\"status\"", clientsPage);
+        Assert.Matches("Title=\"Lifetime value\"[^>]* Sortable Filterable FilterOperators=\"\\[FilterOperator.Between\\]\"", clientsPage);
         // Task's page says where it goes and how it runs, as a page from izzy add page does: its folder, its layout,
         // a circuit, and no link in the nav.
         var tasks = Izzy(app, "add", "crud", "Task", "--folder", "Components/Pages/Admin", "--layout", "MainLayout", "--render", "InteractiveServer", "--nav", "false");
@@ -158,7 +162,7 @@ public sealed class CrudTests : IDisposable
     public async Task With_Pro_pulled_tables_get_pages_for_several_models_with_picked_columns()
     {
         // Database-first as a team does it: two related tables beside the app's accounts, pulled, then pages for both
-        // in one run with the order's columns picked, and a read-only grid of customers beside them.
+        // in one run with the order's columns picked, and a read-only grid of orders beside them.
         Assert.Equal(0, Izzy(_work, "new", "starter", "blazor", "-n", "Shop", "--auth", "Individual", "--no-restore").Exit);
         var app = Path.Combine(_work, "Shop");
         Cli.Database.UseSystemSqlite();
@@ -179,7 +183,7 @@ public sealed class CrudTests : IDisposable
         var run = Pro("add", "crud", "Customer", "Order", "--mode", "pages", "--fields", "Order=Customer,Placed,ShipName", "--icon", "Customer=Users",
             "--search", "Customer=none", "--filters", "Order=Customer");
         Assert.True(run.Exit == 0, run.Error);
-        var grid = Pro("add", "crud", "Customer", "--name", "CustomerList", "--actions", "view");
+        var grid = Pro("add", "crud", "Order", "--name", "OrderList", "--actions", "view");
         Assert.True(grid.Exit == 0, grid.Error);
 
         // The order's pages show what was picked; the customer's page lists its orders, linked to their pages.
@@ -190,7 +194,10 @@ public sealed class CrudTests : IDisposable
         Assert.Contains("Search=\"FindCustomer\"", orderForm);
         Assert.DoesNotContain("Model.Notes", orderForm);
         Assert.Contains("orders/{x.OrderId}", File.ReadAllText(Path.Combine(app, "Components", "Pages", "Customers", "Details.razor")));
-        Assert.DoesNotContain("OnSave", File.ReadAllText(Path.Combine(app, "Components", "Pages", "CustomerList", "Index.razor")));
+        // The read-only grid filters orders by customer in the column's header, from the customers' names.
+        var orderGrid = File.ReadAllText(Path.Combine(app, "Components", "Pages", "OrderList", "Index.razor"));
+        Assert.DoesNotContain("OnSave", orderGrid);
+        Assert.Contains("FilterBy=\"x => x.Customer!.CompanyName\" Filterable FilterValues=\"CustomerValues\"", orderGrid);
         var items = File.ReadAllText(Path.Combine(app, ".izzy", "items.json"));
         Assert.Contains("\"Placed\"", items);
         // Each model's nav icon: the one picked, else Rows3.

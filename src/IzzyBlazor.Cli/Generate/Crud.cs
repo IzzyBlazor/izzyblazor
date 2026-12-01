@@ -220,7 +220,7 @@ static partial class Crud
         // below): a run after a database pull updates the pages it has, not a grid in their place.
         var modelName = model[(model.LastIndexOf('.') + 1)..];
         if (Sets(project, modelName).FirstOrDefault(s => (string?)s["Name"] == (Given("Name") ?? Plural(modelName))) is { } madeWith)
-            foreach (var key in new[] { "Mode", "Render", "Route", "Singular", "Plural", "Folder", "Layout", "Nav", "Authorize", "ViewPolicy", "EditPolicy" })
+            foreach (var key in new[] { "Mode", "Render", "Route", "Singular", "Plural", "Folder", "Layout", "Nav", "Authorize", "ViewPolicy", "EditPolicy", "FilterStyle" })
                 if (Given(key) is null && madeWith[key] is JsonValue kept && kept.ToString() is { Length: > 0 } value
                     && !(key is "Authorize" or "ViewPolicy" && accessShown is not null))
                     settings[key] = value;
@@ -533,9 +533,37 @@ static partial class Crud
             ? PickFilters(whole, filterText, Given("Filters") is { Length: > 0 }, links.References.Select(r => r.Fk.Name).ToHashSet(), written) : null;
         var filters = filterPicks ?? DefaultFilters(shape, byKey.Keys);
         settings["Filters"] = filterPicks is null ? "" : filters.Count == 0 ? "none" : string.Join("\n", filters.Select(f => FieldName(whole, f.Field)));
-        // A link the bar doesn't pick still filters from the address (a record's View all: orders?customer=42).
-        var addressReferences = pageReferences.Where(r => !filters.Any(f => f.Field == r.Fk)).ToList();
-        var listFiltered = filters.Count > 0 || addressReferences.Count > 0;
+        // Where they go (--filter-style, free): the bar above the list (Pages' default), the columns' headers (Grid's),
+        // or both: the set in the bar and every other list column that can filter in its header. The search is in the
+        // bar, or with header the grid's toolbar in Grid mode.
+        var style = FilterStyle(Given("FilterStyle"), pages);
+        if (Given("FilterStyle") is not null) settings[settings.Keys.First(k => k.Equals("FilterStyle", StringComparison.OrdinalIgnoreCase))] = style.Given;
+        // A filter needs its column on the page in a header, and the edit dialog's picker for a link in the Grid's bar.
+        var unplaced = filters.Where(f => !info.Fields.Contains(f.Field) || f.Kind == FilterKind.Record && !byKey.ContainsKey(f.Field.Name)).ToList();
+        if ((style.Header || !pages) && unplaced.Count > 0)
+        {
+            foreach (var f in unplaced) written.Add($"{info.Name}.{FieldName(whole, f.Field)}: not a filter{(style.Header ? " in the headers" : "")}, as the page doesn't show it (--fields).");
+            filters = [.. filters.Except(unplaced)];
+        }
+        var barFilters = style.Bar ? filters : [];
+        var headerFilters = style switch
+        {
+            { Bar: false } => filters,
+            { Header: true } => [.. list.Where(f => filters.All(x => x.Field != f))
+                .Select(f => (Field: f, FilterOf(f, byKey.ContainsKey(f.Name)).Kind))
+                .Where(x => x.Kind is not null && (x.Kind != FilterKind.Record || byKey.ContainsKey(x.Field.Name)))
+                .Select(x => new ListFilter(x.Field, x.Kind!.Value))],
+            _ => new List<ListFilter>(),
+        };
+        // In the headers, a filter on a column the list doesn't show adds it.
+        if (!style.Bar && filters.Where(f => !shape.Columns.Contains(f.Field)).Select(f => f.Field).ToList() is { Count: > 0 } added)
+        {
+            list = [.. list, .. added];
+            columns = [.. shape.InName, .. list];
+        }
+        // A link the bar doesn't filter still filters from the address (a record's View all: orders?customer=42).
+        var addressReferences = pages ? pageReferences.Where(r => !barFilters.Any(f => f.Field == r.Fk)).ToList() : [];
+        var listFiltered = barFilters.Count > 0 || addressReferences.Count > 0;
         // The store's search is the model's, shared by every set of its pages: the rule over the whole model, and each
         // set's picks. A set without a search (none) leaves it, so a second set doesn't change the store.
         var modelSearch = DefaultSearch(Shape(whole, whole, links.References.Select(r => r.Fk.Name)));
@@ -586,19 +614,26 @@ static partial class Crud
         var facts = new Dictionary<string, object>(project.Facts)
         {
             ["Aliases"] = aliases.Select(a => (IReadOnlyDictionary<string, object>)new Dictionary<string, object> { ["Name"] = a.Key, ["Type"] = a.Value }).ToList(),
-            ["Fields"] = Records(shown, status, columns, inName, TypeOf, pageRecords),
+            ["Fields"] = HeaderFilters(Records(shown, status, columns, inName, TypeOf, pageRecords), headerFilters),
             ["FormFields"] = Records(form, status, columns, inName, TypeOf, pageRecords),
             // The key in the form's class, when people type it on New.
             ["InputKey"] = keyInput ? Records([info.Key], status, columns, inName, TypeOf, pageRecords) : [],
-            ["ListFields"] = Records(list, status, columns, inName, TypeOf, pageRecords),
+            ["ListFields"] = HeaderFilters(Records(list, status, columns, inName, TypeOf, pageRecords), headerFilters),
             ["SearchFields"] = Records(storeSearch, modelStatus, columns, inName, TypeOf, referenceRecords),
-            // The list's bar (Pages): its filters, each drawn by its kind, and the links it filters only from the address.
-            ["BarFilters"] = FilterRecords(filters, Records(filters.Select(f => f.Field), status, columns, inName, TypeOf, referenceRecords)),
-            ["HasFilters"] = filters.Count > 0,
-            ["HasRecordFilters"] = filters.Any(f => f.Kind == FilterKind.Record),
+            // The list's bar: its filters, each drawn by its kind, and the links it filters only from the address.
+            ["BarFilters"] = FilterRecords(barFilters, Records(barFilters.Select(f => f.Field), status, columns, inName, TypeOf, referenceRecords)),
+            ["HasFilters"] = barFilters.Count > 0,
+            // The Grid's bar above the list, unless its filters are in the headers and its search in the toolbar (Pages
+            // has its bar for a search or a filter, whatever the style).
+            ["HasBar"] = style.Bar && (search.Count > 0 || barFilters.Count > 0),
+            ["HasRecordFilters"] = barFilters.Any(f => f.Kind == FilterKind.Record),
             // On a phone, two filters or more go behind the bar's Filters button, and the count goes under the bar.
-            ["BarCollapses"] = filters.Count >= 2,
-            ["HasYesNoFilters"] = filters.Any(f => f.Kind == FilterKind.YesNo),
+            ["BarCollapses"] = barFilters.Count >= 2,
+            ["HasYesNoFilters"] = barFilters.Any(f => f.Kind == FilterKind.YesNo),
+            // The bar's count leaves out the headers' filters, so it's left out with them; the grid's pager counts.
+            ["ShowCount"] = headerFilters.Count == 0,
+            // Links filtered in their column's header: the names of the records found as people type.
+            ["HeaderRecordFilters"] = headerFilters.Where(f => f.Kind == FilterKind.Record).Select(f => (IReadOnlyDictionary<string, object>)referenceRecords[f.Field.Name]).ToList(),
             ["AddressReferences"] = addressReferences.Select(r => (IReadOnlyDictionary<string, object>)referenceRecords[r.Fk.Name]).ToList(),
             ["HasAddressReferences"] = addressReferences.Count > 0,
             ["HasListFilter"] = listFiltered,
@@ -755,14 +790,21 @@ static partial class Crud
             // The list's search and filter as the store's arguments (Search, _filter), and whether either is set.
             ["ListArgs"] = (search.Count > 0 ? "Search" : "null") + (listFiltered ? ", _filter" : ""),
             ["SearchArg"] = search.Count > 0 ? "Search" : "null",
+            // The Grid's request to the store: the bar's search and filters with the grid's own, else the toolbar's search.
+            ["FindRequest"] = style.Bar && listFiltered
+                ? "request with { Search = null, Filter = request.Filter is { } own && _filter is not null ? Filter.All(own, _filter) : request.Filter ?? _filter }"
+                : "request with { Search = null }",
+            ["FindSearch"] = !style.Bar ? "request.Search" : search.Count > 0 ? "Search" : "null",
+            ["HeaderFiltersNote"] = headerFilters.Count > 0 ? ", and its columns' own filters" : "",
+            ["HeaderFiltersPages"] = headerFilters.Count > 0 ? "" : " (if you make them Filterable)",
             // On a phone, two filters or more go behind the bar's Filters button, and the search stays.
-            ["CollapseAttr"] = filters.Count >= 2 ? " CollapseBelow=\"Breakpoint.Sm\"" : "",
-            // The grid's toolbar search, off with --search none.
-            ["SearchableAttr"] = search.Count > 0 ? " Searchable" : "",
+            ["CollapseAttr"] = barFilters.Count >= 2 ? " CollapseBelow=\"Breakpoint.Sm\"" : "",
+            // The grid's toolbar search (Grid, with the filters in the headers), off with --search none.
+            ["SearchableAttr"] = search.Count > 0 && !style.Bar ? " Searchable" : "",
             ["Filtered"] = string.Join(" || ", new[] { search.Count > 0 ? "!string.IsNullOrWhiteSpace(Search)" : null,
                 listFiltered ? "_filter is not null" : null }.OfType<string>().DefaultIfEmpty("false")),
             // The keys the list's filters name: the store's fields, by name in lower case.
-            ["FilterKeys"] = string.Join(", ", filters.Select(f => $"{f.Field.Name.ToLowerInvariant()} (?{FilterQuery(f, referenceRecords)}{(f.Kind is FilterKind.Dates or FilterKind.Numbers ? "-from= and -to" : "")}=)")
+            ["FilterKeys"] = string.Join(", ", barFilters.Select(f => $"{f.Field.Name.ToLowerInvariant()} (?{FilterQuery(f, referenceRecords)}{(f.Kind is FilterKind.Dates or FilterKind.Numbers ? "-from= and -to" : "")}=)")
                 .Concat(addressReferences.Select(r => $"{r.Fk.Name.ToLowerInvariant()} (?{Camel(RefName(r))}=)"))),
             ["StoreFields"] = StoreFields(modelType, Lower(Words(info.Name)), [.. links.References.Select(r => referenceRecords[r.Fk.Name])]),
             ["RefFieldsDoc"] = links.References.Count == 0 ? ""
@@ -1311,6 +1353,10 @@ static partial class Crud
             // in the server's pages and over the API. Its key property keeps its own name (customerid, or shipvia).
             ["SortBy"] = display is null ? $"x => x.{r.Fk.Name}" : $"x => x.{nav}!.{display.Name}",
             ["SortKey"] = nav.ToLowerInvariant(),
+            // Its column's header filter: the text it filters by, and a found record as a value to tick (its name, or its
+            // key when it has no display column).
+            ["FilterBy"] = display is null ? $"x => x.{r.Fk.Name}.ToString()" : $"x => x.{nav}!.{display.Name}",
+            ["FilterValue"] = display is null ? "f.Key.ToString(), f.Value" : "f.Value",
             ["FkKey"] = r.Fk.Name.ToLowerInvariant(),
             // Whether a required one is still unchosen, around the field's value: string.IsNullOrEmpty(…), or … == default
             // (a new record's 0, which no picker offers).
@@ -1464,9 +1510,9 @@ static partial class Crud
             ["FormatAttr"] = Format(f.Kind) is { Length: > 0 } format ? $" Format=\"{format}\"" : "",
             // A Guid that isn't the key is made by code, as in the form pages: shown, not typed.
             ["EditableAttr"] = f.ReadOnly || f.Kind == FieldKind.Guid ? " Editable=\"false\"" : "",
-            // A list narrows by its choices: a filter in the column's header (the text columns have the search).
-            ["FilterAttr"] = Filtered(f.Kind) ? " Filterable" : "",
-            ["WidthAttr"] = Width(f.Kind, f.ShortLabel + Zone(f)) is { } rem ? $" Width=\"Length.Rem({rem.ToString(CultureInfo.InvariantCulture)})\"" : "",
+            // A filter in the column's header (--filter-style header or both): HeaderFilters sets it.
+            ["FilterAttr"] = "",
+            ["WidthAttr"] = WidthAttr(f.Kind, f.ShortLabel + Zone(f), filtered: false),
             ["Type"] = f.Type,
             // Its property in the form's own class (the page's Input): the model's type and checks, and a string
             // that can't be null starts empty.
@@ -1521,7 +1567,7 @@ static partial class Crud
     {
         ["Nav"] = "", ["Name"] = "", ["Camel"] = "", ["Fk"] = "", ["FkCamel"] = "", ["FkType"] = "", ["KeyType"] = "", ["FilterType"] = "", ["Query"] = "", ["Type"] = "", ["Set"] = "",
         ["TargetKey"] = "", ["Label"] = "", ["LabelLower"] = "", ["Article"] = "", ["TargetSingular"] = "", ["TargetArticle"] = "", ["Searchable"] = false,
-        ["DisplayField"] = "", ["Choice"] = "", ["DisplayOf"] = "", ["DisplayOfCamel"] = "", ["Text"] = "", ["SortBy"] = "", ["SortKey"] = "", ["FkKey"] = "", ["UnsetStart"] = "", ["UnsetEnd"] = "", ["Required"] = false,
+        ["DisplayField"] = "", ["Choice"] = "", ["DisplayOf"] = "", ["DisplayOfCamel"] = "", ["Text"] = "", ["SortBy"] = "", ["SortKey"] = "", ["FilterBy"] = "", ["FilterValue"] = "", ["FkKey"] = "", ["UnsetStart"] = "", ["UnsetEnd"] = "", ["Required"] = false,
         ["Choose"] = "", ["Route"] = "", ["HasRoute"] = false, ["EscapeStart"] = "", ["EscapeEnd"] = "",
     };
 
@@ -1554,14 +1600,42 @@ static partial class Crud
 
     // A list column's width by what it holds, as the design sizes them (Status 120px, Orders 90px, Joined 130px),
     // so the grid fits them before hiding any; text takes what's left.
-    static double? Width(FieldKind kind, string title) => ByKind(kind) is { } width
+    static double? Width(FieldKind kind, string title, bool filtered) => ByKind(kind) is { } width
         // Wide enough for the title and its sort arrow too: about 0.55rem a letter, 2.75rem of padding and arrow;
-        // a filtered column (choices) also has its filter button: 1.5rem and the gap before it.
-        ? Math.Max(width, Math.Ceiling((title.Length * 0.55 + 2.75) * 2) / 2) + (Filtered(kind) ? 2 : 0)
+        // a column filtered in its header also has its filter button: 1.5rem and the gap before it.
+        ? Math.Max(width, Math.Ceiling((title.Length * 0.55 + 2.75) * 2) / 2) + (filtered ? 2 : 0)
         : null;
 
-    // The columns a list filters in their headers: its choices (the text columns have the search).
-    static bool Filtered(FieldKind kind) => kind is FieldKind.Enum or FieldKind.Bool;
+    static string WidthAttr(FieldKind kind, string title, bool filtered) =>
+        Width(kind, title, filtered) is { } rem ? $" Width=\"Length.Rem({rem.ToString(CultureInfo.InvariantCulture)})\"" : "";
+
+    // Each column filtered in its header: a choice or yes-no as a list to tick, a date or number as a range (both ends
+    // included, as the bar's), a link by its record's name, listed from the store's search for it.
+    static List<IReadOnlyDictionary<string, object>> HeaderFilters(List<IReadOnlyDictionary<string, object>> records, List<ListFilter> filters)
+    {
+        foreach (var record in records.OfType<Dictionary<string, object>>())
+        {
+            if (filters.FirstOrDefault(f => f.Field.Name == (string)record["Name"]) is not { } filter) continue;
+            record["FilterAttr"] = filter.Kind switch
+            {
+                FilterKind.Record => $" FilterBy=\"{record["RefFilterBy"]}\" Filterable FilterValues=\"{record["RefName"]}Values\"",
+                FilterKind.Dates or FilterKind.Numbers => " Filterable FilterOperators=\"[FilterOperator.Between]\"",
+                _ => " Filterable",
+            };
+            if (filter.Kind != FilterKind.Record) record["WidthAttr"] = WidthAttr(filter.Field.Kind, (string)record["Column"], filtered: true);
+        }
+        return records;
+    }
+
+    // --filter-style: Bar, Header or Both (Default is the mode's own: Pages' bar, Grid's headers), as recorded.
+    static (bool Bar, bool Header, string Given) FilterStyle(string? given, bool pages) => (given ?? "").ToLowerInvariant() switch
+    {
+        "" or "default" => (pages, !pages, "Default"),
+        "bar" => (true, false, "Bar"),
+        "header" => (false, true, "Header"),
+        "both" => (true, true, "Both"),
+        _ => throw new UsageException($"--filter-style is bar (the filters above the list), header (in the columns' headers) or both, not \"{given}\"."),
+    };
 
     static double? ByKind(FieldKind kind) => kind switch
     {

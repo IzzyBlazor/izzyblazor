@@ -47,6 +47,28 @@
     <PageHeader Title="{{Plural}}" />
 @*#endif *@
 
+@*#if (HasBar) *@
+    @* The search and filters, in the address: the grid applies them with its own sorting and paging. *@
+    <FilterForm Label="Filter {{PluralLower}}"{{CollapseAttr}}>
+@*#if (HasPageSearch) *@
+        <FilterSearch Name="q" Label="Search" Placeholder="{{SearchPlaceholder}}" />
+@*#endif *@
+@*#each (Filter in BarFilters) *@
+@*#if (Filter.IsChoice) *@
+        <FilterSelect Name="{{Filter.Query}}" Label="{{Filter.Label}}" EnumType="typeof({{Filter.EnumType}})" AllText="{{Filter.AllText}}" />
+@*#elif (Filter.IsYesNo) *@
+        <FilterSelect Name="{{Filter.Query}}" Label="{{Filter.Label}}" Items="YesNo" ItemText="YesNoText" />
+@*#elif (Filter.IsRecord) *@
+        <FilterCombobox TValue="{{Filter.RefFilterType}}" Name="{{Filter.Query}}" Label="{{Filter.Label}}" Search="Filter{{Filter.RefName}}" ItemText="{{Filter.RefName}}FilterText" />
+@*#elif (Filter.IsDates) *@
+        <FilterDateRange Name="{{Filter.Query}}" Label="{{Filter.Label}}" />
+@*#elif (Filter.IsNumbers) *@
+        <FilterNumberRange Name="{{Filter.Query}}" Label="{{Filter.Label}}" />
+@*#endif *@
+@*#endeach *@
+    </FilterForm>
+
+@*#endif *@
     <DataGrid id="{{LayoutKey}}" TItem="{{ModelType}}" ItemsProvider="Find" FindItem="FindAsync" ItemKey="x => x.{{Key}}.ToString()!" RowLabel="@(x => $"{{RowName}}")" Caption="{{Plural}}" PageSize="10"
               InitialSort="{{InitialSort}}" SmallScreen="DataGridSmallScreen.HideColumns"{{SearchableAttr}} ColumnPicker LayoutKey="{{LayoutKey}}" ExportExcelHref="{{ApiRoute}}/export.xlsx" ToolbarLabels
 @*#if (CanAdd || CanEdit) *@
@@ -81,6 +103,16 @@
 @*#endif *@
               NoMatchesText="No {{PluralLower}} match “{0}”" Grow>
         <EmptyContent>
+@*#if (HasBar) *@
+            @if ({{Filtered}})
+            {
+                <EmptyState Icon="Lucide.SearchX" Title="No {{PluralLower}} match" Description="{{NoMatchHint}}">
+                    <Button Href="{{Route}}" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Clear filters</Button>
+                </EmptyState>
+            }
+            else
+            {
+@*#endif *@
 @*#if (CanAdd) *@
             @* New {{SingularLower}} is in the page header above it; on a phone, where it floats once there are
                {{PluralLower}}, the empty state holds the button. *@
@@ -97,6 +129,9 @@
 @*#else *@
             <EmptyState Icon="Lucide.Inbox" Title="No {{PluralLower}} yet" />
 @*#endif *@
+@*#if (HasBar) *@
+            }
+@*#endif *@
         </EmptyContent>
         <Columns>
 @*#if (HasTitle) *@
@@ -111,7 +146,7 @@
 @*#each (Field in Fields) *@
 @*#if (Field.IsReference) *@
 @*#if (Field.InList) *@
-            <TemplateColumn Title="{{Field.Column}}" SortBy="{{Field.RefSortBy}}" SortKey="{{Field.RefSortKey}}" Sortable Context="x">@({{Field.RefText}})</TemplateColumn>
+            <TemplateColumn Title="{{Field.Column}}" SortBy="{{Field.RefSortBy}}" SortKey="{{Field.RefSortKey}}" Sortable{{Field.FilterAttr}} Context="x">@({{Field.RefText}})</TemplateColumn>
 @*#endif *@
             @* The {{Field.RefLabelLower}} picker in the edit dialog: it searches the {{Field.RefTargetSingular}} records as you type. *@
             <PropertyColumn Property="x => x.{{Field.Name}}" Title="{{Field.Column}}" SortKey="{{Field.Key}}-column" Visible="false" Pickable="false">
@@ -139,6 +174,62 @@
 </Stack>
 
 @code {
+@*#if (HasBar) *@
+@*#if (HasPageSearch) *@
+    [SupplyParameterFromQuery(Name = "q")] private string? Search { get; set; }
+@*#endif *@
+@*#each (Filter in BarFilters) *@
+@*#if (Filter.IsChoice) *@
+    [SupplyParameterFromQuery(Name = "{{Filter.Query}}")] private string? {{Filter.Prop}} { get; set; }
+@*#elif (Filter.IsYesNo) *@
+    [SupplyParameterFromQuery(Name = "{{Filter.Query}}")] private bool? {{Filter.Prop}} { get; set; }
+@*#elif (Filter.IsRecord) *@
+    [SupplyParameterFromQuery(Name = "{{Filter.Query}}")] private {{Filter.RefFilterType}} {{Filter.Prop}} { get; set; }
+@*#elif (Filter.IsDates) *@
+    [SupplyParameterFromQuery(Name = "{{Filter.Query}}-from")] private DateOnly? {{Filter.Prop}}From { get; set; }
+    [SupplyParameterFromQuery(Name = "{{Filter.Query}}-to")] private DateOnly? {{Filter.Prop}}To { get; set; }
+@*#elif (Filter.IsNumbers) *@
+    [SupplyParameterFromQuery(Name = "{{Filter.Query}}-from")] private {{Filter.NumberType}} {{Filter.Prop}}From { get; set; }
+    [SupplyParameterFromQuery(Name = "{{Filter.Query}}-to")] private {{Filter.NumberType}} {{Filter.Prop}}To { get; set; }
+@*#endif *@
+@*#endeach *@
+@*#if (HasListFilter) *@
+
+    private Filter? _filter;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _filter = ListFilter();
+@*#each (Filter in BarFilters) *@
+@*#if (Filter.IsRecord) *@
+        // The chosen {{Filter.RefTargetSingular}}'s name, for its picker.
+        if ({{Filter.Prop}} is { } {{Filter.Var}}Key && await Store.{{Filter.RefName}}NameAsync({{Filter.Var}}Key) is { } {{Filter.Var}}Text)
+            _{{Filter.RefCamel}}Names[{{Filter.Var}}Key] = {{Filter.Var}}Text;
+@*#endif *@
+@*#endeach *@
+    }
+
+    // The bar's filters, named as the store names fields: {{FilterKeys}}.
+    private Filter? ListFilter()
+    {
+        List<Filter> filters = [];
+@*#each (Filter in BarFilters) *@
+@*#if (Filter.IsChoice) *@
+        if (Enum.TryParse<{{Filter.EnumType}}>({{Filter.Prop}}, ignoreCase: true, out var {{Filter.Var}}Value))
+            filters.Add(Filter.Where("{{Filter.FilterKey}}", FilterOperator.Equals, {{Filter.Var}}Value));
+@*#elif (Filter.IsDates || Filter.IsNumbers) *@
+        // Both ends included.
+        if ({{Filter.Prop}}From is not null || {{Filter.Prop}}To is not null)
+            filters.Add(Filter.Between("{{Filter.FilterKey}}", {{Filter.Prop}}From, {{Filter.Prop}}To));
+@*#else *@
+        if ({{Filter.Prop}} is { } {{Filter.Var}}Value) filters.Add(Filter.Where("{{Filter.FilterKey}}", FilterOperator.Equals, {{Filter.Var}}Value));
+@*#endif *@
+@*#endeach *@
+        return filters.Count switch { 0 => null, 1 => filters[0], _ => Filter.All([.. filters]) };
+    }
+@*#endif *@
+
+@*#endif *@
 @*#if (CheckEdit) *@
     [CascadingParameter] private Task<Microsoft.AspNetCore.Components.Authorization.AuthenticationState> AuthState { get; set; } = default!;
 
@@ -150,11 +241,15 @@
         _canEdit = (await Authorization.AuthorizeAsync((await AuthState).User, null, "{{EditPolicy}}")).Succeeded;
 
 @*#endif *@
+@*#if (HasBar) *@
+    // The bar's search and filters go to the store with the grid's own sorting and paging{{HeaderFiltersNote}}.
+@*#else *@
     // The grid's search goes to the store, which looks in more fields than the grid shows.
+@*#endif *@
 @*#if (HasReferences) *@
     private async ValueTask<DataResult<{{ModelType}}>> Find(DataRequest<{{ModelType}}> request)
     {
-        var result = await Store.FindAsync(request with { Search = null }, request.Search);
+        var result = await Store.FindAsync({{FindRequest}}, {{FindSearch}});
         foreach (var row in result.Items) Remember(row);
         return result;
     }
@@ -175,7 +270,7 @@
 @*#endeach *@
     }
 @*#else *@
-    private ValueTask<DataResult<{{ModelType}}>> Find(DataRequest<{{ModelType}}> request) => Store.FindAsync(request with { Search = null }, request.Search);
+    private ValueTask<DataResult<{{ModelType}}>> Find(DataRequest<{{ModelType}}> request) => Store.FindAsync({{FindRequest}}, {{FindSearch}});
 
     // The row an edit address (?edit=42) names, which may be on another page.
     private Task<{{ModelType}}?> FindAsync(string key) => {{KeyParse}} is { } id ? Store.GetAsync(id) : Task.FromResult<{{ModelType}}?>(null);
@@ -255,6 +350,29 @@
 
     private string {{Ref.Name}}Text({{Ref.FkType}} key) => key is { } known && _{{Ref.Camel}}Names.TryGetValue(known, out var text) ? text : "";
 @*#endeach *@
+@*#each (Filter in BarFilters) *@
+@*#if (Filter.IsRecord) *@
+
+    // The {{Filter.RefLabelLower}} filter: the picker's search, for any {{Filter.RefTargetSingular}} or none.
+    private async Task<IEnumerable<{{Filter.RefFilterType}}>> Filter{{Filter.RefName}}(string search, CancellationToken cancellationToken) =>
+        (await Find{{Filter.RefName}}(search, cancellationToken)).Select(key => ({{Filter.RefFilterType}})key);
+
+    private string {{Filter.RefName}}FilterText({{Filter.RefFilterType}} key) => key is { } known && _{{Filter.RefCamel}}Names.TryGetValue(known, out var text) ? text : "";
+@*#endif *@
+@*#endeach *@
+@*#each (Ref in HeaderRecordFilters) *@
+
+    // The {{Ref.LabelLower}} column's filter: the {{Ref.TargetSingular}} records found as people type, to tick.
+    private async ValueTask<FilterValuesResult> {{Ref.Name}}Values(FilterValuesRequest request) =>
+        new([.. (await Store.Find{{Ref.Name}}Async(request.Search ?? "", request.CancellationToken)).Select(f => new FilterValue({{Ref.FilterValue}}))]);
+@*#endeach *@
+@*#if (HasYesNoFilters) *@
+
+    // A yes-no filter's choices, as the address has them.
+    private static readonly string[] YesNo = ["true", "false"];
+
+    private static string YesNoText(string value) => value == "true" ? "Yes" : "No";
+@*#endif *@
 @*#if (HasStatus) *@
 
     // A badge's color for each {{StatusLabel}}: change them to what each means in your app.

@@ -65,6 +65,10 @@
         "type": "array", "items": { "type": "string" }, "title": "Filters",
         "description": "The list's filters, in the bar above it, such as Order=Status,Customer,OrderDate (once a model; the model can be left out when there's one), or none. Each by its kind: a choice (enum) as a select, a yes-no as Yes and No, a link by what it links to as a record picker, a date as a range with presets, a number as a lowest and highest. By default the status, the links the list shows (up to 2) and its main date, at most 4. Kept for later runs (Pro)."
       },
+      "FilterStyle": {
+        "type": "string", "enum": ["Default", "Bar", "Header", "Both"], "default": "Default", "title": "Filter style",
+        "description": "Where the filters go. Bar: the search and filters above the list. Header: the filters in their columns' headers, the search in the bar (Pages) or the grid's toolbar (Grid). Both: the search and filters in the bar, and every other column that can filter in its header. Default is Pages' bar and Grid's headers. Kept for later runs."
+      },
       "Actions": {
         "type": "string", "default": "View,Add,Edit,Delete", "x-suggestions": ["View,Add,Edit,Delete", "View", "View,Edit", "View,Add,Edit"],
         "description": "What people can do besides list the records: View (a page for each record, Pages mode), Add, Edit and Delete, with commas. View alone is a list to read, as a lookup table often needs. Kept for later runs."
