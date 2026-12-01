@@ -22,11 +22,15 @@
         <div class="ib-page-header-media">@_scope.Outlet(media)</div>
     }
     <div class="ib-page-header-text">
-        @if (Badge is not null)
+        @if (AfterTitle is not null || Badge is not null)
         {
             <div class="ib-page-header-title-row">
                 @TitleElement
-                <Badge Status="BadgeStatus" Dot>@Badge</Badge>
+                @if (Badge is not null)
+                {
+                    <Badge Status="BadgeStatus" Dot>@Badge</Badge>
+                }
+                @AfterTitle
             </div>
         }
         else
@@ -65,6 +69,13 @@
 
     /// <summary>The badge's color, such as <see cref="Status.Danger"/>. Defaults to neutral.</summary>
     [Parameter] public Status BadgeStatus { get; set; } = Status.Neutral;
+
+    /// <summary>
+    /// What goes on the title's line after the title (and <see cref="Badge"/>): badges, such as a plain
+    /// <c>&lt;Badge&gt;Built in&lt;/Badge&gt;</c> for a label that isn't a status, and other small items. It
+    /// wraps under a long title, and it's read after the title.
+    /// </summary>
+    [Parameter] public RenderFragment? AfterTitle { get; set; }
 
     /// <summary>A muted line under the title: what the page is for, in a sentence.</summary>
     [Parameter] public string? Description { get; set; }
