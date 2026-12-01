@@ -135,8 +135,11 @@ Fieldset
 FileUpload
 FilterBuilder
 FilterCheckbox
+FilterCombobox
 FilterDate
+FilterDateRange
 FilterForm
+FilterNumberRange
 FilterSearch
 FilterSelect
 FloatingButton
