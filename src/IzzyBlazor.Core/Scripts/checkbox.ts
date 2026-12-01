@@ -132,6 +132,44 @@ export function installSelectAll(): void {
 }
 
 /**
+ * CheckboxGrid's ImpliedColumn: a row's other boxes name the box they include in
+ * data-ib-implies (View, for Add, Edit and Delete). Ticking one ticks it, firing its change, and
+ * while any is ticked it's held: aria-disabled, so it still posts, and a click can't clear it. A
+ * select-all box sets .checked with no click, so it still clears the row. The server renders the
+ * starting state.
+ */
+const IMPLIED = "input[type=checkbox][data-ib-implied]";
+
+function holdImplied(implied: HTMLInputElement): void {
+  const held = [...document.querySelectorAll<HTMLInputElement>(`[data-ib-implies="${CSS.escape(implied.id)}"]`)].some((box) => box.checked);
+  implied.ariaDisabled = held ? "true" : null;
+}
+
+export function installImplied(): void {
+  document.addEventListener(
+    "click",
+    (event) => {
+      const target = event.target as HTMLInputElement;
+      if (target.matches?.(IMPLIED) && target.ariaDisabled === "true") event.preventDefault();
+    },
+    true
+  );
+
+  document.addEventListener("change", (event) => {
+    const implied = document.getElementById((event.target as Element).getAttribute?.("data-ib-implies") ?? "");
+    if (!(implied instanceof HTMLInputElement)) return;
+    if ((event.target as HTMLInputElement).checked && !implied.checked && !implied.disabled) {
+      implied.checked = true;
+      implied.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    holdImplied(implied);
+  });
+
+  // A reset puts the boxes back after this event, with no change of their own.
+  document.addEventListener("reset", () => setTimeout(() => document.querySelectorAll<HTMLInputElement>(IMPLIED).forEach(holdImplied)));
+}
+
+/**
  * Button's DisabledUntil: a button marked data-ib-disabled-until="<field id>" is disabled until that
  * field is ready: a checkbox or radio ticked; any other field holding data-ib-disabled-until-value
  * exactly (spaces at the ends aside), or, with no value given, filled in and valid. The server renders

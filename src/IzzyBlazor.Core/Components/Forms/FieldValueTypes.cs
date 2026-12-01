@@ -49,6 +49,10 @@ public partial class PickList<[DynamicallyAccessedMembers(DynamicallyAccessedMem
 [ImportantParameters(nameof(ItemText), nameof(Orientation), nameof(Chips), nameof(SelectAll), nameof(ItemDescription))]
 public partial class CheckboxGroup<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TItem>;
 
+/// <summary>A table of checkboxes, a row of them per item, bound to one collection.</summary>
+[ImportantParameters(nameof(Rows), nameof(Columns), nameof(CellValue), nameof(HasCell), nameof(SelectAll), nameof(ImpliedColumn))]
+public partial class CheckboxGrid<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TItem, TRow, TColumn>;
+
 /// <summary>
 /// Lets the user type a date, or a date and time, or choose it from a calendar. Bind it to
 /// <c>DateOnly</c>, <c>DateTime</c> or <c>DateTimeOffset</c>.

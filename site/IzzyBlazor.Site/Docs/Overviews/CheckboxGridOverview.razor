@@ -1,0 +1,65 @@
+@* CheckboxGrid's Overview, written by hand after CheckboxGroup's, which binds the same way: rows
+   and columns, select all with an implied column, narrow spaces, and states.
+   Accessibility and See also come from the doc comment. *@
+
+<TextBlock>A checkbox grid is a table with a checkbox in each cell, all bound to one collection. Use it when the same choices repeat for each of several things, such as a role's permissions for each kind of record, or the channels for each notification.</TextBlock>
+<TextBlock>For one list of choices, see <Anchor Href="docs/components/checkbox-group">CheckboxGroup</Anchor>.</TextBlock>
+
+<Heading Level="2">Rows and columns</Heading>
+<TextBlock>The grid's value is the collection of checked boxes. Set <Code>@@bind-Value</Code> to a collection, pass the rows to <Code>Rows</Code> and the columns to <Code>Columns</Code>, and set <Code>CellValue</Code> to what each box adds, such as <Code>"paid.Email"</Code>. Each checked box posts its value, so the grid works <Anchor Href="docs/common/render-modes">with JavaScript off</Anchor>.</TextBlock>
+<ExampleViewer Example="checkbox-grid-usage" />
+<List>
+    <ListItem>The collection can be an array, a <Code>List&lt;T&gt;</Code>, a <Code>HashSet&lt;T&gt;</Code>, or an interface they implement. The types are inferred.</ListItem>
+    <ListItem><Code>HasCell</Code> leaves a cell blank where a row doesn't have that choice.</ListItem>
+    <ListItem><Code>RowText</Code> and <Code>ColumnText</Code> name the rows and columns; <Code>RowDescription</Code> adds a line under a row's name, and <Code>RowsTitle</Code> heads the column of names.</ListItem>
+    <ListItem>With no box checked, the grid posts nothing. On static pages the property is then null, or the model isn't bound at all. So set defaults only when the request isn't this form's post, as this example does (<Anchor Href="docs/troubleshooting/empty-selection">why</Anchor>).</ListItem>
+</List>
+
+<Heading Level="2">Select all and an implied column</Heading>
+<TextBlock><Code>SelectAll</Code> adds a box at the start of each row that checks or clears the whole row, and shows a dash when only some of it is checked. <Code>ImpliedColumn</Code> names the column every other box in its row includes: ticking Add ticks View, and View stays ticked while Add, Edit or Delete is.</TextBlock>
+<ExampleViewer Example="checkbox-grid-permissions" />
+<List>
+    <ListItem>The row boxes don't post; the boxes in the row do.</ListItem>
+    <ListItem>A held View box looks disabled but still posts. A row's All box still clears the whole row.</ListItem>
+    <ListItem>On static pages, <Anchor Href="docs/common/render-modes">IzzyBlazor's script</Anchor> runs both. With JavaScript off the All boxes aren't shown and nothing holds View, so the server should treat the other actions as including it, as this example's <Code>Save</Code> does.</ListItem>
+    <ListItem>On interactive pages, <Code>ValueChanged</Code> runs once for each box an All box changes.</ListItem>
+</List>
+
+<Heading Level="2">Narrow spaces</Heading>
+<TextBlock>A grid narrower than about 36rem shows each row as a block: its name, then its boxes in a row with their column's text beside each. The grid measures its own width, not the window's, so a grid in a narrow card or side panel changes too.</TextBlock>
+<ExampleViewer Example="checkbox-grid-narrow" />
+<TextBlock>Both layouts are the same table, so screen readers hear the same headers in each.</TextBlock>
+
+<Heading Level="2">Disabled</Heading>
+<TextBlock>For choices that can't change, set <Code>Disabled</Code>. There's no <Code>ReadOnly</Code>, because HTML has no read-only checkbox: in a read-only <Anchor Href="docs/components/form">Form</Anchor>, the grid is disabled while hidden fields post its value. A disabled grid posts nothing. Before saving a disabled value from a form post, see <Anchor Href="docs/common/forms#disabled-fields-and-form-posts">Disabled fields and form posts</Anchor>.</TextBlock>
+
+<Heading Level="2">Labels and localization</Heading>
+<TextBlock>The All column and its boxes have their own text. To set it for the whole app, see <Anchor Href="docs/common/text">Text and other languages</Anchor>.</TextBlock>
+<DocTable Caption="Labels and localization" Titles="@(["Text", "Sets", "Default"])" Rows="@(
+[
+    ["`IzzyText.CheckboxGridAll`", "The All column's header", "\"All\""],
+    ["`IzzyText.CheckboxGridRowAll`", "A row's All box, for screen readers; {0} is the row's text", "\"All {0}\""],
+])" />
+
+<Heading Level="2">Mode support</Heading>
+<ModeSupportTable Component="Component" ApiComponent="ApiComponent" />
+
+@if (ApiComponent.Accessibility is not null)
+{
+    <Heading Level="2">Accessibility</Heading>
+    <DocHtml Html="@ApiComponent.Accessibility" Context="@(Context with { Overview = true })" Size="ProseSize.Md" />
+}
+
+<Heading Level="2">Parameters</Heading>
+<ParameterTable ApiComponent="ApiComponent" ApiHref="@Registry.ApiPageHref(Component)" Context="Context" Compact />
+
+<OverviewSeeAlso Component="Component" ApiComponent="ApiComponent" />
+
+@code {
+    [Parameter, EditorRequired] public RegistryComponent Component { get; set; } = null!;
+
+    [Parameter, EditorRequired] public ApiComponent ApiComponent { get; set; } = null!;
+
+    [Parameter, EditorRequired] public ApiPageContext Context { get; set; } = null!;
+
+}

@@ -1,0 +1,54 @@
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Http
+
+<Form Model="Model" FormName="checkbox-grid-usage" OnValidSubmit="Save" Grow>
+    <CheckboxGrid @bind-Value="Model!.Alerts" Rows="Events" RowText="e => e.Title" RowDescription="e => e.When" RowsTitle="Event"
+                  Columns="Enum.GetValues<Channel>()" CellValue="@((e, channel) => $"{e.Key}.{channel}")"
+                  HasCell="(e, channel) => e.Channels.Contains(channel)" />
+    <Row Gap="3" Align="Align.Center" Wrap>
+        <Button Submit>Save</Button>
+        @if (_saved is not null)
+        {
+            <TextBlock Size="TextSize.Sm" Color="Color.Muted">Saved @_saved.</TextBlock>
+        }
+    </Row>
+</Form>
+
+@code {
+    [SupplyParameterFromForm(FormName = "checkbox-grid-usage")]
+    private Settings? Model { get; set; }
+
+    private string? _saved;
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    // With nothing checked the grid posts nothing: give the defaults only when this form didn't post.
+    protected override void OnInitialized()
+    {
+        var posted = HttpContext?.Request.HasFormContentType == true
+            && HttpContext.Request.Form["_handler"] == "checkbox-grid-usage";
+        Model ??= posted ? new() : new() { Alerts = ["paid.Email", "overdue.Email", "overdue.Sms", "comment.Push", "summary.Email"] };
+    }
+
+    private void Save() => _saved = Model!.Alerts is { Count: 1 } ? "1 notification" : $"{Model.Alerts?.Count ?? 0} notifications";
+
+    @* hide *@
+    private static readonly Event[] Events =
+    [
+        new("paid", "Invoice paid", "A customer pays an invoice", [Channel.Email, Channel.Push]),
+        new("overdue", "Invoice overdue", "An invoice passes its due date", [Channel.Email, Channel.Push, Channel.Sms]),
+        new("comment", "New comment", "On a record you follow", [Channel.Email, Channel.Push]),
+        new("summary", "Weekly summary", "Sales and open invoices, every Monday", [Channel.Email]),
+    ];
+
+    private sealed record Event(string Key, string Title, string When, Channel[] Channels);
+
+    @* /hide *@
+    public sealed class Settings
+    {
+        [Display(Name = "Notify me")]
+        public List<string>? Alerts { get; set; } = [];
+    }
+
+    public enum Channel { Email, Push, [Display(Name = "SMS")] Sms }
+}

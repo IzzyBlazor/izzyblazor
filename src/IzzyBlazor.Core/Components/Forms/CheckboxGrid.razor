@@ -1,0 +1,300 @@
+@namespace IzzyBlazor
+@typeparam TValue
+@typeparam TItem
+@typeparam TRow
+@typeparam TColumn
+@inherits FieldBase<TValue>
+@attribute [ModeSupport(NoScript = ModeLevel.Partial, NoScriptNotes = "With JavaScript off, the SelectAll boxes aren't shown and nothing holds the ImpliedColumn box.")]
+
+@*
+    A table of checkboxes: a row for each item in Rows, a column for each in Columns, and a box in
+    each cell, all bound to one collection, as a role's permissions per kind of record are. All
+    four types are inferred: the collection from the bound property, TRow and TColumn from Rows
+    and Columns, and TItem from what CellValue returns.
+
+    <CheckboxGrid @bind-Value="Input.Granted" Label="Record permissions"
+                  Rows="records" RowText="r => r.Title" RowsTitle="Record"
+                  Columns="actions" CellValue="@((r, a) => $"{r.Name}.{a}")"
+                  HasCell="(r, a) => r.Actions.Contains(a)" SelectAll
+                  ImpliedColumn="@(a => a == "View")" />
+
+    Posting: each checked box posts the field's name with its CellValue, and Blazor binds the
+    repeated values to the collection, as CheckboxGroup's do, so it works on static pages with no
+    script. A cell HasCell says no to is blank.
+
+    SelectAll adds a box at the start of each row that checks or clears the row and shows a dash
+    when only some of it is checked. It needs the script, on static pages too, and isn't shown
+    with JavaScript off. It has no name, so it doesn't post.
+
+    ImpliedColumn names the column every other box in its row includes, as Edit includes View:
+    ticking another box ticks it, and while any other is ticked it's held, drawn as disabled and
+    still posting. With JavaScript off nothing holds it, so the server should treat the others as
+    including it. Each row's SelectAll box still clears the whole row.
+
+    Narrower than about 36rem (the grid's own width, so in a narrow card too), each row becomes a
+    block: its name, then its boxes in a row with their column's text beside each.
+
+    Accessibility:
+    - It renders native checkboxes in a `table` inside a `fieldset` whose `legend` is the label and
+      names the table; each box is a Tab stop, toggled with Space. Its header row and row headers
+      are real headers, and the narrow layout keeps them, with explicit table roles.
+    - Each box is named by its column and row, "View Customers", so it makes sense alone; in the
+      narrow layout the column's text shows beside it. The whole cell is its click target.
+    - A row's SelectAll box is named "All Customers" (`IzzyText.CheckboxGridRowAll`) and controls
+      the row's boxes (`aria-controls`). It's announced as "mixed" when only some are checked.
+    - A held ImpliedColumn box is checked with `aria-disabled="true"`, not `disabled`, so it stays
+      in the Tab order, is heard as dimmed and still posts.
+    - The hint and errors are linked to the group with `aria-describedby`, and each box sets
+      `aria-invalid` when the field is invalid. After a post that fails with an error here, the
+      first box takes focus, as in CheckboxGroup.
+    - A required grid's boxes can't be marked required, so screen readers hear "(required)" after
+      its label instead (`IzzyText.Required`).
+    See also: CheckboxGroup, Checkbox, Table.
+*@
+
+<link rel="stylesheet" href="@Assets["_content/IzzyBlazor.Core/checkbox-grid.css"]" />
+<FieldFrame Class="@WrapperClass("checkbox-grid")" Style="@WrapperStyle" Label="@ResolvedLabel" HideLabel="HideLabel" Required="IsRequired" NoInput="TakesNoInput" AnnounceRequired Group LabelId="@LabelId"
+            Hint="@Hint" HintStatus="HintStatus" HintId="@HintId" Errors="Errors" ErrorId="@ErrorId">
+    @{
+        var grid = Build();
+        var first = grid.SelectMany(r => r.Cells).FirstOrDefault(c => c.Has);
+    }
+    <div class="ib-checkgrid">
+        <table class="ib-checkgrid-table" role="table" aria-labelledby="@LabelId" style="--ib-checkgrid-cols: @ChoiceOptions.Of(Columns).Count()">
+            <thead role="rowgroup">
+                <tr role="row">
+                    @if (SelectAll)
+                    {
+                        <th class="ib-checkgrid-all" scope="col" role="columnheader" data-ib-script>@TextDefaults.CheckboxGridAll</th>
+                    }
+                    @if (string.IsNullOrEmpty(RowsTitle))
+                    {
+                        <td class="ib-checkgrid-name" role="cell"></td>
+                    }
+                    else
+                    {
+                        <th class="ib-checkgrid-name" scope="col" role="columnheader">@RowsTitle</th>
+                    }
+                    @foreach (var column in ChoiceOptions.Of(Columns))
+                    {
+                        <th class="ib-checkgrid-col" scope="col" role="columnheader">@ChoiceOptions.Text(column, ColumnText)</th>
+                    }
+                </tr>
+            </thead>
+            <tbody role="rowgroup">
+                @foreach (var row in grid)
+                {
+                    var boxes = row.Cells.Where(c => c.Has).ToList();
+                    <tr role="row">
+                        @if (SelectAll)
+                        {
+                            <td class="ib-checkgrid-all" role="cell" data-ib-script>
+                                @if (boxes.Count > 0)
+                                {
+                                    var count = boxes.Count(c => Checked(row, c));
+                                    var all = count == boxes.Count;
+                                    @* No name: it doesn't post. The script checks or clears the row and follows it. *@
+                                    <label class="ib-check ib-checkgrid-box" for="@row.AllId">
+                                        <input id="@row.AllId"
+                                               class="ib-check-input"
+                                               type="checkbox"
+                                               data-ib-select-all
+                                               checked="@all"
+                                               data-indeterminate="@(count > 0 && !all ? "" : null)"
+                                               aria-controls="@string.Join(" ", boxes.Select(c => c.Id))"
+                                               aria-labelledby="@($"{row.AllId}-name")"
+                                               disabled="@IsDisabled" />
+                                        <span class="ib-visually-hidden" id="@($"{row.AllId}-name")">@string.Format(TextDefaults.CheckboxGridRowAll, row.Text)</span>
+                                    </label>
+                                }
+                            </td>
+                        }
+                        <th class="ib-checkgrid-name" scope="row" role="rowheader">
+                            @if (SelectAll && boxes.Count > 0)
+                            {
+                                @* In the narrow layout the row's name labels its All box, as the design draws it. *@
+                                <label class="ib-checkgrid-row" for="@row.AllId">@row.Text</label>
+                            }
+                            else
+                            {
+                                <span class="ib-checkgrid-row">@row.Text</span>
+                            }
+                            @if (row.Description is { } description)
+                            {
+                                <span class="ib-checkgrid-description">@description</span>
+                            }
+                        </th>
+                        @foreach (var cell in row.Cells)
+                        {
+                            @if (!cell.Has)
+                            {
+                                <td class="ib-checkgrid-cell ib-checkgrid-blank" role="cell"></td>
+                            }
+                            else
+                            {
+                                var focus = FocusesGroup && ReferenceEquals(cell, first);
+                                var held = cell.Implied && row.OthersChecked;
+                                <td class="ib-checkgrid-cell" role="cell">
+                                    <label class="ib-check ib-checkgrid-box" for="@cell.Id">
+                                        <input id="@cell.Id"
+                                               class="ib-check-input"
+                                               type="checkbox"
+                                               name="@NameAttributeValue"
+                                               value="@ChoiceOptions.Value(cell.Item)"
+                                               checked="@Checked(row, cell)"
+                                               @onchange="e => Toggle(row, cell, e)"
+                                               disabled="@IsDisabled"
+                                               aria-disabled="@(held && !IsDisabled ? "true" : null)"
+                                               aria-invalid="@(Invalid ? "true" : null)"
+                                               data-ib-implied="@(cell.Implied && row.HasOthers ? "" : null)"
+                                               data-ib-implies="@(!cell.Implied && row.ImpliedId is { } implied ? implied : null)"
+                                               autofocus="@focus"
+                                               data-ib-autofocus="@(focus ? "" : null)" />
+                                        <span class="ib-checkgrid-text">@cell.Text</span>
+                                        <span class="ib-visually-hidden">@(" " + row.Text)</span>
+                                    </label>
+                                </td>
+                            }
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (PostsReadOnlyValue)
+    {
+        @* In a read-only Form the boxes are disabled, so these post the value. *@
+        @foreach (var row in grid)
+        {
+            @foreach (var cell in row.Cells.Where(c => c.Has && Checked(row, c)))
+            {
+                <input type="hidden" name="@NameAttributeValue" value="@ChoiceOptions.Value(cell.Item)" />
+            }
+        }
+    }
+</FieldFrame>
+
+@code {
+    /// <inheritdoc />
+    protected override bool TakesReadOnly => false;
+
+    /// <summary>Not available: HTML has no read-only checkbox. Use <c>Disabled</c>; in a read-only <see cref="Form"/> it's disabled and its value still posts.</summary>
+    /// <remarks>Declared only to turn a mistake into a build error; set any other way, it throws.</remarks>
+    [Parameter]
+    [Obsolete("HTML has no read-only checkbox. Use Disabled; in a read-only Form it's disabled and its value still posts.", error: true)]
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public bool ReadOnly { get; set; }
+
+    /// <summary>The rows, one for each item. For an enum, pass its values.</summary>
+    [Parameter, EditorRequired] public IEnumerable<TRow>? Rows { get; set; }
+
+    /// <summary>Each row's name, in its row header. Defaults to the enum value's <c>[Display(Name)]</c> or its string form.</summary>
+    [Parameter] public Func<TRow, string>? RowText { get; set; }
+
+    /// <summary>A line under each row's name, such as what the row covers. Shown in smaller, muted text.</summary>
+    [Parameter] public Func<TRow, string?>? RowDescription { get; set; }
+
+    /// <summary>The header of the column of row names, such as "Record". With none, that header cell is empty.</summary>
+    [Parameter] public string? RowsTitle { get; set; }
+
+    /// <summary>The columns, one for each item. For an enum, pass its values.</summary>
+    [Parameter, EditorRequired] public IEnumerable<TColumn>? Columns { get; set; }
+
+    /// <summary>Each column's header. Defaults to the enum value's <c>[Display(Name)]</c> or its string form.</summary>
+    [Parameter] public Func<TColumn, string>? ColumnText { get; set; }
+
+    /// <summary>The value a cell's box adds to the collection and posts, such as <c>"Customers.View"</c>.</summary>
+    [Parameter, EditorRequired] public Func<TRow, TColumn, TItem> CellValue { get; set; } = null!;
+
+    /// <summary>Whether a row has a box in a column. A cell it says no to is blank. Every cell has one by default.</summary>
+    [Parameter] public Func<TRow, TColumn, bool>? HasCell { get; set; }
+
+    /// <summary>
+    /// Adds a box at the start of each row that checks or clears the row and shows a dash when only
+    /// some of it is checked. It doesn't post; the row's boxes do. It works on static pages through
+    /// the script, and isn't shown with JavaScript off. On an interactive page, <c>ValueChanged</c>
+    /// runs once for each box it flips.
+    /// </summary>
+    [Parameter, ModeSupport(NoScript = ModeLevel.None, NoScriptNotes = "With JavaScript off, the boxes aren't shown.")]
+    public bool SelectAll { get; set; }
+
+    /// <summary>
+    /// The column every other box in its row includes, as Edit includes View. Ticking another box in
+    /// the row ticks it, and while any other is ticked it stays ticked: drawn as disabled, still
+    /// posting. The row's <see cref="SelectAll"/> box still clears the whole row. With JavaScript
+    /// off nothing stops it being cleared, so treat the others as including it on the server.
+    /// </summary>
+    [Parameter, ModeSupport(NoScript = ModeLevel.Partial, NoScriptNotes = "With JavaScript off, nothing stops the box being cleared; the server should treat the others as including it.")]
+    public Func<TColumn, bool>? ImpliedColumn { get; set; }
+
+    private string LabelId => $"{FieldId}-label";
+
+    private sealed record Cell(TItem Item, string Text, string Id, bool Has, bool Implied);
+
+    private sealed record Line(string Text, string? Description, string AllId, IReadOnlyList<Cell> Cells, string? ImpliedId, bool HasOthers, bool OthersChecked);
+
+    private List<Line> Build()
+    {
+        var chosen = ChoiceCollection<TValue, TItem>.Items(CurrentValue).ToList();
+        var columns = ChoiceOptions.Of(Columns).ToList();
+        var lines = new List<Line>();
+        foreach (var (row, r) in ChoiceOptions.Of(Rows).Select((row, r) => (row, r)))
+        {
+            var cells = new List<Cell>(columns.Count);
+            var impliedTaken = false;
+            foreach (var (column, c) in columns.Select((column, c) => (column, c)))
+            {
+                var has = HasCell?.Invoke(row, column) ?? true;
+                // One implied box a row: the first column that says so.
+                var implied = has && !impliedTaken && ImpliedColumn?.Invoke(column) == true;
+                impliedTaken |= implied;
+                cells.Add(new Cell(has ? CellValue(row, column) : default!, ChoiceOptions.Text(column, ColumnText), $"{FieldId}-{r}-{c}", has, implied));
+            }
+
+            var others = cells.Where(c => c.Has && !c.Implied).ToList();
+            var impliedCell = cells.FirstOrDefault(c => c.Implied);
+            lines.Add(new Line(
+                ChoiceOptions.Text(row, RowText),
+                RowDescription?.Invoke(row) is { } text && !string.IsNullOrWhiteSpace(text) ? text : null,
+                $"{FieldId}-{r}-all",
+                cells,
+                others.Count > 0 ? impliedCell?.Id : null,
+                others.Count > 0,
+                others.Any(c => chosen.Contains(c.Item))));
+        }
+
+        return lines;
+    }
+
+    // An implied box is checked while any other box in its row is, whatever the value holds.
+    private bool Checked(Line row, Cell cell) =>
+        cell.Has && (ChoiceCollection<TValue, TItem>.Items(CurrentValue).Contains(cell.Item) || (cell.Implied && row.OthersChecked));
+
+    private void Toggle(Line row, Cell cell, ChangeEventArgs e)
+    {
+        var on = e.Value is true || (e.Value is string text && bool.TryParse(text, out var parsed) && parsed);
+        var current = ChoiceCollection<TValue, TItem>.Items(CurrentValue).ToList();
+        void Add(TItem item)
+        {
+            if (!current.Contains(item)) current.Add(item);
+        }
+
+        if (on)
+        {
+            Add(cell.Item);
+            if (!cell.Implied && row.Cells.FirstOrDefault(c => c.Implied) is { } implied)
+            {
+                Add(implied.Item);
+            }
+        }
+        else
+        {
+            current.Remove(cell.Item);
+        }
+
+        // Keep the grid's order, row by row, whatever order the boxes were checked in.
+        var order = Build().SelectMany(l => l.Cells).Where(c => c.Has).Select(c => c.Item).ToList();
+        current = current.OrderBy(i => order.IndexOf(i) is var at && at < 0 ? int.MaxValue : at).ToList();
+        CurrentValue = ChoiceCollection<TValue, TItem>.Create(current);
+    }
+}

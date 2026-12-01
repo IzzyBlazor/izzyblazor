@@ -1,0 +1,59 @@
+@using Microsoft.AspNetCore.Http
+
+<Form Model="Model" FormName="checkbox-grid-permissions" OnValidSubmit="Save" Grow>
+    <CheckboxGrid @bind-Value="Model!.Granted" Label="Record permissions" Rows="Records" RowText="r => r.Title" RowDescription="r => r.Note" RowsTitle="Record"
+                  Columns="Actions" CellValue="@((r, action) => $"{r.Name}.{action}")" HasCell="(r, action) => r.Actions.Contains(action)"
+                  SelectAll ImpliedColumn="@(action => action == "View")" />
+    <Row Gap="3" Align="Align.Center" Wrap>
+        <Button Submit>Save</Button>
+        @if (_saved is not null)
+        {
+            <TextBlock Size="TextSize.Sm" Color="Color.Muted">Saved @_saved.</TextBlock>
+        }
+    </Row>
+</Form>
+
+@code {
+    [SupplyParameterFromForm(FormName = "checkbox-grid-permissions")]
+    private Role? Model { get; set; }
+
+    private string? _saved;
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    protected override void OnInitialized()
+    {
+        var posted = HttpContext?.Request.HasFormContentType == true
+            && HttpContext.Request.Form["_handler"] == "checkbox-grid-permissions";
+        Model ??= posted ? new() : new() { Granted = ["Customers.View", "Customers.Add", "Customers.Edit", "Invoices.View", "Invoices.Add", "Invoices.Edit", "Invoices.Delete", "Products.View", "Payments.View", "Reports.View"] };
+    }
+
+    // With JavaScript off nothing holds View, so every other action counts as including it.
+    private void Save()
+    {
+        var granted = (Model!.Granted ?? []).ToHashSet();
+        granted.UnionWith(granted.Where(p => !p.EndsWith(".View")).Select(p => p[..p.IndexOf('.')] + ".View").ToList());
+        Model.Granted = [.. granted];
+        _saved = $"{granted.Count} permissions";
+    }
+
+    @* hide *@
+    private static readonly string[] Actions = ["View", "Add", "Edit", "Delete"];
+
+    private static readonly Record[] Records =
+    [
+        new("Customers", "Customers", null, Actions),
+        new("Invoices", "Invoices", null, Actions),
+        new("Products", "Products", "The catalog and its prices", Actions),
+        new("Payments", "Payments", "Recorded once; refunds correct them", ["View", "Add"]),
+        new("Reports", "Reports", "Sales and aging reports", ["View"]),
+    ];
+
+    private sealed record Record(string Name, string Title, string? Note, string[] Actions);
+
+    @* /hide *@
+    public sealed class Role
+    {
+        public List<string>? Granted { get; set; } = [];
+    }
+}

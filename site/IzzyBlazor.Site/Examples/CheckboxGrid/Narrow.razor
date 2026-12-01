@@ -1,0 +1,32 @@
+<Card Title="Manager" Description="Runs sales day to day" MaxWidth="22.Rem" Grow>
+    <Form Model="Model" FormName="checkbox-grid-narrow">
+        <CheckboxGrid @bind-Value="Model!.Granted" Label="Record permissions" Rows="Records" RowText="r => r.Title" RowDescription="r => r.Note" RowsTitle="Record"
+                      Columns="Actions" CellValue="@((r, action) => $"{r.Name}.{action}")" HasCell="(r, action) => r.Actions.Contains(action)"
+                      SelectAll ImpliedColumn="@(action => action == "View")" />
+    </Form>
+</Card>
+
+@code {
+    [SupplyParameterFromForm(FormName = "checkbox-grid-narrow")]
+    private Role? Model { get; set; }
+
+    protected override void OnInitialized() => Model ??= new();
+
+    @* hide *@
+    private static readonly string[] Actions = ["View", "Add", "Edit", "Delete"];
+
+    private static readonly Record[] Records =
+    [
+        new("Customers", "Customers", null, Actions),
+        new("Payments", "Payments", "Recorded once; refunds correct them", ["View", "Add"]),
+        new("Reports", "Reports", "Sales and aging reports", ["View"]),
+    ];
+
+    private sealed record Record(string Name, string Title, string? Note, string[] Actions);
+
+    public sealed class Role
+    {
+        public List<string>? Granted { get; set; } = ["Customers.View", "Customers.Add", "Payments.View", "Reports.View"];
+    }
+    @* /hide *@
+}

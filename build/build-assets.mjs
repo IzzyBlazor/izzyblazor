@@ -307,6 +307,13 @@ const builds = [
     outfile: join(lib, "wwwroot", "tile-layout.css"),
   },
   {
+    // A sheet of its own, linked by CheckboxGrid.
+    ...common,
+    sourcemap: false,
+    entryPoints: [join(lib, "Styles", "checkbox-grid.css")],
+    outfile: join(lib, "wwwroot", "checkbox-grid.css"),
+  },
+  {
     // A sheet of its own, linked by ShowMore.
     ...common,
     sourcemap: false,

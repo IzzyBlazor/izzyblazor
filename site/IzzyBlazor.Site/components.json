@@ -1180,6 +1180,18 @@
     },
 
     {
+      "id": "checkbox-grid", "icon": "TableProperties", "name": "CheckboxGrid", "category": "Inputs", "summary": "Lets the user check boxes in a table of rows and columns, bound to one collection.", "keywords": ["permissions", "matrix", "checkbox table"],
+      "examples": [
+        { "id": "checkbox-grid-usage", "title": "Rows and columns", "lead": "A `CheckboxGrid` binds to a collection, as a `CheckboxGroup` does. Pass the rows to `Rows`, the columns to `Columns`, and what each box adds to the collection to `CellValue`. `HasCell` leaves a cell blank." },
+        { "id": "checkbox-grid-permissions", "title": "Select all and an implied column", "lead": "To add a box at the start of each row that checks or clears it, set `SelectAll`. To make one column part of every other in its row, as Edit includes View, set `ImpliedColumn`.",
+          "notes": {
+            "noscript": "The All boxes aren't shown, and nothing keeps View checked. Save adds View wherever another action is checked."
+          } },
+        { "id": "checkbox-grid-narrow", "title": "Narrow spaces", "lead": "Narrower than about 36rem, each row becomes a block: its name, then its boxes with their column's text. The grid measures its own width, so this works in a card or a side panel." }
+      ]
+    },
+
+    {
       "id": "switch", "icon": "ToggleRight", "name": "Switch", "category": "Inputs", "summary": "Shows an on/off switch that posts like a checkbox.", "keywords": ["toggle"],
       "examples": [
         { "id": "switch-usage", "title": "At the end of the row", "lead": "To put the switch at the end of the row, with the hint under the label, as in a list of settings, set `ControlPosition` to `ControlPosition.End`." },

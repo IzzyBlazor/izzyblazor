@@ -505,6 +505,12 @@ public class IzzyText
     /// <summary>The box above a CheckboxGroup's options that checks or clears them all (<c>SelectAll</c>).</summary>
     public virtual string SelectAll { get; set; } = "Select all";
 
+    /// <summary>The header of a CheckboxGrid's column of row boxes (<c>SelectAll</c>), each of which checks or clears its row.</summary>
+    public virtual string CheckboxGridAll { get; set; } = "All";
+
+    /// <summary>The name of a CheckboxGrid's row box, for screen readers: "All Customers". {0} is the row's text.</summary>
+    public virtual string CheckboxGridRowAll { get; set; } = "All {0}";
+
     /// <summary>A Rating's first star, for screen readers.</summary>
     public virtual string RatingOneStar { get; set; } = "1 star";
 

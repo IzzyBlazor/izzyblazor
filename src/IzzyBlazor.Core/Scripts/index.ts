@@ -23,7 +23,7 @@ import { installDateZones, installStaleErrors, installSubmitFeedback, installSub
 import { installSelects, syncSelects } from "./select";
 import { installKeepPlace, keepPlaceArrived, openActiveNavGroups } from "./nav";
 import { installToggleBridge, type ToggleDetail } from "./toggle";
-import { installDisabledUntil, installIndeterminate, installSelectAll, syncDisabledUntil, syncIndeterminate } from "./checkbox";
+import { installDisabledUntil, installImplied, installIndeterminate, installSelectAll, syncDisabledUntil, syncIndeterminate } from "./checkbox";
 import { focusMarked, installFocusRescue, installHomeEndGuard, installRereadFocused, installSkipLinks, rereadFocused } from "./focus";
 import { installLazyElements, load, loadElementsIn } from "./lazy";
 import { installScrollbarWidth, measureScrollbar } from "./scrollbar";
@@ -42,6 +42,7 @@ installSelects();
 installIndeterminate();
 relativeTimes();
 installSelectAll();
+installImplied();
 installDisabledUntil();
 installScrollbarWidth();
 installTabScroll();

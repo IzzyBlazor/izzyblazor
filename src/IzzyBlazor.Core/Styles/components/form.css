@@ -2100,6 +2100,33 @@
     }
   }
 
+  /* CheckboxGrid's held ImpliedColumn box (aria-disabled) looks disabled only where the script
+     holds it. Its SelectAll column is data-ib-script, so its narrow layout's names aren't indented
+     for it; the rest is in checkbox-grid.css. */
+  @media (scripting: none) {
+    @container (width < 36rem) {
+      .ib-checkgrid .ib-checkgrid-table > tbody > tr > .ib-checkgrid-all + .ib-checkgrid-name {
+        padding-inline-start: 0;
+      }
+    }
+  }
+
+  @media (scripting: enabled) {
+    .ib-checkgrid .ib-check-input[aria-disabled="true"] {
+      border-color: transparent;
+      background-color: var(--ib-color-disabled);
+      cursor: not-allowed;
+    }
+
+    .ib-checkgrid .ib-check-input[aria-disabled="true"]::before {
+      background-color: var(--ib-color-surface);
+    }
+
+    .ib-checkgrid .ib-check-input[aria-disabled="true"] ~ .ib-checkgrid-text {
+      color: var(--ib-color-disabled);
+    }
+  }
+
   .ib-field-invalid .ib-check-input:not(:checked),
   .ib-check-input:user-invalid {
     border-color: var(--ib-color-danger);

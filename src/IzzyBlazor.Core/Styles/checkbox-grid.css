@@ -1,0 +1,239 @@
+/*
+ * CheckboxGrid. Built to wwwroot/checkbox-grid.css and linked by CheckboxGrid, so pages without
+ * one don't pay for it. The held ImpliedColumn box's look is in form.css, in a scripting rule (Off
+ * pages rewrite only the main sheet).
+ *
+ * A bordered table: the header on the table header's band, a column of row boxes, the row
+ * names, then a centered column per action. Narrower than 36rem (the grid's own width, not the
+ * window's), each row is a bordered block: its box and name, a line, then its boxes in a row,
+ * each with its column's text. One DOM for both, so the table keeps explicit roles.
+ */
+@layer izzy.components {
+  .ib-checkgrid {
+    container-type: inline-size;
+    --ib-checkgrid-line: var(--ib-color-border);
+    --ib-checkgrid-head-bg: light-dark(color-mix(in oklab, var(--ib-color-fill-subtle) 75%, var(--ib-color-surface)), color-mix(in oklab, var(--ib-color-fill-subtle) 60%, var(--ib-color-surface)));
+  }
+
+  .ib-checkgrid-table {
+    width: 100%;
+    table-layout: fixed;
+    border: 1px solid var(--ib-checkgrid-line);
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: var(--ib-radius-md);
+    background-color: var(--ib-color-surface);
+    font-size: var(--ib-text-sm);
+  }
+
+  .ib-checkgrid-table :is(th, td) {
+    position: relative;
+    padding: var(--ib-table-cell-py, var(--ib-space-2)) var(--ib-space-3);
+    border-bottom: 1px solid var(--ib-checkgrid-line);
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .ib-checkgrid-table > tbody > tr:last-child > :is(th, td) {
+    border-bottom: 0;
+  }
+
+  .ib-checkgrid-table > thead :is(th, td) {
+    background-color: var(--ib-checkgrid-head-bg);
+    font-size: var(--ib-field-hint-font, var(--ib-text-xs));
+    font-weight: var(--ib-weight-medium);
+    color: var(--ib-color-subtle);
+  }
+
+  .ib-checkgrid-table > thead > tr > :first-child {
+    border-start-start-radius: calc(var(--ib-radius-md) - 1px);
+  }
+
+  .ib-checkgrid-table > thead > tr > :last-child {
+    border-start-end-radius: calc(var(--ib-radius-md) - 1px);
+  }
+
+  .ib-checkgrid-all {
+    width: 3.5rem;
+  }
+
+  .ib-checkgrid-table .ib-checkgrid-all {
+    padding-inline: var(--ib-space-4) 0;
+  }
+
+  .ib-checkgrid-col {
+    width: 5.5rem;
+  }
+
+  .ib-checkgrid-table .ib-checkgrid-col,
+  .ib-checkgrid-table .ib-checkgrid-cell {
+    text-align: center;
+  }
+
+  .ib-checkgrid-name {
+    font-weight: var(--ib-weight-medium);
+    overflow-wrap: anywhere;
+  }
+
+  .ib-checkgrid-row,
+  .ib-checkgrid-description {
+    display: block;
+  }
+
+  /* The name labels the row's box only in the narrow layout. */
+  label.ib-checkgrid-row {
+    pointer-events: none;
+  }
+
+  .ib-checkgrid-description {
+    margin-top: 0.125rem;
+    font-size: var(--ib-field-hint-font, var(--ib-text-xs));
+    font-weight: var(--ib-weight-normal);
+    color: var(--ib-color-subtle);
+  }
+
+  /* The whole cell is the box's click target (WCAG 2.5.8), not just the box. */
+  .ib-checkgrid-box {
+    vertical-align: top;
+  }
+
+  .ib-checkgrid-box::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .ib-checkgrid-box:has(:disabled),
+  .ib-checkgrid-box:has([aria-disabled="true"]) {
+    cursor: not-allowed;
+  }
+
+  /* The column's text is in the header; screen readers still hear it with the box. */
+  .ib-checkgrid-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .ib-checkgrid-box :disabled ~ .ib-checkgrid-text {
+    color: var(--ib-color-disabled);
+  }
+
+  @container (width < 36rem) {
+    .ib-checkgrid-table,
+    .ib-checkgrid-table > tbody {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ib-space-3);
+      border: 0;
+      background: none;
+    }
+
+    /* The header row is there for screen readers only. */
+    .ib-checkgrid-table > thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    /* A grid of the table's columns: the row's box over the start of its name, a line, then the
+       boxes it has, each in the next column (blank cells go), placed after the full-width two. */
+    .ib-checkgrid-table > tbody > tr {
+      display: grid;
+      grid-template-columns: repeat(var(--ib-checkgrid-cols), auto);
+      justify-content: space-between;
+      gap: var(--ib-space-3) var(--ib-space-2);
+      padding: var(--ib-space-3);
+      border: 1px solid var(--ib-checkgrid-line);
+      border-radius: var(--ib-radius-md);
+      background-color: var(--ib-color-surface);
+    }
+
+    .ib-checkgrid-table > tbody > tr::after {
+      content: "";
+      grid-area: 2 / 1 / 3 / -1;
+      border-top: 1px solid var(--ib-checkgrid-line);
+    }
+
+    .ib-checkgrid-table > tbody > tr > :is(th, td) {
+      display: block;
+      width: auto;
+      padding: 0;
+      border: 0;
+    }
+
+    .ib-checkgrid-table > tbody > tr > .ib-checkgrid-all {
+      z-index: 1;
+      padding: 0;
+      grid-area: 1 / 1;
+      font-size: var(--ib-text-md);
+    }
+
+    .ib-checkgrid-table > tbody .ib-checkgrid-all .ib-checkgrid-box {
+      font-size: inherit;
+    }
+
+    .ib-checkgrid-table > tbody > tr > .ib-checkgrid-name {
+      grid-area: 1 / 1 / 2 / -1;
+      min-width: 0;
+      font-size: var(--ib-text-md);
+      font-weight: var(--ib-weight-semibold);
+    }
+
+    .ib-checkgrid-table > tbody > tr > .ib-checkgrid-all + .ib-checkgrid-name {
+      padding-inline-start: calc(1.125rem + var(--ib-space-3));
+    }
+
+    .ib-checkgrid-table .ib-checkgrid-description {
+      font-size: var(--ib-text-sm);
+    }
+
+    label.ib-checkgrid-row {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .ib-checkgrid-table > tbody > tr > .ib-checkgrid-cell {
+      text-align: start;
+    }
+
+    .ib-checkgrid-table > tbody > tr > .ib-checkgrid-blank {
+      display: none;
+    }
+
+    .ib-checkgrid-cell .ib-checkgrid-box {
+      align-items: center;
+      min-height: 1.5rem;
+    }
+
+    .ib-checkgrid-cell .ib-checkgrid-box .ib-check-input {
+      margin-block-start: 0;
+    }
+
+    .ib-checkgrid-text {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip: auto;
+    }
+  }
+
+  /* Too narrow for a line of boxes: two to a line. */
+  @container (width < 17rem) {
+    .ib-checkgrid-table > tbody > tr {
+      grid-template-columns: repeat(2, auto);
+      justify-content: normal;
+      column-gap: var(--ib-space-6);
+    }
+  }
+}
