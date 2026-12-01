@@ -12,13 +12,8 @@
   "name": "Audit log",
   "keywords": ["audit log", "audit trail", "history", "change log", "activity log"],
   "kind": "page",
-  "tier": "account",
+  "tier": "pro",
   "tags": ["Account", "Records"],
-  "proFiles": [
-    "Auditing/AuditEvent.cs", "Auditing/Audited.cs", "Auditing/AuditedModels.cs", "Auditing/AuditInterceptor.cs", "Auditing/Audit.cs",
-    "Auditing/AuditingSignInManager.cs", "Auditing/AuditText.cs",
-    "Components/Pages/Admin/AuditLog.razor", "Components/Pages/Admin/AuditEntry.razor", "Components/Audit/RecordHistory.razor"
-  ],
   "summary": "Who changed what, and when: every change to your records and every sign-in, with a record's history on its page.",
   "screens": [
     {"file": "log", "caption": "The audit log", "alt": "The Audit log: filters for record name, person, action, type and dates above a list of events, each with its time, who, an action badge such as Updated or Signed in, the record and what changed"},

@@ -198,7 +198,7 @@ public static class SiteApp
             var items = IzzyBlazor.Generation.Catalog.Load(Path.Combine(AppContext.BaseDirectory, "catalog")).Items;
             return new TemplateGallery(services.GetRequiredService<TemplateCatalog>(), services.GetRequiredService<BlockCatalog>(),
                 items.GetValueOrDefault("crud")?.Manifest.Tier ?? IzzyBlazor.Generation.ItemTier.Free,
-                new[] { ("users", "docs/tools/permissions#users-and-roles", false), ("audit-log", "docs/tools/permissions#audit-log", true) }
+                new[] { ("users", "docs/tools/permissions#users-and-roles", false), ("audit-log", "docs/tools/permissions#audit-log", false) }
                     .Where(s => items.ContainsKey(s.Item1)).Select(s => (items[s.Item1].Manifest, s.Item2, s.Item3)));
         });
         // The Chat examples' stand-in model (canned answers, no API key).

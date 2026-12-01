@@ -634,7 +634,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             {
                 var pro = m.Parameters.Where(p => p.ProChoices.Count > 0).Select(p => $"{p.Name} {string.Join(", ", p.ProChoices)}").ToList();
                 // An item that's free without an account says so where it has Pro choices too: crud's grid is free.
-                var tier = m.Tier == ItemTier.Account ? " (free account)" : m.Tier == ItemTier.Free && pro.Count > 0 ? " (free)" : "";
+                var tier = m.Tier switch { ItemTier.Pro => " (Pro)", ItemTier.Account => " (free account)", _ => pro.Count > 0 ? " (free)" : "" };
                 output.WriteLine($"{(kind is null ? "  " : "")}{m.Id.PadRight(width)}  {m.Summary}{tier}{(pro.Count > 0 ? $" (Pro: {string.Join("; ", pro)})" : "")}");
             }
             if (kind is null)

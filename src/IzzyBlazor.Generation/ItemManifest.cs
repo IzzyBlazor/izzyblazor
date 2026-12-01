@@ -265,7 +265,10 @@ public enum ItemTier
     /// files are in the private one, which an account brings.
     /// </summary>
     Account,
-    /// <summary>A Pro key; runs on IzzyBlazor's server.</summary>
+    /// <summary>
+    /// IzzyBlazor Pro; runs in the CLI. Its files are only in Pro's copy of the private catalog; its manifest is
+    /// in the public catalog (a Pro page template, such as the audit log) or beside its files (a Pro kit).
+    /// </summary>
     Pro,
 }
 
