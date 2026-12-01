@@ -1,9 +1,10 @@
-@page "/docs/tools/crud"
+@page "/docs/tools/crud-datagrid"
 
-@* izzy add crud <Model> (catalog/crud in src/IzzyBlazor.Cli): the grid page it writes, how it reads the model,
-   the store, the options, Pro's --store http (the .Client project and {Model}Api), and Pro's --mode pages (artifacts/izzyblazor-crud-design.md). *@
+@* izzy add crud <Model> (catalog/crud in src/IzzyBlazor.Cli), Grid mode: the grid page it writes, how it reads the
+   model, the store, the options and Pro's --store http (the .Client project and {Model}Api). Pro's --mode pages has
+   its own article, CrudPages.razor (artifacts/izzyblazor-crud-design.md). *@
 
-<ArticlePage Section="tools" Slug="crud">
+<ArticlePage Section="tools" Slug="crud-datagrid">
     <Lead>
         <Code>izzy add crud</Code> creates a <Anchor Href="docs/components/data-grid">DataGrid</Anchor> page to display,
         add, edit and delete a model's records (CRUD), for internal tools and admin screens. Name a class from your app; izzy
@@ -21,8 +22,8 @@
            width. The switch reloads the page; data-site-return keeps the preview where it was on the screen. *@
         <div id="crud-demo" class="site-crud-demo" data-site-return>
             <TabNav Label="Preview width" Variant="TabsVariant.Segmented" Size="ControlSize.Sm">
-                <TabLink Href="docs/tools/crud#crud-demo" Label="Desktop" Current="!Phone" />
-                <TabLink Href="docs/tools/crud?width=phone#crud-demo" Label="Phone" Current="Phone" />
+                <TabLink Href="docs/tools/crud-datagrid#crud-demo" Label="Desktop" Current="!Phone" />
+                <TabLink Href="docs/tools/crud-datagrid?width=phone#crud-demo" Label="Phone" Current="Phone" />
             </TabNav>
             @if (Phone)
             {
@@ -42,6 +43,8 @@
         </TextBlock>
         <TextBlock>
             It works on static pages and on interactive pages. When the app has accounts, the user must log in to open it.
+            For records with many fields, <Anchor Href="docs/tools/crud-pages">CRUD Pages</Anchor> gives each record a
+            page of its own and edits on a form page instead.
         </TextBlock>
 
         <Heading Level="2">Where the records are kept</Heading>
@@ -68,8 +71,7 @@
         <TextBlock>
             Every set uses the same store, so the new set takes the model's store, and izzy stops if you ask for another
             one. The export and the API check sign-in and policies for every set, so the new set needs the same
-            <Code>--authorize</Code> and policies as the first. To move all the sets to another store, run
-            one of the sets again with the new <Code>--store</Code> and <Code>--overwrite</Code>.
+            <Code>--authorize</Code> and policies as the first.
         </TextBlock>
 
         <Heading Level="2">Labels and fields</Heading>
@@ -88,64 +90,50 @@
         </TextBlock>
         <TextBlock>
             Some properties don't get a field: a key the database creates, read-only properties and computed ones. izzy
-            lists each property it leaves out.
-        </TextBlock>
-        <TextBlock>
-            A key people type in, such as an invoice number, needs the Pro pages. They ask for it when adding a record and
-            show it read-only when editing.
+            lists each property it leaves out. A key people type in, such as an invoice number, needs
+            <Anchor Href="docs/tools/crud-pages">CRUD Pages</Anchor>.
         </TextBlock>
 
         <Heading Level="2">Linked records, with Pro</Heading>
         <TextBlock>
-            An order's <Code>CustomerId</Code> is a number box in the free pages. With IzzyBlazor Pro, a property that
+            An order's <Code>CustomerId</Code> is a number box in the free page. With IzzyBlazor Pro, a property that
             links to another model, such as <Code>Customer</Code> with its <Code>CustomerId</Code>, is a picker that
-            searches the customers on the server, so it stays fast however many there are. The grid, the list and
-            the details page show the customer by their first required text column, and <Code>--display Customer=CompanyName</Code>
-            picks another one.
-        </TextBlock>
-        <TextBlock>
-            On a customer's details page, their newest orders are listed with a link to all of them. Pickers search
-            the database, so the linked model needs the same DbContext, or the Dapper store.
+            searches the customers on the server, so it stays fast however many there are. The grid shows the customer
+            by their first required text column, and <Code>--display Customer=CompanyName</Code> picks another one.
+            Pickers search the database, so the linked model needs the same DbContext, or the Dapper store.
         </TextBlock>
 
         <Heading Level="2">Search and filters</Heading>
         <TextBlock>
-            The search looks in the record's name first, then in the other text and email columns the list shows, up to
-            three. A bar's filters are the status (an enum named <Code>Status</Code>, else the list's first enum), the links
-            the list shows (up to two, with Pro) and the main date: the first required date that isn't an audit date
-            such as <Code>CreatedAt</Code>. A list gets at most four.
+            The search box looks in the record's name first, then in the other text and email columns the grid shows,
+            up to three. Every column that isn't text filters from its header: a status from a list of its values, a
+            yes or no, a date or a number as a range, and with Pro a link by the linked record's name. A filter takes
+            no room there, and text is what the search is for. The filters work on static pages, through the page's
+            address.
         </TextBlock>
         <TextBlock>
-            Each filter fits its kind: a status is a list of its values, a link a picker that searches the linked
-            records, a date a range with presets such as Last 7 days. A bar has a yes or no and a number range when
-            you pick them. The filters are in the page's address, so a filtered list can be bookmarked or shared, and
-            they work on static pages.
-        </TextBlock>
-        <TextBlock>
-            <Code>--filter-style</Code> sets where they go. The Pro list puts them in a bar above it, which folds
-            behind a Filters button on a phone when it has two filters or more. The grid puts them in the column
-            headers, where a filter takes no room, so every column that isn't text gets one; text is what the search
-            is for. <Code>bar</Code> moves the grid's filters into a bar too. <Code>both</Code> keeps the search and
-            the filters in the bar, and gives every other column a filter in its header.
+            <Code>--filter-style bar</Code> puts the search and a few filters in a bar above the grid instead: the
+            status, the links the grid shows (up to two, with Pro) and the main date, the first required date that
+            isn't an audit date such as <Code>CreatedAt</Code>. A date in the bar is a range with presets such as
+            Last 7 days. <Code>both</Code> keeps that bar and gives every other column a filter in its header.
         </TextBlock>
         <Code Block Language="bash">@Filters</Code>
         <TextBlock>
             With IzzyBlazor Pro, <Code>--search</Code> picks the columns the search looks in, and <Code>--filters</Code>
-            picks the filters by field name, a link by what it links to, in the bar or the headers. <Code>--search none</Code> removes the search
-            box, and is free, as is <Code>--filter-style</Code>. izzy keeps what you pick for the next run.
+            picks the filters by field name, a link by what it links to. <Code>--search none</Code> removes the search
+            box, and is free, as is <Code>--filter-style</Code>.
         </TextBlock>
 
         <Heading Level="2">Several models in one run, with Pro</Heading>
         <Code Block Language="bash">@Several</Code>
         <TextBlock>
-            With IzzyBlazor Pro, name several models to make pages for each one, with the options applying to all of
+            With IzzyBlazor Pro, name several models to make a page for each one, with the options applying to all of
             them. <Code>--fields</Code> picks a model's columns, and a link is named by what it links to, such as
-            <Code>Customer</Code>. A field the form has to fill, such as required text, stays in the form.
+            <Code>Customer</Code>. A field the form has to fill, such as required text, stays in the dialog.
         </TextBlock>
         <TextBlock>
-            <Code>--actions</Code> says what people can do besides list the records: view, add, edit and delete.
-            <Code>--actions view</Code> is a list to read, as a lookup table often needs, and is free. izzy keeps the
-            columns, actions and display columns you pick for the next run.
+            <Code>--actions</Code> says what people can do besides list the records: add, edit and delete.
+            <Code>--actions view</Code> is a list to read, as a lookup table often needs, and is free.
         </TextBlock>
 
         <Heading Level="2">Options</Heading>
@@ -156,18 +144,11 @@
             </Columns>
         </Table>
 
-        <Heading Level="2">A page per task, with Pro</Heading>
-        <TextBlock>
-            The grid page does everything in one place and edits in a dialog. With IzzyBlazor Pro, <Code>--mode pages</Code>
-            creates separate pages instead: a list with filters, a details page for each customer, and a form page that
-            lists its errors at the top. Records with many fields have more room on pages of their own.
-        </TextBlock>
-
         <Heading Level="2">Pages that run in the browser, with Pro</Heading>
         <TextBlock>
-            The pages read the store on the server, so izzy doesn't add them to an app whose pages run in WebAssembly.
+            The page reads the store on the server, so izzy doesn't add it to an app whose pages run in WebAssembly.
             With IzzyBlazor Pro, <Code>--store http</Code> does, in any app with a <Code>.Client</Code> project. The
-            pages, <Code>ICustomerStore</Code> and an <Code>HttpCustomerStore</Code> go into the
+            page, <Code>ICustomerStore</Code> and an <Code>HttpCustomerStore</Code> go into the
             <Code>.Client</Code> project. The server gets <Code>Data/CustomerApi.cs</Code>, an API at
             <Code>/api/customers</Code> over the DbContext, over Dapper for a model pulled for Dapper, or over memory
             when no DbContext has the model.
@@ -176,29 +157,28 @@
         <TextBlock>
             In the browser the grid's search, sort, filters and paging travel in the request's address, and the server
             runs them in the database. While the server draws the page first, it reads the server's store directly.
-            The API asks for the same sign-in and policies as the pages. It sends only the fields the pages show, so a
+            The API asks for the same sign-in and policies as the page. It sends only the fields the page shows, so a
             property izzy left out stays on the server. It checks what it is sent: the model's validation runs, and
             only the fields the form edits are saved.
         </TextBlock>
         <TextBlock>
-            The model class has to be in the <Code>.Client</Code> project, where the pages can see it. The server
-            project sees it there too. In an app whose pages are static by default, the pages get
+            The model class has to be in the <Code>.Client</Code> project, where the page can see it. The server
+            project sees it there too. In an app whose pages are static by default, the page gets
             <Code>@@rendermode InteractiveAuto</Code>, or <Code>InteractiveWebAssembly</Code> when the app has no
             server interactivity.
         </TextBlock>
 
         <Heading Level="2">After the model changes</Heading>
         <TextBlock>
-            Once made, the pages, the store and the export are yours to change, and izzy doesn't make them again. Run
+            Once made, the page, the store and the export are yours to change, and izzy doesn't make them again. Run
             the command again and it stops, naming the files that differ from what it would write. To show a column the
             model gained, add it to the grid:
         </TextBlock>
         <Code Block Language="razor">@NewColumn</Code>
         <TextBlock>
             The edit dialog builds its fields from the grid's columns, so the form gets it too, checked against the
-            model's attributes. With <Code>--mode pages</Code>, add it to the list, the form and the details page,
-            beside the fields there. The EF store needs nothing. The Dapper store names each column in its SQL, so add
-            it to the select, the insert and the update.
+            model's attributes. The EF store needs nothing. The Dapper store names each column in its SQL, so add it to
+            the select, the insert and the update.
         </TextBlock>
         <TextBlock>
             To start over from the model, run the command with <Code>--overwrite</Code>, which replaces your changes.
@@ -213,7 +193,7 @@
     private bool Phone => Width == "phone";
 
     private const string Several = """
-        izzy add crud Customer Order --mode pages --fields Order=OrderDate,Customer,Total --display Customer=CompanyName
+        izzy add crud Customer Order --fields Order=OrderDate,Customer,Total --display Customer=CompanyName
         izzy add crud Shipper --actions view
         """;
 
@@ -223,14 +203,14 @@
 
     private const string Filters = """
         izzy add crud Customer --filter-style bar
-        izzy add crud Order --mode pages --search none --filters Status,Customer,OrderDate,Freight
+        izzy add crud Order --search none --filters Status,Customer,OrderDate,Freight
         """;
 
-    private sealed record OptionRow(string Name, string Text);
+    internal sealed record OptionRow(string Name, string Text);
 
-    private static readonly OptionRow[] CrudOptions =
+    // Shared with CRUD Pages, which adds --mode pages.
+    internal static readonly OptionRow[] Shared =
     [
-        new("--mode pages", "Pro. Creates separate pages to list, show and edit the records, for records with many fields. Without it, izzy creates one grid page that edits in a dialog."),
         new("--name <Plural>", "Sets the folder, the page names and the page title. Defaults to the model's plural, such as Customers."),
         new("--singular <words>", "Sets what one record is called on the page, when it isn't the class name. For example, --singular \"team member\" for a Member class. To set the plural, use --plural."),
         new("--route <path>", "Sets the page's URL. Defaults to the name in kebab case, such as customers."),
@@ -247,11 +227,16 @@
         new("--display <Model>=<column>", "Pro. Sets the column a linked model is shown by, such as --display Customer=CompanyName. Defaults to its first required text column."),
         new("--search <a,b>|none", "Picks the text columns the search looks in (Pro), such as --search Order=ShipName, or turns the search off with none (free). Defaults to the record's name and the list's text, up to 3."),
         new("--filters <a,b>|none", "Pro. Picks the list's filters, such as --filters Order=Status,Customer,OrderDate, or none. Defaults to the status, the links and the main date in a bar, and every column that isn't text in the headers."),
-        new("--filter-style <style>", "Sets where the filters go: bar (above the list), header (in the column headers) or both. Defaults to header for the grid and bar for --mode pages."),
-        new("--actions <list>", "Sets what people can do besides list the records: view, add, edit and delete, with commas. Defaults to all four."),
         new("--access <who>", "Who may open the page: Everyone, Authenticated or one of the app's policies, such as Admin, whose nav link shows only to its people. It sets --authorize and --view-policy. See Permissions."),
         new("--authorize", "Lets only signed-in people open the page. On by default when the app has accounts."),
         new("--view-policy <name>", "Lets only people the authorization policy allows open the page, such as ViewSales."),
         new("--edit-policy <name>", "Lets only people the policy allows add, edit and delete. Everyone else who can open the pages sees the records read-only."),
+    ];
+
+    private static readonly OptionRow[] CrudOptions =
+    [
+        .. Shared,
+        new("--filter-style <style>", "Sets where the filters go: header (the default: in the column headers), bar (above the grid) or both."),
+        new("--actions <list>", "Sets what people can do besides list the records: view, add, edit and delete, with commas. view alone is a list to read. Defaults to all four."),
     ];
 }

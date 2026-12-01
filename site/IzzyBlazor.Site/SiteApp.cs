@@ -582,7 +582,7 @@ public static class SiteApp
                 stream => DataExport.WriteExcelAsync(stream, Examples.Table.Orders.All.AsQueryable(), context.Request.QueryString.Value, DataFields.Of<Examples.Table.Order>(), "Orders", cancellationToken: context.RequestAborted),
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "orders.xlsx"))
             .RequireRateLimiting(PagesRateLimit);
-        // The Pages for a Model demo's Export (Frame/CrudDemoFramePage.razor), as izzy add crud's CustomerExport.cs.
+        // The CRUD DataGrid demo's Export (Frame/CrudDemoFramePage.razor), as izzy add crud's CustomerExport.cs.
         app.MapGet("/frame/cli/crud/export.xlsx", (HttpContext context) => Results.Stream(
                 stream => DataExport.WriteExcelAsync(stream, Frame.CrudDemoData.Customers().AsQueryable(), context.Request.QueryString.Value, DataFields.Of<Frame.DemoCustomer>(), "Customers", cancellationToken: context.RequestAborted),
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "customers.xlsx"))
@@ -630,6 +630,8 @@ public static class SiteApp
             app.MapGet($"/{section.Href}", () => Results.Redirect(target, permanent: true));
         }
         // Accessibility was one article under Common features until Nov 10, 2026; it's a section now.
+        // Pages for a Model became two articles, CRUD DataGrid and CRUD Pages, on Nov 30, 2026.
+        app.MapGet("/docs/tools/crud", () => Results.Redirect("/docs/tools/crud-datagrid", permanent: true));
         app.MapGet("/docs/common/accessibility", () => Results.Redirect("/docs/accessibility/overview", permanent: true));
         // "The izzy CLI" became Developer Tools on Nov 26, 2026: its overview is the CLI's page there, AI assistants
         // moved in from Get started, and the audit's article became pages of the Accessibility section.

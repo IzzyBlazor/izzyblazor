@@ -14,8 +14,8 @@
 // DbSet's name and the property's.
 {
   "id": "crud",
-  "name": "Pages for a Model",
-  "keywords": ["CRUD", "admin pages", "list and form", "data grid"],
+  "name": "CRUD",
+  "keywords": ["Pages for a Model", "admin pages", "list and form", "data grid"],
   "kind": "page",
   "category": "Data",
   "summary": "Pages to list, show, add, edit and delete a model's records, from the model class in your app.",

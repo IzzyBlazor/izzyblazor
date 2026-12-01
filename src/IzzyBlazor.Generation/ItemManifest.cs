@@ -24,7 +24,7 @@ public sealed class ItemManifest
     /// <summary>One sentence on what it's for.</summary>
     public string? Summary { get; init; }
 
-    /// <summary>Other words people search for it by, beside its name, such as <c>CRUD</c> for Pages for a Model.</summary>
+    /// <summary>Other words people search for it by, beside its name, such as <c>admin pages</c> for CRUD.</summary>
     public IReadOnlyList<string> Keywords { get; init; } = [];
 
     /// <summary>

@@ -1,0 +1,153 @@
+@page "/docs/tools/crud-pages"
+
+@* izzy add crud <Model> --mode pages (Pro; its templates are the Pro catalog's crud): the list, details and form
+   pages, what each does, and the options. What it shares with the grid page (the store, labels, --store http) is said
+   here too, short, as the two are set up so differently (Israel, Nov 30). Screenshots: img/templates/crud. *@
+
+<ArticlePage Section="tools" Slug="crud-pages">
+    <Lead>
+        With IzzyBlazor Pro, <Code>izzy add crud --mode pages</Code> creates separate pages for a model's records: a
+        list with search and filters, a page for each record, and a form page to add or edit one. Records with many
+        fields have more room on pages of their own. Name a class from your app; izzy reads it from the source.
+    </Lead>
+    <ChildContent>
+        <Heading Level="2">Add the pages</Heading>
+        <Code Block Language="bash">izzy add crud Customer --mode pages</Code>
+        <TextBlock>
+            This creates three pages in <Code>Components/Pages/Customers</Code>, and a link to the list in the app's nav:
+        </TextBlock>
+        <List Gap="2">
+            <ListItem><strong>The list</strong> at <Code>/customers</Code> (<Code>Index.razor</Code>), with search, filters and paging.</ListItem>
+            <ListItem><strong>A customer's page</strong> at <Code>/customers/42</Code> (<Code>Details.razor</Code>): every field, Edit and Delete.</ListItem>
+            <ListItem><strong>The form</strong> at <Code>/customers/new</Code> and <Code>/customers/42/edit</Code> (<Code>Edit.razor</Code>), to add a customer or edit one.</ListItem>
+        </List>
+        <TextBlock>
+            Every page works on static pages, with no circuit: the list's search and filters are in its address, and the
+            form and Delete post. When the app has accounts, people must log in to open them.
+        </TextBlock>
+
+        <Heading Level="2">The list</Heading>
+        <Image Src="img/templates/crud/pages-list.webp" DarkSrc="img/templates/crud/pages-list-dark.webp" Ratio="16 / 10.0"
+               Alt="The customers list: a search box, a status filter and a count above a table of customers, each name a link, with a menu on each row" />
+        <TextBlock>
+            The search and filters sit in a bar above the list, with the count beside them. Each record's name links to
+            its page, and each row's menu has View and Edit. New customer is in the page header, and on a phone it floats
+            at the bottom corner. With two filters or more, a phone folds them behind a Filters button.
+        </TextBlock>
+
+        <Heading Level="2">A record's page</Heading>
+        <Image Src="img/templates/crud/details.webp" DarkSrc="img/templates/crud/details-dark.webp" Ratio="16 / 10.0"
+               Alt="One customer's page: their fields as a list of labels and values, with Edit and Delete in the header" />
+        <TextBlock>
+            The page shows every field the model has, with Edit and Delete. Delete asks first. With Pro's linked
+            records, a customer's page lists their newest orders, with a link to all of them: the orders list, filtered
+            to that customer (<Code>/orders?customer=42</Code>).
+        </TextBlock>
+
+        <Heading Level="2">The form</Heading>
+        <Image Src="img/templates/crud/form.webp" DarkSrc="img/templates/crud/form-dark.webp" Ratio="16 / 10.0"
+               Alt="The customer form: the fields in a column, with Save and Cancel below" />
+        <TextBlock>
+            One form adds and edits. It's checked on the server against the model's attributes and lists what to fix at
+            the top, beside each field too. A save goes to the record's page. A key people type in, such as an invoice
+            number, is asked for when adding a record and shown read-only when editing.
+        </TextBlock>
+
+        <Heading Level="2">Where the records are kept</Heading>
+        <TextBlock>
+            The pages load and save records through an <Code>ICustomerStore</Code>: over a DbContext that has a
+            <Code>DbSet&lt;Customer&gt;</Code>, else in memory until the app stops. <Code>--store</Code> chooses, and
+            <Code>--store dapper</Code> writes a <Code>DapperCustomerStore</Code> that reads and writes the table in SQL.
+            The store and the export belong to the model, so the grid page and these pages can share them. See
+            <Anchor Href="docs/tools/crud-datagrid#where-the-records-are-kept">CRUD DataGrid</Anchor>.
+        </TextBlock>
+
+        <Heading Level="2">Labels and fields</Heading>
+        <TextBlock>
+            Each field's label comes from <Code>[Display(Name)]</Code>, or from the property's name split into words. The
+            list's first column is the record's name: its first required text field, or a first and last name together,
+            with the first email under it. A <Code>DateTime</Code> with a time is entered and shown in UTC unless the
+            field has a <Code>TimeZone</Code>. A key the database creates, read-only properties and computed ones get no
+            field, and izzy lists each one it leaves out.
+        </TextBlock>
+
+        <Heading Level="2">Linked records</Heading>
+        <TextBlock>
+            A property that links to another model, such as <Code>Customer</Code> with its <Code>CustomerId</Code>, is a
+            picker on the form that searches the customers on the server. The list and the record's page show the
+            customer by their first required text column, and <Code>--display Customer=CompanyName</Code> picks another
+            one. Pickers search the database, so the linked model needs the same DbContext, or the Dapper store.
+        </TextBlock>
+
+        <Heading Level="2">Search and filters</Heading>
+        <TextBlock>
+            The search looks in the record's name first, then in the list's other text and email columns, up to three.
+            The bar's filters are the status (an enum named <Code>Status</Code>, else the list's first enum), the links
+            the list shows (up to two) and the main date: the first required date that isn't an audit date such as
+            <Code>CreatedAt</Code>. A status is a list of its values, a link a picker, and a date a range with presets
+            such as Last 7 days. The filters are in the page's address, so a filtered list can be bookmarked or shared.
+        </TextBlock>
+        <TextBlock>
+            <Code>--search</Code> picks the columns the search looks in, or <Code>none</Code>. <Code>--filters</Code> picks
+            the filters by field name, a link by what it links to, and adds a yes or no or a number range.
+            <Code>--filter-style header</Code> moves the filters into the column headers, where every column that isn't
+            text gets one, and keeps the search in the bar. <Code>both</Code> keeps the bar and gives every other column
+            a filter in its header.
+        </TextBlock>
+        <Code Block Language="bash">@Filters</Code>
+
+        <Heading Level="2">Several models in one run</Heading>
+        <Code Block Language="bash">@Several</Code>
+        <TextBlock>
+            Name several models to make pages for each one, with the options applying to all of them.
+            <Code>--fields</Code> picks a model's columns, and a link is named by what it links to, such as
+            <Code>Customer</Code>. A field the form has to fill, such as required text, stays in the form.
+            <Code>--actions</Code> says what people can do besides list the records: view, add, edit and delete.
+            <Code>--actions view</Code> is a list with a page for each record and no form.
+        </TextBlock>
+
+        <Heading Level="2">Options</Heading>
+        <Table Items="Options" Caption="izzy add crud --mode pages options" Size="ControlSize.Sm" Class="site-params" Bordered="false">
+            <Columns>
+                <TemplateColumn Title="Option" Width="Length.Rem(14)"><code>@context!.Name</code></TemplateColumn>
+                <TemplateColumn Title="What it does">@context!.Text</TemplateColumn>
+            </Columns>
+        </Table>
+
+        <Heading Level="2">Pages that run in the browser</Heading>
+        <TextBlock>
+            <Code>--store http</Code> puts the pages in an app's <Code>.Client</Code> project, with an API on the server
+            for them to call, as it does for the grid page. See
+            <Anchor Href="docs/tools/crud-datagrid#pages-that-run-in-the-browser-with-pro">CRUD DataGrid</Anchor>.
+        </TextBlock>
+
+        <Heading Level="2">After the model changes</Heading>
+        <TextBlock>
+            Once made, the pages, the store and the export are yours to change, and izzy doesn't make them again. Run
+            the command again and it stops, naming the files that differ from what it would write. To show a field the
+            model gained, add it beside the fields there in the list, the form and the record's page. The EF store needs
+            nothing. The Dapper store names each column in its SQL, so add it to the select, the insert and the update.
+            To start over from the model, run the command with <Code>--overwrite</Code>, which replaces your changes.
+        </TextBlock>
+    </ChildContent>
+</ArticlePage>
+
+@code {
+    private const string Filters = """
+        izzy add crud Order --mode pages --search Number,ShipName --filters Status,Customer,OrderDate,Freight
+        izzy add crud Order --mode pages --filter-style header
+        """;
+
+    private const string Several = """
+        izzy add crud Customer Order --mode pages --fields Order=OrderDate,Customer,Total --display Customer=CompanyName
+        izzy add crud Shipper --mode pages --actions view
+        """;
+
+    private static readonly CrudDataGrid.OptionRow[] Options =
+    [
+        new("--mode pages", "Creates the list, a page for each record and the form page. Without it, izzy creates one grid page that edits in a dialog: see CRUD DataGrid."),
+        .. CrudDataGrid.Shared,
+        new("--filter-style <style>", "Sets where the filters go: bar (the default: above the list), header (in the column headers) or both."),
+        new("--actions <list>", "Sets what people can do besides list the records: view, add, edit and delete, with commas. Delete needs view, as it's on the record's page. Defaults to all four."),
+    ];
+}
