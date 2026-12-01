@@ -544,7 +544,7 @@ static class AppPolicies
         text = text.TrimEnd() + nl + nl
             + $"/// <summary>A permission: its name (a constant of <see cref=\"Policies\"/>), its title on the Roles page and what it lets people do.</summary>{nl}"
             + $"public sealed record {PermissionType}(string Name, string Title, string Description){nl}{{{nl}"
-            + $"    /// <summary>The claim type a role's permissions are kept in: Identity role claims, which each member's sign-in carries.</summary>{nl}"
+            + $"    /// <summary>The claim type a role's permissions are kept in (Identity role claims), and that a person's are added as on each request.</summary>{nl}"
             + $"    public const string ClaimType = \"permission\";{nl}}}{nl}";
         return (text, seed, kept);
     }

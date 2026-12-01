@@ -7,8 +7,8 @@ namespace IzzyBlazor.Cli;
 /// izzy add page roles (Pro): roles and their permissions, edited in the app. The catalog's roles item is the pages
 /// (K4, K4b), RoleAdmin and the one-time seed; this writes what depends on the app: Policies.cs as permissions
 /// (<see cref="AppPolicies.ToPermissions"/>: its role lists become the seed), the ManageUsers permission the pages
-/// ask for, Security/Roles.cs (Admin), Program.cs's lines (Identity's roles, the sign-in checked on every request,
-/// RoleAdmin, the seed after Build) and the nav link.
+/// ask for, Security/Roles.cs (Admin), Program.cs's lines (Identity's roles, RoleAdmin, the permissions added on
+/// each request, the seed after Build) and the nav link.
 /// </summary>
 static class AppRoles
 {
@@ -85,13 +85,13 @@ static class AppRoles
         program = AppPolicies.AddIdentityRoles(project, program, programCs, warnings);
         var model = IdentityModel.Read(project, program, IdentityModel.ContextOf(program));
         if (!Regex.IsMatch(program, @"AddScoped<\s*([\w.]+\.)?RoleAdmin\s*>"))
-        {
-            List<string> lines = ["// The Roles pages' service: roles and their permissions (Admin/RoleAdmin.cs, izzy add page roles).", "builder.Services.AddScoped<RoleAdmin>();"];
-            // A role's permissions are on each member's sign-in: made again from the database on every request.
-            if (!program.Contains("SecurityStampValidatorOptions", StringComparison.Ordinal))
-                lines.AddRange(["// A sign-in is made again from the database on every request, so a role's permissions count at once.", "builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);"]);
-            program = Auth.Code.BeforeBuild(program, lines, programCs);
-        }
+            program = Auth.Code.BeforeBuild(program,
+            [
+                "// The Roles pages' service, and each person's permissions added on every request from their roles, kept",
+                "// out of the sign-in cookie (Admin/RoleAdmin.cs, Admin/PermissionClaims.cs; izzy add page roles).",
+                "builder.Services.AddScoped<RoleAdmin>();",
+                "builder.Services.AddPermissionClaims();",
+            ], programCs);
         if (!program.Contains("PermissionSeed.ApplyAsync", StringComparison.Ordinal))
             program = Auth.Code.AfterBuild(program, "await PermissionSeed.ApplyAsync(app.Services); // who had each permission before the Roles page, once");
         if (program != before) Write(programCs, Auth.Code.Usings(program, [project.RootNamespace + ".Admin"]));

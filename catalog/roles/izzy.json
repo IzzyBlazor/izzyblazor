@@ -1,6 +1,7 @@
 // izzy add page roles (Pro): roles and what each lets people do, edited in the app. A permission is a name in
-// Policies.cs (with a title and a description for the Roles page); a role has it as an Identity role claim, which
-// Identity puts on each member's sign-in, made again on every request, so a change counts from their next page.
+// Policies.cs (with a title and a description for the Roles page); a role has it as an Identity role claim. Each
+// request adds a person's permissions from their roles, kept in memory until the Roles page changes the role, so a
+// change counts from their next page; the sign-in cookie carries the roles alone.
 // Admin has every permission. Pages: the roles (K4, /admin/roles) and a role (K4b). The CLI (Roles.cs) writes
 // what depends on the app: Policies.cs as permissions (its role lists become a one-time seed, Admin/PermissionSeed.cs),
 // Roles.cs, Program.cs's lines and the nav link. Every file is in the private catalog.
