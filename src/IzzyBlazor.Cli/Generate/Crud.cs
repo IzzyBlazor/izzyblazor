@@ -764,7 +764,7 @@ static partial class Crud
         // .Client project can't read the log, so it has none.
         facts["HasHistory"] = AppAuditLog.In(project) && !http && pages && actions.Contains("View");
         // A Dapper store writes without EF Core, so the interceptor never sees it: it records its own changes.
-        facts["HasAudit"] = AppAuditLog.In(project) && dapper && !http;
+        facts["HasAudit"] = AppAuditLog.In(project) && dapper;
 
         var keyType = info.Key.Type.TrimEnd('?');
         // A new link with the pages' policy needs an IzzyBlazor whose NavItem has Policy.

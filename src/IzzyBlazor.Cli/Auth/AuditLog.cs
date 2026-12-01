@@ -153,7 +153,7 @@ static class AppAuditLog
             ["UserType"] = userType,
             ["UserNamespace"] = userType == "IdentityUser" ? "Microsoft.AspNetCore.Identity" : AppUsers.Namespace(project, userType) ?? project.RootNamespace + ".Data",
         };
-        var facts = new Dictionary<string, object>(project.Facts) { ["Individual"] = auth.Individual };
+        var facts = new Dictionary<string, object>(project.Facts) { ["Individual"] = auth.Individual, ["HasClient"] = project.Client is { Length: > 0 } };
         var generated = Generator.Generate(item, new Dictionary<string, string>(), project with { Tokens = tokens, Facts = facts });
 
         foreach (var kept in generated.Conflicts) notes.Add($"{kept} is there already, with your changes: izzy kept it.");
@@ -211,8 +211,8 @@ static class AppAuditLog
         return Auth.Code.Usings(text, [auditing]);
     }
 
-    /// <summary>Whether the app has the audit log (izzy add page audit-log): its attribute's file is there.</summary>
-    public static bool In(ProjectInfo project) => project.ReadFile(project.Host + "Auditing/Audited.cs") is not null;
+    /// <summary>Whether the app has the audit log (izzy add page audit-log): its events' file is there (the server's).</summary>
+    public static bool In(ProjectInfo project) => project.ReadFile(project.Host + "Auditing/AuditEvent.cs") is not null;
 
     /// <summary>What a details page puts at its end to show a record's history (RecordHistory, K7).</summary>
     public static string HistoryLine(string model) => $"<RecordHistory Type=\"{model}\" Id=\"@FormattableString.Invariant($\"{{Id}}\")\" />";
@@ -271,12 +271,6 @@ static class AppAuditLog
     static bool Audit(ProjectInfo project, ModelInfo info, string? page, Func<string, string?> text, Action<string, string> write, List<string> notes)
     {
         if (text(info.File) is not { } file || Regex.IsMatch(file, @"\[\s*(?:[\w.]+\.)?Audited\b")) return true;
-        // A model in the .Client project can't see the attribute, which is the server's (Auditing/).
-        if (project.Client is { Length: > 0 } client && info.File.StartsWith(client, StringComparison.Ordinal))
-        {
-            notes.Add($"{info.Name} is in {client.TrimEnd('/')}, which can't see the audit log's [Audited] (it's the server's), so its changes aren't logged.");
-            return false;
-        }
         var names = Crud.NameFields(info);
         var attribute = $"[Audited({string.Join(", ", names.Select(n => $"nameof({n})"))}{(page is null ? "" : (names.Count > 0 ? ", " : "") + $"Page = \"{page.TrimStart('/')}\"")})]";
         // A pulled model's file is izzy's to write again: the attribute goes on a partial of its own beside it.

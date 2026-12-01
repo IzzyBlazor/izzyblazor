@@ -277,12 +277,11 @@ public sealed class CrudTests : IDisposable
     public async Task With_Pro_tables_pulled_for_Dapper_get_browser_pages_over_the_API()
     {
         // An app whose pages run in the browser: the models for Dapper go to the .Client project, and crud's pages
-        // there call an API with the Dapper store behind it, with no --store given.
-        Assert.Equal(0, Izzy(_work, "new", "starter", "blazor", "-n", "Shop", "--interactivity", "WebAssembly", "--all-interactive", "true", "--no-restore").Exit);
+        // there call an API with the Dapper store behind it, with no --store given. With the audit log, its
+        // attributes go to the .Client project too, so the models there are logged.
+        Assert.Equal(0, Izzy(_work, "new", "starter", "blazor", "-n", "Shop", "--interactivity", "WebAssembly", "--all-interactive", "true", "--auth", "Individual", "--no-restore").Exit);
         var app = Path.Combine(_work, "Shop");
-        Assert.Equal(0, Izzy(app, "database", "add", "--provider", "sqlite").Exit);
         Cli.Database.UseSystemSqlite();
-        Directory.CreateDirectory(Path.Combine(app, "Shop", "Data"));
         using (var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={Path.Combine(app, "Shop", "Data", "app.db")};Pooling=False"))
         {
             db.Open();
@@ -302,6 +301,9 @@ public sealed class CrudTests : IDisposable
         var pull = Pro("database", "pull", "--store", "dapper", "--table", "Customers", "--table", "Orders");
         Assert.True(pull.Exit == 0, pull.Error);
         Assert.True(File.Exists(Path.Combine(app, "Shop.Client", "Data", "Generated", "Order.cs")));
+        var log = Pro("add", "page", "audit-log");
+        Assert.True(log.Exit == 0, log.Error);
+        Assert.True(File.Exists(Path.Combine(app, "Shop.Client", "Auditing", "Audited.cs")));
         var run = Pro("add", "crud", "Customer", "Order", "--mode", "pages");
         Assert.True(run.Exit == 0, run.Error);
 
@@ -310,6 +312,8 @@ public sealed class CrudTests : IDisposable
         Assert.Contains("AddScoped<Shop.Client.Data.IOrderStore, Shop.Data.DapperOrderStore>()", program);
         Assert.Contains("Shop.Data.OrderApi.Map(app);", program);
         Assert.Contains("DataFields.Of<", File.ReadAllText(Path.Combine(app, "Shop", "Data", "DapperOrderStore.cs")));
+        Assert.Contains("await audit.RecordChangeAsync(", File.ReadAllText(Path.Combine(app, "Shop", "Data", "DapperOrderStore.cs")));
+        Assert.Contains("[Audited(", File.ReadAllText(Path.Combine(app, "Shop.Client", "Data", "Order.Audited.cs")));
 
         ProjectBuild.PointAtRepo(_work);
         await ProjectBuild.BuildAsync(Path.Combine(app, "Shop"), "Shop, browser pages over an API with Dapper behind it");

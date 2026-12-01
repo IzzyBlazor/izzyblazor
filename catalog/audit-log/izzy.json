@@ -3,6 +3,8 @@
 // (Auditing/AuditInterceptor.cs, on each of the app's DbContexts), and so are sign-ins (AuditingSignInManager.cs,
 // Individual accounts). The log is a table in the app's main context (ContextType), whatever database a record is in.
 // Pages: the log at /admin/audit (K5), one event (K6), and RecordHistory (K7), a section for a details page.
+// With a .Client project, Audited.cs (the attributes) goes there, so models there can be [Audited]; the server
+// references it, and AuditedModels looks in both.
 // The CLI (AuditLog.cs) writes what depends on the app: the ViewAudit policy, the context's DbSet, Program.cs's
 // lines, [Audited] on the models crud made pages for, and the nav link. Every file is in the private catalog.
 {
@@ -13,7 +15,7 @@
   "tier": "account",
   "tags": ["Account", "Records"],
   "proFiles": [
-    "Auditing/AuditEvent.cs", "Auditing/Audited.cs", "Auditing/AuditInterceptor.cs", "Auditing/Audit.cs",
+    "Auditing/AuditEvent.cs", "Auditing/Audited.cs", "Auditing/AuditedModels.cs", "Auditing/AuditInterceptor.cs", "Auditing/Audit.cs",
     "Auditing/AuditingSignInManager.cs", "Auditing/AuditText.cs",
     "Components/Pages/Admin/AuditLog.razor", "Components/Pages/Admin/AuditEntry.razor", "Components/Audit/RecordHistory.razor"
   ],
@@ -30,6 +32,9 @@
     "type": "object",
     "properties": {}
   },
+  "rename": [
+    { "if": "HasClient", "paths": { "Auditing/Audited.cs": "{{Client}}Auditing/Audited.cs" } }
+  ],
   "exclude": [
     { "if": "!Individual", "paths": ["Auditing/AuditingSignInManager.cs"] }
   ],
