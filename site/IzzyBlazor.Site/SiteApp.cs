@@ -197,9 +197,13 @@ public static class SiteApp
         {
             var items = IzzyBlazor.Generation.Catalog.Load(Path.Combine(AppContext.BaseDirectory, "catalog")).Items;
             return new TemplateGallery(services.GetRequiredService<TemplateCatalog>(), services.GetRequiredService<BlockCatalog>(),
-                items.GetValueOrDefault("crud")?.Manifest.Tier ?? IzzyBlazor.Generation.ItemTier.Free,
-                new[] { ("users", "docs/tools/permissions#users-and-roles"), ("audit-log", "docs/tools/permissions#audit-log"), ("roles", "docs/tools/permissions#roles-and-permissions") }
-                    .Where(s => items.ContainsKey(s.Item1)).Select(s => (items[s.Item1].Manifest, s.Item2)));
+                items.GetValueOrDefault("crud")?.Manifest,
+                new[]
+                {
+                    ("users", "docs/tools/permissions#users-and-roles", "Users and roles, in Permissions"),
+                    ("audit-log", "docs/tools/permissions#audit-log", "Audit log, in Permissions"),
+                    ("roles", "docs/tools/permissions#roles-and-permissions", "Roles and permissions, in Permissions"),
+                }.Where(s => items.ContainsKey(s.Item1)).Select(s => (items[s.Item1].Manifest, s.Item2, s.Item3)));
         });
         // The Chat examples' stand-in model (canned answers, no API key).
         builder.Services.AddSingleton<Microsoft.Extensions.AI.IChatClient, Services.CannedChatClient>();
@@ -670,7 +674,7 @@ public static class SiteApp
         // with no charset, or Microsoft's check fails.
         app.MapMethods("/.well-known/microsoft-identity-association.json", ["GET", "HEAD"], () => Results.Bytes(
             """{"associatedApplications":[{"applicationId":"41c2a094-b47a-42c1-a38b-6b1b11e7075b"}]}"""u8.ToArray(), "application/json"));
-        app.MapMethods("/sitemap.xml", ["GET", "HEAD"], (Registry registry, BlockCatalog blocks, TemplateCatalog templates) => Results.Text(Sitemap.Xml(registry, blocks, templates), "application/xml"));
+        app.MapMethods("/sitemap.xml", ["GET", "HEAD"], (Registry registry, BlockCatalog blocks, TemplateCatalog templates, TemplateGallery gallery) => Results.Text(Sitemap.Xml(registry, blocks, templates, gallery), "application/xml"));
         app.MapMethods("/izzyblazor.api.json", ["GET", "HEAD"], (ApiMetadata api) => Results.Text(api.Json, "application/json"));
         app.MapMethods("/llms.txt", ["GET", "HEAD"], (Registry registry, ApiMetadata api) => Results.Text(LlmsTxt.Of(registry, api), "text/plain; charset=utf-8"));
         app.MapMcp(McpPath).RequireRateLimiting(McpRateLimit);

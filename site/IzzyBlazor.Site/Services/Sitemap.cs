@@ -13,7 +13,7 @@ public static class Sitemap
     public static string Origin => $"https://{CanonicalHost.Host}/";
 
     /// <summary>The pages, as paths relative to the site's root (<c>""</c> is home).</summary>
-    public static IEnumerable<string> Paths(Registry registry, BlockCatalog? blocks = null, TemplateCatalog? templates = null)
+    public static IEnumerable<string> Paths(Registry registry, BlockCatalog? blocks = null, TemplateCatalog? templates = null, TemplateGallery? gallery = null)
     {
         yield return "";
         yield return "pricing";
@@ -64,13 +64,22 @@ public static class Sitemap
                 yield return template.Href;
             }
         }
+
+        // Page templates shown by screens (the Users page, crud's pages), each with its own page.
+        if (gallery is not null)
+        {
+            foreach (var screened in gallery.Screened)
+            {
+                yield return screened.Href;
+            }
+        }
     }
 
-    public static string Xml(Registry registry, BlockCatalog? blocks = null, TemplateCatalog? templates = null)
+    public static string Xml(Registry registry, BlockCatalog? blocks = null, TemplateCatalog? templates = null, TemplateGallery? gallery = null)
     {
         var xml = new StringBuilder("""<?xml version="1.0" encoding="UTF-8"?>""").Append('\n')
             .Append("""<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">""").Append('\n');
-        foreach (var path in Paths(registry, blocks, templates))
+        foreach (var path in Paths(registry, blocks, templates, gallery))
         {
             xml.Append("<url><loc>").Append(SecurityElement.Escape(Origin + path)).Append("</loc></url>\n");
         }

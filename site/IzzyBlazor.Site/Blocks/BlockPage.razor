@@ -4,15 +4,21 @@
 @inject BlockCatalog Blocks
 @inject Registry Registry
 @inject NavigationManager Navigation
+@using IzzyBlazor.Site.Templates
+@inject TemplateGallery Gallery
 
 @*
-    A block's or a page template's page (/templates/blocks/hero, /templates/pages/legal), generated from its manifest (catalog/<id>/izzy.json), in the component page's
+    A block's or a page template's page (/templates/blocks/hero, /templates/pages/legal; a page shown by screens, such as /templates/pages/users, is ScreenedPage), generated from its manifest (catalog/<id>/izzy.json), in the component page's
     frame: the command, a preview switched between its variations (links), its settings, mode
     support, accessibility and the components it uses. The page has the manifest only: a block's
     template is in the private catalog, so its code isn't shown. Blocks are static SSR, so there's no mode switch.
 *@
 
-@if (_block is not null)
+@if (_screened is not null)
+{
+    <ScreenedPage Template="_screened" />
+}
+else if (_block is not null)
 {
     <PageMeta Title="@($"{_block.Name} {(_block.IsPage ? "page" : "block")} · IzzyBlazor")" Description="@(_block.Manifest.Summary ?? _block.Name)" />
 
@@ -175,6 +181,7 @@
     [Parameter] public string Id { get; set; } = "";
 
     private Block? _block;
+    private ScreenedTemplate? _screened;
     private BlockVariant _variant = null!;
     private Type? _previewType;
     private bool _phone;
@@ -194,6 +201,13 @@
         if (_block is not null && Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("templates/pages/", StringComparison.OrdinalIgnoreCase) != _block.IsPage)
         {
             _block = null;
+        }
+        // A page shown by screens (the Users page, crud's pages) has a page of its own at the same address.
+        _screened = _block is null && Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("templates/pages/", StringComparison.OrdinalIgnoreCase)
+            ? Gallery.ScreenedById(Id) : null;
+        if (_screened is not null)
+        {
+            return;
         }
         if (_block is null)
         {

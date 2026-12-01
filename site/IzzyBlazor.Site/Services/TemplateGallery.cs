@@ -13,8 +13,8 @@ public enum TemplateKind
 
 /// <summary>
 /// One card in the Templates gallery and one link in its sidebar: a starter, a kit, a page template or a block
-/// from the catalog, or one of crud's two configurations (CRUD DataGrid and CRUD Pages), which have articles of
-/// their own rather than a template page.
+/// from the catalog, or a page template shown by screens (<see cref="ScreenedTemplate"/>), crud's two
+/// configurations among them.
 /// </summary>
 public sealed record GalleryItem(
     TemplateKind Kind,
@@ -29,6 +29,28 @@ public sealed record GalleryItem(
     string PictureDark);
 
 /// <summary>
+/// A page template shown by screenshots of an app with it rather than a live preview, because it reads the app's
+/// accounts or database (the Users page, the audit log, the Roles pages) or is one of crud's configurations. Its page
+/// is at <c>templates/pages/{Id}</c> like any page template's, and links to the article that says how it works.
+/// </summary>
+public sealed record ScreenedTemplate(
+    string Id,
+    string Name,
+    string? Summary,
+    bool Pro,
+    bool NoAccount,
+    string Command,
+    string Folder,
+    IReadOnlyList<TemplateScreen> Screens,
+    string DocsHref,
+    string DocsTitle,
+    ItemManifest Manifest)
+{
+    /// <summary>Its page, in Templates.</summary>
+    public string Href => $"templates/pages/{Id}";
+}
+
+/// <summary>
 /// The Templates gallery (artifacts/izzyblazor-templates-design.md): every starter, app kit, page and block, by
 /// kind, each with the tags it's filtered by. A kind is a heading; tags say what an item is for, several each,
 /// so no heading holds one item.
@@ -37,34 +59,55 @@ public sealed class TemplateGallery
 {
     /// <summary>
     /// The gallery over the catalog's starters and kits (<paramref name="templates"/>), its blocks and page templates,
-    /// crud's configurations at its manifest's tier (<paramref name="crudTier"/>; its Pages mode is Pro), and the page
-    /// templates shown by screens (<paramref name="screened"/>: each manifest and the docs section it links to; Pro by its tier).
+    /// crud's two configurations (<paramref name="crud"/>, its manifest; its Pages mode is Pro), and the page
+    /// templates shown by screens (<paramref name="screened"/>: each manifest, and the article and its title that say
+    /// how it works; Pro by its tier).
     /// </summary>
-    public TemplateGallery(TemplateCatalog templates, BlockCatalog blocks, ItemTier crudTier, IEnumerable<(ItemManifest Manifest, string Href)> screened)
+    public TemplateGallery(TemplateCatalog templates, BlockCatalog blocks, ItemManifest? crud,
+        IEnumerable<(ItemManifest Manifest, string DocsHref, string DocsTitle)> screened)
     {
+        List<ScreenedTemplate> shown = [];
+        if (crud is not null)
+        {
+            // izzy add crud's two configurations, each with its own screens: the grid page at crud's own tier, and
+            // the list, record and form pages, Pro. Captions lose the "Pages: " and "(Pro)" the shared list needs.
+            static bool OfPages(TemplateScreen s) => s.Caption.Contains("(Pro)", StringComparison.Ordinal);
+            static TemplateScreen Plain(TemplateScreen s) =>
+                s with { Caption = s.Caption.Replace("Pages: ", "", StringComparison.Ordinal).Replace(" (Pro)", "", StringComparison.Ordinal) };
+            var screens = crud.Screens.Select(s => new TemplateScreen(s.File, s.Caption, s.Alt, s.Phone)).ToList();
+            shown.Add(new("crud-datagrid", "CRUD DataGrid",
+                "One grid page that lists, adds, edits and deletes a model's records in a dialog, with izzy add crud.",
+                crud.Tier == ItemTier.Pro, crud.Tier == ItemTier.Free, "izzy add crud Customer", "img/templates/crud",
+                [.. screens.Where(s => !OfPages(s))], "docs/tools/crud-datagrid", "CRUD DataGrid", crud));
+            shown.Add(new("crud-pages", "CRUD Pages",
+                "A list with filters, a page for each record and a form page, for records with many fields.",
+                true, false, "izzy add crud Customer --mode pages", "img/templates/crud",
+                [.. screens.Where(OfPages).Select(Plain)], "docs/tools/crud-pages", "CRUD Pages", crud));
+        }
+        shown.AddRange(screened.Select(s => new ScreenedTemplate(s.Manifest.Id, s.Manifest.Name, s.Manifest.Summary,
+            s.Manifest.Tier == ItemTier.Pro, s.Manifest.Tier == ItemTier.Free, s.Manifest.AddCommand(), $"img/templates/{s.Manifest.Id}",
+            [.. s.Manifest.Screens.Select(x => new TemplateScreen(x.File, x.Caption, x.Alt, x.Phone))], s.DocsHref, s.DocsTitle, s.Manifest)));
+        Screened = shown;
+
         List<GalleryItem> items =
         [
             .. templates.All.Select(t => new GalleryItem(t.IsKit ? TemplateKind.Kits : TemplateKind.Starters, t.Id, t.Name, t.Manifest.Summary,
                 t.Tags, !t.Free, t.Free && !t.Account, t.Href, t.Picture, t.PictureDark)),
             .. blocks.All.Select(b => new GalleryItem(b.IsPage ? TemplateKind.Pages : TemplateKind.Blocks, b.Id, b.Name, b.Manifest.Summary,
                 b.Tags, !b.Free, b.Free && !b.Account, b.Href, b.Picture, b.PictureDark)),
-            // izzy add crud's two configurations: the grid page, at crud's own tier, and the list, details and
-            // form pages, Pro. Each is shown by its own article and the screenshots crud's manifest lists.
-            new(TemplateKind.Pages, "crud-datagrid", "CRUD DataGrid",
-                "One grid page that lists, adds, edits and deletes a model's records in a dialog, with izzy add crud.",
-                ["Records"], Pro: crudTier == ItemTier.Pro, NoAccount: crudTier == ItemTier.Free, "docs/tools/crud-datagrid", "img/templates/crud/list.webp", "img/templates/crud/list-dark.webp"),
-            new(TemplateKind.Pages, "crud-pages", "CRUD Pages",
-                "A list with filters, a page for each record and a form page, for records with many fields.",
-                ["Records"], Pro: true, NoAccount: false, "docs/tools/crud-pages", "img/templates/crud/pages-list.webp", "img/templates/crud/pages-list-dark.webp"),
-            // Pages that read the app's accounts or database (the Users page, the audit log, the Roles pages) are shown by screenshots of
-            // an app with them (their manifests' screens, the first on the card) and their docs section, not a live preview.
-            .. screened.Select(s => new GalleryItem(TemplateKind.Pages, s.Manifest.Id, s.Manifest.Name, s.Manifest.Summary, s.Manifest.Tags,
-                s.Manifest.Tier == ItemTier.Pro, s.Manifest.Tier == ItemTier.Free, s.Href,
-                $"img/templates/{s.Manifest.Id}/{s.Manifest.Screens[0].File}.webp", $"img/templates/{s.Manifest.Id}/{s.Manifest.Screens[0].File}-dark.webp")),
+            // The first screen is the card's picture.
+            .. shown.Select(s => new GalleryItem(TemplateKind.Pages, s.Id, s.Name, s.Summary, s.Manifest.Id == "crud" ? ["Records"] : s.Manifest.Tags,
+                s.Pro, s.NoAccount, s.Href, $"{s.Folder}/{s.Screens[0].File}.webp", $"{s.Folder}/{s.Screens[0].File}-dark.webp")),
         ];
         All = [.. items.OrderBy(i => i.Kind).ThenBy(i => i.Name, StringComparer.OrdinalIgnoreCase)];
         Tags = [.. All.SelectMany(i => i.Tags).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)];
     }
+
+    /// <summary>The page templates shown by screens, each with its own page.</summary>
+    public IReadOnlyList<ScreenedTemplate> Screened { get; }
+
+    /// <summary>A page template shown by screens, by its id (users, crud-pages), or null.</summary>
+    public ScreenedTemplate? ScreenedById(string id) => Screened.FirstOrDefault(s => s.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Every item, by kind, then A to Z.</summary>
     public IReadOnlyList<GalleryItem> All { get; }

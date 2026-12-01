@@ -39,37 +39,7 @@
         {
             <Heading Level="2" id="screens">Screens</Heading>
             <TextBlock>@($"{_template.Name} running with its sample data. Choose a screen to see it full size.")</TextBlock>
-            <Lightbox Label="@($"{_template.Name} screens")" Counter Nav="LightboxNav.Thumbnails" Loop Class="site-template-screens">
-                <Carousel Label="@($"{_template.Name} screens")" Loop Dots="CarouselDots.Thumbnails">
-                    @foreach (var screen in _screens.Where(s => !s.Phone))
-                    {
-                        var path = Path(screen);
-                        <CarouselItem Label="@screen.Caption" Thumbnail="@($"{path}-thumb.webp")" DarkThumbnail="@($"{path}-dark-thumb.webp")">
-                            <LightboxItem Src="@($"{path}.webp")" DarkSrc="@($"{path}-dark.webp")"
-                                          Thumbnail="@($"{path}-thumb.webp")" DarkThumbnail="@($"{path}-dark-thumb.webp")"
-                                          Alt="@screen.Alt" Caption="@screen.Caption" Class="site-template-screen">
-                                <Image Src="@($"{path}.webp")" DarkSrc="@($"{path}-dark.webp")" Alt="@screen.Alt"
-                                       Ratio="16 / 10.0" Lazy="@(screen != _screens[0])" />
-                            </LightboxItem>
-                        </CarouselItem>
-                    }
-                    @if (_screens.Any(s => s.Phone))
-                    {
-                        var phone = Path(_screens.First(s => s.Phone));
-                        <CarouselItem Label="On a phone" Thumbnail="@($"{phone}-thumb.webp")" DarkThumbnail="@($"{phone}-dark-thumb.webp")">
-                            <Row Gap="4" Justify="Justify.Center" Class="site-template-phones">
-                                @foreach (var screen in _screens.Where(s => s.Phone))
-                                {
-                                    var path = Path(screen);
-                                    <LightboxItem Src="@($"{path}.webp")" DarkSrc="@($"{path}-dark.webp")"
-                                                  Thumbnail="@($"{path}-thumb.webp")" DarkThumbnail="@($"{path}-dark-thumb.webp")"
-                                                  Alt="@screen.Alt" Caption="@screen.Caption" Class="site-template-screen" />
-                                }
-                            </Row>
-                        </CarouselItem>
-                    }
-                </Carousel>
-            </Lightbox>
+            <TemplateScreens Name="@_template.Name" Folder="@($"img/templates/{_template.Id}")" Screens="_screens" />
         }
         else
         {
@@ -199,8 +169,6 @@
     }
 
     private string Command => $"{_template!.Manifest.NewCommand()} -n MyApp";
-
-    private string Path(TemplateScreen screen) => $"img/templates/{_template!.Id}/{screen.File}";
 
     // The first choice option set to something other than its default, as a worked example.
     private string OptionExample

@@ -1,0 +1,50 @@
+@*
+    A template's screenshots: a Carousel of its desktop screens, then its phone screens side by side on one slide,
+    each in the light and the dark scheme, opening full size in a Lightbox. Starter and kit pages use it, and so do
+    page templates shown by screens rather than a live preview (the Users page, crud's pages).
+*@
+
+<Lightbox Label="@($"{Name} screens")" Counter Nav="LightboxNav.Thumbnails" Loop Class="site-template-screens">
+    <Carousel Label="@($"{Name} screens")" Loop Dots="CarouselDots.Thumbnails">
+        @foreach (var screen in Screens.Where(s => !s.Phone))
+        {
+            var path = Path(screen);
+            <CarouselItem Label="@screen.Caption" Thumbnail="@($"{path}-thumb.webp")" DarkThumbnail="@($"{path}-dark-thumb.webp")">
+                <LightboxItem Src="@($"{path}.webp")" DarkSrc="@($"{path}-dark.webp")"
+                              Thumbnail="@($"{path}-thumb.webp")" DarkThumbnail="@($"{path}-dark-thumb.webp")"
+                              Alt="@screen.Alt" Caption="@screen.Caption" Class="site-template-screen">
+                    <Image Src="@($"{path}.webp")" DarkSrc="@($"{path}-dark.webp")" Alt="@screen.Alt"
+                           Ratio="16 / 10.0" Lazy="@(screen != Screens[0])" />
+                </LightboxItem>
+            </CarouselItem>
+        }
+        @if (Screens.Any(s => s.Phone))
+        {
+            var phone = Path(Screens.First(s => s.Phone));
+            <CarouselItem Label="On a phone" Thumbnail="@($"{phone}-thumb.webp")" DarkThumbnail="@($"{phone}-dark-thumb.webp")">
+                <Row Gap="4" Justify="Justify.Center" Class="site-template-phones">
+                    @foreach (var screen in Screens.Where(s => s.Phone))
+                    {
+                        var path = Path(screen);
+                        <LightboxItem Src="@($"{path}.webp")" DarkSrc="@($"{path}-dark.webp")"
+                                      Thumbnail="@($"{path}-thumb.webp")" DarkThumbnail="@($"{path}-dark-thumb.webp")"
+                                      Alt="@screen.Alt" Caption="@screen.Caption" Class="site-template-screen" />
+                    }
+                </Row>
+            </CarouselItem>
+        }
+    </Carousel>
+</Lightbox>
+
+@code {
+    /// <summary>The template's name, for the carousel's and lightbox's labels.</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    /// <summary>The folder its pictures are in, such as <c>img/templates/rail</c>.</summary>
+    [Parameter, EditorRequired] public string Folder { get; set; } = "";
+
+    /// <summary>The screens, in order: desktop ones first, phone ones last.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<TemplateScreen> Screens { get; set; } = [];
+
+    private string Path(TemplateScreen screen) => $"{Folder}/{screen.File}";
+}

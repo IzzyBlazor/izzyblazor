@@ -1,0 +1,109 @@
+@using IzzyBlazor.Generation
+@inject Registry Registry
+
+@*
+    A page template shown by screens rather than a live preview (/templates/pages/users, /templates/pages/crud-pages):
+    BlockPage renders it for the ids TemplateGallery.Screened has. Its screenshots, the card that adds it, the article
+    that says how it works, its render modes, accessibility and the components it uses, in a block page's order.
+*@
+
+<PageMeta Title="@($"{Template.Name} page · IzzyBlazor")" Description="@(Template.Summary ?? Template.Name)" />
+
+<article class="site-article">
+    <Stack Gap="4" Class="site-pagehead">
+        <Breadcrumb>
+            <BreadcrumbItem Href="templates">Templates</BreadcrumbItem>
+            <BreadcrumbItem Href="templates?kind=pages">Pages</BreadcrumbItem>
+        </Breadcrumb>
+        <Row Gap="3" Align="Align.Center" Wrap>
+            <Heading Level="1" Size="TextSize.Xl3">@Template.Name</Heading>
+            @if (Template.Pro)
+            {
+                <Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="BadgeVariant.Solid" Pill>Pro</Badge>
+            }
+            else if (Template.NoAccount)
+            {
+                <Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="BadgeVariant.Soft" Pill>No account</Badge>
+            }
+        </Row>
+        <div class="site-lead">@Template.Summary</div>
+    </Stack>
+
+    <Heading Level="2" id="screens">Screens</Heading>
+    <TextBlock>@($"{Template.Name} in an app with sample data. Choose a screen to see it full size.")</TextBlock>
+    <TemplateScreens Name="@Template.Name" Folder="@Template.Folder" Screens="Template.Screens" />
+
+    <div class="site-item-get">
+        @if (Template.Pro)
+        {
+            <GetIt Title="Add it to your project" Pro Command="@Template.Command" />
+        }
+        else if (!Template.NoAccount)
+        {
+            <GetIt Title="Add it to your project" Account Step="Add the page" Command="@Template.Command">
+                <LoginNote>The account is free. <Anchor Href="@AccountService.SignIn" InheritColor>Create a free account</Anchor></LoginNote>
+            </GetIt>
+        }
+        else
+        {
+            <GetIt Title="Add it to your project" Command="@Template.Command" />
+        }
+    </div>
+
+    <Heading Level="2" id="how-it-works">How it works</Heading>
+    <TextBlock>
+        <Anchor Href="@Template.DocsHref">@Template.DocsTitle</Anchor> says what it adds to your app, the options it
+        takes and how to change it.
+    </TextBlock>
+
+    @if (Template.Manifest.Modes.Count > 0)
+    {
+        <Heading Level="2" id="render-modes">Render modes</Heading>
+        <DescriptionList>
+            @foreach (var (mode, level) in Template.Manifest.Modes)
+            {
+                <DescriptionItem Term="@mode">@(level == "none" ? "Not supported" : level == "full" ? "Supported" : "Partly supported")</DescriptionItem>
+            }
+        </DescriptionList>
+        @if (Template.Manifest.ModesNote is { } note)
+        {
+            <TextBlock>@note</TextBlock>
+        }
+    }
+
+    @if (Template.Manifest.Accessibility.Count > 0)
+    {
+        <Heading Level="2" id="accessibility">Accessibility</Heading>
+        <List Gap="2">
+            @foreach (var point in Template.Manifest.Accessibility)
+            {
+                <ListItem>@point</ListItem>
+            }
+        </List>
+    }
+
+    @if (Template.Manifest.Components.Count > 0)
+    {
+        <Heading Level="2" id="components-used">Components used</Heading>
+        <Grid Columns="new() { Base = 1, Md = 2 }" Gap="3" As="ul" Class="site-block-components">
+            @foreach (var name in Template.Manifest.Components)
+            {
+                <li>
+                    @if (Registry.ByName(name) is { } component)
+                    {
+                        <Anchor Href="@Registry.OverviewHref(component)">@component.DisplayName</Anchor><text>: </text>@component.Summary
+                    }
+                    else
+                    {
+                        <code>@name</code>
+                    }
+                </li>
+            }
+        </Grid>
+    }
+</article>
+
+@code {
+    /// <summary>The page template, from <see cref="TemplateGallery.Screened"/>.</summary>
+    [Parameter, EditorRequired] public ScreenedTemplate Template { get; set; } = null!;
+}
