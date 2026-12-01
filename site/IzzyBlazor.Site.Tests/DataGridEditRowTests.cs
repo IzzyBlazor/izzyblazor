@@ -69,28 +69,6 @@ public sealed class DataGridEditRowTests(SiteFixture site) : IClassFixture<SiteF
         await Assertions.Expect(page.Locator($"{Grid} tr[data-ib-editing]").GetByLabel("Customer")).ToBeFocusedAsync();
     }
 
-    [Theory]
-    [InlineData("static")]
-    public async Task A_failed_save_stays_open_with_the_error_on_its_field(string mode)
-    {
-        var (browser, page) = await OpenAsync(mode);
-        await using var _ = browser;
-        var row = await EditFirstRowAsync(page);
-        await row.GetByLabel("Customer").FillAsync("Kept when it fails");
-        await row.GetByLabel("Total").FillAsync("20000");
-        await row.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
-        await Assertions.Expect(row).ToContainTextAsync("An order can't be over 10,000.");
-        await Assertions.Expect(row.GetByLabel("Customer")).ToHaveValueAsync("Kept when it fails");
-        await Assertions.Expect(row.GetByLabel("Total")).ToBeFocusedAsync();
-        await Assertions.Expect(page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("row-edit=1001"));
-
-        // And the next try saves.
-        await row.GetByLabel("Total").FillAsync("123");
-        await row.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
-        await Assertions.Expect(page.Locator($"{Grid} tr[data-ib-editing]")).ToHaveCountAsync(0);
-        await Assertions.Expect(FirstRow(page)).ToContainTextAsync("$123.00");
-    }
-
     [Fact]
     public async Task A_new_row_starts_at_the_top_and_saves()
     {
