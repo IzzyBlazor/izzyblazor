@@ -146,7 +146,7 @@ static class Commands
         new("wrap --suggest", "izzy wrap <file>:<line>:<col>[-<line>:<col>] --suggest --json", "account", null, null) { Group = "For editors and agents", Summary = "The wrappers that fit at a place." },
         new("unwrap", "izzy unwrap <file>:<line>:<col> [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "account", null, null) { Group = "Change", Summary = "Takes a wrapper away and keeps what it holds." },
         new("extract", "izzy extract <file>:<line>:<col>[-<line>:<col>] --name <Name> [--folder <folder>] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "account", null, null) { Group = "Change", Summary = "Moves markup to a component of its own." },
-        new("add crud", "izzy add crud <Model> [<Model> ...] [--fields [<Model>=]<a,b,c> ...] [--display <Model>=<column>,...] [--actions view,add,edit,delete] [--folder <folder>] [--layout <Layout>] [--render Server|WebAssembly|Auto] [--nav false] [--icon [<Model>=]<Icon>,...] [--name <Plural>] [--singular <words>] [--plural <words>] [--route <path>] [--mode Grid|Pages] [--store Ef|Memory|Dapper|Http] [--connection <Name>] [--context <DbContext>] [--access Everyone|Authenticated|<Policy>] [--authorize] [--view-policy <name>] [--edit-policy <name>] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]", "free", "Free in grid mode; --mode Pages, --store Dapper and --store Http are Pro (proChoices), and so are several models in one run, --fields and --display.", new Dictionary<string, string[]> { ["--mode"] = ["Pages"], ["--store"] = ["Dapper", "Http"] }) { Group = "Create", Summary = "Pages that list, add, edit and delete a model's records." },
+        new("add crud", "izzy add crud <Model> [<Model> ...] [--fields [<Model>=]<a,b,c> ...] [--display <Model>=<column>,...] [--search [<Model>=]<a,b>|none ...] [--filters [<Model>=]<a,b>|none ...] [--filter-style Bar|Header|Both] [--actions view,add,edit,delete] [--folder <folder>] [--layout <Layout>] [--render Server|WebAssembly|Auto] [--nav false] [--icon [<Model>=]<Icon>,...] [--name <Plural>] [--singular <words>] [--plural <words>] [--route <path>] [--mode Grid|Pages] [--store Ef|Memory|Dapper|Http] [--connection <Name>] [--context <DbContext>] [--access Everyone|Authenticated|<Policy>] [--authorize] [--view-policy <name>] [--edit-policy <name>] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]", "free", "Free in grid mode; --mode Pages, --store Dapper and --store Http are Pro (proChoices), and so are several models in one run, --fields, --display, --filters and picking --search's columns (--search none is free).", new Dictionary<string, string[]> { ["--mode"] = ["Pages"], ["--store"] = ["Dapper", "Http"] }) { Group = "Create", Summary = "Pages that list, add, edit and delete a model's records." },
         new("new", "izzy new starter|kit <id> [-n <name>] [-o <folder>] [--<setting> <value> ...] [--dry-run] [--diff] [--json] [--overwrite]", "item", "The plan is the starter's or kit's: izzy list --json gives each item's tier.", null) { Group = "Create", Summary = "A new app from a starter or an app kit." },
         new("init", "izzy init [--preset <preset>] [--brand <color>] [--interactivity None|Server] [--keep-css] [--mcp] [--no-editor-files] [--project <path>] [--no-build] [--dry-run] [--diff] [--json] [--overwrite]", "free", null, null) { Group = "Create", Summary = "IzzyBlazor in the app you have." },
         new("upgrade", "izzy upgrade [--to <version>] [--apply] [--from <version>] [--no-build] [--project <path>] [--dry-run] [--diff] [--json]", "free", "The renames with --apply are Pro's.", null) { Group = "Update", Summary = "Moves the app to the newest IzzyBlazor, with what the releases renamed or removed." },
@@ -395,11 +395,16 @@ static class Commands
             says what people can do besides list them (view, add, edit, delete; --actions view is a list to read).
             With Pro, name several models to make pages for each in one run, with the shared options applying to
             all; --fields Order=OrderDate,Customer,Total picks a model's columns (once a model), and --display
-            Customer=CompanyName the column a linked model is shown by. --icon Users (Customer=Users with several)
-            is the nav link's icon, Lucide.Rows3 by default. --store dapper (Pro) reads and writes the table in
-            SQL with Dapper on --connection's database, and is the default for a model izzy database pull --store
-            dapper wrote. A run again for a set of pages keeps what it was made with unless given: its mode, route,
-            folder, layout, render mode, words, nav, access, columns, display columns, actions and icon.
+            Customer=CompanyName the column a linked model is shown by. The list searches the record's name and
+            its text by default, and filters its status, its links and its main date: --search Name,Email (Pro)
+            picks the searched columns and --search none removes the search (free); --filters
+            Order=Status,Customer,OrderDate (Pro) picks the filters, or none. --filter-style puts them in a bar
+            above the list (Pages' default), in the columns' headers (Grid's) or both. --icon Users
+            (Customer=Users with several) is the nav link's icon, Lucide.Rows3 by default. --store dapper (Pro)
+            reads and writes the table in SQL with Dapper on --connection's database, and is the default for a
+            model izzy database pull --store dapper wrote. A run again for a set of pages keeps what it was made
+            with unless given: its mode, route, folder, layout, render mode, words, nav, access, columns, display
+            columns, search, filters, filter style, actions and icon.
             """,
         ["init"] = """
             Sets up IzzyBlazor in the app you have: a Blazor Web App, or an MVC or Razor Pages app, which gets a

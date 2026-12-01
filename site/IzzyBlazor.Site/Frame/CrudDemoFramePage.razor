@@ -35,9 +35,11 @@
                 <PropertyColumn Property="x => x.FirstName" Title="First name" SortKey="firstname-column" Visible="false" />
                 <PropertyColumn Property="x => x.LastName" Title="Last name" SortKey="lastname-column" Visible="false" />
                 <PropertyColumn Property="x => x.Email" Title="Email" SortKey="email-column" Visible="false" />
-                <PropertyColumn Property="x => x.Status" Title="Status" Width="Length.Rem(7.5)" Priority="1" Sortable />
+                <PropertyColumn Property="x => x.Status" Title="Status" Width="Length.Rem(9.5)" Priority="1" Sortable Filterable Context="x">
+                    <Badge Status="Tone(x.Status)" Dot>@Label(x.Status)</Badge>
+                </PropertyColumn>
                 <PropertyColumn Property="x => x.LifetimeValue" Title="Lifetime value" Format="C" Width="Length.Rem(10.5)" Sortable />
-                <PropertyColumn Property="x => x.Joined" Title="Joined" Format="MMM d, yyyy" Width="Length.Rem(8.5)" Sortable />
+                <PropertyColumn Property="x => x.Joined" Title="Joined" Format="MMM d, yyyy" Width="Length.Rem(10.5)" Sortable Filterable FilterOperators="[FilterOperator.Between]" />
                 <PropertyColumn Property="x => x.Newsletter" Title="Newsletter" Width="Length.Rem(8.5)" Sortable />
             </Columns>
         </DataGrid>
@@ -71,4 +73,20 @@
     }
 
     private void Delete(DataGridDelete<DemoCustomer> delete) => _customers.RemoveAll(x => x.Id == delete.Item.Id);
+
+    private static Status Tone(DemoCustomerStatus? value) => value switch
+    {
+        DemoCustomerStatus.Active => IzzyBlazor.Status.Success,
+        DemoCustomerStatus.Trial => IzzyBlazor.Status.Info,
+        DemoCustomerStatus.Churned => IzzyBlazor.Status.Neutral,
+        _ => IzzyBlazor.Status.Neutral,
+    };
+
+    private static string Label(DemoCustomerStatus? value) => value switch
+    {
+        DemoCustomerStatus.Active => "Active",
+        DemoCustomerStatus.Trial => "Trial",
+        DemoCustomerStatus.Churned => "Churned",
+        _ => value?.ToString() ?? "Not set",
+    };
 }
