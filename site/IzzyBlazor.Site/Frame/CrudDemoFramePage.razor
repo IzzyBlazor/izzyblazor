@@ -38,9 +38,9 @@
                 <PropertyColumn Property="x => x.Status" Title="Status" Width="Length.Rem(9.5)" Priority="1" Sortable Filterable Context="x">
                     <Badge Status="Tone(x.Status)" Dot>@Label(x.Status)</Badge>
                 </PropertyColumn>
-                <PropertyColumn Property="x => x.LifetimeValue" Title="Lifetime value" Format="C" Width="Length.Rem(10.5)" Sortable />
+                <PropertyColumn Property="x => x.LifetimeValue" Title="Lifetime value" Format="C" Width="Length.Rem(12.5)" Sortable Filterable FilterOperators="[FilterOperator.Between]" />
                 <PropertyColumn Property="x => x.Joined" Title="Joined" Format="MMM d, yyyy" Width="Length.Rem(10.5)" Sortable Filterable FilterOperators="[FilterOperator.Between]" />
-                <PropertyColumn Property="x => x.Newsletter" Title="Newsletter" Width="Length.Rem(8.5)" Sortable />
+                <PropertyColumn Property="x => x.Newsletter" Title="Newsletter" Width="Length.Rem(10.5)" Sortable Filterable />
             </Columns>
         </DataGrid>
     </Stack>

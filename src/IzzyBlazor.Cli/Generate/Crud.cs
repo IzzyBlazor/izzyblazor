@@ -546,14 +546,20 @@ static partial class Crud
             foreach (var f in unplaced) written.Add($"{info.Name}.{FieldName(whole, f.Field)}: not a filter{(style.Header ? " in the headers" : "")}, as the page doesn't show it (--fields).");
             filters = [.. filters.Except(unplaced)];
         }
+        // The list's columns that can filter in a header: a link as its picker's text (Pro), never as its key's number.
+        List<ListFilter> Filterable(IEnumerable<ModelField> fields) => [.. fields
+            .Where(f => byKey.ContainsKey(f.Name) || whole.References.All(r => r.Property != f.Name))
+            .Select(f => (Field: f, FilterOf(f, byKey.ContainsKey(f.Name)).Kind))
+            .Where(x => x.Kind is not null)
+            .Select(x => new ListFilter(x.Field, x.Kind!.Value))];
+        // A header filter costs a column nothing, so with no picks every list column that can filter has one, and
+        // --filters narrows them. The bar's room is what keeps its set to the rule's few.
+        if (!style.Bar && filterPicks is null) filters = Filterable(list);
         var barFilters = style.Bar ? filters : [];
         var headerFilters = style switch
         {
             { Bar: false } => filters,
-            { Header: true } => [.. list.Where(f => filters.All(x => x.Field != f))
-                .Select(f => (Field: f, FilterOf(f, byKey.ContainsKey(f.Name)).Kind))
-                .Where(x => x.Kind is not null && (x.Kind != FilterKind.Record || byKey.ContainsKey(x.Field.Name)))
-                .Select(x => new ListFilter(x.Field, x.Kind!.Value))],
+            { Header: true } => Filterable(list.Where(f => filters.All(x => x.Field != f))),
             _ => new List<ListFilter>(),
         };
         // In the headers, a filter on a column the list doesn't show adds it.

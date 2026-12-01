@@ -396,7 +396,8 @@ static class Commands
             With Pro, name several models to make pages for each in one run, with the shared options applying to
             all; --fields Order=OrderDate,Customer,Total picks a model's columns (once a model), and --display
             Customer=CompanyName the column a linked model is shown by. The list searches the record's name and
-            its text by default, and filters its status, its links and its main date: --search Name,Email (Pro)
+            its text by default; a bar filters its status, its links and its main date, and the headers every
+            column that isn't text: --search Name,Email (Pro)
             picks the searched columns and --search none removes the search (free); --filters
             Order=Status,Customer,OrderDate (Pro) picks the filters, or none. --filter-style puts them in a bar
             above the list (Pages' default), in the columns' headers (Grid's) or both. --icon Users

@@ -14,7 +14,7 @@
         <Code Block Language="bash">izzy add crud Customer</Code>
         <TextBlock>
             This creates a page at <Code>/customers</Code>. The grid on it can search, sort and page the customers, and filters
-            their status and the date they joined from the column headers. Add and Edit open a dialog that checks the form
+            each column that isn't text from its header. Add and Edit open a dialog that checks the form
             against the model's attributes, and Delete asks before it deletes. A new customer's dates start at today.
         </TextBlock>
         @* The page izzy creates, live in a frame (Frame/CrudDemoFramePage.razor), at a desktop's or a phone's
@@ -111,26 +111,27 @@
         <Heading Level="2">Search and filters</Heading>
         <TextBlock>
             The search looks in the record's name first, then in the other text and email columns the list shows, up to
-            three. The filters are the status (an enum named <Code>Status</Code>, else the list's first enum), the links
+            three. A bar's filters are the status (an enum named <Code>Status</Code>, else the list's first enum), the links
             the list shows (up to two, with Pro) and the main date: the first required date that isn't an audit date
             such as <Code>CreatedAt</Code>. A list gets at most four.
         </TextBlock>
         <TextBlock>
             Each filter fits its kind: a status is a list of its values, a link a picker that searches the linked
-            records, a date a range with presets such as Last 7 days. A yes or no and a number range are there when
+            records, a date a range with presets such as Last 7 days. A bar has a yes or no and a number range when
             you pick them. The filters are in the page's address, so a filtered list can be bookmarked or shared, and
             they work on static pages.
         </TextBlock>
         <TextBlock>
-            <Code>--filter-style</Code> sets where they go. The grid puts them in the column headers, and the Pro list
-            in a bar above it, which folds behind a Filters button on a phone when it has two filters or more. <Code>bar</Code> moves the grid's
-            filters into a bar too. <Code>both</Code> keeps the search and the filters in the bar, and gives every
-            other column that can filter a filter in its header.
+            <Code>--filter-style</Code> sets where they go. The Pro list puts them in a bar above it, which folds
+            behind a Filters button on a phone when it has two filters or more. The grid puts them in the column
+            headers, where a filter takes no room, so every column that isn't text gets one; text is what the search
+            is for. <Code>bar</Code> moves the grid's filters into a bar too. <Code>both</Code> keeps the search and
+            the filters in the bar, and gives every other column a filter in its header.
         </TextBlock>
         <Code Block Language="bash">@Filters</Code>
         <TextBlock>
             With IzzyBlazor Pro, <Code>--search</Code> picks the columns the search looks in, and <Code>--filters</Code>
-            picks the filters by field name, a link by what it links to. <Code>--search none</Code> removes the search
+            picks the filters by field name, a link by what it links to, in the bar or the headers. <Code>--search none</Code> removes the search
             box, and is free, as is <Code>--filter-style</Code>. izzy keeps what you pick for the next run.
         </TextBlock>
 
@@ -230,7 +231,7 @@
         new("--fields <Model>=<a,b,c>", "Pro. Picks the columns the pages show, such as --fields Order=OrderDate,Customer,Total. Once per model."),
         new("--display <Model>=<column>", "Pro. Sets the column a linked model is shown by, such as --display Customer=CompanyName. Defaults to its first required text column."),
         new("--search <a,b>|none", "Picks the text columns the search looks in (Pro), such as --search Order=ShipName, or turns the search off with none (free). Defaults to the record's name and the list's text, up to 3."),
-        new("--filters <a,b>|none", "Pro. Picks the list's filters, such as --filters Order=Status,Customer,OrderDate, or none. Defaults to the status, the links and the main date."),
+        new("--filters <a,b>|none", "Pro. Picks the list's filters, such as --filters Order=Status,Customer,OrderDate, or none. Defaults to the status, the links and the main date in a bar, and every column that isn't text in the headers."),
         new("--filter-style <style>", "Sets where the filters go: bar (above the list), header (in the column headers) or both. Defaults to header for the grid and bar for --mode pages."),
         new("--actions <list>", "Sets what people can do besides list the records: view, add, edit and delete, with commas. Defaults to all four."),
         new("--access <who>", "Who may open the page: Everyone, Authenticated or one of the app's policies, such as Admin, whose nav link shows only to its people. It sets --authorize and --view-policy. See Permissions."),
