@@ -29,6 +29,11 @@ static class AppPolicies
         public string? Text { get; init; }
         /// <summary>izzy's (AddPolicy calls in AddAppPolicies) or the CRM kit's (a list of each policy's roles).</summary>
         public bool RoleList { get; init; }
+        /// <summary>
+        /// The policies are permissions (izzy add page roles): Policies.All lists them, roles are given them on the
+        /// Roles page, and Admin has them all.
+        /// </summary>
+        public bool Permissions { get; init; }
         /// <summary>Whether AddAppPolicies extends AuthorizationBuilder (the CRM kit's: AddAuthorizationBuilder().AddAppPolicies()), not AuthorizationOptions.</summary>
         public bool OnBuilder { get; init; }
         public required List<Policy> Policies { get; init; }
@@ -43,6 +48,9 @@ static class AppPolicies
 
     const string FileName = "Policies.cs";
 
+    /// <summary>The record the permissions are, beside Policies.</summary>
+    public const string PermissionType = "Permission";
+
     public static State Read(ProjectInfo project)
     {
         var path = Locate(project);
@@ -52,6 +60,7 @@ static class AppPolicies
         var policies = new List<Policy>();
         var roles = new Dictionary<string, string>(StringComparer.Ordinal);
         var roleList = false;
+        var permissions = false;
         var onBuilder = false;
         if (text is not null)
         {
@@ -67,14 +76,16 @@ static class AppPolicies
             var appRoles = AppUsers.RoleConstants(project.ReadFile(AppUsers.RolesPath(path)));
             // The CRM kit's: All, a list of (Name, what it allows, roles).
             var list = policyClass.Members.OfType<PropertyDeclarationSyntax>().FirstOrDefault(p => p.Identifier.Text == "All")?.Initializer?.Value as CollectionExpressionSyntax;
-            roleList = list is not null;
+            // izzy add page roles's: a Permission record beside Policies, and All a list of new(Name, Title, Description).
+            permissions = root.DescendantNodes().OfType<RecordDeclarationSyntax>().Any(r => r.Identifier.Text == PermissionType);
+            roleList = list is not null && !permissions;
             onBuilder = policyClass.Members.OfType<MethodDeclarationSyntax>().FirstOrDefault(m => m.Identifier.Text == "AddAppPolicies")?.ParameterList.Parameters.FirstOrDefault()?.Type?.ToString().EndsWith("AuthorizationBuilder", StringComparison.Ordinal) == true;
             foreach (var (name, value, summary, line) in constants)
             {
                 List<string> rolesOf = [];
                 var authenticated = false;
                 List<(string, List<string>)> claims = [];
-                if (list is not null)
+                if (list is not null && !permissions)
                 {
                     var entry = list.Elements.OfType<ExpressionElementSyntax>().Select(e => e.Expression).OfType<TupleExpressionSyntax>()
                         .FirstOrDefault(t => t.Arguments.Count >= 3 && t.Arguments[0].Expression.ToString() == name);
@@ -97,7 +108,7 @@ static class AppPolicies
         string Program(string? folder) => folder is null ? "" : project.ReadFile(folder + "Program.cs") ?? "";
         return new State
         {
-            Project = project, Path = path, Namespace = ns, Text = text, RoleList = roleList, OnBuilder = onBuilder, Policies = policies, RoleConstants = roles,
+            Project = project, Path = path, Namespace = ns, Text = text, RoleList = roleList, Permissions = permissions, OnBuilder = onBuilder, Policies = policies, RoleConstants = roles,
             ServerRegisters = Program(project.Host).Contains("AddAppPolicies(", StringComparison.Ordinal),
             ClientRegisters = project.Client is null ? null : Program(project.Client).Contains("AddAppPolicies(", StringComparison.Ordinal),
         };
@@ -183,7 +194,9 @@ static class AppPolicies
             throw new UsageException($"{project.Name} doesn't sign people in, so a policy has no one to check. izzy auth add individual (or entra, oidc) adds sign-in first.");
         if (state.Find(name) is { } taken)
             throw new UsageException($"{state.Path} has a policy named {taken.Name} already (policy names don't depend on case). Pick another name, or change its rule there.");
-        if (roles.Count == 0 && !authenticated && claims.Count == 0)
+        if (state.Permissions && (authenticated || claims.Count > 0 || roles.Any(r => r != AdminRole)))
+            throw new UsageException($"{state.Path} has permissions, which roles are given on the Roles page (/{AppRoles.Route}): izzy policy add {name} adds one, which Admin has, and you tick it there for the other roles.");
+        if (!state.Permissions && roles.Count == 0 && !authenticated && claims.Count == 0)
             throw new UsageException($"Say who has {name}: --role <Role> (once per role; any of them will do), --authenticated (anyone signed in) or --claim <type>[=<value>].");
         foreach (var value in roles.Concat(claims.SelectMany(c => new[] { c.Type, c.Value ?? "x" })))
             if (value.Length == 0 || value.Any(ch => ch is '"' or '\\' || char.IsControl(ch)))
@@ -211,6 +224,15 @@ static class AppPolicies
         {
             creates.Add(new FileCreate(state.Path, NewFile(state.Namespace, name, summary, Rule(name, roles, authenticated, claimRules, "        ")), null));
             notes.Add($"{state.Path} has the app's policies: {name} is Policies.{name}. Pages ask for it with @attribute [Authorize(Policy = Policies.{name})], and izzy add page --access {name} writes that and its nav link.");
+        }
+        else if (state.Permissions)
+        {
+            var text = Text(state.Path)!;
+            text = AddConstant(text, state.Path, name, summary);
+            text = AddToList(text, state.Path, PermissionEntry(name, summary, ""));
+            Write(state.Path, text);
+            roles = [];
+            notes.Add($"Admin has {name}. Give it to other roles on the Roles page (/{AppRoles.Route}).");
         }
         else if (state.RoleList)
         {
@@ -445,6 +467,86 @@ static class AppPolicies
         if (last is not null) return text.Insert(LineEnd(text, last.Span.End), lines + nl);
         var lineStart = returns is not null ? text.LastIndexOf('\n', Math.Max(0, returns.SpanStart - 1)) + 1 : LineEnd(text, body.OpenBraceToken.Span.End);
         return text.Insert(lineStart, lines + nl);
+    }
+
+    const string AdminRole = "Admin";
+
+    // A permission's line in Policies.All.
+    static string PermissionEntry(string name, string? summary, string description)
+    {
+        var (title, own) = Known.TryGetValue(name, out var known) ? known : ((summary ?? name).Trim().TrimEnd('.'), description);
+        return $"new({name}, {Quoted(title)}, {Quoted(own)}),";
+    }
+
+    // izzy's own policies, as the Roles page shows them.
+    static readonly Dictionary<string, (string Title, string Description)> Known = new(StringComparer.Ordinal)
+    {
+        ["ManageUsers"] = ("Manage users and roles", "Give people roles, and change what each role can do"),
+        ["ViewAudit"] = ("See the audit log", "See who changed what, and when"),
+    };
+
+    static string Quoted(string text) => "\"" + text.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal) + "\"";
+
+    /// <summary>
+    /// izzy add page roles: Policies.cs with permissions. Each policy that asks only for roles becomes a permission
+    /// (its rule goes; Policies.All lists it, and AddAppPolicies gives it to Admin and to roles with its claim), and
+    /// the roles it named are returned, to be given it once (Admin/PermissionSeed.cs). A policy with another rule
+    /// (signed in, a claim) keeps it. Null when the file has permissions already.
+    /// </summary>
+    public static (string Text, List<(string Role, string Permission)> Seed, List<string> Kept)? ToPermissions(State state)
+    {
+        if (state.Permissions || state.Text is not { } text) return null;
+        var root = CSharpSyntaxTree.ParseText(text).GetCompilationUnitRoot();
+        var policyClass = root.DescendantNodes().OfType<ClassDeclarationSyntax>().First(k => k.Identifier.Text == "Policies");
+        var method = policyClass.Members.OfType<MethodDeclarationSyntax>().FirstOrDefault(m => m.Identifier.Text == "AddAppPolicies" && m.Body is not null)
+            ?? throw new UsageException($"{state.Path} has no AddAppPolicies method izzy can change: the Roles page needs one that registers the app's policies.");
+        if (state.OnBuilder) throw new UsageException($"{state.Path}'s AddAppPolicies takes an AuthorizationBuilder; izzy changes one that takes AuthorizationOptions, as izzy policy add writes it.");
+        var options = method.ParameterList.Parameters[0].Identifier.Text;
+        var converted = state.Policies.Where(p => p.Roles.Count > 0 && !p.Authenticated && p.Claims.Count == 0).ToList();
+        var seed = converted.SelectMany(p => p.Roles.Where(r => r != AdminRole).Select(r => (Role: r, Permission: p.Value))).Distinct().ToList();
+        var kept = state.Policies.Except(converted).Select(p => p.Name).ToList();
+        var nl = Newline(text);
+        text = text.Replace("/// izzy policy add adds one; change who has it in <see cref=\"AddAppPolicies\"/>.", "/// izzy policy add adds one, which Admin has; the Roles page gives it to other roles.", StringComparison.Ordinal);
+
+        // The rules that go, last first so the positions hold.
+        var statements = method.Body!.Statements.OfType<ExpressionStatementSyntax>()
+            .Where(st => st.Expression is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.Text: "AddPolicy" } } call
+                && call.ArgumentList.Arguments.Count == 2 && converted.Any(p => p.Name == call.ArgumentList.Arguments[0].Expression.ToString().Split('.')[^1]))
+            .OrderByDescending(st => st.SpanStart).ToList();
+        foreach (var st in statements)
+        {
+            var start = text.LastIndexOf('\n', Math.Max(0, st.SpanStart - 1)) + 1;
+            var end = LineEnd(text, st.Span.End);
+            text = text.Remove(start, end - start);
+        }
+        // The loop first in AddAppPolicies, and All before it.
+        root = CSharpSyntaxTree.ParseText(text).GetCompilationUnitRoot();
+        method = root.DescendantNodes().OfType<MethodDeclarationSyntax>().First(m => m.Identifier.Text == "AddAppPolicies");
+        var body = method.Body!;
+        var indent = Indent(text, method.SpanStart);
+        var inner = indent + "    ";
+        var loop = $"{inner}// Each permission: the Admin role has it, and so does any role it's given on the Roles page (a role claim).{nl}"
+            + $"{inner}foreach (var permission in All){nl}"
+            + $"{inner}    {options}.AddPolicy(permission.Name, policy => policy.RequireAssertion(context =>{nl}"
+            + $"{inner}        context.User.IsInRole(Roles.Admin) || context.User.HasClaim({PermissionType}.ClaimType, permission.Name)));{nl}";
+        text = text.Insert(LineEnd(text, body.OpenBraceToken.Span.End), loop);
+        var docStart = method.GetLeadingTrivia().FirstOrDefault(t => t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)) is { } doc && doc.Span.Length > 0
+            ? text.LastIndexOf('\n', Math.Max(0, doc.SpanStart - 1)) + 1
+            : text.LastIndexOf('\n', Math.Max(0, method.SpanStart - 1)) + 1;
+        var all = $"{indent}/// <summary>{nl}"
+            + $"{indent}/// The permissions, as the Roles page (/{AppRoles.Route}) lists them: each with its title there and what it lets{nl}"
+            + $"{indent}/// people do. A role has one when it's ticked there; Admin has them all. izzy policy add adds one.{nl}"
+            + $"{indent}/// </summary>{nl}"
+            + $"{indent}public static IReadOnlyList<{PermissionType}> All {{ get; }} ={nl}{indent}[{nl}"
+            + string.Concat(converted.Select(p => $"{inner}{PermissionEntry(p.Value, p.Summary, "")}{nl}"))
+            + $"{indent}];{nl}{nl}";
+        text = text.Insert(docStart, all);
+        text = text.TrimEnd() + nl + nl
+            + $"/// <summary>A permission: its name (a constant of <see cref=\"Policies\"/>), its title on the Roles page and what it lets people do.</summary>{nl}"
+            + $"public sealed record {PermissionType}(string Name, string Title, string Description){nl}{{{nl}"
+            + $"    /// <summary>The claim type a role's permissions are kept in: Identity role claims, which each member's sign-in carries.</summary>{nl}"
+            + $"    public const string ClaimType = \"permission\";{nl}}}{nl}";
+        return (text, seed, kept);
     }
 
     // The CRM kit's All: an entry after its last.

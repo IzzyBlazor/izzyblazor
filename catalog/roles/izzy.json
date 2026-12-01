@@ -1,0 +1,32 @@
+// izzy add page roles (Pro): roles and what each lets people do, edited in the app. A permission is a name in
+// Policies.cs (with a title and a description for the Roles page); a role has it as an Identity role claim, which
+// Identity puts on each member's sign-in, made again on every request, so a change counts from their next page.
+// Admin has every permission. Pages: the roles (K4, /admin/roles) and a role (K4b). The CLI (Roles.cs) writes
+// what depends on the app: Policies.cs as permissions (its role lists become a one-time seed, Admin/PermissionSeed.cs),
+// Roles.cs, Program.cs's lines and the nav link. Every file is in the private catalog.
+{
+  "id": "roles",
+  "name": "Roles and permissions",
+  "keywords": ["roles", "permissions", "permission matrix", "access control", "rbac"],
+  "kind": "page",
+  "tier": "pro",
+  "tags": ["Account", "Records"],
+  "summary": "Roles your admins add and change in the app, each with the permissions it gives.",
+  "screens": [
+    {"file": "list", "caption": "The roles", "alt": "Roles: Admin, built in, then Manager, Viewer and Billing, each with what it's for and how many people have it"},
+    {"file": "role", "caption": "A role's permissions", "alt": "Manager: its name and description, then its permissions as checkboxes, such as Manage users and roles and See the audit log, with Save and Cancel"}
+  ],
+  "components": ["PageHeader", "DataGrid", "Badge", "Alert", "EmptyState", "Dialog", "Breadcrumb", "Card", "TextField", "Checkbox"],
+  "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
+  "modesNote": "The pages are the server's and always static: they read the roles through Identity. A WebAssembly app's browser checks the same permissions, from the person's claims.",
+  "parameters": {
+    "type": "object",
+    "properties": {}
+  },
+  "accessibility": [
+    "The roles are a table with a caption; an added role's actions are in a menu named for it.",
+    "A role's permissions are checkboxes, each named by its title and described by what it lets people do.",
+    "A refused delete is an alert at the top of the page, naming how many people still have the role."
+  ],
+  "server": ["Components/**", "Admin/**"]
+}

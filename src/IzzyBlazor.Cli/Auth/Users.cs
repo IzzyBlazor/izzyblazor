@@ -66,7 +66,8 @@ static class AppUsers
         if (policies.Find(Policy) is { } existing)
         {
             // Whoever has it could give themselves Admin on the page.
-            if (existing.Authenticated || existing.Claims.Count > 0 || existing.Roles.Count != 1 || existing.Roles[0] != Admin)
+            // With permissions (izzy add page roles), Admin has it, and the Roles page says who else does.
+            if (!policies.Permissions && (existing.Authenticated || existing.Claims.Count > 0 || existing.Roles.Count != 1 || existing.Roles[0] != Admin))
                 throw new UsageException($"{policies.Path} has {existing.Name} already, as {AppPolicies.Describe(existing)}. The Users page asks for it, and whoever has it can give anyone Admin: make it the Admin role alone (policy.RequireRole(\"Admin\")), then run izzy add page users again.");
         }
         else
@@ -232,7 +233,7 @@ static class AppUsers
         return nav.Insert(last.Index + last.Length, $"{indent}<NavItem Href=\"{route}\"{(icons ? $" Icon=\"{icon}\"" : "")}{attribute}>{text}</NavItem>{Newline(nav)}");
     }
 
-    static string RolesFile(string ns, List<string> roles)
+    internal static string RolesFile(string ns, List<string> roles)
     {
         var (constants, all) = RoleMembers(roles, []);
         return $$"""

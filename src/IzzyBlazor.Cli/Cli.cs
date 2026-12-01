@@ -817,6 +817,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // izzy add page users: the Users page, which writes the app's roles and policy as well as its files.
         if (args.Words.Count == 3 && args.Words[1].Equals("page", StringComparison.OrdinalIgnoreCase) && args.Words[2].Equals("users", StringComparison.OrdinalIgnoreCase))
             return AddUsers(args);
+        // izzy add page roles (Pro): roles and their permissions, which writes the app's policies as permissions as well as its files.
+        if (args.Words.Count == 3 && args.Words[1].Equals("page", StringComparison.OrdinalIgnoreCase) && args.Words[2].Equals("roles", StringComparison.OrdinalIgnoreCase))
+            return AddRoles(args);
         // izzy add page audit-log (Pro): the audit log, which writes the app's policy, context and models as well as its files.
         if (args.Words.Count == 3 && args.Words[1].Equals("page", StringComparison.OrdinalIgnoreCase) && args.Words[2].Equals("audit-log", StringComparison.OrdinalIgnoreCase))
             return AddAuditLog(args);
@@ -2935,7 +2938,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // Each set of a model's pages (by Name) is recorded once, as its last run made it: running it again replaces its
         // entry, and keeps its key; another set of pages for the model gets its own.
         // The Users page is one per app: a run again replaces its entry.
-        if (id is "users" or "audit-log")
+        if (id is "users" or "audit-log" or "roles")
             foreach (var earlier in items.Where(i => (string?)i?["id"] == id).ToList())
             {
                 key ??= (string?)earlier?["key"];
@@ -2949,7 +2952,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 items.Remove(earlier);
             }
         var taken = items.Select(i => (string?)i?["key"]).OfType<string>().ToHashSet();
-        while (key is null || (taken.Contains(key) && id is not ("crud" or "users" or "audit-log")))
+        while (key is null || (taken.Contains(key) && id is not ("crud" or "users" or "audit-log" or "roles")))
             key = Convert.ToHexStringLower(System.Security.Cryptography.RandomNumberGenerator.GetBytes(4));
         var entry = new JsonObject
         {

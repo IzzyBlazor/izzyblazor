@@ -57,8 +57,11 @@ sealed partial class Cli
         var rolesFile = project.ReadFile(rolesPath);
         var known = rolesFile is not null ? AppUsers.RoleConstants(rolesFile).Values.ToList()
             : [.. policies.Policies.SelectMany(p => p.Roles).Distinct(StringComparer.Ordinal)];
+        // With the Roles page (izzy add page roles), a role added there is the app's too: it must be in the database.
+        var added = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         for (var i = 0; i < roles.Count; i++)
             roles[i] = known.FirstOrDefault(k => k.Equals(roles[i], StringComparison.OrdinalIgnoreCase))
+                ?? (policies.Permissions && added.Add(roles[i]) ? roles[i] : null)
                 ?? throw new UsageException(rolesFile is not null
                     ? $"{roles[i]} isn't one of the app's roles in {rolesPath}: {string.Join(", ", known)}. izzy policy add --role adds one."
                     : known.Count == 0
@@ -75,7 +78,7 @@ sealed partial class Cli
             try
             {
                 connection!.Open();
-                result = Accounts.Set(connection, model, database.Provider ?? "sqlite", email, confirm, roles, write: !dryRun);
+                result = Accounts.Set(connection, model, database.Provider ?? "sqlite", email, confirm, roles, write: !dryRun, added);
             }
             catch (Exception e) when (e is DbException or SocketException or TimeoutException or InvalidOperationException or AuthenticationException or IOException)
             {
@@ -119,7 +122,8 @@ sealed partial class Cli
 /// </summary>
 static class Accounts
 {
-    public static JsonObject Set(DbConnection connection, IdentityModel model, string provider, string email, bool confirm, List<string> roles, bool write)
+    /// <param name="existing">Roles given only when the database has them (ones added on the Roles page), never made.</param>
+    public static JsonObject Set(DbConnection connection, IdentityModel model, string provider, string email, bool confirm, List<string> roles, bool write, IReadOnlySet<string>? existing = null)
     {
         DbTransaction? transaction = null;
         object? Scalar(string sql, params (string Name, object Value)[] values)
@@ -155,9 +159,13 @@ static class Accounts
         if (roles.Count > 0)
         {
             var (r, ur) = (model.Roles!, model.UserRoles!);
-            foreach (var role in roles)
+            foreach (var asked in roles)
             {
-                var roleId = Scalar($"SELECT {C(r, "Id")} FROM {T(r)} WHERE {C(r, "NormalizedName")} = @name", ("name", role.ToUpperInvariant()));
+                var roleId = Scalar($"SELECT {C(r, "Id")} FROM {T(r)} WHERE {C(r, "NormalizedName")} = @name", ("name", asked.ToUpperInvariant()));
+                // As the database spells it, when it has it.
+                var role = roleId is null ? asked : Scalar($"SELECT {C(r, "Name")} FROM {T(r)} WHERE {C(r, "Id")} = @id", ("id", roleId)) as string ?? asked;
+                if (roleId is null && existing?.Contains(role) == true)
+                    throw new UsageException($"{role} isn't one of the app's roles: add it on the Roles page (/{AppRoles.Route}) first.");
                 if (roleId is not null && Scalar($"SELECT {C(ur, "RoleId")} FROM {T(ur)} WHERE {C(ur, "UserId")} = @user AND {C(ur, "RoleId")} = @role", ("user", userId), ("role", roleId)) is not null)
                 {
                     had.Add(role);
