@@ -11,6 +11,12 @@ internal sealed class FilterFormContext
 {
     public HashSet<string> Names { get; } = new(StringComparer.OrdinalIgnoreCase);
 
+    // A field with two keys (a date range's from and to) counts once among the filters set.
+    private readonly Dictionary<string, string> _owners = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The field a query key belongs to: its own name, or the range it's one end of.</summary>
+    public string Owner(string key) => _owners.GetValueOrDefault(key, key);
+
     public Action? Changed { get; set; }
 
     /// <summary>Whether the form folds its fields into a panel below a width; the searches stay in its row.</summary>
@@ -33,8 +39,13 @@ internal sealed class FilterFormContext
         }
     }
 
-    public void Register(string name)
+    public void Register(string name, string? owner = null)
     {
+        if (owner is not null)
+        {
+            _owners[name] = owner;
+        }
+
         if (Names.Add(name))
         {
             Changed?.Invoke();
@@ -85,6 +96,14 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
     /// <summary>The value in the URL, or null.</summary>
     protected string? CurrentValue { get; private set; }
 
+    private Dictionary<string, Microsoft.Extensions.Primitives.StringValues> _query = [];
+
+    /// <summary>The query keys the field writes: its <see cref="Name"/>, or a range's two.</summary>
+    private protected virtual IEnumerable<string> Keys => [Name];
+
+    /// <summary>Another key's value in the URL, or null.</summary>
+    private protected string? ValueOf(string key) => _query.TryGetValue(key, out var value) ? value.ToString() : null;
+
     /// <summary>The wrapper's classes.</summary>
     protected string FieldClass(string kind) => Size switch
     {
@@ -101,7 +120,11 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
             throw new InvalidOperationException($"{GetType().Name} needs a {nameof(Name)}.");
         }
 
-        Form?.Register(Name);
+        foreach (var key in Keys)
+        {
+            Form?.Register(key, key == Name ? null : Name);
+        }
+
         Navigation.LocationChanged += OnLocationChanged;
     }
 
@@ -118,8 +141,14 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
 
     private protected void Read()
     {
-        var query = QueryString.Of(Navigation.Uri);
-        CurrentValue = query.TryGetValue(Name, out var value) ? value.ToString() : null;
+        _query = QueryString.Of(Navigation.Uri);
+        CurrentValue = ValueOf(Name);
+        OnRead();
+    }
+
+    /// <summary>After the URL is read: a field that holds a typed value parses it here.</summary>
+    private protected virtual void OnRead()
+    {
     }
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => _ = InvokeAsync(() =>
@@ -374,4 +403,142 @@ public sealed class FilterDate : FilterFieldBase
         builder.CloseElement();
         builder.CloseElement();
     }
+}
+
+
+/// <summary>
+/// A searchable record picker for a <see cref="FilterForm"/>, such as a customer: a
+/// <see cref="Combobox{TValue}"/> whose value is <c>?{Name}=</c>, empty for all. Options come from
+/// <see cref="Items"/> or <see cref="Search"/>, which finds them as the user types (on a static page
+/// too). The page reads the value with <c>[SupplyParameterFromQuery]</c> as the key's type.
+/// </summary>
+/// <typeparam name="TValue">The value's type, such as <c>int?</c> for a record's key.</typeparam>
+[ImportantParameters(nameof(Name), nameof(Label), nameof(Search), nameof(ItemText), nameof(Items))]
+[ModeSupport(NoScript = ModeLevel.Partial, NoScriptNotes = "With JavaScript off, it's a plain dropdown of the first results of Search, or of Items, and it applies when you press Apply.")]
+public sealed class FilterCombobox<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TValue> : FilterFieldBase
+{
+    private TValue? _value;
+
+    /// <summary>The options, for a short list. For records, use <see cref="Search"/>.</summary>
+    [Parameter] public IEnumerable<TValue>? Items { get; set; }
+
+    /// <summary>
+    /// Finds options for the typed text, such as the first 20 customers whose name contains it. Called
+    /// with "" for the first list. On a static page each pause in typing fetches the page with the text.
+    /// </summary>
+    [Parameter] public Func<string, CancellationToken, Task<IEnumerable<TValue>>>? Search { get; set; }
+
+    /// <summary>
+    /// The text for each option, and what the field shows once one is chosen: for a key, look up its
+    /// record's name. Defaults to an enum's <c>[Display(Name)]</c> or the value's string form.
+    /// </summary>
+    [Parameter] public Func<TValue, string>? ItemText { get; set; }
+
+    /// <summary>Markup for each option in the list, such as an avatar. The field shows <see cref="ItemText"/>.</summary>
+    [Parameter] public RenderFragment<TValue>? ItemTemplate { get; set; }
+
+    /// <summary>The empty field's text, meaning no filter. Defaults to "{Label}: All".</summary>
+    [Parameter] public string? AllText { get; set; }
+
+    private protected override bool RequiresLabel => true;
+
+    private protected override void OnRead() =>
+        _value = BindConverter.TryConvertTo<TValue>(CurrentValue, System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : default;
+
+    /// <inheritdoc />
+    protected override void BuildRenderTree(RenderTreeBuilder builder)
+    {
+        builder.OpenComponent<Combobox<TValue>>(0);
+        builder.AddComponentParameter(1, nameof(Combobox<TValue>.Value), _value);
+        builder.AddComponentParameter(2, nameof(Combobox<TValue>.ValueChanged), EventCallback.Factory.Create<TValue>(this, value => _value = value));
+        builder.AddComponentParameter(3, nameof(Combobox<TValue>.ValueExpression), (System.Linq.Expressions.Expression<Func<TValue?>>)(() => _value));
+        builder.AddComponentParameter(4, nameof(Combobox<TValue>.Label), Label);
+        builder.AddComponentParameter(5, nameof(Combobox<TValue>.HideLabel), true);
+        builder.AddComponentParameter(6, nameof(Combobox<TValue>.Class), "ib-filter-field ib-filter-combobox");
+        builder.AddComponentParameter(7, nameof(Combobox<TValue>.Size), Size);
+        builder.AddComponentParameter(8, nameof(Combobox<TValue>.Items), Items);
+        builder.AddComponentParameter(9, nameof(Combobox<TValue>.Search), Search);
+        builder.AddComponentParameter(10, nameof(Combobox<TValue>.ItemText), ItemText);
+        builder.AddComponentParameter(11, nameof(Combobox<TValue>.ItemTemplate), ItemTemplate);
+        builder.AddComponentParameter(12, nameof(Combobox<TValue>.Placeholder), AllText ?? $"{Label}: All");
+        builder.AddComponentParameter(13, nameof(Combobox<TValue>.Clearable), true);
+        builder.AddMultipleAttributes(14, AdditionalAttributes);
+        builder.AddAttribute(15, "name", Name);
+        builder.CloseComponent();
+    }
+}
+
+/// <summary>
+/// A date range for a <see cref="FilterForm"/>: a <see cref="DateRangeField"/> whose days are
+/// <c>?{Name}-from=</c> and <c>?{Name}-to=</c> (<c>2026-11-01</c>), either left out for no limit, with
+/// ranges to choose in one click beside its months. The page reads each as a <c>DateOnly?</c> and
+/// filters from the first day to the end of the last.
+/// </summary>
+[ImportantParameters(nameof(Name), nameof(Label), nameof(Presets), nameof(Min), nameof(Max))]
+[ModeSupport(NoScript = ModeLevel.Partial, NoScriptNotes = "With JavaScript off, it's two of the browser's own date inputs, with no presets, and it applies when you press Apply.")]
+public sealed class FilterDateRange : FilterFieldBase
+{
+    private DateRange? _range;
+
+    /// <summary>
+    /// Ranges to choose in one click. Defaults to <see cref="DateRangePreset.Common"/> from the server's
+    /// today: today, the last 7 and 30 days, this and last month, and this year. Pass them from today in
+    /// the person's zone where it differs, or an empty list for none.
+    /// </summary>
+    [Parameter] public IReadOnlyList<DateRangePreset>? Presets { get; set; }
+
+    /// <summary>The earliest day either end can be.</summary>
+    [Parameter] public DateOnly? Min { get; set; }
+
+    /// <summary>The latest day either end can be.</summary>
+    [Parameter] public DateOnly? Max { get; set; }
+
+    /// <summary>The query key of the first day: <c>{Name}-from</c>.</summary>
+    public string FromKey => $"{Name}-from";
+
+    /// <summary>The query key of the last day: <c>{Name}-to</c>.</summary>
+    public string ToKey => $"{Name}-to";
+
+    private protected override bool RequiresLabel => true;
+
+    private protected override IEnumerable<string> Keys => [FromKey, ToKey];
+
+    private protected override void OnRead()
+    {
+        var (from, to) = (Day(ValueOf(FromKey)), Day(ValueOf(ToKey)));
+        _range = from is null && to is null ? null : new DateRange(from, to);
+    }
+
+    private static DateOnly? Day(string? text) =>
+        DateOnly.TryParseExact(text, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var day) ? day : null;
+
+    /// <inheritdoc />
+    protected override void BuildRenderTree(RenderTreeBuilder builder)
+    {
+        builder.OpenComponent<FilterDateRangeInput>(0);
+        builder.AddComponentParameter(1, nameof(DateRangeField.Value), _range);
+        builder.AddComponentParameter(2, nameof(DateRangeField.ValueChanged), EventCallback.Factory.Create<DateRange?>(this, range => _range = range));
+        builder.AddComponentParameter(3, nameof(DateRangeField.ValueExpression), (System.Linq.Expressions.Expression<Func<DateRange?>>)(() => _range));
+        builder.AddComponentParameter(4, nameof(DateRangeField.Label), Label);
+        builder.AddComponentParameter(5, nameof(DateRangeField.Class), "ib-filter-field ib-filter-daterange");
+        builder.AddComponentParameter(6, nameof(DateRangeField.Size), Size);
+        builder.AddComponentParameter(7, nameof(DateRangeField.Presets), Presets ?? DateRangePreset.Common(DateOnly.FromDateTime(DateTime.Now), TextDefaults));
+        builder.AddComponentParameter(8, nameof(DateRangeField.Min), Min);
+        builder.AddComponentParameter(9, nameof(DateRangeField.Max), Max);
+        builder.AddComponentParameter(10, nameof(DateRangeField.Clearable), true);
+        builder.AddComponentParameter(11, nameof(FilterDateRangeInput.FromKey), FromKey);
+        builder.AddComponentParameter(12, nameof(FilterDateRangeInput.ToKey), ToKey);
+        builder.AddMultipleAttributes(13, AdditionalAttributes);
+        builder.CloseComponent();
+    }
+}
+
+/// <summary>A <see cref="FilterDateRange"/>'s field: its inputs post as the filter's two query keys.</summary>
+internal sealed class FilterDateRangeInput : DateRangeField
+{
+    [Parameter] public string FromKey { get; set; } = "";
+
+    [Parameter] public string ToKey { get; set; } = "";
+
+    private protected override string? PartName(string part) => part == "Start" ? FromKey : ToKey;
 }

@@ -1,0 +1,40 @@
+@* The order date as a range: presets beside the months, the days in the URL as placed-from and placed-to. *@
+<Stack Gap="4" MaxWidth="34.Rem" Grow>
+    <FilterForm Label="Filter orders">
+        <FilterDateRange Name="placed" Label="Placed" />
+    </FilterForm>
+    <TextBlock Size="TextSize.Sm" Color="Color.Muted" aria-live="polite">@Found.Count() of @All.Length orders</TextBlock>
+    <List Plain Gap="2">
+        @foreach (var order in Found)
+        {
+            <ListItem>
+                <Row Gap="3"><TextBlock As="span" Color="Color.Muted">@order.Placed.ToString("MMM d")</TextBlock><TextBlock As="span">@order.Customer</TextBlock></Row>
+            </ListItem>
+        }
+    </List>
+</Stack>
+
+@code {
+    [SupplyParameterFromQuery(Name = "placed-from")] private DateOnly? From { get; set; }
+    [SupplyParameterFromQuery(Name = "placed-to")] private DateOnly? To { get; set; }
+
+    // Both days are included.
+    private IEnumerable<Order> Found => All.Where(o => (From is null || o.Placed >= From) && (To is null || o.Placed <= To));
+
+    @* hide *@
+    private static DateOnly Today => DateOnly.FromDateTime(DateTime.Now);
+
+    private static Order[] All =>
+    [
+        new(Today, "Northwind Traders"),
+        new(Today.AddDays(-3), "Fabrikam Outfitters"),
+        new(Today.AddDays(-6), "Contoso Coffee"),
+        new(Today.AddDays(-12), "Adventure Works"),
+        new(Today.AddDays(-25), "Tailspin Toys"),
+        new(Today.AddDays(-48), "Wide World Importers"),
+        new(Today.AddDays(-130), "Litware"),
+    ];
+
+    private sealed record Order(DateOnly Placed, string Customer);
+    @* /hide *@
+}

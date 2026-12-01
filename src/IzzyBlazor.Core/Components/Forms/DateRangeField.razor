@@ -246,7 +246,8 @@
         }
     }
 
-    private string? PartName(string part) => string.IsNullOrEmpty(NameAttributeValue) ? null : $"{NameAttributeValue}.{part}";
+    // A FilterDateRange's inputs post as its two query keys.
+    private protected virtual string? PartName(string part) => string.IsNullOrEmpty(NameAttributeValue) ? null : $"{NameAttributeValue}.{part}";
 
     // The end can't be before the start, or Min.
     private DateOnly? EarliestEnd => (CurrentValue?.Start, Min) switch

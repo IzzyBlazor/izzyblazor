@@ -1556,11 +1556,12 @@
     },
 
     {
-      "id": "filter-form", "icon": "Funnel", "name": "FilterForm", "category": "Data", "summary": "Puts a search and filters in the URL for the page to read.", "keywords": ["search bar", "filters"], "parts": ["FilterSearch", "FilterSelect", "FilterDate", "FilterCheckbox"],
+      "id": "filter-form", "icon": "Funnel", "name": "FilterForm", "category": "Data", "summary": "Puts a search and filters in the URL for the page to read.", "keywords": ["search bar", "filters"], "parts": ["FilterSearch", "FilterSelect", "FilterCombobox", "FilterDate", "FilterDateRange", "FilterCheckbox"],
       "features": [
         { "feature": "Filters in the URL, applied with Apply or Enter; Clear removes them" },
         { "feature": "Keeps the rest of the URL and goes back to page 1" },
         { "feature": "Applies as the user types and on each change, without a full reload", "noscript": "none", "static": "full", "interactive": "full" },
+        { "feature": "Searchable record pickers, and date ranges with presets" },
         { "feature": "Folds the filters into a panel on a phone, with a count of those set" }
       ],
       "examples": [
@@ -1579,6 +1580,17 @@
           "notes": {
             "noscript": "Press Enter or Apply to filter.",
             "static": "Filters apply after a pause once a date changes, without a full reload."
+          } },
+        { "id": "filter-form-records", "title": "Records", "lead": "A record filter narrows the list to one record's, such as a customer's invoices. Add a `FilterCombobox` whose `Search` finds records as the user types, and whose `ItemText` gives a key's name. The URL holds the key.",
+          "notes": {
+            "noscript": "It's a dropdown of Search's first results; press Enter or Apply to filter.",
+            "static": "Typing fetches matches from the server after a pause; choosing one applies it without a full reload.",
+            "interactive": "Search runs on the circuit as the user types; choosing one applies it through Blazor's navigation."
+          } },
+        { "id": "filter-form-date-range", "title": "Date ranges", "lead": "A date range narrows the list to the days between two dates, both included. Add a `FilterDateRange`; presets such as Last 7 days sit beside its months. The URL holds `{Name}-from` and `{Name}-to`, each read as a `DateOnly?`.",
+          "notes": {
+            "noscript": "Two of the browser's date inputs, with no presets; press Enter or Apply to filter.",
+            "static": "A preset or the second day chosen in the months applies the range without a full reload."
           } },
         { "id": "filter-form-collapse", "title": "On a phone", "height": 460, "page": true, "widthSwitch": true,
           "notes": {

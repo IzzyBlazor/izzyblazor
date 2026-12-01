@@ -1,0 +1,62 @@
+@* A customer picker: Search finds customers as the user types; the URL holds the customer's id. *@
+<Stack Gap="4" MaxWidth="34.Rem" Grow>
+    <FilterForm Label="Filter invoices">
+        <FilterCombobox Name="customer" Label="Customer" Search="FindCustomers"
+                        ItemText="id => Customers.GetValueOrDefault(id!.Value) ?? id.ToString()!" />
+        <FilterSelect Name="status" Label="Status" Items="Statuses" />
+    </FilterForm>
+    <TextBlock Size="TextSize.Sm" Color="Color.Muted" aria-live="polite">@Found.Count() of @All.Length invoices</TextBlock>
+    <List Plain Gap="2">
+        @foreach (var invoice in Found)
+        {
+            <ListItem>
+                <Row Gap="3" Align="Align.Center">
+                    <TextBlock As="span" Color="Color.Muted">@invoice.Number</TextBlock>
+                    <TextBlock As="span">@Customers[invoice.CustomerId]</TextBlock>
+                    <Spacer />
+                    <TextBlock As="span" Size="TextSize.Sm">@invoice.Total.ToString("C0", Usd)</TextBlock>
+                </Row>
+            </ListItem>
+        }
+    </List>
+</Stack>
+
+@code {
+    [SupplyParameterFromQuery(Name = "customer")] private int? CustomerId { get; set; }
+    [SupplyParameterFromQuery(Name = "status")] private string? Status { get; set; }
+
+    private IEnumerable<Invoice> Found => All
+        .Where(i => CustomerId is null || i.CustomerId == CustomerId)
+        .Where(i => string.IsNullOrEmpty(Status) || i.Status == Status);
+
+    // Called with "" for the first list, then for each pause in typing: a query for the first 8.
+    private static Task<IEnumerable<int?>> FindCustomers(string text, CancellationToken token) =>
+        Task.FromResult(Customers.Where(c => c.Value.Contains(text, StringComparison.OrdinalIgnoreCase))
+                                 .OrderBy(c => c.Value)
+                                 .Take(8)
+                                 .Select(c => (int?)c.Key));
+
+    @* hide *@
+    private static readonly System.Globalization.CultureInfo Usd = new("en-US");
+
+    private static readonly string[] Statuses = ["Draft", "Sent", "Paid", "Overdue"];
+
+    private static readonly Dictionary<int, string> Customers = new()
+    {
+        [1] = "Adventure Works", [2] = "Alpine Ski House", [3] = "Blue Yonder Airlines", [4] = "City Power & Light",
+        [5] = "Coho Winery", [6] = "Contoso Pharmaceuticals", [7] = "Fabrikam Outfitters", [8] = "Fourth Coffee",
+        [9] = "Graphic Design Institute", [10] = "Humongous Insurance", [11] = "Litware", [12] = "Lucerne Publishing",
+        [13] = "Margie's Travel", [14] = "Northwind Traders", [15] = "Proseware", [16] = "Southridge Video",
+        [17] = "Tailspin Toys", [18] = "Trey Research", [19] = "Wide World Importers", [20] = "Woodgrove Bank",
+    };
+
+    private static readonly Invoice[] All =
+    [
+        new("INV-1042", 14, "Paid", 4_820m), new("INV-1043", 7, "Sent", 1_250m), new("INV-1044", 14, "Overdue", 960m),
+        new("INV-1045", 3, "Paid", 12_400m), new("INV-1046", 19, "Draft", 2_180m), new("INV-1047", 7, "Paid", 3_310m),
+        new("INV-1048", 5, "Sent", 740m), new("INV-1049", 14, "Sent", 5_600m),
+    ];
+
+    private sealed record Invoice(string Number, int CustomerId, string Status, decimal Total);
+    @* /hide *@
+}

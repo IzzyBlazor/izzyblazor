@@ -77,10 +77,12 @@ class FilterForm extends IzzyElement {
         // Text boxes apply as they're typed in. A select, checkbox or radio applies when it
         // changes; any other input of your own (a date, a number) after a pause, since typing a
         // date with the keyboard changes it once per part.
+        // A combobox's text applies through its select; on an interactive page a date range's months
+        // change a hidden input and have already written both dates.
         const target = event.target as HTMLElement;
         if (!this.live || typedIn(target) || this.waits(target)) return;
         if (target.matches("select, input[type=checkbox], input[type=radio]")) this.apply(false);
-        else if (target instanceof HTMLInputElement && target.type !== "hidden") {
+        else if (target instanceof HTMLInputElement && (target.hasAttribute("data-ib-range-value") || (!!target.name && target.type !== "hidden"))) {
           clearTimeout(this.#timer);
           this.#timer = window.setTimeout(() => this.apply(false), 350);
         }
@@ -206,9 +208,12 @@ class FilterForm extends IzzyElement {
   }
 }
 
-/** Inputs that apply as they're typed in: text-like types (an input with no type is text). */
+/**
+ * Inputs that apply as they're typed in: text-like types (an input with no type is text) with a
+ * name. A combobox's text has none: it finds options, and its select holds the value.
+ */
 function typedIn(target: EventTarget | null): target is HTMLInputElement {
-  return target instanceof HTMLInputElement && /^(text|search|email|tel|url)$/.test(target.type);
+  return target instanceof HTMLInputElement && !!target.name && /^(text|search|email|tel|url)$/.test(target.type);
 }
 
 defineElement("ib-filter-form", FilterForm);

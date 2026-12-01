@@ -74,7 +74,7 @@
 </ib-filter-form>
 
 @code {
-    /// <summary>The filter fields: <see cref="FilterSearch"/>, <see cref="FilterSelect"/>, <see cref="FilterDate"/>, <see cref="FilterCheckbox"/>, or your own inputs (list their names in <see cref="Fields"/>).</summary>
+    /// <summary>The filter fields: <see cref="FilterSearch"/>, <see cref="FilterSelect"/>, <see cref="FilterCombobox{TValue}"/>, <see cref="FilterDate"/>, <see cref="FilterDateRange"/>, <see cref="FilterCheckbox"/>, or your own inputs (list their names in <see cref="Fields"/>).</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>Applies as you type and on every change, with JavaScript. Defaults to true; false keeps the Apply button.</summary>
@@ -108,7 +108,12 @@
     private string PanelId => _panelId ??= IdGenerator.Next("ib-filter-more");
 
     // The filters set in the panel: every field but the searches, which stay in the row.
-    private int PanelCount => Query.Count(q => IsField(q.Key) && !_context.Searches.Any(s => string.Equals(s.Name, q.Key, StringComparison.OrdinalIgnoreCase)) && q.Value.Any(v => !string.IsNullOrEmpty(v)));
+    // A range's two ends count once.
+    private int PanelCount => Query
+        .Where(q => IsField(q.Key) && !_context.Searches.Any(s => string.Equals(s.Name, q.Key, StringComparison.OrdinalIgnoreCase)) && q.Value.Any(v => !string.IsNullOrEmpty(v)))
+        .Select(q => _context.Owner(q.Key))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .Count();
 
     private RenderFragment Buttons(string box, string apply, string clear) => @<div class="@box">
         <button type="submit" class="@apply">@(ApplyText ?? TextDefaults.Apply)</button>

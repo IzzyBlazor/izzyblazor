@@ -5,7 +5,7 @@
    saying how many match, and its own words. Parts, Accessibility and See also come from the
    metadata and the doc comments. *@
 
-<TextBlock>A filter form is a row of filter fields above a list, such as a search box and a status select. It's a GET form: its values go in the URL, so a filtered view can be bookmarked, shared and reloaded, and it works <Anchor Href="docs/common/render-modes">with JavaScript off</Anchor>. The form doesn't filter anything itself: the page reads the values with <Code>[SupplyParameterFromQuery]</Code> and filters its own data.</TextBlock>
+<TextBlock>A filter form is a row of filter fields above a list, such as a search box, a status select and a date range. It's a GET form: its values go in the URL, so a filtered view can be bookmarked, shared and reloaded, and it works <Anchor Href="docs/common/render-modes">with JavaScript off</Anchor>. The form doesn't filter anything itself: the page reads the values with <Code>[SupplyParameterFromQuery]</Code> and filters its own data.</TextBlock>
 <TextBlock>To filter a table by its columns instead, use the <Anchor Href="docs/components/table">Table</Anchor>'s own column filters.</TextBlock>
 
 <Heading Level="2">Search, select and checkbox</Heading>
@@ -26,6 +26,26 @@
     <ListItem>The page decides which zone a time is in. Name the zone in the <Code>Label</Code>, as in "From (UTC)".</ListItem>
     <ListItem><Code>Min</Code> and <Code>Max</Code> limit the dates. This example sets the end date's <Code>Min</Code> from the start date.</ListItem>
     <ListItem>A date applies a moment after it changes, so typing one part at a time applies once.</ListItem>
+</List>
+
+<Heading Level="2">Records</Heading>
+<TextBlock>A record filter narrows the list to one record's, such as a customer's invoices. Add a <Code>FilterCombobox</Code>: its <Code>Search</Code> finds records as the user types, and <Code>ItemText</Code> gives a key's name. The URL holds the key, and the page reads it as the key's type, such as an <Code>int?</Code>.</TextBlock>
+<ExampleViewer Example="filter-form-records" />
+<List>
+    <ListItem><Code>Search</Code> runs with "" for the first list, then for each pause in typing. Return a short list, such as the first 20 matches.</ListItem>
+    <ListItem>On a static page, typing fetches the page with the text and takes the matches from it, so a record picker needs no circuit.</ListItem>
+    <ListItem>For a short fixed list, set <Code>Items</Code> in place of <Code>Search</Code>.</ListItem>
+    <ListItem>The empty field means all records. Its text is "Label: All" unless you set <Code>AllText</Code>, and its clear button empties it.</ListItem>
+</List>
+
+<Heading Level="2">Date ranges</Heading>
+<TextBlock>A date range narrows the list to the days between two dates, both included. Add a <Code>FilterDateRange</Code>. Presets such as Today, Last 7 days and This month sit beside its months, and choosing one applies it.</TextBlock>
+<ExampleViewer Example="filter-form-date-range" />
+<List>
+    <ListItem>The URL holds the first and last days as <Code>{Name}-from</Code> and <Code>{Name}-to</Code>, such as <Code>?placed-from=2026-11-01&amp;placed-to=2026-11-30</Code>. Either can be left out for no limit.</ListItem>
+    <ListItem>A preset writes its days, so a shared link shows the same orders tomorrow.</ListItem>
+    <ListItem>The presets count from the server's today. Where the user's zone differs, pass <Code>Presets="DateRangePreset.Common(today)"</Code> with their today; an empty list removes them.</ListItem>
+    <ListItem>To filter a time column, make a <Code>DateRange</Code> from the two days: its <Code>ToUtc(zone)</Code> gives the instants to compare, from the start of the first day to the start of the day after the last.</ListItem>
 </List>
 
 <Heading Level="2">Filtering on demand</Heading>
@@ -79,7 +99,9 @@
             <tr><td><Code>FilterSearch</Code></td><td>Optional and hidden; names the box for screen readers. Defaults to "Search".</td></tr>
             <tr><td><Code>FilterSelect</Code></td><td>Required and hidden; names the select. The first option reads "Label: All" unless you set <Code>AllText</Code>.</td></tr>
             <tr><td><Code>FilterCheckbox</Code></td><td>Required; the checkbox's visible text.</td></tr>
+            <tr><td><Code>FilterCombobox</Code></td><td>Required and hidden; names the field. The empty field reads "Label: All" unless you set <Code>AllText</Code>.</td></tr>
             <tr><td><Code>FilterDate</Code></td><td>Required; shown before the date.</td></tr>
+            <tr><td><Code>FilterDateRange</Code></td><td>Required; shown before the dates, and names the group.</td></tr>
         </tbody>
     </table>
 </Prose>

@@ -230,6 +230,16 @@ public class DataRenderTests : BunitContext
         builder.AddComponentParameter(10, nameof(FilterDate.Label), "From");
         builder.AddComponentParameter(11, nameof(FilterDate.Max), new DateOnly(2026, 12, 31));
         builder.CloseComponent();
+        builder.OpenComponent<FilterCombobox<int?>>(12);
+        builder.AddComponentParameter(13, nameof(FilterCombobox<int?>.Name), "customer");
+        builder.AddComponentParameter(14, nameof(FilterCombobox<int?>.Label), "Customer");
+        builder.AddComponentParameter(15, nameof(FilterCombobox<int?>.Items), new int?[] { 1, 2 });
+        builder.AddComponentParameter(16, nameof(FilterCombobox<int?>.ItemText), (Func<int?, string>)(id => id == 1 ? "Northwind" : "Fabrikam"));
+        builder.CloseComponent();
+        builder.OpenComponent<FilterDateRange>(17);
+        builder.AddComponentParameter(18, nameof(FilterDateRange.Name), "placed");
+        builder.AddComponentParameter(19, nameof(FilterDateRange.Label), "Placed");
+        builder.CloseComponent();
     };
 
     [Fact]
@@ -250,25 +260,25 @@ public class DataRenderTests : BunitContext
     [Fact]
     public void A_collapsing_filter_form_keeps_the_search_in_its_row_and_counts_the_panels_filters()
     {
-        GoTo("/orders?q=ada&status=Paid&large=true");
+        GoTo("/orders?q=ada&status=Paid&large=true&placed-from=2026-11-01&placed-to=2026-11-30");
         var cut = Render<FilterForm>(p => p.Add(f => f.CollapseBelow, Breakpoint.Sm).Add(f => f.ChildContent, FilterFields));
 
         // The search is the row's, with its value; the other fields are the panel's, which the button opens.
         Assert.Equal("ada", cut.Find("form > .ib-filter-search input").GetAttribute("value"));
         var panel = cut.Find("form > [popover].ib-filter-more");
         Assert.Empty(panel.QuerySelectorAll("input[type=search]"));
-        Assert.Equal(3, panel.QuerySelectorAll("select, input[type=checkbox], input[type=date]").Length);
+        Assert.Equal(6, panel.QuerySelectorAll("select, input[type=checkbox], input[type=date]").Length);
         var button = cut.Find("button.ib-filter-more-button");
         Assert.Equal(panel.Id, button.GetAttribute("popovertarget"));
 
-        // The count is of the panel's filters: the search shows its own.
-        Assert.Equal("2", cut.Find(".ib-filter-count").TextContent.Trim());
+        // The count is of the panel's filters: the search shows its own, and a range's two days are one.
+        Assert.Equal("3", cut.Find(".ib-filter-count").TextContent.Trim());
     }
 
     [Fact]
     public void Filter_fields_read_their_values_from_the_url()
     {
-        GoTo("/orders?q=ada&status=Paid&large=true&from=2026-10-01");
+        GoTo("/orders?q=ada&status=Paid&large=true&from=2026-10-01&customer=2&placed-from=2026-11-01");
         var cut = Render<FilterForm>(p => p.Add(f => f.ChildContent, FilterFields));
 
         Assert.Equal("ada", cut.Find("input[type=search]").GetAttribute("value"));
@@ -283,5 +293,15 @@ public class DataRenderTests : BunitContext
         var label = cut.Find($"label[for='{from.Id}']");
         Assert.Equal("From", label.TextContent);
         Assert.DoesNotContain("ib-visually-hidden", label.ClassName);
+
+        // A record picker posts its key under its name and shows the record's text.
+        var customer = cut.Find(".ib-filter-combobox select");
+        Assert.Equal("customer", customer.GetAttribute("name"));
+        Assert.True(customer.QuerySelector("option[value='2']")!.HasAttribute("selected"));
+        Assert.Equal("Fabrikam", cut.Find(".ib-filter-combobox input[role=combobox]").GetAttribute("value"));
+
+        // A range's days post as {Name}-from and {Name}-to, either one alone.
+        var days = cut.FindAll(".ib-filter-daterange input[type=date]").Select(i => $"{i.GetAttribute("name")}={i.GetAttribute("value")}");
+        Assert.Equal(new[] { "placed-from=2026-11-01", "placed-to=" }, days);
     }
 }

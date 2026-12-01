@@ -1,11 +1,11 @@
-@* An orders page: on a phone the search stays, and the status, owner and date are behind Filters. *@
+@* An orders page: on a phone the search stays, and the status, owner and dates are behind Filters. *@
 <Stack Gap="4" Padding="4">
     <Heading Level="1" Size="TextSize.Xl">Orders</Heading>
     <FilterForm Label="Filter orders" CollapseBelow="Breakpoint.Sm">
         <FilterSearch Name="customer" Label="Customer" Placeholder="Search customers" />
         <FilterSelect Name="status" Label="Status" Items="Statuses" />
         <FilterSelect Name="owner" Label="Owner" Items="Owners" AllText="All owners" />
-        <FilterDate Name="since" Label="Since" />
+        <FilterDateRange Name="placed" Label="Placed" />
     </FilterForm>
     <TextBlock Size="TextSize.Sm" Color="Color.Muted" aria-live="polite">@Found.Count() of @All.Length orders</TextBlock>
     <List Plain Gap="3">
@@ -27,13 +27,14 @@
     [SupplyParameterFromQuery(Name = "customer")] private string? Customer { get; set; }
     [SupplyParameterFromQuery(Name = "status")] private string? Status { get; set; }
     [SupplyParameterFromQuery(Name = "owner")] private string? Owner { get; set; }
-    [SupplyParameterFromQuery(Name = "since")] private DateOnly? Since { get; set; }
+    [SupplyParameterFromQuery(Name = "placed-from")] private DateOnly? From { get; set; }
+    [SupplyParameterFromQuery(Name = "placed-to")] private DateOnly? To { get; set; }
 
     private IEnumerable<Order> Found => All
         .Where(o => string.IsNullOrWhiteSpace(Customer) || o.Customer.Contains(Customer, StringComparison.OrdinalIgnoreCase))
         .Where(o => string.IsNullOrEmpty(Status) || o.Status == Status)
         .Where(o => string.IsNullOrEmpty(Owner) || o.Owner == Owner)
-        .Where(o => Since is null || o.Placed >= Since);
+        .Where(o => (From is null || o.Placed >= From) && (To is null || o.Placed <= To));
 
     @* hide *@
     private static readonly string[] Statuses = ["Paid", "Pending", "Refunded"];
