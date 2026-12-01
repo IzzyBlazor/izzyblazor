@@ -15,7 +15,6 @@ namespace IzzyBlazor.Cli;
 static partial class Crud
 {
     const int ListColumns = 6;
-    const int SearchColumns = 3;
 
     /// <param name="notes">Said on every run: what is in the way, or needs a hand.</param>
     /// <param name="written">Said only by a run that writes: what was made, such as where the records are kept.</param>
@@ -89,9 +88,15 @@ static partial class Crud
         entry["key"] = info.Key.Name;
         entry["contexts"] = new JsonArray([.. info.Contexts.Select(x => (JsonNode)x.Name)]);
         var columns = new JsonArray();
+        // The search and filters by rule, a link as its picker (Pro, in a DbContext): what --search and --filters replace.
+        var links = info.References.Select(r => r.Property).ToHashSet();
+        var shape = Shape(info, info, links);
+        var search = DefaultSearch(shape);
+        var filters = DefaultFilters(shape, links);
         foreach (var f in info.Fields)
         {
             var link = info.References.FirstOrDefault(r => r.Property == f.Name);
+            var (filter, filterWhy) = FilterOf(f, link is not null);
             columns.Add(new JsonObject
             {
                 ["name"] = link is null ? f.Name : Keyless(f.Name),
@@ -104,6 +109,14 @@ static partial class Crud
                 ["shown"] = true,
                 // The actions whose form needs it: a form keeps it ticked while they're on.
                 ["neededFor"] = new JsonArray([.. NeededFor(info, f).Select(a => (JsonNode)a.ToLowerInvariant())]),
+                // --search: whether the search can look in it, and does by default.
+                ["searchable"] = Searchable(f),
+                ["searchDefault"] = search.Contains(f),
+                // --filters: how the list's bar filters it (choice, yesNo, record, dates), else why it can't; and
+                // whether it does by default.
+                ["filter"] = filter is { } kind ? Camel(kind.ToString()) : null,
+                ["filterWhy"] = filterWhy,
+                ["filterDefault"] = filters.Any(x => x.Field == f),
             });
         }
         // What crud leaves out, and why: "Photo: binary data (a file or a row version)".
@@ -501,33 +514,32 @@ static partial class Crud
         // A Guid other than the key is made by code, not typed: shown, not edited. A Guid link is chosen in its picker.
         var form = shown.Where(f => !f.ReadOnly && (f.Kind != FieldKind.Guid || byKey.ContainsKey(f.Name))).ToList();
         if (NothingToEdit(info) is { } nothing) throw new UsageException(nothing);
-        // A required text field names a record best; an optional one can be empty, and then the name falls back.
-        var (title, last) = Title(shown);
-        var subtitle = shown.FirstOrDefault(f => f.Kind == FieldKind.Email);
-        // The store's search and status filter are the whole model's; the list filters by the status when it's picked.
-        var search = whole.Fields.Where(f => f.Kind is FieldKind.Text or FieldKind.Email && !f.ReadOnly).Take(SearchColumns).ToList();
-        var modelStatus = whole.Fields.FirstOrDefault(f => f.Kind == FieldKind.Enum && f.Name == "Status") ?? whole.Fields.FirstOrDefault(f => f.Kind == FieldKind.Enum);
-        var status = modelStatus is not null && shown.Contains(modelStatus) ? modelStatus : null;
-        // The list's columns after the title (with the email under it): the status first, as the design has it.
-        // Then what a list compares: choices, numbers and dates, then other required text. Contact details
-        // and optional text (phone, website, notes) are for the detail page.
-        int Rank(ModelField f) => byKey.ContainsKey(f.Name) ? 1 : f.Kind switch
-        {
-            FieldKind.Enum or FieldKind.Bool => 0,
-            FieldKind.Integer or FieldKind.Decimal or FieldKind.Money => 1,
-            FieldKind.Date or FieldKind.DateTime => 2,
-            FieldKind.Text when f.Required => 3,
-            _ => 9,
-        };
-        var list = (status is null ? [] : new[] { status })
-            .Concat(shown.Where(f => f != status && f != title && f != last && f != subtitle && Rank(f) < 9).OrderBy(Rank).ThenBy(f => shown.ToList().IndexOf(f)))
-            .Take(ListColumns - 1)
-            // In the model's order, the status first.
-            .OrderBy(f => f == status ? -1 : shown.ToList().IndexOf(f))
-            .ToList();
-        // The grid page shows the same columns as the list (title, then these); the rest only in its dialog.
-        IReadOnlyCollection<ModelField> inName = [.. new[] { title, last, subtitle }.OfType<ModelField>()];
-        IReadOnlyCollection<ModelField> columns = [.. inName, .. list];
+        var shape = Shape(info, whole, byKey.Keys);
+        var (title, last, subtitle, modelStatus, status, list) = (shape.Title, shape.Last, shape.Subtitle, shape.ModelStatus, shape.Status, shape.List);
+        IReadOnlyCollection<ModelField> inName = shape.InName;
+        IReadOnlyCollection<ModelField> columns = shape.Columns;
+
+        // The list's search and filters: by rule (the title and the list's text; its status, links and main date),
+        // unless --search and --filters pick them. Picks are Pro (the command checks given ones), and a record of them
+        // is used only with Pro; "none" turns them off, free.
+        // Every setting is recorded, so a set that picked none has an empty list: the rule's.
+        string? Picks(string key) => Given(key) is { Length: > 0 } given ? given
+            : Recorded(key) is { Length: > 0 } kept && (pro || IsNone(kept)) ? kept : null;
+        var searchPicks = Picks("Search") is { } searchText ? PickSearch(whole, searchText, Given("Search") is { Length: > 0 }, written) : null;
+        var search = searchPicks ?? DefaultSearch(shape);
+        // Only picks are recorded: a set by the rule follows it on later runs.
+        settings["Search"] = searchPicks is null ? "" : search.Count == 0 ? "none" : string.Join("\n", search.Select(f => f.Name));
+        var filterPicks = Picks("Filters") is { } filterText
+            ? PickFilters(whole, filterText, Given("Filters") is { Length: > 0 }, links.References.Select(r => r.Fk.Name).ToHashSet(), written) : null;
+        var filters = filterPicks ?? DefaultFilters(shape, byKey.Keys);
+        settings["Filters"] = filterPicks is null ? "" : filters.Count == 0 ? "none" : string.Join("\n", filters.Select(f => FieldName(whole, f.Field)));
+        // A link the bar doesn't pick still filters from the address (a record's View all: orders?customer=42).
+        var addressReferences = pageReferences.Where(r => !filters.Any(f => f.Field == r.Fk)).ToList();
+        var listFiltered = filters.Count > 0 || addressReferences.Count > 0;
+        // The store's search is the model's, shared by every set of its pages: the rule over the whole model, and each
+        // set's picks. A set without a search (none) leaves it, so a second set doesn't change the store.
+        var modelSearch = DefaultSearch(Shape(whole, whole, links.References.Select(r => r.Fk.Name)));
+        var storeSearch = whole.Fields.Where(f => modelSearch.Contains(f) || search.Contains(f) || others.Any(o => SearchOf(o, whole).Contains(f))).ToList();
         // Newest first by the last date shown, else by the title.
         var sortDate = list.LastOrDefault(f => f.Kind is FieldKind.Date or FieldKind.DateTime);
         var titleKey = (last ?? title ?? info.Key).Name.ToLowerInvariant();
@@ -579,7 +591,17 @@ static partial class Crud
             // The key in the form's class, when people type it on New.
             ["InputKey"] = keyInput ? Records([info.Key], status, columns, inName, TypeOf, pageRecords) : [],
             ["ListFields"] = Records(list, status, columns, inName, TypeOf, pageRecords),
-            ["SearchFields"] = Records(search, modelStatus, columns, inName, TypeOf, referenceRecords),
+            ["SearchFields"] = Records(storeSearch, modelStatus, columns, inName, TypeOf, referenceRecords),
+            // The list's bar (Pages): its filters, each drawn by its kind, and the links it filters only from the address.
+            ["BarFilters"] = FilterRecords(filters, Records(filters.Select(f => f.Field), status, columns, inName, TypeOf, referenceRecords)),
+            ["HasFilters"] = filters.Count > 0,
+            ["HasRecordFilters"] = filters.Any(f => f.Kind == FilterKind.Record),
+            // On a phone, two filters or more go behind the bar's Filters button, and the count goes under the bar.
+            ["BarCollapses"] = filters.Count >= 2,
+            ["HasYesNoFilters"] = filters.Any(f => f.Kind == FilterKind.YesNo),
+            ["AddressReferences"] = addressReferences.Select(r => (IReadOnlyDictionary<string, object>)referenceRecords[r.Fk.Name]).ToList(),
+            ["HasAddressReferences"] = addressReferences.Count > 0,
+            ["HasListFilter"] = listFiltered,
             ["References"] = pageReferences.Select(r => (IReadOnlyDictionary<string, object>)referenceRecords[r.Fk.Name]).ToList(),
             ["HasReferences"] = pageReferences.Count > 0,
             ["Children"] = pageChildren,
@@ -596,7 +618,9 @@ static partial class Crud
             ["StatusValues"] = status is null ? new List<IReadOnlyDictionary<string, object>>() : Values(status),
             ["HasTitle"] = title is not null,
             ["HasSubtitle"] = subtitle is not null,
-            ["HasSearch"] = search.Count > 0,
+            // The store searches when any set of the model's pages does; this set's page when it does.
+            ["HasSearch"] = storeSearch.Count > 0,
+            ["HasPageSearch"] = search.Count > 0,
             ["HasStatus"] = status is not null,
             ["KeyGenerated"] = info.KeyGenerated,
             // A whole-number key the database numbers: the Dapper store reads it back after the insert.
@@ -720,7 +744,8 @@ static partial class Crud
             ["StatusLabel"] = modelStatus?.Label ?? "",
             ["StatusPlural"] = modelStatus is null ? "" : Lower(Plural(modelStatus.Label)),
             ["SearchPlaceholder"] = search.Count == 0 ? "" : "Search " + Join(search.Select(f => Lower(f.Label))),
-            ["NoMatchHint"] = "Try another " + Join(search.Select(f => Lower(f.Label)).Take(1).Concat(status is null ? [] : [Lower(status.Label)])) + ".",
+            ["NoMatchHint"] = search.Count + filters.Count == 0 ? "" : "Try another " + Join(search.Select(f => Lower(f.Label)).Take(1)
+                .Concat(filters.Take(1).Select(f => Lower(referenceRecords.TryGetValue(f.Field.Name, out var linked) ? (string)linked["Label"] : f.Field.Label)))) + ".",
             ["StoreClass"] = (dapper ? "Dapper" : context is null ? "Memory" : "Ef") + info.Name + "Store",
             ["StoreLifetime"] = context is null && !dapper ? "AddSingleton" : "AddScoped",
             ["Connection"] = dapperDatabase?.Name ?? "",
@@ -728,21 +753,24 @@ static partial class Crud
             ["Context"] = context?.Name ?? "",
             ["Set"] = context?.SetName ?? "",
             // The list's search and filter as the store's arguments (Search, _filter), and whether either is set.
-            ["ListArgs"] = (search.Count > 0 ? "Search" : "null") + (status is not null || pageReferences.Count > 0 ? ", _filter" : ""),
+            ["ListArgs"] = (search.Count > 0 ? "Search" : "null") + (listFiltered ? ", _filter" : ""),
             ["SearchArg"] = search.Count > 0 ? "Search" : "null",
+            // On a phone, two filters or more go behind the bar's Filters button, and the search stays.
+            ["CollapseAttr"] = filters.Count >= 2 ? " CollapseBelow=\"Breakpoint.Sm\"" : "",
+            // The grid's toolbar search, off with --search none.
+            ["SearchableAttr"] = search.Count > 0 ? " Searchable" : "",
             ["Filtered"] = string.Join(" || ", new[] { search.Count > 0 ? "!string.IsNullOrWhiteSpace(Search)" : null,
-                status is not null || pageReferences.Count > 0 ? "_filter is not null" : null }.OfType<string>().DefaultIfEmpty("false")),
+                listFiltered ? "_filter is not null" : null }.OfType<string>().DefaultIfEmpty("false")),
             // The keys the list's filters name: the store's fields, by name in lower case.
-            ["StatusKey"] = status?.Name.ToLowerInvariant() ?? "",
-            ["FilterKeys"] = string.Join(", ", (status is null ? [] : new[] { $"{status.Name.ToLowerInvariant()} ({Lower(status.Label)})" })
-                .Concat(pageReferences.Select(r => $"{r.Fk.Name.ToLowerInvariant()} (?{Camel(RefName(r))}=)"))),
+            ["FilterKeys"] = string.Join(", ", filters.Select(f => $"{f.Field.Name.ToLowerInvariant()} (?{FilterQuery(f, referenceRecords)}{(f.Kind == FilterKind.Dates ? "-from= and -to" : "")}=)")
+                .Concat(addressReferences.Select(r => $"{r.Fk.Name.ToLowerInvariant()} (?{Camel(RefName(r))}=)"))),
             ["StoreFields"] = StoreFields(modelType, Lower(Words(info.Name)), [.. links.References.Select(r => referenceRecords[r.Fk.Name])]),
             ["RefFieldsDoc"] = links.References.Count == 0 ? ""
                 : $", and a link by what the list shows of it ({string.Join(", ", links.References.Select(r => (string)referenceRecords[r.Fk.Name]["SortKey"]))})",
         };
         if (dapper)
         {
-            foreach (var (key, value) in DapperTokens(whole, modelType, links.References, referenceRecords, links.Children, childRecords, search, TableName,
+            foreach (var (key, value) in DapperTokens(whole, modelType, links.References, referenceRecords, links.Children, childRecords, storeSearch, TableName,
                          Database.SqlDefaultsOf(project, whole.Name)))
                 tokens[key] = value;
             facts["HasInsertSetup"] = tokens["InsertSetup"].Length > 0;
@@ -824,6 +852,207 @@ static partial class Crud
             References = [.. info.References.Where(r => picked.Contains(r.Property))],
         };
     }
+
+    /// <summary>
+    /// The list's columns: the record's name (its title, a last name beside it, the email under it), then its status
+    /// and what a list compares.
+    /// </summary>
+    /// <param name="ModelStatus">The whole model's status: the enum named Status, else its first enum.</param>
+    /// <param name="Status">The same when the list shows it.</param>
+    sealed record ListShape(ModelField? Title, ModelField? Last, ModelField? Subtitle, ModelField? ModelStatus, ModelField? Status, List<ModelField> List)
+    {
+        public List<ModelField> InName { get; } = [.. new[] { Title, Last, Subtitle }.OfType<ModelField>()];
+
+        public List<ModelField> Columns => [.. InName, .. List];
+    }
+
+    // The list's columns by rule: after the name, the status first, as the design has it; then what a list compares:
+    // choices, links, numbers and dates, then other required text. Contact details and optional text (phone, website,
+    // notes) are for the detail page.
+    static ListShape Shape(ModelInfo shown, ModelInfo whole, IEnumerable<string> links)
+    {
+        var fields = shown.Fields;
+        var linked = links.ToHashSet();
+        // A required text field names a record best; an optional one can be empty, and then the name falls back.
+        var (title, last) = Title(fields);
+        var subtitle = fields.FirstOrDefault(f => f.Kind == FieldKind.Email);
+        var modelStatus = whole.Fields.FirstOrDefault(f => f.Kind == FieldKind.Enum && f.Name == "Status") ?? whole.Fields.FirstOrDefault(f => f.Kind == FieldKind.Enum);
+        var status = modelStatus is not null && fields.Contains(modelStatus) ? modelStatus : null;
+        int Rank(ModelField f) => linked.Contains(f.Name) ? 1 : f.Kind switch
+        {
+            FieldKind.Enum or FieldKind.Bool => 0,
+            FieldKind.Integer or FieldKind.Decimal or FieldKind.Money => 1,
+            FieldKind.Date or FieldKind.DateTime => 2,
+            FieldKind.Text when f.Required => 3,
+            _ => 9,
+        };
+        var list = (status is null ? [] : new[] { status })
+            .Concat(fields.Where(f => f != status && f != title && f != last && f != subtitle && Rank(f) < 9).OrderBy(Rank).ThenBy(f => fields.ToList().IndexOf(f)))
+            .Take(ListColumns - 1)
+            // In the model's order, the status first.
+            .OrderBy(f => f == status ? -1 : fields.ToList().IndexOf(f))
+            .ToList();
+        return new(title, last, subtitle, modelStatus, status, list);
+    }
+
+    /// <summary>How the list's bar filters a column: an enum's select, Yes and No, a record picker, or a range of days.</summary>
+    enum FilterKind { Choice, YesNo, Record, Dates }
+
+    sealed record ListFilter(ModelField Field, FilterKind Kind);
+
+    const int SearchColumns = 3;
+    const int BarFilters = 4;
+    const int LinkFilters = 2;
+
+    // Text the search can look in: the database compares it (a read-only property may be worked out in code).
+    static bool Searchable(ModelField f) => !f.ReadOnly && f.Kind is FieldKind.Text or FieldKind.LongText or FieldKind.Email or FieldKind.Phone or FieldKind.Url;
+
+    static string OrNone(IEnumerable<string> names) => string.Join(", ", names) is { Length: > 0 } list ? list : "none";
+
+    static bool IsNone(string picks) => picks.Trim().Equals("none", StringComparison.OrdinalIgnoreCase);
+
+    // The search by rule: the record's name first, then the list's other text and email columns, up to 3.
+    static List<ModelField> DefaultSearch(ListShape shape) =>
+        [.. shape.Columns.Where(f => f.Kind is FieldKind.Text or FieldKind.Email && Searchable(f)).Take(SearchColumns)];
+
+    // Dates a record keeps about itself, not what it's about: an order is found by when it was placed, not saved.
+    static bool Audit(string name) =>
+        Regex.IsMatch(name, @"^(Created|Updated|Modified|LastModified|Changed|Deleted|Inserted|RowVersion|Timestamp)(At|On|Date|Time|Utc|DateUtc)?$", RegexOptions.IgnoreCase);
+
+    // The filters by rule: the status, the links the list shows (up to 2), and its main date, the first required one
+    // that isn't an audit date. At most 4. Yes-no, other choices and numbers only when picked.
+    static List<ListFilter> DefaultFilters(ListShape shape, IEnumerable<string> links)
+    {
+        var linked = links.ToHashSet();
+        var filters = new List<ListFilter>();
+        if (shape.Status is { } status) filters.Add(new(status, FilterKind.Choice));
+        filters.AddRange(shape.List.Where(f => linked.Contains(f.Name)).Take(LinkFilters).Select(f => new ListFilter(f, FilterKind.Record)));
+        if (shape.List.FirstOrDefault(f => f.Kind is FieldKind.Date or FieldKind.DateTime && f.Required && !Audit(f.Name)) is { } date)
+            filters.Add(new(date, FilterKind.Dates));
+        return [.. filters.Take(BarFilters)];
+    }
+
+    // How a column filters, or why it can't: what --filters says and the IDE's form shows.
+    static (FilterKind? Kind, string? Why) FilterOf(ModelField f, bool linked) => linked ? (FilterKind.Record, null) : f.Kind switch
+    {
+        FieldKind.Enum => (FilterKind.Choice, null),
+        FieldKind.Bool => (FilterKind.YesNo, null),
+        FieldKind.Date or FieldKind.DateTime => (FilterKind.Dates, null),
+        FieldKind.Text or FieldKind.LongText or FieldKind.Email or FieldKind.Phone or FieldKind.Url => (null, "text, which the search covers (--search)"),
+        FieldKind.Integer or FieldKind.Decimal or FieldKind.Money => (null, "a number, and the list's bar has no number range yet"),
+        FieldKind.Guid => (null, "a Guid, made by code"),
+        _ => (null, $"{Lower(Words(f.Kind.ToString()))}, which the bar doesn't filter"),
+    };
+
+    // A column as --fields and --filters name it: a link by what it links to.
+    static string FieldName(ModelInfo info, ModelField f) => info.References.FirstOrDefault(r => r.Property == f.Name) is { } link ? Keyless(link.Property) : f.Name;
+
+    static ModelField? FieldNamed(ModelInfo info, string name) =>
+        info.Fields.FirstOrDefault(f => f.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+        ?? (info.References.FirstOrDefault(r => r.Navigation.Equals(name, StringComparison.OrdinalIgnoreCase) || Keyless(r.Property).Equals(name, StringComparison.OrdinalIgnoreCase)) is { } r
+            ? info.Fields.FirstOrDefault(f => f.Name == r.Property) : null);
+
+    /// <summary>
+    /// --search Name,Email: the text columns the list's search looks in, or none. Null when a record of them names
+    /// none crud has now, so the rule applies again.
+    /// </summary>
+    /// <param name="given">Picked on this run; otherwise recorded by an earlier one, and a column gone since is left out.</param>
+    static List<ModelField>? PickSearch(ModelInfo info, string picks, bool given, List<string> written)
+    {
+        if (IsNone(picks)) return [];
+        var picked = new List<ModelField>();
+        foreach (var name in picks.Split(['\n', ','], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            var field = FieldNamed(info, name);
+            var linked = field is not null && info.References.Any(r => r.Property == field.Name);
+            string? why = field is null || Searchable(field) ? null
+                : linked ? "a link: --filters filters it, with a picker"
+                : field.ReadOnly ? "read-only, and the search runs in the database"
+                : FilterOf(field, false).Kind is not null ? "not text: --filters filters it" : "not text";
+            if (field is not null && why is null)
+            {
+                if (!picked.Contains(field)) picked.Add(field);
+                continue;
+            }
+            if (!given)
+            {
+                written.Add($"{info.Name}.{name} was picked for the search on an earlier run and crud can't search it now: left out.");
+                continue;
+            }
+            throw new UsageException(why is not null
+                ? $"--search {info.Name}: {FieldName(info, field!)} is {why}."
+                : $"--search {info.Name}: {info.Name} has no column {name}. Its text: {OrNone(info.Fields.Where(Searchable).Select(f => f.Name))}.");
+        }
+        if (picked.Count == 0 && given) throw new UsageException($"--search {info.Name} picks no columns: give them with commas, or none for no search.");
+        return picked.Count == 0 ? null : [.. info.Fields.Where(picked.Contains)];
+    }
+
+    /// <summary>
+    /// --filters Status,Customer,OrderDate: the list's filters, in the order given, or none. A link by what it links to
+    /// (a record picker, with Pro); an enum, a yes-no or a date by its name. Null when a record of them names none crud
+    /// has now.
+    /// </summary>
+    static List<ListFilter>? PickFilters(ModelInfo info, string picks, bool given, IReadOnlySet<string> links, List<string> written)
+    {
+        if (IsNone(picks)) return [];
+        var picked = new List<ListFilter>();
+        foreach (var name in picks.Split(['\n', ','], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            var field = FieldNamed(info, name);
+            var (kind, why) = field is null ? (null, null) : FilterOf(field, links.Contains(field.Name));
+            // A link crud has no picker for: its key is a number to the bar.
+            if (field is not null && kind is null && info.References.Any(r => r.Property == field.Name))
+                why = "a link, and crud makes a picker only for a model in the same DbContext, with Pro";
+            if (field is not null && kind is { } k)
+            {
+                if (picked.All(p => p.Field != field)) picked.Add(new(field, k));
+                continue;
+            }
+            if (!given)
+            {
+                written.Add($"{info.Name}.{name} was picked as a filter on an earlier run and crud can't filter it now: left out.");
+                continue;
+            }
+            throw new UsageException(why is not null
+                ? $"--filters {info.Name}: {FieldName(info, field!)} is {why}."
+                : $"--filters {info.Name}: {info.Name} has no column {name}. What it can filter: {OrNone(info.Fields.Where(f => FilterOf(f, links.Contains(f.Name)).Kind is not null).Select(f => FieldName(info, f)))}.");
+        }
+        if (picked.Count == 0 && given) throw new UsageException($"--filters {info.Name} picks no columns: give them with commas, or none for no filters.");
+        return picked.Count == 0 ? null : picked;
+    }
+
+    // Another set's picked search, for the store they share (the rule's columns are the store's anyway).
+    static List<ModelField> SearchOf(JsonObject set, ModelInfo whole) => set["Search"] switch
+    {
+        JsonArray list when list.Count == 1 && IsNone(list[0]?.ToString() ?? "") => [],
+        JsonArray list => [.. list.Select(n => FieldNamed(whole, n?.ToString() ?? "")).OfType<ModelField>().Where(Searchable)],
+        _ => [],
+    };
+
+    // A filter's key in the address: a link's (?customer=), else the column's (?status=, ?orderDate-from=).
+    static string FilterQuery(ListFilter f, IReadOnlyDictionary<string, Dictionary<string, object>> references) =>
+        f.Kind == FilterKind.Record ? (string)references[f.Field.Name]["Query"] : Camel(f.Field.Name);
+
+    // Each filter's field record, with what the bar needs: its kind, its key in the address and the page's property.
+    static List<IReadOnlyDictionary<string, object>> FilterRecords(List<ListFilter> filters, List<IReadOnlyDictionary<string, object>> fields) =>
+        [.. filters.Zip(fields, (f, record) =>
+        {
+            var own = new Dictionary<string, object>(record);
+            var linked = f.Kind == FilterKind.Record;
+            var query = linked ? (string)record["RefQuery"] : Camel(f.Field.Name);
+            var prop = (linked ? (string)record["RefName"] : f.Field.Name) + "Filter";
+            own["IsChoice"] = f.Kind == FilterKind.Choice;
+            own["IsYesNo"] = f.Kind == FilterKind.YesNo;
+            own["IsRecord"] = linked;
+            own["IsDates"] = f.Kind == FilterKind.Dates;
+            own["Query"] = query;
+            own["Prop"] = prop;
+            own["Var"] = Camel(prop);
+            // The store's field: a link by its key property (customerid), else the column (status, orderdate).
+            own["FilterKey"] = linked ? (string)record["RefFkKey"] : f.Field.Name.ToLowerInvariant();
+            own["AllText"] = f.Kind == FilterKind.Choice ? "All " + Lower(Plural(f.Field.ShortLabel)) : "";
+            return (IReadOnlyDictionary<string, object>)own;
+        })];
 
     // The actions whose form can't do without the field: one the model's attributes or the database require, which a
     // new record would lack and every edit would be refused for; a link that must be chosen, whose 0 names no record.

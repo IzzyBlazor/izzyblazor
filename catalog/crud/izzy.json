@@ -57,6 +57,14 @@
         "type": "array", "items": { "type": "string" }, "x-option": "fields", "title": "Columns",
         "description": "The columns the pages show, in the model's order, such as Order=OrderDate,Customer,Total (once a model; the model can be left out when there's one): every column crud can show by default. A link is named by what it links to (Customer). A column the form has to fill stays while people add or edit. Kept for later runs (Pro)."
       },
+      "Search": {
+        "type": "array", "items": { "type": "string" }, "title": "Search",
+        "description": "The text columns the list's search looks in, such as Customer=CompanyName,ContactName (once a model; the model can be left out when there's one), or none for no search box. By default the record's name, then the list's other text and email columns, up to 3. Picking columns is Pro; none is free. Kept for later runs."
+      },
+      "Filters": {
+        "type": "array", "items": { "type": "string" }, "title": "Filters",
+        "description": "The list's filters, in the bar above it, such as Order=Status,Customer,OrderDate (once a model; the model can be left out when there's one), or none. Each by its kind: a choice (enum) as a select, a yes-no as Yes and No, a link by what it links to as a record picker, a date as a range with presets. By default the status, the links the list shows (up to 2) and its main date, at most 4. Kept for later runs (Pro)."
+      },
       "Actions": {
         "type": "string", "default": "View,Add,Edit,Delete", "x-suggestions": ["View,Add,Edit,Delete", "View", "View,Edit", "View,Add,Edit"],
         "description": "What people can do besides list the records: View (a page for each record, Pages mode), Add, Edit and Delete, with commas. View alone is a list to read, as a lookup table often needs. Kept for later runs."

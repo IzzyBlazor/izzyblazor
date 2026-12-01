@@ -176,12 +176,16 @@ public sealed class CrudTests : IDisposable
             return (new Cli.Cli(Path.Combine(ProjectBuild.RepoRoot, "catalog"), app, output, error, proRoot: ProjectBuild.PrivateCatalog).Run(args), error.ToString());
         }
         Assert.Equal(0, Pro("database", "pull", "--table", "Customers", "--table", "Orders").Exit);
-        var run = Pro("add", "crud", "Customer", "Order", "--mode", "pages", "--fields", "Order=Customer,Placed,ShipName", "--icon", "Customer=Users");
+        var run = Pro("add", "crud", "Customer", "Order", "--mode", "pages", "--fields", "Order=Customer,Placed,ShipName", "--icon", "Customer=Users",
+            "--search", "Customer=none", "--filters", "Order=Customer");
         Assert.True(run.Exit == 0, run.Error);
         var grid = Pro("add", "crud", "Customer", "--name", "CustomerList", "--actions", "view");
         Assert.True(grid.Exit == 0, grid.Error);
 
         // The order's pages show what was picked; the customer's page lists its orders, linked to their pages.
+        // The order list's bar picks its customer; the customer list has no search, as asked.
+        Assert.Contains("<FilterCombobox TValue=\"int?\" Name=\"customer\"", File.ReadAllText(Path.Combine(app, "Components", "Pages", "Orders", "Index.razor")));
+        Assert.DoesNotContain("<FilterSearch", File.ReadAllText(Path.Combine(app, "Components", "Pages", "Customers", "Index.razor")));
         var orderForm = File.ReadAllText(Path.Combine(app, "Components", "Pages", "Orders", "Edit.razor"));
         Assert.Contains("Search=\"FindCustomer\"", orderForm);
         Assert.DoesNotContain("Model.Notes", orderForm);

@@ -48,7 +48,7 @@
 @*#endif *@
 
     <DataGrid id="{{LayoutKey}}" TItem="{{ModelType}}" ItemsProvider="Find" FindItem="FindAsync" ItemKey="x => x.{{Key}}.ToString()!" RowLabel="@(x => $"{{RowName}}")" Caption="{{Plural}}" PageSize="10"
-              InitialSort="{{InitialSort}}" SmallScreen="DataGridSmallScreen.HideColumns" Searchable ColumnPicker LayoutKey="{{LayoutKey}}" ExportExcelHref="{{ApiRoute}}/export.xlsx" ToolbarLabels
+              InitialSort="{{InitialSort}}" SmallScreen="DataGridSmallScreen.HideColumns"{{SearchableAttr}} ColumnPicker LayoutKey="{{LayoutKey}}" ExportExcelHref="{{ApiRoute}}/export.xlsx" ToolbarLabels
 @*#if (CanAdd || CanEdit) *@
               EditMode="DataGridEditMode.Dialog" EditColumns="2" EditDialogTitle="@(x => x is null ? "New {{SingularLower}}" : "Edit {{SingularLower}}")"
               EditSaveText="@(x => x is null ? "Create {{SingularLower}}" : "Save changes")"

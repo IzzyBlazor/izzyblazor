@@ -829,13 +829,26 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 error.WriteLine("Pages for several models in one run come with IzzyBlazor Pro. Without it, run izzy add crud once for each model. If your account has Pro, run izzy login.");
                 return 3;
             }
+            var searched = CrudFields(settings, models, "Search", "search");
+            var filtered = CrudFields(settings, models, "Filters", "filters");
             if (picked.Count > 0 && !HasPro)
             {
                 error.WriteLine("Picking the columns (--fields) comes with IzzyBlazor Pro. Without it, crud shows every column it can, and the pages are yours to change. If your account has Pro, run izzy login.");
                 return 3;
             }
-            if (models.Count > 1) return AddCrudModels(item, project, models, settings, picked, navIcons, flags);
-            if (picked.Count > 0) settings["Columns"] = picked.Values.Single();
+            // Turning the search off is free; picking its columns, and the filters, is Pro.
+            if (!HasPro && (searched.Values.Any(s => !s.Trim().Equals("none", StringComparison.OrdinalIgnoreCase)) || filtered.Count > 0))
+            {
+                error.WriteLine($"Picking the {(filtered.Count > 0 ? "filters (--filters)" : "search's columns (--search)")} comes with IzzyBlazor Pro. Without it, crud searches the record's name and the list's text, and --search none turns the search off. If your account has Pro, run izzy login.");
+                return 3;
+            }
+            // Each model's picks, by the setting they go in.
+            var picks = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
+            foreach (var (key, values) in new[] { ("Columns", picked), ("Search", searched), ("Filters", filtered) })
+                foreach (var (model, value) in values)
+                    (picks.TryGetValue(model, out var own) ? own : picks[model] = [])[key] = value;
+            if (models.Count > 1) return AddCrudModels(item, project, models, settings, picks, navIcons, flags);
+            foreach (var (key, value) in picks.Values.SingleOrDefault() ?? []) settings[key] = value;
             if (navIcons.Count > 0) settings["Icon"] = navIcons.Values.Single();
             project = Crud.Prepare(project, models[0], settings, notes, written, Plan == ItemTier.Pro);
         }
@@ -857,10 +870,11 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
 
     // --fields Order=OrderDate,Customer,Total, once a model: each model's columns, by its name as given (Order, or
     // Shop.Order). With one model the name can be left out (--fields OrderDate,Total). Taken out of the settings.
-    static Dictionary<string, string> CrudFields(Dictionary<string, string> settings, List<string> models)
+    // --search and --filters name columns the same way.
+    static Dictionary<string, string> CrudFields(Dictionary<string, string> settings, List<string> models, string key = "Columns", string option = "fields")
     {
         var picked = new Dictionary<string, string>(StringComparer.Ordinal);
-        if (!settings.Remove("Columns", out var given)) return picked;
+        if (!settings.Remove(key, out var given)) return picked;
         static string Simple(string name) => name[(name.LastIndexOf('.') + 1)..];
         foreach (var line in given.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
         {
@@ -868,17 +882,17 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             string model;
             if (equals < 0)
             {
-                if (models.Count > 1) throw new UsageException($"--fields names its model when there are several: --fields {Simple(models[0])}={line}.");
+                if (models.Count > 1) throw new UsageException($"--{option} names its model when there are several: --{option} {Simple(models[0])}={line}.");
                 model = models[0];
             }
             else
             {
                 var named = line[..equals].Trim();
                 model = models.FirstOrDefault(m => m.Equals(named, StringComparison.OrdinalIgnoreCase) || Simple(m).Equals(Simple(named), StringComparison.OrdinalIgnoreCase))
-                    ?? throw new UsageException($"--fields {named}=…: {named} isn't one of the models this run makes pages for ({string.Join(", ", models)}).");
+                    ?? throw new UsageException($"--{option} {named}=…: {named} isn't one of the models this run makes pages for ({string.Join(", ", models)}).");
             }
             var columns = (equals < 0 ? line : line[(equals + 1)..]).Trim();
-            if (columns.Length == 0) throw new UsageException($"--fields {Simple(model)}= picks no columns: give them with commas, such as --fields {Simple(model)}=Name,Email.");
+            if (columns.Length == 0) throw new UsageException($"--{option} {Simple(model)}= picks no columns: give them with commas, such as --{option} {Simple(model)}=Name,Email.");
             picked[model] = picked.TryGetValue(model, out var earlier) ? earlier + "," + columns : columns;
         }
         return picked;
@@ -928,7 +942,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     // izzy add crud Customer Order (Pro): each model's pages, made one after another against the app as the models
     // before left it, checked together, written together. The shared options apply to every model; the ones that
     // name one set of pages (--name, --route, --singular, --plural) don't. Each model's set is recorded on its own.
-    int AddCrudModels(ItemDefinition item, ProjectInfo project, List<string> models, Dictionary<string, string> settings, Dictionary<string, string> picked,
+    int AddCrudModels(ItemDefinition item, ProjectInfo project, List<string> models, Dictionary<string, string> settings, Dictionary<string, Dictionary<string, string>> picks,
         Dictionary<string, string> navIcons, (bool Json, bool DryRun, bool Diff, bool Overwrite) flags)
     {
         foreach (var one in new[] { "Name", "Route", "Singular", "Plural" })
@@ -960,7 +974,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             set["Mode"] = mode ?? set["Mode"]?.ToString() ?? "Grid";
             set["Route"] ??= Crud.Kebab(name);
             if (settings.GetValueOrDefault("Actions") is { } actions) set["Actions"] = string.Join(",", Crud.ParseActions(actions));
-            if (picked.FirstOrDefault(p => Simple(p.Key) == model).Value is { } columns)
+            if (picks.FirstOrDefault(p => Simple(p.Key) == model).Value?.GetValueOrDefault("Columns") is { } columns)
                 set["Columns"] = new JsonArray([.. columns.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Select(c => (JsonNode)c)]);
         }
         var planned = root.ToJsonString();
@@ -975,7 +989,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         foreach (var model in Enumerable.Reverse(models))
         {
             var own = new Dictionary<string, string>(settings, StringComparer.Ordinal);
-            if (picked.TryGetValue(model, out var columns)) own["Columns"] = columns;
+            foreach (var (key, value) in picks.GetValueOrDefault(model) ?? []) own[key] = value;
             if (navIcons.TryGetValue(model, out var navIcon)) own["Icon"] = navIcon;
             var prepared = Crud.Prepare(current, model, own, notes[model] = [], written[model] = [], Plan == ItemTier.Pro, used);
             var changes = Generator.Generate(item, own, prepared, null, BlockMerge(prepared));
