@@ -141,7 +141,7 @@
         new("--name <database>", "Sets the database's name on the server."),
         new("--user <name>", "Sets the user the app signs in as."),
         new("--password-stdin", "Reads the password from standard input. --password <password> takes it on the command line."),
-        new("--auth <mode>", "SQL Server: sql (a login and password), windows, entra-default, entra-managed-identity or entra-service-principal."),
+        new("--auth <mode>", "SQL Server: sql (a login and password), windows, entra-default, entra-managed-identity or entra-service-principal. --user or a password means sql, as with sqlcmd; Windows sign-in is the default only without them."),
         new("--encrypt true|strict|false", "SQL Server: whether the connection is encrypted. true is the default."),
         new("--trust-server-certificate", "SQL Server: accepts a certificate nothing vouches for, such as a local server's own. For development only."),
         new("--ssl-mode <mode>", "PostgreSQL: disable, allow, prefer, require, verify-ca or verify-full. Use verify-full in production."),

@@ -338,7 +338,10 @@ static partial class ModelReader
     }
 
     // A string literal's text ("Customers" is Customers); null for anything else, such as a constant's name.
-    static string? Literal(string? written) => written is { Length: >= 2 } s && s[0] == '"' && s[^1] == '"' && !s.Contains('\\') ? s[1..^1] : null;
+    // A string literal's value as the compiler reads it: "a\"b", @"a\b" and """a"b""" too.
+    static string? Literal(string? written) => written is { Length: >= 2 }
+        && SyntaxFactory.ParseExpression(written) is LiteralExpressionSyntax { RawKind: (int)SyntaxKind.StringLiteralExpression } literal
+        && !literal.ContainsDiagnostics ? literal.Token.ValueText : null;
 
     // [ForeignKey("CustomerId")] or [ForeignKey(nameof(CustomerId))]: the name it gives.
     static string? ForeignKeyName(SyntaxList<AttributeListSyntax> lists) => AttributeArgument(lists, "ForeignKey") switch

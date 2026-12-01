@@ -77,6 +77,11 @@ static partial class Database
         public required List<string> Notes { get; init; }
         /// <summary>The record's key, kept from an earlier pull.</summary>
         public string? Key { get; init; }
+        /// <summary>
+        /// Each class's properties whose column the database fills in by an expression (CURRENT_TIMESTAMP, getdate()):
+        /// crud's Dapper store leaves them out of an insert while they hold C#'s default, as EF Core does.
+        /// </summary>
+        public Dictionary<string, List<string>> Defaults { get; init; } = [];
     }
 
     /// <summary>The pulls .izzy/items.json records (one per context).</summary>
@@ -95,6 +100,10 @@ static partial class Database
     public static string StoreOf(JsonObject record) => "Dapper".Equals((string?)record["settings"]?["Store"], StringComparison.OrdinalIgnoreCase) ? "Dapper" : "Ef";
 
     /// <summary>A pull as izzy names it: its context, or the Dapper models from its connection.</summary>
+    /// <summary>The properties of a pulled class whose column the database fills in by an expression (a pull's defaults).</summary>
+    internal static HashSet<string> SqlDefaultsOf(ProjectInfo project, string cls) =>
+        [.. PullRecords(project).SelectMany(r => r["defaults"]?[cls] as JsonArray ?? []).Select(v => (string?)v).OfType<string>()];
+
     public static string LabelOf(JsonObject record) => (string?)record["settings"]?["Context"]
         ?? $"the Dapper models from {(string?)record["settings"]?["Connection"] ?? DefaultName}";
 
@@ -255,10 +264,16 @@ static partial class Database
                 tableOf[et.Name] = pulledTable;
             }
         var files = new List<(string Path, string Text)>();
+        var defaults = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         foreach (var f in dapper ? code.AdditionalFiles : new[] { code.ContextFile }.Concat(code.AdditionalFiles))
         {
             var text = f.Code.ReplaceLineEndings("\n");
-            if (scaffolded.FindEntityType(Path.GetFileNameWithoutExtension(f.Path)) is { } entity) text = Generated(text, entity);
+            if (scaffolded.FindEntityType(Path.GetFileNameWithoutExtension(f.Path)) is { } entity)
+            {
+                text = Generated(text, entity);
+                if (entity.GetProperties().Where(p => p.GetDefaultValueSql() is not null && p.GetDefaultValue() is null).Select(p => p.Name).ToList() is { Count: > 0 } filled)
+                    defaults[entity.Name] = filled;
+            }
             if (dapper && tableOf.GetValueOrDefault(Path.GetFileNameWithoutExtension(f.Path)) is { } t) text = ForDapper(text, t);
             files.Add((folder + Path.GetFileName(f.Path), Header + text));
         }
@@ -358,7 +373,7 @@ static partial class Database
             },
             Context = dapper ? null : context, Store = store,
             Label = dapper ? $"the Dapper models from {state.ConnectionName}" : context,
-            Tables = picked, Hashes = written, Available = available, Behind = behind, Classes = classes, Folder = folder.TrimEnd('/'), Notes = notes,
+            Tables = picked, Hashes = written, Available = available, Behind = behind, Classes = classes, Folder = folder.TrimEnd('/'), Notes = notes, Defaults = defaults,
             Key = (string?)record?["key"],
         };
     }
@@ -377,29 +392,51 @@ static partial class Database
     static string Generated(string code, IReadOnlyEntityType entity)
     {
         var marks = new Dictionary<string, string>(StringComparer.Ordinal);
+        // A constant default (HasDefaultValue(3), "open", true) is the property's starting value, as EF Core advises: a new
+        // record starts at the database's value, and every store writes it.
+        var starts = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var p in entity.GetProperties())
         {
+            if (p.GetDefaultValue() is { } value && !value.Equals(p.ClrType.IsValueType ? Activator.CreateInstance(Nullable.GetUnderlyingType(p.ClrType) ?? p.ClrType) : null)
+                && CSharpLiteral(value) is { } literal) starts[p.Name] = literal;
             var type = Nullable.GetUnderlyingType(p.ClrType) ?? p.ClrType;
             if (p.GetComputedColumnSql() is not null) marks[p.Name] = "Computed";
             else if (p.IsPrimaryKey() && entity.FindPrimaryKey()!.Properties.Count == 1 && p.ValueGenerated == ValueGenerated.Never
                      && (type == typeof(int) || type == typeof(long) || type == typeof(short) || type == typeof(Guid)))
                 marks[p.Name] = "None";
         }
-        if (marks.Count == 0) return code;
+        if (marks.Count == 0 && starts.Count == 0) return code;
         var root = (CompilationUnitSyntax)CSharpSyntaxTree.ParseText(code).GetRoot();
-        var edits = new List<(int At, string Text)>();
+        var edits = new List<(int At, string Text, int Length)>();
         foreach (var property in root.DescendantNodes().OfType<PropertyDeclarationSyntax>())
         {
+            if (starts.TryGetValue(property.Identifier.Text, out var start) && property.AccessorList is { } accessors)
+                edits.Add(property.Initializer is { } initializer
+                    ? (initializer.Value.SpanStart, start, initializer.Value.Span.Length)
+                    : (accessors.Span.End, $" = {start};", 0));
             if (!marks.TryGetValue(property.Identifier.Text, out var mark)
                 || property.AttributeLists.SelectMany(l => l.Attributes).Any(a => a.Name.ToString().StartsWith("DatabaseGenerated", StringComparison.Ordinal))) continue;
             var line = code.LastIndexOf('\n', Math.Max(0, property.SpanStart - 1)) + 1;
-            edits.Add((line, $"{code[line..property.SpanStart]}[DatabaseGenerated(DatabaseGeneratedOption.{mark})]\n"));
+            edits.Add((line, $"{code[line..property.SpanStart]}[DatabaseGenerated(DatabaseGeneratedOption.{mark})]\n", 0));
         }
-        foreach (var (at, text) in edits.OrderByDescending(e => e.At)) code = code[..at] + text + code[at..];
-        if (edits.Count > 0 && !Regex.IsMatch(code, @"^using System\.ComponentModel\.DataAnnotations\.Schema;", RegexOptions.Multiline))
+        foreach (var (at, text, length) in edits.OrderByDescending(e => e.At)) code = code[..at] + text + code[(at + length)..];
+        if (marks.Count > 0 && !Regex.IsMatch(code, @"^using System\.ComponentModel\.DataAnnotations\.Schema;", RegexOptions.Multiline))
             code = Regex.Replace(code, @"^(namespace )", "using System.ComponentModel.DataAnnotations.Schema;\n\n$1", RegexOptions.Multiline);
         return code;
     }
+
+    // A default's value as C# writes it, for the types a column's constant default has; null for others.
+    static string? CSharpLiteral(object value) => value switch
+    {
+        bool b => b ? "true" : "false",
+        string t => SymbolDisplay.FormatLiteral(t, quote: true),
+        int or short or byte => Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture),
+        long l => l.ToString(System.Globalization.CultureInfo.InvariantCulture) + "L",
+        decimal m => m.ToString(System.Globalization.CultureInfo.InvariantCulture) + "m",
+        double d when double.IsFinite(d) => d.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + "d",
+        float f when float.IsFinite(f) => f.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + "f",
+        _ => null,
+    };
 
     static string ForDapper(string code, PulledTable table)
     {
@@ -549,6 +586,7 @@ static partial class Database
             ["files"] = new JsonArray([.. files.Select(f => (JsonNode)f)]),
             ["changed"] = new JsonArray([.. changed.Distinct().Select(p => (JsonNode)p)]),
             ["hashes"] = new JsonObject(pull.Hashes.Select(h => KeyValuePair.Create(h.Key, (JsonNode?)h.Value))),
+            ["defaults"] = new JsonObject(pull.Defaults.Select(d => KeyValuePair.Create(d.Key, (JsonNode?)new JsonArray([.. d.Value.Select(v => (JsonNode)v)])))),
         });
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, root.ToJsonString(json) + "\n");

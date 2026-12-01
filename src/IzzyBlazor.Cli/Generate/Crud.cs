@@ -745,8 +745,12 @@ static partial class Crud
                 .Concat(pageReferences.Select(r => $"{RefName(r)}Filter is not null")).OfType<string>().DefaultIfEmpty("false")),
         };
         if (dapper)
-            foreach (var (key, value) in DapperTokens(whole, modelType, links.References, referenceRecords, links.Children, childRecords, search, TableName))
+        {
+            foreach (var (key, value) in DapperTokens(whole, modelType, links.References, referenceRecords, links.Children, childRecords, search, TableName,
+                         Database.SqlDefaultsOf(project, whole.Name)))
                 tokens[key] = value;
+            facts["HasInsertSetup"] = tokens["InsertSetup"].Length > 0;
+        }
         return project with { Facts = facts, Tokens = tokens };
     }
 

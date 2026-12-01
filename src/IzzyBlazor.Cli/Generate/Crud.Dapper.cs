@@ -13,7 +13,8 @@ static partial class Crud
     /// <param name="table">A model's table's name, as the store reads it: [Table], its DbSet's name or the class's plural.</param>
     static Dictionary<string, string> DapperTokens(ModelInfo model, string modelType, IReadOnlyList<Linked> references,
         IReadOnlyDictionary<string, Dictionary<string, object>> referenceRecords, IReadOnlyList<LinkedChildren> children,
-        IReadOnlyList<IReadOnlyDictionary<string, object>> childRecords, IReadOnlyList<ModelField> search, Func<ModelInfo, string> table)
+        IReadOnlyList<IReadOnlyDictionary<string, object>> childRecords, IReadOnlyList<ModelField> search, Func<ModelInfo, string> table,
+        IReadOnlySet<string> sqlDefaults)
     {
         string Table(ModelInfo m) => (m.Schema is { } schema ? Quote(schema) + "." : "") + Quote(table(m));
         var tables = new List<string>();
@@ -76,17 +77,35 @@ static partial class Crud
         var keyFromDatabase = model.KeyGenerated && model.Key.Kind == FieldKind.Integer;
         var written = model.Fields.Where(f => !f.ReadOnly).ToList();
         var inserted = keyFromDatabase ? written : [model.Key, .. written];
-        return new()
+        // A column the database fills in by an expression (CURRENT_TIMESTAMP) is left out of the insert while its
+        // property holds C#'s default, as EF Core does, so the database fills it in: the insert's columns are then
+        // put together as it runs.
+        var filled = inserted.Where(f => sqlDefaults.Contains(f.Name)).ToList();
+        var always = inserted.Except(filled).ToList();
+        string InSql(string sql) => filled.Count > 0 ? sql.Replace("{", "{{").Replace("}", "}}") : sql;
+        var tokens = new Dictionary<string, string>
         {
             ["DapperTables"] = string.Join("\n\n", tables),
             ["TableName"] = table(model),
             ["SqlTable"] = Table(model),
             ["KeyColumn"] = Quote(ColumnOf(model.Key)),
-            ["InsertColumns"] = string.Join(", ", inserted.Select(f => Quote(ColumnOf(f)))),
-            ["InsertValues"] = string.Join(", ", inserted.Select(f => "@" + f.Name)),
+            ["InsertColumns"] = filled.Count > 0 ? "{string.Join(\", \", columns)}" : string.Join(", ", inserted.Select(f => Quote(ColumnOf(f)))),
+            ["InsertValues"] = filled.Count > 0 ? "{string.Join(\", \", values)}" : string.Join(", ", inserted.Select(f => "@" + f.Name)),
+            ["InsertTable"] = InSql(Table(model)),
+            ["InsertKeyColumn"] = InSql(Quote(ColumnOf(model.Key))),
+            ["InsertSetup"] = filled.Count == 0 ? "" : string.Join("\n", [
+                $"            // {string.Join(", ", filled.Select(f => f.Name))}: the database fills {(filled.Count == 1 ? "it" : "them")} in while {(filled.Count == 1 ? "it holds" : "they hold")} C#'s default.",
+                $"            var columns = new List<string> {{ {string.Join(", ", always.Select(f => CSharp(Quote(ColumnOf(f)))))} }};",
+                $"            var values = new List<string> {{ {string.Join(", ", always.Select(f => CSharp("@" + f.Name)))} }};",
+                .. filled.Select(f => $"            if (item.{f.Name} != default) {{ columns.Add({CSharp(Quote(ColumnOf(f)))}); values.Add({CSharp("@" + f.Name)}); }}"),
+            ]),
             ["UpdateSet"] = string.Join(",\n", written.Select(f => $"{Indent}    {Quote(ColumnOf(f))} = @{f.Name}")),
             ["DapperSearch"] = string.Join(" ||\n", search.Select(f => $"{Indent}        x.{f.Name}{(f.Nullable ? "!" : "")}.ToLower().Contains(term)")),
         };
+        // Only the SQL counts: DapperTables and InsertSetup are C#, with raw strings and escaped quotes of their own.
+        tokens["Raw"] = Raw([Table(model), Quote(ColumnOf(model.Key)), .. inserted.Select(f => Quote(ColumnOf(f))), tokens["UpdateSet"]]);
+        tokens["InsertRaw"] = (filled.Count > 0 ? "$" : "") + tokens["Raw"];
+        return tokens;
     }
 
     static string ColumnOf(ModelField f) => f.Column ?? f.Name;
@@ -102,19 +121,25 @@ static partial class Crud
     static List<string> ColumnMap(string alias, IEnumerable<ModelField> fields) =>
         [.. fields.Select(f => $"[\"{f.Name}\"] = {CSharp($"{alias}.{Quote(ColumnOf(f))}")},")];
 
+    // A raw string's quotes for this SQL: more than any run of quotes in it, as C# requires. Three, unless a name with a
+    // quote in it (a"b is "a""b" in SQL) makes a longer run.
+    static string Raw(IEnumerable<string> sql) =>
+        new('"', Math.Max(3, sql.SelectMany(v => System.Text.RegularExpressions.Regex.Matches(v, "\"+").Select(m => m.Length)).DefaultIfEmpty(0).Max() + 1));
+
     // A static SqlTable field, its SQL in raw strings.
     static string SqlTable(string comment, string type, string name, List<string> select, List<string> from, List<string> columns, List<string> extra)
     {
+        var raw = Raw([.. select, .. from]);
         List<string> lines =
         [
             $"    // {comment}",
             $"    private static readonly SqlTable<{type}> {name} = new(",
-            $"{Indent}\"\"\"",
+            Indent + raw,
             .. select.Select((c, i) => Indent + c + (i < select.Count - 1 ? "," : "")),
-            $"{Indent}\"\"\",",
-            $"{Indent}\"\"\"",
+            Indent + raw + ",",
+            Indent + raw,
             .. from.Select(f => Indent + f),
-            $"{Indent}\"\"\")",
+            Indent + raw + ")",
             "    {",
             "        Columns =",
             "        {",

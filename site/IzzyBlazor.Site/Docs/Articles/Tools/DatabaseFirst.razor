@@ -33,7 +33,8 @@
             Core's own reverse engineering, so you can keep using EF's tools on them. Your app needs no build and no
             <Code>dotnet-ef</Code>. izzy adds <Code>[DatabaseGenerated]</Code> where EF writes it only in the context:
             on a computed column, which the pages show but never write, and on a whole-number key the database doesn't
-            make, which people type in.
+            make, which people type in. A column's constant default, such as <Code>DEFAULT 1</Code>, becomes the
+            property's starting value, so a new record starts with it.
         </TextBlock>
         <TextBlock>
             The models use attributes, such as <Code>[Key]</Code>, <Code>[StringLength]</Code> and
@@ -105,8 +106,9 @@
             <Code>izzy add crud</Code> then writes a store whose SQL lists, searches, sorts, pages and joins in the
             database, on that connection. When your app's pages run in the browser, the models go in the
             <Code>.Client</Code> project and the pages call an API with Dapper behind it. <Code>--client</Code>
-            puts them there in any app with a <Code>.Client</Code> project. A connection is pulled for EF Core or for
-            Dapper, not both.
+            puts them there in any app with a <Code>.Client</Code> project. A column the database fills in, such as
+            <Code>DEFAULT CURRENT_TIMESTAMP</Code>, is left out of an insert while it's empty, as EF Core does. A
+            connection is pulled for EF Core or for Dapper, not both.
         </TextBlock>
 
         <Heading Level="2">Options</Heading>

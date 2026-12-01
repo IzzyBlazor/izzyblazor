@@ -291,7 +291,7 @@ static partial class Database
                 if (sql.DataSource.Contains("(localdb)", StringComparison.OrdinalIgnoreCase) && !OperatingSystem.IsWindows())
                     warnings.Add("The connection is SQL Server LocalDB, which runs only on Windows. On this machine, run SQL Server in a container and point the app at it: izzy database set --host localhost --auth sql --user sa --password-stdin --trust-server-certificate.");
                 if (sql.TrustServerCertificate)
-                    warnings.Add("The connection trusts the server's certificate whatever it is (TrustServerCertificate): for development only. In production, give the server a certificate the machine trusts and take it out (izzy database set --trust-server-certificate false).");
+                    warnings.Add($"The connection trusts the server's certificate whatever it is (TrustServerCertificate): for development only. In production, give the server a certificate the machine trusts and take it out (izzy database set{(named ? " --connection " + name : "")} --trust-server-certificate false).");
             }
         }
         if (source == "environment")
@@ -587,6 +587,16 @@ static partial class Database
                 {
                     if (password.Length == 0) s.Remove("Password");
                     else s.Password = password;
+                }
+                // A user or password is a SQL login's, as sqlcmd takes -U and -P: Windows sign-in only when neither is
+                // given, and never with them.
+                var loginGiven = Given("User") is { Length: > 0 } || Given("Password") is { Length: > 0 };
+                if (loginGiven && Given("Auth") is { } windows && windows.Equals("windows", StringComparison.OrdinalIgnoreCase))
+                    throw new UsageException("--auth windows signs in as the Windows account the app runs as, with no user or password: leave out --user and --password, or use --auth sql.");
+                if (loginGiven && Given("Auth") is null && AuthOf(s) == "windows")
+                {
+                    s.Remove("Integrated Security");
+                    if (s.Authentication == SqlAuthenticationMethod.ActiveDirectoryIntegrated) s.Remove("Authentication");
                 }
                 if (Given("Auth") is { } auth)
                 {

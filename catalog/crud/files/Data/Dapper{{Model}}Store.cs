@@ -78,29 +78,32 @@ public sealed class Dapper{{Model}}Store([FromKeyedServices("{{Connection}}")] D
         await using var connection = await source.OpenConnectionAsync(cancellationToken);
         try
         {
+#if (HasInsertSetup)
+{{InsertSetup}}
+#endif
 #if (KeyFromDatabase)
             // The new {{Key}} back from the database, which SQL Server gives by OUTPUT and the others by RETURNING.
             // SQL Server's OUTPUT goes INTO a table, which it allows on a table with triggers too.
             var sql = SqlDialects.Of(connection) == SqlDialect.SqlServer
-                ? """
+                ? {{InsertRaw}}
                   DECLARE @inserted TABLE (k sql_variant);
-                  INSERT INTO {{SqlTable}} ({{InsertColumns}})
-                  OUTPUT INSERTED.{{KeyColumn}} INTO @inserted
+                  INSERT INTO {{InsertTable}} ({{InsertColumns}})
+                  OUTPUT INSERTED.{{InsertKeyColumn}} INTO @inserted
                   VALUES ({{InsertValues}});
                   SELECT k FROM @inserted;
-                  """
-                : """
-                  INSERT INTO {{SqlTable}} ({{InsertColumns}})
+                  {{Raw}}
+                : {{InsertRaw}}
+                  INSERT INTO {{InsertTable}} ({{InsertColumns}})
                   VALUES ({{InsertValues}})
-                  RETURNING {{KeyColumn}}
-                  """;
+                  RETURNING {{InsertKeyColumn}}
+                  {{Raw}};
             item.{{Key}} = await connection.ExecuteScalarAsync<{{KeyType}}>(new CommandDefinition(sql, item, cancellationToken: cancellationToken));
 #else
             await connection.ExecuteAsync(new CommandDefinition(
-                """
-                INSERT INTO {{SqlTable}} ({{InsertColumns}})
+                {{InsertRaw}}
+                INSERT INTO {{InsertTable}} ({{InsertColumns}})
                 VALUES ({{InsertValues}})
-                """, item, cancellationToken: cancellationToken));
+                {{Raw}}, item, cancellationToken: cancellationToken));
 #endif
             return true;
         }
@@ -115,11 +118,11 @@ public sealed class Dapper{{Model}}Store([FromKeyedServices("{{Connection}}")] D
     {
         await using var connection = await source.OpenConnectionAsync(cancellationToken);
         await connection.ExecuteAsync(new CommandDefinition(
-            """
+            {{Raw}}
             UPDATE {{SqlTable}} SET
 {{UpdateSet}}
             WHERE {{KeyColumn}} = @{{Key}}
-            """, item, cancellationToken: cancellationToken));
+            {{Raw}}, item, cancellationToken: cancellationToken));
     }
 
     public async Task<bool> DeleteAsync({{KeyType}} id, CancellationToken cancellationToken = default)
@@ -128,7 +131,7 @@ public sealed class Dapper{{Model}}Store([FromKeyedServices("{{Connection}}")] D
         try
         {
             // None deleted is fine too: someone else deleted it first.
-            await connection.ExecuteAsync(new CommandDefinition("""DELETE FROM {{SqlTable}} WHERE {{KeyColumn}} = @id""", new { id }, cancellationToken: cancellationToken));
+            await connection.ExecuteAsync(new CommandDefinition({{Raw}}DELETE FROM {{SqlTable}} WHERE {{KeyColumn}} = @id{{Raw}}, new { id }, cancellationToken: cancellationToken));
             return true;
         }
         catch (DbException)
