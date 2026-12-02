@@ -23,6 +23,10 @@
 <TextBlock>For a short text, a diff can show every line, with no folding. Set <Code>Fold="false"</Code> to show every unchanged line. To leave the line numbers out, set <Code>LineNumbers="false"</Code>.</TextBlock>
 <ExampleViewer Example="diff-every-line" />
 
+<Heading Level="2">Changes to a note</Heading>
+<TextBlock>Prose, such as a note or a description, reads better wrapped than scrolled. Set <Code>Wrap</Code> to wrap long lines. To leave out the header row with the title and counts, set <Code>ShowHeader="false"</Code>; screen readers still hear the counts.</TextBlock>
+<ExampleViewer Example="diff-prose" />
+
 <Heading Level="2">A diff computed first</Heading>
 <TextBlock>You can compute the diff yourself and pass the lines to the component, such as to count the changes first. Compute it with <Code>TextDiff.Compare</Code> or elsewhere, and set <Code>Lines</Code> to the result.</TextBlock>
 <ExampleViewer Example="diff-computed" />

@@ -430,6 +430,7 @@
         { "id": "diff-usage", "title": "Two versions", "lead": "A diff shows the lines two texts differ by. Set `OldText` and `NewText` to the two texts, and `Language` to color them. Unchanged lines away from the changes fold." },
         { "id": "diff-side-by-side", "title": "Side by side", "lead": "To show the old text beside the new, set `Layout=\"DiffLayout.Split\"`. Below 45rem wide, the diff shows as unified." },
         { "id": "diff-every-line", "title": "Showing unchanged lines", "lead": "A short text reads better whole. To show every unchanged line, set `Fold=\"false\"`; to leave the line numbers out, set `LineNumbers=\"false\"`." },
+        { "id": "diff-prose", "title": "Changes to a note", "lead": "Prose, such as a note or a description, reads better wrapped than scrolled. Set `Wrap` to wrap long lines, and `ShowHeader=\"false\"` to leave out the header row." },
         { "id": "diff-computed", "title": "A diff computed first", "lead": "To show a diff you computed first, such as to count the changes, pass it to `Lines`. It can come from `TextDiff.Compare` or elsewhere." },
         { "id": "diff-notes", "title": "No changes, or too many", "lead": "To change the note shown when the texts are the same, set `SameText`. To change the one shown when they differ by more than `MaxChanges` lines, set `TooManyText`." }
       ]

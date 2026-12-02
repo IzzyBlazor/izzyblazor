@@ -6,7 +6,7 @@
         <TemplateColumn Title="Before" Context="c" ColSpan="@(c => c.Long ? 2 : 1)">
             @if (c.Long)
             {
-                <Diff OldText="@c.Before" NewText="@c.After" LineNumbers="false" />
+                <Diff OldText="@c.Before" NewText="@c.After" LineNumbers="false" ShowHeader="false" Wrap />
             }
             else
             {

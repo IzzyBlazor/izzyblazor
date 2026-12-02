@@ -254,12 +254,14 @@
   }
 
   /* Split wraps its lines in both widths: two columns that each scrolled would need a scrollbar
-     per block. */
-  .ib-diff-split .ib-diff-lines {
+     per block. Wrap wraps unified's too. */
+  .ib-diff-split .ib-diff-lines,
+  .ib-diff-wrap .ib-diff-lines {
     width: auto;
   }
 
-  .ib-diff-split .ib-diff-text {
+  .ib-diff-split .ib-diff-text,
+  .ib-diff-wrap .ib-diff-text {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }

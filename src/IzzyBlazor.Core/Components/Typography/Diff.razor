@@ -22,7 +22,8 @@
 
     Accessibility:
     - The lines are a tab stop, so they can be scrolled from the keyboard: a group named by `Title`,
-      or "Changes" without one, described by the counts ("3 added, 1 removed").
+      or "Changes" without one, described by the counts ("3 added, 1 removed"), with or without
+      the header.
     - Each removed or added line starts with "Removed:" or "Added:" for screen readers; the visible
       `+` and `−`, the line numbers and that text aren't copied with the lines.
     - Colors aren't the only mark: removed and added lines have their sign, also in forced colors.
@@ -33,7 +34,7 @@
 
 <link rel="stylesheet" href="@Assets["_content/IzzyBlazor.Core/diff.css"]" />
 <div @attributes="AdditionalAttributes" class="@_class" style="@_style">
-    @if (Title is not null || _blocks is { Count: > 0 })
+    @if (ShowHeader && (Title is not null || _blocks is { Count: > 0 }))
     {
         <div class="ib-diff-head">
             @if (Title is not null)
@@ -43,13 +44,16 @@
             @if (_blocks is { Count: > 0 })
             {
                 <span class="ib-diff-stats" aria-hidden="true"><span class="ib-diff-stat-added">+@_added.ToString("N0", CultureInfo.CurrentCulture)</span> <span class="ib-diff-stat-removed">−@_removed.ToString("N0", CultureInfo.CurrentCulture)</span></span>
-                <span hidden id="@SummaryId">@string.Format(CultureInfo.CurrentCulture, TextDefaults.DiffSummary, _added, _removed)</span>
             }
         </div>
     }
+    @if (_blocks is { Count: > 0 })
+    {
+        <span hidden id="@SummaryId">@string.Format(CultureInfo.CurrentCulture, TextDefaults.DiffSummary, _added, _removed)</span>
+    }
     @if (_blocks is { Count: > 0 } blocks)
     {
-        <div class="ib-diff-body" tabindex="0" role="group" aria-labelledby="@(Title is null ? null : TitleId)" aria-label="@(Title is null ? TextDefaults.DiffBlock : null)" aria-describedby="@SummaryId">
+        <div class="ib-diff-body" tabindex="0" role="group" aria-labelledby="@(Title is not null && ShowHeader ? TitleId : null)" aria-label="@(Title is null ? TextDefaults.DiffBlock : ShowHeader ? null : Title)" aria-describedby="@SummaryId">
             <div class="ib-diff-lines">
                 @foreach (var block in blocks)
                 {
@@ -120,6 +124,18 @@
     /// <summary>Shows the old and new line numbers. Defaults to true. They aren't selected or copied with the lines.</summary>
     [Parameter] public bool LineNumbers { get; set; } = true;
 
+    /// <summary>
+    /// Shows the header row above the lines, with the <see cref="Title"/> and the counts of lines added and removed.
+    /// Defaults to true. Without it, screen readers still hear the counts, and the title names the lines.
+    /// </summary>
+    [Parameter] public bool ShowHeader { get; set; } = true;
+
+    /// <summary>
+    /// Wraps long lines instead of scrolling them sideways, such as for prose. Defaults to false.
+    /// <see cref="DiffLayout.Split"/> always wraps.
+    /// </summary>
+    [Parameter] public bool Wrap { get; set; }
+
     /// <summary>The tallest the lines get before they scroll, such as <c>Length.Rem(30)</c>.</summary>
     [Parameter] public Length? MaxHeight { get; set; }
 
@@ -164,6 +180,7 @@
         classes.Add("ib-diff");
         classes.Add(Layout == DiffLayout.Split ? "ib-diff-split" : "ib-diff-unified");
         classes.Add("ib-diff-numbered", LineNumbers);
+        classes.Add("ib-diff-wrap", Wrap);
         if (MaxHeight is { } maxHeight)
         {
             classes.Add("ib-diff-sized");

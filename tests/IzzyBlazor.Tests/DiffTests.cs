@@ -98,5 +98,12 @@ public class DiffTests : BunitContext
         var named = titled.Find(".ib-diff-body");
         Assert.Null(named.GetAttribute("aria-label"));
         Assert.Equal("rules.xml", titled.Find($"#{named.GetAttribute("aria-labelledby")}").TextContent);
+
+        // Without the header row, the title still names the lines and the counts still describe them.
+        var bare = Render<Diff>(p => p.Add(d => d.OldText, "a").Add(d => d.NewText, "b").Add(d => d.Title, "rules.xml").Add(d => d.ShowHeader, false));
+        var lines = bare.Find(".ib-diff-body");
+        Assert.Empty(bare.FindAll(".ib-diff-head"));
+        Assert.Equal("rules.xml", lines.GetAttribute("aria-label"));
+        Assert.Equal("1 added, 1 removed", bare.Find($"#{lines.GetAttribute("aria-describedby")}").TextContent);
     }
 }
