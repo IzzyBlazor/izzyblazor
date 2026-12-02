@@ -504,28 +504,45 @@
     overscroll-behavior: contain;
   }
 
+  /* ScrollMode.Page with a page that fills the main area (its top element has Grow): from 768px the shell is
+     the window's height, as with Main, so a growing grid scrolls its own rows under a header that stays;
+     other pages scroll the window as before, and so does every page on a phone. */
+  @media (width >= 768px) {
+    .ib-shell-scroll-page:has(> .ib-shell-main > .ib-grow, > .ib-shell-main > .ib-shell-main-column > .ib-grow) {
+      height: 100dvh;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+    }
+
+    .ib-shell-scroll-page:has(> .ib-shell-main > .ib-grow, > .ib-shell-main > .ib-shell-main-column > .ib-grow) > .ib-shell-main {
+      position: relative;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+  }
+
   /* A page that fills the main area: its top element has Grow (a list page whose grid takes the room
      left). The main area, its centered column and a growing Container lay out as columns, and what grows
      in them takes the room and no more (min-height 0), so a growing grid scrolls its own rows. Other
      pages are untouched and scroll as before. Not on a phone, which has too little height for it. */
   @media (width >= 768px) {
-    .ib-shell-scroll-main > .ib-shell-main:has(> .ib-grow, > .ib-shell-main-column > .ib-grow),
-    .ib-shell-scroll-main > .ib-shell-main > .ib-shell-main-column:has(> .ib-grow) {
+    :is(.ib-shell-scroll-main, .ib-shell-scroll-page) > .ib-shell-main:has(> .ib-grow, > .ib-shell-main-column > .ib-grow),
+    :is(.ib-shell-scroll-main, .ib-shell-scroll-page) > .ib-shell-main > .ib-shell-main-column:has(> .ib-grow) {
       display: flex;
       flex-direction: column;
     }
 
-    .ib-shell-scroll-main > .ib-shell-main > .ib-shell-main-column:has(> .ib-grow) {
+    :is(.ib-shell-scroll-main, .ib-shell-scroll-page) > .ib-shell-main > .ib-shell-main-column:has(> .ib-grow) {
       flex: 1 1 auto;
       min-height: 0;
     }
 
-    .ib-shell-scroll-main > .ib-shell-main:has(> .ib-grow, > .ib-shell-main-column > .ib-grow) .ib-container.ib-grow {
+    :is(.ib-shell-scroll-main, .ib-shell-scroll-page) > .ib-shell-main:has(> .ib-grow, > .ib-shell-main-column > .ib-grow) .ib-container.ib-grow {
       display: flex;
       flex-direction: column;
     }
 
-    .ib-shell-scroll-main > .ib-shell-main:has(> .ib-grow, > .ib-shell-main-column > .ib-grow) .ib-grow {
+    :is(.ib-shell-scroll-main, .ib-shell-scroll-page) > .ib-shell-main:has(> .ib-grow, > .ib-shell-main-column > .ib-grow) .ib-grow {
       min-height: 0;
     }
   }

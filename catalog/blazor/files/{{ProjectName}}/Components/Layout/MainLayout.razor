@@ -135,22 +135,20 @@
     </AppSidebar>
     @*#endif *@
 
+    @* The padding is the main area's own, so a list page whose top element has Grow fills the window
+       from 768px and its grid scrolls its own rows (other pages scroll the window). With a content width, the shell's column already has a gutter that
+       lines the page up with the header, so the page adds space above and below only; otherwise it pads
+       every side. *@
     @*#if (WidthOnMain) *@
-    <AppMain ContentWidth="Length.Rem({{ContentWidth}})">
+    <AppMain ContentWidth="Length.Rem({{ContentWidth}})" PaddingY="new() { Base = 6, Md = 10 }">
+    @*#elif (WidthOnShell) *@
+    <AppMain PaddingY="new() { Base = 6, Md = 10 }">
     @*#else *@
-    <AppMain>
+    <AppMain PaddingX="new() { Base = 4, Md = 10 }" PaddingY="new() { Base = 6, Md = 10 }">
     @*#endif *@
-        @* With a content width, the shell's column already has a gutter that lines the page up with
-           the header, so the page adds space above and below only; otherwise it pads every side. *@
-        @*#if (WidthOnShell || WidthOnMain) *@
-        <Box PaddingY="new() { Base = 6, Md = 10 }">
-        @*#else *@
-        <Box PaddingX="new() { Base = 4, Md = 10 }" PaddingY="new() { Base = 6, Md = 10 }">
-        @*#endif *@
-            <ErrorGuard ShowDetails="DetailedErrors">
-                @Body
-            </ErrorGuard>
-        </Box>
+        <ErrorGuard ShowDetails="DetailedErrors">
+            @Body
+        </ErrorGuard>
     </AppMain>
 </AppShell>
 

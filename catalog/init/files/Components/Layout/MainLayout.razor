@@ -9,12 +9,12 @@
         <Spacer />
         <ColorSchemeSwitch Variant="ColorSchemeSwitchVariant.Menu" />
     </AppHeader>
-    <AppMain>
-        <Box PaddingY="new() { Base = 6, Md = 10 }">
-            <ErrorGuard ShowDetails="DetailedErrors">
-                @Body
-            </ErrorGuard>
-        </Box>
+    @* The padding is the main area's own, so a list page whose top element has Grow fills the window
+       from 768px and its grid scrolls its own rows (other pages scroll the window). *@
+    <AppMain PaddingY="new() { Base = 6, Md = 10 }">
+        <ErrorGuard ShowDetails="DetailedErrors">
+            @Body
+        </ErrorGuard>
     </AppMain>
 </AppShell>
 

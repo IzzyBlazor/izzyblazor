@@ -531,11 +531,11 @@
      left, at least about five rows (the main area scrolls when the window is shorter), and the head
      sticks as with MaxHeight. --ib-table-fills tells table.ts not to hold the height: the room is fixed. */
   @media (width >= 768px) {
-    .ib-shell-scroll-main > .ib-shell-main:has(> .ib-grow, > .ib-shell-main-column > .ib-grow) .ib-table.ib-grow:not(.ib-table-sticky) {
+    :is(.ib-shell-scroll-main, .ib-shell-scroll-page) > .ib-shell-main:has(> .ib-grow, > .ib-shell-main-column > .ib-grow) .ib-table.ib-grow:not(.ib-table-sticky) {
       --ib-table-fills: 1;
     }
 
-    .ib-shell-scroll-main > .ib-shell-main:has(> .ib-grow, > .ib-shell-main-column > .ib-grow) .ib-table.ib-grow:not(.ib-table-sticky) > .ib-table-scroll {
+    :is(.ib-shell-scroll-main, .ib-shell-scroll-page) > .ib-shell-main:has(> .ib-grow, > .ib-shell-main-column > .ib-grow) .ib-table.ib-grow:not(.ib-table-sticky) > .ib-table-scroll {
       flex: 1 1 auto;
       min-height: 16rem;
       --ib-table-head-line: round(up, calc(var(--ib-table-font) * var(--ib-leading-normal)), 2px);
@@ -543,7 +543,7 @@
       scroll-padding-block-start: var(--ib-table-head-h);
     }
 
-    .ib-shell-scroll-main > .ib-shell-main:has(> .ib-grow, > .ib-shell-main-column > .ib-grow) .ib-table.ib-grow:not(.ib-table-sticky) .ib-table-grid > thead {
+    :is(.ib-shell-scroll-main, .ib-shell-scroll-page) > .ib-shell-main:has(> .ib-grow, > .ib-shell-main-column > .ib-grow) .ib-table.ib-grow:not(.ib-table-sticky) .ib-table-grid > thead {
       position: sticky;
       top: 0;
       z-index: 1;
