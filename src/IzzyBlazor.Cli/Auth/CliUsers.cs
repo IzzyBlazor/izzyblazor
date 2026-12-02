@@ -14,7 +14,7 @@ sealed partial class Cli
         _projectFolder = args.Take("project");
         var mode = args.Take("mode") is { } given
             ? given.ToLowerInvariant() switch { "grid" => "Grid", "pages" => "Pages", _ => throw new UsageException($"--mode is grid (one page, with dialogs) or pages (a list, a page per person and an invite page), not \"{given}\".") }
-            : "Grid";
+            : null;
         var admins = Admins(args);
         var flags = Flags(args);
         NoSettings(args);

@@ -37,6 +37,7 @@ sealed partial class Cli
         var state = AppEmail.Read(project, userSecrets);
         var item = Catalog["email"];
         var change = AppEmail.Set(state, add, given, password, item);
+        if (add && AppUsers.MadeWithout(project, "email") is { } later) change.Notes.Add(later);
         var changes = change.Changeset;
         Expect(changes);
         var secretChanges = password is not null;

@@ -66,12 +66,21 @@
         <Heading Level="2">Users and roles</Heading>
         <Code Block Language="bash">@AddUsers</Code>
         <Image Src="img/templates/users/list.webp" DarkSrc="img/templates/users/list-dark.webp" Ratio="16 / 10.0"
-               Alt="The Users page: a search and everyone with an account, each email with its roles as badges, such as Editor and Support, and an Edit roles button on each row" />
+               Alt="Users: search, role and status filters, and seven people, each with their name, email, roles as badges, a status such as Active, Invited, Locked or Deactivated, when they last signed in, and a menu of actions" />
         <TextBlock>
-            With IzzyBlazor Pro, <Code>izzy add page users</Code> adds a Users page at <Code>/admin/users</Code> for apps with Individual accounts. It
-            lists everyone with an account and their roles; an Admin opens a person's roles and ticks the ones they get.
-            The page asks for the <Code>ManageUsers</Code> policy, which the Admin role has, and its nav link shows only to
-            Admins.
+            With IzzyBlazor Pro, <Code>izzy add page users</Code> adds Users pages at <Code>/admin/users</Code> for apps with
+            Individual accounts. Admins see everyone who can sign in, filter them by role and status, and invite people by
+            email: an invite makes the account, and its link, good for 7 days, lets the person set a password. Each person's
+            menu sends a password reset, unlocks them, resets their two-factor, deactivates or reactivates them, and deletes
+            them once their email is typed. The pages ask for the <Code>ManageUsers</Code> policy, which the Admin role has,
+            and their nav link shows only to Admins.
+        </TextBlock>
+        <TextBlock>
+            <Code>--mode grid</Code>, the default, is one page whose dialogs invite people and change their name and roles.
+            <Code>--mode pages</Code> is a list, a page for each person and an invite page. Choose up front: to change it,
+            delete the Users pages and add them again. Add the audit log and email first: each action is in the audit log,
+            a person's page shows their recent activity and invites go by email only if the app has those when the pages
+            are made. Until the app sends email, the pages show the invite or reset link for you to pass on.
         </TextBlock>
         <TextBlock>
             The roles are your app's own, in <Code>Security/Roles.cs</Code>: Admin, and every role a policy asks for.
@@ -95,7 +104,6 @@
         </TextBlock>
         <TextBlock>
             With Microsoft Entra ID or OpenID Connect, people and roles live at the provider, so there's no Users page.
-            Invitations and deactivation come with IzzyBlazor Pro.
         </TextBlock>
 
         <Heading Level="2">Roles and permissions</Heading>
@@ -193,6 +201,7 @@
 
     private const string AddUsers = """
         izzy add page users --admin you@example.com --admin ops@example.com
+        izzy add page users --mode pages --admin you@example.com
         izzy new starter blazor -n Shop --auth individual --users --admin you@example.com
         """;
 

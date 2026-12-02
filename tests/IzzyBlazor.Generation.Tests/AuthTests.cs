@@ -178,6 +178,10 @@ public sealed class AuthTests : IDisposable
 
         // Run again, nothing changes; an app signing in elsewhere is refused.
         Assert.Contains("Nothing to change", Izzy(null, "add", "page", "users").Out);
+        // The mode is the app's for good: the other one's pages would answer the same address.
+        var switched = Izzy(null, "add", "page", "users", "--mode", "pages");
+        Assert.Equal(1, switched.Exit);
+        Assert.Contains("izzy doesn't switch modes", switched.Error);
         Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", "Portal", "-n", "Portal", "--auth", "oidc", "--no-restore").Exit);
         var refused = Izzy(null, "add", "page", "users", "--project", "Portal");
         Assert.Equal(1, refused.Exit);

@@ -1,6 +1,6 @@
-// izzy add page users (and izzy new … --auth individual --users), Pro: the Users page, where people with the
-// app's Admin role see everyone with an account and give them the app's roles, written into the project as
-// code you own. The roles are the app's own, set in code (Security/Roles.cs, beside Policies.cs), so a role
+// izzy add page users (and izzy new … --auth individual --users), Pro: the Users pages, where people with the
+// app's Admin role invite people, give them the app's roles and act on their accounts, written into the project
+// as code you own (--mode grid: one page with dialogs; --mode pages: a list, a page per person and an invite page). The roles are the app's own, set in code (Security/Roles.cs, beside Policies.cs), so a role
 // on the page is always one a policy can ask for. The first Admin is named in the app's configuration
 // (Users:Admins) and gets the role at sign-in once their email is confirmed. The CLI writes Roles.cs, the
 // ManageUsers policy, Program.cs's lines, appsettings.json's Users section and the nav link (Users.cs); these
@@ -12,14 +12,15 @@
   "kind": "page",
   "tier": "pro",
   "tags": ["Account", "Records"],
-  "summary": "A page where admins see everyone with an account and give them the app's roles.",
+  "summary": "Pages where admins invite people, give them the app's roles and manage their accounts.",
   "requires": ["Individual accounts (`izzy auth add individual`). With Microsoft Entra ID or OpenID Connect, people and their roles are the provider's, so there's no Users page.", "Your own user class, such as `ApplicationUser : IdentityUser`, rather than Identity's `IdentityUser` itself.", "The accounts in an Entity Framework Core database: `AddEntityFrameworkStores` in `Program.cs`."],
   "considerations": ["Add the audit log and email first. The pages show a person's recent activity, and email invites and password resets, only if the app has those when the pages are made; add them later and you add those parts by hand.", "Without email, a person's page shows the invite or reset link for you to send yourself.", "An older user class gets `Name`, `Created` and `LastSignIn`: run the migration izzy prints.", "`--admin` names the first Admin, who gets the role on signing in with a confirmed email. Outside Development, that needs an app that sends email.", "Choose the mode up front. To change it, delete the Users pages, then add them again with the other `--mode`.", "Not for the CRM kit, which has its own Team page."],
   "screens": [
-    {"file": "list", "caption": "The Users page", "alt": "Users: a search and everyone with an account, each email with its roles as badges, such as Editor and Support, and an Edit roles button"},
-    {"file": "roles", "caption": "A person's roles", "alt": "The Roles for lucas.martin@example.com dialog: Admin, Editor, Billing and Support checkboxes, with Cancel and Save roles"}
+    {"file": "list", "caption": "The Users page", "alt": "Users: search, role and status filters, and seven people, each with their name, email, roles as badges, a status such as Active, Invited, Locked or Deactivated, when they last signed in, and a menu of actions"},
+    {"file": "invite", "caption": "Inviting someone", "alt": "The Invite user dialog: Email, an optional Name, the roles Admin, Manager and Viewer as cards to tick, and a note that the link expires in 7 days, with Cancel and Send invite"},
+    {"file": "edit", "caption": "A person's name and roles", "alt": "The Edit Sara Costa dialog: her email, her name, and the Admin, Manager and Viewer checkboxes with Manager ticked, with Cancel and Save changes"}
   ],
-  "components": ["Container", "Column", "PageHeader", "DataGrid", "Avatar", "Anchor", "Badge", "EmptyState", "Dialog", "Form", "CheckboxGroup", "Button"],
+  "components": ["Column", "PageHeader", "FilterForm", "DataGrid", "Avatar", "Anchor", "Badge", "RelativeTime", "EmptyState", "ConfirmDialog", "Dialog", "Form", "TextField", "CheckboxCards", "CheckboxGroup", "Alert", "CopyButton", "Breadcrumb", "Card", "DescriptionList", "List", "Button"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "modesNote": "The page is the server's and always static, as the account pages are: it reads the accounts through ASP.NET Core Identity, which only the server has.",
   "parameters": {
@@ -36,9 +37,10 @@
     { "if": "Mode == \"Pages\"", "paths": ["Components/Pages/Admin/Users.razor", "Components/Pages/Admin/UserDialogs.razor"] }
   ],
   "accessibility": [
-    "The page has one h1, its title; the grid's caption names the list, and a search says how many it found.",
-    "Each person's email is the link that opens their roles, so the row's menu stays a separate stop.",
-    "The roles are a group of checkboxes named by its legend; the dialog's title names the person."
+    "Each page has one h1, its title; the grid's caption names the list, and the count of people found is a status that's read out when the filters change it.",
+    "Each person's name is the link that opens them (their dialog or their page), so the row's menu stays a separate stop.",
+    "Deactivate and Delete ask first; Delete asks for the person's email, so it can't be done by a stray click or key.",
+    "The roles are a group of checkboxes named by its legend; a dialog's title names the person, and a role you can't change is disabled with the reason as its hint."
   ],
   "server": ["Components/**"]
 }

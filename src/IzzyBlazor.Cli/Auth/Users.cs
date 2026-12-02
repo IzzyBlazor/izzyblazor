@@ -7,8 +7,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace IzzyBlazor.Cli;
 
 /// <summary>
-/// izzy add page users (and izzy new … --users): the free Users page, for Individual accounts. The catalog's users item
-/// is the page, its roles dialog and the service behind them; this writes what depends on the app: the roles
+/// izzy add page users (and izzy new … --users), Pro: the Users pages, for Individual accounts, in grid or pages mode.
+/// The catalog's users item is the pages, their dialogs and the services behind them; this writes what depends on the app: the roles
 /// (Security/Roles.cs, beside the policies file), the ManageUsers policy the page asks for, Program.cs's lines
 /// (Identity's roles, the factory that makes the configured Admins Admins, the service), appsettings.json's
 /// Users:Admins and the nav link. A role is the app's when it's in Roles.All, so izzy policy add --role puts its
@@ -32,8 +32,41 @@ static class AppUsers
     /// to add to Users:Admins. The item's files the app has already are kept as they are, so a run to name another
     /// Admin leaves a page you've changed alone.
     /// </summary>
-    public static Change Add(ProjectInfo project, Auth.State auth, ItemDefinition item, IReadOnlyList<string> admins, string mode = "Grid")
+    /// <summary>Pages mode's list, whose being there says which mode the app's Users pages are.</summary>
+    const string PagesList = "Components/Pages/Admin/UserList.razor";
+
+    /// <summary>
+    /// The mode the app's Users pages were made in: Pages, Grid, or null when it has none. A Pages-mode app has no
+    /// Users.razor, a Grid-mode app no UserList.razor.
+    /// </summary>
+    public static string? ModeOf(ProjectInfo project) =>
+        project.ReadFile(project.Host + PagesList) is not null ? "Pages"
+        : project.ReadFile(project.Host + Page) is not null ? "Grid"
+        : null;
+
+    /// <summary>
+    /// What to tell someone adding <paramref name="feature"/> ("the audit log" or "email") to an app whose Users pages
+    /// were made without it, or null. The pages take it in only when they're made (generators run once).
+    /// </summary>
+    public static string? MadeWithout(ProjectInfo project, string feature)
     {
+        // The Users pages' own: the CRM kit has a UserAdmin.cs of its own, but no UserEmails.cs.
+        if (project.ReadFile(project.Host + "Admin/UserEmails.cs") is not { } emails) return null;
+        if (feature == "email")
+            return emails.Contains("EmailSender sender", StringComparison.Ordinal) ? null
+                : "The Users pages were made before email, so they still show invite and reset links to hand over: send them through Email/EmailSender.cs in Admin/UserEmails.cs (its comment says how).";
+        var admin = project.ReadFile(project.Host + "Admin/UserAdmin.cs");
+        return admin is null || admin.Contains("audit.RecordAsync", StringComparison.Ordinal) ? null
+            : "The Users pages were made before the audit log, so their account actions aren't in it and a person has no Recent activity: record each in Admin/UserAdmin.cs with Audit.RecordAsync (Auditing/Audit.cs), or, if you haven't changed the Users pages, delete them and run izzy add page users again.";
+    }
+
+    public static Change Add(ProjectInfo project, Auth.State auth, ItemDefinition item, IReadOnlyList<string> admins, string? mode = null)
+    {
+        // One mode for good: the other's files beside these would answer the same address.
+        var had = ModeOf(project);
+        if (had is not null && mode is not null && mode != had)
+            throw new UsageException($"{project.Name}'s Users pages are {had} mode ({(had == "Pages" ? project.Host + PagesList + " and the pages beside it" : project.Host + Page + " and its dialogs")}), and izzy doesn't switch modes. To change it, delete the Users pages, then run izzy add page users --mode {mode.ToLowerInvariant()}.");
+        mode ??= had ?? "Grid";
         if (!auth.Individual)
             throw new UsageException(auth.Entra || auth.Oidc
                 ? $"{project.Name} signs in with {(auth.Entra ? "Microsoft Entra ID" : "OpenID Connect")}, whose people and roles are the provider's: give roles there ({(auth.Entra ? "the app registration's App roles" : "the provider's roles claim")}), and izzy policy add --role makes pages ask for them. The Users page is for Individual accounts."

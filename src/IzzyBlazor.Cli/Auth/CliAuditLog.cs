@@ -21,6 +21,7 @@ sealed partial class Cli
         var project = AppProject();
         var item = Catalog["audit-log"];
         var change = AppAuditLog.Add(project, Auth.Read(project, userSecrets), item);
+        if (AppUsers.MadeWithout(project, "the audit log") is { } later) change.Notes.Add(later);
         var changes = change.Changeset;
         Expect(changes);
         var write = !flags.DryRun;
