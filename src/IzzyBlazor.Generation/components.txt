@@ -75,6 +75,7 @@ ChartZoom
 Chat
 ChatEntry
 Checkbox
+CheckboxCards
 CheckboxGrid
 CheckboxGroup
 Code
@@ -213,6 +214,7 @@ Prose
 QrCode
 RadarChart
 RadarSeries
+RadioCards
 RadioGroup
 RangeSelector
 RangeSlider
@@ -223,6 +225,7 @@ RichText
 RichTextEditor
 Row
 RowAction
+RowActionDivider
 SankeyChart
 SankeyNode
 Scheduler

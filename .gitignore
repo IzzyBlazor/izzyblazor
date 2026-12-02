@@ -43,6 +43,7 @@ src/IzzyBlazor.Core/wwwroot/kanban.css
 src/IzzyBlazor.Core/wwwroot/range-selector.css
 src/IzzyBlazor.Core/wwwroot/scheduler.css
 src/IzzyBlazor.Core/wwwroot/checkbox-grid.css
+src/IzzyBlazor.Core/wwwroot/choice-cards.css
 src/IzzyBlazor.Core/wwwroot/slider.css
 src/IzzyBlazor.Core/wwwroot/diff.css
 src/IzzyBlazor.Core/wwwroot/timeline.css

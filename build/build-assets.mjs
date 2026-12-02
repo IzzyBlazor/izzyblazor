@@ -314,6 +314,13 @@ const builds = [
     outfile: join(lib, "wwwroot", "checkbox-grid.css"),
   },
   {
+    // A sheet of its own, linked by CheckboxCards and RadioCards.
+    ...common,
+    sourcemap: false,
+    entryPoints: [join(lib, "Styles", "choice-cards.css")],
+    outfile: join(lib, "wwwroot", "choice-cards.css"),
+  },
+  {
     // A sheet of its own, linked by ShowMore.
     ...common,
     sourcemap: false,
