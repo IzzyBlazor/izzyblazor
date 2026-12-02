@@ -20,7 +20,7 @@
 }
 else if (_block is not null)
 {
-    <PageMeta Title="@($"{_block.Name} {(_block.IsPage ? "page" : "block")} · IzzyBlazor")" Description="@(_block.Manifest.Summary ?? _block.Name)" />
+    <PageMeta Title="@($"{_block.Name}{(_block.Name.EndsWith(" page", StringComparison.OrdinalIgnoreCase) ? "" : _block.IsPage ? " page" : " block")} · IzzyBlazor")" Description="@(_block.Manifest.Summary ?? _block.Name)" />
 
     <article class="site-article">
         <Stack Gap="4" Class="site-pagehead">
@@ -38,11 +38,12 @@ else if (_block is not null)
             <div class="site-lead">@_block.Manifest.Summary</div>
         </Stack>
 
-        <Heading Level="2" id="preview">Preview</Heading>
         @* The switches reload the page; site.js keeps this region where it was on the screen (as for an
-           example's own links), and without script the address's fragment brings it into view. *@
+           example's own links), and without script the address's fragment brings it into view. The heading
+           leads the switches' row, so there's no gap between it and the width switch. *@
         <div id="block-preview" data-site-return>
         <div class="site-block-switches">
+            <Heading Level="2" id="preview">Preview</Heading>
             @foreach (var (variation, i) in _block.Manifest.Variations.Select((v, i) => (v, i)))
             {
                 <div class="site-block-switch">

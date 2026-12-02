@@ -1070,6 +1070,8 @@ html:has(> body > .frame) body { margin: 0; }
 .site-block-switch { display: flex; flex-direction: column; gap: var(--ib-space-1); }
 .site-block-switch-label { font-size: var(--ib-text-xs); font-weight: var(--ib-weight-medium); color: var(--ib-color-muted); }
 .site-block-width { margin-inline-start: auto; }
+/* The Preview heading leads the row, its line on the switches' baseline. */
+.site-block-switches > h2 { margin: 0; align-self: end; }
 @media (width < 768px) { .site-block-width { display: none; } }
 .site-block-stage {
   border: 1px solid var(--ib-color-border);
