@@ -139,7 +139,7 @@ static class AppRoles
             ["SecurityNamespace"] = policies.Namespace,
             ["SeedGrants"] = string.Join("\n", seed.Select(g => $"        ({Quoted(g.Role)}, {Quoted(g.Permission)}),")),
         };
-        var facts = new Dictionary<string, object>(project.Facts) { ["HasUsers"] = project.ReadFile(project.Host + AppUsers.Page) is not null };
+        var facts = new Dictionary<string, object>(project.Facts) { ["HasUsers"] = AppUsers.ModeOf(project) is not null };
         var generated = Generator.Generate(item, new Dictionary<string, string>(), project with { Tokens = tokens, Facts = facts });
 
         foreach (var mine in generated.Conflicts) notes.Add($"{mine} is there already, with your changes: izzy kept it.");

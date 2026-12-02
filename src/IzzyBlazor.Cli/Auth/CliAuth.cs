@@ -250,7 +250,7 @@ sealed partial class Cli
     }
 
     // The Users page izzy add page users writes, when the app has it.
-    static string? UsersPage(ProjectInfo project) => project.ReadFile(project.Host + AppUsers.Page) is not null ? project.Host + AppUsers.Page : null;
+    static string? UsersPage(ProjectInfo project) => AppUsers.PageOf(project);
 
     // The emails appsettings.json's Users:Admins names.
     static List<string> Admins(ProjectInfo project) =>

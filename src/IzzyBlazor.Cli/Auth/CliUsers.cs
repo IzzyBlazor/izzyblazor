@@ -29,7 +29,7 @@ sealed partial class Cli
         if (flags.Json)
         {
             var json = ChangesetJson(changes, write, item.Manifest);
-            json["page"] = project.Host + AppUsers.Page;
+            json["page"] = AppUsers.PageOf(project) ?? project.Host + (mode == "Pages" ? AppUsers.PagesList : AppUsers.Page);
             json["route"] = "/" + AppUsers.Route;
             json["policy"] = AppUsers.Policy;
             json["notes"] = new JsonArray([.. change.Notes.Select(n => (JsonNode)n)]);

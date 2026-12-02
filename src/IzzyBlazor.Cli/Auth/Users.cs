@@ -19,7 +19,7 @@ static class AppUsers
     /// <summary>The policy the page asks for.</summary>
     public const string Policy = "ManageUsers";
 
-    /// <summary>Where the page is, from the server project's folder, and its address.</summary>
+    /// <summary>Grid mode's page, from the server project's folder (PageOf finds either mode's), and the address.</summary>
     public const string Page = "Components/Pages/Admin/Users.razor", Route = "admin/users";
 
     const string Admin = "Admin";
@@ -27,13 +27,8 @@ static class AppUsers
     /// <summary>What add page users does: the changeset, what to tell the person, and the item's own files (for .izzy/items.json).</summary>
     public sealed record Change(Changeset Changeset, List<string> Notes, List<string> ItemFiles);
 
-    /// <summary>
-    /// The page and everything it needs, for an app with Individual accounts. <paramref name="admins"/> are emails
-    /// to add to Users:Admins. The item's files the app has already are kept as they are, so a run to name another
-    /// Admin leaves a page you've changed alone.
-    /// </summary>
     /// <summary>Pages mode's list, whose being there says which mode the app's Users pages are.</summary>
-    const string PagesList = "Components/Pages/Admin/UserList.razor";
+    public const string PagesList = "Components/Pages/Admin/UserList.razor";
 
     /// <summary>
     /// The mode the app's Users pages were made in: Pages, Grid, or null when it has none. A Pages-mode app has no
@@ -43,6 +38,14 @@ static class AppUsers
         project.ReadFile(project.Host + PagesList) is not null ? "Pages"
         : project.ReadFile(project.Host + Page) is not null ? "Grid"
         : null;
+
+    /// <summary>The app's Users list page from the solution's folder (Users.razor in Grid mode, UserList.razor in Pages), or null when it has none.</summary>
+    public static string? PageOf(ProjectInfo project) => ModeOf(project) switch
+    {
+        "Pages" => project.Host + PagesList,
+        "Grid" => project.Host + Page,
+        _ => null,
+    };
 
     /// <summary>
     /// What to tell someone adding <paramref name="feature"/> ("the audit log" or "email") to an app whose Users pages
@@ -60,6 +63,11 @@ static class AppUsers
             : "The Users pages were made before the audit log, so their account actions aren't in it and a person has no Recent activity: record each in Admin/UserAdmin.cs with Audit.RecordAsync (Auditing/Audit.cs), or, if you haven't changed the Users pages, delete them and run izzy add page users again.";
     }
 
+    /// <summary>
+    /// The page and everything it needs, for an app with Individual accounts. <paramref name="admins"/> are emails
+    /// to add to Users:Admins. The item's files the app has already are kept as they are, so a run to name another
+    /// Admin leaves a page you've changed alone.
+    /// </summary>
     public static Change Add(ProjectInfo project, Auth.State auth, ItemDefinition item, IReadOnlyList<string> admins, string? mode = null)
     {
         // One mode for good: the other's files beside these would answer the same address.
