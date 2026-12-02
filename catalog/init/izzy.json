@@ -11,6 +11,8 @@
   "name": "IzzyBlazor setup",
   "kind": "setup",
   "summary": "Sets up IzzyBlazor in an app you have: a Blazor Web App, or an MVC or Razor Pages app, which gets a Blazor root beside its pages.",
+  "requires": ["A Blazor Web App, or an MVC or Razor Pages app, which gets a Blazor root beside what it has."],
+  "considerations": ["If `App.razor` links Bootstrap, izzy puts it in a cascade layer so IzzyBlazor's components win; keep a `wwwroot/app.css` for that."],
   "parameters": {
     "type": "object",
     "properties": {

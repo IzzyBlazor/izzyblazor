@@ -25,6 +25,8 @@
     "Data/Http{{Model}}Store.cs", "Data/{{Model}}Api.cs", "Data/Dapper{{Model}}Store.cs"
   ],
   "summary": "Pages to list, show, add, edit and delete a model's records, from the model class in your app.",
+  "requires": ["A model class in the project. izzy reads its properties from the source, with no build.", "To keep the records in your database (`--store ef`, the default when there's one), a `DbSet` of the model in a `DbContext`. Without one, `--store memory` keeps them until the app stops.", "For interactive pages (`--render server` or `auto`), interactive server components in `Program.cs`.", "For pages that run in the browser (WebAssembly, or Routes in a .Client project), `--store http` (Pro), which adds an API for them to call."],
+  "considerations": ["The pages are yours once made. A model change goes in by hand; `izzy database pull` lists the pages that are behind.", "With the Roles page, the model gets its own permissions: View, Add, Edit and Delete.", "With the audit log, the model is marked `[Audited]` and its record page shows its history.", "Pages mode (a list, a record's page and a form) is Pro; Grid mode needs a free account."],
   "components": ["PageHeader", "FilterForm", "DataGrid", "EmptyState", "FloatingButton", "Breadcrumb", "DescriptionList", "ConfirmButton", "Form", "FormErrors", "FormActions", "Badge"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "partial", "Auto": "partial" },
   "screens": [

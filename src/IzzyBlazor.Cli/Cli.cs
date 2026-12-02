@@ -780,6 +780,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 ["modes"] = new JsonObject(m.Modes.Select(kv => KeyValuePair.Create(kv.Key, (JsonNode?)kv.Value))),
                 ["modesNote"] = m.ModesNote,
                 ["accessibility"] = new JsonArray(m.Accessibility.Select(a => (JsonNode)a).ToArray()),
+                ["requires"] = new JsonArray(m.Requires.Select(a => (JsonNode)a).ToArray()),
+                ["considerations"] = new JsonArray(m.Considerations.Select(a => (JsonNode)a).ToArray()),
                 ["parameters"] = schema,
             };
             // With a project: the models in it crud would take, each with the modes it can have and why not the other.
@@ -790,6 +792,18 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         output.WriteLine($"{m.Name} ({m.Id}), {Lower(m.Kind)}{m.Tier switch { ItemTier.Pro => ", Pro", ItemTier.Account => ", free account", _ => "" }}");
         if (m.Summary is not null) output.WriteLine(m.Summary);
         output.WriteLine();
+        if (m.Requires.Count > 0)
+        {
+            output.WriteLine("It needs:");
+            foreach (var need in m.Requires) output.WriteLine($"  - {need}");
+            output.WriteLine();
+        }
+        if (m.Considerations.Count > 0)
+        {
+            output.WriteLine("Good to know:");
+            foreach (var point in m.Considerations) output.WriteLine($"  - {point}");
+            output.WriteLine();
+        }
         output.WriteLine(m.Kind.MakesProject() ? $"{m.NewCommand()} -n <name> [settings]" : m.Kind == ItemKind.Setup ? "izzy init [settings]" : $"{m.AddCommand()} [settings]");
         output.WriteLine();
         output.WriteLine("Settings:");

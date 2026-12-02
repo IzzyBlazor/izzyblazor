@@ -10,6 +10,7 @@
   "writes": ["Components/Pages/Maintenance.razor", "Maintenance.cs"],
   "tags": ["Errors and status"],
   "summary": "Take the app down for planned work: every request gets a page saying when it's back, with status 503.",
+  "considerations": ["Every request gets the page, with status 503, while `Maintenance:Enabled` is true in `appsettings.json`.", "If `App.razor` sets the theme, give the maintenance page's `IzzyTheme` the same settings, so it matches the app."],
   "components": ["Container", "Column", "EmptyState", "Button", "TextBlock", "IzzyTheme"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {

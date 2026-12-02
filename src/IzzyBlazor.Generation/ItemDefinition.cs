@@ -93,6 +93,8 @@ public sealed class ItemDefinition
             Restore = k.Restore ?? b.Restore,
             Checks = [.. b.Checks, .. k.Checks],
             Accessibility = k.Accessibility.Count > 0 ? k.Accessibility : b.Accessibility,
+            Requires = k.Requires.Count > 0 ? k.Requires : b.Requires,
+            Considerations = k.Considerations.Count > 0 ? k.Considerations : b.Considerations,
             Variations = k.Variations,
             PreviewSettings = k.PreviewSettings,
             Base = spec,

@@ -8,6 +8,7 @@
   "tier": "account",
   "tags": ["Contact", "Marketing"],
   "summary": "Three ways to reach you beside a short form: checked on the server, answered with a toast, guarded by a honeypot.",
+  "considerations": ["It doesn't send or store the message: add that where its `Send` method says. It answers with a toast either way.", "The form posts with no circuit, so it works on a static page."],
   "components": ["Section", "SectionHeader", "Container", "Grid", "Column", "Row", "Center", "Icon", "Heading", "TextBlock", "Anchor", "Box", "Form", "FormErrors", "TextField", "TextArea", "Button"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {

@@ -13,6 +13,8 @@
   "tier": "pro",
   "tags": ["Account", "Records"],
   "summary": "A page where admins see everyone with an account and give them the app's roles.",
+  "requires": ["Individual accounts (`izzy auth add individual`). With Microsoft Entra ID or OpenID Connect, people and their roles are the provider's, so there's no Users page.", "Your own user class, such as `ApplicationUser : IdentityUser`, rather than Identity's `IdentityUser` itself.", "The accounts in an Entity Framework Core database: `AddEntityFrameworkStores` in `Program.cs`."],
+  "considerations": ["Add the audit log and email first. The pages show a person's recent activity, and email invites and password resets, only if the app has those when the pages are made; add them later and you add those parts by hand.", "Without email, a person's page shows the invite or reset link for you to send yourself.", "An older user class gets `Name`, `Created` and `LastSignIn`: run the migration izzy prints.", "`--admin` names the first Admin, who gets the role on signing in with a confirmed email. Outside Development, that needs an app that sends email.", "Choose the mode up front. To change it, delete the Users pages, then add them again with the other `--mode`.", "Not for the CRM kit, which has its own Team page."],
   "screens": [
     {"file": "list", "caption": "The Users page", "alt": "Users: a search and everyone with an account, each email with its roles as badges, such as Editor and Support, and an Edit roles button"},
     {"file": "roles", "caption": "A person's roles", "alt": "The Roles for lucas.martin@example.com dialog: Admin, Editor, Billing and Support checkboxes, with Cancel and Save roles"}

@@ -7,6 +7,7 @@
   "tier": "account",
   "tags": ["Marketing"],
   "summary": "The top of a landing page: a headline, a sentence, two buttons and a screenshot or image.",
+  "considerations": ["Its headline is the page's main heading unless you set `HeadingLevel` to 2: a page that has a level-1 heading already needs one or the other."],
   "components": ["Section", "Container", "Grid", "Stack", "Box", "Tag", "Heading", "TextBlock", "Button", "BrowserFrame", "Image"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {

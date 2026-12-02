@@ -115,6 +115,15 @@ public sealed class ItemManifest
     public IReadOnlyList<string> Accessibility { get; init; } = [];
 
     /// <summary>
+    /// What the app needs before the item can be added, one each, such as Individual accounts: its template page
+    /// and <c>izzy show</c> list them, and the CLI refuses without them.
+    /// </summary>
+    public IReadOnlyList<string> Requires { get; init; } = [];
+
+    /// <summary>What to know before and after adding it, one each: what it changes, what to run, what's left to you.</summary>
+    public IReadOnlyList<string> Considerations { get; init; } = [];
+
+    /// <summary>
     /// The settings its docs page previews, each a switch: every combination of their options is a preview.
     /// Generation ignores them.
     /// </summary>
@@ -171,6 +180,8 @@ public sealed class ItemManifest
             Checks = (root["checks"] as JsonArray)?.Select(c => new CheckSpec(
                 (string?)c!["if"], Required(c.AsObject(), "file"), Required(c.AsObject(), "pattern"), Required(c.AsObject(), "message"))).ToList() ?? [],
             Accessibility = (root["accessibility"] as JsonArray)?.Select(a => Text(a, "accessibility")).ToList() ?? [],
+            Requires = (root["requires"] as JsonArray)?.Select(a => Text(a, "requires")).ToList() ?? [],
+            Considerations = (root["considerations"] as JsonArray)?.Select(a => Text(a, "considerations")).ToList() ?? [],
             Variations = (root["variations"] as JsonArray)?.Select(v => VariationSpec.Parse(v!.AsObject())).ToList() ?? [],
             PreviewSettings = (root["preview"] as JsonObject)?.ToDictionary(p => p.Key, p => Text(p.Value, $"preview.{p.Key}")) ?? new Dictionary<string, string>(),
         };

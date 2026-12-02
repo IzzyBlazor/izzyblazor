@@ -8,6 +8,7 @@
   "tier": "account",
   "tags": ["Navigation", "Website"],
   "summary": "The end of every page: your name, the copyright and the links people look for at the bottom.",
+  "considerations": ["It belongs to a layout, so it goes nowhere unless `--at` names the layout it's added to."],
   "components": ["Section", "Container", "Stack", "Row", "AppBrand", "TextBlock", "Spacer", "Anchor"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {

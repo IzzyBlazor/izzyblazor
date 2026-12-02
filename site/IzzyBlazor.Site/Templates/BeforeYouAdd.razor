@@ -1,0 +1,58 @@
+@using IzzyBlazor.Generation
+
+@*
+    A template's prerequisites and what to know about it, from its manifest's "requires" and "considerations"
+    (izzy show prints the same): on block, screened and starter pages. Nothing when it has neither.
+*@
+
+@if (Manifest.Requires.Count > 0 || Manifest.Considerations.Count > 0)
+{
+    <Heading Level="2" id="before-you-add-it">@Title</Heading>
+    @if (Manifest.Requires.Count > 0)
+    {
+        <Heading Level="3">It needs</Heading>
+        <List Gap="2">
+            @foreach (var need in Manifest.Requires)
+            {
+                <ListItem>@Text(need)</ListItem>
+            }
+        </List>
+    }
+    @if (Manifest.Considerations.Count > 0)
+    {
+        <Heading Level="3">Good to know</Heading>
+        <List Gap="2">
+            @foreach (var point in Manifest.Considerations)
+            {
+                <ListItem>@Text(point)</ListItem>
+            }
+        </List>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public ItemManifest Manifest { get; set; } = null!;
+
+    // A note's text, with what's between backticks (a command, a file, a type) set as code.
+    private static RenderFragment Text(string note) => builder =>
+    {
+        var parts = note.Split('`');
+        for (var i = 0; i < parts.Length; i++)
+        {
+            if (i % 2 == 0)
+            {
+                builder.AddContent(0, parts[i]);
+            }
+            else
+            {
+                var code = parts[i];
+                builder.OpenComponent<Code>(1);
+                builder.AddComponentParameter(2, "ChildContent", (RenderFragment)(b => b.AddContent(0, code)));
+                builder.CloseComponent();
+            }
+        }
+    };
+
+    /// <summary>The section's heading: "Before you add it", or "Before you start" for a new app.</summary>
+    [Parameter] public string Title { get; set; } = "Before you add it";
+}
