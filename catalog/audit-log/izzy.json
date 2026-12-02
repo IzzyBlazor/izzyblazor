@@ -17,7 +17,7 @@
   "summary": "Who changed what, and when: every change to your records and every sign-in, with a record's history on its page.",
   "screens": [
     {"file": "log", "caption": "The audit log", "alt": "The Audit log: filters for record name, person, action, type and dates above a list of events, each with its time, who, an action badge such as Updated or Signed in, the record and what changed"},
-    {"file": "event", "caption": "One event", "alt": "hannah.weber@example.com updated Ava Thompson: who, action, record, time and IP address beside a table of the changes, Status from Active to Paused and Company from Northwind to Northwind Traders"},
+    {"file": "event", "caption": "One event", "alt": "Customer updated, 6 hours ago: who (hannah.weber@example.com), the record (Ava Thompson), when and the IP address, then a table of the changes, Status from Active to Paused and Company from Northwind to Northwind Traders"},
     {"file": "history", "caption": "A record's history", "alt": "Ava Thompson's page: her details, then History, a timeline of who changed what, such as Status: Active to Paused, newest first"}
   ],
   "components": ["PageHeader", "FilterForm", "DataGrid", "ListView", "Badge", "Avatar", "RelativeTime", "EmptyState", "Breadcrumb", "DescriptionList", "Table", "Diff", "Timeline"],
