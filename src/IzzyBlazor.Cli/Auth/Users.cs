@@ -48,6 +48,16 @@ static class AppUsers
     };
 
     /// <summary>
+    /// Program.cs's lines that check a sign-in against the database on every request, not every half hour: a role
+    /// given or taken, or renamed on the Roles page, counts from the person's next page.
+    /// </summary>
+    internal static readonly string[] EveryRequest =
+    [
+        "// A sign-in is checked against the database on every request, so a role given, taken or renamed counts at once.",
+        "builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);",
+    ];
+
+    /// <summary>
     /// What to tell someone adding <paramref name="feature"/> ("the audit log" or "email") to an app whose Users pages
     /// were made without it, or null. The pages take it in only when they're made (generators run once).
     /// </summary>
@@ -57,7 +67,7 @@ static class AppUsers
         if (project.ReadFile(project.Host + "Admin/UserEmails.cs") is not { } emails) return null;
         if (feature == "email")
             return emails.Contains("EmailSender sender", StringComparison.Ordinal) ? null
-                : "The Users pages were made before email, so they still show invite and reset links to hand over: send them through Email/EmailSender.cs in Admin/UserEmails.cs (its comment says how).";
+                : "The Users pages were made before email, so they still show invite and reset links to hand over. To email them, delete Admin/UserEmails.cs and run izzy add page users again: it's made again to send through Email/EmailSender.cs, and your other files stay as they are.";
         var admin = project.ReadFile(project.Host + "Admin/UserAdmin.cs");
         return admin is null || admin.Contains("audit.RecordAsync", StringComparison.Ordinal) ? null
             : "The Users pages were made before the audit log, so their account actions aren't in it and a person has no Recent activity: record each in Admin/UserAdmin.cs with Audit.RecordAsync (Auditing/Audit.cs), or, if you haven't changed the Users pages, delete them and run izzy add page users again.";
@@ -175,8 +185,7 @@ static class AppUsers
             List<string> lines = ["// The Users pages' service: people, their roles and their accounts (Admin/UserAdmin.cs, izzy add page users).", "builder.Services.AddScoped<UserAdmin>();"];
             // Roles count from the next request, and a role taken away ends access at once: the sign-in is checked
             // against the database every time, not every half hour.
-            if (!program.Contains("SecurityStampValidatorOptions", StringComparison.Ordinal))
-                lines.AddRange(["// A sign-in is checked against the database on every request, so a role given or taken counts at once.", "builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);"]);
+            if (!program.Contains("SecurityStampValidatorOptions", StringComparison.Ordinal)) lines.AddRange(EveryRequest);
             program = Auth.Code.BeforeBuild(program, lines, programCs);
         }
         if (program != before) Write(programCs, Auth.Code.Usings(program, [project.RootNamespace + ".Admin"]));

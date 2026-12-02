@@ -14,21 +14,21 @@
   "tags": ["Account", "Records"],
   "summary": "Pages where admins invite people, give them the app's roles and manage their accounts.",
   "requires": ["Individual accounts (`izzy auth add individual`). With Microsoft Entra ID or OpenID Connect, people and their roles are the provider's, so there's no Users page.", "Your own user class, such as `ApplicationUser : IdentityUser`, rather than Identity's `IdentityUser` itself.", "The accounts in an Entity Framework Core database: `AddEntityFrameworkStores` in `Program.cs`."],
-  "considerations": ["Add the audit log and email first. The pages show a person's recent activity, and email invites and password resets, only if the app has those when the pages are made; add them later and you add those parts by hand.", "Without email, a person's page shows the invite or reset link for you to send yourself.", "An older user class gets `Name`, `Created` and `LastSignIn`: run the migration izzy prints.", "`--admin` names the first Admin, who gets the role on signing in with a confirmed email. Outside Development, that needs an app that sends email.", "Choose the mode up front. To change it, delete the Users pages, then add them again with the other `--mode`.", "Not for the CRM kit, which has its own Team page."],
+  "considerations": ["Add the audit log and email first. The pages show a person's recent activity, and email invites and password resets, only if the app has those when the pages are made; add them later and you add those parts by hand.", "Without email, the pages show the invite or reset link for you to send yourself.", "With the Roles pages, a role given Manage users and roles manages users too: its people give and take every role but Admin, and leave Admins' accounts alone.", "An older user class gets `Name`, `Created` and `LastSignIn`: run the migration izzy prints.", "`--admin` names the first Admin, who gets the role on signing in with a confirmed email. Outside Development, that needs an app that sends email.", "Choose the mode up front. To change it, delete the Users pages, then add them again with the other `--mode`.", "Not for the CRM kit, which has its own Team page."],
   "screens": [
     {"file": "person", "caption": "A person's page, with --mode pages", "alt": "Sara Costa's page: Active, her email, Manager and when she last signed in; Details, her roles as checkboxes with Save roles, Account actions such as Send reset and Deactivate, and Recent activity beside them listing her sign-ins and Ada Lindqvist's role changes"},
     {"file": "list", "caption": "The Users page", "alt": "Users: search, role and status filters, and seven people, each with their name, email, roles as badges, a status such as Active, Invited, Locked or Deactivated, when they last signed in, and a menu of actions"},
-    {"file": "invite", "caption": "Inviting someone", "alt": "The Invite user dialog: Email, an optional Name, the roles Admin, Manager and Viewer as cards to tick, and a note that the link expires in 7 days, with Cancel and Send invite"},
+    {"file": "invite", "caption": "Inviting someone, with --mode grid", "alt": "The Invite user dialog: Email, an optional Name, the roles Admin, Manager and Viewer as cards to tick, and a note that the link expires in 7 days, with Cancel and Send invite"},
     {"file": "edit", "caption": "Editing a person, with --mode grid", "alt": "The Edit Sara Costa dialog: her email, her name, and the Admin, Manager and Viewer checkboxes with Manager ticked, with Cancel and Save changes"}
   ],
-  "components": ["Column", "PageHeader", "FilterForm", "DataGrid", "Avatar", "Anchor", "Badge", "RelativeTime", "EmptyState", "ConfirmDialog", "Dialog", "Form", "TextField", "CheckboxCards", "CheckboxGroup", "Alert", "CopyButton", "Breadcrumb", "Card", "DescriptionList", "List", "Button"],
+  "components": ["PageHeader", "FilterForm", "DataGrid", "Avatar", "Anchor", "Badge", "RelativeTime", "EmptyState", "ConfirmDialog", "Dialog", "Form", "FormErrors", "FormActions", "TextField", "PasswordField", "CheckboxCards", "CheckboxGroup", "Alert", "Code", "CopyButton", "Breadcrumb", "Card", "DescriptionList", "List", "Button"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "modesNote": "The page is the server's and always static, as the account pages are: it reads the accounts through ASP.NET Core Identity, which only the server has.",
   "parameters": {
     "type": "object",
     "properties": {
       "Mode": { "type": "string", "enum": ["Grid", "Pages"], "default": "Grid", "x-priority": "important", "description": "Grid: one page whose grid invites and edits people in dialogs, with each account action in its row's menu. Pages: a list with filters, a page for each person and an invite page." },
-      "AuditLog": { "type": "boolean", "default": false, "x-hidden": true, "description": "Whether the app has the audit log (izzy add page audit-log): each account action is an entry, and a person's page shows their recent activity." },
+      "AuditLog": { "type": "boolean", "default": false, "x-hidden": true, "description": "Whether the app has the audit log (izzy add page audit-log): each account action is an entry, and a person's page (--mode pages) shows their recent activity." },
       "Email": { "type": "boolean", "default": false, "x-hidden": true, "description": "Whether the app sends email (izzy email add smtp): invites and resets are emailed rather than shown as a link." },
       "Passwords": { "type": "boolean", "default": true, "x-hidden": true, "description": "Whether the accounts have passwords: off, an invite asks for a name alone and there's no password reset." }
     }
@@ -41,7 +41,7 @@
     "Each page has one h1, its title; the grid's caption names the list, and the count of people found is a status that's read out when the filters change it.",
     "Each person's name is the link that opens them (their dialog or their page), so the row's menu stays a separate stop.",
     "Deactivate and Delete ask first; Delete asks for the person's email, so it can't be done by a stray click or key.",
-    "The roles are a group of checkboxes named by its legend; a dialog's title names the person, and a role you can't change is disabled with the reason as its hint."
+    "The roles are a group of checkboxes named by its legend; a dialog's title names the person, and roles you can't change say why: the dialog's group is disabled with the reason as its hint, and a person's page makes the form read-only with the reason under the card's title."
   ],
   "server": ["Components/**"]
 }

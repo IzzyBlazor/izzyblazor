@@ -19,7 +19,7 @@
     {"file": "list", "caption": "The roles", "alt": "Roles: Admin, with a lock because it's built in, then Billing, Manager and Viewer, each with what it's for and a link to the people who have it"},
     {"file": "role", "caption": "A role's permissions", "alt": "Manager: its name and description, then Records, a table of View, Add, Edit and Delete for Customers, Orders and Invoices, with View ticked and held wherever another is, then Other permissions such as See the audit log"}
   ],
-  "components": ["PageHeader", "DataGrid", "Badge", "Alert", "EmptyState", "Dialog", "Breadcrumb", "Card", "TextField", "Checkbox", "CheckboxGrid"],
+  "components": ["PageHeader", "DataGrid", "Icon", "Anchor", "Alert", "EmptyState", "Dialog", "Breadcrumb", "Card", "Form", "FormErrors", "TextField", "Checkbox", "CheckboxGrid"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "modesNote": "The pages are the server's and always static: they read the roles through Identity. A WebAssembly app's browser checks the same permissions, from the person's claims.",
   "parameters": {

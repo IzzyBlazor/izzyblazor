@@ -22,7 +22,7 @@
     {"file": "event", "caption": "One event", "alt": "Customer updated, 6 hours ago: who (hannah.weber@example.com), the record (Ava Thompson), when and the IP address, then a table of the changes, Status from Active to Paused and Company from Northwind to Northwind Traders"},
     {"file": "history", "caption": "A record's history", "alt": "Ava Thompson's page: her details, then History, a timeline of who changed what, such as Status: Active to Paused, newest first"}
   ],
-  "components": ["PageHeader", "FilterForm", "DataGrid", "ListView", "Badge", "Avatar", "RelativeTime", "EmptyState", "Breadcrumb", "DescriptionList", "Table", "Diff", "Timeline"],
+  "components": ["PageHeader", "FilterForm", "DataGrid", "ListView", "Badge", "Avatar", "RelativeTime", "EmptyState", "Breadcrumb", "Card", "DescriptionList", "List", "Table", "Diff", "Timeline"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "modesNote": "The pages are the server's and always static: they read the log from the database, which only the server has.",
   "parameters": {

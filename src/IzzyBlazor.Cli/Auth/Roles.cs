@@ -105,6 +105,9 @@ static class AppRoles
                 "// out of the sign-in cookie (Admin/RoleAdmin.cs, Admin/PermissionClaims.cs; izzy add page roles).",
                 "builder.Services.AddScoped<RoleAdmin>();",
                 "builder.Services.AddPermissionClaims();",
+                // A member's sign-in names their roles: renamed, it's made again from the next request, so the old
+                // name can't pick up the grants of a new role given it.
+                .. program.Contains("SecurityStampValidatorOptions", StringComparison.Ordinal) ? [] : AppUsers.EveryRequest,
             ], programCs);
         if (!program.Contains("PermissionSeed.ApplyAsync", StringComparison.Ordinal))
             program = Auth.Code.AfterBuild(program, "await PermissionSeed.ApplyAsync(app.Services); // who had each permission before the Roles page, once");

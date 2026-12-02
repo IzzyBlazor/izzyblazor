@@ -55,7 +55,8 @@
         <TextBlock>
             With Individual accounts, a role policy adds Identity's roles to <Code>Program.cs</Code>
             (<Code>AddRoles&lt;IdentityRole&gt;</Code>). Give people roles on the Users page below, or in code with
-            <Code>UserManager.AddToRoleAsync</Code>; a role takes effect at their next sign-in.
+            <Code>UserManager.AddToRoleAsync</Code>. A role takes effect at the person's next sign-in, or at their next
+            page once the app has the Users or Roles pages, which check the sign-in on every request.
         </TextBlock>
         <TextBlock>
             With Microsoft Entra ID, roles are the app registration's app roles, and an OpenID Connect provider sends
@@ -70,14 +71,15 @@
         <TextBlock>
             With IzzyBlazor Pro, <Code>izzy add page users</Code> adds Users pages at <Code>/admin/users</Code> for apps with
             Individual accounts. Admins see everyone who can sign in, filter them by role and status, and invite people by
-            email: an invite makes the account, and its link, good for 7 days, lets the person set a password. Each person's
-            menu sends a password reset, unlocks them, resets their two-factor, deactivates or reactivates them, and deletes
-            them once their email is typed. The pages ask for the <Code>ManageUsers</Code> policy, which the Admin role has,
-            and their nav link shows only to Admins.
+            email: an invite makes the account, and its link, good for 7 days, lets the person join, setting a password
+            unless the app signs in without one. The pages send a password reset, unlock people, reset their two-factor,
+            deactivate or reactivate them, and delete them once their email is typed. The pages ask for the
+            <Code>ManageUsers</Code> policy, which the Admin role has, and their nav link shows only to people who have it.
         </TextBlock>
         <TextBlock>
-            <Code>--mode grid</Code>, the default, is one page whose dialogs invite people and change their name and roles.
-            <Code>--mode pages</Code> is a list, a page for each person and an invite page. Choose up front: to change it,
+            <Code>--mode grid</Code>, the default, is one page whose dialogs invite people and change their name and roles,
+            with every account action in each person's row menu. <Code>--mode pages</Code> is a list, a page for each person
+            with every action on their account, and an invite page; the list's row menu has the common ones. Choose up front: to change it,
             delete the Users pages and add them again. Add the audit log and email first: each action is in the audit log,
             a person's page shows their recent activity and invites go by email only if the app has those when the pages
             are made. Until the app sends email, the pages show the invite or reset link for you to pass on.
@@ -86,7 +88,9 @@
             The roles are your app's own, in <Code>Security/Roles.cs</Code>: Admin, and every role a policy asks for.
             <Code>izzy policy add --role</Code> adds its role there, so the page can give it. Nobody can take Admin from
             themselves, and the last Admin keeps it. A role given or taken counts from the person's next page. With the
-            Roles page below, the roles are the ones your Admins add there.
+            Roles page below, the roles are the ones your Admins add there, and a role given
+            <Code>ManageUsers</Code> manages users too: its people give and take every role but Admin, and leave Admins'
+            accounts alone.
         </TextBlock>
         <TextBlock>
             <Code>--admin</Code> names the first Admin in <Code>appsettings.json</Code> (<Code>Users:Admins</Code>, emails
