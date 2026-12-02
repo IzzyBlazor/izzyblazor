@@ -1,6 +1,6 @@
 @namespace IzzyBlazor
 @inherits LayoutItemBase
-@attribute [ImportantParameters(nameof(Justify))]
+@attribute [ImportantParameters(nameof(Justify), nameof(StackBelow))]
 
 @*
     The row of buttons at the end of a form. It takes the whole row in a form with Columns and puts
@@ -15,7 +15,7 @@
 
 @if (Scope?.HostIs<Dialog>() == true)
 {
-    <DialogFooter @attributes="AdditionalAttributes" Class="@Class" Style="@Style" Justify="Justify">@ChildContent</DialogFooter>
+    <DialogFooter @attributes="AdditionalAttributes" Class="@Class" Style="@Style" Justify="Justify" StackBelow="StackBelow">@ChildContent</DialogFooter>
 }
 else
 {
@@ -29,6 +29,12 @@ else
     /// <summary>Where the buttons go along the row. Defaults to the end.</summary>
     [Parameter] public Responsive<Justify> Justify { get; set; }
 
+    /// <summary>
+    /// Below this width, such as <c>Breakpoint.Sm</c> on a phone, the buttons stack at the full
+    /// width, the last one (the main action) on top. Off by default.
+    /// </summary>
+    [Parameter] public Breakpoint? StackBelow { get; set; }
+
     [CascadingParameter] private PartScope? Scope { get; set; }
 
     private string? _class;
@@ -40,6 +46,10 @@ else
         classes.Add("ib-form-actions");
         base.BuildAttributes(classes, styles);
         ApplyResponsive(classes, styles, Justify, "ib-justify", "justify", StyleValues.Justify);
+        if (StackBelow is { } below)
+        {
+            classes.Add($"ib-actions-stack-{below.Name()}");
+        }
     }
 
     /// <inheritdoc />

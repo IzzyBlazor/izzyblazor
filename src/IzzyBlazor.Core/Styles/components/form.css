@@ -2467,6 +2467,16 @@
   }
 }
 
+/* StackBelow (FormActions, DialogFooter): below the width the buttons stack at the full width, the
+   main action (written last) on top. A utility, so it wins over a footer's own direction. */
+@layer izzy.utilities {
+  @media (width < 40rem) { :is(.ib-form-actions, .ib-dialog-footer).ib-actions-stack-sm { flex-direction: column-reverse; align-items: stretch; } }
+  @media (width < 48rem) { :is(.ib-form-actions, .ib-dialog-footer).ib-actions-stack-md { flex-direction: column-reverse; align-items: stretch; } }
+  @media (width < 64rem) { :is(.ib-form-actions, .ib-dialog-footer).ib-actions-stack-lg { flex-direction: column-reverse; align-items: stretch; } }
+  @media (width < 80rem) { :is(.ib-form-actions, .ib-dialog-footer).ib-actions-stack-xl { flex-direction: column-reverse; align-items: stretch; } }
+  @media (width < 96rem) { :is(.ib-form-actions, .ib-dialog-footer).ib-actions-stack-xxl { flex-direction: column-reverse; align-items: stretch; } }
+}
+
 /* FilterForm: a row of compact filter controls that wraps on small screens. */
 @layer izzy.components {
   .ib-filter-form {

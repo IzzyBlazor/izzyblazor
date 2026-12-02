@@ -46,9 +46,15 @@ public sealed class DialogHeader : ComponentPart
 /// &lt;/Dialog&gt;
 /// </code>
 /// </example>
-[ImportantParameters]
+[ImportantParameters(nameof(StackBelow))]
 public class DialogFooter : FlexBase
 {
+    /// <summary>
+    /// Below this width, such as <c>Breakpoint.Sm</c> on a phone, the buttons stack at the full
+    /// width, the last one (the main action) on top. Off by default.
+    /// </summary>
+    [Parameter] public Breakpoint? StackBelow { get; set; }
+
     [CascadingParameter] private FormOwner? Owner { get; set; }
 
     [CascadingParameter] private EditContext? EditContext { get; set; }
@@ -63,6 +69,10 @@ public class DialogFooter : FlexBase
     {
         base.BuildAttributes(classes, styles);
         classes.Add("ib-dialog-footer");
+        if (StackBelow is { } below)
+        {
+            classes.Add($"ib-actions-stack-{below.Name()}");
+        }
     }
 
     /// <inheritdoc />

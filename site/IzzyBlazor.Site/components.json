@@ -1821,7 +1821,7 @@
             "static": "Rename posts without a full reload. When the server finds an error, the dialog opens again at the field.",
             "interactive": "The field is checked when it changes, and Rename runs C# and closes the dialog."
           } },
-        { "id": "dialog-parts", "title": "Header, body and footer", "after": ["Write the `DialogFooter` anywhere in the dialog, or in its form. The dialog draws it under the body."] },
+        { "id": "dialog-parts", "title": "Header, body and footer", "after": ["Write the `DialogFooter` anywhere in the dialog, or in its form. The dialog draws it under the body.", "To stack the footer's buttons at the full width on a phone, main action on top, set `StackBelow=\"Breakpoint.Sm\"`."] },
         { "id": "dialog-placement", "title": "Size and placement" },
         { "id": "dialog-inline", "title": "Drawn on the page", "lead": "To show a dialog open, as a theme preview or a help article does, set `Inline`. It sits in the page with no backdrop, isn't modal, and its close button does nothing." },
         { "id": "dialog-service", "title": "Dialogs from code", "modes": ["interactive"] }
