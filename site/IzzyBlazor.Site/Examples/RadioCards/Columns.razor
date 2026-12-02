@@ -1,8 +1,9 @@
-@* Shipping at checkout, three to a row from 640px. *@
+@* Shipping at checkout: three to a row from 640px, each with an icon, the chosen one marked by its ring. *@
 @using System.ComponentModel.DataAnnotations
 
 <Form Model="Model" FormName="radio-cards-columns" Grow>
-    <RadioCards @bind-Value="Model!.Shipping" Columns="3" ItemText="s => Details[s].Name" ItemDescription="s => Details[s].Detail" />
+    <RadioCards @bind-Value="Model!.Shipping" Columns="new() { Base = 1, Sm = 3 }" Indicator="CardIndicator.None"
+                ItemIcon="s => Icons[s]" ItemText="s => Details[s].Name" ItemDescription="s => Details[s].Detail" />
 </Form>
 
 @code {
@@ -16,6 +17,13 @@
         [Speed.Standard] = ("Standard", "4–6 business days. Free."),
         [Speed.Express] = ("Express", "2–3 business days. $9."),
         [Speed.Overnight] = ("Overnight", "Next business day. $24."),
+    };
+
+    private static readonly Dictionary<Speed, IconData> Icons = new()
+    {
+        [Speed.Standard] = Lucide.Package,
+        [Speed.Express] = Lucide.Truck,
+        [Speed.Overnight] = Lucide.Zap,
     };
 
     public sealed class Checkout

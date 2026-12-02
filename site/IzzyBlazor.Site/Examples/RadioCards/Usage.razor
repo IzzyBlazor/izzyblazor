@@ -1,8 +1,8 @@
-@* Choosing a plan: each with its price and who it's for. *@
+@* Choosing a plan for a team of 8: Starter is for 3 or fewer, so it can't be chosen. *@
 @using System.ComponentModel.DataAnnotations
 
 <Form Model="Model" FormName="radio-cards-usage" MaxWidth="32.Rem" Grow>
-    <RadioCards @bind-Value="Model!.Plan" ItemText="p => Details[p].Name" ItemDescription="p => Details[p].Detail" />
+    <RadioCards @bind-Value="Model!.Plan" ItemDisabled="p => p == Plan.Starter" ItemText="p => Details[p].Name" ItemDescription="p => Details[p].Detail" />
 </Form>
 
 @code {
@@ -13,7 +13,7 @@
 
     private static readonly Dictionary<Plan, (string Name, string Detail)> Details = new()
     {
-        [Plan.Starter] = ("Starter", "Free for up to 3 people."),
+        [Plan.Starter] = ("Starter", "Free for up to 3 people. Your team has 8."),
         [Plan.Team] = ("Team", "$12 a person a month, for up to 50."),
         [Plan.Business] = ("Business", "$24 a person a month, with single sign-on and an audit log."),
     };

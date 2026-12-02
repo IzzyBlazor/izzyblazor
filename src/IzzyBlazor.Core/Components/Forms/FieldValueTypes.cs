@@ -18,7 +18,7 @@ public partial class Select<[DynamicallyAccessedMembers(DynamicallyAccessedMembe
 public partial class RadioGroup<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue>;
 
 /// <summary>A choice of one option, each a bordered box with its name over what it means.</summary>
-[ImportantParameters(nameof(Items), nameof(ItemText), nameof(ItemDescription), nameof(Columns))]
+[ImportantParameters(nameof(Items), nameof(ItemText), nameof(ItemDescription), nameof(Columns), nameof(Indicator))]
 public partial class RadioCards<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue>;
 
 /// <summary>A row of segments for one choice, from Items or an enum.</summary>
@@ -54,7 +54,7 @@ public partial class PickList<[DynamicallyAccessedMembers(DynamicallyAccessedMem
 public partial class CheckboxGroup<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TItem>;
 
 /// <summary>Several options to tick, each a bordered box with its name over what it means.</summary>
-[ImportantParameters(nameof(Items), nameof(ItemText), nameof(ItemDescription), nameof(Columns))]
+[ImportantParameters(nameof(Items), nameof(ItemText), nameof(ItemDescription), nameof(Columns), nameof(Indicator))]
 public partial class CheckboxCards<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TItem>;
 
 /// <summary>A table of checkboxes, a row of them per item, bound to one collection.</summary>

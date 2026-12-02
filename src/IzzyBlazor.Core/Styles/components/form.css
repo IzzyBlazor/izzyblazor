@@ -1981,7 +1981,7 @@
 
   /* CheckboxCards and RadioCards: each option a bordered box, its box or radio and its description
      inside, the whole box the click target (it's the label). A chosen one takes the brand's edge
-     and tint, as a chip does. Columns from 640px; one column on a phone. */
+     and tint, as a chip does. Columns per breakpoint, as Grid's (ib-cols); one column unless set. */
   .ib-check-cards {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -1989,13 +1989,37 @@
     margin-top: var(--ib-space-1);
   }
 
-  @media (min-width: 640px) {
-    .ib-check-cards {
-      grid-template-columns: repeat(var(--ib-check-cards-columns, 1), minmax(0, 1fr));
-    }
+  /* The text takes the room left; an icon sits before it, the box or radio before both, or last with End. */
+  .ib-check-cards > .ib-check .ib-check-label {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ib-check-card-icon {
+    flex: none;
+    margin-top: 1px;
+    color: var(--ib-color-subtle);
+  }
+
+  .ib-check-cards > .ib-check:has(:checked) .ib-check-card-icon {
+    color: var(--ib-color-primary);
+  }
+
+  .ib-check-cards-end .ib-check-input {
+    order: 1;
+  }
+
+  .ib-field-sm .ib-check-cards > .ib-check {
+    gap: var(--ib-space-2);
+    padding: var(--ib-space-2) var(--ib-space-3);
+  }
+
+  .ib-field-lg .ib-check-cards > .ib-check {
+    padding: var(--ib-space-4) var(--ib-space-5);
   }
 
   .ib-check-cards > .ib-check {
+    position: relative;
     width: auto;
     box-sizing: border-box;
     gap: var(--ib-space-3);
@@ -2010,9 +2034,27 @@
     background-color: var(--ib-color-fill-subtle);
   }
 
+  /* The chosen card's ring is 2px against the others' 1px, so it isn't marked by color alone. */
   .ib-check-cards > .ib-check:has(:checked) {
     border-color: var(--ib-color-primary);
+    box-shadow: 0 0 0 1px var(--ib-color-primary);
     background-color: color-mix(in oklab, var(--ib-color-primary) 8%, var(--ib-color-surface));
+  }
+
+  /* ShowIndicator="false": the input covers the card, unseen, as a chip's does; focus rings the card. */
+  .ib-check-cards-bare .ib-check-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border-radius: inherit;
+    opacity: 0;
+  }
+
+  .ib-check-cards-bare > .ib-check:has(:focus-visible) {
+    outline: 2px solid var(--ib-color-focus, var(--ib-color-primary));
+    outline-offset: 2px;
   }
 
   .ib-check-cards > .ib-check:has(:disabled) {
@@ -2027,6 +2069,8 @@
   @media (forced-colors: active) {
     .ib-check-cards > .ib-check:has(:checked) {
       border-color: Highlight;
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
     }
   }
 

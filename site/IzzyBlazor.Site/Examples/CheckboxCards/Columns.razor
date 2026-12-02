@@ -1,8 +1,8 @@
-@* A plan's add-ons, two to a row from 640px. *@
+@* A plan's add-ons, two to a row from 640px, each box at the card's end. *@
 @using System.ComponentModel.DataAnnotations
 
 <Form Model="Model" FormName="checkbox-cards-columns" MaxWidth="40.Rem" Grow>
-    <CheckboxCards @bind-Value="Model!.AddOns" Items="Enum.GetValues<AddOn>()" Columns="2"
+    <CheckboxCards @bind-Value="Model!.AddOns" Items="Enum.GetValues<AddOn>()" Columns="new() { Base = 1, Sm = 2 }" Indicator="CardIndicator.End"
                    ItemText="a => Details[a].Name" ItemDescription="a => Details[a].Detail" />
 </Form>
 

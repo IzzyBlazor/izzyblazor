@@ -15,7 +15,8 @@
 
     Accessibility:
     - Native checkboxes in a `fieldset` whose `legend` is the label; each box is a Tab stop, toggled
-      with Space. The box shows in each card, so the state isn't color alone.
+      with Space. The box shows in each card, so the state isn't color alone; with
+      `Indicator="CardIndicator.None"` the box is unseen and the chosen card's ring is twice as thick.
     - Each option's name is its text; its `ItemDescription` is the box's description. The hint and
       errors are linked to the group with `aria-describedby`.
     - After a post that fails with an error here, the first option takes focus, as in CheckboxGroup.
@@ -24,7 +25,7 @@
 
 <FieldFrame Class="@WrapperClass("checkboxes")" Style="@WrapperStyle" Label="@ResolvedLabel" HideLabel="HideLabel" Required="IsRequired" NoInput="TakesNoInput" AnnounceRequired Group
             Hint="@Hint" HintStatus="HintStatus" HintId="@HintId" Errors="Errors" ErrorId="@ErrorId">
-    <div class="ib-check-cards" style="@CardsStyle">
+    <div class="@CardsClass" style="@CardsStyle">
         @foreach (var (item, index) in ChoiceOptions.Of(Items).Select((o, i) => (o, i)))
         {
             var id = $"{FieldId}-{index}";
@@ -38,12 +39,16 @@
                        value="@ChoiceOptions.Value(item)"
                        checked="@IsChecked(item)"
                        @onchange="e => Toggle(item, e)"
-                       disabled="@IsDisabled"
+                       disabled="@(IsDisabled || (ItemDisabled?.Invoke(item) == true && !(IsChecked(item))))"
                        aria-invalid="@(Invalid ? "true" : null)"
                        autofocus="@focus"
                        data-ib-autofocus="@(focus ? "" : null)"
                        aria-labelledby="@(description is null ? null : $"{id}-text")"
                        aria-describedby="@(description is null ? null : $"{id}-description")" />
+                @if (ItemIcon?.Invoke(item) is { } icon)
+                {
+                    <Icon Name="icon" Class="ib-check-card-icon" />
+                }
                 <span class="ib-check-label">
                     @if (description is null)
                     {
@@ -95,10 +100,40 @@
     /// <summary>A line under each option's name, such as what choosing it does. Screen readers hear it as the box's description, after its name.</summary>
     [Parameter] public Func<TItem, string?>? ItemDescription { get; set; }
 
-    /// <summary>How many cards share a row on wider screens (from 640px); one under each other on a phone. Defaults to 1.</summary>
-    [Parameter] public int Columns { get; set; } = 1;
+    /// <summary>
+    /// How many cards share a row, per breakpoint: <c>new() { Base = 1, Sm = 3 }</c> stacks them on a phone and puts
+    /// three in a row from 640px. Defaults to one under the other.
+    /// </summary>
+    [Parameter] public Responsive<int> Columns { get; set; }
 
-    private string? CardsStyle => Columns > 1 ? $"--ib-check-cards-columns: {Columns}" : null;
+    /// <summary>Where each card draws its checkbox: <see cref="CardIndicator.Start"/> (the default), <see cref="CardIndicator.End"/>, or <see cref="CardIndicator.None"/>.</summary>
+    [Parameter] public CardIndicator Indicator { get; set; }
+
+    /// <summary>An icon for each option, before its name.</summary>
+    [Parameter] public Func<TItem, IconData?>? ItemIcon { get; set; }
+
+    /// <summary>Which options can't be chosen now, such as a plan that isn't available. One that\'s chosen already stays usable, so it still posts and can be unchosen, as in a PickList.</summary>
+    [Parameter] public Func<TItem, bool>? ItemDisabled { get; set; }
+
+    private string CardsClass
+    {
+        get
+        {
+            var classes = new ClassBuilder().Add("ib-check-cards").Add("ib-check-cards-end", Indicator == CardIndicator.End).Add("ib-check-cards-bare", Indicator == CardIndicator.None);
+            LayoutItemProps.Write(classes, new StyleBuilder(), Columns, "ib-cols", "cols", StyleValues.GridColumns);
+            return classes.Build()!;
+        }
+    }
+
+    private string? CardsStyle
+    {
+        get
+        {
+            var styles = new StyleBuilder();
+            LayoutItemProps.Write(new ClassBuilder(), styles, Columns, "ib-cols", "cols", StyleValues.GridColumns);
+            return styles.Build();
+        }
+    }
 
     private bool IsChecked(TItem item) =>
         ChoiceCollection<TValue, TItem>.Items(CurrentValue).Contains(item);
