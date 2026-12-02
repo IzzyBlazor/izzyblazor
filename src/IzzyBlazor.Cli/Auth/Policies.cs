@@ -486,7 +486,7 @@ static class AppPolicies
     // izzy's own policies, as the Roles page shows them.
     static readonly Dictionary<string, (string Title, string Description)> Known = new(StringComparer.Ordinal)
     {
-        ["ManageUsers"] = ("Manage users and roles", "Give people roles, and change what each role can do"),
+        ["ManageUsers"] = ("Manage users and roles", "Invite people, change roles, deactivate accounts"),
         ["ViewAudit"] = ("See the audit log", "See who changed what, and when"),
     };
 
@@ -498,6 +498,9 @@ static class AppPolicies
     /// the roles it named are returned, to be given it once (Admin/PermissionSeed.cs). A policy with another rule
     /// (signed in, a claim) keeps it. Null when the file has permissions already.
     /// </summary>
+    // The permissions izzy adds, in the order the Roles page lists them.
+    static readonly string[] KnownOrder = ["ManageUsers", "ViewAudit"];
+
     public static (string Text, List<(string Role, string Permission)> Seed, List<string> Kept)? ToPermissions(State state)
     {
         if (state.Permissions || state.Text is not { } text) return null;
@@ -543,7 +546,9 @@ static class AppPolicies
             + $"{indent}/// people do. A role has one when it's ticked there; Admin has them all. izzy policy add adds one.{nl}"
             + $"{indent}/// </summary>{nl}"
             + $"{indent}public static IReadOnlyList<{PermissionType}> All {{ get; }} ={nl}{indent}[{nl}"
-            + string.Concat(converted.Select(p => $"{inner}{PermissionEntry(p.Value, p.Summary, "")}{nl}"))
+            // izzy's own first, in the Roles page's order, then the app's as written (OrderBy keeps their order).
+            + string.Concat(converted.OrderBy(p => Array.IndexOf(KnownOrder, p.Value) is var i and >= 0 ? i : KnownOrder.Length)
+                .Select(p => $"{inner}{PermissionEntry(p.Value, p.Summary, "")}{nl}"))
             + $"{indent}];{nl}{nl}";
         text = text.Insert(docStart, all);
         text = text.TrimEnd() + nl + nl

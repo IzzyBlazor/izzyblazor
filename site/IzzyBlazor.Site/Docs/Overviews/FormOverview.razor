@@ -51,7 +51,7 @@
 <Heading Level="2">Buttons on a phone</Heading>
 <TextBlock>Stacked buttons fill a phone's width, so each is easy to tap, with the main action on top. To stack a form's buttons below a width, set <Code>StackBelow</Code> on <Code>FormActions</Code>, such as <Code>Breakpoint.Sm</Code> for phones. A <Code>DialogFooter</Code> takes it too.</TextBlock>
 <Code Block Language="razor">@StackedActions</Code>
-<TextBlock>Write the main action last, as on a wide screen. The order screen readers and the keyboard follow stays the written one.</TextBlock>
+<TextBlock>Write the buttons as on a wide screen: in a row packed at the end, the main action last; with <Code>Justify="Justify.Start"</Code>, first. Either way it stacks on top, and the order screen readers and the keyboard follow stays the written one.</TextBlock>
 
 <Heading Level="2">Labels beside fields</Heading>
 <TextBlock>A horizontal form puts each label beside its field from 640px up, rather than above it. Set <Code>Layout="FormLayout.Horizontal"</Code>. To choose the marks on fields, set <Code>RequiredMark</Code>: an asterisk on required fields (the default), "(optional)" on the others as in this example, or none.</TextBlock>

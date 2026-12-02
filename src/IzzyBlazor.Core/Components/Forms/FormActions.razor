@@ -31,7 +31,7 @@ else
 
     /// <summary>
     /// Below this width, such as <c>Breakpoint.Sm</c> on a phone, the buttons stack at the full
-    /// width, the last one (the main action) on top. Off by default.
+    /// width, the main action on top: the last one, or the first when <see cref="Justify"/> is Start. Off by default.
     /// </summary>
     [Parameter] public Breakpoint? StackBelow { get; set; }
 
@@ -49,6 +49,8 @@ else
         if (StackBelow is { } below)
         {
             classes.Add($"ib-actions-stack-{below.Name()}");
+            // Packed at the start, the main action is written first: it stays first, on top.
+            if (Justify.HasBase && Justify.Base == IzzyBlazor.Justify.Start) classes.Add("ib-actions-stack-first");
         }
     }
 

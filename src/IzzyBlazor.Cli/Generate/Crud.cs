@@ -810,8 +810,8 @@ static partial class Crud
         // With the audit log in the app (izzy add page audit-log), a record's page ends with its history; one in the
         // .Client project can't read the log, so it has none.
         facts["HasHistory"] = AppAuditLog.In(project) && !http && pages && actions.Contains("View");
-        // A Dapper store writes without EF Core, so the interceptor never sees it: it records its own changes.
-        facts["HasAudit"] = AppAuditLog.In(project) && dapper;
+        // A Dapper or memory store writes without EF Core, so the interceptor never sees it: it records its own changes.
+        facts["HasAudit"] = AppAuditLog.In(project) && (dapper || context is null);
 
         var keyType = info.Key.Type.TrimEnd('?');
         // A new link with the pages' policy needs an IzzyBlazor whose NavItem has Policy.
