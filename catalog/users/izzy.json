@@ -33,7 +33,7 @@
   },
   "exclude": [
     { "if": "Mode == \"Grid\"", "paths": ["Components/Pages/Admin/UserList.razor", "Components/Pages/Admin/User.razor", "Components/Pages/Admin/InviteUser.razor"] },
-    { "if": "Mode == \"Pages\"", "paths": ["Components/Pages/Admin/Users.razor", "Components/Pages/Admin/UserRolesDialog.razor"] }
+    { "if": "Mode == \"Pages\"", "paths": ["Components/Pages/Admin/Users.razor", "Components/Pages/Admin/UserDialogs.razor"] }
   ],
   "accessibility": [
     "The page has one h1, its title; the grid's caption names the list, and a search says how many it found.",
