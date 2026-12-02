@@ -9,16 +9,19 @@ sealed partial class Cli
     // izzy add page users --admin you@example.com
     int AddUsers(Args args)
     {
-        const string usage = "izzy add page users [--admin <email> ...] [--project <path>] [--dry-run] [--diff] [--json]";
+        const string usage = "izzy add page users [--mode grid|pages] [--admin <email> ...] [--project <path>] [--dry-run] [--diff] [--json]";
         Words(args, 3, usage);
         _projectFolder = args.Take("project");
+        var mode = args.Take("mode") is { } given
+            ? given.ToLowerInvariant() switch { "grid" => "Grid", "pages" => "Pages", _ => throw new UsageException($"--mode is grid (one page, with dialogs) or pages (a list, a page per person and an invite page), not \"{given}\".") }
+            : "Grid";
         var admins = Admins(args);
         var flags = Flags(args);
         NoSettings(args);
         if (!HasPro) return UsersNeedPro();
         var project = AppProject();
         var item = Catalog["users"];
-        var change = AppUsers.Add(project, Auth.Read(project, userSecrets), item, admins);
+        var change = AppUsers.Add(project, Auth.Read(project, userSecrets), item, admins, mode);
         var changes = change.Changeset;
         Expect(changes);
         var write = !flags.DryRun;

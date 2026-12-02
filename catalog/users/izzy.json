@@ -22,8 +22,17 @@
   "modesNote": "The page is the server's and always static, as the account pages are: it reads the accounts through ASP.NET Core Identity, which only the server has.",
   "parameters": {
     "type": "object",
-    "properties": {}
+    "properties": {
+      "Mode": { "type": "string", "enum": ["Grid", "Pages"], "default": "Grid", "x-priority": "important", "description": "Grid: one page whose grid invites and edits people in dialogs, with each account action in its row's menu. Pages: a list with filters, a page for each person and an invite page." },
+      "AuditLog": { "type": "boolean", "default": false, "x-hidden": true, "description": "Whether the app has the audit log (izzy add page audit-log): each account action is an entry, and a person's page shows their recent activity." },
+      "Email": { "type": "boolean", "default": false, "x-hidden": true, "description": "Whether the app sends email (izzy email add smtp): invites and resets are emailed rather than shown as a link." },
+      "Passwords": { "type": "boolean", "default": true, "x-hidden": true, "description": "Whether the accounts have passwords: off, an invite asks for a name alone and there's no password reset." }
+    }
   },
+  "exclude": [
+    { "if": "Mode == \"Grid\"", "paths": ["Components/Pages/Admin/UserList.razor", "Components/Pages/Admin/User.razor", "Components/Pages/Admin/InviteUser.razor"] },
+    { "if": "Mode == \"Pages\"", "paths": ["Components/Pages/Admin/Users.razor", "Components/Pages/Admin/UserRolesDialog.razor"] }
+  ],
   "accessibility": [
     "The page has one h1, its title; the grid's caption names the list, and a search says how many it found.",
     "Each person's email is the link that opens their roles, so the row's menu stays a separate stop.",

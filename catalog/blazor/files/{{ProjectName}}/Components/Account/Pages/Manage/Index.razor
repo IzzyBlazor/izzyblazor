@@ -11,12 +11,13 @@
 <AppTitle>Profile</AppTitle>
 
 <PageHeader Title="Profile" TitleLevel="2" Size="ControlSize.Sm"
-            Description="The phone number on your account." />
+            Description="Your name and the phone number on your account." />
 <StatusMessage />
 @* Header, fields, button: the username is read-only (focusable and readable, unlike a disabled
    field), and its hint says where it's changed. *@
 <Container Size="ContainerSize.Xs" Align="ContainerAlign.Start" Gutters="false">
     <Form Model="Input" FormName="profile" RequiredMark="RequiredMark.Optional" OnValidSubmit="OnValidSubmitAsync">
+        <TextField @bind-Value="Input.Name" AutoComplete="name" Hint="How the app names you to others." />
         <TextField Label="Username" Value="@username" ValueExpression="() => username" ReadOnly Type="TextFieldType.Email" AutoComplete="username"
                    Hint="It's your email address. To change it, go to Email." />
         <TextField @bind-Value="Input.PhoneNumber" Type="TextFieldType.Tel" AutoComplete="tel" />
@@ -51,6 +52,7 @@
         username = await UserManager.GetUserNameAsync(user);
         phoneNumber = await UserManager.GetPhoneNumberAsync(user);
 
+        Input.Name ??= user.Name;
         Input.PhoneNumber ??= phoneNumber;
     }
 
@@ -72,12 +74,26 @@
             }
         }
 
+        var name = string.IsNullOrWhiteSpace(Input.Name) ? null : Input.Name.Trim();
+        if (name != user.Name)
+        {
+            user.Name = name;
+            if (!(await UserManager.UpdateAsync(user)).Succeeded)
+            {
+                RedirectManager.RedirectToCurrentPageWithStatus("Error: Failed to set your name.", HttpContext);
+                return;
+            }
+        }
+
         await SignInManager.RefreshSignInAsync(user);
         RedirectManager.RedirectToCurrentPageWithStatus("Your profile has been updated", HttpContext);
     }
 
     private sealed class InputModel
     {
+        [StringLength(100)]
+        public string? Name { get; set; }
+
         // A cleared field posts "", which [Phone] rejects: blank means no phone number.
         [Phone]
         [Display(Name = "Phone number")]

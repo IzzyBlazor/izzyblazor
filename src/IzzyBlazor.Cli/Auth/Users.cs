@@ -32,7 +32,7 @@ static class AppUsers
     /// to add to Users:Admins. The item's files the app has already are kept as they are, so a run to name another
     /// Admin leaves a page you've changed alone.
     /// </summary>
-    public static Change Add(ProjectInfo project, Auth.State auth, ItemDefinition item, IReadOnlyList<string> admins)
+    public static Change Add(ProjectInfo project, Auth.State auth, ItemDefinition item, IReadOnlyList<string> admins, string mode = "Grid")
     {
         if (!auth.Individual)
             throw new UsageException(auth.Entra || auth.Oidc
@@ -116,9 +116,22 @@ static class AppUsers
         }
         else if (factory.Groups["t"].Value.Split('.')[^1] != "ConfiguredAdminsClaimsPrincipalFactory")
             warnings.Add($"{programCs} has its own claims factory ({factory.Groups["t"].Value}), so izzy left it: make it give the Admin role to the people Users:Admins names, as Admin/ConfiguredAdmins.cs does, or nobody becomes an Admin.");
+        // Invite links, which last 7 days (Admin/InviteTokens.cs), last in Identity's chain.
+        if (!Regex.IsMatch(program, @"\.AddTokenProvider<\s*([\w.]+\.)?InviteTokenProvider\s*>"))
+        {
+            if (Auth.Code.Chain(program, "AddEntityFrameworkStores", [".AddTokenProvider<InviteTokenProvider>(InviteTokenProvider.Name)"]) is { } chained) program = chained;
+            else warnings.Add($"{programCs} has no .AddEntityFrameworkStores<…>() for izzy to add .AddTokenProvider<InviteTokenProvider>(InviteTokenProvider.Name) to: add it to Identity's chain, or invites can't be sent.");
+        }
+        if (!Regex.IsMatch(program, @"AddScoped<\s*([\w.]+\.)?UserEmails\s*>"))
+            program = Auth.Code.BeforeBuild(program,
+            [
+                "// The Users pages' emails (Admin/UserEmails.cs), and each person's last sign-in (Admin/SignInTimes.cs).",
+                "builder.Services.AddScoped<UserEmails>();",
+                "builder.Services.ConfigureApplicationCookie(SignInTimes.Record);",
+            ], programCs);
         if (!Regex.IsMatch(program, @"AddScoped<\s*([\w.]+\.)?UserAdmin\s*>"))
         {
-            List<string> lines = ["// The Users page's service: people and their roles (Admin/UserAdmin.cs, izzy add page users).", "builder.Services.AddScoped<UserAdmin>();"];
+            List<string> lines = ["// The Users pages' service: people, their roles and their accounts (Admin/UserAdmin.cs, izzy add page users).", "builder.Services.AddScoped<UserAdmin>();"];
             // Roles count from the next request, and a role taken away ends access at once: the sign-in is checked
             // against the database every time, not every half hour.
             if (!program.Contains("SecurityStampValidatorOptions", StringComparison.Ordinal))
@@ -169,8 +182,27 @@ static class AppUsers
             else notes.Add($"izzy couldn't find where {navFile}'s links end, so no link was added: link to /{Route} with Policy=\"@Policies.{Policy}\".");
         }
 
-        // The item's own files, with the app's names.
+        // The user class: a name, when the account was made and the last sign-in, which the pages show.
         var userType = model.UserType;
+        if (userType.Split('<')[0].Split('.')[^1] == "IdentityUser")
+            throw new UsageException($"{project.Name}'s accounts are Identity's own IdentityUser, and the Users pages keep a name, when the account was made and the last sign-in on the app's user class. Make one (public class ApplicationUser : IdentityUser), use it in Program.cs and the DbContext, then run izzy add page users again.");
+        var (userFile, userText) = ClassFile(project, Text, userType, project.Host + "Data/" + userType + ".cs")
+            ?? throw new UsageException($"izzy couldn't find the class {userType} (the app's user) in {project.Name}'s files.");
+        if (WithUserFields(userText, userType) is { } withFields)
+        {
+            if (withFields != userText)
+            {
+                Write(userFile, withFields);
+                notes.Add($"{userFile} has Name, Created and LastSignIn now, new columns in the accounts' table: make them with dotnet ef migrations add Users, then dotnet ef database update.");
+            }
+        }
+        else throw new UsageException($"izzy couldn't add Name, Created and LastSignIn to {userFile}'s {userType}: add public string? Name {{ get; set; }}, public DateTime? Created {{ get; set; }} and public DateTime? LastSignIn {{ get; set; }}, then run izzy again.");
+        var contextType = IdentityModel.ContextOf(Text(programCs)!) ?? throw new UsageException($"{programCs} has no .AddEntityFrameworkStores<…>() naming the accounts' DbContext, which the Users pages read.");
+        var (contextFile, _) = ClassFile(project, Text, contextType, project.Host + "Data/" + contextType + ".cs")
+            ?? throw new UsageException($"izzy couldn't find the class {contextType} (the accounts' DbContext) in {project.Name}'s files.");
+        var contextNamespace = Regex.Match(Text(contextFile)!, @"^\s*namespace\s+(?<n>[\w.]+)", RegexOptions.Multiline).Groups["n"].Value;
+
+        // The item's own files, with the app's names.
         var userNamespace = userType == "IdentityUser" ? "Microsoft.AspNetCore.Identity" : Namespace(project, userType) ?? project.RootNamespace + ".Data";
         var tokens = new Dictionary<string, string>(project.Tokens)
         {
@@ -179,8 +211,17 @@ static class AppUsers
             // IdentityRole, IdentityRole<Guid> or the app's own: the files import Identity's namespace and the user's.
             ["RoleType"] = model.RoleTypeFor($"using {userNamespace};"),
             ["SecurityNamespace"] = policies.Namespace,
+            ["ContextType"] = contextType,
+            ["ContextNamespace"] = contextNamespace,
         };
-        var generated = Generator.Generate(item, new Dictionary<string, string>(), project with { Tokens = tokens });
+        var itemSettings = new Dictionary<string, string>
+        {
+            ["Mode"] = mode,
+            ["AuditLog"] = AppAuditLog.In(overlay) ? "true" : "false",
+            ["Email"] = overlay.ReadFile(project.Host + "Email/EmailSender.cs") is not null ? "true" : "false",
+            ["Passwords"] = auth.EmailLogin ? "false" : "true",
+        };
+        var generated = Generator.Generate(item, itemSettings, project with { Tokens = tokens });
 
         // The item's files the app has are its own now: kept, so a second run only names Admins and adds roles.
         foreach (var kept in generated.Conflicts) notes.Add($"{kept} is there already, with your changes: izzy kept it.");
@@ -196,6 +237,45 @@ static class AppUsers
             Creates = [.. creates.OrderBy(c => c.Path, StringComparer.Ordinal)], Inserts = inserts, Packages = generated.Packages, Conflicts = [],
             Warnings = [.. warnings, .. generated.Warnings],
         }, notes, [.. generated.Creates.Select(c => c.Path).Concat(generated.Conflicts).Distinct().Order(StringComparer.Ordinal)]);
+    }
+
+    // The file a class is in and its text: at the path the starters use, else wherever the app's sources have it.
+    static (string Path, string Text)? ClassFile(ProjectInfo project, Func<string, string?> read, string type, string guess)
+    {
+        var name = type.Split('<')[0].Split('.')[^1];
+        bool Declares(string text) => Regex.IsMatch(text, $@"\bclass\s+{Regex.Escape(name)}\b");
+        if (read(guess) is { } guessed && Declares(guessed)) return (guess, guessed);
+        if (project.Directory is not { } root || !Directory.Exists(root)) return null;
+        foreach (var (path, _) in Crud.SourceFiles(root))
+            if (read(path) is { } text && Declares(text)) return (path, text);
+        return null;
+    }
+
+    // The user class with Name, Created and LastSignIn (those it hasn't), after its last member; null when izzy can't find where.
+    internal static string? WithUserFields(string text, string type)
+    {
+        var name = type.Split('<')[0].Split('.')[^1];
+        var root = CSharpSyntaxTree.ParseText(text).GetCompilationUnitRoot();
+        if (root.DescendantNodes().OfType<ClassDeclarationSyntax>().FirstOrDefault(c => c.Identifier.Text == name) is not { OpenBraceToken.IsMissing: false } cls) return null;
+        var have = cls.Members.OfType<PropertyDeclarationSyntax>().Select(p => p.Identifier.Text).ToHashSet(StringComparer.Ordinal);
+        var nl = Newline(text);
+        var indent = Indent(text, cls.SpanStart) + "    ";
+        var members = new List<string>();
+        if (!have.Contains("Name")) members.Add($"/// <summary>The name the app shows; the email when there's none.</summary>{nl}{indent}[System.ComponentModel.DataAnnotations.StringLength(100)]{nl}{indent}public string? Name {{ get; set; }}");
+        if (!have.Contains("Created")) members.Add($"/// <summary>When the account was made, or the invite sent, in UTC; null for one made before the Users pages.</summary>{nl}{indent}public DateTime? Created {{ get; set; }}");
+        if (!have.Contains("LastSignIn")) members.Add($"/// <summary>The last time they signed in, in UTC; null if they never have.</summary>{nl}{indent}public DateTime? LastSignIn {{ get; set; }}");
+        if (members.Count == 0) return text;
+        var block = string.Join(nl + nl, members.Select(m => indent + m)) + nl;
+        var close = cls.CloseBraceToken.SpanStart;
+        var closeLine = text.LastIndexOf('\n', Math.Max(0, close - 1)) + 1;
+        // A class closed on its own line: the members go on the lines before it, after a blank line when it has members
+        // (a comment counts); { } on one line opens up.
+        if (text[closeLine..close].Trim().Length == 0)
+        {
+            var body = text[(cls.OpenBraceToken.Span.End)..closeLine];
+            return text.Insert(closeLine, (body.Trim().Length > 0 ? nl : "") + block);
+        }
+        return text.Insert(close, nl + block + indent[..^4]);
     }
 
     /// <summary>The roles file beside the policies file.</summary>
