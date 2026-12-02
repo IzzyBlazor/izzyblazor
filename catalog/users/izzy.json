@@ -1,10 +1,12 @@
-// izzy add page users (and izzy new … --auth individual --users), Pro: the Users pages, where people with the
-// app's Admin role invite people, give them the app's roles and act on their accounts, written into the project
-// as code you own (--mode grid: one page with dialogs; --mode pages: a list, a page per person and an invite page). The roles are the app's own, set in code (Security/Roles.cs, beside Policies.cs), so a role
-// on the page is always one a policy can ask for. The first Admin is named in the app's configuration
-// (Users:Admins) and gets the role at sign-in once their email is confirmed. The CLI writes Roles.cs, the
-// ManageUsers policy, Program.cs's lines, appsettings.json's Users section and the nav link (Users.cs); these
-// files (in the private catalog) are the page, its dialog and the service behind them.
+// izzy add page users (and izzy new … --auth individual --users), Pro: the Users pages, where people with
+// ManageUsers (the Admin role, and any other role the app's policy lists or the Roles pages give it) invite people,
+// give them roles and act on their accounts; only an Admin gives Admin or acts on an Admin's account. Written into
+// the project as code you own (--mode grid: one page with dialogs; --mode pages: a list, a page per person and an
+// invite page), one mode for good. The roles start as the app's own in Security/Roles.cs (beside Policies.cs); with
+// the Roles pages (izzy add page roles) they're kept in the database. The first Admin is named in the app's
+// configuration (Users:Admins) and gets the role at sign-in once their email is confirmed. The CLI writes Roles.cs,
+// the ManageUsers policy, Program.cs's lines, appsettings.json's Users section and the nav link (Users.cs); these
+// files (in the private catalog) are the pages, their dialogs and the service behind them.
 {
   "id": "users",
   "name": "Users and roles",
