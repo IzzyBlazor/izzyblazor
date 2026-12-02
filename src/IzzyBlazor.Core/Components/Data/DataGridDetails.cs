@@ -37,16 +37,16 @@ public abstract partial class GridViewBase<TItem>
     // A row's detail holds its template, or the values of hidden columns, or both.
     private bool HasTemplateDetail(TItem item) => HasDetails && (ItemHasDetail?.Invoke(item) ?? true);
 
-    private bool HasDetail(TItem item) => HasTemplateDetail(item) || Hiding;
+    private bool HasDetail(TItem item) => HasTemplateDetail(item) || ValuesInDetail;
 
-    // A row being edited shows its hidden columns' fields.
-    private bool DetailOpen(TItem item) => HasDetail(item) && (Details.IsOpen(KeyOf(item)) || (Hiding && IsEditingRow(item)));
+    // A row being edited shows its hidden columns' fields, with or without a button for its detail.
+    private bool DetailOpen(TItem item) => (HasDetail(item) && Details.IsOpen(KeyOf(item))) || (Hiding && IsEditingRow(item));
 
     private bool DetailBound => ExpandedDetailsChanged.HasDelegate;
 
     // A detail opening or closing isn't a page leaving fewer rows: the height held starts again.
     /// <inheritdoc />
-    internal override string? HeldFor => base.HeldFor is { } held && HasExpander && (Details.All || Details.Open.Count > 0 || (Hiding && RowEditKey is not null))
+    internal override string? HeldFor => base.HeldFor is { } held && (HasExpander || Hiding) && (Details.All || Details.Open.Count > 0 || (Hiding && RowEditKey is not null))
         ? $"{held} {(Details.All ? "*" : "")}{string.Join(' ', Details.All ? Details.Shut : Details.Open)}{(Hiding && RowEditKey is { } editing ? " edit:" + editing : "")}"
         : base.HeldFor;
 
@@ -146,7 +146,11 @@ public abstract partial class GridViewBase<TItem>
                 throw new InvalidOperationException($"The DataGrid sets up details with no {nameof(DetailTemplate)} to show.");
             }
 
-            return;
+            // Hiding without the button still opens an edited row's detail, which is kept by its key.
+            if (!Hiding)
+            {
+                return;
+            }
         }
 
         // Hidden columns' values show in the row's detail, so hiding needs what a detail needs.

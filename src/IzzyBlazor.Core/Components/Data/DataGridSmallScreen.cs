@@ -37,6 +37,14 @@ public abstract partial class GridViewBase<TItem>
     /// </summary>
     [Parameter] public DataGridSmallScreen SmallScreen { get; set; }
 
+    /// <summary>
+    /// With <see cref="DataGridSmallScreen.HideColumns"/>, whether a button at the row's start opens the hidden
+    /// columns' values. Defaults to true. False leaves out the button and its column, so the columns that stay
+    /// get the room: for a grid whose rows each open a page that has those values. A row being edited still
+    /// shows its hidden columns' fields under it, and a <c>DetailTemplate</c> keeps its button.
+    /// </summary>
+    [Parameter] public bool ShowHiddenValues { get; set; } = true;
+
     // Below this a grid hides columns; wider, it scrolls, so a laptop's grid keeps every column and its actions.
     private const double PhoneRem = 40;
 
@@ -56,8 +64,11 @@ public abstract partial class GridViewBase<TItem>
     // Not with nothing that can hide: the first column and frozen ones stay.
     internal bool Hiding => HidesColumns && Shown.Skip(1).Any(c => FrozenOf(c) == ColumnFrozen.None);
 
+    // Hidden columns' values in a row's detail that the row's button opens (ShowHiddenValues).
+    private bool ValuesInDetail => Hiding && ShowHiddenValues;
+
     // A detail button for each row: for a DetailTemplate, or for the values of hidden columns.
-    private bool HasExpander => HasDetails || Hiding;
+    private bool HasExpander => HasDetails || ValuesInDetail;
 
     /// <summary>
     /// Whether the button for hidden columns' values goes at the row's end, before its actions: a
@@ -66,7 +77,7 @@ public abstract partial class GridViewBase<TItem>
     internal virtual bool ExpanderAtEnd => false;
 
     // At the end: only with no DetailTemplate, whose button leads the row, hidden values and all.
-    private bool TrailExpander => ExpanderAtEnd && Hiding && !HasDetails;
+    private bool TrailExpander => ExpanderAtEnd && ValuesInDetail && !HasDetails;
 
     // The button column at the row's start.
     private bool LeadExpander => HasExpander && !TrailExpander;
@@ -82,7 +93,7 @@ public abstract partial class GridViewBase<TItem>
         : "var(--ib-grid-expander, 3rem)";
 
     // Hiding with no template: the button column shows only while a column is hidden.
-    private bool ExpanderComesAndGoes => Hiding && !HasDetails && !TrailExpander;
+    private bool ExpanderComesAndGoes => ValuesInDetail && !HasDetails && !TrailExpander;
 
     /// <inheritdoc />
     internal override string? GridId => Hiding ? _tableId ??= IdGenerator.Next("ib-grid") : null;

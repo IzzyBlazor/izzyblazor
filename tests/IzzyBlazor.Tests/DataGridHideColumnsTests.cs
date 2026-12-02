@@ -60,4 +60,16 @@ public class DataGridHideColumnsTests : BunitContext
         Assert.Equal([("Status", "Open"), ("Customer", "Bo"), ("Total", "20")], entries);
         Assert.EndsWith("Lines of 2", detail.TextContent.Trim());
     }
+
+    [Fact]
+    public void Without_hidden_values_rows_have_no_detail_button_and_the_columns_keep_its_room()
+    {
+        var cut = Grid("/orders", p => p.Add(x => x.ShowHiddenValues, false));
+
+        Assert.Empty(cut.FindAll(".ib-grid-expand"));
+        // With Total (8rem) hidden the grid needs 24rem: no 2.25rem column for a button.
+        var style = cut.Find("style").TextContent;
+        Assert.Contains("{width:24rem!important}", style);
+        Assert.DoesNotContain("26.25rem", style);
+    }
 }
