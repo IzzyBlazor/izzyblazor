@@ -79,8 +79,17 @@ static partial class Database
 
     static bool _sqliteReady;
 
+    static readonly Lock SqliteSetup = new();
+
     // SQLite through the machine's own library: libsqlite3 (macOS, Linux), winsqlite3 (Windows 10 and later).
+    // Once per process, under a lock: two checks at once (the MCP server, parallel tests) would set the resolver
+    // twice, which throws.
     internal static void UseSystemSqlite()
+    {
+        lock (SqliteSetup) SetUpSqlite();
+    }
+
+    static void SetUpSqlite()
     {
         if (_sqliteReady) return;
         if (OperatingSystem.IsWindows()) SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_winsqlite3());
