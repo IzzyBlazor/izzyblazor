@@ -113,15 +113,20 @@ static class AppUsers
         }
         var overlay = project with { ReadFile = path => Text(path) };
 
-        // The policy the page asks for: the Admin role. One the app has already is kept as it is.
-        if (policies.Find(Policy) is { } existing)
+        // The policy the page asks for: the Admin role. One the app has already is kept as it is when it names roles
+        // with Admin among them (Admin, Support: a help desk that manages everyone but Admins, as the pages allow).
+        // With permissions (izzy add page roles), Admin has it, and the Roles page says who else does.
+        var existing = policies.Find(Policy);
+        if (existing is not null && !policies.Permissions)
         {
-            // Whoever has it could give themselves Admin on the page.
-            // With permissions (izzy add page roles), Admin has it, and the Roles page says who else does.
-            if (!policies.Permissions && (existing.Authenticated || existing.Claims.Count > 0 || existing.Roles.Count != 1 || existing.Roles[0] != Admin))
-                throw new UsageException($"{policies.Path} has {existing.Name} already, as {AppPolicies.Describe(existing)}. The Users page asks for it, and whoever has it can give anyone Admin: make it the Admin role alone (policy.RequireRole(\"Admin\")), then run izzy add page users again.");
+            // A claim's or any signed-in person's: the page can't show who passes it, or everyone manages everyone.
+            if (existing.Claims.Count > 0 || existing.Roles.Count == 0)
+                throw new UsageException($"{policies.Path} has {existing.Name} already, as {AppPolicies.Describe(existing)}. The Users pages ask for it, so make it roles, Admin among them (policy.RequireRole(\"Admin\"), or with others such as \"Admin\", \"Support\"), then run izzy add page users again.");
+            // Without Admin, nobody could open the pages and act on an Admin's account, which only an Admin may.
+            if (!existing.Roles.Contains(Admin, StringComparer.Ordinal))
+                throw new UsageException($"{policies.Path} has {existing.Name} already, as {AppPolicies.Describe(existing)}. Only an Admin acts on an Admin's account on the Users pages, so add the Admin role to it (policy.RequireRole(\"Admin\", {string.Join(", ", existing.Roles.Select(r => $"\"{r}\""))})), then run izzy add page users again.");
         }
-        else
+        else if (existing is null)
         {
             var change = AppPolicies.Add(policies, auth, Policy, [Admin], false, [], "Manage users and their roles.");
             foreach (var insert in change.Changeset.Inserts)

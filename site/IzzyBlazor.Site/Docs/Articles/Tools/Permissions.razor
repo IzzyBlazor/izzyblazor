@@ -88,9 +88,13 @@
             The roles are your app's own, in <Code>Security/Roles.cs</Code>: Admin, and every role a policy asks for.
             <Code>izzy policy add --role</Code> adds its role there, so the page can give it. Nobody can take Admin from
             themselves, and the last Admin keeps it. A role given or taken counts from the person's next page. With the
-            Roles page below, the roles are the ones your Admins add there, and a role given
-            <Code>ManageUsers</Code> manages users too: its people give and take every role but Admin, and leave Admins'
-            accounts alone.
+            Roles page below, the roles are the ones your Admins add there.
+        </TextBlock>
+        <TextBlock>
+            Other roles can manage users too, such as a help desk's: list them in <Code>ManageUsers</Code> beside Admin
+            (<Code>policy.RequireRole("Admin", "Support")</Code>), or tick the permission for them on the Roles page.
+            Their people give and take every role but Admin, and leave Admins' accounts alone. A
+            <Code>ManageUsers</Code> without Admin, or one that asks for a claim or only a sign-in, is refused.
         </TextBlock>
         <TextBlock>
             <Code>--admin</Code> names the first Admin in <Code>appsettings.json</Code> (<Code>Users:Admins</Code>, emails

@@ -186,6 +186,18 @@ public sealed class AuthTests : IDisposable
         var refused = Izzy(null, "add", "page", "users", "--project", "Portal");
         Assert.Equal(1, refused.Exit);
         Assert.Contains("The Users page is for Individual accounts", refused.Error);
+
+        // A help desk manages users beside Admin, keeping the app's policy; without Admin it's refused.
+        foreach (var (app, roles, exit) in new[] { ("Desk", new[] { "Admin", "Support" }, 0), ("Help", new[] { "Support" }, 1) })
+        {
+            Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", app, "-n", app, "--auth", "individual", "--no-restore").Exit);
+            Assert.Equal(0, Izzy(null, ["policy", "add", "ManageUsers", .. roles.SelectMany(r => new[] { "--role", r }), "--project", app]).Exit);
+            var added = Izzy(null, "add", "page", "users", "--project", app);
+            Assert.True(added.Exit == exit, added.Error);
+        }
+        Assert.Contains("\"Support\"", Read("Desk/Security/Policies.cs"));
+        Assert.Contains("@attribute [Authorize(Policy = Policies.ManageUsers)]", Read("Desk/Components/Pages/Admin/Users.razor"));
+        Assert.Contains("add the Admin role", Izzy(null, "add", "page", "users", "--project", "Help").Error);
     }
 
     [Fact]
