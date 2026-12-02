@@ -159,13 +159,20 @@ public class FormRenderTests : BunitContext
     }
 
     [Fact]
-    public void FormErrors_takes_focus_on_a_static_page_after_a_failed_submit()
+    public void FormErrors_takes_focus_on_a_static_page_after_a_failed_submit_and_links_each_message_to_its_field()
     {
         SetRendererInfo(new RendererInfo("Static", isInteractive: false));
         var cut = Render<FormErrors>(p => p.AddCascadingValue(_context));
         Assert.Empty(cut.FindAll(".ib-form-errors"));
+        var name = TextFieldFor(() => _model.Name).Find("input");
 
         cut.InvokeAsync(() => _context.Validate());
+
+        // The title counts the fields to fix; a field's message is named by its label and links to its input.
+        Assert.Matches(@"^Fix \d+ fields?$", cut.Find(".ib-form-errors-title").TextContent.Trim());
+        var link = cut.Find("a.ib-form-errors-link");
+        Assert.StartsWith("Full name: ", link.TextContent);
+        Assert.EndsWith($"#{name.Id}", link.GetAttribute("href"));
 
         var summary = cut.Find(".ib-form-errors");
         Assert.Equal("-1", summary.GetAttribute("tabindex"));

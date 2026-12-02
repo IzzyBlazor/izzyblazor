@@ -176,6 +176,9 @@
 
 @code {
     /// <inheritdoc />
+    internal override string SummaryTargetId => Build().SelectMany(r => r.Cells).FirstOrDefault(c => c.Has)?.Id ?? FieldId;
+
+    /// <inheritdoc />
     protected override bool TakesReadOnly => false;
 
     /// <summary>Not available: HTML has no read-only checkbox. Use <c>Disabled</c>; in a read-only <see cref="Form"/> it's disabled and its value still posts.</summary>

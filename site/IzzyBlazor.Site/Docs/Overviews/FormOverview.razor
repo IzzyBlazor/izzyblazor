@@ -39,9 +39,9 @@
 <ExampleViewer Example="form-honeypot" />
 
 <Heading Level="2">Errors</Heading>
-<TextBlock>An error summary lists every message at the top of the form after a failed submit. Add a <Code>FormErrors</Code> at the top of the form. To skip the browser's checks so the server's messages show at once, set <Code>NativeValidation="false"</Code>.</TextBlock>
+<TextBlock>An error summary lists every message at the top of the form after a failed submit. Its title counts the fields to fix, and each message names its field and links to it. Add a <Code>FormErrors</Code> at the top of the form. To skip the browser's checks so the server's messages show at once, set <Code>NativeValidation="false"</Code>.</TextBlock>
 <ExampleViewer Example="form-errors" />
-<TextBlock>The summary receives focus, so keyboard and screen reader users start there. Each field shows its own messages under it too. To show one property's messages beside an input of your own, add <Code>FieldError For="() =&gt; Model.Email" Id="email-error"</Code>, and set the input's <Code>aria-describedby</Code> to that <Code>Id</Code>.</TextBlock>
+<TextBlock>The summary receives focus, so keyboard and screen reader users start there. A link moves focus to its field, or to a group's first option. A message about no field, such as one your handler adds for the whole form, has no link. Each field shows its own messages under it too. To show one property's messages beside an input of your own, add <Code>FieldError For="() =&gt; Model.Email" Id="email-error"</Code>, and set the input's <Code>aria-describedby</Code> to that <Code>Id</Code>.</TextBlock>
 
 <Heading Level="2">Columns</Heading>
 <TextBlock>A form can lay its fields out in columns that fit the form's own width, so one form works on a page, in a dialog and in a drawer. Set <Code>Columns</Code>, up to 4. To give a field the whole row, set <Code>ColSpan="GridSpan.Full"</Code> on it.</TextBlock>
@@ -74,10 +74,11 @@
 <Code Block Language="razor">@Files</Code>
 
 <Heading Level="2">Labels and localization</Heading>
-<TextBlock>The error summary has a heading of its own. The words for marks on fields, such as "(required)" and "(optional)", have no parameter. To set them for the whole app, see <Anchor Href="docs/common/text">Text and other languages</Anchor>.</TextBlock>
+<TextBlock>The error summary has a heading of its own. <Code>{0}</Code> in <Code>Title</Code> is the number of fields to fix, as in "Fix {0} fields to send"; set <Code>OneTitle</Code> for one field, as in "Fix 1 field to send". The words for marks on fields, such as "(required)" and "(optional)", have no parameter. To set them for the whole app, see <Anchor Href="docs/common/text">Text and other languages</Anchor>.</TextBlock>
 <DocTable Caption="Labels and localization" Titles="@(["Parameter", "Sets", "Default"])" Rows="@(
 [
-    ["`Title`", "The `FormErrors` summary's heading", "\"Please fix the following\""],
+    ["`Title`", "The `FormErrors` summary's heading", "\"Fix {0} fields\""],
+    ["`OneTitle`", "The heading when one field needs fixing", "`Title`, else \"Fix 1 field\""],
 ])" />
 
 @if (OverviewParts.Of(Component, Api).Count > 0)

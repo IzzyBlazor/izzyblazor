@@ -109,6 +109,9 @@
 
 @code {
     /// <inheritdoc />
+    internal override string SummaryTargetId => $"{FieldId}-0";
+
+    /// <inheritdoc />
     protected override bool TakesReadOnly => false;
 
     /// <summary>Not available: HTML has no read-only checkbox. Use <c>Disabled</c>; in a read-only <see cref="Form"/> it's disabled and its value still posts.</summary>

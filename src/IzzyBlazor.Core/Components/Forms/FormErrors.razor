@@ -4,18 +4,28 @@
 @attribute [ImportantParameters]
 
 @*
-    A summary of every validation message in the form. Place it at the top of a long form. After a
-    submit that fails validation it takes focus, so keyboard and screen reader users start from the
-    list of problems, and screen readers read it then: a group named by its title and described by
-    the messages. It isn't a live region as well, which would read it twice (once as it appears,
-    once on focus):
+    A summary of every validation message in the form. Place it at the top of a long form. Its
+    title counts the fields to fix ("Fix 2 fields"), and each message names its field and links to
+    it ("Email: Enter your email"), so the user can go straight to the field. After a submit that
+    fails validation it takes focus, so keyboard and screen reader users start from the list of
+    problems, and screen readers read it then: a group named by its title and described by the
+    messages. It isn't a live region as well, which would read it twice (once as it appears, once
+    on focus):
       - static pages: native autofocus on a full page load (works with JavaScript off), and the
         script for an enhanced post, which patches the page so autofocus doesn't fire;
       - interactive pages: focused from C# after the submit, but not as messages change while typing.
     <FormErrors />
+
+    Accessibility:
+    - A `group` named by its title and described by the messages, which takes focus after a
+      submit that fails.
+    - Each message about a field is a link to it, named by the field's label and the message;
+      following it moves focus to the field (a group's first option). A message about the whole
+      form is plain text.
+    See also: Form, FieldError.
 *@
 
-@if (Messages.Count > 0)
+@if (Entries is { Count: > 0 } entries)
 {
     <div @ref="_element"
          class="ib-form-errors"
@@ -25,59 +35,116 @@
          aria-describedby="@DescriptionId"
          autofocus="@(!RendererInfo.IsInteractive)"
          data-ib-autofocus="@(RendererInfo.IsInteractive ? null : "")">
-        <p class="ib-form-errors-title" id="@_titleId"><Icon Purpose="IconPurpose.Error" /> @(Title ?? TextDefaults.FormErrorsTitle)</p>
+        <p class="ib-form-errors-title" id="@_titleId"><Icon Purpose="IconPurpose.Error" /> @TitleText(entries)</p>
         <ul>
-            @foreach (var message in Messages)
+            @foreach (var entry in entries)
             {
-                <li>@message</li>
+                @if (entry.Href is { } href)
+                {
+                    <li><a class="ib-form-errors-link" href="@href">@entry.Text</a></li>
+                }
+                else
+                {
+                    <li>@entry.Text</li>
+                }
             }
         </ul>
         @* The messages as sentences: read from the list, they'd run together ("Enter your email Write a message"). *@
-        <span id="@DescriptionId" hidden>@string.Join(" ", Messages.Select(Sentence))</span>
+        <span id="@DescriptionId" hidden>@string.Join(" ", entries.Select(e => Sentence(e.Text)))</span>
     </div>
 }
 
 @code {
     [CascadingParameter] private EditContext? EditContext { get; set; }
 
-    /// <summary>The heading. Defaults to "Please fix the following".</summary>
+    /// <summary>
+    /// The heading. <c>{0}</c> in it is the number of fields to fix, as in "Fix {0} fields to send".
+    /// Defaults to "Fix {0} fields" (<see cref="IzzyText.FormErrorsTitle"/>).
+    /// </summary>
     [Parameter] public string? Title { get; set; }
+
+    /// <summary>
+    /// The heading when one field needs fixing, as in "Fix 1 field to send". Defaults to
+    /// <see cref="Title"/> when that's set, else "Fix 1 field" (<see cref="IzzyText.FormErrorsOneTitle"/>).
+    /// </summary>
+    [Parameter] public string? OneTitle { get; set; }
 
     /// <summary>Properties of the form's model whose messages it leaves out, for fields that say so themselves, in a form where this summary is far from them.</summary>
     [Parameter] public IReadOnlyList<string>? ExceptFields { get; set; }
 
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+
     private IzzyText TextDefaults => IzzyText.From(Services);
 
-    private IReadOnlyList<string> Messages =>
-        EditContext is null ? []
-        : Named(ExceptFields is null ? EditContext.GetValidationMessages().ToList()
-            : EditContext.GetValidationMessages().Except(ExceptFields.SelectMany(f => EditContext.GetValidationMessages(new FieldIdentifier(EditContext.Model, f)))).ToList());
+    /// <summary>A line of the summary: a message, named by its field and linking to it when there is one.</summary>
+    private sealed record Entry(string Text, string? Href, object Key);
 
-    // A FieldRepeater row's messages say which row and field they're about ("Item 3, Quantity: Enter a
-    // quantity."): under the field it's plain, but a list of messages needs the names. They follow the rest.
-    private IReadOnlyList<string> Named(List<string> messages)
+    // The form's own messages first (about no field this form shows), then each field's, in the
+    // order the fields render, named by their labels: under the field a message is plain, but a
+    // list of messages needs the names. A FieldRepeater row's field is named by its row too
+    // ("Item 3, Quantity").
+    private IReadOnlyList<Entry> Entries
     {
-        if (EditContext is null || RepeaterSummaryNames.Of(EditContext) is not { } names)
+        get
         {
-            return messages;
-        }
-
-        var named = new List<string>();
-        foreach (var (field, name) in names.Fields)
-        {
-            foreach (var message in EditContext.GetValidationMessages(field))
+            if (EditContext is not { } context)
             {
-                if (messages.Remove(message))
+                return [];
+            }
+
+            var left = context.GetValidationMessages().ToList();
+            if (ExceptFields is not null)
+            {
+                foreach (var message in ExceptFields.SelectMany(f => context.GetValidationMessages(new FieldIdentifier(context.Model, f))).ToList())
                 {
-                    named.Add($"{name}: {message}");
+                    left.Remove(message);
                 }
             }
-        }
 
-        return [.. messages, .. named];
+            var named = new List<Entry>();
+            var repeater = RepeaterSummaryNames.Of(context)?.Fields.ToList();
+            foreach (var listed in FormFieldDirectory.Of(context)?.Entries ?? [])
+            {
+                foreach (var message in context.GetValidationMessages(listed.Field))
+                {
+                    if (!left.Remove(message))
+                    {
+                        continue;
+                    }
+
+                    var name = repeater?.FirstOrDefault(r => r.Field.Equals(listed.Field)).Name ?? listed.Label();
+                    named.Add(new(string.IsNullOrEmpty(name) ? message : $"{name}: {message}", PageLinks.ToFragment(Navigation, listed.Id()), listed.Field));
+                }
+            }
+
+            // Fields this form doesn't show as IzzyBlazor fields, such as a repeater's or your own input.
+            foreach (var (other, name) in repeater ?? [])
+            {
+                foreach (var message in context.GetValidationMessages(other))
+                {
+                    if (left.Remove(message))
+                    {
+                        named.Add(new($"{name}: {message}", null, other));
+                    }
+                }
+            }
+
+            return [.. left.Select(m => new Entry(m, null, m)), .. named];
+        }
+    }
+
+    // A field with two messages is one field to fix.
+    private string TitleText(IReadOnlyList<Entry> entries)
+    {
+        var count = entries.Select(e => e.Key).Distinct().Count();
+        var text = count == 1
+            ? OneTitle ?? Title ?? TextDefaults.FormErrorsOneTitle
+            : Title ?? TextDefaults.FormErrorsTitle;
+        return text.Replace("{0}", count.ToString(System.Globalization.CultureInfo.CurrentCulture), StringComparison.Ordinal);
     }
 
     private EditContext? _subscribed;
+    private FormFieldDirectory? _directory;
     private ElementReference _element;
     private bool _focusAfterRender;
     private readonly string _titleId = IdGenerator.Next("ib-form-errors");
@@ -97,6 +164,8 @@
         {
             _subscribed.OnValidationStateChanged += OnValidationStateChanged;
             _subscribed.OnValidationRequested += OnValidationRequested;
+            _directory = FormFieldDirectory.For(_subscribed);
+            _directory.Changed += OnFieldsChanged;
         }
     }
 
@@ -135,7 +204,7 @@
         }
 
         _focusAfterRender = false;
-        if (Messages.Count > 0 && RendererInfo.IsInteractive)
+        if (Entries.Count > 0 && RendererInfo.IsInteractive)
         {
             await _element.FocusAsync();
         }
@@ -153,6 +222,22 @@
         {
             _subscribed.OnValidationStateChanged -= OnValidationStateChanged;
             _subscribed.OnValidationRequested -= OnValidationRequested;
+        }
+
+        if (_directory is not null)
+        {
+            _directory.Changed -= OnFieldsChanged;
+            _directory = null;
+        }
+    }
+
+    // The fields render after this summary: once they're listed, draw their names and links, if
+    // there are messages to name.
+    private void OnFieldsChanged()
+    {
+        if (EditContext?.GetValidationMessages().Any() == true)
+        {
+            StateHasChanged();
         }
     }
 

@@ -87,6 +87,9 @@
 </FieldFrame>
 
 @code {
+    /// <inheritdoc />
+    internal override string SummaryTargetId => $"{FieldId}-1";
+
     /// <summary>The number of stars. Defaults to 5.</summary>
     [Parameter] public int Max { get; set; } = 5;
 

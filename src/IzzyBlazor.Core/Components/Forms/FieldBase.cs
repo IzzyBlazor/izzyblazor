@@ -70,6 +70,14 @@ public abstract class FieldBase<[DynamicallyAccessedMembers(DynamicallyAccessedM
 
     private Tab? _registeredTab;
 
+    private EditContext? _listedIn;
+
+    /// <summary>
+    /// The id a <see cref="FormErrors"/> link moves focus to: the control's. A group of choices
+    /// gives its first option's.
+    /// </summary>
+    internal virtual string SummaryTargetId => FieldId;
+
     /// <inheritdoc />
     public override async Task SetParametersAsync(ParameterView parameters)
     {
@@ -99,6 +107,21 @@ public abstract class FieldBase<[DynamicallyAccessedMembers(DynamicallyAccessedM
             _registeredTab?.RemoveField(FieldIdentifier);
             _registeredTab = ParentTab;
             _registeredTab?.AddField(FieldIdentifier);
+        }
+
+        // Listed for the form's error summary, which names this field and links to its control.
+        if (!ReferenceEquals(EditContext, _listedIn))
+        {
+            if (_listedIn is not null)
+            {
+                FormFieldDirectory.Of(_listedIn)?.Remove(this);
+            }
+
+            _listedIn = EditContext;
+            if (_listedIn is not null)
+            {
+                FormFieldDirectory.For(_listedIn).Add(new(this, FieldIdentifier, () => SummaryTargetId, () => ResolvedLabel));
+            }
         }
 
         // On a static page the value came from a post or from code, never through the field's own
@@ -196,6 +219,12 @@ public abstract class FieldBase<[DynamicallyAccessedMembers(DynamicallyAccessedM
         {
             _registeredTab?.RemoveField(FieldIdentifier);
             _registeredTab = null;
+            if (_listedIn is not null)
+            {
+                FormFieldDirectory.Of(_listedIn)?.Remove(this);
+                _listedIn = null;
+            }
+
             StopRules();
         }
 

@@ -79,11 +79,12 @@ export function rereadFocused(): void {
 /**
  * A skip link (AppShell's "Skip to content") moves focus to its target natively, but Blazor's
  * enhanced navigation handles the click itself and only scrolls. Focus the target after it, so
- * the next Tab starts in the main area. The target needs tabindex="-1" (AppMain has it).
+ * the next Tab starts in the main area. The target needs tabindex="-1" (AppMain has it). A
+ * FormErrors link does the same for the field it names.
  */
 export function installSkipLinks(): void {
   document.addEventListener("click", (event) => {
-    const link = (event.target as Element | null)?.closest?.<HTMLAnchorElement>("a.ib-skip-link");
+    const link = (event.target as Element | null)?.closest?.<HTMLAnchorElement>("a.ib-skip-link, a.ib-form-errors-link");
     const id = link?.hash.slice(1);
     if (!id) return;
     requestAnimationFrame(() => {

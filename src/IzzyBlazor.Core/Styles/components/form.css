@@ -2437,6 +2437,13 @@
     padding-inline-start: 1.75rem;
   }
 
+  /* Each message links to its field, in the summary's own color. */
+  .ib-form-errors-link {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
   /* Horizontal layout: label column from sm up */
   @media (width >= 640px) {
     .ib-form-horizontal .ib-field:not(.ib-field-checkbox, .ib-field-switch, .ib-field-radio, .ib-field-segmented, .ib-field-checkboxes) {

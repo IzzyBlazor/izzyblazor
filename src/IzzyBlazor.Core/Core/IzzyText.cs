@@ -469,8 +469,11 @@ public class IzzyText
 
     // Forms
 
-    /// <summary>FormErrors' heading.</summary>
-    public virtual string FormErrorsTitle { get; set; } = "Please fix the following";
+    /// <summary>FormErrors' heading: "Fix 2 fields". {0} is how many fields have errors.</summary>
+    public virtual string FormErrorsTitle { get; set; } = "Fix {0} fields";
+
+    /// <summary><see cref="FormErrorsTitle"/> with one field.</summary>
+    public virtual string FormErrorsOneTitle { get; set; } = "Fix 1 field";
 
     /// <summary>For screen readers, MultiSelect's chosen options, read after its name: "Chosen: {0}." {0} is the options' text, joined with commas.</summary>
     public virtual string Chosen { get; set; } = "Chosen: {0}.";
