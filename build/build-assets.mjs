@@ -279,6 +279,13 @@ const builds = [
     outfile: join(lib, "wwwroot", "treemap.css"),
   },
   {
+    // A sheet of its own, linked by a FilterForm with CollapseBelow.
+    ...common,
+    sourcemap: false,
+    entryPoints: [join(lib, "Styles", "filter-sheet.css")],
+    outfile: join(lib, "wwwroot", "filter-sheet.css"),
+  },
+  {
     // A sheet of its own, linked by ActionSheet.
     ...common,
     sourcemap: false,

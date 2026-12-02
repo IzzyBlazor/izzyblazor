@@ -1,0 +1,570 @@
+/*
+ * FilterForm's CollapseBelow. Built to wwwroot/filter-sheet.css and linked by a FilterForm that
+ * collapses, so pages without one don't pay for it.
+ */
+@layer izzy.components {
+  /*
+   * CollapseBelow. The fields other than the searches are in a Dialog. On a wide screen it has no
+   * box: its fields are the row's, and its title, footer and the Filters button aren't there. Below
+   * the width (the blocks that follow) the search and the button share the row, and the button opens
+   * the fields as a bottom sheet: each under its label, at the large size, with Apply and Clear.
+   */
+  .ib-filter-more-button {
+    display: none;
+  }
+
+  @media (width >= 40rem) {
+    .ib-filter-collapse-sm ib-dialog:has(> .ib-filter-more),
+    .ib-filter-collapse-sm .ib-dialog.ib-filter-more,
+    .ib-filter-collapse-sm .ib-filter-more > .ib-dialog-body {
+      display: contents;
+    }
+
+    .ib-filter-collapse-sm .ib-filter-more > :is(.ib-dialog-header, .ib-dialog-footer) {
+      display: none;
+    }
+  }
+
+  @media (width < 40rem) {
+    .ib-filter-collapse-sm .ib-filter-row {
+      flex-wrap: nowrap;
+      gap: var(--ib-space-2);
+    }
+
+    .ib-filter-collapse-sm .ib-filter-row > .ib-filter-search {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: none;
+    }
+
+    .ib-filter-collapse-sm .ib-filter-more-button {
+      display: inline-flex;
+      flex: none;
+    }
+
+    .ib-filter-collapse-sm .ib-filter-more > .ib-dialog-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ib-space-4);
+    }
+
+    /* The large size, for a finger. */
+    .ib-filter-collapse-sm .ib-filter-more .ib-field {
+      --ib-field-h: var(--ib-control-h-lg);
+      --ib-field-px: var(--ib-space-4);
+      --ib-field-font: var(--ib-text-md);
+      --ib-field-label-font: var(--ib-text-md);
+      --ib-icon-size: var(--ib-control-icon-lg);
+    }
+
+    .ib-filter-collapse-sm .ib-filter-more .ib-filter-field {
+      flex: none;
+      max-width: none;
+    }
+
+    /* Stacked, each under its name: a sheet has the room a row of filters doesn't. */
+    .ib-filter-collapse-sm .ib-filter-more :is(.ib-filter-label, .ib-filter-combobox > .ib-field-label) {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip: auto;
+      white-space: normal;
+    }
+
+    /* A date, a date range, a number range and a select's shown name: the name above, as a label. */
+    .ib-filter-collapse-sm .ib-filter-more > .ib-dialog-body > .ib-filter-daterange > legend.ib-field-label {
+      float: none;
+      display: block;
+      min-height: 0;
+      margin: 0 0 var(--ib-space-1);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--ib-color-on-surface);
+      font-size: var(--ib-field-label-font);
+      font-weight: var(--ib-weight-medium);
+    }
+
+    .ib-filter-collapse-sm .ib-filter-more > .ib-dialog-body > .ib-filter-daterange > .ib-date-range-box {
+      border-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
+    }
+
+    .ib-filter-collapse-sm .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) > .ib-field-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .ib-filter-collapse-sm .ib-filter-more :is(.ib-filter-date, .ib-filter-select) > .ib-field-group > .ib-field-control {
+      grid-column: 1 / -1;
+    }
+
+    .ib-filter-collapse-sm .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) .ib-field-addon {
+      grid-column: 1 / -1;
+      width: auto;
+      min-height: 0;
+      margin: 0 0 var(--ib-space-1);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--ib-color-on-surface);
+      font-size: var(--ib-field-label-font);
+      font-weight: var(--ib-weight-medium);
+    }
+
+    .ib-filter-collapse-sm .ib-filter-more :is(.ib-filter-numberrange .ib-field-control:first-of-type, .ib-filter-date, .ib-filter-select) .ib-field-input {
+      border-start-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
+      border-end-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
+    }
+
+    /* The sheet's footer has Apply and Clear. In the sheet, filters wait for Apply. */
+    .ib-filter-collapse-sm .ib-filter-more .ib-filter-buttons {
+      display: none;
+    }
+  }
+
+  @media (width >= 48rem) {
+    .ib-filter-collapse-md ib-dialog:has(> .ib-filter-more),
+    .ib-filter-collapse-md .ib-dialog.ib-filter-more,
+    .ib-filter-collapse-md .ib-filter-more > .ib-dialog-body {
+      display: contents;
+    }
+
+    .ib-filter-collapse-md .ib-filter-more > :is(.ib-dialog-header, .ib-dialog-footer) {
+      display: none;
+    }
+  }
+
+  @media (width < 48rem) {
+    .ib-filter-collapse-md .ib-filter-row {
+      flex-wrap: nowrap;
+      gap: var(--ib-space-2);
+    }
+
+    .ib-filter-collapse-md .ib-filter-row > .ib-filter-search {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: none;
+    }
+
+    .ib-filter-collapse-md .ib-filter-more-button {
+      display: inline-flex;
+      flex: none;
+    }
+
+    .ib-filter-collapse-md .ib-filter-more > .ib-dialog-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ib-space-4);
+    }
+
+    /* The large size, for a finger. */
+    .ib-filter-collapse-md .ib-filter-more .ib-field {
+      --ib-field-h: var(--ib-control-h-lg);
+      --ib-field-px: var(--ib-space-4);
+      --ib-field-font: var(--ib-text-md);
+      --ib-field-label-font: var(--ib-text-md);
+      --ib-icon-size: var(--ib-control-icon-lg);
+    }
+
+    .ib-filter-collapse-md .ib-filter-more .ib-filter-field {
+      flex: none;
+      max-width: none;
+    }
+
+    /* Stacked, each under its name: a sheet has the room a row of filters doesn't. */
+    .ib-filter-collapse-md .ib-filter-more :is(.ib-filter-label, .ib-filter-combobox > .ib-field-label) {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip: auto;
+      white-space: normal;
+    }
+
+    /* A date, a date range, a number range and a select's shown name: the name above, as a label. */
+    .ib-filter-collapse-md .ib-filter-more > .ib-dialog-body > .ib-filter-daterange > legend.ib-field-label {
+      float: none;
+      display: block;
+      min-height: 0;
+      margin: 0 0 var(--ib-space-1);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--ib-color-on-surface);
+      font-size: var(--ib-field-label-font);
+      font-weight: var(--ib-weight-medium);
+    }
+
+    .ib-filter-collapse-md .ib-filter-more > .ib-dialog-body > .ib-filter-daterange > .ib-date-range-box {
+      border-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
+    }
+
+    .ib-filter-collapse-md .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) > .ib-field-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .ib-filter-collapse-md .ib-filter-more :is(.ib-filter-date, .ib-filter-select) > .ib-field-group > .ib-field-control {
+      grid-column: 1 / -1;
+    }
+
+    .ib-filter-collapse-md .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) .ib-field-addon {
+      grid-column: 1 / -1;
+      width: auto;
+      min-height: 0;
+      margin: 0 0 var(--ib-space-1);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--ib-color-on-surface);
+      font-size: var(--ib-field-label-font);
+      font-weight: var(--ib-weight-medium);
+    }
+
+    .ib-filter-collapse-md .ib-filter-more :is(.ib-filter-numberrange .ib-field-control:first-of-type, .ib-filter-date, .ib-filter-select) .ib-field-input {
+      border-start-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
+      border-end-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
+    }
+
+    /* The sheet's footer has Apply and Clear. In the sheet, filters wait for Apply. */
+    .ib-filter-collapse-md .ib-filter-more .ib-filter-buttons {
+      display: none;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .ib-filter-collapse-lg ib-dialog:has(> .ib-filter-more),
+    .ib-filter-collapse-lg .ib-dialog.ib-filter-more,
+    .ib-filter-collapse-lg .ib-filter-more > .ib-dialog-body {
+      display: contents;
+    }
+
+    .ib-filter-collapse-lg .ib-filter-more > :is(.ib-dialog-header, .ib-dialog-footer) {
+      display: none;
+    }
+  }
+
+  @media (width < 64rem) {
+    .ib-filter-collapse-lg .ib-filter-row {
+      flex-wrap: nowrap;
+      gap: var(--ib-space-2);
+    }
+
+    .ib-filter-collapse-lg .ib-filter-row > .ib-filter-search {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: none;
+    }
+
+    .ib-filter-collapse-lg .ib-filter-more-button {
+      display: inline-flex;
+      flex: none;
+    }
+
+    .ib-filter-collapse-lg .ib-filter-more > .ib-dialog-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ib-space-4);
+    }
+
+    /* The large size, for a finger. */
+    .ib-filter-collapse-lg .ib-filter-more .ib-field {
+      --ib-field-h: var(--ib-control-h-lg);
+      --ib-field-px: var(--ib-space-4);
+      --ib-field-font: var(--ib-text-md);
+      --ib-field-label-font: var(--ib-text-md);
+      --ib-icon-size: var(--ib-control-icon-lg);
+    }
+
+    .ib-filter-collapse-lg .ib-filter-more .ib-filter-field {
+      flex: none;
+      max-width: none;
+    }
+
+    /* Stacked, each under its name: a sheet has the room a row of filters doesn't. */
+    .ib-filter-collapse-lg .ib-filter-more :is(.ib-filter-label, .ib-filter-combobox > .ib-field-label) {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip: auto;
+      white-space: normal;
+    }
+
+    /* A date, a date range, a number range and a select's shown name: the name above, as a label. */
+    .ib-filter-collapse-lg .ib-filter-more > .ib-dialog-body > .ib-filter-daterange > legend.ib-field-label {
+      float: none;
+      display: block;
+      min-height: 0;
+      margin: 0 0 var(--ib-space-1);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--ib-color-on-surface);
+      font-size: var(--ib-field-label-font);
+      font-weight: var(--ib-weight-medium);
+    }
+
+    .ib-filter-collapse-lg .ib-filter-more > .ib-dialog-body > .ib-filter-daterange > .ib-date-range-box {
+      border-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
+    }
+
+    .ib-filter-collapse-lg .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) > .ib-field-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .ib-filter-collapse-lg .ib-filter-more :is(.ib-filter-date, .ib-filter-select) > .ib-field-group > .ib-field-control {
+      grid-column: 1 / -1;
+    }
+
+    .ib-filter-collapse-lg .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) .ib-field-addon {
+      grid-column: 1 / -1;
+      width: auto;
+      min-height: 0;
+      margin: 0 0 var(--ib-space-1);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--ib-color-on-surface);
+      font-size: var(--ib-field-label-font);
+      font-weight: var(--ib-weight-medium);
+    }
+
+    .ib-filter-collapse-lg .ib-filter-more :is(.ib-filter-numberrange .ib-field-control:first-of-type, .ib-filter-date, .ib-filter-select) .ib-field-input {
+      border-start-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
+      border-end-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
+    }
+
+    /* The sheet's footer has Apply and Clear. In the sheet, filters wait for Apply. */
+    .ib-filter-collapse-lg .ib-filter-more .ib-filter-buttons {
+      display: none;
+    }
+  }
+
+  @media (width >= 80rem) {
+    .ib-filter-collapse-xl ib-dialog:has(> .ib-filter-more),
+    .ib-filter-collapse-xl .ib-dialog.ib-filter-more,
+    .ib-filter-collapse-xl .ib-filter-more > .ib-dialog-body {
+      display: contents;
+    }
+
+    .ib-filter-collapse-xl .ib-filter-more > :is(.ib-dialog-header, .ib-dialog-footer) {
+      display: none;
+    }
+  }
+
+  @media (width < 80rem) {
+    .ib-filter-collapse-xl .ib-filter-row {
+      flex-wrap: nowrap;
+      gap: var(--ib-space-2);
+    }
+
+    .ib-filter-collapse-xl .ib-filter-row > .ib-filter-search {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: none;
+    }
+
+    .ib-filter-collapse-xl .ib-filter-more-button {
+      display: inline-flex;
+      flex: none;
+    }
+
+    .ib-filter-collapse-xl .ib-filter-more > .ib-dialog-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ib-space-4);
+    }
+
+    /* The large size, for a finger. */
+    .ib-filter-collapse-xl .ib-filter-more .ib-field {
+      --ib-field-h: var(--ib-control-h-lg);
+      --ib-field-px: var(--ib-space-4);
+      --ib-field-font: var(--ib-text-md);
+      --ib-field-label-font: var(--ib-text-md);
+      --ib-icon-size: var(--ib-control-icon-lg);
+    }
+
+    .ib-filter-collapse-xl .ib-filter-more .ib-filter-field {
+      flex: none;
+      max-width: none;
+    }
+
+    /* Stacked, each under its name: a sheet has the room a row of filters doesn't. */
+    .ib-filter-collapse-xl .ib-filter-more :is(.ib-filter-label, .ib-filter-combobox > .ib-field-label) {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip: auto;
+      white-space: normal;
+    }
+
+    /* A date, a date range, a number range and a select's shown name: the name above, as a label. */
+    .ib-filter-collapse-xl .ib-filter-more > .ib-dialog-body > .ib-filter-daterange > legend.ib-field-label {
+      float: none;
+      display: block;
+      min-height: 0;
+      margin: 0 0 var(--ib-space-1);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--ib-color-on-surface);
+      font-size: var(--ib-field-label-font);
+      font-weight: var(--ib-weight-medium);
+    }
+
+    .ib-filter-collapse-xl .ib-filter-more > .ib-dialog-body > .ib-filter-daterange > .ib-date-range-box {
+      border-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
+    }
+
+    .ib-filter-collapse-xl .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) > .ib-field-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .ib-filter-collapse-xl .ib-filter-more :is(.ib-filter-date, .ib-filter-select) > .ib-field-group > .ib-field-control {
+      grid-column: 1 / -1;
+    }
+
+    .ib-filter-collapse-xl .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) .ib-field-addon {
+      grid-column: 1 / -1;
+      width: auto;
+      min-height: 0;
+      margin: 0 0 var(--ib-space-1);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--ib-color-on-surface);
+      font-size: var(--ib-field-label-font);
+      font-weight: var(--ib-weight-medium);
+    }
+
+    .ib-filter-collapse-xl .ib-filter-more :is(.ib-filter-numberrange .ib-field-control:first-of-type, .ib-filter-date, .ib-filter-select) .ib-field-input {
+      border-start-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
+      border-end-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
+    }
+
+    /* The sheet's footer has Apply and Clear. In the sheet, filters wait for Apply. */
+    .ib-filter-collapse-xl .ib-filter-more .ib-filter-buttons {
+      display: none;
+    }
+  }
+
+  @media (width >= 96rem) {
+    .ib-filter-collapse-xxl ib-dialog:has(> .ib-filter-more),
+    .ib-filter-collapse-xxl .ib-dialog.ib-filter-more,
+    .ib-filter-collapse-xxl .ib-filter-more > .ib-dialog-body {
+      display: contents;
+    }
+
+    .ib-filter-collapse-xxl .ib-filter-more > :is(.ib-dialog-header, .ib-dialog-footer) {
+      display: none;
+    }
+  }
+
+  @media (width < 96rem) {
+    .ib-filter-collapse-xxl .ib-filter-row {
+      flex-wrap: nowrap;
+      gap: var(--ib-space-2);
+    }
+
+    .ib-filter-collapse-xxl .ib-filter-row > .ib-filter-search {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: none;
+    }
+
+    .ib-filter-collapse-xxl .ib-filter-more-button {
+      display: inline-flex;
+      flex: none;
+    }
+
+    .ib-filter-collapse-xxl .ib-filter-more > .ib-dialog-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ib-space-4);
+    }
+
+    /* The large size, for a finger. */
+    .ib-filter-collapse-xxl .ib-filter-more .ib-field {
+      --ib-field-h: var(--ib-control-h-lg);
+      --ib-field-px: var(--ib-space-4);
+      --ib-field-font: var(--ib-text-md);
+      --ib-field-label-font: var(--ib-text-md);
+      --ib-icon-size: var(--ib-control-icon-lg);
+    }
+
+    .ib-filter-collapse-xxl .ib-filter-more .ib-filter-field {
+      flex: none;
+      max-width: none;
+    }
+
+    /* Stacked, each under its name: a sheet has the room a row of filters doesn't. */
+    .ib-filter-collapse-xxl .ib-filter-more :is(.ib-filter-label, .ib-filter-combobox > .ib-field-label) {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip: auto;
+      white-space: normal;
+    }
+
+    /* A date, a date range, a number range and a select's shown name: the name above, as a label. */
+    .ib-filter-collapse-xxl .ib-filter-more > .ib-dialog-body > .ib-filter-daterange > legend.ib-field-label {
+      float: none;
+      display: block;
+      min-height: 0;
+      margin: 0 0 var(--ib-space-1);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--ib-color-on-surface);
+      font-size: var(--ib-field-label-font);
+      font-weight: var(--ib-weight-medium);
+    }
+
+    .ib-filter-collapse-xxl .ib-filter-more > .ib-dialog-body > .ib-filter-daterange > .ib-date-range-box {
+      border-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
+    }
+
+    .ib-filter-collapse-xxl .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) > .ib-field-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .ib-filter-collapse-xxl .ib-filter-more :is(.ib-filter-date, .ib-filter-select) > .ib-field-group > .ib-field-control {
+      grid-column: 1 / -1;
+    }
+
+    .ib-filter-collapse-xxl .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) .ib-field-addon {
+      grid-column: 1 / -1;
+      width: auto;
+      min-height: 0;
+      margin: 0 0 var(--ib-space-1);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--ib-color-on-surface);
+      font-size: var(--ib-field-label-font);
+      font-weight: var(--ib-weight-medium);
+    }
+
+    .ib-filter-collapse-xxl .ib-filter-more :is(.ib-filter-numberrange .ib-field-control:first-of-type, .ib-filter-date, .ib-filter-select) .ib-field-input {
+      border-start-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
+      border-end-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
+    }
+
+    /* The sheet's footer has Apply and Clear. In the sheet, filters wait for Apply. */
+    .ib-filter-collapse-xxl .ib-filter-more .ib-filter-buttons {
+      display: none;
+    }
+  }
+}

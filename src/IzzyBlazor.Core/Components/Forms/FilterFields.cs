@@ -107,10 +107,16 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
     /// <summary>The wrapper's classes.</summary>
     protected string FieldClass(string kind) => Size switch
     {
-        ControlSize.Sm => $"ib-field ib-field-sm ib-filter-field ib-filter-{kind}",
-        ControlSize.Lg => $"ib-field ib-field-lg ib-filter-field ib-filter-{kind}",
-        _ => $"ib-field ib-filter-field ib-filter-{kind}",
+        ControlSize.Sm => $"ib-field ib-field-sm ib-filter-field ib-filter-{kind}{SetClass}",
+        ControlSize.Lg => $"ib-field ib-field-lg ib-filter-field ib-filter-{kind}{SetClass}",
+        _ => $"ib-field ib-filter-field ib-filter-{kind}{SetClass}",
     };
+
+    /// <summary>Whether the field shows that it's set: a filter with a value, drawn in the primary color. Not a search's text.</summary>
+    private protected virtual bool ShowsSet => true;
+
+    /// <summary>The class of a field whose filter is set, with its leading space; empty otherwise.</summary>
+    private protected string SetClass => ShowsSet && Keys.Any(k => !string.IsNullOrEmpty(ValueOf(k))) ? " ib-filter-set" : "";
 
     /// <inheritdoc />
     protected override void OnInitialized()
@@ -189,6 +195,8 @@ public sealed class FilterSearch : FilterFieldBase
     /// <summary>Hint text inside the box. Defaults to "Search".</summary>
     [Parameter] public string? Placeholder { get; set; }
 
+    private protected override bool ShowsSet => false;
+
     /// <summary>The search, drawn by a form that collapses: it stays in the form's row, out of the panel.</summary>
     internal RenderFragment Hoisted => builder =>
     {
@@ -219,7 +227,8 @@ public sealed class FilterSearch : FilterFieldBase
     {
         builder.OpenElement(0, "div");
         builder.SetKey(this);
-        builder.AddAttribute(1, "class", FieldClass("search"));        builder.AddContent(2, HiddenLabel(Label ?? TextDefaults.Search));
+        builder.AddAttribute(1, "class", FieldClass("search"));
+        builder.AddContent(2, HiddenLabel(Label ?? TextDefaults.Search));
         builder.OpenElement(10, "div");
         builder.AddAttribute(11, "class", "ib-field-control ib-has-start");
         builder.OpenComponent<Icon>(12);
@@ -257,8 +266,14 @@ public sealed class FilterSelect : FilterFieldBase
     /// <summary>Display text for a value, when it differs from the value.</summary>
     [Parameter] public Func<string, string>? ItemText { get; set; }
 
-    /// <summary>The first option, meaning no filter. Defaults to "{Label}: All".</summary>
+    /// <summary>The first option, meaning no filter. Defaults to "{Label}: All", or "All" with <see cref="ShowLabel"/>.</summary>
     [Parameter] public string? AllText { get; set; }
+
+    /// <summary>
+    /// Shows the <c>Label</c> before the select, as <see cref="FilterDate"/> does, rather than only
+    /// naming it for screen readers. Off by default: the first option says what the select is for.
+    /// </summary>
+    [Parameter] public bool ShowLabel { get; set; }
 
     private protected override bool RequiresLabel => true;
 
@@ -287,7 +302,22 @@ public sealed class FilterSelect : FilterFieldBase
     {
         builder.OpenElement(0, "div");
         builder.AddAttribute(1, "class", FieldClass("select"));
-        builder.AddContent(2, HiddenLabel(Label!));
+        if (ShowLabel)
+        {
+            // Shown before the select, as an add-on, as a date's label is.
+            builder.OpenElement(2, "div");
+            builder.AddAttribute(3, "class", "ib-field-group");
+            builder.OpenElement(4, "label");
+            builder.AddAttribute(5, "class", "ib-field-addon ib-field-addon-start");
+            builder.AddAttribute(6, "for", ControlId);
+            builder.AddContent(7, Label);
+            builder.CloseElement();
+        }
+        else
+        {
+            builder.AddContent(8, HiddenLabel(Label!));
+        }
+
         builder.OpenElement(10, "div");
         builder.AddAttribute(11, "class", "ib-field-control ib-has-end");
         builder.OpenElement(12, "select");
@@ -298,7 +328,7 @@ public sealed class FilterSelect : FilterFieldBase
         builder.AddAttribute(17, "value", CurrentValue ?? "");
         builder.OpenElement(18, "option");
         builder.AddAttribute(19, "value", "");
-        builder.AddContent(20, AllText ?? $"{Label}: All");
+        builder.AddContent(20, AllText ?? (ShowLabel ? TextDefaults.FilterAll : $"{Label}: All"));
         builder.CloseElement();
         foreach (var (value, text) in Options())
         {
@@ -314,6 +344,11 @@ public sealed class FilterSelect : FilterFieldBase
         builder.AddComponentParameter(42, nameof(Icon.Class), "ib-field-icon ib-field-icon-end");
         builder.CloseComponent();
         builder.CloseElement();
+        if (ShowLabel)
+        {
+            builder.CloseElement();
+        }
+
         builder.CloseElement();
     }
 }
@@ -323,6 +358,8 @@ public sealed class FilterSelect : FilterFieldBase
 public sealed class FilterCheckbox : FilterFieldBase
 {
     private protected override bool RequiresLabel => true;
+
+    private protected override bool ShowsSet => false;
 
     /// <inheritdoc />
     protected override void BuildRenderTree(RenderTreeBuilder builder)
@@ -454,7 +491,7 @@ public sealed class FilterCombobox<[System.Diagnostics.CodeAnalysis.DynamicallyA
         builder.AddComponentParameter(3, nameof(Combobox<TValue>.ValueExpression), (System.Linq.Expressions.Expression<Func<TValue?>>)(() => _value));
         builder.AddComponentParameter(4, nameof(Combobox<TValue>.Label), Label);
         builder.AddComponentParameter(5, nameof(Combobox<TValue>.HideLabel), true);
-        builder.AddComponentParameter(6, nameof(Combobox<TValue>.Class), "ib-filter-field ib-filter-combobox");
+        builder.AddComponentParameter(6, nameof(Combobox<TValue>.Class), "ib-filter-field ib-filter-combobox" + SetClass);
         builder.AddComponentParameter(7, nameof(Combobox<TValue>.Size), Size);
         builder.AddComponentParameter(8, nameof(Combobox<TValue>.Items), Items);
         builder.AddComponentParameter(9, nameof(Combobox<TValue>.Search), Search);
@@ -520,7 +557,7 @@ public sealed class FilterDateRange : FilterFieldBase
         builder.AddComponentParameter(2, nameof(DateRangeField.ValueChanged), EventCallback.Factory.Create<DateRange?>(this, range => _range = range));
         builder.AddComponentParameter(3, nameof(DateRangeField.ValueExpression), (System.Linq.Expressions.Expression<Func<DateRange?>>)(() => _range));
         builder.AddComponentParameter(4, nameof(DateRangeField.Label), Label);
-        builder.AddComponentParameter(5, nameof(DateRangeField.Class), "ib-filter-field ib-filter-daterange");
+        builder.AddComponentParameter(5, nameof(DateRangeField.Class), "ib-filter-field ib-filter-daterange" + SetClass);
         builder.AddComponentParameter(6, nameof(DateRangeField.Size), Size);
         builder.AddComponentParameter(7, nameof(DateRangeField.Presets), Presets ?? DateRangePreset.Common(DateOnly.FromDateTime(DateTime.Now), TextDefaults));
         builder.AddComponentParameter(8, nameof(DateRangeField.Min), Min);

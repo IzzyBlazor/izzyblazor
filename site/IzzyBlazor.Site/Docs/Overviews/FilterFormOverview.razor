@@ -48,6 +48,16 @@
     <ListItem>To filter a time column, make a <Code>DateRange</Code> from the two days: its <Code>ToUtc(zone)</Code> gives the instants to compare, from the start of the first day to the start of the day after the last.</ListItem>
 </List>
 
+<Heading Level="2">Number ranges</Heading>
+<TextBlock>A number range narrows the list to values between a lowest and a highest, both included, such as an order's total. Add a <Code>FilterNumberRange</Code>.</TextBlock>
+<ExampleViewer Example="filter-form-number-range" />
+<List>
+    <ListItem>The URL holds the two ends as <Code>{Name}-from</Code> and <Code>{Name}-to</Code>, such as <Code>?total-from=100&amp;total-to=500</Code>. Either can be left out for no limit.</ListItem>
+    <ListItem>The page reads each as the number's type, such as a <Code>decimal?</Code>.</ListItem>
+    <ListItem>Each box applies after a pause in typing, and phones show a number keyboard.</ListItem>
+    <ListItem>Name the unit in the <Code>Label</Code>, as in "Total (USD)".</ListItem>
+</List>
+
 <Heading Level="2">Filtering on demand</Heading>
 <TextBlock>An on-demand form applies nothing until the user presses Apply or Enter. It suits filters that are slow to apply, such as a search against a large database, or forms where the user sets several filters before looking at the results. To keep the Apply button with IzzyBlazor's script too, set <Code>Live="false"</Code>.</TextBlock>
 <ExampleViewer Example="filter-form-apply-button" />
@@ -59,13 +69,18 @@
 <TextBlock>The form removes a table's page number with or without a <Code>QueryPrefix</Code>, such as <Code>books-page</Code>.</TextBlock>
 
 <Heading Level="2">On a phone</Heading>
-<TextBlock>A row of filters takes most of a phone's screen once it wraps. To keep the search in the row and put the other fields in a panel, set <Code>CollapseBelow="Breakpoint.Sm"</Code>. A Filters button opens the panel and shows how many of its filters are set.</TextBlock>
+<TextBlock>A row of filters takes most of a phone's screen once it wraps. To keep the search in the row and put the other fields in a bottom sheet, set <Code>CollapseBelow="Breakpoint.Sm"</Code>. A Filters button opens the sheet and shows how many of its filters are set.</TextBlock>
 <ExampleViewer Example="filter-form-collapse" />
 <List>
-    <ListItem>In the panel, each field shows its <Code>Label</Code> above it, and filters wait for Apply.</ListItem>
+    <ListItem>In the sheet, each field shows its <Code>Label</Code> above it at the large size, and filters wait for Apply.</ListItem>
+    <ListItem>Apply and Clear stack at the full width on a phone. To say what Apply shows, such as "Show 9 orders", set <Code>ApplyText</Code>.</ListItem>
+    <ListItem>The sheet is a modal dialog. With JavaScript off it opens in current browsers, and Apply posts the form.</ListItem>
     <ListItem>Above the width, the fields are in the row as usual, with the search first.</ListItem>
-    <ListItem>To rename the button, set <Code>FiltersText</Code>.</ListItem>
+    <ListItem>To rename the button and the sheet's title, set <Code>FiltersText</Code>.</ListItem>
 </List>
+
+<Heading Level="2">Filters that are set</Heading>
+<TextBlock>A filter that's set shows its value in the primary color, with a primary border, so the user sees at a glance what narrows the list. The Filters button of a collapsed form does the same while any of its filters is set. It needs no parameter; a search's text and a checkbox keep their usual look.</TextBlock>
 
 <Heading Level="2">Custom inputs</Heading>
 <TextBlock>A filter form can contain inputs of your own, such as a time of day. Put any input with a <Code>name</Code> in the form, and list the names in <Code>Fields</Code>, so the form doesn't also carry their old values over from the URL.</TextBlock>
@@ -89,25 +104,15 @@
     ["`Label`", "The search landmark's name", "\"Filters\""],
     ["`ApplyText`", "The Apply button's text", "\"Apply\""],
     ["`ClearText`", "The Clear link's text", "\"Clear\""],
-    ["`FiltersText`", "The text of the button that opens the panel", "\"Filters\""],
+    ["`FiltersText`", "The text of the button that opens the sheet, and the sheet's title", "\"Filters\""],
 ])" />
 <TextBlock>Each filter field's <Code>Label</Code> works differently:</TextBlock>
-<Heading Level="2">Number ranges</Heading>
-<TextBlock>A number range narrows the list to values between a lowest and a highest, both included, such as an order's total. Add a <Code>FilterNumberRange</Code>.</TextBlock>
-<ExampleViewer Example="filter-form-number-range" />
-<List>
-    <ListItem>The URL holds the two ends as <Code>{Name}-from</Code> and <Code>{Name}-to</Code>, such as <Code>?total-from=100&amp;total-to=500</Code>. Either can be left out for no limit.</ListItem>
-    <ListItem>The page reads each as the number's type, such as a <Code>decimal?</Code>.</ListItem>
-    <ListItem>Each box applies after a pause in typing, and phones show a number keyboard.</ListItem>
-    <ListItem>Name the unit in the <Code>Label</Code>, as in "Total (USD)".</ListItem>
-</List>
-
 <Prose Class="site-table ib-scroll" tabindex="0" role="group" aria-label="Table">
     <table>
         <thead><tr><th>Field</th><th><Code>Label</Code></th></tr></thead>
         <tbody>
             <tr><td><Code>FilterSearch</Code></td><td>Optional and hidden; names the box for screen readers. Defaults to "Search".</td></tr>
-            <tr><td><Code>FilterSelect</Code></td><td>Required and hidden; names the select. The first option reads "Label: All" unless you set <Code>AllText</Code>.</td></tr>
+            <tr><td><Code>FilterSelect</Code></td><td>Required and hidden; names the select. The first option reads "Label: All" unless you set <Code>AllText</Code>. To show it before the select, as a date's is, set <Code>ShowLabel</Code>; the first option then reads "All".</td></tr>
             <tr><td><Code>FilterCheckbox</Code></td><td>Required; the checkbox's visible text.</td></tr>
             <tr><td><Code>FilterCombobox</Code></td><td>Required and hidden; names the field. The empty field reads "Label: All" unless you set <Code>AllText</Code>.</td></tr>
             <tr><td><Code>FilterDate</Code></td><td>Required; shown before the date.</td></tr>

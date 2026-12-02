@@ -27,12 +27,19 @@
     - The new results aren't announced, so say how many there are in a live region (a `Table`'s
       range under it is read when it changes).
     - Without script, or with `Live` false, an Apply button submits; "Clear" is a link.
-    - With `CollapseBelow`, on a narrow screen the fields other than the search are in a panel that a
-      "Filters" button opens. The button says whether the panel is open, and shows how many filters
-      are set. In the panel each field's `Label` shows, and Escape or a click outside closes it.
+    - With `CollapseBelow`, on a narrow screen the fields other than the search are in a bottom
+      sheet that a "Filters" button opens: a modal dialog named by `FiltersText`, with a Close
+      button. The button shows how many filters are set. In the sheet each field's `Label` shows,
+      and Escape, Close or a tap outside closes it. On a wide screen the sheet isn't a dialog.
+    - A filter that's set is drawn in the primary color, and so is the Filters button while any
+      of its filters is set; the value itself says what's set, so color isn't the only cue.
     See also: Table, Pagination, TextField, Select.
 *@
 
+@if (CollapseBelow is not null)
+{
+    <link rel="stylesheet" href="@Assets["_content/IzzyBlazor.Core/filter-sheet.css"]" />
+}
 <ib-filter-form class="@_class" style="@_style" data-live="@(Live ? "" : null)" data-ib-interactive="@(RendererInfo.IsInteractive ? "" : null)">
     <form @attributes="AdditionalAttributes" method="get" action="@ActionPath" role="search" aria-label="@(Label ?? TextDefaults.Filters)" class="ib-filter-row">
         @foreach (var (key, value) in Kept())
@@ -54,21 +61,30 @@
             {
                 @search.Hoisted
             }
-            <button type="button" class="ib-btn ib-btn-neutral ib-btn-outline ib-filter-more-button" popovertarget="@PanelId">
+            @* The fields' panel is a bottom sheet: a modal dialog in the form, so its fields post with it.
+               Above the width it has no box, and its fields are the row's. *@
+            <button type="button" class="@($"ib-btn {(PanelCount > 0 ? "ib-btn-primary" : "ib-btn-neutral")} ib-btn-outline ib-filter-more-button")"
+                    commandfor="@PanelId" command="show-modal" aria-haspopup="dialog">
                 <Icon Purpose="IconPurpose.Filter" />
-                <span>@(FiltersText ?? TextDefaults.Filters)</span>
+                <span class="ib-btn-label">@(FiltersText ?? TextDefaults.Filters)</span>
                 @if (PanelCount > 0)
                 {
-                    <Badge Accent="Accent.Primary" Class="ib-filter-count">@PanelCount</Badge>
+                    <Badge Accent="Accent.Primary" Variant="BadgeVariant.Solid" Pill Size="BadgeSize.Sm" Class="ib-filter-count">@PanelCount</Badge>
                 }
             </button>
-            <div id="@PanelId" popover="auto" class="ib-pop ib-popover ib-filter-more" style="@($"position-anchor:{StyleValues.AnchorName(PanelId)}")">
+            <Dialog Id="@PanelId" Title="@(FiltersText ?? TextDefaults.Filters)" Placement="DialogPlacement.Bottom" InsideForm QueryKey="@null" Class="ib-filter-more">
                 <CascadingValue Value="_context" IsFixed="true">
                     @ChildContent
                 </CascadingValue>
                 @Buttons("ib-filter-buttons", "ib-btn ib-btn-neutral ib-btn-outline ib-filter-apply", "ib-btn ib-btn-neutral ib-btn-ghost ib-filter-clear")
-                @Buttons("ib-filter-panel-foot", "ib-btn ib-btn-primary ib-btn-solid ib-btn-sm", "ib-anchor ib-filter-clear")
-            </div>
+                <DialogFooter StackBelow="Breakpoint.Sm" Class="ib-filter-panel-foot">
+                    @if (HasValues)
+                    {
+                        <a href="@ClearHref" class="ib-btn ib-btn-neutral ib-btn-outline ib-filter-clear">@(ClearText ?? TextDefaults.Clear)</a>
+                    }
+                    <button type="submit" class="ib-btn ib-btn-primary ib-btn-solid">@(ApplyText ?? TextDefaults.Apply)</button>
+                </DialogFooter>
+            </Dialog>
         }
     </form>
 </ib-filter-form>
@@ -86,7 +102,7 @@
     /// <summary>The search landmark's name. Defaults to "Filters".</summary>
     [Parameter] public string? Label { get; set; }
 
-    /// <summary>The submit button's text, shown when JavaScript is off or <see cref="Live"/> is false. Defaults to "Apply".</summary>
+    /// <summary>The submit button's text, shown when JavaScript is off or <see cref="Live"/> is false, and in the sheet (<see cref="CollapseBelow"/>), such as "Show 9 users". Defaults to "Apply".</summary>
     [Parameter] public string? ApplyText { get; set; }
 
     /// <summary>The text of the link that removes every filter. Defaults to "Clear".</summary>
@@ -94,12 +110,12 @@
 
     /// <summary>
     /// Below this width, such as <c>Breakpoint.Sm</c> on a phone, the search stays in the row and the other
-    /// fields go in a panel that a "Filters" button opens, with Clear and Apply. The button shows how many
-    /// of them are set. A <see cref="FilterSearch"/> comes first in the row. Off by default.
+    /// fields go in a bottom sheet that a "Filters" button opens, at the large size, with Apply and Clear.
+    /// The button shows how many of them are set. A <see cref="FilterSearch"/> comes first in the row. Off by default.
     /// </summary>
     [Parameter] public Breakpoint? CollapseBelow { get; set; }
 
-    /// <summary>The text of the button that opens the panel (<see cref="CollapseBelow"/>). Defaults to "Filters".</summary>
+    /// <summary>The text of the button that opens the sheet (<see cref="CollapseBelow"/>), and the sheet's title. Defaults to "Filters".</summary>
     [Parameter] public string? FiltersText { get; set; }
 
     private readonly FilterFormContext _context = new();
@@ -107,7 +123,7 @@
 
     private string PanelId => _panelId ??= IdGenerator.Next("ib-filter-more");
 
-    // The filters set in the panel: every field but the searches, which stay in the row.
+    // The filters set in the sheet: every field but the searches, which stay in the row.
     // A range's two ends count once.
     private int PanelCount => Query
         .Where(q => IsField(q.Key) && !_context.Searches.Any(s => string.Equals(s.Name, q.Key, StringComparison.OrdinalIgnoreCase)) && q.Value.Any(v => !string.IsNullOrEmpty(v)))
@@ -156,9 +172,7 @@
         classes.Add("ib-filter-form");
         if (CollapseBelow is { } below)
         {
-            // The panel spans the form: it's the panel's anchor.
             classes.Add($"ib-filter-collapse-{below.Name()}");
-            styles.AddRaw($"anchor-name:{StyleValues.AnchorName(PanelId)}");
         }
 
         base.BuildAttributes(classes, styles);

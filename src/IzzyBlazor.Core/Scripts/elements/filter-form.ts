@@ -1,6 +1,5 @@
 import { IzzyElement, defineElement } from "../izzy-element";
 import { TypingGuard, changedFromServer, isPageKey, navigateTo } from "../filtering";
-import { supportsAnchor, track } from "../position";
 
 /**
  * <ib-filter-form> makes a FilterForm live: the search box applies after a pause in typing,
@@ -13,8 +12,8 @@ import { supportsAnchor, track } from "../position";
  * the element puts back what they typed. Text being composed with an input method (Chinese,
  * Japanese, Korean) is left alone until it's committed.
  *
- * A form that collapses (CollapseBelow) has a panel of fields on a narrow screen. While it's open
- * its fields wait for Apply, which closes it, as Clear does.
+ * A form that collapses (CollapseBelow) has a sheet of fields (a modal dialog) on a narrow screen.
+ * While it's open its fields wait for Apply, which closes it, as Clear does.
  */
 class FilterForm extends IzzyElement {
   #timer = 0;
@@ -28,9 +27,9 @@ class FilterForm extends IzzyElement {
     return this.hasAttribute("data-live");
   }
 
-  /** The panel of a form that collapses, while it's open: on a wide screen it's never open. */
-  private get openPanel(): HTMLElement | null {
-    return this.querySelector<HTMLElement>(".ib-filter-more:popover-open");
+  /** The sheet of a form that collapses, while it's open: on a wide screen it's never open. */
+  private get openPanel(): HTMLDialogElement | null {
+    return this.querySelector<HTMLDialogElement>("dialog.ib-filter-more[open]");
   }
 
   /** Whether a field waits for Apply: it's in the open panel. */
@@ -101,7 +100,7 @@ class FilterForm extends IzzyElement {
         if (!(event.target as Element).closest?.(".ib-filter-clear")) return;
         clearTimeout(this.#timer);
         this.#typing.clear();
-        this.openPanel?.hidePopover();
+        this.openPanel?.close();
         if ((event as PointerEvent).pointerType === "touch") return;
         const first =
           [...form.querySelectorAll<HTMLElement>("input:not([type=hidden], :disabled), select:not(:disabled), textarea:not(:disabled)")].find(
@@ -123,22 +122,17 @@ class FilterForm extends IzzyElement {
 
     form.addEventListener("focusout", (event) => this.#typing.forget(event.target as HTMLInputElement), { signal });
 
-    // The panel, where the browser can't anchor it: as wide as the form, under it.
-    const panel = this.querySelector<HTMLElement>(".ib-filter-more");
-    if (panel && !supportsAnchor) {
-      let stop = () => {};
-      panel.addEventListener(
-        "toggle",
-        (event) => {
-          stop();
-          stop = () => {};
-          if ((event as ToggleEvent).newState !== "open") return;
-          panel.style.width = `${form.offsetWidth}px`;
-          stop = track(panel, form, "bottom-start");
-        },
-        { signal }
-      );
-      signal.addEventListener("abort", () => stop());
+    // On a wide screen the sheet has no box and its fields are the row's: it isn't a dialog there,
+    // so screen readers don't hear one around the fields.
+    const sheet = this.querySelector<HTMLDialogElement>("dialog.ib-filter-more");
+    if (sheet) {
+      const role = () => {
+        if (!sheet.open && getComputedStyle(sheet).display === "contents") sheet.setAttribute("role", "none");
+        else sheet.removeAttribute("role");
+      };
+      role();
+      window.addEventListener("resize", role, { signal });
+      sheet.addEventListener("toggle", role, { signal });
     }
     signal.addEventListener("abort", () => clearTimeout(this.#timer));
 
@@ -175,7 +169,7 @@ class FilterForm extends IzzyElement {
     const form = this.form;
     if (!form || this.#typing.composing) return;
     this.#typing.restore();
-    this.openPanel?.hidePopover();
+    this.openPanel?.close();
 
     // The same values a native submit would send (disabled fields out, the submitter's
     // name=value in), minus the hidden fields that only carry the rest of the URL over.

@@ -1629,8 +1629,8 @@
           } },
         { "id": "filter-form-collapse", "title": "On a phone", "height": 460, "page": true, "widthSwitch": true,
           "notes": {
-            "noscript": "The Filters button opens the panel, and Apply reloads the page with the filters.",
-            "static": "In the panel, filters wait for Apply, which closes it. The search still applies as the user types."
+            "noscript": "The Filters button opens the sheet, and Apply reloads the page with the filters.",
+            "static": "In the sheet, filters wait for Apply, which closes it. The search still applies as the user types."
           } },
         { "id": "filter-form-books", "title": "With a table",
           "notes": {

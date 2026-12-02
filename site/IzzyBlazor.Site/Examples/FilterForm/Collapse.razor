@@ -3,8 +3,8 @@
     <Heading Level="1" Size="TextSize.Xl">Orders</Heading>
     <FilterForm Label="Filter orders" CollapseBelow="Breakpoint.Sm">
         <FilterSearch Name="customer" Label="Customer" Placeholder="Search customers" />
-        <FilterSelect Name="status" Label="Status" Items="Statuses" />
-        <FilterSelect Name="owner" Label="Owner" Items="Owners" AllText="All owners" />
+        <FilterSelect Name="status" Label="Status" Items="Statuses" ShowLabel />
+        <FilterSelect Name="owner" Label="Owner" Items="Owners" ShowLabel />
         <FilterDateRange Name="placed" Label="Placed" />
     </FilterForm>
     <TextBlock Size="TextSize.Sm" Color="Color.Muted" aria-live="polite">@Found.Count() of @All.Length orders</TextBlock>
