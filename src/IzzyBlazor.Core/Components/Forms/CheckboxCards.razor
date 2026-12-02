@@ -1,0 +1,124 @@
+@namespace IzzyBlazor
+@typeparam TValue
+@typeparam TItem
+@inherits FieldBase<TValue>
+@attribute [ModeSupport]
+
+@*
+    A set of options to tick several of, each a bordered box with its name over a line saying what it
+    means: roles, plans, features. Bound to a collection, as CheckboxGroup is: an array, List<T>,
+    HashSet<T> or an interface they implement. The whole box is the click target; a chosen one is
+    outlined and tinted in the brand color. For a plain list of checkboxes, use CheckboxGroup.
+
+    Posting: each checked box posts the field's name with its value, so it works on static pages with
+    no script.
+
+    Accessibility:
+    - Native checkboxes in a `fieldset` whose `legend` is the label; each box is a Tab stop, toggled
+      with Space. The box shows in each card, so the state isn't color alone.
+    - Each option's name is its text; its `ItemDescription` is the box's description. The hint and
+      errors are linked to the group with `aria-describedby`.
+    - After a post that fails with an error here, the first option takes focus, as in CheckboxGroup.
+    See also: CheckboxGroup, RadioCards.
+*@
+
+<FieldFrame Class="@WrapperClass("checkboxes")" Style="@WrapperStyle" Label="@ResolvedLabel" HideLabel="HideLabel" Required="IsRequired" NoInput="TakesNoInput" AnnounceRequired Group
+            Hint="@Hint" HintStatus="HintStatus" HintId="@HintId" Errors="Errors" ErrorId="@ErrorId">
+    <div class="ib-check-cards" style="@CardsStyle">
+        @foreach (var (item, index) in ChoiceOptions.Of(Items).Select((o, i) => (o, i)))
+        {
+            var id = $"{FieldId}-{index}";
+            var focus = FocusesGroup && index == 0;
+            var description = ItemDescription?.Invoke(item) is { } text && !string.IsNullOrWhiteSpace(text) ? text : null;
+            <label class="ib-check" for="@id">
+                <input id="@id"
+                       class="ib-check-input"
+                       type="checkbox"
+                       name="@NameAttributeValue"
+                       value="@ChoiceOptions.Value(item)"
+                       checked="@IsChecked(item)"
+                       @onchange="e => Toggle(item, e)"
+                       disabled="@IsDisabled"
+                       aria-invalid="@(Invalid ? "true" : null)"
+                       autofocus="@focus"
+                       data-ib-autofocus="@(focus ? "" : null)"
+                       aria-labelledby="@(description is null ? null : $"{id}-text")"
+                       aria-describedby="@(description is null ? null : $"{id}-description")" />
+                <span class="ib-check-label">
+                    @if (description is null)
+                    {
+                        @OptionName(item)
+                    }
+                    else
+                    {
+                        @* The name is only the text before the description: the label's whole
+                           content would name the box with the description too. *@
+                        <span class="ib-check-text" id="@($"{id}-text")">@OptionName(item)</span>
+                        <span class="ib-check-description" id="@($"{id}-description")">@description</span>
+                    }
+                </span>
+            </label>
+        }
+    </div>
+    @if (PostsReadOnlyValue)
+    {
+        @* In a read-only Form the boxes are disabled, so these post the value. *@
+        @foreach (var item in ChoiceOptions.Of(Items).Where(IsChecked))
+        {
+            <input type="hidden" name="@NameAttributeValue" value="@ChoiceOptions.Value(item)" />
+        }
+    }
+</FieldFrame>
+
+@code {
+    /// <inheritdoc />
+    protected override bool TakesReadOnly => false;
+
+    /// <summary>Not available: HTML has no read-only checkbox. Use <c>Disabled</c>; in a read-only <see cref="Form"/> it's disabled and its value still posts.</summary>
+    /// <remarks>Declared only to turn a mistake into a build error; set any other way, it throws.</remarks>
+    [Parameter]
+    [Obsolete("HTML has no read-only checkbox. Use Disabled; in a read-only Form it's disabled and its value still posts.", error: true)]
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public bool ReadOnly { get; set; }
+
+    private RenderFragment OptionName(TItem item) => ItemTemplate is not null ? ItemTemplate(item) : builder => builder.AddContent(0, ChoiceOptions.Text(item, ItemText));
+
+    /// <summary>The options. For an enum, pass its values: <c>Items="Enum.GetValues&lt;Topping&gt;()"</c>.</summary>
+    [Parameter, EditorRequired] public IEnumerable<TItem>? Items { get; set; }
+
+    /// <summary>The text for each option. Defaults to the enum value's <c>[Display(Name)]</c> or its string form.</summary>
+    [Parameter] public Func<TItem, string>? ItemText { get; set; }
+
+    /// <summary>Markup for each option's label, such as an icon or a badge beside its name. All of it names the box; put a description in <c>ItemDescription</c>.</summary>
+    [Parameter] public RenderFragment<TItem>? ItemTemplate { get; set; }
+
+    /// <summary>A line under each option's name, such as what choosing it does. Screen readers hear it as the box's description, after its name.</summary>
+    [Parameter] public Func<TItem, string?>? ItemDescription { get; set; }
+
+    /// <summary>How many cards share a row on wider screens (from 640px); one under each other on a phone. Defaults to 1.</summary>
+    [Parameter] public int Columns { get; set; } = 1;
+
+    private string? CardsStyle => Columns > 1 ? $"--ib-check-cards-columns: {Columns}" : null;
+
+    private bool IsChecked(TItem item) =>
+        ChoiceCollection<TValue, TItem>.Items(CurrentValue).Contains(item);
+
+    private void Toggle(TItem item, ChangeEventArgs e)
+    {
+        var on = e.Value is true || (e.Value is string text && bool.TryParse(text, out var parsed) && parsed);
+        var current = ChoiceCollection<TValue, TItem>.Items(CurrentValue).ToList();
+        if (on && !current.Contains(item))
+        {
+            // Keep the options' order, whatever order they were checked in.
+            var order = ChoiceOptions.Of(Items).ToList();
+            current.Add(item);
+            current = current.OrderBy(i => order.IndexOf(i) is var at && at < 0 ? int.MaxValue : at).ToList();
+        }
+        else if (!on)
+        {
+            current.Remove(item);
+        }
+
+        CurrentValue = ChoiceCollection<TValue, TItem>.Create(current);
+    }
+}

@@ -1209,6 +1209,22 @@
     },
 
     {
+      "id": "checkbox-cards", "icon": "ListChecks", "name": "CheckboxCards", "category": "Inputs", "summary": "Lets the user pick several options, each a box that says what it means.", "keywords": ["checkbox cards", "checkbox card", "selectable cards", "choice cards", "option cards"],
+      "use": "For a few options whose names alone don't say enough: roles, add-ons, features. Each option is a box with its name over a line saying what it means. For a plain list, or many options, use a CheckboxGroup.",
+      "examples": [
+        { "id": "checkbox-cards-usage", "title": "Options that need explaining", "lead": "`CheckboxCards` binds to a collection, as a `CheckboxGroup` does. Pass the options to `Items` and a line for each to `ItemDescription`. The whole box toggles its option, and a chosen one is outlined in the brand color." },
+        { "id": "checkbox-cards-columns", "title": "In columns", "lead": "To put the boxes side by side, set `Columns`. They share a row from 640px, and stack on a phone." }
+      ]
+    },
+    {
+      "id": "radio-cards", "icon": "CircleCheck", "name": "RadioCards", "category": "Inputs", "summary": "Lets the user pick one option, each a box that says what it means.", "keywords": ["radio cards", "radio card", "selectable cards", "choice cards", "plan picker"],
+      "use": "For a few options to choose one of, each needing a line of its own: a plan, a shipping speed, a role. For short options, use a RadioGroup or a SegmentedControl.",
+      "examples": [
+        { "id": "radio-cards-usage", "title": "Choosing one", "lead": "`RadioCards` takes the options from an enum, or from `Items`. Set `ItemText` for each one's name and `ItemDescription` for the line under it. The arrow keys move the choice, as in a `RadioGroup`." },
+        { "id": "radio-cards-columns", "title": "In columns", "lead": "To put the boxes side by side, set `Columns`. They share a row from 640px, and stack on a phone." }
+      ]
+    },
+    {
       "id": "radio-group", "icon": "CircleDot", "name": "RadioGroup", "category": "Inputs", "summary": "Lets the user pick one choice from a list of radio buttons.",
       "examples": [
         { "id": "radio-group-usage", "title": "Stacked or in a row", "lead": "Options stack by default. To put a few short ones in a row, set `Orientation` to `Orientation.Horizontal`; they wrap when space runs out." },

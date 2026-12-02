@@ -1,0 +1,30 @@
+@* A plan's add-ons, two to a row from 640px. *@
+@using System.ComponentModel.DataAnnotations
+
+<Form Model="Model" FormName="checkbox-cards-columns" MaxWidth="40.Rem" Grow>
+    <CheckboxCards @bind-Value="Model!.AddOns" Items="Enum.GetValues<AddOn>()" Columns="2"
+                   ItemText="a => Details[a].Name" ItemDescription="a => Details[a].Detail" />
+</Form>
+
+@code {
+    [SupplyParameterFromForm(FormName = "checkbox-cards-columns")]
+    private Plan? Model { get; set; }
+
+    protected override void OnInitialized() => Model ??= new();
+
+    private static readonly Dictionary<AddOn, (string Name, string Detail)> Details = new()
+    {
+        [AddOn.Seats] = ("10 more seats", "$40 a month."),
+        [AddOn.Storage] = ("500 GB storage", "$15 a month."),
+        [AddOn.Sso] = ("Single sign-on", "SAML and OpenID Connect. $60 a month."),
+        [AddOn.Audit] = ("Audit log export", "Daily to your own storage. $25 a month."),
+    };
+
+    public sealed class Plan
+    {
+        [Display(Name = "Add-ons")]
+        public HashSet<AddOn> AddOns { get; set; } = [AddOn.Storage];
+    }
+
+    public enum AddOn { Seats, Storage, Sso, Audit }
+}

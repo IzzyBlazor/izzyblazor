@@ -1,0 +1,27 @@
+@* Choosing a plan: each with its price and who it's for. *@
+@using System.ComponentModel.DataAnnotations
+
+<Form Model="Model" FormName="radio-cards-usage" MaxWidth="32.Rem" Grow>
+    <RadioCards @bind-Value="Model!.Plan" ItemText="p => Details[p].Name" ItemDescription="p => Details[p].Detail" />
+</Form>
+
+@code {
+    [SupplyParameterFromForm(FormName = "radio-cards-usage")]
+    private Signup? Model { get; set; }
+
+    protected override void OnInitialized() => Model ??= new();
+
+    private static readonly Dictionary<Plan, (string Name, string Detail)> Details = new()
+    {
+        [Plan.Starter] = ("Starter", "Free for up to 3 people."),
+        [Plan.Team] = ("Team", "$12 a person a month, for up to 50."),
+        [Plan.Business] = ("Business", "$24 a person a month, with single sign-on and an audit log."),
+    };
+
+    public sealed class Signup
+    {
+        public Plan Plan { get; set; } = Plan.Team;
+    }
+
+    public enum Plan { Starter, Team, Business }
+}

@@ -1979,6 +1979,57 @@
     outline-offset: 2px;
   }
 
+  /* CheckboxCards and RadioCards: each option a bordered box, its box or radio and its description
+     inside, the whole box the click target (it's the label). A chosen one takes the brand's edge
+     and tint, as a chip does. Columns from 640px; one column on a phone. */
+  .ib-check-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ib-space-2);
+    margin-top: var(--ib-space-1);
+  }
+
+  @media (min-width: 640px) {
+    .ib-check-cards {
+      grid-template-columns: repeat(var(--ib-check-cards-columns, 1), minmax(0, 1fr));
+    }
+  }
+
+  .ib-check-cards > .ib-check {
+    width: auto;
+    box-sizing: border-box;
+    gap: var(--ib-space-3);
+    padding: var(--ib-space-3) 0.875rem;
+    border: 1px solid var(--ib-color-border);
+    border-radius: var(--ib-radius-md);
+    background-color: var(--ib-color-surface);
+    transition: background-color var(--ib-duration-fast) var(--ib-ease), border-color var(--ib-duration-fast) var(--ib-ease);
+  }
+
+  .ib-check-cards > .ib-check:hover:not(:has(:disabled, :checked)) {
+    background-color: var(--ib-color-fill-subtle);
+  }
+
+  .ib-check-cards > .ib-check:has(:checked) {
+    border-color: var(--ib-color-primary);
+    background-color: color-mix(in oklab, var(--ib-color-primary) 8%, var(--ib-color-surface));
+  }
+
+  .ib-check-cards > .ib-check:has(:disabled) {
+    color: var(--ib-color-disabled);
+    cursor: not-allowed;
+  }
+
+  .ib-check-cards .ib-check-text {
+    font-weight: var(--ib-weight-medium);
+  }
+
+  @media (forced-colors: active) {
+    .ib-check-cards > .ib-check:has(:checked) {
+      border-color: Highlight;
+    }
+  }
+
   /* Rating: a radio covers each star, unseen. The stars fill up to the checked one, and up to the
      pointer while it's over them. A display fills a copy of the stars to --ib-rating-fill. */
   /* Gold by default: in light, a yellow fill inside an amber edge, which gives the 3:1 against

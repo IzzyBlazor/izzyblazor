@@ -1,0 +1,27 @@
+@* Inviting someone: each role with what it lets them do. *@
+@using System.ComponentModel.DataAnnotations
+
+<Form Model="Model" FormName="checkbox-cards-usage" MaxWidth="32.Rem" Grow>
+    <CheckboxCards @bind-Value="Model!.Roles" Items="Roles.Keys" ItemDescription="role => Roles[role]"
+                   Hint="With no role, they can sign in but see nothing." />
+</Form>
+
+@code {
+    [SupplyParameterFromForm(FormName = "checkbox-cards-usage")]
+    private Invite? Model { get; set; }
+
+    protected override void OnInitialized() => Model ??= new();
+
+    private static readonly Dictionary<string, string> Roles = new()
+    {
+        ["Admin"] = "Can do everything, including users and roles.",
+        ["Manager"] = "Runs sales day to day.",
+        ["Viewer"] = "Sees sales, changes nothing.",
+        ["Billing"] = "Sends and corrects invoices.",
+    };
+
+    public sealed class Invite
+    {
+        public List<string> Roles { get; set; } = ["Viewer"];
+    }
+}
