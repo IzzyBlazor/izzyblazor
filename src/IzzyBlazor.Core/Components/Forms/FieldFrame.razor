@@ -30,8 +30,16 @@
         {
             <legend class="@(HideLabel ? "ib-field-label ib-visually-hidden" : "ib-field-label")" id="@LabelId">@Label@RequiredMark@RequiredText</legend>
         }
+        @if (HintAbove)
+        {
+            @HintPart
+        }
         @ChildContent
-        @Footer
+        @if (!HintAbove)
+        {
+            @HintPart
+        }
+        @ErrorPart
     </fieldset>
 }
 else
@@ -42,7 +50,8 @@ else
             <label class="@(HideLabel ? "ib-field-label ib-visually-hidden" : "ib-field-label")" for="@Id" id="@LabelId">@Label@RequiredMark@RequiredText</label>
         }
         @ChildContent
-        @Footer
+        @HintPart
+        @ErrorPart
     </div>
 }
 
@@ -101,6 +110,13 @@ else
     /// <summary>Renders a fieldset with a legend, for groups of controls such as radios.</summary>
     [Parameter] public bool Group { get; set; }
 
+    /// <summary>
+    /// With <see cref="Group"/>, shows the hint under the legend, before the options, so it's read
+    /// before them: for a group of choices, such as checkboxes or radios. Otherwise it's under the
+    /// control, as on other fields.
+    /// </summary>
+    [Parameter] public bool HintAbove { get; set; }
+
     /// <summary>The control renders its own label (checkboxes and switches).</summary>
     [Parameter] public bool LabelInControl { get; set; }
 
@@ -148,7 +164,7 @@ else
         builder.CloseElement();
     }
 
-    private RenderFragment Footer => @<text>
+    private RenderFragment HintPart => @<text>
         @if (!string.IsNullOrEmpty(Hint))
         {
             @if (HintStatus is { } status and not Status.Neutral)
@@ -160,6 +176,9 @@ else
                 <p class="ib-field-hint" id="@HintId">@Hint</p>
             }
         }
+    </text>;
+
+    private RenderFragment ErrorPart => @<text>
         @if (Errors is { Count: > 0 })
         {
             <div class="ib-field-error" id="@ErrorId">

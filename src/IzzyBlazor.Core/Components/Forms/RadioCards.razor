@@ -21,7 +21,7 @@
 *@
 
 <link rel="stylesheet" href="@Assets["_content/IzzyBlazor.Core/choice-cards.css"]" />
-<FieldFrame Class="@WrapperClass("radio")" Style="@WrapperStyle" Label="@ResolvedLabel" HideLabel="HideLabel" Required="IsRequired" NoInput="TakesNoInput" Group
+<FieldFrame Class="@WrapperClass("radio")" Style="@WrapperStyle" Label="@ResolvedLabel" HideLabel="HideLabel" Required="IsRequired" NoInput="TakesNoInput" Group HintAbove
             Hint="@Hint" HintStatus="HintStatus" HintId="@HintId" Errors="Errors" ErrorId="@ErrorId">
     <div class="@CardsClass" style="@CardsStyle">
         @foreach (var (item, index) in Options.Select((o, i) => (o, i)))

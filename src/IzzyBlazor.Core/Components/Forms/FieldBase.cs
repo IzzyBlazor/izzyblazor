@@ -46,7 +46,7 @@ public abstract class FieldBase<[DynamicallyAccessedMembers(DynamicallyAccessedM
     /// </summary>
     [Parameter] public bool HideLabel { get; set; }
 
-    /// <summary>Help text shown under the field and linked to it for screen readers.</summary>
+    /// <summary>Help text shown under the field and linked to it for screen readers. A group of choices (checkboxes, radios, their cards) shows it under its legend, before the options, so it is read first.</summary>
     [Parameter] public string? Hint { get; set; }
 
     /// <summary>

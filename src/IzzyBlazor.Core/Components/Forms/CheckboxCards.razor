@@ -24,7 +24,7 @@
 *@
 
 <link rel="stylesheet" href="@Assets["_content/IzzyBlazor.Core/choice-cards.css"]" />
-<FieldFrame Class="@WrapperClass("checkboxes")" Style="@WrapperStyle" Label="@ResolvedLabel" HideLabel="HideLabel" Required="IsRequired" NoInput="TakesNoInput" AnnounceRequired Group
+<FieldFrame Class="@WrapperClass("checkboxes")" Style="@WrapperStyle" Label="@ResolvedLabel" HideLabel="HideLabel" Required="IsRequired" NoInput="TakesNoInput" AnnounceRequired Group HintAbove
             Hint="@Hint" HintStatus="HintStatus" HintId="@HintId" Errors="Errors" ErrorId="@ErrorId">
     <div class="@CardsClass" style="@CardsStyle">
         @foreach (var (item, index) in ChoiceOptions.Of(Items).Select((o, i) => (o, i)))
