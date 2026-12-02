@@ -3128,7 +3128,7 @@
     },
 
     {
-      "id": "data-grid", "icon": "Table2", "name": "DataGrid", "category": "Data", "parts": ["ActionColumn", "RowAction", "EditAction", "DeleteAction", "EditField", "DataGridAdd", "DataGridSearch", "DataGridExport", "DataGridExportFormat", "DataGridFilter", "DataGridFilterBuilder", "DataGridColumnPicker"], "summary": "Runs admin screens and back-office lists: large sets of records people search, edit and export.", "keywords": ["data grid", "datagrid", "grid", "dynamic columns", "DataTable", "dictionary", "ExpandoObject", "column bands", "column groups", "grouped headers", "multi-column headers", "stacked headers"],
+      "id": "data-grid", "icon": "Table2", "name": "DataGrid", "category": "Data", "parts": ["ActionColumn", "RowAction", "RowActionDivider", "EditAction", "DeleteAction", "EditField", "DataGridAdd", "DataGridSearch", "DataGridExport", "DataGridExportFormat", "DataGridFilter", "DataGridFilterBuilder", "DataGridColumnPicker"], "summary": "Runs admin screens and back-office lists: large sets of records people search, edit and export.", "keywords": ["data grid", "datagrid", "grid", "dynamic columns", "DataTable", "dictionary", "ExpandoObject", "column bands", "column groups", "grouped headers", "multi-column headers", "stacked headers"],
       "features": [
         { "feature": "Sort, filter and page through the URL" },
         { "feature": "Column widths and sideways scrolling, set by the server" },
@@ -3180,9 +3180,9 @@
           ]
         },
         {
-          "id": "row-actions", "title": "Row actions", "summary": "Each row's actions sit at its end or in a ⋯ menu, and cells can hold your own buttons, links and fields.", "members": ["ActionColumn", "RowAction", "RowLabel", "RowHref"],
+          "id": "row-actions", "title": "Row actions", "summary": "Each row's actions sit at its end or in a ⋯ menu, and cells can hold your own buttons, links and fields.", "members": ["ActionColumn", "RowAction", "RowActionDivider", "RowLabel", "RowHref"],
           "examples": [
-            { "id": "data-grid-row-menu", "title": "Row menus", "lead": "A row menu is a ⋯ button on each row that opens the row's actions. Add an `ActionColumn` of `RowAction`s and set its `Overflow` to `RowActionOverflow.Always`.", "after": ["With IzzyBlazor's script, a right-click or a long press opens the same menu. The menu acts on the row it was opened from, whatever is selected.", "Right-clicking a link still opens the browser's own menu."] },
+            { "id": "data-grid-row-menu", "title": "Row menus", "lead": "A row menu is a ⋯ button on each row that opens the row's actions. Add an `ActionColumn` of `RowAction`s and set its `Overflow` to `RowActionOverflow.Always`.", "after": ["A `RowActionDivider` draws a line between groups of actions, and `Accent=\"Accent.Danger\"` makes a destructive one red, as the grid's own Delete is. Give the divider the same `Visible` as the actions after it.", "With IzzyBlazor's script, a right-click or a long press opens the same menu. The menu acts on the row it was opened from, whatever is selected.", "Right-clicking a link still opens the browser's own menu."] },
             { "id": "data-grid-cells", "title": "Controls in cells", "lead": "To put buttons, links or fields in cells, use a `TemplateColumn`. The keys that reach them are in the Keyboard table." }
           ]
         },

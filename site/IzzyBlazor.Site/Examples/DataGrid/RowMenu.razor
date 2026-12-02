@@ -1,5 +1,5 @@
 @* Right-click a row, press and hold it on a phone, or press Shift+F10 on a cell: the same menu as its
-   ⋯ button, which works with no script. A paid order has no Cancel. *@
+   ⋯ button, which works with no script. Cancel is red, after a divider; a paid order has neither. *@
 @using Rows = IzzyBlazor.Site.Examples.Table.Orders
 @inject NavigationManager Navigation
 <DataGrid Items="Rows.All" PageSize="5" Caption="Orders with menus" ItemKey="o => o.Number.ToString()" QueryPrefix="menus-" Grow>
@@ -9,7 +9,9 @@
         <PropertyColumn Property="o => o.Total" Format="C" Width="8.Rem" />
         <ActionColumn Context="order" Overflow="RowActionOverflow.Always">
             <RowAction Label="@($"View {order.Number}")" Href="@Navigation.GetUriWithQueryParameter("order", order.Number)" />
-            <RowAction Label="@($"Cancel {order.Number}")" Href="@Navigation.GetUriWithQueryParameter("cancel", order.Number)" Visible="order.Status != Table.OrderStatus.Paid" />
+            <RowActionDivider Visible="order.Status != Table.OrderStatus.Paid" />
+            <RowAction Label="@($"Cancel {order.Number}")" Href="@Navigation.GetUriWithQueryParameter("cancel", order.Number)" Accent="Accent.Danger"
+                       Visible="order.Status != Table.OrderStatus.Paid" />
         </ActionColumn>
     </Columns>
 </DataGrid>

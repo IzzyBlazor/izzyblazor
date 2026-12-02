@@ -144,8 +144,10 @@ public abstract class RowActionBase : ComponentBase
         for (var i = 0; i < frames.Count; i++)
         {
             ref var frame = ref frames.Array[i];
+            // A divider is a line in the menu, not an action: it makes no button and no menu of its own.
             if (frame.FrameType != RenderTreeFrameType.Component
-                || !frame.ComponentType.IsAssignableTo(typeof(RowActionBase)))
+                || !frame.ComponentType.IsAssignableTo(typeof(RowActionBase))
+                || frame.ComponentType == typeof(RowActionDivider))
             {
                 continue;
             }
@@ -362,9 +364,36 @@ public sealed class EditField : ComponentBase
     }
 }
 
+/// <summary>
+/// A line between groups of a row's actions in its ⋯ menu, such as before Delete. Where the actions are buttons it
+/// draws nothing. Give it the same <c>Visible</c> as the actions after it, so a row without them has no line.
+/// </summary>
+/// <example>
+/// <code>
+/// &lt;ActionColumn Context="u" Overflow="RowActionOverflow.Always"&gt;
+///     &lt;RowAction Label="View" Href="@($"/admin/users/{u.Id}")" /&gt;
+///     &lt;RowActionDivider /&gt;
+///     &lt;RowAction Label="Delete" Accent="Accent.Danger"
+///                Href="@($"/admin/users/{u.Id}?dialog=delete-user")" /&gt;
+/// &lt;/ActionColumn&gt;
+/// </code>
+/// </example>
+[ImportantParameters]
+public sealed class RowActionDivider : RowActionBase
+{
+    private protected override void Draw(RenderTreeBuilder builder, RowActionScope scope)
+    {
+        if (scope.InMenu)
+        {
+            builder.OpenComponent<MenuDivider>(0);
+            builder.CloseComponent();
+        }
+    }
+}
+
 /// <summary>An action of your own on a row: an icon button with a tooltip, or an item in its menu.</summary>
 /// <example><code>&lt;RowAction Icon="Lucide.Copy" Label="@($"Duplicate {o.Id}")" Href="@($"/orders/new?from={o.Id}")" /&gt;</code></example>
-[ImportantParameters(nameof(Icon), nameof(Href))]
+[ImportantParameters(nameof(Icon), nameof(Href), nameof(Accent))]
 public sealed class RowAction : RowActionBase
 {
     /// <summary>Its icon.</summary>
@@ -388,6 +417,12 @@ public sealed class RowAction : RowActionBase
     /// <summary>Whether it can't be used.</summary>
     [Parameter] public bool Disabled { get; set; }
 
+    /// <summary>
+    /// Its color. <see cref="Accent.Danger"/> marks a destructive action, red as the grid's own Delete is; put a
+    /// <see cref="RowActionDivider"/> before it in a menu.
+    /// </summary>
+    [Parameter] public Accent Accent { get; set; } = Accent.Neutral;
+
     /// <summary>Runs when it's used, on interactive pages.</summary>
     [Parameter, ModeSupport(NoScript = ModeLevel.None, Static = ModeLevel.None)]
     public EventCallback OnClick { get; set; }
@@ -405,6 +440,7 @@ public sealed class RowAction : RowActionBase
             builder.OpenComponent<MenuItem>(0);
             builder.AddComponentParameter(1, nameof(MenuItem.Icon), Icon);
             builder.AddComponentParameter(2, nameof(MenuItem.ChildContent), (RenderFragment)(b => b.AddContent(0, Label)));
+            builder.AddComponentParameter(3, nameof(MenuItem.Accent), Accent);
         }
         else
         {
@@ -412,7 +448,7 @@ public sealed class RowAction : RowActionBase
             builder.AddComponentParameter(1, nameof(IconButton.Icon), Icon);
             builder.AddComponentParameter(2, nameof(IconButton.Label), Label);
             builder.AddComponentParameter(3, nameof(IconButton.Variant), ButtonVariant.Ghost);
-            builder.AddComponentParameter(4, nameof(IconButton.Accent), Accent.Neutral);
+            builder.AddComponentParameter(4, nameof(IconButton.Accent), Accent);
             builder.AddComponentParameter(5, nameof(IconButton.Size), ControlSize.Sm);
         }
 
