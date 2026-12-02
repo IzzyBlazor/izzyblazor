@@ -2480,17 +2480,21 @@
     gap: var(--ib-space-2) var(--ib-space-3);
   }
 
+  /* Each field starts small and grows into the row up to its full width, so the row narrows its
+     fields before it wraps: a wrap only when even the small sizes don't fit. */
   .ib-filter-search {
-    flex: 1 1 14rem;
+    flex: 1 1 10rem;
     max-width: 24rem;
   }
 
   .ib-filter-select {
-    flex: 0 1 12rem;
+    flex: 1 1 8rem;
+    max-width: 12rem;
   }
 
   .ib-filter-combobox {
-    flex: 0 1 14rem;
+    flex: 1 1 9rem;
+    max-width: 14rem;
     min-width: 0;
   }
 
