@@ -26,7 +26,7 @@ public abstract partial class DataViewBase<TItem> : IDisposable
     /// </summary>
     [Parameter] public Func<DataRequest<TItem>, ValueTask<DataResult<TItem>>>? ItemsProvider { get; set; }
 
-    /// <summary>Items per page. Leave it out to show every item.</summary>
+    /// <summary>Items per page. Leave it out to show every item. While the items fit on one page, the page numbers are left out and the range ("1–7 of 7") shows alone.</summary>
     [Parameter] public int? PageSize { get; set; }
 
     /// <summary>
