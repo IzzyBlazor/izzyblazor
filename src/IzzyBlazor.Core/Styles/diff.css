@@ -12,6 +12,9 @@
     display: block;
     width: 100%;
     min-width: 0;
+    /* Its width is its parent's, never its longest line's: the lines scroll inside it. Without this, in a
+       table cell or a shrink-to-fit box the lines would widen the cell and the table past the screen. */
+    contain: inline-size;
     overflow: hidden;
     border: 1px solid var(--ib-color-border);
     border-radius: var(--ib-radius-lg);

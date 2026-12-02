@@ -30,6 +30,10 @@
 <ExampleViewer Example="table-bands" />
 <TextBlock>Screen readers say the band's name before each of its columns' names, and a stacked row on a phone names it beside each value. Sorting and filtering stay on the columns.</TextBlock>
 
+<Heading Level="2">A cell across columns</Heading>
+<TextBlock>A row can give one value more room, such as a long text's changes across a Before and an After column. Set <Code>ColSpan</Code> on the column to the number of columns the row's cell takes, from the row's item; the cells it covers aren't drawn. A DataGrid's columns don't take it.</TextBlock>
+<ExampleViewer Example="table-col-span" />
+
 <Heading Level="2">Totals row</Heading>
 <TextBlock>A totals row is a footer row under the rows, such as a sum under an amount column. Set <Code>FooterText</Code> on each column that shows a value there. For content other than text, set the column's <Code>Footer</Code> instead.</TextBlock>
 <Code Block Language="razor">@Totals</Code>

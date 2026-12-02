@@ -2455,7 +2455,8 @@
             "interactive": "Headers and page numbers are links, and the table follows the URL." } },
         { "id": "table-bound", "title": "State in the component", "modes": ["interactive"] },
         { "id": "table-stacked", "widthSwitch": true, "title": "Rows that stack on a phone", "lead": "To turn each row into a card on a narrow screen instead of scrolling sideways, set `SmallScreen=\"TableSmallScreen.Stack\"`. Each column's title shows beside its value.", "after": ["The column titles stay in a row above, with their sort and filter buttons.", "The table goes by its own width, which the server works out from its columns, or by `StackBelow` if you set it. It works with JavaScript off."] },
-        { "id": "table-bands", "widthSwitch": true, "title": "Column bands", "lead": "A column band is a header over several columns, such as a week over its planned and logged hours. Put the columns in a `ColumnBand` with a `Title`.", "after": ["Sorting and filtering stay on the columns."] }
+        { "id": "table-bands", "widthSwitch": true, "title": "Column bands", "lead": "A column band is a header over several columns, such as a week over its planned and logged hours. Put the columns in a `ColumnBand` with a `Title`.", "after": ["Sorting and filtering stay on the columns."] },
+        { "id": "table-col-span", "title": "A cell across columns", "lead": "A row can give one value more room, such as a long text's changes across a Before and an After column. Set `ColSpan` on the column to the number of columns the row's cell takes; the cells it covers aren't drawn. A DataGrid's columns don't take it." }
       ],
       "topics": [
         {

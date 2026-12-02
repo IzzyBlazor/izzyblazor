@@ -67,6 +67,9 @@ public abstract partial class TableViewBase<TItem> : IColumnBandHost
     /// <summary>Whether any column is in a band.</summary>
     internal bool HasBands => _bands > 0;
 
+    /// <summary>Whether a shown column spans cells (a Table column's ColSpan): its cells then say which column they are, for the stacked layout's titles.</summary>
+    internal bool HasColSpans => Shown.Any(c => c.ColSpan is not null);
+
     /// <summary>How many rows of bands the header has, over the columns shown.</summary>
     internal int BandDepth => HasBands && Shown.Count > 0 ? Shown.Max(c => c.Band?.Chain.Count ?? 0) : 0;
 

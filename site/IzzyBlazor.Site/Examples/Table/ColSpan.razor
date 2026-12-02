@@ -1,0 +1,32 @@
+@* One edit to a customer, field by field: short values before and after, and the notes, a longer text,
+   as the lines that changed across both columns. *@
+<Table Items="Changes" Caption="Changes to Maya Chen">
+    <Columns>
+        <PropertyColumn Property="c => c.Field" Width="10.Rem" />
+        <TemplateColumn Title="Before" Context="c" ColSpan="@(c => c.Long ? 2 : 1)">
+            @if (c.Long)
+            {
+                <Diff OldText="@c.Before" NewText="@c.After" LineNumbers="false" />
+            }
+            else
+            {
+                <TextBlock Color="Color.Muted" Style="text-decoration: line-through">@c.Before</TextBlock>
+            }
+        </TemplateColumn>
+        <PropertyColumn Property="c => c.After" />
+    </Columns>
+</Table>
+
+@* hide *@
+@code {
+    private sealed record Change(string Field, string Before, string After, bool Long = false);
+
+    private static readonly Change[] Changes =
+    [
+        new("Plan", "Starter", "Team"),
+        new("Phone", "+1 415 555 0100", "+1 415 555 0142"),
+        new("Notes", "Wants yearly billing from March.\nSend the quote before Feb 1.",
+            "Wants yearly billing from March.\nSend the yearly quote before Feb 20, and copy their finance lead.", Long: true),
+    ];
+}
+@* /hide *@

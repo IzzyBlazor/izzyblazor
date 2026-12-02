@@ -46,11 +46,20 @@
                 <td class="@SelectCellClass" role="@StackRole("cell")">@if (HasSelectBox(item)) { @SelectBox(item, key, null) }</td>
             }
             @RowLead(item, row)
-            @{ var first = true; }
+            @{ var first = true; var covered = 0; var at = -1; }
             @foreach (var column in Shown)
             {
+                at++;
+                @* A cell an earlier one in the row spans (a Table column's ColSpan) isn't drawn. *@
+                if (covered > 0)
+                {
+                    covered--;
+                    continue;
+                }
+                var span = column.ColSpan is { } spans ? Math.Clamp(spans(item), 1, Shown.Count - at) : 1;
+                covered = span - 1;
                 var cellEditor = editing ? null : CellEditor(item, column);
-                <td class="@CellClass(column)" role="@StackRole("cell")" style="@CellStyle(column)" data-ib-edit-col="@EditColumnKey(item, column)" data-ib-editing="@(cellEditor is null ? null : "")">
+                <td class="@CellClass(column)" role="@StackRole("cell")" style="@CellStyle(column)" colspan="@(span > 1 ? span : null)" data-ib-col="@(HasColSpans ? at : null)" data-ib-edit-col="@EditColumnKey(item, column)" data-ib-editing="@(cellEditor is null ? null : "")">
                     @if (first && href is not null)
                     {
                         @* One link per row, stretched over it; controls in the row stay clickable above it. *@

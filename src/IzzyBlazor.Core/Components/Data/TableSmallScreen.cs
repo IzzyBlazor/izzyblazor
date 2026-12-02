@@ -111,11 +111,13 @@ public partial class Table<TItem>
 
         // Each column's title beside its value: one rule a column, not a label on every cell. The
         // alternative text keeps screen readers from reading it as well as the column's header.
+        // A row whose cell spans others has fewer cells, so with spans each cell says its column instead.
         var offset = Selectable ? 1 : 0;
         for (var i = 0; i < Shown.Count; i++)
         {
             var title = CssString(Shown[i].FullName);
-            css.Append(CultureInfo.InvariantCulture, $"{rows}>td:nth-child({i + offset + 1}):not([colspan])::before{{content:{title};content:{title}/\"\"}}");
+            var cell = HasColSpans ? $"[data-ib-col=\"{i}\"]" : $":nth-child({i + offset + 1})";
+            css.Append(CultureInfo.InvariantCulture, $"{rows}>td{cell}:not([colspan])::before{{content:{title};content:{title}/\"\"}}");
         }
 
         return css.Append("}}").ToString();

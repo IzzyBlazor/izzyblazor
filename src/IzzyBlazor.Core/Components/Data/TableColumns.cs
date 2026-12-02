@@ -91,6 +91,13 @@ public abstract class ColumnBase<TItem> : ComponentBase, IDisposable
     /// </summary>
     [Parameter] public bool? Wrap { get; set; }
 
+    /// <summary>
+    /// In a Table, how many columns a row's cell takes, counting this one, such as a long text's
+    /// <c>Diff</c> across a Before and an After column: the cells it covers aren't drawn. Return 1
+    /// for a row's ordinary cell. It's cut to the columns left in the row. Not for a DataGrid.
+    /// </summary>
+    [Parameter] public Func<TItem, int>? ColSpan { get; set; }
+
     /// <summary>The column width, such as <c>Length.Rem(8)</c>. In a grid, a fixed length: not a percent or a keyword.</summary>
     [Parameter] public Length? Width { get; set; }
 
@@ -473,6 +480,11 @@ public abstract class ColumnBase<TItem> : ComponentBase, IDisposable
         if (Frozen != ColumnFrozen.None && Table is { GridColumns: false })
         {
             throw new InvalidOperationException($"The \"{HeaderText}\" column is {nameof(Frozen)}, which only a DataGrid's columns can be.");
+        }
+
+        if (ColSpan is not null && Table is { GridColumns: true })
+        {
+            throw new InvalidOperationException($"The \"{HeaderText}\" column has a {nameof(ColSpan)}, which only a Table's columns take.");
         }
 
         if (Priority != 0 && Table is { GridColumns: false })
