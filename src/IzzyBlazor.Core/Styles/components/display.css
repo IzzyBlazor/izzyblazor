@@ -222,6 +222,63 @@
     height: var(--ib-stat-glyph);
   }
 
+  /* A linked stat (Href): the label's link covers the stat, or the Card it's in, as a linked Card's title
+     does; the chevron at the end says it leads somewhere. */
+  .ib-stat-linked {
+    position: relative;
+  }
+
+  .ib-card .ib-stat-linked {
+    position: static;
+  }
+
+  .ib-stat-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .ib-stat-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .ib-stat-link:focus-visible {
+    outline: none;
+  }
+
+  .ib-stat-linked:not(.ib-card .ib-stat-linked):has(.ib-stat-link:focus-visible),
+  .ib-card:has(.ib-stat-link:focus-visible) {
+    outline: 2px solid var(--ib-color-focus, var(--ib-color-primary));
+    outline-offset: 2px;
+  }
+
+  .ib-card:has(.ib-stat-link) {
+    transition: border-color var(--ib-duration-fast) var(--ib-ease);
+  }
+
+  .ib-card:has(.ib-stat-link):hover {
+    border-color: var(--ib-color-outline);
+  }
+
+  :is(.ib-card, .ib-stat-linked):hover .ib-stat-link {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .ib-stat-chevron {
+    display: flex;
+    flex: none;
+    align-self: center;
+    color: var(--ib-color-muted);
+  }
+
+  .ib-stat-chevron > .ib-icon {
+    width: var(--ib-stat-glyph);
+    height: var(--ib-stat-glyph);
+  }
+
   /* ---- EmptyState ---- */
   .ib-empty {
     --ib-empty-icon: 3rem;

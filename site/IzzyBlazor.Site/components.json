@@ -2251,7 +2251,8 @@
       "examples": [
         { "id": "stat-usage", "title": "Trends", "lead": "Set `Label` and `Value`. A trend shows which way the figure moved and by how much: set `Trend` for the direction and `Change` for the amount. When a drop is good news, such as for costs, set `ChangeStatus` to color it as good news." },
         { "id": "stat-sizes", "title": "Sizes", "lead": "To change the text size of the label and the figure, set `Size`." },
-        { "id": "stat-spark", "title": "A sparkline", "lead": "To show the figure's recent history under it, give `Sparkline` the values, such as the last twelve weeks. `SparklineType` draws them as a line, an area or bars. Screen readers hear it as an image named by `SparklineLabel`, with its first, last, lowest and highest values formatted by `SparklineFormat`; give the period there, as \"Weekly revenue, last 12 weeks\" does." }
+        { "id": "stat-spark", "title": "A sparkline", "lead": "To show the figure's recent history under it, give `Sparkline` the values, such as the last twelve weeks. `SparklineType` draws them as a line, an area or bars. Screen readers hear it as an image named by `SparklineLabel`, with its first, last, lowest and highest values formatted by `SparklineFormat`; give the period there, as \"Weekly revenue, last 12 weeks\" does." },
+        { "id": "stat-linked", "title": "Leading to a list", "lead": "When the figure counts something a page lists, set `Href` to that page, such as the list filtered to what's counted. The label becomes the link, and in a `Card` the whole card follows it, with a chevron at the end. Screen readers hear the label as the link's name."}
       ]
     },
 

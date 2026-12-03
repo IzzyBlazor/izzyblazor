@@ -14,6 +14,8 @@
     - The change's color isn't read, so when the color carries meaning (`ChangeStatus`), say it in
       `Description` or `TrendLabel` too.
     - The `Icon` is decorative and hidden from screen readers.
+    - With `Href`, the label is a link named by it ("Active, link"), stretched over the Card the stat
+      is in, so the whole card is one Tab stop; the chevron is hidden from screen readers.
     - A `Sparkline` is an image named by `SparklineLabel` (or `Label`), with the first, last, lowest and
       highest values. Give the period in `SparklineLabel`, such as "Revenue, last 12 weeks".
     See also: Card, DescriptionList, Progress, Badge.
@@ -21,7 +23,16 @@
 
 <div @attributes="AdditionalAttributes" class="@_class" style="@_style">
     <dl class="ib-stat-body">
-        <dt class="ib-stat-label">@Label</dt>
+        <dt class="ib-stat-label">
+            @if (Href is not null)
+            {
+                <a class="ib-stat-link" href="@Href">@Label</a>
+            }
+            else
+            {
+                @Label
+            }
+        </dt>
         <dd class="ib-stat-value">
             @if (ChildContent is not null)
             {
@@ -62,6 +73,10 @@
     @if (Icon is { } icon)
     {
         <span class="ib-stat-icon" aria-hidden="true"><Icon Name="icon" /></span>
+    }
+    @if (Href is not null)
+    {
+        <span class="ib-stat-chevron" aria-hidden="true"><Icon Purpose="IconPurpose.ChevronRight" /></span>
     }
 </div>
 
@@ -121,6 +136,12 @@
     /// <summary>Text size. Defaults to <see cref="ControlSize.Md"/>.</summary>
     [Parameter] public ControlSize Size { get; set; } = ControlSize.Md;
 
+    /// <summary>
+    /// Makes the stat a link to this address, such as the list the figure counts, through its
+    /// <see cref="Label"/>: in a <see cref="Card"/>, the whole card. Needs a <see cref="Label"/> (it throws without one).
+    /// </summary>
+    [Parameter] public string? Href { get; set; }
+
     private string? _class;
     private string? _style;
 
@@ -154,6 +175,7 @@
         classes.Add("ib-stat-sm", Size == ControlSize.Sm);
         classes.Add("ib-stat-lg", Size == ControlSize.Lg);
         classes.Add("ib-stat-sparked", Sparkline is not null);
+        classes.Add("ib-stat-linked", Href is not null);
         base.BuildAttributes(classes, styles);
     }
 
@@ -163,6 +185,12 @@
         if (Sparkline is not null && string.IsNullOrWhiteSpace(SparklineLabel ?? Label))
         {
             throw new InvalidOperationException("A Stat with a Sparkline needs a Label or SparklineLabel, which names the sparkline.");
+        }
+
+        // The link is the label: without one there'd be nothing to name it.
+        if (Href is not null && string.IsNullOrWhiteSpace(Label))
+        {
+            throw new InvalidOperationException("A Stat with Href needs a Label: the label is the link, and names it for screen readers.");
         }
 
         (_class, _style) = BuildRootAttributes();
