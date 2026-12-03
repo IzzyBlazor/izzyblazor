@@ -2,6 +2,11 @@
 # Gzip size budgets for the library's CSS and JS. CI and Release both run this.
 set -eo pipefail
 shopt -s nullglob
+# A Debug build isn't minified and its sizes mean nothing here (esbuild marks each source file).
+if grep -q '^// src/' src/IzzyBlazor.Core/wwwroot/IzzyBlazor.Core.lib.module.js; then
+  echo "The assets are a Debug build. Measure a Release build: node build/build-assets.mjs --configuration Release"
+  exit 1
+fi
 css=$(gzip -c src/IzzyBlazor.Core/wwwroot/izzyblazor.css | wc -c)
 js=$(gzip -c src/IzzyBlazor.Core/wwwroot/IzzyBlazor.Core.lib.module.js | wc -c)
 date=$(gzip -c src/IzzyBlazor.Core/wwwroot/date.css | wc -c)
