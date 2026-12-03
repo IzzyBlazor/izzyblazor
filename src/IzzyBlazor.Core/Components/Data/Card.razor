@@ -10,7 +10,7 @@
 
     Content between the tags is the body. The other parts are components written among it, directly
     in the card: CardMedia (drawn at the top, or at the start with Orientation Horizontal), CardHeader (custom heading content, above the title),
-    CardActions (at the end of the heading row), CardBody (the body with layout props) and
+    CardActions (at the end of the title's row; the description runs under both), CardBody (the body with layout props) and
     CardFooter (the bottom row, drawn last). CardMedia, CardHeader and CardActions are drawn at the
     card's level, so a form or cascading value they're written inside doesn't reach them.
 
@@ -36,7 +36,7 @@
     @if (HasHeader)
     {
         <div class="ib-card-header">
-            @if (Title is not null || Description is not null || _scope.Shown<CardHeader>() is not null)
+            @if (Title is not null || _scope.Shown<CardHeader>() is not null)
             {
                 <div class="ib-card-heading">
                     @if (_scope.Shown<CardHeader>() is { } header)
@@ -47,11 +47,11 @@
                     {
                         @TitleElement
                     }
-                    @if (Description is not null)
-                    {
-                        <p class="ib-card-description">@Description</p>
-                    }
                 </div>
+            }
+            @if (Description is not null)
+            {
+                <p class="ib-card-description">@Description</p>
             }
             @if (_scope.Shown<CardActions>() is { } actions)
             {

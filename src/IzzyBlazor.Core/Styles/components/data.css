@@ -152,15 +152,18 @@
     --_card: flex;
   }
 
+  /* The title (with any CardHeader) and the actions share the first row; the description takes the
+     card's full width under them, so a chip or a menu doesn't narrow it. */
   .ib-card-header {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--ib-space-3);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    row-gap: var(--ib-space-1);
   }
 
   .ib-card-heading {
+    grid-area: 1 / 1;
     display: flex;
-    flex: 1;
     flex-direction: column;
     gap: var(--ib-space-1);
     min-width: 0;
@@ -175,6 +178,7 @@
   }
 
   .ib-card-description {
+    grid-column: 1 / -1;
     margin: 0;
     color: var(--ib-color-muted);
     font-size: var(--ib-text-sm);
@@ -183,18 +187,18 @@
   /* Centered on the title's first line. A ghost button's padding is pulled out to the edge and up; a
      link or a link-styled button has none, so it sits at the content's edge on the title's line. */
   .ib-card-actions {
+    grid-area: 1 / 2;
     display: flex;
-    flex: none;
     align-items: center;
     gap: var(--ib-space-1);
     min-block-size: calc(var(--ib-card-title) * var(--ib-leading-snug));
     margin-block-start: calc(var(--ib-space-1) * -1);
-    margin-inline: auto calc(var(--ib-space-2) * -1);
+    margin-inline: var(--ib-space-3) calc(var(--ib-space-2) * -1);
   }
 
   .ib-card-actions:not(:has(.ib-btn:not(.ib-btn-link))) {
     margin-block-start: 0;
-    margin-inline: auto 0;
+    margin-inline: var(--ib-space-3) 0;
   }
 
   .ib-card-body {

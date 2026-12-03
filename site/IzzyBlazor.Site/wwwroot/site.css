@@ -526,15 +526,14 @@
 
 /* Link cards: they take you somewhere, so they read as links rather than content: a small
    pictogram on the left, the title and the description beside it. */
-.site-linkcard .ib-card-heading {
-  display: grid;
+.site-linkcard .ib-card-header {
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: var(--ib-space-3);
-  row-gap: var(--ib-space-1);
   align-items: center;
 }
-.site-linkcard .ib-card-heading > .site-picto { grid-row: 1 / span 2; align-self: start; }
-.site-linkcard .ib-card-title { grid-column: 2; }
+.site-linkcard .ib-card-heading { display: contents; }
+.site-linkcard .site-picto { grid-area: 1 / 1 / span 2; align-self: start; }
+.site-linkcard .ib-card-title { grid-area: 1 / 2; }
 .site-linkcard .ib-card-description { grid-column: 2; margin: 0; }
 .site-linkcard:hover { border-color: var(--ib-color-primary); }
 .site-linkcard .ib-card-body:empty { display: none; }
@@ -1033,7 +1032,6 @@ html:has(> body > .frame) body { margin: 0; }
 /* Phones: a row each (Card Orientation Horizontal), a line between the picture and the text. */
 @media (width < 768px) {
   .site-block-picture { border-bottom: 0; border-inline-end: 1px solid var(--ib-color-border); }
-  .site-block-card > .ib-card-header { flex-wrap: wrap; }
 }
 
 /* A block's page. */
