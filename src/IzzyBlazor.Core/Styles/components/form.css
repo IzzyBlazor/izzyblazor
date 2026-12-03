@@ -853,6 +853,10 @@
       /* The closed field is a button, which wraps long labels; keep the value on one line like
          the classic select (the select clips it at its edge). */
       white-space: nowrap;
+      /* A long value is clipped where the text area ends, as the classic select clips it, not run
+         under the chevron and out of the field: the end padding is the chevron's room. */
+      overflow: clip;
+      overflow-clip-margin: content-box;
     }
 
     /* The field keeps its own chevron, turned while open. */
