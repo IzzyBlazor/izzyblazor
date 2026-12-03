@@ -1,5 +1,5 @@
-@* The top of a component's pages, the same on each: breadcrumb, name with tier and version, the
-   summary, and a link to its page in the API reference (a topic's: only its members). *@
+@* The top of a component's pages, the same on each: breadcrumb, name with tier and version, and the
+   summary. The link to its API reference is at the end of the page, after the parameters. *@
 
 <Stack Gap="4" Class="site-pagehead">
     <Breadcrumb>
@@ -34,9 +34,6 @@
     @* The registry's one-line summary. A generated Overview shows the doc comment's fuller summary
        in its body. *@
     <div class="site-lead">@(Topic?.Summary ?? Component.Summary)</div>
-    <div>
-        <Button Href="@(Topic is { Members.Count: > 0 } ? Registry.TopicApiHref(Component, Topic) : Registry.ApiPageHref(Component))" StartIcon="Lucide.Braces" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">API reference</Button>
-    </div>
 </Stack>
 
 @code {

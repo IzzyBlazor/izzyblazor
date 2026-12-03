@@ -48,6 +48,14 @@
             }
         }
 
+        @* Its members in the API reference, where the Overview's parameters table links the full API. *@
+        @if (_topic.Members.Count > 0)
+        {
+            <div>
+                <Button Href="@Registry.TopicApiHref(_component, _topic)" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" EndIcon="Lucide.ArrowRight">@_topic.Title API</Button>
+            </div>
+        }
+
         <PrevNext PreviousHref="@_previous.Href" PreviousTitle="@_previous.Title" NextHref="@_next.Href" NextTitle="@_next.Title" />
     </article>
 }
