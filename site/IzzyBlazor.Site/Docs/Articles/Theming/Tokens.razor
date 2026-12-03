@@ -1,5 +1,7 @@
 @page "/docs/theming/tokens"
 
+@inject ApiMetadata Api
+
 @* Exact values with CSS variables: the two levels, layers, light-dark() pairs, brand shades by
    hand, the surface ladder, theming part of a page, and the reference tables. From
    docs/styling.md ("Customizing", "Tokens", "Theming part of a page"). *@
@@ -135,7 +137,7 @@
 
         <Heading Level="2">Component variables</Heading>
         <TextBlock>
-            A few components have their own variables for the styles changed most often. Anything not listed, including the
+            A few components have their own variables for the styles changed most often; each one's API reference lists its own. Anything not listed, including the
             <Code>.ib-*</Code> class names, is internal and may change. To style a component your own way, add a class
             with <Code>Class</Code>.
         </TextBlock>
@@ -143,15 +145,30 @@
             <table>
                 <thead><tr><th>Component</th><th>Variables</th></tr></thead>
                 <tbody>
-                    <tr><td>Button, IconButton</td><td><code>--ib-btn-px</code> (side padding; Button only), <code>--ib-btn-radius</code></td></tr>
-                    <tr><td>Fields</td><td><code>--ib-field-radius</code></td></tr>
-                    <tr><td>FileUpload</td><td><code>--ib-upload-bg</code>, <code>--ib-upload-border-color</code>, <code>--ib-upload-border-style</code></td></tr>
-                    <tr><td>Card</td><td><code>--ib-card-padding</code></td></tr>
-                    <tr><td>Table</td><td><code>--ib-table-cell-py</code>, <code>--ib-table-cell-px</code></td></tr>
-                    <tr><td>AppShell</td><td><code>--ib-shell-{header,sidebar,main,aside,footer}-bg</code> and <code>-fg</code>, <code>--ib-shell-divider</code>, <code>--ib-shell-header-h</code>, <code>--ib-shell-footer-h</code>, <code>--ib-banner-h</code></td></tr>
-                    <tr><td>Icon</td><td><code>--ib-icon-stroke</code>, <code>--ib-spin-duration</code></td></tr>
-                    <tr><td>AvatarGroup</td><td><code>--ib-avatar-ring</code></td></tr>
-                    <tr><td>Timeline</td><td><code>--ib-timeline-bg</code></td></tr>
+                    @foreach (var (label, owners, names) in ComponentRows)
+                    {
+                        <tr>
+                            <td>
+                                @if (label is null)
+                                {
+                                    @for (var i = 0; i < owners.Count; i++)
+                                    {
+                                        @(i > 0 ? ", " : null)<a href="@ApiMetadata.TypeHref(owners[i])">@owners[i]</a>
+                                    }
+                                }
+                                else
+                                {
+                                    @label
+                                }
+                            </td>
+                            <td>
+                                @for (var i = 0; i < names.Count; i++)
+                                {
+                                    @(i > 0 ? ", " : null)<code>@names[i]</code>
+                                }
+                            </td>
+                        </tr>
+                    }
                 </tbody>
             </table>
         </Prose>
@@ -165,6 +182,14 @@
 </ArticlePage>
 
 @code {
+    // The components' own variables from the metadata (tokens.json), a row per set of components; a set
+    // of more than three (the fields) goes by its group's name.
+    private List<(string? Label, List<string> Owners, List<string> Names)> ComponentRows =>
+        (Api.File.CssVariables ?? [])
+            .GroupBy(v => string.Join(",", v.Components))
+            .Select(g => (Label: g.First().Components.Count > 3 ? g.First().Group : null, Owners: g.First().Components, Names: g.Select(v => v.Name).ToList()))
+            .ToList();
+
     private const string Root = """
         :root {
           --ib-color-focus: #7c3aed;     /* the focus ring and field halo */

@@ -75,6 +75,10 @@ public static partial class TokenData
                 var (description, own, fallback) = entry is JsonObject o
                     ? ((string?)o["description"], (string?)o["type"], (string?)o["default"])
                     : ((string?)entry, null, null);
+                // An entry's own "components", for a shared token one component reads most (--ib-card-padding).
+                var mine = (entry as JsonObject)?["components"]?.AsArray().Select(c => (string)c!).ToList();
+                foreach (var owner in mine ?? [])
+                    if (!components.Contains(owner)) throw new InvalidOperationException($"tokens.json: {key} names {owner}, which isn't a component.");
                 var kind = own ?? type;
                 if (!Types.Contains(kind)) throw new InvalidOperationException($"tokens.json: {key} has type \"{kind}\"; a type is one of {string.Join(", ", Types)}.");
                 var names = key.EndsWith('*')
@@ -85,7 +89,7 @@ public static partial class TokenData
                 {
                     if (!listed.Add(name)) throw new InvalidOperationException($"tokens.json lists {name} twice.");
                     if (!used.Contains(name)) throw new InvalidOperationException($"tokens.json lists {name}, which the library's CSS doesn't declare or use.");
-                    tokens.Add(Token(name, declared) with { Group = group, Type = kind, Description = description, Public = true, Default = declared.ContainsKey(name) ? null : fallback, Components = owners });
+                    tokens.Add(Token(name, declared) with { Group = group, Type = kind, Description = description, Public = true, Default = declared.ContainsKey(name) ? null : fallback, Components = mine ?? owners });
                 }
             }
         }

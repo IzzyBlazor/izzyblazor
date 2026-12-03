@@ -41,7 +41,7 @@
     <None Include="Api\released.api.json" />
     <Content Remove="Api\changes.json" />
     <None Include="Api\changes.json" />
-    <!-- The CSS variables' registry, which DocsGen reads for izzy list tokens. -->
+    <!-- The CSS variables' registry, which DocsGen reads for izzy list tokens and the components' CSS variables. -->
     <Content Remove="tokens.json" />
     <None Include="tokens.json" />
     <!-- Each example's source, shown under its preview: example:{Folder}/{Name}. -->
@@ -63,7 +63,7 @@
     <PropertyGroup>
       <DocsGenPrevious Condition="Exists('$(ApiReleasedFile)')">--previous "$(ApiReleasedFile)"</DocsGenPrevious>
     </PropertyGroup>
-    <Exec Command="&quot;$(DocsGenHost)&quot; &quot;@(DocsGenAssembly)&quot; --out &quot;$(ApiMetadataFile)&quot; --source &quot;$(MSBuildThisFileDirectory)..\..\src&quot; $(DocsGenPrevious)" />
+    <Exec Command="&quot;$(DocsGenHost)&quot; &quot;@(DocsGenAssembly)&quot; --out &quot;$(ApiMetadataFile)&quot; --source &quot;$(MSBuildThisFileDirectory)..\..\src&quot; --tokens &quot;$(MSBuildThisFileDirectory)tokens.json&quot; $(DocsGenPrevious)" />
   </Target>
 
   <Target Name="EmbedApiMetadata" AfterTargets="GenerateApiMetadata" BeforeTargets="PrepareResources" Condition="Exists('$(ApiMetadataFile)')">

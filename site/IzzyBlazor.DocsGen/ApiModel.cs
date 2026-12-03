@@ -15,6 +15,12 @@ public sealed record ApiFile
     public required List<ApiBase> Bases { get; init; }
     public required List<ApiType> Types { get; init; }
 
+    /// <summary>
+    /// The public CSS variables that belong to components (the site's tokens.json, groups or entries with
+    /// "components"); null when DocsGen wasn't given --tokens.
+    /// </summary>
+    public List<ApiCssVariable>? CssVariables { get; init; }
+
     public static JsonSerializerOptions JsonOptions { get; } = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -22,6 +28,23 @@ public sealed record ApiFile
         WriteIndented = true,
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
     };
+}
+
+/// <summary>A component's CSS variable: what it sets, and what it is when unset.</summary>
+public sealed record ApiCssVariable
+{
+    public required string Name { get; init; }
+
+    /// <summary>The Tokens page's group it's listed under.</summary>
+    public required string Group { get; init; }
+
+    public string? Description { get; init; }
+
+    /// <summary>tokens.css's value, or for a variable it doesn't declare, the default in words or as a variable.</summary>
+    public string? Default { get; init; }
+
+    /// <summary>The components whose own variable it is.</summary>
+    public required List<string> Components { get; init; }
 }
 
 /// <summary>A component: a public, non-abstract <c>IComponent</c>.</summary>

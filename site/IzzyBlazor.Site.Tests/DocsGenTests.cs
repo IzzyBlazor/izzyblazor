@@ -30,6 +30,16 @@ public class DocsGenTests
     }
 
     [Fact]
+    public void Components_list_their_css_variables_from_the_registry()
+    {
+        // A shared token one component reads most comes with it, and the fields share theirs.
+        Assert.Equal(["--ib-card-padding", "--ib-card-bg"], Api.CssVariables("Card").Select(v => v.Name));
+        Assert.Equal("--ib-color-surface", Api.CssVariables("Card")[1].Default);
+        Assert.Contains(Api.CssVariables("TextField"), v => v.Name == "--ib-field-radius");
+        Assert.Empty(Api.CssVariables("Checkbox"));
+    }
+
+    [Fact]
     public void Events_and_mode_support_come_from_the_attribute()
     {
         var button = Api.Component("Button")!;

@@ -222,6 +222,15 @@ public sealed partial class McpDocs(ApiMetadata api, Registry registry, ExampleC
 
         Members(text, "Events", component.Events, component);
         Members(text, "Methods", component.Methods, component);
+        if (api.CssVariables(component.Name) is { Count: > 0 } variables)
+        {
+            text.Append("\n## CSS variables\n\nSet one in a class you give the component with Class, or for the whole app in a stylesheet.\n\n| Variable | Default | Description |\n| --- | --- | --- |\n");
+            foreach (var variable in variables)
+            {
+                text.Append($"| {Markdown.Code(variable.Name)} | {variable.Default} | {variable.Description} |\n");
+            }
+        }
+
         if (component.Types.Count > 0)
         {
             text.Append($"\n## Types\n\nIts members use {string.Join(", ", component.Types.Select(Markdown.Code))}: get_type gives their values and members.\n");

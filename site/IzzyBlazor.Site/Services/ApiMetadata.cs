@@ -52,6 +52,10 @@ public sealed partial class ApiMetadata
 
     public ApiComponent? Component(string name) => _components.GetValueOrDefault(name);
 
+    /// <summary>A component's own public CSS variables (tokens.json), in the registry's order.</summary>
+    public List<ApiCssVariable> CssVariables(string component) =>
+        (File.CssVariables ?? []).Where(v => v.Components.Contains(component)).ToList();
+
     public ApiType? Type(string name) => _types.GetValueOrDefault(name);
 
     public ApiBase? Base(string name) => _bases.GetValueOrDefault(name);

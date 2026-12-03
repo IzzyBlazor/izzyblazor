@@ -5,7 +5,7 @@ using IzzyBlazor.DocsGen;
 // Writes izzyblazor.api.json from the built library and its XML docs.
 //
 //   dotnet run --project site/IzzyBlazor.DocsGen -- --out izzyblazor.api.json [--previous released.api.json] [--source src] [--baseline released.api.json --changes changes.json]
-//       [--cli-out components.json --registry components.json --examples Examples [--tokens tokens.json]]
+//       [--tokens tokens.json] [--cli-out components.json --registry components.json --examples Examples]
 //
 // With --source (the library's source folder), components written as .razor files take their
 // summary and example from their header comment, since they can't carry an XML doc comment.
@@ -71,6 +71,22 @@ if (baselinePath is not null)
     File.WriteAllText(baselinePath, JsonSerializer.Serialize(ReleaseComparer.Baseline(file), options).Replace("\r\n", "\n") + "\n");
 }
 
+// With --tokens (the site's tokens.json) and --source, the library's CSS variables: the components' own go
+// into the API file, and every one into the CLI's.
+var tokens = Arg("--tokens") is { } registry && sourceRoot is not null
+    ? TokenData.Read(registry, Path.Combine(sourceRoot, "IzzyBlazor.Core", "Styles"), file.Components.Select(c => c.Name).ToHashSet(StringComparer.Ordinal))
+    : null;
+if (tokens is not null)
+{
+    file = file with
+    {
+        CssVariables = tokens
+            .Where(t => t.Public && t.Components is { Count: > 0 })
+            .Select(t => new ApiCssVariable { Name = t.Name, Group = t.Group!, Description = t.Description, Default = t.Default ?? VariableOnly(t.Value), Components = t.Components! })
+            .ToList(),
+    };
+}
+
 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output))!);
 var json = JsonSerializer.Serialize(file, ApiFile.JsonOptions).Replace("\r\n", "\n");
 if (!File.Exists(output) || File.ReadAllText(output) != json)
@@ -80,10 +96,6 @@ if (!File.Exists(output) || File.ReadAllText(output) != json)
 
 if (cliPath is not null)
 {
-    // With --tokens (the site's tokens.json) and --source, the library's CSS variables too.
-    var tokens = Arg("--tokens") is { } registry && sourceRoot is not null
-        ? TokenData.Read(registry, Path.Combine(sourceRoot, "IzzyBlazor.Core", "Styles"), file.Components.Select(c => c.Name).ToHashSet(StringComparer.Ordinal))
-        : null;
     var cli = CliData.Write(file, Arg("--registry") ?? throw new ArgumentException("--cli-out needs --registry."), Arg("--examples") ?? throw new ArgumentException("--cli-out needs --examples."), RootClasses.Read(assemblies), tokens);
     Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(cliPath))!);
     if (!File.Exists(cliPath) || File.ReadAllText(cliPath) != cli)
@@ -94,6 +106,10 @@ if (cliPath is not null)
 
 Console.WriteLine($"DocsGen: {file.Components.Count} components, {file.Types.Count} types ({version}) -> {output}");
 return 0;
+
+// "var(--ib-space-5)" as the variable alone, as the registry's defaults are written.
+static string? VariableOnly(string? value) =>
+    value is ['v', 'a', 'r', '(', .. var inner, ')'] && inner.StartsWith("--ib-", StringComparison.Ordinal) && !inner.Contains(',') ? inner.Trim() : value;
 
 string? Arg(string name)
 {

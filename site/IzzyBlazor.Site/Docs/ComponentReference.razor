@@ -108,6 +108,34 @@
             <ApiMemberList Members="_methods" Context="_context" IsMethod />
         }
 
+        @if (_cssVariables.Count > 0)
+        {
+            <Heading Level="2" id="css-variables">CSS variables (@_cssVariables.Count)</Heading>
+            <TextBlock Color="Color.Muted">
+                Set one in a class you give the component with <Code>Class</Code>, or for the whole app in your stylesheet. Shared tokens, such as
+                control heights and radii, are in <Anchor Href="docs/theming/tokens">Tokens and customizing</Anchor>.
+            </TextBlock>
+            <div class="site-type-block">
+                <Table Items="_cssVariables" Caption="CSS variables" Size="ControlSize.Sm">
+                    <Columns>
+                        <TemplateColumn Title="Variable" Width="Length.Rem(16)"><code>@context!.Name</code></TemplateColumn>
+                        <TemplateColumn Title="Default">
+                            @* A value in words ("the padding for its size") reads as text. *@
+                            @if (context!.Default is { } value && !value.Contains(' '))
+                            {
+                                <code>@value</code>
+                            }
+                            else
+                            {
+                                @context.Default
+                            }
+                        </TemplateColumn>
+                        <TemplateColumn Title="Description">@context!.Description</TemplateColumn>
+                    </Columns>
+                </Table>
+            </div>
+        }
+
         @if (_parts.Count > 0)
         {
             <Heading Level="2" id="parts">Parts (@_parts.Count)</Heading>
@@ -183,6 +211,7 @@
     private List<(string Title, List<ApiMember> Members, string Name)> _inherited = [];
     private List<(ApiComponent Part, List<ApiMember> Members)> _parts = [];
     private List<ApiType> _types = [];
+    private List<ApiCssVariable> _cssVariables = [];
     private RegistryComponent? _previous;
     private RegistryComponent? _next;
 
@@ -214,6 +243,10 @@
             .ToList();
         _parts = parts.Select(p => (p, Filter(p.Properties.Concat(p.Events).Where(m => m.Obsolete is null)))).ToList();
         _types = typeNames.Select(Api.Type).OfType<ApiType>().OrderBy(t => t.Name, StringComparer.Ordinal).ToList();
+        // Not on a topic's page: none is about a topic.
+        _cssVariables = _topic is not null ? [] : Api.CssVariables(Component.Name)
+            .Where(v => string.IsNullOrWhiteSpace(Query) || v.Name.Contains(Query.Trim(), StringComparison.OrdinalIgnoreCase))
+            .ToList();
         (_previous, _next) = Registry.Around(Component);
         if (_topic is not null)
         {
