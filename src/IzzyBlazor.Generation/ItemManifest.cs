@@ -111,6 +111,13 @@ public sealed class ItemManifest
     /// <summary>Things to tell the user about the project as it is, such as a page that already has an h1.</summary>
     public IReadOnlyList<CheckSpec> Checks { get; init; } = [];
 
+    /// <summary>
+    /// A kit's follow-on commands: <c>izzy new kit</c> runs each, in order, over the new app as it would run in it,
+    /// so the kit is made of the pages those commands make (Users, Roles, the audit log, crud pages) rather than
+    /// copies of them. Each is an <c>izzy</c> command line without <c>izzy</c>, such as <c>add page users --mode pages</c>.
+    /// </summary>
+    public IReadOnlyList<KitStep> Steps { get; init; } = [];
+
     /// <summary>What the item does for accessibility, one point each, for its docs page.</summary>
     public IReadOnlyList<string> Accessibility { get; init; } = [];
 
@@ -177,6 +184,7 @@ public sealed class ItemManifest
                 Required(b, "item"),
                 (b["fixed"] as JsonObject)?.ToDictionary(p => p.Key, p => Text(p.Value, $"base.fixed.{p.Key}")) ?? new Dictionary<string, string>(),
                 (b["defaults"] as JsonObject)?.ToDictionary(p => p.Key, p => Text(p.Value, $"base.defaults.{p.Key}")) ?? new Dictionary<string, string>()) : null,
+            Steps = (root["steps"] as JsonArray)?.Select(t => new KitStep((string?)t!["if"], Required(t.AsObject(), "run"))).ToList() ?? [],
             Checks = (root["checks"] as JsonArray)?.Select(c => new CheckSpec(
                 (string?)c!["if"], Required(c.AsObject(), "file"), Required(c.AsObject(), "pattern"), Required(c.AsObject(), "message"))).ToList() ?? [],
             Accessibility = (root["accessibility"] as JsonArray)?.Select(a => Text(a, "accessibility")).ToList() ?? [],
@@ -282,6 +290,11 @@ public enum ItemTier
     /// </summary>
     Pro,
 }
+
+/// <summary>A command a kit runs over the new app after making it.</summary>
+/// <param name="If">A condition expression over the settings; run only when it holds. Null always.</param>
+/// <param name="Run">The command line without <c>izzy</c>, such as <c>add page roles</c>.</param>
+public sealed record KitStep(string? If, string Run);
 
 /// <summary>Files left out when <see cref="If"/> holds.</summary>
 /// <param name="If">A condition expression over the settings.</param>

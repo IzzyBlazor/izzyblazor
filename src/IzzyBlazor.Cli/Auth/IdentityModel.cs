@@ -65,7 +65,7 @@ sealed record IdentityModel
         var hasRoles = addRoles.Success || addIdentity.Success;
 
         // An app izzy new is making has nothing on disk yet: the starter's model.
-        var sources = project.Directory is { } root && Directory.Exists(root) ? Crud.SourceFiles(root) : [];
+        var sources = Crud.SourceFiles(project);
 
         // The context's own generic arguments: IdentityDbContext<TUser, TRole, TKey, …>, or <TUser> (string keys).
         string? contextRole = null, key = null;

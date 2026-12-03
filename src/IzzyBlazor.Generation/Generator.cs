@@ -269,6 +269,14 @@ public static class Generator
     /// The settings as typed values (bool, string, long), defaults filled in, then what the project is like
     /// (a setting of the same name wins), then the computed values.
     /// </summary>
+    /// <summary>The kit's steps whose condition holds for these settings, in order: <see cref="ItemManifest.Steps"/>.</summary>
+    public static IReadOnlyList<KitStep> Steps(ItemDefinition item, IReadOnlyDictionary<string, string> settings, ProjectInfo project)
+    {
+        if (item.Manifest.Steps.Count == 0) return [];
+        var values = Resolve(item.Manifest, settings, Facts(project));
+        return [.. item.Manifest.Steps.Where(s => s.If is null || Condition.Evaluate(s.If, values))];
+    }
+
     internal static Dictionary<string, object> Resolve(ItemManifest manifest, IReadOnlyDictionary<string, string> settings, IEnumerable<KeyValuePair<string, object>>? facts = null)
     {
         foreach (var name in settings.Keys)

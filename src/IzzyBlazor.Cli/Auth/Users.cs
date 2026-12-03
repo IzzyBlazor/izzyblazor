@@ -300,8 +300,7 @@ static class AppUsers
         var name = type.Split('<')[0].Split('.')[^1];
         bool Declares(string text) => Regex.IsMatch(text, $@"\bclass\s+{Regex.Escape(name)}\b");
         if (read(guess) is { } guessed && Declares(guessed)) return (guess, guessed);
-        if (project.Directory is not { } root || !Directory.Exists(root)) return null;
-        foreach (var (path, _) in Crud.SourceFiles(root))
+        foreach (var (path, _) in Crud.SourceFiles(project))
             if (read(path) is { } text && Declares(text)) return (path, text);
         return null;
     }
@@ -340,6 +339,12 @@ static class AppUsers
     // The namespace of the app's class named <paramref name="type"/>, from its source; null when izzy can't find it.
     internal static string? Namespace(ProjectInfo project, string type)
     {
+        // An app izzy new is making in memory (a kit's steps): its files.
+        if (project.ListFiles is not null)
+            return Crud.SourceFiles(project)
+                .Where(f => f.Path.StartsWith(project.Host, StringComparison.Ordinal) && Regex.IsMatch(f.Text, $@"\bclass\s+{Regex.Escape(type)}\b"))
+                .Select(f => Regex.Match(f.Text, @"^\s*namespace\s+(?<n>[\w.]+)", RegexOptions.Multiline))
+                .FirstOrDefault(m => m.Success)?.Groups["n"].Value;
         // An app izzy new is making has the starter's ApplicationUser, in Data.
         if (project.Directory is not { } root || !File.Exists(Path.Combine(root, project.Host, project.Name + ".csproj"))) return null;
         foreach (var file in Directory.EnumerateFiles(Path.Combine(root, project.Host), "*.cs", SearchOption.AllDirectories))
@@ -354,6 +359,9 @@ static class AppUsers
     }
 
     /// <summary>A link to <paramref name="route"/> after the last one in the nav that has the home page's (the starters' menus); null when there's none.</summary>
+    // The admin pages' routes, in the order their links go under the Admin label.
+    static readonly string[] AdminRoutes = [Route, AppRoles.Route, AppAuditLog.Route];
+
     internal static string? NavLink(string nav, string route, string icon, string text, string attribute)
     {
         var home = Regex.Match(nav, @"<NavItem Href="""" Match=""NavLinkMatch\.All""[^\r\n]*");
@@ -361,11 +369,22 @@ static class AppUsers
         var icons = home.Value.Contains("Icon=", StringComparison.Ordinal);
         var end = Regex.Match(nav[home.Index..], @"</NavMenu>|</SiteNav>|<SiteNavFooter\b|</NavGroup>");
         var scope = end.Success ? home.Index + end.Index : nav.Length;
-        var last = Regex.Matches(nav[..scope], @"<NavItem\b[^\r\n]*</NavItem>[^\r\n]*(\r?\n)").LastOrDefault(m => m.Index >= home.Index);
+        var items = Regex.Matches(nav[..scope], @"<NavItem\b[^\r\n]*</NavItem>[^\r\n]*(\r?\n)").Where(m => m.Index >= home.Index).ToList();
+        var last = items.LastOrDefault();
         if (last is null) return null;
         var lineStart = nav.LastIndexOf('\n', Math.Max(0, last.Index - 1)) + 1;
         var indent = Regex.Match(nav[lineStart..], @"^[ \t]*").Value;
-        return nav.Insert(last.Index + last.Length, $"{indent}<NavItem Href=\"{route}\"{(icons ? $" Icon=\"{icon}\"" : "")}{attribute}>{text}</NavItem>{Newline(nav)}");
+        var link = $"{indent}<NavItem Href=\"{route}\"{(icons ? $" Icon=\"{icon}\"" : "")}{attribute}>{text}</NavItem>{Newline(nav)}";
+        // The admin pages' links go together under an Admin label, Users, Roles, then Audit log, whichever is added
+        // first (the audit log is, so the others record to it).
+        var rank = Array.IndexOf(AdminRoutes, route);
+        if (rank < 0) return nav.Insert(last.Index + last.Length, link);
+        var admin = items.Select(m => (Match: m, Rank: Array.IndexOf(AdminRoutes, Regex.Match(m.Value, @"Href=""/?([^""]*)""").Groups[1].Value))).Where(a => a.Rank >= 0).ToList();
+        if (admin.Count == 0) return nav.Insert(last.Index + last.Length, $"{indent}<NavLabel>Admin</NavLabel>{Newline(nav)}" + link);
+        if (admin.FirstOrDefault(a => a.Rank > rank).Match is { } later)
+            return nav.Insert(nav.LastIndexOf('\n', Math.Max(0, later.Index - 1)) + 1, link);
+        var after = admin[^1].Match;
+        return nav.Insert(after.Index + after.Length, link);
     }
 
     internal static string RolesFile(string ns, List<string> roles)

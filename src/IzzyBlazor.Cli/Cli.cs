@@ -2296,8 +2296,14 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (users && !HasPro) return UsersNeedPro();
         var given = NewDatabase(item.Manifest, args);
         var usersNotes = new List<string>();
+        // A kit whose steps add the Users page takes --admin for it, as add page users does.
+        var kitUsers = item.Manifest.Steps.Any(t => t.Run.StartsWith("add page users", StringComparison.Ordinal));
+        var stepRecords = new List<(ItemManifest Item, Changeset Record)>();
         var changes = NewUsers(NewAuth(Generator.Generate(item, given, project, merge: BlockMerge(project)), project, directory, authGiven, authSecret, out var authChange),
-            project, directory, users, admins, usersNotes, out var usersChange);
+            project, directory, users, kitUsers ? [] : admins, usersNotes, out var usersChange);
+        var afterWrite = new List<string>();
+        changes = KitSteps(item, changes, project, directory, admins, usersNotes, stepRecords, afterWrite, out var kitUsersChange);
+        usersChange ??= kitUsersChange;
         NoEditorFilesAlone(changes.Settings);
         // --mcp: the agent files are izzy agent's to write, with izzy's own server and the skill beside the
         // docs server the starter's files name.
@@ -2317,6 +2323,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             if (!flags.Json) AuthNext(authChange);
         }
         if (exit == 0 && !flags.DryRun && usersChange is not null) RecordUsers(directory, usersChange);
+        if (exit == 0 && !flags.DryRun) foreach (var (stepItem, record) in stepRecords) Record(directory, stepItem, record);
+        if (exit == 0) KitCommands(afterWrite, directory, !flags.DryRun && changes.Restore, flags.Json, usersNotes);
         if (exit == 0 && !flags.Json && usersNotes.Count > 0)
         {
             output.WriteLine();
@@ -3023,7 +3031,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         File.WriteAllText(path, root.ToJsonString(Json) + "\n");
     }
 
-    void Dotnet(string directory, bool quiet, params string[] arguments)
+    bool Dotnet(string directory, bool quiet, params string[] arguments)
     {
         var command = $"dotnet {string.Join(' ', arguments)}";
         var where = Path.GetRelativePath(workingDirectory, directory) is var shown && shown == "." ? "this folder" : shown;
@@ -3037,6 +3045,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 : $"warning: {command} failed:\n{stdout.Result}{stderr.Result}");
         else if (!quiet && arguments[0] == "restore") output.WriteLine("Restored packages");
         else if (!quiet && arguments[0] == "tool") output.WriteLine("Restored izzy as a tool of the app: dotnet izzy runs it here");
+        return process.ExitCode == 0;
     }
 
     // The item a command names by its kind and id (izzy show block hero). crud and init are named alone,

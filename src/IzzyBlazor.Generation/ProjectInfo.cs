@@ -15,6 +15,12 @@ public sealed record ProjectInfo(string Name, string RootNamespace)
     /// <summary>Reads a file by its path relative to <see cref="Directory"/> (forward slashes); null when there's none.</summary>
     public Func<string, string?> ReadFile { get; init; } = _ => null;
 
+    /// <summary>
+    /// Every file's path, for an app that is only in memory (izzy new kit, before it is written); null for one on
+    /// disk, whose files are listed from <see cref="Directory"/>.
+    /// </summary>
+    public Func<IEnumerable<string>>? ListFiles { get; init; }
+
     /// <summary>The folder paths are relative to; null for a project not written yet.</summary>
     public string? Directory { get; init; }
 

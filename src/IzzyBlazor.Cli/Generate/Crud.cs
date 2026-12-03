@@ -25,7 +25,7 @@ static partial class Crud
     /// </summary>
     public static Dictionary<string, object> Defaults(ProjectInfo project, string model)
     {
-        var info = ModelReader.Read(SourceFiles(project.Directory!), model, nullableEnabled: false);
+        var info = ModelReader.Read(SourceFiles(project), model, nullableEnabled: false);
         var name = Plural(info.Name);
         var program = project.ReadFile(project.Host + "Program.cs") ?? "";
         return new()
@@ -47,7 +47,7 @@ static partial class Crud
     /// </summary>
     public static JsonArray Models(ProjectInfo project, bool pro)
     {
-        var trees = ModelReader.Parse(SourceFiles(project.Directory!));
+        var trees = ModelReader.Parse(SourceFiles(project));
         var candidates = ModelReader.Candidates(trees);
         var nullable = NullableOn(project, project.LayoutInBrowser);
         var list = new JsonArray();
@@ -175,6 +175,14 @@ static partial class Crud
         return Regex.IsMatch(program, $@"\b{m}Api\.Map\(") ? ("Http", $"Http{model}Store") : (match.Groups["store"].Value, match.Groups["store"].Value + model + "Store");
     }
 
+    // The app's C# files: from memory for an app izzy new is still making (ProjectInfo.ListFiles), else from disk;
+    // none for a folder that isn't there yet.
+    internal static List<(string Path, string Text)> SourceFiles(ProjectInfo project) =>
+        project.ListFiles is { } list
+            ? [.. list().Where(f => f.EndsWith(".cs", StringComparison.Ordinal) && !Regex.IsMatch(f, @"(^|/)(bin|obj|\.izzy|node_modules|\.git)/"))
+                .Order(StringComparer.Ordinal).Select(f => (f, project.ReadFile(f) ?? ""))]
+            : project.Directory is { } root && Directory.Exists(root) ? SourceFiles(root) : [];
+
     internal static List<(string Path, string Text)> SourceFiles(string root) =>
         Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
             .Select(f => Path.GetRelativePath(root, f).Replace('\\', '/'))
@@ -187,6 +195,9 @@ static partial class Crud
     internal static bool NullableOn(ProjectInfo project, bool client)
     {
         var root = project.Directory!;
+        // An app still in memory has its project file there.
+        if (project.ListFiles is not null && project.ReadFile((client ? project.Client! : project.Host) + project.Name + (client ? ".Client" : "") + ".csproj") is { } made)
+            return Regex.IsMatch(made, @"<Nullable>\s*enable\s*</Nullable>", RegexOptions.IgnoreCase);
         var csproj = client && Directory.EnumerateFiles(Path.Combine(root, project.Client!), "*.csproj").FirstOrDefault() is { } clientProject
             ? File.ReadAllText(clientProject) : File.ReadAllText(Path.Combine(root, project.Host, project.Name + ".csproj"));
         return Regex.IsMatch(csproj, @"<Nullable>\s*enable\s*</Nullable>", RegexOptions.IgnoreCase)
@@ -254,8 +265,7 @@ static partial class Crud
             throw new UsageException("--connection names the connection the Dapper store reads: it goes with --store dapper, or --store http to put Dapper behind the API.");
         if (project.LayoutInBrowser && !http)
             throw new UsageException($"{project.Name}'s pages run in the browser (its Routes are in {project.Client}), and crud's pages read the database on the server. Use --store http (Pro), which adds an API for them to call, or add them to a Blazor Web App whose pages are in the server project.");
-        var root = project.Directory!;
-        var files = SourceFiles(root);
+        var files = SourceFiles(project);
         var nullable = NullableOn(project, http);
         var trees = ModelReader.Parse(files);
         var info = ModelReader.Read(trees, model, nullable);

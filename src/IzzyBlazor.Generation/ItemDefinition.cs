@@ -92,6 +92,7 @@ public sealed class ItemDefinition
             Server = [.. b.Server, .. k.Server],
             Restore = k.Restore ?? b.Restore,
             Checks = [.. b.Checks, .. k.Checks],
+            Steps = k.Steps,
             Accessibility = k.Accessibility.Count > 0 ? k.Accessibility : b.Accessibility,
             Requires = k.Requires.Count > 0 ? k.Requires : b.Requires,
             Considerations = k.Considerations.Count > 0 ? k.Considerations : b.Considerations,

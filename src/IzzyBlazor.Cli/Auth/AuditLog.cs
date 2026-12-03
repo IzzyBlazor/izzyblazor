@@ -58,7 +58,7 @@ static class AppAuditLog
         if (contexts.Count == 0)
             throw new UsageException($"{project.Name} has no database for the log to keep its entries in: izzy database add sets one up.");
         var main = IdentityModel.ContextOf(program) is { } identity && contexts.Contains(identity) ? identity : contexts[0];
-        var sources = project.Directory is { } root && Directory.Exists(root) ? Crud.SourceFiles(root) : [];
+        var sources = Crud.SourceFiles(project);
         var (contextFile, contextNamespace) = ContextFile(sources, main)
             ?? throw new UsageException($"izzy couldn't find the class {main} (the DbContext Program.cs registers) in {project.Name}'s files.");
         var contextText = Text(contextFile)!;
@@ -246,9 +246,9 @@ static class AppAuditLog
     /// </summary>
     public static (string Path, string Text)? AuditOne(ProjectInfo project, string model, string? page, List<string> notes)
     {
-        if (project.Directory is not { } root || !Directory.Exists(root)) return null;
+        if (project.ListFiles is null && (project.Directory is not { } root || !Directory.Exists(root))) return null;
         ModelInfo info;
-        try { info = ModelReader.Read(ModelReader.Parse(Crud.SourceFiles(root)), model, nullableEnabled: false); }
+        try { info = ModelReader.Read(ModelReader.Parse(Crud.SourceFiles(project)), model, nullableEnabled: false); }
         catch (UsageException) { return null; }
         (string Path, string Text)? change = null;
         Audit(project, info, page, project.ReadFile, (p, t) => change = (p, t), notes);
