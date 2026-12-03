@@ -33,3 +33,9 @@ public sealed class SiteNavHeader : ComponentPart
 {
     internal override Type HostType => typeof(SiteNav);
 }
+
+/// <summary>Cascaded to a <see cref="SiteNav"/>'s row of links (not its panel, nor the sidebar's copy), where a <see cref="SiteNavMenu"/> is a dropdown.</summary>
+internal sealed class SiteNavRow
+{
+    public static readonly SiteNavRow Instance = new();
+}

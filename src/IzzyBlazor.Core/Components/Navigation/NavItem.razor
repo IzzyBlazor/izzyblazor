@@ -13,7 +13,20 @@
     SiteNav), of links to one page told apart by the query, only one is current (NavLinks).
 *@
 
-@if (_policy.Allowed)
+@if (_policy.Allowed && Group is { InDropdown: true })
+{
+    @* In a SiteNavMenu's dropdown: one of its menu's items. *@
+    UpdateState(Navigation.Uri);
+    <MenuItem Href="@(Disabled ? null : Href)" Disabled="Disabled" Icon="Icon" Description="@Description" aria-current="@(_active ? (_exact ? "page" : "true") : null)" @attributes="AdditionalAttributes">
+        @ChildContent
+        @if (Badge is not null)
+        {
+            @* A space, so the name and the badge read as two words. *@
+            @(" ")<Badge Size="BadgeSize.Sm" Pill Status="BadgeStatus" Accent="BadgeAccent" Variant="BadgeVariant">@Badge</Badge>
+        }
+    </MenuItem>
+}
+else if (_policy.Allowed)
 {
     UpdateState(Navigation.Uri);
 <li class="@LiClass">
@@ -94,6 +107,14 @@
     [Parameter] public string? Policy { get; set; }
 
     [CascadingParameter] private Task<AuthenticationState>? AuthenticationState { get; set; }
+
+    /// <summary>
+    /// A line under the link's name in a <see cref="SiteNavMenu"/>'s dropdown, saying what it opens. Shown there only;
+    /// screen readers hear it as the link's description.
+    /// </summary>
+    [Parameter] public string? Description { get; set; }
+
+    [CascadingParameter] private SiteNavMenu? Group { get; set; }
 
     private readonly NavPolicy _policy = new();
 

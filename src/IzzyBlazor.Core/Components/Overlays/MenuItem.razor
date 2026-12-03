@@ -22,7 +22,7 @@
 @if (ResolvedHref is { } href)
 {
     @* The shortcut's description first, so an app's own aria-describedby or aria-keyshortcuts wins. *@
-    <a aria-describedby="@ShortcutId"
+    <a aria-labelledby="@NameId" aria-describedby="@DescribedBy"
        aria-keyshortcuts="@KeyShortcuts"
        @attributes="AdditionalAttributes"
        role="@(Live && !Inline ? Role : null)"
@@ -42,7 +42,7 @@ else
 {
     var submit = Submit || RadioGroup?.Name is not null;
     var closes = !submit && Menu is { Inline: false } && !KeepOpen;
-    <button aria-describedby="@ShortcutId"
+    <button aria-labelledby="@NameId" aria-describedby="@DescribedBy"
             aria-keyshortcuts="@KeyShortcuts"
             @attributes="AdditionalAttributes"
             type="@(submit ? "submit" : "button")"
@@ -117,6 +117,12 @@ else
     /// <c>aria-keyshortcuts</c>, so give only shortcuts the page handles.
     /// </summary>
     [Parameter] public string? Shortcut { get; set; }
+
+    /// <summary>
+    /// A muted line under the item's name that says what it opens or does, such as "Create apps from your
+    /// terminal." in a menu of products. Screen readers hear it after the name, as its description.
+    /// </summary>
+    [Parameter] public string? Description { get; set; }
 
     /// <summary>
     /// The text color. <see cref="Accent.Neutral"/> (the default) is plain; use
@@ -237,7 +243,19 @@ else
         {
             <Icon Name="icon" />
         }
-        <span class="ib-menu-label">@ChildContent</span>
+        @if (string.IsNullOrWhiteSpace(Description))
+        {
+            <span class="ib-menu-label">@ChildContent</span>
+        }
+        else
+        {
+            @* The name over a muted line: the line is the item's description, not part of its name (aria-labelledby
+               names it by the first line alone). *@
+            <span class="ib-menu-label ib-menu-label-described">
+                <span class="ib-menu-name" id="@NameId">@ChildContent</span>
+                <span class="ib-menu-description" id="@DescriptionId">@Description</span>
+            </span>
+        }
         @if (!string.IsNullOrWhiteSpace(Shortcut))
         {
             @* The item's description, not part of its name: "Move up", then "Alt up arrow". A kbd for
@@ -282,6 +300,20 @@ else
     }
 
     private string? _shortcutId;
+    private string? _descriptionId;
+
+    // With a Description, the name is the name line alone: the item's content would add the description to it.
+    private string? NameId => DescriptionId is null ? null : $"{DescriptionId}-name";
+
+    private string? DescriptionId => string.IsNullOrWhiteSpace(Description) ? null : _descriptionId ??= IdGenerator.Next("ib-menu-desc");
+
+    // The description, then the shortcut: what the item does, then how to reach it.
+    private string? DescribedBy => (DescriptionId, ShortcutId) switch
+    {
+        (null, var shortcut) => shortcut,
+        (var description, null) => description,
+        var (description, shortcut) => $"{description} {shortcut}",
+    };
 
     private string? ShortcutId => string.IsNullOrWhiteSpace(Shortcut) ? null : _shortcutId ??= IdGenerator.Next("ib-key");
 

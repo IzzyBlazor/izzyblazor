@@ -227,6 +227,32 @@
     text-box: trim-both cap alphabetic;
   }
 
+  /* An item with a Description: the name over a muted line, the icon level with the name. */
+  .ib-menu-item:has(.ib-menu-label-described) {
+    align-items: flex-start;
+    padding-block: var(--ib-space-2);
+  }
+
+  .ib-menu-label-described {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ib-space-1);
+    text-box: normal;
+  }
+
+  .ib-menu-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ib-space-2);
+    font-weight: var(--ib-weight-medium);
+  }
+
+  .ib-menu-description {
+    color: var(--ib-color-muted);
+    font-size: var(--ib-text-sm);
+  }
+
   /* Shortcuts: a column at the end, well apart from the labels, in small muted text as menus on
      the desktop write them. Each key is an element of its own; symbol keys (⇧⌘P) sit a hair apart. */
   .ib-menu-shortcut {

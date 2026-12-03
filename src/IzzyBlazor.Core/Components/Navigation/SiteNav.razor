@@ -40,7 +40,7 @@
     <nav class="ib-site-nav-bar" aria-label="@NavLabel">
         <ul class="ib-nav ib-nav-horizontal">
             @* The row's copy: its parts are the panel's, so they're discarded here. *@
-            <CascadingValue Value="PartScope.Discard" IsFixed="true">@ChildContent</CascadingValue>
+            <CascadingValue Value="PartScope.Discard" IsFixed="true"><CascadingValue Value="SiteNavRow.Instance" IsFixed="true">@ChildContent</CascadingValue></CascadingValue>
         </ul>
     </nav>
     <button type="button"
@@ -74,7 +74,7 @@
 </ib-site-nav>
 
 @code {
-    /// <summary>The links: <see cref="NavItem"/>, plus <see cref="NavDivider"/> or <see cref="NavLabel"/>, any <see cref="SiteNavHeader"/>, and any <see cref="SiteNavFooter"/>.</summary>
+    /// <summary>The links: <see cref="NavItem"/>, plus <see cref="NavDivider"/>, <see cref="NavLabel"/> or <see cref="SiteNavMenu"/>, any <see cref="SiteNavHeader"/>, and any <see cref="SiteNavFooter"/>.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>Below this width the links fold into the menu button. Defaults to <see cref="Breakpoint.Md"/>.</summary>

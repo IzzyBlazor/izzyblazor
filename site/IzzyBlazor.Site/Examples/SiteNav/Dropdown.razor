@@ -1,0 +1,31 @@
+@inject NavigationManager Navigation
+
+@* A product site whose products open from one item in the header: each with its icon, a badge and a line
+   saying what it does, then a link to the page that lists them all. On phones, a heading over them. *@
+<AppShell Variant="ShellVariant.Flat">
+    <AppHeader>
+        <AppBrand Href="@To(null)" Icon="Lucide.Zap" Label="Acme" />
+        <Box Grow />
+        <SiteNav>
+            <SiteNavMenu Label="Products" Href='@To("products")' HrefLabel="All products" Description="Every product comes with a 14-day trial." PanelWidth="Length.Rem(26)">
+                <NavItem Href='@To("invoicing")' Icon="Lucide.ReceiptText" Description="Send invoices and get paid by card or bank transfer.">Invoicing</NavItem>
+                <NavItem Href='@To("payroll")' Icon="Lucide.Wallet" Description="Pay your team and file the taxes each month.">Payroll</NavItem>
+                <NavItem Href='@To("expenses")' Icon="Lucide.Receipt" Badge="New" Description="Snap receipts and approve spending from your phone.">Expenses</NavItem>
+            </SiteNavMenu>
+            <NavItem Href='@To("pricing")'>Pricing</NavItem>
+            <NavItem Href='@To("customers")'>Customers</NavItem>
+        </SiteNav>
+    </AppHeader>
+
+    <AppMain>
+        <Stack Gap="4" Padding="new() { Base = 4, Md = 8 }">
+            <Heading Level="1" Size="TextSize.Xl2">Run your books in one place</Heading>
+            <TextBlock Color="Color.Muted">Invoicing, payroll and expenses that share one ledger.</TextBlock>
+        </Stack>
+    </AppMain>
+</AppShell>
+
+@code {
+    // Links within this example: ?view= in its own address, so they stay here.
+    private string To(string? page) => Navigation.GetUriWithQueryParameter("view", page);
+}

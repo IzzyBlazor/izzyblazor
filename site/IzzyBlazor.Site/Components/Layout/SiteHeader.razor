@@ -24,7 +24,13 @@
         <NavItem Href="docs" Current="@(Area == DocsArea.Articles)">Docs</NavItem>
         <NavItem Href="docs/components" Current="@(Area == DocsArea.Components)">Components</NavItem>
         <NavItem Href="templates" Current="@(Area == DocsArea.Templates)">Templates</NavItem>
-        <NavItem Href="tools" Current="@(Area == DocsArea.Tools)">Tools</NavItem>
+        @* Design board TL0: a dropdown of the tools, each with its line and status; on phones a heading over them. *@
+        <SiteNavMenu Label="Tools" Href="tools" HrefLabel="All tools" Description="Free to install and use. Pro adds advanced features." PanelWidth="Length.Rem(27.5)">
+            @foreach (var tool in ToolCatalog.All)
+            {
+                <NavItem Href="@tool.Opens" Icon="@Pictogram.Lookup(tool.Icon)" Badge="@tool.Badge" Description="@tool.Line" Match="NavLinkMatch.All">@tool.Name</NavItem>
+            }
+        </SiteNavMenu>
         <NavItem Href="pricing">Pricing</NavItem>
         @if (Sidebar)
         {

@@ -12,6 +12,11 @@
 <ExampleViewer Example="site-nav-usage" WidthSwitch />
 <TextBlock>The panel is a native popover, so it opens and closes with <Anchor Href="docs/common/render-modes">JavaScript off</Anchor>, and Escape or a tap outside closes it. With IzzyBlazor's script, opening the panel moves focus to the first link, and following a link closes it.</TextBlock>
 
+<Heading Level="2">A dropdown of links</Heading>
+<TextBlock>A group of links, such as a site's products, can open from one item in the row. Put their <Code>NavItem</Code>s in a <Code>SiteNavMenu</Code>, give each a <Code>Description</Code>, and set <Code>Href</Code> to the page that lists them all. In the row it opens a <Anchor Href="docs/components/menu">Menu</Anchor> that ends with a link to that page. On phones, it's a heading over its links in the panel, with nothing to open.</TextBlock>
+<ExampleViewer Example="site-nav-dropdown" WidthSwitch />
+<TextBlock>The item is current on every page under <Code>Href</Code>. The dropdown opens with JavaScript off too; IzzyBlazor's script adds the arrow keys.</TextBlock>
+
 <Heading Level="2">Under the links</Heading>
 <TextBlock>The panel can have content under the links, such as a call-to-action button. Add a <Code>SiteNavFooter</Code>. It shows only on phones, in the panel.</TextBlock>
 <Code Block Language="razor">@Footer</Code>

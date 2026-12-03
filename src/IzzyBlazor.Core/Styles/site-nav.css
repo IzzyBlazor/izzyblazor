@@ -276,4 +276,48 @@
       transition: none;
     }
   }
+
+  /* SiteNavMenu in the row: a nav item that's a button, with a chevron after its name. */
+  .ib-site-nav-menu-trigger {
+    border: 0;
+    background: none;
+    font-family: inherit;
+    line-height: inherit;
+  }
+
+  .ib-site-nav-menu-chevron {
+    --ib-icon-size: var(--ib-control-icon-sm);
+
+    transition: rotate var(--ib-duration-fast) var(--ib-ease);
+  }
+
+  .ib-site-nav-menu-trigger[aria-expanded="true"] {
+    background-color: var(--ib-state-hover, color-mix(in oklab, var(--ib-color-on-surface) 6%, transparent));
+    color: var(--ib-color-on-surface);
+  }
+
+  .ib-site-nav-menu-trigger[aria-expanded="true"] .ib-site-nav-menu-chevron {
+    rotate: 180deg;
+  }
+
+  /* In the panel and the sidebar: a heading over its links, which sit indented under it. The heading
+     is a link to the group's page, in the heading's own look. */
+  .ib-site-nav-menu-group > .ib-nav-sub {
+    margin-top: 0;
+  }
+
+  a.ib-site-nav-menu-heading {
+    display: block;
+    text-decoration: none;
+  }
+
+  a.ib-site-nav-menu-heading:hover {
+    text-decoration: underline;
+  }
+
+  a.ib-site-nav-menu-heading:focus-visible {
+    outline: 2px solid var(--ib-color-focus, var(--ib-color-primary));
+    outline-offset: -2px;
+    border-radius: var(--ib-radius-sm);
+  }
 }
