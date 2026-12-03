@@ -4,25 +4,17 @@
  */
 @layer izzy.components {
   /*
-   * CollapseBelow. The fields other than the searches are in a Dialog. On a wide screen it has no
-   * box: its fields are the row's, and its title, footer and the Filters button aren't there. Below
-   * the width (the blocks that follow) the search and the button share the row, and the button opens
-   * the fields as a bottom sheet: each under its label, at the large size, with Apply and Clear.
+   * CollapseBelow. The fields other than the searches are the row's, in a box-less wrapper, and the
+   * Filters button isn't there. Below the width (the blocks that follow) the search and the button
+   * share the row, and the button opens a Dialog as a bottom sheet; the script moves the fields into
+   * it while it's open: each under its label, at the large size, with Apply and Clear.
    */
   .ib-filter-more-button {
     display: none;
   }
 
-  @media (width >= 40rem) {
-    .ib-filter-collapse-sm ib-dialog:has(> .ib-filter-more),
-    .ib-filter-collapse-sm .ib-dialog.ib-filter-more,
-    .ib-filter-collapse-sm .ib-filter-more > .ib-dialog-body {
-      display: contents;
-    }
-
-    .ib-filter-collapse-sm .ib-filter-more > :is(.ib-dialog-header, .ib-dialog-footer) {
-      display: none;
-    }
+  .ib-filter-more-fields {
+    display: contents;
   }
 
   @media (width < 40rem) {
@@ -40,6 +32,10 @@
     .ib-filter-collapse-sm .ib-filter-more-button {
       display: inline-flex;
       flex: none;
+    }
+
+    .ib-filter-collapse-sm .ib-filter-row > .ib-filter-more-fields {
+      display: none;
     }
 
     .ib-filter-collapse-sm .ib-filter-more > .ib-dialog-body {
@@ -74,7 +70,7 @@
     }
 
     /* A date, a date range, a number range and a select's shown name: the name above, as a label. */
-    .ib-filter-collapse-sm .ib-filter-more > .ib-dialog-body > .ib-filter-daterange > legend.ib-field-label {
+    .ib-filter-collapse-sm .ib-filter-more .ib-filter-more-fields > .ib-filter-daterange > legend.ib-field-label {
       float: none;
       display: block;
       min-height: 0;
@@ -87,7 +83,7 @@
       font-weight: var(--ib-weight-medium);
     }
 
-    .ib-filter-collapse-sm .ib-filter-more > .ib-dialog-body > .ib-filter-daterange > .ib-date-range-box {
+    .ib-filter-collapse-sm .ib-filter-more .ib-filter-more-fields > .ib-filter-daterange > .ib-date-range-box {
       border-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
     }
 
@@ -124,18 +120,6 @@
     }
   }
 
-  @media (width >= 48rem) {
-    .ib-filter-collapse-md ib-dialog:has(> .ib-filter-more),
-    .ib-filter-collapse-md .ib-dialog.ib-filter-more,
-    .ib-filter-collapse-md .ib-filter-more > .ib-dialog-body {
-      display: contents;
-    }
-
-    .ib-filter-collapse-md .ib-filter-more > :is(.ib-dialog-header, .ib-dialog-footer) {
-      display: none;
-    }
-  }
-
   @media (width < 48rem) {
     .ib-filter-collapse-md .ib-filter-row {
       flex-wrap: nowrap;
@@ -151,6 +135,10 @@
     .ib-filter-collapse-md .ib-filter-more-button {
       display: inline-flex;
       flex: none;
+    }
+
+    .ib-filter-collapse-md .ib-filter-row > .ib-filter-more-fields {
+      display: none;
     }
 
     .ib-filter-collapse-md .ib-filter-more > .ib-dialog-body {
@@ -185,7 +173,7 @@
     }
 
     /* A date, a date range, a number range and a select's shown name: the name above, as a label. */
-    .ib-filter-collapse-md .ib-filter-more > .ib-dialog-body > .ib-filter-daterange > legend.ib-field-label {
+    .ib-filter-collapse-md .ib-filter-more .ib-filter-more-fields > .ib-filter-daterange > legend.ib-field-label {
       float: none;
       display: block;
       min-height: 0;
@@ -198,7 +186,7 @@
       font-weight: var(--ib-weight-medium);
     }
 
-    .ib-filter-collapse-md .ib-filter-more > .ib-dialog-body > .ib-filter-daterange > .ib-date-range-box {
+    .ib-filter-collapse-md .ib-filter-more .ib-filter-more-fields > .ib-filter-daterange > .ib-date-range-box {
       border-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
     }
 
@@ -235,18 +223,6 @@
     }
   }
 
-  @media (width >= 64rem) {
-    .ib-filter-collapse-lg ib-dialog:has(> .ib-filter-more),
-    .ib-filter-collapse-lg .ib-dialog.ib-filter-more,
-    .ib-filter-collapse-lg .ib-filter-more > .ib-dialog-body {
-      display: contents;
-    }
-
-    .ib-filter-collapse-lg .ib-filter-more > :is(.ib-dialog-header, .ib-dialog-footer) {
-      display: none;
-    }
-  }
-
   @media (width < 64rem) {
     .ib-filter-collapse-lg .ib-filter-row {
       flex-wrap: nowrap;
@@ -262,6 +238,10 @@
     .ib-filter-collapse-lg .ib-filter-more-button {
       display: inline-flex;
       flex: none;
+    }
+
+    .ib-filter-collapse-lg .ib-filter-row > .ib-filter-more-fields {
+      display: none;
     }
 
     .ib-filter-collapse-lg .ib-filter-more > .ib-dialog-body {
@@ -296,7 +276,7 @@
     }
 
     /* A date, a date range, a number range and a select's shown name: the name above, as a label. */
-    .ib-filter-collapse-lg .ib-filter-more > .ib-dialog-body > .ib-filter-daterange > legend.ib-field-label {
+    .ib-filter-collapse-lg .ib-filter-more .ib-filter-more-fields > .ib-filter-daterange > legend.ib-field-label {
       float: none;
       display: block;
       min-height: 0;
@@ -309,7 +289,7 @@
       font-weight: var(--ib-weight-medium);
     }
 
-    .ib-filter-collapse-lg .ib-filter-more > .ib-dialog-body > .ib-filter-daterange > .ib-date-range-box {
+    .ib-filter-collapse-lg .ib-filter-more .ib-filter-more-fields > .ib-filter-daterange > .ib-date-range-box {
       border-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
     }
 
@@ -346,18 +326,6 @@
     }
   }
 
-  @media (width >= 80rem) {
-    .ib-filter-collapse-xl ib-dialog:has(> .ib-filter-more),
-    .ib-filter-collapse-xl .ib-dialog.ib-filter-more,
-    .ib-filter-collapse-xl .ib-filter-more > .ib-dialog-body {
-      display: contents;
-    }
-
-    .ib-filter-collapse-xl .ib-filter-more > :is(.ib-dialog-header, .ib-dialog-footer) {
-      display: none;
-    }
-  }
-
   @media (width < 80rem) {
     .ib-filter-collapse-xl .ib-filter-row {
       flex-wrap: nowrap;
@@ -373,6 +341,10 @@
     .ib-filter-collapse-xl .ib-filter-more-button {
       display: inline-flex;
       flex: none;
+    }
+
+    .ib-filter-collapse-xl .ib-filter-row > .ib-filter-more-fields {
+      display: none;
     }
 
     .ib-filter-collapse-xl .ib-filter-more > .ib-dialog-body {
@@ -407,7 +379,7 @@
     }
 
     /* A date, a date range, a number range and a select's shown name: the name above, as a label. */
-    .ib-filter-collapse-xl .ib-filter-more > .ib-dialog-body > .ib-filter-daterange > legend.ib-field-label {
+    .ib-filter-collapse-xl .ib-filter-more .ib-filter-more-fields > .ib-filter-daterange > legend.ib-field-label {
       float: none;
       display: block;
       min-height: 0;
@@ -420,7 +392,7 @@
       font-weight: var(--ib-weight-medium);
     }
 
-    .ib-filter-collapse-xl .ib-filter-more > .ib-dialog-body > .ib-filter-daterange > .ib-date-range-box {
+    .ib-filter-collapse-xl .ib-filter-more .ib-filter-more-fields > .ib-filter-daterange > .ib-date-range-box {
       border-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
     }
 
@@ -457,18 +429,6 @@
     }
   }
 
-  @media (width >= 96rem) {
-    .ib-filter-collapse-xxl ib-dialog:has(> .ib-filter-more),
-    .ib-filter-collapse-xxl .ib-dialog.ib-filter-more,
-    .ib-filter-collapse-xxl .ib-filter-more > .ib-dialog-body {
-      display: contents;
-    }
-
-    .ib-filter-collapse-xxl .ib-filter-more > :is(.ib-dialog-header, .ib-dialog-footer) {
-      display: none;
-    }
-  }
-
   @media (width < 96rem) {
     .ib-filter-collapse-xxl .ib-filter-row {
       flex-wrap: nowrap;
@@ -484,6 +444,10 @@
     .ib-filter-collapse-xxl .ib-filter-more-button {
       display: inline-flex;
       flex: none;
+    }
+
+    .ib-filter-collapse-xxl .ib-filter-row > .ib-filter-more-fields {
+      display: none;
     }
 
     .ib-filter-collapse-xxl .ib-filter-more > .ib-dialog-body {
@@ -518,7 +482,7 @@
     }
 
     /* A date, a date range, a number range and a select's shown name: the name above, as a label. */
-    .ib-filter-collapse-xxl .ib-filter-more > .ib-dialog-body > .ib-filter-daterange > legend.ib-field-label {
+    .ib-filter-collapse-xxl .ib-filter-more .ib-filter-more-fields > .ib-filter-daterange > legend.ib-field-label {
       float: none;
       display: block;
       min-height: 0;
@@ -531,7 +495,7 @@
       font-weight: var(--ib-weight-medium);
     }
 
-    .ib-filter-collapse-xxl .ib-filter-more > .ib-dialog-body > .ib-filter-daterange > .ib-date-range-box {
+    .ib-filter-collapse-xxl .ib-filter-more .ib-filter-more-fields > .ib-filter-daterange > .ib-date-range-box {
       border-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
     }
 

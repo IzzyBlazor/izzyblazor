@@ -122,18 +122,42 @@ class FilterForm extends IzzyElement {
 
     form.addEventListener("focusout", (event) => this.#typing.forget(event.target as HTMLInputElement), { signal });
 
-    // On a wide screen the sheet has no box and its fields are the row's: it isn't a dialog there,
-    // so screen readers don't hear one around the fields.
-    const sheet = this.querySelector<HTMLDialogElement>("dialog.ib-filter-more");
-    if (sheet) {
-      const role = () => {
-        if (!sheet.open && getComputedStyle(sheet).display === "contents") sheet.setAttribute("role", "none");
-        else sheet.removeAttribute("role");
-      };
-      role();
-      window.addEventListener("resize", role, { signal });
-      sheet.addEventListener("toggle", role, { signal });
-    }
+    // The fields are the row's, outside the sheet, so a wide screen has no dialog around them. While
+    // the sheet is open they're in it: moved in on the button's click, before its command opens the
+    // sheet, and back before the button, where they're rendered, when it closes (Apply and Clear
+    // close it first). The page's update can replace the sheet and the button, so they're found
+    // each time, and the listeners are this element's (toggle and close don't bubble: capture).
+    const parts = () => {
+      const sheet = this.querySelector<HTMLDialogElement>("dialog.ib-filter-more");
+      const more = this.querySelector<HTMLElement>(".ib-filter-more-button");
+      const fields = this.querySelector<HTMLElement>(".ib-filter-more-fields");
+      return sheet && more && fields ? { sheet, more, fields } : null;
+    };
+    const moveIn = () => {
+      const p = parts();
+      if (p && !p.sheet.contains(p.fields)) p.sheet.querySelector(".ib-dialog-body")?.prepend(p.fields);
+    };
+    const moveBack = () => {
+      const p = parts();
+      if (p && p.sheet.contains(p.fields)) p.more.before(p.fields);
+    };
+    this.addEventListener("click", (event) => (event.target as Element).closest?.(".ib-filter-more-button") && moveIn(), { signal });
+    const toggled = (event: Event) => {
+      const sheet = event.target;
+      if (sheet instanceof HTMLDialogElement && sheet.matches(".ib-filter-more")) sheet.open ? moveIn() : moveBack();
+    };
+    this.addEventListener("toggle", toggled, { signal, capture: true });
+    this.addEventListener("close", toggled, { signal, capture: true });
+    // Wider than the sheet's width while it's open: the row has its fields again.
+    window.addEventListener(
+      "resize",
+      () => {
+        const p = parts();
+        if (p?.sheet.open && !p.more.checkVisibility()) p.sheet.close();
+      },
+      { signal }
+    );
+    signal.addEventListener("abort", moveBack);
     signal.addEventListener("abort", () => clearTimeout(this.#timer));
 
     // Back and Forward show another filter: what was being typed no longer applies.

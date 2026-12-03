@@ -267,13 +267,15 @@ public class DataRenderTests : BunitContext
         GoTo("/orders?q=ada&status=Paid&large=true&placed-from=2026-11-01&placed-to=2026-11-30&total-from=100&total-to=500");
         var cut = Render<FilterForm>(p => p.Add(f => f.CollapseBelow, Breakpoint.Sm).Add(f => f.ChildContent, FilterFields));
 
-        // The search is the row's, with its value; the other fields are the sheet's, which the button opens.
+        // The search is the row's, with its value; the other fields are rendered in the row too, outside the
+        // sheet the button opens (the script moves them into it while it's open), so no dialog is around them.
         Assert.Equal("ada", cut.Find("form > .ib-filter-search input").GetAttribute("value"));
-        var panel = cut.Find("form dialog.ib-filter-more");
+        var panel = cut.Find("form > .ib-filter-more-fields");
         Assert.Empty(panel.QuerySelectorAll("input[type=search]"));
         Assert.Equal(6, panel.QuerySelectorAll("select, input[type=checkbox], input[type=date]").Length);
-        var button = cut.Find("button.ib-filter-more-button");
-        Assert.Equal(panel.Id, button.GetAttribute("commandfor"));
+        var sheet = cut.Find("form dialog.ib-filter-more");
+        Assert.Empty(sheet.QuerySelectorAll("input:not([type=hidden]), select"));
+        Assert.Equal(sheet.Id, cut.Find("button.ib-filter-more-button").GetAttribute("commandfor"));
 
         // The count is of the panel's filters: the search shows its own, and a range's two ends are one.
         Assert.Equal("4", cut.Find(".ib-filter-count").TextContent.Trim());

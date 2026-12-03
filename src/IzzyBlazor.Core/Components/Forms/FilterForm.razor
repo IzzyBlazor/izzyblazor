@@ -61,8 +61,17 @@
             {
                 @search.Hoisted
             }
-            @* The fields' panel is a bottom sheet: a modal dialog in the form, so its fields post with it.
-               Above the width it has no box, and its fields are the row's. *@
+            @* The fields are the row's, outside the sheet: a dialog around them would be heard on a wide
+               screen, and no role can take a dialog's away. Below the width the button opens the sheet, a
+               modal dialog in the form (so its fields post with it), and the script moves the fields into
+               it while it's open. Apply and Clear close it before anything navigates, so the page is
+               back as rendered by then. *@
+            <div class="ib-filter-more-fields">
+                <CascadingValue Value="_context" IsFixed="true">
+                    @ChildContent
+                </CascadingValue>
+                @Buttons("ib-filter-buttons", "ib-btn ib-btn-neutral ib-btn-outline ib-filter-apply", "ib-btn ib-btn-neutral ib-btn-ghost ib-filter-clear")
+            </div>
             <button type="button" class="@($"ib-btn {(PanelCount > 0 ? "ib-btn-primary" : "ib-btn-neutral")} ib-btn-outline ib-filter-more-button")"
                     commandfor="@PanelId" command="show-modal" aria-haspopup="dialog">
                 <Icon Purpose="IconPurpose.Filter" />
@@ -73,10 +82,6 @@
                 }
             </button>
             <Dialog Id="@PanelId" Title="@(FiltersText ?? TextDefaults.Filters)" Placement="DialogPlacement.Bottom" InsideForm QueryKey="@null" Class="ib-filter-more">
-                <CascadingValue Value="_context" IsFixed="true">
-                    @ChildContent
-                </CascadingValue>
-                @Buttons("ib-filter-buttons", "ib-btn ib-btn-neutral ib-btn-outline ib-filter-apply", "ib-btn ib-btn-neutral ib-btn-ghost ib-filter-clear")
                 <DialogFooter StackBelow="Breakpoint.Sm" Class="ib-filter-panel-foot">
                     @if (HasValues)
                     {
