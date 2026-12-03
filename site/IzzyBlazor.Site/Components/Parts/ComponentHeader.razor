@@ -1,5 +1,5 @@
 @* The top of a component's pages, the same on each: breadcrumb, name with tier and version, the
-   summary, and Overview · API as links. *@
+   summary, and a link to its page in the API reference (a topic's: only its members). *@
 
 <Stack Gap="4" Class="site-pagehead">
     <Breadcrumb>
@@ -31,15 +31,12 @@
             }
         }
     </Row>
-    @* The registry's one-line summary, the same on every tab, so switching between Overview and
-       API changes only what's below. A generated Overview shows the doc comment's fuller summary
+    @* The registry's one-line summary. A generated Overview shows the doc comment's fuller summary
        in its body. *@
     <div class="site-lead">@(Topic?.Summary ?? Component.Summary)</div>
-    @* A topic's own: its page and the API it's about. *@
-    <TabNav Label="@($"{Topic?.Title ?? Component.DisplayName} pages")">
-        <TabLink Href="@(Topic is null ? Registry.OverviewHref(Component) : Registry.TopicHref(Component, Topic))" Label="Overview" Match="NavLinkMatch.All" />
-        <TabLink Href="@(Topic is { Members.Count: > 0 } ? Registry.TopicApiHref(Component, Topic) : Registry.ApiPageHref(Component))" Label="API" Match="NavLinkMatch.All" />
-    </TabNav>
+    <div>
+        <Button Href="@(Topic is { Members.Count: > 0 } ? Registry.TopicApiHref(Component, Topic) : Registry.ApiPageHref(Component))" StartIcon="Lucide.Braces" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">API reference</Button>
+    </div>
 </Stack>
 
 @code {

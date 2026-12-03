@@ -63,7 +63,7 @@
 
         _api = Api.Component(_component.Name);
         var page = Registry.ApiPageHref(_component);
-        _context = _api is null ? new ApiPageContext(page, _component.Name, new HashSet<string>(), new HashSet<string>()) : ApiMetadata.ContextFor(page, _api);
+        _context = _api is null ? new ApiPageContext(page, _component.Name, new HashSet<string>()) : ApiMetadata.ContextFor(page, _api);
         _overview = OverviewType(_component);
         _parameters = new()
         {

@@ -59,7 +59,7 @@ public sealed partial class ApiMetadata
     /// <summary>A type by its page's address segment (<c>dialogservice</c>), as <see cref="TypeHref"/> writes it.</summary>
     public ApiType? TypeByAnchor(string anchor) => _typesByAnchor.GetValueOrDefault(anchor.ToLowerInvariant());
 
-    /// <summary>The page every public type that isn't a component has: <c>docs/api/dialogservice</c>.</summary>
+    /// <summary>A public type's page in the API reference, a component's included: <c>docs/api/dialogservice</c>.</summary>
     public static string TypeHref(string type) => $"docs/api/{Anchor(type)}";
 
     /// <summary>Whether a type's member is a method: its type is a signature (<c>string SlugOf(string text)</c>).</summary>
@@ -69,7 +69,7 @@ public sealed partial class ApiMetadata
     /// <summary>
     /// Turns the generator's <c>cref:</c> links into pages: a member of the component this page is
     /// about goes to its anchor here; a member of another component, to that component's API page;
-    /// a type this page lists, to its anchor. Anything without a page keeps its text.
+    /// a type, to its page in the API reference. Anything without a page keeps its text.
     /// </summary>
     public string Resolve(string? html, ApiPageContext context)
     {
@@ -121,11 +121,6 @@ public sealed partial class ApiMetadata
                 return (context.Overview ? OverviewHref?.Invoke(name) : null) ?? ApiHref?.Invoke(name, null);
             }
 
-            if (context.Types.Contains(name))
-            {
-                return $"{context.Page}#type-{Anchor(name)}";
-            }
-
             if (_types.ContainsKey(name))
             {
                 return name == context.TypePage ? context.Page : TypeHref(name);
@@ -142,13 +137,8 @@ public sealed partial class ApiMetadata
         var owner = parts[^2];
         var member = parts[^1];
 
-        if (kind == 'F' && context.Types.Contains(owner))
-        {
-            return $"{context.Page}#type-{Anchor(owner)}";
-        }
-
         // A type's member: on its own type page, or on that type's page elsewhere.
-        if (_types.TryGetValue(owner, out var ownerType) && !context.Types.Contains(owner))
+        if (_types.TryGetValue(owner, out var ownerType))
         {
             var page = owner == context.TypePage ? context.Page : TypeHref(owner);
             return ownerType.Members.Any(m => m.Name == member) ? $"{page}#{Anchor(member)}" : page;
@@ -176,7 +166,7 @@ public sealed partial class ApiMetadata
             return $"docs/common/style-props#{Anchor(owner)}-{Anchor(member)}";
         }
 
-        return context.Types.Contains(owner) ? $"{context.Page}#type-{Anchor(owner)}" : null;
+        return null;
     }
 
     // Whether the member has an anchor somewhere: it's a listed parameter, event or method.
@@ -203,13 +193,12 @@ public sealed partial class ApiMetadata
         return _types.TryGetValue(owner, out var type) && Lists(type.Members, member);
     }
 
-    /// <summary>The context for a page about a component: its own members, and the types it lists.</summary>
-    public static ApiPageContext ContextFor(string page, ApiComponent component, IEnumerable<string>? types = null) => new(
+    /// <summary>The context for a page about a component: its own members.</summary>
+    public static ApiPageContext ContextFor(string page, ApiComponent component) => new(
         page,
         component.Name,
         component.Properties.Concat(component.Events).Concat(component.Methods).Select(m => m.DeclaredOn).OfType<string>()
-            .Select(d => GenericArity().Replace(d.Split('<')[0], "")).ToHashSet(),
-        (types ?? component.Types).ToHashSet());
+            .Select(d => GenericArity().Replace(d.Split('<')[0], "")).ToHashSet());
 
     /// <summary>An element id for a member or type name: <c>FullWidth</c> becomes <c>fullwidth</c>.</summary>
     public static string Anchor(string name) => name.ToLowerInvariant();
@@ -229,11 +218,10 @@ public sealed partial class ApiMetadata
 }
 
 /// <summary>Where a doc comment is shown, for resolving its links.</summary>
-/// <param name="Page">The page's path, such as <c>docs/components/button/api</c>.</param>
+/// <param name="Page">The page's path, such as <c>docs/api/button</c>.</param>
 /// <param name="Component">The component the page is about.</param>
 /// <param name="DeclaredOn">Bases whose members the page lists as the component's own (<c>ButtonBase</c>).</param>
-/// <param name="Types">Types the page has a section for.</param>
-public sealed record ApiPageContext(string Page, string? Component, IReadOnlySet<string> DeclaredOn, IReadOnlySet<string> Types)
+public sealed record ApiPageContext(string Page, string? Component, IReadOnlySet<string> DeclaredOn)
 {
     /// <summary>
     /// Prose on an Overview: another component's name links to its Overview rather than its API

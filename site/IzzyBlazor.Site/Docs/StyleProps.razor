@@ -140,7 +140,7 @@
 
 @code {
     private List<(string Base, string Title, string Description, List<ApiMember> Members, List<RegistryComponent> Components)> _sections = [];
-    private readonly ApiPageContext _context = new("docs/common/style-props", null, new HashSet<string>(), new HashSet<string>());
+    private readonly ApiPageContext _context = new("docs/common/style-props", null, new HashSet<string>());
 
     private const string Spacing = """
         <Card Padding="6" PaddingTop="2">...</Card>        @* 24px, 8px on top *@

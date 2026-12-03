@@ -1,12 +1,13 @@
 @page "/docs/api"
 @inject ApiMetadata Api
+@inject Registry Registry
 
 @*
-    Every public type that isn't a component, by kind, each linking to its page (TypeApiPage).
-    Components' own API is on their pages. The filter is a GET form, as on a component's API page.
+    The API reference's index: the components by category, then every other public type by kind,
+    each linking to its page (ApiReferencePage). The filter is a GET form, as on a component's page.
 *@
 
-<PageMeta Title="API reference · IzzyBlazor" Description="Every public IzzyBlazor type that isn't a component: services, options, records, enums and helpers." />
+<PageMeta Title="API reference · IzzyBlazor" Description="Every public IzzyBlazor component and type: parameters, events, methods, services, options, records and enums." />
 
 <article class="site-article">
     <Stack Gap="4" Class="site-pagehead">
@@ -15,44 +16,69 @@
         </Breadcrumb>
         <Heading Level="1" Size="TextSize.Xl3">API reference</Heading>
         <div class="site-lead">
-            The library's public types other than components: services, options, records, enums and helpers. Each
-            component's parameters, events and methods are on its API page.
+            Every public component and type in the library: a component's parameters, events, methods and parts, and the
+            services, options, records, enums and helpers they use.
         </div>
     </Stack>
 
     <TextBlock Size="TextSize.Sm" Color="Color.Muted">Generated from the @Api.Version assemblies and their doc comments.</TextBlock>
 
-    <FilterForm Label="Filter types">
-        <FilterSearch Placeholder="Filter types" Label="Filter types" />
+    <FilterForm Label="Filter components and types">
+        <FilterSearch Placeholder="Filter by name" Label="Filter by name" />
     </FilterForm>
 
-    @if (_groups.Count == 0)
+    @if (_components.Count == 0 && _types.Count == 0)
     {
         <TextBlock Color="Color.Muted">Nothing matches "@Query".</TextBlock>
     }
-    @foreach (var (title, types) in _groups)
+
+    @if (_components.Count > 0)
     {
-        <Heading Level="2" id="@ApiMetadata.Anchor(title.Replace(' ', '-'))">@title (@types.Count)</Heading>
-        <div class="site-type-block">
-            <Table Items="types" Caption="@title" Size="ControlSize.Sm">
-                <Columns>
-                    <TemplateColumn Title="Type" Width="Length.Rem(16)">
-                        <Anchor Href="@ApiMetadata.TypeHref(context!.Name)"><code>@context.Name</code></Anchor>
-                    </TemplateColumn>
-                    <TemplateColumn Title="Description">@OverviewText.FirstSentence(context!.Summary)</TemplateColumn>
-                </Columns>
-            </Table>
-        </div>
+        <Heading Level="2" id="components">Components (@_components.Sum(g => g.Items.Count))</Heading>
+        @foreach (var (title, items) in _components)
+        {
+            <Heading Level="3" id="@($"components-{Registry.CategoryAnchor(title)}")">@title</Heading>
+            <div class="site-type-block">
+                <Table Items="items" Caption="@title" Size="ControlSize.Sm">
+                    <Columns>
+                        <TemplateColumn Title="Component" Width="Length.Rem(16)">
+                            <Anchor Href="@Registry.ApiPageHref(context!)"><code>@context.DisplayName</code></Anchor>
+                        </TemplateColumn>
+                        <TemplateColumn Title="Description">@context!.Summary</TemplateColumn>
+                    </Columns>
+                </Table>
+            </div>
+        }
+    }
+
+    @if (_types.Count > 0)
+    {
+        <Heading Level="2" id="types">Types (@_types.Sum(g => g.Items.Count))</Heading>
+        @foreach (var (title, items) in _types)
+        {
+            <Heading Level="3" id="@($"types-{Registry.CategoryAnchor(title)}")">@title</Heading>
+            <div class="site-type-block">
+                <Table Items="items" Caption="@title" Size="ControlSize.Sm">
+                    <Columns>
+                        <TemplateColumn Title="Type" Width="Length.Rem(16)">
+                            <Anchor Href="@ApiMetadata.TypeHref(context!.Name)"><code>@context.Name</code></Anchor>
+                        </TemplateColumn>
+                        <TemplateColumn Title="Description">@OverviewText.FirstSentence(context!.Summary)</TemplateColumn>
+                    </Columns>
+                </Table>
+            </div>
+        }
     }
 </article>
 
 @code {
     [SupplyParameterFromQuery(Name = "q")] public string? Query { get; set; }
 
-    private List<(string Title, List<ApiType> Types)> _groups = [];
+    private List<(string Title, List<RegistryComponent> Items)> _components = [];
+    private List<(string Title, List<ApiType> Items)> _types = [];
 
     // Kinds in the order a reader looks for them: services and options first, enums last.
-    private static readonly (string Title, string[] Kinds)[] Groups =
+    private static readonly (string Title, string[] Kinds)[] Kinds =
     [
         ("Classes", ["class"]),
         ("Records", ["record"]),
@@ -62,15 +88,19 @@
         ("Enums", ["enum"]),
     ];
 
+    private bool Matches(string name) => string.IsNullOrWhiteSpace(Query) || name.Contains(Query.Trim(), StringComparison.OrdinalIgnoreCase);
+
     protected override void OnParametersSet()
     {
-        var types = Api.File.Types
-            .Where(t => t.Obsolete is null)
-            .Where(t => string.IsNullOrWhiteSpace(Query) || t.Name.Contains(Query.Trim(), StringComparison.OrdinalIgnoreCase))
+        _components = Registry.Categories
+            .Select(c => (Title: c, Items: Registry.InCategory(c).Where(x => Matches(x.Name)).ToList()))
+            .Where(g => g.Items.Count > 0)
             .ToList();
-        _groups = Groups
-            .Select(g => (g.Title, Types: types.Where(t => g.Kinds.Contains(t.Kind)).OrderBy(t => t.Name, StringComparer.Ordinal).ToList()))
-            .Where(g => g.Types.Count > 0)
+
+        var types = Api.File.Types.Where(t => t.Obsolete is null && Matches(t.Name)).ToList();
+        _types = Kinds
+            .Select(k => (k.Title, Items: types.Where(t => k.Kinds.Contains(t.Kind)).OrderBy(t => t.Name, StringComparer.Ordinal).ToList()))
+            .Where(g => g.Items.Count > 0)
             .ToList();
     }
 }

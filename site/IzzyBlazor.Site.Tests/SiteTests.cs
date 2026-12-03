@@ -144,7 +144,7 @@ public partial class SiteTests(SiteFixture site) : IClassFixture<SiteFixture>
             .Select(a => $"{a.From}: no #{a.Id} on {a.Page}")
             .Distinct());
         Assert.True(broken.Count == 0, string.Join("\n", broken));
-        Assert.Contains("/docs/components/button/api", seen);
+        Assert.Contains("/docs/api/button", seen);
         Assert.Contains("/docs/get-started/existing-app", seen);
         Assert.All(Articles.Sections.SelectMany(s => s.Articles.Select(a => "/" + s.HrefOf(a))), href => Assert.Contains(href, seen));
     }
@@ -190,9 +190,16 @@ public partial class SiteTests(SiteFixture site) : IClassFixture<SiteFixture>
         Assert.DoesNotContain("data-ex=\"data-grid-edit-in-row\"", overview);
         Assert.Contains("href=\"docs/components/data-grid/editing\"", overview);
 
-        // The API page keeps its address, and a topic that isn't one isn't found.
-        Assert.Contains("docs/components/data-grid/api", await site.Client.GetStringAsync("docs/components/data-grid/api"));
+        // The old API tabs, a component's and a topic's, move to the API reference for good, and a topic that isn't one isn't found.
+        using var noFollow = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false }) { BaseAddress = site.Client.BaseAddress };
+        var moved = await noFollow.GetAsync("docs/components/data-grid/api");
+        Assert.Equal(HttpStatusCode.MovedPermanently, moved.StatusCode);
+        Assert.Equal("/docs/api/datagrid", moved.Headers.Location?.OriginalString);
+        var topic = await noFollow.GetAsync("docs/components/app-shell/aside/api");
+        Assert.Equal("/docs/api/appshell?topic=aside", topic.Headers.Location?.OriginalString);
+        Assert.Contains("AsideToggle", await site.Client.GetStringAsync("docs/api/appshell?topic=aside"));
         Assert.Equal(HttpStatusCode.NotFound, (await site.Client.GetAsync("docs/components/data-grid/nonsense")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await site.Client.GetAsync("docs/api/appshell?topic=nonsense")).StatusCode);
     }
 
     // An example's state in the address goes to the plain page unless a reader asks for it: someone
@@ -493,7 +500,7 @@ public partial class SiteTests(SiteFixture site) : IClassFixture<SiteFixture>
     [Fact]
     public async Task Unknown_pages_are_not_found()
     {
-        foreach (var path in new[] { "docs/components/nope", "docs/components/nope/api", "demos", "frame/nope" })
+        foreach (var path in new[] { "docs/components/nope", "docs/components/nope/api", "docs/api/nope", "demos", "frame/nope" })
         {
             Assert.Equal(HttpStatusCode.NotFound, (await site.Client.GetAsync(path)).StatusCode);
         }

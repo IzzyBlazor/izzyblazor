@@ -1,28 +1,56 @@
-@page "/docs/components/{Id}/api"
-@page "/docs/components/{Id}/{Topic}/api"
 @inject Registry Registry
 @inject ApiMetadata Api
 @inject NavigationManager Navigation
 
 @*
-    One generic page for every component's API, built from the metadata alone: properties,
-    events, methods, the parts documented with it, and the types they use. The filter is a GET
-    form (FilterForm), so it works with JavaScript off and applies as you type with it.
-    A topic's (components.json "members") is the same page with only the members it's about.
+    A component's page in the API reference (docs/api/{name}, through ApiReferencePage), built from
+    the metadata alone: properties, events, methods, the parts documented with it, and links to the
+    types they use. The filter is a GET form (FilterForm), so it works with JavaScript off and
+    applies as you type with it. A topic's (components.json "members", ?topic=) is the same page
+    with only the members it's about.
 *@
 
-@if (_component is not null && _api is not null)
+@if (_api is not null)
 {
-    <PageMeta Title="@PageTitle" Description="@($"Parameters, events, methods and types of the IzzyBlazor {_component.Name} component.")" Indexed="!_component.Preview" />
+    <PageMeta Title="@PageTitle" Description="@($"Parameters, events, methods and types of the IzzyBlazor {Component.Name} component.")" Indexed="!Component.Preview && _topic is null" />
 
     <article class="site-article">
-        <ComponentHeader Component="_component" ApiComponent="_api" Topic="_topic" />
+        <Stack Gap="4" Class="site-pagehead">
+            <Breadcrumb>
+                <BreadcrumbItem Href="docs">Docs</BreadcrumbItem>
+                <BreadcrumbItem Href="docs/api">API reference</BreadcrumbItem>
+                @if (_topic is not null)
+                {
+                    <BreadcrumbItem Href="@Registry.ApiPageHref(Component)">@Component.DisplayName</BreadcrumbItem>
+                }
+            </Breadcrumb>
+            <Row Gap="3" Align="Align.Center" Wrap>
+                <Pictogram Name="@Component.Icon" Size="ControlSize.Lg" />
+                <Heading Level="1" Size="TextSize.Xl3">@(_topic is null ? Component.DisplayName : $"{Component.DisplayName}: {_topic.Title}")</Heading>
+                <Badge Variant="BadgeVariant.Outline">component</Badge>
+                @* Only Pro is marked: nearly everything is free, so "Free" would say nothing. *@
+                @if (_api.Tier == "Pro")
+                {
+                    <Badge Accent="Accent.Primary" Variant="BadgeVariant.Solid">Pro</Badge>
+                }
+                @if (_api.AddedIn is { } added)
+                {
+                    <Badge Variant="BadgeVariant.Outline">Since @added</Badge>
+                }
+            </Row>
+            <div class="site-lead">@(_topic?.Summary ?? Component.Summary)</div>
+            <div>
+                <Button Href="@(_topic is null ? Registry.OverviewHref(Component) : Registry.TopicHref(Component, _topic))" StartIcon="Lucide.BookOpen" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">
+                    @(_topic is null ? "Overview and examples" : $"{_topic.Title} guide")
+                </Button>
+            </div>
+        </Stack>
 
         @if (_topic is not null)
         {
             <TextBlock Size="TextSize.Sm" Color="Color.Muted">
                 The members for @_topic.Title.ToLowerInvariant(), and the types they use. Every member of
-                <Code>IzzyBlazor.@_api.DisplayName</Code> is on the <Anchor Href="@Registry.ApiPageHref(_component)">@_component.DisplayName API</Anchor>.
+                <Code>IzzyBlazor.@_api.DisplayName</Code> is on the <Anchor Href="@Registry.ApiPageHref(Component)">@Component.DisplayName page</Anchor>.
             </TextBlock>
         }
         else
@@ -34,6 +62,11 @@
         }
 
         <FilterForm Label="Filter members">
+            @if (_topic is not null)
+            {
+                @* The filter's GET keeps the topic. *@
+                <input type="hidden" name="topic" value="@_topic.Id" />
+            }
             <FilterSearch Placeholder="Filter members" Label="Filter members" />
             @if (_topic is null)
             {
@@ -108,28 +141,17 @@
         @if (_types.Count > 0)
         {
             <Heading Level="2" id="types">Types (@_types.Count)</Heading>
-            @foreach (var type in _types)
-            {
-                <div class="site-type-block" id="@($"type-{ApiMetadata.Anchor(type.Name)}")">
-                    <Row Gap="2" Align="Align.Center">
-                        <Heading Level="3" OnThisPage="false" Anchor="false"><a href="@ApiMetadata.TypeHref(type.Name)"><code>@type.Name</code></a></Heading>
-                        <Badge Variant="BadgeVariant.Outline" Size="BadgeSize.Sm">@type.Kind</Badge>
-                    </Row>
-                    <DocHtml Html="@type.Summary" Context="_context" />
-                    @if (type.Members.Any(m => m.Obsolete is null))
-                    {
-                        <Table Items="type.Members.Where(m => m.Obsolete is null).ToList()" Caption="@($"{type.Name} {(type.Kind == "enum" ? "values" : "members")}")" Size="ControlSize.Sm">
-                            <Columns>
-                                <TemplateColumn Title="@(type.Kind == "enum" ? "Value" : "Member")" Width="Length.Rem(14)">
-                                    <code>@TypeMember(type, context!)</code>
-                                </TemplateColumn>
-                                <TemplateColumn Title="Description"><DocHtml Html="@context!.Summary" Context="_context" /></TemplateColumn>
-                    
-                            </Columns>
-                        </Table>
-                    }
-                </div>
-            }
+            <TextBlock Color="Color.Muted">The types its members use, each on a page of its own.</TextBlock>
+            <div class="site-type-block">
+                <Table Items="_types" Caption="Types" Size="ControlSize.Sm">
+                    <Columns>
+                        <TemplateColumn Title="Type" Width="Length.Rem(16)">
+                            <Anchor Href="@ApiMetadata.TypeHref(context!.Name)"><code>@context.Name</code></Anchor>
+                        </TemplateColumn>
+                        <TemplateColumn Title="Description">@OverviewText.FirstSentence(context!.Summary)</TemplateColumn>
+                    </Columns>
+                </Table>
+            </div>
         }
 
         @if (_topic is null)
@@ -141,23 +163,23 @@
 }
 
 @code {
-    [Parameter] public string Id { get; set; } = "";
+    [Parameter, EditorRequired] public RegistryComponent Component { get; set; } = null!;
 
+    /// <summary>A topic's id (<c>?topic=columns</c>): only its members. Not one of the component's, it's a 404.</summary>
     [Parameter] public string? Topic { get; set; }
 
     private RegistryTopic? _topic;
 
-    private string PageTitle => _topic is null ? $"{_component!.Name} API · IzzyBlazor" : $"{_topic.Title} API · {_component!.Name} · IzzyBlazor";
+    private string PageTitle => _topic is null ? $"{Component.Name} API · IzzyBlazor" : $"{_topic.Title} API · {Component.Name} · IzzyBlazor";
 
     private string PartsLine => _topic is null
-        ? $"Components written inside {_component!.Name}, documented here with it."
-        : $"Components written inside {_component!.Name}, and the columns' members, which PropertyColumn, TemplateColumn and DynamicColumn share.";
+        ? $"Components written inside {Component.Name}, documented here with it."
+        : $"Components written inside {Component.Name}, and the columns' members, which PropertyColumn, TemplateColumn and DynamicColumn share.";
 
     [SupplyParameterFromQuery(Name = "q")] public string? Query { get; set; }
 
     [SupplyParameterFromQuery(Name = "inherited")] public bool Inherited { get; set; }
 
-    private RegistryComponent? _component;
     private ApiComponent? _api;
     private ApiPageContext _context = null!;
     private List<ApiMember> _properties = [];
@@ -169,41 +191,24 @@
     private RegistryComponent? _previous;
     private RegistryComponent? _next;
 
-    // A type's member as code: a method's signature, a preset's name (Accent.Primary is an Accent),
-    // or an instance property as a declaration (Page int, Accent Accent = Accent.Primary).
-    private static string TypeMember(ApiType type, ApiMember member)
-    {
-        if (member.Type.Contains($" {member.Name}(", StringComparison.Ordinal) || member.Type.Contains($" {member.Name}<", StringComparison.Ordinal))
-        {
-            return member.Type[(member.Type.IndexOf(' ') + 1)..];
-        }
-
-        if (type.Kind == "enum" || member.Type == type.Name)
-        {
-            return member.Name;
-        }
-
-        return member.Default is { } value and not "computed" ? $"{member.Name} {member.Type} = {value}" : $"{member.Name} {member.Type}";
-    }
-
     private string? NoMatch => Query is null ? null : $"Nothing matches \"{Query}\".";
 
     private string ShowInheritedHref => Navigation.GetUriWithQueryParameter("inherited", true);
 
     protected override void OnParametersSet()
     {
-        _component = Registry.ById(Id);
-        _api = _component is null ? null : Api.Component(_component.Name);
-        _topic = Topic is null ? null : _component?.Topics.FirstOrDefault(t => t.Id == Topic && t.Members.Count > 0);
-        if (_component is null || _api is null || (Topic is not null && _topic is null))
+        _api = Api.Component(Component.Name);
+        _topic = Topic is null ? null : Component.Topics.FirstOrDefault(t => t.Id == Topic && t.Members.Count > 0);
+        if (_api is null || (Topic is not null && _topic is null))
         {
             Navigation.NotFound();
             return;
         }
 
-        var parts = _component.Parts.Select(Api.Component).OfType<ApiComponent>().ToList();
+        var parts = Component.Parts.Select(Api.Component).OfType<ApiComponent>().ToList();
         var typeNames = _api.Types.Concat(parts.SelectMany(p => p.Types)).Distinct().ToList();
-        _context = ApiMetadata.ContextFor(Registry.ApiPageHref(_component), _api, typeNames);
+        // Types have pages of their own, so a link to one goes there.
+        _context = ApiMetadata.ContextFor(Registry.ApiPageHref(Component), _api);
 
         _properties = Filter(_api.Properties.Where(p => p.Obsolete is null));
         _events = Filter(_api.Events.Where(e => e.Obsolete is null));
@@ -214,7 +219,7 @@
             .ToList();
         _parts = parts.Select(p => (p, Filter(p.Properties.Concat(p.Events).Where(m => m.Obsolete is null)))).ToList();
         _types = typeNames.Select(Api.Type).OfType<ApiType>().OrderBy(t => t.Name, StringComparer.Ordinal).ToList();
-        (_previous, _next) = Registry.Around(_component);
+        (_previous, _next) = Registry.Around(Component);
         if (_topic is not null)
         {
             ForTopic(_topic, parts);
@@ -224,7 +229,7 @@
     // Only the topic's members, and the types those use.
     private void ForTopic(RegistryTopic topic, List<ApiComponent> parts)
     {
-        var own = topic.Members.Where(m => !m.Contains('.') && !_component!.Parts.Contains(m)).ToHashSet();
+        var own = topic.Members.Where(m => !m.Contains('.') && !Component.Parts.Contains(m)).ToHashSet();
         _properties = _properties.Where(m => own.Contains(m.Name)).ToList();
         _events = _events.Where(m => own.Contains(m.Name)).ToList();
         _methods = _methods.Where(m => own.Contains(m.Name)).ToList();
@@ -233,7 +238,7 @@
         // DynamicColumn share). A component named whole that isn't a part, such as Table's DynamicColumn
         // on DataGrid's Columns topic, comes in too.
         var column = Api.Component("PropertyColumn");
-        var named = topic.Members.Where(m => !m.Contains('.') && !_component!.Parts.Contains(m)).Select(Api.Component).OfType<ApiComponent>();
+        var named = topic.Members.Where(m => !m.Contains('.') && !Component.Parts.Contains(m)).Select(Api.Component).OfType<ApiComponent>();
         var owners = (column is null ? parts : [.. parts, column]).Concat(named).Distinct().ToList();
         _parts = owners
             .Select(p =>
@@ -253,7 +258,7 @@
             .ToList();
 
         // Its members' own links are to this page.
-        _context = ApiMetadata.ContextFor(Registry.TopicApiHref(_component!, topic), _api!, _types.Select(t => t.Name))
+        _context = ApiMetadata.ContextFor(Registry.TopicApiHref(Component, topic), _api!)
             with { Listed = _properties.Concat(_events).Concat(_methods).Select(m => m.Name).ToHashSet() };
     }
 

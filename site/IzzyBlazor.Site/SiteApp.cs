@@ -664,8 +664,16 @@ public static class SiteApp
         foreach (var (topic, page) in new[] { ("bars", "bar-chart"), ("lines", "line-chart"), ("scatter", "scatter-chart") })
         {
             app.MapGet($"/docs/components/chart/{topic}", () => Results.Redirect($"/docs/components/{page}", permanent: true));
-            app.MapGet($"/docs/components/chart/{topic}/api", () => Results.Redirect($"/docs/components/{page}/api", permanent: true));
+            app.MapGet($"/docs/components/chart/{topic}/api", (Registry registry) => registry.ById(page) is { } chart
+                ? Results.Redirect("/" + Registry.ApiPageHref(chart), permanent: true) : Results.NotFound());
         }
+
+        // A component's API tab, and a topic's, until Dec 3, 2026: its page in the API reference.
+        app.MapGet("/docs/components/{id}/api", (string id, Registry registry) => registry.ById(id) is { } component
+            ? Results.Redirect("/" + Registry.ApiPageHref(component), permanent: true) : Results.NotFound());
+        app.MapGet("/docs/components/{id}/{topic}/api", (string id, string topic, Registry registry) =>
+            registry.ById(id) is { } component && component.Topics.FirstOrDefault(t => t.Id == topic && t.Members.Count > 0) is { } found
+                ? Results.Redirect("/" + Registry.TopicApiHref(component, found), permanent: true) : Results.NotFound());
 
         app.MapMethods("/robots.txt", ["GET", "HEAD"], () => Results.Text(Sitemap.Robots, "text/plain"));
         // Microsoft reads this to show izzyblazor.com as the publisher of "Continue with Microsoft" on the account

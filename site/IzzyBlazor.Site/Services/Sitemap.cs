@@ -33,7 +33,14 @@ public static class Sitemap
             }
         }
 
+        // The API reference: each component's page, then every other type's. A topic's (?topic=) is a
+        // query variant of its component's.
         yield return "docs/api";
+        foreach (var component in registry.Components)
+        {
+            yield return Registry.ApiPageHref(component);
+        }
+
         foreach (var type in api?.File.Types.Where(t => t.Obsolete is null) ?? [])
         {
             yield return ApiMetadata.TypeHref(type.Name);
@@ -43,14 +50,9 @@ public static class Sitemap
         foreach (var component in registry.Components)
         {
             yield return Registry.OverviewHref(component);
-            yield return Registry.ApiPageHref(component);
             foreach (var topic in component.Topics)
             {
                 yield return Registry.TopicHref(component, topic);
-                if (topic.Members.Count > 0)
-                {
-                    yield return Registry.TopicApiHref(component, topic);
-                }
             }
         }
 

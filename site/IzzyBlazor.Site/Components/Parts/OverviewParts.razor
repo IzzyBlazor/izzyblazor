@@ -11,7 +11,7 @@
 
 @if (_parts.Count > 0)
 {
-    <TextBlock>Written inside @Component.Name. The <Anchor Href="@($"{Registry.ApiPageHref(Component)}#parts")">API page</Anchor> lists their parameters.</TextBlock>
+    <TextBlock>Written inside @Component.Name. The <Anchor Href="@($"{Registry.ApiPageHref(Component)}#parts")">API reference</Anchor> lists their parameters.</TextBlock>
     <List Gap="2">
         @foreach (var part in _parts)
         {

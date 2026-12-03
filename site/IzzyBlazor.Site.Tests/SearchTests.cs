@@ -94,10 +94,10 @@ public partial class SearchTests(SiteFixture site) : IClassFixture<SiteFixture>
     [InlineData("modal", 1, "docs/components/dialog")]
     [InlineData("toggle buttons", 1, "docs/components/button#toggle-buttons")]
     [InlineData("button loading", 1, "docs/components/button#loading-and-disabled")]
-    [InlineData("loading", 1, "docs/components/button/api#loading")]
-    [InlineData("cardheader", 1, "docs/components/card/api#cardheader")]
+    [InlineData("loading", 1, "docs/api/button#loading")]
+    [InlineData("cardheader", 1, "docs/api/card#cardheader")]
     [InlineData("padding", 1, "docs/common/style-props#styledcomponentbase-padding")]
-    [InlineData("form name", 1, "docs/components/form/api#formname")]
+    [InlineData("form name", 1, "docs/api/form#formname")]
     [InlineData("dark", 1, "docs/theming/color-scheme")]
     [InlineData("dialog accessibility", 1, "docs/components/dialog#accessibility")]
     public void A_query_finds_what_it_names_first(string query, int within, string href)

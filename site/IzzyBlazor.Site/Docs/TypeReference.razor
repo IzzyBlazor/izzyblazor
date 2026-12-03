@@ -1,11 +1,10 @@
-@page "/docs/api/{Name}"
 @inject Registry Registry
 @inject ApiMetadata Api
-@inject NavigationManager Navigation
 
 @*
-    One public type of the library that isn't a component (DialogService, DataRequest, Accent), built
-    from the metadata alone: what it is, its members, and the components whose API pages list it.
+    A public type's page in the API reference (docs/api/{name}, through ApiReferencePage) when it
+    isn't a component (DialogService, DataRequest, Accent), built from the metadata alone: what it
+    is, its members, and the components whose pages use it.
 *@
 
 @if (_type is not null)
@@ -61,7 +60,7 @@
             <List>
                 @foreach (var component in _usedBy)
                 {
-                    <ListItem><Anchor Href="@($"{Registry.ApiPageHref(component)}#type-{ApiMetadata.Anchor(_type.Name)}")">@component.DisplayName</Anchor></ListItem>
+                    <ListItem><Anchor Href="@Registry.ApiPageHref(component)">@component.DisplayName</Anchor></ListItem>
                 }
             </List>
         }
@@ -69,7 +68,7 @@
 }
 
 @code {
-    [Parameter] public string Name { get; set; } = "";
+    [Parameter, EditorRequired] public ApiType Type { get; set; } = null!;
 
     private ApiType? _type;
     private ApiPageContext _context = null!;
@@ -85,15 +84,9 @@
 
     protected override void OnParametersSet()
     {
-        _type = Api.TypeByAnchor(Name);
-        if (_type is null)
-        {
-            Navigation.NotFound();
-            return;
-        }
-
+        _type = Type;
         var page = ApiMetadata.TypeHref(_type.Name);
-        _context = new ApiPageContext(page, null, new HashSet<string>(), new HashSet<string>()) { TypePage = _type.Name };
+        _context = new ApiPageContext(page, null, new HashSet<string>()) { TypePage = _type.Name };
         _members = _type.Members.Where(m => m.Obsolete is null).ToList();
         _methods = _members.Where(ApiMetadata.IsMethod).ToList();
         _properties = _members.Except(_methods).ToList();

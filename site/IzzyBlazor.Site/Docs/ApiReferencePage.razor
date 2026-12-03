@@ -1,0 +1,38 @@
+@page "/docs/api/{Name}"
+@inject Registry Registry
+@inject ApiMetadata Api
+@inject NavigationManager Navigation
+
+@*
+    The API reference's pages: a documented component's (ComponentReference) or any other public
+    type's (TypeReference), by its name in lower case (docs/api/button, docs/api/dialogservice). The
+    two sets of names don't overlap: DocsGen keeps components out of the types.
+*@
+
+@if (_component is not null)
+{
+    <ComponentReference Component="_component" Topic="@Topic" />
+}
+else if (_type is not null)
+{
+    <TypeReference Type="_type" />
+}
+
+@code {
+    [Parameter] public string Name { get; set; } = "";
+
+    [SupplyParameterFromQuery(Name = "topic")] public string? Topic { get; set; }
+
+    private RegistryComponent? _component;
+    private ApiType? _type;
+
+    protected override void OnParametersSet()
+    {
+        _component = Registry.ByApiName(Name);
+        _type = _component is null ? Api.TypeByAnchor(Name) : null;
+        if (_component is null && _type is null)
+        {
+            Navigation.NotFound();
+        }
+    }
+}

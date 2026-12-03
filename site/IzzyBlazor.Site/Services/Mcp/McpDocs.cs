@@ -118,7 +118,7 @@ public sealed partial class McpDocs(ApiMetadata api, Registry registry, ExampleC
         }
 
         // Articles, sections and style props: the page they're on.
-        return path.StartsWith("docs/", StringComparison.Ordinal) && !path.EndsWith("/api", StringComparison.Ordinal)
+        return path.StartsWith("docs/", StringComparison.Ordinal) && !path.StartsWith("docs/api", StringComparison.Ordinal)
             ? Call("get_article", path)
             : null;
     }

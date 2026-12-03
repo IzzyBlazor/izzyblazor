@@ -20,6 +20,7 @@ public sealed class Registry
 
     private readonly Dictionary<string, RegistryComponent> _byId;
     private readonly Dictionary<string, RegistryComponent> _byName;
+    private readonly Dictionary<string, RegistryComponent> _byApiName;
     private readonly Dictionary<string, RegistryComponent> _byPart;
     private readonly Dictionary<string, (RegistryComponent Component, RegistryExample Example)> _examples;
 
@@ -42,6 +43,7 @@ public sealed class Registry
 
         _byId = AllComponents.ToDictionary(c => c.Id, StringComparer.Ordinal);
         _byName = AllComponents.ToDictionary(c => c.Name, StringComparer.Ordinal);
+        _byApiName = AllComponents.ToDictionary(c => ApiMetadata.Anchor(c.Name), StringComparer.Ordinal);
         // A part on two pages (ToolbarSplitButton: SplitButton's and Toolbar's) belongs to the first, where its API is.
         _byPart = AllComponents.SelectMany(c => c.Parts.Select(p => (Part: p, Component: c))).DistinctBy(x => x.Part).ToDictionary(x => x.Part, x => x.Component, StringComparer.Ordinal);
         _examples = AllComponents
@@ -78,6 +80,9 @@ public sealed class Registry
 
     public RegistryComponent? ByName(string name) => _byName.GetValueOrDefault(name);
 
+    /// <summary>The component whose API reference page this is: <c>button</c> in <c>docs/api/button</c>.</summary>
+    public RegistryComponent? ByApiName(string name) => _byApiName.GetValueOrDefault(name.ToLowerInvariant());
+
     /// <summary>The component whose page documents this part (<c>CardHeader</c> is on Card's).</summary>
     public RegistryComponent? OwnerOfPart(string name) => _byPart.GetValueOrDefault(name);
 
@@ -93,11 +98,13 @@ public sealed class Registry
 
     public static string OverviewHref(RegistryComponent component) => $"docs/components/{component.Id}";
 
-    public static string ApiPageHref(RegistryComponent component) => $"docs/components/{component.Id}/api";
+    /// <summary>A component's page in the API reference, beside the types': <c>docs/api/button</c>.</summary>
+    public static string ApiPageHref(RegistryComponent component) => ApiMetadata.TypeHref(component.Name);
 
     public static string TopicHref(RegistryComponent component, RegistryTopic topic) => $"docs/components/{component.Id}/{topic.Id}";
 
-    public static string TopicApiHref(RegistryComponent component, RegistryTopic topic) => $"{TopicHref(component, topic)}/api";
+    /// <summary>A topic's members: the component's API reference page with only them (<c>docs/api/datagrid?topic=columns</c>).</summary>
+    public static string TopicApiHref(RegistryComponent component, RegistryTopic topic) => $"{ApiPageHref(component)}?topic={topic.Id}";
 
     /// <summary>The page an example is shown on: its topic's, or the component's Overview.</summary>
     public static string ExamplePageHref(RegistryComponent component, RegistryExample example) =>

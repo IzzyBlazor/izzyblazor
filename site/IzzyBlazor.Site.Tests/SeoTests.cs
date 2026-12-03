@@ -65,7 +65,7 @@ public partial class SeoTests(SiteFixture site) : IClassFixture<SiteFixture>
         var paths = await SitemapPaths();
         // Any query is a variant of the same page: one page of each kind is asked for with one (the address
         // is written in one place, PageMeta); the rest as the other tests that walk the site get them.
-        string[] kinds = ["", "docs", "docs/components", "docs/components/button", "docs/components/button/api", "docs/get-started/create-app", "templates", "pricing"];
+        string[] kinds = ["", "docs", "docs/components", "docs/components/button", "docs/api/button", "docs/get-started/create-app", "templates", "pricing"];
         Assert.Empty(kinds.Except(paths));
         foreach (var path in paths)
         {
