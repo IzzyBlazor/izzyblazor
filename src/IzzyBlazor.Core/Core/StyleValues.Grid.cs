@@ -1,6 +1,6 @@
 namespace IzzyBlazor;
 
-public static partial class StyleValues
+internal static partial class StyleValues
 {
     /// <summary>The most columns a <see cref="Grid"/> takes.</summary>
     public const int MaxColumns = 12;

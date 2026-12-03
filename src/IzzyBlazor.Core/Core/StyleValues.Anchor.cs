@@ -1,6 +1,6 @@
 namespace IzzyBlazor;
 
-public static partial class StyleValues
+internal static partial class StyleValues
 {
     /// <summary>
     /// A CSS anchor name for an element id, such as <c>--my-menu</c>. Characters that aren't

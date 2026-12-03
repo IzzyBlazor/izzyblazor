@@ -71,8 +71,11 @@ public sealed partial class ApiReader(XmlDocs docs, string version, RazorHeaders
             .Select(t => ReadBase(t, componentTypes))
             .ToList();
 
+        // Every public type gets a page: the ones members use, and the rest (services, options,
+        // helpers such as DialogService or TextDiff), so search finds the whole public surface.
+        _usedTypes.UnionWith(list.SelectMany(a => a.GetExportedTypes()).Where(IsReferenceType));
         var types = _usedTypes
-            .Where(t => list.Contains(t.Assembly) && !IsComponent(t) && !IsHidden(t))
+            .Where(t => list.Contains(t.Assembly) && !IsComponent(t))
             .OrderBy(t => t.Name, StringComparer.Ordinal)
             .Select(ReadType)
             .ToList();
@@ -87,11 +90,21 @@ public sealed partial class ApiReader(XmlDocs docs, string version, RazorHeaders
         !Removed(type) &&
         type.GetCustomAttribute<System.ComponentModel.EditorBrowsableAttribute>(inherit: false) is not { State: System.ComponentModel.EditorBrowsableState.Never };
 
+    // A public type with a page of its own: not a component or a base components derive from (their
+    // members are on the components' pages), not a shared base, not one the compiler made (C# 14
+    // extension blocks, _Imports), and not one marked EditorBrowsable(Never).
+    private static bool IsReferenceType(Type type) =>
+        !typeof(IComponent).IsAssignableFrom(type) &&
+        !SharedBases.Contains(TypeNames.Plain(type)) &&
+        !type.Name.Contains('<') && type.DeclaringType?.Name.Contains('<') != true && type.Name != "_Imports" &&
+        !Removed(type) &&
+        type.GetCustomAttribute<System.ComponentModel.EditorBrowsableAttribute>(inherit: false) is not { State: System.ComponentModel.EditorBrowsableState.Never };
+
     /// <summary>Marked <c>[Obsolete]</c> as an error: not part of the API.</summary>
     private static bool Removed(MemberInfo member) => member.GetCustomAttribute<ObsoleteAttribute>() is { IsError: true };
 
-    // Types not worth a section: the icon catalogs (thousands of icons) and Responsive<T>, which
-    // the Common features docs cover once.
+    // Types not worth a section on every component's API page that uses them: the icon catalogs
+    // and Responsive<T>, which the Common features docs cover once. Each still has its own page.
     private static bool IsHidden(Type type) => type.Name is "Lucide" or "Brands" or "Responsive`1" or "IconData";
 
     private ApiComponent ReadComponent(Type type, Assembly assembly)
@@ -139,8 +152,10 @@ public sealed partial class ApiReader(XmlDocs docs, string version, RazorHeaders
             (IsEvent(property.PropertyType) ? events : properties).Add(member);
         }
 
+        // Its own methods, and static helpers declared on it (Heading.SlugOf).
         var methods = type.GetMethods(Instance)
             .Where(m => IsOwnMethod(m, type))
+            .Concat(type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly).Where(m => !m.IsSpecialName && !Removed(m)))
             .OrderBy(m => m.Name, StringComparer.Ordinal)
             .Select(ReadMethod)
             .ToList();
@@ -293,7 +308,8 @@ public sealed partial class ApiReader(XmlDocs docs, string version, RazorHeaders
     private ApiMember ReadMethod(MethodInfo method)
     {
         var doc = docs.ForMethod(method);
-        var parameters = string.Join(", ", method.GetParameters().Select(p => $"{TypeNames.Of(p)} {p.Name}"));
+        var extension = method.IsDefined(typeof(System.Runtime.CompilerServices.ExtensionAttribute), false);
+        var parameters = string.Join(", ", method.GetParameters().Select((p, i) => $"{(extension && i == 0 ? "this " : "")}{TypeNames.Of(p)} {p.Name}"));
         var generic = method.IsGenericMethodDefinition ? $"<{string.Join(", ", method.GetGenericArguments().Select(a => a.Name))}>" : "";
         return new ApiMember
         {
@@ -303,6 +319,7 @@ public sealed partial class ApiReader(XmlDocs docs, string version, RazorHeaders
             Remarks = XmlDocs.Html(doc, "remarks"),
             Modes = Modes(method.GetCustomAttribute<ModeSupportAttribute>()),
             Obsolete = ObsoleteText(method),
+            Static = method.IsStatic ? true : null,
         };
     }
 
@@ -318,10 +335,16 @@ public sealed partial class ApiReader(XmlDocs docs, string version, RazorHeaders
             : typeof(Delegate).IsAssignableFrom(type) ? "delegate"
             : type.GetMethod("<Clone>$") is not null ? "record"
             : type.IsValueType ? "struct"
+            : type is { IsAbstract: true, IsSealed: true } ? "static class"
             : "class";
 
         List<ApiMember> members;
-        if (type.IsEnum)
+        if (type.Name == "Lucide")
+        {
+            // 1890 icons: its summary points to the set's own gallery instead.
+            members = [];
+        }
+        else if (type.IsEnum)
         {
             members = type.GetFields(BindingFlags.Public | BindingFlags.Static)
                 .Where(f => !Removed(f))
@@ -330,13 +353,32 @@ public sealed partial class ApiReader(XmlDocs docs, string version, RazorHeaders
         }
         else
         {
-            // Presets and factories: static members that give the type itself (Accent.Primary, Accent.Of).
-            var statics = type.IsGenericTypeDefinition ? [] : type.GetProperties(BindingFlags.Public | BindingFlags.Static)
-                .Where(p => p.PropertyType == type)
-                .Select(p => new ApiMember { Name = p.Name, Type = TypeNames.Of(p), Summary = XmlDocs.Html(docs.ForProperty(p), "summary") });
-            var factories = type.IsGenericTypeDefinition ? [] : type.GetMethods(BindingFlags.Public | BindingFlags.Static)
-                .Where(m => m.ReturnType == type && !m.IsSpecialName)
-                .Select(ReadMethod);
+            // Presets and factories first: static members that give the type itself (Accent.Primary,
+            // Accent.Of). Then its other statics: a helper class's methods (TextDiff.Lines,
+            // AddIzzyBlazor) and values.
+            IEnumerable<PropertyInfo> staticProperties = type.IsGenericTypeDefinition ? [] : type.GetProperties(BindingFlags.Public | BindingFlags.Static)
+                .Where(p => p.GetIndexParameters().Length == 0 && !Removed(p))
+                .OrderBy(p => p.PropertyType == type ? 0 : 1)
+                .ThenBy(p => p.MetadataToken);
+            var statics = staticProperties
+                .Select(p => new ApiMember { Name = p.Name, Type = TypeNames.Of(p), Summary = XmlDocs.Html(docs.ForProperty(p), "summary"), Static = p.PropertyType == type ? null : true })
+                // Constants and static fields (GridSpan.Full).
+                .Concat(type.IsGenericTypeDefinition ? [] : type.GetFields(BindingFlags.Public | BindingFlags.Static)
+                    .Where(f => !Removed(f))
+                    .OrderBy(f => f.MetadataToken)
+                    .Select(f => new ApiMember
+                    {
+                        Name = f.Name,
+                        Type = f.IsLiteral ? $"const {TypeNames.Of(f.FieldType)} = {Literal(f.GetRawConstantValue())}" : TypeNames.Of(f.FieldType),
+                        Summary = XmlDocs.Html(docs.ForField(f), "summary"),
+                        Static = f.IsLiteral ? null : true,
+                    }));
+            var extensionGetters = ExtensionGetters(type);
+            IEnumerable<ApiMember> factories = type.IsGenericTypeDefinition ? [] : type.GetMethods(BindingFlags.Public | BindingFlags.Static)
+                .Where(m => !m.IsSpecialName && !Removed(m) && m.DeclaringType == type && !extensionGetters.Contains(m))
+                .OrderBy(m => m.ReturnType == type ? 0 : 1)
+                .ThenBy(m => m.Name, StringComparer.Ordinal)
+                .Select(m => ReadMethod(m) with { Static = m.ReturnType == type ? null : true });
 
             // Then what an instance has: an options class's settings (ConfirmOptions.Accent), a
             // record's values and helpers (DataRequest.Page, ApplySorting).
@@ -349,7 +391,7 @@ public sealed partial class ApiReader(XmlDocs docs, string version, RazorHeaders
                 .Where(m => !m.IsSpecialName && m.DeclaringType == type && !ObjectMethods.Contains(m.Name) && !Removed(m))
                 .OrderBy(m => m.Name, StringComparer.Ordinal)
                 .Select(ReadMethod);
-            members = statics.Concat(factories).Concat(properties).Concat(methods).ToList();
+            members = statics.Concat(factories).Concat(ExtensionProperties(extensionGetters)).Concat(properties).Concat(methods).ToList();
         }
 
         return new ApiType
@@ -357,11 +399,55 @@ public sealed partial class ApiReader(XmlDocs docs, string version, RazorHeaders
             Name = TypeNames.Plain(type),
             FullName = XmlDocs.DocName(type),
             Kind = kind,
+            Package = type.Assembly.GetName().Name,
             Summary = XmlDocs.Html(doc, "summary"),
+            Remarks = XmlDocs.Html(doc, "remarks"),
             Members = members,
             Obsolete = ObsoleteText(type),
         };
     }
+
+    // A constant's value as C# writes it.
+    private static string Literal(object? value) => value switch
+    {
+        null => "null",
+        string s => $"\"{s}\"",
+        bool b => b ? "true" : "false",
+        _ => Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture) ?? "",
+    };
+
+    // C# 14 extension properties (LengthUnits' 15.Rem) compile to static get_ methods on the class,
+    // beside the compiler's marker types for each extension block.
+    private static List<MethodInfo> ExtensionGetters(Type type) =>
+        type is { IsAbstract: true, IsSealed: true } && type.GetNestedTypes().Any(n => n.Name.StartsWith("<G>$", StringComparison.Ordinal))
+            ? type.GetMethods(BindingFlags.Public | BindingFlags.Static)
+                .Where(m => m.DeclaringType == type && m.Name.StartsWith("get_", StringComparison.Ordinal) && m.GetParameters().Length == 1)
+                .ToList()
+            : [];
+
+    // One member per extension property, with the receivers it's on: Rem, on int and double.
+    private IEnumerable<ApiMember> ExtensionProperties(List<MethodInfo> getters) =>
+        getters
+            .GroupBy(m => m.Name["get_".Length..])
+            .Select(g =>
+            {
+                var doc = docs.ForMethod(g.First());
+                var summary = XmlDocs.Html(doc, "summary");
+                if (summary is null && doc?.Element("inheritdoc")?.Attribute("cref")?.Value is { } cref)
+                {
+                    summary = XmlDocs.Html(docs.Get(cref), "summary");
+                }
+
+                var receivers = string.Join(" and ", g.Select(m => $"<code>{TypeNames.Of(m.GetParameters()[0])}</code>"));
+                return new ApiMember
+                {
+                    Name = g.Key,
+                    Type = TypeNames.Of(g.First().ReturnParameter),
+                    Summary = summary is not null && summary.EndsWith("</p>", StringComparison.Ordinal)
+                        ? $"{summary[..^4]} An extension property on {receivers}.</p>"
+                        : $"<p>{summary} An extension property on {receivers}.</p>",
+                };
+            });
 
     // What every class or record has, which says nothing about this one.
     private static readonly HashSet<string> ObjectMethods = ["Equals", "GetHashCode", "ToString", "Deconstruct", "PrintMembers", "<Clone>$", "GetType"];

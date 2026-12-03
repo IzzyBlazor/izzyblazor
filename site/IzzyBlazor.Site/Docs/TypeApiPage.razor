@@ -1,0 +1,107 @@
+@page "/docs/api/{Name}"
+@inject Registry Registry
+@inject ApiMetadata Api
+@inject NavigationManager Navigation
+
+@*
+    One public type of the library that isn't a component (DialogService, DataRequest, Accent), built
+    from the metadata alone: what it is, its members, and the components whose API pages list it.
+*@
+
+@if (_type is not null)
+{
+    <PageMeta Title="@($"{_type.Name} · API reference · IzzyBlazor")" Description="@Description" />
+
+    <article class="site-article">
+        <Stack Gap="4" Class="site-pagehead">
+            <Breadcrumb>
+                <BreadcrumbItem Href="docs">Docs</BreadcrumbItem>
+                <BreadcrumbItem Href="docs/api">API reference</BreadcrumbItem>
+            </Breadcrumb>
+            <Row Gap="3" Align="Align.Center" Wrap>
+                <Heading Level="1" Size="TextSize.Xl3">@_type.Name</Heading>
+                <Badge Variant="BadgeVariant.Outline">@_type.Kind</Badge>
+                @if (_type.AddedIn is { } added)
+                {
+                    <Badge Variant="BadgeVariant.Outline">Since @added</Badge>
+                }
+            </Row>
+            <DocHtml Html="@_type.Summary" Context="_context" Class="site-lead" />
+        </Stack>
+
+        <TextBlock Size="TextSize.Sm" Color="Color.Muted">
+            <Code>@QualifiedName</Code> in the @(_type.Package ?? "IzzyBlazor.Core") package, generated from the @Api.Version assembly
+            and its doc comments.
+        </TextBlock>
+        <DocHtml Html="@_type.Remarks" Context="_context" />
+
+        @if (_type.Kind == "enum")
+        {
+            <Heading Level="2" id="values">Values (@_members.Count)</Heading>
+            <ApiMemberList Members="_members" Context="_context" ShowType="false" />
+        }
+        else
+        {
+            @if (_properties.Count > 0)
+            {
+                <Heading Level="2" id="properties">Properties (@_properties.Count)</Heading>
+                <ApiMemberList Members="_properties" Context="_context" />
+            }
+            @if (_methods.Count > 0)
+            {
+                <Heading Level="2" id="methods">Methods (@_methods.Count)</Heading>
+                <ApiMemberList Members="_methods" Context="_context" IsMethod />
+            }
+        }
+
+        @if (_usedBy.Count > 0)
+        {
+            <Heading Level="2" id="used-by">Used by (@_usedBy.Count)</Heading>
+            <TextBlock Color="Color.Muted">Components whose parameters, events or methods use it.</TextBlock>
+            <List>
+                @foreach (var component in _usedBy)
+                {
+                    <ListItem><Anchor Href="@($"{Registry.ApiPageHref(component)}#type-{ApiMetadata.Anchor(_type.Name)}")">@component.DisplayName</Anchor></ListItem>
+                }
+            </List>
+        }
+    </article>
+}
+
+@code {
+    [Parameter] public string Name { get; set; } = "";
+
+    private ApiType? _type;
+    private ApiPageContext _context = null!;
+    private List<ApiMember> _members = [];
+    private List<ApiMember> _properties = [];
+    private List<ApiMember> _methods = [];
+    private List<RegistryComponent> _usedBy = [];
+
+    // IzzyBlazor.Units.LengthUnits, from its doc name (no generic arity).
+    private string QualifiedName => _type!.FullName.Split('`')[0];
+
+    private string Description => OverviewText.Sentence(ApiMetadata.PlainText(_type!.Summary)) ?? $"The IzzyBlazor {_type.Name} {_type.Kind}.";
+
+    protected override void OnParametersSet()
+    {
+        _type = Api.TypeByAnchor(Name);
+        if (_type is null)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        var page = ApiMetadata.TypeHref(_type.Name);
+        _context = new ApiPageContext(page, null, new HashSet<string>(), new HashSet<string>()) { TypePage = _type.Name };
+        _members = _type.Members.Where(m => m.Obsolete is null).ToList();
+        _methods = _members.Where(ApiMetadata.IsMethod).ToList();
+        _properties = _members.Except(_methods).ToList();
+
+        // The documented components (and parts) whose API pages list it, each once, by its page.
+        _usedBy = Registry.Components
+            .Where(c => c.Parts.Prepend(c.Name).Any(n => Api.Component(n)?.Types.Contains(_type.Name) == true))
+            .OrderBy(c => c.DisplayName, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+}

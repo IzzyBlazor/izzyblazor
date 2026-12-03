@@ -93,6 +93,10 @@
                     </Heading>
                     <DocHtml Html="@part.Summary" Context="_context" />
                     <ApiMemberList Members="members" Context="_context" AnchorPrefix="@($"{anchor}-")" ShowDeclaredOn EmptyText="@(Query is null ? "No parameters of its own." : NoMatch)" />
+                    @if (_topic is null && Filter(part.Methods.Where(m => m.Obsolete is null)) is { Count: > 0 } methods)
+                    {
+                        <ApiMemberList Members="methods" Context="_context" AnchorPrefix="@($"{anchor}-")" IsMethod />
+                    }
                     @if (part.Bases.Count > 0)
                     {
                         <InheritedLine ApiComponent="part" />
@@ -108,7 +112,7 @@
             {
                 <div class="site-type-block" id="@($"type-{ApiMetadata.Anchor(type.Name)}")">
                     <Row Gap="2" Align="Align.Center">
-                        <Heading Level="3" OnThisPage="false" Anchor="false"><code>@type.Name</code></Heading>
+                        <Heading Level="3" OnThisPage="false" Anchor="false"><a href="@ApiMetadata.TypeHref(type.Name)"><code>@type.Name</code></a></Heading>
                         <Badge Variant="BadgeVariant.Outline" Size="BadgeSize.Sm">@type.Kind</Badge>
                     </Row>
                     <DocHtml Html="@type.Summary" Context="_context" />

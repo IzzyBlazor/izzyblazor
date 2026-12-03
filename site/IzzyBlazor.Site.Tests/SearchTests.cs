@@ -1,5 +1,8 @@
+using System.ComponentModel;
 using System.Net;
+using System.Reflection;
 using System.Text.RegularExpressions;
+using IzzyBlazor.DocsGen;
 using IzzyBlazor.Site.Services;
 
 namespace IzzyBlazor.Site.Tests;
@@ -20,6 +23,45 @@ public partial class SearchTests(SiteFixture site) : IClassFixture<SiteFixture>
         Assert.True(missing.Count == 0, "Not in the index: " + string.Join(", ", missing));
         Assert.All(Articles.Section("troubleshooting")!.Articles, a =>
             Assert.Contains(site.Search.Entries, e => e.Kind == SearchKind.Troubleshooting && e.Title == a.Title));
+    }
+
+    // The public API, read from the assemblies rather than the metadata, so a type DocsGen leaves out
+    // fails here: every type has an entry (a component, a shared base's style props, or its own
+    // page), and every member a component's or type's page lists has one too.
+    [Fact]
+    public void Every_public_type_and_member_can_be_found()
+    {
+        var entries = site.Search.Entries;
+        var named = entries.Where(e => e.Kind is SearchKind.Component or SearchKind.Part or SearchKind.Type).Select(e => e.Title).ToHashSet();
+        var missing = new[] { typeof(Button).Assembly, typeof(Microsoft.Extensions.DependencyInjection.IzzyBlazorServiceCollectionExtensions).Assembly }
+            .SelectMany(a => a.GetExportedTypes())
+            .Where(t => !t.Name.Contains('<') && t.DeclaringType?.Name.Contains('<') != true && t.Name != "_Imports")
+            .Where(t => t.GetCustomAttribute<ObsoleteAttribute>() is null)
+            .Where(t => t.GetCustomAttribute<EditorBrowsableAttribute>(inherit: false) is not { State: EditorBrowsableState.Never })
+            // A base components derive from: its members are on theirs.
+            .Where(t => !(typeof(Microsoft.AspNetCore.Components.IComponent).IsAssignableFrom(t) && t.IsAbstract))
+            .Where(t => site.Api.Base(TypeNames.Plain(t)) is null)
+            .Select(TypeNames.Plain)
+            // A component's or part's own page is checked above, by its address.
+            .Where(name => !named.Contains(name) && site.Registry.ByName(name) is null && site.Registry.OwnerOfPart(name) is null)
+            .Select(name => $"type {name}")
+            .ToList();
+
+        var members = entries.Where(e => e.Kind is SearchKind.Member or SearchKind.TypeMember).Select(e => (e.Context?.Split(" · ")[0], e.Title)).ToHashSet();
+        foreach (var type in site.Api.File.Types.Where(t => t.Obsolete is null))
+        {
+            missing.AddRange(type.Members.Where(m => m.Obsolete is null && !members.Contains((type.Name, m.Name))).Select(m => $"{type.Name}.{m.Name}"));
+        }
+
+        foreach (var name in site.Registry.Components.SelectMany(c => c.Parts.Prepend(c.Name)))
+        {
+            var component = site.Api.Component(name)!;
+            missing.AddRange(component.Properties.Concat(component.Events).Concat(component.Methods)
+                .Where(m => m.Obsolete is null && !members.Contains((name, m.Name)))
+                .Select(m => $"{name}.{m.Name}"));
+        }
+
+        Assert.True(missing.Count == 0, "Search can't find: " + string.Join(", ", missing));
     }
 
     [Fact]

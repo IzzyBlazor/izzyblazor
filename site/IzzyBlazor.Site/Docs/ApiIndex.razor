@@ -1,0 +1,76 @@
+@page "/docs/api"
+@inject ApiMetadata Api
+
+@*
+    Every public type that isn't a component, by kind, each linking to its page (TypeApiPage).
+    Components' own API is on their pages. The filter is a GET form, as on a component's API page.
+*@
+
+<PageMeta Title="API reference · IzzyBlazor" Description="Every public IzzyBlazor type that isn't a component: services, options, records, enums and helpers." />
+
+<article class="site-article">
+    <Stack Gap="4" Class="site-pagehead">
+        <Breadcrumb>
+            <BreadcrumbItem Href="docs">Docs</BreadcrumbItem>
+        </Breadcrumb>
+        <Heading Level="1" Size="TextSize.Xl3">API reference</Heading>
+        <div class="site-lead">
+            The library's public types other than components: services, options, records, enums and helpers. Each
+            component's parameters, events and methods are on its API page.
+        </div>
+    </Stack>
+
+    <TextBlock Size="TextSize.Sm" Color="Color.Muted">Generated from the @Api.Version assemblies and their doc comments.</TextBlock>
+
+    <FilterForm Label="Filter types">
+        <FilterSearch Placeholder="Filter types" Label="Filter types" />
+    </FilterForm>
+
+    @if (_groups.Count == 0)
+    {
+        <TextBlock Color="Color.Muted">Nothing matches "@Query".</TextBlock>
+    }
+    @foreach (var (title, types) in _groups)
+    {
+        <Heading Level="2" id="@ApiMetadata.Anchor(title.Replace(' ', '-'))">@title (@types.Count)</Heading>
+        <div class="site-type-block">
+            <Table Items="types" Caption="@title" Size="ControlSize.Sm">
+                <Columns>
+                    <TemplateColumn Title="Type" Width="Length.Rem(16)">
+                        <Anchor Href="@ApiMetadata.TypeHref(context!.Name)"><code>@context.Name</code></Anchor>
+                    </TemplateColumn>
+                    <TemplateColumn Title="Description">@OverviewText.FirstSentence(context!.Summary)</TemplateColumn>
+                </Columns>
+            </Table>
+        </div>
+    }
+</article>
+
+@code {
+    [SupplyParameterFromQuery(Name = "q")] public string? Query { get; set; }
+
+    private List<(string Title, List<ApiType> Types)> _groups = [];
+
+    // Kinds in the order a reader looks for them: services and options first, enums last.
+    private static readonly (string Title, string[] Kinds)[] Groups =
+    [
+        ("Classes", ["class"]),
+        ("Records", ["record"]),
+        ("Structs", ["struct"]),
+        ("Static classes", ["static class"]),
+        ("Interfaces", ["interface", "delegate"]),
+        ("Enums", ["enum"]),
+    ];
+
+    protected override void OnParametersSet()
+    {
+        var types = Api.File.Types
+            .Where(t => t.Obsolete is null)
+            .Where(t => string.IsNullOrWhiteSpace(Query) || t.Name.Contains(Query.Trim(), StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        _groups = Groups
+            .Select(g => (g.Title, Types: types.Where(t => g.Kinds.Contains(t.Kind)).OrderBy(t => t.Name, StringComparer.Ordinal).ToList()))
+            .Where(g => g.Types.Count > 0)
+            .ToList();
+    }
+}

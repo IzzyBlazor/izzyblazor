@@ -10712,7 +10712,12 @@
         }
       ],
       "events": [],
-      "methods": [],
+      "methods": [
+        {
+          "name": "SlugOf",
+          "type": "string SlugOf(string text)"
+        }
+      ],
       "types": [
         "FontFamily",
         "FontWeight",
@@ -10997,7 +11002,12 @@
         }
       ],
       "events": [],
-      "methods": [],
+      "methods": [
+        {
+          "name": "Find",
+          "type": "IReadOnlyList\u003CRange\u003E Find(string? text, string? query, HighlightMatch match)"
+        }
+      ],
       "types": [
         "HighlightMatch"
       ],
@@ -24688,6 +24698,10 @@
           "name": "End",
           "type": "DateOnly",
           "addedIn": "0.1.0-alpha.20"
+        },
+        {
+          "name": "Common",
+          "type": "IReadOnlyList\u003CDateRangePreset\u003E Common(DateOnly today, IzzyText? text)"
         }
       ],
       "addedIn": "0.1.0-alpha.20"
@@ -24914,6 +24928,34 @@
           "name": "Find",
           "type": "FieldFilter? Find(string field)",
           "addedIn": "0.1.0-alpha.20"
+        },
+        {
+          "name": "All",
+          "type": "FilterGroup All(Filter[] filters)"
+        },
+        {
+          "name": "Any",
+          "type": "FilterGroup Any(Filter[] filters)"
+        },
+        {
+          "name": "Between",
+          "type": "FieldFilter Between(string field, object? min, object? max)"
+        },
+        {
+          "name": "In",
+          "type": "FieldFilter In(string field, IEnumerable\u003Cobject?\u003E values)"
+        },
+        {
+          "name": "Not",
+          "type": "NotFilter Not(Filter filter)"
+        },
+        {
+          "name": "TryParse",
+          "type": "bool TryParse(string? text, Filter&? filter)"
+        },
+        {
+          "name": "Where",
+          "type": "FieldFilter Where(string field, FilterOperator op, object? value)"
         }
       ],
       "addedIn": "0.1.0-alpha.20"
@@ -26177,6 +26219,10 @@
           "name": "Length",
           "type": "int",
           "addedIn": "0.1.0-alpha.24"
+        },
+        {
+          "name": "Parse",
+          "type": "IReadOnlyList\u003CMention\u003E Parse(string? text, string[] prefixes)"
         }
       ],
       "addedIn": "0.1.0-alpha.24"
@@ -28134,6 +28180,4389 @@
         {
           "name": "Bottom",
           "type": "VerticalPosition"
+        }
+      ]
+    },
+    {
+      "name": "Announcer",
+      "fullName": "IzzyBlazor.Announcer",
+      "kind": "class",
+      "members": [
+        {
+          "name": "Announce",
+          "type": "void Announce(string message, bool assertive)"
+        }
+      ]
+    },
+    {
+      "name": "BrandPalette",
+      "fullName": "IzzyBlazor.BrandPalette",
+      "kind": "record",
+      "members": [
+        {
+          "name": "From",
+          "type": "BrandPalette From(string hex)"
+        },
+        {
+          "name": "Fill",
+          "type": "string"
+        },
+        {
+          "name": "OnFill",
+          "type": "string"
+        },
+        {
+          "name": "Text",
+          "type": "string"
+        },
+        {
+          "name": "Soft",
+          "type": "string"
+        },
+        {
+          "name": "DarkFill",
+          "type": "string"
+        },
+        {
+          "name": "DarkOnFill",
+          "type": "string"
+        },
+        {
+          "name": "DarkText",
+          "type": "string"
+        },
+        {
+          "name": "DarkSoft",
+          "type": "string"
+        },
+        {
+          "name": "Focus",
+          "type": "string?"
+        },
+        {
+          "name": "ToCss",
+          "type": "string ToCss()"
+        }
+      ]
+    },
+    {
+      "name": "Brands",
+      "fullName": "IzzyBlazor.Brands",
+      "kind": "static class",
+      "members": [
+        {
+          "name": "GitHub",
+          "type": "IconData"
+        },
+        {
+          "name": "GitLab",
+          "type": "IconData"
+        },
+        {
+          "name": "YouTube",
+          "type": "IconData"
+        },
+        {
+          "name": "X",
+          "type": "IconData"
+        },
+        {
+          "name": "Bluesky",
+          "type": "IconData"
+        },
+        {
+          "name": "Mastodon",
+          "type": "IconData"
+        },
+        {
+          "name": "Discord",
+          "type": "IconData"
+        },
+        {
+          "name": "Reddit",
+          "type": "IconData"
+        },
+        {
+          "name": "Instagram",
+          "type": "IconData"
+        },
+        {
+          "name": "Facebook",
+          "type": "IconData"
+        },
+        {
+          "name": "NuGet",
+          "type": "IconData"
+        },
+        {
+          "name": "Npm",
+          "type": "IconData"
+        },
+        {
+          "name": "DotNet",
+          "type": "IconData"
+        }
+      ]
+    },
+    {
+      "name": "ChartTooltipPoint",
+      "fullName": "IzzyBlazor.ChartTooltipPoint",
+      "kind": "record",
+      "members": [
+        {
+          "name": "Series",
+          "type": "string"
+        },
+        {
+          "name": "Value",
+          "type": "double?"
+        },
+        {
+          "name": "Text",
+          "type": "string?"
+        },
+        {
+          "name": "Color",
+          "type": "string"
+        },
+        {
+          "name": "Size",
+          "type": "double?"
+        },
+        {
+          "name": "SizeName",
+          "type": "string?"
+        },
+        {
+          "name": "SizeText",
+          "type": "string?"
+        },
+        {
+          "name": "Target",
+          "type": "double?"
+        },
+        {
+          "name": "TargetText",
+          "type": "string?"
+        }
+      ]
+    },
+    {
+      "name": "CodeToken",
+      "fullName": "IzzyBlazor.CodeToken",
+      "kind": "struct",
+      "members": [
+        {
+          "name": "Kind",
+          "type": "CodeTokenKind"
+        },
+        {
+          "name": "Text",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "CodeTokenKind",
+      "fullName": "IzzyBlazor.CodeTokenKind",
+      "kind": "enum",
+      "members": [
+        {
+          "name": "Text",
+          "type": "CodeTokenKind"
+        },
+        {
+          "name": "Comment",
+          "type": "CodeTokenKind"
+        },
+        {
+          "name": "Keyword",
+          "type": "CodeTokenKind"
+        },
+        {
+          "name": "String",
+          "type": "CodeTokenKind"
+        },
+        {
+          "name": "Number",
+          "type": "CodeTokenKind"
+        },
+        {
+          "name": "Type",
+          "type": "CodeTokenKind"
+        },
+        {
+          "name": "Function",
+          "type": "CodeTokenKind"
+        },
+        {
+          "name": "Tag",
+          "type": "CodeTokenKind"
+        },
+        {
+          "name": "Attribute",
+          "type": "CodeTokenKind"
+        },
+        {
+          "name": "Meta",
+          "type": "CodeTokenKind"
+        },
+        {
+          "name": "Component",
+          "type": "CodeTokenKind"
+        },
+        {
+          "name": "Member",
+          "type": "CodeTokenKind"
+        }
+      ]
+    },
+    {
+      "name": "ColorValues",
+      "fullName": "IzzyBlazor.ColorValues",
+      "kind": "static class",
+      "members": [
+        {
+          "name": "NormalizeHex",
+          "type": "string? NormalizeHex(string? value)"
+        }
+      ]
+    },
+    {
+      "name": "DataAggregateField",
+      "fullName": "IzzyBlazor.DataAggregateField",
+      "kind": "struct",
+      "members": [
+        {
+          "name": "ParseList",
+          "type": "IReadOnlyList\u003CDataAggregateField\u003E ParseList(string? text)"
+        },
+        {
+          "name": "Key",
+          "type": "string"
+        },
+        {
+          "name": "Type",
+          "type": "DataAggregate"
+        }
+      ]
+    },
+    {
+      "name": "DataExport",
+      "fullName": "IzzyBlazor.DataExport",
+      "kind": "static class",
+      "members": [
+        {
+          "name": "Read",
+          "type": "DataExportTable Read\u003CTItem\u003E(IQueryable\u003CTItem\u003E source, string? query, IReadOnlyList\u003CDataField\u003CTItem\u003E\u003E fields, CancellationToken cancellationToken)"
+        },
+        {
+          "name": "WriteCsvAsync",
+          "type": "Task\u003CDataExportResult\u003E WriteCsvAsync\u003CTItem\u003E(Stream output, IQueryable\u003CTItem\u003E source, string? query, IReadOnlyList\u003CDataField\u003CTItem\u003E\u003E fields, bool escapeFormulas, CancellationToken cancellationToken, DataExportTree\u003CTItem\u003E? tree)"
+        },
+        {
+          "name": "WriteExcelAsync",
+          "type": "Task\u003CDataExportResult\u003E WriteExcelAsync\u003CTItem\u003E(Stream output, IQueryable\u003CTItem\u003E source, string? query, IReadOnlyList\u003CDataField\u003CTItem\u003E\u003E fields, string sheetName, string truncatedNote, CancellationToken cancellationToken, DataExportTree\u003CTItem\u003E? tree)"
+        }
+      ]
+    },
+    {
+      "name": "DataExportColumn",
+      "fullName": "IzzyBlazor.DataExportColumn",
+      "kind": "record",
+      "members": [
+        {
+          "name": "Key",
+          "type": "string"
+        },
+        {
+          "name": "Caption",
+          "type": "string"
+        },
+        {
+          "name": "Format",
+          "type": "string?"
+        },
+        {
+          "name": "Type",
+          "type": "Type"
+        },
+        {
+          "name": "Text",
+          "type": "string Text(object? value)"
+        }
+      ]
+    },
+    {
+      "name": "DataExportResult",
+      "fullName": "IzzyBlazor.DataExportResult",
+      "kind": "struct",
+      "members": [
+        {
+          "name": "Rows",
+          "type": "long"
+        },
+        {
+          "name": "Truncated",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "DataExportTable",
+      "fullName": "IzzyBlazor.DataExportTable",
+      "kind": "record",
+      "members": [
+        {
+          "name": "Columns",
+          "type": "IReadOnlyList\u003CDataExportColumn\u003E"
+        },
+        {
+          "name": "Rows",
+          "type": "IAsyncEnumerable\u003Cobject?[]\u003E"
+        }
+      ]
+    },
+    {
+      "name": "DataExportTree",
+      "fullName": "IzzyBlazor.DataExportTree\u00601",
+      "kind": "class",
+      "members": [
+        {
+          "name": "RollUp",
+          "type": "DataExportTree\u003CTItem\u003E RollUp(string key, DataAggregate type)"
+        }
+      ]
+    },
+    {
+      "name": "DataFields",
+      "fullName": "IzzyBlazor.DataFields",
+      "kind": "static class",
+      "members": [
+        {
+          "name": "ByName",
+          "type": "DataField\u003CTItem\u003E ByName\u003CTItem\u003E(string field, Type? type, string? format, string? caption, FilterCase filterCase)"
+        },
+        {
+          "name": "LoadValuesAsync",
+          "type": "ValueTask\u003CFilterValuesResult\u003E LoadValuesAsync\u003CTItem\u003E(IReadOnlyList\u003CDataField\u003CTItem\u003E\u003E fields, FilterValuesRequest request)"
+        },
+        {
+          "name": "Of",
+          "type": "IReadOnlyList\u003CDataField\u003CTItem\u003E\u003E Of\u003CTItem\u003E()"
+        }
+      ]
+    },
+    {
+      "name": "DataGridColumnLayout",
+      "fullName": "IzzyBlazor.DataGridColumnLayout",
+      "kind": "record",
+      "members": [
+        {
+          "name": "Key",
+          "type": "string"
+        },
+        {
+          "name": "Width",
+          "type": "string?"
+        },
+        {
+          "name": "Position",
+          "type": "int?"
+        },
+        {
+          "name": "Hidden",
+          "type": "bool?"
+        },
+        {
+          "name": "Frozen",
+          "type": "ColumnFrozen?"
+        }
+      ]
+    },
+    {
+      "name": "DataGroup",
+      "fullName": "IzzyBlazor.DataGroup",
+      "kind": "record",
+      "members": [
+        {
+          "name": "Keys",
+          "type": "IReadOnlyList\u003Cobject?\u003E"
+        },
+        {
+          "name": "Count",
+          "type": "int"
+        },
+        {
+          "name": "Values",
+          "type": "IReadOnlyDictionary\u003Cstring, object?\u003E"
+        }
+      ]
+    },
+    {
+      "name": "DialogInstance",
+      "fullName": "IzzyBlazor.DialogInstance",
+      "kind": "class",
+      "members": [
+        {
+          "name": "Id",
+          "type": "string"
+        },
+        {
+          "name": "Cancel",
+          "type": "void Cancel()"
+        },
+        {
+          "name": "Close",
+          "type": "void Close(object? data)"
+        }
+      ]
+    },
+    {
+      "name": "DialogOptions",
+      "fullName": "IzzyBlazor.DialogOptions",
+      "kind": "class",
+      "members": [
+        {
+          "name": "Size",
+          "type": "DialogSize"
+        },
+        {
+          "name": "Width",
+          "type": "Length?"
+        },
+        {
+          "name": "Placement",
+          "type": "DialogPlacement"
+        },
+        {
+          "name": "CloseOnBackdrop",
+          "type": "bool"
+        },
+        {
+          "name": "ShowCloseButton",
+          "type": "bool"
+        },
+        {
+          "name": "Label",
+          "type": "string?"
+        },
+        {
+          "name": "ColorScheme",
+          "type": "ColorScheme"
+        },
+        {
+          "name": "Density",
+          "type": "ThemeDensity?"
+        },
+        {
+          "name": "Brand",
+          "type": "string?"
+        }
+      ]
+    },
+    {
+      "name": "DialogResult",
+      "fullName": "IzzyBlazor.DialogResult",
+      "kind": "record",
+      "members": [
+        {
+          "name": "Cancel",
+          "type": "DialogResult Cancel()"
+        },
+        {
+          "name": "Ok",
+          "type": "DialogResult Ok(object? data)"
+        },
+        {
+          "name": "Canceled",
+          "type": "bool"
+        },
+        {
+          "name": "Data",
+          "type": "object?"
+        },
+        {
+          "name": "DataAs",
+          "type": "T DataAs\u003CT\u003E()"
+        }
+      ]
+    },
+    {
+      "name": "DialogService",
+      "fullName": "IzzyBlazor.DialogService",
+      "kind": "class",
+      "members": [
+        {
+          "name": "Close",
+          "type": "void Close(object? data)"
+        },
+        {
+          "name": "ConfirmAsync",
+          "type": "Task\u003Cbool\u003E ConfirmAsync(string message, string? title, ConfirmOptions? options)"
+        },
+        {
+          "name": "OpenAsync",
+          "type": "Task\u003CDialogResult\u003E OpenAsync\u003CTComponent\u003E(string? title, Dictionary\u003Cstring, object?\u003E? parameters, DialogOptions? options)"
+        },
+        {
+          "name": "OpenAsync",
+          "type": "Task\u003CDialogResult\u003E OpenAsync(Type component, string? title, Dictionary\u003Cstring, object?\u003E? parameters, DialogOptions? options)"
+        }
+      ]
+    },
+    {
+      "name": "DiffKind",
+      "fullName": "IzzyBlazor.DiffKind",
+      "kind": "enum",
+      "members": [
+        {
+          "name": "Same",
+          "type": "DiffKind"
+        },
+        {
+          "name": "Removed",
+          "type": "DiffKind"
+        },
+        {
+          "name": "Added",
+          "type": "DiffKind"
+        }
+      ]
+    },
+    {
+      "name": "FilterGroup",
+      "fullName": "IzzyBlazor.FilterGroup",
+      "kind": "record",
+      "members": [
+        {
+          "name": "Logic",
+          "type": "FilterLogic"
+        },
+        {
+          "name": "Filters",
+          "type": "IReadOnlyList\u003CFilter\u003E"
+        }
+      ]
+    },
+    {
+      "name": "FilterLogic",
+      "fullName": "IzzyBlazor.FilterLogic",
+      "kind": "enum",
+      "members": [
+        {
+          "name": "And",
+          "type": "FilterLogic"
+        },
+        {
+          "name": "Or",
+          "type": "FilterLogic"
+        }
+      ]
+    },
+    {
+      "name": "FilterValue",
+      "fullName": "IzzyBlazor.FilterValue",
+      "kind": "record",
+      "members": [
+        {
+          "name": "Value",
+          "type": "string?"
+        },
+        {
+          "name": "Text",
+          "type": "string?"
+        }
+      ]
+    },
+    {
+      "name": "FilterValuesRequest",
+      "fullName": "IzzyBlazor.FilterValuesRequest",
+      "kind": "record",
+      "members": [
+        {
+          "name": "Parse",
+          "type": "FilterValuesRequest Parse(string query)"
+        },
+        {
+          "name": "Field",
+          "type": "string"
+        },
+        {
+          "name": "Search",
+          "type": "string?"
+        },
+        {
+          "name": "Skip",
+          "type": "int"
+        },
+        {
+          "name": "Take",
+          "type": "int"
+        },
+        {
+          "name": "OtherFilters",
+          "type": "Filter?"
+        },
+        {
+          "name": "GridSearch",
+          "type": "string?"
+        },
+        {
+          "name": "Ticked",
+          "type": "IReadOnlyList\u003Cstring?\u003E"
+        },
+        {
+          "name": "Unticked",
+          "type": "IReadOnlyList\u003Cstring?\u003E"
+        },
+        {
+          "name": "CancellationToken",
+          "type": "CancellationToken"
+        },
+        {
+          "name": "ToQueryString",
+          "type": "string ToQueryString()"
+        },
+        {
+          "name": "ToResult",
+          "type": "FilterValuesResult ToResult\u003CTItem\u003E(IQueryable\u003CTItem\u003E source, IReadOnlyList\u003CDataField\u003CTItem\u003E\u003E fields)"
+        },
+        {
+          "name": "ToResultAsync",
+          "type": "ValueTask\u003CFilterValuesResult\u003E ToResultAsync\u003CTItem\u003E(IQueryable\u003CTItem\u003E source, IReadOnlyList\u003CDataField\u003CTItem\u003E\u003E fields, Func\u003CIQueryable\u003Cstring?\u003E, CancellationToken, Task\u003CList\u003Cstring?\u003E\u003E\u003E list)"
+        }
+      ]
+    },
+    {
+      "name": "FilterValuesResult",
+      "fullName": "IzzyBlazor.FilterValuesResult",
+      "kind": "record",
+      "members": [
+        {
+          "name": "Values",
+          "type": "IReadOnlyList\u003CFilterValue\u003E"
+        },
+        {
+          "name": "HasMore",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "GrayPalette",
+      "fullName": "IzzyBlazor.GrayPalette",
+      "kind": "class",
+      "members": [
+        {
+          "name": "From",
+          "type": "GrayPalette From(string hex)"
+        },
+        {
+          "name": "Colors",
+          "type": "IReadOnlyList\u003CValueTuple\u003Cstring, string, string\u003E\u003E"
+        },
+        {
+          "name": "ToCss",
+          "type": "string ToCss()"
+        }
+      ]
+    },
+    {
+      "name": "GridSpan",
+      "fullName": "IzzyBlazor.GridSpan",
+      "kind": "static class",
+      "members": [
+        {
+          "name": "Full",
+          "type": "const int = -1"
+        }
+      ]
+    },
+    {
+      "name": "ICodeHighlighter",
+      "fullName": "IzzyBlazor.ICodeHighlighter",
+      "kind": "interface",
+      "members": [
+        {
+          "name": "TryHighlight",
+          "type": "bool TryHighlight(string code, string language, IReadOnlyList\u00601& tokens)"
+        }
+      ]
+    },
+    {
+      "name": "IRequestCookies",
+      "fullName": "IzzyBlazor.IRequestCookies",
+      "kind": "interface",
+      "members": [
+        {
+          "name": "Get",
+          "type": "string? Get(string name)"
+        }
+      ]
+    },
+    {
+      "name": "IToastCarrier",
+      "fullName": "IzzyBlazor.IToastCarrier",
+      "kind": "interface",
+      "members": [
+        {
+          "name": "CarryIfRedirected",
+          "type": "void CarryIfRedirected(Func\u003CIReadOnlyList\u003CToastMessage\u003E\u003E queued)"
+        },
+        {
+          "name": "Receive",
+          "type": "IReadOnlyList\u003CToastMessage\u003E Receive()"
+        }
+      ]
+    },
+    {
+      "name": "IconData",
+      "fullName": "IzzyBlazor.IconData",
+      "kind": "struct",
+      "members": [
+        {
+          "name": "ViewBox",
+          "type": "string"
+        },
+        {
+          "name": "Body",
+          "type": "string"
+        },
+        {
+          "name": "Style",
+          "type": "IconStyle"
+        },
+        {
+          "name": "StrokeWidth",
+          "type": "double"
+        },
+        {
+          "name": "Name",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "IconSet",
+      "fullName": "IzzyBlazor.IconSet",
+      "kind": "class",
+      "members": [
+        {
+          "name": "Lucide",
+          "type": "IconSet"
+        },
+        {
+          "name": "Current",
+          "type": "IconSet"
+        },
+        {
+          "name": "Get",
+          "type": "IconData Get(IconPurpose role)"
+        }
+      ]
+    },
+    {
+      "name": "IconStyle",
+      "fullName": "IzzyBlazor.IconStyle",
+      "kind": "enum",
+      "members": [
+        {
+          "name": "Stroke",
+          "type": "IconStyle"
+        },
+        {
+          "name": "Fill",
+          "type": "IconStyle"
+        }
+      ]
+    },
+    {
+      "name": "IdGenerator",
+      "fullName": "IzzyBlazor.IdGenerator",
+      "kind": "static class",
+      "members": [
+        {
+          "name": "Next",
+          "type": "string Next(string prefix)"
+        }
+      ]
+    },
+    {
+      "name": "IzzyBlazorCoreServiceCollectionExtensions",
+      "fullName": "Microsoft.Extensions.DependencyInjection.IzzyBlazorCoreServiceCollectionExtensions",
+      "kind": "static class",
+      "members": [
+        {
+          "name": "AddIzzyBlazorCore",
+          "type": "IServiceCollection AddIzzyBlazorCore(this IServiceCollection services, Action\u003CIzzyBlazorOptions\u003E? configure)"
+        }
+      ]
+    },
+    {
+      "name": "IzzyBlazorOptions",
+      "fullName": "IzzyBlazor.IzzyBlazorOptions",
+      "kind": "class",
+      "members": [
+        {
+          "name": "AppName",
+          "type": "string?"
+        },
+        {
+          "name": "AppNameInTitle",
+          "type": "bool"
+        },
+        {
+          "name": "TitleFormat",
+          "type": "string"
+        },
+        {
+          "name": "Title",
+          "type": "string Title(string? page)"
+        }
+      ]
+    },
+    {
+      "name": "IzzyBlazorServiceCollectionExtensions",
+      "fullName": "Microsoft.Extensions.DependencyInjection.IzzyBlazorServiceCollectionExtensions",
+      "kind": "static class",
+      "members": [
+        {
+          "name": "AddIzzyBlazor",
+          "type": "IServiceCollection AddIzzyBlazor(this IServiceCollection services, Action\u003CIzzyBlazorOptions\u003E? configure)"
+        }
+      ]
+    },
+    {
+      "name": "IzzyCodeHighlighter",
+      "fullName": "IzzyBlazor.IzzyCodeHighlighter",
+      "kind": "class",
+      "members": [
+        {
+          "name": "Instance",
+          "type": "IzzyCodeHighlighter"
+        },
+        {
+          "name": "Languages",
+          "type": "IReadOnlyCollection\u003Cstring\u003E"
+        },
+        {
+          "name": "TryHighlight",
+          "type": "bool TryHighlight(string code, string language, IReadOnlyList\u00601& tokens)"
+        }
+      ]
+    },
+    {
+      "name": "IzzyRequest",
+      "fullName": "IzzyBlazor.IzzyRequest",
+      "kind": "static class",
+      "members": [
+        {
+          "name": "IsSuggestion",
+          "type": "bool IsSuggestion(NavigationManager navigation)"
+        }
+      ]
+    },
+    {
+      "name": "IzzyText",
+      "fullName": "IzzyBlazor.IzzyText",
+      "kind": "class",
+      "members": [
+        {
+          "name": "English",
+          "type": "IzzyText"
+        },
+        {
+          "name": "Close",
+          "type": "string"
+        },
+        {
+          "name": "Dismiss",
+          "type": "string"
+        },
+        {
+          "name": "RowsPerPage",
+          "type": "string"
+        },
+        {
+          "name": "SortOrderAscending",
+          "type": "string"
+        },
+        {
+          "name": "SortOrderDescending",
+          "type": "string"
+        },
+        {
+          "name": "SortedBy",
+          "type": "string"
+        },
+        {
+          "name": "SortedAscending",
+          "type": "string"
+        },
+        {
+          "name": "SortedDescending",
+          "type": "string"
+        },
+        {
+          "name": "SortedThen",
+          "type": "string"
+        },
+        {
+          "name": "NotSorted",
+          "type": "string"
+        },
+        {
+          "name": "ColumnInBand",
+          "type": "string"
+        },
+        {
+          "name": "ColumnOptions",
+          "type": "string"
+        },
+        {
+          "name": "ColumnOptionsButton",
+          "type": "string"
+        },
+        {
+          "name": "ColumnMoveStart",
+          "type": "string"
+        },
+        {
+          "name": "ColumnMoveEnd",
+          "type": "string"
+        },
+        {
+          "name": "ColumnWider",
+          "type": "string"
+        },
+        {
+          "name": "ColumnNarrower",
+          "type": "string"
+        },
+        {
+          "name": "ColumnResetWidth",
+          "type": "string"
+        },
+        {
+          "name": "ColumnFreeze",
+          "type": "string"
+        },
+        {
+          "name": "ColumnFreezeLeft",
+          "type": "string"
+        },
+        {
+          "name": "ColumnFreezeRight",
+          "type": "string"
+        },
+        {
+          "name": "ColumnUnfreeze",
+          "type": "string"
+        },
+        {
+          "name": "ColumnSortAscending",
+          "type": "string"
+        },
+        {
+          "name": "ColumnSortDescending",
+          "type": "string"
+        },
+        {
+          "name": "ColumnSortAddAscending",
+          "type": "string"
+        },
+        {
+          "name": "ColumnSortAddDescending",
+          "type": "string"
+        },
+        {
+          "name": "ColumnSortClear",
+          "type": "string"
+        },
+        {
+          "name": "ColumnFit",
+          "type": "string"
+        },
+        {
+          "name": "ColumnFitAll",
+          "type": "string"
+        },
+        {
+          "name": "ColumnSize",
+          "type": "string"
+        },
+        {
+          "name": "ColumnHide",
+          "type": "string"
+        },
+        {
+          "name": "ColumnChoose",
+          "type": "string"
+        },
+        {
+          "name": "ColumnWidth",
+          "type": "string"
+        },
+        {
+          "name": "RowActions",
+          "type": "string"
+        },
+        {
+          "name": "GridToolbar",
+          "type": "string"
+        },
+        {
+          "name": "Export",
+          "type": "string"
+        },
+        {
+          "name": "ExportCsv",
+          "type": "string"
+        },
+        {
+          "name": "ExportExcel",
+          "type": "string"
+        },
+        {
+          "name": "ColumnPicker",
+          "type": "string"
+        },
+        {
+          "name": "ColumnPickerTitle",
+          "type": "string"
+        },
+        {
+          "name": "ColumnsShowAll",
+          "type": "string"
+        },
+        {
+          "name": "ColumnsSearch",
+          "type": "string"
+        },
+        {
+          "name": "ColumnsHidden",
+          "type": "string"
+        },
+        {
+          "name": "ColumnsExpandAll",
+          "type": "string"
+        },
+        {
+          "name": "ColumnsCollapseAll",
+          "type": "string"
+        },
+        {
+          "name": "ColumnFrozenNote",
+          "type": "string"
+        },
+        {
+          "name": "ColumnsReset",
+          "type": "string"
+        },
+        {
+          "name": "FilterColumn",
+          "type": "string"
+        },
+        {
+          "name": "FilterButton",
+          "type": "string"
+        },
+        {
+          "name": "FilterSelected",
+          "type": "string"
+        },
+        {
+          "name": "FilterOperatorLabel",
+          "type": "string"
+        },
+        {
+          "name": "FilterValueLabel",
+          "type": "string"
+        },
+        {
+          "name": "FilterContains",
+          "type": "string"
+        },
+        {
+          "name": "FilterDoesNotContain",
+          "type": "string"
+        },
+        {
+          "name": "FilterEquals",
+          "type": "string"
+        },
+        {
+          "name": "FilterDoesNotEqual",
+          "type": "string"
+        },
+        {
+          "name": "FilterStartsWith",
+          "type": "string"
+        },
+        {
+          "name": "FilterEndsWith",
+          "type": "string"
+        },
+        {
+          "name": "FilterGreaterThan",
+          "type": "string"
+        },
+        {
+          "name": "FilterGreaterOrEqual",
+          "type": "string"
+        },
+        {
+          "name": "FilterLessThan",
+          "type": "string"
+        },
+        {
+          "name": "FilterLessOrEqual",
+          "type": "string"
+        },
+        {
+          "name": "FilterOn",
+          "type": "string"
+        },
+        {
+          "name": "FilterNotOn",
+          "type": "string"
+        },
+        {
+          "name": "FilterAfter",
+          "type": "string"
+        },
+        {
+          "name": "FilterOnOrAfter",
+          "type": "string"
+        },
+        {
+          "name": "FilterBefore",
+          "type": "string"
+        },
+        {
+          "name": "FilterOnOrBefore",
+          "type": "string"
+        },
+        {
+          "name": "FilterIsBetween",
+          "type": "string"
+        },
+        {
+          "name": "FilterIsEmpty",
+          "type": "string"
+        },
+        {
+          "name": "FilterIsNotEmpty",
+          "type": "string"
+        },
+        {
+          "name": "FilterFrom",
+          "type": "string"
+        },
+        {
+          "name": "FilterTo",
+          "type": "string"
+        },
+        {
+          "name": "FilterMin",
+          "type": "string"
+        },
+        {
+          "name": "FilterMax",
+          "type": "string"
+        },
+        {
+          "name": "FilterAtLeast",
+          "type": "string"
+        },
+        {
+          "name": "FilterAtMost",
+          "type": "string"
+        },
+        {
+          "name": "FilterBetween",
+          "type": "string"
+        },
+        {
+          "name": "FiltersNone",
+          "type": "string"
+        },
+        {
+          "name": "ClearFilters",
+          "type": "string"
+        },
+        {
+          "name": "FilterBlank",
+          "type": "string"
+        },
+        {
+          "name": "FilterNone",
+          "type": "string"
+        },
+        {
+          "name": "FilterNoneEmpty",
+          "type": "string"
+        },
+        {
+          "name": "FilterClearColumn",
+          "type": "string"
+        },
+        {
+          "name": "FilterSearchValues",
+          "type": "string"
+        },
+        {
+          "name": "SearchPlaceholder",
+          "type": "string"
+        },
+        {
+          "name": "FilterSelectAll",
+          "type": "string"
+        },
+        {
+          "name": "FilterSelectAllResults",
+          "type": "string"
+        },
+        {
+          "name": "FilterAllBut",
+          "type": "string"
+        },
+        {
+          "name": "FilterBuilderLabel",
+          "type": "string"
+        },
+        {
+          "name": "FilterEdit",
+          "type": "string"
+        },
+        {
+          "name": "FilterUnreadable",
+          "type": "string"
+        },
+        {
+          "name": "FilterGroupLabel",
+          "type": "string"
+        },
+        {
+          "name": "FilterFieldLabel",
+          "type": "string"
+        },
+        {
+          "name": "FilterMatchLabel",
+          "type": "string"
+        },
+        {
+          "name": "FilterAnd",
+          "type": "string"
+        },
+        {
+          "name": "FilterOr",
+          "type": "string"
+        },
+        {
+          "name": "FilterAddRule",
+          "type": "string"
+        },
+        {
+          "name": "FilterAddGroup",
+          "type": "string"
+        },
+        {
+          "name": "FilterRemove",
+          "type": "string"
+        },
+        {
+          "name": "FilterIsAnyOf",
+          "type": "string"
+        },
+        {
+          "name": "FilterIsNoneOf",
+          "type": "string"
+        },
+        {
+          "name": "FilterAll",
+          "type": "string"
+        },
+        {
+          "name": "FilterNoValues",
+          "type": "string"
+        },
+        {
+          "name": "FilterKeepTyping",
+          "type": "string"
+        },
+        {
+          "name": "FilterValuesFailed",
+          "type": "string"
+        },
+        {
+          "name": "FilterValuesLimit",
+          "type": "string"
+        },
+        {
+          "name": "Yes",
+          "type": "string"
+        },
+        {
+          "name": "No",
+          "type": "string"
+        },
+        {
+          "name": "EditNone",
+          "type": "string"
+        },
+        {
+          "name": "Announcement",
+          "type": "string"
+        },
+        {
+          "name": "Ok",
+          "type": "string"
+        },
+        {
+          "name": "Confirm",
+          "type": "string"
+        },
+        {
+          "name": "Cancel",
+          "type": "string"
+        },
+        {
+          "name": "LeaveTitle",
+          "type": "string"
+        },
+        {
+          "name": "LeaveMessage",
+          "type": "string"
+        },
+        {
+          "name": "Leave",
+          "type": "string"
+        },
+        {
+          "name": "Stay",
+          "type": "string"
+        },
+        {
+          "name": "Edit",
+          "type": "string"
+        },
+        {
+          "name": "EditItem",
+          "type": "string"
+        },
+        {
+          "name": "Add",
+          "type": "string"
+        },
+        {
+          "name": "AddUnder",
+          "type": "string"
+        },
+        {
+          "name": "TreeMoveItem",
+          "type": "string"
+        },
+        {
+          "name": "TreeMoveUnder",
+          "type": "string"
+        },
+        {
+          "name": "TreeTopLevel",
+          "type": "string"
+        },
+        {
+          "name": "TreeMove",
+          "type": "string"
+        },
+        {
+          "name": "TreeMoveIntoItself",
+          "type": "string"
+        },
+        {
+          "name": "Delete",
+          "type": "string"
+        },
+        {
+          "name": "DeleteItem",
+          "type": "string"
+        },
+        {
+          "name": "DeleteConfirm",
+          "type": "string"
+        },
+        {
+          "name": "DeleteWarning",
+          "type": "string"
+        },
+        {
+          "name": "Save",
+          "type": "string"
+        },
+        {
+          "name": "EditKeyChanged",
+          "type": "string"
+        },
+        {
+          "name": "EditRowGone",
+          "type": "string"
+        },
+        {
+          "name": "MoreActions",
+          "type": "string"
+        },
+        {
+          "name": "FloatingActions",
+          "type": "string"
+        },
+        {
+          "name": "SplitButtonMenu",
+          "type": "string"
+        },
+        {
+          "name": "Loading",
+          "type": "string"
+        },
+        {
+          "name": "Remove",
+          "type": "string"
+        },
+        {
+          "name": "FormErrorsTitle",
+          "type": "string"
+        },
+        {
+          "name": "FormErrorsOneTitle",
+          "type": "string"
+        },
+        {
+          "name": "Chosen",
+          "type": "string"
+        },
+        {
+          "name": "Added",
+          "type": "string"
+        },
+        {
+          "name": "Removed",
+          "type": "string"
+        },
+        {
+          "name": "OptionsAvailable",
+          "type": "string"
+        },
+        {
+          "name": "OneOptionAvailable",
+          "type": "string"
+        },
+        {
+          "name": "MatchCount",
+          "type": "string"
+        },
+        {
+          "name": "OneMatch",
+          "type": "string"
+        },
+        {
+          "name": "NoMatches",
+          "type": "string"
+        },
+        {
+          "name": "NoMatchesFor",
+          "type": "string"
+        },
+        {
+          "name": "ClearSearch",
+          "type": "string"
+        },
+        {
+          "name": "SelectAll",
+          "type": "string"
+        },
+        {
+          "name": "CheckboxGridAll",
+          "type": "string"
+        },
+        {
+          "name": "CheckboxGridRowAll",
+          "type": "string"
+        },
+        {
+          "name": "RatingOneStar",
+          "type": "string"
+        },
+        {
+          "name": "RatingStars",
+          "type": "string"
+        },
+        {
+          "name": "RatingNone",
+          "type": "string"
+        },
+        {
+          "name": "RatingOutOf",
+          "type": "string"
+        },
+        {
+          "name": "Searching",
+          "type": "string"
+        },
+        {
+          "name": "MentionSuggestion",
+          "type": "string"
+        },
+        {
+          "name": "MentionSuggestions",
+          "type": "string"
+        },
+        {
+          "name": "Optional",
+          "type": "string"
+        },
+        {
+          "name": "Required",
+          "type": "string"
+        },
+        {
+          "name": "OneError",
+          "type": "string"
+        },
+        {
+          "name": "ErrorCount",
+          "type": "string"
+        },
+        {
+          "name": "AddTab",
+          "type": "string"
+        },
+        {
+          "name": "ValueInvalid",
+          "type": "string"
+        },
+        {
+          "name": "NumberInvalid",
+          "type": "string"
+        },
+        {
+          "name": "DateInvalid",
+          "type": "string"
+        },
+        {
+          "name": "PinDigits",
+          "type": "string"
+        },
+        {
+          "name": "PinCharacters",
+          "type": "string"
+        },
+        {
+          "name": "TimeInvalid",
+          "type": "string"
+        },
+        {
+          "name": "RangeSliderStart",
+          "type": "string"
+        },
+        {
+          "name": "RangeSliderEnd",
+          "type": "string"
+        },
+        {
+          "name": "RangeOutside",
+          "type": "string"
+        },
+        {
+          "name": "NumberTooLow",
+          "type": "string"
+        },
+        {
+          "name": "NumberTooHigh",
+          "type": "string"
+        },
+        {
+          "name": "DateRangeStart",
+          "type": "string"
+        },
+        {
+          "name": "DateRangeEnd",
+          "type": "string"
+        },
+        {
+          "name": "DateRangeIncomplete",
+          "type": "string"
+        },
+        {
+          "name": "DateRangeReversed",
+          "type": "string"
+        },
+        {
+          "name": "DateRangeTooShort",
+          "type": "string"
+        },
+        {
+          "name": "DateRangeTooLong",
+          "type": "string"
+        },
+        {
+          "name": "DateRangeHasUnavailable",
+          "type": "string"
+        },
+        {
+          "name": "DateUnavailable",
+          "type": "string"
+        },
+        {
+          "name": "CalendarPrevious",
+          "type": "string"
+        },
+        {
+          "name": "CalendarNext",
+          "type": "string"
+        },
+        {
+          "name": "CalendarMonth",
+          "type": "string"
+        },
+        {
+          "name": "CalendarYear",
+          "type": "string"
+        },
+        {
+          "name": "CalendarWeek",
+          "type": "string"
+        },
+        {
+          "name": "CalendarWeekText",
+          "type": "string"
+        },
+        {
+          "name": "CalendarChoose",
+          "type": "string"
+        },
+        {
+          "name": "CalendarChange",
+          "type": "string"
+        },
+        {
+          "name": "CalendarHour",
+          "type": "string"
+        },
+        {
+          "name": "CalendarMinute",
+          "type": "string"
+        },
+        {
+          "name": "CalendarSecond",
+          "type": "string"
+        },
+        {
+          "name": "CalendarDayPart",
+          "type": "string"
+        },
+        {
+          "name": "CalendarTime",
+          "type": "string"
+        },
+        {
+          "name": "CalendarPresets",
+          "type": "string"
+        },
+        {
+          "name": "PresetToday",
+          "type": "string"
+        },
+        {
+          "name": "PresetLast7Days",
+          "type": "string"
+        },
+        {
+          "name": "PresetLast30Days",
+          "type": "string"
+        },
+        {
+          "name": "PresetThisMonth",
+          "type": "string"
+        },
+        {
+          "name": "PresetLastMonth",
+          "type": "string"
+        },
+        {
+          "name": "PresetThisYear",
+          "type": "string"
+        },
+        {
+          "name": "TimeChoose",
+          "type": "string"
+        },
+        {
+          "name": "TimeChange",
+          "type": "string"
+        },
+        {
+          "name": "TimeList",
+          "type": "string"
+        },
+        {
+          "name": "CalendarChooseRange",
+          "type": "string"
+        },
+        {
+          "name": "CalendarChangeRange",
+          "type": "string"
+        },
+        {
+          "name": "CalendarAdded",
+          "type": "string"
+        },
+        {
+          "name": "CalendarRemoved",
+          "type": "string"
+        },
+        {
+          "name": "ChoiceRequired",
+          "type": "string"
+        },
+        {
+          "name": "DatesRequired",
+          "type": "string"
+        },
+        {
+          "name": "CalendarChooseMonth",
+          "type": "string"
+        },
+        {
+          "name": "CalendarChangeMonth",
+          "type": "string"
+        },
+        {
+          "name": "CalendarChooseYear",
+          "type": "string"
+        },
+        {
+          "name": "CalendarChangeYear",
+          "type": "string"
+        },
+        {
+          "name": "CalendarPreviousYear",
+          "type": "string"
+        },
+        {
+          "name": "CalendarNextYear",
+          "type": "string"
+        },
+        {
+          "name": "CalendarEarlierYears",
+          "type": "string"
+        },
+        {
+          "name": "CalendarLaterYears",
+          "type": "string"
+        },
+        {
+          "name": "CalendarDays",
+          "type": "string"
+        },
+        {
+          "name": "CalendarOneDay",
+          "type": "string"
+        },
+        {
+          "name": "CalendarPickEnd",
+          "type": "string"
+        },
+        {
+          "name": "TooEarly",
+          "type": "string"
+        },
+        {
+          "name": "TooLate",
+          "type": "string"
+        },
+        {
+          "name": "TimeOutsideWindow",
+          "type": "string"
+        },
+        {
+          "name": "DurationInvalid",
+          "type": "string"
+        },
+        {
+          "name": "DurationTooShort",
+          "type": "string"
+        },
+        {
+          "name": "DurationTooLong",
+          "type": "string"
+        },
+        {
+          "name": "DurationFormat",
+          "type": "string"
+        },
+        {
+          "name": "DurationDays",
+          "type": "string"
+        },
+        {
+          "name": "DurationHours",
+          "type": "string"
+        },
+        {
+          "name": "DurationMinutes",
+          "type": "string"
+        },
+        {
+          "name": "DurationSeconds",
+          "type": "string"
+        },
+        {
+          "name": "DurationNegative",
+          "type": "string"
+        },
+        {
+          "name": "ShowOptions",
+          "type": "string"
+        },
+        {
+          "name": "Increase",
+          "type": "string"
+        },
+        {
+          "name": "Decrease",
+          "type": "string"
+        },
+        {
+          "name": "ShowPassword",
+          "type": "string"
+        },
+        {
+          "name": "BarcodeLabel",
+          "type": "string"
+        },
+        {
+          "name": "CapsLockOn",
+          "type": "string"
+        },
+        {
+          "name": "PasswordLength",
+          "type": "string"
+        },
+        {
+          "name": "PasswordLowercase",
+          "type": "string"
+        },
+        {
+          "name": "PasswordUppercase",
+          "type": "string"
+        },
+        {
+          "name": "PasswordDigit",
+          "type": "string"
+        },
+        {
+          "name": "PasswordSymbol",
+          "type": "string"
+        },
+        {
+          "name": "PasswordUnique",
+          "type": "string"
+        },
+        {
+          "name": "RuleMet",
+          "type": "string"
+        },
+        {
+          "name": "RuleNotMet",
+          "type": "string"
+        },
+        {
+          "name": "PasswordRulesMet",
+          "type": "string"
+        },
+        {
+          "name": "PasswordRulesUnmet",
+          "type": "string"
+        },
+        {
+          "name": "MaskIncomplete",
+          "type": "string"
+        },
+        {
+          "name": "ChooseFile",
+          "type": "string"
+        },
+        {
+          "name": "ChooseFiles",
+          "type": "string"
+        },
+        {
+          "name": "DragFileHere",
+          "type": "string"
+        },
+        {
+          "name": "DragFilesHere",
+          "type": "string"
+        },
+        {
+          "name": "FileSizeLimit",
+          "type": "string"
+        },
+        {
+          "name": "ListOr",
+          "type": "string"
+        },
+        {
+          "name": "FilesChosen",
+          "type": "string"
+        },
+        {
+          "name": "FileTooLarge",
+          "type": "string"
+        },
+        {
+          "name": "FileWrongType",
+          "type": "string"
+        },
+        {
+          "name": "Filters",
+          "type": "string"
+        },
+        {
+          "name": "Search",
+          "type": "string"
+        },
+        {
+          "name": "Apply",
+          "type": "string"
+        },
+        {
+          "name": "Clear",
+          "type": "string"
+        },
+        {
+          "name": "GroupByColumn",
+          "type": "string"
+        },
+        {
+          "name": "GroupRemove",
+          "type": "string"
+        },
+        {
+          "name": "GroupMoveLeft",
+          "type": "string"
+        },
+        {
+          "name": "GroupMoveRight",
+          "type": "string"
+        },
+        {
+          "name": "GroupChipMoveLeft",
+          "type": "string"
+        },
+        {
+          "name": "GroupChipMoveRight",
+          "type": "string"
+        },
+        {
+          "name": "GroupedBy",
+          "type": "string"
+        },
+        {
+          "name": "GroupDropHint",
+          "type": "string"
+        },
+        {
+          "name": "GroupExpandAll",
+          "type": "string"
+        },
+        {
+          "name": "GroupCollapseAll",
+          "type": "string"
+        },
+        {
+          "name": "DetailShow",
+          "type": "string"
+        },
+        {
+          "name": "DetailHide",
+          "type": "string"
+        },
+        {
+          "name": "DetailExpandAll",
+          "type": "string"
+        },
+        {
+          "name": "DetailCollapseAll",
+          "type": "string"
+        },
+        {
+          "name": "TreeExpand",
+          "type": "string"
+        },
+        {
+          "name": "TreeCollapse",
+          "type": "string"
+        },
+        {
+          "name": "TreeExpandAll",
+          "type": "string"
+        },
+        {
+          "name": "TreeCollapseAll",
+          "type": "string"
+        },
+        {
+          "name": "TreeShowMore",
+          "type": "string"
+        },
+        {
+          "name": "ShowMore",
+          "type": "string"
+        },
+        {
+          "name": "ShowLess",
+          "type": "string"
+        },
+        {
+          "name": "DetailColumn",
+          "type": "string"
+        },
+        {
+          "name": "GroupLabel",
+          "type": "string"
+        },
+        {
+          "name": "GroupCount",
+          "type": "string"
+        },
+        {
+          "name": "AggregateText",
+          "type": "string"
+        },
+        {
+          "name": "GroupSelect",
+          "type": "string"
+        },
+        {
+          "name": "GroupNone",
+          "type": "string"
+        },
+        {
+          "name": "GroupShowing",
+          "type": "string"
+        },
+        {
+          "name": "GroupShowOnly",
+          "type": "string"
+        },
+        {
+          "name": "GroupRange",
+          "type": "string"
+        },
+        {
+          "name": "AggregateSum",
+          "type": "string"
+        },
+        {
+          "name": "AggregateAvg",
+          "type": "string"
+        },
+        {
+          "name": "AggregateMin",
+          "type": "string"
+        },
+        {
+          "name": "AggregateMax",
+          "type": "string"
+        },
+        {
+          "name": "AggregateCount",
+          "type": "string"
+        },
+        {
+          "name": "NoItems",
+          "type": "string"
+        },
+        {
+          "name": "SelectAllRows",
+          "type": "string"
+        },
+        {
+          "name": "SelectRow",
+          "type": "string"
+        },
+        {
+          "name": "SelectionBar",
+          "type": "string"
+        },
+        {
+          "name": "SelectionBarOf",
+          "type": "string"
+        },
+        {
+          "name": "SelectionCount",
+          "type": "string"
+        },
+        {
+          "name": "SelectionAllCount",
+          "type": "string"
+        },
+        {
+          "name": "SelectionAllOpen",
+          "type": "string"
+        },
+        {
+          "name": "ClearSelection",
+          "type": "string"
+        },
+        {
+          "name": "TableName",
+          "type": "string"
+        },
+        {
+          "name": "TablePages",
+          "type": "string"
+        },
+        {
+          "name": "TableRange",
+          "type": "string"
+        },
+        {
+          "name": "TableRangeOpen",
+          "type": "string"
+        },
+        {
+          "name": "LoadMore",
+          "type": "string"
+        },
+        {
+          "name": "LoadFailed",
+          "type": "string"
+        },
+        {
+          "name": "ReconnectTitle",
+          "type": "string"
+        },
+        {
+          "name": "ReconnectRejoining",
+          "type": "string"
+        },
+        {
+          "name": "ReconnectRetrying",
+          "type": "string"
+        },
+        {
+          "name": "ReconnectRetryingOne",
+          "type": "string"
+        },
+        {
+          "name": "ReconnectFailed",
+          "type": "string"
+        },
+        {
+          "name": "ReconnectPausedTitle",
+          "type": "string"
+        },
+        {
+          "name": "ReconnectPaused",
+          "type": "string"
+        },
+        {
+          "name": "ReconnectPausedHere",
+          "type": "string"
+        },
+        {
+          "name": "ReconnectResumeFailed",
+          "type": "string"
+        },
+        {
+          "name": "Retry",
+          "type": "string"
+        },
+        {
+          "name": "Resume",
+          "type": "string"
+        },
+        {
+          "name": "Reload",
+          "type": "string"
+        },
+        {
+          "name": "ErrorGuardTitle",
+          "type": "string"
+        },
+        {
+          "name": "ErrorGuardMessage",
+          "type": "string"
+        },
+        {
+          "name": "TryAgain",
+          "type": "string"
+        },
+        {
+          "name": "ErrorDetails",
+          "type": "string"
+        },
+        {
+          "name": "StatusInfo",
+          "type": "string"
+        },
+        {
+          "name": "StatusSuccess",
+          "type": "string"
+        },
+        {
+          "name": "StatusWarning",
+          "type": "string"
+        },
+        {
+          "name": "StatusError",
+          "type": "string"
+        },
+        {
+          "name": "MoreAvatars",
+          "type": "string"
+        },
+        {
+          "name": "Notifications",
+          "type": "string"
+        },
+        {
+          "name": "TrendUp",
+          "type": "string"
+        },
+        {
+          "name": "TrendDown",
+          "type": "string"
+        },
+        {
+          "name": "TrendFlat",
+          "type": "string"
+        },
+        {
+          "name": "ListName",
+          "type": "string"
+        },
+        {
+          "name": "ListLoadFailed",
+          "type": "string"
+        },
+        {
+          "name": "PickAvailable",
+          "type": "string"
+        },
+        {
+          "name": "PickChosen",
+          "type": "string"
+        },
+        {
+          "name": "PickMoveToChosen",
+          "type": "string"
+        },
+        {
+          "name": "PickMoveAllToChosen",
+          "type": "string"
+        },
+        {
+          "name": "PickMoveToAvailable",
+          "type": "string"
+        },
+        {
+          "name": "PickMoveAllToAvailable",
+          "type": "string"
+        },
+        {
+          "name": "PickMovedToChosen",
+          "type": "string"
+        },
+        {
+          "name": "PickMovedToAvailable",
+          "type": "string"
+        },
+        {
+          "name": "ResizePane",
+          "type": "string"
+        },
+        {
+          "name": "Resize",
+          "type": "string"
+        },
+        {
+          "name": "CollapsePane",
+          "type": "string"
+        },
+        {
+          "name": "ExpandPane",
+          "type": "string"
+        },
+        {
+          "name": "PaneWider",
+          "type": "string"
+        },
+        {
+          "name": "PaneNarrower",
+          "type": "string"
+        },
+        {
+          "name": "PaneTaller",
+          "type": "string"
+        },
+        {
+          "name": "PaneShorter",
+          "type": "string"
+        },
+        {
+          "name": "PaneResetSize",
+          "type": "string"
+        },
+        {
+          "name": "CarouselRole",
+          "type": "string"
+        },
+        {
+          "name": "CarouselSlides",
+          "type": "string"
+        },
+        {
+          "name": "SlideRole",
+          "type": "string"
+        },
+        {
+          "name": "SlideOf",
+          "type": "string"
+        },
+        {
+          "name": "PreviousSlide",
+          "type": "string"
+        },
+        {
+          "name": "NextSlide",
+          "type": "string"
+        },
+        {
+          "name": "GoToSlide",
+          "type": "string"
+        },
+        {
+          "name": "SlidesRange",
+          "type": "string"
+        },
+        {
+          "name": "StopRotation",
+          "type": "string"
+        },
+        {
+          "name": "StartRotation",
+          "type": "string"
+        },
+        {
+          "name": "TreeNeedsScript",
+          "type": "string"
+        },
+        {
+          "name": "ItemMenu",
+          "type": "string"
+        },
+        {
+          "name": "MoveItem",
+          "type": "string"
+        },
+        {
+          "name": "MoveMenu",
+          "type": "string"
+        },
+        {
+          "name": "MoveUp",
+          "type": "string"
+        },
+        {
+          "name": "MoveDown",
+          "type": "string"
+        },
+        {
+          "name": "MoveToTop",
+          "type": "string"
+        },
+        {
+          "name": "MoveToBottom",
+          "type": "string"
+        },
+        {
+          "name": "MoveToMenu",
+          "type": "string"
+        },
+        {
+          "name": "MovedTo",
+          "type": "string"
+        },
+        {
+          "name": "MovedToZone",
+          "type": "string"
+        },
+        {
+          "name": "MovedToZoneOnly",
+          "type": "string"
+        },
+        {
+          "name": "MoveCanceled",
+          "type": "string"
+        },
+        {
+          "name": "MoveLeft",
+          "type": "string"
+        },
+        {
+          "name": "MoveRight",
+          "type": "string"
+        },
+        {
+          "name": "TileWider",
+          "type": "string"
+        },
+        {
+          "name": "TileNarrower",
+          "type": "string"
+        },
+        {
+          "name": "TileTaller",
+          "type": "string"
+        },
+        {
+          "name": "TileShorter",
+          "type": "string"
+        },
+        {
+          "name": "TileMovedTo",
+          "type": "string"
+        },
+        {
+          "name": "TileResizedTo",
+          "type": "string"
+        },
+        {
+          "name": "MoveColumn",
+          "type": "string"
+        },
+        {
+          "name": "MoveRowsUnavailable",
+          "type": "string"
+        },
+        {
+          "name": "MoveRowsEditing",
+          "type": "string"
+        },
+        {
+          "name": "DropHere",
+          "type": "string"
+        },
+        {
+          "name": "KanbanName",
+          "type": "string"
+        },
+        {
+          "name": "KanbanCount",
+          "type": "string"
+        },
+        {
+          "name": "KanbanCountOfLimit",
+          "type": "string"
+        },
+        {
+          "name": "KanbanColumnCards",
+          "type": "string"
+        },
+        {
+          "name": "KanbanAddCard",
+          "type": "string"
+        },
+        {
+          "name": "KanbanEdit",
+          "type": "string"
+        },
+        {
+          "name": "KanbanEditTitle",
+          "type": "string"
+        },
+        {
+          "name": "KanbanNewTitle",
+          "type": "string"
+        },
+        {
+          "name": "KanbanTitleField",
+          "type": "string"
+        },
+        {
+          "name": "KanbanDescriptionField",
+          "type": "string"
+        },
+        {
+          "name": "KanbanColumnField",
+          "type": "string"
+        },
+        {
+          "name": "KanbanSearchCount",
+          "type": "string"
+        },
+        {
+          "name": "KanbanAddColumn",
+          "type": "string"
+        },
+        {
+          "name": "KanbanEditColumnTitle",
+          "type": "string"
+        },
+        {
+          "name": "KanbanNewColumnTitle",
+          "type": "string"
+        },
+        {
+          "name": "KanbanColumnGone",
+          "type": "string"
+        },
+        {
+          "name": "KanbanDeleteColumnTitle",
+          "type": "string"
+        },
+        {
+          "name": "KanbanLaneField",
+          "type": "string"
+        },
+        {
+          "name": "KanbanCellName",
+          "type": "string"
+        },
+        {
+          "name": "KanbanColumnRefuses",
+          "type": "string"
+        },
+        {
+          "name": "KanbanGone",
+          "type": "string"
+        },
+        {
+          "name": "KanbanDeleteTitle",
+          "type": "string"
+        },
+        {
+          "name": "Breadcrumb",
+          "type": "string"
+        },
+        {
+          "name": "Pagination",
+          "type": "string"
+        },
+        {
+          "name": "PreviousPage",
+          "type": "string"
+        },
+        {
+          "name": "NextPage",
+          "type": "string"
+        },
+        {
+          "name": "FirstPage",
+          "type": "string"
+        },
+        {
+          "name": "Page",
+          "type": "string"
+        },
+        {
+          "name": "Progress",
+          "type": "string"
+        },
+        {
+          "name": "RepeaterAdd",
+          "type": "string"
+        },
+        {
+          "name": "RepeaterItem",
+          "type": "string"
+        },
+        {
+          "name": "RepeaterRemove",
+          "type": "string"
+        },
+        {
+          "name": "RepeaterTooFew",
+          "type": "string"
+        },
+        {
+          "name": "RepeaterOneItem",
+          "type": "string"
+        },
+        {
+          "name": "RepeaterItems",
+          "type": "string"
+        },
+        {
+          "name": "RepeaterSummaryName",
+          "type": "string"
+        },
+        {
+          "name": "Completed",
+          "type": "string"
+        },
+        {
+          "name": "SkipToContent",
+          "type": "string"
+        },
+        {
+          "name": "MainNavigation",
+          "type": "string"
+        },
+        {
+          "name": "SiteNavigation",
+          "type": "string"
+        },
+        {
+          "name": "Menu",
+          "type": "string"
+        },
+        {
+          "name": "OpenMenu",
+          "type": "string"
+        },
+        {
+          "name": "CloseMenu",
+          "type": "string"
+        },
+        {
+          "name": "CollapseSidebar",
+          "type": "string"
+        },
+        {
+          "name": "OpenPanel",
+          "type": "string"
+        },
+        {
+          "name": "ClosePanel",
+          "type": "string"
+        },
+        {
+          "name": "HoneypotLabel",
+          "type": "string"
+        },
+        {
+          "name": "OnThisPage",
+          "type": "string"
+        },
+        {
+          "name": "PrevNextNavigation",
+          "type": "string"
+        },
+        {
+          "name": "Previous",
+          "type": "string"
+        },
+        {
+          "name": "Next",
+          "type": "string"
+        },
+        {
+          "name": "CopyCode",
+          "type": "string"
+        },
+        {
+          "name": "CodeBlock",
+          "type": "string"
+        },
+        {
+          "name": "ShowCode",
+          "type": "string"
+        },
+        {
+          "name": "HideCode",
+          "type": "string"
+        },
+        {
+          "name": "SourceFiles",
+          "type": "string"
+        },
+        {
+          "name": "Copy",
+          "type": "string"
+        },
+        {
+          "name": "Copied",
+          "type": "string"
+        },
+        {
+          "name": "DiffBlock",
+          "type": "string"
+        },
+        {
+          "name": "DiffAdded",
+          "type": "string"
+        },
+        {
+          "name": "DiffRemoved",
+          "type": "string"
+        },
+        {
+          "name": "DiffUnchanged",
+          "type": "string"
+        },
+        {
+          "name": "DiffSummary",
+          "type": "string"
+        },
+        {
+          "name": "DiffSame",
+          "type": "string"
+        },
+        {
+          "name": "DiffTooMany",
+          "type": "string"
+        },
+        {
+          "name": "OpensInNewTab",
+          "type": "string"
+        },
+        {
+          "name": "ColorScheme",
+          "type": "string"
+        },
+        {
+          "name": "SchemeSystem",
+          "type": "string"
+        },
+        {
+          "name": "SchemeLight",
+          "type": "string"
+        },
+        {
+          "name": "SchemeDark",
+          "type": "string"
+        },
+        {
+          "name": "PlayVideo",
+          "type": "string"
+        },
+        {
+          "name": "VideoComingSoon",
+          "type": "string"
+        },
+        {
+          "name": "ChartShowData",
+          "type": "string"
+        },
+        {
+          "name": "ChartItem",
+          "type": "string"
+        },
+        {
+          "name": "ChartValue",
+          "type": "string"
+        },
+        {
+          "name": "ChartRole",
+          "type": "string"
+        },
+        {
+          "name": "ChartKeys",
+          "type": "string"
+        },
+        {
+          "name": "ChartShare",
+          "type": "string"
+        },
+        {
+          "name": "ChartRingOutside",
+          "type": "string"
+        },
+        {
+          "name": "ChartRingInside",
+          "type": "string"
+        },
+        {
+          "name": "ChartRingMiddle",
+          "type": "string"
+        },
+        {
+          "name": "ChartRingNumber",
+          "type": "string"
+        },
+        {
+          "name": "ChartRingKeys",
+          "type": "string"
+        },
+        {
+          "name": "ChartZoomKeys",
+          "type": "string"
+        },
+        {
+          "name": "ChartZoomOnlyKeys",
+          "type": "string"
+        },
+        {
+          "name": "ChartResetZoom",
+          "type": "string"
+        },
+        {
+          "name": "ChartZoomIn",
+          "type": "string"
+        },
+        {
+          "name": "ChartZoomOut",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerNew",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerNewShort",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerEdit",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerTitleField",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerStartDate",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerStartTime",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerEndDate",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerEndTime",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerDescription",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerEndBeforeStart",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerGone",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerHours",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerDeleteTitle",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerCategory",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerCategories",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerCategoriesHidden",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerName",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerGoTo",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerGo",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerLoadFailed",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerShowDay",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerToday",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerPrevious",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerNext",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerDay",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerWeek",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerWorkWeek",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerMonth",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerAgenda",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerMore",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerEmpty",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerAllDay",
+          "type": "string"
+        },
+        {
+          "name": "SchedulerTimeRange",
+          "type": "string"
+        },
+        {
+          "name": "ChartDrillTop",
+          "type": "string"
+        },
+        {
+          "name": "ChartDrillHint",
+          "type": "string"
+        },
+        {
+          "name": "ChartDrillKeys",
+          "type": "string"
+        },
+        {
+          "name": "ChartDrillCrumbs",
+          "type": "string"
+        },
+        {
+          "name": "ChartDrilled",
+          "type": "string"
+        },
+        {
+          "name": "ChartPauseUpdates",
+          "type": "string"
+        },
+        {
+          "name": "ChartDownload",
+          "type": "string"
+        },
+        {
+          "name": "ChartShowing",
+          "type": "string"
+        },
+        {
+          "name": "RangeSelectorName",
+          "type": "string"
+        },
+        {
+          "name": "RangeSelectorStart",
+          "type": "string"
+        },
+        {
+          "name": "RangeSelectorEnd",
+          "type": "string"
+        },
+        {
+          "name": "RangeMonths",
+          "type": "string"
+        },
+        {
+          "name": "RangeMonthsName",
+          "type": "string"
+        },
+        {
+          "name": "RangeMonthName",
+          "type": "string"
+        },
+        {
+          "name": "RangeYearToDate",
+          "type": "string"
+        },
+        {
+          "name": "RangeYearToDateName",
+          "type": "string"
+        },
+        {
+          "name": "RangeYear",
+          "type": "string"
+        },
+        {
+          "name": "RangeYearName",
+          "type": "string"
+        },
+        {
+          "name": "RangeAll",
+          "type": "string"
+        },
+        {
+          "name": "ChartAverage",
+          "type": "string"
+        },
+        {
+          "name": "ChartMedian",
+          "type": "string"
+        },
+        {
+          "name": "ChartRangeTo",
+          "type": "string"
+        },
+        {
+          "name": "ChartTrendName",
+          "type": "string"
+        },
+        {
+          "name": "ChartAverageName",
+          "type": "string"
+        },
+        {
+          "name": "ChartAverageDays",
+          "type": "string"
+        },
+        {
+          "name": "ChartAverageMonths",
+          "type": "string"
+        },
+        {
+          "name": "ChartCount",
+          "type": "string"
+        },
+        {
+          "name": "ChartSize",
+          "type": "string"
+        },
+        {
+          "name": "ChartTarget",
+          "type": "string"
+        },
+        {
+          "name": "GaugeTarget",
+          "type": "string"
+        },
+        {
+          "name": "BulletTarget",
+          "type": "string"
+        },
+        {
+          "name": "BulletRange",
+          "type": "string"
+        },
+        {
+          "name": "BulletKeys",
+          "type": "string"
+        },
+        {
+          "name": "BulletKeysAcross",
+          "type": "string"
+        },
+        {
+          "name": "ChartOhlc",
+          "type": "string"
+        },
+        {
+          "name": "ChartHlc",
+          "type": "string"
+        },
+        {
+          "name": "ChartBox",
+          "type": "string"
+        },
+        {
+          "name": "ChartBoxMiddle",
+          "type": "string"
+        },
+        {
+          "name": "ChartMean",
+          "type": "string"
+        },
+        {
+          "name": "ChartBoxQ1",
+          "type": "string"
+        },
+        {
+          "name": "ChartBoxQ3",
+          "type": "string"
+        },
+        {
+          "name": "ChartBoxLow",
+          "type": "string"
+        },
+        {
+          "name": "ChartBoxHigh",
+          "type": "string"
+        },
+        {
+          "name": "ChartBoxCount",
+          "type": "string"
+        },
+        {
+          "name": "ChartBoxOutlierCount",
+          "type": "string"
+        },
+        {
+          "name": "ChartSeries",
+          "type": "string"
+        },
+        {
+          "name": "ChartBoxMean",
+          "type": "string"
+        },
+        {
+          "name": "ChartBoxValue",
+          "type": "string"
+        },
+        {
+          "name": "ChartBoxValues",
+          "type": "string"
+        },
+        {
+          "name": "ChartBoxOutlier",
+          "type": "string"
+        },
+        {
+          "name": "ChartBoxOutliers",
+          "type": "string"
+        },
+        {
+          "name": "ChartIncrease",
+          "type": "string"
+        },
+        {
+          "name": "ChartDecrease",
+          "type": "string"
+        },
+        {
+          "name": "ChartTotal",
+          "type": "string"
+        },
+        {
+          "name": "FunnelOfFirst",
+          "type": "string"
+        },
+        {
+          "name": "FunnelOfPrevious",
+          "type": "string"
+        },
+        {
+          "name": "FunnelOfFirstText",
+          "type": "string"
+        },
+        {
+          "name": "FunnelOfPreviousText",
+          "type": "string"
+        },
+        {
+          "name": "HeatmapNoData",
+          "type": "string"
+        },
+        {
+          "name": "HeatmapScale",
+          "type": "string"
+        },
+        {
+          "name": "HeatmapRangeText",
+          "type": "string"
+        },
+        {
+          "name": "HeatmapMiddleText",
+          "type": "string"
+        },
+        {
+          "name": "RadarScaleText",
+          "type": "string"
+        },
+        {
+          "name": "SankeyDescription",
+          "type": "string"
+        },
+        {
+          "name": "SankeyFromText",
+          "type": "string"
+        },
+        {
+          "name": "SankeyToText",
+          "type": "string"
+        },
+        {
+          "name": "SankeyOfText",
+          "type": "string"
+        },
+        {
+          "name": "SankeyFrom",
+          "type": "string"
+        },
+        {
+          "name": "SankeyTo",
+          "type": "string"
+        },
+        {
+          "name": "SankeyShare",
+          "type": "string"
+        },
+        {
+          "name": "SankeyKeys",
+          "type": "string"
+        },
+        {
+          "name": "TreemapDescription",
+          "type": "string"
+        },
+        {
+          "name": "TreemapDescriptionFlat",
+          "type": "string"
+        },
+        {
+          "name": "TreemapOfText",
+          "type": "string"
+        },
+        {
+          "name": "TreemapOfAllText",
+          "type": "string"
+        },
+        {
+          "name": "TreemapGroup",
+          "type": "string"
+        },
+        {
+          "name": "TreemapName",
+          "type": "string"
+        },
+        {
+          "name": "TreemapShareOfGroup",
+          "type": "string"
+        },
+        {
+          "name": "TreemapShareOfAll",
+          "type": "string"
+        },
+        {
+          "name": "TreemapKeys",
+          "type": "string"
+        },
+        {
+          "name": "CalendarHeatmapDay",
+          "type": "string"
+        },
+        {
+          "name": "FunnelOfTotalText",
+          "type": "string"
+        },
+        {
+          "name": "SparklineSummary",
+          "type": "string"
+        },
+        {
+          "name": "SparklineWinLossSummary",
+          "type": "string"
+        },
+        {
+          "name": "SparklineEven",
+          "type": "string"
+        },
+        {
+          "name": "ColorHex",
+          "type": "string"
+        },
+        {
+          "name": "ColorPresets",
+          "type": "string"
+        },
+        {
+          "name": "ColorHexField",
+          "type": "string"
+        },
+        {
+          "name": "ColorSwatches",
+          "type": "string"
+        },
+        {
+          "name": "ColorNone",
+          "type": "string"
+        },
+        {
+          "name": "ColorArea",
+          "type": "string"
+        },
+        {
+          "name": "ColorAreaRole",
+          "type": "string"
+        },
+        {
+          "name": "ColorAreaValue",
+          "type": "string"
+        },
+        {
+          "name": "ColorHue",
+          "type": "string"
+        },
+        {
+          "name": "ColorHueValue",
+          "type": "string"
+        },
+        {
+          "name": "ColorOpacity",
+          "type": "string"
+        },
+        {
+          "name": "ColorRedChannel",
+          "type": "string"
+        },
+        {
+          "name": "ColorGreenChannel",
+          "type": "string"
+        },
+        {
+          "name": "ColorBlueChannel",
+          "type": "string"
+        },
+        {
+          "name": "ColorEyedropper",
+          "type": "string"
+        },
+        {
+          "name": "ColorBlack",
+          "type": "string"
+        },
+        {
+          "name": "ColorWhite",
+          "type": "string"
+        },
+        {
+          "name": "ColorGray",
+          "type": "string"
+        },
+        {
+          "name": "ColorRed",
+          "type": "string"
+        },
+        {
+          "name": "ColorOrange",
+          "type": "string"
+        },
+        {
+          "name": "ColorYellow",
+          "type": "string"
+        },
+        {
+          "name": "ColorGreen",
+          "type": "string"
+        },
+        {
+          "name": "ColorCyan",
+          "type": "string"
+        },
+        {
+          "name": "ColorBlue",
+          "type": "string"
+        },
+        {
+          "name": "ColorPurple",
+          "type": "string"
+        },
+        {
+          "name": "ColorPink",
+          "type": "string"
+        },
+        {
+          "name": "ColorLight",
+          "type": "string"
+        },
+        {
+          "name": "ColorDark",
+          "type": "string"
+        },
+        {
+          "name": "ColorInvalid",
+          "type": "string"
+        },
+        {
+          "name": "SchemeToDark",
+          "type": "string"
+        },
+        {
+          "name": "SchemeToLight",
+          "type": "string"
+        },
+        {
+          "name": "RichTextToolbar",
+          "type": "string"
+        },
+        {
+          "name": "RichTextStyle",
+          "type": "string"
+        },
+        {
+          "name": "RichTextFormats",
+          "type": "string"
+        },
+        {
+          "name": "RichTextLists",
+          "type": "string"
+        },
+        {
+          "name": "RichTextHistory",
+          "type": "string"
+        },
+        {
+          "name": "RichTextParagraph",
+          "type": "string"
+        },
+        {
+          "name": "RichTextHeading",
+          "type": "string"
+        },
+        {
+          "name": "RichTextQuote",
+          "type": "string"
+        },
+        {
+          "name": "RichTextCodeBlock",
+          "type": "string"
+        },
+        {
+          "name": "RichTextBold",
+          "type": "string"
+        },
+        {
+          "name": "RichTextItalic",
+          "type": "string"
+        },
+        {
+          "name": "RichTextUnderline",
+          "type": "string"
+        },
+        {
+          "name": "RichTextStrikethrough",
+          "type": "string"
+        },
+        {
+          "name": "RichTextInlineCode",
+          "type": "string"
+        },
+        {
+          "name": "RichTextLink",
+          "type": "string"
+        },
+        {
+          "name": "RichTextLinkAddress",
+          "type": "string"
+        },
+        {
+          "name": "RichTextLinkText",
+          "type": "string"
+        },
+        {
+          "name": "RichTextLinkNewTab",
+          "type": "string"
+        },
+        {
+          "name": "RichTextLinkApply",
+          "type": "string"
+        },
+        {
+          "name": "RichTextLinkRemove",
+          "type": "string"
+        },
+        {
+          "name": "RichTextTooLong",
+          "type": "string"
+        },
+        {
+          "name": "RichTextSubscript",
+          "type": "string"
+        },
+        {
+          "name": "RichTextSuperscript",
+          "type": "string"
+        },
+        {
+          "name": "RichTextAlignment",
+          "type": "string"
+        },
+        {
+          "name": "RichTextAlignStart",
+          "type": "string"
+        },
+        {
+          "name": "RichTextAlignCenter",
+          "type": "string"
+        },
+        {
+          "name": "RichTextAlignEnd",
+          "type": "string"
+        },
+        {
+          "name": "RichTextTextColor",
+          "type": "string"
+        },
+        {
+          "name": "RichTextHighlight",
+          "type": "string"
+        },
+        {
+          "name": "RichTextFont",
+          "type": "string"
+        },
+        {
+          "name": "RichTextSize",
+          "type": "string"
+        },
+        {
+          "name": "RichTextSizeSmaller",
+          "type": "string"
+        },
+        {
+          "name": "RichTextSizeSmall",
+          "type": "string"
+        },
+        {
+          "name": "RichTextSizeNormal",
+          "type": "string"
+        },
+        {
+          "name": "RichTextSizeLarge",
+          "type": "string"
+        },
+        {
+          "name": "RichTextSizeLargest",
+          "type": "string"
+        },
+        {
+          "name": "RichTextSizeLarger",
+          "type": "string"
+        },
+        {
+          "name": "RichTextDefault",
+          "type": "string"
+        },
+        {
+          "name": "RichTextNone",
+          "type": "string"
+        },
+        {
+          "name": "RichTextCustomColor",
+          "type": "string"
+        },
+        {
+          "name": "RichTextCustomTextColor",
+          "type": "string"
+        },
+        {
+          "name": "RichTextCustomHighlight",
+          "type": "string"
+        },
+        {
+          "name": "RichTextRed",
+          "type": "string"
+        },
+        {
+          "name": "RichTextOrange",
+          "type": "string"
+        },
+        {
+          "name": "RichTextYellow",
+          "type": "string"
+        },
+        {
+          "name": "RichTextGreen",
+          "type": "string"
+        },
+        {
+          "name": "RichTextBlue",
+          "type": "string"
+        },
+        {
+          "name": "RichTextPurple",
+          "type": "string"
+        },
+        {
+          "name": "RichTextGray",
+          "type": "string"
+        },
+        {
+          "name": "RichTextImage",
+          "type": "string"
+        },
+        {
+          "name": "RichTextImageAddress",
+          "type": "string"
+        },
+        {
+          "name": "RichTextImageUpload",
+          "type": "string"
+        },
+        {
+          "name": "RichTextImageAlt",
+          "type": "string"
+        },
+        {
+          "name": "RichTextImageAltHint",
+          "type": "string"
+        },
+        {
+          "name": "RichTextImageDecorative",
+          "type": "string"
+        },
+        {
+          "name": "RichTextImageRemove",
+          "type": "string"
+        },
+        {
+          "name": "RichTextImageNeedsAlt",
+          "type": "string"
+        },
+        {
+          "name": "RichTextImageFailed",
+          "type": "string"
+        },
+        {
+          "name": "RichTextImageTooLarge",
+          "type": "string"
+        },
+        {
+          "name": "RichTextLinkAdd",
+          "type": "string"
+        },
+        {
+          "name": "RichTextLinkEdit",
+          "type": "string"
+        },
+        {
+          "name": "RichTextImageInsert",
+          "type": "string"
+        },
+        {
+          "name": "RichTextImageEdit",
+          "type": "string"
+        },
+        {
+          "name": "RichTextImageSource",
+          "type": "string"
+        },
+        {
+          "name": "RichTextImageFromDevice",
+          "type": "string"
+        },
+        {
+          "name": "RichTextImageFromWeb",
+          "type": "string"
+        },
+        {
+          "name": "RichTextImageSelect",
+          "type": "string"
+        },
+        {
+          "name": "RichTextImageDrop",
+          "type": "string"
+        },
+        {
+          "name": "RichTextImageWidth",
+          "type": "string"
+        },
+        {
+          "name": "RichTextImageHeight",
+          "type": "string"
+        },
+        {
+          "name": "RichTextImageKeepRatio",
+          "type": "string"
+        },
+        {
+          "name": "RichTextTable",
+          "type": "string"
+        },
+        {
+          "name": "RichTextTableInsert",
+          "type": "string"
+        },
+        {
+          "name": "RichTextTableRows",
+          "type": "string"
+        },
+        {
+          "name": "RichTextTableColumns",
+          "type": "string"
+        },
+        {
+          "name": "RichTextTableHeader",
+          "type": "string"
+        },
+        {
+          "name": "RichTextTableRowAbove",
+          "type": "string"
+        },
+        {
+          "name": "RichTextTableRowBelow",
+          "type": "string"
+        },
+        {
+          "name": "RichTextTableColumnBefore",
+          "type": "string"
+        },
+        {
+          "name": "RichTextTableColumnAfter",
+          "type": "string"
+        },
+        {
+          "name": "RichTextTableAlignStart",
+          "type": "string"
+        },
+        {
+          "name": "RichTextTableAlignCenter",
+          "type": "string"
+        },
+        {
+          "name": "RichTextTableAlignEnd",
+          "type": "string"
+        },
+        {
+          "name": "RichTextTableDeleteRow",
+          "type": "string"
+        },
+        {
+          "name": "RichTextTableDeleteColumn",
+          "type": "string"
+        },
+        {
+          "name": "RichTextTableDelete",
+          "type": "string"
+        },
+        {
+          "name": "RichTextCodeLanguage",
+          "type": "string"
+        },
+        {
+          "name": "RichTextPlainText",
+          "type": "string"
+        },
+        {
+          "name": "RichTextBulletedList",
+          "type": "string"
+        },
+        {
+          "name": "RichTextNumberedList",
+          "type": "string"
+        },
+        {
+          "name": "ChatMessage",
+          "type": "string"
+        },
+        {
+          "name": "ChatJumpToLatest",
+          "type": "string"
+        },
+        {
+          "name": "ChatKeys",
+          "type": "string"
+        },
+        {
+          "name": "ChatAttach",
+          "type": "string"
+        },
+        {
+          "name": "ChatAttached",
+          "type": "string"
+        },
+        {
+          "name": "ChatRemoveFile",
+          "type": "string"
+        },
+        {
+          "name": "ChatTooManyFiles",
+          "type": "string"
+        },
+        {
+          "name": "ChatSend",
+          "type": "string"
+        },
+        {
+          "name": "ChatStop",
+          "type": "string"
+        },
+        {
+          "name": "ChatSuggestions",
+          "type": "string"
+        },
+        {
+          "name": "ChatReplying",
+          "type": "string"
+        },
+        {
+          "name": "ChatReplied",
+          "type": "string"
+        },
+        {
+          "name": "ChatStopped",
+          "type": "string"
+        },
+        {
+          "name": "ChatReplyFailed",
+          "type": "string"
+        },
+        {
+          "name": "ChatNotSent",
+          "type": "string"
+        },
+        {
+          "name": "ChatRetry",
+          "type": "string"
+        },
+        {
+          "name": "ChatCopy",
+          "type": "string"
+        },
+        {
+          "name": "ChatYouSaid",
+          "type": "string"
+        },
+        {
+          "name": "ChatSaid",
+          "type": "string"
+        },
+        {
+          "name": "ChatReply",
+          "type": "string"
+        },
+        {
+          "name": "ChatToday",
+          "type": "string"
+        },
+        {
+          "name": "ChatYesterday",
+          "type": "string"
+        },
+        {
+          "name": "RelativeNow",
+          "type": "string"
+        },
+        {
+          "name": "RelativeMinuteAgo",
+          "type": "string"
+        },
+        {
+          "name": "RelativeMinutesAgo",
+          "type": "string"
+        },
+        {
+          "name": "RelativeHourAgo",
+          "type": "string"
+        },
+        {
+          "name": "RelativeHoursAgo",
+          "type": "string"
+        },
+        {
+          "name": "RelativeYesterday",
+          "type": "string"
+        },
+        {
+          "name": "RelativeDaysAgo",
+          "type": "string"
+        },
+        {
+          "name": "RelativeInMinute",
+          "type": "string"
+        },
+        {
+          "name": "RelativeInMinutes",
+          "type": "string"
+        },
+        {
+          "name": "RelativeInHour",
+          "type": "string"
+        },
+        {
+          "name": "RelativeInHours",
+          "type": "string"
+        },
+        {
+          "name": "RelativeTomorrow",
+          "type": "string"
+        },
+        {
+          "name": "RelativeInDays",
+          "type": "string"
+        },
+        {
+          "name": "RichTextTaskList",
+          "type": "string"
+        },
+        {
+          "name": "RichTextIndent",
+          "type": "string"
+        },
+        {
+          "name": "RichTextOutdent",
+          "type": "string"
+        },
+        {
+          "name": "RichTextHorizontalRule",
+          "type": "string"
+        },
+        {
+          "name": "RichTextClearFormatting",
+          "type": "string"
+        },
+        {
+          "name": "RichTextUndo",
+          "type": "string"
+        },
+        {
+          "name": "RichTextRedo",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "KanbanColumnFields",
+      "fullName": "IzzyBlazor.KanbanColumnFields",
+      "kind": "class",
+      "members": [
+        {
+          "name": "Title",
+          "type": "string?"
+        },
+        {
+          "name": "Remove",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "KanbanEditFields",
+      "fullName": "IzzyBlazor.KanbanEditFields",
+      "kind": "class",
+      "members": [
+        {
+          "name": "Title",
+          "type": "string?"
+        },
+        {
+          "name": "Description",
+          "type": "string?"
+        },
+        {
+          "name": "Column",
+          "type": "string?"
+        },
+        {
+          "name": "Lane",
+          "type": "string?"
+        },
+        {
+          "name": "Remove",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "LengthUnits",
+      "fullName": "IzzyBlazor.Units.LengthUnits",
+      "kind": "static class",
+      "members": [
+        {
+          "name": "Px",
+          "type": "Length"
+        },
+        {
+          "name": "Rem",
+          "type": "Length"
+        },
+        {
+          "name": "Percent",
+          "type": "Length"
+        },
+        {
+          "name": "Ch",
+          "type": "Length"
+        },
+        {
+          "name": "Vw",
+          "type": "Length"
+        },
+        {
+          "name": "Dvh",
+          "type": "Length"
+        }
+      ]
+    },
+    {
+      "name": "ListPlace",
+      "fullName": "IzzyBlazor.ListPlace\u00601",
+      "kind": "struct",
+      "members": [
+        {
+          "name": "Item",
+          "type": "TItem"
+        },
+        {
+          "name": "Zone",
+          "type": "string"
+        },
+        {
+          "name": "Index",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "name": "Lucide",
+      "fullName": "IzzyBlazor.Lucide",
+      "kind": "static class",
+      "members": []
+    },
+    {
+      "name": "MenuContext",
+      "fullName": "IzzyBlazor.MenuContext",
+      "kind": "record",
+      "members": [
+        {
+          "name": "Id",
+          "type": "string"
+        },
+        {
+          "name": "Inline",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "ModeLevel",
+      "fullName": "IzzyBlazor.ModeLevel",
+      "kind": "enum",
+      "members": [
+        {
+          "name": "Full",
+          "type": "ModeLevel"
+        },
+        {
+          "name": "Partial",
+          "type": "ModeLevel"
+        },
+        {
+          "name": "None",
+          "type": "ModeLevel"
+        }
+      ]
+    },
+    {
+      "name": "ModeSupportAttribute",
+      "fullName": "IzzyBlazor.ModeSupportAttribute",
+      "kind": "class",
+      "members": [
+        {
+          "name": "TypeId",
+          "type": "object"
+        },
+        {
+          "name": "Static",
+          "type": "ModeLevel"
+        },
+        {
+          "name": "Interactive",
+          "type": "ModeLevel"
+        },
+        {
+          "name": "NoScript",
+          "type": "ModeLevel"
+        },
+        {
+          "name": "Notes",
+          "type": "string?"
+        },
+        {
+          "name": "NoScriptNotes",
+          "type": "string?"
+        }
+      ]
+    },
+    {
+      "name": "NotFilter",
+      "fullName": "IzzyBlazor.NotFilter",
+      "kind": "record",
+      "members": [
+        {
+          "name": "Filter",
+          "type": "Filter"
+        }
+      ]
+    },
+    {
+      "name": "Responsive",
+      "fullName": "IzzyBlazor.Responsive\u00601",
+      "kind": "struct",
+      "members": [
+        {
+          "name": "Base",
+          "type": "T"
+        },
+        {
+          "name": "Sm",
+          "type": "T"
+        },
+        {
+          "name": "Md",
+          "type": "T"
+        },
+        {
+          "name": "Lg",
+          "type": "T"
+        },
+        {
+          "name": "Xl",
+          "type": "T"
+        },
+        {
+          "name": "IsEmpty",
+          "type": "bool"
+        },
+        {
+          "name": "Entries",
+          "type": "IEnumerable\u003CValueTuple\u003CBreakpoint?, T\u003E\u003E"
+        },
+        {
+          "name": "Select",
+          "type": "Responsive\u003CTOut\u003E Select\u003CTOut\u003E(Func\u003CT, TOut?\u003E map)"
+        }
+      ]
+    },
+    {
+      "name": "RichTextMarkdown",
+      "fullName": "IzzyBlazor.RichTextMarkdown",
+      "kind": "static class",
+      "members": [
+        {
+          "name": "ToHtml",
+          "type": "string ToHtml(string? markdown, int topHeading, bool allowDataImages)"
+        }
+      ]
+    },
+    {
+      "name": "RichTextSanitizer",
+      "fullName": "IzzyBlazor.RichTextSanitizer",
+      "kind": "static class",
+      "members": [
+        {
+          "name": "Sanitize",
+          "type": "string Sanitize(string? html, int topHeading, IReadOnlyList\u003Cstring\u003E? fonts, IReadOnlyList\u003Cstring\u003E? fontSizes, bool allowDataImages, bool customColors)"
+        }
+      ]
+    },
+    {
+      "name": "SchedulerEditFields",
+      "fullName": "IzzyBlazor.SchedulerEditFields",
+      "kind": "class",
+      "members": [
+        {
+          "name": "Title",
+          "type": "string?"
+        },
+        {
+          "name": "StartDate",
+          "type": "DateOnly"
+        },
+        {
+          "name": "StartTime",
+          "type": "TimeOnly"
+        },
+        {
+          "name": "EndDate",
+          "type": "DateOnly"
+        },
+        {
+          "name": "EndTime",
+          "type": "TimeOnly"
+        },
+        {
+          "name": "AllDay",
+          "type": "bool"
+        },
+        {
+          "name": "Description",
+          "type": "string?"
+        },
+        {
+          "name": "Category",
+          "type": "string?"
+        },
+        {
+          "name": "Remove",
+          "type": "bool"
+        },
+        {
+          "name": "Start",
+          "type": "DateTime"
+        },
+        {
+          "name": "End",
+          "type": "DateTime"
+        }
+      ]
+    },
+    {
+      "name": "SortField",
+      "fullName": "IzzyBlazor.SortField",
+      "kind": "struct",
+      "members": [
+        {
+          "name": "ParseList",
+          "type": "IReadOnlyList\u003CSortField\u003E ParseList(string? text)"
+        },
+        {
+          "name": "Key",
+          "type": "string"
+        },
+        {
+          "name": "Descending",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "TextDiff",
+      "fullName": "IzzyBlazor.TextDiff",
+      "kind": "static class",
+      "members": [
+        {
+          "name": "DefaultMaxChanges",
+          "type": "const int = 1000"
+        },
+        {
+          "name": "Compare",
+          "type": "IReadOnlyList\u003CDiffLine\u003E? Compare(string oldText, string newText, int maxChanges)"
+        },
+        {
+          "name": "Lines",
+          "type": "IReadOnlyList\u003Cstring\u003E Lines(string text)"
+        }
+      ]
+    },
+    {
+      "name": "TileState",
+      "fullName": "IzzyBlazor.TileState",
+      "kind": "record",
+      "members": [
+        {
+          "name": "Id",
+          "type": "string"
+        },
+        {
+          "name": "Col",
+          "type": "int"
+        },
+        {
+          "name": "Row",
+          "type": "int"
+        },
+        {
+          "name": "ColSpan",
+          "type": "int"
+        },
+        {
+          "name": "RowSpan",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "name": "ToastAction",
+      "fullName": "IzzyBlazor.ToastAction",
+      "kind": "record",
+      "members": [
+        {
+          "name": "Label",
+          "type": "string"
+        },
+        {
+          "name": "Href",
+          "type": "string?"
+        },
+        {
+          "name": "OnClick",
+          "type": "Func\u003CTask\u003E?"
+        }
+      ]
+    },
+    {
+      "name": "ToastMessage",
+      "fullName": "IzzyBlazor.ToastMessage",
+      "kind": "record",
+      "members": [
+        {
+          "name": "Message",
+          "type": "string"
+        },
+        {
+          "name": "Status",
+          "type": "Status"
+        },
+        {
+          "name": "Title",
+          "type": "string?"
+        },
+        {
+          "name": "Duration",
+          "type": "TimeSpan?"
+        },
+        {
+          "name": "Action",
+          "type": "ToastAction?"
+        }
+      ]
+    },
+    {
+      "name": "ToastService",
+      "fullName": "IzzyBlazor.ToastService",
+      "kind": "class",
+      "members": [
+        {
+          "name": "Dispose",
+          "type": "void Dispose()"
+        },
+        {
+          "name": "Error",
+          "type": "void Error(string message, string? title, ToastAction? action)"
+        },
+        {
+          "name": "Info",
+          "type": "void Info(string message, string? title, ToastAction? action)"
+        },
+        {
+          "name": "Show",
+          "type": "void Show(ToastMessage toast)"
+        },
+        {
+          "name": "Show",
+          "type": "void Show(string message, Status status, string? title, TimeSpan? duration, ToastAction? action)"
+        },
+        {
+          "name": "Success",
+          "type": "void Success(string message, string? title, ToastAction? action)"
+        },
+        {
+          "name": "Warning",
+          "type": "void Warning(string message, string? title, ToastAction? action)"
         }
       ]
     }

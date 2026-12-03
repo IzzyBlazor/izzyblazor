@@ -117,6 +117,9 @@ public sealed record ApiMember
     /// <summary>Where the two-way binding works: the <c>[ModeSupport]</c> on the <c>...Changed</c> callback.</summary>
     public ApiModes? BindModes { get; init; }
 
+    /// <summary>A static method or property, called on the type (<c>Heading.SlugOf</c>, <c>TextDiff.Lines</c>). Null when not.</summary>
+    public bool? Static { get; init; }
+
     /// <summary>Marked <c>[EditorRequired]</c>.</summary>
     public bool Required { get; init; }
 
@@ -151,11 +154,17 @@ public sealed record ApiType
     public required string Name { get; init; }
     public required string FullName { get; init; }
 
-    /// <summary>"enum", "class", "struct", "record", "interface" or "delegate".</summary>
+    /// <summary>"enum", "class", "static class", "struct", "record", "interface" or "delegate".</summary>
     public required string Kind { get; init; }
+
+    /// <summary>The package it's in: IzzyBlazor.Core, or IzzyBlazor for the server's types.</summary>
+    public string? Package { get; init; }
 
     /// <summary>html</summary>
     public string? Summary { get; init; }
+
+    /// <summary>html</summary>
+    public string? Remarks { get; init; }
 
     /// <summary>
     /// Enum values; or the presets and factories that give the type itself (<c>Accent.Primary</c>,

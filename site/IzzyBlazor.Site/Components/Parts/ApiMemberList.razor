@@ -10,17 +10,19 @@
 else
 {
     <div class="site-members">
+        @* Overloads share a name: the first has the anchor, so ids stay unique. *@
+        @{ var anchored = new HashSet<string>(); }
         @foreach (var member in Members)
         {
-            <div class="site-member" id="@($"{AnchorPrefix}{ApiMetadata.Anchor(member.Name)}")">
+            <div class="site-member" id="@(anchored.Add(member.Name) ? $"{AnchorPrefix}{ApiMetadata.Anchor(member.Name)}" : null)">
                 <div class="site-member-head">
                     <a class="site-member-name" href="@($"{Context.Page}#{AnchorPrefix}{ApiMetadata.Anchor(member.Name)}")">
                         <code>@(member.Bindable ? $"@bind-{member.Name}" : member.Name)</code>
                     </a>
-                    @if (!IsMethod)
+                    @if (!IsMethod && ShowType)
                     {
                         @* Read as a declaration: the type, then its default. *@
-                        <code class="site-member-type">@member.Type@if (member.Required)
+                        <code class="site-member-type">@(member.Static == true ? "static " : "")@member.Type@if (member.Required)
                         {<span class="site-required"> required</span>}
                         else if (member.Default is { } value)
                         {<span class="site-member-default">@(value == "computed" ? " (computed)" : $" = {value}")</span>}</code>
@@ -46,7 +48,7 @@ else
                 </div>
                 @if (IsMethod)
                 {
-                    <code class="site-signature">@member.Type</code>
+                    <code class="site-signature">@(member.Static == true ? "static " : "")@member.Type</code>
                 }
                 <DocHtml Html="@member.Summary" Context="Context" Class="site-member-text" />
                 <DocHtml Html="@member.Remarks" Context="Context" Class="site-member-text" />
@@ -72,6 +74,9 @@ else
     [Parameter] public string AnchorPrefix { get; set; } = "";
 
     [Parameter] public bool IsMethod { get; set; }
+
+    /// <summary>False for an enum's values, whose type is the enum itself.</summary>
+    [Parameter] public bool ShowType { get; set; } = true;
 
     [Parameter] public bool ShowDeclaredOn { get; set; }
 

@@ -89,6 +89,8 @@ else
     else
     {
         <NavItem Href="docs" Icon="Lucide.BookOpen" Match="NavLinkMatch.All">Overview</NavItem>
+        @* Every public type that isn't a component, one page each. *@
+        <NavItem Href="docs/api" Icon="Lucide.Braces">API reference</NavItem>
         @* A section that keeps growing (Troubleshooting) is one link to its index, current on its articles too. *@
         @foreach (var group in Articles.Sections.Where(g => g.IndexOnly))
         {

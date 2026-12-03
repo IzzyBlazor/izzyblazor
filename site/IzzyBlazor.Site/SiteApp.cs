@@ -674,7 +674,7 @@ public static class SiteApp
         // with no charset, or Microsoft's check fails.
         app.MapMethods("/.well-known/microsoft-identity-association.json", ["GET", "HEAD"], () => Results.Bytes(
             """{"associatedApplications":[{"applicationId":"41c2a094-b47a-42c1-a38b-6b1b11e7075b"}]}"""u8.ToArray(), "application/json"));
-        app.MapMethods("/sitemap.xml", ["GET", "HEAD"], (Registry registry, BlockCatalog blocks, TemplateCatalog templates, TemplateGallery gallery) => Results.Text(Sitemap.Xml(registry, blocks, templates, gallery), "application/xml"));
+        app.MapMethods("/sitemap.xml", ["GET", "HEAD"], (Registry registry, BlockCatalog blocks, TemplateCatalog templates, TemplateGallery gallery, ApiMetadata api) => Results.Text(Sitemap.Xml(registry, blocks, templates, gallery, api), "application/xml"));
         app.MapMethods("/izzyblazor.api.json", ["GET", "HEAD"], (ApiMetadata api) => Results.Text(api.Json, "application/json"));
         app.MapMethods("/llms.txt", ["GET", "HEAD"], (Registry registry, ApiMetadata api) => Results.Text(LlmsTxt.Of(registry, api), "text/plain; charset=utf-8"));
         app.MapMcp(McpPath).RequireRateLimiting(McpRateLimit);

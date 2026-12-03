@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace IzzyBlazor;
 
 /// <summary>Maps typed parameter values to CSS.</summary>
-public static partial class StyleValues
+internal static partial class StyleValues
 {
     /// <summary>The largest spacing step.</summary>
     public const int MaxSpacing = 16;

@@ -421,10 +421,7 @@ public sealed partial class SearchIndex
 
                 AddMembers(registry, name, apiComponent.Properties, "parameter");
                 AddMembers(registry, name, apiComponent.Events, "event");
-                if (name == component.Name)
-                {
-                    AddMembers(registry, name, apiComponent.Methods, "method");
-                }
+                AddMembers(registry, name, apiComponent.Methods, "method");
             }
         }
 
@@ -440,30 +437,14 @@ public sealed partial class SearchIndex
             }
         }
 
-        // A type is on the API page of the first component (or part) that lists it.
-        var typePages = new Dictionary<string, (string Href, string Owner)>(StringComparer.Ordinal);
-        foreach (var component in registry.Components)
+        // Every type has a page of its own (docs/api/...), with an anchor per member.
+        foreach (var type in api.File.Types.Where(t => t.Obsolete is null))
         {
-            foreach (var name in component.Parts.Prepend(component.Name))
-            {
-                foreach (var type in api.Component(name)?.Types ?? [])
-                {
-                    typePages.TryAdd(type, ($"{Registry.ApiPageHref(component)}#type-{ApiMetadata.Anchor(type)}", component.Name));
-                }
-            }
-        }
-
-        foreach (var type in api.File.Types)
-        {
-            if (type.Obsolete is not null || !typePages.TryGetValue(type.Name, out var page))
-            {
-                continue;
-            }
-
-            Add(SearchKind.Type, type.Name, $"{page.Owner} · {type.Kind}", ApiMetadata.PlainText(type.Summary), page.Href);
+            var page = ApiMetadata.TypeHref(type.Name);
+            Add(SearchKind.Type, type.Name, type.Kind, ApiMetadata.PlainText(type.Summary), page);
             foreach (var member in type.Members.Where(m => m.Obsolete is null))
             {
-                Add(SearchKind.TypeMember, member.Name, type.Name, ApiMetadata.PlainText(member.Summary), page.Href);
+                Add(SearchKind.TypeMember, member.Name, type.Name, ApiMetadata.PlainText(member.Summary), $"{page}#{ApiMetadata.Anchor(member.Name)}");
             }
         }
     }

@@ -13,7 +13,7 @@ public static class Sitemap
     public static string Origin => $"https://{CanonicalHost.Host}/";
 
     /// <summary>The pages, as paths relative to the site's root (<c>""</c> is home).</summary>
-    public static IEnumerable<string> Paths(Registry registry, BlockCatalog? blocks = null, TemplateCatalog? templates = null, TemplateGallery? gallery = null)
+    public static IEnumerable<string> Paths(Registry registry, BlockCatalog? blocks = null, TemplateCatalog? templates = null, TemplateGallery? gallery = null, ApiMetadata? api = null)
     {
         yield return "";
         yield return "pricing";
@@ -31,6 +31,12 @@ public static class Sitemap
             {
                 yield return section.HrefOf(article);
             }
+        }
+
+        yield return "docs/api";
+        foreach (var type in api?.File.Types.Where(t => t.Obsolete is null) ?? [])
+        {
+            yield return ApiMetadata.TypeHref(type.Name);
         }
 
         yield return "docs/components";
@@ -75,11 +81,11 @@ public static class Sitemap
         }
     }
 
-    public static string Xml(Registry registry, BlockCatalog? blocks = null, TemplateCatalog? templates = null, TemplateGallery? gallery = null)
+    public static string Xml(Registry registry, BlockCatalog? blocks = null, TemplateCatalog? templates = null, TemplateGallery? gallery = null, ApiMetadata? api = null)
     {
         var xml = new StringBuilder("""<?xml version="1.0" encoding="UTF-8"?>""").Append('\n')
             .Append("""<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">""").Append('\n');
-        foreach (var path in Paths(registry, blocks, templates, gallery))
+        foreach (var path in Paths(registry, blocks, templates, gallery, api))
         {
             xml.Append("<url><loc>").Append(SecurityElement.Escape(Origin + path)).Append("</loc></url>\n");
         }

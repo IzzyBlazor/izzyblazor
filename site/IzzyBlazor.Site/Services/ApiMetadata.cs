@@ -13,6 +13,7 @@ public sealed partial class ApiMetadata
 {
     private readonly Dictionary<string, ApiComponent> _components;
     private readonly Dictionary<string, ApiType> _types;
+    private readonly Dictionary<string, ApiType> _typesByAnchor;
     private readonly Dictionary<string, ApiBase> _bases;
 
     private ApiMetadata(string json, ApiFile file)
@@ -21,6 +22,7 @@ public sealed partial class ApiMetadata
         File = file;
         _components = file.Components.ToDictionary(c => c.Name, StringComparer.Ordinal);
         _types = file.Types.ToDictionary(t => t.Name, StringComparer.Ordinal);
+        _typesByAnchor = file.Types.ToDictionary(t => Anchor(t.Name), StringComparer.Ordinal);
         _bases = file.Bases.ToDictionary(b => b.Name, StringComparer.Ordinal);
     }
 
@@ -53,6 +55,16 @@ public sealed partial class ApiMetadata
     public ApiType? Type(string name) => _types.GetValueOrDefault(name);
 
     public ApiBase? Base(string name) => _bases.GetValueOrDefault(name);
+
+    /// <summary>A type by its page's address segment (<c>dialogservice</c>), as <see cref="TypeHref"/> writes it.</summary>
+    public ApiType? TypeByAnchor(string anchor) => _typesByAnchor.GetValueOrDefault(anchor.ToLowerInvariant());
+
+    /// <summary>The page every public type that isn't a component has: <c>docs/api/dialogservice</c>.</summary>
+    public static string TypeHref(string type) => $"docs/api/{Anchor(type)}";
+
+    /// <summary>Whether a type's member is a method: its type is a signature (<c>string SlugOf(string text)</c>).</summary>
+    public static bool IsMethod(ApiMember member) =>
+        member.Type.Contains($" {member.Name}(", StringComparison.Ordinal) || member.Type.Contains($" {member.Name}<", StringComparison.Ordinal);
 
     /// <summary>
     /// Turns the generator's <c>cref:</c> links into pages: a member of the component this page is
@@ -114,6 +126,11 @@ public sealed partial class ApiMetadata
                 return $"{context.Page}#type-{Anchor(name)}";
             }
 
+            if (_types.ContainsKey(name))
+            {
+                return name == context.TypePage ? context.Page : TypeHref(name);
+            }
+
             return _bases.ContainsKey(name) ? $"docs/common/style-props#{Anchor(name)}" : null;
         }
 
@@ -128,6 +145,13 @@ public sealed partial class ApiMetadata
         if (kind == 'F' && context.Types.Contains(owner))
         {
             return $"{context.Page}#type-{Anchor(owner)}";
+        }
+
+        // A type's member: on its own type page, or on that type's page elsewhere.
+        if (_types.TryGetValue(owner, out var ownerType) && !context.Types.Contains(owner))
+        {
+            var page = owner == context.TypePage ? context.Page : TypeHref(owner);
+            return ownerType.Members.Any(m => m.Name == member) ? $"{page}#{Anchor(member)}" : page;
         }
 
         if (kind != 'F' && !Documented(owner, member, context))
@@ -222,4 +246,7 @@ public sealed record ApiPageContext(string Page, string? Component, IReadOnlySet
     /// other member goes to the component's full API page.
     /// </summary>
     public IReadOnlySet<string>? Listed { get; init; }
+
+    /// <summary>On a type's own page (docs/api/...): the type, whose members are anchors here.</summary>
+    public string? TypePage { get; init; }
 }
