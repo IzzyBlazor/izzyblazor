@@ -333,5 +333,11 @@ public sealed record RegistryExample
     /// </summary>
     public bool WidthSwitch { get; init; }
 
+    /// <summary>
+    /// Shown at a phone's width only, with no switch: an example of what happens on a phone, such as
+    /// a FilterForm's bottom sheet.
+    /// </summary>
+    public bool Phone { get; init; }
+
     public string StartMode => Mode ?? (Modes.Contains("static") ? "static" : Modes[0]);
 }

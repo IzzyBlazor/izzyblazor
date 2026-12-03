@@ -762,10 +762,11 @@ html:has(.frame-no-scrollbar) { scrollbar-width: none; }
   color-scheme: normal;
 }
 /* A phone width: a demo's window narrows, so the page in it lays out as on a phone, and an example's
-   box, for one that lays out by its own width. Only where
+   box, for one that lays out by its own width; an example of a phone only (ex-phone, no switch) is
+   always narrowed. Only where
    that differs from its full width: under 640px (the library's sm) the page lays out as on a phone
    either way, so the switch goes, and a Phone picked in a wider window no longer applies. */
-.ex:has(> .ex-tools > .ex-widths) { container: ex / inline-size; }
+.ex:has(> .ex-tools > .ex-widths), .ex.ex-phone { container: ex / inline-size; }
 @container ex (width < 640px) {
   .ex-tools > .ex-widths { display: none; }
 }

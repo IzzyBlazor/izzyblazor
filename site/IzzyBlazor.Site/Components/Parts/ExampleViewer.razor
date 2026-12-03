@@ -47,7 +47,7 @@
                 @* How this preview runs: the mode picked in the header. *@
                 <TextBlock Size="TextSize.Sm" Color="Color.Muted" Class="ex-mode">@ModeChip.Name(_mode)</TextBlock>
             }
-            @if (WidthSwitch || _example.WidthSwitch)
+            @if ((WidthSwitch || _example.WidthSwitch) && !_example.Phone)
             {
                 @* Links, with the choice in the address (?phone=), so it stays through the example's own
                    links, such as a grid row's button on a static page, and works with no script. *@
@@ -143,7 +143,7 @@
             : null;
         _source = Catalog.SourceOf(Example);
         _phones = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(new Uri(Navigation.Uri).Query).TryGetValue("phone", out var phones) ? phones.OfType<string>().ToList() : [];
-        _phone = (WidthSwitch || _example.WidthSwitch) && _phones.Contains(Example);
+        _phone = _example.Phone || (WidthSwitch || _example.WidthSwitch) && _phones.Contains(Example);
         _class = (_example.Page ? "ex ex-page" : "ex") + (_example.Modes.Count == 1 ? " ex-fixed" : "") + (_phone ? " ex-phone" : "");
         _uid = $"ex-{Example}";
         // A page with the switch shows its mode (?mode=, then the cookie); any other page, Static.
