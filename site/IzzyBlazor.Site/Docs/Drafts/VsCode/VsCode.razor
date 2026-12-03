@@ -1,4 +1,4 @@
-@page "/docs/tools/vs-code"
+@page "/tools/vscode"
 
 @* IzzyBlazor for VS Code, written from the extension itself (0.9.4, Nov 26, 2026: its readme, package.json and
    out/*.js; the extension is in no repo on this machine). The first of five pages in the sidebar group "VS Code":
@@ -21,7 +21,7 @@
         <TextBlock>The extension needs VS Code 1.101 or later (1.106 to put Properties on the right), and:</TextBlock>
         <List Gap="2">
             <ListItem>The .NET 10 SDK or later.</ListItem>
-            <ListItem>The <Code>izzy</Code> tool. When it's missing or too old, the extension offers to install it. When the app has its own copy of izzy in <Code>.config/dotnet-tools.json</Code>, the extension runs that copy, so izzy's version matches the app. See <Anchor Href="docs/tools/cli">The izzy CLI</Anchor>.</ListItem>
+            <ListItem>The <Code>izzy</Code> tool. When it's missing or too old, the extension offers to install it. When the app has its own copy of izzy in <Code>.config/dotnet-tools.json</Code>, the extension runs that copy, so izzy's version matches the app. See <Anchor Href="tools/cli">The izzy CLI</Anchor>.</ListItem>
             <ListItem>Chrome or Edge, for the accessibility audit only.</ListItem>
             <ListItem>A trusted folder. You can browse the catalog in any folder. A command that runs izzy on your app or changes its files needs a folder you trust.</ListItem>
         </List>
@@ -71,7 +71,7 @@
         </TextBlock>
         <TextBlock>
             Copy izzy Command, on an item, gives you the same command for a terminal. See
-            <Anchor Href="docs/tools/changes">Previewing changes</Anchor>.
+            <Anchor Href="tools/cli/changes">Previewing changes</Anchor>.
         </TextBlock>
 
         <Heading Level="2">What each account gets</Heading>
@@ -87,7 +87,7 @@
             Sign In shows a code. Compare it with the code in your browser, then approve. A command your account
             doesn't have stays in its menu and says what it needs when you choose it. Pro preview is Pro's
             tools at no charge for a reserved founding price, until Pro is on sale. See
-            <Anchor Href="docs/tools/account">Your account</Anchor> and <Anchor Href="pricing">Pricing</Anchor>.
+            <Anchor Href="tools/account">Your account</Anchor> and <Anchor Href="pricing">Pricing</Anchor>.
         </TextBlock>
 
         <Heading Level="2">Coding agents</Heading>
@@ -95,7 +95,7 @@
             In a trusted folder, the extension registers <Code>izzy mcp</Code> with VS Code. With a free
             account, agent mode can then list, describe and add the items your account has, with no settings
             file. Write Agent Files runs <Code>izzy agent</Code> in your app for
-            other agents. See <Anchor Href="docs/tools/ai-assistants">AI assistants</Anchor>.
+            other agents. See <Anchor Href="tools/mcp/ai-assistants">AI assistants</Anchor>.
         </TextBlock>
 
         <Heading Level="2">Settings</Heading>
@@ -137,12 +137,12 @@
 
     private static readonly View[] Views =
     [
-        new("Project", "The app's IzzyBlazor version, with a warning when izzy's version differs, and the commands for the app, under Run, Add, Check and Maintain.", "docs/tools/vs-code-add", "Add from the catalog"),
-        new("Accessibility", "The pages you've checked and their findings. It shows after the first check.", "docs/tools/vs-code-accessibility", "Check accessibility"),
-        new("Components", "Every component by category, with the ones you used lately first.", "docs/tools/vs-code-add", "Add from the catalog"),
-        new("Catalog", "Starters, app kits, pages and blocks.", "docs/tools/vs-code-add", "Add from the catalog"),
-        new("Properties", "The options of the component under the cursor. It opens on the right, beside your code.", "docs/tools/vs-code-properties", "Component properties"),
-        new("Help and Feedback", "Check Setup, the docs, Report a Bug and, with Pro or its preview, Send Feedback.", "docs/tools/vs-code#when-something-doesnt-work", "When something doesn't work"),
+        new("Project", "The app's IzzyBlazor version, with a warning when izzy's version differs, and the commands for the app, under Run, Add, Check and Maintain.", "tools/vscode/add", "Add from the catalog"),
+        new("Accessibility", "The pages you've checked and their findings. It shows after the first check.", "tools/vscode/accessibility", "Check accessibility"),
+        new("Components", "Every component by category, with the ones you used lately first.", "tools/vscode/add", "Add from the catalog"),
+        new("Catalog", "Starters, app kits, pages and blocks.", "tools/vscode/add", "Add from the catalog"),
+        new("Properties", "The options of the component under the cursor. It opens on the right, beside your code.", "tools/vscode/properties", "Component properties"),
+        new("Help and Feedback", "Check Setup, the docs, Report a Bug and, with Pro or its preview, Send Feedback.", "tools/vscode#when-something-doesnt-work", "When something doesn't work"),
     ];
 
     private static readonly Plan[] Plans =

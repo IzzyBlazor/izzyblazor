@@ -1,4 +1,4 @@
-@page "/docs/tools/vs-code-add"
+@page "/tools/vscode/add"
 
 @* The extension's catalog and everything that adds to an app (0.9.4: out/catalog.js, components.js, dragDrop.js,
    itemPage.js, form.js, formPanel.js, extension.js newPage/newComponent). Each command is one of izzy's: this page
@@ -29,7 +29,7 @@
         <TextBlock>
             New App starts from a starter or an app kit. Give the app a name and a folder, fill in its settings,
             and confirm the list of files. Set Up IzzyBlazor in This App adds IzzyBlazor to a Blazor app you
-            have. See <Anchor Href="docs/tools/templates">Templates</Anchor> and
+            have. See <Anchor Href="tools/cli/templates">Templates</Anchor> and
             <Anchor Href="docs/get-started/existing-app">Add to an existing app</Anchor>.
         </TextBlock>
 
@@ -44,8 +44,8 @@
             A component goes in as its tag, with no review: undo takes it back. When the cursor is inside another tag's attributes, the new tag goes
             after that tag, so the page still builds. Markup can't go inside <Code>@@code</Code>: move the cursor
             into the markup first. A block with settings asks for them, then shows the changes to review. See
-            <Anchor Href="docs/tools/components">Components</Anchor> and
-            <Anchor Href="docs/tools/blocks">Blocks</Anchor>.
+            <Anchor Href="tools/cli/components">Components</Anchor> and
+            <Anchor Href="tools/cli/blocks">Blocks</Anchor>.
         </TextBlock>
 
         <Heading Level="2">Add pages and components</Heading>
@@ -70,7 +70,7 @@
         <TextBlock>
             A catalog item with settings asks for them first: as steps at the top of the window, or as a form
             that shows what the item would create and change as you fill it in.
-            <Anchor Href="docs/tools/vs-code#settings"><Code>izzyblazor.formStyle</Code></Anchor> says which.
+            <Anchor Href="tools/vscode#settings"><Code>izzyblazor.formStyle</Code></Anchor> says which.
             A choice that needs Pro is labeled Pro, and says so when you pick it.
         </TextBlock>
     </ChildContent>
@@ -91,10 +91,10 @@
 
     private static readonly Add[] Adds =
     [
-        new("New Page", "A .razor page with its route, render mode and layout, and a link in the app's nav unless you clear the box.", "docs/tools/pages", "Pages and components"),
-        new("New Component", "A component with no route, in the folder you right-clicked or the open file's folder.", "docs/tools/pages", "Pages and components"),
-        new("CRUD", "A page that lists, adds, edits and deletes a model class's records. Also in a right-click on a .cs file. It finds the classes through the C# extension.", "docs/tools/crud", "Pages for a Model"),
-        new("Block as a Page", "A block from the catalog as a page of its own.", "docs/tools/blocks", "Blocks"),
-        new("Add to App", "On a block's reference or its right-click in Catalog: adds it as a file of its own, when you have no .razor file open to insert it in.", "docs/tools/blocks", "Blocks"),
+        new("New Page", "A .razor page with its route, render mode and layout, and a link in the app's nav unless you clear the box.", "tools/cli/pages", "Pages and components"),
+        new("New Component", "A component with no route, in the folder you right-clicked or the open file's folder.", "tools/cli/pages", "Pages and components"),
+        new("CRUD", "A page that lists, adds, edits and deletes a model class's records. Also in a right-click on a .cs file. It finds the classes through the C# extension.", "tools/cli/crud", "Pages for a Model"),
+        new("Block as a Page", "A block from the catalog as a page of its own.", "tools/cli/blocks", "Blocks"),
+        new("Add to App", "On a block's reference or its right-click in Catalog: adds it as a file of its own, when you have no .razor file open to insert it in.", "tools/cli/blocks", "Blocks"),
     ];
 }

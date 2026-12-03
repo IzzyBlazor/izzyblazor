@@ -1,0 +1,78 @@
+@page "/tools/cli"
+
+@* The izzy CLI's page (design board TL2's pattern for an available tool, Nov 30, 2026): what it does on one screen,
+   how to install it, and a card per page of its manual (the Tools section's articles with Tool = "cli"). Until
+   Dec 3, 2026 this was two articles, "Developer tools overview" and "The izzy CLI" (docs/tools/overview and
+   docs/tools/cli); their install steps are Install and update, the command table is Commands, the table of what
+   each account gets is in Your account, and the rules every tool keeps are on /tools. *@
+
+<PageMeta Title="izzy CLI · IzzyBlazor" Description="Create apps, add pages and blocks, set up the database, sign-in and email, and upgrade, from your terminal." />
+
+<article class="site-article site-article-wide">
+    <Stack Gap="4" Class="site-pagehead">
+        <Breadcrumb>
+            <BreadcrumbItem Href="tools">Tools</BreadcrumbItem>
+        </Breadcrumb>
+        <Row Gap="3" Align="Align.Center">
+            <Pictogram Name="SquareTerminal" Size="ControlSize.Lg" />
+            <Heading Level="1" Size="TextSize.Xl3">izzy CLI</Heading>
+        </Row>
+        <div class="site-lead">
+            Create apps, add pages and blocks, set up the database, sign-in and email, and upgrade, from your terminal.
+            Coding agents run the same commands through <Code>izzy mcp</Code>, so what they write is what izzy writes.
+        </div>
+        <Code Block Language="bash">dotnet tool install -g IzzyBlazor.Cli --prerelease</Code>
+        <Row Gap="3" Wrap>
+            <Button Href="tools/cli/install" Size="ControlSize.Lg">Install and update</Button>
+            <Button Href="tools/cli/commands" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Lg">All commands</Button>
+        </Row>
+        <TextBlock Size="TextSize.Sm" Color="Color.Muted">Free to install and use. Pro blocks and kits, CRUD Pages and whole-site audits need Pro.</TextBlock>
+    </Stack>
+
+    <Heading Level="2">Pick a command by task</Heading>
+    <Table Items="Tasks" Caption="The command for a task" Size="ControlSize.Sm" Class="site-params site-params-prose site-params-stack" Bordered="false" SmallScreen="TableSmallScreen.Stack" StackBelow="Length.Rem(40)">
+        <Columns>
+            <TemplateColumn Title="To">@context!.Name</TemplateColumn>
+            <TemplateColumn Title="Run"><code>@context!.Runs</code></TemplateColumn>
+            <TemplateColumn Title="Read"><Anchor Href="@context!.Href">@context.Text</Anchor></TemplateColumn>
+        </Columns>
+    </Table>
+
+    <Heading Level="2">Requirements</Heading>
+    <DescriptionList>
+        <DescriptionItem Term=".NET">The .NET 10 SDK or later</DescriptionItem>
+        <DescriptionItem Term="Systems">Windows, macOS and Linux</DescriptionItem>
+        <DescriptionItem Term="Account">None for the IzzyBlazor App starter, <Code>izzy init</Code> and <Code>izzy add page</Code>; a free account for the other starters, blocks and kits. See <Anchor Href="tools/account">Your account</Anchor>.</DescriptionItem>
+        <DescriptionItem Term="Audits">Chrome or Edge, for <Code>izzy audit</Code></DescriptionItem>
+    </DescriptionList>
+
+    <Heading Level="2">The manual</Heading>
+    <Grid Columns="new() { Base = 1, Sm = 2 }" Gap="3">
+        @foreach (var article in ToolCatalog.Pages(ToolCatalog.ById("cli")!))
+        {
+            <Card Title="@article.Title" TitleLevel="3" Href="@Articles.Section("tools")!.HrefOf(article)" Description="@article.Summary" Size="ControlSize.Sm" Class="site-linkcard">
+                <CardHeader><Pictogram Name="@article.Icon" /></CardHeader>
+            </Card>
+        }
+    </Grid>
+</article>
+
+@code {
+    private sealed record Task(string Name, string Href, string Text, string Runs);
+
+    private static readonly Task[] Tasks =
+    [
+        new("Start a new app", "docs/get-started/create-app", "Create an app", "izzy new starter blazor"),
+        new("Add IzzyBlazor to an app", "docs/get-started/existing-app", "Add to an existing app", "izzy init"),
+        new("Start from a sample app", "tools/cli/templates", "Templates", "izzy new kit crm"),
+        new("Add a page", "tools/cli/pages", "Pages and components", "izzy add page --name Orders"),
+        new("Add a section to a page", "tools/cli/blocks", "Blocks", "izzy add block hero"),
+        new("Add a component's example", "tools/cli/components", "Components", "izzy add component"),
+        new("Wrap markup or extract a component", "tools/cli/markup", "Wrap, unwrap and extract", "izzy wrap <place> --with Card"),
+        new("Make pages for a model", "tools/cli/crud-datagrid", "CRUD DataGrid", "izzy add crud Product"),
+        new("Move to a new release", "tools/cli/install#update", "Update", "izzy upgrade"),
+        new("Check a page's accessibility", "docs/accessibility/audit", "Audit a page", "izzy audit /orders --run"),
+        new("Set up a coding agent", "tools/mcp/ai-assistants", "AI assistants", "izzy agent"),
+        new("Check your setup", "tools/cli/install#check-your-setup", "Check your setup", "izzy doctor"),
+    ];
+}

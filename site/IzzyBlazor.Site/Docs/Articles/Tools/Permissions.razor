@@ -1,4 +1,4 @@
-@page "/docs/tools/permissions"
+@page "/tools/cli/permissions"
 
 @* izzy policy add, add page --access, add crud --access and set --access (src/IzzyBlazor.Cli/Auth/Policies.cs,
    CliPolicy.cs); izzy add page users (src/IzzyBlazor.Cli/Auth/Users.cs, catalog/users; screenshots in img/templates/users); izzy add page roles (Auth/Roles.cs, AppPolicies.ToPermissions and WithRecordPermissions in Auth/Policies.cs, catalog/roles; img/templates/roles); the nav link's Policy is NavItem's and NavGroup's (src/IzzyBlazor.Core/Components/Navigation). *@
@@ -14,7 +14,7 @@
         <TextBlock>
             <Code>izzy policy add</Code> adds a constant and its rule to <Code>Security/Policies.cs</Code>. A policy with
             several roles lets in anyone with one of them; a claim with no value asks only that the claim is there. The
-            app needs sign-in first: run <Code>izzy auth add</Code>, as <Anchor Href="docs/tools/sign-in">Sign-in</Anchor> shows.
+            app needs sign-in first: run <Code>izzy auth add</Code>, as <Anchor Href="tools/cli/sign-in">Sign-in</Anchor> shows.
         </TextBlock>
         <Code Block Language="csharp">@PoliciesFile</Code>
         <TextBlock>
@@ -181,7 +181,7 @@
             izzy lists the app's policies with the roles and claims each asks for, after its sign-in, and the Users
             page's Admins. With
             <Code>--json</Code>, each policy has its file and line. Every command here previews with <Code>--dry-run</Code>
-            or <Code>--diff</Code>; see <Anchor Href="docs/tools/changes">Previewing changes</Anchor>.
+            or <Code>--diff</Code>; see <Anchor Href="tools/cli/changes">Previewing changes</Anchor>.
         </TextBlock>
     </ChildContent>
 </ArticlePage>

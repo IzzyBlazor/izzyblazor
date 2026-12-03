@@ -1,0 +1,125 @@
+@page "/tools/cli/install"
+
+@* Installing izzy (src/IzzyBlazor.Cli), checking a machine with izzy doctor, updating, and what izzy writes. Its help
+   text and exit codes are in Cli.cs; keep them in step. Until Dec 3, 2026 this was the first half of "The izzy CLI"
+   (docs/tools/cli, before Nov 26 docs/cli/overview); the commands are Commands now, and tools/cli is the CLI's page. *@
+
+<ArticlePage Section="tools" Slug="install">
+    <Lead>
+        Run an app's own copy of izzy, or install it on your machine to create apps. Then check your setup with
+        <Code>izzy doctor</Code>, and move an app to a new release with <Code>izzy upgrade</Code>.
+    </Lead>
+    <ChildContent>
+        <Heading Level="2">Install</Heading>
+        <TextBlock>
+            izzy is a .NET tool, and you can run it two ways. An app that izzy created or set up has its own copy. To
+            create an app or to set up one you have, install izzy for your whole machine.
+        </TextBlock>
+        <Heading Level="3">In an app</Heading>
+        <TextBlock>
+            <Code>izzy new</Code>, the <Code>dotnet new</Code> templates and <Code>izzy init</Code> each add izzy to
+            the app's tool manifest, <Code>.config/dotnet-tools.json</Code>, at the version of the IzzyBlazor package
+            the app references. In the app's folder, restore it once, then run it through <Code>dotnet</Code>:
+        </TextBlock>
+        <Code Block Language="bash">@InApp</Code>
+        <TextBlock>
+            This needs nothing on your PATH, and everyone who clones the app gets the same izzy. Commit the manifest
+            with your app. Inside such an app, izzy writes the commands it tells you to run as <Code>dotnet izzy</Code>.
+            The rest of these pages write <Code>izzy</Code>: put <Code>dotnet</Code> before it when you use the app's copy.
+        </TextBlock>
+        <Heading Level="3">On your machine</Heading>
+        <Code Block Language="bash">dotnet tool install -g IzzyBlazor.Cli --prerelease</Code>
+        <TextBlock>
+            .NET puts the command in <Code>~/.dotnet/tools</Code> (<Code>%USERPROFILE%\.dotnet\tools</Code> on
+            Windows). When the terminal answers "command not found", that folder isn't on your PATH: see
+            <Anchor Href="docs/troubleshooting/izzy-not-found">izzy: command not found</Anchor>.
+        </TextBlock>
+
+        <Heading Level="2">Check your setup</Heading>
+        <Code Block Language="bash">izzy doctor</Code>
+        <TextBlock>
+            <Code>izzy doctor</Code> checks what izzy needs on your machine and in the app in this folder: the
+            .NET SDK that folder uses, the app's IzzyBlazor package and its own copy of izzy against the izzy
+            you ran, your account, and the browser for <Anchor Href="docs/accessibility/audit">izzy audit</Anchor>.
+            Each line says what it found, and one that is off says how to fix it. <Code>--build</Code> builds
+            the app too, and <Code>--browser</Code> names the browser to check. It changes nothing and needs no account. <Code>--json</Code> prints the checks as
+            data, each with an <Code>id</Code>, a <Code>level</Code> (ok, info, warn or fail) and what it
+            <Code>found</Code>. One that is off has a <Code>fix</Code>, a sentence that says what to do, and
+            where there is one, the <Code>command</Code> that does it or the <Code>url</Code> to get it from.
+        </TextBlock>
+
+        <Heading Level="2">Update</Heading>
+        <TextBlock>
+            The CLI has the same version as the library. When a newer release is out, izzy says so in one line after
+            a command. It never updates by itself.
+        </TextBlock>
+        <TextBlock>
+            In your app's folder, <Code>izzy upgrade</Code> shows what a move to the newest release takes, and writes
+            nothing. It lists the IzzyBlazor versions in your project files and the izzy in the app's tool manifest it
+            would move, and every place your app uses what the releases in between renamed or removed, by file, line
+            and column, with what replaces each. It looks in the <Code>.razor</Code>, <Code>.cs</Code> and
+            <Code>.css</Code> files, so a renamed CSS variable shows up too. Razor takes an old parameter name without
+            a warning, and the page fails when it opens, so read the list. <Code>--to</Code> picks another release.
+        </TextBlock>
+        <Code Block Language="bash">@UpdateApp</Code>
+        <TextBlock>
+            <Code>izzy upgrade --apply</Code> makes the move: it changes the versions, then builds the app. With
+            IzzyBlazor Pro, it also renames what has a new name, and lists what is left to change by hand. Add
+            <Code>--diff</Code> to see the changes first. When the izzy you ran is older than the release, it moves the
+            app's izzy too; run <Code>dotnet izzy upgrade --apply</Code> again and the new one finishes, starting from
+            the release kept in <Code>.izzy/upgrade.json</Code>. For an app you moved by hand, name that release with
+            <Code>--from</Code>.
+        </TextBlock>
+        <TextBlock>
+            Before you move, <Code>izzy upgrade --plan</Code> (Pro) says what else the move takes. It lists the target
+            framework and packages the release needs, and what you change yourself: <Code>global.json</Code>,
+            Dockerfile images, the .NET version in CI, and packages released with .NET. It then restores a copy of your
+            projects at the new versions, so a package that doesn't support them shows up first. Your app isn't
+            changed. Add <Code>--no-restore</Code> to skip the restore.
+        </TextBlock>
+        <Code Block Language="bash">@UpgradeApp</Code>
+        <TextBlock>
+            To update the izzy on your machine, run <Code>dotnet tool update -g IzzyBlazor.Cli --prerelease</Code>.
+        </TextBlock>
+        <TextBlock>
+            To learn of a release, izzy asks nuget.org for the package's versions, at most once a day, while a
+            command runs. The request doesn't wait for an answer after the command ends, and it says nothing about
+            you or your app. izzy doesn't ask in CI, with <Code>--json</Code>, or when a script or an editor reads its
+            output. To turn it off, set <Code>IZZY_NO_UPDATE_CHECK=1</Code>. <Code>izzy upgrade</Code> itself asks
+            each time, unless you give it <Code>--to</Code>.
+        </TextBlock>
+
+        <Heading Level="2">The code is yours</Heading>
+        <TextBlock>
+            izzy adds plain Razor and C# files to your app. Nothing is hidden in a package, so you can change the text,
+            the layout and the code. To see what you can do with it, read the <Anchor Href="tools/license">License</Anchor>.
+        </TextBlock>
+        <TextBlock>
+            izzy doesn't replace a file unless you add <Code>--overwrite</Code>. To see what a command would change, add
+            <Code>--diff</Code>. See <Anchor Href="tools/cli/changes">Previewing changes</Anchor>.
+        </TextBlock>
+        <TextBlock>
+            izzy records each item it adds in <Code>.izzy/items.json</Code>, with its version and settings. Commit this file
+            with your app.
+        </TextBlock>
+    </ChildContent>
+</ArticlePage>
+
+@code {
+    private const string InApp = """
+        dotnet tool restore
+        dotnet izzy list
+        """;
+
+    private const string UpdateApp = """
+        izzy upgrade
+        izzy upgrade --apply
+        """;
+
+    private const string UpgradeApp = """
+        izzy upgrade --plan
+        izzy upgrade
+        izzy upgrade --apply
+        izzy upgrade --from 0.1.0-alpha.20
+        """;
+}

@@ -1,0 +1,65 @@
+@page "/tools/vscode"
+@page "/tools/visual-studio"
+@page "/tools/rider"
+@inject NavigationManager Navigation
+
+@* A tool that isn't published yet (design board TL3, Nov 30, 2026): what it will do, and the CLI until then. No
+   screenshots or install button until it exists; it then gets a page in TL2's pattern (as Tools/CliTool.razor). The
+   board's email signup waits for a list to send to (Israel, Dec 3, 2026), and "Try the VS Code extension" for the
+   extension (Planned too). *@
+
+@if (_tool is { } tool)
+{
+    <PageMeta Title="@($"{tool.Product} · IzzyBlazor")" Description="@($"{tool.Product} is planned. Until then, the izzy CLI does the same from {tool.Editor}'s terminal.")" />
+
+    <article class="site-article site-article-wide">
+        <Stack Gap="4" Class="site-pagehead">
+            <Breadcrumb>
+                <BreadcrumbItem Href="tools">Tools</BreadcrumbItem>
+            </Breadcrumb>
+            <Row Gap="3" Align="Align.Center" Wrap>
+                <Pictogram Name="@tool.Icon" Size="ControlSize.Lg" />
+                <Heading Level="1" Size="TextSize.Xl3">@tool.Product</Heading>
+                <Badge Accent="Accent.Neutral" Variant="BadgeVariant.Soft">Planned</Badge>
+            </Row>
+            <div class="site-lead">@Lead(tool) It isn’t available yet.</div>
+        </Stack>
+
+        <Grid Columns="new() { Base = 1, Md = 2 }" Gap="6">
+            <Stack Gap="3">
+                <Heading Level="2">What it will do</Heading>
+                <List Gap="2" Marker="ListMarker.None">
+                    @foreach (var text in WillDo)
+                    {
+                        <ListItem Icon="Lucide.Check">@text</ListItem>
+                    }
+                </List>
+            </Stack>
+            <Stack Gap="3">
+                <Heading Level="2">Until then</Heading>
+                <TextBlock>The izzy CLI does everything the plugin will, from @(tool.Name)’s own terminal.</TextBlock>
+                <TextBlock Weight="FontWeight.Medium"><Anchor Href="tools/cli" Underline="AnchorUnderline.Hover">Use the izzy CLI <Icon Name="Lucide.ArrowRight" /></Anchor></TextBlock>
+            </Stack>
+        </Grid>
+    </article>
+}
+
+@code {
+    private Tool? _tool;
+
+    private static readonly string[] WillDo =
+    [
+        "Browse the catalog with previews and docs beside your code",
+        "Generate pages with forms and wizards (Pro)",
+        "Theme your app with a live preview",
+        "Set up the database, sign-in and email",
+        "Upgrade with a review (Pro)",
+    ];
+
+    private static string Lead(Tool tool) => tool.Id == "vscode"
+        ? "Browse the catalog, theme your app and generate pages without leaving the editor. It runs the same izzy engine as the CLI, so the code it writes is the code izzy writes."
+        : $"The same catalog, theming and generation as the izzy CLI, inside {tool.Editor}.";
+
+    protected override void OnParametersSet() =>
+        _tool = ToolCatalog.ById(Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].Split('/')[^1]);
+}

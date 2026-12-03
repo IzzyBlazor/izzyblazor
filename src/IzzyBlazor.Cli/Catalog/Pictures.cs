@@ -20,10 +20,10 @@ static class Pictures
         ItemKind.Page when m.Previewed() => Site + "templates/pages/" + m.Id,
         ItemKind.Starter => Site + "templates/starters/" + m.Id,
         ItemKind.Kit => Site + "templates/kits/" + m.Id,
-        _ when m.Id == "crud" => Site + "docs/tools/crud-datagrid",
-        _ when m.Id == "users" => Site + "docs/tools/permissions#users-and-roles",
-        _ when m.Id == "audit-log" => Site + "docs/tools/permissions#audit-log",
-        _ when m.Id == "roles" => Site + "docs/tools/permissions#roles-and-permissions",
+        _ when m.Id == "crud" => Site + "tools/cli/crud-datagrid",
+        _ when m.Id == "users" => Site + "tools/cli/permissions#users-and-roles",
+        _ when m.Id == "audit-log" => Site + "tools/cli/permissions#audit-log",
+        _ when m.Id == "roles" => Site + "tools/cli/permissions#roles-and-permissions",
         _ => null,
     };
 

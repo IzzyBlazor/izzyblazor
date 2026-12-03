@@ -10,9 +10,6 @@ public static class Articles
     // The audit's pages are one group in the Accessibility section's sidebar.
     private const string Audit = "izzy audit";
 
-    // The extension's pages are one group in the Developer Tools section's sidebar (held back: see below).
-    // private const string VsCode = "VS Code";
-
     public static IReadOnlyList<ArticleSection> Sections { get; } =
     [
         new("get-started", "Get started", "Rocket",
@@ -28,58 +25,50 @@ public static class Articles
             new("from-mudblazor", "Migrating from MudBlazor", "ArrowRightLeft",
                 "Find the IzzyBlazor counterpart of each MudBlazor component, which members are renamed, and what behaves differently."),
         ]) { OpensAt = "create-app" },
-        new("tools", "Developer Tools", "Wrench",
+        // The Tools section, at tools/ with a sidebar of its own (DocsArea.Tools; since Dec 3, 2026, before that
+        // "Developer Tools" at docs/tools, redirected in SiteApp). The tool-wide pages first, then each tool's
+        // manual, by Article.Tool: its pages are at tools/{tool}/{slug}, and its landing page (tools/{tool}) is a
+        // page of its own, listed in ToolCatalog. The VS Code extension's pages are held back until it is published
+        // (Docs/Drafts/VsCode): then they come back here with Tool = "vscode".
+        new("tools", "Tools", "Wrench",
         [
-            new("overview", "Developer tools overview", "Wrench",
-                "The izzy CLI, the tools for coding agents and the accessibility audit: what each does and what it needs."),
-            new("cli", "The izzy CLI", "SquareTerminal",
-                "Install izzy, and add blocks and pages to your app as code you own."),
             new("account", "Your account", "KeyRound",
                 "Sign in with izzy login for the app starters, blocks and kits, and use a key on build servers."),
-            new("templates", "Templates", "AppWindow",
-                "Create an app from a starter or an app kit, with its name, folder and options."),
-            new("blocks", "Blocks", "LayoutTemplate",
-                "Add a hero, pricing or a sign-up form, and place it on a page or at a line."),
-            new("pages", "Pages and components", "FilePlus",
-                "Add a new page with its route and nav link, or a component with no route, to your app."),
-            new("components", "Components", "Component",
-                "Add a component's example to a page, and list every component's options."),
-            new("markup", "Wrap, unwrap and extract", "Group",
-                "Put a component around markup you have, take one away, or move part of a page to its own component."),
-            new("crud-datagrid", "CRUD DataGrid", "Table2",
-                "A grid page to list, add, edit and delete a model's records in a dialog, from a class in your app."),
-            new("crud-pages", "CRUD Pages", "PanelsTopLeft",
-                "A list, a page for each record and a form page for a model's records, with Pro."),
-            new("database", "Databases", "Database",
-                "Choose SQLite, SQL Server or PostgreSQL, connect it, and keep its password out of your code."),
-            new("database-first", "Database-first", "DatabaseArrowDown",
-                "Pull models and pages from a database you already have, and keep them in step with it."),
-            new("email", "Email", "Mail",
-                "Send the app's email through your provider's SMTP server, with Identity's emails when it has accounts."),
-            new("sign-in", "Sign-in", "LogIn",
-                "Accounts with passkeys, Google, Microsoft and GitHub logins, Entra ID or OpenID Connect."),
-            new("permissions", "Permissions", "ShieldCheck",
-                "Name who may open a page with a policy, put pages behind it, and hide their links from everyone else."),
-            new("changes", "Previewing changes", "FileDiff",
-                "See a change first as a diff or JSON, keep the files you've changed, and read the exit codes."),
-            new("ai-assistants", "AI assistants", "Bot",
-                "Connect Claude, Copilot or Cursor to IzzyBlazor's MCP server for components, parameters and examples."),
-            // The VS Code extension's five pages, held back until the extension is published (after alpha.30; Israel,
-            // Nov 26, 2026). Their files are in Docs/Drafts/VsCode, which the project leaves out of the build: move them
-            // back to Docs/Articles/Tools, restore these entries and the extension's rows in Tools/Overview.razor.
-            // new("vs-code", "IzzyBlazor for VS Code", "CodeXml",
-            // "Install the extension, and see what it adds to the editor and what each account gets.") { Area = VsCode },
-            // new("vs-code-add", "Add from the catalog", "ListPlus",
-            // "Browse components, blocks and templates in the side bar, and add one at the cursor.") { Area = VsCode },
-            // new("vs-code-properties", "Component properties", "SlidersHorizontal",
-            // "See every option of the component under the cursor, and set one without typing its name.") { Area = VsCode },
-            // new("vs-code-preview", "Live preview", "MonitorSmartphone",
-            // "Run the app beside your code and see the page at a phone's, a tablet's or the panel's width.") { Area = VsCode },
-            // new("vs-code-accessibility", "Check accessibility", "Accessibility",
-            // "Audit the page you're editing, and read the findings in the side bar and the Problems panel.") { Area = VsCode },
             new("license", "License", "Scale",
                 "What you can do with the code izzy creates, and which parts are MIT licensed."),
-        ]),
+            new("install", "Install and update", "Download",
+                "Install izzy in an app or on your machine, check your setup, and move an app to a new release.") { Tool = "cli" },
+            new("commands", "Commands", "SquareTerminal",
+                "Every izzy command, what it does, and the page that covers it.") { Tool = "cli" },
+            new("templates", "Templates", "AppWindow",
+                "Create an app from a starter or an app kit, with its name, folder and options.") { Tool = "cli" },
+            new("blocks", "Blocks", "LayoutTemplate",
+                "Add a hero, pricing or a sign-up form, and place it on a page or at a line.") { Tool = "cli" },
+            new("pages", "Pages and components", "FilePlus",
+                "Add a new page with its route and nav link, or a component with no route, to your app.") { Tool = "cli" },
+            new("components", "Components", "Component",
+                "Add a component's example to a page, and list every component's options.") { Tool = "cli" },
+            new("markup", "Wrap, unwrap and extract", "Group",
+                "Put a component around markup you have, take one away, or move part of a page to its own component.") { Tool = "cli" },
+            new("crud-datagrid", "CRUD DataGrid", "Table2",
+                "A grid page to list, add, edit and delete a model's records in a dialog, from a class in your app.") { Tool = "cli" },
+            new("crud-pages", "CRUD Pages", "PanelsTopLeft",
+                "A list, a page for each record and a form page for a model's records, with Pro.") { Tool = "cli" },
+            new("database", "Databases", "Database",
+                "Choose SQLite, SQL Server or PostgreSQL, connect it, and keep its password out of your code.") { Tool = "cli" },
+            new("database-first", "Database-first", "DatabaseArrowDown",
+                "Pull models and pages from a database you already have, and keep them in step with it.") { Tool = "cli" },
+            new("email", "Email", "Mail",
+                "Send the app's email through your provider's SMTP server, with Identity's emails when it has accounts.") { Tool = "cli" },
+            new("sign-in", "Sign-in", "LogIn",
+                "Accounts with passkeys, Google, Microsoft and GitHub logins, Entra ID or OpenID Connect.") { Tool = "cli" },
+            new("permissions", "Permissions", "ShieldCheck",
+                "Name who may open a page with a policy, put pages behind it, and hide their links from everyone else.") { Tool = "cli" },
+            new("changes", "Previewing changes", "FileDiff",
+                "See a change first as a diff or JSON, keep the files you've changed, and read the exit codes.") { Tool = "cli" },
+            new("ai-assistants", "AI assistants", "Bot",
+                "Connect Claude, Copilot or Cursor to IzzyBlazor's MCP server for components, parameters and examples.") { Tool = "mcp" },
+        ]) { Href = "tools" },
         new("theming", "Theming", "Palette",
         [
             new("themes", "Themes and presets", "Palette",
@@ -200,6 +189,12 @@ public static class Articles
     public static (ArticleSection Section, Article Article)? Find(string section, string slug) =>
         Section(section) is { } found && found.Articles.FirstOrDefault(a => a.Slug == slug) is { } article ? (found, article) : null;
 
+    /// <summary>The article at a path such as <c>docs/theming/themes</c> or <c>tools/cli/blocks</c>, if there is one.</summary>
+    public static (ArticleSection Section, Article Article)? AtPath(string path) =>
+        Sections.SelectMany(s => s.Articles.Select(a => (Section: s, Article: a)))
+            .Cast<(ArticleSection Section, Article Article)?>()
+            .FirstOrDefault(found => found!.Value.Section.HrefOf(found.Value.Article) == path.Trim('/'));
+
     /// <summary>The articles before and after this one in its section.</summary>
     public static (Article? Previous, Article? Next) Around(ArticleSection section, Article article)
     {
@@ -225,9 +220,13 @@ public sealed record ArticleSection(string Slug, string Title, string Icon, IRea
     /// </summary>
     public string? OpensAt { get; init; }
 
-    public string Href => $"docs/{Slug}";
+    /// <summary>The section's address: <c>docs/{Slug}</c>, or <c>tools</c> for the Tools section, which is a part of the site of its own.</summary>
+    public string Href { get; init; } = $"docs/{Slug}";
 
-    public string HrefOf(Article article) => $"docs/{Slug}/{article.Slug}";
+    /// <summary>Under the docs (<c>docs/...</c>), not a part of its own such as Tools.</summary>
+    public bool InDocs => Href.StartsWith("docs/", StringComparison.Ordinal);
+
+    public string HrefOf(Article article) => article.Tool is { } tool ? $"{Href}/{tool}/{article.Slug}" : $"{Href}/{article.Slug}";
 }
 
 /// <summary>An article: its URL segment, title, pictogram (a Lucide name) and one-line summary.</summary>
@@ -244,6 +243,12 @@ public sealed record Article(string Slug, string Title, string Icon, string Summ
     /// "Forms and posts"; in the sidebar of any other section, where the group's articles open under its name.
     /// </summary>
     public string? Area { get; init; }
+
+    /// <summary>
+    /// In the Tools section, the tool whose manual the article is in (<see cref="ToolCatalog"/>'s id, such as <c>cli</c>):
+    /// it's at <c>tools/{Tool}/{Slug}</c> and listed under the tool's name in the sidebar. Null for the tool-wide pages.
+    /// </summary>
+    public string? Tool { get; init; }
 
     /// <summary>The modes the problem happens in (<c>off</c>, <c>static</c>, <c>live</c>), shown under its title.</summary>
     public IReadOnlyList<string> Modes { get; init; } = [];

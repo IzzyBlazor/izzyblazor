@@ -1,4 +1,4 @@
-@page "/docs/tools/crud-pages"
+@page "/tools/cli/crud-pages"
 
 @* izzy add crud <Model> --mode pages (Pro; its templates are the Pro catalog's crud): the list, details and form
    pages, what each does, and the options. What it shares with the grid page (the store, labels, --store http) is said
@@ -59,7 +59,7 @@
             <Code>DbSet&lt;Customer&gt;</Code>, else in memory until the app stops. <Code>--store</Code> chooses, and
             <Code>--store dapper</Code> writes a <Code>DapperCustomerStore</Code> that reads and writes the table in SQL.
             The store and the export belong to the model, so the grid page and these pages can share them. See
-            <Anchor Href="docs/tools/crud-datagrid#where-the-records-are-kept">CRUD DataGrid</Anchor>.
+            <Anchor Href="tools/cli/crud-datagrid#where-the-records-are-kept">CRUD DataGrid</Anchor>.
         </TextBlock>
 
         <Heading Level="2">Labels and fields</Heading>
@@ -131,7 +131,7 @@
         <TextBlock>
             <Code>--store http</Code> puts the pages in an app's <Code>.Client</Code> project, with an API on the server
             for them to call, as it does for the grid page. See
-            <Anchor Href="docs/tools/crud-datagrid#pages-that-run-in-the-browser-with-pro">CRUD DataGrid</Anchor>.
+            <Anchor Href="tools/cli/crud-datagrid#pages-that-run-in-the-browser-with-pro">CRUD DataGrid</Anchor>.
         </TextBlock>
 
         <Heading Level="2">After the model changes</Heading>

@@ -11,10 +11,22 @@
     <article class="site-article">
         <Stack Gap="4" Class="site-pagehead">
             <Breadcrumb>
-                <BreadcrumbItem Href="docs">Docs</BreadcrumbItem>
-                @if (found.Section.OpensAt is null)
+                @if (!found.Section.InDocs)
                 {
+                    @* Tools › izzy CLI: the section, then the tool whose manual the page is in. *@
                     <BreadcrumbItem Href="@found.Section.Href">@found.Section.Title</BreadcrumbItem>
+                    @if (found.Article.Tool is { } id && ToolCatalog.ById(id) is { } tool)
+                    {
+                        <BreadcrumbItem Href="@tool.Opens">@tool.Name</BreadcrumbItem>
+                    }
+                }
+                else
+                {
+                    <BreadcrumbItem Href="docs">Docs</BreadcrumbItem>
+                    @if (found.Section.OpensAt is null)
+                    {
+                        <BreadcrumbItem Href="@found.Section.Href">@found.Section.Title</BreadcrumbItem>
+                    }
                 }
             </Breadcrumb>
             <Heading Level="1" Size="TextSize.Xl3">@found.Article.Title</Heading>
@@ -68,7 +80,7 @@
     protected override void OnParametersSet()
     {
         _found = Articles.Find(Section, Slug)
-            ?? throw new InvalidOperationException($"No article docs/{Section}/{Slug} in Articles.");
+            ?? throw new InvalidOperationException($"No article {Section}/{Slug} in Articles.");
         (_previous, _next) = Articles.Around(_found.Value.Section, _found.Value.Article);
     }
 }

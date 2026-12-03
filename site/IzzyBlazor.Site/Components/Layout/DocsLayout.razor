@@ -5,7 +5,7 @@
 
 <AppShell Variant="ShellVariant.Flat" Class="site-shell site-shell-docs">
     <SiteHeader Sidebar Examples ContentWidth="Length.Rem(SiteWidths.Bars)" />
-    <AppSidebar Label="@(DocsNav.AreaOf(Navigation) switch { DocsArea.Components => "Components", DocsArea.Templates => "Templates", _ => "Docs" })">
+    <AppSidebar Label="@(DocsNav.AreaOf(Navigation) switch { DocsArea.Components => "Components", DocsArea.Templates => "Templates", DocsArea.Tools => "Tools", _ => "Docs" })">
         @* On phones, where the header has no room for it. *@
         <ModeSwitch Placement="drawer" />
         <VersionMenu />

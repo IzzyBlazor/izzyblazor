@@ -1,4 +1,4 @@
-@page "/docs/tools/database"
+@page "/tools/cli/database"
 
 @* izzy new --database, izzy database add, database set and izzy database (src/IzzyBlazor.Cli/Database*.cs,
    CliDatabase.cs; catalog/blazor's Database setting and its per-provider Identity migrations in Data/). The survey
@@ -45,7 +45,7 @@
         </Table>
         <TextBlock>
             Each change is a preview first with <Code>--dry-run</Code> or <Code>--diff</Code>, as every izzy change is. See
-            <Anchor Href="docs/tools/changes">Previewing changes</Anchor>.
+            <Anchor Href="tools/cli/changes">Previewing changes</Anchor>.
         </TextBlock>
 
         <Heading Level="2">Where the password goes</Heading>
@@ -108,7 +108,7 @@
             user secrets, as the app's does. izzy writes no context for it: <Code>izzy database pull</Code> makes one.
             <Code>--connection</Code> also works with <Code>izzy database</Code>, <Code>set</Code>, <Code>check</Code>,
             <Code>tables</Code> and <Code>pull</Code>, and bare <Code>izzy database</Code> lists every connection. See
-            <Anchor Href="docs/tools/database-first">Database-first</Anchor>.
+            <Anchor Href="tools/cli/database-first">Database-first</Anchor>.
         </TextBlock>
     </ChildContent>
 </ArticlePage>

@@ -78,11 +78,11 @@ public sealed class TemplateGallery
             shown.Add(new("crud-datagrid", "CRUD DataGrid",
                 "One grid page that lists, adds, edits and deletes a model's records in a dialog, with izzy add crud.",
                 crud.Tier == ItemTier.Pro, crud.Tier == ItemTier.Free, "izzy add crud Customer", "img/templates/crud",
-                [.. screens.Where(s => !OfPages(s))], "docs/tools/crud-datagrid", "CRUD DataGrid", crud));
+                [.. screens.Where(s => !OfPages(s))], "tools/cli/crud-datagrid", "CRUD DataGrid", crud));
             shown.Add(new("crud-pages", "CRUD Pages",
                 "A list with filters, a page for each record and a form page, for records with many fields.",
                 true, false, "izzy add crud Customer --mode pages", "img/templates/crud",
-                [.. screens.Where(OfPages).Select(Plain)], "docs/tools/crud-pages", "CRUD Pages", crud));
+                [.. screens.Where(OfPages).Select(Plain)], "tools/cli/crud-pages", "CRUD Pages", crud));
         }
         shown.AddRange(screened.Select(s => new ScreenedTemplate(s.Manifest.Id, s.Manifest.Name, s.Manifest.Summary,
             s.Manifest.Tier == ItemTier.Pro, s.Manifest.Tier == ItemTier.Free, s.Manifest.AddCommand(), $"img/templates/{s.Manifest.Id}",

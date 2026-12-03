@@ -1,4 +1,4 @@
-@page "/docs/tools/crud-datagrid"
+@page "/tools/cli/crud-datagrid"
 
 @* izzy add crud <Model> (catalog/crud in src/IzzyBlazor.Cli), Grid mode: the grid page it writes, how it reads the
    model, the store, the options and Pro's --store http (the .Client project and {Model}Api). Pro's --mode pages has
@@ -23,8 +23,8 @@
            width. The switch reloads the page; data-site-return keeps the preview where it was on the screen. *@
         <div id="crud-demo" class="site-crud-demo" data-site-return>
             <TabNav Label="Preview width" Variant="TabsVariant.Segmented" Size="ControlSize.Sm">
-                <TabLink Href="docs/tools/crud-datagrid#crud-demo" Label="Desktop" Current="!Phone" />
-                <TabLink Href="docs/tools/crud-datagrid?width=phone#crud-demo" Label="Phone" Current="Phone" />
+                <TabLink Href="tools/cli/crud-datagrid#crud-demo" Label="Desktop" Current="!Phone" />
+                <TabLink Href="tools/cli/crud-datagrid?width=phone#crud-demo" Label="Phone" Current="Phone" />
             </TabNav>
             @if (Phone)
             {
@@ -44,7 +44,7 @@
         </TextBlock>
         <TextBlock>
             It works on static pages and on interactive pages. When the app has accounts, the user must log in to open it.
-            For records with many fields, <Anchor Href="docs/tools/crud-pages">CRUD Pages</Anchor> gives each record a
+            For records with many fields, <Anchor Href="tools/cli/crud-pages">CRUD Pages</Anchor> gives each record a
             page of its own and edits on a form page instead.
         </TextBlock>
 
@@ -58,7 +58,7 @@
             With IzzyBlazor Pro, <Code>--store dapper</Code> writes a <Code>DapperCustomerStore</Code> that reads and
             writes the table in SQL with Dapper, on the model's connection or the one <Code>--connection</Code> names.
             It searches, sorts, pages and joins linked tables in the database. For a model that
-            <Anchor Href="docs/tools/database-first">izzy database pull --store dapper</Anchor> wrote, it's the default.
+            <Anchor Href="tools/cli/database-first">izzy database pull --store dapper</Anchor> wrote, it's the default.
         </TextBlock>
 
         <Heading Level="2">A second set of pages</Heading>
@@ -92,7 +92,7 @@
         <TextBlock>
             Some properties don't get a field: a key the database creates, read-only properties and computed ones. izzy
             lists each property it leaves out. A key people type in, such as an invoice number, needs
-            <Anchor Href="docs/tools/crud-pages">CRUD Pages</Anchor>.
+            <Anchor Href="tools/cli/crud-pages">CRUD Pages</Anchor>.
         </TextBlock>
 
         <Heading Level="2">Linked records, with Pro</Heading>
@@ -183,7 +183,7 @@
         </TextBlock>
         <TextBlock>
             To start over from the model, run the command with <Code>--overwrite</Code>, which replaces your changes.
-            <Code>--diff</Code> shows what it would write first. See <Anchor Href="docs/tools/changes">Previewing changes</Anchor>.
+            <Code>--diff</Code> shows what it would write first. See <Anchor Href="tools/cli/changes">Previewing changes</Anchor>.
         </TextBlock>
     </ChildContent>
 </ArticlePage>

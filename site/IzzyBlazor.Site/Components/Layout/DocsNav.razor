@@ -86,17 +86,50 @@ else
             }
         }
     }
+    else if (_area == DocsArea.Tools)
+    {
+        @* The tool-wide pages, then a group per tool, each its own manual (Israel, Dec 3, 2026: one manual per tool,
+           in its own terms), open on its pages. A planned tool is one link to its page, with its badge. *@
+        var tools = Articles.Section("tools")!;
+        <NavItem Href="tools" Match="NavLinkMatch.All">Overview</NavItem>
+        @foreach (var article in tools.Articles.Where(a => a.Tool is null))
+        {
+            <NavItem Href="@tools.HrefOf(article)">@article.Title</NavItem>
+        }
+        <NavLabel>Tools</NavLabel>
+        @foreach (var tool in ToolCatalog.All)
+        {
+            var pages = ToolCatalog.Pages(tool).ToList();
+            @if (pages.Count == 0)
+            {
+                <NavItem Href="@tool.Opens" Badge="@tool.Badge">@tool.Name</NavItem>
+            }
+            else
+            {
+                <NavGroup Label="@tool.Name" Open="@(_path == $"tools/{tool.Id}" || pages.Any(a => _path == tools.HrefOf(a)))">
+                    @if (tool.Opens == $"tools/{tool.Id}")
+                    {
+                        <NavItem Href="@tool.Opens" Match="NavLinkMatch.All">Overview</NavItem>
+                    }
+                    @foreach (var article in pages)
+                    {
+                        <NavItem Href="@tools.HrefOf(article)" Match="NavLinkMatch.All">@article.Title</NavItem>
+                    }
+                </NavGroup>
+            }
+        }
+    }
     else
     {
         <NavItem Href="docs" Icon="Lucide.BookOpen" Match="NavLinkMatch.All">Overview</NavItem>
         @* Every public type that isn't a component, one page each. *@
         <NavItem Href="docs/api" Icon="Lucide.Braces">API reference</NavItem>
         @* A section that keeps growing (Troubleshooting) is one link to its index, current on its articles too. *@
-        @foreach (var group in Articles.Sections.Where(g => g.IndexOnly))
+        @foreach (var group in Articles.Sections.Where(g => g.IndexOnly && g.InDocs))
         {
             <NavItem Href="@group.Href" Icon="@Pictogram.Lookup(group.Icon)">@group.Title</NavItem>
         }
-        @foreach (var group in Articles.Sections.Where(g => !g.IndexOnly))
+        @foreach (var group in Articles.Sections.Where(g => !g.IndexOnly && g.InDocs))
         {
             <NavLabel>@group.Title</NavLabel>
             @* Articles with an Area (the audit's pages) are one group under its name, open on its pages. *@
@@ -167,12 +200,13 @@ else
     // On docs/components, the group it shows (?group=), whose heading is current.
     private string? _group;
 
-    /// <summary>Which sidebar a docs page has: the components' under docs/components, the templates' under templates, else the articles'.</summary>
+    /// <summary>Which sidebar a docs page has: the components' under docs/components, the templates' under templates, the tools' under tools, else the articles'.</summary>
     public static DocsArea AreaOf(NavigationManager navigation) => Parts(navigation) switch
     {
         ["docs", "components", ..] => DocsArea.Components,
         ["docs", ..] => DocsArea.Articles,
         ["templates", ..] => DocsArea.Templates,
+        ["tools", ..] => DocsArea.Tools,
         _ => DocsArea.None,
     };
 

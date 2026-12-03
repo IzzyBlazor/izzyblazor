@@ -1,0 +1,88 @@
+@page "/tools"
+
+@* The tools (design board TL1, Nov 30, 2026): a card per tool from ToolCatalog, then what's free and what's Pro.
+   The table summarizes (Israel, Dec 3, 2026: a few rows, not every operation); Your account has the whole list
+   and Pricing the plans. The design's "accessibility fixes" are whole-site audits here: the audit changes no code. *@
+
+<PageMeta Title="Tools · IzzyBlazor" Description="The izzy CLI, the editor plugins and the MCP server for coding agents: what each does, and what's free." />
+
+<article class="site-article site-article-wide">
+    <Stack Gap="3" Class="site-pagehead">
+        <Heading Level="1" Size="TextSize.Xl3">Tools for building with IzzyBlazor</Heading>
+        <div class="site-lead">Every tool runs the same izzy engine, so a page you add from the editor, the terminal or a coding agent comes out the same. All of them are free to install.</div>
+    </Stack>
+
+    <Grid Columns="new() { Base = 1, Md = 2, Lg = 3 }" Gap="4">
+        @foreach (var tool in ToolCatalog.All)
+        {
+            <Card Title="@tool.Name" TitleLevel="2" Href="@tool.Opens" Description="@tool.Line">
+                <CardHeader><Pictogram Name="@tool.Icon" /></CardHeader>
+                @if (tool.Badge is { } badge)
+                {
+                    <CardActions><Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="@(tool.Status == ToolStatus.Preview ? BadgeVariant.Outline : BadgeVariant.Soft)">@badge</Badge></CardActions>
+                }
+                <CardFooter>
+                    @if (tool.Status == ToolStatus.Planned)
+                    {
+                        <TextBlock Size="TextSize.Sm" Color="Color.Muted">Coming later</TextBlock>
+                    }
+                    else
+                    {
+                        <TextBlock Size="TextSize.Sm" Weight="FontWeight.Medium">Learn more <Icon Name="Lucide.ArrowRight" /></TextBlock>
+                    }
+                </CardFooter>
+            </Card>
+        }
+    </Grid>
+
+    <Section Spacing="SectionSpacing.None" Bg="Color.FillSubtle" Radius="Radius.Lg" aria-labelledby="free-and-pro">
+        <Stack Gap="4" Padding="6">
+            <Stack Gap="2">
+                <Heading Level="2" id="free-and-pro">Free to use, with Pro for advanced work</Heading>
+                <TextBlock Color="Color.Muted">Everyday work is free in every tool, including the changes they make to your project. Pro adds advanced features: wizards, Pro blocks and kits, guided upgrades and whole-site accessibility audits.</TextBlock>
+            </Stack>
+            <Table Items="Rows" Caption="What's free and what's Pro" Size="ControlSize.Sm" Class="site-params" Bordered="false" SmallScreen="TableSmallScreen.Stack" StackBelow="Length.Rem(40)">
+                <Columns>
+                    <TemplateColumn Title="Feature">@context!.Name</TemplateColumn>
+                    <TemplateColumn Title="Free" Align="CellAlign.Center">@Mark(context!.Free)</TemplateColumn>
+                    <TemplateColumn Title="Pro" Align="CellAlign.Center">@Mark(true)</TemplateColumn>
+                </Columns>
+            </Table>
+            <TextBlock Weight="FontWeight.Medium"><Anchor Href="pricing" Underline="AnchorUnderline.Hover">Compare plans <Icon Name="Lucide.ArrowRight" /></Anchor></TextBlock>
+        </Stack>
+    </Section>
+
+    <Heading Level="2">What every tool keeps to</Heading>
+    <List Gap="2">
+        <ListItem>The code is yours. A tool adds plain Razor and C# files to your project, and nothing checks a license when the app builds or runs. See the <Anchor Href="tools/license">License</Anchor>.</ListItem>
+        <ListItem>You see a change first. Every command that changes your app's code takes <Code>--dry-run</Code> and <Code>--diff</Code>, and none replaces a file you've changed unless you pass <Code>--overwrite</Code>. See <Anchor Href="tools/cli/changes">Previewing changes</Anchor>.</ListItem>
+        <ListItem>Your code stays on your machine. izzy creates code locally, online or offline, and never sends your code or your app's name. A sign-in sends the machine's name, its operating system and izzy's version. See <Anchor Href="tools/account">Your account</Anchor>.</ListItem>
+        <ListItem>A person and an agent get the same result. <Code>izzy mcp</Code> runs the commands you run in a terminal.</ListItem>
+    </List>
+</article>
+
+@code {
+    private sealed record Row(string Name, bool Free);
+
+    private static readonly Row[] Rows =
+    [
+        new("Browse components, blocks and templates", true),
+        new("Docs and previews beside your code", true),
+        new("Run izzy commands in the terminal", true),
+        new("Generate pages with forms and wizards in the editor", false),
+        new("Pro blocks, kits and full CRUD pages", false),
+        new("Apply upgrade renames and audit a whole site", false),
+    ];
+
+    private static RenderFragment Mark(bool included) => __builder =>
+    {
+        @if (included)
+        {
+            <Icon Name="Lucide.Check" Label="Included" Color="Color.Success" />
+        }
+        else
+        {
+            <Icon Name="Lucide.Minus" Label="Not included" Color="Color.Muted" />
+        }
+    };
+}

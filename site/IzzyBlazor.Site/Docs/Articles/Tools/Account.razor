@@ -1,4 +1,4 @@
-@page "/docs/tools/account"
+@page "/tools/account"
 
 @* izzy login, logout, account and feedback, and IZZY_KEY (src/IzzyBlazor.Cli/Account/AccountSession.cs; the account service is
    the private izzyblazor-account repo). What the CLI sends is a promise the Privacy page repeats: keep the
@@ -23,7 +23,7 @@
         </TextBlock>
         <TextBlock>
             izzy then downloads the account's templates. To list them, run <Code>izzy list</Code>. To create an app
-            from one, see <Anchor Href="docs/tools/templates">Templates</Anchor>.
+            from one, see <Anchor Href="tools/cli/templates">Templates</Anchor>.
         </TextBlock>
 
         <Heading Level="2">Work offline</Heading>
@@ -52,7 +52,7 @@
         </Table>
         <TextBlock>
             To sign out a machine you no longer have, use your account page. Code you already created stays yours.
-            See the <Anchor Href="docs/tools/license">License</Anchor>.
+            See the <Anchor Href="tools/license">License</Anchor>.
         </TextBlock>
 
         <Heading Level="2">Send feedback</Heading>
@@ -91,11 +91,41 @@
             The components, the IzzyBlazor App starter, <Code>izzy init</Code> and <Code>izzy add page</Code> need no
             account. When an item needs one, izzy says so and stops with exit code 4.
         </TextBlock>
+
+        <Heading Level="2">What each account gets</Heading>
+        <TextBlock>
+            The tools work with no account, and do more with a free account or with IzzyBlazor Pro.
+            <Anchor Href="pricing">Pricing</Anchor> has the whole list.
+        </TextBlock>
+        <Table Items="Needs" Caption="What each tool does, by account" Size="ControlSize.Sm" Class="site-params site-params-prose site-params-stack" Bordered="false" SmallScreen="TableSmallScreen.Stack" StackBelow="Length.Rem(40)">
+            <Columns>
+                <TemplateColumn Title="Tool" Class="site-name">@context!.Name</TemplateColumn>
+                <TemplateColumn Title="No account">@context!.Open</TemplateColumn>
+                <TemplateColumn Title="A free account">@context!.Free</TemplateColumn>
+                <TemplateColumn Title="Pro">@context!.Pro</TemplateColumn>
+            </Columns>
+        </Table>
     </ChildContent>
 </ArticlePage>
 
 @code {
     private sealed record Row(string Name, string Text);
+
+    // The pricing page's table, by tool (Components/Pages/Pricing.razor, Makes): keep the two in step. Until Dec 3,
+    // 2026 it was on the Developer tools overview.
+    private sealed record Need(string Name, string Open, string Free, string Pro);
+
+    private static readonly Need[] Needs =
+    [
+        new("Starters and kits", "The IzzyBlazor App starter", "Six app starters and the CRM kit", "Every starter and kit"),
+        new("Blocks and pages", "None", "12 blocks and 3 pages", "Every block and page"),
+        new("CRUD", "None", "CRUD DataGrid", "CRUD DataGrid and CRUD Pages"),
+        new("Editing markup", "None", "izzy set, wrap, unwrap and extract", "The same"),
+        new("Updates", "izzy upgrade, which moves the app and finds each use of what a release renamed or removed", "The same", "izzy upgrade --apply makes the renames"),
+        new("The docs server", "Everything", "Everything", "Everything"),
+        new("izzy mcp", "None", "The free items, and the audit of one page", "Everything"),
+        new("izzy audit", "One page", "One page, with verdicts, the fix and the line in your code", "A whole site in one run"),
+    ];
 
     private static readonly Row[] Commands =
     [

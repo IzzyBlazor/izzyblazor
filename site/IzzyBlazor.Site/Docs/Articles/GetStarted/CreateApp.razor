@@ -71,7 +71,7 @@
         <TextBlock>
             <Code>--auth entra</Code> signs people in with Microsoft Entra ID, and <Code>--auth oidc</Code> with an
             OpenID Connect provider such as Auth0, Okta or Keycloak. To add Google, Microsoft or GitHub logins and keep
-            client secrets out of your code, see <Anchor Href="docs/tools/sign-in">Sign-in</Anchor>.
+            client secrets out of your code, see <Anchor Href="tools/cli/sign-in">Sign-in</Anchor>.
         </TextBlock>
 
         <Heading Level="2">Database</Heading>
@@ -79,7 +79,7 @@
             Without accounts, an app has no database until you ask for one. <Code>--database sqlite</Code>,
             <Code>sqlserver</Code> or <Code>postgres</Code> adds an Entity Framework Core <Code>AppDbContext</Code> for your
             models, registered in <Code>Program.cs</Code>. To connect it to your server and keep its password out of
-            your code, see <Anchor Href="docs/tools/database">Databases</Anchor>.
+            your code, see <Anchor Href="tools/cli/database">Databases</Anchor>.
         </TextBlock>
 
         <Heading Level="2">Theme and layout</Heading>
@@ -102,7 +102,7 @@
         <TextBlock>
             <Code>izzy new</Code> creates the same app and accepts the same options. To add
             <Anchor Href="templates?kind=blocks">blocks</Anchor> to the app afterwards, install the CLI. See
-            <Anchor Href="docs/tools/cli">The izzy CLI</Anchor>.
+            <Anchor Href="tools/cli">The izzy CLI</Anchor>.
         </TextBlock>
         <Code Block Language="bash">izzy new starter blazor -n MyApp</Code>
         <TextBlock>
@@ -111,9 +111,9 @@
 
         <Heading Level="2">Next steps</Heading>
         <List Gap="2">
-            <ListItem><Anchor Href="docs/tools/cli">The izzy CLI</Anchor>: add a hero, pricing or a sign-up form to the app as code you own.</ListItem>
+            <ListItem><Anchor Href="tools/cli">The izzy CLI</Anchor>: add a hero, pricing or a sign-up form to the app as code you own.</ListItem>
             <ListItem><Anchor Href="docs/components">Components</Anchor>: every component, with what it does in each render mode.</ListItem>
-            <ListItem><Anchor Href="docs/tools/ai-assistants">AI assistants</Anchor>: <Code>--mcp</Code> connects your AI assistant to IzzyBlazor's docs. With <Code>izzy new starter blazor</Code>, it also adds the skill and the izzy server.</ListItem>
+            <ListItem><Anchor Href="tools/mcp/ai-assistants">AI assistants</Anchor>: <Code>--mcp</Code> connects your AI assistant to IzzyBlazor's docs. With <Code>izzy new starter blazor</Code>, it also adds the skill and the izzy server.</ListItem>
         </List>
     </ChildContent>
 </ArticlePage>

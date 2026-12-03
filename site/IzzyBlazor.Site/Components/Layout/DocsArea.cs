@@ -14,4 +14,7 @@ public enum DocsArea
 
     /// <summary>The starters, app kits, pages and blocks: templates/.</summary>
     Templates,
+
+    /// <summary>The tools, each with its manual: tools/.</summary>
+    Tools,
 }

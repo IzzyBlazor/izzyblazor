@@ -33,6 +33,12 @@ public static class Sitemap
             }
         }
 
+        // Each tool's own page (the CLI's, a planned tool's); MCP's opens its one article.
+        foreach (var tool in ToolCatalog.All.Where(t => t.Opens == $"tools/{t.Id}"))
+        {
+            yield return tool.Opens;
+        }
+
         // The API reference: each component's page, then every other type's. A topic's (?topic=) is a
         // query variant of its component's.
         yield return "docs/api";

@@ -200,15 +200,15 @@ public static class SiteApp
                 items.GetValueOrDefault("crud")?.Manifest,
                 new[]
                 {
-                    ("users", "docs/tools/permissions#users-and-roles", "Users and roles, in Permissions"),
-                    ("audit-log", "docs/tools/permissions#audit-log", "Audit log, in Permissions"),
-                    ("roles", "docs/tools/permissions#roles-and-permissions", "Roles and permissions, in Permissions"),
+                    ("users", "tools/cli/permissions#users-and-roles", "Users and roles, in Permissions"),
+                    ("audit-log", "tools/cli/permissions#audit-log", "Audit log, in Permissions"),
+                    ("roles", "tools/cli/permissions#roles-and-permissions", "Roles and permissions, in Permissions"),
                 }.Where(s => items.ContainsKey(s.Item1)).Select(s => (items[s.Item1].Manifest, s.Item2, s.Item3)));
         });
         // The Chat examples' stand-in model (canned answers, no API key).
         builder.Services.AddSingleton<Microsoft.Extensions.AI.IChatClient, Services.CannedChatClient>();
 
-        // The MCP server at /mcp (docs/tools/ai-assistants): read-only tools over the same
+        // The MCP server at /mcp (tools/mcp/ai-assistants): read-only tools over the same
         // data, stateless so any of Fly's machines can answer any request.
         builder.Services.AddSingleton<PageText>();
         builder.Services.AddSingleton<McpDocs>();
@@ -647,19 +647,25 @@ public static class SiteApp
         app.MapGet("/blocks", () => Results.Redirect("/templates?kind=blocks", permanent: true));
         app.MapGet("/blocks/{id}", (string id, BlockCatalog blocks) => blocks.ById(id) is { } block ? Results.Redirect("/" + block.Href, permanent: true) : Results.NotFound());
         app.MapGet("/templates/{id}", (string id, TemplateCatalog templates) => templates.ById(id) is { } template ? Results.Redirect("/" + template.Href, permanent: true) : Results.NotFound());
-        // Pages for a Model became two articles, CRUD DataGrid and CRUD Pages, on Nov 30, 2026.
-        app.MapGet("/docs/tools/crud", () => Results.Redirect("/docs/tools/crud-datagrid", permanent: true));
         app.MapGet("/docs/common/accessibility", () => Results.Redirect("/docs/accessibility/overview", permanent: true));
-        // "The izzy CLI" became Developer Tools on Nov 26, 2026: its overview is the CLI's page there, AI assistants
-        // moved in from Get started, and the audit's article became pages of the Accessibility section.
-        app.MapGet("/docs/cli", () => Results.Redirect("/docs/tools", permanent: true));
-        app.MapGet("/docs/cli/{slug}", (string slug) => Results.Redirect(slug switch
+        // The tools' pages: "The izzy CLI" at docs/cli until Nov 26, 2026, then Developer Tools at docs/tools until
+        // Dec 3, 2026, when they became the Tools section (tools/, a sidebar of its own): the overview is /tools, the CLI's
+        // pages are its manual at tools/cli/..., AI assistants is MCP's, and the account and license are tool-wide.
+        // Pages for a Model became two articles, CRUD DataGrid and CRUD Pages, on Nov 30, 2026 (docs/tools/crud).
+        app.MapGet("/docs/cli", () => Results.Redirect("/tools", permanent: true));
+        app.MapGet("/docs/tools", () => Results.Redirect("/tools", permanent: true));
+        app.MapGet("/docs/cli/{slug}", (string slug) => Results.Redirect(slug switch { "audit" => "/docs/accessibility/audit", "overview" => "/tools/cli", _ => ToolsPage(slug) }, permanent: true));
+        app.MapGet("/docs/tools/{slug}", (string slug) => Results.Redirect(ToolsPage(slug), permanent: true));
+        app.MapGet("/docs/get-started/ai-assistants", () => Results.Redirect("/tools/mcp/ai-assistants", permanent: true));
+        static string ToolsPage(string slug) => slug switch
         {
-            "overview" => "/docs/tools/cli",
-            "audit" => "/docs/accessibility/audit",
-            _ => $"/docs/tools/{Uri.EscapeDataString(slug)}",
-        }, permanent: true));
-        app.MapGet("/docs/get-started/ai-assistants", () => Results.Redirect("/docs/tools/ai-assistants", permanent: true));
+            "overview" => "/tools",
+            "cli" => "/tools/cli",
+            "crud" => "/tools/cli/crud-datagrid",
+            "account" or "license" => $"/tools/{slug}",
+            "ai-assistants" => "/tools/mcp/ai-assistants",
+            _ => $"/tools/cli/{Uri.EscapeDataString(slug)}",
+        };
         // Chart types that were topics on Chart's pages until Nov 7, 2026 have pages of their own.
         foreach (var (topic, page) in new[] { ("bars", "bar-chart"), ("lines", "line-chart"), ("scatter", "scatter-chart") })
         {

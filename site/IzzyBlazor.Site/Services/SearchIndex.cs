@@ -497,10 +497,10 @@ public sealed partial class SearchIndex
 
             string? href = null;
             string? title = null;
-            if (PageRoute().Match(source) is { Success: true } route && route.Groups["route"].Value.StartsWith("/docs/", StringComparison.Ordinal))
+            if (PageRoute().Match(source) is { Success: true } route
+                && (route.Groups["route"].Value.StartsWith("/docs/", StringComparison.Ordinal) || route.Groups["route"].Value.StartsWith("/tools/", StringComparison.Ordinal)))
             {
-                var segments = route.Groups["route"].Value.Trim('/').Split('/');
-                if (segments.Length == 3 && Articles.Find(segments[1], segments[2]) is { } found)
+                if (Articles.AtPath(route.Groups["route"].Value) is { } found)
                 {
                     href = found.Section.HrefOf(found.Article);
                     title = found.Article.Title;
