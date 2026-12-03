@@ -62,8 +62,11 @@
     font-size: var(--ib-text-md);
   }
 
+  /* Rows of items stretch to their tallest; align-content keeps the term and detail at the top
+     rather than sharing the extra height, so details in a row line up. */
   .ib-dl-item {
     display: grid;
+    align-content: start;
     gap: var(--ib-space-1);
     min-width: 0;
   }
