@@ -80,6 +80,14 @@ public sealed partial class ApiReader(XmlDocs docs, string version, RazorHeaders
             .Select(ReadType)
             .ToList();
 
+        // Each page's address is its name in lower case (/docs/api/dialogservice): two that differ only
+        // in case, a component and a type, or Foo and Foo<T> would share one page.
+        if (components.Select(c => c.Name).Concat(types.Select(t => t.Name))
+                .GroupBy(n => n.ToLowerInvariant()).FirstOrDefault(g => g.Count() > 1) is { } clash)
+        {
+            throw new InvalidOperationException($"These public types would share the page /docs/api/{clash.Key}: {string.Join(", ", clash)}. Rename one.");
+        }
+
         return new ApiFile { Version = version, Components = MarkCode(components, bases, types), Bases = bases, Types = types };
     }
 
@@ -344,6 +352,11 @@ public sealed partial class ApiReader(XmlDocs docs, string version, RazorHeaders
             // 1890 icons: its summary points to the set's own gallery instead.
             members = [];
         }
+        else if (typeof(Delegate).IsAssignableFrom(type))
+        {
+            // A delegate's one member is its signature; Target, Method and BeginInvoke are the runtime's.
+            members = type.GetMethod("Invoke") is { } invoke ? [ReadMethod(invoke)] : [];
+        }
         else if (type.IsEnum)
         {
             members = type.GetFields(BindingFlags.Public | BindingFlags.Static)
@@ -356,14 +369,14 @@ public sealed partial class ApiReader(XmlDocs docs, string version, RazorHeaders
             // Presets and factories first: static members that give the type itself (Accent.Primary,
             // Accent.Of). Then its other statics: a helper class's methods (TextDiff.Lines,
             // AddIzzyBlazor) and values.
-            IEnumerable<PropertyInfo> staticProperties = type.IsGenericTypeDefinition ? [] : type.GetProperties(BindingFlags.Public | BindingFlags.Static)
+            IEnumerable<PropertyInfo> staticProperties = type.GetProperties(BindingFlags.Public | BindingFlags.Static)
                 .Where(p => p.GetIndexParameters().Length == 0 && !Removed(p))
                 .OrderBy(p => p.PropertyType == type ? 0 : 1)
                 .ThenBy(p => p.MetadataToken);
             var statics = staticProperties
                 .Select(p => new ApiMember { Name = p.Name, Type = TypeNames.Of(p), Summary = XmlDocs.Html(docs.ForProperty(p), "summary"), Static = p.PropertyType == type ? null : true })
                 // Constants and static fields (GridSpan.Full).
-                .Concat(type.IsGenericTypeDefinition ? [] : type.GetFields(BindingFlags.Public | BindingFlags.Static)
+                .Concat(type.GetFields(BindingFlags.Public | BindingFlags.Static)
                     .Where(f => !Removed(f))
                     .OrderBy(f => f.MetadataToken)
                     .Select(f => new ApiMember
@@ -374,7 +387,7 @@ public sealed partial class ApiReader(XmlDocs docs, string version, RazorHeaders
                         Static = f.IsLiteral ? null : true,
                     }));
             var extensionGetters = ExtensionGetters(type);
-            IEnumerable<ApiMember> factories = type.IsGenericTypeDefinition ? [] : type.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            IEnumerable<ApiMember> factories = type.GetMethods(BindingFlags.Public | BindingFlags.Static)
                 .Where(m => !m.IsSpecialName && !Removed(m) && m.DeclaringType == type && !extensionGetters.Contains(m))
                 .OrderBy(m => m.ReturnType == type ? 0 : 1)
                 .ThenBy(m => m.Name, StringComparer.Ordinal)
@@ -384,7 +397,9 @@ public sealed partial class ApiReader(XmlDocs docs, string version, RazorHeaders
             // record's values and helpers (DataRequest.Page, ApplySorting).
             var instance = InstanceOf(type);
             var properties = type.GetProperties(Instance)
-                .Where(p => p.GetIndexParameters().Length == 0 && p.GetMethod is { IsPublic: true } && !Removed(p))
+                // Not what a framework base class adds (Attribute.TypeId).
+                .Where(p => p.GetIndexParameters().Length == 0 && p.GetMethod is { IsPublic: true } && !Removed(p)
+                    && p.DeclaringType!.Namespace?.StartsWith("IzzyBlazor", StringComparison.Ordinal) == true)
                 .OrderBy(p => p.MetadataToken)
                 .Select(p => ReadTypeProperty(p, doc, instance));
             var methods = type.GetMethods(Instance)

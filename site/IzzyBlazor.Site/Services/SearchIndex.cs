@@ -134,6 +134,12 @@ public sealed partial class SearchIndex
             tier = Math.Max(tier, 3);
         }
 
+        // Unless the query names its type too ("Filter All", "FilterValue.Value"): then it's the one.
+        if (entry.Kind == SearchKind.TypeMember && entry.Context is { } owner && Squash(owner + entry.Title) == squashed)
+        {
+            tier = 1;
+        }
+
         // Nor is a parameter that begins with the query's word ("dark": DarkSrc). More of its name
         // typed ("darks") still finds it first.
         if (entry.Kind == SearchKind.Member && tier == 2 && terms.All(t => entry.TitleWords.Contains(t)))

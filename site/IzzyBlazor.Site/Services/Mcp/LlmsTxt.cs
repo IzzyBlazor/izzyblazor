@@ -47,6 +47,14 @@ public static class LlmsTxt
             }
         }
 
+        // Every other public type (services, options, helpers): the API reference's index lists them all.
+        text.Append($"\n## API reference\n\n- [API reference]({Sitemap.Origin}docs/api): every component and public type\n");
+        foreach (var type in api.File.Types.Where(t => t.Obsolete is null))
+        {
+            var summary = OverviewText.FirstSentence(type.Summary);
+            text.Append($"- [{type.Name}]({Sitemap.Origin}{ApiMetadata.TypeHref(type.Name)}){(summary is null ? "" : $": {summary}")}\n");
+        }
+
         return text.ToString();
     }
 }

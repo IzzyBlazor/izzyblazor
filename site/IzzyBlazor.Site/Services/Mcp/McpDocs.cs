@@ -301,7 +301,7 @@ public sealed partial class McpDocs(ApiMetadata api, Registry registry, ExampleC
         var wanted = Bare(name);
         if (string.Equals(wanted, "Responsive", StringComparison.OrdinalIgnoreCase))
         {
-            // Not in the metadata (it's a generic struct), but the type of most layout parameters.
+            // The type of most layout parameters: how to write one says more than its generated member list.
             return $$"""
                 # Responsive<T>
 
@@ -337,6 +337,7 @@ public sealed partial class McpDocs(ApiMetadata api, Registry registry, ExampleC
 
         var answer = new StringBuilder($"# {type.Name}\n\n{Release} · {type.Kind} {Markdown.Code(GenericArity().Replace(type.FullName, "<T>"))}");
         answer.Append(type.AddedIn is { } added ? $" · added in {added}\n" : "\n");
+        answer.Append($"Page: {Url(ApiMetadata.TypeHref(type.Name))}\n");
         Section(answer, null, type.Summary);
         var users = api.File.Components.Where(c => c.Types.Contains(type.Name) && c.Obsolete is null && !IsPreview(c.Name)).Select(c => c.Name).ToList();
         if (type.Members.Count > 0)

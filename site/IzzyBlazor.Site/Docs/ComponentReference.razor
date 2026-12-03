@@ -62,11 +62,6 @@
         }
 
         <FilterForm Label="Filter members">
-            @if (_topic is not null)
-            {
-                @* The filter's GET keeps the topic. *@
-                <input type="hidden" name="topic" value="@_topic.Id" />
-            }
             <FilterSearch Placeholder="Filter members" Label="Filter members" />
             @if (_topic is null)
             {
@@ -235,10 +230,10 @@
         _methods = _methods.Where(m => own.Contains(m.Name)).ToList();
 
         // Whole parts, a part's members, and the columns' (on PropertyColumn, which TemplateColumn and
-        // DynamicColumn share). A component named whole that isn't a part, such as Table's DynamicColumn
-        // on DataGrid's Columns topic, comes in too.
+        // DynamicColumn share). Another component, named whole (Table's DynamicColumn on DataGrid's
+        // Columns topic) or by a member (ChartBarSeries.Color on Chart's Colors topic), comes in too.
         var column = Api.Component("PropertyColumn");
-        var named = topic.Members.Where(m => !m.Contains('.') && !Component.Parts.Contains(m)).Select(Api.Component).OfType<ApiComponent>();
+        var named = topic.Members.Select(m => m.Split('.')[0]).Where(n => !Component.Parts.Contains(n)).Distinct().Select(Api.Component).OfType<ApiComponent>();
         var owners = (column is null ? parts : [.. parts, column]).Concat(named).Distinct().ToList();
         _parts = owners
             .Select(p =>

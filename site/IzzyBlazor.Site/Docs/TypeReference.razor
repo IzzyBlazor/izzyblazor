@@ -78,7 +78,8 @@
     private List<RegistryComponent> _usedBy = [];
 
     // IzzyBlazor.Units.LengthUnits, from its doc name (no generic arity).
-    private string QualifiedName => _type!.FullName.Split('`')[0];
+    // A generic type as C# writes it (IzzyBlazor.Responsive<T>), as the MCP server does.
+    private string QualifiedName => System.Text.RegularExpressions.Regex.Replace(_type!.FullName, @"`\d+", "<T>");
 
     private string Description => OverviewText.Sentence(ApiMetadata.PlainText(_type!.Summary)) ?? $"The IzzyBlazor {_type.Name} {_type.Kind}.";
 

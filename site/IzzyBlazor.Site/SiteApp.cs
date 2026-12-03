@@ -669,11 +669,14 @@ public static class SiteApp
         }
 
         // A component's API tab, and a topic's, until Dec 3, 2026: its page in the API reference.
-        app.MapGet("/docs/components/{id}/api", (string id, Registry registry) => registry.ById(id) is { } component
-            ? Results.Redirect("/" + Registry.ApiPageHref(component), permanent: true) : Results.NotFound());
-        app.MapGet("/docs/components/{id}/{topic}/api", (string id, string topic, Registry registry) =>
+        // The old query (a filter, Show inherited) carries over.
+        static string WithQuery(string href, HttpRequest request) => !request.QueryString.HasValue ? href
+            : href + (href.Contains('?') ? "&" + request.QueryString.Value![1..] : request.QueryString.Value);
+        app.MapGet("/docs/components/{id}/api", (string id, Registry registry, HttpRequest request) => registry.ById(id) is { } component
+            ? Results.Redirect(WithQuery("/" + Registry.ApiPageHref(component), request), permanent: true) : Results.NotFound());
+        app.MapGet("/docs/components/{id}/{topic}/api", (string id, string topic, Registry registry, HttpRequest request) =>
             registry.ById(id) is { } component && component.Topics.FirstOrDefault(t => t.Id == topic && t.Members.Count > 0) is { } found
-                ? Results.Redirect("/" + Registry.TopicApiHref(component, found), permanent: true) : Results.NotFound());
+                ? Results.Redirect(WithQuery("/" + Registry.TopicApiHref(component, found), request), permanent: true) : Results.NotFound());
 
         app.MapMethods("/robots.txt", ["GET", "HEAD"], () => Results.Text(Sitemap.Robots, "text/plain"));
         // Microsoft reads this to show izzyblazor.com as the publisher of "Continue with Microsoft" on the account

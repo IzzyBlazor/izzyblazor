@@ -93,7 +93,7 @@
     protected override void OnParametersSet()
     {
         _components = Registry.Categories
-            .Select(c => (Title: c, Items: Registry.InCategory(c).Where(x => Matches(x.Name)).ToList()))
+            .Select(c => (Title: c, Items: Registry.InCategory(c).Where(x => Matches(x.Name) || Matches(x.DisplayName) || x.Parts.Any(Matches)).ToList()))
             .Where(g => g.Items.Count > 0)
             .ToList();
 

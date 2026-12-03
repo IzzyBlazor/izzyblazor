@@ -30,7 +30,31 @@ else if (_type is not null)
     {
         _component = Registry.ByApiName(Name);
         _type = _component is null ? Api.TypeByAnchor(Name) : null;
-        if (_component is null && _type is null)
+        if (_type is not null && Topic is not null)
+        {
+            // Only a component's page has topics.
+            Navigation.NotFound();
+            return;
+        }
+
+        if (_component is not null || _type is not null)
+        {
+            return;
+        }
+
+        // A part's members are on its owner's page (docs/api/card#cardheader), and the shared bases' on
+        // Style props: send their own names there.
+        var name = Registry.AllComponents.SelectMany(c => c.Parts).FirstOrDefault(p => ApiMetadata.Anchor(p) == ApiMetadata.Anchor(Name))
+            ?? SharedProps.Sections.Select(s => s.Base).FirstOrDefault(b => ApiMetadata.Anchor(b) == ApiMetadata.Anchor(Name));
+        if (name is not null && Registry.ApiHref(name, null) is { } part)
+        {
+            Navigation.NavigateTo("/" + part);
+        }
+        else if (name is not null && SharedProps.Sections.Any(s => s.Base == name))
+        {
+            Navigation.NavigateTo($"/docs/common/style-props#{ApiMetadata.Anchor(name)}");
+        }
+        else
         {
             Navigation.NotFound();
         }
