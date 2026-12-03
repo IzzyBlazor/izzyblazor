@@ -6,7 +6,7 @@ namespace IzzyBlazor;
 /// <summary>What a <see cref="List"/> shares with its items.</summary>
 /// <param name="Icon">The icon every item shows in place of a bullet, if any.</param>
 /// <param name="IconColor">The icons' color.</param>
-public sealed record ListContext(IconData? Icon, Color? IconColor);
+internal sealed record ListContext(IconData? Icon, Color? IconColor);
 
 /// <summary>
 /// A list of <see cref="ListItem"/>s you write out: bulleted, numbered or with icons, spaced with
@@ -59,7 +59,7 @@ public class List : Box
     private ListContext _context = new(null, null);
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         base.BuildAttributes(classes, styles);
         classes.Add("ib-list-ordered", Ordered && !Plain && Icon is null);
@@ -121,7 +121,7 @@ public class ListItem : IzzyComponentBase
     [Parameter] public string? Description { get; set; }
 
     /// <summary>The list this item belongs to.</summary>
-    [CascadingParameter] public ListContext? List { get; set; }
+    [CascadingParameter] internal ListContext? List { get; set; }
 
     [CascadingParameter] private PartScope? OuterScope { get; set; }
 
@@ -133,7 +133,7 @@ public class ListItem : IzzyComponentBase
     protected override void OnInitialized() => _scope = new PartScope(this, OuterScope, StateHasChanged);
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-list-item");
         classes.Add("ib-list-item-icon", ResolvedIcon is not null);

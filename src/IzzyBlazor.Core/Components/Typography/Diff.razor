@@ -175,7 +175,7 @@
     private object? _computedFor;
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-diff");
         classes.Add(Layout == DiffLayout.Split ? "ib-diff-split" : "ib-diff-unified");

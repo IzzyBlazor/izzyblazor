@@ -63,7 +63,7 @@ public abstract partial class IzzyComponentBase : ComponentBase
     /// Adds the component's own classes and custom properties. Called on every render.
     /// Overrides add their base class first, then call <c>base.BuildAttributes</c>.
     /// </summary>
-    protected virtual void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected virtual void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
     }
 
@@ -115,7 +115,7 @@ public abstract partial class IzzyComponentBase : ComponentBase
     /// Classes are added only for values that are set, so a value given only at
     /// <c>Md</c> leaves the component's default in place below 768px.
     /// </remarks>
-    protected static void ApplyResponsive<T>(
+    private protected static void ApplyResponsive<T>(
         ClassBuilder classes,
         StyleBuilder styles,
         Responsive<T> value,

@@ -169,7 +169,7 @@
     private string ChangeClass => $"ib-stat-change ib-stat-change-{EffectiveChangeStatus.ToString().ToLowerInvariant()}";
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-stat");
         classes.Add("ib-stat-sm", Size == ControlSize.Sm);

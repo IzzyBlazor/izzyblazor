@@ -31,7 +31,7 @@ public abstract class FlexBase : Box
     protected override string BaseClass => "ib-stack";
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         base.BuildAttributes(classes, styles);
         classes.Add("ib-stack-inline", Inline);

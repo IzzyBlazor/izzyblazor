@@ -185,7 +185,7 @@ public abstract class GaugeBase : LayoutItemBase, IDisposable
     private protected double PointerValue(GaugePointer pointer) => double.IsFinite(pointer.Value) ? pointer.Value : Min;
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         if (Accent is { } accent)
         {

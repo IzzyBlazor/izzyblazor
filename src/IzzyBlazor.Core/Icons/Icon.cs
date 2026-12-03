@@ -62,7 +62,7 @@ public class Icon : IzzyComponentBase
     }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-icon");
         classes.Add($"ib-icon-{Size.ToString().ToLowerInvariant()}", Size != IconSize.Md);

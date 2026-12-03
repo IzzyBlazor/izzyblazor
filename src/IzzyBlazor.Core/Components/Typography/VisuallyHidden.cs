@@ -38,7 +38,7 @@ public class VisuallyHidden : IzzyComponentBase
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles) =>
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles) =>
         classes.Add(Focusable ? "ib-visually-hidden-focusable" : "ib-visually-hidden");
 
     /// <inheritdoc />

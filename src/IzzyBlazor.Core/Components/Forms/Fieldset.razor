@@ -70,7 +70,7 @@
     private string? _bodyStyle;
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-fieldset");
         classes.Add("ib-fieldset-cols", Columns > 1);

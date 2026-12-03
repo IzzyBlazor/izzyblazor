@@ -128,7 +128,7 @@
     };
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-page-header");
         classes.Add("ib-page-header-sm", Size == ControlSize.Sm);

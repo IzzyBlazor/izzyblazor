@@ -70,7 +70,7 @@ else
     private string? _style;
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         // A menu row: the same hover, focus, disabled and accent colors as MenuItem.
         classes.Add("ib-menu-item ib-action-sheet-item");

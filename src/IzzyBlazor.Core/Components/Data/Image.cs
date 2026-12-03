@@ -79,7 +79,7 @@ public class Image : StyledComponentBase
     }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-image");
         base.BuildAttributes(classes, styles);
@@ -209,7 +209,7 @@ public partial class VideoEmbed : StyledComponentBase
     }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-video");
         classes.Add("ib-video-upcoming", Upcoming);

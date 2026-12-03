@@ -222,7 +222,7 @@
     private IReadOnlyDictionary<string, object> ToggleAttributes(IReadOnlyDictionary<string, object> wiring) => Loading ? Blocked(wiring) : wiring;
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-split-btn");
         base.BuildAttributes(classes, styles);

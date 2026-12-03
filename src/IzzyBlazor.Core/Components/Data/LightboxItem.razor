@@ -75,7 +75,7 @@
     private (string, string?, string?, string?, string?, string?) Drawn => (Src, Alt, Caption, Thumbnail, DarkSrc, DarkThumbnail);
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-lightbox-link");
         base.BuildAttributes(classes, styles);

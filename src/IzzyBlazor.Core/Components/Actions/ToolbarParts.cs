@@ -127,7 +127,7 @@ public sealed class ToolbarItem : LayoutItemBase, IToolbarItem, IDisposable
     }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-toolbar-item");
         base.BuildAttributes(classes, styles);
@@ -214,7 +214,7 @@ public sealed class ToolbarText : LayoutItemBase, IToolbarItem, IDisposable
     }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-toolbar-text");
         base.BuildAttributes(classes, styles);
@@ -273,7 +273,7 @@ public sealed class ToolbarSeparator : IzzyComponentBase, IToolbarItem, IDisposa
     protected override void OnParametersSet() => _slot.Join(Toolbar);
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles) => classes.Add("ib-toolbar-divider");
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles) => classes.Add("ib-toolbar-divider");
 
     /// <inheritdoc />
     protected override void BuildRenderTree(RenderTreeBuilder builder) => _slot.Rendered();

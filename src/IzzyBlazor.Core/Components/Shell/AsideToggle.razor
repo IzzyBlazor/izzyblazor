@@ -41,7 +41,7 @@
     private string? _style;
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-btn ib-btn-neutral ib-btn-icon-only ib-shell-aside-toggle");
         classes.Add($"ib-btn-{Variant.ToString().ToLowerInvariant()}");

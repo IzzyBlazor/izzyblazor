@@ -30,7 +30,7 @@ public class BrowserFrame : StyledComponentBase
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-browser-frame");
         base.BuildAttributes(classes, styles);

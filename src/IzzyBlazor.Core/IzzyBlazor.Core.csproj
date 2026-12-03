@@ -27,6 +27,8 @@
   <ItemGroup>
     <InternalsVisibleTo Include="IzzyBlazor" />
     <InternalsVisibleTo Include="IzzyBlazor.Tests" />
+    <InternalsVisibleTo Include="IzzyBlazor.DocsGen" />
+    <InternalsVisibleTo Include="IzzyBlazor.Site.Tests" />
   </ItemGroup>
 
   <!-- Source assets are inputs to the build, not content. -->

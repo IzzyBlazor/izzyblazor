@@ -70,7 +70,7 @@ public abstract class TextBase : Box
     protected virtual Responsive<TextSize> EffectiveSize => Size;
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         base.BuildAttributes(classes, styles);
         if (MinSize is { } min && !EffectiveSize.IsEmpty)

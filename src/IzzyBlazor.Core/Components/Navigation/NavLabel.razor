@@ -37,7 +37,7 @@ else
     }@ChildContent</text>;
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles) => classes.Add("ib-nav-heading");
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles) => classes.Add("ib-nav-heading");
 
     /// <inheritdoc />
     protected override void OnParametersSet() => (_class, _style) = BuildRootAttributes();

@@ -63,7 +63,7 @@
     protected override void OnInitialized() => _context = new StepperContext(this);
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-steps");
         classes.Add("ib-steps-horizontal", Orientation == Orientation.Horizontal);

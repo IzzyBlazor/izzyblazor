@@ -64,7 +64,7 @@
     protected override string IdPrefix => "ib-collapsible";
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-collapsible");
         classes.Add("ib-disclosure");

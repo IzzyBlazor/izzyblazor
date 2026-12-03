@@ -105,7 +105,7 @@ public abstract class ButtonBase : LayoutItemBase
         ButtonWidth.Estimate(EffectiveSize, IconOnly, ChildContent is not null, LabelText, Loading || StartIcon is not null, EndIcon is not null, ExternalIcon);
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-btn");
         base.BuildAttributes(classes, styles);

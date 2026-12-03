@@ -91,7 +91,7 @@
     protected override string IdPrefix => "ib-acc-item";
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-accordion-item");
         classes.Add("ib-disclosure");

@@ -68,7 +68,7 @@
     protected override bool VisibilityOnRoot => false;
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles) =>
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles) =>
         classes.Add(IsText ? "ib-breadcrumb-text" : Href is not null && !Current ? "ib-breadcrumb-link" : "ib-breadcrumb-current");
 
     /// <inheritdoc />

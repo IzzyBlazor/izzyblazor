@@ -39,7 +39,7 @@ public class Toast : LayoutItemBase
     [Parameter] public string? DismissLabel { get; set; }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-toast");
         classes.Add("ib-toast-inline");

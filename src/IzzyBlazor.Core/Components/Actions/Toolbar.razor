@@ -185,7 +185,7 @@
     }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-toolbar");
         classes.Add($"ib-toolbar-{Size.ToString().ToLowerInvariant()}");

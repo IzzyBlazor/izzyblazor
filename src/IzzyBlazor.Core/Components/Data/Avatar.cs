@@ -176,7 +176,7 @@ public class Avatar : LayoutItemBase, IDisposable
     protected override void OnInitialized() => Group?.Register(this);
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-avatar");
         base.BuildAttributes(classes, styles);

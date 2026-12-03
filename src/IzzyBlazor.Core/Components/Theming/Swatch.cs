@@ -51,7 +51,7 @@ public class Swatch : LayoutItemBase
     }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-swatch");
         base.BuildAttributes(classes, styles);

@@ -92,7 +92,7 @@ public class Kbd : LayoutItemBase
     }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add(string.IsNullOrWhiteSpace(Keys) ? "ib-kbd" : "ib-kbd-combo");
         base.BuildAttributes(classes, styles);

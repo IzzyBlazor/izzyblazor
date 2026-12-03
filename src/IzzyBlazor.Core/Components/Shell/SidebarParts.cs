@@ -57,7 +57,7 @@ public class SidebarBody : FlexBase
     protected override Responsive<Direction> LayoutDirection => default;
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         base.BuildAttributes(classes, styles);
         classes.Add("ib-shell-sidebar-content");

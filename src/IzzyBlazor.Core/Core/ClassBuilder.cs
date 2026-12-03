@@ -3,7 +3,7 @@ using System.Text;
 namespace IzzyBlazor;
 
 /// <summary>Builds a space-separated <c>class</c> attribute value without duplicate spaces.</summary>
-public sealed class ClassBuilder
+internal sealed class ClassBuilder
 {
     private readonly StringBuilder _sb = new();
 

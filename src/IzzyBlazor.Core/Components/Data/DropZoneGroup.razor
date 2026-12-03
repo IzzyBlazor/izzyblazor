@@ -173,7 +173,7 @@
     internal string KeyOf(TItem item) => ItemKey!(item);
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles) => classes.Add("ib-dropzone-group");
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles) => classes.Add("ib-dropzone-group");
 
     /// <inheritdoc />
     protected override void OnParametersSet()

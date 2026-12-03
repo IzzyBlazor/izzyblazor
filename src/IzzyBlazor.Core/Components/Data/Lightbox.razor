@@ -149,7 +149,7 @@
     protected override void OnInitialized() => _context = new LightboxContext(this);
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-lightbox");
         base.BuildAttributes(classes, styles);

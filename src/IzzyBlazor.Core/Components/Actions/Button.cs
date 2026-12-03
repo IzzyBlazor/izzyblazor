@@ -158,7 +158,7 @@ public class Button : ButtonBase, IDisposable
     }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         base.BuildAttributes(classes, styles);
         // Below that width its floating button stands in for it.

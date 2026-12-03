@@ -12,7 +12,7 @@ namespace IzzyBlazor;
 /// </code>
 /// </example>
 [AttributeUsage(AttributeTargets.Class, Inherited = false, AllowMultiple = true)]
-public sealed class RefusesParameterAttribute(string name) : Attribute
+internal sealed class RefusesParameterAttribute(string name) : Attribute
 {
     /// <summary>The inherited parameter's name.</summary>
     public string Name { get; } = name;

@@ -68,7 +68,7 @@ public class AvatarGroup : LayoutItemBase
     internal void Unregister(Avatar avatar) => _avatars.Remove(avatar);
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-avatar-group");
         classes.Add($"ib-avatar-group-{Size.ToString().ToLowerInvariant()}", Size != AvatarSize.Md);

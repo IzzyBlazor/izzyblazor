@@ -53,7 +53,7 @@ public class Grid : Box
     protected override string BaseClass => "ib-grid";
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         base.BuildAttributes(classes, styles);
         if (!Template.IsEmpty)
@@ -89,7 +89,7 @@ public class GridItem : Box
     protected override string BaseClass => "ib-grid-item";
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         base.BuildAttributes(classes, styles);
         ApplyResponsive(classes, styles, RowSpan, "ib-rowspan", "rowspan", StyleValues.Span);
@@ -160,7 +160,7 @@ public class Container : Box
     protected override string BaseClass => "ib-container";
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         base.BuildAttributes(classes, styles);
         classes.Add($"ib-container-{Size.ToString().ToLowerInvariant()}");
@@ -186,7 +186,7 @@ public class Center : Box
     protected override string BaseClass => "ib-center";
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         base.BuildAttributes(classes, styles);
         classes.Add("ib-center-inline", Inline);
@@ -229,7 +229,7 @@ public class AspectRatio : Box
     protected override string BaseClass => "ib-ratio";
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         if (!(Ratio > 0) || double.IsInfinity(Ratio))
         {

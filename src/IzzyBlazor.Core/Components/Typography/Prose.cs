@@ -43,7 +43,7 @@ public class Prose : Box
     protected override string BaseClass => "ib-prose";
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         base.BuildAttributes(classes, styles);
         classes.Add(Size switch

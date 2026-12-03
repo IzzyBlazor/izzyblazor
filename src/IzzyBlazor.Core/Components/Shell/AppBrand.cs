@@ -54,7 +54,7 @@ public class AppBrand : LayoutItemBase, IDisposable
     protected override void OnParametersSet() => ShellBrand?.Set(this);
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-shell-brand");
         base.BuildAttributes(classes, styles);

@@ -32,7 +32,7 @@ public class Spinner : LayoutItemBase
     [Parameter] public string? Label { get; set; }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-icon ib-spinner");
         base.BuildAttributes(classes, styles);

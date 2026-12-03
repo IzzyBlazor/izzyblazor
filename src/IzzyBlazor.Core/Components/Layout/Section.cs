@@ -57,7 +57,7 @@ public class Section : Box
     protected override string BaseClass => "ib-section";
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         base.BuildAttributes(classes, styles);
         classes.Add(Spacing switch

@@ -299,7 +299,7 @@
     }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         // The alert's status and variant classes supply the colors; the banner adds its own shape.
         classes.Add("ib-banner");

@@ -60,7 +60,7 @@ public class SectionHeader : StyledComponentBase
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-section-header");
         var (title, text) = Size switch

@@ -50,7 +50,7 @@
     private string? _style;
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-dl");
         classes.Add(Orientation == Orientation.Horizontal ? "ib-dl-horizontal" : "ib-dl-vertical");

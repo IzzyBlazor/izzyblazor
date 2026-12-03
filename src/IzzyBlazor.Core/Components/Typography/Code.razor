@@ -139,7 +139,7 @@ else
     private RenderFragment? Content => _lines is not null ? RenderLines : _tokens is null ? ChildContent : RenderTokens;
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add(Block ? "ib-code-block" : "ib-code");
         if (Block && MaxHeight is { } maxHeight)

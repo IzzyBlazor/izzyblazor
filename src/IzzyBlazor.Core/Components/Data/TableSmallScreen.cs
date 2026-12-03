@@ -68,7 +68,7 @@ public partial class Table<TItem>
     }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         // It goes by the width it's given, so it takes all of it rather than its columns' width.
         classes.Add("ib-table-fill", SmallScreen == TableSmallScreen.Stack);

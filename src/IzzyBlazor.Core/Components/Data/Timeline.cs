@@ -68,7 +68,7 @@ public class Timeline : Box
     protected override string BaseClass => "ib-timeline";
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         base.BuildAttributes(classes, styles);
         // One placement at every width, or a narrow one (Above or Below) under a breakpoint and
@@ -224,7 +224,7 @@ public class TimelineItem : IzzyComponentBase
     private bool HasAvatar => Avatar is not null || AvatarSrc is not null;
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-timeline-item");
         classes.Add("ib-timeline-current", Current);

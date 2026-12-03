@@ -31,7 +31,7 @@ public class Box : StyledComponentBase
     protected virtual string BaseClass => "ib-box";
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add(BaseClass);
         base.BuildAttributes(classes, styles);

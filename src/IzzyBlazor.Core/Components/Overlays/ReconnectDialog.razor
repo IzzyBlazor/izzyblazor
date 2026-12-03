@@ -73,7 +73,7 @@
     protected override void OnParametersSet() => (_class, _style) = BuildRootAttributes();
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-dialog ib-dialog-sm ib-dialog-center ib-reconnect");
         base.BuildAttributes(classes, styles);

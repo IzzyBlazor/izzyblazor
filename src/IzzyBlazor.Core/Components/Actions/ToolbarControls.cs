@@ -91,7 +91,7 @@ public sealed class ToolbarButton : Button, IToolbarItem, IDisposable
     double? IToolbarItem.CollapsedWidth => Collapses ? ButtonWidth.Estimate(EffectiveSize, iconOnly: true, hasLabel: false, null, startIcon: true, endIcon: false) : EstimateWidth();
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         base.BuildAttributes(classes, styles);
         classes.Add("ib-toolbar-collapse ib-toolbar-collapse-square", Collapses);

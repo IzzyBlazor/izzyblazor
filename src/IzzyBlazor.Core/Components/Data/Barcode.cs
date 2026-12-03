@@ -75,7 +75,7 @@ public class Barcode : LayoutItemBase
     }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-barcode");
         base.BuildAttributes(classes, styles);

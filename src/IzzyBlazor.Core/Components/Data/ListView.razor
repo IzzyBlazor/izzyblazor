@@ -445,7 +445,7 @@
         + (trail ? " ib-listview-has-trail" : "");
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-listview");
         classes.Add("ib-listview-horizontal", Orientation == Orientation.Horizontal && ColumnCount == 1);

@@ -78,7 +78,7 @@ public class CardBody : FlexBase
     protected override Responsive<Direction> LayoutDirection => Direction;
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         base.BuildAttributes(classes, styles);
         classes.Add("ib-card-content");
@@ -105,7 +105,7 @@ public class CardFooter : FlexBase
     protected override Responsive<Direction> LayoutDirection => IzzyBlazor.Direction.Row;
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         base.BuildAttributes(classes, styles);
         classes.Add("ib-card-footer");

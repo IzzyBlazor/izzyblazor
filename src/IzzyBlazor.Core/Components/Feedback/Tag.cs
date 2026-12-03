@@ -91,7 +91,7 @@ public class Tag : LayoutItemBase
     private string RemoveName => string.IsNullOrWhiteSpace(Label) ? RemoveLabel ?? TextDefaults.Remove : $"{RemoveLabel ?? TextDefaults.Remove} {Label}";
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-tag");
         base.BuildAttributes(classes, styles);

@@ -128,7 +128,7 @@
     }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         base.BuildAttributes(classes, styles);
         classes.Add($"ib-sd-panel ib-sd-{Direction.ToString().ToLowerInvariant()}");

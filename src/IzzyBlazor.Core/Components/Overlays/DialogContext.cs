@@ -7,4 +7,4 @@ namespace IzzyBlazor;
 /// inside another form (<see cref="Dialog.InsideForm"/>), where close buttons use the native
 /// <c>close</c> command and must not submit.
 /// </param>
-public sealed record DialogContext(string Id, bool HasCloseForm = true);
+internal sealed record DialogContext(string Id, bool HasCloseForm = true);

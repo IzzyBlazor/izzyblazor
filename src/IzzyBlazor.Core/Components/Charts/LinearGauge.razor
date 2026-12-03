@@ -242,7 +242,7 @@
     };
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-lgauge");
         classes.Add("ib-lgauge-v", Orientation == Orientation.Vertical);

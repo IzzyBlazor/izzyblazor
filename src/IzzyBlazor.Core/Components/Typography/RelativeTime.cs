@@ -48,7 +48,7 @@ public class RelativeTime : LayoutItemBase
     [Parameter] public bool Capitalize { get; set; } = true;
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-relative-time");
         base.BuildAttributes(classes, styles);

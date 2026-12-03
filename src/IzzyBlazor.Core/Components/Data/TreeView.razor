@@ -278,7 +278,7 @@
     private string KeysName => Field?.Name ?? $"{SelectionName ?? "selected"}.Keys";
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-tree");
         classes.Add("ib-tree-links", Links);

@@ -36,7 +36,7 @@ public class Skeleton : StyledComponentBase
     private string BaseClass => Circle ? "ib-skeleton ib-skeleton-circle" : !Height.IsEmpty ? "ib-skeleton ib-skeleton-block" : "ib-skeleton-text";
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add(BaseClass);
         // A circle sized by Height alone takes its width from the height (aspect-ratio).

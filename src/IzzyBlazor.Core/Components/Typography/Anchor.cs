@@ -60,7 +60,7 @@ public class Anchor : LayoutItemBase
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-anchor");
         classes.Add("ib-anchor-hover", Underline == AnchorUnderline.Hover);

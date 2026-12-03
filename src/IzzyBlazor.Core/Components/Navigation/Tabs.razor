@@ -452,7 +452,7 @@
     }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-tabs-vertical", Orientation == Orientation.Vertical);
         base.BuildAttributes(classes, styles);

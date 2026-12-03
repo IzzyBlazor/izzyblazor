@@ -158,7 +158,7 @@
     protected override void OnInitialized() => _scope = new PartScope(this, OuterScope, StateHasChanged);
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-card");
         classes.Add($"ib-card-{Variant.ToString().ToLowerInvariant()}");

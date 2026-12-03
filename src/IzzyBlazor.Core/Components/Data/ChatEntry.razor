@@ -234,7 +234,7 @@
     }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-chat-entry");
         classes.Add(Mine ? "ib-chat-mine" : "ib-chat-other");

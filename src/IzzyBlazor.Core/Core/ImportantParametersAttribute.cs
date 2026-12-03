@@ -17,7 +17,7 @@ namespace IzzyBlazor;
 /// </code>
 /// </example>
 [AttributeUsage(AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
-public sealed class ImportantParametersAttribute(params string[] names) : Attribute
+internal sealed class ImportantParametersAttribute(params string[] names) : Attribute
 {
     /// <summary>The parameters' names, most important first.</summary>
     public IReadOnlyList<string> Names { get; } = names;

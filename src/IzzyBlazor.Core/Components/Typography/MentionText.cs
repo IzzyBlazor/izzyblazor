@@ -30,7 +30,7 @@ public class MentionText : LayoutItemBase
     [Parameter] public Func<Mention, string?>? Href { get; set; }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-mention-text");
         base.BuildAttributes(classes, styles);

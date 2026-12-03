@@ -92,7 +92,7 @@ public abstract class LayoutItemBase : IzzyComponentBase, ILayoutItem
     [Parameter] public bool NewRow { get; set; }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         base.BuildAttributes(classes, styles);
         BuildLayoutAttributes(classes, styles, itemProps: VisibilityOnRoot);

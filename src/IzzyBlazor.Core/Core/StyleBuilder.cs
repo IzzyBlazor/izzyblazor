@@ -6,7 +6,7 @@ namespace IzzyBlazor;
 /// Builds an inline <c>style</c> string of IzzyBlazor custom properties
 /// (<c>--ib-px:...; --ib-px-md:...;</c>) followed by any user style.
 /// </summary>
-public sealed class StyleBuilder
+internal sealed class StyleBuilder
 {
     private readonly StringBuilder _sb = new();
 

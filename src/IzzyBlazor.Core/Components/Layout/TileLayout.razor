@@ -240,7 +240,7 @@ else
     public TileLayout() => _context = new TileLayoutContext(this);
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-tiles");
         classes.Add("ib-tiles-editing", Editable);

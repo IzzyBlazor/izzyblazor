@@ -52,7 +52,7 @@
     private string? _style;
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         if (Lines < 1) throw new ArgumentOutOfRangeException(nameof(Lines), Lines, "Lines must be at least 1.");
         classes.Add("ib-show-more");

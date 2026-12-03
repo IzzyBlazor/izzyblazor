@@ -224,7 +224,7 @@
     protected override void OnAfterRender(bool firstRender) => _rendered = true;
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-chat");
         classes.Add("ib-chat-conversation", Variant == ChatVariant.Conversation);

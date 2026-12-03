@@ -233,7 +233,7 @@
     protected override string IdPrefix => "ib-dialog";
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-dialog");
         classes.Add($"ib-dialog-{Size.Name()}");

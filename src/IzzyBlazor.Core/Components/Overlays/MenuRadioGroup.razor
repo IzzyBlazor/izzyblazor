@@ -78,7 +78,7 @@
     protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles) => classes.Add("ib-menu-group");
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles) => classes.Add("ib-menu-group");
 
     /// <inheritdoc />
     protected override void OnParametersSet() => (_class, _style) = BuildRootAttributes();

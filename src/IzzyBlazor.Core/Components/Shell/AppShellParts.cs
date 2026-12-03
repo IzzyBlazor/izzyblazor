@@ -9,7 +9,7 @@ namespace IzzyBlazor;
 /// <param name="MainId">The main area's id, which the skip link targets.</param>
 /// <param name="ContentWidth">The shell's <see cref="AppShell.ContentWidth"/>, if set.</param>
 /// <param name="ScrollMode">The shell's <see cref="AppShell.ScrollMode"/>.</param>
-public sealed record AppShellContext(string MainId, Length? ContentWidth = null, ShellScroll ScrollMode = ShellScroll.Page);
+internal sealed record AppShellContext(string MainId, Length? ContentWidth = null, ShellScroll ScrollMode = ShellScroll.Page);
 
 /// <summary>
 /// Carries a <see cref="SiteNav"/>'s links to the shell's <see cref="AppSidebar"/>, which shows
@@ -100,7 +100,7 @@ public abstract class AppShellPart : IzzyComponentBase
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>The shell this part belongs to.</summary>
-    [CascadingParameter] protected AppShellContext? Shell { get; set; }
+    [CascadingParameter] private protected AppShellContext? Shell { get; set; }
 
     /// <summary>The part's name in custom properties: <c>header</c>, <c>sidebar</c>...</summary>
     protected abstract string Area { get; }
@@ -109,7 +109,7 @@ public abstract class AppShellPart : IzzyComponentBase
     /// Centers the part's content at <paramref name="width"/> (overriding the shell's
     /// <see cref="AppShell.ContentWidth"/>) by widening its side padding.
     /// </summary>
-    protected static void AddContentWidth(ClassBuilder classes, StyleBuilder styles, Length? width)
+    private protected static void AddContentWidth(ClassBuilder classes, StyleBuilder styles, Length? width)
     {
         if (width is { } w)
         {
@@ -119,7 +119,7 @@ public abstract class AppShellPart : IzzyComponentBase
     }
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add($"ib-shell-{Area}");
         if (ColorScheme.ClassName() is { } scheme)
@@ -155,7 +155,7 @@ public class AppHeader : AppShellPart
     protected override string Area => "header";
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         base.BuildAttributes(classes, styles);
         classes.Add("ib-shell-header-sticky", Sticky);
@@ -215,7 +215,7 @@ public class AppMain : AppShellPart
     private bool Measured => ContentWidth is not null || Shell?.ContentWidth is not null;
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         base.BuildAttributes(classes, styles);
         if (ContentWidth is { } width)
@@ -350,7 +350,7 @@ public class AppAside : AppShellPart, IDisposable
     protected override string Area => "aside";
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         base.BuildAttributes(classes, styles);
         ApplyResponsive(classes, styles, Padding, "ib-shell-aside-pad", "asidepad", StyleValues.Spacing);
@@ -489,7 +489,7 @@ public class AppFooter : AppShellPart
     protected override string Area => "footer";
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         base.BuildAttributes(classes, styles);
         classes.Add("ib-shell-footer-sticky", Sticky);

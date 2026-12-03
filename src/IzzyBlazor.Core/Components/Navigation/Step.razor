@@ -100,7 +100,7 @@
     protected override void OnInitialized() => Context?.Register(this);
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles) => classes.Add("ib-step");
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles) => classes.Add("ib-step");
 
     /// <inheritdoc />
     protected override void OnParametersSet() => (_class, _style) = BuildRootAttributes();

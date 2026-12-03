@@ -167,7 +167,7 @@ else
     private string? _style;
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-menu-item");
         var accent = Accent ?? Accent.Neutral;

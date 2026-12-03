@@ -134,7 +134,7 @@ else
     private bool HasPerson => !string.IsNullOrWhiteSpace(Author) && (Avatar || AvatarSrc is not null || !string.IsNullOrWhiteSpace(Role));
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-blockquote");
         classes.Add($"ib-blockquote-{Variant.ToString().ToLowerInvariant()}");

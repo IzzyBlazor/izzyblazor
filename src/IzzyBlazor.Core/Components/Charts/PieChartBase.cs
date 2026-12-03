@@ -282,7 +282,7 @@ public abstract class PieChartBase<TItem> : LayoutItemBase, IDisposable
     private protected static string Share(double share) => ChartMembers.Share(share);
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-chart");
         classes.Add("ib-pie-chart");

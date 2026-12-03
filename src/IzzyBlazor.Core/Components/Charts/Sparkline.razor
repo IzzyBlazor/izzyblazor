@@ -142,7 +142,7 @@
     private static string Num(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-sparkline");
         classes.Add("ib-sparkline-bars", Type is SparklineType.Bar or SparklineType.WinLoss);

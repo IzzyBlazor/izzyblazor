@@ -24,7 +24,7 @@ public class AlertActions : FlexBase
     protected override Responsive<Direction> LayoutDirection => IzzyBlazor.Direction.Row;
 
     /// <inheritdoc />
-    protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         base.BuildAttributes(classes, styles);
         classes.Add("ib-alert-actions");
