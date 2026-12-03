@@ -2773,6 +2773,17 @@
     font-size: var(--ib-text-xs);
   }
 
+  /* Wrap="false": one line each, ending in an ellipsis. */
+  .ib-listview-nowrap .ib-listview-text {
+    flex: 1;
+  }
+
+  .ib-listview-nowrap :is(.ib-listview-title, .ib-listview-description) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   /* Empty, failed: centered in the list's place. */
   .ib-listview-state {
     padding: var(--ib-space-6) var(--ib-listview-px);

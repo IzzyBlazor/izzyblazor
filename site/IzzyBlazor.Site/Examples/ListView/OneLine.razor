@@ -1,0 +1,18 @@
+@* A phone's list of contacts: the name and the line under it each stay on one line. *@
+<ListView Items="_people" ItemKey="p => p.Id" ItemText="p => p.Name" ItemDescription="@(p => $"{p.Role} · {p.Company} · {p.Email}")"
+          ItemHref="@(_ => "#")" Label="Contacts" Wrap="false" Bordered Grow Context="person">
+    <ItemMedia><Avatar Name="@person.Name" Size="AvatarSize.Sm" Decorative /></ItemMedia>
+</ListView>
+
+@code {
+    private readonly Person[] _people =
+    [
+        new("olivia", "Olivia Chen", "Marketing director", "Acme Co.", "olivia@acme.example"),
+        new("ethan", "Ethan Brooks", "Operations lead", "Acme Co.", "ethan@acme.example"),
+        new("amara", "Amara Okafor", "Head of partnerships", "Evergreen Landscaping", "amara@evergreen.example"),
+        new("maximilian", "Maximilian Hoffmann-Richter", "Procurement manager", "Fieldwork Studio", "max@fieldwork.example"),
+    ];
+    @* hide *@
+    private sealed record Person(string Id, string Name, string Role, string Company, string Email);
+    @* /hide *@
+}

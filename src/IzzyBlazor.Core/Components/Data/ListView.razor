@@ -132,7 +132,7 @@
                 @* The drag, the menu's moves in place and the shortcuts (static pages), and the live
                    region that announces every move. *@
                 @* Keyed by DragWholeItem: the element sets up its touch handling once, for one or the other. *@
-                <ib-sortable @key="DragWholeItem" class="@(Wraps ? "ib-sortable ib-sortable-horizontal" : "ib-sortable ib-sortable-vertical")"
+                <ib-sortable @key="DragWholeItem" class="@(Flows ? "ib-sortable ib-sortable-horizontal" : "ib-sortable ib-sortable-vertical")"
                              data-ib-interactive="@(Live ? "" : null)"
                              data-ib-seq="@(RendererInfo.IsInteractive ? (InGroup ? Group!.MoveSeq : _moveSeq).ToString(CultureInfo.InvariantCulture) : null)"
                              @onibmove="DropAsync" __internal_stopPropagation_onibmove="@RendererInfo.IsInteractive"
@@ -196,6 +196,13 @@
 
     /// <summary>The default row's muted second line, such as an email address or a date.</summary>
     [Parameter] public Func<TItem, string?>? ItemDescription { get; set; }
+
+    /// <summary>
+    /// Whether the default row's text and description wrap onto more lines when they're too long (true,
+    /// the default), or stay on one line each, ending in an ellipsis (false), as a phone's list of
+    /// records usually does. Not for an <see cref="ItemTemplate"/>, whose content sets its own.
+    /// </summary>
+    [Parameter] public bool Wrap { get; set; } = true;
 
     /// <summary>The default row's icon, at its start.</summary>
     [Parameter] public Func<TItem, IconData?>? ItemIcon { get; set; }
@@ -406,7 +413,7 @@
     internal override Func<TItem, string>? KeyFunc => InGroup ? Group!.ItemKey : ItemKey;
 
     // Rows that wrap: the items slide from place to place as a grid, and Left/Right shortcuts.
-    private bool Wraps => Orientation == Orientation.Horizontal || ColumnCount > 1;
+    private bool Flows => Orientation == Orientation.Horizontal || ColumnCount > 1;
 
     private string KeysName => $"{PostName}.Keys";
 
@@ -453,6 +460,7 @@
         classes.Add("ib-listview-bordered", Bordered && !AsCards);
         classes.Add("ib-listview-cards", AsCards);
         classes.Add("ib-listview-top", ItemAlign == Align.Start && !AsCards);
+        classes.Add("ib-listview-nowrap", !Wrap);
         classes.Add("ib-listview-sm", Size == ControlSize.Sm);
         classes.Add("ib-listview-lg", Size == ControlSize.Lg);
         if (ColumnCount > 1)
@@ -814,8 +822,8 @@
         @* A zone whose items are sorted (a Kanban's SortBy) has no places to move to within it. *@
         @if (!(InGroup && Group!.Sorted))
         {
-            @MoveItem(new(ListMoveKind.Up, key), TextDefaults.MoveUp, Wraps ? "Alt+←" : "Alt+↑", first)
-            @MoveItem(new(ListMoveKind.Down, key), TextDefaults.MoveDown, Wraps ? "Alt+→" : "Alt+↓", last)
+            @MoveItem(new(ListMoveKind.Up, key), TextDefaults.MoveUp, Flows ? "Alt+←" : "Alt+↑", first)
+            @MoveItem(new(ListMoveKind.Down, key), TextDefaults.MoveDown, Flows ? "Alt+→" : "Alt+↓", last)
             @MoveItem(new(ListMoveKind.Top, key), TextDefaults.MoveToTop, "Alt+Home", first)
             @MoveItem(new(ListMoveKind.Bottom, key), TextDefaults.MoveToBottom, "Alt+End", last)
         }
