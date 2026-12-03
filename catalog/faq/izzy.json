@@ -6,7 +6,7 @@
   "kind": "block",
   "tier": "account",
   "tags": ["Marketing", "Content"],
-  "summary": "A list of the questions people ask before signing up, each opening to its answer, with a way to ask your own.",
+  "summary": "A list of common questions, each opening to its answer, with a way to ask your own.",
   "components": ["Section", "SectionHeader", "Container", "Column", "TextBlock", "Accordion", "Anchor", "Icon"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {
