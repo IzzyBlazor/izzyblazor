@@ -8,7 +8,7 @@
   "tier": "account",
   "writes": ["Components/Account/Pages/AccessDenied.razor"],
   "tags": ["Account", "Errors and status"],
-  "summary": "Where people land without the role a page needs: which role, who can give it, and a way to switch accounts.",
+  "summary": "A page for people without the role a page needs. It names the role and who can give it, and offers to switch accounts.",
   "requires": ["Individual accounts: ASP.NET Core Identity sends people here when they're signed in without the role a page needs."],
   "considerations": ["It replaces the starter's `Components/Account/Pages/AccessDenied.razor`, so add it with `--overwrite`."],
   "components": ["Container", "Column", "EmptyState", "Button", "TextBlock"],

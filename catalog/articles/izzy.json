@@ -6,7 +6,7 @@
   "kind": "block",
   "tier": "account",
   "tags": ["Content", "Marketing"],
-  "summary": "The latest posts as cards: a cover, the category, the title, a short excerpt, and who wrote it and when.",
+  "summary": "A section of your latest posts as cards, each with a cover, its category, a short excerpt and who wrote it.",
   "components": ["Section", "SectionHeader", "Container", "Stack", "Column", "Grid", "Box", "Image", "AspectRatio", "Heading", "TextBlock", "Anchor", "Icon", "Spacer"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {

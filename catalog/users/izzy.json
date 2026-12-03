@@ -14,7 +14,7 @@
   "kind": "page",
   "tier": "pro",
   "tags": ["Account", "Records"],
-  "summary": "Pages where admins invite people, give them the app's roles and manage their accounts.",
+  "summary": "Pages where admins invite people, give them roles and manage their accounts.",
   "requires": ["Individual accounts (`izzy auth add individual`). With Microsoft Entra ID or OpenID Connect, people and their roles are the provider's, so there's no Users page.", "Your own user class, such as `ApplicationUser : IdentityUser`, rather than Identity's `IdentityUser` itself.", "The accounts in an Entity Framework Core database: `AddEntityFrameworkStores` in `Program.cs`."],
   "considerations": ["Add the audit log and email first. The pages show a person's recent activity, and email invites and password resets, only if the app has those when the pages are made; add them later and you add those parts by hand.", "Without email, the pages show the invite or reset link for you to send yourself.", "With the Roles pages, a role given Manage users and roles manages users too: its people give and take every role but Admin, and leave Admins' accounts alone.", "An older user class gets `Name`, `Created` and `LastSignIn`: run the migration izzy prints.", "`--admin` names the first Admin, who gets the role on signing in with a confirmed email. Outside Development, that needs an app that sends email.", "Choose the mode up front. To change it, delete the Users pages, then add them again with the other `--mode`.", "Not for the CRM kit, which has its own Team page."],
   "screens": [

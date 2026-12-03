@@ -7,7 +7,7 @@
   "kind": "block",
   "tier": "account",
   "tags": ["Marketing", "Contact"],
-  "summary": "One email field and one button for a waitlist or a newsletter, with what they'll get and the reassurance right under it.",
+  "summary": "An email signup for a waitlist or a newsletter, with one field, one button and what people get.",
   "considerations": ["It doesn't store the address or send a confirmation: add both where its `SaveAsync` method says. It answers with a toast either way.", "The form posts with no circuit, so it works on a static page."],
   "components": ["Section", "SectionHeader", "Container", "Column", "Grid", "Card", "Form", "Alert", "TextField", "Checkbox", "Button", "Stack", "TextBlock", "Anchor"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },

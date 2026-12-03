@@ -7,7 +7,7 @@
   "kind": "block",
   "tier": "account",
   "tags": ["Marketing"],
-  "summary": "Show that others use and like it: one customer's words, with their name, role and avatar.",
+  "summary": "A quote from a customer, with their name, role and avatar.",
   "components": ["Section", "Container", "Blockquote", "Avatar"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {

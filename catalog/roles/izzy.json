@@ -12,7 +12,7 @@
   "kind": "page",
   "tier": "pro",
   "tags": ["Account", "Records"],
-  "summary": "Roles your admins add and change in the app, each with the permissions it gives.",
+  "summary": "A page where admins add and change roles and the permissions each one gives.",
   "requires": ["Individual accounts (`izzy auth add individual`). With Microsoft Entra ID or OpenID Connect, roles are the provider's."],
   "considerations": ["Your policies become permissions. Whoever had each keeps it, given once at the app's next start; after that, the Roles page changes it.", "A policy that asks for a claim, or for anyone signed in, keeps its rule.", "After it, `izzy policy add` adds a permission that Admin has, which you tick for other roles on the page. `--role` is refused.", "Pages `izzy add crud` made earlier keep the access they had. izzy prints the line that puts each behind its View permission.", "Admin is built in and has every permission. A role people still have can't be deleted.", "Not for the CRM kit, which keeps its roles in code."],
   "screens": [

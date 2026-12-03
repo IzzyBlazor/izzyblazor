@@ -14,7 +14,7 @@
   "kind": "page",
   "tier": "pro",
   "tags": ["Account", "Records"],
-  "summary": "Who changed what, and when: every change to your records and every sign-in, with a record's history on its page.",
+  "summary": "A log of every change to your records and every sign-in, with each record's history on its own page.",
   "requires": ["Sign-in, so each entry says who: Individual accounts, Microsoft Entra ID or OpenID Connect.", "An Entity Framework Core database (`izzy database add`). The log is a table in the database of the `DbContext` `Program.cs` registers."],
   "considerations": ["The log is a new table: run `dotnet ef migrations add AuditLog`, then `dotnet ef database update`.", "Only models marked `[Audited]` are logged. `izzy add crud` marks the models it makes pages for, before or after the log; mark the others yourself.", "A record page made before the log doesn't show its history. izzy prints the line that adds it.", "A Dapper store's writes aren't seen by the log. izzy prints the call that records them.", "Add it before the Users pages, so a person's page shows their recent activity.", "Nothing is deleted from the log: trim old events yourself.", "Not for the CRM kit, which has its own audit log."],
   "screens": [

@@ -6,7 +6,7 @@
   "kind": "block",
   "tier": "account",
   "tags": ["Marketing", "Content"],
-  "summary": "The people behind the product: a photo or initials, a name and a role for each, and a link to open roles.",
+  "summary": "A grid of the people behind the product, each with a photo or initials, a name and a role.",
   "components": ["Section", "SectionHeader", "Container", "Column", "Grid", "Avatar", "TextBlock", "Anchor", "Icon"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {

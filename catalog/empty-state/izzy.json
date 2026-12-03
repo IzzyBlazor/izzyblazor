@@ -7,7 +7,7 @@
   "kind": "block",
   "tier": "account",
   "tags": ["Records", "Errors and status"],
-  "summary": "What a list shows when it's empty: the one action that fills it, or a way to clear the search.",
+  "summary": "A message for an empty list, with the one action that fills it or a button that clears the search.",
   "components": ["EmptyState", "Button"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {
