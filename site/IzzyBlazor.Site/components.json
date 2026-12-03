@@ -50,19 +50,19 @@
     {
       "id": "stack", "icon": "Layers", "name": "Stack", "category": "Layout", "summary": "Lays out its children in a row or a column, changing with the screen width.",
       "examples": [
-        { "id": "stack-usage", "title": "Direction by breakpoint", "lead": "A stack can be a row on wide screens and a column on phones. Set `Direction` with a breakpoint map: these features sit side by side from Sm (640px) and stack in a column on phones." },
-        { "id": "stack-page-header", "title": "Page header", "lead": "Alignment can change with the screen width too, since `Align` accepts a breakpoint map. In this page header, the title and actions share a line from Sm, spread apart by `Justify.Between`. On phones the actions stack under the title." }
+        { "id": "stack-usage", "widthSwitch": true, "title": "Direction by breakpoint", "lead": "A stack can be a row on wide screens and a column on phones. Set `Direction` with a breakpoint map: these features sit side by side from Sm (640px) and stack in a column on phones." },
+        { "id": "stack-page-header", "widthSwitch": true, "title": "Page header", "lead": "Alignment can change with the screen width too, since `Align` accepts a breakpoint map. In this page header, the title and actions share a line from Sm, spread apart by `Justify.Between`. On phones the actions stack under the title." }
       ]
     },
 
     {
       "id": "grid", "icon": "LayoutGrid", "name": "Grid", "category": "Layout", "summary": "Lays out its children in columns set by breakpoint, by minimum width or by template.", "parts": ["GridItem"],
       "examples": [
-        { "id": "grid-usage", "title": "Columns by breakpoint", "lead": "Put the items in a `Grid` and set `Columns` to the number of equal columns, here with a breakpoint map. Here there's one column on phones, two from Sm (640px) and three from Lg (1024px)." },
+        { "id": "grid-usage", "widthSwitch": true, "title": "Columns by breakpoint", "lead": "Put the items in a `Grid` and set `Columns` to the number of equal columns, here with a breakpoint map. Here there's one column on phones, two from Sm (640px) and three from Lg (1024px)." },
         { "id": "grid-min-width", "title": "As many columns as fit", "lead": "To fit as many columns as there's room for, set `MinChildWidth`. Each column is at least that wide, and there are no breakpoints to pick." },
         { "id": "grid-few-items", "title": "Fewer items than columns", "lead": "With `MinChildWidth`, a row with fewer items keeps its empty columns, so every item has the same width (top). To let the items fill the row, add `Stretch` (bottom)." },
-        { "id": "grid-side-column", "title": "Custom column sizes", "lead": "To set CSS column sizes per breakpoint, set `Template`. Here, from Sm, a 12rem side column sits beside the results; on phones there's one column." },
-        { "id": "grid-order", "title": "A different order on phones", "lead": "`LayoutOrder` moves a child before (lower) or after (higher) the others, per breakpoint. Here the summary comes first on phones and goes back beside the items from Md.", "after": ["Only the drawing moves: screen readers and the keyboard follow the written order, so write the content in the order that reads best. Any child of a `Grid`, `Stack`, `Row` or `Column` takes it."] },
+        { "id": "grid-side-column", "widthSwitch": true, "title": "Custom column sizes", "lead": "To set CSS column sizes per breakpoint, set `Template`. Here, from Sm, a 12rem side column sits beside the results; on phones there's one column." },
+        { "id": "grid-order", "widthSwitch": true, "title": "A different order on phones", "lead": "`LayoutOrder` moves a child before (lower) or after (higher) the others, per breakpoint. Here the summary comes first on phones and goes back beside the items from Md.", "after": ["Only the drawing moves: screen readers and the keyboard follow the written order, so write the content in the order that reads best. Any child of a `Grid`, `Stack`, `Row` or `Column` takes it."] },
         { "id": "grid-spans", "title": "Spanning cells", "lead": "A child can span several columns or rows. Set `ColSpan` on any child to span columns, and wrap a child in a `GridItem` to set `RowSpan`. Here, from Sm, the revenue card spans two columns and two rows, and the activity card spans the whole row with `GridSpan.Full`." }
       ]
     },
@@ -79,10 +79,10 @@
     {
       "id": "page-header", "icon": "PanelTop", "name": "PageHeader", "category": "Layout", "summary": "Shows a page's title, its status, what it's for, and its actions.", "keywords": ["page title", "heading", "toolbar"], "parts": ["PageHeaderMedia", "PageHeaderActions"],
       "examples": [
-        { "id": "page-header-usage", "title": "Title, description and actions", "lead": "A page header names the page and says what it's for. Set `Title` and `Description`. For the page's main actions or its status, add `PageHeaderActions`; they sit at the end and wrap under the text on a phone." },
+        { "id": "page-header-usage", "widthSwitch": true, "title": "Title, description and actions", "lead": "A page header names the page and says what it's for. Set `Title` and `Description`. For the page's main actions or its status, add `PageHeaderActions`; they sit at the end and wrap under the text on a phone." },
         { "id": "page-header-status-badge", "title": "A status beside the title", "lead": "For a record's page, such as one invoice, set `Badge` to where it stands and `BadgeStatus` to its color. The badge sits beside the title and wraps under a long one." },
         { "id": "page-header-label-badge", "title": "A label beside the title", "lead": "A badge that names what something is rather than where it stands, such as a role that came with the app, has no status dot. Put a `Badge` in `AfterTitle`, which holds whatever goes on the title's line after the title." },
-        { "id": "page-header-media", "title": "An avatar before the title", "lead": "For a person's or a company's page, put an `Avatar` in `PageHeaderMedia`. It sits before the title, centered on the text, on a phone too." },
+        { "id": "page-header-media", "widthSwitch": true, "title": "An avatar before the title", "lead": "For a person's or a company's page, put an `Avatar` in `PageHeaderMedia`. It sits before the title, centered on the text, on a phone too." },
         { "id": "page-header-float", "title": "Actions that float on a phone", "lead": "A page's main actions can leave the header on a phone and float in the screen's bottom corner, where the thumb reaches them. Set `FloatBelow` on each `Button`, which needs a `StartIcon`. One floats as a button; several share a speed dial, named by the actions' `FloatLabel`.", "height": 420, "page": true, "phone": true },
         { "id": "page-header-sizes", "title": "Sizes", "lead": "`Size` sets the title's size: `Sm` for a section inside a page, `Md` (the default) for most pages, `Lg` for a page with little else on it, such as a sign-in form. For a header under the page's own h1, set `TitleLevel`." },
         { "id": "page-header-centered", "title": "Centered", "lead": "A page that is one narrow column, such as a sign-in form, reads best with its header on the middle line. Set `Centered`. A logo or avatar in `PageHeaderMedia` moves above the title, and any actions go below the text." }
@@ -93,7 +93,7 @@
       "id": "section-header", "icon": "Heading", "name": "SectionHeader", "category": "Layout", "summary": "Introduces a section of a landing page: an eyebrow, a heading and a sentence.", "keywords": ["section title", "intro", "landing page", "marketing"],
       "examples": [
         { "id": "section-header-usage", "title": "Eyebrow, title and description", "lead": "A section header introduces a section of a landing page. Set `Title` and `Description`, and `Eyebrow` for a short line above them. It's an h2 by default; set `TitleLevel` for another level." },
-        { "id": "section-header-align", "title": "Alignment", "lead": "Centered by default. Over content that starts at the edge on phones, such as a list of features, set `Align` per breakpoint, so the section has one left edge on a narrow screen." }
+        { "id": "section-header-align", "widthSwitch": true, "title": "Alignment", "lead": "Centered by default. Over content that starts at the edge on phones, such as a list of features, set `Align` per breakpoint, so the section has one left edge on a narrow screen." }
       ]
     },
 
@@ -168,7 +168,7 @@
       "examples": [
         { "id": "splitter-usage", "title": "Three panes", "lead": "Put a `SplitterPane` for each pane in a `Splitter`, which needs a height. A pane with a `Size` starts at it, and a pane with none fills the rest.", "after": ["`Min` and `Max` hold a pane between them. `Collapsible` adds a button on the bar that collapses the pane.", "To keep the sizes each person leaves, set `LayoutKey`. The server renders them on the next visit."] },
         { "id": "splitter-stacked", "title": "Stacked", "lead": "To stack the panes, set `Orientation` to `Vertical`. A `Size` in percent keeps the pane's share as the splitter resizes." },
-        { "id": "splitter-one-pane", "title": "One pane on phones", "lead": "For a list and its detail, set `OnePaneBelow` to a breakpoint. Below that window width the bars go and one pane fills the splitter: the pane marked `Current`.", "after": ["Mark the list until an item is chosen, then the detail, and put a link back to the list in the detail. With the chosen item in the address, the two screens work on a static page and the browser's Back returns to the list.", "The panes keep their sizes, so they are back when the window widens."] }
+        { "id": "splitter-one-pane", "phone": true, "title": "One pane on phones", "lead": "For a list and its detail, set `OnePaneBelow` to a breakpoint. Below that window width the bars go and one pane fills the splitter: the pane marked `Current`.", "after": ["Mark the list until an item is chosen, then the detail, and put a link back to the list in the detail. With the chosen item in the address, the two screens work on a static page and the browser's Back returns to the list.", "The panes keep their sizes, so they are back when the window widens."] }
       ]
     },
 
@@ -1213,7 +1213,7 @@
       "use": "For a few options whose names alone don't say enough: roles, add-ons, features. Each option is a box with its name over a line saying what it means. For a plain list, or many options, use a CheckboxGroup.",
       "examples": [
         { "id": "checkbox-cards-usage", "title": "Options that need explaining", "lead": "`CheckboxCards` binds to a collection, as a `CheckboxGroup` does. Pass the options to `Items` and a line for each to `ItemDescription`. The whole box toggles its option, and a chosen one is outlined in the brand color." },
-        { "id": "checkbox-cards-columns", "title": "In columns, the box at the end", "lead": "To put the boxes side by side, set `Columns`, per breakpoint as a `Grid`'s: `new() { Base = 1, Sm = 2 }` stacks them on a phone. To draw each box at the card's end, set `Indicator` to `CardIndicator.End`." }
+        { "id": "checkbox-cards-columns", "widthSwitch": true, "title": "In columns, the box at the end", "lead": "To put the boxes side by side, set `Columns`, per breakpoint as a `Grid`'s: `new() { Base = 1, Sm = 2 }` stacks them on a phone. To draw each box at the card's end, set `Indicator` to `CardIndicator.End`." }
       ]
     },
     {
@@ -1886,7 +1886,7 @@
             "interactive": "Show orders runs C# and closes the drawer through @bind-Open."
           } },
         { "id": "drawer-edges", "title": "Edges and widths", "lead": "At the end edge, `Size` sets the drawer's width. For a sheet along the bottom, set `Placement` to `DialogPlacement.Bottom`." },
-        { "id": "drawer-nav", "title": "A menu from the start edge", "lead": "For navigation that slides in from the start edge, set `Placement` to `DialogPlacement.Start` with a small `Size`." }
+        { "id": "drawer-nav", "widthSwitch": true, "title": "A menu from the start edge", "lead": "For navigation that slides in from the start edge, set `Placement` to `DialogPlacement.Start` with a small `Size`." }
       ]
     },
 
@@ -1982,7 +1982,7 @@
       "id": "nav-menu", "icon": "Navigation", "name": "NavMenu", "category": "Navigation", "summary": "Lists links and marks the current page.", "keywords": ["sidebar navigation"], "parts": ["NavItem", "NavGroup", "NavLabel", "NavDivider"],
       "examples": [
         { "id": "nav-menu-usage", "title": "Labels, groups and badges", "lead": "Put a `NavItem` for each link in a `NavMenu`; the server marks the one for the current page. To organize a sidebar's links, add `NavLabel`, `NavGroup` and `NavDivider`. For a count or a label on an item, set its `Badge`." },
-        { "id": "nav-menu-horizontal", "title": "Horizontal", "lead": "For a row of section links, set `Orientation` to `Orientation.Horizontal`." },
+        { "id": "nav-menu-horizontal", "widthSwitch": true, "title": "Horizontal", "lead": "For a row of section links, set `Orientation` to `Orientation.Horizontal`." },
         { "id": "nav-menu-counts", "title": "Quiet counts", "lead": "For totals with no fill, as docs and mail sidebars show them, set an item's `BadgeVariant` to `BadgeVariant.Plain`. Long labels wrap.",
           "after": ["To show a link only to people who can open its page, set the item's or group's `Policy` to the policy the page's `[Authorize]` names, such as `Policy=\"Admin\"`. It hides the link only: the page's own `[Authorize]` keeps others out. In an app without sign-in, an item with a policy stays hidden."] }
       ]
@@ -2010,8 +2010,8 @@
           } },
         { "id": "tabs-variants", "title": "Variants, icons and badges", "lead": "A variant sets the tabs' look: an underline (the default), soft tabs or a segmented control. To choose one, set `Variant`. Each `Tab` can have an `Icon` or a `Badge`, or be `Disabled`." },
         { "id": "tabs-sizes", "title": "Sizes and full width", "lead": "To match buttons and fields, set `Size`. To stretch the tabs across the row, set `FullWidth`." },
-        { "id": "tabs-vertical", "title": "Vertical", "lead": "To put the tabs in a column beside the panels, set `Orientation` to `Orientation.Vertical`. That applies from 640px up; on phones the tabs stay in a row above." },
-        { "id": "tabs-url", "title": "In the URL", "lead": "To keep the selected tab in the URL, set `QueryKey`. A link to `?tab=billing` then opens Billing.",
+        { "id": "tabs-vertical", "widthSwitch": true, "title": "Vertical", "lead": "To put the tabs in a column beside the panels, set `Orientation` to `Orientation.Vertical`. That applies from 640px up; on phones the tabs stay in a row above." },
+        { "id": "tabs-url", "widthSwitch": true, "title": "In the URL", "lead": "To keep the selected tab in the URL, set `QueryKey`. A link to `?tab=billing` then opens Billing.",
           "notes": {
             "noscript": "The link opens Billing, but picking a tab doesn't change the URL.",
             "static": "Picking a tab also updates the URL, so the user can copy and share it."
@@ -2038,7 +2038,7 @@
       ],
       "examples": [
         { "id": "tab-nav-usage", "title": "Tabs that are links", "lead": "Each `TabLink` is a link to its page, here to this page with `?view=`. The server marks the tab for the current URL as current.", "after": ["`Variant`, `Size` and `FullWidth` work as on Tabs.", "A tab stays current on the pages below its link, so a `settings` tab is current on `settings/billing` too. To stop that, set `Match=\"NavLinkMatch.All\"`.", "A `Disabled` tab isn't a link. To say why, set `DisabledReason`, which shows as its tooltip."] },
-        { "id": "tab-nav-counts", "title": "Counts that fit a phone", "lead": "`Badge` puts a count after a tab's label, and `BadgeStatus` colors one that needs attention. A row of five tabs with counts is too wide for a phone, so set `BadgeVisibleFrom=\"Breakpoint.Sm\"` on the counts that matter less: they show from Sm up." }
+        { "id": "tab-nav-counts", "widthSwitch": true, "title": "Counts that fit a phone", "lead": "`Badge` puts a count after a tab's label, and `BadgeStatus` colors one that needs attention. A row of five tabs with counts is too wide for a phone, so set `BadgeVisibleFrom=\"Breakpoint.Sm\"` on the counts that matter less: they show from Sm up." }
       ]
     },
 
@@ -2060,7 +2060,7 @@
       "examples": [
         { "id": "pagination-usage", "title": "Pages in the URL", "lead": "Each page is a link that sets `?page=`, so paging survives a reload and can be shared. Set `TotalItems` and `PageSize`, or `PageCount`, and read the page with `[SupplyParameterFromQuery]`." },
         { "id": "pagination-sizes", "title": "Sizes and how many pages show", "lead": "To match buttons and fields, set `Size`. `Siblings` sets how many pages show on each side of the current one, and `Boundaries` how many always show at each end." },
-        { "id": "pagination-bound", "title": "Bound to C#", "lead": "On interactive pages, `@bind-Page` pages in C#, with buttons in place of links, and the URL stays as it is.", "modes": ["interactive"] }
+        { "id": "pagination-bound", "widthSwitch": true, "title": "Bound to C#", "lead": "On interactive pages, `@bind-Page` pages in C#, with buttons in place of links, and the URL stays as it is.", "modes": ["interactive"] }
       ]
     },
 
@@ -3467,8 +3467,8 @@
     {
       "id": "description-list", "icon": "BookText", "name": "DescriptionList", "category": "Display", "summary": "Lists terms and their details.", "keywords": ["key value", "definition list"], "parts": ["DescriptionItem"],
       "examples": [
-        { "id": "description-list-usage", "title": "Terms beside details", "lead": "Put a `DescriptionItem` with a `Term` for each pair, with the detail inside. Terms sit beside their details from 640px up, and above them on phones. To add lines between items, set `Dividers`." },
-        { "id": "description-list-columns", "title": "Vertical, in columns", "lead": "To put each term above its detail, set `Orientation` to `Orientation.Vertical`. To flow the items into columns, set `Columns`: one number applies from 640px up and phones get one column, and a map such as `new() { Base = 2, Md = 3 }` sets the count at each width." }
+        { "id": "description-list-usage", "widthSwitch": true, "title": "Terms beside details", "lead": "Put a `DescriptionItem` with a `Term` for each pair, with the detail inside. Terms sit beside their details from 640px up, and above them on phones. To add lines between items, set `Dividers`." },
+        { "id": "description-list-columns", "widthSwitch": true, "title": "Vertical, in columns", "lead": "To put each term above its detail, set `Orientation` to `Orientation.Vertical`. To flow the items into columns, set `Columns`: one number applies from 640px up and phones get one column, and a map such as `new() { Base = 2, Md = 3 }` sets the count at each width." }
       ]
     },
 

@@ -339,7 +339,8 @@ public partial class SiteTests(SiteFixture site) : IClassFixture<SiteFixture>
     // no-script page a Live-only example's link to Live.
     private static void AssertRendered(string section, RegistryExample example, string pageMode, string page)
     {
-        if (example.Page)
+        // A page of its own, or an example of a phone only: a frame (a phone-wide window).
+        if (example.Page || example.Phone)
         {
             Assert.Contains($"src=\"frame/{example.Id}?mode=", section);
             return;
@@ -360,7 +361,7 @@ public partial class SiteTests(SiteFixture site) : IClassFixture<SiteFixture>
     [Fact]
     public async Task Every_page_example_renders_in_its_frame_in_each_mode_it_claims()
     {
-        foreach (var (_, example) in site.Registry.AllExamples.Where(e => e.Example.Page))
+        foreach (var (_, example) in site.Registry.AllExamples.Where(e => e.Example.Page || e.Example.Phone))
         {
             foreach (var mode in example.Modes)
             {

@@ -178,6 +178,23 @@
                 }
             </div>
         }
+        else if (_phone && !NeedsLivePage)
+        {
+            @* At a phone's width: the example on a page of its own in a phone-wide frame, so what lays out by
+               the window's width (a Grid's columns, a Stack's direction) does as on a phone. As tall as its
+               page with script (data-site-fit); without, it scrolls inside. *@
+            <div class="ex-box ex-stage ex-window">
+                @if (_mode == "noscript")
+                {
+                    <iframe class="ex-frame" src="@Src" sandbox="allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
+                            title="@($"{Title}, JavaScript off")" style="@($"height: {_example.Height}px")"></iframe>
+                }
+                else
+                {
+                    <iframe class="ex-frame" data-site-fit src="@Src" title="@($"{Title}, {(_mode == "interactive" ? "interactive page" : "static page")}")" style="@($"height: {_example.Height}px")"></iframe>
+                }
+            </div>
+        }
         else if (NeedsLivePage)
         {
             <div class="ex-box ex-stage ex-needs-live">

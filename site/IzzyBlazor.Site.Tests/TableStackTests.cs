@@ -10,7 +10,7 @@ public sealed class TableStackTests(SiteFixture site) : IClassFixture<SiteFixtur
     {
         await using var browser = await TestBrowser.OpenAsync();
         var page = await browser.NewPageAsync(new() { ViewportSize = new() { Width = 390, Height = 844 } });
-        await page.GotoAsync(new Uri(site.Client.BaseAddress!, "docs/components/table").ToString());
+        await page.GotoAsync(new Uri(site.Client.BaseAddress!, "frame/table-stacked?mode=static").ToString());
         var box = page.Locator(".ib-table-scroll[aria-label='Orders that stack']");
 
         Assert.True(await box.EvaluateAsync<bool>("b => b.scrollWidth <= b.clientWidth"));
