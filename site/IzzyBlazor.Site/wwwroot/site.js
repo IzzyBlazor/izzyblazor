@@ -120,7 +120,9 @@
     }
 
     if (saved.focus) {
-      const current = [...document.querySelectorAll('.site-modeswitch a[data-mode][aria-current]')].find((link) => link.getClientRects().length > 0);
+      // The drawer's choice, not the header menu's: a menu still fading out after the same mode was
+      // chosen again has boxes, and focus on its item drops to the page as it goes.
+      const current = [...document.querySelectorAll('.site-modeswitch a[data-mode][aria-current]')].find((link) => link.getClientRects().length > 0 && !link.closest("[popover]"));
       // The header's menu is closed again: its button.
       const back = current ?? [...document.querySelectorAll(".site-modeswitch [popovertarget]")].find((button) => button.getClientRects().length > 0);
       if (back) back.focus({ preventScroll: true });
