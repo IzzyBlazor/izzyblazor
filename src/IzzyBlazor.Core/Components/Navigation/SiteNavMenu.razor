@@ -1,58 +1,69 @@
 @namespace IzzyBlazor
 @inherits IzzyComponentBase
-@attribute [ModeSupport(NoScript = ModeLevel.Partial, NoScriptNotes = "With JavaScript off, the dropdown opens and closes, but arrow keys don't move between its links.")]
+@implements IDisposable
+@attribute [ModeSupport]
 @attribute [ImportantParameters(nameof(Label), nameof(Href), nameof(Description))]
 @using Microsoft.AspNetCore.Components.Routing
 @inject NavigationManager Navigation
 
 @*
     A group of a SiteNav's links under one name, such as a site's products or tools. In the header's
-    row it's a nav item that opens a dropdown (a Menu) of its links, each with its icon, badge and
-    Description, ending with a link to Href. Below the SiteNav's breakpoint, in the menu panel or at the
-    top of an AppShell's sidebar, it's a heading (a link to Href) over its links, indented, always shown.
-    Write NavItems in it.
+    row it's a nav item that shows and hides a panel of its links, each with its icon, badge and
+    Description, and a footer with the Description and a link to Href. Below the SiteNav's breakpoint,
+    in the menu panel or at the top of an AppShell's sidebar, it's a heading (a link to Href) over its
+    links, indented, always shown. Write NavItems in it.
 
     Accessibility:
-    - In the row, a button named by Label that opens a menu (Menu's keys and roles); it says it's
-      current (`aria-current`) when the page is under Href.
+    - In the row it's a disclosure (the ARIA Authoring Practices' disclosure navigation menu), not a
+      menu: a native button that opens a popover of plain links. The browser reports whether it's open,
+      Tab moves through the links in the page's order, and Escape or a click outside closes it, with no
+      script. The links keep their link role, so they're in a screen reader's list of links.
+    - The link to the current page has `aria-current`. A link's Description is its description.
     - In the panel, a heading link followed by a list of links: nothing to open, so nothing is hidden.
-    - A link's Description is its description in the dropdown; the badge is part of its name.
-    See also: SiteNav, NavItem, Menu.
+    See also: SiteNav, NavItem, NavGroup.
 *@
 
 @if (Row is not null)
 {
-    <li class="@LiClass">
-        <Menu Placement="Placement.BottomStart" PanelWidth="PanelWidth" Class="ib-site-nav-menu">
-            <Trigger Context="trigger">
-                <button type="button" class="@TriggerClass" aria-current="@(_active ? "true" : null)" @attributes="trigger">
-                    <span class="ib-nav-text">@Label</span>
-                    <Icon Purpose="IconPurpose.ChevronDown" Class="ib-site-nav-menu-chevron" />
-                </button>
-            </Trigger>
-            <ChildContent>
-                <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
+    <li @attributes="AdditionalAttributes" class="@($"{LiClass} {Class}".Trim())" style="@Style">
+        <ib-popover class="ib-pop-root" style="@($"anchor-name:--{PanelId}")" data-placement="bottom-start">
+            <button type="button" class="@TriggerClass" popovertarget="@PanelId">
+                <span class="ib-nav-text">@Label</span>
+                <Icon Purpose="IconPurpose.ChevronDown" Class="ib-site-nav-menu-chevron" />
+            </button>
+            <div id="@PanelId" popover="auto" data-ib-keep-focus
+                 class="@(PanelWidth is null ? "ib-pop ib-place-bottom-start ib-site-nav-dropdown" : "ib-pop ib-place-bottom-start ib-pop-sized ib-site-nav-dropdown")"
+                 style="@($"position-anchor:--{PanelId};{(PanelWidth is { } width ? $"--ib-pop-w:{width};" : "")}")">
+                <ul class="ib-nav ib-nav-vertical">
+                    <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
+                </ul>
                 @if (Href is not null)
                 {
-                    <MenuDivider />
-                    <MenuItem Href="@Href" Description="@Description" Icon="Lucide.ArrowRight">@(HrefLabel ?? Label)</MenuItem>
+                    <div class="ib-site-nav-dropdown-foot">
+                        @if (Description is not null)
+                        {
+                            <span class="ib-site-nav-dropdown-note">@Description</span>
+                        }
+                        <a class="ib-site-nav-dropdown-all" href="@Href" aria-current="@(_exact ? "page" : null)">@(HrefLabel ?? Label)<Icon Purpose="IconPurpose.ChevronRight" /></a>
+                    </div>
                 }
-            </ChildContent>
-        </Menu>
+            </div>
+        </ib-popover>
     </li>
 }
 else
 {
-    <li class="@($"{LiClass} ib-site-nav-menu-group")">
-        @if (Href is not null)
-        {
-            <a class="ib-nav-heading ib-site-nav-menu-heading" href="@Href" aria-current="@(_active && _exact ? "page" : null)">@Label</a>
-        }
-        else
-        {
-            <span class="ib-nav-heading ib-site-nav-menu-heading">@Label</span>
-        }
-        <ul class="ib-nav ib-nav-vertical ib-nav-sub">
+    @* A heading as NavLabel draws one, then the links in a list of their own, indented. *@
+    <li @attributes="AdditionalAttributes" class="@($"ib-nav-heading {VisibilityClasses} {Class}".Trim())" style="@Style">@if (Href is not null)
+    {
+        <a href="@Href" aria-current="@(_exact ? "page" : null)">@Label</a>
+    }
+    else
+    {
+        @Label
+    }</li>
+    <li class="@LiClass">
+        <ul class="ib-nav ib-nav-vertical ib-nav-sub ib-site-nav-menu-links">
             @ChildContent
         </ul>
     </li>
@@ -64,33 +75,40 @@ else
 
     /// <summary>
     /// The page with all of the group's items, such as <c>/tools</c>: the heading links to it in the panel,
-    /// the dropdown ends with a link to it, and the nav item is current on pages under it.
+    /// the row's panel ends with a link to it, and the nav item is marked on pages under it.
     /// </summary>
     [Parameter] public string? Href { get; set; }
 
-    /// <summary>The dropdown's last link, to <see cref="Href"/>, such as "All tools". Defaults to <see cref="Label"/>.</summary>
+    /// <summary>The text of the row panel's link to <see cref="Href"/>, such as "All tools". Defaults to <see cref="Label"/>.</summary>
     [Parameter] public string? HrefLabel { get; set; }
 
-    /// <summary>A muted line under the dropdown's last link, such as what all the items have in common.</summary>
+    /// <summary>A muted line beside the row panel's link to <see cref="Href"/>, such as what all the items have in common.</summary>
     [Parameter] public string? Description { get; set; }
 
-    /// <summary>Marks the nav item current, or not, whatever the URL. Unset: current on pages under <see cref="Href"/>.</summary>
+    /// <summary>Marks the nav item, or not, whatever the URL. Unset: marked on pages under <see cref="Href"/> and on its links' pages.</summary>
     [Parameter] public bool? Current { get; set; }
 
-    /// <summary>The dropdown's width, for links with a Description. Unset: the menu's own.</summary>
+    /// <summary>The row panel's width, for links with a Description. Unset: it fits its links, up to 24rem.</summary>
     [Parameter] public Length? PanelWidth { get; set; }
 
     /// <summary>The links: <see cref="NavItem"/>s.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>The panel's id. Generated when not set.</summary>
+    [Parameter] public string? Id { get; set; }
+
     [CascadingParameter] private SiteNavRow? Row { get; set; }
 
-    /// <summary>In the row, where each NavItem is the dropdown's MenuItem.</summary>
+    /// <summary>In the row, where each NavItem shows its Description.</summary>
     internal bool InDropdown => Row is not null;
+
+    private string PanelId => Id ?? (_generatedId ??= IdGenerator.Next("ib-site-nav-menu"));
+    private string? _generatedId;
 
     private bool _active;
     private bool _exact;
 
+    // Marked when the page is under Href (or Current says so); a link of its own being current marks it too, in CSS.
     private string TriggerClass => _active ? "ib-nav-item ib-nav-item-active ib-site-nav-menu-trigger" : "ib-nav-item ib-site-nav-menu-trigger";
 
     // HiddenFrom and VisibleFrom hide the whole list item.
@@ -100,10 +118,28 @@ else
     protected override bool VisibilityOnRoot => false;
 
     /// <inheritdoc />
-    protected override void OnParametersSet()
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() => UpdateState(Navigation.Uri);
+
+    private void UpdateState(string uri)
     {
-        var state = Href is null ? (Active: false, Exact: false) : LinkMatch.Of(Navigation, Href, Navigation.Uri, NavLinkMatch.Prefix);
-        _active = Current ?? state.Active;
-        _exact = state.Active && LinkMatch.Of(Navigation, Href!, Navigation.Uri, NavLinkMatch.All).Active;
+        var under = Href is not null && LinkMatch.Of(Navigation, Href, uri, NavLinkMatch.Prefix).Active;
+        _exact = Href is not null && LinkMatch.Of(Navigation, Href, uri, NavLinkMatch.All).Active;
+        _active = Current ?? under;
     }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        var before = (_active, _exact);
+        UpdateState(e.Location);
+        if ((_active, _exact) != before)
+        {
+            _ = InvokeAsync(StateHasChanged);
+        }
+    }
+
+    /// <inheritdoc />
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
 }

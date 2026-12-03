@@ -90,8 +90,6 @@ public class SiteFeedbackTests : BunitContext
     [Fact]
     public void SiteNavMenu_is_a_dropdown_in_the_row_and_a_heading_over_its_links_in_the_panel()
     {
-        // A static page: the menu's roles wait for its script, so its items are plain links.
-        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
         var cut = Render<SiteNav>(p => p
             .Add(n => n.ChildContent, (RenderFragment)(b =>
             {
@@ -110,18 +108,20 @@ public class SiteFeedbackTests : BunitContext
                 b.CloseComponent();
             })));
 
-        // The row: a button that opens a menu of the links, named by the link's name and described by its line,
-        // ending with the link to the group's page.
+        // The row: a native button that shows a popover of plain links (a disclosure, not a menu), each link
+        // described by its line, ending with the link to the group's page.
         var trigger = cut.Find(".ib-site-nav-bar .ib-site-nav-menu-trigger");
         Assert.Equal("Products", trigger.TextContent.Trim());
-        var item = cut.Find(".ib-site-nav-bar .ib-menu-item[href='/invoicing']");
-        Assert.Equal("Invoicing", cut.Find($"#{item.GetAttribute("aria-labelledby")}").TextContent);
-        Assert.Equal("Send invoices.", cut.Find($"#{item.GetAttribute("aria-describedby")}").TextContent);
-        Assert.Contains("All products", cut.Find(".ib-site-nav-bar .ib-menu-item[href='/products']").TextContent);
+        var panel = cut.Find($".ib-site-nav-bar #{trigger.GetAttribute("popovertarget")}");
+        Assert.True(panel.HasAttribute("popover"));
+        Assert.Null(panel.GetAttribute("role"));
+        var link = panel.QuerySelector("a.ib-nav-item[href='/invoicing']")!;
+        Assert.Equal("Send invoices.", cut.Find($"#{link.GetAttribute("aria-describedby")}").TextContent);
+        Assert.Equal("All products", panel.QuerySelector("a[href='/products']")!.TextContent.Trim());
 
         // The panel: a heading link to the group's page over its links, with no menu and no description.
-        Assert.Equal("Products", cut.Find(".ib-site-nav-panel a.ib-site-nav-menu-heading[href='/products']").TextContent);
+        Assert.Equal("Products", cut.Find(".ib-site-nav-panel .ib-nav-heading > a[href='/products']").TextContent);
         Assert.Single(cut.FindAll(".ib-site-nav-panel .ib-nav-sub a.ib-nav-item[href='/invoicing']"));
-        Assert.Empty(cut.FindAll(".ib-site-nav-panel .ib-menu-item"));
+        Assert.Empty(cut.FindAll(".ib-site-nav-panel .ib-nav-description"));
     }
 }

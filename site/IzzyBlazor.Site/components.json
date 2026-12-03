@@ -275,7 +275,7 @@
         { "feature": "A menu button on phones; Escape or a tap outside closes the panel" },
         { "feature": "Focus moves to the first link when the panel opens", "noscript": "none", "static": "full", "interactive": "full" },
         { "feature": "The links move into an AppSidebar on phones" },
-        { "feature": "A dropdown of links with descriptions (SiteNavMenu); arrow keys between them", "noscript": "partial", "static": "full", "interactive": "full" }
+        { "feature": "A panel of links with descriptions from one item in the row (SiteNavMenu)" }
       ],
       "examples": [
         { "id": "site-nav-usage", "title": "Links in the header", "height": 400, "page": true,
@@ -285,8 +285,8 @@
           } },
         { "id": "site-nav-dropdown", "title": "A dropdown of links", "height": 520, "page": true,
           "notes": {
-            "noscript": "The dropdown opens and closes as a native popover; Tab moves between its links.",
-            "static": "Arrow keys move between the dropdown's links, and Escape closes it."
+            "noscript": "Products opens and closes its panel as a native popover; Tab moves through its links.",
+            "static": "The same as with JavaScript off, and following a link closes the panel."
           } },
         { "id": "site-nav-content-site", "title": "Content site", "height": 860, "page": true,
             "notes": {

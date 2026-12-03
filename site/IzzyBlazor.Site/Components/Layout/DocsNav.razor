@@ -100,9 +100,10 @@ else
         @foreach (var tool in ToolCatalog.All)
         {
             var pages = ToolCatalog.Pages(tool).ToList();
-            @if (pages.Count == 0)
+            @if (pages.Count == 0 || (pages.Count == 1 && tool.Opens == tools.HrefOf(pages[0])))
             {
-                <NavItem Href="@tool.Opens" Badge="@tool.Badge">@tool.Name</NavItem>
+                @* A planned tool's page, or a manual of one page so far (MCP's): one link, by the tool's name. *@
+                <NavItem Href="@tool.Opens" Badge="@tool.Badge" BadgeVariant="tool.BadgeVariant">@tool.Name</NavItem>
             }
             else
             {

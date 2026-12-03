@@ -13,24 +13,12 @@
     SiteNav), of links to one page told apart by the query, only one is current (NavLinks).
 *@
 
-@if (_policy.Allowed && Group is { InDropdown: true })
-{
-    @* In a SiteNavMenu's dropdown: one of its menu's items. *@
-    UpdateState(Navigation.Uri);
-    <MenuItem Href="@(Disabled ? null : Href)" Disabled="Disabled" Icon="Icon" Description="@Description" aria-current="@(_active ? (_exact ? "page" : "true") : null)" @attributes="AdditionalAttributes">
-        @ChildContent
-        @if (Badge is not null)
-        {
-            @* A space, so the name and the badge read as two words. *@
-            @(" ")<Badge Size="BadgeSize.Sm" Pill Status="BadgeStatus" Accent="BadgeAccent" Variant="BadgeVariant">@Badge</Badge>
-        }
-    </MenuItem>
-}
-else if (_policy.Allowed)
+@if (_policy.Allowed)
 {
     UpdateState(Navigation.Uri);
 <li class="@LiClass">
-    <a @attributes="AdditionalAttributes"
+    <a aria-describedby="@DescriptionId"
+       @attributes="AdditionalAttributes"
        class="@_class"
        style="@_style"
        href="@(Disabled ? null : Href)"
@@ -40,10 +28,28 @@ else if (_policy.Allowed)
         {
             <Icon Name="icon" />
         }
-        <span class="ib-nav-text">@ChildContent</span>
-        @if (Badge is not null)
+        @if (DescriptionId is not null)
         {
-            <Badge Size="BadgeSize.Sm" Pill Status="BadgeStatus" Accent="BadgeAccent" Variant="BadgeVariant">@Badge</Badge>
+            @* In a SiteNavMenu's row panel: the name (and badge) over a muted line, the link's description. *@
+            <span class="ib-nav-body">
+                <span class="ib-nav-name">
+                    <span class="ib-nav-text">@ChildContent</span>
+                    @if (Badge is not null)
+                    {
+                        <Badge Size="BadgeSize.Sm" Pill Status="BadgeStatus" Accent="BadgeAccent" Variant="BadgeVariant">@Badge</Badge>
+                    }
+                </span>
+                @* Out of the link's name (aria-hidden), still read as its description: aria-describedby reads hidden text. *@
+                <span class="ib-nav-description" id="@DescriptionId" aria-hidden="true">@Description</span>
+            </span>
+        }
+        else
+        {
+            <span class="ib-nav-text">@ChildContent</span>
+            @if (Badge is not null)
+            {
+                <Badge Size="BadgeSize.Sm" Pill Status="BadgeStatus" Accent="BadgeAccent" Variant="BadgeVariant">@Badge</Badge>
+            }
         }
     </a>
 </li>
@@ -109,12 +115,19 @@ else if (_policy.Allowed)
     [CascadingParameter] private Task<AuthenticationState>? AuthenticationState { get; set; }
 
     /// <summary>
-    /// A line under the link's name in a <see cref="SiteNavMenu"/>'s dropdown, saying what it opens. Shown there only;
+    /// A line under the link's name in a <see cref="SiteNavMenu"/>'s panel in the header's row, saying what it opens. Shown there only;
     /// screen readers hear it as the link's description.
     /// </summary>
     [Parameter] public string? Description { get; set; }
 
     [CascadingParameter] private SiteNavMenu? Group { get; set; }
+
+    private string? _descriptionId;
+
+    // Shown in a SiteNavMenu's row panel only: in a list of links elsewhere, a line under each would crowd it.
+    private string? DescriptionId => string.IsNullOrWhiteSpace(Description) || Group is not { InDropdown: true }
+        ? null
+        : _descriptionId ??= IdGenerator.Next("ib-nav-desc");
 
     private readonly NavPolicy _policy = new();
 

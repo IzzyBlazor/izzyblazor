@@ -2,7 +2,8 @@
 
 @* The tools (design board TL1, Nov 30, 2026): a card per tool from ToolCatalog, then what's free and what's Pro.
    The table summarizes (Israel, Dec 3, 2026: a few rows, not every operation); Your account has the whole list
-   and Pricing the plans. The design's "accessibility fixes" are whole-site audits here: the audit changes no code. *@
+   and Pricing the plans, whose rows these follow: generating free items is free in every tool. The design's
+   "accessibility fixes" are whole-site audits here: the audit changes no code. *@
 
 <PageMeta Title="Tools · IzzyBlazor" Description="The izzy CLI, the editor plugins and the MCP server for coding agents: what each does, and what's free." />
 
@@ -19,7 +20,7 @@
                 <CardHeader><Pictogram Name="@tool.Icon" /></CardHeader>
                 @if (tool.Badge is { } badge)
                 {
-                    <CardActions><Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="@(tool.Status == ToolStatus.Preview ? BadgeVariant.Outline : BadgeVariant.Soft)">@badge</Badge></CardActions>
+                    <CardActions><Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="tool.BadgeVariant" Pill>@badge</Badge></CardActions>
                 }
                 <CardFooter>
                     @if (tool.Status == ToolStatus.Planned)
@@ -39,15 +40,22 @@
         <Stack Gap="4" Padding="6">
             <Stack Gap="2">
                 <Heading Level="2" id="free-and-pro">Free to use, with Pro for advanced work</Heading>
-                <TextBlock Color="Color.Muted">Everyday work is free in every tool, including the changes they make to your project. Pro adds advanced features: wizards, Pro blocks and kits, guided upgrades and whole-site accessibility audits.</TextBlock>
+                <TextBlock Color="Color.Muted">Everyday work is free in every tool, including the changes they make to your project. Pro adds advanced features: Pro blocks, kits and pages, guided upgrades and whole-site accessibility audits.</TextBlock>
             </Stack>
-            <Table Items="Rows" Caption="What's free and what's Pro" Size="ControlSize.Sm" Class="site-params" Bordered="false" SmallScreen="TableSmallScreen.Stack" StackBelow="Length.Rem(40)">
+            <Table Items="Rows" Caption="What's free and what's Pro" Size="ControlSize.Sm" Class="site-params" Bordered="false" VisibleFrom="Breakpoint.Md">
                 <Columns>
                     <TemplateColumn Title="Feature">@context!.Name</TemplateColumn>
                     <TemplateColumn Title="Free" Align="CellAlign.Center">@Mark(context!.Free)</TemplateColumn>
                     <TemplateColumn Title="Pro" Align="CellAlign.Center">@Mark(true)</TemplateColumn>
                 </Columns>
             </Table>
+            @* On phones, a list with the plan each row needs (TL1). *@
+            <List Gap="2" Marker="ListMarker.None" HiddenFrom="Breakpoint.Md">
+                @foreach (var row in Rows)
+                {
+                    <ListItem><Row Gap="2" Align="Align.Center" Justify="Justify.Between"><span>@row.Name</span><Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="@(row.Free ? BadgeVariant.Soft : BadgeVariant.Solid)" Pill>@(row.Free ? "Free" : "Pro")</Badge></Row></ListItem>
+                }
+            </List>
             <TextBlock Weight="FontWeight.Medium"><Anchor Href="pricing" Underline="AnchorUnderline.Hover">Compare plans <Icon Name="Lucide.ArrowRight" /></Anchor></TextBlock>
         </Stack>
     </Section>
@@ -57,7 +65,8 @@
         <ListItem>The code is yours. A tool adds plain Razor and C# files to your project, and nothing checks a license when the app builds or runs. See the <Anchor Href="tools/license">License</Anchor>.</ListItem>
         <ListItem>You see a change first. Every command that changes your app's code takes <Code>--dry-run</Code> and <Code>--diff</Code>, and none replaces a file you've changed unless you pass <Code>--overwrite</Code>. See <Anchor Href="tools/cli/changes">Previewing changes</Anchor>.</ListItem>
         <ListItem>Your code stays on your machine. izzy creates code locally, online or offline, and never sends your code or your app's name. A sign-in sends the machine's name, its operating system and izzy's version. See <Anchor Href="tools/account">Your account</Anchor>.</ListItem>
-        <ListItem>A person and an agent get the same result. <Code>izzy mcp</Code> runs the commands you run in a terminal.</ListItem>
+        <ListItem>A person and an agent get the same result. <Code>izzy mcp</Code> runs the commands you run in a terminal, and <Code>izzy agent</Code> takes <Code>--dry-run</Code> too.</ListItem>
+        <ListItem>The <Anchor Href="docs/accessibility/audit">accessibility audit</Anchor> reports and changes no code, and a report with no findings is not a statement of conformance. See <Anchor Href="docs/accessibility/automated-and-manual">Automated and manual checks</Anchor>.</ListItem>
     </List>
 </article>
 
@@ -69,8 +78,8 @@
         new("Browse components, blocks and templates", true),
         new("Docs and previews beside your code", true),
         new("Run izzy commands in the terminal", true),
-        new("Generate pages with forms and wizards in the editor", false),
-        new("Pro blocks, kits and full CRUD pages", false),
+        new("Generate free blocks, pages and kits", true),
+        new("Pro blocks, kits, CRUD Pages and admin pages", false),
         new("Apply upgrade renames and audit a whole site", false),
     ];
 

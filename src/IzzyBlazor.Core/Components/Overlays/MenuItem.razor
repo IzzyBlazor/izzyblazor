@@ -303,7 +303,10 @@ else
     private string? _descriptionId;
 
     // With a Description, the name is the name line alone: the item's content would add the description to it.
-    private string? NameId => DescriptionId is null ? null : $"{DescriptionId}-name";
+    // Not when the app names the item itself.
+    private string? NameId => DescriptionId is null || AdditionalAttributes?.ContainsKey("aria-label") == true || AdditionalAttributes?.ContainsKey("aria-labelledby") == true
+        ? null
+        : $"{DescriptionId}-name";
 
     private string? DescriptionId => string.IsNullOrWhiteSpace(Description) ? null : _descriptionId ??= IdGenerator.Next("ib-menu-desc");
 

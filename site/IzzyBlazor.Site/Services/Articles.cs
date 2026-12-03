@@ -53,7 +53,7 @@ public static class Articles
             new("crud-datagrid", "CRUD DataGrid", "Table2",
                 "A grid page to list, add, edit and delete a model's records in a dialog, from a class in your app.") { Tool = "cli" },
             new("crud-pages", "CRUD Pages", "PanelsTopLeft",
-                "A list, a page for each record and a form page for a model's records, with Pro.") { Tool = "cli" },
+                "A list, a page for each record and a form page for a model's records, with Pro.") { Tool = "cli", Pro = true },
             new("database", "Databases", "Database",
                 "Choose SQLite, SQL Server or PostgreSQL, connect it, and keep its password out of your code.") { Tool = "cli" },
             new("database-first", "Database-first", "DatabaseArrowDown",
@@ -198,8 +198,10 @@ public static class Articles
     /// <summary>The articles before and after this one in its section.</summary>
     public static (Article? Previous, Article? Next) Around(ArticleSection section, Article article)
     {
-        var index = section.Articles.ToList().IndexOf(article);
-        return (index > 0 ? section.Articles[index - 1] : null, index < section.Articles.Count - 1 ? section.Articles[index + 1] : null);
+        // In the Tools section, within one tool's manual (or the tool-wide pages): each is a manual of its own.
+        var list = section.Articles.Where(a => section.InDocs || a.Tool == article.Tool).ToList();
+        var index = list.IndexOf(article);
+        return (index > 0 ? list[index - 1] : null, index < list.Count - 1 ? list[index + 1] : null);
     }
 }
 
@@ -249,6 +251,9 @@ public sealed record Article(string Slug, string Title, string Icon, string Summ
     /// it's at <c>tools/{Tool}/{Slug}</c> and listed under the tool's name in the sidebar. Null for the tool-wide pages.
     /// </summary>
     public string? Tool { get; init; }
+
+    /// <summary>A page about a Pro feature: a Pro badge beside its title.</summary>
+    public bool Pro { get; init; }
 
     /// <summary>The modes the problem happens in (<c>off</c>, <c>static</c>, <c>live</c>), shown under its title.</summary>
     public IReadOnlyList<string> Modes { get; init; } = [];

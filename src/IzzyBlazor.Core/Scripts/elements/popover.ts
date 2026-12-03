@@ -260,9 +260,10 @@ class PopoverRoot extends IzzyElement {
         // scrolls a few pixels to focus an item in it, which would close it as it opens.
         const preventScroll = panel.hasAttribute("data-ib-at-pointer");
         if (!panel.contains(document.activeElement)) (this.#focusLast ? items[items.length - 1] : items[0])?.focus({ preventScroll });
-      } else if (!this.isMenu && !fromSync) {
+      } else if (!this.isMenu && !fromSync && !panel.hasAttribute("data-ib-keep-focus")) {
         // A popover opened by the user: focus its [autofocus] element, or the panel itself so it's
-        // read by its title and Tab moves through it. One opened by the server or C# leaves focus.
+        // read by its title and Tab moves through it. One opened by the server or C# leaves focus, and
+        // so does a disclosure's panel of links (SiteNavMenu, data-ib-keep-focus): Tab goes on into it.
         const target = panel.querySelector<HTMLElement>("[autofocus]");
         if (target) target.focus();
         else {

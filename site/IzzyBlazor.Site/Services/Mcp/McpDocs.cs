@@ -118,7 +118,7 @@ public sealed partial class McpDocs(ApiMetadata api, Registry registry, ExampleC
         }
 
         // Articles, sections and style props: the page they're on.
-        return path.StartsWith("docs/", StringComparison.Ordinal) && !path.StartsWith("docs/api", StringComparison.Ordinal)
+        return (path.StartsWith("docs/", StringComparison.Ordinal) && !path.StartsWith("docs/api", StringComparison.Ordinal)) || Articles.AtPath(path) is not null
             ? Call("get_article", path)
             : null;
     }
@@ -655,7 +655,24 @@ public sealed partial class McpDocs(ApiMetadata api, Registry registry, ExampleC
             local = local[Sitemap.Origin.Length..];
         }
 
-        return local.Split('#', '?')[0].Trim('/');
+        local = local.Split('#', '?')[0].Trim('/');
+
+        // The tools' pages moved to tools/ on Dec 3, 2026: an old address (in an agent's notes or an old skill file) still finds its page.
+        foreach (var old in (string[])["docs/tools", "docs/cli"])
+        {
+            if (local.Equals(old, StringComparison.OrdinalIgnoreCase))
+            {
+                return "tools";
+            }
+
+            if (local.StartsWith(old + "/", StringComparison.OrdinalIgnoreCase))
+            {
+                var slug = local[(old.Length + 1)..];
+                return old == "docs/cli" && slug == "overview" ? "tools/cli" : ToolCatalog.NewPath(slug);
+            }
+        }
+
+        return local;
     }
 
     private ApiComponent FindComponent(string name) =>

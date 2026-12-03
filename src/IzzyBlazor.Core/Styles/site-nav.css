@@ -277,7 +277,8 @@
     }
   }
 
-  /* SiteNavMenu in the row: a nav item that's a button, with a chevron after its name. */
+  /* SiteNavMenu in the row: a nav item that's a button, with a chevron after its name, opening a
+     panel of links (a disclosure). Marked while open, and when a link in it is the current page. */
   .ib-site-nav-menu-trigger {
     border: 0;
     background: none;
@@ -291,33 +292,104 @@
     transition: rotate var(--ib-duration-fast) var(--ib-ease);
   }
 
-  .ib-site-nav-menu-trigger[aria-expanded="true"] {
+  .ib-pop-root:has(> .ib-site-nav-dropdown:popover-open) > .ib-site-nav-menu-trigger {
     background-color: var(--ib-state-hover, color-mix(in oklab, var(--ib-color-on-surface) 6%, transparent));
     color: var(--ib-color-on-surface);
   }
 
-  .ib-site-nav-menu-trigger[aria-expanded="true"] .ib-site-nav-menu-chevron {
+  .ib-pop-root:has(> .ib-site-nav-dropdown:popover-open) > .ib-site-nav-menu-trigger .ib-site-nav-menu-chevron {
     rotate: 180deg;
   }
 
-  /* In the panel and the sidebar: a heading over its links, which sit indented under it. The heading
-     is a link to the group's page, in the heading's own look. */
-  .ib-site-nav-menu-group > .ib-nav-sub {
+  /* A link of its own is the current page: the trigger looks current, as a NavItem does. */
+  .ib-pop-root:has(> .ib-site-nav-dropdown [aria-current]) > .ib-site-nav-menu-trigger {
+    background-color: var(--ib-color-primary-soft);
+    color: var(--ib-color-primary-text);
+  }
+
+  .ib-site-nav-dropdown {
+    padding: var(--ib-space-1);
+  }
+
+  /* A link with a Description: the icon level with its name, the name (and badge) over a muted line. */
+  .ib-site-nav-dropdown .ib-nav-item:has(.ib-nav-body) {
+    align-items: flex-start;
+    padding-block: var(--ib-space-2);
+    white-space: normal;
+  }
+
+  .ib-site-nav-dropdown .ib-nav-item:has(.ib-nav-body) > .ib-icon {
+    margin-block-start: 0.125rem;
+  }
+
+  .ib-nav-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--ib-space-1);
+    min-width: 0;
+  }
+
+  .ib-nav-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ib-space-2);
+    color: var(--ib-color-on-surface);
+  }
+
+  .ib-nav-description {
+    color: var(--ib-color-muted);
+    font-weight: var(--ib-weight-normal);
+  }
+
+  /* The footer: what the items share, then the link to the page with all of them. */
+  .ib-site-nav-dropdown-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ib-space-2) var(--ib-space-4);
+    margin-block-start: var(--ib-space-1);
+    padding: var(--ib-space-3);
+    border-block-start: 1px solid var(--ib-color-border);
+    font-size: var(--ib-text-sm);
+  }
+
+  .ib-site-nav-dropdown-note {
+    color: var(--ib-color-muted);
+  }
+
+  .ib-site-nav-dropdown-all {
+    --ib-icon-size: var(--ib-control-icon-sm);
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ib-space-1);
+    color: var(--ib-color-on-surface);
+    font-weight: var(--ib-weight-medium);
+    text-decoration: none;
+    border-radius: var(--ib-radius-sm);
+  }
+
+  .ib-site-nav-dropdown-all:is(:hover, [aria-current="page"]) {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  .ib-site-nav-dropdown-all:focus-visible {
+    outline: 2px solid var(--ib-color-focus, var(--ib-color-primary));
+    outline-offset: 2px;
+  }
+
+  /* In the panel and the sidebar: the links under the heading, starting where its text does. */
+  .ib-site-nav-menu-links {
     margin-top: 0;
   }
 
-  a.ib-site-nav-menu-heading {
-    display: block;
-    text-decoration: none;
-  }
-
-  a.ib-site-nav-menu-heading:hover {
-    text-decoration: underline;
-  }
-
-  a.ib-site-nav-menu-heading:focus-visible {
-    outline: 2px solid var(--ib-color-focus, var(--ib-color-primary));
-    outline-offset: -2px;
-    border-radius: var(--ib-radius-sm);
+  @media (prefers-reduced-motion: reduce) {
+    .ib-site-nav-menu-chevron {
+      transition: none;
+    }
   }
 }

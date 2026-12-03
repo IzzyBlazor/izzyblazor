@@ -238,66 +238,6 @@
       ]
     },
     {
-      "url": "http://127.0.0.1:61595/tools",
-      "width": 1440,
-      "scheme": "light",
-      "title": "Developer Tools · IzzyBlazor",
-      "status": 200,
-      "frames": 0,
-      "violations": [],
-      "incomplete": [
-        {
-          "id": "color-contrast",
-          "help": "Elements must meet minimum color contrast ratio thresholds",
-          "count": 62,
-          "reasons": {
-            "Element content contains only non-text characters": 1,
-            "Element's background color could not be determined due to a background gradient": 61
-          }
-        }
-      ]
-    },
-    {
-      "url": "http://127.0.0.1:61595/tools/cli/overview",
-      "width": 1440,
-      "scheme": "light",
-      "title": "Developer tools overview · IzzyBlazor",
-      "status": 200,
-      "frames": 0,
-      "violations": [],
-      "incomplete": [
-        {
-          "id": "color-contrast",
-          "help": "Elements must meet minimum color contrast ratio thresholds",
-          "count": 62,
-          "reasons": {
-            "Element content contains only non-text characters": 1,
-            "Element's background color could not be determined due to a background gradient": 61
-          }
-        }
-      ]
-    },
-    {
-      "url": "http://127.0.0.1:61595/tools/cli",
-      "width": 1440,
-      "scheme": "light",
-      "title": "The izzy CLI · IzzyBlazor",
-      "status": 200,
-      "frames": 0,
-      "violations": [],
-      "incomplete": [
-        {
-          "id": "color-contrast",
-          "help": "Elements must meet minimum color contrast ratio thresholds",
-          "count": 62,
-          "reasons": {
-            "Element content contains only non-text characters": 1,
-            "Element's background color could not be determined due to a background gradient": 61
-          }
-        }
-      ]
-    },
-    {
       "url": "http://127.0.0.1:61595/tools/account",
       "width": 1440,
       "scheme": "light",
@@ -18540,66 +18480,6 @@
       ]
     },
     {
-      "url": "http://127.0.0.1:61595/tools",
-      "width": 1440,
-      "scheme": "dark",
-      "title": "Developer Tools · IzzyBlazor",
-      "status": 200,
-      "frames": 0,
-      "violations": [],
-      "incomplete": [
-        {
-          "id": "color-contrast",
-          "help": "Elements must meet minimum color contrast ratio thresholds",
-          "count": 62,
-          "reasons": {
-            "Element content contains only non-text characters": 1,
-            "Element's background color could not be determined due to a background gradient": 61
-          }
-        }
-      ]
-    },
-    {
-      "url": "http://127.0.0.1:61595/tools/cli/overview",
-      "width": 1440,
-      "scheme": "dark",
-      "title": "Developer tools overview · IzzyBlazor",
-      "status": 200,
-      "frames": 0,
-      "violations": [],
-      "incomplete": [
-        {
-          "id": "color-contrast",
-          "help": "Elements must meet minimum color contrast ratio thresholds",
-          "count": 62,
-          "reasons": {
-            "Element content contains only non-text characters": 1,
-            "Element's background color could not be determined due to a background gradient": 61
-          }
-        }
-      ]
-    },
-    {
-      "url": "http://127.0.0.1:61595/tools/cli",
-      "width": 1440,
-      "scheme": "dark",
-      "title": "The izzy CLI · IzzyBlazor",
-      "status": 200,
-      "frames": 0,
-      "violations": [],
-      "incomplete": [
-        {
-          "id": "color-contrast",
-          "help": "Elements must meet minimum color contrast ratio thresholds",
-          "count": 62,
-          "reasons": {
-            "Element content contains only non-text characters": 1,
-            "Element's background color could not be determined due to a background gradient": 61
-          }
-        }
-      ]
-    },
-    {
       "url": "http://127.0.0.1:61595/tools/account",
       "width": 1440,
       "scheme": "dark",
@@ -36882,45 +36762,6 @@
       ]
     },
     {
-      "url": "http://127.0.0.1:61595/tools",
-      "width": 375,
-      "scheme": "light",
-      "title": "Developer Tools · IzzyBlazor",
-      "status": 200,
-      "frames": 0,
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "url": "http://127.0.0.1:61595/tools/cli/overview",
-      "width": 375,
-      "scheme": "light",
-      "title": "Developer tools overview · IzzyBlazor",
-      "status": 200,
-      "frames": 0,
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "url": "http://127.0.0.1:61595/tools/cli",
-      "width": 375,
-      "scheme": "light",
-      "title": "The izzy CLI · IzzyBlazor",
-      "status": 200,
-      "frames": 0,
-      "violations": [],
-      "incomplete": [
-        {
-          "id": "color-contrast",
-          "help": "Elements must meet minimum color contrast ratio thresholds",
-          "count": 1,
-          "reasons": {
-            "Element's background color could not be determined because it's partially obscured by another element": 1
-          }
-        }
-      ]
-    },
-    {
       "url": "http://127.0.0.1:61595/tools/account",
       "width": 375,
       "scheme": "light",
@@ -49874,45 +49715,6 @@
           "reasons": {
             "Element's background color could not be determined because it's partially obscured by another element": 235,
             "Element content is too short to determine if it is actual text content": 1
-          }
-        }
-      ]
-    },
-    {
-      "url": "http://127.0.0.1:61595/tools",
-      "width": 375,
-      "scheme": "dark",
-      "title": "Developer Tools · IzzyBlazor",
-      "status": 200,
-      "frames": 0,
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "url": "http://127.0.0.1:61595/tools/cli/overview",
-      "width": 375,
-      "scheme": "dark",
-      "title": "Developer tools overview · IzzyBlazor",
-      "status": 200,
-      "frames": 0,
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "url": "http://127.0.0.1:61595/tools/cli",
-      "width": 375,
-      "scheme": "dark",
-      "title": "The izzy CLI · IzzyBlazor",
-      "status": 200,
-      "frames": 0,
-      "violations": [],
-      "incomplete": [
-        {
-          "id": "color-contrast",
-          "help": "Elements must meet minimum color contrast ratio thresholds",
-          "count": 1,
-          "reasons": {
-            "Element's background color could not be determined because it's partially obscured by another element": 1
           }
         }
       ]
@@ -62879,36 +62681,6 @@
       "width": 1440,
       "scheme": "forced colors",
       "title": "Migrating from MudBlazor · IzzyBlazor",
-      "status": 200,
-      "frames": 0,
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "url": "http://127.0.0.1:61595/tools",
-      "width": 1440,
-      "scheme": "forced colors",
-      "title": "Developer Tools · IzzyBlazor",
-      "status": 200,
-      "frames": 0,
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "url": "http://127.0.0.1:61595/tools/cli/overview",
-      "width": 1440,
-      "scheme": "forced colors",
-      "title": "Developer tools overview · IzzyBlazor",
-      "status": 200,
-      "frames": 0,
-      "violations": [],
-      "incomplete": []
-    },
-    {
-      "url": "http://127.0.0.1:61595/tools/cli",
-      "width": 1440,
-      "scheme": "forced colors",
-      "title": "The izzy CLI · IzzyBlazor",
       "status": 200,
       "frames": 0,
       "violations": [],

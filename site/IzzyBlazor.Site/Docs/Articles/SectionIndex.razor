@@ -93,7 +93,8 @@
 
     protected override void OnParametersSet()
     {
-        _section = Articles.Section(Slug);
+        // Only the docs' own sections: Tools is at /tools, a part of the site of its own.
+        _section = Articles.Section(Slug) is { InDocs: true } section ? section : null;
         if (_section is null)
         {
             Navigation.NotFound();

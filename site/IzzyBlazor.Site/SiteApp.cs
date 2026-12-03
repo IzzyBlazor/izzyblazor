@@ -654,18 +654,9 @@ public static class SiteApp
         // Pages for a Model became two articles, CRUD DataGrid and CRUD Pages, on Nov 30, 2026 (docs/tools/crud).
         app.MapGet("/docs/cli", () => Results.Redirect("/tools", permanent: true));
         app.MapGet("/docs/tools", () => Results.Redirect("/tools", permanent: true));
-        app.MapGet("/docs/cli/{slug}", (string slug) => Results.Redirect(slug switch { "audit" => "/docs/accessibility/audit", "overview" => "/tools/cli", _ => ToolsPage(slug) }, permanent: true));
-        app.MapGet("/docs/tools/{slug}", (string slug) => Results.Redirect(ToolsPage(slug), permanent: true));
+        app.MapGet("/docs/cli/{slug}", (string slug) => Results.Redirect(slug switch { "audit" => "/docs/accessibility/audit", "overview" => "/tools/cli", _ => "/" + ToolCatalog.NewPath(slug) }, permanent: true));
+        app.MapGet("/docs/tools/{slug}", (string slug) => Results.Redirect("/" + ToolCatalog.NewPath(slug), permanent: true));
         app.MapGet("/docs/get-started/ai-assistants", () => Results.Redirect("/tools/mcp/ai-assistants", permanent: true));
-        static string ToolsPage(string slug) => slug switch
-        {
-            "overview" => "/tools",
-            "cli" => "/tools/cli",
-            "crud" => "/tools/cli/crud-datagrid",
-            "account" or "license" => $"/tools/{slug}",
-            "ai-assistants" => "/tools/mcp/ai-assistants",
-            _ => $"/tools/cli/{Uri.EscapeDataString(slug)}",
-        };
         // Chart types that were topics on Chart's pages until Nov 7, 2026 have pages of their own.
         foreach (var (topic, page) in new[] { ("bars", "bar-chart"), ("lines", "line-chart"), ("scatter", "scatter-chart") })
         {

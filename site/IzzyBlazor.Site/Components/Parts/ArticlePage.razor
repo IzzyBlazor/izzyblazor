@@ -15,7 +15,7 @@
                 {
                     @* Tools › izzy CLI: the section, then the tool whose manual the page is in. *@
                     <BreadcrumbItem Href="@found.Section.Href">@found.Section.Title</BreadcrumbItem>
-                    @if (found.Article.Tool is { } id && ToolCatalog.ById(id) is { } tool)
+                    @if (found.Article.Tool is { } id && ToolCatalog.ById(id) is { } tool && tool.Opens != found.Section.HrefOf(found.Article))
                     {
                         <BreadcrumbItem Href="@tool.Opens">@tool.Name</BreadcrumbItem>
                     }
@@ -29,7 +29,18 @@
                     }
                 }
             </Breadcrumb>
-            <Heading Level="1" Size="TextSize.Xl3">@found.Article.Title</Heading>
+            @if (found.Article.Pro)
+            {
+                @* A page about a Pro feature: the badge beside the title (design board TL4). *@
+                <Row Gap="3" Align="Align.Center" Wrap>
+                    <Heading Level="1" Size="TextSize.Xl3">@found.Article.Title</Heading>
+                    <Badge Accent="Accent.Neutral" Variant="BadgeVariant.Solid" Pill>Pro</Badge>
+                </Row>
+            }
+            else
+            {
+                <Heading Level="1" Size="TextSize.Xl3">@found.Article.Title</Heading>
+            }
             <TextBlock Size="TextSize.Lg" Color="Color.Muted">@Lead</TextBlock>
             @if (found.Article.Components.Count > 0 || found.Article.Modes.Count > 0)
             {

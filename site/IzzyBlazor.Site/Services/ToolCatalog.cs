@@ -17,13 +17,28 @@ public static class ToolCatalog
         new("visual-studio", "Visual Studio", "The same tools inside Visual Studio.", "AppWindowMac", ToolStatus.Planned)
             { Product = "IzzyBlazor for Visual Studio", Editor = "Visual Studio" },
         new("rider", "Rider", "The same tools inside JetBrains Rider.", "Braces", ToolStatus.Planned)
-            { Product = "IzzyBlazor for Rider", Editor = "JetBrains Rider" },
+            { Product = "IzzyBlazor for Rider", Editor = "JetBrains Rider", AddOn = "plugin" },
         // One page so far, so its link opens it (an overview when it grows).
         new("mcp", "MCP for coding agents", "Give your agent the docs and izzy’s commands.", "Bot", ToolStatus.Available)
             { Opens = "tools/mcp/ai-assistants" },
     ];
 
-    public static Tool? ById(string id) => All.FirstOrDefault(t => t.Id == id);
+    public static Tool? ById(string id) => All.FirstOrDefault(t => string.Equals(t.Id, id, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// Where a page of the old docs/tools section (Developer Tools, Nov 26 to Dec 3, 2026; docs/cli before) is now,
+    /// as a path with no leading slash: the redirects (SiteApp) and the MCP server's get_article read it.
+    /// </summary>
+    public static string NewPath(string slug) => slug switch
+    {
+        "" or "overview" => "tools",
+        "cli" => "tools/cli",
+        "crud" => "tools/cli/crud-datagrid",
+        "account" or "license" => $"tools/{slug}",
+        "ai-assistants" => "tools/mcp/ai-assistants",
+        _ when slug.StartsWith("vs-code", StringComparison.Ordinal) => "tools/vscode",
+        _ => $"tools/cli/{Uri.EscapeDataString(slug)}",
+    };
 
     /// <summary>The tool's manual: the Tools section's articles for it, in order.</summary>
     public static IEnumerable<Article> Pages(Tool tool) => Articles.Section("tools")!.Articles.Where(a => a.Tool == tool.Id);
@@ -54,4 +69,10 @@ public sealed record Tool(string Id, string Name, string Line, string Icon, Tool
     public string? Editor { get; init; }
 
     public string? Badge => Status switch { ToolStatus.Preview => "Preview", ToolStatus.Planned => "Planned", _ => null };
+
+    /// <summary>The badge's look: outline for Preview, soft for Planned (design board TL).</summary>
+    public BadgeVariant BadgeVariant => Status == ToolStatus.Preview ? BadgeVariant.Outline : BadgeVariant.Soft;
+
+    /// <summary>What an editor calls an add-on: "extension" (VS Code, Visual Studio) or "plugin" (Rider).</summary>
+    public string AddOn { get; init; } = "extension";
 }
