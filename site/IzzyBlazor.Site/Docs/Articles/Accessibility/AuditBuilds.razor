@@ -12,7 +12,7 @@
         <Heading Level="2">Fail a build on findings</Heading>
         <TextBlock>
             With <Code>--fail-on any</Code>, izzy ends with exit code 5 when the page has a finding. When the
-            page has none and a load didn't open, needed a login or answered with an error, it ends with exit code 1. On a build server, start the app with
+            page has none and a load didn't open, needed a login, was denied or answered with an error, it ends with exit code 1. On a build server, start the app with
             <Code>--run</Code>:
         </TextBlock>
         <Code Block Language="bash">izzy audit / --run --fail-on any</Code>
@@ -83,7 +83,7 @@
     private static readonly Row[] Codes =
     [
         new("0", "The audit ran, and nothing --fail-on counts was found."),
-        new("1", "No load of the page opened. With --fail-on, also when a load didn't open, needed a login or answered with an error and nothing else failed the run. A recheck couldn't be made, or the command was wrong."),
+        new("1", "No load of the page opened. With --fail-on, also when a load didn't open, needed a login, was denied or answered with an error and nothing else failed the run. A recheck couldn't be made, or the command was wrong."),
         new("3", "The option needs IzzyBlazor Pro: --site."),
         new("4", "The option needs a free account, and izzy isn't logged in."),
         new("5", "Findings that --fail-on counts, or a rechecked finding that is still there and open."),

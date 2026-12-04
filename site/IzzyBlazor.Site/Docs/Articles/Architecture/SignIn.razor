@@ -46,8 +46,10 @@
                 <strong>A circuit outlives a request.</strong> If a user logs out in another tab or loses a role, an open
                 circuit still has the old user. The starter registers
                 <Code>IdentityRevalidatingAuthenticationStateProvider</Code>, which checks the user's security stamp every
-                30 minutes and logs the user out of the circuit if it changed. Shorten its <Code>RevalidationInterval</Code> if that's
-                too long for your app.
+                30 minutes. If the stamp changed, the circuit's user becomes anonymous. Logging out doesn't change the stamp,
+                and neither does <Code>UserManager.AddToRoleAsync</Code>. The Users page template changes it when it changes a role.
+                In your own code, call <Code>UserManager.UpdateSecurityStampAsync</Code> when a change should end open
+                circuits. Shorten <Code>RevalidationInterval</Code> if 30 minutes is too long for your app.
             </ListItem>
             <ListItem>
                 <strong>The browser gets a copy, not the cookie.</strong> The server writes the user's name and roles into

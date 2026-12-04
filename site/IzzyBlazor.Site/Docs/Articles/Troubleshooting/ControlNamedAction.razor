@@ -18,7 +18,7 @@
         <TextBlock>
             On <Anchor Href="docs/common/render-modes">static pages</Anchor>, a form whose submit buttons are named <Code>action</Code> posts to a
             URL like <Code>/[object RadioNodeList]</Code>, or <Code>/[object HTMLButtonElement]</Code> with one button. The
-            browser then shows a page that doesn't exist. With JavaScript off, or on interactive pages, the same form
+            post fails with 405 Method Not Allowed. With JavaScript off, or on interactive pages, the same form
             works.
         </TextBlock>
         <Code Block Language="razor" Title="Post.razor" HighlightLines="3-4">@Broken</Code>

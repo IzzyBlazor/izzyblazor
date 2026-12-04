@@ -23,7 +23,7 @@
             <table>
                 <thead><tr><th>Render mode</th><th>What you write</th><th>Projects</th><th>While the page is open</th></tr></thead>
                 <tbody>
-                    <tr><td>Static</td><td>4 pieces: the page, the interface, a store, one registration</td><td>1</td><td>No circuit and no .NET runtime. A sort or a save is a request.</td></tr>
+                    <tr><td>Static</td><td>4 pieces: the page, the interface, a store, one registration</td><td>1</td><td>No circuit, and no .NET in the browser. A sort or a save is a new request.</td></tr>
                     <tr><td>Interactive Server</td><td>The same 4, and one line on the page</td><td>1</td><td>A circuit on the server</td></tr>
                     <tr><td>WebAssembly</td><td>7 pieces: those 4, a client store, endpoints, a second registration</td><td>2</td><td>The .NET runtime in the browser, calling your API</td></tr>
                     <tr><td>Auto</td><td>The same 7</td><td>2</td><td>A circuit on the first visit, the browser's runtime after that</td></tr>
@@ -78,8 +78,8 @@
         <Heading Level="2">Add them in this order</Heading>
         <List Gap="2">
             <ListItem>
-                <strong>Start static.</strong> IzzyBlazor's components respond in the browser on static pages: dialogs
-                and menus open, tabs switch, tables sort and filter, forms validate and save. Most pages need no more.
+                <strong>Start static.</strong> On static pages, dialogs and menus open and tabs switch in the browser.
+                Tables sort and filter, and forms save, through ordinary requests. Most pages need no more.
             </ListItem>
             <ListItem>
                 <strong>Give one component a render mode</strong> when one part of a page needs C# between requests,
