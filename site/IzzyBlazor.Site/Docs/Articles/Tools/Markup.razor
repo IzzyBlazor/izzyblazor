@@ -13,7 +13,7 @@
     <ChildContent>
         <Heading Level="2">Say where</Heading>
         <TextBlock>
-            Each command takes a place in a <Code>.razor</Code> file as <Code>file:line:column</Code>, counted
+            Each command accepts a place in a <Code>.razor</Code> file as <Code>file:line:column</Code>, counted
             from 1, and works on the element whose tag is there. A second line and column after a dash makes a
             range: every element from the first to the second. The elements of a range must sit side by side in
             the same parent.
@@ -23,8 +23,8 @@
         <Heading Level="2">Wrap</Heading>
         <Code Block Language="bash">izzy wrap Components/Pages/Orders.razor:14:9-15:9 --with Row --gap 3</Code>
         <TextBlock>
-            izzy writes the wrapper's tags around the elements and moves them in one step, in the file's own
-            indent. <Code>--with</Code> takes a component's name or an HTML element such as <Code>div</Code>.
+            izzy adds the wrapper's tags around the elements and moves them in one step, in the file's own
+            indent. <Code>--with</Code> accepts a component's name or an HTML element such as <Code>div</Code>.
             Options after it are the wrapper's, checked as <Code>izzy set</Code> checks them. When neither the
             file nor an <Code>_Imports.razor</Code> has <Code>@@using IzzyBlazor</Code>, izzy adds it.
         </TextBlock>
@@ -39,17 +39,17 @@
         <Heading Level="2">Unwrap</Heading>
         <Code Block Language="bash">izzy unwrap Components/Pages/Orders.razor:14:9</Code>
         <TextBlock>
-            izzy removes the element's opening and closing tags and moves what it holds out one step. It stops
-            when the element holds a part that can't stand alone, such as a DataGrid's
+            izzy removes the element's opening and closing tags and moves what it contains out one step. It stops
+            when the element contains a part that can't stand alone, such as a DataGrid's
             <Code>&lt;Columns&gt;</Code>, and names the part. It also stops at an element with nothing inside.
         </TextBlock>
 
         <Heading Level="2">Extract a component</Heading>
         <Code Block Language="bash">izzy extract Components/Pages/Orders.razor:22:5-41:5 --name OrderSummary</Code>
         <TextBlock>
-            izzy writes <Code>OrderSummary.razor</Code> beside the page with the markup, and puts
-            <Code>&lt;OrderSummary /&gt;</Code> where the markup was. <Code>--folder</Code> names another
-            folder of the page's project, such as <Code>Components/Shared</Code>, and the page gets the <Code>@@using</Code> line it then needs.
+            izzy creates <Code>OrderSummary.razor</Code> beside the page with the markup, and puts
+            <Code>&lt;OrderSummary /&gt;</Code> where the markup was. To put it in another
+            folder of the page's project, such as <Code>Components/Shared</Code>, set <Code>--folder</Code>. The page then gets the <Code>@@using</Code> line it needs.
         </TextBlock>
         <TextBlock>
             A field or property of the page's <Code>@@code</Code> that the markup reads becomes a parameter of
@@ -70,7 +70,7 @@
 
         <Heading Level="2">See the change first</Heading>
         <TextBlock>
-            All three take <Code>--dry-run</Code>, <Code>--diff</Code> and <Code>--json</Code>. With
+            All three accept <Code>--dry-run</Code>, <Code>--diff</Code> and <Code>--json</Code>. With
             <Code>--stdin</Code> and <Code>--json</Code>, izzy reads the file's text from standard input and
             writes nothing, for an editor with unsaved changes. See <Anchor Href="tools/cli/changes">Previewing changes</Anchor>.
         </TextBlock>

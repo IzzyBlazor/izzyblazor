@@ -15,7 +15,7 @@
         <TextBlock>Run it in your app's folder with the page's name:</TextBlock>
         <Code Block Language="bash">izzy add page --name MonthlyReports --nav</Code>
         <TextBlock>
-            izzy writes <Code>Components/Pages/MonthlyReports.razor</Code> at the address
+            izzy creates <Code>Components/Pages/MonthlyReports.razor</Code> with the route
             <Code>/monthly-reports</Code>, titled "Monthly reports". With <Code>--nav</Code>, it adds a link to the
             page in the app's nav. Its title is an <Anchor Href="docs/components/app-title">AppTitle</Anchor>, so the
             browser tab reads "Monthly reports" and the app's name.
@@ -39,24 +39,24 @@
         <Heading Level="2">Render mode</Heading>
         <TextBlock>
             A page is static unless you say otherwise: its C# runs on the server once for each request.
-            <Code>--mode server</Code> writes <Code>@@rendermode InteractiveServer</Code> on the page.
+            <Code>--mode server</Code> adds <Code>@@rendermode InteractiveServer</Code> on the page.
             <Code>--mode webassembly</Code> and <Code>--mode auto</Code> put the page in the app's
             <Code>.Client</Code> project, where it runs in the browser. In an app whose pages are all interactive,
-            the page says nothing and takes the app's mode. See
+            the page sets no render mode and uses the app's. See
             <Anchor Href="docs/common/render-modes">Render modes</Anchor>.
         </TextBlock>
 
         <Heading Level="2">Add a component</Heading>
         <Code Block Language="bash">izzy add razor --name OrderSummary --folder Components/Shared</Code>
         <TextBlock>
-            izzy writes <Code>Components/Shared/OrderSummary.razor</Code>, a component to fill in: a root element that
+            izzy creates <Code>Components/Shared/OrderSummary.razor</Code>, a component to fill in: a root element that
             shows its name, so it's there as soon as you put it on a page. When the
             folder is new, it adds the folder's <Code>@@using</Code> line to <Code>_Imports.razor</Code>, so every
             page can write <Code>&lt;OrderSummary /&gt;</Code>. Without <Code>--folder</Code>, the file goes in
             <Code>Components</Code>.
         </TextBlock>
         <TextBlock>
-            Name its parameters, and izzy writes a <Code>[Parameter]</Code> property for each and shows each once in the
+            Name its parameters, and izzy adds a <Code>[Parameter]</Code> property for each and shows each once in the
             markup, as a start to rewrite: a value in a paragraph, a template in place, a list item by item. The first line
             is how to use it, with a sample value for each. Give <Code>--parameter</Code> once per parameter, as its name
             and type:
@@ -72,7 +72,7 @@
 
         <Heading Level="2">See the change first</Heading>
         <TextBlock>
-            Both commands take <Code>--dry-run</Code>, <Code>--diff</Code> and <Code>--json</Code>. See
+            Both commands accept <Code>--dry-run</Code>, <Code>--diff</Code> and <Code>--json</Code>. See
             <Anchor Href="tools/cli/changes">Previewing changes</Anchor>.
         </TextBlock>
     </ChildContent>
@@ -115,9 +115,9 @@
         new("--name <Name>", "The component's name and its file."),
         new("--folder <folder>", "The folder the file goes in, from the project's folder. Without it, Components."),
         new("--parameter <Name:type>", "A [Parameter] property, such as Title:string or Count:int. A name alone is a string. Give it once for each."),
-        new("--child-content", "Takes content between its tags as ChildContent, and shows it."),
-        new("--typeparam <T>", "A generic type parameter, such as TItem. Separate two with a comma. One no parameter uses gets a warning: every use has to name it."),
-        new("--item-template", "Draws each item of a list of the type parameter's (Items:List<TItem>) with a template the page gives, as an ItemTemplate RenderFragment<TItem>."),
+        new("--child-content", "Accepts content between its tags as ChildContent, and shows it."),
+        new("--typeparam <T>", "A generic type parameter, such as TItem. Separate two with a comma. A type parameter that no parameter uses gets a warning, because every use has to name it."),
+        new("--item-template", "Displays each item of a list of the type parameter's (Items:List<TItem>) with a template the page gives, as an ItemTemplate RenderFragment<TItem>."),
         new("--code-behind", "Writes the C# in a .razor.cs partial class beside the component, instead of an @code block."),
         new("--css", "Adds a .razor.css file whose styles apply to the component's root element and the rest of its own markup."),
         new("--project <path>", "The app's project, when it isn't the folder you run izzy in."),
@@ -126,12 +126,12 @@
     private static readonly Row[] PageOptions =
     [
         new("--name <Name>", "The component's name and its file. Its words are the page's title."),
-        new("--route <path>", "The page's address, such as reports or reports/{year:int}. Without it, the name in kebab case."),
+        new("--route <path>", "The page's route, such as reports or reports/{year:int}. Without it, the name in kebab case."),
         new("--folder <folder>", "The folder the file goes in, from the project's folder. Without it, Components/Pages."),
         new("--mode Static", "Where the page's C# runs: Static, Server, WebAssembly or Auto."),
         new("--layout <Layout>", "The layout component, such as EmptyLayout, when the page doesn't use the app's default."),
         new("--nav", "Adds a link to the page in the app's nav. In an app with no nav, it adds none and says so."),
-        new("--access <who>", "Who may open the page: Everyone, Authenticated or one of the app's policies, such as Admin. A policy's nav link shows only to its people. Without it, the page has no attribute. See Permissions."),
+        new("--access <who>", "Who may open the page: Everyone, Authenticated or one of the app's policies, such as Admin. With a policy, the nav link shows only to users the policy allows. Without it, the page has no attribute. See Permissions."),
         new("--project <path>", "The app's project, when it isn't the folder you run izzy in."),
     ];
 }
