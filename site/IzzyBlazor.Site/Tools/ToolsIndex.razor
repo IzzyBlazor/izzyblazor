@@ -45,16 +45,28 @@
             </Stack>
             <Table Items="Rows" Caption="What's free and what's Pro" Size="ControlSize.Sm" Bordered="false" VisibleFrom="Breakpoint.Md">
                 <Columns>
-                    <TemplateColumn Title="Feature">@context!.Name</TemplateColumn>
+                    <TemplateColumn Title="Feature">@Name(context!)</TemplateColumn>
                     <TemplateColumn Title="Free" Align="CellAlign.Center" Width="Length.Rem(7)">@Mark(context!.Free)</TemplateColumn>
-                    <TemplateColumn Title="Pro" Align="CellAlign.Center" Width="Length.Rem(7)">@Mark(true)</TemplateColumn>
+                    <TemplateColumn Title="Pro" Align="CellAlign.Center" Width="Length.Rem(7)">@Mark(context!.Pro)</TemplateColumn>
                 </Columns>
             </Table>
-            @* On phones, a list with the plan each row needs (TL1). *@
-            <List Gap="2" Marker="ListMarker.None" HiddenFrom="Breakpoint.Md">
+            @* On phones, a list (TL1): the plan a row needs, or what each plan gets where they differ by amount. *@
+            <List Plain Dividers Gap="3" HiddenFrom="Breakpoint.Md">
                 @foreach (var row in Rows)
                 {
-                    <ListItem><Row Gap="2" Align="Align.Center" Justify="Justify.Between"><span>@row.Name</span><Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="@(row.Free ? BadgeVariant.Soft : BadgeVariant.Solid)" Pill>@(row.Free ? "Free" : "Pro")</Badge></Row></ListItem>
+                    <ListItem Description="@(row.Free is Yes or No ? null : $"Free: {row.Free} · Pro: {row.Pro}")">
+                        <Row Gap="2" Align="Align.Center" Justify="Justify.Between">
+                            <span>@Name(row)</span>
+                            @if (row.Free == Yes)
+                            {
+                                <Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="BadgeVariant.Soft" Pill>Free</Badge>
+                            }
+                            else if (row.Free == No)
+                            {
+                                <Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="BadgeVariant.Solid" Pill>Pro</Badge>
+                            }
+                        </Row>
+                    </ListItem>
                 }
             </List>
             <TextBlock Weight="FontWeight.Medium"><Anchor Href="pricing" Underline="AnchorUnderline.Hover">Compare plans <Icon Name="Lucide.ArrowRight" /></Anchor></TextBlock>
@@ -72,40 +84,54 @@
 </article>
 
 @code {
-    private sealed record Row(string Name, bool Free);
+    // A feature's row: a check, a dash, or what the plan gets where the plans differ by amount ("6" / "All").
+    private sealed record Row(string Name, string Free, string Pro = Yes, bool Planned = false);
 
-    // One feature a row, as Pricing lists them (Components/Pages/Pricing.razor, Makes): keep the two in step.
-    // Commands may share a row; features don't, so Pro reads as what it adds.
+    private const string Yes = "yes", No = "no";
+
+    // Feature-table rules: one feature a row, a short noun phrase, in the order a developer meets them; where the
+    // plans differ by amount, the cells say how much rather than two rows. The facts are Pricing's
+    // (Components/Pages/Pricing.razor, Makes): keep the two in step.
     private static readonly Row[] Rows =
     [
-        new("Browse components, blocks and templates", true),
-        new("Docs and previews beside your code", true),
-        new("Run izzy commands in the terminal", true),
-        new("Free app starters, blocks and pages", true),
-        new("The CRM kit", true),
-        new("CRUD DataGrid", true),
-        new("Edit markup: set, wrap, unwrap and extract", true),
-        new("Find what a release renamed in your code", true),
-        new("Audit one page for accessibility", true),
-        new("Pro blocks and pages", false),
-        new("Every app starter", false),
-        new("Every app kit", false),
-        new("CRUD Pages", false),
-        new("Admin pages: users, roles and audit log", false),
-        new("Upgrades that make the renames for you", false),
-        new("Audit a whole site for accessibility", false),
-        new("Every item through coding agents (izzy mcp)", false),
+        new("Component, block and template catalog", Yes),
+        new("Docs and live previews in your IDE", Yes, Planned: true),
+        new("izzy command-line tool", Yes),
+        new("MCP server for AI coding agents", "Free catalog", "Full catalog"),
+        new("App starters", "6", "All"),
+        new("Blocks and pages", "15", "All"),
+        new("App kits", "CRM", "All"),
+        new("CRUD screens on a DataGrid", Yes),
+        new("CRUD Pages: list, record and form pages", No),
+        new("Admin pages: users, roles and audit log", No),
+        new("Markup refactoring: wrap, unwrap and extract", Yes),
+        new("Upgrade check for renamed APIs", Yes),
+        new("Automatic renames on upgrade", No),
+        new("Accessibility audit", "One page", "Whole site"),
     ];
 
-    private static RenderFragment Mark(bool included) => __builder =>
+    private static RenderFragment Name(Row row) => __builder =>
     {
-        @if (included)
+        @row.Name
+        @if (row.Planned)
         {
-            <span class="site-yes"><Icon Name="Lucide.Check" Label="Included" /></span>
+            @(" ")<Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="BadgeVariant.Outline" Pill>Planned</Badge>
+        }
+    };
+
+    private static RenderFragment Mark(string value) => __builder =>
+    {
+        @if (value == No)
+        {
+            <span class="site-no"><Icon Name="Lucide.Minus" Label="Not included" /></span>
+        }
+        else if (value != Yes)
+        {
+            <span class="site-value">@value</span>
         }
         else
         {
-            <span class="site-no"><Icon Name="Lucide.Minus" Label="Not included" /></span>
+            <span class="site-yes"><Icon Name="Lucide.Check" Label="Included" /></span>
         }
     };
 }

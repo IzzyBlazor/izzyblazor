@@ -1260,6 +1260,8 @@ html:has(> body > .frame) body { margin: 0; }
 .site-yes { border-radius: 999px; background: var(--ib-color-success-soft); color: var(--ib-color-success-text); --ib-icon-stroke: 3; }
 .site-yes .ib-icon { inline-size: 0.875rem; block-size: 0.875rem; }
 .site-no { color: var(--ib-color-subtle); }
+/* An amount ("6", "All") in the same row height as a mark. */
+.site-value { display: inline-grid; align-items: center; block-size: 1.5rem; vertical-align: middle; font-weight: 500; }
 @media (max-width: 47.99rem) {
   .site-pricing-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   .site-pricing-table tbody { display: block; }
