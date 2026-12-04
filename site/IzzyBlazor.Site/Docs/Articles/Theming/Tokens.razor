@@ -45,14 +45,14 @@
         <Code Block Language="csharp">@OwnColorName</Code>
         <Code Block Language="razor">@OwnColorUse</Code>
         <TextBlock>
-            <Code>izzy color add promo --light #7c3aed</Code> writes both: the two variables in <Code>wwwroot/theme.css</Code>,
+            <Code>izzy color add promo --light #7c3aed</Code> creates both: the two variables in <Code>wwwroot/theme.css</Code>,
             linked after the library's stylesheet, and the <Code>Accent</Code> and <Code>Color</Code> members, each with a summary for its
-            hover that you can change. It works out
+            hover that you can change. It calculates
             the dark color and the text on each with the same contrast checks as <Code>Brand</Code>, unless you give
-            <Code>--dark</Code> and <Code>--on</Code>; a color that already shows on the dark surface stays the same, as
-            <Code>Brand</Code> does, and izzy says so. <Code>izzy color</Code> lists your colors. <Code>izzy color
+            <Code>--dark</Code> and <Code>--on</Code>. A color that already shows on the dark surface stays the same, as
+            with <Code>Brand</Code>, and izzy says so. <Code>izzy color</Code> lists your colors. <Code>izzy color
             rename</Code> renames one everywhere your app uses it, in its C#, stylesheets and pages. <Code>izzy color
-            remove</Code> takes one out, and while a page still uses it, says where and removes nothing.
+            remove</Code> removes one. While a page still uses the color, it says where and removes nothing.
         </TextBlock>
 
         <Heading Level="2">Brand shades by hand</Heading>
@@ -65,7 +65,7 @@
         <Heading Level="2">The page and its surfaces</Heading>
         <TextBlock>
             Surfaces and overlays sit on the page. Fills go inside a surface. Each fill, from subtle to strong, is further
-            from the surface color: darker in light mode, and lighter in dark mode, where the page is the darkest layer.
+            from the surface color: darker in the light scheme, and lighter in the dark scheme, where the page is the darkest layer.
         </TextBlock>
         <DocTable Caption="The page and its surfaces" Titles="@(["Layer", "Token", "Use"])" Rows="@(
         [
@@ -119,7 +119,7 @@
             <table>
                 <thead><tr><th>Group</th><th>Tokens</th></tr></thead>
                 <tbody>
-                    <tr><td>Page and surfaces</td><td><code>--ib-color-background</code>, <code>--ib-color-surface</code>, <code>--ib-color-surface-sunken</code>, <code>--ib-color-surface-overlay</code>, <code>--ib-color-overlay-border</code> (an overlay's edge in dark mode), <code>--ib-color-fill-subtle</code>, <code>--ib-color-fill</code>, <code>--ib-color-fill-strong</code></td></tr>
+                    <tr><td>Page and surfaces</td><td><code>--ib-color-background</code>, <code>--ib-color-surface</code>, <code>--ib-color-surface-sunken</code>, <code>--ib-color-surface-overlay</code>, <code>--ib-color-overlay-border</code> (an overlay's edge in the dark scheme), <code>--ib-color-fill-subtle</code>, <code>--ib-color-fill</code>, <code>--ib-color-fill-strong</code></td></tr>
                     <tr><td>Text and lines</td><td><code>--ib-color-on-surface</code>, <code>--ib-color-muted</code>, <code>--ib-color-subtle</code>, <code>--ib-color-disabled</code>, <code>--ib-color-border</code>, <code>--ib-color-outline</code>, <code>--ib-color-backdrop</code> (behind dialogs)</td></tr>
                     <tr><td>Brand</td><td><code>--ib-color-primary</code>, <code>--ib-color-on-primary</code>, <code>--ib-color-primary-text</code>, <code>--ib-color-primary-soft</code></td></tr>
                     <tr><td>Status</td><td><code>--ib-color-{name}</code> and <code>--ib-color-on-{name}</code> for success, warning, danger, info and neutral. <code>--ib-color-{name}-text</code> and <code>--ib-color-{name}-soft</code> for success, warning, danger and info. They're tuned against every gray, so change them as a set.</td></tr>

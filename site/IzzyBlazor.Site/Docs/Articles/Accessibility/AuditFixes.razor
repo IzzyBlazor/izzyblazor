@@ -6,14 +6,14 @@
 
 <ArticlePage Section="accessibility" Slug="audit-fixes">
     <Lead>
-        With a free account, <Code>izzy audit</Code> says which component drew a finding's element, what to
+        With a free account, <Code>izzy audit</Code> says which component rendered a finding's element, what to
         change and where it is written in your code. You or your coding agent make the change, and a recheck says
         whether it worked. izzy itself changes no code.
     </Lead>
     <ChildContent>
         <Heading Level="2">Find a finding in your code</Heading>
         <TextBlock>
-            A finding on an element an IzzyBlazor component drew names the component, links its docs
+            A finding on an element an IzzyBlazor component rendered names the component, links its docs
             page, and gives the fix when izzy knows one, such as the option to set. With <Code>--run</Code> or
             <Code>--project</Code>, izzy also reads the app's source and gives the file and line where the
             component is written:
@@ -21,15 +21,15 @@
         <Code Block Language="text" Title="report.md">@TraceLines</Code>
         <TextBlock>
             izzy finds the page's file from its <Code>@@page</Code> route, then looks in that file, its layout and
-            the components of yours they use. One tag is that line. Among several, it picks the one whose written
+            the components of yours they use. When there is one tag, izzy gives its line. Among several, it chooses the one whose written
             text is in the element, such as its <Code>Label</Code> or <Code>id</Code>, and says how sure it is:
-            high for one tag, medium for one picked from several. When it can't pick, it lists the places.
-            An element a component draws for you, such as a button in a DataGrid's toolbar, is traced to that
+            high for one tag, medium for one chosen from several. When it can't choose, it lists the places.
+            An element a component renders for you, such as a button in a DataGrid's toolbar, is traced to that
             component's tag. Plain HTML is found by its tag with its <Code>id</Code> or <Code>class</Code>.
         </TextBlock>
         <TextBlock>
-            Some components draw the same element, such as Dialog and Drawer, or Stack and Row. Without the
-            source the report names each of them, and the source says which one it is. What a component draws
+            Some components render the same element, such as Dialog and Drawer, or Stack and Row. Without the
+            source the report names each of them, and the source says which one it is. What a component renders
             inside itself, such as a date field's calendar button or a DataGrid's pager, is traced to that
             component. What you wrote inside a component, such as a Button as a Menu's
             <Code>Trigger</Code>, is traced to your own tag.
@@ -73,11 +73,11 @@
         <TextBlock>
             <Anchor Href="tools/mcp/ai-assistants">izzy mcp</Anchor> gives a coding agent two tools for
             this. <Code>audit_page</Code> audits one page and answers with the findings by verdict and where the
-            report is. <Code>recheck_finding</Code> takes a finding's id and says whether it is fixed. Neither
+            report is. <Code>recheck_finding</Code> accepts a finding's id and says whether it is fixed. Neither
             changes code: the agent or you make the fix. The tools need a free account, and audit one page a call.
         </TextBlock>
         <TextBlock>
-            The skill that <Code>izzy agent</Code> writes tells the agent how to use them: fix the real findings,
+            The skill that <Code>izzy agent</Code> creates tells the agent how to use them: fix the real findings,
             ask you about each one that needs a person, never accept a finding by itself, and never say a page
             conforms because an audit found nothing.
         </TextBlock>

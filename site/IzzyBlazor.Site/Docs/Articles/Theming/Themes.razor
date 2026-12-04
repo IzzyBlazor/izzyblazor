@@ -7,7 +7,7 @@
     <Lead>
         <Code>IzzyTheme</Code> sets the whole app's look from one place, the <Code>head</Code> of <Code>App.razor</Code>.
         It starts from a preset and applies your brand color, grays, radius, density and fonts on top. It renders on the
-        server, so the theme applies on first paint, in every render mode and with JavaScript off.
+        server, so the theme applies on first paint, in every render mode.
     </Lead>
     <ChildContent>
         <Heading Level="2">Set the theme</Heading>
@@ -43,12 +43,12 @@
         </TextBlock>
         <ExampleViewer Example="izzy-theme-brands" />
         <TextBlock>
-            From a hex color, IzzyBlazor creates four shades for light and dark mode: a fill, the text on the fill, a text
+            From a hex color, IzzyBlazor creates four shades for the light and dark schemes: a fill, the text on the fill, a text
             color for surfaces and a soft tint. It checks each shade for contrast.
         </TextBlock>
         <TextBlock>
-            In light mode, the fill is your exact color, unless no text color reaches 4.5:1 on it. In that case, IzzyBlazor
-            changes only the fill's lightness. In dark mode, IzzyBlazor lightens a dark color so controls stay visible. To set
+            In the light scheme, the fill is your exact color, unless no text color reaches 4.5:1 on it. In that case, IzzyBlazor
+            changes only the fill's lightness. In the dark scheme, IzzyBlazor lightens a dark color so controls stay visible. To set
             the shades yourself, see <Anchor Href="docs/theming/tokens#brand-shades-by-hand">Brand shades by hand</Anchor>.
         </TextBlock>
 
@@ -56,11 +56,11 @@
         <TextBlock>
             The grays color the page, surfaces, fills, borders and text. Set <Code>Gray</Code> to <Code>neutral</Code> (the
             default), <Code>slate</Code> (cool) or <Code>stone</Code> (warm, for serif headings). You can also set it to a
-            hex color, which becomes the page color in light mode.
+            hex color, which becomes the page color in the light scheme.
         </TextBlock>
         <TextBlock>
             From a hex color, IzzyBlazor creates surfaces, fills, borders and text in that color's hue, and checks the text
-            for contrast. It also creates a matching set for dark mode. If the page color is very light or very dark,
+            for contrast. It also creates a matching set for the dark scheme. If the page color is very light or very dark,
             IzzyBlazor adjusts its lightness so text stays readable.
         </TextBlock>
         <Code Block Language="razor">@Grays</Code>
