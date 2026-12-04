@@ -169,7 +169,7 @@ static class AppPolicies
     public static string Describe(Policy p)
     {
         var parts = new List<string>();
-        if (p.Authenticated) parts.Add("signed in");
+        if (p.Authenticated) parts.Add("logged in");
         if (p.Roles.Count > 0) parts.Add((p.Roles.Count == 1 ? "role " : "roles ") + string.Join(" or ", p.Roles));
         foreach (var (type, values) in p.Claims) parts.Add($"claim {type}" + (values.Count > 0 ? " " + string.Join(" or ", values) : ""));
         return parts.Count > 0 ? string.Join(", ", parts) : "its own rule";
@@ -193,16 +193,16 @@ static class AppPolicies
         // --access reads Everyone and Authenticated before the policies; the others are the file's own names.
         if (new[] { "Everyone", "Authenticated", "Policies", "AddAppPolicies", "All", "Roles" }.FirstOrDefault(n => n.Equals(name, StringComparison.OrdinalIgnoreCase)) is { } reserved)
             throw new UsageException(reserved is "Everyone" or "Authenticated"
-                ? $"{reserved} is what --access takes for {(reserved == "Everyone" ? "a page open to everyone" : "anyone signed in")}, so a policy can't have that name. Pick another, such as {(reserved == "Everyone" ? "Members" : "SignedIn")}."
+                ? $"{reserved} is what --access takes for {(reserved == "Everyone" ? "a page open to everyone" : "anyone logged in")}, so a policy can't have that name. Pick another, such as {(reserved == "Everyone" ? "Members" : "SignedIn")}."
                 : $"{reserved} is a name the policies file uses itself (Policies.{reserved}), so a policy named {name} wouldn't compile. Pick another.");
         if (!Crud.SignsIn(project.ReadFile(project.Host + "Program.cs") ?? ""))
-            throw new UsageException($"{project.Name} doesn't sign people in, so a policy has no one to check. izzy auth add individual (or entra, oidc) adds sign-in first.");
+            throw new UsageException($"{project.Name} doesn't log people in, so a policy has no one to check. izzy auth add individual (or entra, oidc) adds login first.");
         if (state.Find(name) is { } taken)
             throw new UsageException($"{state.Path} has a policy named {taken.Name} already (policy names don't depend on case). Pick another name, or change its rule there.");
         if (state.Permissions && (authenticated || claims.Count > 0 || roles.Any(r => r != AdminRole)))
             throw new UsageException($"{state.Path} has permissions, which roles are given on the Roles page (/{AppRoles.Route}): izzy policy add {name} adds one, which Admin has, and you tick it there for the other roles.");
         if (!state.Permissions && roles.Count == 0 && !authenticated && claims.Count == 0)
-            throw new UsageException($"Say who has {name}: --role <Role> (once per role; any of them will do), --authenticated (anyone signed in) or --claim <type>[=<value>].");
+            throw new UsageException($"Say who has {name}: --role <Role> (once per role; any of them will do), --authenticated (anyone logged in) or --claim <type>[=<value>].");
         foreach (var value in roles.Concat(claims.SelectMany(c => new[] { c.Type, c.Value ?? "x" })))
             if (value.Length == 0 || value.Any(ch => ch is '"' or '\\' || char.IsControl(ch)))
                 throw new UsageException($"\"{value}\" isn't a role or claim izzy can write: give it without quotes or backslashes.");
@@ -297,7 +297,7 @@ static class AppPolicies
         }
         if (roles.Count > 0 && auth.Individual) program = AddIdentityRoles(project, program, serverProgram, warnings);
         if (roles.Count > 0 && auth.Individual && Text(rolesPath) is null && !state.RoleList)
-            notes.Add($"Give people roles on a Users page with izzy add page users, or one at a time with izzy user set <email> --role {roles[0]}. They have it from their next sign-in.");
+            notes.Add($"Give people roles on a Users page with izzy add page users, or one at a time with izzy user set <email> --role {roles[0]}. They have it from their next login.");
         else if (roles.Count > 0 && (auth.Entra || auth.Oidc))
             notes.Add(auth.Entra ? $"Roles are the app registration's app roles (App roles, then assign people under Enterprise applications): the token's roles claim carries them." : "Roles come from the provider's roles claim: have the provider put the role in the ID token under roles.");
         // Every claim to the browser, or a claim rule fails there: the server passes the name and roles alone.
@@ -387,7 +387,7 @@ static class AppPolicies
         var parts = new List<string>();
         if (roles.Count > 0) parts.Add($"the {string.Join(" or ", roles)} role");
         foreach (var (type, values) in claims) parts.Add(values.Count == 0 ? $"a {type} claim" : $"a {type} claim of {string.Join(" or ", values)}");
-        return parts.Count == 0 ? "People who are signed in." : $"{(authenticated ? "Signed-in people" : "People")} with {string.Join(" and ", parts)}.";
+        return parts.Count == 0 ? "People who are logged in." : $"{(authenticated ? "Logged-in people" : "People")} with {string.Join(" and ", parts)}.";
     }
 
     // options.AddPolicy(Name, policy => policy.Require…), on one line for one rule, a line each for more.
@@ -496,7 +496,7 @@ static class AppPolicies
     /// izzy add page roles: Policies.cs with permissions. Each policy that asks only for roles becomes a permission
     /// (its rule goes; Policies.All lists it, and AddAppPolicies gives it to Admin and to roles with its claim), and
     /// the roles it named are returned, to be given it once (Admin/PermissionSeed.cs). A policy with another rule
-    /// (signed in, a claim) keeps it. Null when the file has permissions already.
+    /// (logged in, a claim) keeps it. Null when the file has permissions already.
     /// </summary>
     // The permissions izzy adds, in the order the Roles page lists them.
     static readonly string[] KnownOrder = ["ManageUsers", "ViewAudit"];
@@ -689,13 +689,13 @@ static class AppPolicies
         public string Shown => Policy?.Name ?? Kind;
     }
 
-    /// <summary>--access as given: everyone, authenticated or a policy's name (any case), refused without sign-in or for an unknown policy.</summary>
+    /// <summary>--access as given: everyone, authenticated or a policy's name (any case), refused without login or for an unknown policy.</summary>
     public static Access Parse(string value, State state, bool signsIn)
     {
         value = value.Trim();
         if (value.Equals("Everyone", StringComparison.OrdinalIgnoreCase)) return new("Everyone", null);
         if (!signsIn)
-            throw new UsageException($"{state.Project.Name} doesn't sign people in, so --access {value} has no one to let in. izzy auth add individual (or entra, oidc) adds sign-in first.");
+            throw new UsageException($"{state.Project.Name} doesn't log people in, so --access {value} has no one to let in. izzy auth add individual (or entra, oidc) adds login first.");
         if (value.Equals("Authenticated", StringComparison.OrdinalIgnoreCase)) return new("Authenticated", null);
         if (state.Find(value) is { } policy) return new("Policy", policy);
         throw new UsageException(state.Policies.Count == 0
@@ -703,7 +703,7 @@ static class AppPolicies
             : $"{state.Project.Name} has no policy {value}. --access takes Everyone, Authenticated or one of its policies: {string.Join(", ", state.Policies.Select(p => p.Name))} (izzy policy add adds another).");
     }
 
-    /// <summary>Whether Program.cs makes every page ask for sign-in unless it says otherwise (a fallback policy).</summary>
+    /// <summary>Whether Program.cs makes every page ask for login unless it says otherwise (a fallback policy).</summary>
     public static bool HasFallback(ProjectInfo project) => Regex.IsMatch(project.ReadFile(project.Host + "Program.cs") ?? "", @"\bFallbackPolicy\b|\bSetFallbackPolicy\s*\(");
 
     /// <summary>The page's lines for its access (an @using when its _Imports.razor files don't have it, then the @attribute); empty for Everyone without a fallback policy.</summary>
@@ -735,7 +735,7 @@ static class AppPolicies
     }
 
     /// <summary>
-    /// Refuses a page that asks for sign-in in a folder whose _Imports.razor gives it [AllowAnonymous]:
+    /// Refuses a page that asks for login in a folder whose _Imports.razor gives it [AllowAnonymous]:
     /// beside [Authorize] it lets everyone in. <paramref name="asked"/> is the option that asked ("--access Admins").
     /// </summary>
     public static void RefuseOpenFolder(ProjectInfo project, string file, string asked, string what)

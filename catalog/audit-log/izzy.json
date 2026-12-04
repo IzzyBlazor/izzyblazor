@@ -1,6 +1,6 @@
 // izzy add page audit-log (Pro): the audit log, written into the project as code you own. Every `[Audited]` record
 // created, changed or deleted is written to it as it's saved, with each field's value before and after
-// (Auditing/AuditInterceptor.cs, on each of the app's DbContexts), and so are sign-ins (AuditingSignInManager.cs,
+// (Auditing/AuditInterceptor.cs, on each of the app's DbContexts), and so are logins (AuditingSignInManager.cs,
 // Individual accounts). The log is a table in the app's main context (ContextType), whatever database a record is in.
 // Pages: the log at /admin/audit (K5), one event (K6), and RecordHistory (K7), a section for a details page.
 // With a .Client project, Audited.cs (the attributes) goes there, so models there can be `[Audited]`; the server
@@ -14,11 +14,11 @@
   "kind": "page",
   "tier": "pro",
   "tags": ["Account", "Records"],
-  "summary": "A log of every change to your records and every sign-in, with each record's history on its own page.",
-  "requires": ["Sign-in, so each entry says who: Individual accounts, Microsoft Entra ID or OpenID Connect.", "An Entity Framework Core database (`izzy database add`). The log is a table in the database of the `DbContext` `Program.cs` registers."],
+  "summary": "A log of every change to your records and every login, with each record's history on its own page.",
+  "requires": ["Login, so each entry says who: Individual accounts, Microsoft Entra ID or OpenID Connect.", "An Entity Framework Core database (`izzy database add`). The log is a table in the database of the `DbContext` `Program.cs` registers."],
   "considerations": ["The log is a new table: run `dotnet ef migrations add AuditLog`, then `dotnet ef database update`.", "Only models marked `[Audited]` are logged. `izzy add crud` marks the models it makes pages for, before or after the log; mark the others yourself.", "A record page made before the log doesn't show its history. izzy prints the line that adds it.", "A Dapper store's writes aren't seen by the log. izzy prints the call that records them.", "Add it before the Users pages, so a person's page shows their recent activity.", "Nothing is deleted from the log: trim old events yourself.", "Not for the CRM kit, which has its own audit log."],
   "screens": [
-    {"file": "log", "caption": "The audit log", "alt": "The Audit log: filters for record name, person, action, type and dates above a list of events, each with its time, the person's name, an action badge such as Updated or Signed in, the record and what changed"},
+    {"file": "log", "caption": "The audit log", "alt": "The Audit log: filters for record name, person, action, type and dates above a list of events, each with its time, the person's name, an action badge such as Updated or Logged in, the record and what changed"},
     {"file": "event", "caption": "One event", "alt": "Customer updated, yesterday: who (Sara Costa), the record (Ava Thompson), when and the IP address, then a table of the changes, Company from Northwind to Northwind Traders and Status from Active to Paused"},
     {"file": "history", "caption": "A record's history", "alt": "Ava Thompson's page: her details, then History, a timeline of who changed what, newest first, such as Sara Costa changing Status from Active to Paused"}
   ],

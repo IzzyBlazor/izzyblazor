@@ -120,7 +120,7 @@ public class Program
 #if (EmailLogin)
 
         // Log in with a link or code sent to the address, with no passwords (Components/Account/SignInLinks.cs).
-        // The emails go through the sender above. The log-in pages take 30 requests a minute from an IP address: the
+        // The emails go through the sender above. The login pages take 30 requests a minute from an IP address: the
         // client's, from X-Forwarded-For, which only a proxy in front of the app should set.
         builder.Services.AddSingleton<ISignInEmailSender>(services => (ISignInEmailSender)services.GetRequiredService<IEmailSender<ApplicationUser>>());
         builder.Services.AddScoped<SignInLinks>();
@@ -137,7 +137,7 @@ public class Program
 #if (HasSignIn)
 
         // Behind a proxy (Fly, Cloudflare, a load balancer) the app sees the proxy's request, not the browser's: it
-        // takes the scheme and address from X-Forwarded-Proto and X-Forwarded-For, so sign-in's redirect URIs stay https.
+        // takes the scheme and address from X-Forwarded-Proto and X-Forwarded-For, so the login's redirect URIs stay https.
         // The lists are cleared because such a proxy isn't on this machine: keep the app reachable through the proxy alone.
         builder.Services.Configure<ForwardedHeadersOptions>(options =>
         {
@@ -150,7 +150,7 @@ public class Program
         var app = builder.Build();
 #if (HasSignIn)
         app.UseForwardedHeaders();
-        // Authentication runs after the forwarded headers, so sign-in sees the browser's https scheme.
+        // Authentication runs after the forwarded headers, so the login sees the browser's https scheme.
         app.UseAuthentication();
         app.UseAuthorization();
 #if (EmailLogin)
@@ -306,7 +306,7 @@ builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSe
 #if (EmailLogin)
 
 // Log in with a link or code sent to the address, with no passwords (Components/Account/SignInLinks.cs).
-// The emails go through the sender above. The log-in pages take 30 requests a minute from an IP address: the
+// The emails go through the sender above. The login pages take 30 requests a minute from an IP address: the
 // client's, from X-Forwarded-For, which only a proxy in front of the app should set.
 builder.Services.AddSingleton<ISignInEmailSender>(services => (ISignInEmailSender)services.GetRequiredService<IEmailSender<ApplicationUser>>());
 builder.Services.AddScoped<SignInLinks>();
@@ -323,7 +323,7 @@ builder.Services.AddRateLimiter(options =>
 #if (HasSignIn)
 
 // Behind a proxy (Fly, Cloudflare, a load balancer) the app sees the proxy's request, not the browser's: it
-// takes the scheme and address from X-Forwarded-Proto and X-Forwarded-For, so sign-in's redirect URIs stay https.
+// takes the scheme and address from X-Forwarded-Proto and X-Forwarded-For, so the login's redirect URIs stay https.
 // The lists are cleared because such a proxy isn't on this machine: keep the app reachable through the proxy alone.
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
@@ -336,7 +336,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 var app = builder.Build();
 #if (HasSignIn)
 app.UseForwardedHeaders();
-// Authentication runs after the forwarded headers, so sign-in sees the browser's https scheme.
+// Authentication runs after the forwarded headers, so the login sees the browser's https scheme.
 app.UseAuthentication();
 app.UseAuthorization();
 #if (EmailLogin)

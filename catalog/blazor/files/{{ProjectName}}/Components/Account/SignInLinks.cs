@@ -10,13 +10,13 @@ namespace {{RootNamespace}}.Components.Account;
 
 /// <summary>
 /// Log in by email, with no passwords: a link that works once, for 15 minutes, and a code of six digits in the
-/// same email. The link opens a page whose button signs in, since mail scanners open links before people do.
+/// same email. The link opens a page whose button logs in, since mail scanners open links before people do.
 /// The code is for mail read on another device: it works in the browser that asked for it, and only there.
 /// </summary>
 /// <remarks>
 /// Every address gets the same answer, so asking tells nobody whether it has an account.
 #if (Registration)
-/// An address with no account is sent a link too, and its first sign-in makes the account.
+/// An address with no account is sent a link too, and its first login makes the account.
 #else
 /// An address with no account is sent nothing: accounts here are made for people.
 #endif
@@ -37,14 +37,14 @@ public sealed class SignInLinks(
     /// <summary>The digits of a code.</summary>
     public const int CodeLength = 6;
 
-    /// <summary>The rate limit the log-in pages share (Program.cs).</summary>
+    /// <summary>The rate limit the login pages share (Program.cs).</summary>
     public const string RateLimit = "sign-in";
 
     const int CodeTries = 5;
     static readonly TimeSpan Between = TimeSpan.FromMinutes(1);
     const string AskerCookie = ".SignIn.Asker";
 
-    /// <summary>A link and code that were sent, for the log-in page to show in Development when no email goes out.</summary>
+    /// <summary>A link and code that were sent, for the login page to show in Development when no email goes out.</summary>
     public sealed record Sent(string Link, string Code);
 
     /// <summary>An address as links keep it: trimmed and in lower case; null when it isn't one.</summary>
@@ -89,7 +89,7 @@ public sealed class SignInLinks(
             }
             catch (Exception e)
             {
-                logger.LogError(e, "The sign-in email could not be sent.");
+                logger.LogError(e, "The login email could not be sent.");
             }
         });
         return new Sent(link, code);
@@ -132,7 +132,7 @@ public sealed class SignInLinks(
         await db.SignInLinks.Where(l => l.Id == link.Id).ExecuteDeleteAsync() == 1;
 
     /// <summary>
-    /// Signs this browser in as the address a used link was for, with its account's lockout and sign-in rules.
+    /// Logs this browser in as the address a used link was for, with its account's lockout and login rules.
     /// The email shows the address is theirs, so it's confirmed.
 #if (Registration)
     /// An address with no account gets one, with no password.
@@ -149,10 +149,10 @@ public sealed class SignInLinks(
             var created = await userManager.CreateAsync(user);
             if (!created.Succeeded)
             {
-                logger.LogWarning("An account for a sign-in link could not be made: {Errors}", string.Join(" ", created.Errors.Select(e => e.Description)));
+                logger.LogWarning("An account for a login link could not be made: {Errors}", string.Join(" ", created.Errors.Select(e => e.Description)));
                 return SignInResult.Failed;
             }
-            logger.LogInformation("A sign-in link made an account.");
+            logger.LogInformation("A login link made an account.");
 #else
             return SignInResult.Failed;
 #endif
@@ -161,7 +161,7 @@ public sealed class SignInLinks(
         {
             // The email shows the address is theirs, and nothing else about the account does: whoever made it
             // unconfirmed (with someone else's address, through their own Google login, say) may have added a
-            // password, a login or a passkey. They go, and every other sign-in of the account ends.
+            // password, a login or a passkey. They go, and every other login of the account ends.
             if (await userManager.HasPasswordAsync(user)) await userManager.RemovePasswordAsync(user);
             foreach (var login in await userManager.GetLoginsAsync(user))
                 await userManager.RemoveLoginAsync(user, login.LoginProvider, login.ProviderKey);
@@ -176,11 +176,11 @@ public sealed class SignInLinks(
         if (!await signInManager.CanSignInAsync(user)) return SignInResult.NotAllowed;
         await db.SignInLinks.Where(l => l.Email == link.Email).ExecuteDeleteAsync();
         await signInManager.SignInAsync(user, isPersistent: true, authenticationMethod: "email");
-        logger.LogInformation("User logged in with a sign-in link.");
+        logger.LogInformation("User logged in with a login link.");
         return SignInResult.Success;
     }
 
-    /// <summary>Where to go after signing in: a path on this site only (one slash, then no slash, backslash or control character).</summary>
+    /// <summary>Where to go after logging in: a path on this site only (one slash, then no slash, backslash or control character).</summary>
     public static string Local(string? returnUrl) =>
         returnUrl is { Length: > 1 and <= 2048 } url && url[0] == '/' && url[1] is not ('/' or '\\') && !url.Any(c => c == '\\' || char.IsControl(c) || char.IsWhiteSpace(c))
             && Uri.IsWellFormedUriString(url, UriKind.Relative) ? url : "";

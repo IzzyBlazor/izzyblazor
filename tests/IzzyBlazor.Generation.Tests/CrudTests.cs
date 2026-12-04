@@ -4,7 +4,7 @@ namespace IzzyBlazor.Generation.Tests;
 
 /// <summary>
 /// izzy add crud as a free account has it: the grid page, in the starter with accounts, for a model in its DbContext
-/// (the EF store, behind sign-in) and one named like a type the pages use (Task), with a second set of pages for
+/// (the EF store, behind login) and one named like a type the pages use (Task), with a second set of pages for
 /// Customer over the same store. They build together, and a second run changes nothing. The list, detail and form pages are Pro; a key people type needs them.
 /// </summary>
 [Collection(ProjectBuild.Collection)]

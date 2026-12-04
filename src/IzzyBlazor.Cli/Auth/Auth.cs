@@ -10,14 +10,14 @@ using Microsoft.Extensions.FileProviders;
 namespace IzzyBlazor.Cli;
 
 /// <summary>
-/// The app's sign-in (izzy new --auth, auth add, izzy auth): Individual accounts (ASP.NET Core Identity, with
+/// The app's login (izzy new --auth, auth add, izzy auth): Individual accounts (ASP.NET Core Identity, with
 /// Google, Microsoft and GitHub logins on top), Microsoft Entra ID (Microsoft.Identity.Web) or any OpenID Connect
 /// provider. Every one keeps tokens on the server and gives the browser a cookie. IDs go to appsettings.json, a
 /// client secret to the project's user secrets, never into the repo.
 /// </summary>
 static partial class Auth
 {
-    /// <summary>A way to sign in: its id (as auth add names it), title, kind, package, Program.cs call and where it's registered.</summary>
+    /// <summary>A way to log in: its id (as auth add names it), title, kind, package, Program.cs call and where it's registered.</summary>
     public sealed record Provider(string Id, string Title, string Kind, string? Package, string Method, string? Callback, string RegisterAt, string? Section);
 
     public static readonly Provider[] Providers =
@@ -44,8 +44,8 @@ static partial class Auth
     public static readonly Field[] Fields =
     [
         new("individual", "Registration", "registration", "Let people register", "Whether people can make their own accounts (Register). Off for an app whose accounts are made for people, such as by invite. Chosen when the accounts are added.", null, Type: "boolean", Default: "true"),
-        new("individual", "Passwords", "passwords", "Passwords", "People log in with a password. Off: no passwords; they log in with a link or code emailed to them, a passkey, or a login such as Google, and the first sign-in makes the account when people can register. Chosen when the accounts are added.", null, Type: "boolean", Default: "true"),
-        new("individual", "ConfirmEmail", "confirm-email", "Confirm email before sign-in", "People confirm their email address before they can log in (RequireConfirmedAccount in Program.cs).", null, Type: "boolean", Default: "true"),
+        new("individual", "Passwords", "passwords", "Passwords", "People log in with a password. Off: no passwords; they log in with a link or code emailed to them, a passkey, or a login such as Google, and the first login makes the account when people can register. Chosen when the accounts are added.", null, Type: "boolean", Default: "true"),
+        new("individual", "ConfirmEmail", "confirm-email", "Confirm email before login", "People confirm their email address before they can log in (RequireConfirmedAccount in Program.cs).", null, Type: "boolean", Default: "true"),
         new("individual", "TwoFactor", "two-factor", "Two-factor authentication", "Links the pages where people turn on an authenticator app and recovery codes.", null, Type: "boolean", Default: "true"),
         new("individual", "Passkeys", "passkeys", "Passkeys", "People log in with a passkey (Identity schema version 3, as .NET 10's template has it). Always on.", null, Type: "boolean", Default: "true", ReadOnly: true),
         .. External("google", "Google"), .. External("microsoft", "Microsoft"), .. External("github", "GitHub"),
@@ -53,7 +53,7 @@ static partial class Auth
         new("entra", "TenantId", "tenant-id", "Directory (tenant) ID", "The directory (tenant) ID from the app registration's overview, or your domain, such as contoso.onmicrosoft.com.", "AzureAd:TenantId", Placeholder: "22222222-2222-2222-2222-222222222222"),
         new("entra", "ClientId", "client-id", "Application (client) ID", "The application (client) ID from the app registration's overview.", "AzureAd:ClientId", Placeholder: "11111111-1111-1111-11111111111111111"),
         new("entra", "CallbackPath", "callback-path", "Redirect path", "The path of the redirect URI the registration has, after the app's address.", "AzureAd:CallbackPath", Default: "/signin-oidc"),
-        new("entra", "ClientSecret", "client-secret", "Client secret", "A client secret from the registration's Certificates & secrets. It goes to the project's user secrets on this machine, never into appsettings.json; --client-secret-stdin reads it. Without one, sign-in takes the ID token from the authorization endpoint, which the registration must allow (ID tokens, under Authentication).", "AzureAd:ClientSecret", Secret: true),
+        new("entra", "ClientSecret", "client-secret", "Client secret", "A client secret from the registration's Certificates & secrets. It goes to the project's user secrets on this machine, never into appsettings.json; --client-secret-stdin reads it. Without one, login takes the ID token from the authorization endpoint, which the registration must allow (ID tokens, under Authentication).", "AzureAd:ClientSecret", Secret: true),
         new("oidc", "Authority", "authority", "Authority", "The provider's address, where /.well-known/openid-configuration is: https://example.auth0.com/, https://example.okta.com/oauth2/default or https://keycloak.example.com/realms/app.", "Authentication:Oidc:Authority", Placeholder: "https://your-provider.example.com/"),
         new("oidc", "ClientId", "client-id", "Client ID", "The client ID the provider gave the app.", "Authentication:Oidc:ClientId", Placeholder: "your-client-id"),
         new("oidc", "Scope", "scope", "More scopes", "Scopes to ask for beside openid, profile and offline_access, separated by spaces, such as email or an API's scope.", "Authentication:Oidc:Scope"),
@@ -70,7 +70,7 @@ static partial class Auth
 
     // ---------------------------------------------------------------- What the app has
 
-    /// <summary>The app's sign-in as it is.</summary>
+    /// <summary>The app's login as it is.</summary>
     public sealed record State
     {
         public required ProjectInfo Project { get; init; }
@@ -108,7 +108,7 @@ static partial class Auth
     {
         var host = project.Host;
         var programCs = host + "Program.cs";
-        var program = project.ReadFile(programCs) ?? throw new UsageException($"{programCs} isn't there, so izzy can't tell how the app signs in.");
+        var program = project.ReadFile(programCs) ?? throw new UsageException($"{programCs} isn't there, so izzy can't tell how the app logs people in.");
         var csproj = host + project.Name + ".csproj";
         var csprojText = project.ReadFile(csproj) ?? "";
         var individual = Regex.IsMatch(program, @"\b(AddIdentityCore|AddIdentity|AddDefaultIdentity)\s*<");
@@ -153,7 +153,7 @@ static partial class Auth
         {
             Project = project, ProgramCs = programCs, Program = program, Csproj = csproj,
             Individual = individual, Entra = entra, Oidc = oidc, External = external, ConfirmEmail = confirm,
-            // People make their own accounts: Register, or with no passwords, the first sign-in by email.
+            // People make their own accounts: Register, or with no passwords, the first login by email.
             Registration = project.ReadFile(host + "Components/Account/Pages/Register.razor") is not null
                 || (project.ReadFile(host + "Components/Account/SignInLinks.cs")?.Contains("userManager.CreateAsync(", StringComparison.Ordinal) ?? false),
             TwoFactor = nav?.Contains("Account/Manage/TwoFactorAuthentication", StringComparison.Ordinal) ?? individual,
@@ -169,24 +169,24 @@ static partial class Auth
 
         // What's wrong or half done.
         if (individual && (entra || oidc))
-            warnings.Add($"{programCs} adds Individual accounts and {(entra ? "Microsoft Entra ID" : "OpenID Connect")} as the app's sign-in: izzy sets up one of them. Keep one.");
+            warnings.Add($"{programCs} adds Individual accounts and {(entra ? "Microsoft Entra ID" : "OpenID Connect")} as the app's login: izzy sets up one of them. Keep one.");
         foreach (var id in state.Active.Where(i => i is not "individual"))
         {
             foreach (var field in Fields.Where(f => f.Provider == id && f.Key is not null && !f.Secret && f.Default is null && f.Name is not "Scope"))
                 if (!field.IsSet(values[field.Key!]))
-                    warnings.Add($"{field.Key} isn't set, so signing in with {Find(id).Title} fails. izzy auth add {id} --{field.Option} <value> sets it.");
+                    warnings.Add($"{field.Key} isn't set, so logging in with {Find(id).Title} fails. izzy auth add {id} --{field.Option} <value> sets it.");
             var secret = Fields.First(f => f.Provider == id && f.Secret);
             if (!secretsSet.Contains(secret.Key!) && id is "google" or "microsoft" or "github")
                 warnings.Add($"The {Find(id).Title} client secret isn't in this machine's user secrets ({secret.Key}). izzy auth add {id} --client-secret-stdin puts it there.");
         }
         if (state.Active.Count > 0 && !state.ForwardedHeaders)
-            warnings.Add($"{programCs} has no UseForwardedHeaders: behind a proxy (Fly, Cloudflare, a load balancer) the redirect URI is http and sign-in fails. izzy auth add {state.Active[0]} adds it.");
+            warnings.Add($"{programCs} has no UseForwardedHeaders: behind a proxy (Fly, Cloudflare, a load balancer) the redirect URI is http and login fails. izzy auth add {state.Active[0]} adds it.");
         else if (state.Active.Count > 0 && !program.Contains("UseAuthentication(", StringComparison.Ordinal))
-            warnings.Add($"{programCs} has no app.UseAuthentication() after UseForwardedHeaders, so ASP.NET Core runs authentication first and, behind a proxy, sign-in sees http: the redirect URI doesn't match. izzy auth add {state.Active[0]} adds it.");
+            warnings.Add($"{programCs} has no app.UseAuthentication() after UseForwardedHeaders, so ASP.NET Core runs authentication first and, behind a proxy, login sees http: the redirect URI doesn't match. izzy auth add {state.Active[0]} adds it.");
         if (state.EmailLogin && Regex.IsMatch(program, @"\bAdd\w+<\s*IEmailSender<[^>]+>\s*,\s*([\w.]+\.)?IdentityNoOpEmailSender\s*>"))
             warnings.Add("The accounts log in by email, and the app has no email sender: in Development the Login page shows the link and code, but anywhere else nobody can log in. izzy email add smtp adds one.");
         if (state.Active.Count > 0 && state.UsesWebAssembly && !state.Serialization)
-            warnings.Add($"{programCs} has no AddAuthenticationStateSerialization, so components running in the browser don't know who signed in.");
+            warnings.Add($"{programCs} has no AddAuthenticationStateSerialization, so components running in the browser don't know who logged in.");
         return state;
     }
 
@@ -249,8 +249,8 @@ static partial class Auth
         {
             ["Providers"] = new JsonObject
             {
-                ["title"] = "Sign-in", ["type"] = "array", ["uniqueItems"] = true,
-                ["description"] = "How people sign in. Google, Microsoft account and GitHub are logins on top of Individual accounts; Microsoft Entra ID and OpenID Connect replace them, one at a time.",
+                ["title"] = "Login", ["type"] = "array", ["uniqueItems"] = true,
+                ["description"] = "How people log in. Google, Microsoft account and GitHub are logins on top of Individual accounts; Microsoft Entra ID and OpenID Connect replace them, one at a time.",
                 ["items"] = new JsonObject
                 {
                     ["type"] = "string",

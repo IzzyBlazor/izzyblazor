@@ -5,9 +5,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace IzzyBlazor;
 
 /// <summary>
-/// Whether the signed-in user meets a nav item's or group's <c>Policy</c>, so a link to a page they can't open
+/// Whether the logged-in user meets a nav item's or group's <c>Policy</c>, so a link to a page they can't open
 /// isn't shown. With no policy, always. With one, the app's <see cref="IAuthorizationService"/> decides against
-/// the cascaded <see cref="AuthenticationState"/>; with neither registered (an app without sign-in), the item stays
+/// the cascaded <see cref="AuthenticationState"/>; with neither registered (an app without login), the item stays
 /// hidden, as it would be from someone who isn't allowed. It only hides the link: the page's own
 /// <c>[Authorize]</c> is what keeps people out.
 /// </summary>

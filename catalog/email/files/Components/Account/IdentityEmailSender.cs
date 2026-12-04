@@ -32,7 +32,7 @@ internal sealed class IdentityEmailSender(EmailSender sender, IOptions<EmailOpti
 
 #if (SignInLinks)
     public Task SendSignInLinkAsync(string email, string signInLink, string code) =>
-        SendAsync(email, "Your log-in link", "Someone asked to log in with this email address. The link works once, for 15 minutes.", signInLink, "Log in", code);
+        SendAsync(email, "Your login link", "Someone asked to log in with this email address. The link works once, for 15 minutes.", signInLink, "Log in", code);
 
 #endif
     async Task SendAsync(string to, string subject, string lead, string? encodedLink, string? button, string? code = null)

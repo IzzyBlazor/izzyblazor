@@ -1,6 +1,6 @@
 /*
  * SidebarAccount, built to wwwroot/sidebar-account.css and linked by the component, so pages
- * without one don't pay for it. The signed-in person's row in the sidebar's footer, a button (its
+ * without one don't pay for it. The logged-in person's row in the sidebar's footer, a button (its
  * menu opens above it) or a link: the avatar, then the name over a quieter line, each cut short on
  * its own line. The menu's wrapper fills the footer, so the menu is at least the row's width.
  */

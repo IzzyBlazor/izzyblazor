@@ -10,15 +10,15 @@ namespace IzzyBlazor.Cli;
 /// <summary>
 /// This machine's IzzyBlazor account: the signed key from <c>izzy login</c> and the account's copy of the
 /// catalog for this version of izzy, both under <paramref name="home"/> (<c>~/.izzy</c>). The key is checked
-/// here, with no network. The account service is called only to sign in, to renew a key over a day old, to
-/// download the catalog after an update, to sign out, and to post what <c>izzy feedback</c> was told to;
+/// here, with no network. The account service is called only to log in, to renew a key over a day old, to
+/// download the catalog after an update, to log out, and to post what <c>izzy feedback</c> was told to;
 /// nothing about what is generated is ever sent.
 /// </summary>
 /// <param name="home">The folder: <c>key</c> and <c>catalog/&lt;version&gt;/</c>.</param>
 /// <param name="service">The account service's address.</param>
 /// <param name="publicKeys">The service's public signing keys, by key id.</param>
 /// <param name="version">This izzy's version, which the catalog goes with.</param>
-/// <param name="ciKey">A key made on the account page for CI (<c>IZZY_KEY</c>); it wins over a stored sign-in.</param>
+/// <param name="ciKey">A key made on the account page for CI (<c>IZZY_KEY</c>); it wins over a stored login.</param>
 /// <param name="handler">The HTTP handler, for tests.</param>
 /// <param name="clock">The time, for tests.</param>
 /// <param name="open">Opens an address in the browser, for tests.</param>
@@ -58,11 +58,11 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
             Environment.GetEnvironmentVariable("IZZY_KEY") is { Length: > 0 } ci ? ci : null);
     }
 
-    /// <summary>Whether this machine has a sign-in or a CI key.</summary>
+    /// <summary>Whether this machine has a login or a CI key.</summary>
     public bool SignedIn => CiKey || ReadKey(out _) is not null;
 
     /// <summary>
-    /// What this machine's sign-in reaches: nothing signed out, an account's items, or Pro's. A CI key is an
+    /// What this machine's login reaches: nothing logged out, an account's items, or Pro's. A CI key is an
     /// account's. A key past its date keeps the account's items, which are free, and not Pro: the key's 30
     /// days are how long Pro goes on without the service.
     /// </summary>
@@ -124,14 +124,14 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
                         break;
                     case "":
                         Clear();
-                        error.WriteLine("This machine was signed out of its IzzyBlazor account. Run izzy login.");
+                        error.WriteLine("This machine was logged out of its IzzyBlazor account. Run izzy login.");
                         return null;
                 }
             }
             // Offline with a key past its date: the templates are free and the code is the developer's, so it
             // goes on working and renews when it can.
             if (state == AccountKeyState.Expired)
-                error.WriteLine("Your IzzyBlazor sign-in needs renewing. izzy renews it the next time this machine is online.");
+                error.WriteLine("Your IzzyBlazor login needs renewing. izzy renews it the next time this machine is online.");
         }
         if (!Directory.Exists(CatalogFolder) && online && Download(credential) is { } problem)
         {
@@ -150,7 +150,7 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
     // The account page lists each machine with its system, so two with like names can be told apart.
     static string Os => OperatingSystem.IsMacOS() ? "macOS" : OperatingSystem.IsWindows() ? "Windows" : "Linux";
 
-    /// <summary>izzy login: the device sign-in. A code in the terminal, approved in the browser.</summary>
+    /// <summary>izzy login: the device login. A code in the terminal, approved in the browser.</summary>
     public int Login(TextWriter output, TextWriter error, bool browser)
     {
         JsonNode start;
@@ -162,7 +162,7 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
         {
-            error.WriteLine($"Can't sign in at {service.Host} right now. Check the connection and run izzy login again.");
+            error.WriteLine($"Can't log in at {service.Host} right now. Check the connection and run izzy login again.");
             return 1;
         }
         var address = (string?)start["verification_uri_complete"] ?? (string)start["verification_uri"]!;
@@ -185,17 +185,17 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
                     var text = (string)body!["key"]!;
                     if (AccountKey.Read(text, publicKeys, Now, out var state) is null || state != AccountKeyState.Valid)
                     {
-                        error.WriteLine("The sign-in came back with a key this version of izzy can't check. Update izzy and run izzy login again.");
+                        error.WriteLine("The login came back with a key this version of izzy can't check. Update izzy and run izzy login again.");
                         return 1;
                     }
                     Save(text);
                     if (Download(text) is { } problem)
                     {
-                        output.WriteLine("Signed in.");
+                        output.WriteLine("Logged in.");
                         error.WriteLine(problem);
                         return 0;
                     }
-                    output.WriteLine("Signed in. The starters, blocks and kits that come with your account are on this machine: izzy list shows them.");
+                    output.WriteLine("Logged in. The starters, blocks and kits that come with your account are on this machine: izzy list shows them.");
                     return 0;
                 }
                 switch ((string?)body?["error"])
@@ -203,7 +203,7 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
                     case "authorization_pending": break;
                     case "slow_down": interval += TimeSpan.FromSeconds(5); break;
                     case "access_denied":
-                        error.WriteLine("The sign-in was canceled.");
+                        error.WriteLine("The login was canceled.");
                         return 1;
                     default:
                         error.WriteLine("The code expired. Run izzy login again.");
@@ -224,7 +224,7 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
     {
         if (ReadKey(out _) is null && !Directory.Exists(CatalogRoot))
         {
-            output.WriteLine(ciKey is null ? "Not signed in." : "Not signed in. IZZY_KEY is set in the environment: unset it there.");
+            output.WriteLine(ciKey is null ? "Not logged in." : "Not logged in. IZZY_KEY is set in the environment: unset it there.");
             return 0;
         }
         if (File.Exists(KeyPath))
@@ -241,16 +241,16 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
             }
         }
         Clear();
-        output.WriteLine("Signed out. The account's templates were removed from this machine.");
+        output.WriteLine("Logged out. The account's templates were removed from this machine.");
         return 0;
     }
 
-    /// <summary>izzy account: who this machine is signed in as.</summary>
+    /// <summary>izzy account: who this machine is logged in as.</summary>
     public int Status(TextWriter output, bool json = false)
     {
         if (json)
         {
-            // For an editor: "free" is an account without Pro; signed out, there is no plan.
+            // For an editor: "free" is an account without Pro; logged out, there is no plan.
             var signedIn = ciKey is not null ? CiKey : ReadKey(out _) is not null;
             output.WriteLine(new JsonObject { ["signedIn"] = signedIn, ["plan"] = !signedIn ? null : Preview ? "preview" : Plan == ItemTier.Pro ? "pro" : "free" }.ToJsonString());
             return 0;
@@ -263,15 +263,15 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
         var key = ReadKey(out var state);
         if (key is null)
         {
-            output.WriteLine("Not signed in. Run izzy login.");
+            output.WriteLine("Not logged in. Run izzy login.");
             return 0;
         }
-        output.WriteLine($"Signed in. Plan: {(key.Tier != ItemTier.Pro ? "Free" : key.Preview ? "Pro preview" : "Pro")}.");
+        output.WriteLine($"Logged in. Plan: {(key.Tier != ItemTier.Pro ? "Free" : key.Preview ? "Pro preview" : "Pro")}.");
         if (key is { Tier: ItemTier.Pro, Preview: true })
             output.WriteLine("You reserved the founding price, so Pro is yours to use until it goes on sale. Tell us what works and what doesn't: izzy feedback.");
         output.WriteLine(state == AccountKeyState.Expired
-            ? "The sign-in needs renewing. izzy renews it the next time this machine is online."
-            : $"The sign-in renews by itself, by {key.Expires.ToLocalTime():MMMM d, yyyy} at the latest.");
+            ? "The login needs renewing. izzy renews it the next time this machine is online."
+            : $"The login renews by itself, by {key.Expires.ToLocalTime():MMMM d, yyyy} at the latest.");
         output.WriteLine($"Manage the account at {new Uri(service, "/").AbsoluteUri.TrimEnd('/')}.");
         return 0;
     }
@@ -281,13 +281,13 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
 
     /// <summary>
     /// Why this machine can't send feedback, with the exit code, before anyone is asked to write it; null
-    /// when it can. A sign-in that doesn't say Pro is renewed first: the reservation may be newer than the key.
+    /// when it can. A login that doesn't say Pro is renewed first: the reservation may be newer than the key.
     /// </summary>
     public (int Exit, string Message)? NoFeedback()
     {
         if (ReadKey(out _) is null)
             return (4, ciKey is null ? "izzy feedback needs your IzzyBlazor account on this machine. Run izzy login."
-                : "izzy feedback needs a sign-in on this machine, not the key in IZZY_KEY. Run izzy login.");
+                : "izzy feedback needs a login on this machine, not the key in IZZY_KEY. Run izzy login.");
         return Upgrade(TextWriter.Null) ? null : (3, NotProFeedback);
     }
 
@@ -314,7 +314,7 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
             if (response.IsSuccessStatusCode && (string?)answer?["url"] is { } url) return (0, url);
             return response.StatusCode switch
             {
-                HttpStatusCode.Unauthorized => (4, "The account service didn't accept this machine's sign-in. Run izzy login."),
+                HttpStatusCode.Unauthorized => (4, "The account service didn't accept this machine's login. Run izzy login."),
                 HttpStatusCode.Forbidden => (3, NotProFeedback),
                 // An izzy from before the service took feedback, or a service from before it.
                 HttpStatusCode.NotFound => (1, $"{service.Host} doesn't take feedback from izzy yet. Write to support@izzyblazor.com."),
@@ -349,7 +349,7 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
         if (Directory.Exists(CatalogRoot)) Directory.Delete(CatalogRoot, recursive: true);
     }
 
-    // The new key; "" when the service refuses this one (signed out, or the account is gone); null when it
+    // The new key; "" when the service refuses this one (logged out, or the account is gone); null when it
     // can't be reached in time, which changes nothing.
     string? Renew(string key)
     {
@@ -380,7 +380,7 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
             using var request = new HttpRequestMessage(HttpMethod.Get, $"v1/catalog/{Uri.EscapeDataString(version)}") { Headers = { Authorization = new AuthenticationHeaderValue("Bearer", credential) } };
             using var response = _http.SendAsync(request).GetAwaiter().GetResult();
             if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
-                return ciKey is null ? "The account service didn't accept this machine's sign-in. Run izzy login." : "The account service didn't accept the key in IZZY_KEY. Make a new one on your account page.";
+                return ciKey is null ? "The account service didn't accept this machine's login. Run izzy login." : "The account service didn't accept the key in IZZY_KEY. Make a new one on your account page.";
             if (response.StatusCode == HttpStatusCode.NotFound)
                 return $"The account's templates for izzy {version} aren't published yet. Update izzy, or try again later.";
             response.EnsureSuccessStatusCode();

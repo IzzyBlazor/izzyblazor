@@ -47,7 +47,7 @@ public static partial class PrivateText
     [GeneratedRegex(@"\beyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]{10,}")]
     private static partial Regex Jwt();
 
-    // An IzzyBlazor account's own: a key for CI from the account page, or a machine's sign-in.
+    // An IzzyBlazor account's own: a key for CI from the account page, or a machine's login.
     [GeneratedRegex(@"\b(izzyci_[A-Za-z0-9_-]{20,}|izzy1\.[\w-]{20,}\.[\w-]{20,})")]
     private static partial Regex IzzyKey();
 

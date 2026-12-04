@@ -13,7 +13,7 @@ sealed partial class Cli
     [
         ("app", ["show", "set"], "the app's name, icons and description"),
         ("database", ["show", "add", "set", "check", "tables", "pull"], "the app's database"),
-        ("auth", ["show", "add"], "how the app signs people in"),
+        ("auth", ["show", "add"], "how the app logs people in"),
         ("policy", ["list", "add"], "who may open a page"),
         ("user", ["set"], "an account in the app's database"),
         ("email", ["show", "add", "set", "check"], "the email the app sends"),

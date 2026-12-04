@@ -178,7 +178,7 @@ static partial class Database
                 return (new SqliteConnection(new SqliteConnectionStringBuilder(q.ConnectionString) { DataSource = file, Mode = readOnly ? SqliteOpenMode.ReadOnly : SqliteOpenMode.ReadWrite, Pooling = false }.ConnectionString), builder, null);
             case SqlConnectionStringBuilder s:
                 if (AuthOf(s).StartsWith("entra", StringComparison.Ordinal))
-                    return (null, builder, Failed("other", "Auth", "izzy can't sign in with Microsoft Entra ID to the database (its client is left out of izzy to keep it small). Run the app to test it."));
+                    return (null, builder, Failed("other", "Auth", "izzy can't log in with Microsoft Entra ID to the database (its client is left out of izzy to keep it small). Run the app to test it."));
                 return (new SqlConnection(new SqlConnectionStringBuilder(s.ConnectionString) { ConnectTimeout = seconds, ConnectRetryCount = 0, Pooling = false }.ConnectionString), builder, null);
             case NpgsqlConnectionStringBuilder n:
                 return (new NpgsqlConnection(new NpgsqlConnectionStringBuilder(n.ConnectionString) { Timeout = seconds, Pooling = false }.ConnectionString), builder, null);

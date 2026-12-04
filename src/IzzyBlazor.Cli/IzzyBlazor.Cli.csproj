@@ -31,7 +31,7 @@
     <PackageReference Include="ModelContextProtocol.Core" Version="2.2.0" />
     <!-- izzy database check: opens the app's connection. ADO.NET only, no EF Core. SQLite runs on the
          machine's own library (libsqlite3, Windows' winsqlite3), not a bundled one for every platform (17 MB);
-         SqlClient 7 has no Entra sign-in without its Azure package (22 MB), so the check leaves those modes out. -->
+         SqlClient 7 has no Entra login without its Azure package (22 MB), so the check leaves those modes out. -->
     <PackageReference Include="MailKit" Version="4.18.2" />
     <PackageReference Include="Npgsql" Version="10.0.4" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />

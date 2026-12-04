@@ -27,7 +27,7 @@
             <Alert Status="Status.Warning" Title="Development only">
                 No email sender is set up, so the link and code are shown here instead of emailed.
             </Alert>
-            <Button Href="@shown.Link" FullWidth>Open the sign-in link</Button>
+            <Button Href="@shown.Link" FullWidth>Open the login link</Button>
             <TextBlock Size="TextSize.Sm" Color="Color.Muted">Code: <Code>@shown.Code</Code></TextBlock>
         }
         @* The code, for mail read on another device: it logs in this browser, where the link was asked for. *@
@@ -54,7 +54,7 @@ else
         <Column Gap="3">
             <Form EditContext="editContext" OnSubmit="LoginUser" FormName="login">
                 <TextField @bind-Value="Input.Email" Label="Email address" Type="TextFieldType.Email" AutoComplete="username webauthn" />
-                <Button Submit FullWidth>Email me a sign-in link</Button>
+                <Button Submit FullWidth>Email me a login link</Button>
                 @* The passkey button stays in the form: Microsoft's passkey-submit element posts it. *@
                 <Column Gap="3" MarginTop="6">
                     <Divider Label="or" />

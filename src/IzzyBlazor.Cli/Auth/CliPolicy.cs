@@ -69,7 +69,7 @@ sealed partial class Cli
         {
             Expect(changes);
             if (flags.Json) Print(ChangesetJson(changes, !flags.DryRun));
-            else output.WriteLine($"Nothing to change: {path} is open to {(access.Kind == "Policy" ? "people with " + access.Shown : access.Kind == "Everyone" ? "everyone" : "anyone signed in")} already.");
+            else output.WriteLine($"Nothing to change: {path} is open to {(access.Kind == "Policy" ? "people with " + access.Shown : access.Kind == "Everyone" ? "everyone" : "anyone logged in")} already.");
             return 0;
         }
         return Edited(changes, project, flags, stdin: false);

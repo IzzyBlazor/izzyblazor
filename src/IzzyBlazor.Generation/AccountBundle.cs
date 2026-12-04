@@ -8,7 +8,7 @@ namespace IzzyBlazor.Generation;
 /// <summary>
 /// An account's copy of the private catalog for one release, as a zip: the files of every account item
 /// (<see cref="ItemTier.Account"/>), and nothing of Pro. The account service signs it and hands it to a
-/// signed-in CLI, which checks the signature, unpacks it and loads it as
+/// logged-in CLI, which checks the signature, unpacks it and loads it as
 /// <c>Catalog.Load(public, folder, ItemTier.Account)</c>.
 /// </summary>
 public static partial class AccountBundle

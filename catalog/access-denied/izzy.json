@@ -1,4 +1,4 @@
-// The free access denied page: where login sends someone signed in without the role a page needs,
+// The free access denied page: where login sends someone logged in without the role a page needs,
 // written into the project as code you own. It replaces the login starter's
 // Components/Account/Pages/AccessDenied.razor, so add it with --overwrite there.
 {
@@ -9,13 +9,13 @@
   "writes": ["Components/Account/Pages/AccessDenied.razor"],
   "tags": ["Account", "Errors and status"],
   "summary": "A page for people without the role a page needs. It names the role and who can give it, and offers to switch accounts.",
-  "requires": ["Individual accounts: ASP.NET Core Identity sends people here when they're signed in without the role a page needs."],
+  "requires": ["Individual accounts: ASP.NET Core Identity sends people here when they're logged in without the role a page needs."],
   "considerations": ["It replaces the starter's `Components/Account/Pages/AccessDenied.razor`, so add it with `--overwrite`."],
   "components": ["Container", "Column", "EmptyState", "Button", "TextBlock"],
   "roles": {
     "EmptyState": "The lock, what happened and which role it needs",
     "Button": "Go to the home page, and Switch account",
-    "TextBlock": "The account you're signed in as"
+    "TextBlock": "The account you're logged in as"
   },
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {

@@ -4,8 +4,8 @@ using Microsoft.EntityFrameworkCore;
 namespace {{RootNamespace}}.Data;
 
 /// <summary>
-/// A sign-in link sent to an address, with the code in the same email. Only hashes are kept: the database
-/// alone can't sign anyone in. The row is deleted when it's used, and when it's 15 minutes old.
+/// A login link sent to an address, with the code in the same email. Only hashes are kept: the database
+/// alone can't log anyone in. The row is deleted when it's used, and when it's 15 minutes old.
 /// </summary>
 [Index(nameof(Email))]
 public class SignInLink
@@ -33,7 +33,7 @@ public class SignInLink
     /// <summary>The wrong codes typed for it: at five the code stops working, and the link still works.</summary>
     public int Tries { get; set; }
 
-    /// <summary>The page to go to after signing in, on this site.</summary>
+    /// <summary>The page to go to after logging in, on this site.</summary>
     [MaxLength(2048)]
     public string? ReturnUrl { get; set; }
 }

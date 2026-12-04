@@ -337,7 +337,7 @@ public class OverlayRenderTests : BunitContext
     [Fact]
     public void ConfirmButton_confirms_with_a_link_or_with_C_sharp_on_interactive_pages()
     {
-        var link = Render<ConfirmButton>(p => p.Add(c => c.Title, "Leave?").Add(c => c.Href, "/logout").AddChildContent("Sign out"));
+        var link = Render<ConfirmButton>(p => p.Add(c => c.Title, "Leave?").Add(c => c.Href, "/logout").AddChildContent("Log out"));
         Assert.Equal("/logout", link.Find(".ib-dialog-footer a").GetAttribute("href"));
 
         // Static: OnConfirm can't run, so confirming submits the form it's in.

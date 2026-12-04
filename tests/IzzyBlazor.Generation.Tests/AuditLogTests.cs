@@ -4,7 +4,7 @@ namespace IzzyBlazor.Generation.Tests;
 
 /// <summary>
 /// izzy add page audit-log as a Pro developer uses it: an app with accounts and a customer's pages gets the log, the
-/// customer is logged under its name and linked to its page, sign-ins are recorded, and the app builds. A free
+/// customer is logged under its name and linked to its page, logins are recorded, and the app builds. A free
 /// account is told it's Pro, and a second run changes nothing. The customer's page, made before the log, gets the line
 /// that shows its history; pages crud makes after it, here over a second database pulled after the log, log their
 /// model and show its history themselves.

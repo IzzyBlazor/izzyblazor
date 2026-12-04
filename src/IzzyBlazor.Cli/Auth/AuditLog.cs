@@ -10,7 +10,7 @@ namespace IzzyBlazor.Cli;
 /// izzy add page audit-log (Pro): the audit log. The catalog's audit-log item is the capture (Auditing/), the log's
 /// pages and a record's History section; this writes what depends on the app: the ViewAudit policy, the log's
 /// DbSet in the app's main context (Identity's, else the first Program.cs registers), Program.cs's lines (the
-/// interceptor on every context, the Audit service, the sign-in manager that records sign-ins), [Audited] on the
+/// interceptor on every context, the Audit service, the login manager that records logins), [Audited] on the
 /// models crud made pages for, and the nav link.
 /// </summary>
 static class AppAuditLog
@@ -29,7 +29,7 @@ static class AppAuditLog
     public static Change Add(ProjectInfo project, Auth.State auth, ItemDefinition item)
     {
         if (!auth.Individual && !auth.Entra && !auth.Oidc)
-            throw new UsageException($"{project.Name} doesn't sign people in, so the audit log couldn't say who did anything. izzy auth add individual adds accounts first.");
+            throw new UsageException($"{project.Name} doesn't log people in, so the audit log couldn't say who did anything. izzy auth add individual adds accounts first.");
         var policies = AppPolicies.Read(project);
         if (policies.RoleList || policies.RoleConstants.Count > 0)
             throw new UsageException($"{policies.Path} keeps the app's roles and who has them (the CRM kit's), and the CRM kit has its own audit log (Settings, Audit log).");
@@ -87,7 +87,7 @@ static class AppAuditLog
         var rolesPath = AppUsers.RolesPath(policies.Path);
         if (Text(rolesPath) is { } roles && AppUsers.WithRoles(roles, [Admin]) is { } withAdmin && withAdmin != roles) Write(rolesPath, withAdmin);
 
-        // Program.cs: the interceptor on every context, the service, and the sign-in manager that records sign-ins.
+        // Program.cs: the interceptor on every context, the service, and the login manager that records logins.
         program = Text(programCs)!;
         var before = program;
         if (auth.Individual) program = AppPolicies.AddIdentityRoles(project, program, programCs, warnings);
@@ -112,11 +112,11 @@ static class AppAuditLog
             if (signIn.Success && !signIn.Groups["t"].Success)
                 program = program[..signIn.Index] + ".AddSignInManager<AuditingSignInManager>()" + program[(signIn.Index + signIn.Length)..];
             else if (signIn.Success && signIn.Groups["t"].Value.Split('.')[^1] != "AuditingSignInManager")
-                warnings.Add($"{programCs} has its own sign-in manager ({signIn.Groups["t"].Value}), so izzy left it: sign-ins aren't logged. Auditing/AuditingSignInManager.cs shows what to add to yours.");
+                warnings.Add($"{programCs} has its own login manager ({signIn.Groups["t"].Value}), so izzy left it: logins aren't logged. Auditing/AuditingSignInManager.cs shows what to add to yours.");
             else if (!signIn.Success)
             {
                 if (Auth.Code.Chain(program, "AddEntityFrameworkStores", [".AddSignInManager<AuditingSignInManager>()"]) is { } chained) program = chained;
-                else warnings.Add($"{programCs} has no Identity chain for izzy to add .AddSignInManager<AuditingSignInManager>() to: add it, or sign-ins aren't logged.");
+                else warnings.Add($"{programCs} has no Identity chain for izzy to add .AddSignInManager<AuditingSignInManager>() to: add it, or logins aren't logged.");
             }
         }
         if (program != before) Write(programCs, Auth.Code.Usings(program, [project.RootNamespace + ".Auditing"]));

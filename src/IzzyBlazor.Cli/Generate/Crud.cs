@@ -9,7 +9,7 @@ namespace IzzyBlazor.Cli;
 /// izzy add crud &lt;Model&gt;: reads the model from the app's source and gives the crud item what it's made from.
 /// The settings it leaves out get their defaults here, from the model and the app, so .izzy/items.json
 /// records what was made: Name the plural, Route its kebab case, Store Ef when one DbContext has a DbSet
-/// of the model (else Memory), Authorize when the app signs people in. The fields go to the engine as
+/// of the model (else Memory), Authorize when the app logs people in. The fields go to the engine as
 /// lists (Fields, FormFields, ListFields, SearchFields), the rest as facts and tokens.
 /// </summary>
 static partial class Crud
@@ -479,7 +479,7 @@ static partial class Crud
             if (checks.Count > 0)
                 notes.Add($"The pages check {string.Join(" and ", checks)} in the browser as well as on the server: define {(checks.Count == 1 ? "it" : "them")} in {project.Client}Program.cs too (AddAuthorizationCore), or the pages fail there.");
             else if (authorize == "true" && !Regex.IsMatch(clientProgram, @"\bAddAuthorizationCore\b"))
-                notes.Add($"The pages are behind sign-in, and {project.Client}Program.cs doesn't call AddAuthorizationCore: add it with AddCascadingAuthenticationState and AddAuthenticationStateDeserialization, or the pages fail in the browser.");
+                notes.Add($"The pages are behind login, and {project.Client}Program.cs doesn't call AddAuthorizationCore: add it with AddCascadingAuthenticationState and AddAuthenticationStateDeserialization, or the pages fail in the browser.");
         }
 
         // The nav entry crud wrote on an earlier run, when the words have changed since (--singular, --plural):
@@ -530,7 +530,7 @@ static partial class Crud
         // [Authorize] on the pages means nothing in a folder whose _Imports.razor gives it [AllowAnonymous].
         if (authorize.Equals("true", StringComparison.OrdinalIgnoreCase))
             AppPolicies.RefuseOpenFolder(project, (pagesFolder?[2..] ?? (http ? project.Client + "Pages" : project.Host + "Components/Pages")) + $"/{name}/Index.razor",
-                accessShown is not null ? "--access " + accessShown : Given("Authorize") is not null ? "--authorize true" : "the pages' [Authorize] (on because the app signs people in)", "the pages");
+                accessShown is not null ? "--access " + accessShown : Given("Authorize") is not null ? "--authorize true" : "the pages' [Authorize] (on because the app logs people in)", "the pages");
         var pageLayout = Given("Layout") is { Length: > 0 } named2 ? named2 : null;
         if (pageLayout is not null && !Regex.IsMatch(pageLayout, @"^[A-Za-z_]\w*(\.[A-Za-z_]\w*)*$"))
             throw new UsageException($"--layout is a layout component's name, such as EmptyLayout, not \"{pageLayout}\".");

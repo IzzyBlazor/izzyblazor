@@ -19,7 +19,7 @@ public sealed class EmailOptions
     /// <summary>How the connection is secured: Auto (TLS on 465, STARTTLS when the server offers it), StartTls, SslOnConnect or None.</summary>
     public SecureSocketOptions Security { get; set; } = SecureSocketOptions.Auto;
 
-    /// <summary>The account to sign in to the server with. Empty: no sign-in (a server on this machine).</summary>
+    /// <summary>The account to log in to the server with. Empty: no login (a server on this machine).</summary>
     public string UserName { get; set; } = "";
 
     /// <summary>The account's password or API key. Never in appsettings.json.</summary>

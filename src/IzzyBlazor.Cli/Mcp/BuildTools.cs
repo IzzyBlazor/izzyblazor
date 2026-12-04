@@ -13,7 +13,7 @@ namespace IzzyBlazor.Cli;
 /// same result. The tools come with a free account; a Pro item answers as its command does.
 /// </summary>
 /// <param name="izzy">Runs an izzy command line.</param>
-/// <param name="signedIn">Whether this machine has an account's sign-in.</param>
+/// <param name="signedIn">Whether this machine has an account's login.</param>
 sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izzy, Func<bool> signedIn)
 {
     public const string Instructions = """
@@ -23,7 +23,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         changes. These tools write files in the project; they never replace a file with other content unless
         overwrite is set, so ask the user first. For component APIs and examples use the izzyblazor docs server
         (https://izzyblazor.com/mcp). To change markup already on a page, inspect_component reads a tag and
-        set_options, wrap_element, unwrap_element and extract_component edit it; find_icons gives an icon's name; show_app and set_app read and change the app's name, icons and description; show_database, check_database, add_database and set_database its database (a password only ever through the user's own terminal), list_tables and pull_models models of a database it has already (add_crud then makes pages for them); show_auth and add_auth its sign-in (a client secret only ever through the user's own terminal); add_policy, add_page's access and set_page_access who may open a page, add_users_page (Pro) pages where admins invite people, give them roles and manage their accounts, add_item with kind page and item roles (Pro) pages where admins add roles and tick their permissions, and set_user an account's confirmed email and roles; show_email, add_email, set_email and check_email the email it sends (a password only ever through the user's own terminal). After you add or change a page, audit_page checks its accessibility and
+        set_options, wrap_element, unwrap_element and extract_component edit it; find_icons gives an icon's name; show_app and set_app read and change the app's name, icons and description; show_database, check_database, add_database and set_database its database (a password only ever through the user's own terminal), list_tables and pull_models models of a database it has already (add_crud then makes pages for them); show_auth and add_auth its login (a client secret only ever through the user's own terminal); add_policy, add_page's access and set_page_access who may open a page, add_users_page (Pro) pages where admins invite people, give them roles and manage their accounts, add_item with kind page and item roles (Pro) pages where admins add roles and tick their permissions, and set_user an account's confirmed email and roles; show_email, add_email, set_email and check_email the email it sends (a password only ever through the user's own terminal). After you add or change a page, audit_page checks its accessibility and
         recheck_finding says whether a finding you fixed is gone: they report and change no code, and a report
         with no findings is not a statement of conformance. The tools come with a free IzzyBlazor account: if
         one answers that the user must run izzy login, tell them.
@@ -102,7 +102,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("Where the page's C# runs: Static, Server, WebAssembly or Auto. Leave out for Static.")] string? mode = null,
         [Description("The layout component, such as EmptyLayout, when the page doesn't use the app's default.")] string? layout = null,
         [Description("Adds a link to the page in the app's nav.")] bool nav = false,
-        [Description("Who may open the page: Everyone, Authenticated (anyone signed in) or one of the app's policies by name, as show_auth lists them. With a policy the nav link shows only to its people. Leave out for Everyone.")] string? access = null,
+        [Description("Who may open the page: Everyone, Authenticated (anyone logged in) or one of the app's policies by name, as show_auth lists them. With a policy the nav link shows only to its people. Leave out for Everyone.")] string? access = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
         Run(["add", component ? "razor" : "page", .. Option("name", name), .. Option("folder", folder),
@@ -262,8 +262,8 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("The server's name or address (sqlserver, postgres).")] string? host = null,
         [Description("The server's port, when it isn't the provider's own.")] int? port = null,
         [Description("The database's name on the server.")] string? name = null,
-        [Description("The user the app signs in as.")] string? user = null,
-        [Description("SQL Server's sign-in: sql, windows, entra-default, entra-managed-identity or entra-service-principal.")] string? auth = null,
+        [Description("The user the app logs in as.")] string? user = null,
+        [Description("How the app logs in to SQL Server: sql, windows, entra-default, entra-managed-identity or entra-service-principal.")] string? auth = null,
         [Description("The SQLite file, from the server project's folder, such as Data/app.db.")] string? file = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
@@ -278,8 +278,8 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("The server's name or address.")] string? host = null,
         [Description("The server's port, when it isn't the provider's own.")] int? port = null,
         [Description("The database's name on the server.")] string? name = null,
-        [Description("The user the app signs in as.")] string? user = null,
-        [Description("SQL Server's sign-in: sql, windows, entra-default, entra-managed-identity or entra-service-principal.")] string? auth = null,
+        [Description("The user the app logs in as.")] string? user = null,
+        [Description("How the app logs in to SQL Server: sql, windows, entra-default, entra-managed-identity or entra-service-principal.")] string? auth = null,
         [Description("SQL Server's encryption: true, strict or false.")] string? encrypt = null,
         [Description("Trusts SQL Server's certificate whatever it is: for development only.")] bool? trustServerCertificate = null,
         [Description("PostgreSQL's TLS: disable, allow, prefer, require, verify-ca or verify-full.")] string? sslMode = null,
@@ -317,14 +317,14 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
             .. (schemas ?? []).SelectMany(s => Option("schema", s)), .. Option("connection", connection), .. Option("context", context), .. Option("store", store),
             .. Bool("client", client), .. Option("project", project), .. Flags(dryRun, overwrite)]);
 
-    [McpServerTool(Name = "show_auth", Title = "Read the app's sign-in", ReadOnly = true, Idempotent = true, OpenWorld = false)]
-    [Description("How the app signs people in, as JSON: providers (individual, google, microsoft, github, entra, oidc) each with its IDs, whether its client secret is in user secrets, its redirect URIs and where to register the app; Individual's switches (registration, confirmEmail, twoFactor, passkeys); settings as a JSON schema whose defaults are the app's values; policies, the names add_page's access takes, each with its roles and claims; and warnings, such as a secret in appsettings.json. add_auth changes it.")]
+    [McpServerTool(Name = "show_auth", Title = "Read the app's login", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("How the app logs people in, as JSON: providers (individual, google, microsoft, github, entra, oidc) each with its IDs, whether its client secret is in user secrets, its redirect URIs and where to register the app; Individual's switches (registration, confirmEmail, twoFactor, passkeys); settings as a JSON schema whose defaults are the app's values; policies, the names add_page's access takes, each with its roles and claims; and warnings, such as a secret in appsettings.json. add_auth changes it.")]
     public string DescribeAuth(
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) =>
         Run(["auth", "show", .. Option("project", project), "--json"]);
 
-    [McpServerTool(Name = "add_auth", Title = "Add sign-in to the app", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Adds a way to sign in, or changes its settings: individual (ASP.NET Core Identity's account pages, passkeys and the accounts' database), google, microsoft or github (logins on top of individual), entra (Microsoft Entra ID) or oidc (any OpenID Connect provider; entra and oidc replace individual). IDs go to appsettings.json. No client secret goes through this tool: ask the user to run `izzy auth add <provider> --client-secret-stdin` in a terminal, which keeps it in user secrets. The answer names the redirect URI to register at the provider; tell the user. With dryRun it writes nothing and answers with a diff.")]
+    [McpServerTool(Name = "add_auth", Title = "Add login to the app", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Adds a way to log in, or changes its settings: individual (ASP.NET Core Identity's account pages, passkeys and the accounts' database), google, microsoft or github (logins on top of individual), entra (Microsoft Entra ID) or oidc (any OpenID Connect provider; entra and oidc replace individual). IDs go to appsettings.json. No client secret goes through this tool: ask the user to run `izzy auth add <provider> --client-secret-stdin` in a terminal, which keeps it in user secrets. The answer names the redirect URI to register at the provider; tell the user. With dryRun it writes nothing and answers with a diff.")]
     public string AddAuth(
         [Description("individual, google, microsoft, github, entra or oidc.")] string provider,
         [Description("The client (application) ID the provider gave the app (google, microsoft, github, entra, oidc).")] string? clientId = null,
@@ -342,11 +342,11 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
             .. Option("database", database), .. Option("project", project), .. Flags(dryRun, false)]);
 
     [McpServerTool(Name = "add_policy", Title = "Add an authorization policy", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
-    [Description("Adds a named policy to the app's policies file (Security/Policies.cs): a constant pages and nav links name, and its rule, registered on the server and in the browser. Give who has it: roles (any of them will do), authenticated, or claims as type or type=value. It needs sign-in (add_auth) and refuses a name the app has. Then add_page with access, or set_page_access, puts a page behind it. With dryRun it writes nothing and answers with a diff.")]
+    [Description("Adds a named policy to the app's policies file (Security/Policies.cs): a constant pages and nav links name, and its rule, registered on the server and in the browser. Give who has it: roles (any of them will do), authenticated, or claims as type or type=value. It needs login (add_auth) and refuses a name the app has. Then add_page with access, or set_page_access, puts a page behind it. With dryRun it writes nothing and answers with a diff.")]
     public string AddPolicy(
         [Description("The policy's name, a C# name such as Admin or EditOrders.")] string name,
         [Description("Roles that have it; any of them will do.")] string[]? roles = null,
-        [Description("Lets in anyone signed in.")] bool authenticated = false,
+        [Description("Lets in anyone logged in.")] bool authenticated = false,
         [Description("Claims it asks for, each type or type=value, such as department=Sales.")] string[]? claims = null,
         [Description("What it lets people do, in a sentence, for its summary.")] string? description = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
@@ -355,7 +355,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
             .. (claims ?? []).SelectMany(c => Option("claim", c)), .. Option("description", description), .. Option("project", project), .. Flags(dryRun, false)]);
 
     [McpServerTool(Name = "add_users_page", Title = "Add the Users page", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Adds the Users pages (/admin/users) to an app with Individual accounts (Pro; without it, set_user gives roles): everyone who can sign in, invites by email, their names and roles, and account actions (password reset, unlock, two-factor reset, deactivate, delete). mode grid (the default) is one page with dialogs; pages is a list, a page per person and an invite page. The mode is chosen once: a different one is refused until the Users pages are deleted. Add the audit log and email first: the pages take them in only when they're made. It writes the app's roles (Security/Roles.cs), the ManageUsers policy, Program.cs's lines and a nav link. admin names the first Admin by email (Users:Admins): they get the role when they sign in, once their email is confirmed. With dryRun it writes nothing and answers with a diff.")]
+    [Description("Adds the Users pages (/admin/users) to an app with Individual accounts (Pro; without it, set_user gives roles): everyone who can log in, invites by email, their names and roles, and account actions (password reset, unlock, two-factor reset, deactivate, delete). mode grid (the default) is one page with dialogs; pages is a list, a page per person and an invite page. The mode is chosen once: a different one is refused until the Users pages are deleted. Add the audit log and email first: the pages take them in only when they're made. It writes the app's roles (Security/Roles.cs), the ManageUsers policy, Program.cs's lines and a nav link. admin names the first Admin by email (Users:Admins): they get the role when they log in, once their email is confirmed. With dryRun it writes nothing and answers with a diff.")]
     public string AddUsers(
         [Description("grid (one page with dialogs, the default) or pages (a list, a page per person and an invite page). Left out on a run again, it keeps the app's mode.")] string? mode = null,
         [Description("Email addresses of the first Admins, for Users:Admins in appsettings.json.")] string[]? admins = null,
@@ -386,7 +386,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("The SMTP server's name, such as smtp.example.com.")] string? host = null,
         [Description("The server's port: 587 for STARTTLS, 465 for TLS from the start.")] int? port = null,
         [Description("auto, starttls, ssl or none.")] string? security = null,
-        [Description("The account to sign in to the server with.")] string? user = null,
+        [Description("The account to log in to the server with.")] string? user = null,
         [Description("The address email comes from, such as noreply@example.com.")] string? from = null,
         [Description("The name shown beside it.")] string? fromName = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
@@ -399,7 +399,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("The SMTP server's name.")] string? host = null,
         [Description("The server's port.")] int? port = null,
         [Description("auto, starttls, ssl or none.")] string? security = null,
-        [Description("The account to sign in to the server with.")] string? user = null,
+        [Description("The account to log in to the server with.")] string? user = null,
         [Description("The address email comes from.")] string? from = null,
         [Description("The name shown beside it.")] string? fromName = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
@@ -407,7 +407,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         Run(["email", "set", .. EmailOptions(host, port, security, user, from, fromName), .. Option("project", project), .. Flags(dryRun, false)]);
 
     [McpServerTool(Name = "check_email", Title = "Test the app's SMTP server", ReadOnly = true, Idempotent = true, OpenWorld = true)]
-    [Description("Connects to the app's SMTP server and signs in as the app would, sending nothing: show_email's JSON with check: check.ok and whether it signed in, or check.error with kind (auth, network, tls, other).")]
+    [Description("Connects to the app's SMTP server and logs in as the app would, sending nothing: show_email's JSON with check: check.ok and whether it logged in, or check.error with kind (auth, network, tls, other).")]
     public string CheckEmail(
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) => Checked(["email", "check", .. Option("project", project), "--json"]);
 
@@ -437,7 +437,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
     string Run(string[] arguments, bool data = false, bool findings = false)
     {
         if (!signedIn())
-            throw new McpException("izzy's tools come with a free IzzyBlazor account, and this machine isn't signed in. Ask the user to run `izzy login` in a terminal, then call the tool again.");
+            throw new McpException("izzy's tools come with a free IzzyBlazor account, and this machine isn't logged in. Ask the user to run `izzy login` in a terminal, then call the tool again.");
         (int Exit, string Out, string Error) result;
         lock (_one) result = izzy(arguments);
         // JSON goes back as it is: a warning after it would break it.

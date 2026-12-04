@@ -12,7 +12,7 @@ using Microsoft.IdentityModel.Tokens;
 namespace {{RootNamespace}}.Authentication;
 
 // From Microsoft's Blazor Web App samples (MIT, dotnet/blazor-samples): when the access token is about to expire,
-// gets a new one with the refresh token and reissues the cookie; when that fails, signs the user out.
+// gets a new one with the refresh token and reissues the cookie; when that fails, logs the user out.
 // https://github.com/dotnet/aspnetcore/issues/8175
 internal sealed class CookieOidcRefresher(IOptionsMonitor<OpenIdConnectOptions> oidcOptionsMonitor)
 {

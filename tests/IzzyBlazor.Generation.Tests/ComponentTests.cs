@@ -55,7 +55,7 @@ public sealed class ComponentTests : IDisposable
         Assert.Contains("<Button Submit>Save</Button>", button);
         Assert.Contains("private void OnInitialized2() => Model2 ??= new();", button);
 
-        // A new page and a new component are in the build too: izzy add page and izzy add razor, signed out.
+        // A new page and a new component are in the build too: izzy add page and izzy add razor, logged out.
         var page2 = Izzy(ItemTier.Free, "add", "page", "--name", "MonthlyReports", "--nav");
         Assert.True(page2.Exit == 0, page2.Error);
         var reports = File.ReadAllText(Path.Combine(pages, "MonthlyReports.razor"));
@@ -329,7 +329,7 @@ public sealed class ComponentTests : IDisposable
         File.WriteAllText(Path.Combine(_work, "Components/Pages/Notes.razor"), "@page \"/notes\"\r\n\r\n@* A sample page. Its headings\r\n   list themselves. *@\r\n<Column Gap=\"4\">\r\n</Column>\r\n");
         Assert.Contains("\"component\": \"Column\"", Izzy(ItemTier.Account, "inspect", "Components/Pages/Notes.razor:5:2", "--json").Out);
 
-        // Signed out there is no panel and no editing; a free account does both.
+        // Logged out there is no panel and no editing; a free account does both.
         Assert.Equal(4, Izzy(ItemTier.Free, "inspect", $"{page}:4:8", "--json").Exit);
         Assert.Equal(4, Izzy(ItemTier.Free, "set", $"{page}:4:8", "--variant", "Ghost").Exit);
 

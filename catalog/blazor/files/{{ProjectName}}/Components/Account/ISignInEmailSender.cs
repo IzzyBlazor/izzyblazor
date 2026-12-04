@@ -1,6 +1,6 @@
 namespace {{RootNamespace}}.Components.Account;
 
-/// <summary>Sends the email that signs a person in: a link to open, and the same sign-in as a code to type.</summary>
+/// <summary>Sends the email that logs a person in: a link to open, and the same login as a code to type.</summary>
 public interface ISignInEmailSender
 {
     /// <param name="email">The address to send to.</param>

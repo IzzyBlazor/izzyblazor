@@ -170,7 +170,7 @@ public sealed class AccountTests : IDisposable
         Directory.Delete(_home, recursive: true);
     }
 
-    /// <summary>The account service's API, as izzy uses it: the device sign-in approved on the second ask, and the catalog.</summary>
+    /// <summary>The account service's API, as izzy uses it: the device login approved on the second ask, and the catalog.</summary>
     sealed class Service(ECDsa signing, byte[] bundle) : HttpMessageHandler
     {
         public int TokenRequests { get; private set; }

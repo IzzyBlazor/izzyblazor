@@ -81,12 +81,12 @@ sealed partial class Cli
         Summary(changes, "Created", "Changed", "Added package");
         if (secretChanges) output.WriteLine($"Put {AppEmail.PasswordKey} in the user secrets of {project.Name} ({change.SecretsPath})");
         foreach (var note in change.Notes) output.WriteLine(note);
-        output.WriteLine("izzy email check signs in to the server.");
+        output.WriteLine("izzy email check logs in to the server.");
         return 0;
     }
 
     // izzy email [--check]: the server's settings (the password only as set or not), whether Identity's
-    // emails go through it, the settings as JSON Schema; email check connects and signs in, sending nothing.
+    // emails go through it, the settings as JSON Schema; email check connects and logs in, sending nothing.
     int DescribeEmail(Args args)
     {
         Words(args, 2, "izzy email [show] [--project <path>] [--json], or izzy email check [--project <path>] [--json]");
@@ -153,22 +153,22 @@ sealed partial class Cli
         output.WriteLine(Row("Email", string.IsNullOrWhiteSpace(host)
             ? "SMTP, no server set: in Development each email goes to the log"
             : $"SMTP, {host}:{V("Port") ?? "587"}, {(AppEmail.Shown(AppEmail.Fields[2], V("Security")) ?? "auto") switch { "none" => "no TLS", "ssl" => "TLS", "starttls" => "STARTTLS", _ => "TLS or STARTTLS as the server offers" }}"));
-        output.WriteLine(Row("Sign-in", V("UserName") is { } user ? $"{user}, password {(state.PasswordSet ? "in user secrets" : "not set")}" : "(none)"));
+        output.WriteLine(Row("Login", V("UserName") is { } user ? $"{user}, password {(state.PasswordSet ? "in user secrets" : "not set")}" : "(none)"));
         output.WriteLine(Row("From", V("From") is { } from ? (V("FromName") is { } name ? $"{name} <{from}>" : from) : "(not set)"));
         if (state.Auth.Individual)
             output.WriteLine(Row("Identity", state.Identity ? "confirmation and reset emails go through it" : $"sent by {state.IdentitySender ?? "nothing registered"}"));
         if (tested is not null)
             output.WriteLine(Row("Check", (bool)tested["ok"]!
-                ? $"connected{((bool)tested["authenticated"]! ? " and signed in" : "")}"
+                ? $"connected{((bool)tested["authenticated"]! ? " and logged in" : "")}"
                 : $"failed ({(string)tested["error"]!["kind"]!}): {(string)tested["error"]!["message"]!}"));
         output.WriteLine();
-        output.WriteLine("izzy email set --<setting> <value> changes it; izzy email check signs in to the server.");
+        output.WriteLine("izzy email set --<setting> <value> changes it; izzy email check logs in to the server.");
         foreach (var warning in state.Warnings) error.WriteLine($"warning: {warning}");
         return tested is not null && !(bool)tested["ok"]! ? 1 : 0;
     }
 }
 
-/// <summary>email check: connects to the server and signs in as the app would, sending nothing.</summary>
+/// <summary>email check: connects to the server and logs in as the app would, sending nothing.</summary>
 static class EmailCheck
 {
     public static string? Password(string secretsPath)

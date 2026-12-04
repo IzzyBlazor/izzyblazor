@@ -9,7 +9,7 @@ using IzzyBlazor.Generation;
 namespace IzzyBlazor.Cli;
 
 /// <summary>
-/// A headless Chrome, Edge or Chromium that is already on the machine (or a window of one, for a person to sign in), driven over its debugging protocol:
+/// A headless Chrome, Edge or Chromium that is already on the machine (or a window of one, for a person to log in), driven over its debugging protocol:
 /// izzy starts it with a profile of its own, talks to its one page over a WebSocket and ends it. Nothing is
 /// downloaded, and the person's own browser profile is never opened.
 /// </summary>
@@ -60,7 +60,7 @@ sealed class Chromium : IAsyncDisposable
     }
 
     /// <summary>Starts the browser at <paramref name="path"/> and connects to its page.</summary>
-    /// <param name="visible">A window the person uses (to sign in), in place of a headless browser.</param>
+    /// <param name="visible">A window the person uses (to log in), in place of a headless browser.</param>
     public static async Task<Chromium> StartAsync(string path, bool visible = false)
     {
         var profile = Directory.CreateTempSubdirectory("izzy-browser-").FullName;

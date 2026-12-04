@@ -43,7 +43,7 @@ public class RelativeTime : LayoutItemBase
 
     /// <summary>
     /// Starts it with a capital ("Yesterday", "Just now"), as where it stands alone: a table cell, under a
-    /// title. Defaults to true; false within a sentence ("Signed in yesterday").
+    /// title. Defaults to true; false within a sentence ("Logged in yesterday").
     /// </summary>
     [Parameter] public bool Capitalize { get; set; } = true;
 
