@@ -322,7 +322,7 @@ public class IzzyText
     public virtual string FilterEdit { get; set; } = "Edit";
 
     /// <summary>A tag for a filter in the address that can't be read, which shows no rows.</summary>
-    public virtual string FilterUnreadable { get; set; } = "A filter in the address can't be read";
+    public virtual string FilterUnreadable { get; set; } = "Couldn't read a filter in the address";
 
     /// <summary>A FilterBuilder group's name.</summary>
     public virtual string FilterGroupLabel { get; set; } = "Group";
@@ -369,7 +369,7 @@ public class IzzyText
     public virtual string FilterValuesFailed { get; set; } = "Couldn't load the values.";
 
     /// <summary>A list filter holding as many values as it can; {0} is how many.</summary>
-    public virtual string FilterValuesLimit { get; set; } = "A filter can hold {0} values at most.";
+    public virtual string FilterValuesLimit { get; set; } = "A filter can have {0} values at most.";
 
     /// <summary>A Table filter option for true.</summary>
     public virtual string Yes { get; set; } = "Yes";
