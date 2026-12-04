@@ -20,7 +20,7 @@
         </TextBlock>
         <TextBlock>
             Where IzzyBlazor's script adds behavior, it adds the roles that go with it. Tabs are a radio group with
-            JavaScript off. Once the script runs, they become ARIA tabs, and the arrow keys move focus between them. A dialog
+            JavaScript off. Once IzzyBlazor's script runs, they become ARIA tabs, and the arrow keys move focus between them. A dialog
             opened by the server becomes a real modal.
         </TextBlock>
         <TextBlock>
@@ -45,8 +45,8 @@
             <ListItem>A full pass with screen readers (NVDA, JAWS, Narrator, VoiceOver and TalkBack) has started and isn't done. Names, roles and states are checked in the accessibility tree, which is what screen readers read, but that is not the same as listening to one.</ListItem>
         </List>
         <TextBlock>
-            A tool checks part of this, and a person the rest:
-            <Anchor Href="docs/accessibility/automated-and-manual">Automated and manual checks</Anchor> says which.
+            A tool checks part of this, and a person checks the rest.
+            <Anchor Href="docs/accessibility/automated-and-manual">Automated and manual checks</Anchor> explains which is which.
         </TextBlock>
 
         <Heading Level="2">Known gaps</Heading>
@@ -81,7 +81,7 @@
             <ListItem><Anchor Href="docs/accessibility/pointer-and-touch">Pointer and touch</Anchor> lists target sizes and the click-only alternative to each drag.</ListItem>
             <ListItem><Anchor Href="docs/accessibility/component-status">Component status</Anchor> lists each component's keys, what the automated audit found and which screen readers it was tested with.</ListItem>
             <ListItem><Anchor Href="docs/accessibility/testing">Testing your app</Anchor> explains how to check your own pages.</ListItem>
-            <ListItem><Anchor Href="docs/accessibility/automated-and-manual">Automated and manual checks</Anchor> draws the line between what a tool settles and what a person must check.</ListItem>
+            <ListItem><Anchor Href="docs/accessibility/automated-and-manual">Automated and manual checks</Anchor> separates what a tool settles from what a person must check.</ListItem>
             <ListItem><Anchor Href="docs/accessibility/audit">Audit a page</Anchor> and the pages after it cover <Code>izzy audit</Code>: verdicts, reports, fixes, builds and what it checks.</ListItem>
         </List>
     </ChildContent>
@@ -96,8 +96,6 @@
             "Typing the number works instead. To show full-height buttons on each side, set StepButtons=\"StepButtons.Split\"."),
         new("Field borders and switch tracks have about 2:1 contrast against the page. WCAG requires 3:1 when a border is the only thing that shows where a control is. Every field also has a visible label above it, so this is a judgment call, and some audits flag it.",
             "To meet a strict 3:1, set --ib-color-outline in your theme to a darker gray, such as #8e8e96 on white."),
-        new("LiveRegion inside Tabs on a static page: after a search that reloads the page's content, such as a FilterForm's, VoiceOver with Safari doesn't announce the region's change. Other screen readers haven't been checked.",
-            "The cause is in how Safari treats the tab panel around the region, so put the LiveRegion outside the Tabs. A fix is planned for the release after 0.1.0-alpha.30."),
         new("No full screen reader pass yet.",
             "Names, roles and states are checked in the accessibility tree. If a screen reader gets something wrong, report it as an issue."),
     ];
