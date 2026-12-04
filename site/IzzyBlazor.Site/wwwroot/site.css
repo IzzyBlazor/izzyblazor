@@ -1262,6 +1262,9 @@ html:has(> body > .frame) body { margin: 0; }
 .site-no { color: var(--ib-color-subtle); }
 .site-no .ib-icon { inline-size: 1rem; block-size: 1rem; }
 
+/* /tools' promises (TL6): 960px at most, so the text runs about 70 characters. */
+.site-promises { max-inline-size: 60rem; }
+
 /* /tools' Free/Pro table (TL5): 880px at most, Free and Pro 140px (76px on phones), group headings, the Pro
    column tinted with rounded ends. */
 /* /tools has one content width, TL1's 1120px, so its edges line up; the table keeps TL5's 880px within it. */
