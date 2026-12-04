@@ -248,6 +248,7 @@ SidebarToggle
 SiteNav
 SiteNavFooter
 SiteNavHeader
+SiteNavMenu
 Skeleton
 Slider
 Spacer
