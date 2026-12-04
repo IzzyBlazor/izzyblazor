@@ -2380,7 +2380,7 @@
       ],
       "topics": [
         {
-          "id": "streaming", "title": "Streaming from a model", "summary": "Stream a model's reply into the last entry, with Stop and Retry.", "members": ["Status", "OnStop", "OnSend", "ChatEntry.Pending", "ChatEntry.Failed", "ChatEntry.OnRetry"],
+          "id": "streaming", "title": "Streaming from a model", "summary": "Stream a model's reply into the last entry, with Stop and Try again buttons.", "members": ["Status", "OnStop", "OnSend", "ChatEntry.Pending", "ChatEntry.Failed", "ChatEntry.OnRetry"],
           "intro": [
             "Chat takes plain values, so it works with any model client, and with no dependency of its own. With Microsoft.Extensions.AI, keep the conversation as `ChatMessage` items and map each to a `ChatEntry`: `Mine` for the user's, `Markdown` for the assistant's. Send the history to `IChatClient.GetStreamingResponseAsync` and append each update's text to the last message.",
             "Set `Status` to `Waiting` until the first piece, then `Streaming`, and `Pending` on the entry being written. Render at most every 50 milliseconds or so (each render on an interactive page crosses the circuit), and once more at the end. Stop cancels the request through a `CancellationToken`; what arrived stays. On an error, set `Failed` on the entry and `Status` to `Failed`; `OnRetry` asks again.",
