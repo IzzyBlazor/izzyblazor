@@ -1,7 +1,7 @@
 @* Table's Selection page, moved from its Overview: checkboxes in a form, then bulk actions. *@
 
 <Heading Level="2">Selecting rows</Heading>
-<TextBlock>Row selection adds a checkbox to each row, so the user can pick rows to act on. Set <Code>SelectionMode="SelectionMode.Multiple"</Code> and give the table an <Code>ItemKey</Code>. For a radio button on each row instead, set <Code>SelectionMode.Single</Code>.</TextBlock>
+<TextBlock>Row selection adds a checkbox to each row, so the user can select rows to act on. Set <Code>SelectionMode="SelectionMode.Multiple"</Code> and give the table an <Code>ItemKey</Code>. For a radio button on each row instead, set <Code>SelectionMode.Single</Code>.</TextBlock>
 <ExampleViewer Example="table-select-rows" />
 <TextBlock>In a form, the checked rows post their keys, so selection works with <Anchor Href="docs/common/render-modes">JavaScript off</Anchor>. On static pages, read the keys as a <Code>Selection</Code> with <Code>[SupplyParameterFromForm(Name = "selected")]</Code>. On interactive pages, bind it with <Code>@@bind-Selection</Code>.</TextBlock>
 <TextBlock>To get the selected items from a query, call the selection's <Code>Apply</Code>. The totals under this example come from the columns' <Code>FooterText</Code>; see <Anchor Href="docs/components/table#totals-row">Totals row</Anchor>.</TextBlock>

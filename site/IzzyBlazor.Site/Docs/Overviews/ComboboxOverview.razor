@@ -2,7 +2,7 @@
    server previewed in each mode, a required combobox with a placeholder, sizes
    and states, and its own words. Accessibility and See also come from the doc comment. *@
 
-<TextBlock>A combobox is a text field with a list of options under it: the user types to narrow the list, then picks one. It suits long lists the user finds an option in by typing.</TextBlock>
+<TextBlock>A combobox is a text field with a list of options under it: the user types to narrow the list, then chooses one. It suits long lists the user finds an option in by typing.</TextBlock>
 <TextBlock>For a short list, see <Anchor Href="docs/components/select">Select</Anchor>, which is simpler. For several choices, see <Anchor Href="docs/components/multi-select">MultiSelect</Anchor>.</TextBlock>
 
 <Heading Level="2">Typing to filter</Heading>
@@ -20,7 +20,7 @@
 <ExampleViewer Example="combobox-server-search" />
 <List>
     <ListItem><Code>Search</Code> is called with "" to fill the list, then again for each pause in typing, <Code>Debounce</Code> after the last key (250 milliseconds by default).</ListItem>
-    <ListItem>On a <Anchor Href="docs/common/render-modes">static page</Anchor>, each pause fetches the page with the typed text in its URL, and <Code>Search</Code> runs in that render; until its results come, the list narrows the options it has. That render sees the URL, not the form's current values. A search that depends on another field, such as cities in the chosen country, sees that field as a plain visit to the URL would. Keep that field's value in the URL (a GET form or a link), or make the page interactive.</ListItem>
+    <ListItem>On <Anchor Href="docs/common/render-modes">static pages</Anchor>, each pause fetches the page with the typed text in its URL, and <Code>Search</Code> runs in that render; until its results come, the list narrows the options it has. That render sees the URL, not the form's current values. A search that depends on another field, such as cities in the chosen country, sees that field as a plain visit to the URL would. Keep that field's value in the URL (a GET form or a link), or make the page interactive.</ListItem>
     <ListItem>Only the field's options are kept from that render. IzzyBlazor's other fields skip their searches, and data views skip loading rows unless the field is in them; to skip a costly load of your own, check <Code>IzzyRequest.IsSuggestion(Navigation)</Code>. The fetch names the field by its <Code>id</Code>, or else by the name it posts (inside a <Code>Form</Code> it has one). Give an <Code>id</Code> to a field with neither, and to each of two fields that post the same name; without one, the browser narrows the first results.</ListItem>
     <ListItem><Code>Search</Code> runs where the component does: on the server, or in the browser on WebAssembly, where it calls your API.</ListItem>
 </List>
@@ -31,17 +31,17 @@
 <ExampleViewer Example="combobox-action" />
 
 <Heading Level="2">A header and footer</Heading>
-<TextBlock>To show something above or under the options while the list is open, set <Code>ListHeader</Code> or <Code>ListFooter</Code>: what the search covers, a count, or a link to manage the list. The options scroll between them. The arrow keys move through the options only, so their links and buttons are for pointer and touch. Put an action people need from the keyboard in <Code>ActionText</Code>.</TextBlock>
+<TextBlock>To show something above or under the options while the list is open, set <Code>ListHeader</Code> or <Code>ListFooter</Code>: what the search covers, a count, or a link to manage the list. The options scroll between them. The arrow keys move through the options only, so their links and buttons are for pointer and touch. Put an action users need from the keyboard in <Code>ActionText</Code>.</TextBlock>
 <ExampleViewer Example="combobox-header-footer" />
 <TextBlock>With JavaScript off the field is the browser's own select, which can't hold either: the header, the action and the footer show under it instead.</TextBlock>
 
 <Heading Level="2">Required, with a placeholder</Heading>
-<TextBlock>A required combobox starts empty, showing its placeholder, and the form doesn't post until the user picks an option. Bind a nullable property with <Code>[Required]</Code>, and set <Code>Placeholder</Code>.</TextBlock>
+<TextBlock>A required combobox starts empty, showing its placeholder, and the form doesn't post until the user chooses an option. Bind a nullable property with <Code>[Required]</Code>, and set <Code>Placeholder</Code>.</TextBlock>
 <ExampleViewer Example="combobox-required" />
 <TextBlock>The property must be nullable. An <Code>int</Code> or an enum always has a value (0 or the first member), so the placeholder never shows, and emptying the field is an error.</TextBlock>
 
 <Heading Level="2">Sizes, read-only and disabled</Heading>
-<TextBlock>The size lines the combobox up with buttons and other fields; set <Code>Size</Code> to choose one. For a value the user can see but not change, set <Code>ReadOnly</Code>; it still posts. For a value that doesn't post, set <Code>Disabled</Code>.</TextBlock>
+<TextBlock>To line the combobox up with buttons and other fields, set <Code>Size</Code>. For a value the user can see but not change, set <Code>ReadOnly</Code>; it still posts. For a value that doesn't post, set <Code>Disabled</Code>.</TextBlock>
 <ExampleViewer Example="combobox-states" />
 <TextBlock>HTML has no read-only select, so a read-only combobox shows its choice in a read-only text field and posts it from a hidden input. Before trusting a posted value, see <Anchor Href="docs/common/forms#values-a-form-post-can-change">Values a form post can change</Anchor>. Before saving a disabled value from a form post, see <Anchor Href="docs/common/forms#disabled-fields-and-form-posts">Disabled fields and form posts</Anchor>.</TextBlock>
 
