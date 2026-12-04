@@ -20,8 +20,8 @@
         <TextBlock>
             With <Code>--auth Individual</Code>, the database stores the accounts: <Code>ApplicationDbContext</Code> and
             ASP.NET Core Identity's migration for that provider. Without accounts, <Code>--database</Code> creates an
-            empty <Code>AppDbContext</Code> in <Code>Data/</Code> for your models. Without <Code>--database</Code>, the
-            app has no database. <Code>--use-local-db</Code> uses SQL Server LocalDB, which runs on Windows.
+            empty <Code>AppDbContext</Code> in <Code>Data/</Code> for your models. Without accounts or <Code>--database</Code>,
+            the app has no database. <Code>--use-local-db</Code> uses SQL Server LocalDB, which runs on Windows.
         </TextBlock>
         <TextBlock>
             An app you already have gets one with <Code>izzy database add --provider postgres</Code>. It registers an

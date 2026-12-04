@@ -118,7 +118,7 @@
         <Heading Level="2">Roles and permissions</Heading>
         <Code Block Language="bash">@AddRoles</Code>
         <Image Src="img/templates/roles/role.webp" DarkSrc="img/templates/roles/role-dark.webp" Ratio="16 / 10.0"
-               Alt="Manager: its name and description, then Records, a table of View, Add, Edit and Delete for Customers, Orders and Invoices, with View checked wherever another is, then Other permissions such as See the audit log" />
+               Alt="Manager: its name and description, then Records, a table of View, Add, Edit and Delete for Customers, Orders and Invoices, with View checked and locked wherever another is, then Other permissions such as See the audit log" />
         <TextBlock>
             With IzzyBlazor Pro, <Code>izzy add page roles</Code> lets your Admins add roles and choose what each one can
             do, in the app, for apps with Individual accounts. The roles are at <Code>/admin/roles</Code>, with what each is
@@ -140,7 +140,7 @@
             <Code>.Delete</Code> for what they do. They're a row of the Records table. Checking Edit for a role checks View
             too, and View stays checked while Edit is. A user without Add doesn't see New customer, and the form tells them
             they can't add customers. When you give <Code>--access</Code> or a policy instead, it sets who may open the
-            pages, and the model gets no permissions of its own.
+            pages or change records, and the model gets no permissions of its own.
         </TextBlock>
         <TextBlock>
             Pages made before the Roles page keep the access they had. <Code>izzy add page roles</Code> adds their model's
@@ -150,7 +150,7 @@
         <Code Block Language="bash">@SetOlder</Code>
         <TextBlock>
             The server checks permissions on every request. The login cookie carries only the user's roles. Their
-            permissions come from the roles, which the server keeps in memory until the Roles page changes one. With several servers, the
+            permissions come from the roles. The server keeps each role's permissions in memory until the Roles page changes them. With several servers, the
             others see a change within ten minutes. A WebAssembly or Auto page checks the same permissions in the browser.
         </TextBlock>
 

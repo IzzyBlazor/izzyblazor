@@ -27,6 +27,11 @@
             A coding agent can run the command with <Code>--dry-run --json</Code>, show you the changes, and then run it
             again without <Code>--dry-run</Code> once you agree.
         </TextBlock>
+        <TextBlock>
+            To write exactly the changes the preview showed, run the command again with the preview's
+            <Code>generated</Code> settings and <Code>--expect</Code> set to its <Code>hash</Code>. If the changes are
+            different, izzy writes nothing and stops with exit code 6.
+        </TextBlock>
 
         <Heading Level="2">Files you've changed</Heading>
         <TextBlock>
@@ -72,5 +77,7 @@
         new("3", "The item, layout or command needs IzzyBlazor Pro. izzy list marks these items."),
         new("4", "The item comes with a free account, and this machine isn't logged in. Run izzy login."),
         new("5", "izzy audit found problems that --fail-on counts."),
+        new("6", "The changes aren't the ones --expect names. Nothing was written."),
+        new("7", "izzy color remove found the color in use. Nothing was written."),
     ];
 }

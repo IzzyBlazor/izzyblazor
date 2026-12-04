@@ -25,7 +25,7 @@
                 Gemini CLI, Junie and Windsurf read.
             </ListItem>
             <ListItem>The docs server, which looks up components, parameters and examples.</ListItem>
-            <ListItem>The izzy server, which adds blocks and pages to your app.</ListItem>
+            <ListItem>The izzy server, which runs izzy's commands in your app.</ListItem>
         </List>
         <TextBlock>
             Both servers go in <Code>.mcp.json</Code>, <Code>.vscode/mcp.json</Code> and <Code>.cursor/mcp.json</Code>.
@@ -154,6 +154,25 @@
         new("wrap_element", "Puts a component around markup on a page, or lists the ones that fit there"),
         new("unwrap_element", "Removes a wrapper and keeps what it contains"),
         new("extract_component", "Moves markup to a component of its own"),
+        new("find_icons", "Finds the library's icons by name or keyword, best match first"),
+        new("show_app", "Reads the app's name, description, language, icons and project details"),
+        new("set_app", "Sets the app's name, description, language, icons and project details where each belongs"),
+        new("show_database", "Reads the app's database provider, connection string and migrations, with the password masked"),
+        new("check_database", "Opens the app's database connection and lists the migrations still to apply"),
+        new("add_database", "Adds a SQLite, SQL Server or PostgreSQL database, or another connection beside it"),
+        new("set_database", "Changes the app's database provider or connection"),
+        new("list_tables", "Lists the database's tables and views with their columns and keys"),
+        new("pull_models", "Creates models and a DbContext from the database's tables, with Pro"),
+        new("show_auth", "Reads how the app logs users in, with each provider's settings"),
+        new("add_auth", "Adds accounts, Google, Microsoft or GitHub logins, Entra ID or OpenID Connect"),
+        new("add_policy", "Adds a named policy for who may open a page"),
+        new("add_users_page", "Adds the Users pages to manage accounts and roles, with Pro"),
+        new("set_user", "Confirms an account's email or gives it roles"),
+        new("show_email", "Reads the app's email settings, without the password"),
+        new("add_email", "Adds an SMTP sender and sends Identity's emails through it"),
+        new("set_email", "Changes the app's SMTP settings"),
+        new("check_email", "Logs in to the app's SMTP server without sending anything"),
+        new("set_page_access", "Changes who may open a page and see its nav link"),
         new("audit_page", "Audits one page's accessibility and gives the report's path"),
         new("recheck_finding", "Audits a finding's page again after a fix and reports whether it is fixed"),
     ];
