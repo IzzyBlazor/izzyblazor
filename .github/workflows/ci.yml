@@ -87,7 +87,7 @@ jobs:
       - name: Site tests
         if: matrix.suite == 'site'
         env:
-          IZZY_TRACE: SchedulerTests,DateFieldPanelTests
+          IZZY_TRACE: SchedulerTests,DateFieldPanelTests,DataGridEditTests,DataGridEditRowTests
         run: dotnet test site/IzzyBlazor.Site.Tests --configuration Release --no-build --logger "trx;LogFileName=results.trx"
 
       - name: Generation tests

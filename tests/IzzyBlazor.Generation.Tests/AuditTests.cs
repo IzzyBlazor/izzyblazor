@@ -356,7 +356,8 @@ public sealed class AuditTests : IDisposable
         {
             _server.Stop();
             _serving.Wait(TimeSpan.FromSeconds(5));
-            _server.Close();
+            // On Linux, Close can throw "Address already in use" after the test has passed; the server is stopped either way.
+            try { _server.Close(); } catch (HttpListenerException) { }
         }
     }
 
