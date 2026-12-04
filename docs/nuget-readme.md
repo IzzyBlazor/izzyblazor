@@ -23,7 +23,7 @@ They build to WCAG 2.2 level AA, with keyboard support, visible focus in high-co
 
 ![A store's dashboard built with IzzyBlazor: app shell with sidebar navigation, a stock alert, stat cards with sparklines, a stacked bar chart of revenue by channel, and top products with ratings.](https://raw.githubusercontent.com/IzzyBlazor/izzyblazor/main/docs/images/showcase-light.png)
 
-> **Preview:** `0.1.0-alpha.32`. APIs may change during preview.
+> **Preview:** `0.1.0-alpha.33`. APIs may change during preview.
 
 ## Built for every render mode
 
