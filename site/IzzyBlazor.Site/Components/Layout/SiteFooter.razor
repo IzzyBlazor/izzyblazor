@@ -1,5 +1,5 @@
 @* The footer every page shares (design board, page A · Access, HF): the wordmark and what IzzyBlazor is, the
-   newsletter's form, three columns of links and a closing row. The Newsletter page leaves the form out, since
+   newsletter's form, four columns of links and a closing row. The Newsletter page leaves the form out, since
    the page is the form. *@
 <AppFooter ContentWidth="Length.Rem(SiteWidths.Home)">
     <div class="site-footer">
@@ -46,11 +46,14 @@
 
     private const string GitHub = "https://github.com/IzzyBlazor/izzyblazor";
 
+    // The header's areas and what people look for at the bottom (HF, Nov 22; Tools added Dec 3, Blocks gone with
+    // the header's Blocks link). Two columns on phones, four from the footer's wide layout.
     private static readonly (string Title, (string Text, string Href)[] Links)[] Columns =
     [
-        ("Library", [("Docs", "docs"), ("Components", "docs/components"), ("Templates", "templates")]),
+        ("Library", [("Docs", "docs"), ("Components", "docs/components"), ("Templates", "templates"), ("Accessibility", "docs/accessibility")]),
+        ("Tools", [("All tools", "tools"), ("izzy CLI", "tools/cli"), ("MCP server", "tools/mcp/ai-assistants"), ("Your account", "tools/account")]),
         // The site has no changelog page yet: the releases on GitHub stand in (VersionMenu too).
-        ("IzzyBlazor", [("Pricing", "pricing"), ("Changelog", GitHub + "/releases"), ("GitHub", GitHub)]),
+        ("IzzyBlazor", [("Pricing", "pricing"), ("Changelog", GitHub + "/releases"), ("GitHub", GitHub), ("Discussions", GitHub + "/discussions")]),
         ("Legal", [("Privacy", "privacy"), ("Terms", "terms"), ("License", "tools/license")]),
     ];
 }

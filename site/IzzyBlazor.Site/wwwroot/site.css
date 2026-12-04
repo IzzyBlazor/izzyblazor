@@ -300,7 +300,7 @@
 .site-footer-brand > .site-logo { align-self: flex-start; }
 .site-footer-brand > p { max-width: 26em; line-height: 1.6; }
 .site-footer-news { display: flex; flex-direction: column; gap: var(--ib-space-2); }
-.site-footer-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ib-space-4); }
+.site-footer-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ib-space-6) var(--ib-space-4); }
 .site-footer-links > nav { display: flex; flex-direction: column; gap: 0.625rem; min-width: 0; }
 .site-footer-links ul { display: flex; flex-direction: column; gap: 0.625rem; margin: 0; padding: 0; list-style: none; }
 .site-footer-links a { font-size: var(--ib-text-sm); color: var(--ib-color-muted); }
@@ -321,7 +321,7 @@
   .site-footer-about { gap: var(--ib-space-7); }
   .site-footer-top { flex-direction: row; justify-content: space-between; gap: var(--ib-space-12); }
   .site-footer-about { max-width: 26.25rem; }
-  .site-footer-links { grid-template-columns: repeat(3, 8.75rem); gap: var(--ib-space-6); }
+  .site-footer-links { grid-template-columns: repeat(4, 8.75rem); gap: var(--ib-space-6); }
 }
 
 /* The landing page's section headings from L4 on: 40px (28 on phones). */
