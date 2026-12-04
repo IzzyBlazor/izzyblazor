@@ -54,7 +54,7 @@ sealed partial class Cli
         }
         if (changes.Creates.Count == 0 && changes.Inserts.Count == 0 && !secretChanges)
         {
-            if (!flags.Json) output.WriteLine($"Nothing to change: {project.Name} signs in with {provider.Title} with these settings.");
+            if (!flags.Json) output.WriteLine($"Nothing to change: {project.Name} logs people in with {provider.Title} with these settings.");
             return 0;
         }
         if (!write)
@@ -84,11 +84,11 @@ sealed partial class Cli
         {
             output.WriteLine();
             output.WriteLine($"Register the app at {p.RegisterAt}.");
-            output.WriteLine($"Redirect URI: {change.RedirectUris[0]}" + (change.RedirectUris.Count > 1 ? $" (and after sign-out: {string.Join(", ", change.RedirectUris.Skip(1))})" : ""));
+            output.WriteLine($"Redirect URI: {change.RedirectUris[0]}" + (change.RedirectUris.Count > 1 ? $" (and after logout: {string.Join(", ", change.RedirectUris.Skip(1))})" : ""));
             output.WriteLine("Add the same paths at your production address too.");
         }
         foreach (var note in change.Notes) output.WriteLine(note);
-        output.WriteLine("izzy auth shows the app's sign-in.");
+        output.WriteLine("izzy auth shows the app's login.");
     }
 
     // The provider's settings from the command line, and its client secret (from standard input, or given).
@@ -122,7 +122,7 @@ sealed partial class Cli
         return (given, secret);
     }
 
-    // The starter the app was made from (.izzy/items.json), to make sign-in's files with the app's settings;
+    // The starter the app was made from (.izzy/items.json), to make the login's files with the app's settings;
     // the blazor starter with settings read from the app when there's no record.
     Auth.Starter? StarterOf(ProjectInfo project)
     {
@@ -179,7 +179,7 @@ sealed partial class Cli
         });
     }
 
-    // .izzy/items.json's record of the starter: its sign-in settings as they are now.
+    // .izzy/items.json's record of the starter: its login settings as they are now.
     static void RecordAuth(string root, IReadOnlyDictionary<string, string> recorded)
     {
         var path = Path.Combine(root, ".izzy", "items.json");
@@ -200,7 +200,7 @@ sealed partial class Cli
     {
         var auth = args.Options.LastOrDefault(o => o.Name == "auth").Value;
         if (auth is not null && manifest.Fixed.TryGetValue("Auth", out var fixedAuth) && !auth.Equals(fixedAuth as string, StringComparison.OrdinalIgnoreCase))
-            throw new UsageException($"{manifest.Name} signs in with Individual accounts: its team, roles and invites are written for them, so it takes no --auth {auth}. izzy auth add google (or microsoft, github) adds a login on top; izzy new starter blazor --auth {auth.ToLowerInvariant()} starts an app without the kit.");
+            throw new UsageException($"{manifest.Name} logs people in with Individual accounts: its team, roles and invites are written for them, so it takes no --auth {auth}. izzy auth add google (or microsoft, github) adds a login on top; izzy new starter blazor --auth {auth.ToLowerInvariant()} starts an app without the kit.");
         // As auth add has it: with no passwords, logging in by email confirms the address and is the second step.
         if (string.Equals(args.Options.LastOrDefault(o => o.Name == "passwords").Value, "false", StringComparison.OrdinalIgnoreCase)
             && args.Options.FirstOrDefault(o => o.Name is "confirm-email" or "two-factor") is { Name: { } refused })
@@ -332,17 +332,17 @@ sealed partial class Cli
         }
         output.WriteLine($"{project.Name} ({project.Host}{project.Name}.csproj)");
         string Row(string title, string value) => $"  {title,-12}{value}";
-        output.WriteLine(Row("Sign-in", state.Active.Count == 0 ? "(none)" : string.Join(", ", state.Active.Select(a => Auth.Find(a).Title))));
+        output.WriteLine(Row("Login", state.Active.Count == 0 ? "(none)" : string.Join(", ", state.Active.Select(a => Auth.Find(a).Title))));
         if (state.Individual)
             output.WriteLine(Row("Accounts", string.Join(", ", state.EmailLogin ? new[]
             {
                 "no passwords: a link or code by email",
-                state.Registration ? "the first sign-in makes the account" : "accounts made for people",
+                state.Registration ? "the first login makes the account" : "accounts made for people",
                 state.Passkeys ? "passkeys" : "no passkeys",
             } : new[]
             {
                 state.Registration ? "people register" : "no Register page",
-                state.ConfirmEmail is false ? "no email confirmation" : "email confirmed before sign-in",
+                state.ConfirmEmail is false ? "no email confirmation" : "email confirmed before login",
                 state.TwoFactor ? "two-factor linked" : "no two-factor",
                 state.Passkeys ? "passkeys" : "no passkeys",
             })));
@@ -365,10 +365,10 @@ sealed partial class Cli
         output.WriteLine();
         if (state.Active.Count > 0)
             output.WriteLine(policies.Policies.Count == 0
-                ? "izzy policy add <Name> --role <Role> adds a policy; izzy add page --access Authenticated puts a page behind sign-in."
+                ? "izzy policy add <Name> --role <Role> adds a policy; izzy add page --access Authenticated puts a page behind login."
                 : "izzy add page --access <Policy> (or set <file> --access) lets only its people open a page; izzy policy add adds another.");
         output.WriteLine(state.Active.Count == 0
-            ? "izzy auth add individual|entra|oidc adds sign-in."
+            ? "izzy auth add individual|entra|oidc adds login."
             : state.Individual ? "izzy auth add google|microsoft|github --client-id <id> --client-secret-stdin adds a login." : $"izzy auth add {state.Active[0]} --<setting> <value> changes its settings.");
         foreach (var warning in state.Warnings) error.WriteLine($"warning: {warning}");
         return 0;

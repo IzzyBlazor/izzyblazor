@@ -31,7 +31,7 @@ sealed partial class Cli
         var auth = Auth.Read(project, userSecrets);
         if (!auth.Individual)
             throw new UsageException(auth.Entra || auth.Oidc
-                ? $"{project.Name} signs in with {(auth.Entra ? "Microsoft Entra ID" : "OpenID Connect")}, which keeps people's accounts and roles: change them at the provider."
+                ? $"{project.Name} logs people in with {(auth.Entra ? "Microsoft Entra ID" : "OpenID Connect")}, which keeps people's accounts and roles: change them at the provider."
                 : $"{project.Name} has no accounts. izzy auth add individual adds them.");
 
         // The accounts' database: the context Identity's stores use, and its tables as its migrations made them.
@@ -44,13 +44,13 @@ sealed partial class Cli
         if (model.TablesUnknown is { } unknown)
             throw new UsageException($"{unknown}, so izzy can't be sure which tables to change. Add a migration (dotnet ef migrations add <Name>{(context is null ? "" : $" --context {context}")}), or change the account in the app.");
 
-        // Without a role store, Identity puts no roles in a sign-in: a role given would never count.
+        // Without a role store, Identity puts no roles in a login: a role given would never count.
         if (roles.Count > 0 && model.Roles is null)
             throw new UsageException($"{context} is an IdentityUserContext, which keeps no roles, so izzy can't give one. Make it an IdentityDbContext with roles, or give access with claims.");
         if (roles.Count > 0 && !model.HasRoles)
-            throw new UsageException($"{auth.ProgramCs}'s Identity has no .AddRoles<{model.RoleType}>(), so a role given here wouldn't reach anyone's sign-in. izzy add page users (or izzy policy add --role) adds it.");
+            throw new UsageException($"{auth.ProgramCs}'s Identity has no .AddRoles<{model.RoleType}>(), so a role given here wouldn't reach anyone's login. izzy add page users (or izzy policy add --role) adds it.");
 
-        // A role as the app spells it: a sign-in's role claim is the role's name, and RequireRole compares it by case.
+        // A role as the app spells it: a login's role claim is the role's name, and RequireRole compares it by case.
         // The app's roles are Security/Roles.cs's (izzy add page users), else the roles its policies ask for.
         var policies = AppPolicies.Read(project);
         var rolesPath = AppUsers.RolesPath(policies.Path);
@@ -97,9 +97,9 @@ sealed partial class Cli
             if (confirm) output.WriteLine((bool)result["emailConfirmedBefore"]! ? $"{email}'s email is confirmed already." : $"{verb}{(dryRun ? "confirm" : "Confirmed")} {email}'s email.");
             foreach (var given in result["rolesGiven"]!.AsArray()) output.WriteLine($"{verb}{(dryRun ? "give" : "Gave")} {email} the {given} role.");
             foreach (var had in result["rolesHad"]!.AsArray()) output.WriteLine($"{email} has the {had} role already.");
-            // With add page users's check on every request, a role counts from the next page; otherwise from the next sign-in.
+            // With add page users's check on every request, a role counts from the next page; otherwise from the next login.
             if (!dryRun && result["rolesGiven"]!.AsArray().Count > 0)
-                output.WriteLine(Regex.IsMatch(auth.Program, @"ValidationInterval\s*=\s*TimeSpan\.Zero") ? "It counts from their next page." : "It counts from their next sign-in.");
+                output.WriteLine(Regex.IsMatch(auth.Program, @"ValidationInterval\s*=\s*TimeSpan\.Zero") ? "It counts from their next page." : "It counts from their next login.");
             return 0;
         }
     }

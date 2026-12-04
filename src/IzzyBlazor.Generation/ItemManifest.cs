@@ -65,7 +65,7 @@ public sealed class ItemManifest
     public IReadOnlyList<ItemScreen> Screens { get; init; } = [];
 
     /// <summary>
-    /// The account a starter's or kit's sample data signs in as (<c>"sampleUser"</c>), which <c>izzy audit --sign-in sample</c>
+    /// The account a starter's or kit's sample data logs in as (<c>"sampleUser"</c>), which <c>izzy audit --sign-in sample</c>
     /// uses. Null when it makes none.
     /// </summary>
     public SampleUser? SampleUser { get; init; }
@@ -448,11 +448,11 @@ public sealed record ItemScreen(string File, string Caption, string Alt, bool Ph
 public sealed record ComponentRole(string Component, string Role);
 
 /// <summary>
-/// The account an app's sample data makes, to sign in as. <paramref name="Email"/> and <paramref name="Password"/> may
+/// The account an app's sample data makes, to log in as. <paramref name="Email"/> and <paramref name="Password"/> may
 /// name the app's settings in braces (<c>jamie@{Seed:Domain}</c>), read from appsettings.Development.json, then appsettings.json.
 /// </summary>
 /// <param name="Name">Who it is, as the app shows them, such as Jamie Davis.</param>
-/// <param name="Email">The email address it signs in with.</param>
+/// <param name="Email">The email address it logs in with.</param>
 /// <param name="Password">Its password.</param>
-/// <param name="SignIn">The app's sign-in page, ASP.NET Core Identity's by default.</param>
+/// <param name="SignIn">The app's login page, ASP.NET Core Identity's by default.</param>
 public sealed record SampleUser(string Name, string Email, string Password, string SignIn);

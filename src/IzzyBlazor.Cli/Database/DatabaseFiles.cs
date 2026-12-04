@@ -132,7 +132,7 @@ static partial class Database
 
     /// <summary>
     /// A settings file's text with its secrets shown as ********, for a diff: a connection string's password (and
-    /// PostgreSQL's SSL Password), and a client secret at a key sign-in keeps one (AzureAd:ClientSecret). The
+    /// PostgreSQL's SSL Password), and a client secret at a key login keeps one (AzureAd:ClientSecret). The
     /// rest of the file is as it is, so the old and new text compare line by line.
     /// </summary>
     public static string MaskedSettings(string text)

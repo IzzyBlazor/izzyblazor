@@ -1,7 +1,7 @@
 // izzy add page roles (Pro): roles and what each lets people do, edited in the app. A permission is a name in
 // Policies.cs (with a title and a description for the Roles page); a role has it as an Identity role claim. Each
 // request adds a person's permissions from their roles, kept in memory until the Roles page changes the role, so a
-// change counts from their next page; the sign-in cookie carries the roles alone.
+// change counts from their next page; the login cookie carries the roles alone.
 // Admin has every permission. Pages: the roles (K4, /admin/roles) and a role (K4b). The CLI (Roles.cs) writes
 // what depends on the app: Policies.cs as permissions (its role lists become a one-time seed, Admin/PermissionSeed.cs),
 // Roles.cs, Program.cs's lines and the nav link. Every file is in the private catalog.
@@ -14,7 +14,7 @@
   "tags": ["Account", "Records"],
   "summary": "A page where admins add and change roles and the permissions each one gives.",
   "requires": ["Individual accounts (`izzy auth add individual`). With Microsoft Entra ID or OpenID Connect, roles are the provider's."],
-  "considerations": ["Your policies become permissions. Whoever had each keeps it, given once at the app's next start; after that, the Roles page changes it.", "A policy that asks for a claim, or for anyone signed in, keeps its rule.", "After it, `izzy policy add` adds a permission that Admin has, which you tick for other roles on the page. `--role` is refused.", "Pages `izzy add crud` made earlier keep the access they had. izzy prints the line that puts each behind its View permission.", "Admin is built in and has every permission. A role people still have can't be deleted.", "Not for the CRM kit, which keeps its roles in code."],
+  "considerations": ["Your policies become permissions. Whoever had each keeps it, given once at the app's next start; after that, the Roles page changes it.", "A policy that asks for a claim, or for anyone logged in, keeps its rule.", "After it, `izzy policy add` adds a permission that Admin has, which you tick for other roles on the page. `--role` is refused.", "Pages `izzy add crud` made earlier keep the access they had. izzy prints the line that puts each behind its View permission.", "Admin is built in and has every permission. A role people still have can't be deleted.", "Not for the CRM kit, which keeps its roles in code."],
   "screens": [
     {"file": "list", "caption": "The roles", "alt": "Roles: Admin, with a lock because it's built in, then Billing, Manager and Viewer, each with what it's for and a link to the people who have it"},
     {"file": "role", "caption": "A role's permissions", "alt": "Manager: its name and description, then Records, a table of View, Add, Edit and Delete for Invoices, Orders and Customers, with View ticked and held wherever another is, then Other permissions such as See the audit log"}

@@ -27,8 +27,8 @@ static class AppRoles
     {
         if (!auth.Individual)
             throw new UsageException(auth.Entra || auth.Oidc
-                ? $"{project.Name} signs in with {(auth.Entra ? "Microsoft Entra ID" : "OpenID Connect")}, whose roles are the provider's: give them there, and izzy policy add --role makes pages ask for them. The Roles page is for Individual accounts."
-                : $"{project.Name} doesn't sign people in, so there are no roles to give. izzy auth add individual adds accounts first.");
+                ? $"{project.Name} logs people in with {(auth.Entra ? "Microsoft Entra ID" : "OpenID Connect")}, whose roles are the provider's: give them there, and izzy policy add --role makes pages ask for them. The Roles page is for Individual accounts."
+                : $"{project.Name} doesn't log people in, so there are no roles to give. izzy auth add individual adds accounts first.");
         var policies = AppPolicies.Read(project);
         if (policies.RoleList || policies.RoleConstants.Count > 0)
             throw new UsageException($"{policies.Path} keeps the app's roles and who has them (the CRM kit's), and the app has its own screen for them. izzy add page roles is for an app whose policies izzy keeps.");
@@ -67,7 +67,7 @@ static class AppRoles
             Write(policies.Path, converted);
             seed = given;
             if (kept.Count > 0)
-                notes.Add($"{string.Join(", ", kept)} {(kept.Count == 1 ? "asks" : "ask")} for more than roles (signed in, or a claim), so {(kept.Count == 1 ? "it keeps its rule" : "they keep their rules")} in {policies.Path} and {(kept.Count == 1 ? "isn't" : "aren't")} on the Roles page.");
+                notes.Add($"{string.Join(", ", kept)} {(kept.Count == 1 ? "asks" : "ask")} for more than roles (logged in, or a claim), so {(kept.Count == 1 ? "it keeps its rule" : "they keep their rules")} in {policies.Path} and {(kept.Count == 1 ? "isn't" : "aren't")} on the Roles page.");
             policies = AppPolicies.Read(overlay);
         }
 
@@ -92,7 +92,7 @@ static class AppRoles
             ? AppUsers.WithRoles(roles, [Admin]) ?? throw new UsageException(AppUsers.Unreadable(rolesPath))
             : AppUsers.RolesFile(policies.Namespace, wanted));
 
-        // Program.cs: Identity's roles, the sign-in made again on each request, the pages' service and the seed.
+        // Program.cs: Identity's roles, the login made again on each request, the pages' service and the seed.
         var programCs = project.Host + "Program.cs";
         var program = Text(programCs)!;
         var before = program;
@@ -102,10 +102,10 @@ static class AppRoles
             program = Auth.Code.BeforeBuild(program,
             [
                 "// The Roles pages' service, and each person's permissions added on every request from their roles, kept",
-                "// out of the sign-in cookie (Admin/RoleAdmin.cs, Admin/PermissionClaims.cs; izzy add page roles).",
+                "// out of the login cookie (Admin/RoleAdmin.cs, Admin/PermissionClaims.cs; izzy add page roles).",
                 "builder.Services.AddScoped<RoleAdmin>();",
                 "builder.Services.AddPermissionClaims();",
-                // A member's sign-in names their roles: renamed, it's made again from the next request, so the old
+                // A member's login names their roles: renamed, it's made again from the next request, so the old
                 // name can't pick up the grants of a new role given it.
                 .. program.Contains("SecurityStampValidatorOptions", StringComparison.Ordinal) ? [] : AppUsers.EveryRequest,
             ], programCs);

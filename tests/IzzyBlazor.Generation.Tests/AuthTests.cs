@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace IzzyBlazor.Generation.Tests;
 
 /// <summary>
-/// izzy's sign-in commands as a developer uses them: accounts added to an app made without them, then a Google
+/// izzy's login commands as a developer uses them: accounts added to an app made without them, then a Google
 /// login whose secret lands in user secrets, never in the project; and a new app on an OpenID Connect provider.
 /// No build: the files are read as written.
 /// </summary>
@@ -176,7 +176,7 @@ public sealed class AuthTests : IDisposable
         Assert.Equal(["Admin"], changed["rolesGiven"]!.AsArray().Select(r => (string)r!));
         Assert.Contains("has the Admin role already", Izzy(null, "user", "set", "owner@example.com", "--role", "Admin").Out);
 
-        // Run again, nothing changes; an app signing in elsewhere is refused.
+        // Run again, nothing changes; an app logging in elsewhere is refused.
         Assert.Contains("Nothing to change", Izzy(null, "add", "page", "users").Out);
         // The mode is the app's for good: the other one's pages would answer the same address.
         var switched = Izzy(null, "add", "page", "users", "--mode", "pages");
@@ -235,7 +235,7 @@ public sealed class AuthTests : IDisposable
         var accounts = Izzy(null, "auth", "add", "individual", "--passwords", "false");
         Assert.True(accounts.Exit == 0, accounts.Error);
         // The email's link and code in place of passwords: no password or two-factor pages, and the links' table.
-        Assert.Contains("Email me a sign-in link", Read("Components/Account/Pages/Login.razor"));
+        Assert.Contains("Email me a login link", Read("Components/Account/Pages/Login.razor"));
         Assert.True(File.Exists(Path.Combine(_work, "Components", "Account", "Pages", "LoginLink.razor")));
         Assert.False(File.Exists(Path.Combine(_work, "Components", "Account", "Pages", "Register.razor")));
         Assert.False(File.Exists(Path.Combine(_work, "Components", "Account", "Pages", "Manage", "ChangePassword.razor")));

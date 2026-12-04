@@ -14,15 +14,15 @@
   // The Admin Data/SampleData.cs makes, for izzy audit --sign-in sample: the domain and password are the app's Seed settings.
   "sampleUser": { "name": "Ada Lindqvist", "email": "ada@{Seed:Domain}", "password": "{Seed:Password}" },
   "screens": [
-    { "file": "home", "caption": "Home", "alt": "Home: how many people are active, invited and can't sign in, what needs attention, and recent activity" },
-    { "file": "users", "caption": "Users", "alt": "The users list: each person's roles, status and last sign-in, with search and filters" },
+    { "file": "home", "caption": "Home", "alt": "Home: how many people are active, invited and can't log in, what needs attention, and recent activity" },
+    { "file": "users", "caption": "Users", "alt": "The users list: each person's roles, status and last login, with search and filters" },
     { "file": "user", "caption": "A person", "alt": "A person's page: their details, roles, account actions and recent activity" },
     { "file": "invite", "caption": "Invite user", "alt": "Invite user: an email, a name and the roles to give" },
     { "file": "roles", "caption": "Roles", "alt": "The roles: what each is for and how many people have it" },
     { "file": "role", "caption": "A role", "alt": "A role's page: its name, description and the permissions it gives" },
     { "file": "audit-log", "caption": "Audit log", "alt": "The audit log: who did what and when, with filters" },
     { "file": "audit-event", "caption": "An event", "alt": "An audit event: who changed a person's roles, when, and the roles before and after" },
-    { "file": "sign-in", "caption": "Log in", "alt": "The log-in page" },
+    { "file": "sign-in", "caption": "Log in", "alt": "The login page" },
     { "file": "phone-home", "caption": "Home on a phone", "alt": "Home at a phone's width", "phone": true },
     { "file": "phone-users", "caption": "Users on a phone", "alt": "The users list at a phone's width", "phone": true },
     { "file": "phone-audit-log", "caption": "Audit log on a phone", "alt": "The audit log at a phone's width", "phone": true }

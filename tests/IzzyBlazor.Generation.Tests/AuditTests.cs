@@ -203,7 +203,7 @@ public sealed class AuditTests : IDisposable
     [BrowserFact]
     public void A_page_behind_a_sign_in_says_so_and_is_audited_once_signed_in_as_the_sample_user()
     {
-        // An app made from the CRM kit, whose pages send a visitor without the cookie to Identity's sign-in page.
+        // An app made from the CRM kit, whose pages send a visitor without the cookie to Identity's login page.
         File.WriteAllText(Path.Combine(_work, "App.csproj"), "<Project Sdk=\"Microsoft.NET.Sdk.Web\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>");
         Directory.CreateDirectory(Path.Combine(_work, ".izzy"));
         File.WriteAllText(Path.Combine(_work, ".izzy", "items.json"), """{ "items": [ { "id": "crm", "version": "0.1.0-alpha.30", "settings": {} } ] }""");
@@ -238,12 +238,12 @@ public sealed class AuditTests : IDisposable
             return JsonNode.Parse(output.ToString())!;
         }
 
-        // Signed out: the page needs sign-in, and nothing of the sign-in page is reported as the page's.
+        // Logged out: the page needs a login, and nothing of the login page is reported as the page's.
         var shut = Audit()["pages"]![0]!;
         Assert.True((bool?)shut["signInRequired"]);
-        Assert.Contains("needs sign-in", (string)shut["error"]!);
+        Assert.Contains("needs a login", (string)shut["error"]!);
 
-        // As the sample user: the page itself, and the sign-in is kept for the run after.
+        // As the sample user: the page itself, and the login is kept for the run after.
         var signedIn = Audit("--sign-in", "sample");
         Assert.Equal("jamie@northstar.example", (string?)signedIn["signIn"]!["as"]);
         Assert.Equal("Orders", (string?)signedIn["pages"]![0]!["title"]);

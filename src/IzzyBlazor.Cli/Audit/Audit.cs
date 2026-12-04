@@ -81,7 +81,7 @@ static partial class Audit
                 // otherwise only show on a page that has a finding of its rule.
                 if (judge is not null)
                     judge.Refuse(JsonNode.Parse((string)(await browser.Evaluate(Selectors.Replace("__CLAIMS__", judge.Claims())))!)!.AsArray().Select(k => (string)k!));
-                // A sign-in's cookies go only to its own host; --cookie's to every site of the run, as given.
+                // A login's cookies go only to its own host; --cookie's to every site of the run, as given.
                 foreach (var (cookie, site) in (cookies ?? []).SelectMany(c => sites.Select(s => (c, s)))
                     .Concat((signIn?.Cookies ?? []).SelectMany(c => sites.Where(s => Uri.TryCreate(s, UriKind.Absolute, out var u) && string.Equals(u.Host, signIn!.Host, StringComparison.OrdinalIgnoreCase)).Select(s => (c, s)))))
                     if ((bool?)(await browser.Send("Network.setCookie", new JsonObject { ["name"] = cookie.Key, ["value"] = cookie.Value, ["url"] = site, ["secure"] = site?.StartsWith("https:", StringComparison.OrdinalIgnoreCase) == true }))["success"] == false)
@@ -130,9 +130,9 @@ static partial class Audit
         if (sweeps) run["sweeps"] = new JsonArray([.. Sweeps.Select(s => (JsonNode)s.Id)]);
         List<JsonNode> warnings = [];
         foreach (var (url, landed) in NeedSignIn(run))
-            warnings.Add($"{url} needs sign-in: it led to {landed}, so it wasn't checked. {(signIn?.Tried == true ? "Sign in again" : "Sign in for the audit")}: {signIn?.Again ?? "add --sign-in"}.");
+            warnings.Add($"{url} needs a login: it led to {landed}, so it wasn't checked. {(signIn?.Tried == true ? "Log in again" : "Log in for the audit")}: {signIn?.Again ?? "add --sign-in"}.");
         foreach (var page in run["pages"]!.AsArray().Where(p => (bool?)p!["accessDenied"] == true).DistinctBy(p => (string)p!["url"]!))
-            warnings.Add($"{(string)page!["url"]!} led to {(string)page["landed"]!}: the account izzy signed in as can't open it, so it wasn't checked. Sign in as an account that can.");
+            warnings.Add($"{(string)page!["url"]!} led to {(string)page["landed"]!}: the account izzy logged in as can't open it, so it wasn't checked. Log in as an account that can.");
         if (warnings.Count > 0) run["warnings"] = new JsonArray([.. warnings]);
         if (NeedSignIn(run).Count > 0 && signIn?.Again is { } again) run["signInCommand"] = again;
         return run;
@@ -167,12 +167,12 @@ static partial class Audit
                     found.Remove(name);
                     page[name] = value;
                 }
-                // Somewhere else than asked (a sign-in page in front of it): the report says which page it is.
+                // Somewhere else than asked (a login page in front of it): the report says which page it is.
                 if ((string?)page["landed"] is { } landed && Uri.TryCreate(landed, UriKind.Absolute, out var there) && Uri.TryCreate(url, UriKind.Absolute, out var asked)
                     && string.Equals(there.AbsolutePath.TrimEnd('/'), asked.AbsolutePath.TrimEnd('/'), StringComparison.OrdinalIgnoreCase))
                     page.Remove("landed");
-                // A sign-in page in front of it: what was checked is the sign-in page, so nothing of this page is
-                // reported, and the page says it needs sign-in (never "no findings").
+                // A login page in front of it: what was checked is the login page, so nothing of this page is
+                // reported, and the page says it needs a login (never "no findings").
                 var (password, email) = ((bool?)page["password"] == true, (bool?)page["email"] == true);
                 page.Remove("password");
                 page.Remove("email");
@@ -182,12 +182,12 @@ static partial class Audit
                     if (shut == Denied)
                     {
                         page["accessDenied"] = true;
-                        page["error"] = $"The account izzy signed in as can't open this page: it led to {led}.";
+                        page["error"] = $"The account izzy logged in as can't open this page: it led to {led}.";
                     }
                     else
                     {
                         page["signInRequired"] = true;
-                        page["error"] = signedIn ? $"This page needs sign-in, and the kept sign-in didn't let it in (it may have expired): it led to {led}." : $"This page needs sign-in: it led to {led}.";
+                        page["error"] = signedIn ? $"This page needs a login, and the kept login didn't let it in (it may have expired): it led to {led}." : $"This page needs a login: it led to {led}.";
                     }
                     page["violations"] = new JsonArray();
                     page["incomplete"] = new JsonArray();
@@ -677,13 +677,13 @@ static partial class Audit
         return text.ToString();
     }
 
-    /// <summary>The addresses that led to a sign-in page, each once, with where it led.</summary>
+    /// <summary>The addresses that led to a login page, each once, with where it led.</summary>
     public static List<(string Url, string Landed)> NeedSignIn(JsonObject run) =>
         [.. run["pages"]!.AsArray().Select(p => p!.AsObject()).Where(p => (bool?)p["signInRequired"] == true)
             .DistinctBy(p => (string)p["url"]!).Select(p => ((string)p["url"]!, (string?)p["landed"] ?? (string)p["url"]!))];
 
     /// <summary>
-    /// What a page that <paramref name="asked"/> led to is, when it isn't the page: <see cref="Out"/> for a sign-in
+    /// What a page that <paramref name="asked"/> led to is, when it isn't the page: <see cref="Out"/> for a login
     /// (ASP.NET Core Identity's <c>/Account/Login</c>; a page with a password field and an address to go back to;
     /// another site's page asking for an email or password, or with an address to go back to, as Microsoft's and
     /// Google's have), <see cref="Denied"/> for Identity's <c>/Account/AccessDenied</c>, else null.
@@ -699,8 +699,8 @@ static partial class Audit
     }
 
     /// <summary>
-    /// The sign-in a run uses or wants: its cookies, sent only to <see cref="Host"/>; whether one was tried (made now,
-    /// or kept), so a page that still asks says it didn't work; and the command that signs in for this run.
+    /// The login a run uses or wants: its cookies, sent only to <see cref="Host"/>; whether one was tried (made now,
+    /// or kept), so a page that still asks says it didn't work; and the command that logs in for this run.
     /// </summary>
     public sealed record SignInUse(string Host, IReadOnlyList<KeyValuePair<string, string>> Cookies, bool Tried, string Again);
 
@@ -709,9 +709,9 @@ static partial class Audit
         Unchecked(run).Count == run["pages"]!.AsArray().Count ? "Nothing was checked, so there are no findings to report."
         : Unchecked(run).Count > 0 ? "No findings on the pages that were checked." : "No findings.";
 
-    // The pages that need sign-in, as a paragraph of a report.
+    // The pages that need a login, as a paragraph of a report.
     static string SignInParagraph(JsonObject run) =>
-        (run["signIn"] is { } signIn ? $"Audited signed in{((string?)signIn["as"] is { } who ? $" as {Plain(who)}" : "")}.\n\n" : "")
+        (run["signIn"] is { } signIn ? $"Audited while logged in{((string?)signIn["as"] is { } who ? $" as {Plain(who)}" : "")}.\n\n" : "")
         + (run["warnings"] is JsonArray { Count: > 0 } warnings ? string.Concat(warnings.Select(w => $"{Plain((string)w!)}\n\n")) : "");
 
     /// <summary>
@@ -811,7 +811,7 @@ static partial class Audit
     [GeneratedRegex(@"\s+")]
     private static partial Regex Spaces();
 
-    // A sign-in's address back to where it was asked from: ASP.NET Core's ReturnUrl, OAuth's redirect_uri, and the like.
+    // A login's address back to where it was asked from: ASP.NET Core's ReturnUrl, OAuth's redirect_uri, and the like.
     [GeneratedRegex(@"(?:^\?|&)(?:returnurl|return_url|returnto|return_to|redirect_uri|redirect_url|redirect|next|continue|goto)=", RegexOptions.IgnoreCase)]
     private static partial Regex ReturnAddress();
 

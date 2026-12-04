@@ -7,14 +7,14 @@
 @rendermode InteractiveWebAssembly
 @*#endif *@
 
-<AppTitle>You're signed in</AppTitle>
+<AppTitle>You're logged in</AppTitle>
 
-@* The page only signed-in users reach. The two lines that make it so are what a developer came to
+@* The page only logged-in users reach. The two lines that make it so are what a developer came to
    see; the note says how to try the redirect. *@
 <Container Size="ContainerSize.Md" Align="ContainerAlign.Start" Gutters="false">
     <Column Gap="new() { Base = 6, Md = 8 }">
         <AuthorizeView>
-            <PageHeader Title="You're signed in" Description="@($"Hello, {context.User.Identity?.Name}. Only signed-in users can see this page.")" />
+            <PageHeader Title="You're logged in" Description="@($"Hello, {context.User.Identity?.Name}. Only logged-in users can see this page.")" />
         </AuthorizeView>
         <Column Gap="3">
             <Code Block Language="razor" Title="Pages/Auth.razor">@Source</Code>

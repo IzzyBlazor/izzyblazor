@@ -22,7 +22,7 @@
       "Nav": { "type": "boolean", "default": false, "description": "Adds a link to the page in the app's nav." },
       "Access": {
         "type": "string", "default": "", "x-suggestions": ["Everyone", "Authenticated"],
-        "description": "Who may open the page: Everyone, Authenticated (anyone signed in) or one of the app's policies, such as Admin (izzy policy add). With a policy, its nav link shows only to the people who have it. Not given, the page has no attribute and follows the app's default."
+        "description": "Who may open the page: Everyone, Authenticated (anyone logged in) or one of the app's policies, such as Admin (izzy policy add). With a policy, its nav link shows only to the people who have it. Not given, the page has no attribute and follows the app's default."
       }
     }
   },

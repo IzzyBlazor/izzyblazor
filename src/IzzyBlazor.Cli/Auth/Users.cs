@@ -48,12 +48,12 @@ static class AppUsers
     };
 
     /// <summary>
-    /// Program.cs's lines that check a sign-in against the database on every request, not every half hour: a role
+    /// Program.cs's lines that check a login against the database on every request, not every half hour: a role
     /// given or taken, or renamed on the Roles page, counts from the person's next page.
     /// </summary>
     internal static readonly string[] EveryRequest =
     [
-        "// A sign-in is checked against the database on every request, so a role given, taken or renamed counts at once.",
+        "// A login is checked against the database on every request, so a role given, taken or renamed counts at once.",
         "builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);",
     ];
 
@@ -87,8 +87,8 @@ static class AppUsers
         mode ??= had ?? "Grid";
         if (!auth.Individual)
             throw new UsageException(auth.Entra || auth.Oidc
-                ? $"{project.Name} signs in with {(auth.Entra ? "Microsoft Entra ID" : "OpenID Connect")}, whose people and roles are the provider's: give roles there ({(auth.Entra ? "the app registration's App roles" : "the provider's roles claim")}), and izzy policy add --role makes pages ask for them. The Users page is for Individual accounts."
-                : $"{project.Name} doesn't sign people in, so there are no users to list. izzy auth add individual adds accounts first.");
+                ? $"{project.Name} logs people in with {(auth.Entra ? "Microsoft Entra ID" : "OpenID Connect")}, whose people and roles are the provider's: give roles there ({(auth.Entra ? "the app registration's App roles" : "the provider's roles claim")}), and izzy policy add --role makes pages ask for them. The Users page is for Individual accounts."
+                : $"{project.Name} doesn't log people in, so there are no users to list. izzy auth add individual adds accounts first.");
         foreach (var admin in admins)
             if (!Regex.IsMatch(admin.Trim(), @"^[^@\s,;""]+@[^@\s,;""]+$"))
                 throw new UsageException($"--admin is an email address, such as you@example.com, not \"{admin}\". Give it once per Admin.");
@@ -119,7 +119,7 @@ static class AppUsers
         var existing = policies.Find(Policy);
         if (existing is not null && !policies.Permissions)
         {
-            // A claim's or any signed-in person's: the page can't show who passes it, or everyone manages everyone.
+            // A claim's or any logged-in person's: the page can't show who passes it, or everyone manages everyone.
             if (existing.Claims.Count > 0 || existing.Roles.Count == 0)
                 throw new UsageException($"{policies.Path} has {existing.Name} already, as {AppPolicies.Describe(existing)}. The Users pages ask for it, so make it roles, Admin among them (policy.RequireRole(\"Admin\"), or with others such as \"Admin\", \"Support\"), then run izzy add page users again.");
             // Without Admin, nobody could open the pages and act on an Admin's account, which only an Admin may.
@@ -181,14 +181,14 @@ static class AppUsers
         if (!Regex.IsMatch(program, @"AddScoped<\s*([\w.]+\.)?UserEmails\s*>"))
             program = Auth.Code.BeforeBuild(program,
             [
-                "// The Users pages' emails (Admin/UserEmails.cs), and each person's last sign-in (Admin/SignInTimes.cs).",
+                "// The Users pages' emails (Admin/UserEmails.cs), and each person's last login (Admin/SignInTimes.cs).",
                 "builder.Services.AddScoped<UserEmails>();",
                 "builder.Services.ConfigureApplicationCookie(SignInTimes.Record);",
             ], programCs);
         if (!Regex.IsMatch(program, @"AddScoped<\s*([\w.]+\.)?UserAdmin\s*>"))
         {
             List<string> lines = ["// The Users pages' service: people, their roles and their accounts (Admin/UserAdmin.cs, izzy add page users).", "builder.Services.AddScoped<UserAdmin>();"];
-            // Roles count from the next request, and a role taken away ends access at once: the sign-in is checked
+            // Roles count from the next request, and a role taken away ends access at once: the login is checked
             // against the database every time, not every half hour.
             if (!program.Contains("SecurityStampValidatorOptions", StringComparison.Ordinal)) lines.AddRange(EveryRequest);
             program = Auth.Code.BeforeBuild(program, lines, programCs);
@@ -211,9 +211,9 @@ static class AppUsers
                 else warnings.Add($"{settingsPath} isn't JSON izzy can read, so set Users:Admins there yourself: \"Users\": {{ \"Admins\": \"{value}\" }}.");
             }
             if (named.Count == 0)
-                notes.Add($"Name the first Admin in {settingsPath}: \"Users\": {{ \"Admins\": \"you@example.com\" }}. They get the role when they sign in, once their email is confirmed, and give everyone else theirs at /{Route}.");
+                notes.Add($"Name the first Admin in {settingsPath}: \"Users\": {{ \"Admins\": \"you@example.com\" }}. They get the role when they log in, once their email is confirmed, and give everyone else theirs at /{Route}.");
             else
-                notes.Add($"{value} {(named.Count > 1 ? "get" : "gets")} the Admin role at sign-in, once {(named.Count > 1 ? "their" : "the")} email is confirmed: register {(named.Count > 1 ? "them" : "it")}, sign in and open /{Route}. In production, set Users__Admins{(sendsEmail ? "" : ", and send email (izzy email add smtp): an app that sends none gives no one Admin this way outside Development, and izzy user set <email> --role Admin gives it in the database")}.");
+                notes.Add($"{value} {(named.Count > 1 ? "get" : "gets")} the Admin role at login, once {(named.Count > 1 ? "their" : "the")} email is confirmed: register {(named.Count > 1 ? "them" : "it")}, log in and open /{Route}. In production, set Users__Admins{(sendsEmail ? "" : ", and send email (izzy email add smtp): an app that sends none gives no one Admin this way outside Development, and izzy user set <email> --role Admin gives it in the database")}.");
         }
         else warnings.Add($"{settingsPath} isn't there, so name the first Admin with the Users__Admins environment variable (an email address).");
         if (auth.ConfirmEmail is false)
@@ -237,10 +237,10 @@ static class AppUsers
             else notes.Add($"izzy couldn't find where {navFile}'s links end, so no link was added: link to /{Route} with Policy=\"@Policies.{Policy}\".");
         }
 
-        // The user class: a name, when the account was made and the last sign-in, which the pages show.
+        // The user class: a name, when the account was made and the last login, which the pages show.
         var userType = model.UserType;
         if (userType.Split('<')[0].Split('.')[^1] == "IdentityUser")
-            throw new UsageException($"{project.Name}'s accounts are Identity's own IdentityUser, and the Users pages keep a name, when the account was made and the last sign-in on the app's user class. Make one (public class ApplicationUser : IdentityUser), use it in Program.cs and the DbContext, then run izzy add page users again.");
+            throw new UsageException($"{project.Name}'s accounts are Identity's own IdentityUser, and the Users pages keep a name, when the account was made and the last login on the app's user class. Make one (public class ApplicationUser : IdentityUser), use it in Program.cs and the DbContext, then run izzy add page users again.");
         var (userFile, userText) = ClassFile(project, Text, userType, project.Host + "Data/" + userType + ".cs")
             ?? throw new UsageException($"izzy couldn't find the class {userType} (the app's user) in {project.Name}'s files.");
         if (WithUserFields(userText, userType) is { } withFields)
@@ -317,7 +317,7 @@ static class AppUsers
         var members = new List<string>();
         if (!have.Contains("Name")) members.Add($"/// <summary>The name the app shows; the email when there's none.</summary>{nl}{indent}[System.ComponentModel.DataAnnotations.StringLength(100)]{nl}{indent}public string? Name {{ get; set; }}");
         if (!have.Contains("Created")) members.Add($"/// <summary>When the account was made, or the invite sent, in UTC; null for one made before the Users pages.</summary>{nl}{indent}public DateTime? Created {{ get; set; }}");
-        if (!have.Contains("LastSignIn")) members.Add($"/// <summary>The last time they signed in, in UTC; null if they never have.</summary>{nl}{indent}public DateTime? LastSignIn {{ get; set; }}");
+        if (!have.Contains("LastSignIn")) members.Add($"/// <summary>The last time they logged in, in UTC; null if they never have.</summary>{nl}{indent}public DateTime? LastSignIn {{ get; set; }}");
         if (members.Count == 0) return text;
         var block = string.Join(nl + nl, members.Select(m => indent + m)) + nl;
         var close = cls.CloseBraceToken.SpanStart;

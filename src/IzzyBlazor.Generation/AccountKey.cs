@@ -19,13 +19,13 @@ public enum AccountKeyState
 }
 
 /// <summary>
-/// A signed-in machine's key: who the account is and what it includes, signed by the account service
+/// A logged-in machine's key: who the account is and what it includes, signed by the account service
 /// (ECDSA P-256 over SHA-256) and checked here with a public key, so no network is needed. As text:
 /// <c>izzy1.&lt;payload&gt;.&lt;signature&gt;</c>, both parts base64url, the payload JSON.
 /// </summary>
 /// <param name="Account">The account's id.</param>
 /// <param name="Tier"><see cref="ItemTier.Account"/> or <see cref="ItemTier.Pro"/>.</param>
-/// <param name="Machine">The id the service gave this sign-in, listed on the account page.</param>
+/// <param name="Machine">The id the service gave this login, listed on the account page.</param>
 /// <param name="KeyId">Which of the service's signing keys signed it.</param>
 /// <param name="Issued">When it was signed.</param>
 /// <param name="Expires">Its last moment; the service signs a new one before then.</param>

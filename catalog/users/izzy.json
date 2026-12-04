@@ -4,7 +4,7 @@
 // the project as code you own (--mode grid: one page with dialogs; --mode pages: a list, a page per person and an
 // invite page), one mode for good. The roles start as the app's own in Security/Roles.cs (beside Policies.cs); with
 // the Roles pages (izzy add page roles) they're kept in the database. The first Admin is named in the app's
-// configuration (Users:Admins) and gets the role at sign-in once their email is confirmed. The CLI writes Roles.cs,
+// configuration (Users:Admins) and gets the role at login once their email is confirmed. The CLI writes Roles.cs,
 // the ManageUsers policy, Program.cs's lines, appsettings.json's Users section and the nav link (Users.cs); these
 // files (in the private catalog) are the pages, their dialogs and the service behind them.
 {
@@ -16,10 +16,10 @@
   "tags": ["Account", "Records"],
   "summary": "Pages where admins invite people, give them roles and manage their accounts.",
   "requires": ["Individual accounts (`izzy auth add individual`). With Microsoft Entra ID or OpenID Connect, people and their roles are the provider's, so there's no Users page.", "Your own user class, such as `ApplicationUser : IdentityUser`, rather than Identity's `IdentityUser` itself.", "The accounts in an Entity Framework Core database: `AddEntityFrameworkStores` in `Program.cs`."],
-  "considerations": ["Add the audit log and email first. The pages show a person's recent activity, and email invites and password resets, only if the app has those when the pages are made; add them later and you add those parts by hand.", "Without email, the pages show the invite or reset link for you to send yourself.", "With the Roles pages, a role given Manage users and roles manages users too: its people give and take every role but Admin, and leave Admins' accounts alone.", "An older user class gets `Name`, `Created` and `LastSignIn`: run the migration izzy prints.", "`--admin` names the first Admin, who gets the role on signing in with a confirmed email. Outside Development, that needs an app that sends email.", "Choose the mode up front. To change it, delete the Users pages, then add them again with the other `--mode`.", "Not for the CRM kit, which has its own Team page."],
+  "considerations": ["Add the audit log and email first. The pages show a person's recent activity, and email invites and password resets, only if the app has those when the pages are made; add them later and you add those parts by hand.", "Without email, the pages show the invite or reset link for you to send yourself.", "With the Roles pages, a role given Manage users and roles manages users too: its people give and take every role but Admin, and leave Admins' accounts alone.", "An older user class gets `Name`, `Created` and `LastSignIn`: run the migration izzy prints.", "`--admin` names the first Admin, who gets the role on logging in with a confirmed email. Outside Development, that needs an app that sends email.", "Choose the mode up front. To change it, delete the Users pages, then add them again with the other `--mode`.", "Not for the CRM kit, which has its own Team page."],
   "screens": [
-    {"file": "person", "caption": "A person's page, with --mode pages", "alt": "Sara Costa's page: Active, her email, Manager and when she last signed in; Details, her roles as checkboxes with what each is for and Save roles, Account actions such as Send reset, and Recent activity beside them listing her sign-ins and the customers she updated, with View all"},
-    {"file": "list", "caption": "The Users page", "alt": "Users: search, role and status filters, and seven people, each with their name, email, roles as pill badges, a status such as Active, Invited, Locked or Deactivated, when they last signed in, and a menu of actions"},
+    {"file": "person", "caption": "A person's page, with --mode pages", "alt": "Sara Costa's page: Active, her email, Manager and when she last logged in; Details, her roles as checkboxes with what each is for and Save roles, Account actions such as Send reset, and Recent activity beside them listing her logins and the customers she updated, with View all"},
+    {"file": "list", "caption": "The Users page", "alt": "Users: search, role and status filters, and seven people, each with their name, email, roles as pill badges, a status such as Active, Invited, Locked or Deactivated, when they last logged in, and a menu of actions"},
     {"file": "invite", "caption": "Inviting someone, with --mode grid", "alt": "The Invite user dialog: Email, an optional Name, the roles Admin, Billing, Manager and Viewer as cards to tick, each with what it's for, and a note that the link expires in 7 days, with Cancel and Send invite"},
     {"file": "edit", "caption": "Editing a person, with --mode grid", "alt": "The Edit Sara Costa dialog: her email, her name, and the Admin, Billing, Manager and Viewer checkboxes, each with what it's for, with Manager ticked, with Cancel and Save changes"}
   ],
@@ -28,15 +28,15 @@
     "Breadcrumb": "The path back to Users, on a person's page",
     "PageHeader": "The title, the lead and Invite user",
     "FilterForm": "Search by name or email, and filter by role and status",
-    "DataGrid": "Everyone who can sign in, 25 a page",
+    "DataGrid": "Everyone who can log in, 25 a page",
     "Avatar": "Each person's initials beside their name",
     "Anchor": "Each name, which opens that person",
     "Badge": "Each person's roles and status, and You on yours",
-    "RelativeTime": "When each person last signed in",
+    "RelativeTime": "When each person last logged in",
     "EmptyState": "What shows when no one matches",
     "Alert": "Notes on the account, such as invited or locked",
     "Card": "A person's details, roles, actions and activity",
-    "DescriptionList": "Email, two-factor, created and last sign-in",
+    "DescriptionList": "Email, two-factor, created and last login",
     "List": "Account actions and recent activity, one per row",
     "Dialog": "Invite, edit and delete, over the page",
     "Form": "The invite, edit and roles forms",

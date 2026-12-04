@@ -12,7 +12,7 @@ static partial class Titles
     static readonly Dictionary<string, string> Words = new(StringComparer.OrdinalIgnoreCase)
     {
         ["href"] = "link", ["src"] = "source", ["alt"] = "alt text", ["css"] = "CSS", ["https"] = "HTTPS", ["http"] = "HTTP",
-        ["mcp"] = "MCP", ["db"] = "database", ["tld"] = "TLD", ["guid"] = "GUID", ["nav"] = "navigation", ["auth"] = "sign-in",
+        ["mcp"] = "MCP", ["db"] = "database", ["tld"] = "TLD", ["guid"] = "GUID", ["nav"] = "navigation", ["auth"] = "login",
     };
 
     public static string For(string name)

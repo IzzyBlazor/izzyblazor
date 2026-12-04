@@ -6,25 +6,25 @@ using IzzyBlazor.Generation;
 
 namespace IzzyBlazor.Cli;
 
-// Auditing the pages behind a sign-in: izzy audit --sign-in opens a browser for the person to sign in however the
-// app does it, --sign-in sample signs in as an izzy kit's sample user, and what the browser was given (its cookies
+// Auditing the pages behind a login: izzy audit --sign-in opens a browser for the person to log in however the
+// app does it, --sign-in sample logs in as an izzy kit's sample user, and what the browser was given (its cookies
 // for the app's site) is kept in .izzy/sign-in.json for the audits after, until the app stops taking it.
 static partial class Audit
 {
-    /// <summary>A sign-in kept for later audits: the site's host, when it was made, who signed in (when izzy knows) and the cookies.</summary>
+    /// <summary>A login kept for later audits: the site's host, when it was made, who logged in (when izzy knows) and the cookies.</summary>
     public sealed record SignedIn(string Host, string At, string? As, List<JsonObject> Cookies)
     {
         /// <summary>The cookies as names and values, as an audit sends them.</summary>
         public List<KeyValuePair<string, string>> Pairs => [.. Cookies.Select(c => KeyValuePair.Create((string)c["name"]!, (string?)c["value"] ?? ""))];
     }
 
-    /// <summary>Where the sign-ins of an app's audits are kept: beside its other audit files, never in its repository.</summary>
+    /// <summary>Where the logins of an app's audits are kept: beside its other audit files, never in its repository.</summary>
     public static string SignInFile(string home) => Path.Combine(home, ".izzy", "sign-in.json");
 
     /// <summary>
-    /// The kept sign-in for <paramref name="site"/>'s host, without the cookies that have expired since; null when
+    /// The kept login for <paramref name="site"/>'s host, without the cookies that have expired since; null when
     /// there is none or none of its cookies is left. A cookie is the host's at every port, as a browser has it, so a
-    /// sign-in made with --run is used by the next --run, on its new port.
+    /// login made with --run is used by the next --run, on its new port.
     /// </summary>
     public static SignedIn? SavedSignIn(string home, Uri site)
     {
@@ -73,7 +73,7 @@ static partial class Audit
         });
         var text = new JsonObject
         {
-            ["about"] = "izzy audit's sign-ins: what the app gave the browser when someone signed in, for the audits after. Keep it to yourself; izzy audit --sign-out deletes it.",
+            ["about"] = "izzy audit's logins: what the app gave the browser when someone logged in, for the audits after. Keep it to yourself; izzy audit --sign-out deletes it.",
             ["sites"] = sites,
         }.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n";
         // Made empty and closed to others first, so the cookies are never in a file others can read.
@@ -88,10 +88,10 @@ static partial class Audit
         var ignore = Path.Combine(folder, ".gitignore");
         var lines = File.Exists(ignore) ? File.ReadAllLines(ignore) : [];
         if (!lines.Any(l => l.Trim() is "sign-in.json" or "/sign-in.json"))
-            File.AppendAllText(ignore, (lines.Length > 0 && !File.ReadAllText(ignore).EndsWith('\n') ? "\n" : "") + "# izzy audit's sign-ins: cookies, never committed.\nsign-in.json\n");
+            File.AppendAllText(ignore, (lines.Length > 0 && !File.ReadAllText(ignore).EndsWith('\n') ? "\n" : "") + "# izzy audit's logins: cookies, never committed.\nsign-in.json\n");
     }
 
-    /// <summary>Deletes the kept sign-ins; whether there were any.</summary>
+    /// <summary>Deletes the kept logins; whether there were any.</summary>
     public static bool SignOut(string home)
     {
         var file = SignInFile(home);
@@ -101,10 +101,10 @@ static partial class Audit
     }
 
     /// <summary>
-    /// Opens a browser window at <paramref name="page"/> (or the app's sign-in page, when the page itself doesn't ask
-    /// for one) for the person to sign in, however the app has them do it; answers with the site's cookies once the
+    /// Opens a browser window at <paramref name="page"/> (or the app's login page, when the page itself doesn't ask
+    /// for one) for the person to log in, however the app has them do it; answers with the site's cookies once the
     /// app has given the window a cookie it didn't have on the way in and the page lets that cookie in. The window
-    /// is izzy's own, with a profile of its own: the person's browser and its sign-ins are never opened.
+    /// is izzy's own, with a profile of its own: the person's browser and its logins are never opened.
     /// </summary>
     public static async Task<List<JsonObject>> SignInByHand(string browserPath, Uri page, Action<string> progress, TimeSpan? patience = null)
     {
@@ -112,10 +112,10 @@ static partial class Audit
         await browser.Send("Page.enable");
         await browser.Send("Network.enable");
         await browser.Send("Page.navigate", new JsonObject { ["url"] = page.ToString() });
-        progress("Sign in to the app in the browser window izzy opened. The audit starts once you're signed in.");
+        progress("Log in to the app in the browser window izzy opened. The audit starts once you're logged in.");
 
-        // The cookies the window had before it was signed in: those of its first page, and those of every step of
-        // the sign-in (its pages, a page with a password field, another site's). Signed in is a cookie besides these.
+        // The cookies the window had before it was logged in: those of its first page, and those of every step of
+        // the login (its pages, a page with a password field, another site's). Being logged in is a cookie besides these.
         var before = new HashSet<string>(StringComparer.Ordinal);
         var first = true;
         List<JsonObject> jar = [];
@@ -142,13 +142,13 @@ static partial class Audit
             {
                 first = false;
                 before.UnionWith(jar.Select(c => (string)c["name"]!));
-                // The page let them in without asking: Identity's sign-in page, when the app has one, else the
+                // The page let them in without asking: Identity's login page, when the app has one, else the
                 // person finds the app's own way in.
                 if (mine && at.AbsolutePath.TrimEnd('/') == page.AbsolutePath.TrimEnd('/'))
                 {
                     var signIn = new Uri(page, $"/Account/Login?ReturnUrl={Uri.EscapeDataString(page.PathAndQuery)}");
                     if (await HasSignIn(signIn)) await browser.Send("Page.navigate", new JsonObject { ["url"] = signIn.ToString() });
-                    else progress("This page didn't ask for sign-in: go to the app's sign-in page in that window and sign in there.");
+                    else progress("This page didn't ask for a login: go to the app's login page in that window and log in there.");
                 }
                 continue;
             }
@@ -157,12 +157,12 @@ static partial class Audit
             else if (jar.Any(c => !before.Contains((string)c["name"]!)) && await Admitted(page, jar) is In or Denied) return jar;
         }
         throw new GenerationException(browser.Closed
-            ? "The browser window closed before you were signed in, so nothing was saved."
-            : "Sign-in didn't finish in 15 minutes, so nothing was saved.");
+            ? "The browser window closed before you were logged in, so nothing was saved."
+            : "Login didn't finish in 15 minutes, so nothing was saved.");
     }
 
     /// <summary>
-    /// Signs in as <paramref name="email"/> on the sign-in page at <paramref name="signIn"/>, in a browser izzy doesn't
+    /// Logs in as <paramref name="email"/> on the login page at <paramref name="signIn"/>, in a browser izzy doesn't
     /// show: its form's email and password fields are filled and sent. Answers with the site's cookies once
     /// <paramref name="page"/> lets the account in.
     /// </summary>
@@ -182,10 +182,10 @@ static partial class Audit
 
         var filled = (string?)await browser.Evaluate(Fill.Replace("__EMAIL__", JsonSerializer.Serialize(email)).Replace("__PASSWORD__", JsonSerializer.Serialize(password)));
         if (filled != "sent") throw new GenerationException(filled == "no form"
-            ? $"{address} has no form with a password field, so izzy couldn't sign in there."
-            : $"The sign-in form at {address} has no email field izzy could find.");
+            ? $"{address} has no form with a password field, so izzy couldn't log in there."
+            : $"The login form at {address} has no email field izzy could find.");
 
-        // Sent: the app answers with the page asked for, or the sign-in page again with its error.
+        // Sent: the app answers with the page asked for, or the login page again with its error.
         for (var waited = 0; waited < 40; waited++)
         {
             await Task.Delay(500);
@@ -199,21 +199,21 @@ static partial class Audit
             // A page between loads has no document to ask: the next turn asks again.
             catch (Exception e) when (e is JsonException or InvalidOperationException || e is GenerationException && !browser.Closed) { continue; }
             if ((string?)state["ready"] != "complete" || !Uri.TryCreate((string?)state["href"], UriKind.Absolute, out var at)) continue;
-            // Still on the sign-in page, or on one of its steps (a second factor).
+            // Still on the login page, or on one of its steps (a second factor).
             if (at.AbsolutePath.TrimEnd('/').Equals(signIn.AbsolutePath.TrimEnd('/'), StringComparison.OrdinalIgnoreCase) || SigningIn(at))
             {
                 // The form again, with what the app said: after a moment, so it isn't the page as it was sent.
                 if ((string?)state["said"] is { Length: > 0 } said && waited > 2)
-                    throw new GenerationException($"The sign-in page didn't let {email} in: {said}");
+                    throw new GenerationException($"The login page didn't let {email} in: {said}");
                 continue;
             }
             if (jar.Count > 0 && await Admitted(page, jar) is In or Denied) return jar;
-            throw new GenerationException($"izzy signed in as {email}, and {page.PathAndQuery} still asks for sign-in.");
+            throw new GenerationException($"izzy logged in as {email}, and {page.PathAndQuery} still asks for a login.");
         }
-        throw new GenerationException($"The sign-in page didn't let {email} in within 20 seconds.");
+        throw new GenerationException($"The login page didn't let {email} in within 20 seconds.");
     }
 
-    // The sign-in form: the form with a password field, its email or user name field, both filled and the form sent
+    // The login form: the form with a password field, its email or user name field, both filled and the form sent
     // as its button would send it (an enhanced form's script takes it from there).
     const string Fill = """
         (() => {
@@ -235,7 +235,7 @@ static partial class Audit
         })()
         """;
 
-    // Identity's steps between the sign-in page and the app: two-factor, a recovery code, an outside provider's return.
+    // Identity's steps between the login page and the app: two-factor, a recovery code, an outside provider's return.
     static bool SigningIn(Uri at) =>
         at.AbsolutePath.Contains("/Account/Login", StringComparison.OrdinalIgnoreCase) || at.AbsolutePath.Contains("/Account/ExternalLogin", StringComparison.OrdinalIgnoreCase)
         || at.AbsolutePath.StartsWith("/signin-", StringComparison.OrdinalIgnoreCase);
@@ -248,7 +248,7 @@ static partial class Audit
             ["expires"] = (double?)c["expires"] ?? -1, ["httpOnly"] = (bool?)c["httpOnly"] ?? false, ["secure"] = (bool?)c["secure"] ?? false,
         })];
 
-    /// <summary>What a page answers a request with: itself or another page of the app (in), a sign-in, or a page the account may not open.</summary>
+    /// <summary>What a page answers a request with: itself or another page of the app (in), a login, or a page the account may not open.</summary>
     public const string In = "in", Out = "sign-in", Denied = "denied", Unknown = "unknown";
 
     /// <summary>
@@ -277,7 +277,7 @@ static partial class Audit
                 }
                 if ((int)response.StatusCode is 401) return Out;
                 if ((int)response.StatusCode is 403) return Denied;
-                // The page itself, whatever it holds; a page it led to, unless that is a sign-in.
+                // The page itself, whatever it holds; a page it led to, unless that is a login.
                 if (address == page) return In;
                 var html = response.IsSuccessStatusCode ? await response.Content.ReadAsStringAsync() : "";
                 return Shut(page, address, PasswordField().IsMatch(html), EmailField().IsMatch(html)) ?? In;
@@ -287,7 +287,7 @@ static partial class Audit
         return Unknown;
     }
 
-    // Whether the app has a sign-in page there: it answers, on its own host, with a password field.
+    // Whether the app has a login page there: it answers, on its own host, with a password field.
     static async Task<bool> HasSignIn(Uri address)
     {
         using var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, AutomaticDecompression = DecompressionMethods.All }) { Timeout = TimeSpan.FromSeconds(30) };
@@ -340,7 +340,7 @@ static partial class Audit
             foreach (var part in m.Groups[1].Value.Split(':')) node = node is JsonObject o ? o.FirstOrDefault(p => string.Equals(p.Key, part, StringComparison.OrdinalIgnoreCase)).Value : null;
             if (node is JsonValue value && value.ToString() is { Length: > 0 } found) return found;
         }
-        throw new UsageException($"The sample user's {m.Groups[1].Value} isn't in the app's appsettings.Development.json, so izzy can't sign in as them. Sign in yourself with --sign-in.");
+        throw new UsageException($"The sample user's {m.Groups[1].Value} isn't in the app's appsettings.Development.json, so izzy can't log in as them. Log in yourself with --sign-in.");
     });
 
     [GeneratedRegex(@"\{([A-Za-z0-9_.:-]+)\}")]

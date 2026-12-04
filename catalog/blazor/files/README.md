@@ -52,12 +52,12 @@ Pages are static unless they ask to be interactive with `@rendermode` ({{Interac
 | Your own styles | `wwwroot/app.css` |
 | Services and settings | `Program.cs`, `appsettings.json` |
 <!--#if (EntraAuth) -->
-| Sign-in | `Program.cs`, and `AzureAd` in `appsettings.json` |
+| Login | `Program.cs`, and `AzureAd` in `appsettings.json` |
 <!--#elif (OidcAuth) -->
-| Sign-in and sign-out | `Authentication/`, `Program.cs`, and `Authentication:Oidc` in `appsettings.json` |
+| Login and logout | `Authentication/`, `Program.cs`, and `Authentication:Oidc` in `appsettings.json` |
 <!--#endif -->
 <!--#if (IndividualLocalAuth) -->
-| Sign-in pages | `Components/Account/` |
+| Login pages | `Components/Account/` |
 | Accounts and the database | `Data/` |
 <!--#elif (AppDb) -->
 | The database | `Data/AppDbContext.cs` |
@@ -66,7 +66,7 @@ Pages are static unless they ask to be interactive with `@rendermode` ({{Interac
 To add a page, add a `.razor` file with an `@page` line to `Components/Pages/`, then a `NavItem` for it in `MainLayout.razor`.
 
 <!--#if (IndividualLocalAuth) -->
-## Sign-in
+## Login
 
 The app has its own accounts, kept by ASP.NET Core Identity.
 
@@ -85,32 +85,32 @@ The app has its own accounts, kept by ASP.NET Core Identity.
 - **Accounts:** there is no Register page, so people can't make their own. Create accounts in your own code with `UserManager<ApplicationUser>`.
 <!--#endif -->
 <!--#if (UseLocalDB) -->
-- **The database:** SQL Server LocalDB, named in `appsettings.json`. Create it with `dotnet ef database update` before the first sign-in.
+- **The database:** SQL Server LocalDB, named in `appsettings.json`. Create it with `dotnet ef database update` before the first login.
 <!--#elif (DbSqlServer) -->
-- **The database:** SQL Server, on this machine to start with (`appsettings.json`), signed in as your Windows account. Point it at your server with `dotnet izzy database set`, then create the tables with `dotnet ef database update` before the first sign-in. For SQL Server in a container (on a Mac, on Linux): `dotnet izzy database set --auth sql --user sa --password-stdin --trust-server-certificate`.
+- **The database:** SQL Server, on this machine to start with (`appsettings.json`), logged in as your Windows account. Point it at your server with `dotnet izzy database set`, then create the tables with `dotnet ef database update` before the first login. For SQL Server in a container (on a Mac, on Linux): `dotnet izzy database set --auth sql --user sa --password-stdin --trust-server-certificate`.
 <!--#elif (DbPostgres) -->
-- **The database:** PostgreSQL, on this machine to start with (`appsettings.json`). Point it at your server with `dotnet izzy database set`, then create the tables with `dotnet ef database update` before the first sign-in.
+- **The database:** PostgreSQL, on this machine to start with (`appsettings.json`). Point it at your server with `dotnet izzy database set`, then create the tables with `dotnet ef database update` before the first login.
 <!--#else -->
 - **The database:** SQLite, in the file `Data/app.db`. It starts with no accounts.
 <!--#endif -->
-- **Pages only for signed-in people:** add `@attribute [Authorize]` to the page.
+- **Pages only for logged-in people:** add `@attribute [Authorize]` to the page.
 
 <!--#endif -->
 <!--#if (ExternalAuth) -->
-## Sign-in
+## Login
 
 <!--#if (EntraAuth) -->
-People sign in with their organization's Microsoft Entra ID account. The app keeps no passwords: it sends people to Microsoft, and keeps who they are in its own cookie.
+People log in with their organization's Microsoft Entra ID account. The app keeps no passwords: it sends people to Microsoft, and keeps who they are in its own cookie.
 
 - **Register the app:** in the Microsoft Entra admin center, add an app registration (Web) with the redirect URI `dotnet izzy auth` prints, then give its IDs with `dotnet izzy auth add entra --tenant-id <id> --client-id <id> --client-secret-stdin`. The IDs go to `appsettings.json` (`AzureAd`), the client secret to the project's user secrets.
 - **Roles:** app roles you define in the registration arrive in the `roles` claim, so `[Authorize(Roles = "Admin")]` works.
 <!--#else -->
-People sign in with an OpenID Connect provider, such as Auth0, Okta or Keycloak. The app keeps no passwords: it sends people to the provider, and keeps who they are in its own cookie.
+People log in with an OpenID Connect provider, such as Auth0, Okta or Keycloak. The app keeps no passwords: it sends people to the provider, and keeps who they are in its own cookie.
 
 - **Register the app:** at your provider, add a web app (a confidential client using the authorization code flow) with the redirect URI `dotnet izzy auth` prints, then give its details with `dotnet izzy auth add oidc --authority <url> --client-id <id> --client-secret-stdin`. They go to `appsettings.json` (`Authentication:Oidc`), the client secret to the project's user secrets.
 - **Roles:** roles come from the provider's `roles` claim, so `[Authorize(Roles = "Admin")]` works when it sends one.
 <!--#endif -->
-- **Pages only for signed-in people:** add `@attribute [Authorize]` to the page.
+- **Pages only for logged-in people:** add `@attribute [Authorize]` to the page.
 - **In production:** set the client secret as an environment variable or in Azure Key Vault; user secrets are only on this machine.
 
 <!--#endif -->
@@ -120,7 +120,7 @@ People sign in with an OpenID Connect provider, such as Auth0, Okta or Keycloak.
 <!--#if (DbSqlServer) -->
 The app keeps its data in SQL Server through Entity Framework Core: `AppDbContext` in `Data/`, registered in `Program.cs`.
 <!--#if (!UseLocalDB) -->
-The connection signs in as your Windows account; for SQL Server in a container (on a Mac, on Linux), run `dotnet izzy database set --auth sql --user sa --password-stdin --trust-server-certificate`.
+The connection logs in as your Windows account; for SQL Server in a container (on a Mac, on Linux), run `dotnet izzy database set --auth sql --user sa --password-stdin --trust-server-certificate`.
 <!--#endif -->
 <!--#elif (DbPostgres) -->
 The app keeps its data in PostgreSQL through Entity Framework Core: `AppDbContext` in `Data/`, registered in `Program.cs`.
@@ -142,7 +142,7 @@ dotnet izzy add block hero       # a page section, placed on a page for you
 dotnet izzy add crud Product     # a page that lists, adds, edits and deletes a model class
 ```
 
-Add `--dry-run` to see what a command would change before it writes anything. Some items need a free account: `dotnet izzy login` signs this machine in once.
+Add `--dry-run` to see what a command would change before it writes anything. Some items need a free account: `dotnet izzy login` logs this machine in once.
 
 <!--#if (Mcp) -->
 ## Coding agents

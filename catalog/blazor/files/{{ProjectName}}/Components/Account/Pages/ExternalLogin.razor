@@ -18,7 +18,7 @@
 
 <AppTitle>Register</AppTitle>
 
-<AccountPanel Title="Finish registering" Description="@($"You've signed in with {ProviderDisplayName}. Choose the email to use here.")">
+<AccountPanel Title="Finish registering" Description="@($"You've logged in with {ProviderDisplayName}. Choose the email to use here.")">
     <StatusMessage Message="@message" />
     <Form Model="Input" OnValidSubmit="OnValidSubmitAsync" FormName="confirmation">
         <TextField @bind-Value="Input.Email" AutoComplete="email" />

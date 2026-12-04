@@ -85,7 +85,7 @@ static class Pages
             facts["HasLayout"] = true;
         }
 
-        // Who may open it: [Authorize] (with a policy) or, where every page asks for sign-in, [AllowAnonymous]
+        // Who may open it: [Authorize] (with a policy) or, where every page asks for login, [AllowAnonymous]
         // for --access Everyone. Without --access, no attribute: the page is as the app's other pages are.
         var policies = AppPolicies.Read(project);
         var accessGiven = Given("Access");

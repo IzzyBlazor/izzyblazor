@@ -30,29 +30,29 @@
         "description": "Makes every page interactive. Otherwise pages are static by default, and you mark the ones that need it."
       },
       "Auth": {
-        "title": "Sign-in", "type": "string", "enum": ["None", "Individual", "Entra", "Oidc"], "default": "None", "x-izzy-only": ["Entra", "Oidc"],
-        "description": "None; Individual: accounts kept in the app's database, with ASP.NET Core Identity's pages in IzzyBlazor's style and passkeys; Entra: your organization's Microsoft Entra ID accounts; Oidc: any OpenID Connect provider, such as Auth0, Okta or Keycloak. izzy auth add adds Google, Microsoft or GitHub sign-in to Individual, and sets the app IDs for Entra or OIDC.",
+        "title": "Login", "type": "string", "enum": ["None", "Individual", "Entra", "Oidc"], "default": "None", "x-izzy-only": ["Entra", "Oidc"],
+        "description": "None; Individual: accounts kept in the app's database, with ASP.NET Core Identity's pages in IzzyBlazor's style and passkeys; Entra: your organization's Microsoft Entra ID accounts; Oidc: any OpenID Connect provider, such as Auth0, Okta or Keycloak. izzy auth add adds Google, Microsoft or GitHub login to Individual, and sets the app IDs for Entra or OIDC.",
         "x-priority": "important"
       },
       "Registration": {
         "title": "Let people register", "type": "boolean", "default": true,
-        "description": "With Individual sign-in, lets people create their own accounts. Off for an app whose accounts are made for people, such as by invite."
+        "description": "With Individual login, lets people create their own accounts. Off for an app whose accounts are made for people, such as by invite."
       },
       "Passwords": {
         "title": "Passwords", "type": "boolean", "default": true,
-        "description": "With Individual sign-in, people sign in with a password. Off: no passwords; people sign in with a link or code sent to their email, a passkey or an external sign-in such as Google, and the first sign-in makes the account when people can register. Needs an email sender (izzy email add smtp) outside Development."
+        "description": "With Individual login, people log in with a password. Off: no passwords; people log in with a link or code sent to their email, a passkey or an external login such as Google, and the first login makes the account when people can register. Needs an email sender (izzy email add smtp) outside Development."
       },
       "ConfirmEmail": {
-        "title": "Confirm email before sign-in", "type": "boolean", "default": true,
-        "description": "With Individual sign-in, people confirm their email address before they can sign in (RequireConfirmedAccount)."
+        "title": "Confirm email before login", "type": "boolean", "default": true,
+        "description": "With Individual login, people confirm their email address before they can log in (RequireConfirmedAccount)."
       },
       "TwoFactor": {
         "title": "Two-factor authentication", "type": "boolean", "default": true,
-        "description": "With Individual sign-in, links the pages where people turn on an authenticator app and recovery codes."
+        "description": "With Individual login, links the pages where people turn on an authenticator app and recovery codes."
       },
       "Database": {
         "title": "Database", "type": "string", "enum": ["None", "Sqlite", "SqlServer", "Postgres"], "default": "None",
-        "description": "The app's database, through Entity Framework Core: SQLite (a file beside the app, no server), SQL Server or PostgreSQL. None leaves it out, except that Individual sign-in keeps its accounts in SQLite. izzy database set connects it to your server."
+        "description": "The app's database, through Entity Framework Core: SQLite (a file beside the app, no server), SQL Server or PostgreSQL. None leaves it out, except that Individual login keeps its accounts in SQLite. izzy database set connects it to your server."
       },
       "UseLocalDB": {
         "title": "Use SQL Server LocalDB", "type": "boolean", "default": false,

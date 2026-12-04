@@ -13,6 +13,6 @@ public class ApplicationUser : IdentityUser
     /// <summary>When the account was made, in UTC; null for one made before the column was.</summary>
     public DateTime? Created { get; set; } = DateTime.UtcNow;
 
-    /// <summary>The last time they signed in, in UTC; null if they never have. Kept by the Users pages (izzy add page users).</summary>
+    /// <summary>The last time they logged in, in UTC; null if they never have. Kept by the Users pages (izzy add page users).</summary>
     public DateTime? LastSignIn { get; set; }
 }

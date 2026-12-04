@@ -9,7 +9,7 @@ namespace IzzyBlazor.Cli;
 static partial class Auth
 {
     /// <summary>
-    /// The starter the app was made from, to take sign-in's files from: its settings as recorded in
+    /// The starter the app was made from, to take the login's files from: its settings as recorded in
     /// .izzy/items.json (or as izzy reads them from the app), and a way to make its files with other settings, by
     /// the app's paths.
     /// </summary>
@@ -32,8 +32,8 @@ static partial class Auth
     }
 
     /// <summary>
-    /// The changes that add a way to sign in, or change the one the app has: the starter's files for it (the
-    /// account pages, the sign-in endpoints), Program.cs, the project files, appsettings.json and the client
+    /// The changes that add a way to log in, or change the one the app has: the starter's files for it (the
+    /// account pages, the login endpoints), Program.cs, the project files, appsettings.json and the client
     /// secret for user secrets. <paramref name="created"/> is izzy new's: the starter has made its files already.
     /// </summary>
     public static Change Add(State state, Provider p, IReadOnlyDictionary<string, string> given, string? secret, Starter? starter, Func<string, byte[]?> starterFile,
@@ -64,22 +64,22 @@ static partial class Auth
         if (secret is not null && !Fields.Any(f => f.Provider == p.Id && f.Secret))
             throw new UsageException($"{p.Title} takes no client secret.");
 
-        // One way to sign in at a time: Individual (with logins on top), Entra or OpenID Connect.
+        // One way to log in at a time: Individual (with logins on top), Entra or OpenID Connect.
         var hasOther = state.Entra ? "Microsoft Entra ID" : state.Oidc ? "OpenID Connect" : null;
         switch (p.Kind)
         {
             case "individual" when hasOther is not null:
-                throw new UsageException($"{project.Name} signs in with {hasOther}, and Individual accounts would be a second sign-in beside it. izzy sets up one: Individual accounts keep their own passwords, {hasOther} keeps them at the provider.");
+                throw new UsageException($"{project.Name} logs people in with {hasOther}, and Individual accounts would be a second login beside it. izzy sets up one: Individual accounts keep their own passwords, {hasOther} keeps them at the provider.");
             case "external" when !state.Individual:
                 throw new UsageException(hasOther is not null
-                    ? $"{p.Title} logins go on top of Individual accounts, and {project.Name} signs in with {hasOther}: add {p.Title} to {hasOther}'s own sign-in page at the provider instead."
+                    ? $"{p.Title} logins go on top of Individual accounts, and {project.Name} logs people in with {hasOther}: add {p.Title} to {hasOther}'s own login page at the provider instead."
                     : $"{p.Title} logins go on top of Individual accounts, which {project.Name} doesn't have. izzy auth add individual adds them, then izzy auth add {p.Id}.");
             case "entra" or "oidc" when state.Individual:
                 throw new UsageException($"{p.Title} replaces Individual accounts, and {project.Name} has them: izzy doesn't take an app's accounts and pages out. Make the app with izzy new … --auth {p.Id}"
                     + (p.Kind == "entra" ? ", or keep Individual accounts and add work and school accounts with izzy auth add microsoft (a Microsoft account login takes both)." : "."));
             case "entra" when state.Oidc:
             case "oidc" when state.Entra:
-                throw new UsageException($"{project.Name} signs in with {hasOther}: izzy sets up one provider. Change {hasOther}'s settings with izzy auth add {(state.Entra ? "entra" : "oidc")}.");
+                throw new UsageException($"{project.Name} logs people in with {hasOther}: izzy sets up one provider. Change {hasOther}'s settings with izzy auth add {(state.Entra ? "entra" : "oidc")}.");
         }
 
         var adding = p.Kind switch { "individual" => !state.Individual, "entra" => !state.Entra, "oidc" => !state.Oidc, _ => !state.External.Contains(p.Id) };
@@ -90,7 +90,7 @@ static partial class Auth
         var recorded = new Dictionary<string, string>(StringComparer.Ordinal);
 
         var emailLogin = p.Kind == "individual" && (adding ? Switch("Passwords") is false : state.EmailLogin);
-        // The starter's files for this sign-in: what it makes beside the app's, and the shared files it changes.
+        // The starter's files for this login: what it makes beside the app's, and the shared files it changes.
         Dictionary<string, FileCreate>? goal = null;
         var context = "ApplicationDbContext";
         var databaseMode = "new";
@@ -116,7 +116,7 @@ static partial class Auth
                     context = "AppDbContext";
                     var path = database.Contexts.First(c => c.Name == "AppDbContext").Path;
                     Text(path);
-                    Write(path, $"using Microsoft.AspNetCore.Identity.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore;\n\nnamespace {ns}.Data;\n\n// The app's database: the accounts' tables (IdentityDbContext), and a DbSet for each of your models.\npublic class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<ApplicationUser>(options)\n{{\n{(emailLogin ? "    /// <summary>The sign-in links and codes sent and not used yet (Components/Account/SignInLinks.cs).</summary>\n    public DbSet<SignInLink> SignInLinks => Set<SignInLink>();\n" : "")}}}\n"
+                    Write(path, $"using Microsoft.AspNetCore.Identity.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore;\n\nnamespace {ns}.Data;\n\n// The app's database: the accounts' tables (IdentityDbContext), and a DbSet for each of your models.\npublic class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<ApplicationUser>(options)\n{{\n{(emailLogin ? "    /// <summary>The login links and codes sent and not used yet (Components/Account/SignInLinks.cs).</summary>\n    public DbSet<SignInLink> SignInLinks => Set<SignInLink>();\n" : "")}}}\n"
                         .ReplaceLineEndings(Newline(project.ReadFile(path)!)));
                     notes.Add($"{path} is the accounts' context now (IdentityDbContext<ApplicationUser>), with the Identity migration for {Database.Title(provider)}.");
                 }
@@ -156,7 +156,7 @@ static partial class Auth
                         : $"{project.Name}'s accounts have passwords: izzy chooses that when it adds the accounts, and doesn't take the password pages out. A new app made with --auth individual --passwords false logs in by email.");
                 if (Switch("Registration") is { } open && open != state.Registration)
                     throw new UsageException(state.EmailLogin
-                        ? $"{project.Name}'s accounts were made {(open ? "for people, with no sign-up" : "on their first sign-in")}: change that in Components/Account/SignInLinks.cs and its Login page. izzy chooses it when it adds the accounts."
+                        ? $"{project.Name}'s accounts were made {(open ? "for people, with no sign-up" : "on their first login")}: change that in Components/Account/SignInLinks.cs and its Login page. izzy chooses it when it adds the accounts."
                         : open
                         ? $"{project.Name}'s accounts were made without Register, so izzy can't add its pages to them. Add Components/Account/Pages/Register.razor from a new app made with --auth individual."
                         : $"{project.Name}'s accounts have Register: delete Components/Account/Pages/Register.razor and RegisterConfirmation.razor and the links to them to close it. izzy doesn't take pages out.");
@@ -176,7 +176,7 @@ static partial class Auth
                 if (was is not null && Same(was, file)) continue;
                 var at = path;
                 var text = file.Text;
-                // Sign-in links use the accounts' context, which is the app's own AppDbContext when it's reused.
+                // Login links use the accounts' context, which is the app's own AppDbContext when it's reused.
                 if (databaseMode == "reuse" && text is not null && path == host + "Components/Account/SignInLinks.cs")
                     text = text.Replace("ApplicationDbContext", "AppDbContext", StringComparison.Ordinal);
                 // The accounts' context and its migration, as the app's database has them.
@@ -215,8 +215,8 @@ static partial class Auth
                 }
                 if (mine is null || text is null) continue;
                 Text(at);
-                // A file of the starter's as it made it: the starter's own with sign-in. Otherwise the lines
-                // sign-in needs, in the app's own file.
+                // A file of the starter's as it made it: the starter's own with login. Otherwise the lines
+                // login needs, in the app's own file.
                 if (Same(mine, was.Text!)) Write(at, mine.Contains("\r\n", StringComparison.Ordinal) ? text.ReplaceLineEndings("\r\n") : text);
                 else if (Markup(at, mine, p, project, warnings) is { } edited && edited != mine) Write(at, edited);
             }
@@ -233,7 +233,7 @@ static partial class Auth
             var use = provider switch { "sqlserver" => "UseSqlServer", "postgres" => "UseNpgsql", _ => "UseSqlite" };
             List<string> lines =
             [
-                "// Sign-in: accounts kept by ASP.NET Core Identity in the app's database, with passkeys (izzy auth add individual).",
+                "// Login: accounts kept by ASP.NET Core Identity in the app's database, with passkeys (izzy auth add individual).",
                 "builder.Services.AddCascadingAuthenticationState();",
                 "builder.Services.AddScoped<IdentityRedirectManager>();",
                 .. server ? ["builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();"] : Array.Empty<string>(),
@@ -284,7 +284,7 @@ static partial class Auth
                 lines.AddRange([
                     "",
                     "// Log in with a link or code sent to the address, with no passwords (Components/Account/SignInLinks.cs).",
-                    "// The emails go through the sender above. The log-in pages take 30 requests a minute from an IP address: the",
+                    "// The emails go through the sender above. The login pages take 30 requests a minute from an IP address: the",
                     "// client's, from X-Forwarded-For, which only a proxy in front of the app should set.",
                     "builder.Services.AddSingleton<ISignInEmailSender>(services => (ISignInEmailSender)services.GetRequiredService<IEmailSender<ApplicationUser>>());",
                     "builder.Services.AddScoped<SignInLinks>();",
@@ -333,7 +333,7 @@ static partial class Auth
                 $".{p.Method}(options =>",
                 "{",
                 $"    options.ClientId = builder.Configuration[\"{section}:ClientId\"] ?? throw new InvalidOperationException(\"{section}:ClientId isn't set.\");",
-                $"    // Without the secret, Development still runs and only signing in with {p.Title} fails.",
+                $"    // Without the secret, Development still runs and only logging in with {p.Title} fails.",
                 $"    options.ClientSecret = builder.Configuration[\"{section}:ClientSecret\"]",
                 $"        ?? (builder.Environment.IsDevelopment() ? \"not-set\" : throw new InvalidOperationException(\"{section}:ClientSecret isn't set: dotnet izzy auth add {p.Id} --client-secret-stdin, or the {section.Replace(":", "__", StringComparison.Ordinal)}__ClientSecret environment variable.\"));",
             };
@@ -349,14 +349,14 @@ static partial class Auth
         {
             program = Code.BeforeBuild(program,
             [
-                "// Sign-in: Microsoft Entra ID (AzureAd in appsettings.json, the client secret in user secrets). The tokens stay",
+                "// Login: Microsoft Entra ID (AzureAd in appsettings.json, the client secret in user secrets). The tokens stay",
                 "// on the server; the browser gets the app's cookie.",
                 "builder.Services.AddAuthentication(OpenIdConnectDefaults.AuthenticationScheme)",
                 "    .AddMicrosoftIdentityWebApp(builder.Configuration.GetSection(\"AzureAd\"));",
                 "// App roles from the app registration, for [Authorize(Roles = \"...\")] and policies.",
                 "builder.Services.Configure<OpenIdConnectOptions>(OpenIdConnectDefaults.AuthenticationScheme,",
                 "    options => options.TokenValidationParameters.RoleClaimType = \"roles\");",
-                "// Someone signed in without a page's policy sees Access denied (Components/Pages/AccessDenied.razor).",
+                "// Someone logged in without a page's policy sees Access denied (Components/Pages/AccessDenied.razor).",
                 "builder.Services.Configure<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme,",
                 "    options => options.AccessDeniedPath = \"/access-denied\");",
                 "builder.Services.AddCascadingAuthenticationState();",
@@ -369,7 +369,7 @@ static partial class Auth
         {
             program = Code.BeforeBuild(program,
             [
-                "// Sign-in: an OpenID Connect provider (Authentication:Oidc in appsettings.json, the client secret in user",
+                "// Login: an OpenID Connect provider (Authentication:Oidc in appsettings.json, the client secret in user",
                 "// secrets), by the authorization code flow with PKCE. The tokens stay on the server, in the app's cookie.",
                 "builder.Services.AddAuthentication(OpenIdConnectDefaults.AuthenticationScheme)",
                 "    .AddOpenIdConnect(OpenIdConnectDefaults.AuthenticationScheme, oidcOptions =>",
@@ -388,7 +388,7 @@ static partial class Auth
                 "        oidcOptions.TokenValidationParameters.NameClaimType = \"name\";",
                 "        oidcOptions.TokenValidationParameters.RoleClaimType = \"roles\";",
                 "    })",
-                "    // Someone signed in without a page's policy sees Access denied (Components/Pages/AccessDenied.razor).",
+                "    // Someone logged in without a page's policy sees Access denied (Components/Pages/AccessDenied.razor).",
                 "    .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options => options.AccessDeniedPath = \"/access-denied\");",
                 "// offline_access and SaveTokens, and a new access token when the old one expires (Authentication/CookieOidcRefresher.cs).",
                 "builder.Services.ConfigureCookieOidc(CookieAuthenticationDefaults.AuthenticationScheme, OpenIdConnectDefaults.AuthenticationScheme);",
@@ -398,7 +398,7 @@ static partial class Auth
             program = Code.BeforeRun(program, ["// /authentication/login and /authentication/logout (Authentication/LoginLogoutEndpointRouteBuilderExtensions.cs).", "app.MapGroup(\"/authentication\").MapLoginAndLogout();"], state.ProgramCs);
             program = Code.Usings(program, ["Microsoft.AspNetCore.Authentication.Cookies", "Microsoft.AspNetCore.Authentication.OpenIdConnect", "Microsoft.IdentityModel.Protocols.OpenIdConnect"]);
         }
-        // Built in for every sign-in: the auth state in the browser's components, and the proxy's headers.
+        // Built in for every login: the auth state in the browser's components, and the proxy's headers.
         if (state.UsesWebAssembly && !program.Contains("AddAuthenticationStateSerialization(", StringComparison.Ordinal))
             program = Code.Chain(program, "AddInteractiveWebAssemblyComponents", [".AddAuthenticationStateSerialization()"]) ?? program;
         if (!program.Contains("UseForwardedHeaders(", StringComparison.Ordinal))
@@ -406,7 +406,7 @@ static partial class Auth
             program = Code.BeforeBuild(program,
             [
                 "// Behind a proxy (Fly, Cloudflare, a load balancer) the app sees the proxy's request, not the browser's: it",
-                "// takes the scheme and address from X-Forwarded-Proto and X-Forwarded-For, so sign-in's redirect URIs stay https.",
+                "// takes the scheme and address from X-Forwarded-Proto and X-Forwarded-For, so the login's redirect URIs stay https.",
                 "// The lists are cleared because such a proxy isn't on this machine: keep the app reachable through the proxy alone.",
                 "builder.Services.Configure<ForwardedHeadersOptions>(options =>",
                 "{",
@@ -419,17 +419,17 @@ static partial class Auth
             program = Code.Usings(program, ["Microsoft.AspNetCore.HttpOverrides"]);
         }
         // Authentication after the forwarded headers: without the calls, ASP.NET Core runs it before the app's own
-        // middleware, so sign-in sees the proxy's http.
+        // middleware, so the login sees the proxy's http.
         if (!program.Contains("UseAuthentication(", StringComparison.Ordinal))
             program = Code.AfterForwardedHeaders(program,
             [
-                "// Authentication runs after the forwarded headers, so sign-in sees the browser's https scheme.",
+                "// Authentication runs after the forwarded headers, so the login sees the browser's https scheme.",
                 "app.UseAuthentication();",
                 .. program.Contains("UseAuthorization(", StringComparison.Ordinal) ? Array.Empty<string>() : ["app.UseAuthorization();"],
             ]) ?? program;
         if (emailLogin && adding)
             notes.Add("People log in by email, with no passwords. In Development the Login page shows the link and code; izzy email add smtp sends them, which the app needs anywhere else.");
-        // The log-in pages' rate limit, after authentication.
+        // The login pages' rate limit, after authentication.
         if (emailLogin && adding && !program.Contains("UseRateLimiter(", StringComparison.Ordinal))
             program = Code.AfterStatement(program, "UseAuthorization", ["app.UseRateLimiter();"])
                 ?? throw new UsageException($"{state.ProgramCs} has no app.UseAuthorization(); for izzy to add app.UseRateLimiter() after: add it there.");
@@ -506,17 +506,17 @@ static partial class Auth
             var value = Given(field.Name) ?? (current is not null ? null : field.Default ?? field.Placeholder ?? (field.Name == "Scope" ? null : ""));
             if (value is not null && value != current) json = SetValue(json, field.Key!, value.Trim());
         }
-        // A placeholder where an ID isn't given, so the app runs and only signing in fails, as dotnet new's templates do.
+        // A placeholder where an ID isn't given, so the app runs and only logging in fails, as dotnet new's templates do.
         var placeholders = Fields.Where(f => f.Provider == p.Id && f.Placeholder is not null && Settings.Get(json, f.Key!) == f.Placeholder).ToList();
         if (placeholders.Count > 0)
-            notes.Add($"{string.Join(" and ", placeholders.Select(f => f.Key))} {(placeholders.Count == 1 ? "is a placeholder" : "are placeholders")} in appsettings.json, so the app runs but signing in fails until you set {(placeholders.Count == 1 ? "it" : "them")}: izzy auth add {p.Id} {string.Join(" ", placeholders.Select(f => $"--{f.Option} <value>"))}.");
+            notes.Add($"{string.Join(" and ", placeholders.Select(f => f.Key))} {(placeholders.Count == 1 ? "is a placeholder" : "are placeholders")} in appsettings.json, so the app runs but logging in fails until you set {(placeholders.Count == 1 ? "it" : "them")}: izzy auth add {p.Id} {string.Join(" ", placeholders.Select(f => $"--{f.Option} <value>"))}.");
         if (p.Kind == "entra")
         {
             // Code flow with the client secret; without one, the ID token from the authorization endpoint.
             var hasSecret = secret is not null || state.SecretsSet.Contains("AzureAd:ClientSecret");
             var responseType = hasSecret ? "code" : "id_token";
             if (Settings.Get(json, "AzureAd:ResponseType") != responseType) json = SetValue(json, "AzureAd:ResponseType", responseType);
-            if (!hasSecret) notes.Add("Without a client secret, the registration must issue ID tokens (Authentication, Implicit grant and hybrid flows: ID tokens). With one (--client-secret-stdin), sign-in uses the authorization code flow, as Microsoft recommends.");
+            if (!hasSecret) notes.Add("Without a client secret, the registration must issue ID tokens (Authentication, Implicit grant and hybrid flows: ID tokens). With one (--client-secret-stdin), login uses the authorization code flow, as Microsoft recommends.");
         }
         if (settingsText is null) creates.Add(new FileCreate(settingsPath, json, null));
         else if (json != settingsText) Write(settingsPath, json);
@@ -530,7 +530,7 @@ static partial class Auth
             notes.Add(secret is not null
                 ? $"The client secret is in this machine's user secrets for {project.Name} ({secretField.Key}); appsettings.json has the IDs only."
                 : state.SecretsSet.Contains(secretField.Key!) ? $"The client secret stays in this machine's user secrets ({secretField.Key})."
-                : p.Kind is "external" ? $"Give the client secret with --client-secret-stdin: izzy puts it in user secrets ({secretField.Key}). Until then, signing in with {p.Title} fails in Development, and elsewhere the app stops at its first request." : $"A client secret, when the provider gives one, goes in with --client-secret-stdin ({secretField.Key} in user secrets).");
+                : p.Kind is "external" ? $"Give the client secret with --client-secret-stdin: izzy puts it in user secrets ({secretField.Key}). Until then, logging in with {p.Title} fails in Development, and elsewhere the app stops at its first request." : $"A client secret, when the provider gives one, goes in with --client-secret-stdin ({secretField.Key} in user secrets).");
             notes.Add($"In production, set the {env} environment variable, or keep it in Azure Key Vault. User secrets are for development on this machine: they aren't encrypted, and nothing deploys them.");
         }
 
@@ -561,7 +561,7 @@ static partial class Auth
             || name.StartsWith("appsettings", StringComparison.Ordinal) || path.StartsWith(".", StringComparison.Ordinal);
     }
 
-    // The lines sign-in needs in a file of the app's own that the starter changes for it.
+    // The lines login needs in a file of the app's own that the starter changes for it.
     static string? Markup(string path, string text, Provider p, ProjectInfo project, List<string> warnings)
     {
         var nl = Newline(text);
@@ -626,7 +626,7 @@ static partial class Auth
     {
         static Match Build(string code, string path) =>
             Regex.Match(code, @"^(?<indent>[ \t]*)var\s+app\s*=\s*builder\.Build\(\)\s*;[^\r\n]*(\r?\n)?", RegexOptions.Multiline) is { Success: true } m ? m
-                : throw new UsageException($"{path} has no var app = builder.Build(); for izzy to add sign-in's services before. Add them by hand: izzy new starter blazor --auth … makes an app to copy them from.");
+                : throw new UsageException($"{path} has no var app = builder.Build(); for izzy to add the login's services before. Add them by hand: izzy new starter blazor --auth … makes an app to copy them from.");
 
         static string Lines(IEnumerable<string> lines, string indent, string nl) => string.Concat(lines.Select(l => (l.Length == 0 ? "" : indent + l) + nl));
 
@@ -653,7 +653,7 @@ static partial class Auth
         {
             var nl = Newline(code);
             var run = Regex.Match(code, @"^(?<indent>[ \t]*)(await\s+)?app\.Run(Async)?\([^)]*\)\s*;", RegexOptions.Multiline);
-            if (!run.Success) throw new UsageException($"{path} has no app.Run(); for izzy to map sign-in's endpoints before. Add them by hand.");
+            if (!run.Success) throw new UsageException($"{path} has no app.Run(); for izzy to map the login's endpoints before. Add them by hand.");
             return code.Insert(run.Index, Lines(lines, run.Groups["indent"].Value, nl) + nl);
         }
 

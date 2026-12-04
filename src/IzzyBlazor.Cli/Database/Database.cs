@@ -66,8 +66,8 @@ static partial class Database
         new("Host", "host", "Server", "The server's name or address, such as localhost or db.example.com. For SQL Server an instance too (localhost\\SQLEXPRESS), or LocalDB: (localdb)\\mssqllocaldb.", ["sqlserver", "postgres"]),
         new("Port", "port", "Port", "The server's port, when it isn't the provider's own (1433 for SQL Server, 5432 for PostgreSQL).", ["sqlserver", "postgres"], "integer"),
         new("Name", "name", "Database", "The database's name on the server.", ["sqlserver", "postgres"]),
-        new("Auth", "auth", "Sign-in", "How the app signs in to SQL Server: sql (a user and password), windows (the Windows account the app runs as), entra-default (Microsoft Entra ID as you're signed in to Azure on this machine), entra-managed-identity (an Azure app's managed identity: no password) or entra-service-principal (an app registration's client id and secret).", ["sqlserver"], Choices: SqlServerAuth),
-        new("User", "user", "User", "The user the app signs in as: a SQL Server login, a PostgreSQL role, or with entra-service-principal the app registration's client id (entra-managed-identity: a user-assigned identity's client id).", ["sqlserver", "postgres"]),
+        new("Auth", "auth", "Authentication", "How the app logs in to SQL Server: sql (a user and password), windows (the Windows account the app runs as), entra-default (Microsoft Entra ID as you're logged in to Azure on this machine), entra-managed-identity (an Azure app's managed identity: no password) or entra-service-principal (an app registration's client id and secret).", ["sqlserver"], Choices: SqlServerAuth),
+        new("User", "user", "User", "The user the app logs in as: a SQL Server login, a PostgreSQL role, or with entra-service-principal the app registration's client id (entra-managed-identity: a user-assigned identity's client id).", ["sqlserver", "postgres"]),
         new("Password", "password", "Password", "The user's password (with entra-service-principal, the client secret). It goes to the project's user secrets on this machine, never into appsettings.json. --password-stdin reads it from standard input.", ["sqlserver", "postgres"]),
         new("Encrypt", "encrypt", "Encrypt", "Whether the connection to SQL Server is encrypted: true (the default), strict (TDS 8, the certificate always checked) or false.", ["sqlserver"], Choices: ["true", "strict", "false"]),
         new("TrustServerCertificate", "trust-server-certificate", "Trust the server's certificate", "Accepts a certificate nothing vouches for, such as a local SQL Server's own. For development only: it lets anyone between the app and the server read the connection.", ["sqlserver"], "boolean"),
@@ -588,11 +588,11 @@ static partial class Database
                     if (password.Length == 0) s.Remove("Password");
                     else s.Password = password;
                 }
-                // A user or password is a SQL login's, as sqlcmd takes -U and -P: Windows sign-in only when neither is
+                // A user or password is a SQL login's, as sqlcmd takes -U and -P: Windows login only when neither is
                 // given, and never with them.
                 var loginGiven = Given("User") is { Length: > 0 } || Given("Password") is { Length: > 0 };
                 if (loginGiven && Given("Auth") is { } windows && windows.Equals("windows", StringComparison.OrdinalIgnoreCase))
-                    throw new UsageException("--auth windows signs in as the Windows account the app runs as, with no user or password: leave out --user and --password, or use --auth sql.");
+                    throw new UsageException("--auth windows logs in as the Windows account the app runs as, with no user or password: leave out --user and --password, or use --auth sql.");
                 if (loginGiven && Given("Auth") is null && AuthOf(s) == "windows")
                 {
                     s.Remove("Integrated Security");
@@ -638,11 +638,11 @@ static partial class Database
                     warnings.Add("The connection trusts the server's certificate whatever it is (TrustServerCertificate): for development only, as with a local SQL Server's own certificate. In production give the server a certificate the machine trusts, and take this out with --trust-server-certificate false.");
                 var mode = AuthOf(s);
                 if (mode == "sql" && string.IsNullOrEmpty(s.UserID))
-                    throw new UsageException("Signing in to SQL Server with a login needs --user (and --password), or choose another sign-in: --auth windows, entra-default, entra-managed-identity or entra-service-principal.");
+                    throw new UsageException("Logging in to SQL Server with a SQL login needs --user (and --password), or choose another way to log in: --auth windows, entra-default, entra-managed-identity or entra-service-principal.");
                 if (mode == "entra-service-principal" && (string.IsNullOrEmpty(s.UserID) || string.IsNullOrEmpty(s.Password)))
-                    throw new UsageException("--auth entra-service-principal signs in as an app registration: give its client id as --user and its client secret as --password (or --password-stdin).");
+                    throw new UsageException("--auth entra-service-principal logs in as an app registration: give its client id as --user and its client secret as --password (or --password-stdin).");
                 if (mode == "windows" && !OperatingSystem.IsWindows() && !s.DataSource.Contains("(localdb)", StringComparison.OrdinalIgnoreCase) && given.Count > 0)
-                    warnings.Add("Windows sign-in (Integrated Security) works where the app runs as a Windows account. On this machine, use --auth sql with a user and password, or entra-default.");
+                    warnings.Add("Windows login (Integrated Security) works where the app runs as a Windows account. On this machine, use --auth sql with a user and password, or entra-default.");
                 if (string.IsNullOrWhiteSpace(s.DataSource)) throw new UsageException("Give the server: --host, such as --host localhost.");
                 if (string.IsNullOrWhiteSpace(s.InitialCatalog)) throw new UsageException("Give the database's name: --name.");
                 break;

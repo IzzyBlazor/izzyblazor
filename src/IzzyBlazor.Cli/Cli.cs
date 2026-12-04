@@ -66,7 +66,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 output.Write(help.ReplaceLineEndings("\n") + "\n");
                 return 0;
             }
-            // Only a command that generates may call the account service (to renew the sign-in, or for the
+            // Only a command that generates may call the account service (to renew the login, or for the
             // templates after an update).
             _generates = args.Words[0] is "add" or "new" || (IsGroup(args.Words[0]) && args.Words.Count > 1 && args.Words[1] == "add");
             return args.Words[0] switch
@@ -112,7 +112,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         }
         catch (AccountRequiredException e)
         {
-            // Signed in, the templates weren't to be had, and why was said: not that an account is needed.
+            // Logged in, the templates weren't to be had, and why was said: not that an account is needed.
             if (account is not { CatalogMissing: true }) error.WriteLine(account is { SignedIn: false } ? $"{e.Message} Run izzy login." : e.Message);
             return 4;
         }
@@ -165,7 +165,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     }
 
     // izzy mcp: the commands as tools over this process's input and output, until the client closes it.
-    // Each call is a new Cli, so a sign-in made while the server runs is seen by the next call.
+    // Each call is a new Cli, so a login made while the server runs is seen by the next call.
     int Mcp(Args args)
     {
         Words(args, 1, "izzy mcp");
@@ -196,7 +196,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             var exit = arguments is ["mcp", ..] ? 1 : new Cli(catalogRoot, workingDirectory, o, e, proRoot, access, account, userSecrets: userSecrets).Run(arguments);
             return (exit, o.ToString(), e.ToString());
         },
-        // The private catalog on this machine (IzzyBlazor's own builds) stands for a sign-in.
+        // The private catalog on this machine (IzzyBlazor's own builds) stands for a login.
         () => proRoot is not null || account is null || account.SignedIn);
 
     // izzy audit https://localhost:5001/orders: the page in a browser on this machine, checked with axe-core.
@@ -209,14 +209,14 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var siteStart = site ? args.Options.First(o => o.Name == "site").Value : null;
         args.Options.RemoveAll(o => o.Name == "site");
         var listFile = args.Take("urls");
-        // --sign-in alone opens a window to sign in; --sign-in sample signs in as an izzy kit's sample user; an
+        // --sign-in alone opens a window to log in; --sign-in sample logs in as an izzy kit's sample user; an
         // address after it is the page, as after --site.
         var signIn = args.Has("sign-in");
         var signInWord = signIn ? args.Options.First(o => o.Name == "sign-in").Value : null;
         args.Options.RemoveAll(o => o.Name == "sign-in");
         var sample = string.Equals(signInWord, "sample", StringComparison.OrdinalIgnoreCase);
         var signOut = args.Switch("sign-out");
-        if (signIn && signOut) throw new UsageException("--sign-in and --sign-out can't go together: --sign-out deletes the kept sign-in, --sign-in makes a new one in its place.");
+        if (signIn && signOut) throw new UsageException("--sign-in and --sign-out can't go together: --sign-out deletes the kept login, --sign-in makes a new one in its place.");
         var maxPages = args.Take("max-pages") is { } most ? int.TryParse(most, out var limit) && limit >= 1 ? limit : throw new UsageException($"--max-pages takes a number of pages: \"{most}\" isn't one.") : 500;
         var cookies = new List<KeyValuePair<string, string>>();
         while (args.Take("cookie") is { } cookie)
@@ -291,17 +291,17 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 return 3;
             }
         }
-        // --sign-out alone deletes the kept sign-in and audits nothing.
+        // --sign-out alone deletes the kept login and audits nothing.
         if (signOut && !run && !site && pages.Count == 0)
         {
-            output.WriteLine(Audit.SignOut(home) ? "Signed out: the audits' kept sign-in (.izzy/sign-in.json) is deleted." : "No sign-in is kept here for audits.");
+            output.WriteLine(Audit.SignOut(home) ? "Logged out: the audits' kept login (.izzy/sign-in.json) is deleted." : "No login is kept here for audits.");
             return 0;
         }
         if (sample && csproj is null) throw new UsageException("--sign-in sample reads the sample user from the app's own files: run it in the app's folder, or name the app with --project <path>.");
         // The kit's sample user, read before the app starts: a refusal comes at once. Without --sign-in sample, only
-        // whether there is one, for the command a page that needs sign-in suggests.
+        // whether there is one, for the command a page that needs a login suggests.
         (string Name, string Email, string Password, string SignIn)? SampleUser() => Audit.SampleUser(home, id => Catalog.Items.TryGetValue(id, out var made) ? made.Manifest : null);
-        var sampleUser = sample ? SampleUser() ?? throw new UsageException("This app wasn't made from an izzy kit with sample data (its .izzy/items.json names none), so there's no sample user to sign in as. Sign in yourself with --sign-in.") : default((string Name, string Email, string Password, string SignIn)?);
+        var sampleUser = sample ? SampleUser() ?? throw new UsageException("This app wasn't made from an izzy kit with sample data (its .izzy/items.json names none), so there's no sample user to log in as. Log in yourself with --sign-in.") : default((string Name, string Email, string Password, string SignIn)?);
         if (!run && !site && pages.Count == 0) throw new UsageException($"Say which page: izzy audit https://localhost:5001/, or izzy audit --run to start this project's app. Usage: {usage}");
         if (run && !site && pages.Count == 0) pages.Add("/");
         if (pages.Count > 1 && !HasPro)
@@ -356,7 +356,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 : throw new UsageException(run ? $"\"{page}\" isn't a path in the app (/orders) or an address." : $"\"{page}\" isn't an address: izzy audit https://localhost:5001/orders.");
         }
         var urls = pages.Select(Resolve).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        // A sign-in made now, or the one kept for this site's host: its cookies go with every request to that host.
+        // A login made now, or the one kept for this site's host: its cookies go with every request to that host.
         var first = new Uri(site ? Resolve(siteStart!) : urls[0]);
         bool HasSample()
         {
@@ -365,9 +365,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             try { return SampleUser() is not null; }
             catch (UsageException) { return false; }
         }
-        // What signs in for this run, for a page that asks: its own page and --run, with sample when the app has one.
+        // What logs in for this run, for a page that asks: its own page and --run, with sample when the app has one.
         var signInAgain = $"izzy audit {(run ? first.PathAndQuery : first.ToString())}{(run ? " --run" : "")}{(site ? " --site" : "")} --sign-in{(HasSample() ? " sample" : "")}";
-        if (signOut && Audit.SignOut(home)) Progress("Signed out: the kept sign-in is deleted, so this run is signed out.");
+        if (signOut && Audit.SignOut(home)) Progress("Logged out: the kept login is deleted, so this run is logged out.");
         Audit.SignedIn? session = null;
         var tried = false;
         if (signIn)
@@ -376,7 +376,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             List<JsonObject> jar;
             if (sampleUser is { } user)
             {
-                Progress($"Signing in as {user.Name} ({user.Email})");
+                Progress($"Logging in as {user.Name} ({user.Email})");
                 jar = Audit.SignInAs(browser, first, new Uri(first, user.SignIn), user.Email, user.Password).GetAwaiter().GetResult();
                 who = user.Email;
             }
@@ -385,19 +385,19 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             session = new Audit.SignedIn(first.Host, DateTimeOffset.Now.ToString("yyyy-MM-ddTHH:mm:sszzz", System.Globalization.CultureInfo.InvariantCulture), who, jar);
             Audit.SaveSignIn(home, session);
             tried = true;
-            Progress("Signed in. The audits after this one use the same sign-in (kept in .izzy/sign-in.json) until the app stops taking it; --sign-out deletes it.");
+            Progress("Logged in. The audits after this one use the same login (kept in .izzy/sign-in.json) until the app stops taking it; --sign-out deletes it.");
         }
         else if (!signOut && Audit.SavedSignIn(home, first) is { } kept)
         {
             tried = true;
             var day = kept.At.Length >= 10 ? kept.At[..10] : "an earlier run";
-            // Asked first: a sign-in the app no longer takes isn't announced as one.
+            // Asked first: a login the app no longer takes isn't announced as one.
             if (Audit.Admitted(first, kept.Cookies).GetAwaiter().GetResult() == Audit.Out)
-                Progress($"The sign-in kept on {day} no longer lets {first.PathAndQuery} in, so this run is signed out. Sign in again: {signInAgain}");
+                Progress($"The login kept on {day} no longer lets {first.PathAndQuery} in, so this run is logged out. Log in again: {signInAgain}");
             else
             {
                 session = kept;
-                Progress($"Signed in{(kept.As is { } who ? $" as {who}" : "")} with the sign-in kept on {day}.");
+                Progress($"Logged in{(kept.As is { } who ? $" as {who}" : "")} with the login kept on {day}.");
             }
         }
         var signInUse = new Audit.SignInUse(first.Host, session?.Pairs.Where(p => !cookies.Any(c => c.Key == p.Key)).ToList() ?? [], tried, signInAgain);
@@ -432,7 +432,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             _ => 0,
         };
         var exit = failing > 0 ? 5 : 0;
-        // A page behind a sign-in, or one the account may not open, loaded, and its reports say so: that isn't a page that couldn't be opened.
+        // A page behind a login, or one the account may not open, loaded, and its reports say so: that isn't a page that couldn't be opened.
         if (results["pages"]!.AsArray().All(p => p!["error"] is not null && p["signInRequired"] is null && p["accessDenied"] is null))
         {
             error.WriteLine($"{urls[0]} couldn't be opened: {(string)results["pages"]![0]!["error"]!}");
@@ -441,7 +441,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // A build that fails on findings can't pass on a page that wasn't checked: the report is still written.
         if (failOn != "none" && exit == 0 && Audit.Unchecked(results) is { Count: > 0 } missed)
         {
-            error.WriteLine($"{missed.Count} of {results["pages"]!.AsArray().Count} page loads weren't checked (they didn't open, needed sign-in or answered with an error), so this run can't pass --fail-on {failOn}.");
+            error.WriteLine($"{missed.Count} of {results["pages"]!.AsArray().Count} page loads weren't checked (they didn't open, needed a login or answered with an error), so this run can't pass --fail-on {failOn}.");
             exit = 1;
         }
         // A finding looked for again: still there is 5, as a finding under --fail-on; not looked at is an error.
@@ -718,7 +718,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         {
             var pageProject = ProjectInfo.FromProject(FindProject(projectPath));
             var (navFile, nav) = Pages.Nav(pageProject);
-            // Everyone, and with sign-in Authenticated and the app's policies.
+            // Everyone, and with login Authenticated and the app's policies.
             access = ["Everyone"];
             if (Crud.SignsIn(pageProject.ReadFile(pageProject.Host + "Program.cs") ?? "")) access.AddRange(["Authenticated", .. AppPolicies.Read(pageProject).Policies.Select(p => p.Name)]);
             defaults = new Dictionary<string, object> { ["Nav"] = nav is not null };
@@ -1617,10 +1617,10 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     };
 
     // What this run may do: the private catalog on this machine (IzzyBlazor's own builds) and a run with no
-    // account service stand for the access they were given; otherwise it's the sign-in's.
+    // account service stand for the access they were given; otherwise it's the login's.
     ItemTier Plan => proRoot is not null || account is null ? access : account.Plan;
 
-    // Whether this run has Pro. A sign-in that doesn't say so is renewed once first: the account may have
+    // Whether this run has Pro. A login that doesn't say so is renewed once first: the account may have
     // reserved the founding price, or bought Pro, since its key was signed.
     bool HasPro => Plan == ItemTier.Pro || (proRoot is null && account?.Upgrade(error) == true);
 
@@ -2092,8 +2092,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         }
 
         if (account is null) Check("account", "Account", "info", "This izzy has no account service");
-        else if (!account.SignedIn) Check("account", "Account", "info", "Not signed in", "Everything open works without an account. A free account adds app starters, blocks, the CRM kit and the audit's verdicts.", "Sign in with a free account.", "izzy login");
-        else Check("account", "Account", "ok", account.Preview ? "Signed in: Pro preview" : account.Plan == ItemTier.Pro ? "Signed in: Pro" : "Signed in: Free");
+        else if (!account.SignedIn) Check("account", "Account", "info", "Not logged in", "Everything open works without an account. A free account adds app starters, blocks, the CRM kit and the audit's verdicts.", "Log in with a free account.", "izzy login");
+        else Check("account", "Account", "ok", account.Preview ? "Logged in: Pro preview" : account.Plan == ItemTier.Pro ? "Logged in: Pro" : "Logged in: Free");
 
         string? chrome = null;
         string? wrong = null;
@@ -2330,12 +2330,12 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             output.WriteLine();
             foreach (var note in usersNotes) output.WriteLine(note);
         }
-        // SQL Server on this machine signs in as the Windows user; a container (on a Mac, on Linux) takes a SQL login.
+        // SQL Server on this machine logs in as the Windows user; a container (on a Mac, on Linux) takes a SQL login.
         if (exit == 0 && !flags.DryRun && !flags.Json && changes.Settings.GetValueOrDefault("Database")?.Equals("SqlServer", StringComparison.OrdinalIgnoreCase) == true
             && changes.Settings.GetValueOrDefault("UseLocalDB")?.Equals("true", StringComparison.OrdinalIgnoreCase) != true)
         {
             output.WriteLine();
-            output.WriteLine("The SQL Server connection is this machine's server, signed in as your Windows account. For SQL Server in a container (on a Mac, on Linux), give a SQL login and trust the container's own certificate:");
+            output.WriteLine("The SQL Server connection is this machine's server, logged in as your Windows account. For SQL Server in a container (on a Mac, on Linux), give a SQL login and trust the container's own certificate:");
             output.WriteLine("izzy database set --auth sql --user sa --password-stdin --trust-server-certificate");
         }
         return exit;

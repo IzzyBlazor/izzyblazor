@@ -221,7 +221,7 @@ static partial class Audit
         text.Append($"<p class=\"made\">{H(day)}. Checked with axe-core {H((string)run["engine"]!["version"]!)}{H(Swept(run))} in {H((string?)run["browser"] ?? "a browser")}, at {H(Listed(run["widths"]!.AsArray().Select(w => $"{w}px")))}, in {H(Listed(run["schemes"]!.AsArray().Select(s => (string)s!)))}.</p>\n</header>\n<main>\n");
 
         text.Append("<section aria-labelledby=\"summary\">\n<h2 id=\"summary\">Summary</h2>\n");
-        if (run["signIn"] is { } signedIn) text.Append($"<p>Audited signed in{((string?)signedIn["as"] is { } who ? $" as {H(who)}" : "")}.</p>\n");
+        if (run["signIn"] is { } signedIn) text.Append($"<p>Audited while logged in{((string?)signedIn["as"] is { } who ? $" as {H(who)}" : "")}.</p>\n");
         foreach (var warning in run["warnings"]?.AsArray() ?? []) text.Append($"<p><strong>{H((string)warning!)}</strong></p>\n");
         if (groups.Count == 0) text.Append($"<p>{H(NoFindings(run))}</p>\n");
         else

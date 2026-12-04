@@ -61,7 +61,7 @@ for that connection, shows its state when it drops.
 IzzyBlazor is in preview, so name the latest version from NuGet.
 
 1. **Create the app.** The starter is Microsoft's Blazor Web App rebuilt with IzzyBlazor, with the same options
-   as `dotnet new blazor`: any render mode, and sign-in if you need it.
+   as `dotnet new blazor`: any render mode, and login if you need it.
 
    ```bash
    dotnet new install IzzyBlazor.Templates@<version>

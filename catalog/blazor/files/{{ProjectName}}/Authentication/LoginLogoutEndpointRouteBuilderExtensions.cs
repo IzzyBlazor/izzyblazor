@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Microsoft.AspNetCore.Routing;
 
 // From Microsoft's Blazor Web App samples (MIT, dotnet/blazor-samples): /authentication/login sends people to the
-// identity provider, and /authentication/logout signs them out of the app's cookie and the provider.
+// identity provider, and /authentication/logout logs them out of the app's cookie and the provider.
 internal static class LoginLogoutEndpointRouteBuilderExtensions
 {
     internal static IEndpointConventionBuilder MapLoginAndLogout(this IEndpointRouteBuilder endpoints)
@@ -16,7 +16,7 @@ internal static class LoginLogoutEndpointRouteBuilderExtensions
         group.MapGet("/login", (HttpRequest request, string? returnUrl) => TypedResults.Challenge(GetAuthProperties(request, returnUrl)))
             .AllowAnonymous();
 
-        // Sign out with both the Cookie and OIDC authentication schemes. Users who have not signed out with the OIDC scheme will
+        // Log out with both the Cookie and OIDC authentication schemes. Users who have not logged out with the OIDC scheme will
         // automatically get signed back in as the same user the next time they visit a page that requires authentication
         // with no opportunity to choose another account.
         group.MapPost("/logout", (HttpRequest request, [FromForm] string? returnUrl) => TypedResults.SignOut(GetAuthProperties(request, returnUrl),
