@@ -1,8 +1,9 @@
 /* Breadcrumb and Pagination */
 @layer izzy.components {
+  /* One line at every width: a long trail cuts its items short rather than wrapping (NN/g, Fluent, Carbon). */
   .ib-breadcrumb-list {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     gap: var(--ib-space-1) var(--ib-space-2);
     margin: 0;
@@ -16,6 +17,22 @@
     align-items: center;
     gap: var(--ib-space-2);
     min-width: 0;
+  }
+
+  /* A long trail: the current page gives up its width first (React Spectrum); each level above is cut at
+     12rem (Fluent and Atlassian cap an item's width), and shrinks only once the current page is down to its ellipsis. */
+  .ib-breadcrumb-item:not(:last-child) {
+    max-width: 12rem;
+  }
+
+  .ib-breadcrumb-item:last-child {
+    flex-shrink: 10000;
+  }
+
+  .ib-breadcrumb-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   /* The separator, drawn by CSS so it's never read out. */
@@ -75,6 +92,37 @@
   .ib-breadcrumb-current {
     color: var(--ib-color-on-surface);
     font-weight: var(--ib-weight-medium);
+  }
+
+  /* On a phone, only a back link to the parent, when the item before the current page is a link. */
+  @media (width < 640px) {
+    .ib-breadcrumb-parent:has(.ib-breadcrumb-item:nth-last-child(2) > .ib-breadcrumb-link) .ib-breadcrumb-item:not(:nth-last-child(2)) {
+      display: none;
+    }
+
+    /* Alone on its line, the parent takes the width it needs. */
+    .ib-breadcrumb-parent .ib-breadcrumb-item:nth-last-child(2):has(> .ib-breadcrumb-link) {
+      max-width: none;
+    }
+
+    .ib-breadcrumb-parent .ib-breadcrumb-item:nth-last-child(2):has(> .ib-breadcrumb-link)::before {
+      content: "";
+      flex: none;
+      width: 0.875rem;
+      height: 0.875rem;
+      background-color: var(--ib-color-muted);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+      scale: none;
+    }
+
+    .ib-breadcrumb-parent .ib-breadcrumb-item:nth-last-child(2):has(> .ib-breadcrumb-link):dir(rtl)::before {
+      scale: -1 1;
+    }
+
+    /* A lone link: a 24px target (WCAG 2.5.8). */
+    .ib-breadcrumb-parent .ib-breadcrumb-item:nth-last-child(2) > .ib-breadcrumb-link {
+      min-height: 1.5rem;
+    }
   }
 
   .ib-breadcrumb .ib-icon {

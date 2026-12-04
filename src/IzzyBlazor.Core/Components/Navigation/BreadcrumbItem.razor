@@ -13,7 +13,7 @@
             {
                 <Icon Name="icon" />
             }
-            @ChildContent
+            <span class="ib-breadcrumb-label">@ChildContent</span>
         </span>
     }
     else if (Href is not null && !Current)
@@ -23,7 +23,7 @@
             {
                 <Icon Name="icon" />
             }
-            @ChildContent
+            <span class="ib-breadcrumb-label">@ChildContent</span>
         </a>
     }
     else
@@ -33,7 +33,7 @@
             {
                 <Icon Name="icon" />
             }
-            @ChildContent
+            <span class="ib-breadcrumb-label">@ChildContent</span>
         </span>
     }
 </li>

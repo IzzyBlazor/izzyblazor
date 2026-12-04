@@ -1,7 +1,7 @@
 @namespace IzzyBlazor
 @inherits LayoutItemBase
 @attribute [ModeSupport]
-@attribute [ImportantParameters(nameof(Separator))]
+@attribute [ImportantParameters(nameof(Separator), nameof(SmallScreen))]
 
 @*
     The path to the current page. Plain links, so it needs no script.
@@ -10,6 +10,8 @@
     - It renders a `nav` named "Breadcrumb" (`Label`) around an ordered list.
     - The item with no `Href`, or with `Current`, is text with `aria-current="page"`, not a link.
     - An item with `TextOnly` is plain text with no `aria-current`: a level that has no page.
+    - On a phone it shows only the parent's link by default (Nielsen Norman Group's mobile advice; GOV.UK,
+      Fluent and Carbon shorten the trail there too); the page's own heading names the current page.
     See also: NavMenu, PrevNext, Tabs.
 *@
 
@@ -26,6 +28,12 @@
     /// <summary>What goes between items. Defaults to <see cref="BreadcrumbSeparator.Chevron"/>.</summary>
     [Parameter] public BreadcrumbSeparator Separator { get; set; } = BreadcrumbSeparator.Chevron;
 
+    /// <summary>
+    /// What it shows on a phone's screen. Defaults to <see cref="BreadcrumbSmallScreen.Parent"/>: a back link
+    /// to the page above. At every width the trail stays on one line, and long items end in an ellipsis.
+    /// </summary>
+    [Parameter] public BreadcrumbSmallScreen SmallScreen { get; set; } = BreadcrumbSmallScreen.Parent;
+
     /// <summary>The navigation landmark's name. Defaults to "Breadcrumb".</summary>
     [Parameter] public string? Label { get; set; }
 
@@ -37,6 +45,7 @@
     {
         classes.Add("ib-breadcrumb");
         classes.Add("ib-breadcrumb-slash", Separator == BreadcrumbSeparator.Slash);
+        classes.Add("ib-breadcrumb-parent", SmallScreen == BreadcrumbSmallScreen.Parent);
         base.BuildAttributes(classes, styles);
     }
 

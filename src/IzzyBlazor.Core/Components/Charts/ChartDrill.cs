@@ -286,6 +286,8 @@ internal static class ChartDrill
     {
         builder.OpenComponent<Breadcrumb>(0);
         builder.AddComponentParameter(1, "Class", "ib-chart-crumbs");
+        // The whole trail on a phone too: nothing else names the level shown.
+        builder.AddComponentParameter(4, nameof(Breadcrumb.SmallScreen), BreadcrumbSmallScreen.Full);
         builder.AddComponentParameter(3, nameof(Breadcrumb.Label), string.Format(CultureInfo.CurrentCulture, text.ChartDrillCrumbs, title ?? "").Trim());
         builder.AddComponentParameter(2, nameof(Breadcrumb.ChildContent), (RenderFragment)(b =>
         {
