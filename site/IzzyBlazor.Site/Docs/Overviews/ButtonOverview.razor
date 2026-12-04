@@ -5,7 +5,7 @@
 <TextBlock>A button is a control the user clicks to run an action. It suits posting a form, opening a page or running C#. For a button with only an icon, see <Anchor Href="docs/components/icon-button">IconButton</Anchor>.</TextBlock>
 
 <Heading Level="2">Save and cancel</Heading>
-<TextBlock>In a form, <Code>Submit</Code> makes a button post it. With <Code>Href</Code>, a button is a link, such as Cancel back to the list. Both work on any page, <Anchor Href="docs/common/render-modes">with JavaScript off</Anchor> too.</TextBlock>
+<TextBlock>In a form, <Code>Submit</Code> makes a button post it. With <Code>Href</Code>, a button is a link, such as Cancel back to the list. Both work on <Anchor Href="docs/common/render-modes">static</Anchor> and interactive pages.</TextBlock>
 <ExampleViewer Example="button-usage" />
 
 <Heading Level="2">Accents and variants</Heading>
@@ -17,7 +17,7 @@
 <ExampleViewer Example="button-sizes-icons" />
 
 <Heading Level="2">Submit and reset</Heading>
-<TextBlock>A submit button posts its <Anchor Href="docs/components/form">Form</Anchor>, and a reset button resets its fields. Set <Code>Submit</Code> or <Code>Reset</Code> on a button inside the form. The browser does the work, so the form posts <Anchor Href="docs/common/render-modes">with JavaScript off</Anchor> too.</TextBlock>
+<TextBlock>A submit button posts its <Anchor Href="docs/components/form">Form</Anchor>, and a reset button resets its fields. Set <Code>Submit</Code> or <Code>Reset</Code> on a button inside the form. The browser posts the form, so it works on static pages too.</TextBlock>
 <ExampleViewer Example="button-submit-reset" />
 
 <Heading Level="2">Several submit buttons</Heading>
@@ -43,7 +43,7 @@
 <Heading Level="2">Loading and disabled</Heading>
 <TextBlock>A loading button shows a spinner and blocks clicks while its action runs. Set <Code>Loading</Code> to show it. To turn the button off, set <Code>Disabled</Code>.</TextBlock>
 <ExampleViewer Example="button-states" />
-<TextBlock>To make a button wait for a checkbox, such as a consent or "I understand", set <Code>DisabledUntil</Code> to the box's <Code>id</Code>. It's disabled until the box is ticked. With JavaScript off it stays enabled, so check the box on the server too, and say why the button waits in the box's label. It can wait for a text field too, until the field is filled in, or holds <Code>DisabledUntilValue</Code>: see <Anchor Href="docs/components/confirm-button#typing-to-confirm">ConfirmButton</Anchor>.</TextBlock>
+<TextBlock>To make a button wait for a checkbox, such as a consent or "I understand", set <Code>DisabledUntil</Code> to the box's <Code>id</Code>. It's disabled until the box is checked. With JavaScript off it stays enabled, so check the box on the server too, and say why the button waits in the box's label. It can wait for a text field too, until the field is filled in, or contains <Code>DisabledUntilValue</Code>: see <Anchor Href="docs/components/confirm-button#typing-to-confirm">ConfirmButton</Anchor>.</TextBlock>
 <ExampleViewer Example="button-disabled-until" />
 
 <Heading Level="2">Toggle buttons</Heading>
@@ -74,7 +74,7 @@
     <ListItem><Anchor Href="docs/components/icon-button">IconButton</Anchor>: a square button with only an icon.</ListItem>
     <ListItem><Anchor Href="docs/components/button-group">ButtonGroup</Anchor>: related buttons joined into one control.</ListItem>
     <ListItem><Anchor Href="docs/components/toolbar">Toolbar</Anchor>: one row of controls; what doesn't fit moves into a … menu.</ListItem>
-    <ListItem><Anchor Href="docs/components/confirm-button">ConfirmButton</Anchor>: asks before acting, with JavaScript off too.</ListItem>
+    <ListItem><Anchor Href="docs/components/confirm-button">ConfirmButton</Anchor>: asks the user to confirm before acting.</ListItem>
     <TroubleshootingLinks Component="Button" />
 </List>
 
