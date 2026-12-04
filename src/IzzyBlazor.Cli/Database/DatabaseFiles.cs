@@ -214,7 +214,7 @@ static partial class Database
         {
             if (!File.Exists(path)) return [];
             try { return JsonNode.Parse(File.ReadAllText(path), documentOptions: new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true }) as JsonObject ?? []; }
-            catch (JsonException) { throw new UsageException($"{path} (the project's user secrets) isn't valid JSON, so izzy left it. Mend it, or delete it."); }
+            catch (JsonException) { throw new UsageException($"{path} (the project's user secrets) isn't valid JSON, so izzy left it. Fix it, or delete it."); }
         }
 
         public static string? Get(string path, string name)

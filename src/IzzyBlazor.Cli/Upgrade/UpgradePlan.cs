@@ -286,25 +286,25 @@ static partial class UpgradePlan
                 {
                     if (FeedSource().Match(message) is not { Success: true } named) unnamed ??= message;
                     else if (feeds.Add(named.Groups[1].Value.TrimEnd('.')))
-                        unchecked_.Add(new PlanFinding("feed", null, null, $"The package feed {named.Groups[1].Value.TrimEnd('.')} couldn't be reached, so the packages on it weren't checked."));
+                        unchecked_.Add(new PlanFinding("feed", null, null, $"izzy couldn't reach the package feed {named.Groups[1].Value.TrimEnd('.')}, so it didn't check the packages on it."));
                     continue;
                 }
                 (bool Unchecked, string Kind, string Text) finding = (code, message) switch
                 {
-                    ("NU1105", _) => (true, "restore", $"A project outside the app's folder couldn't be restored in the trial, so its packages weren't checked: {message}"),
+                    ("NU1105", _) => (true, "restore", $"izzy couldn't restore a project outside the app's folder in the trial, so it didn't check its packages: {message}"),
                     ("NETSDK1045", _) => (false, "sdk", $"This machine's .NET SDK can't build the new framework: {message}"),
                     _ => (false, "restore", message),
                 };
                 (finding.Unchecked ? unchecked_ : needs).Add(new PlanFinding(finding.Kind, path, null, finding.Text));
             }
             if (unnamed is not null && feeds.Count == 0)
-                unchecked_.Add(new PlanFinding("feed", null, null, $"A package feed couldn't be reached, so the packages on it weren't checked: {unnamed}"));
+                unchecked_.Add(new PlanFinding("feed", null, null, $"izzy couldn't reach a package feed, so it didn't check the packages on it: {unnamed}"));
             if (process.ExitCode != 0 && needs.Count == 0 && unchecked_.Count == 0)
                 unchecked_.Add(new PlanFinding("restore", null, null, $"The trial restore failed without saying why NuGet refused: {text.Trim().Split('\n').LastOrDefault()?.Trim()}"));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or IzzyBlazor.Generation.GenerationException)
         {
-            unchecked_.Add(new PlanFinding("restore", null, null, $"The trial restore couldn't run ({e.Message}), so whether every package supports the new versions wasn't checked."));
+            unchecked_.Add(new PlanFinding("restore", null, null, $"izzy couldn't run the trial restore ({e.Message}), so it didn't check that every package supports the new versions."));
         }
         finally
         {

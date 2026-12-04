@@ -45,7 +45,7 @@ static class Pages
         if (inBrowser && !project.LayoutInBrowser && !folder.StartsWith(project.Client!, StringComparison.Ordinal))
             throw new UsageException($"A page that runs in the browser is in the .Client project: give --folder a folder under {project.Client}, or leave it out.");
         var file = InApp(project, $"{folder}/{name}.razor");
-        if (project.ReadFile(file) is not null) throw new UsageException($"{file} is already there. Pick another --name or --folder.");
+        if (project.ReadFile(file) is not null) throw new UsageException($"{file} is already there. Choose another --name or --folder.");
 
         var facts = new Dictionary<string, object>(project.Facts) { ["Routed"] = routed, ["AddNav"] = false, ["NavIcons"] = false, ["HasLayout"] = false, ["SaysRenderMode"] = false, ["AddUsing"] = false };
         var tokens = new Dictionary<string, string>(project.Tokens) { ["File"] = "~/" + file, ["Title"] = ModelReader.Words(name) };
@@ -71,7 +71,7 @@ static class Pages
         var route = (Given("Route") ?? Kebab(name)).Trim().Trim('/');
         if (route.Contains('"') || route.Contains(' ') || route.Contains('?'))
             throw new UsageException($"--route is the page's address, such as orders or orders/{{id:int}}, not \"{Given("Route")}\".");
-        if (RouteOf(project, route) is { } taken) throw new UsageException($"/{route} is already the route of {taken}. Pick another --route.");
+        if (RouteOf(project, route) is { } taken) throw new UsageException($"/{route} is already the route of {taken}. Choose another --route.");
         settings["Route"] = route;
         tokens["Route"] = route;
         tokens["NavRoute"] = route;
@@ -153,7 +153,7 @@ static class Pages
             if (!IsType(type)) throw new UsageException($"\"{type}\" isn't a C# type izzy can write for {member}: give one such as string, int, DateTime or List<Order>.");
             if (member == name) throw new UsageException($"A parameter can't have the component's own name, {name}.");
             if (member == "ChildContent") throw new UsageException("ChildContent is the content between the component's tags: ask for it with --child-content.");
-            if (typeParams.Contains(member)) throw new UsageException($"{member} is a type parameter's name too. Pick another.");
+            if (typeParams.Contains(member)) throw new UsageException($"{member} is a type parameter's name too. Choose another.");
             if (members.Any(m => m.Name == member)) throw new UsageException($"--parameter names {member} twice.");
             members.Add((member, Nullable(type)));
         }

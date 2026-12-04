@@ -84,7 +84,7 @@ static partial class Auth
 
         var adding = p.Kind switch { "individual" => !state.Individual, "entra" => !state.Entra, "oidc" => !state.Oidc, _ => !state.External.Contains(p.Id) };
         var program = Text(state.ProgramCs)!;
-        var csproj = Text(state.Csproj) ?? throw new UsageException($"{state.Csproj} isn't there.");
+        var csproj = Text(state.Csproj) ?? throw new UsageException($"{state.Csproj} isn't there, so izzy can't add the login's packages.");
         var version = AspNetVersion(csproj);
         var ns = project.RootNamespace;
         var recorded = new Dictionary<string, string>(StringComparer.Ordinal);

@@ -414,7 +414,7 @@ static partial class Database
         try { config = builder.Build(); }
         catch (Exception e) when (e is FormatException or InvalidDataException or System.Text.Json.JsonException)
         {
-            throw new UsageException($"A settings file of the app's isn't valid JSON: {e.InnerException?.Message ?? e.Message}");
+            throw new UsageException($"A settings file of the app's isn't valid JSON: {e.InnerException?.Message ?? e.Message} Fix it, then run izzy again.");
         }
         return (config, labels);
     }
@@ -791,7 +791,7 @@ static partial class Database
         }
 
         // The project file: the provider's package in place of the old one, EF Core's design-time package, a UserSecretsId.
-        var csproj = Text(state.Csproj) ?? throw new UsageException($"{state.Csproj} isn't there.");
+        var csproj = Text(state.Csproj) ?? throw new UsageException($"{state.Csproj} isn't there, so izzy can't add the database's packages.");
         var efVersion = state.EfVersion is { Length: > 0 } v && v[0] != '$' ? v : null;
         var major = efVersion is not null && int.TryParse(efVersion.Split('.')[0], out var m) ? m : FrameworkMajor(csproj);
         var microsoftVersion = efVersion ?? MicrosoftVersion(major);

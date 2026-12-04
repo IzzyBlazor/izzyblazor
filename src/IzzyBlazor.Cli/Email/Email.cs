@@ -188,7 +188,7 @@ static class AppEmail
                 Write(auth.ProgramCs, Auth.Code.Usings(program, [ns + ".Email", .. auth.Individual ? [ns + ".Components.Account"] : Array.Empty<string>()]));
 
             // The package, and a user secrets id for the password.
-            var csproj = Text(auth.Csproj) ?? throw new UsageException($"{auth.Csproj} isn't there.");
+            var csproj = Text(auth.Csproj) ?? throw new UsageException($"{auth.Csproj} isn't there, so izzy can't add the email package.");
             var edited = csproj;
             foreach (var package in item.Manifest.Packages)
                 if (!Regex.IsMatch(edited, $@"Include=""{Regex.Escape(package.Id)}""", RegexOptions.IgnoreCase)) edited = Database.Csproj.Add(edited, package.Id, package.Version, false);

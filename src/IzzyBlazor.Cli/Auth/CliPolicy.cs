@@ -61,7 +61,7 @@ sealed partial class Cli
         NoSettings(args);
         var project = AppProject();
         var path = PagePath(project, args.Words[2]);
-        var page = project.ReadFile(path) ?? throw new UsageException($"{path} isn't in the project.");
+        var page = project.ReadFile(path) ?? throw new UsageException($"{path} isn't in the project. Give its path from the project's folder, such as Components/Pages/Home.razor.");
         var state = AppPolicies.Read(project);
         var access = AppPolicies.Parse(given, state, Crud.SignsIn(project.ReadFile(project.Host + "Program.cs") ?? ""));
         var changes = AppPolicies.SetPage(path, page, access, state, AppPolicies.HasFallback(project), []);
@@ -83,6 +83,6 @@ sealed partial class Cli
         if (!path.EndsWith(".razor", StringComparison.OrdinalIgnoreCase)) throw new UsageException($"--access is a page's: give its .razor file, such as Components/Pages/Reports.razor, not \"{given}\".");
         foreach (var candidate in new[] { path, project.Host + path, project.Client is { } c ? c + path : null }.OfType<string>())
             if (project.ReadFile(candidate) is not null) return candidate;
-        throw new UsageException($"{given} isn't in the project.");
+        throw new UsageException($"{given} isn't in the project. Give its path from the project's folder, such as Components/Pages/Home.razor.");
     }
 }

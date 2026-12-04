@@ -162,7 +162,7 @@ sealed partial class Cli
         if (!ok)
         {
             var e = read["error"]!;
-            error.WriteLine($"izzy couldn't read the database ({(string)e["kind"]!}{((string?)e["field"] is { } f ? ", " + f : "")}): {(string)e["message"]!}");
+            error.WriteLine($"izzy couldn't read the database ({(string)e["kind"]!}{((string?)e["field"] is { } f ? ", " + f : "")}): {(string)e["message"]!} izzy database check tests the connection.");
             return 1;
         }
         var tables = read["tables"]!.AsArray().Select(t => t!.AsObject()).ToList();
@@ -196,7 +196,7 @@ sealed partial class Cli
         }
         output.WriteLine();
         var on = state.Named ? $" --connection {state.ConnectionName}" : "";
-        output.WriteLine($"izzy database tables{on} --json gives each table's columns. izzy database pull{on} --table <name> makes models of the tables you pick (Pro).");
+        output.WriteLine($"izzy database tables{on} --json gives each table's columns. izzy database pull{on} --table <name> makes models of the tables you choose (Pro).");
         foreach (var warning in state.Warnings) error.WriteLine($"warning: {warning}");
         return 0;
     }
@@ -265,7 +265,7 @@ sealed partial class Cli
         {
             var e = failed!["error"]!;
             if (flags.Json) Print(failed);
-            else error.WriteLine($"izzy couldn't read the database ({(string)e["kind"]!}{((string?)e["field"] is { } f ? ", " + f : "")}): {(string)e["message"]!}");
+            else error.WriteLine($"izzy couldn't read the database ({(string)e["kind"]!}{((string?)e["field"] is { } f ? ", " + f : "")}): {(string)e["message"]!} izzy database check tests the connection.");
             return 1;
         }
         var changes = pull.Changeset;

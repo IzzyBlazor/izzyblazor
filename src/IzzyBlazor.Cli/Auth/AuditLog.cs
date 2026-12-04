@@ -52,7 +52,7 @@ static class AppAuditLog
         }
         var overlay = project with { ReadFile = path => Text(path) };
 
-        var program = Text(programCs) ?? throw new UsageException($"{programCs} isn't there.");
+        var program = Text(programCs) ?? throw new UsageException($"{programCs} isn't there, so izzy can't add the audit log.");
         // The contexts Program.cs registers, in order; the log's is Identity's, else the first.
         var contexts = Regex.Matches(program, @"\bAddDbContext(?:Factory|Pool|PooledFactory)?<\s*(?:[\w.]+\.)?(?<c>\w+)\s*>").Select(m => m.Groups["c"].Value).Distinct().ToList();
         if (contexts.Count == 0)

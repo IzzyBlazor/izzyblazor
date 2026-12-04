@@ -162,7 +162,7 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
         {
-            error.WriteLine($"Can't log in at {service.Host} right now. Check the connection and run izzy login again.");
+            error.WriteLine($"Couldn't reach {service.Host} to log in. Check the connection and run izzy login again.");
             return 1;
         }
         var address = (string?)start["verification_uri_complete"] ?? (string)start["verification_uri"]!;
@@ -203,7 +203,7 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
                     case "authorization_pending": break;
                     case "slow_down": interval += TimeSpan.FromSeconds(5); break;
                     case "access_denied":
-                        error.WriteLine("The login was canceled.");
+                        error.WriteLine("The login was canceled. Run izzy login to start again.");
                         return 1;
                     default:
                         error.WriteLine("The code expired. Run izzy login again.");
@@ -318,12 +318,12 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
                 HttpStatusCode.Forbidden => (3, NotProFeedback),
                 // An izzy from before the service took feedback, or a service from before it.
                 HttpStatusCode.NotFound => (1, $"{service.Host} doesn't take feedback from izzy yet. Write to support@izzyblazor.com."),
-                _ => (1, (string?)answer?["message"] ?? $"{service.Host} couldn't take the feedback. {later}"),
+                _ => (1, (string?)answer?["message"] ?? $"{service.Host} didn't accept the feedback. {later}"),
             };
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
         {
-            return (1, $"{service.Host} can't be reached. {later}");
+            return (1, $"Couldn't reach {service.Host}. {later}");
         }
     }
 
@@ -396,7 +396,7 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
         {
-            return $"The account's templates for izzy {version} aren't on this machine yet, and {service.Host} can't be reached. Connect and run the command again.";
+            return $"The account's templates for izzy {version} aren't on this machine yet, and izzy couldn't reach {service.Host}. Connect and run the command again.";
         }
     }
 

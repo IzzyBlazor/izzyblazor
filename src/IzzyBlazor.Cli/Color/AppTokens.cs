@@ -24,7 +24,7 @@ static partial class AppTokens
     public static void CheckName(string name, string what = "A token's name")
     {
         if (!TokenName().IsMatch(name))
-            throw new UsageException($"{what} is lowercase letters, digits and dashes, starting with a letter, such as promo or brand-gold. Got \"{name}\".");
+            throw new UsageException($"{what} is lowercase letters, digits and dashes, starting with a letter, such as promo or brand-gold, not \"{name}\".");
     }
 
     /// <summary>The app's stylesheet for its tokens.</summary>

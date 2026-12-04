@@ -71,7 +71,7 @@ sealed partial class Cli
 
         var (connection, builder, failed) = Database.Connect(database, 15, readOnly: dryRun);
         if (failed is not null)
-            throw new UsageException($"izzy couldn't open the accounts' database: {(string?)failed["error"]?["message"]}");
+            throw new UsageException($"izzy couldn't open the accounts' database: {(string?)failed["error"]?["message"]} izzy database check tests the connection.");
         using (connection!)
         {
             JsonObject result;

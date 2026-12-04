@@ -176,7 +176,7 @@ static partial class Audit
         var address = new Uri(signIn, $"{signIn.AbsolutePath}?ReturnUrl={Uri.EscapeDataString(page.PathAndQuery)}");
         browser.Drain();
         var navigation = await browser.Send("Page.navigate", new JsonObject { ["url"] = address.ToString() });
-        if ((string?)navigation["errorText"] is { Length: > 0 } failed) throw new GenerationException($"{address} couldn't be opened: {failed}");
+        if ((string?)navigation["errorText"] is { Length: > 0 } failed) throw new GenerationException($"izzy couldn't open {address}: {failed}");
         if ((string?)navigation["loaderId"] is { } loader)
             await browser.Event(e => (string?)e["method"] == "Page.lifecycleEvent" && (string?)e["params"]?["name"] == "networkIdle" && (string?)e["params"]?["loaderId"] == loader, TimeSpan.FromSeconds(20));
 

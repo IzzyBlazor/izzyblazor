@@ -85,7 +85,7 @@ static partial class Audit
                 foreach (var (cookie, site) in (cookies ?? []).SelectMany(c => sites.Select(s => (c, s)))
                     .Concat((signIn?.Cookies ?? []).SelectMany(c => sites.Where(s => Uri.TryCreate(s, UriKind.Absolute, out var u) && string.Equals(u.Host, signIn!.Host, StringComparison.OrdinalIgnoreCase)).Select(s => (c, s)))))
                     if ((bool?)(await browser.Send("Network.setCookie", new JsonObject { ["name"] = cookie.Key, ["value"] = cookie.Value, ["url"] = site, ["secure"] = site?.StartsWith("https:", StringComparison.OrdinalIgnoreCase) == true }))["success"] == false)
-                        throw new UsageException($"The browser refused the cookie {cookie.Key} for {site}.");
+                        throw new UsageException($"The browser refused the cookie {cookie.Key} for {site}. Check the --cookie value (name=value).");
 
                 (int, string)? set = null;
                 while (!stop.IsCancellationRequested && Interlocked.Increment(ref next) is var at && at < loads.Count)

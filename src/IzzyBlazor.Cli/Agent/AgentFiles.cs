@@ -52,7 +52,7 @@ static class AgentFiles
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException)
                 {
-                    error.WriteLine($"warning: {path} couldn't be written: {e.Message}");
+                    error.WriteLine($"warning: izzy couldn't write {path}: {e.Message}");
                     return;
                 }
             output.WriteLine($"{(dryRun ? (exists ? "Would change" : "Would create") : exists ? "Changed" : "Created")} {path}");

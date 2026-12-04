@@ -36,7 +36,7 @@ sealed class Chromium : IAsyncDisposable
     public static string? Find(string? given)
     {
         if ((given ?? Environment.GetEnvironmentVariable("IZZY_BROWSER")) is { Length: > 0 } path)
-            return File.Exists(path) ? path : throw new UsageException($"No browser at {path}.");
+            return File.Exists(path) ? path : throw new UsageException($"No browser at {path}. Give the path to Chrome, Edge or Chromium with --browser or IZZY_BROWSER.");
         IEnumerable<string> candidates;
         if (OperatingSystem.IsWindows())
         {
@@ -79,7 +79,7 @@ sealed class Chromium : IAsyncDisposable
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or GenerationException)
         {
             try { Directory.Delete(profile, recursive: true); } catch (Exception x) when (x is IOException or UnauthorizedAccessException) { }
-            throw new GenerationException(e is GenerationException ? e.Message : $"{path} couldn't be started as a browser: {e.Message}");
+            throw new GenerationException(e is GenerationException ? e.Message : $"izzy couldn't start {path} as a browser: {e.Message}");
         }
         var browser = new Chromium(process, profile);
         AppDomain.CurrentDomain.ProcessExit += browser.Kill;

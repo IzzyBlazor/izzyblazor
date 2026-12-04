@@ -133,7 +133,7 @@ static partial class Auth
         try { config = builder.Build(); }
         catch (Exception e) when (e is FormatException or InvalidDataException or System.Text.Json.JsonException)
         {
-            throw new UsageException($"A settings file of the app's isn't valid JSON: {e.InnerException?.Message ?? e.Message}");
+            throw new UsageException($"A settings file of the app's isn't valid JSON: {e.InnerException?.Message ?? e.Message} Fix it, then run izzy again.");
         }
         var values = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
         var secretsSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

@@ -372,7 +372,7 @@ static partial class Crud
         string TableName(ModelInfo m) => m.Table ?? m.Contexts.FirstOrDefault(c => tables is null || (c.Name, c.Namespace) == (tables.Name, tables.Namespace))?.SetName ?? Plural(m.Name);
         // Behind the API, the store the server's pages would have: the DbContext with a DbSet of the model, else memory.
         if (http && !dapper && contexts.Count > 1)
-            throw new UsageException($"{string.Join(" and ", contexts.Select(c => c.Name))} each have a DbSet<{info.Name}>: pick one with --context.");
+            throw new UsageException($"{string.Join(" and ", contexts.Select(c => c.Name))} each have a DbSet<{info.Name}>: choose one with --context.");
         if (http && !dapper && contexts.Count == 1)
         {
             context = contexts[0];
@@ -383,7 +383,7 @@ static partial class Crud
         {
             // A DbContext is only read for the table's name (its DbSet's) and the connection it's on.
             if (contexts.Count > 1 && info.Table is null)
-                throw new UsageException($"{string.Join(" and ", contexts.Select(c => c.Name))} each have a DbSet<{info.Name}>, so its table could be either's: pick one with --context, or give {info.Name} [Table(\"…\")].");
+                throw new UsageException($"{string.Join(" and ", contexts.Select(c => c.Name))} each have a DbSet<{info.Name}>, so its table could be either's: choose one with --context, or give {info.Name} [Table(\"…\")].");
             tables = contexts.Count == 1 ? contexts[0] : null;
             // The connection given, else the one the model's store reads already (any set of its pages recorded it).
             var connectionNamed = Given("Connection") is { Length: > 0 } connectionGiven ? connectionGiven
@@ -401,7 +401,7 @@ static partial class Crud
             if (contexts.Count == 0)
                 throw new UsageException($"No DbContext in {project.Name} has a DbSet<{info.Name}>. Add one (public DbSet<{info.Name}> {Plural(info.Name)} => Set<{info.Name}>();) and a migration, or use --store memory.");
             if (contexts.Count > 1)
-                throw new UsageException($"{string.Join(" and ", contexts.Select(c => c.Name))} each have a DbSet<{info.Name}>: pick one with --context.");
+                throw new UsageException($"{string.Join(" and ", contexts.Select(c => c.Name))} each have a DbSet<{info.Name}>: choose one with --context.");
             context = contexts[0];
             settings["Context"] = context.Name;
         }
@@ -1017,14 +1017,14 @@ static partial class Crud
             if (name.Equals(info.Key.Name, StringComparison.OrdinalIgnoreCase)) continue;
             if (!given)
             {
-                written.Add($"{info.Name}.{name} was picked on an earlier run and crud can't show it now: left out.");
+                written.Add($"{info.Name}.{name} was chosen on an earlier run and crud can't show it now: left out.");
                 continue;
             }
             throw new UsageException(info.Skipped.FirstOrDefault(s => s.StartsWith(name + ":", StringComparison.OrdinalIgnoreCase)) is { } why
                 ? $"--fields {info.Name}: {info.Name}.{why}, so crud can't show it."
                 : $"--fields {info.Name}: {info.Name} has no column {name}. Its columns: {string.Join(", ", info.Fields.Select(f => info.References.FirstOrDefault(r => r.Property == f.Name) is { } link ? Keyless(link.Property) : f.Name))}.");
         }
-        if (picked.Count == 0) throw new UsageException($"--fields {info.Name} picks none of its columns: give at least one, such as {info.Fields[0].Name}.");
+        if (picked.Count == 0) throw new UsageException($"--fields {info.Name} chooses none of its columns: give at least one, such as {info.Fields[0].Name}.");
         var needed = info.Fields.Where(f => !picked.Contains(f.Name) && NeededFor(info, f).Any(actions.Contains)).Select(f => Named(f.Name)).ToList();
         if (needed.Count > 0)
             throw new UsageException($"{info.Name} has to have {Them(needed)}, so the form needs {(needed.Count == 1 ? "it" : "them")}: add {(needed.Count == 1 ? "it" : "them")} to --fields, or let people only view and delete (--actions view,delete).");
@@ -1169,14 +1169,14 @@ static partial class Crud
             }
             if (!given)
             {
-                written.Add($"{info.Name}.{name} was picked for the search on an earlier run and crud can't search it now: left out.");
+                written.Add($"{info.Name}.{name} was chosen for the search on an earlier run and crud can't search it now: left out.");
                 continue;
             }
             throw new UsageException(why is not null
                 ? $"--search {info.Name}: {FieldName(info, field!)} is {why}."
                 : $"--search {info.Name}: {info.Name} has no column {name}. Its text: {OrNone(info.Fields.Where(Searchable).Select(f => f.Name))}.");
         }
-        if (picked.Count == 0 && given) throw new UsageException($"--search {info.Name} picks no columns: give them with commas, or none for no search.");
+        if (picked.Count == 0 && given) throw new UsageException($"--search {info.Name} chooses no columns: give them with commas, or none for no search.");
         return picked.Count == 0 ? null : [.. info.Fields.Where(picked.Contains)];
     }
 
@@ -1203,14 +1203,14 @@ static partial class Crud
             }
             if (!given)
             {
-                written.Add($"{info.Name}.{name} was picked as a filter on an earlier run and crud can't filter it now: left out.");
+                written.Add($"{info.Name}.{name} was chosen as a filter on an earlier run and crud can't filter it now: left out.");
                 continue;
             }
             throw new UsageException(why is not null
                 ? $"--filters {info.Name}: {FieldName(info, field!)} is {why}."
                 : $"--filters {info.Name}: {info.Name} has no column {name}. What it can filter: {OrNone(info.Fields.Where(f => FilterOf(f, links.Contains(f.Name)).Kind is not null).Select(f => FieldName(info, f)))}.");
         }
-        if (picked.Count == 0 && given) throw new UsageException($"--filters {info.Name} picks no columns: give them with commas, or none for no filters.");
+        if (picked.Count == 0 && given) throw new UsageException($"--filters {info.Name} chooses no columns: give them with commas, or none for no filters.");
         return picked.Count == 0 ? null : picked;
     }
 
@@ -1360,7 +1360,7 @@ static partial class Crud
             if (keys.Count > 0) said.Add($"{Them(keys)} {(keys.Count == 1 ? "is a number box" : "are number boxes")}");
             if (info.Collections.Count > 0) said.Add($"{Them([.. info.Collections.Select(c => c.Navigation)])} {(info.Collections.Count == 1 ? "isn't" : "aren't")} shown");
             written.Add($"{string.Join(" and ", said)}: pickers and lists of linked records are in IzzyBlazor Pro.");
-            if (displays.Count > 0 && used is null) throw new UsageException("--display picks the column a picker shows, and pickers for linked records are in IzzyBlazor Pro.");
+            if (displays.Count > 0 && used is null) throw new UsageException("--display chooses the column a picker shows, and pickers for linked records are in IzzyBlazor Pro.");
             return (references, children, chosen);
         }
         if (context is null && !dapper)

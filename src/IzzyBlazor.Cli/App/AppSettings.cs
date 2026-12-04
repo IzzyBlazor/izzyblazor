@@ -425,7 +425,7 @@ static partial class AppSettings
         // The server project's package properties.
         if (Properties.Keys.Any(values.ContainsKey))
         {
-            if (Text(files.Csproj) is not { } csproj) warnings.Add($"{files.Csproj} isn't there.");
+            if (Text(files.Csproj) is not { } csproj) warnings.Add($"{files.Csproj} isn't there, so izzy can't set the package properties.");
             else
             {
                 foreach (var (setting, property) in Properties)

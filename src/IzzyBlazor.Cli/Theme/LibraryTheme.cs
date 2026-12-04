@@ -108,13 +108,13 @@ sealed class LibraryTheme
         if (type == typeof(string)) return value;
         if (type == typeof(int))
             return int.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var n) ? n
-                : throw new UsageException($"--{option} is a number. Got \"{value}\".");
+                : throw new UsageException($"--{option} is a number, not \"{value}\".");
         if (type == typeof(bool))
-            return bool.TryParse(value, out var b) ? b : throw new UsageException($"--{option} is true or false. Got \"{value}\".");
+            return bool.TryParse(value, out var b) ? b : throw new UsageException($"--{option} is true or false, not \"{value}\".");
         var names = Enum.GetNames(type);
         var match = names.FirstOrDefault(n => n.Equals(value.Replace("-", ""), StringComparison.OrdinalIgnoreCase));
         return match is not null ? Enum.Parse(type, match)
-            : throw new UsageException($"--{option} is one of: {string.Join(", ", names.Select(Kebab))}. Got \"{value}\".");
+            : throw new UsageException($"--{option} is one of {string.Join(", ", names.Select(Kebab))}, not \"{value}\".");
     }
 
     /// <summary>

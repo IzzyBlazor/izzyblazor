@@ -73,7 +73,7 @@ static partial class Audit
             catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
             {
                 // The start itself: nothing can be found without it.
-                if (pages.Count == 0 && queue.Count == 0) throw new GenerationException($"{page} couldn't be opened to look for the site's pages: {e.Message}");
+                if (pages.Count == 0 && queue.Count == 0) throw new GenerationException($"izzy couldn't open {page} to look for the site's pages: {e.Message}");
                 continue;
             }
             // Where it led is the page (/ that leads to /signin is /signin), once.
@@ -93,7 +93,7 @@ static partial class Audit
                 if (seen.Add(Key(target))) queue.Enqueue(new Uri(Address(target)));
             }
         }
-        if (pages.Count == 0) throw new GenerationException($"{start} didn't answer with a page, so the site's pages couldn't be found.");
+        if (pages.Count == 0) throw new GenerationException($"{start} didn't answer with a page, so izzy couldn't find the site's pages. Check that the app is running there.");
         // More than these only when the search stopped with addresses still to open.
         return new SitePages(pages, pages.Count + queue.Count, FromSitemap: false);
     }

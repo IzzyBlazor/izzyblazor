@@ -25,7 +25,7 @@ sealed class Args
         {
             var word = args[i];
             string? name = word.StartsWith("--", StringComparison.Ordinal) ? word[2..]
-                : word.StartsWith('-') && word.Length > 1 ? (Short.TryGetValue(word[1..], out var full) ? full : throw new UsageException($"Unknown option {word}."))
+                : word.StartsWith('-') && word.Length > 1 ? (Short.TryGetValue(word[1..], out var full) ? full : throw new UsageException($"Unknown option {word}. izzy help <command> lists its options."))
                 : null;
             if (name is null)
             {

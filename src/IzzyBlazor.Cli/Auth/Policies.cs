@@ -193,12 +193,12 @@ static class AppPolicies
         // --access reads Everyone and Authenticated before the policies; the others are the file's own names.
         if (new[] { "Everyone", "Authenticated", "Policies", "AddAppPolicies", "All", "Roles" }.FirstOrDefault(n => n.Equals(name, StringComparison.OrdinalIgnoreCase)) is { } reserved)
             throw new UsageException(reserved is "Everyone" or "Authenticated"
-                ? $"{reserved} is what --access takes for {(reserved == "Everyone" ? "a page open to everyone" : "anyone logged in")}, so a policy can't have that name. Pick another, such as {(reserved == "Everyone" ? "Members" : "SignedIn")}."
-                : $"{reserved} is a name the policies file uses itself (Policies.{reserved}), so a policy named {name} wouldn't compile. Pick another.");
+                ? $"{reserved} is what --access takes for {(reserved == "Everyone" ? "a page open to everyone" : "anyone logged in")}, so a policy can't have that name. Choose another, such as {(reserved == "Everyone" ? "Members" : "LoggedIn")}."
+                : $"{reserved} is a name the policies file uses itself (Policies.{reserved}), so a policy named {name} wouldn't compile. Choose another.");
         if (!Crud.SignsIn(project.ReadFile(project.Host + "Program.cs") ?? ""))
             throw new UsageException($"{project.Name} doesn't log people in, so a policy has no one to check. izzy auth add individual (or entra, oidc) adds login first.");
         if (state.Find(name) is { } taken)
-            throw new UsageException($"{state.Path} has a policy named {taken.Name} already (policy names don't depend on case). Pick another name, or change its rule there.");
+            throw new UsageException($"{state.Path} has a policy named {taken.Name} already (policy names don't depend on case). Choose another name, or change its rule there.");
         if (state.Permissions && (authenticated || claims.Count > 0 || roles.Any(r => r != AdminRole)))
             throw new UsageException($"{state.Path} has permissions, which roles are given on the Roles page (/{AppRoles.Route}): izzy policy add {name} adds one, which Admin has, and you tick it there for the other roles.");
         if (!state.Permissions && roles.Count == 0 && !authenticated && claims.Count == 0)
@@ -283,7 +283,7 @@ static class AppPolicies
         // Registered where the rules are checked: the server, and the browser when there's a .Client project.
         var ns = state.Namespace;
         var serverProgram = project.Host + "Program.cs";
-        var program = Text(serverProgram) ?? throw new UsageException($"{serverProgram} isn't there.");
+        var program = Text(serverProgram) ?? throw new UsageException($"{serverProgram} isn't there, so izzy can't register the policies.");
         var before = program;
         if (!program.Contains("AddAppPolicies(", StringComparison.Ordinal))
         {

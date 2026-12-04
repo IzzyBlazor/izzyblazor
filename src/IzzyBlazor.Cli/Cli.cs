@@ -124,7 +124,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         catch (Exception e) when (e is System.Xml.XmlException or JsonException)
         {
             // A project file or a settings file of the app's that doesn't parse: say which problem, not a stack trace.
-            error.WriteLine($"A file izzy reads in this app isn't valid: {e.Message}");
+            error.WriteLine($"A file izzy reads in this app isn't valid: {e.Message} Fix it, then run izzy again.");
             return 1;
         }
     }
@@ -233,10 +233,10 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var widths = (sizes ?? "1440,375").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(w => int.TryParse(w, out var width) && width is >= 200 and <= 7680 ? width : throw new UsageException($"--sizes takes widths in pixels, such as 1440,375: \"{w}\" isn't one.")).ToList();
         var schemes = (colors ?? "light,dark").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(s => s is "light" or "dark" ? s : throw new UsageException($"--schemes takes light, dark or both: \"{s}\" is neither.")).ToList();
+            .Select(s => s is "light" or "dark" ? s : throw new UsageException($"--schemes takes light, dark or both, not \"{s}\".")).ToList();
         NoSettings(args);
         if (failOn is not ("any" or "real" or "new" or "none")) throw new UsageException("--fail-on takes any, real, new or none.");
-        if (formats.FirstOrDefault(f => f is not ("md" or "json" or "tasks" or "html" or "sarif")) is { } format) throw new UsageException($"--format takes md, json, tasks, html and sarif: \"{format}\" is none of them.");
+        if (formats.FirstOrDefault(f => f is not ("md" or "json" or "tasks" or "html" or "sarif")) is { } format) throw new UsageException($"--format takes md, json, tasks, html or sarif, not \"{format}\".");
         if (failOn == "new" && baselineFile is null) throw new UsageException("--fail-on new counts the findings a past run lacks: say which with --baseline <results.json>.");
         JsonObject? baseline = null;
         if (baselineFile is not null)
@@ -435,7 +435,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // A page behind a login, or one the account may not open, loaded, and its reports say so: that isn't a page that couldn't be opened.
         if (results["pages"]!.AsArray().All(p => p!["error"] is not null && p["signInRequired"] is null && p["accessDenied"] is null))
         {
-            error.WriteLine($"{urls[0]} couldn't be opened: {(string)results["pages"]![0]!["error"]!}");
+            error.WriteLine($"izzy couldn't open {urls[0]}: {(string)results["pages"]![0]!["error"]!}");
             return 1;
         }
         // A build that fails on findings can't pass on a page that wasn't checked: the report is still written.
@@ -896,13 +896,13 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             var filtered = CrudFields(settings, models, "Filters", "filters");
             if (picked.Count > 0 && !HasPro)
             {
-                error.WriteLine("Picking the columns (--fields) comes with IzzyBlazor Pro. Without it, crud shows every column it can, and the pages are yours to change. If your account has Pro, run izzy login.");
+                error.WriteLine("Choosing the columns (--fields) comes with IzzyBlazor Pro. Without it, crud shows every column it can, and the pages are yours to change. If your account has Pro, run izzy login.");
                 return 3;
             }
             // Turning the search off is free; picking its columns, and the filters, is Pro.
             if (!HasPro && (searched.Values.Any(s => !s.Trim().Equals("none", StringComparison.OrdinalIgnoreCase)) || filtered.Count > 0))
             {
-                error.WriteLine($"Picking the {(filtered.Count > 0 ? "filters (--filters)" : "search's columns (--search)")} comes with IzzyBlazor Pro. {(filtered.Count > 0 ? "Without it, crud filters the list's status and main date, and --filter-style sets where the filters go." : "Without it, crud searches the record's name and the list's text, and --search none turns the search off.")} If your account has Pro, run izzy login.");
+                error.WriteLine($"Choosing the {(filtered.Count > 0 ? "filters (--filters)" : "search's columns (--search)")} comes with IzzyBlazor Pro. {(filtered.Count > 0 ? "Without it, crud filters the list's status and main date, and --filter-style sets where the filters go." : "Without it, crud searches the record's name and the list's text, and --search none turns the search off.")} If your account has Pro, run izzy login.");
                 return 3;
             }
             // Each model's picks, by the setting they go in.
@@ -917,7 +917,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         }
         // A component named as one of the library's makes its tag mean two things on every page that has both.
         if (made == "razor" && settings.FirstOrDefault(kv => kv.Key.Equals("Name", StringComparison.OrdinalIgnoreCase)).Value is { } razorName && Library.Options(razorName) is not null)
-            throw new UsageException($"{razorName} is an IzzyBlazor component's name. Pick another --name.");
+            throw new UsageException($"{razorName} is an IzzyBlazor component's name. Choose another --name.");
         if (made is not null) project = Pages.Prepare(project, made == "page", settings, notes);
         var changes = Generator.Generate(item, settings, project, at, BlockMerge(project));
         if (item.Manifest.Id == "crud") changes = WithRecordPermissions(WithAudited(changes, project, notes), project, notes);
@@ -999,7 +999,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                     ?? throw new UsageException($"--{option} {named}=…: {named} isn't one of the models this run makes pages for ({string.Join(", ", models)}).");
             }
             var columns = (equals < 0 ? line : line[(equals + 1)..]).Trim();
-            if (columns.Length == 0) throw new UsageException($"--{option} {Simple(model)}= picks no columns: give them with commas, such as --{option} {Simple(model)}=Name,Email.");
+            if (columns.Length == 0) throw new UsageException($"--{option} {Simple(model)}= chooses no columns: give them with commas, such as --{option} {Simple(model)}=Name,Email.");
             picked[model] = picked.TryGetValue(model, out var earlier) ? earlier + "," + columns : columns;
         }
         return picked;
@@ -1173,12 +1173,12 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var types = (args.Take("types") ?? "accent,color").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Select(t => t.ToLowerInvariant()).ToList();
         var flags = Flags(args);
         NoSettings(args);
-        if (types.FirstOrDefault(t => t is not ("accent" or "color")) is { } wrong) throw new UsageException($"--types takes accent, color or both (accent,color). Got \"{wrong}\".");
+        if (types.FirstOrDefault(t => t is not ("accent" or "color")) is { } wrong) throw new UsageException($"--types takes accent, color or both (accent,color), not \"{wrong}\".");
         if (on is { Length: > 2 }) throw new UsageException("--on takes one color, or the light and the dark one: --on #ffffff,#1e1b4b.");
         var project = AppProject();
         var library = Library.HasTokens ? Library : Components.Load(Path.Combine(AppContext.BaseDirectory, "components.json"));
         if (library.TokenNames.Contains($"--ib-color-{name}") || library.TokenNames.Contains($"--ib-color-on-{name}"))
-            throw new UsageException($"--ib-color-{name} is the library's. Pick another name, or set the library's variable in your stylesheet.");
+            throw new UsageException($"--ib-color-{name} is the library's. Choose another name, or set the library's variable in your stylesheet.");
 
         foreach (var color in new[] { light, dark }.Concat(on ?? []).OfType<string>())
             if (!AppTokens.IsHex(color) && !Regex.IsMatch(color, @"^[\w#%.,()/ -]+$")) throw new UsageException($"\"{color}\" isn't a CSS color izzy can write.");
@@ -1223,7 +1223,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             var library = Library.HasTokens ? Library : Components.Load(Path.Combine(AppContext.BaseDirectory, "components.json"));
             var to = args.Words[3];
             if (library.TokenNames.Contains($"--ib-color-{to}") || library.TokenNames.Contains($"--ib-color-on-{to}"))
-                throw new UsageException($"--ib-color-{to} is the library's. Pick another name.");
+                throw new UsageException($"--ib-color-{to} is the library's. Choose another name.");
         }
         Changeset changes;
         try
@@ -1535,7 +1535,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var (path, line, column) = Position(at, project);
         RazorFile(path);
         if (column is not null && !tag) throw new UsageException("A column places a tag: add --tag, or give the line alone for the example.");
-        var page = stdin ? ReadStdin() : project.ReadFile(path) ?? throw new UsageException($"{path} isn't in the project.");
+        var page = stdin ? ReadStdin() : project.ReadFile(path) ?? throw new UsageException($"{path} isn't in the project. Give its path from the project's folder, such as Components/Pages/Home.razor.");
         var inserts = new List<TextInsert>();
         var creates = new List<FileCreate>();
         var warnings = new List<string>();
@@ -1974,7 +1974,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (stdin && !flags.Json) throw new UsageException("--stdin answers with the changes as data: add --json.");
         if (!Regex.IsMatch(name, "^[A-Z][A-Za-z0-9_]*$"))
             throw new UsageException($"--name is a component's name, such as OrderSummary, not \"{name}\": it starts with a capital letter and has no spaces.");
-        if (Library.Options(name) is not null) throw new UsageException($"{name} is an IzzyBlazor component's name. Pick another --name.");
+        if (Library.Options(name) is not null) throw new UsageException($"{name} is an IzzyBlazor component's name. Choose another --name.");
         if (Plan == ItemTier.Free)
         {
             error.WriteLine("Moving markup to a component with izzy extract comes with a free IzzyBlazor account. Run izzy login.");
@@ -1997,7 +1997,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 throw new UsageException($"--folder is a folder of the project the page is in, under {(InClient(path) ? project.Client! : project.Host).TrimEnd('/')}.");
         }
         var file = (target.Length > 0 ? target + "/" : "") + name + ".razor";
-        if (project.ReadFile(file) is not null) throw new UsageException($"{file} is already there. Pick another --name or --folder.");
+        if (project.ReadFile(file) is not null) throw new UsageException($"{file} is already there. Choose another --name or --folder.");
         var elsewhere = !target.Equals(own, StringComparison.OrdinalIgnoreCase);
         var (edits, create, warnings) = Restructure.Extract(page, path, from, to, name, file, Library, project.ReadFile(path + ".cs"), elsewhere ? Pages.NamespaceOf(project, path) : null);
         // A component in another folder is in another namespace: the page names it, unless an _Imports.razor does.
@@ -2146,7 +2146,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var (path, line, column) = Position(range.Success ? range.Groups["first"].Value : at, project);
         RazorFile(path);
         if (column is not { } col) throw new UsageException($"Give the column too. Usage: {usage}");
-        var page = stdin ? ReadStdin() : project.ReadFile(path) ?? throw new UsageException($"{path} isn't in the project.");
+        var page = stdin ? ReadStdin() : project.ReadFile(path) ?? throw new UsageException($"{path} isn't in the project. Give its path from the project's folder, such as Components/Pages/Home.razor.");
         int? end = range.Success ? RazorPage.Offset(page, path, int.Parse(range.Groups["line"].Value), int.Parse(range.Groups["col"].Value)) : null;
         return (page, path, RazorPage.Offset(page, path, line, col), end, project);
     }
@@ -2170,7 +2170,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var (path, line, column) = Position(at, project);
         RazorFile(path);
         if (column is not { } col) throw new UsageException($"Give the column too. Usage: {usage}");
-        var page = stdin ? ReadStdin() : project.ReadFile(path) ?? throw new UsageException($"{path} isn't in the project.");
+        var page = stdin ? ReadStdin() : project.ReadFile(path) ?? throw new UsageException($"{path} isn't in the project. Give its path from the project's folder, such as Components/Pages/Home.razor.");
         var tag = TagEdit.Find(page, RazorPage.Offset(page, path, line, col), Library)
             ?? throw new UsageException($"No IzzyBlazor component at {path}:{line}:{col}.");
         return (page, path, tag);
@@ -2212,7 +2212,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         {
             var file = string.Join(':', parts[..count]);
             try { return (project.Relative(Path.GetFullPath(file, workingDirectory)), line, column); }
-            catch (GenerationException) { throw new UsageException($"{file} isn't in the project."); }
+            catch (GenerationException) { throw new UsageException($"{file} isn't in the project. Give its path from the project's folder, such as Components/Pages/Home.razor."); }
         }
     }
 
@@ -2502,7 +2502,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
-                warnings.Add($"{path} couldn't be read, so it wasn't looked in.");
+                warnings.Add($"izzy couldn't read {path}, so it skipped it.");
             }
         }
         var pro = HasPro;
@@ -2623,7 +2623,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var notChecked = new List<PlanFinding>();
         var moves = false;
         if (needs is null)
-            notChecked.Add(new("requirements", null, null, $"What IzzyBlazor {to} needs of an app couldn't be read: this izzy is older than it, and its package couldn't be downloaded. Update izzy, then plan again."));
+            notChecked.Add(new("requirements", null, null, $"izzy couldn't read what IzzyBlazor {to} needs of an app: this izzy is older than it, and izzy couldn't download its package. Update izzy, then plan again."));
         else
         {
             var frameworks = UpgradePlan.Frameworks(root, projects);
@@ -2684,7 +2684,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         foreach (var path in between.Count == 0 ? [] : layout.CodeFiles())
         {
             try { uses.AddRange(ReleaseChanges.Find(path, File.ReadAllText(Path.Combine(root, path)), between, Library).Where(u => !u.Closing)); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { warnings.Add($"{path} couldn't be read, so it wasn't looked in."); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { warnings.Add($"izzy couldn't read {path}, so it skipped it."); }
         }
 
         foreach (var warning in warnings) error.WriteLine($"warning: {warning}");
@@ -3097,7 +3097,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
 
     static void NoSettings(Args args)
     {
-        if (args.Options.Count > 0) throw new UsageException($"Unknown option --{args.Options[0].Name}.");
+        if (args.Options.Count > 0) throw new UsageException($"Unknown option --{args.Options[0].Name}. izzy help <command> lists its options.");
     }
 
     // What's left of the options are the item's settings, by option name.
@@ -3136,7 +3136,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     static string? OneProject(string directory)
     {
         var projects = Directory.GetFiles(directory, "*.csproj");
-        if (projects.Length > 1) throw new UsageException($"More than one .csproj file in {directory}; pick one with --project.");
+        if (projects.Length > 1) throw new UsageException($"More than one .csproj file in {directory}. Choose one with --project.");
         if (projects.Length == 1) return projects[0];
         // A solution folder: the web project it lists (MyApp, not MyApp.Client).
         var solutions = Directory.GetFiles(directory, "*.sln").Concat(Directory.GetFiles(directory, "*.slnx")).ToList();
@@ -3149,7 +3149,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // Two web projects (the app and an API): the one with a .Client project, else ask.
         if (web.Count > 1 && web.Where(p => Regex.IsMatch(File.ReadAllText(p), @"ProjectReference\s+Include=""[^""]*\.Client\.csproj""", RegexOptions.IgnoreCase)).ToList() is [var app]) return app;
         if (web.Count > 1)
-            throw new UsageException($"{Path.GetFileName(solutions[0])} has more than one web project ({string.Join(", ", web.Select(Path.GetFileNameWithoutExtension))}); pick one with --project.");
+            throw new UsageException($"{Path.GetFileName(solutions[0])} has more than one web project ({string.Join(", ", web.Select(Path.GetFileNameWithoutExtension))}). Choose one with --project.");
         return web.Count == 1 ? web[0] : null;
     }
 
@@ -3161,7 +3161,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (colon <= 0 || !int.TryParse(at[(colon + 1)..], out var line) || line < 1)
             throw new UsageException($"--at is <file>:<line>, such as Components/Pages/Home.razor:12, not \"{at}\".");
         try { return new Placement(project.Relative(Path.GetFullPath(at[..colon], workingDirectory)), line); }
-        catch (GenerationException) { throw new UsageException($"{at[..colon]} isn't in the project."); }
+        catch (GenerationException) { throw new UsageException($"{at[..colon]} isn't in the project. Give its path from the project's folder, such as Components/Pages/Home.razor."); }
     }
 
     static bool ReferencesIzzyBlazor(string csproj) =>
