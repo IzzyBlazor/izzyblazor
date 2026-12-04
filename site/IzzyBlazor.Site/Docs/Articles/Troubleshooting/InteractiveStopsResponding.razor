@@ -13,7 +13,7 @@
     <ChildContent>
         <Heading Level="2">Problem</Heading>
         <TextBlock>
-            An interactive page works on your machine, but once it's deployed, parts of it stop answering. Controls still
+            An <Anchor Href="docs/common/render-modes">interactive page</Anchor> works on your machine, but once it's deployed, parts of it stop answering. Controls still
             move, since IzzyBlazor's script runs in the browser: a slider's thumb and value follow the drag, a menu opens,
             a dialog closes. But nothing that needs C# runs: a value bound with <Code>Live</Code> doesn't reach what
             follows it, and <Code>OnClick</Code> does nothing. It can work on one load and not the next, or stop after a
@@ -28,7 +28,7 @@
 
         <Heading Level="2">Cause</Heading>
         <TextBlock>
-            An interactive Server page runs over a <Anchor Href="docs/common/render-modes">circuit</Anchor>: the page's components and their state, kept in memory on the
+            An Interactive Server page runs over a <Anchor Href="docs/common/render-modes">circuit</Anchor>: the page's components and their state, kept in memory on the
             server that rendered it, and a SignalR connection to the browser. Every later request for that connection has
             to reach the same server. Behind a load balancer that spreads requests across servers, one of them reaches a
             server that has never heard of the connection. That server answers 404, and the circuit is lost.
@@ -37,7 +37,7 @@
             Over WebSockets the browser keeps one long connection open, so this shows up less, but the request that sets the
             connection up and any reconnection can still land elsewhere. When WebSockets aren't available, SignalR falls
             back to long polling: a chain of separate requests. The page breaks the first time one reaches another server.
-            Which server each request reaches is chance, so it fails sometimes and not others. The console says when the
+            Which server each request reaches is chance, so it fails sometimes and not others. The console shows when the
             fallback happens: "Failed to connect via WebSockets, using the Long Polling fallback transport."
         </TextBlock>
         <TextBlock>
@@ -53,7 +53,7 @@
                 <strong>Session affinity.</strong> Turn on the load balancer's sticky sessions, so it sends each browser back
                 to the server it reached first: ARR affinity (Session affinity) on Azure App Service, stickiness on an AWS
                 target group, cookie affinity on a Kubernetes ingress or Gateway controller. Fly.io has no affinity
-                setting; it can route a request to one machine with the <Code>fly-replay</Code> header, but one machine is
+                setting. It can route a request to one machine with the <Code>fly-replay</Code> header, but one machine is
                 simpler.
             </ListItem>
             <ListItem>
@@ -61,7 +61,7 @@
                 with its circuit. Set its <Code>ServerStickyMode</Code> to <Code>Required</Code> for Blazor.
             </ListItem>
             <ListItem>
-                <strong>One server.</strong> Fine for a small app, and the simplest fix. Some hosts start two by default:
+                <strong>One server.</strong> One server is fine for a small app, and it's the simplest fix. Some hosts start two by default:
                 Fly.io's <Code>fly deploy</Code> creates two machines for a new app unless it's given
                 <Code>--ha=false</Code>.
             </ListItem>

@@ -5,7 +5,7 @@
 
 <ArticlePage Section="architecture" Slug="data-access-server">
     <Lead>
-        Static and Interactive Server pages run on the server, next to the database. One store over EF Core serves
+        <Anchor Href="docs/common/render-modes">Static and Interactive Server pages</Anchor> run on the server, next to the database. One store over EF Core serves
         both, with no API between the page and the data.
     </Lead>
     <ChildContent>
@@ -21,7 +21,7 @@
         <Code Block Language="csharp" Title="Data/EfCustomerStore.cs">@Store</Code>
         <Code Block Language="csharp" Title="Program.cs">@Registration</Code>
         <TextBlock>
-            <Anchor Href="tools/cli/crud-datagrid"><Code>izzy add crud</Code></Anchor> writes a store of this shape for a model you
+            <Anchor Href="tools/cli/crud-datagrid"><Code>izzy add crud</Code></Anchor> creates a store of this shape for a model you
             name.
         </TextBlock>
 

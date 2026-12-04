@@ -7,7 +7,7 @@
 
 <ArticlePage Section="troubleshooting" Slug="state-between-requests">
     <Lead>
-        A static page is built afresh for every request, so a field in the component starts over each time. Keep what the
+        On static pages, Blazor creates new components for every request, so a field in a component starts over each time. Keep what the
         page needs in the URL, or post it.
     </Lead>
     <ChildContent>
@@ -40,8 +40,8 @@
                 <Code>&lt;input&gt;</Code>.
             </ListItem>
             <ListItem>
-                <strong>Elsewhere.</strong> A database on the server, or a cookie in the browser for the user's preferences,
-                read on each request.
+                <strong>Elsewhere.</strong> Store it in a database on the server, or in a cookie for the user's preferences,
+                and read it on each request.
             </ListItem>
         </List>
         <Code Block Language="razor" Title="Booking.razor" HighlightLines="3,9-10,12">@Fixed</Code>
