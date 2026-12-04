@@ -42,11 +42,11 @@
                 <Heading Level="2" id="free-and-pro">Free to use, with Pro for advanced work</Heading>
                 <TextBlock Color="Color.Muted">Everyday work is free in every tool, including the changes they make to your project. Pro adds advanced features: Pro blocks, kits and pages, guided upgrades and whole-site accessibility audits.</TextBlock>
             </Stack>
-            <Table Items="Rows" Caption="What's free and what's Pro" Size="ControlSize.Sm" Class="site-params" Bordered="false" VisibleFrom="Breakpoint.Md">
+            <Table Items="Rows" Caption="What's free and what's Pro" Size="ControlSize.Sm" Bordered="false" VisibleFrom="Breakpoint.Md">
                 <Columns>
                     <TemplateColumn Title="Feature">@context!.Name</TemplateColumn>
-                    <TemplateColumn Title="Free" Align="CellAlign.Center">@Mark(context!.Free)</TemplateColumn>
-                    <TemplateColumn Title="Pro" Align="CellAlign.Center">@Mark(true)</TemplateColumn>
+                    <TemplateColumn Title="Free" Align="CellAlign.Center" Width="Length.Rem(7)">@Mark(context!.Free)</TemplateColumn>
+                    <TemplateColumn Title="Pro" Align="CellAlign.Center" Width="Length.Rem(7)">@Mark(true)</TemplateColumn>
                 </Columns>
             </Table>
             @* On phones, a list with the plan each row needs (TL1). *@
@@ -73,14 +73,27 @@
 @code {
     private sealed record Row(string Name, bool Free);
 
+    // One feature a row, as Pricing lists them (Components/Pages/Pricing.razor, Makes): keep the two in step.
+    // Commands may share a row; features don't, so Pro reads as what it adds.
     private static readonly Row[] Rows =
     [
         new("Browse components, blocks and templates", true),
         new("Docs and previews beside your code", true),
         new("Run izzy commands in the terminal", true),
-        new("Generate free blocks, pages and kits", true),
-        new("Pro blocks, kits, CRUD Pages and admin pages", false),
-        new("Apply upgrade renames and audit a whole site", false),
+        new("Free app starters, blocks and pages", true),
+        new("The CRM kit", true),
+        new("CRUD DataGrid", true),
+        new("Edit markup: set, wrap, unwrap and extract", true),
+        new("Find what a release renamed in your code", true),
+        new("Audit one page for accessibility", true),
+        new("Pro blocks and pages", false),
+        new("Every app starter", false),
+        new("Every app kit", false),
+        new("CRUD Pages", false),
+        new("Admin pages: users, roles and audit log", false),
+        new("Upgrades that make the renames for you", false),
+        new("Audit a whole site for accessibility", false),
+        new("Every item through coding agents (izzy mcp)", false),
     ];
 
     private static RenderFragment Mark(bool included) => __builder =>
