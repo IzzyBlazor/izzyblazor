@@ -27,34 +27,31 @@
     </Grid>
 
     @* Design board TL5: grouped, the rows where the plans differ first; the Pro column tinted. A plain table, as
-       Pricing's, for the rowgroup headings. *@
-    <Card>
-        <Stack Gap="4">
-            <Heading Level="2" id="free-and-pro">Free and Pro</Heading>
-            <TextBlock Color="Color.Muted">Everyday work is free with an account. Pro adds CRUD pages, admin pages, automatic upgrade fixes and site-wide audits.</TextBlock>
-            <table class="site-plans" aria-labelledby="free-and-pro">
-                <thead>
-                    <tr><th scope="col">Feature</th><th scope="col">Free account</th><th scope="col" class="site-plans-pro">Pro</th></tr>
-                </thead>
-                <tbody>
-                    @foreach (var group in Groups)
-                    {
-                        <tr class="site-plans-group"><th scope="rowgroup" colspan="2">@group.Name</th><td class="site-plans-pro"></td></tr>
-                        @foreach (var row in group.Rows)
-                        {
-                            <tr class="site-plans-row"><th scope="row">@row.Name</th><td>@Mark(row.Free)</td><td class="site-plans-pro">@Mark(row.Pro)</td></tr>
-                        }
-                    }
-                    <tr class="site-plans-end"><td colspan="2"></td><td class="site-plans-pro"></td></tr>
-                </tbody>
-            </table>
-            <Stack Gap="1">
-                <TextBlock Size="TextSize.Sm" Color="Color.Muted">Pricing compares the starters, blocks and kits.</TextBlock>
-                <TextBlock Size="TextSize.Sm" Color="Color.Muted">The editor plugins are planned. Their everyday features will be free.</TextBlock>
-            </Stack>
-            <TextBlock Weight="FontWeight.Medium"><Anchor Href="pricing" Underline="AnchorUnderline.Hover">Compare plans <Icon Name="Lucide.ArrowRight" /></Anchor></TextBlock>
-        </Stack>
-    </Card>
+       Pricing's, for the rowgroup headings. A section of the page, not a card: the table keeps TL5's 880px and the
+       space beside it is the page's. *@
+    <Heading Level="2" id="free-and-pro">Free and Pro</Heading>
+    <TextBlock Color="Color.Muted">Everyday work is free with an account. Pro adds CRUD pages, admin pages, automatic upgrade fixes and site-wide audits.</TextBlock>
+    <table class="site-plans" aria-labelledby="free-and-pro">
+        <thead>
+            <tr><th scope="col">Feature</th><th scope="col">Free account</th><th scope="col" class="site-plans-pro">Pro</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var group in Groups)
+            {
+                <tr class="site-plans-group"><th scope="rowgroup" colspan="2">@group.Name</th><td class="site-plans-pro"></td></tr>
+                @foreach (var row in group.Rows)
+                {
+                    <tr class="site-plans-row"><th scope="row">@row.Name</th><td>@Mark(row.Free)</td><td class="site-plans-pro">@Mark(row.Pro)</td></tr>
+                }
+            }
+            <tr class="site-plans-end"><td colspan="2"></td><td class="site-plans-pro"></td></tr>
+        </tbody>
+    </table>
+    <Stack Gap="1">
+        <TextBlock Size="TextSize.Sm" Color="Color.Muted">Pricing compares the starters, blocks and kits.</TextBlock>
+        <TextBlock Size="TextSize.Sm" Color="Color.Muted">The editor plugins are planned. Their everyday features will be free.</TextBlock>
+    </Stack>
+    <TextBlock Weight="FontWeight.Medium"><Anchor Href="pricing" Underline="AnchorUnderline.Hover">Compare plans <Icon Name="Lucide.ArrowRight" /></Anchor></TextBlock>
 
     <Heading Level="2">Our promises</Heading>
     <List Gap="2">
