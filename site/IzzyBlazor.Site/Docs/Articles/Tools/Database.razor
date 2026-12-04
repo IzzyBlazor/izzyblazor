@@ -6,8 +6,8 @@
 
 <ArticlePage Section="tools" Slug="database">
     <Lead>
-        izzy gives your app a database through Entity Framework Core: SQLite, SQL Server or PostgreSQL. It writes the
-        provider into <Code>Program.cs</Code> and the project, connects it, and keeps the password out of your code.
+        izzy gives your app a database through Entity Framework Core: SQLite, SQL Server or PostgreSQL. It adds the
+        provider to <Code>Program.cs</Code> and the project, connects it, and keeps the password out of your code.
     </Lead>
     <ChildContent>
         <Heading Level="2">Choose a database</Heading>
@@ -18,10 +18,10 @@
         </TextBlock>
         <Code Block Language="bash">@NewApps</Code>
         <TextBlock>
-            With <Code>--auth Individual</Code>, the database holds the accounts: <Code>ApplicationDbContext</Code> and
-            ASP.NET Core Identity's migration for that provider. Without accounts, <Code>--database</Code> writes an
-            empty <Code>AppDbContext</Code> in <Code>Data/</Code> for your models, and no option means no database.
-            <Code>--use-local-db</Code> is SQL Server LocalDB, which runs on Windows.
+            With <Code>--auth Individual</Code>, the database stores the accounts: <Code>ApplicationDbContext</Code> and
+            ASP.NET Core Identity's migration for that provider. Without accounts, <Code>--database</Code> creates an
+            empty <Code>AppDbContext</Code> in <Code>Data/</Code> for your models. Without <Code>--database</Code>, the
+            app has no database. <Code>--use-local-db</Code> uses SQL Server LocalDB, which runs on Windows.
         </TextBlock>
         <TextBlock>
             An app you already have gets one with <Code>izzy database add --provider postgres</Code>. It registers an
@@ -44,7 +44,7 @@
             </Columns>
         </Table>
         <TextBlock>
-            Each change is a preview first with <Code>--dry-run</Code> or <Code>--diff</Code>, as every izzy change is. See
+            To preview a change first, add <Code>--dry-run</Code> or <Code>--diff</Code>, as with every izzy change. See
             <Anchor Href="tools/cli/changes">Previewing changes</Anchor>.
         </TextBlock>
 
@@ -61,7 +61,7 @@
         <TextBlock>
             User secrets are for development: they aren't encrypted, and nothing deploys them. In production, set the
             <Code>ConnectionStrings__DefaultConnection</Code> environment variable, or read the string from Azure Key
-            Vault. On Azure, <Code>--auth entra-managed-identity</Code> signs in to Azure SQL with the app's managed
+            Vault. On Azure, <Code>--auth entra-managed-identity</Code> connects to Azure SQL with the app's managed
             identity, so there is no password at all.
         </TextBlock>
 
@@ -73,8 +73,8 @@
         </TextBlock>
         <TextBlock>
             The check connects, prints the server's version and lists the migrations the database hasn't
-            applied. When the connection fails, it says whether the login, the network, TLS or a missing database is
-            the cause. It opens a SQLite file read only.
+            applied. When the connection fails, it reports whether the login, the network, TLS or a missing database is
+            the cause. It opens a SQLite file read-only.
         </TextBlock>
         <TextBlock>
             Warnings name a password in <Code>appsettings.json</Code>, LocalDB on a Mac or Linux, a certificate trusted
@@ -92,8 +92,8 @@
         </TextBlock>
         <TextBlock>
             When the app has migrations of its own, izzy stops, because they were made for the old provider.
-            <Code>--force</Code> switches anyway and leaves them; then delete them and make a first migration for the new
-            provider with <Code>dotnet ef migrations add InitialCreate</Code>. The CRM kit keeps its data in SQLite.
+            <Code>--force</Code> switches anyway and leaves them in place. Then delete them and create a first migration for
+            the new provider with <Code>dotnet ef migrations add InitialCreate</Code>. The CRM kit keeps its data in SQLite.
         </TextBlock>
         <TextBlock>
             After a switch, or when the check lists pending migrations, run <Code>dotnet ef database update</Code>
@@ -105,7 +105,7 @@
         <TextBlock>
             <Code>--connection &lt;Name&gt;</Code> adds a connection beside your app's database, such as an older app's
             database to pull models from. Its string goes in <Code>ConnectionStrings:Legacy</Code>, and its password in
-            user secrets, as the app's does. izzy writes no context for it: <Code>izzy database pull</Code> makes one.
+            user secrets, as the app's does. izzy creates no context for it. <Code>izzy database pull</Code> creates one.
             <Code>--connection</Code> also works with <Code>izzy database</Code>, <Code>set</Code>, <Code>check</Code>,
             <Code>tables</Code> and <Code>pull</Code>, and bare <Code>izzy database</Code> lists every connection. See
             <Anchor Href="tools/cli/database-first">Database-first</Anchor>.
@@ -139,10 +139,10 @@
         new("--host <name>", "Sets the server, such as db.example.com, or for SQL Server an instance (localhost\\SQLEXPRESS) or (localdb)\\mssqllocaldb."),
         new("--port <number>", "Sets the server's port, when it isn't 1433 (SQL Server) or 5432 (PostgreSQL)."),
         new("--name <database>", "Sets the database's name on the server."),
-        new("--user <name>", "Sets the user the app signs in as."),
-        new("--password-stdin", "Reads the password from standard input. --password <password> takes it on the command line."),
+        new("--user <name>", "Sets the user the app logs in as."),
+        new("--password-stdin", "Reads the password from standard input. --password <password> accepts it on the command line."),
         new("--auth <mode>", "SQL Server: sql (a login and password), windows, entra-default, entra-managed-identity or entra-service-principal. --user or a password means sql, as with sqlcmd; Windows login is the default only without them."),
-        new("--encrypt true|strict|false", "SQL Server: whether the connection is encrypted. true is the default."),
+        new("--encrypt true|strict|false", "SQL Server: sets whether the connection is encrypted. true is the default."),
         new("--trust-server-certificate", "SQL Server: accepts a certificate nothing vouches for, such as a local server's own. For development only."),
         new("--ssl-mode <mode>", "PostgreSQL: disable, allow, prefer, require, verify-ca or verify-full. Use verify-full in production."),
         new("--file <path>", "SQLite: the database file, from the project's folder. Defaults to Data/app.db."),

@@ -7,19 +7,19 @@
 <ArticlePage Section="tools" Slug="sign-in">
     <Lead>
         izzy sets up how people log in to your app: accounts of its own with passkeys, Google, Microsoft and GitHub
-        logins, Microsoft Entra ID, or any OpenID Connect provider. It writes the code, puts the IDs in
+        logins, Microsoft Entra ID, or any OpenID Connect provider. It adds the code, puts the IDs in
         <Code>appsettings.json</Code> and keeps the client secret out of your code.
     </Lead>
     <ChildContent>
         <Heading Level="2">Choose a login</Heading>
         <TextBlock>
-            Individual accounts keep people's accounts in your app's database, with ASP.NET Core Identity's pages drawn
+            Individual accounts keep users' accounts in your app's database, with ASP.NET Core Identity's pages built
             with IzzyBlazor: log in with a password or a passkey, register, confirm an email address, reset a password,
             two-factor authentication and the account's own settings. Choose them for an app open to the public, or
-            when you invite people yourself.
+            when you invite users yourself.
         </TextBlock>
         <TextBlock>
-            Microsoft Entra ID signs people in with your organization's work accounts, and OpenID Connect with an
+            Microsoft Entra ID logs users in with your organization's work accounts, and OpenID Connect with an
             identity provider you run or rent, such as Auth0, Okta or Keycloak. Either one keeps the passwords at the
             provider, so the app has no account pages. Each replaces Individual accounts: an app has one of the three.
         </TextBlock>
@@ -42,7 +42,7 @@
         <TextBlock>
             <Code>izzy auth add individual</Code> adds accounts to an app made without them: the account pages, the
             account menu in the header, and the accounts' tables. When the app has the empty <Code>AppDbContext</Code>
-            izzy wrote, the accounts go in it; otherwise they get their own <Code>ApplicationDbContext</Code>, in your
+            izzy created, the accounts go in it; otherwise they get their own <Code>ApplicationDbContext</Code>, in your
             app's database or in SQLite.
         </TextBlock>
         <TextBlock>
@@ -52,14 +52,15 @@
         <Heading Level="2">Accounts with no passwords</Heading>
         <TextBlock>
             With <Code>--passwords false</Code>, the Log in page asks for an email address and sends a link and a
-            six-digit code. The link opens a page whose Log in button signs in, so a mail scanner that opens it first
-            doesn't use it up. The code signs in the browser that asked, for mail read on a phone. Both work once, for
+            six-digit code. The link opens a page whose Log in button logs the user in, so a mail scanner that opens it
+            first doesn't use it up. The code logs in the browser that asked, for mail read on a phone. Both work once, for
             15 minutes, and every address gets the same reply. Passkeys and Google, Microsoft or GitHub logins work
             as they do with passwords.
         </TextBlock>
         <TextBlock>
-            When people can register, an address's first login makes its account; with <Code>--registration false</Code>,
-            an address with no account is sent nothing. The choice is made when the accounts are added, and
+            When users can register, an address's first login creates its account. With
+            <Code>--registration false</Code>, the app sends nothing to an address with no account. You make this choice
+            when you add the accounts, and
             <Code>--confirm-email</Code> and <Code>--two-factor</Code> don't apply: the email confirms the address.
         </TextBlock>
         <TextBlock>
@@ -75,11 +76,11 @@
         <Code Block Language="bash">@Logins</Code>
         <TextBlock>
             izzy prints where to register the app and the redirect URI to give, such as
-            <Code>https://localhost:7120/signin-google</Code> at your app's development address. Register the same path at
-            your production address too. A Microsoft login takes personal Microsoft accounts and work accounts alike.
+            <Code>https://localhost:7120/signin-google</Code> at your app's development URL. Register the same path at
+            your production URL too. A Microsoft login accepts personal Microsoft accounts and work accounts alike.
         </TextBlock>
         <TextBlock>
-            You can add the login before registering. izzy writes a placeholder client ID, and in Development the app
+            You can add the login before registering. izzy adds a placeholder client ID, and in Development the app
             runs without the secret: only that login fails until you run the command again with both. Outside
             Development, a missing secret stops the app at its first request.
         </TextBlock>
@@ -97,7 +98,7 @@
             token before the old one expires. Its settings are in <Code>Authentication:Oidc</Code>.
         </TextBlock>
         <TextBlock>
-            The app's <Code>/authentication/login</Code> and <Code>/authentication/logout</Code> sign people in and out of the app
+            The app's <Code>/authentication/login</Code> and <Code>/authentication/logout</Code> log users in and out of the app
             and the provider. Register the redirect URI izzy prints, and <Code>/signout-callback-oidc</Code> for after
             logging out.
         </TextBlock>
@@ -134,8 +135,9 @@
             isn't set, and a missing <Code>UseForwardedHeaders</Code> or <Code>UseAuthentication</Code>.
         </TextBlock>
         <TextBlock>
-            With <Code>--json</Code>, the settings are a JSON schema with your app's values, for an editor's form. Each change is a preview first with
-            <Code>--dry-run</Code> or <Code>--diff</Code>; see <Anchor Href="tools/cli/changes">Previewing changes</Anchor>.
+            With <Code>--json</Code>, the settings are a JSON schema with your app's values, for an editor's form. To
+            preview a change first, add <Code>--dry-run</Code> or <Code>--diff</Code>. See
+            <Anchor Href="tools/cli/changes">Previewing changes</Anchor>.
         </TextBlock>
     </ChildContent>
 </ArticlePage>
@@ -162,10 +164,10 @@
 
     private static readonly OptionRow[] Switches =
     [
-        new("--passwords true|false", "Lets people log in with a password. false logs them in with a link or code emailed to them, with no password pages; the first login makes the account."),
-        new("--registration true|false", "Lets people make their own accounts. false leaves out Register, for an app whose accounts you make, such as by invite."),
-        new("--confirm-email true|false", "Makes people confirm their email address before they can log in."),
-        new("--two-factor true|false", "Links the pages where people turn on an authenticator app and get recovery codes."),
-        new("--database sqlite|sqlserver|postgres", "With izzy auth add individual on an app without a database, where the accounts go. SQLite unless you say."),
+        new("--passwords true|false", "Lets users log in with a password. false logs them in with a link or code emailed to them, with no password pages; the first login creates the account."),
+        new("--registration true|false", "Lets users create their own accounts. false leaves out Register, for an app whose accounts you make, such as by invite."),
+        new("--confirm-email true|false", "Makes users confirm their email address before they can log in."),
+        new("--two-factor true|false", "Links the pages where users turn on an authenticator app and get recovery codes."),
+        new("--database sqlite|sqlserver|postgres", "Sets where the accounts go, with izzy auth add individual on an app without a database. Defaults to SQLite."),
     ];
 }

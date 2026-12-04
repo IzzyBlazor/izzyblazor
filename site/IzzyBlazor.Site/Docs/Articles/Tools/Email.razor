@@ -5,22 +5,22 @@
 
 <ArticlePage Section="tools" Slug="email">
     <Lead>
-        izzy sends your app's email through an SMTP server, the way most mail providers take it: SendGrid, Mailgun,
-        Postmark, Resend, Amazon SES, Microsoft 365 or Gmail. The sender is code in your app, and the password stays
+        izzy sets up your app to send email through an SMTP server, which most mail providers accept: SendGrid,
+        Mailgun, Postmark, Resend, Amazon SES, Microsoft 365 or Gmail. The sender is code in your app, and the password stays
         out of it.
     </Lead>
     <ChildContent>
         <Heading Level="2">Add the sender</Heading>
         <Code Block Language="bash">izzy email add smtp</Code>
         <TextBlock>
-            izzy writes <Code>Email/EmailSender.cs</Code> and its settings class, registers them in <Code>Program.cs</Code>,
+            izzy creates <Code>Email/EmailSender.cs</Code> and its settings class, registers them in <Code>Program.cs</Code>,
             adds MailKit to the project and puts an <Code>Email</Code> section in <Code>appsettings.json</Code>. Send a
-            message from your own code with <Code>EmailSender.SendAsync</Code>, which takes the same words as HTML and
-            as plain text.
+            message from your own code with <Code>EmailSender.SendAsync</Code>. Each message has the same words as HTML
+            and as plain text.
         </TextBlock>
         <TextBlock>
             With Individual accounts, the confirmation and password reset emails go through it too:
-            <Code>IdentityEmailSender</Code> takes the place of the template's <Code>IdentityNoOpEmailSender</Code>. A
+            <Code>IdentityEmailSender</Code> replaces the template's <Code>IdentityNoOpEmailSender</Code>. A
             message that can't be sent is logged and the page goes on, so the page says the same whether or not an
             address has an account.
         </TextBlock>
@@ -51,8 +51,8 @@
         <Heading Level="2">Test the server</Heading>
         <Code Block Language="bash">izzy email check</Code>
         <TextBlock>
-            izzy connects to the server and signs in as your app would, and sends nothing. A failure says whether it
-            was the login, the network or TLS. <Code>izzy email</Code> shows the settings, whether the password is
+            izzy connects to the server and logs in as your app would, and sends nothing. When it fails, it reports
+            whether the login, the network or TLS is the cause. <Code>izzy email</Code> shows the settings, whether the password is
             set, and whether Identity's emails go through the sender.
         </TextBlock>
     </ChildContent>
@@ -70,9 +70,9 @@
     [
         new("--host <server>", "Sets the SMTP server, such as smtp.example.com."),
         new("--port <number>", "Sets the port: 587 for STARTTLS (the default), 465 for TLS from the start."),
-        new("--security <mode>", "auto, starttls, ssl or none. auto uses TLS on 465 and STARTTLS when the server offers it."),
-        new("--user <name>", "Sets the account the app signs in as; an API-key provider names it (apikey, resend)."),
-        new("--password-stdin", "Reads the password or API key from standard input. --password <password> takes it on the command line."),
+        new("--security <mode>", "Sets the security: auto, starttls, ssl or none. auto uses TLS on 465 and STARTTLS when the server offers it."),
+        new("--user <name>", "Sets the account the app logs in as; an API-key provider names it (apikey, resend)."),
+        new("--password-stdin", "Reads the password or API key from standard input. --password <password> accepts it on the command line."),
         new("--from <address>", "Sets the address email comes from, which your provider must allow."),
         new("--from-name <name>", "Sets the name shown beside it. A new sender starts with the project's name."),
     ];
