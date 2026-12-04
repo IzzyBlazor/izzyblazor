@@ -5,8 +5,8 @@
 
 <ArticlePage Section="tools" Slug="commands">
     <Lead>
-        Every izzy command, what it does, and the page that covers it. <Code>izzy help</Code> with a command's name
-        says the same in your terminal, with every option.
+        Every izzy command is below, with what it does and the page that covers it. <Code>izzy help</Code> with a
+        command's name shows the same in your terminal, with every option.
     </Lead>
     <ChildContent>
         <TextBlock>
@@ -36,22 +36,22 @@
     [
         new("izzy new starter|kit <id> -n <name>", "Creates a new app from a starter or an app kit, as dotnet new does, such as izzy new starter sidebar or izzy new kit crm. See Create an app and Templates."),
         new("izzy init", "Sets up IzzyBlazor in an app you already have. See Add to an existing app."),
-        new("izzy upgrade", "Shows what moving your app to the newest IzzyBlazor takes: the versions it moves, and every use of what the releases renamed or removed. --apply makes the move, and with IzzyBlazor Pro the renames. See Update."),
+        new("izzy upgrade", "Shows what moving your app to the newest IzzyBlazor requires: the versions it moves, and every use of what the releases renamed or removed. --apply makes the move, and with IzzyBlazor Pro the renames. See Update."),
         new("izzy add block <id>", "Adds a block to your app, such as izzy add block hero."),
         new("izzy add page --name <Name>", "Adds a new page with its route and title, and with --nav a link in the app's nav. --access Admin puts it behind a policy. See Pages and components and Permissions."),
         new("izzy add razor --name <Name>", "Adds a component with no route, with its parameters, and the @using its folder needs. See Pages and components."),
         new("izzy add component <Name> --at <file>:<line>", "Adds a component's usage example from these docs to a page. See Components."),
         new("izzy add crud <Model>", "Creates a page to display, add, edit and delete a model's records. See CRUD DataGrid and CRUD Pages."),
         new("izzy add page list|details|form <Model>", "Creates one page for a model's records: its list, a record's page, or the form to add and edit. With IzzyBlazor Pro. See CRUD Pages."),
-        new("izzy wrap, unwrap, extract", "Puts a component around markup, takes one away, or moves markup to a component of its own. A free account. See Wrap, unwrap and extract."),
-        new("izzy doctor", "Checks the .NET SDK, your app's versions, your account and the audit's browser, and says how to fix what is off."),
-        new("izzy login", "Signs this machine in to your free IzzyBlazor account, which the app starters, blocks and kits come with. See Your account."),
+        new("izzy wrap, unwrap, extract", "Puts a component around markup, takes one away, or moves markup to a component of its own. Requires a free account. See Wrap, unwrap and extract."),
+        new("izzy doctor", "Checks the .NET SDK, your app's versions, your account and the audit's browser, and shows how to fix what is off."),
+        new("izzy login", "Logs this machine in to your free IzzyBlazor account, which comes with app starters, blocks, pages and the CRM kit. See Your account."),
         new("izzy audit <url>", "Checks a page's accessibility with axe-core in the Chrome or Edge on your machine, and writes a report. See Accessibility audit."),
-        new("izzy agent", "Sets up your AI assistant in your app. It writes a skill that teaches the assistant to build with IzzyBlazor, and connects the docs server and izzy mcp. See AI assistants."),
-        new("izzy mcp", "Runs izzy's commands as tools for your AI assistant. izzy agent adds it to your assistant's settings."),
-        new("izzy list", "Lists the starters, kits, blocks and components. To list one kind, name it, such as izzy list block or izzy list component."),
+        new("izzy agent", "Sets up your coding agent in your app. It adds a skill that teaches the agent to build with IzzyBlazor, and connects the docs MCP server and the izzy MCP server. See Coding agents."),
+        new("izzy mcp", "Runs the izzy MCP server, which offers izzy's commands as tools to your coding agent. izzy agent adds it to your agent's settings."),
+        new("izzy list", "Lists the starters, kits, pages, blocks and components. To list one kind, name it, such as izzy list block or izzy list component."),
         new("izzy color", "Lists your app's own colors: each one's light and dark values, the text on it, its members and how many places use it. See Tokens."),
-        new("izzy help <command>", "Says what a command does and the options it takes, such as izzy help add crud. izzy --help lists every command by what it's for."),
+        new("izzy help <command>", "Shows what a command does and the options it accepts, such as izzy help add crud. izzy --help lists every command by what it's for."),
         new("izzy show starter|kit|page|block <id>", "Lists an item's settings, such as izzy show block hero or izzy show page legal. With --json, it also lists the components the item uses, how it works in each render mode, and its accessibility notes."),
         new("izzy show component <Name>", "Lists a component's options, content, events and examples, such as izzy show component DataGrid. It describes your app's version of the library."),
         new("izzy list tokens", "Lists the library's CSS variables by group, with their light and dark values and what each is for. With --json, it also lists the internal ones, the old names releases renamed, and IzzyTheme's settings. See Tokens."),
@@ -59,23 +59,23 @@
         new("izzy app", "Shows what your app is: its name, description, language, site icons with their sizes, header icon, social image and package details. Warnings name what's missing, such as no 180px icon for an iPhone or pages still on PageTitle. With --json, the settings are a JSON schema with your app's values."),
         new("izzy app set --<setting> <value>", "Changes what your app is, each setting where it belongs, such as izzy app set --name \"Izzy CRM\" --icon logo.svg: the name in Program.cs and each AppBrand, the description and icons in App.razor's head and the manifest, the author and version in the project file. It links images you have and doesn't resize them."),
         new("izzy database", "Shows your app's database: SQLite, SQL Server or PostgreSQL, the DbContext, the connection string with its password masked and where it comes from, and the migrations. See Databases."),
-        new("izzy database check", "Connects to the database as your app would and says which migrations it hasn't applied, or why the connection failed. See Databases."),
-        new("izzy database add", "Gives an app without a database one, such as izzy database add --provider postgres: an AppDbContext registered in Program.cs, the provider's package and the connection string. See Databases."),
+        new("izzy database check", "Connects to the database as your app would and reports which migrations it hasn't applied, or why the connection failed. See Databases."),
+        new("izzy database add", "Adds a database to an app that has none, such as izzy database add --provider postgres: an AppDbContext registered in Program.cs, the provider's package and the connection string. See Databases."),
         new("izzy database set --<setting> <value>", "Changes the database or its connection, such as izzy database set --host db.example.com --user app --password-stdin. The password goes to user secrets, never into appsettings.json. See Databases."),
-        new("izzy database tables", "Lists the database's tables and views with their columns, keys and foreign keys, and says which can't be pulled and why. See Database-first."),
-        new("izzy database pull --table <name>", "Writes models of the tables you pick, and a DbContext for them, and brings them up to date when you run it again. With IzzyBlazor Pro. See Database-first."),
-        new("izzy auth", "Shows how people log in to your app: Individual accounts and their options, Google, Microsoft and GitHub logins, Entra ID or OpenID Connect, each with its IDs, whether its secret is in user secrets, and the redirect URI to register. See Login."),
+        new("izzy database tables", "Lists the database's tables and views with their columns, keys and foreign keys, and shows which can't be pulled and why. See Database-first."),
+        new("izzy database pull --table <name>", "Creates models of the tables you choose, and a DbContext for them, and brings them up to date when you run it again. With IzzyBlazor Pro. See Database-first."),
+        new("izzy auth", "Shows how users log in to your app: Individual accounts and their options, Google, Microsoft and GitHub logins, Entra ID or OpenID Connect, each with its IDs, whether its secret is in user secrets, and the redirect URI to register. See Login."),
         new("izzy auth add <provider>", "Adds a way to log in, such as izzy auth add google --client-id <id> --client-secret-stdin: individual, google, microsoft, github, entra or oidc. The ID goes to appsettings.json and the secret to user secrets. See Login."),
         new("izzy policy", "Lists your app's policies and who has each. See Permissions."),
         new("izzy policy add <Name>", "Adds a policy that names who may open a page, such as izzy policy add Admin --role Admin: by --role, --claim or --authenticated, in Security/Policies.cs, checked on the server and in the browser. See Permissions."),
         new("izzy user set <email>", "Confirms an account's email or gives it roles, such as izzy user set you@example.com --role Admin, straight in your app's database. See Permissions."),
-        new("izzy add page users", "Adds a Users page where admins see everyone with an account and give them the app's roles. See Permissions."),
-        new("izzy email add smtp", "Sends your app's email through your provider's SMTP server, with the confirmation and reset emails when it has accounts. izzy email set connects it, and izzy email check tests it. See Email."),
-        new("izzy set <file> --access <who>", "Changes who may open a page, such as izzy set Components/Pages/Reports.razor --access Admin: Everyone, Authenticated or a policy. Its nav link shows only to the people who may open it. See Permissions."),
+        new("izzy add page users", "Adds a Users page where admins see everyone with an account and give them the app's roles. With IzzyBlazor Pro. See Permissions."),
+        new("izzy email add smtp", "Sets up your app to send email through your provider's SMTP server, with the confirmation and reset emails when it has accounts. izzy email set connects it, and izzy email check tests it. See Email."),
+        new("izzy set <file> --access <who>", "Changes who may open a page, such as izzy set Components/Pages/Reports.razor --access Admin: Everyone, Authenticated or a policy. Its nav link shows only to users who may open it. See Permissions."),
         new("izzy color add <name>", "Adds a color of your own, such as izzy color add promo --light #7c3aed: its variables in wwwroot/theme.css and its Accent and Color members. izzy color rename and izzy color remove change it everywhere your app has it. See Tokens."),
         new("izzy <command> --help --json", "Gives a command's settings as JSON Schema, such as izzy add crud Customer --help --json, for an editor or agent that fills them in."),
         new("izzy capabilities --json", "Lists this izzy's commands, their options and the plan each needs, for an editor or agent that drives izzy."),
-        new("izzy theme vars", "Writes what IzzyTheme puts in the page's head for the settings you give, such as izzy theme vars --brand \"#0f766e\" --radius full."),
-        new("izzy theme sample", "Writes a page that shows a theme on the library's components, for the settings izzy theme vars takes, with no app running."),
+        new("izzy theme vars", "Prints the tags IzzyTheme adds to the page's head for the settings you give, such as izzy theme vars --brand \"#0f766e\" --radius full."),
+        new("izzy theme sample", "Prints a page that shows a theme on the library's components, for the settings izzy theme vars accepts, with no app running."),
     ];
 }

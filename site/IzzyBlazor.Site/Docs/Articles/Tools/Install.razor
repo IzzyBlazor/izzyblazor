@@ -24,7 +24,7 @@
         <Code Block Language="bash">@InApp</Code>
         <TextBlock>
             This needs nothing on your PATH, and everyone who clones the app gets the same izzy. Commit the manifest
-            with your app. Inside such an app, izzy writes the commands it tells you to run as <Code>dotnet izzy</Code>.
+            with your app. Inside such an app, izzy prints the commands it tells you to run as <Code>dotnet izzy</Code>.
             The rest of these pages write <Code>izzy</Code>: put <Code>dotnet</Code> before it when you use the app's copy.
         </TextBlock>
         <Heading Level="3">On your machine</Heading>
@@ -41,8 +41,8 @@
             <Code>izzy doctor</Code> checks what izzy needs on your machine and in the app in this folder: the
             .NET SDK that folder uses, the app's IzzyBlazor package and its own copy of izzy against the izzy
             you ran, your account, and the browser for <Anchor Href="docs/accessibility/audit">izzy audit</Anchor>.
-            Each line says what it found, and one that is off says how to fix it. <Code>--build</Code> builds
-            the app too, and <Code>--browser</Code> names the browser to check. It changes nothing and needs no account. <Code>--json</Code> prints the checks as
+            Each line shows what it found. A line that is off shows how to fix it. To build the app too, add
+            <Code>--build</Code>. To check another browser, set <Code>--browser</Code> to its path. It changes nothing and needs no account. <Code>--json</Code> prints the checks as
             data, each with an <Code>id</Code>, a <Code>level</Code> (ok, info, warn or fail) and what it
             <Code>found</Code>. One that is off has a <Code>fix</Code>, a sentence that says what to do, and
             where there is one, the <Code>command</Code> that does it or the <Code>url</Code> to get it from.
@@ -50,16 +50,16 @@
 
         <Heading Level="2">Update</Heading>
         <TextBlock>
-            The CLI has the same version as the library. When a newer release is out, izzy says so in one line after
+            The CLI has the same version as the library. When a newer release is out, izzy prints a one-line notice after
             a command. It never updates by itself.
         </TextBlock>
         <TextBlock>
-            In your app's folder, <Code>izzy upgrade</Code> shows what a move to the newest release takes, and writes
+            In your app's folder, <Code>izzy upgrade</Code> shows what a move to the newest release requires, and writes
             nothing. It lists the IzzyBlazor versions in your project files and the izzy in the app's tool manifest it
             would move, and every place your app uses what the releases in between renamed or removed, by file, line
             and column, with what replaces each. It looks in the <Code>.razor</Code>, <Code>.cs</Code> and
-            <Code>.css</Code> files, so a renamed CSS variable shows up too. Razor takes an old parameter name without
-            a warning, and the page fails when it opens, so read the list. <Code>--to</Code> picks another release.
+            <Code>.css</Code> files, so a renamed CSS variable shows up too. Razor accepts an old parameter name without
+            a warning, and the page fails when it opens, so read the list. To move to another release, set <Code>--to</Code>.
         </TextBlock>
         <Code Block Language="bash">@UpdateApp</Code>
         <TextBlock>
@@ -71,7 +71,7 @@
             <Code>--from</Code>.
         </TextBlock>
         <TextBlock>
-            Before you move, <Code>izzy upgrade --plan</Code> (Pro) says what else the move takes. It lists the target
+            Before you move, <Code>izzy upgrade --plan</Code> (Pro) shows what else the move requires. It lists the target
             framework and packages the release needs, and what you change yourself: <Code>global.json</Code>,
             Dockerfile images, the .NET version in CI, and packages released with .NET. It then restores a copy of your
             projects at the new versions, so a package that doesn't support them shows up first. Your app isn't
@@ -83,10 +83,10 @@
         </TextBlock>
         <TextBlock>
             To learn of a release, izzy asks nuget.org for the package's versions, at most once a day, while a
-            command runs. The request doesn't wait for an answer after the command ends, and it says nothing about
+            command runs. The request doesn't wait for an answer after the command ends, and it sends nothing about
             you or your app. izzy doesn't ask in CI, with <Code>--json</Code>, or when a script or an editor reads its
             output. To turn it off, set <Code>IZZY_NO_UPDATE_CHECK=1</Code>. <Code>izzy upgrade</Code> itself asks
-            each time, unless you give it <Code>--to</Code>.
+            each time, unless you set <Code>--to</Code>.
         </TextBlock>
 
         <Heading Level="2">The code is yours</Heading>

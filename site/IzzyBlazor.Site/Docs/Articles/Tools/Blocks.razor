@@ -16,7 +16,7 @@
         <TextBlock>
             izzy puts the block's markup on a page, with a comment above it that names the block. A hero goes after
             the page's <Code>&lt;AppTitle&gt;</Code> (or <Code>&lt;PageTitle&gt;</Code>), most other blocks at the end of <Code>Home.razor</Code>, and a footer in
-            the layout. The page then holds the block's words, buttons and links, so you change them there.
+            the layout. The page then contains the block's words, buttons and links, so you change them there.
         </TextBlock>
         <TextBlock>
             Each use is a copy of its own. To use a block twice, add it again with other settings: the second copy's ids
@@ -28,7 +28,7 @@
             <Code>.razor</Code> file, then use that component on each page.
         </TextBlock>
 
-        <Heading Level="2">Its code</Heading>
+        <Heading Level="2">The block's code</Heading>
         <TextBlock>
             Some blocks keep their data or a form's code in <Code>@@code</Code>, such as the features list or the contact
             form's model. izzy adds it to the page's <Code>@@code</Code>, and the block's <Code>@@using</Code> and
@@ -43,8 +43,8 @@
         <Heading Level="2">Choose where it goes</Heading>
         <TextBlock>
             To add the block to another page, set <Code>--into</Code>. To add it at a specific line, set
-            <Code>--at</Code> with the file and line number. Both take any <Code>.razor</Code> file, a component with no
-            <Code>@@page</Code> too. A file with no <Code>&lt;AppTitle&gt;</Code> or <Code>&lt;PageTitle&gt;</Code> for a hero to follow gets it at the end.
+            <Code>--at</Code> with the file and line number. Both accept any <Code>.razor</Code> file, including a component with no
+            <Code>@@page</Code>. A file with no <Code>&lt;AppTitle&gt;</Code> or <Code>&lt;PageTitle&gt;</Code> for a hero to follow gets it at the end.
         </TextBlock>
         <TextBlock>
             Some items are recipes, such as an empty state. A recipe has no usual place on a page, so you always choose
