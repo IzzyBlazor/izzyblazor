@@ -1549,7 +1549,7 @@ public class IzzyText
     public virtual string SchedulerEndBeforeStart { get; set; } = "The end comes before the start.";
 
     /// <summary>A Scheduler's form for an appointment that's gone (deleted, or a link made by hand).</summary>
-    public virtual string SchedulerGone { get; set; } = "This appointment isn't there any more.";
+    public virtual string SchedulerGone { get; set; } = "This appointment isn't there anymore.";
 
     /// <summary>A Scheduler's hours, for screen readers, when they scroll with no appointment links in them.</summary>
     public virtual string SchedulerHours { get; set; } = "Hours";
@@ -1923,7 +1923,7 @@ public class IzzyText
     public virtual string ColorBlueChannel { get; set; } = "Blue";
 
     /// <summary>ColorPanel's eyedropper button (in browsers that have one).</summary>
-    public virtual string ColorEyedropper { get; set; } = "Pick a color from the screen";
+    public virtual string ColorEyedropper { get; set; } = "Choose a color from the screen";
 
     /// <summary>A color's name, for screen readers.</summary>
     public virtual string ColorBlack { get; set; } = "black";
@@ -2145,10 +2145,10 @@ public class IzzyText
     public virtual string RichTextImageNeedsAlt { get; set; } = "Describe the image, or mark it decorative.";
 
     /// <summary>A RichTextEditor's image dialog: the message when an upload fails.</summary>
-    public virtual string RichTextImageFailed { get; set; } = "The image couldn't be uploaded.";
+    public virtual string RichTextImageFailed { get; set; } = "Couldn't upload the image.";
 
     /// <summary>A RichTextEditor's image dialog: the message for an image over MaxImageSize.</summary>
-    public virtual string RichTextImageTooLarge { get; set; } = "The image is too large.";
+    public virtual string RichTextImageTooLarge { get; set; } = "The image is too large. Choose a smaller one.";
 
     /// <summary>A RichTextEditor's link dialog title, for a new link.</summary>
     public virtual string RichTextLinkAdd { get; set; } = "Add link";
@@ -2289,7 +2289,7 @@ public class IzzyText
     public virtual string ChatNotSent { get; set; } = "Not sent";
 
     /// <summary>A failed ChatEntry's retry button.</summary>
-    public virtual string ChatRetry { get; set; } = "Retry";
+    public virtual string ChatRetry { get; set; } = "Try again";
 
     /// <summary>A ChatEntry's copy button.</summary>
     public virtual string ChatCopy { get; set; } = "Copy";
