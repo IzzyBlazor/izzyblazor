@@ -36,8 +36,9 @@
         }
     </Grid>
 
-    <Section Spacing="SectionSpacing.None" Bg="Color.FillSubtle" Radius="Radius.Lg" aria-labelledby="free-and-pro">
-        <Stack Gap="4" Padding="6">
+    @* The same surface as the tool cards above it. *@
+    <Card>
+        <Stack Gap="4">
             <Stack Gap="2">
                 <Heading Level="2" id="free-and-pro">Free to use, with Pro for advanced work</Heading>
                 <TextBlock Color="Color.Muted">Everyday work is free in every tool, including the changes they make to your project. Pro adds advanced features: Pro blocks, kits and pages, guided upgrades and whole-site accessibility audits.</TextBlock>
@@ -58,7 +59,7 @@
             </List>
             <TextBlock Weight="FontWeight.Medium"><Anchor Href="pricing" Underline="AnchorUnderline.Hover">Compare plans <Icon Name="Lucide.ArrowRight" /></Anchor></TextBlock>
         </Stack>
-    </Section>
+    </Card>
 
     <Heading Level="2">What every tool keeps to</Heading>
     <List Gap="2">
@@ -100,7 +101,7 @@
     {
         @if (included)
         {
-            <Icon Name="Lucide.Check" Label="Included" Color="Color.Success" />
+            <Icon Name="Lucide.Check" Label="Included" Color="Color.Success" StrokeWidth="2.75" />
         }
         else
         {
