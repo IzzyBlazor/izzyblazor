@@ -4,7 +4,7 @@
    own words. Accessibility and See also come from the doc comment. *@
 
 <TextBlock>A confirm button is a button that asks before it acts, for actions that are hard to undo, such as deleting. It opens a small alert dialog, and only the dialog's confirm button carries the action out.</TextBlock>
-<TextBlock>Inside a form, confirming submits the form, <Anchor Href="docs/common/render-modes">with JavaScript off</Anchor> too. The dialog sits beside the button, inside the form it submits.</TextBlock>
+<TextBlock>Inside a form, confirming submits the form, on <Anchor Href="docs/common/render-modes">static pages</Anchor> too. The dialog sits beside the button, inside the form it submits.</TextBlock>
 <TextBlock>To ask before a menu item, a row's action or an icon button acts, or for every row of a list with one dialog, use a <Anchor Href="docs/components/confirm-dialog">ConfirmDialog</Anchor>.</TextBlock>
 <TextBlock>To ask a question from C# on interactive pages, use <Code>DialogService.ConfirmAsync</Code>; see <Anchor Href="docs/components/dialog#dialogs-from-code">Dialog</Anchor>.</TextBlock>
 
@@ -23,7 +23,7 @@
 <TextBlock>Name the action on the confirm button ("Delete files", not "OK"), so the choice is clear on its own.</TextBlock>
 
 <Heading Level="2">Typing to confirm</Heading>
-<TextBlock>For an action that's hard to undo, ask for the name of what it removes. Put a field in <Code>Body</Code>, set <Code>DisabledUntil</Code> to the field's <Code>id</Code> and <Code>DisabledUntilValue</Code> to the name. The confirm button stays disabled until the field holds it.</TextBlock>
+<TextBlock>For an action that's hard to undo, ask for the name of what it removes. Put a field in <Code>Body</Code>, set <Code>DisabledUntil</Code> to the field's <Code>id</Code> and <Code>DisabledUntilValue</Code> to the name. The confirm button stays disabled until the field contains it.</TextBlock>
 <ExampleViewer Example="confirm-button-type-to-confirm" />
 <TextBlock>The field posts with the form, and with JavaScript off the button doesn't wait, so check the typed name on the server too. <Code>DisabledUntil</Code> can also name a checkbox, such as "I understand this can't be undone", as on <Anchor Href="docs/components/button#loading-and-disabled">Button</Anchor>.</TextBlock>
 

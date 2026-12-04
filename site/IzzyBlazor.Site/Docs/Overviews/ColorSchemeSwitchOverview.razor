@@ -18,7 +18,7 @@
     </table>
 </Prose>
 <ExampleViewer Example="color-scheme-switch-usage" />
-<TextBlock>These switches share the user's choice with this site's own switch, so picking one here changes this site's scheme too. <Code>Toggle</Code> has no way back to System, so use it where following the device isn't needed.</TextBlock>
+<TextBlock>These switches share the user's choice with this site's own switch, so choosing one here changes this site's scheme too. <Code>Toggle</Code> has no way back to System, so use it where following the device isn't needed.</TextBlock>
 
 <Heading Level="2">Where the choice is kept</Heading>
 <TextBlock>The choice is saved in the <Code>ib-scheme</Code> cookie. IzzyTheme reads it on the server, so every later page arrives in that scheme with no flash. <Code>AddIzzyBlazor()</Code> lets the server read it.</TextBlock>
@@ -28,7 +28,7 @@
 <Heading Level="2">Binding the color scheme</Heading>
 <TextBlock>On interactive pages, you can read the user's choice and set a scheme from C#. To learn the choice, handle <Code>ValueChanged</Code>. To apply a scheme to the page, the cookie and other open tabs, set <Code>Value</Code>.</TextBlock>
 <ExampleViewer Example="color-scheme-switch-bound" />
-<TextBlock>To show the choice saved in the cookie, leave <Code>Value</Code> unset. A bound value that starts null does the same until the user picks something.</TextBlock>
+<TextBlock>To show the choice saved in the cookie, leave <Code>Value</Code> unset. A bound value that starts null does the same until the user chooses one.</TextBlock>
 
 <Heading Level="2">Labels and localization</Heading>
 <TextBlock>The switch has a name for screen readers, and its options and toggle have words of their own.</TextBlock>
