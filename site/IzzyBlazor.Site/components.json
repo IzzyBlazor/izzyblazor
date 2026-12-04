@@ -483,7 +483,7 @@
       "examples": [
         { "id": "relative-time-usage", "title": "How long ago", "lead": "Set `Value` to a time, in UTC or with its offset. It reads \"2 hours ago\" or \"Yesterday\", with the full date on hover, and stays current while the page is open. It starts with a capital, as it stands alone; within a sentence, set `Capitalize` to false.",
           "notes": {
-            "noscript": "The times are as of when the page loaded, in the server's text.",
+            "noscript": "The times are as of when the page loaded, in the server's language and time zone.",
             "static": "The times stay current, in the user's language and time zone.",
             "interactive": "The times stay current, in the user's language and time zone."
           } },
@@ -2576,7 +2576,7 @@
           ]
         },
         {
-          "id": "reference", "title": "Reference lines", "summary": "Reference lines mark a target or an average, and bands shade a range, such as a season. Screen readers hear each one's label in the chart's description.", "members": ["ChartReferenceLine", "ChartReferenceBand"],
+          "id": "reference", "title": "Reference lines", "summary": "Reference lines mark a target or an average, and bands shade a range, such as a season. Each one's label shows on the chart, and screen readers hear it in the chart's description.", "members": ["ChartReferenceLine", "ChartReferenceBand"],
           "examples": [
             { "id": "chart-reference", "title": "Reference lines and bands", "lead": "To mark a value, such as a target, put a `ChartReferenceLine` in the chart with its series and set its `Value`. It's a dashed line with its `Label` just above it at the left, or where `LabelAlign` puts it: `Start`, `Center` or `End`.", "after": ["The value axis always reaches a reference line, so a target above every value still shows. With `Statistic` and a series' name as `Series`, the line is that series' `Average` or `Median`.", "`ChartReferenceBand` shades a range of values from `From` to `To`, or of arguments from `ArgumentFrom` to `ArgumentTo`, here November and December."] }
           ]
@@ -2601,7 +2601,7 @@
           ]
         },
         {
-          "id": "axes", "title": "Axes", "summary": "Each axis can have a title, a set step and grid lines. The value axis can use a log scale or sit on either side, and crowded names turn or wrap.", "members": ["ChartValueAxis", "ChartArgumentAxis", "ChartValueAxis.Position"],
+          "id": "axes", "title": "Axes", "summary": "Each axis can have a title, grid lines and a log scale. The value axis can have a set step and sit on either side, and crowded names turn or wrap.", "members": ["ChartValueAxis", "ChartArgumentAxis", "ChartValueAxis.Position"],
           "examples": [
             { "id": "chart-axes", "title": "Titles, a set step and grid lines", "lead": "`ChartValueAxis` and `ChartArgumentAxis` set up each axis. `Title` puts a title beside it, and the value axis's `Step` sets the gap between its ticks, here $25,000.", "after": ["The value axis ends on a multiple of its step. The argument axis's title also heads the first column of the data table.", "`GridLines` on the argument axis adds lines between the months; on the value axis, `GridLines=\"false\"` leaves only the zero line."] },
             { "id": "chart-log-scale", "title": "A log scale", "lead": "For values that span several powers of ten, set `Logarithmic` on the `ChartValueAxis`: each power of ten is an equal step up, so growth from hundreds to thousands shows as clearly as from hundreds of thousands to millions. A log scale has no zero, so values at or under zero aren't drawn." },
@@ -2659,7 +2659,7 @@
           ]
         },
         {
-          "id": "live", "title": "Live data", "summary": "A chart can read its data again every few seconds, on static pages too. A Pause button stops it, and the item the user points at stays put as data comes and goes.", "members": ["Refresh", "RefreshFrom", "OnRefresh", "Live", "Paused", "HidePause"],
+          "id": "live", "title": "Live data", "summary": "A chart can read its data again every few seconds, on static pages too. A Pause button stops it, and the item the user points at stays the same item as data comes and goes.", "members": ["Refresh", "RefreshFrom", "OnRefresh", "Live", "Paused", "HidePause"],
           "examples": [
             { "id": "chart-live-refresh", "title": "Requests per second", "lead": "To read a chart's data again on an interval, set `Refresh` and give the chart an `id`. Here the last two minutes of requests come in every 5 seconds.",
               "after": ["On static pages, the page is fetched again and the chart is drawn from it, found by its `id`. `RefreshFrom` names a lighter page that renders the same chart, here the example's own frame. A failed fetch keeps the last drawing.", "Nothing is fetched while the tab is hidden or the chart is off-screen. On static pages, an update also waits while the pointer or focus is in the chart, so nothing moves while the user reads it.", "On interactive pages, `Refresh` raises `OnRefresh` instead, for you to load new `Items`. When your app pushes data on its own, from a timer or SignalR, set `Live` and change `Items`.", "Pause updates keeps the chart still, as WCAG asks of content that updates on its own. `Paused` starts it paused, and `@bind-Paused` with `HidePause` pauses it from your own control.", "The item you point at or reach with the keys stays the same item as new data arrives. Zoomed in at the latest item, the view moves on with new data; zoomed into the past, it stays there. Screen readers hear nothing on each update.", "The other charts, Sparkline and Gauge accept `Refresh`, `RefreshFrom` and `OnRefresh` too, with no Pause button or kept item: on a dashboard, give them the same interval as its charts."],
@@ -2905,7 +2905,7 @@
         { "feature": "Tooltips on hover and from the keyboard", "noscript": "none" }
       ],
       "examples": [
-        { "id": "waterfall-chart-usage", "title": "Changes and totals", "lead": "`ChartWaterfallSeries` reads each item's `Value` as a change, here from revenue down to net profit. Each item that `Total` marks stands on the baseline and shows the total so far, whatever its own `Value`: here gross, operating and net profit.", "after": ["The first bar, the starting amount, also stands on the baseline. Line items read best as bars across, with `Orientation` set to `Horizontal`, so their names stay flat.", "`IncreaseColor`, `DecreaseColor` and `Color` (the totals') set the colors. The default blue and red stay apart for red-green color blindness.", "Labels write each change signed, such as −$498K. With every bar labeled, the value axis's labels and grid lines step aside. A waterfall is its chart's only series."] },
+        { "id": "waterfall-chart-usage", "title": "Changes and totals", "lead": "`ChartWaterfallSeries` reads each item's `Value` as a change, here from revenue down to net profit. Each item that `Total` marks stands on the baseline and shows the total so far, whatever its own `Value`: here gross, operating and net profit.", "after": ["The first bar, the starting amount, also stands on the baseline. Line items read best as bars across, with `Orientation` set to `Horizontal`, so their names stay flat.", "`IncreaseColor`, `DecreaseColor` and `Color` (the totals') set the colors. The default blue and red stay apart for red-green color blindness.", "Labels write each change signed, such as −$498K. With every bar labeled, the value axis isn't needed: here the `ChartValueAxis` sets `HideLabels` and `GridLines=\"false\"`. A waterfall is its chart's only series."] },
         { "id": "chart-waterfall-over-time", "title": "Changes over time", "lead": "For changes over time, such as a year's cash flow, keep the columns upright so time runs left to right: the opening balance, each month's net change, and the closing balance as a `Total`." }
       ]
     },
