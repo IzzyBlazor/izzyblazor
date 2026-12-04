@@ -14,7 +14,7 @@
     <ChildContent>
         <Alert Status="Status.Warning" Title="No findings is not conformance">
             A tool finds part of what WCAG asks. The rest needs a person with a keyboard and a screen reader.
-            <Anchor Href="docs/accessibility/automated-and-manual">Automated and manual checks</Anchor> says which is which.
+            <Anchor Href="docs/accessibility/automated-and-manual">Automated and manual checks</Anchor> explains which is which.
         </Alert>
 
         <Heading Level="2">Audit a page</Heading>
@@ -56,7 +56,7 @@
         <Heading Level="2">Pages behind a login</Heading>
         <TextBlock>
             A page that sends the browser to a login page isn't checked: what the browser shows is the login page.
-            The report says the page needs a login, names the login page it led to, and gives the command that
+            The report shows that the page needs a login, names the login page it led to, and gives the command that
             logs in for the audit. A page the logged-in account may not open, which leads to an access denied
             page, isn't checked either, and the report says so.
         </TextBlock>
@@ -67,7 +67,7 @@
         </TextBlock>
         <Code Block Language="bash">izzy audit /orders --run --login</Code>
         <TextBlock>
-            Later audits use the same login until the app stops accepting it. Then the report says the page
+            Later audits use the same login until the app stops accepting it. Then the report shows that the page
             needs a login again. izzy keeps the login in <Code>.izzy/login.json</Code>: the cookies the app
             gave the browser. Only you can read the file, a <Code>.gitignore</Code> beside it keeps it out of your
             repository, and izzy never sends it anywhere but your app. <Code>izzy audit --logout</Code> deletes it.
@@ -154,7 +154,7 @@
         new("--json", "Prints the results as JSON and writes no files. With --out, it writes the files too, and the JSON names them in written."),
         new("--fail-on any", "Ends with exit code 5 when there are findings. With an account, real counts real findings and new counts real findings the baseline lacks."),
         new("--baseline <file>", "A past run's results.json to compare with. Needs an account."),
-        new("--recheck <id>", "Audits again the page a past run's finding is on, and says whether it is fixed."),
+        new("--recheck <id>", "Audits again the page a past run's finding is on, and reports whether it is fixed."),
         new("--browser <path>", "The Chrome, Edge or Chromium to use."),
     ];
 }
