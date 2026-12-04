@@ -8,6 +8,14 @@
   "tags": ["Marketing", "Content"],
   "summary": "A grid of the people behind the product, each with a photo or initials, a name and a role.",
   "components": ["Section", "SectionHeader", "Container", "Column", "Grid", "Avatar", "TextBlock", "Anchor", "Icon"],
+  "roles": {
+    "SectionHeader": "The heading and lead",
+    "Grid": "Four people per row, two on phones",
+    "Avatar": "Each person's photo, or initials on a tint",
+    "TextBlock": "Each person's name and role",
+    "Anchor": "The hiring link under the grid",
+    "Icon": "The arrow after the hiring link"
+  },
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {
     "type": "object",

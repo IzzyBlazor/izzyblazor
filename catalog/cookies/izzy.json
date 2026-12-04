@@ -13,6 +13,16 @@
   "requires": ["Pages that choose their own render mode. If `App.razor` makes every page interactive, the settings page, which is static to save the choice in a cookie, isn't found."],
   "considerations": ["The notice goes in the app's layout, and the settings page at its own address (`SettingsRoute`); both stay in the server project when the pages are in a .Client one.", "It keeps the visitor's choice. Loading each non-essential script only when `Consent.Allows` says its category is allowed is yours to add."],
   "components": ["Card", "Heading", "TextBlock", "Anchor", "Button", "Stack", "Grid", "Spacer", "Form", "Switch", "Row", "Column"],
+  "roles": {
+    "Card": "The notice, and each category on the settings page",
+    "Heading": "The notice's title and each category's name",
+    "TextBlock": "What each kind of cookie is for",
+    "Anchor": "The cookie policy link",
+    "Grid": "Reject and Accept side by side, even on phones",
+    "Button": "Accept all, Reject analytics and Choose cookies",
+    "Form": "The settings page's choices, saved in a cookie",
+    "Switch": "Each category on or off; Essential stays on"
+  },
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "partial", "Auto": "full" },
   "parameters": {
     "type": "object",

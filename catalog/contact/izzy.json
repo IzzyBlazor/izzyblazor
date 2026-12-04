@@ -10,6 +10,20 @@
   "summary": "A contact section with a short form beside your email, a demo booking and your help center. The form works on a static page.",
   "considerations": ["It doesn't send or store the message: add that where its `Send` method says. It answers with a toast either way.", "The form posts with no circuit, so it works on a static page."],
   "components": ["Section", "SectionHeader", "Container", "Grid", "Column", "Row", "Center", "Icon", "Heading", "TextBlock", "Anchor", "Box", "Form", "FormErrors", "TextField", "TextArea", "Button"],
+  "roles": {
+    "SectionHeader": "The heading and lead above the ways to reach you",
+    "Grid": "The ways beside the form from 768px, stacked on phones",
+    "Icon": "Each way's icon, and the arrow after its link",
+    "Heading": "Each way's name, an h3",
+    "TextBlock": "What each way is for, and the privacy note",
+    "Anchor": "Each way's link, and the privacy policy",
+    "Box": "The bordered panel around the form, from 768px up",
+    "Form": "Sends the message with no circuit, and stops bots",
+    "FormErrors": "What to fix, above the fields",
+    "TextField": "Name, work email and company",
+    "TextArea": "The message, five rows tall",
+    "Button": "Send message"
+  },
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {
     "type": "object",

@@ -157,22 +157,7 @@ else if (_block is not null)
             </List>
         }
 
-        <Heading Level="2">Components used</Heading>
-        <Grid Columns="new() { Base = 1, Md = 2 }" Gap="3" As="ul" Class="site-block-components">
-            @foreach (var name in _block.Manifest.Components)
-            {
-                <li>
-                    @if (Registry.ByName(name) is { } component)
-                    {
-                        <Anchor Href="@Registry.OverviewHref(component)">@component.DisplayName</Anchor><text>: </text>@component.Summary
-                    }
-                    else
-                    {
-                        <code>@name</code>
-                    }
-                </li>
-            }
-        </Grid>
+        <ComponentsUsed Manifest="_block.Manifest" />
 
         <PrevNext PreviousHref="@_previous?.Href" PreviousTitle="@_previous?.Name"
                   NextHref="@_next?.Href" NextTitle="@_next?.Name" />

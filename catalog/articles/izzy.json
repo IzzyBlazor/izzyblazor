@@ -8,6 +8,16 @@
   "tags": ["Content", "Marketing"],
   "summary": "A section of your latest posts as cards, each with a cover, its category, a short excerpt and who wrote it.",
   "components": ["Section", "SectionHeader", "Container", "Stack", "Column", "Grid", "Box", "Image", "AspectRatio", "Heading", "TextBlock", "Anchor", "Icon", "Spacer"],
+  "roles": {
+    "SectionHeader": "The section's heading and lead",
+    "Grid": "Three posts per row, one on phones",
+    "AspectRatio": "Keeps each placeholder cover at 16:10",
+    "Image": "Each post's cover, loaded lazily",
+    "Heading": "Each post's title, an h3",
+    "TextBlock": "The excerpt and the date",
+    "Anchor": "The link on each title",
+    "Icon": "The arrow after All posts"
+  },
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {
     "type": "object",

@@ -46,6 +46,12 @@ public sealed class ItemManifest
     /// <summary>The IzzyBlazor components it uses.</summary>
     public IReadOnlyList<string> Components { get; init; } = [];
 
+    /// <summary>
+    /// What some of its <see cref="Components"/> do in this item, one short line each, in the order the item reads
+    /// ("roles" in izzy.json). The docs list these first; a component without one is only linked.
+    /// </summary>
+    public IReadOnlyList<ComponentRole> Roles { get; init; } = [];
+
     /// <summary>Support per render mode (Static SSR, Server, WebAssembly, Auto), as the docs and the MCP mode check read it.</summary>
     public IReadOnlyDictionary<string, string> Modes { get; init; } = new Dictionary<string, string>();
 
@@ -158,6 +164,7 @@ public sealed class ItemManifest
             Writes = (root["writes"] as JsonArray)?.Select(c => (string)c!).ToList() ?? [],
             ProFiles = (root["proFiles"] as JsonArray)?.Select(c => Text(c, "proFiles")).ToList() ?? [],
             Components = (root["components"] as JsonArray)?.Select(c => (string)c!).ToList() ?? [],
+            Roles = ParseRoles(root),
             Modes = (root["modes"] as JsonObject)?.ToDictionary(p => p.Key, p => (string)p.Value!) ?? new Dictionary<string, string>(),
             ModesNote = (string?)root["modesNote"],
             Screens = (root["screens"] as JsonArray)?.Select(s => new ItemScreen((string)s!["file"]!, (string)s["caption"]!, (string)s["alt"]!, (bool?)s["phone"] ?? false)).ToList() ?? [],
@@ -196,6 +203,16 @@ public sealed class ItemManifest
     }
 
     // A value that must be text, such as a preview setting ("2", not 2).
+    // "roles": { "SectionHeader": "The section's eyebrow, heading and lead" }, each a component the item lists.
+    static List<ComponentRole> ParseRoles(JsonObject root)
+    {
+        if (root["roles"] is not JsonObject roles) return [];
+        var components = (root["components"] as JsonArray)?.Select(c => (string?)c).ToHashSet() ?? [];
+        return roles.Select(p => components.Contains(p.Key)
+            ? new ComponentRole(p.Key, Text(p.Value, $"roles.{p.Key}"))
+            : throw new GenerationException($"izzy.json \"roles\" names {p.Key}, which \"components\" doesn't list.")).ToList();
+    }
+
     internal static string Text(JsonNode? node, string name) =>
         node is JsonValue value && value.TryGetValue<string>(out var text)
             ? text
@@ -426,6 +443,9 @@ public sealed record VariationOption(string Label, string Value)
 
 /// <summary>A screenshot of a starter, a kit or what an item makes: its file name without the extension, a short caption, what it shows, and whether it was taken at a phone's width.</summary>
 public sealed record ItemScreen(string File, string Caption, string Alt, bool Phone = false);
+
+/// <summary>What one component does in an item: its name and one short line.</summary>
+public sealed record ComponentRole(string Component, string Role);
 
 /// <summary>
 /// The account an app's sample data makes, to sign in as. <paramref name="Email"/> and <paramref name="Password"/> may

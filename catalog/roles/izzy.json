@@ -19,7 +19,23 @@
     {"file": "list", "caption": "The roles", "alt": "Roles: Admin, with a lock because it's built in, then Billing, Manager and Viewer, each with what it's for and a link to the people who have it"},
     {"file": "role", "caption": "A role's permissions", "alt": "Manager: its name and description, then Records, a table of View, Add, Edit and Delete for Invoices, Orders and Customers, with View ticked and held wherever another is, then Other permissions such as See the audit log"}
   ],
-  "components": ["PageHeader", "DataGrid", "Icon", "Anchor", "Alert", "EmptyState", "Dialog", "Breadcrumb", "Card", "Form", "FormErrors", "TextField", "Checkbox", "CheckboxGrid"],
+  "components": ["PageHeader", "DataGrid", "Icon", "Anchor", "Alert", "EmptyState", "Dialog", "Breadcrumb", "Card", "Form", "FormErrors", "TextField", "Checkbox", "CheckboxGrid", "ListView", "Button", "FormActions", "TextBlock", "Grid"],
+  "roles": {
+    "Breadcrumb": "The path back to Roles, on a role's page",
+    "PageHeader": "The title, the lead and New role",
+    "Alert": "Why a delete was refused, and a note on Admin",
+    "DataGrid": "Every role, what it's for and who has it",
+    "Icon": "The lock on built-in roles",
+    "Anchor": "Each role's name and its members, as links",
+    "EmptyState": "What shows while Admin is the only role",
+    "Card": "Details, Records, Other permissions and Danger zone",
+    "Form": "A role's name, description and permissions",
+    "FormErrors": "What to fix before saving, above the form",
+    "TextField": "The role's name and description",
+    "CheckboxGrid": "A checkbox for each record and action",
+    "Checkbox": "Each other permission, with what it's for",
+    "Dialog": "Asks before deleting a role"
+  },
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "modesNote": "The pages are the server's and always static: they read the roles through Identity. A WebAssembly app's browser checks the same permissions, from the person's claims.",
   "parameters": {

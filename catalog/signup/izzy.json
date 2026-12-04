@@ -10,6 +10,19 @@
   "summary": "An email sign-up for a waitlist or a newsletter, with one field, one button and what people get.",
   "considerations": ["It doesn't store the address or send a confirmation: add both where its `SaveAsync` method says. It answers with a toast either way.", "The form posts with no circuit, so it works on a static page."],
   "components": ["Section", "SectionHeader", "Container", "Column", "Grid", "Card", "Form", "Alert", "TextField", "Checkbox", "Button", "Stack", "TextBlock", "Anchor"],
+  "roles": {
+    "SectionHeader": "The heading and the sentence under it",
+    "Card": "The outlined panel, in the Card layout",
+    "Grid": "Text beside the form from 768px, in Split and Card",
+    "Form": "Posts with no circuit, with a honeypot for bots",
+    "Alert": "The error when the address couldn't be saved",
+    "TextField": "The email address",
+    "Checkbox": "The consent to emails, when it's on",
+    "Button": "Subscribe, or Join the waitlist",
+    "Stack": "Field and button in one row from 640px",
+    "TextBlock": "The fine print under the form",
+    "Anchor": "The privacy policy link"
+  },
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {
     "type": "object",

@@ -9,6 +9,10 @@
   "tags": ["Marketing"],
   "summary": "A quote from a customer, with their name, role and avatar.",
   "components": ["Section", "Container", "Blockquote", "Avatar"],
+  "roles": {
+    "Blockquote": "The quote, centered, with a large quote mark",
+    "Avatar": "The person's photo, or their initials"
+  },
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {
     "type": "object",

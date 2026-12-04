@@ -1,0 +1,100 @@
+@using IzzyBlazor.Generation
+@inject Registry Registry
+
+@* Design board IP1: "Components used" on block and template pages. Content: the components with a role in this
+   item, one row each, name and what it does here, in the order the item reads (izzy.json "roles"); any other
+   non-layout component is only linked. Layout: the Layout category's wrappers on one line of links. An item
+   with no roles gets IP1's fallback, two lines of links labeled Content and Layout. *@
+@if (Manifest.Components.Count > 0)
+{
+    <Heading Level="2" id="components-used">Components used</Heading>
+    @if (_roles.Count > 0)
+    {
+        <Heading Level="3" Size="TextSize.Sm" Color="Color.Muted" OnThisPage="false">Content</Heading>
+        <DescriptionList Dividers>
+            @foreach (var (component, role) in _roles)
+            {
+                <DescriptionItem>
+                    <TermContent>@Link(component)</TermContent>
+                    <ChildContent><TextBlock Color="Color.Muted">@role</TextBlock></ChildContent>
+                </DescriptionItem>
+            }
+        </DescriptionList>
+        @if (_content.Count > 0)
+        {
+            <TextBlock>@Links(_content)</TextBlock>
+        }
+        @if (_layout.Count > 0)
+        {
+            <Heading Level="3" Size="TextSize.Sm" Color="Color.Muted" OnThisPage="false">Layout</Heading>
+            <TextBlock>@Links(_layout)</TextBlock>
+        }
+    }
+    else
+    {
+        <DescriptionList>
+            @if (_content.Count > 0)
+            {
+                <DescriptionItem Term="Content">@Links(_content)</DescriptionItem>
+            }
+            @if (_layout.Count > 0)
+            {
+                <DescriptionItem Term="Layout">@Links(_layout)</DescriptionItem>
+            }
+        </DescriptionList>
+    }
+}
+
+@code {
+    /// <summary>The block's or template's manifest.</summary>
+    [Parameter, EditorRequired] public ItemManifest Manifest { get; set; } = null!;
+
+    // A component as listed: its name, its docs page (a part's is its owner's: FormActions is on Form's) and whether
+    // it's a layout wrapper. A name the registry doesn't know (a kit's own component) has no page.
+    private sealed record Used(string Name, string? Href, bool Layout);
+
+    private List<(Used Component, string Role)> _roles = [];
+    private List<Used> _content = [];
+    private List<Used> _layout = [];
+
+    protected override void OnParametersSet()
+    {
+        _roles = [.. Manifest.Roles.Select(r => (Find(r.Component), r.Role))];
+        var withRole = Manifest.Roles.Select(r => r.Component).ToHashSet();
+        var rest = Manifest.Components.Where(n => !withRole.Contains(n)).Select(Find).ToList();
+        _layout = [.. rest.Where(c => c.Layout)];
+        _content = [.. rest.Where(c => !c.Layout)];
+    }
+
+    private Used Find(string name)
+    {
+        if (Registry.ByName(name) is { } component) return new(component.DisplayName, Registry.OverviewHref(component), component.Category == "Layout");
+        if (Registry.OwnerOfPart(name) is { } owner) return new(name, Registry.OverviewHref(owner), owner.Category == "Layout");
+        return new(name, null, false);
+    }
+
+    private static RenderFragment Link(Used component) => __builder =>
+    {
+        if (component.Href is null)
+        {
+            <code>@component.Name</code>
+        }
+        else
+        {
+            <Anchor Href="@component.Href">@component.Name</Anchor>
+        }
+    };
+
+    // Names joined by middle dots, each a link to its docs page.
+    private static RenderFragment Links(List<Used> components) => __builder =>
+    {
+        for (var i = 0; i < components.Count; i++)
+        {
+            if (i > 0)
+            {
+                <text> · </text>
+            }
+            @Link(components[i])
+        }
+    };
+}

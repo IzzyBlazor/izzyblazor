@@ -9,6 +9,10 @@
   "tags": ["Records", "Errors and status"],
   "summary": "A message for an empty list, with the one action that fills it or a button that clears the search.",
   "components": ["EmptyState", "Button"],
+  "roles": {
+    "EmptyState": "Nothing added yet, or nothing matches the filters",
+    "Button": "New customer, or Clear filters"
+  },
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {
     "type": "object",

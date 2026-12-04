@@ -10,6 +10,12 @@
   "summary": "A site footer with your name, the copyright and the links people look for at the bottom of a page.",
   "considerations": ["It belongs to a layout, so it goes nowhere unless `--at` names the layout it's added to."],
   "components": ["Section", "Container", "Stack", "Row", "AppBrand", "TextBlock", "Spacer", "Anchor"],
+  "roles": {
+    "Stack": "One row from 768px up, stacked on phones",
+    "AppBrand": "Your logo and name, linking home",
+    "TextBlock": "The copyright line",
+    "Anchor": "Privacy, Terms, Cookie settings and Contact"
+  },
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {
     "type": "object",

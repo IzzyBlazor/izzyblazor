@@ -9,6 +9,13 @@
   "tags": ["Marketing"],
   "summary": "A grid of your product's features under a heading, each with an icon, a title and one sentence.",
   "components": ["Section", "SectionHeader", "Container", "Column", "Grid", "Center", "Icon", "Heading", "TextBlock"],
+  "roles": {
+    "SectionHeader": "The heading and lead, centered from 768px up",
+    "Grid": "Up to three features per row, one on phones",
+    "Icon": "Each feature's icon, on a tinted square",
+    "Heading": "Each feature's title, an h3",
+    "TextBlock": "The sentence under each title"
+  },
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {
     "type": "object",

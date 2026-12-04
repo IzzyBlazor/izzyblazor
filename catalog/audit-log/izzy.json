@@ -22,7 +22,24 @@
     {"file": "event", "caption": "One event", "alt": "Customer updated, yesterday: who (Sara Costa), the record (Ava Thompson), when and the IP address, then a table of the changes, Company from Northwind to Northwind Traders and Status from Active to Paused"},
     {"file": "history", "caption": "A record's history", "alt": "Ava Thompson's page: her details, then History, a timeline of who changed what, newest first, such as Sara Costa changing Status from Active to Paused"}
   ],
-  "components": ["PageHeader", "FilterForm", "DataGrid", "ListView", "Badge", "Avatar", "RelativeTime", "EmptyState", "Breadcrumb", "Card", "DescriptionList", "List", "Table", "Diff", "Timeline"],
+  "components": ["PageHeader", "FilterForm", "DataGrid", "ListView", "Badge", "Avatar", "RelativeTime", "EmptyState", "Breadcrumb", "Card", "DescriptionList", "List", "Table", "Diff", "Timeline", "Button", "Anchor", "TextBlock"],
+  "roles": {
+    "Breadcrumb": "The path back to the log, on an event's page",
+    "PageHeader": "The title and its one-line lead",
+    "FilterForm": "Search, and filter by who, action, type and when",
+    "DataGrid": "The events, newest first, 25 a page, from 640px up",
+    "ListView": "The events as a list on phones",
+    "Avatar": "Who did it, as initials",
+    "Badge": "Each event's action, as a colored dot",
+    "RelativeTime": "When each event happened",
+    "EmptyState": "What shows when nothing is logged or matches",
+    "Card": "An event's summary and its changes",
+    "DescriptionList": "Who, which record, when and from what IP address",
+    "Table": "Each changed field, before and after",
+    "Diff": "The changed lines of a long text",
+    "Timeline": "A record's last ten events, on its details page",
+    "List": "Up to three changed fields in each history entry"
+  },
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "modesNote": "The pages are the server's and always static: they read the log from the database, which only the server has.",
   "parameters": {

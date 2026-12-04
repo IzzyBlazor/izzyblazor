@@ -84,25 +84,7 @@
         </List>
     }
 
-    @if (Template.Manifest.Components.Count > 0)
-    {
-        <Heading Level="2" id="components-used">Components used</Heading>
-        <Grid Columns="new() { Base = 1, Md = 2 }" Gap="3" As="ul" Class="site-block-components">
-            @foreach (var name in Template.Manifest.Components)
-            {
-                <li>
-                    @if (Registry.ByName(name) is { } component)
-                    {
-                        <Anchor Href="@Registry.OverviewHref(component)">@component.DisplayName</Anchor><text>: </text>@component.Summary
-                    }
-                    else
-                    {
-                        <code>@name</code>
-                    }
-                </li>
-            }
-        </Grid>
-    }
+    <ComponentsUsed Manifest="Template.Manifest" />
 </article>
 
 @code {

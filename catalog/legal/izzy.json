@@ -11,6 +11,14 @@
   "summary": "A privacy policy, terms or any long page of prose, in numbered sections with an \"On this page\" list that follows you down.",
   "considerations": ["The text is a sample: replace it with your own policy or terms, checked by someone who can advise you.", "A Razor Page at the same address (`Pages/Privacy.cshtml`) stops showing: give this one another `--route`, or remove yours."],
   "components": ["Heading", "TextBlock", "Column", "Row", "Box", "List", "Accordion", "OnThisPage"],
+  "roles": {
+    "Heading": "The page's title, an h1, and each section's h2",
+    "TextBlock": "The last-updated date and each section's text",
+    "List": "What's collected, as a bulleted list",
+    "Accordion": "Holds On this page below 1024px",
+    "OnThisPage": "The sections, marking the one in view",
+    "Box": "Keeps the section list beside the text as you scroll"
+  },
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {
     "type": "object",
