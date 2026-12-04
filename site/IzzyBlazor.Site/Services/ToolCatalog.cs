@@ -9,17 +9,17 @@ public static class ToolCatalog
 {
     public static IReadOnlyList<Tool> All { get; } =
     [
-        new("cli", "izzy CLI", "Create apps, add pages and upgrade from your terminal.", "SquareTerminal", ToolStatus.Available),
+        new("cli", "izzy CLI", "Create apps, add pages and upgrade from the terminal.", "SquareTerminal", ToolStatus.Available),
         // Planned until the extension is published (Israel, Dec 3, 2026: "mark that as planned for now"); its drafts
         // are in Docs/Drafts/VsCode. Then Preview, with a page in the TL2 pattern and its manual.
-        new("vscode", "VS Code", "Browse, theme and generate without leaving the editor.", "CodeXml", ToolStatus.Planned)
+        new("vscode", "VS Code", "Browse components and generate code in VS Code.", "CodeXml", ToolStatus.Planned)
             { Product = "IzzyBlazor for VS Code", Editor = "VS Code" },
-        new("visual-studio", "Visual Studio", "The same tools inside Visual Studio.", "AppWindowMac", ToolStatus.Planned)
+        new("visual-studio", "Visual Studio", "Browse components and generate code in Visual Studio.", "AppWindowMac", ToolStatus.Planned)
             { Product = "IzzyBlazor for Visual Studio", Editor = "Visual Studio" },
-        new("rider", "Rider", "The same tools inside JetBrains Rider.", "Braces", ToolStatus.Planned)
+        new("rider", "Rider", "Browse components and generate code in Rider.", "Braces", ToolStatus.Planned)
             { Product = "IzzyBlazor for Rider", Editor = "JetBrains Rider", AddOn = "plugin" },
         // One page so far, so its link opens it (an overview when it grows).
-        new("mcp", "MCP for coding agents", "Give your agent the docs and izzy’s commands.", "Bot", ToolStatus.Available)
+        new("mcp", "MCP server", "Your coding agent reads the docs and runs izzy.", "Bot", ToolStatus.Available)
             { Opens = "tools/mcp/ai-assistants" },
     ];
 
