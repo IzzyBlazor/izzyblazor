@@ -24,7 +24,7 @@ dotnet run
 ```
 <!--#endif -->
 
-Open the address it prints. The home page shows how the app was set up and your theme in a few components.
+Open the URL it prints. The home page shows how the app was set up and your theme in a few components.
 <!--#if (!NoEditorFiles) -->
 
 In VS Code, F5 runs it in the debugger with the `https` profile from `launchSettings.json` (`.vscode/launch.json`, with the C# extension).
@@ -33,7 +33,7 @@ In VS Code, F5 runs it in the debugger with the `https` profile from `launchSett
 ## How pages render
 
 <!--#if (Interactivity == "None") -->
-Every page is static: the server draws it, and the browser needs no circuit and no WebAssembly download. IzzyBlazor's components still work on a static page. Forms post, and a small script runs the menus, dialogs and other moving parts.
+Every page is static: the server renders it, and the browser needs no circuit and no WebAssembly download. IzzyBlazor's components still work on static pages. Forms post, and IzzyBlazor's script runs the menus, dialogs and other moving parts.
 <!--#elif (InteractiveAtRoot) -->
 Every page is interactive ({{Interactivity}}), set once on `Routes` in `Components/App.razor`.
 <!--#else -->
@@ -108,7 +108,7 @@ People sign in with their organization's Microsoft Entra ID account. The app kee
 People sign in with an OpenID Connect provider, such as Auth0, Okta or Keycloak. The app keeps no passwords: it sends people to the provider, and keeps who they are in its own cookie.
 
 - **Register the app:** at your provider, add a web app (a confidential client using the authorization code flow) with the redirect URI `dotnet izzy auth` prints, then give its details with `dotnet izzy auth add oidc --authority <url> --client-id <id> --client-secret-stdin`. They go to `appsettings.json` (`Authentication:Oidc`), the client secret to the project's user secrets.
-- **Roles:** the provider's `roles` claim, so `[Authorize(Roles = "Admin")]` works when it sends one.
+- **Roles:** roles come from the provider's `roles` claim, so `[Authorize(Roles = "Admin")]` works when it sends one.
 <!--#endif -->
 - **Pages only for signed-in people:** add `@attribute [Authorize]` to the page.
 - **In production:** set the client secret as an environment variable or in Azure Key Vault; user secrets are only on this machine.
@@ -142,12 +142,12 @@ dotnet izzy add block hero       # a page section, placed on a page for you
 dotnet izzy add crud Product     # a page that lists, adds, edits and deletes a model class
 ```
 
-Add `--dry-run` to see what a command would change before it writes anything. Some items come with a free account: `dotnet izzy login` signs this machine in once.
+Add `--dry-run` to see what a command would change before it writes anything. Some items need a free account: `dotnet izzy login` signs this machine in once.
 
 <!--#if (Mcp) -->
 ## Coding agents
 
-`.mcp.json` connects your coding agent to IzzyBlazor's docs server, so it can look up components and examples while it works. `dotnet izzy agent` also adds a skill that teaches it to build with IzzyBlazor.
+`.mcp.json` connects your coding agent to IzzyBlazor's docs MCP server, so it can look up components and examples while it works. `dotnet izzy agent` also adds a skill that teaches it to build with IzzyBlazor.
 
 <!--#endif -->
 ## Learn more

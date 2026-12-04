@@ -7,6 +7,6 @@ await using var connection = await source.OpenConnectionAsync(request.Cancellati
 return await request.ToResultAsync(Orders.On(connection), (q, ct) => q.CountAsync(ct), (q, ct) => q.ToListAsync(ct));
 ```
 
-SQLite, SQL Server and PostgreSQL, read from the connection. `AddSqlDataSource` registers a connection's `DbDataSource` by name and the type handlers SQLite needs for `Guid`, `DateTimeOffset` and `decimal`.
+It supports SQLite, SQL Server and PostgreSQL, and reads which one from the connection. `AddSqlDataSource` registers a connection's `DbDataSource` by name and the type handlers SQLite needs for `Guid`, `DateTimeOffset` and `decimal`.
 
-`izzy add crud <Model> --store dapper` writes a store that uses it. Docs: https://izzyblazor.com
+`izzy add crud <Model> --store dapper` creates a store that uses it. Docs: https://izzyblazor.com

@@ -8,7 +8,7 @@
   "tier": "account",
   "writes": ["Components/Pages/Privacy.razor"],
   "tags": ["Legal", "Content"],
-  "summary": "A privacy policy, terms or any long page of prose: numbered sections, with an \"On this page\" list that follows you down.",
+  "summary": "A privacy policy, terms or any long page of prose, in numbered sections with an \"On this page\" list that follows you down.",
   "considerations": ["The text is a sample: replace it with your own policy or terms, checked by someone who can advise you.", "A Razor Page at the same address (`Pages/Privacy.cshtml`) stops showing: give this one another `--route`, or remove yours."],
   "components": ["Heading", "TextBlock", "Column", "Row", "Box", "List", "Accordion", "OnThisPage"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },

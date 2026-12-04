@@ -14,7 +14,7 @@
   "name": "IzzyBlazor App",
   "kind": "starter",
   "tags": ["App shell"],
-  "summary": "Microsoft's Blazor Web App with IzzyBlazor's components and theme, in every render mode, with the same options.",
+  "summary": "Microsoft's Blazor Web App, with its options and more, plus IzzyBlazor's components and theme in every render mode.",
   "components": ["Alert", "Anchor", "AppShell", "AppSidebar", "Avatar", "Badge", "Box", "Button", "Card", "Checkbox", "Code", "Collapsible", "ColorSchemeSwitch", "Column", "Container", "CopyButton", "DataGrid", "DateField", "DescriptionList", "Divider", "EmptyState", "ErrorGuard", "Form", "Grid", "Heading", "IzzyTheme", "LinearGauge", "List", "ListView", "LiveRegion", "Menu", "NavMenu", "PageHeader", "PasswordField", "PinField", "Popover", "QrCode", "RadioGroup", "ReconnectDialog", "Row", "Section", "Select", "SiteNav", "Spacer", "TabNav", "TextArea", "TextBlock", "TextField", "ToastRegion"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {
@@ -31,7 +31,7 @@
       },
       "Auth": {
         "title": "Sign-in", "type": "string", "enum": ["None", "Individual", "Entra", "Oidc"], "default": "None", "x-izzy-only": ["Entra", "Oidc"],
-        "description": "None; Individual: accounts kept in the app's database, with ASP.NET Core Identity's pages in IzzyBlazor's style and passkeys; Entra: your organization's Microsoft Entra ID accounts; Oidc: any OpenID Connect provider, such as Auth0, Okta or Keycloak. izzy auth add adds Google, Microsoft or GitHub logins to Individual, and Entra's or OIDC's IDs.",
+        "description": "None; Individual: accounts kept in the app's database, with ASP.NET Core Identity's pages in IzzyBlazor's style and passkeys; Entra: your organization's Microsoft Entra ID accounts; Oidc: any OpenID Connect provider, such as Auth0, Okta or Keycloak. izzy auth add adds Google, Microsoft or GitHub sign-in to Individual, and sets the app IDs for Entra or OIDC.",
         "x-priority": "important"
       },
       "Registration": {
@@ -40,11 +40,11 @@
       },
       "Passwords": {
         "title": "Passwords", "type": "boolean", "default": true,
-        "description": "With Individual sign-in, people log in with a password. Off: no passwords; people log in with a link or code sent to their email, a passkey or a login such as Google, and the first sign-in makes the account when people can register. Needs an email sender (izzy email add smtp) outside Development."
+        "description": "With Individual sign-in, people sign in with a password. Off: no passwords; people sign in with a link or code sent to their email, a passkey or an external sign-in such as Google, and the first sign-in makes the account when people can register. Needs an email sender (izzy email add smtp) outside Development."
       },
       "ConfirmEmail": {
         "title": "Confirm email before sign-in", "type": "boolean", "default": true,
-        "description": "With Individual sign-in, people confirm their email address before they can log in (RequireConfirmedAccount)."
+        "description": "With Individual sign-in, people confirm their email address before they can sign in (RequireConfirmedAccount)."
       },
       "TwoFactor": {
         "title": "Two-factor authentication", "type": "boolean", "default": true,

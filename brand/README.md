@@ -6,13 +6,13 @@ All text is outlined, so the SVGs need no fonts installed.
 
 | Folder | Files | Use |
 | --- | --- | --- |
-| `logo/` | `izzyblazor-wordmark-{light,dark,mono-ink,mono-white}.svg` | Main logo. `light` goes on light backgrounds, `dark` on dark ones. Mono for print, embossing, single-color contexts. |
+| `logo/` | `izzyblazor-wordmark-{light,dark,mono-ink,mono-white}.svg` | Main logo. `light` goes on light backgrounds, `dark` on dark ones. Mono is for print, embossing and other single-color uses. |
 | `logo/` | `izzyblazor-wordmark-{light,dark}-small.svg` | Wordmark without the halo, for site headers and anything under about 48 px tall. |
 | `logo/` | `izzyblazor-monogram-{light,dark}.svg` | The "ib" monogram: ink or paper i, ember b, transparent. Light for light backgrounds, dark for dark. |
 | `logo/` | `izzyblazor-monogram-fallback.svg` | Steel-gray i, for places that can't switch with the theme (the .ico, Safari). |
 | `logo/` | `izzyblazor-monogram-tile.svg` | Monogram on a plain ink tile, for avatars and app icons. |
 | `logo/` | `izzyblazor-monogram-mono-{ink,white}.svg`, `izzyblazor-knob.svg` | One-color monogram, and the glowing knob on its own (the dot from the wordmark). |
-| `logo/png/` | PNG exports of the above | For tools that don't take SVG. |
+| `logo/png/` | PNG exports of the above | For tools that don't accept SVG. |
 | `favicon/` | `favicon.ico`, `favicon.svg`, `favicon-{16,32,48}.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`, `site.webmanifest`, `head-snippet.html` | Drop into `wwwroot/` and paste the snippet into `<head>`. In `favicon.svg` the i switches between ink and paper with the browser's light or dark theme. |
 | `github/` | `avatar-500.png` | GitHub org or repo avatar. The letters stay inside the circle GitHub crops to. |
 | `github/` | `social-preview.{svg,png}` (1280×640) | Repo Settings → Social preview. |
@@ -68,7 +68,7 @@ All text is outlined, so the SVGs need no fonts installed.
 | Gray (light) / Gray (dark) | `#5A6069` / `#A9AEB6` | "blazor" in the wordmark, secondary text |
 | Ember text | `#B8440A` | Orange links and small type on light backgrounds |
 
-Fonts: Bricolage Grotesque (display), JetBrains Mono (code). Both are SIL Open Font License.
+Fonts: Bricolage Grotesque (display), JetBrains Mono (code). Both are under the SIL Open Font License.
 
 ## Regenerating
 

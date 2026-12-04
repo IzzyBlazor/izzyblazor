@@ -8,7 +8,7 @@
   "kind": "starter",
   "tier": "account",
   "tags": ["Website", "Content"],
-  "summary": "A documentation site: a sidebar of sections, an article column, the article's headings beside it, and previous and next links.",
+  "summary": "A documentation site that puts sections in a sidebar and each article's headings beside it, with previous and next links.",
   "components": ["AppAside", "Breadcrumb", "OnThisPage", "PrevNext", "SidebarToggle"],
   "base": {
     "item": "blazor",

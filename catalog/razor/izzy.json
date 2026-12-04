@@ -22,8 +22,8 @@
         },
         "description": "A [Parameter] property for each, as its name and type, such as Title:string or Count:int. A name alone is a string."
       },
-      "ChildContent": { "type": "boolean", "default": false, "x-priority": "important", "description": "Takes content between its tags, as a ChildContent RenderFragment, and shows it." },
-      "ItemTemplate": { "title": "Item template", "type": "boolean", "default": false, "x-option": "item-template", "description": "Draws each item of its list of a type parameter's (Items:List<TItem>) with a template the page gives, as an ItemTemplate RenderFragment<TItem>." },
+      "ChildContent": { "type": "boolean", "default": false, "x-priority": "important", "description": "Accepts content between its tags, as a ChildContent RenderFragment, and shows it." },
+      "ItemTemplate": { "title": "Item template", "type": "boolean", "default": false, "x-option": "item-template", "description": "Displays each item of an Items list (List<TItem>, with TItem a type parameter) with a template the page passes in, as an ItemTemplate RenderFragment<TItem>." },
       "TypeParam": { "title": "Type parameter", "type": "string", "default": "", "x-option": "typeparam", "description": "A generic type parameter, such as TItem, for a component that works with any type. Separate two with a comma." },
       "CodeBehind": { "type": "boolean", "default": false, "description": "Its C# in a .razor.cs partial class beside it, instead of an @code block." },
       "Css": { "title": "Scoped CSS", "type": "boolean", "default": false, "description": "A .razor.css file beside it, whose styles apply to the component's root element and the rest of its own markup." }
