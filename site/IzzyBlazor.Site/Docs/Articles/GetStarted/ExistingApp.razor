@@ -151,6 +151,7 @@
         new("Blazor Web App", "Adds the IzzyBlazor package, the stylesheet and IzzyTheme in App.razor, @using IzzyBlazor in _Imports.razor, AddIzzyBlazor() in Program.cs, and a ToastRegion in the layout the router uses."),
         new("With .Client", "Makes the same changes in the server project. Adds IzzyBlazor.Core, @using IzzyBlazor and AddIzzyBlazorCore() to the .Client project."),
         new("MVC, Razor Pages", "Adds the IzzyBlazor package and a Blazor root under Components/ (App, Routes, _Imports and a layout). Adds AddRazorComponents(), UseAntiforgery() and MapRazorComponents<App>() to Program.cs."),
+        new("Every app", "Adds izzy to the app's tool manifest, .config/dotnet-tools.json, at the version of the IzzyBlazor package the app references. After dotnet tool restore, dotnet izzy runs that version in the app's folder."),
     ];
 
     private static readonly Row[] Options =

@@ -40,7 +40,7 @@ public static class Articles
                 "Install izzy in an app or on your machine, check your setup, and move an app to a new release.") { Tool = "cli" },
             new("commands", "Commands", "SquareTerminal",
                 "Find every izzy command, what it does and the page that covers it.") { Tool = "cli" },
-            new("templates", "Templates", "AppWindow",
+            new("templates", "Starters and kits", "AppWindow",
                 "Create an app from a starter or an app kit, with its name, folder and options.") { Tool = "cli" },
             new("blocks", "Blocks", "LayoutTemplate",
                 "Add a hero, pricing or a sign-up form, and place it on a page or at a line.") { Tool = "cli" },

@@ -525,8 +525,8 @@ static class Commands
             accessibility.
             """,
         ["login"] = """
-            Logs this machine in to your free IzzyBlazor account, which the app starters, the blocks and the kits
-            come with. After that they are created on this machine, online or not. In CI, set IZZY_KEY to a key
+            Logs this machine in to your free IzzyBlazor account, which comes with app starters, blocks, pages
+            and the CRM kit. After that they are created on this machine, online or not. In CI, set IZZY_KEY to a key
             from your account page instead.
             """,
         ["feedback"] = """
