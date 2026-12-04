@@ -6,7 +6,7 @@
 
 <ArticlePage Section="tools" Slug="account">
     <Lead>
-        The app starters, the blocks and the kits come with a free IzzyBlazor account. <Code>izzy login</Code> signs
+        App starters, blocks, pages and the CRM kit come with a free IzzyBlazor account. <Code>izzy login</Code> logs
         your machine in. After that, izzy creates them on your machine, online or offline.
     </Lead>
     <ChildContent>
@@ -19,7 +19,7 @@
         </TextBlock>
         <TextBlock>
             On a machine without a browser, such as a server you reach over SSH, add <Code>--no-browser</Code>. Open
-            the address izzy prints on any other device and approve the code there.
+            the URL izzy prints on any other device and approve the code there.
         </TextBlock>
         <TextBlock>
             izzy then downloads the account's templates. To list them, run <Code>izzy list</Code>. To create an app
@@ -39,8 +39,8 @@
         <Heading Level="2">What izzy sends</Heading>
         <TextBlock>
             izzy creates your code on your machine. It never sends your code, your app's name or which templates you
-            used. When it signs in or renews, it sends your machine's name, its operating system (macOS, Windows or Linux) and izzy's version, which your account page
-            lists so you can sign a machine out. <Code>izzy feedback</Code> sends what you write, after you agree.
+            used. When it logs in or renews, it sends your machine's name, its operating system (macOS, Windows or Linux) and izzy's version, which your account page
+            lists so you can log a machine out. <Code>izzy feedback</Code> sends what you write, after you agree.
         </TextBlock>
 
         <Heading Level="2">Check or end the login</Heading>
@@ -64,12 +64,12 @@
             izzy asks what happened and which command it was about. It shows the post and asks before sending it.
             The post goes to the
             <Anchor Href="https://github.com/IzzyBlazor/izzyblazor/discussions/categories/pro-preview-feedback">Pro preview feedback</Anchor>
-            discussions on GitHub, which anyone can read. It holds your words, the command, izzy's version, your
+            discussions on GitHub, which anyone can read. It contains your words, the command, izzy's version, your
             operating system and your plan, and never your name, your email address or your account. izzy prints the post's
-            address so you can follow the answer. Send Feedback in an IDE posts the same way, labeled with the IDE's name.
+            URL so you can follow the answer. Send Feedback in an IDE posts the same way, labeled with the IDE's name.
         </TextBlock>
         <TextBlock>
-            izzy refuses a post that holds a password, a key or a real email address. For anything private, write
+            izzy refuses a post that contains a password, a key or a real email address. For anything private, write
             to <Anchor Href="mailto:support@izzyblazor.com">support@izzyblazor.com</Anchor>.
         </TextBlock>
         <TextBlock>To send it in one line, give the words and add <Code>--yes</Code>:</TextBlock>
@@ -89,7 +89,7 @@
         <Heading Level="2">Without an account</Heading>
         <TextBlock>
             The components, the IzzyBlazor App starter, <Code>izzy init</Code> and <Code>izzy add page</Code> need no
-            account. When an item needs one, izzy says so and stops with exit code 4.
+            account. When an item needs one, izzy tells you to log in and stops with exit code 4.
         </TextBlock>
 
         <Heading Level="2">What each account gets</Heading>
@@ -132,7 +132,7 @@
     private static readonly Row[] Commands =
     [
         new("izzy account", "Shows whether this machine is logged in, your plan, and when the login renews."),
-        new("izzy logout", "Signs this machine out and removes the account's templates from it."),
+        new("izzy logout", "Logs this machine out and removes the account's templates from it."),
     ];
 
     private const string OneLine = """

@@ -21,8 +21,8 @@
         <TextBlock>
             <Anchor Href="docs/components/izzy-theme">IzzyTheme</Anchor> sets the preset, brand color and fonts, as in
             <Code>&lt;IzzyTheme Preset="ThemePreset.Compact" Brand="#0a7d5a" /&gt;</Code>. It renders on the server, so the
-            theme applies on first paint, even with JavaScript off. You don't add a script tag, because Blazor loads
-            IzzyBlazor's script itself.
+            theme applies on first paint. You don't add a script tag, because Blazor loads
+            <Anchor Href="docs/common/render-modes">IzzyBlazor's script</Anchor> itself.
         </TextBlock>
 
         <Heading Level="2">Import the components</Heading>
@@ -36,10 +36,10 @@
         <Heading Level="2">Register the services</Heading>
         <Code Block Language="csharp" Title="Program.cs" HighlightLines="2">@ProgramCs</Code>
         <TextBlock>
-            <Code>AddIzzyBlazor</Code> adds the toast and dialog services, and keeps toasts across a redirect. It also lets
-            components read their cookies on the server, such as the cookie that stores the color scheme the user picked.
-            To name the app in every page's title, give it the name, <Code>AddIzzyBlazor(o =&gt; o.AppName = "Izzy CRM")</Code>,
-            and write each page's title in an <Anchor Href="docs/components/app-title">AppTitle</Anchor>.
+            <Code>AddIzzyBlazor</Code> adds the toast and dialog services, and keeps toasts across a redirect. With it,
+            components can also read their cookies on the server, such as the cookie that stores the color scheme the user
+            chose. To name the app in every page's title, set its name, as in
+            <Code>AddIzzyBlazor(o =&gt; o.AppName = "Izzy CRM")</Code>, and write each page's title in an <Anchor Href="docs/components/app-title">AppTitle</Anchor>.
         </TextBlock>
 
         <Heading Level="2">Add toasts and dialogs</Heading>
@@ -99,8 +99,8 @@
         <TextBlock>A form shows what static rendering does on its own:</TextBlock>
         <Code Block Language="razor" Title="Components/Pages/Signup.razor">@Signup</Code>
         <TextBlock>
-            Run the app and open <Code>/signup</Code>. The form posts, validates and shows its message without a circuit,
-            even with JavaScript off. To run the same markup over a circuit, add <Code>@@rendermode InteractiveServer</Code>
+            Run the app and open <Code>/signup</Code>. The form posts, validates and shows its message without a circuit.
+            To run the same markup over a circuit, add <Code>@@rendermode InteractiveServer</Code>
             under <Code>@@page</Code>. See <Anchor Href="docs/components/form">Form</Anchor> for more.
         </TextBlock>
 

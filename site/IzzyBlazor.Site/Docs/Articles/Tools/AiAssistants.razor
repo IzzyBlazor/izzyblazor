@@ -7,8 +7,8 @@
 
 <ArticlePage Section="tools" Slug="ai-assistants">
     <Lead>
-        An AI assistant guesses at a library it hasn't seen, and IzzyBlazor is newer than its training data. When you
-        connect your assistant to IzzyBlazor's MCP server, it looks up components, parameters and working examples for the
+        A coding agent guesses at a library it hasn't seen, and IzzyBlazor is newer than its training data. When you
+        connect your agent to the docs MCP server, it looks up components, parameters and working examples for the
         release this site documents instead.
     </Lead>
     <ChildContent>
@@ -19,7 +19,7 @@
         </TextBlock>
         <List Gap="2">
             <ListItem>
-                A skill that teaches your assistant to build with IzzyBlazor: look a component up first, keep pages
+                A skill that teaches your agent to build with IzzyBlazor: look a component up first, keep pages
                 static where they can be, and use a block before writing a section by hand. It goes in
                 <Code>.claude/skills</Code> and <Code>.agents/skills</Code>, which Claude Code, Copilot, Cursor, Codex,
                 Gemini CLI, Junie and Windsurf read.
@@ -37,7 +37,7 @@
 
         <Heading Level="2">The izzy server</Heading>
         <TextBlock>
-            <Code>izzy mcp</Code> runs izzy's commands as tools on your machine, so your assistant gets the same result
+            <Code>izzy mcp</Code> runs izzy's commands as tools on your machine, so your agent gets the same result
             you get in a terminal. Every tool needs a free account: run <Code>izzy login</Code> once. The tools list
             Pro items too, and add them when you have Pro.
         </TextBlock>
@@ -48,8 +48,8 @@
             </Columns>
         </Table>
         <TextBlock>
-            The tools that write take <Code>dryRun</Code>, which answers with the changes and writes nothing. They don't
-            replace a file you've changed unless the assistant sets <Code>overwrite</Code>.
+            The tools that write accept <Code>dryRun</Code>, which answers with the changes and writes nothing. They don't
+            replace a file you've changed unless the agent sets <Code>overwrite</Code>.
         </TextBlock>
         <TextBlock>
             To add the server by hand in another client, add a stdio server that runs <Code>izzy mcp</Code>.
@@ -99,7 +99,7 @@
         </Table>
         <TextBlock>
             The tools answer in Markdown, with links to this site. Describe what you're building, such as "a settings form
-            that posts on static pages", and the assistant picks the tools. To help it use them, name IzzyBlazor in your
+            that posts on static pages", and the agent picks the tools. To help it use them, name IzzyBlazor in your
             request.
         </TextBlock>
 
@@ -107,10 +107,10 @@
         <List Gap="2">
             <ListItem>
                 <Anchor Href="llms.txt">llms.txt</Anchor>: describes IzzyBlazor and links to every article and component, for
-                assistants that read websites.
+                coding agents that read websites.
             </ListItem>
             <ListItem>
-                <Anchor Href="izzyblazor.api.json">API metadata</Anchor>: every component's parameters, events, methods and
+                <Anchor Href="izzyblazor.api.json">API metadata</Anchor>: contains every component's parameters, events, methods and
                 types in one JSON file, for your own tools.
             </ListItem>
         </List>
@@ -137,25 +137,25 @@
         new("get_example", "An example's whole .razor source"),
         new("get_article", "An article or a component's Overview, with its examples' source"),
         new("find_known_issues", "Troubleshooting articles, render mode limits and open GitHub issues about a problem"),
-        new("report_gap", "Posts what the assistant had to work around as a public GitHub discussion, after you agree"),
+        new("report_gap", "Posts what the agent had to work around as a public GitHub discussion, after you agree"),
     ];
 
     private static readonly Tool[] BuildTools =
     [
         new("list_items", "Lists the starters, kits, pages and blocks, and which are Pro"),
-        new("describe_item", "Lists an item's settings, the components it uses and its render mode support"),
+        new("show_item", "Lists an item's settings, the components it uses and its render mode support"),
         new("add_item", "Adds a block or a page to your app, at its own place or at a line"),
         new("add_crud", "Creates a page to display, add, edit and delete a model's records"),
         new("add_page", "Adds a new page with its route and nav link, or a component with no route"),
         new("new_app", "Creates a new app from a starter or an app kit"),
         new("init_app", "Sets up IzzyBlazor in an app you already have"),
-        new("inspect_component", "Reads the component at a place on a page and what each of its attributes says"),
+        new("inspect_component", "Reads the component at a place on a page and describes each of its attributes"),
         new("set_options", "Sets or removes a component's options on a page"),
         new("wrap_element", "Puts a component around markup on a page, or lists the ones that fit there"),
-        new("unwrap_element", "Takes a wrapper away and keeps what it holds"),
+        new("unwrap_element", "Removes a wrapper and keeps what it contains"),
         new("extract_component", "Moves markup to a component of its own"),
-        new("audit_page", "Audits one page's accessibility and says where the report is"),
-        new("recheck_finding", "Audits a finding's page again after a fix and says whether it is fixed"),
+        new("audit_page", "Audits one page's accessibility and gives the report's path"),
+        new("recheck_finding", "Audits a finding's page again after a fix and reports whether it is fixed"),
     ];
 
     private const string VsCodeJson = """

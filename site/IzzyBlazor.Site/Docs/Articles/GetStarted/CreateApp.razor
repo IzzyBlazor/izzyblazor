@@ -36,7 +36,7 @@
         <TextBlock>
             In VS Code, F5 runs the app in the debugger. The app's <Code>.vscode/launch.json</Code> starts the server project
             with the <Code>https</Code> profile from <Code>Properties/launchSettings.json</Code>, so it needs only the C#
-            extension: C# Dev Kit is optional, and F5 works in Cursor and VSCodium too.
+            extension. C# Dev Kit is optional, and F5 works in Cursor and VSCodium too.
         </TextBlock>
 
         <Heading Level="2">Choose the render modes</Heading>
@@ -53,8 +53,8 @@
             <Anchor Href="docs/common/render-modes#pages-in-the-browser">Pages in the browser</Anchor>.
         </TextBlock>
         <TextBlock>
-            Whichever you choose, a page you don't mark stays static, so the choice is what a page can become, not what
-            every page is. <Anchor Href="docs/architecture/what-each-render-mode-adds">What each render mode adds</Anchor>
+            Without <Code>--all-interactive</Code>, a page you don't mark stays static. The render mode sets what a page can
+            become, not what every page is. <Anchor Href="docs/architecture/what-each-render-mode-adds">What each render mode adds</Anchor>
             counts what a page needs in each.
         </TextBlock>
 
@@ -62,15 +62,18 @@
         <TextBlock>
             <Code>--auth Individual</Code> adds login, registration and account management with ASP.NET Core Identity.
             Accounts are stored in a SQLite database. For SQL Server or PostgreSQL, add <Code>--database sqlserver</Code>
-            or <Code>--database postgres</Code>; <Code>--use-local-db</Code> is SQL Server LocalDB on Windows.
+            or <Code>--database postgres</Code>. For SQL Server LocalDB on Windows, add <Code>--use-local-db</Code>.
             The account pages keep Microsoft's code and use IzzyBlazor's components, so Microsoft's fixes still apply to them.
-            Passkeys are on; <Code>--registration false</Code>, <Code>--confirm-email false</Code> and
-            <Code>--two-factor false</Code> turn off registration, email confirmation and the two-factor pages.
-            <Code>--passwords false</Code> logs people in with a link or code emailed to them instead of a password.
         </TextBlock>
         <TextBlock>
-            <Code>--auth entra</Code> signs people in with Microsoft Entra ID, and <Code>--auth oidc</Code> with an
-            OpenID Connect provider such as Auth0, Okta or Keycloak. To add Google, Microsoft or GitHub logins and keep
+            Passkeys are on. To turn off registration, email confirmation or the two-factor pages, set
+            <Code>--registration false</Code>, <Code>--confirm-email false</Code> or <Code>--two-factor false</Code>.
+            To log users in with a link or code sent by email instead of a password, set <Code>--passwords false</Code>.
+        </TextBlock>
+        <TextBlock>
+            <Code>--auth entra</Code> logs users in with Microsoft Entra ID, and <Code>--auth oidc</Code> with an
+            OpenID Connect provider such as Auth0, Okta or Keycloak. Only <Code>izzy new</Code> offers these two, not
+            <Code>dotnet new</Code>. To add Google, Microsoft or GitHub logins and keep
             client secrets out of your code, see <Anchor Href="tools/cli/sign-in">Login</Anchor>.
         </TextBlock>
 
@@ -100,7 +103,8 @@
 
         <Heading Level="2">With the izzy CLI</Heading>
         <TextBlock>
-            <Code>izzy new</Code> creates the same app and accepts the same options. To add
+            <Code>izzy new</Code> creates the same app. It accepts the same options, plus <Code>--auth entra</Code> and
+            <Code>--auth oidc</Code>. To add
             <Anchor Href="templates?kind=blocks">blocks</Anchor> to the app afterwards, install the CLI. See
             <Anchor Href="tools/cli/install">Install and update</Anchor>.
         </TextBlock>
@@ -113,7 +117,7 @@
         <List Gap="2">
             <ListItem><Anchor Href="tools/cli">izzy CLI</Anchor>: add a hero, pricing or a sign-up form to the app as code you own.</ListItem>
             <ListItem><Anchor Href="docs/components">Components</Anchor>: every component, with what it does in each render mode.</ListItem>
-            <ListItem><Anchor Href="tools/mcp/ai-assistants">AI assistants</Anchor>: <Code>--mcp</Code> connects your AI assistant to IzzyBlazor's docs. With <Code>izzy new starter blazor</Code>, it also adds the skill and the izzy server.</ListItem>
+            <ListItem><Anchor Href="tools/mcp/ai-assistants">Coding agents</Anchor>: <Code>--mcp</Code> connects your coding agent to IzzyBlazor's docs. With <Code>izzy new starter blazor</Code>, it also adds the skill and the izzy server.</ListItem>
         </List>
     </ChildContent>
 </ArticlePage>

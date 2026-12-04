@@ -130,7 +130,7 @@
         <TextBlock>
             <Code>EditForm</Code> with a <Code>DataAnnotationsValidator</Code>, or a <Code>MudForm</Code>, becomes
             <Code>Form</Code>, which adds the validator itself. On interactive pages, it validates as the user edits. On static
-            pages, it sends a form post, even with JavaScript off. It then requires a <Code>FormName</Code> with a matching
+            pages, it sends a form post. It then requires a <Code>FormName</Code> with a matching
             <Code>[SupplyParameterFromForm]</Code>.
         </TextBlock>
         <TextBlock>
@@ -260,15 +260,15 @@
             Each item's handle opens a menu with the same moves. Moving works with the keyboard, on touch and with JavaScript
             off. With JavaScript off, <Code>Name</Code> and <Code>SubmitOnMove</Code> post the moves. Set <Code>TItem</Code>
             on the group when it has an <Code>OnMove</Code> handler. See <Anchor Href="docs/components/drop-zone-group">DropZoneGroup</Anchor>.
-            For a board of cards in columns, <Anchor Href="docs/components/kanban">Kanban</Anchor> draws the columns, their headers and counts.
+            For a board of cards in columns, <Anchor Href="docs/components/kanban">Kanban</Anchor> displays the columns, their headers and counts.
         </TextBlock>
 
         <Heading Level="2">The app shell</Heading>
         <TextBlock>
             <Code>MudLayout</Code>, <Code>MudAppBar</Code>, <Code>MudDrawer</Code> and <Code>MudMainContent</Code> become
             <Code>AppShell</Code>, <Code>AppHeader</Code>, <Code>AppSidebar</Code> and <Code>AppMain</Code>. A
-            <Code>SidebarToggle</Code> opens the sidebar on small screens without any state in your code, and it works with
-            JavaScript off. Style props, such as <Code>Padding</Code>, replace utility classes such as <Code>pa-4</Code>:
+            <Code>SidebarToggle</Code> opens the sidebar on small screens without any state in your code, and it works on
+            static pages. Style props, such as <Code>Padding</Code>, replace utility classes such as <Code>pa-4</Code>:
         </TextBlock>
         @SideBySide(ShellMud, ShellIzzy)
         <Table Items="ShellRenames" Caption="MudLayout members" Size="ControlSize.Sm" Class="site-params site-params-pair" Bordered="false">
@@ -395,7 +395,7 @@
         Map("`MudContainer`", "`Container`", "`MaxWidth` is `Size`."),
         Map("`MudPaper`", "`Box`, or `Card`", "`Elevation` is `Shadow`. `Bg`, `Border`, `Radius` and `Padding` style the box."),
         Map("`MudCard`", "`Card`", "`CardHeader`, `CardBody`, `CardActions` and `CardMedia` are its parts."),
-        Map("`MudExpansionPanels`", "`Accordion`", "Lets several items open at once unless you set `Exclusive`, which is MudBlazor's default. `Text` is `Title`, and `@bind-Expanded` is `@bind-Open`."),
+        Map("`MudExpansionPanels`", "`Accordion`", "Several items can be open at once unless you set `Exclusive`, which is MudBlazor's default. `Text` is `Title`, and `@bind-Expanded` is `@bind-Open`."),
         Map("`MudCollapse`", "`Collapsible`"),
         Map("`MudSplitPanel`", "`Splitter`", "Its panes are `SplitterPane`s."),
         Map("`MudDivider`, `MudSpacer`", "`Divider`, `Spacer`"),
