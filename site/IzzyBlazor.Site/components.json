@@ -1635,7 +1635,7 @@
           } },
         { "id": "filter-form-collapse", "title": "On a phone", "height": 460, "page": true, "phone": true,
           "notes": {
-            "noscript": "The Filters button opens the sheet, and Apply reloads the page with the filters.",
+            "noscript": "The sheet opens without its fields, which need JavaScript. The search applies on Enter.",
             "static": "In the sheet, filters wait for Apply, which closes it. The search still applies as the user types."
           } },
         { "id": "filter-form-books", "title": "With a table",
