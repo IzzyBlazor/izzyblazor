@@ -359,10 +359,11 @@
     private static readonly Make[] Makes =
     [
         new("Every component", Yes, Yes, Yes),
-        new("Docs, and the docs MCP for coding agents", Yes, Yes, Yes),
+        new("Docs, and the docs MCP server for coding agents", Yes, Yes, Yes),
         new("IzzyBlazor App, the base starter", Yes, Yes, Yes),
-        new("CRUD (izzy add crud)", No, "CRUD DataGrid", "CRUD DataGrid and CRUD Pages"),
-        new("App-shell starters", No, "6", "All"),
+        new("CRUD DataGrid (izzy add crud)", No, Yes, Yes),
+        new("CRUD Pages (izzy add crud)", No, No, Yes),
+        new("App starters", No, "6", "All"),
         new("Blocks and pages", No, "15", "All"),
         new("App kits", No, "CRM", "All"),
         new("Admin pages: users, roles, audit log", No, No, Yes),

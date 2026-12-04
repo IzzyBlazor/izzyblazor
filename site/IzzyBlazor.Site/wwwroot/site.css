@@ -1267,7 +1267,7 @@ html:has(> body > .frame) body { margin: 0; }
 
 /* /tools' Free/Pro table (TL5): 880px at most, Free and Pro 140px (76px on phones), group headings, the Pro
    column tinted with rounded ends. */
-/* /tools has one content width, TL1's 1120px, so its edges line up; the table keeps TL5's 880px within it. */
+/* /tools, /tools/cli and the planned-tool pages share one content width, TL1's 1120px, so their edges line up; /tools' table keeps TL5's 880px within it. */
 .site-article.site-article-tools { max-inline-size: calc(70rem + 2 * var(--ib-space-8)); }
 .site-plans { inline-size: 100%; max-inline-size: 55rem; border-collapse: collapse; font-size: var(--ib-text-sm); }
 .site-plans thead th { inline-size: 8.75rem; padding-block: 0.75rem; text-align: center; font-weight: 600; }
