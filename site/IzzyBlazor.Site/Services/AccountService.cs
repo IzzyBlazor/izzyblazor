@@ -10,19 +10,19 @@ public sealed class AccountService(HttpClient http, ILogger<AccountService> logg
 {
     public const string Address = "https://account.izzyblazor.com";
 
-    /// <summary>Where a free account is made: the sign-in page, since a first sign-in makes one.</summary>
+    /// <summary>Where a free account is made: the login page, since a first login makes one.</summary>
     public const string SignIn = Address + "/signin";
 
-    /// <summary>Where the header's Sign out posts: the service signs the browser out and comes back here.</summary>
+    /// <summary>Where the header's Log out posts: the service logs the browser out and comes back here.</summary>
     public const string SignOut = Address + "/signout/site";
 
     /// <summary>
-    /// The cookie the account service sets on the domain the two sites share while a browser is signed in:
+    /// The cookie the account service sets on the domain the two sites share while a browser is logged in:
     /// the email and name to show, each escaped, with a | between. It grants nothing; this site only shows it.
     /// </summary>
     public const string SignedInCookie = "ib-account";
 
-    /// <summary>The account the browser says it's signed in to, for the header; null when it isn't, or the cookie isn't one of ours.</summary>
+    /// <summary>The account the browser says it's logged in to, for the header; null when it isn't, or the cookie isn't one of ours.</summary>
     public static SignedInAccount? SignedIn(HttpRequest? request)
     {
         if (request?.Cookies[SignedInCookie] is not { Length: > 0 and <= 1024 } value || value.Split('|') is not [var email, var name]) return null;
@@ -99,7 +99,7 @@ public enum Subscription
     Failed,
 }
 
-/// <summary>The account a browser is signed in to at the account service, as its cookie names it.</summary>
+/// <summary>The account a browser is logged in to at the account service, as its cookie names it.</summary>
 public sealed record SignedInAccount(string Email, string? Name)
 {
     /// <summary>The name, or the email where the account has none.</summary>

@@ -5,7 +5,7 @@
 
 <ArticlePage Section="tools" Slug="permissions">
     <Lead>
-        A policy names who may open a page: people with a role, a claim, or anyone signed in. izzy writes your app's
+        A policy names who may open a page: people with a role, a claim, or anyone logged in. izzy writes your app's
         policies in one file, puts a page behind one, and hides the page's nav link from people who can't open it.
     </Lead>
     <ChildContent>
@@ -14,7 +14,7 @@
         <TextBlock>
             <Code>izzy policy add</Code> adds a constant and its rule to <Code>Security/Policies.cs</Code>. A policy with
             several roles lets in anyone with one of them; a claim with no value asks only that the claim is there. The
-            app needs sign-in first: run <Code>izzy auth add</Code>, as <Anchor Href="tools/cli/sign-in">Sign-in</Anchor> shows.
+            app needs a way to log in first: run <Code>izzy auth add</Code>, as <Anchor Href="tools/cli/sign-in">Login</Anchor> shows.
         </TextBlock>
         <Code Block Language="csharp">@PoliciesFile</Code>
         <TextBlock>
@@ -28,7 +28,7 @@
         <TextBlock>
             <Code>--access</Code> takes <Code>Everyone</Code>, <Code>Authenticated</Code> or one of your policies by name. The
             page gets <Code>@@attribute [Authorize(Policy = Policies.Admin)]</Code>, or <Code>[Authorize]</Code> for anyone
-            signed in. A policy the app doesn't have is refused, with the list of the ones it has.
+            logged in. A policy the app doesn't have is refused, with the list of the ones it has.
         </TextBlock>
         <TextBlock>
             With <Code>--nav</Code>, the page's link gets <Code>Policy="@@Policies.Admin"</Code>, so the menu shows it only
@@ -41,7 +41,7 @@
 
         <Heading Level="2">Every render mode</Heading>
         <TextBlock>
-            The server checks the policy before it sends any page, static or interactive: someone signed out goes to
+            The server checks the policy before it sends any page, static or interactive: someone logged out goes to
             Log in, and someone without the policy to Access denied. Pages and links running in the browser check it
             there too.
         </TextBlock>
@@ -55,8 +55,8 @@
         <TextBlock>
             With Individual accounts, a role policy adds Identity's roles to <Code>Program.cs</Code>
             (<Code>AddRoles&lt;IdentityRole&gt;</Code>). Give people roles on the Users page below, or in code with
-            <Code>UserManager.AddToRoleAsync</Code>. A role takes effect at the person's next sign-in, or at their next
-            page once the app has the Users or Roles pages, which check the sign-in on every request.
+            <Code>UserManager.AddToRoleAsync</Code>. A role takes effect at the person's next login, or at their next
+            page once the app has the Users or Roles pages, which check the login on every request.
         </TextBlock>
         <TextBlock>
             With Microsoft Entra ID, roles are the app registration's app roles, and an OpenID Connect provider sends
@@ -67,10 +67,10 @@
         <Heading Level="2">Users and roles</Heading>
         <Code Block Language="bash">@AddUsers</Code>
         <Image Src="img/templates/users/list.webp" DarkSrc="img/templates/users/list-dark.webp" Ratio="16 / 10.0"
-               Alt="Users: search, role and status filters, and seven people, each with their name, email, roles as badges, a status such as Active, Invited, Locked or Deactivated, when they last signed in, and a menu of actions" />
+               Alt="Users: search, role and status filters, and seven people, each with their name, email, roles as badges, a status such as Active, Invited, Locked or Deactivated, when they last logged in, and a menu of actions" />
         <TextBlock>
             With IzzyBlazor Pro, <Code>izzy add page users</Code> adds Users pages at <Code>/admin/users</Code> for apps with
-            Individual accounts. Admins see everyone who can sign in, filter them by role and status, and invite people by
+            Individual accounts. Admins see everyone who can log in, filter them by role and status, and invite people by
             email: an invite makes the account, and its link, good for 7 days, lets the person join, setting a password
             unless the app signs in without one. The pages send a password reset, unlock people, reset their two-factor,
             deactivate or reactivate them, and delete them once their email is typed. The pages ask for the
@@ -94,11 +94,11 @@
             Other roles can manage users too, such as a help desk's: list them in <Code>ManageUsers</Code> beside Admin
             (<Code>policy.RequireRole("Admin", "Support")</Code>), or tick the permission for them on the Roles page.
             Their people give and take every role but Admin, and leave Admins' accounts alone. A
-            <Code>ManageUsers</Code> without Admin, or one that asks for a claim or only a sign-in, is refused.
+            <Code>ManageUsers</Code> without Admin, or one that asks for a claim or only a login, is refused.
         </TextBlock>
         <TextBlock>
             <Code>--admin</Code> names the first Admin in <Code>appsettings.json</Code> (<Code>Users:Admins</Code>, emails
-            separated by commas). That person registers the address, and gets the role when they sign in once their email
+            separated by commas). That person registers the address, and gets the role when they log in once their email
             is confirmed. In production, set <Code>Users__Admins</Code> instead, and send email: an app that sends none
             gives no one the role this way outside Development, since its Register page shows the confirmation link.
         </TextBlock>
@@ -123,12 +123,12 @@
             do, in the app, for apps with Individual accounts. The roles are at <Code>/admin/roles</Code>, with what each is
             for and who has it. A role's page has its name and description, a Records table of what it can do with each kind
             of record, and its other permissions. Admin is built in and has every permission, and a role people still have
-            can't be deleted. A change counts from each member's next page, with no new sign-in.
+            can't be deleted. A change counts from each member's next page, with no new login.
         </TextBlock>
         <TextBlock>
             Your policies become permissions. Each policy that asks only for roles is listed in <Code>Policies.All</Code>
             with a title and a description, and the roles it named get it once, at the app's next start; after that, the
-            Roles page says who has it. A policy that asks for a claim, or for anyone signed in, keeps its rule.
+            Roles page says who has it. A policy that asks for a claim, or for anyone logged in, keeps its rule.
             <Code>izzy policy add</Code> then adds a permission that Admin has, which you tick for other roles on the page;
             it refuses <Code>--role</Code>.
         </TextBlock>
@@ -148,7 +148,7 @@
         </TextBlock>
         <Code Block Language="bash">@SetOlder</Code>
         <TextBlock>
-            The server checks permissions on every request. The sign-in cookie carries only the person's roles; their
+            The server checks permissions on every request. The login cookie carries only the person's roles; their
             permissions come from the roles, kept in memory until the Roles page changes one. With several servers, the
             others see a change within ten minutes. A WebAssembly or Auto page checks the same permissions in the browser.
         </TextBlock>
@@ -160,7 +160,7 @@
         <TextBlock>
             With IzzyBlazor Pro, <Code>izzy add page audit-log</Code> records who changed what, and when. Each change to a
             model marked <Code>[Audited]</Code> is logged as it's saved, with every field's value before and after, and so
-            is each sign-in and failed sign-in with Individual accounts. The log is at <Code>/admin/audit</Code> for the
+            is each login and failed login with Individual accounts. The log is at <Code>/admin/audit</Code> for the
             <Code>ViewAudit</Code> policy, which the Admin role has; an event's page shows its changes side by side.
         </TextBlock>
         <TextBlock>
@@ -178,7 +178,7 @@
         <Heading Level="2">See the policies</Heading>
         <Code Block Language="bash">izzy auth</Code>
         <TextBlock>
-            izzy lists the app's policies with the roles and claims each asks for, after its sign-in, and the Users
+            izzy lists the app's policies with the roles and claims each asks for, after its login, and the Users
             page's Admins. With
             <Code>--json</Code>, each policy has its file and line. Every command here previews with <Code>--dry-run</Code>
             or <Code>--diff</Code>; see <Anchor Href="tools/cli/changes">Previewing changes</Anchor>.

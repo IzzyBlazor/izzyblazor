@@ -964,11 +964,11 @@ html:has(> body > .frame) body { margin: 0; }
 .site-header-nav > .ib-site-nav-bar { margin-inline-start: var(--ib-space-6); }
 @media (width >= 1280px) { .site-header-nav > .ib-site-nav-bar { margin-inline-start: var(--ib-space-9); } }
 /* The tools at the end: 2px apart, 4px more after search and, while the areas are in the row, 8px more
-   before Sign in. */
+   before Log in. */
 .site-header-tools { display: flex; align-items: center; gap: 2px; min-width: 0; }
 .site-header-tools > [data-site-search-open] { margin-inline-end: var(--ib-space-1); }
 @media (width >= 1024px) { .site-header-tools > .site-header-signin { margin-inline-start: var(--ib-space-2); } }
-/* GitHub, last in the menu panel, on a row of its own under Sign in. */
+/* GitHub, last in the menu panel, on a row of its own under Log in. */
 .site-header-github { flex-basis: 100%; padding-block-start: var(--ib-space-2); font-size: var(--ib-text-sm); font-weight: 500; color: var(--ib-color-on-surface); }
 
 /* The version, at the top of the docs sidebar: the version and "Latest" at the start of

@@ -6,12 +6,12 @@
 
 <ArticlePage Section="tools" Slug="sign-in">
     <Lead>
-        izzy sets up how people sign in to your app: accounts of its own with passkeys, Google, Microsoft and GitHub
+        izzy sets up how people log in to your app: accounts of its own with passkeys, Google, Microsoft and GitHub
         logins, Microsoft Entra ID, or any OpenID Connect provider. It writes the code, puts the IDs in
         <Code>appsettings.json</Code> and keeps the client secret out of your code.
     </Lead>
     <ChildContent>
-        <Heading Level="2">Choose a sign-in</Heading>
+        <Heading Level="2">Choose a login</Heading>
         <TextBlock>
             Individual accounts keep people's accounts in your app's database, with ASP.NET Core Identity's pages drawn
             with IzzyBlazor: log in with a password or a passkey, register, confirm an email address, reset a password,
@@ -26,7 +26,7 @@
         <Code Block Language="bash">@NewApps</Code>
         <TextBlock>
             Every one keeps the tokens on the server and gives the browser a cookie, as Microsoft recommends for a
-            Blazor Web App. Components that run in the browser get who signed in from the server.
+            Blazor Web App. Components that run in the browser get who logged in from the server.
         </TextBlock>
 
         <Heading Level="2">Individual accounts</Heading>
@@ -58,7 +58,7 @@
             as they do with passwords.
         </TextBlock>
         <TextBlock>
-            When people can register, an address's first sign-in makes its account; with <Code>--registration false</Code>,
+            When people can register, an address's first login makes its account; with <Code>--registration false</Code>,
             an address with no account is sent nothing. The choice is made when the accounts are added, and
             <Code>--confirm-email</Code> and <Code>--two-factor</Code> don't apply: the email confirms the address.
         </TextBlock>
@@ -89,7 +89,7 @@
         <TextBlock>
             Entra goes through Microsoft.Identity.Web, with the IDs in the <Code>AzureAd</Code> section of
             <Code>appsettings.json</Code>. App roles you define in the registration arrive in the <Code>roles</Code> claim,
-            so <Code>[Authorize(Roles = "Admin")]</Code> and <Anchor Href="tools/cli/permissions">policies</Anchor> work. With a client secret, sign-in uses the
+            so <Code>[Authorize(Roles = "Admin")]</Code> and <Anchor Href="tools/cli/permissions">policies</Anchor> work. With a client secret, the login uses the
             authorization code flow; without one, the registration must issue ID tokens.
         </TextBlock>
         <TextBlock>
@@ -99,7 +99,7 @@
         <TextBlock>
             The app's <Code>/authentication/login</Code> and <Code>/authentication/logout</Code> sign people in and out of the app
             and the provider. Register the redirect URI izzy prints, and <Code>/signout-callback-oidc</Code> for after
-            sign-out.
+            logging out.
         </TextBlock>
 
         <Heading Level="2">Where the client secret goes</Heading>
@@ -117,19 +117,19 @@
         <Heading Level="2">Behind a proxy</Heading>
         <TextBlock>
             On Fly, behind Cloudflare or a load balancer, the app sees the proxy's request, so a redirect URI would start
-            with <Code>http</Code> and the provider would refuse it. Every sign-in izzy sets up reads the proxy's
+            with <Code>http</Code> and the provider would refuse it. Every login izzy sets up reads the proxy's
             <Code>X-Forwarded-Proto</Code> and <Code>X-Forwarded-For</Code> headers (<Code>UseForwardedHeaders</Code>)
-            before <Code>UseAuthentication</Code>, so sign-in sees <Code>https</Code>.
+            before <Code>UseAuthentication</Code>, so the login sees <Code>https</Code>.
         </TextBlock>
         <TextBlock>
             The app trusts those headers from any address, as Microsoft's guidance does for a proxy that isn't on the
             same machine. Keep the app reachable only through the proxy.
         </TextBlock>
 
-        <Heading Level="2">See the sign-in</Heading>
+        <Heading Level="2">See the logins</Heading>
         <Code Block Language="bash">izzy auth</Code>
         <TextBlock>
-            izzy lists the app's ways to sign in, each with its IDs as the app reads them, whether its secret is in
+            izzy lists the app's ways to log in, each with its IDs as the app reads them, whether its secret is in
             user secrets, and its redirect URI. Warnings name a secret in <Code>appsettings.json</Code>, an ID that
             isn't set, and a missing <Code>UseForwardedHeaders</Code> or <Code>UseAuthentication</Code>.
         </TextBlock>
@@ -162,7 +162,7 @@
 
     private static readonly OptionRow[] Switches =
     [
-        new("--passwords true|false", "Lets people log in with a password. false logs them in with a link or code emailed to them, with no password pages; the first sign-in makes the account."),
+        new("--passwords true|false", "Lets people log in with a password. false logs them in with a link or code emailed to them, with no password pages; the first login makes the account."),
         new("--registration true|false", "Lets people make their own accounts. false leaves out Register, for an app whose accounts you make, such as by invite."),
         new("--confirm-email true|false", "Makes people confirm their email address before they can log in."),
         new("--two-factor true|false", "Links the pages where people turn on an authenticator app and get recovery codes."),

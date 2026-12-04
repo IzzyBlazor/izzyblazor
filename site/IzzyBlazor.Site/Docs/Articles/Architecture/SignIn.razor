@@ -1,28 +1,28 @@
 @page "/docs/architecture/sign-in"
 
-@* Sign-in across render modes: sign-in pages are static because a cookie needs the response, how each
+@* Login across render modes: login pages are static because a cookie needs the response, how each
    render mode learns who the user is, reading the user one way everywhere, and what the server still has to
    check. The code is the starter's (catalog/blazor, --auth Individual). Patterns only: the framework's own
    details are linked on Microsoft Learn. *@
 
 <ArticlePage Section="architecture" Slug="sign-in">
     <Lead>
-        Signing in sets a cookie, and the server reads it on every request. An
+        Logging in sets a cookie, and the server reads it on every request. An
         <Anchor Href="docs/common/render-modes">interactive page</Anchor> keeps running between requests, so it has to be
         told who the user is when it starts.
     </Lead>
     <ChildContent>
-        <Heading Level="2">Sign-in pages are static</Heading>
+        <Heading Level="2">Login pages are static</Heading>
         <TextBlock>
             Setting a cookie needs an HTTP response, and only a static page or an endpoint has one. So the pages that
-            sign in, register and sign out stay static, even in an app that is interactive everywhere else. The starter
+            log in, register and log out stay static, even in an app that is interactive everywhere else. The starter
             marks its account pages. Created with <Code>--all-interactive</Code>, its <Code>App.razor</Code> leaves the
             render mode off for them:
         </TextBlock>
         <Code Block Language="razor" Title="Components/Account/Pages/_Imports.razor">@Exclude</Code>
         <Code Block Language="razor" Title="Components/App.razor">@AppMode</Code>
         <TextBlock>
-            Signing out is a form that posts to an endpoint, for the same reason. See Microsoft's
+            Logging out is a form that posts to an endpoint, for the same reason. See Microsoft's
             <Anchor Href="https://learn.microsoft.com/aspnet/core/blazor/components/render-modes#static-ssr-pages-in-an-interactive-app" External>Static SSR pages in an interactive app</Anchor>.
         </TextBlock>
 
@@ -71,7 +71,7 @@
         <List Gap="2">
             <ListItem>
                 <strong>Pages.</strong> <Code>[Authorize]</Code> on a page stops it rendering for the wrong user, in every
-                render mode. On static pages the server redirects to the sign-in page before the page renders. On
+                render mode. On static pages the server redirects to the login page before the page renders. On
                 interactive pages, <Code>AuthorizeRouteView</Code> in <Code>Routes</Code> shows the redirect or its "not
                 authorized" content.
             </ListItem>
@@ -144,12 +144,12 @@
 
     // The diagram: a place (browser, server) is a tinted box, what runs there a white one. Colors are in site.css.
     private const string Flow = """
-        <svg viewBox="0 0 640 150" role="img" aria-label="The browser stores the sign-in cookie and sends it with each request. The server reads the user from it for each static page, and once when a circuit starts. For a page in the browser, the server sends the user's name and roles back inside the page's HTML.">
+        <svg viewBox="0 0 640 150" role="img" aria-label="The browser stores the login cookie and sends it with each request. The server reads the user from it for each static page, and once when a circuit starts. For a page in the browser, the server sends the user's name and roles back inside the page's HTML.">
             <defs><marker id="site-diagram-arrow-d" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="site-diagram-head" d="M0 0 8 4 0 8z"/></marker></defs>
             <rect class="site-diagram-place" x="1" y="1" width="220" height="148" rx="8"/>
             <text class="site-diagram-label" x="14" y="24">Browser</text>
             <rect class="site-diagram-node" x="16" y="40" width="190" height="40" rx="6"/>
-            <text x="111" y="65" text-anchor="middle">Sign-in cookie</text>
+            <text x="111" y="65" text-anchor="middle">Login cookie</text>
             <rect class="site-diagram-node" x="16" y="96" width="190" height="40" rx="6"/>
             <text x="111" y="121" text-anchor="middle">Page in the browser</text>
             <rect class="site-diagram-place" x="400" y="1" width="239" height="148" rx="8"/>

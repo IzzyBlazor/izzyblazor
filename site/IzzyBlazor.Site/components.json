@@ -70,7 +70,7 @@
     {
       "id": "container", "icon": "RectangleHorizontal", "name": "Container", "category": "Layout", "summary": "Centers content at a readable width.",
       "examples": [
-        { "id": "container-usage", "title": "Content width", "lead": "A container caps the content's width and centers it. To change the cap, set `Size`, from Xs (24rem) for a sign-in form to Xl (80rem, the default). Where the parent is narrower, the container fills it, with padding at the sides." },
+        { "id": "container-usage", "title": "Content width", "lead": "A container caps the content's width and centers it. To change the cap, set `Size`, from Xs (24rem) for a login form to Xl (80rem, the default). Where the parent is narrower, the container fills it, with padding at the sides." },
         { "id": "container-bands", "title": "Bands that reach the edges", "lead": "For bands of color that reach the page's edges, put the color on a `Box` around each `Container`. The bands run the full width, and their content keeps the same width and side padding, so the edges line up." },
         { "id": "container-start", "title": "A page column beside a sidebar", "lead": "In an app's main area, a page usually starts at the edge beside the sidebar. To cap its width there, set `Align=\"ContainerAlign.Start\"`. The main area has its own padding, so set `Gutters=\"false\"` to line the content up with the rest of the page." }
       ]
@@ -84,8 +84,8 @@
         { "id": "page-header-label-badge", "title": "A label beside the title", "lead": "A badge that names what something is rather than where it stands, such as a role that came with the app, has no status dot. Put a `Badge` in `AfterTitle`, which holds whatever goes on the title's line after the title." },
         { "id": "page-header-media", "widthSwitch": true, "title": "An avatar before the title", "lead": "For a person's or a company's page, put an `Avatar` in `PageHeaderMedia`. It sits before the title, centered on the text, on a phone too." },
         { "id": "page-header-float", "title": "Actions that float on a phone", "lead": "A page's main actions can leave the header on a phone and float in the screen's bottom corner, where the thumb reaches them. Set `FloatBelow` on each `Button`, which needs a `StartIcon`. One floats as a button; several share a speed dial, named by the actions' `FloatLabel`.", "height": 420, "page": true, "phone": true },
-        { "id": "page-header-sizes", "title": "Sizes", "lead": "`Size` sets the title's size: `Sm` for a section inside a page, `Md` (the default) for most pages, `Lg` for a page with little else on it, such as a sign-in form. For a header under the page's own h1, set `TitleLevel`." },
-        { "id": "page-header-centered", "title": "Centered", "lead": "A page that is one narrow column, such as a sign-in form, reads best with its header on the middle line. Set `Centered`. A logo or avatar in `PageHeaderMedia` moves above the title, and any actions go below the text." }
+        { "id": "page-header-sizes", "title": "Sizes", "lead": "`Size` sets the title's size: `Sm` for a section inside a page, `Md` (the default) for most pages, `Lg` for a page with little else on it, such as a login form. For a header under the page's own h1, set `TitleLevel`." },
+        { "id": "page-header-centered", "title": "Centered", "lead": "A page that is one narrow column, such as a login form, reads best with its header on the middle line. Set `Centered`. A logo or avatar in `PageHeaderMedia` moves above the title, and any actions go below the text." }
       ]
     },
 
@@ -133,7 +133,7 @@
       "id": "divider", "icon": "SeparatorHorizontal", "name": "Divider", "category": "Layout", "summary": "Separates content with a line: plain, dashed, labeled or vertical.", "keywords": ["separator", "rule"],
       "examples": [
         { "id": "divider-usage", "title": "Plain and dashed", "lead": "A `Divider` is an `hr` line. For a lighter break, such as the one before the total, set `Dashed`." },
-        { "id": "divider-labeled", "title": "With a label", "lead": "To put text in the middle of the line, such as `or` between two ways to sign in, set `Label`." },
+        { "id": "divider-labeled", "title": "With a label", "lead": "To put text in the middle of the line, such as `or` between two ways to log in, set `Label`." },
         { "id": "divider-vertical", "title": "Vertical", "lead": "To separate items in a `Row`, set `Orientation=\"Orientation.Vertical\"`. The line is as tall as the row." }
       ]
     },
@@ -1990,7 +1990,7 @@
         { "id": "nav-menu-usage", "title": "Labels, groups and badges", "lead": "Put a `NavItem` for each link in a `NavMenu`; the server marks the one for the current page. To organize a sidebar's links, add `NavLabel`, `NavGroup` and `NavDivider`. For a count or a label on an item, set its `Badge`." },
         { "id": "nav-menu-horizontal", "widthSwitch": true, "title": "Horizontal", "lead": "For a row of section links, set `Orientation` to `Orientation.Horizontal`." },
         { "id": "nav-menu-counts", "title": "Quiet counts", "lead": "For totals with no fill, as docs and mail sidebars show them, set an item's `BadgeVariant` to `BadgeVariant.Plain`. Long labels wrap.",
-          "after": ["To show a link only to people who can open its page, set the item's or group's `Policy` to the policy the page's `[Authorize]` names, such as `Policy=\"Admin\"`. It hides the link only: the page's own `[Authorize]` keeps others out. In an app without sign-in, an item with a policy stays hidden."] }
+          "after": ["To show a link only to people who can open its page, set the item's or group's `Policy` to the policy the page's `[Authorize]` names, such as `Policy=\"Admin\"`. It hides the link only: the page's own `[Authorize]` keeps others out. In an app without logins, an item with a policy stays hidden."] }
       ]
     },
 
@@ -2355,7 +2355,7 @@
         { "id": "comment-usage", "title": "Author, time and actions", "lead": "Set `Author`, `Time` and `Text`. The avatar shows the author's initials, or a picture from `Avatar`. To add buttons such as Reply under the comment, set `Actions`." },
         { "id": "comment-replies", "title": "Replies", "lead": "To answer a comment, put `Comment`s in its `Replies`. Each level steps in by one avatar.", "after": ["To load the rest of a long thread, put a link button after the replies. As a link, it works with JavaScript off.", "`RelativeTime` shows how long ago (\"5 hours ago\") with the full date on hover, worked out when the page renders. Comments older than a week show their date."] },
         { "id": "comment-list", "title": "A list of comments", "lead": "For a page's comments, put them in a `Stack` with a count above and a `Divider` between.", "after": ["`Extra` adds to the author's line after the time, such as \"Edited\", a `Badge` or a `Menu`."] },
-        { "id": "comment-reply-form", "title": "Adding a comment", "lead": "For a box to write in, put a form in a `Comment` that has only the signed-in user's `Initials` or `Avatar`: it lines up with the comments above.", "after": ["For a conversation as it happens, `Chat` suits better."] }
+        { "id": "comment-reply-form", "title": "Adding a comment", "lead": "For a box to write in, put a form in a `Comment` that has only the logged-in user's `Initials` or `Avatar`: it lines up with the comments above.", "after": ["For a conversation as it happens, `Chat` suits better."] }
       ]
     },
 
@@ -2405,7 +2405,7 @@
       "id": "qr-code", "icon": "QrCode", "name": "QrCode", "category": "Display", "summary": "Shows text, such as a link, as a QR code to scan.", "keywords": ["qr", "qr code", "barcode", "scan", "two-factor", "2fa", "authenticator", "otpauth"],
       "examples": [
         { "id": "qr-code-usage", "title": "A link to scan", "lead": "Set `Value` to the text, and `Label` to what scanning it does. A QR code renders on the server as an SVG and works with JavaScript off. Write the link beside it for a user without a camera." },
-        { "id": "qr-code-two-factor", "title": "Setting up two-factor sign-in", "lead": "An authenticator app scans an `otpauth://` link and shows a new code every 30 seconds. Show the key beside the code for typing in, and a `PinField` for the code the app shows. Scan it with any authenticator app to try it.",
+        { "id": "qr-code-two-factor", "title": "Setting up two-factor login", "lead": "An authenticator app scans an `otpauth://` link and shows a new code every 30 seconds. Show the key beside the code for typing in, and a `PinField` for the code the app shows. Scan it with any authenticator app to try it.",
           "notes": {
             "noscript": "Verify posts the code; the field is one wide text box, not boxes. The key's copy button needs IzzyBlazor's script.",
             "static": "Verify posts the code without a full reload.",
