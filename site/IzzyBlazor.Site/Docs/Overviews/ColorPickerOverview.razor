@@ -8,7 +8,7 @@
 <Heading Level="2">Swatches</Heading>
 <TextBlock>The panel offers 21 colors by default. Set <Code>Swatches</Code> to offer your own, and <Code>SwatchText</Code> to name them: screen readers hear "Teal" rather than "dark cyan", and the name is the swatch's tooltip. An empty list shows none.</TextBlock>
 <ExampleViewer Example="color-picker-usage" />
-<TextBlock>The user can still pick or type any color. If the value must be one of the swatches, check it on the server.</TextBlock>
+<TextBlock>The user can still choose or type any color. If the value must be one of the swatches, check it on the server.</TextBlock>
 
 <Heading Level="2">The panel's parts</Heading>
 <TextBlock>The panel's parts are ColorPanel's, and each shows or hides on its own:</TextBlock>
@@ -28,10 +28,10 @@
 </List>
 
 <Heading Level="2">Empty values</Heading>
-<TextBlock>A property that's null or not a color shows an empty swatch, and stays null until the user picks one. With JavaScript off, the browser's color input has no empty value: it shows black, and the form posts <Code>#000000</Code>.</TextBlock>
+<TextBlock>A property that's null or not a color shows an empty swatch, and stays null until the user chooses one. With JavaScript off, the browser's color input has no empty value: it shows black, and the form posts <Code>#000000</Code>.</TextBlock>
 
 <Heading Level="2">The browser's picker</Heading>
-<TextBlock>To keep the browser's own picker, set <Code>UseNative</Code>. It looks different in each browser and has no opacity. Swatches show under the field, and Chrome and Edge also list them in their picker.</TextBlock>
+<TextBlock>To keep the browser's own picker, set <Code>UseNative</Code>. It looks different in each browser and has no opacity. Swatches show under the field, and Chrome and Edge also show them in their picker.</TextBlock>
 
 <Heading Level="2">Sizes, swatch only and locked</Heading>
 <TextBlock>To line the picker up with other fields, set <Code>Size</Code>, and to show the swatch alone, set <Code>ShowHex="false"</Code>. For a value the user can see but not change, set <Code>ReadOnly</Code>; it still posts. For a value that doesn't post, set <Code>Disabled</Code>.</TextBlock>

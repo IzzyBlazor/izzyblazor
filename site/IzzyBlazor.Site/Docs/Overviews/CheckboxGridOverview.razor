@@ -2,7 +2,7 @@
    and columns, select all with an implied column, narrow spaces, and states.
    Accessibility and See also come from the doc comment. *@
 
-<TextBlock>A checkbox grid is a table with a checkbox in each cell, all bound to one collection. Use it when the same choices repeat for each of several things, such as a role's permissions for each kind of record, or the channels for each notification.</TextBlock>
+<TextBlock>A checkbox grid is a table with a checkbox in each cell, all bound to one collection. It suits choices that repeat for each of several things, such as a role's permissions for each kind of record, or the channels for each notification.</TextBlock>
 <TextBlock>For one list of choices, see <Anchor Href="docs/components/checkbox-group">CheckboxGroup</Anchor>.</TextBlock>
 
 <Heading Level="2">Rows and columns</Heading>
@@ -16,12 +16,12 @@
 </List>
 
 <Heading Level="2">Select all and an implied column</Heading>
-<TextBlock><Code>SelectAll</Code> adds a box at the start of each row that checks or clears the whole row, and shows a dash when only some of it is checked. <Code>ImpliedColumn</Code> names the column every other box in its row includes: ticking Add ticks View, and View stays ticked while Add, Edit or Delete is.</TextBlock>
+<TextBlock>A select-all box at the start of each row checks or clears the whole row, and shows a dash when only some of it is checked. To add it, set <Code>SelectAll</Code>. An implied column is one that every other box in its row includes: checking Add checks View, and View stays checked while Add, Edit or Delete is. To set one, set <Code>ImpliedColumn</Code> to it.</TextBlock>
 <ExampleViewer Example="checkbox-grid-permissions" />
 <List>
     <ListItem>The row boxes don't post; the boxes in the row do.</ListItem>
-    <ListItem>A held View box looks disabled but still posts. A row's All box still clears the whole row.</ListItem>
-    <ListItem>On static pages, <Anchor Href="docs/common/render-modes">IzzyBlazor's script</Anchor> runs both. With JavaScript off the All boxes aren't shown and nothing holds View, so the server should treat the other actions as including it, as this example's <Code>Save</Code> does.</ListItem>
+    <ListItem>A View box kept checked this way looks disabled but still posts. A row's All box still clears the whole row.</ListItem>
+    <ListItem>On static pages, <Anchor Href="docs/common/render-modes">IzzyBlazor's script</Anchor> runs both. With JavaScript off the All boxes aren't shown and nothing keeps View checked, so the server should treat the other actions as including it, as this example's <Code>Save</Code> does.</ListItem>
     <ListItem>On interactive pages, <Code>ValueChanged</Code> runs once for each box an All box changes.</ListItem>
 </List>
 
