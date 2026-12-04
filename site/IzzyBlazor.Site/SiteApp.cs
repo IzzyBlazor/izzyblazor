@@ -384,7 +384,7 @@ public static class SiteApp
             {
                 context.Response.StatusCode = StatusCodes.Status403Forbidden;
                 context.Response.ContentType = "text/plain; charset=utf-8";
-                return context.Response.WriteAsync("Reach izzyblazor.com by its name.");
+                return context.Response.WriteAsync("Use izzyblazor.com to reach this site.");
             }
 
             var from = context.Request.Headers.ContainsKey("Fly-Client-IP") ? ClientAddress(context) : null;

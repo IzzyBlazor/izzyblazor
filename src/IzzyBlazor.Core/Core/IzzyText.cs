@@ -1021,7 +1021,7 @@ public class IzzyText
     public virtual string ReconnectRetryingOne { get; set; } = "Couldn't rejoin. Trying again in 1 second.";
 
     /// <summary>ReconnectDialog when every attempt failed, above its Retry button.</summary>
-    public virtual string ReconnectFailed { get; set; } = "Couldn't rejoin the server. Retry, or reload the page.";
+    public virtual string ReconnectFailed { get; set; } = "Couldn't rejoin the server. Try again, or reload the page.";
 
     /// <summary>ReconnectDialog's title while the session is paused, by the server or by the page.</summary>
     public virtual string ReconnectPausedTitle { get; set; } = "Session paused";
@@ -1039,7 +1039,7 @@ public class IzzyText
     public virtual string ReconnectResumeFailed { get; set; } = "Couldn't resume the session. Reload the page to go on.";
 
     /// <summary>ReconnectDialog's button after it failed to rejoin, and Table's after its rows failed to load.</summary>
-    public virtual string Retry { get; set; } = "Retry";
+    public virtual string Retry { get; set; } = "Try again";
 
     /// <summary>ReconnectDialog's button for a paused session.</summary>
     public virtual string Resume { get; set; } = "Resume";

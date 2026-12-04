@@ -331,7 +331,7 @@ public class TableFilterValuesTests : BunitContext
         Assert.Equal("Couldn't load the values.", cut.Find(".ib-filter-list-status").TextContent);
 
         fail = false;
-        cut.FindAll("ib-filter-list button").First(b => b.TextContent.Contains("Retry")).Click();
+        cut.FindAll("ib-filter-list button").First(b => b.TextContent.Contains("Try again")).Click();
 
         Assert.Equal(new[] { "Ada" }, Listed(cut, 0));
         Assert.Empty(cut.Find(".ib-filter-list-status").TextContent);

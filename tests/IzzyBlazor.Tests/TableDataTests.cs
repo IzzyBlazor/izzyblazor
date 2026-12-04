@@ -329,7 +329,7 @@ public class TableDataTests : BunitContext
         var error = cut.Find("tbody tr.ib-table-error");
         Assert.Equal("Couldn't load the rows.", error.QuerySelector(".ib-data-error-message")!.TextContent.Trim());
         var retry = error.QuerySelector("a")!;
-        Assert.Equal("Retry", retry.TextContent.Trim());
+        Assert.Equal("Try again", retry.TextContent.Trim());
         Assert.Equal("http://localhost/rows?sort=name", retry.GetAttribute("href"));
         Assert.Empty(cut.FindAll(".ib-data-footer"));
         Assert.Equal("Couldn't load the rows.", cut.Find("[role=status].ib-data-error-status").TextContent);
@@ -344,7 +344,7 @@ public class TableDataTests : BunitContext
         var cut = Render<Table<Row>>(p => p.Add(t => t.ItemsProvider, api.Load).Add(t => t.PageSize, 2).Add(t => t.Columns, Columns));
 
         var retry = cut.Find(".ib-table-error button");
-        Assert.Equal("Retry", retry.TextContent.Trim());
+        Assert.Equal("Try again", retry.TextContent.Trim());
         Assert.Empty(Names(cut));
 
         api.Fail = false;
@@ -378,7 +378,7 @@ public class TableDataTests : BunitContext
         Assert.Empty(cut.FindAll("tbody .ib-table-error"));
         Assert.Equal("Couldn't load the rows.", cut.Find(".ib-data-more .ib-data-error-message").TextContent.Trim());
         var retry = cut.Find(".ib-data-more button");
-        Assert.Equal("Retry", retry.TextContent.Trim());
+        Assert.Equal("Try again", retry.TextContent.Trim());
 
         api.Fail = false;
         retry.Click();
