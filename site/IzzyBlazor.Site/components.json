@@ -143,7 +143,7 @@
       "parts": ["Tile"],
       "examples": [
         { "id": "tile-layout-usage", "title": "A dashboard", "lead": "For a dashboard the user rearranges and keeps, put a `Tile` for each panel in a `TileLayout`. For a dashboard that never changes, use a `Grid` of `Card`s.", "after": ["`Col` and `Row` place a tile, counting from 1. `ColSpan` and `RowSpan` size it. `Columns` and `RowHeight` set the grid.", "A tile's `Title` and `Icon` make its header, and `HeaderEnd` puts buttons or a figure at its end. `Header` replaces the title with your own content. `Flush` runs the content to the tile's edges, for `Tabs` or a `DataGrid`.", "A `Chart` that is a tile's only content, with no `Height`, fills the tile. Name it by the tile's title: set the tile's `TitleId` and the chart's `TitledBy`. Put its buttons in `HeaderEnd`: `ChartDownload`, `ChartResetZoom`, `ChartZoom` and `ChartPause` act on the tile's chart.", "A tile without `Col` and `Row` fills the first free cells, row by row, in the order written. Cells no tile covers stay empty.", "`Columns` can change by breakpoint. Places and spans are for the widest count; at fewer columns, spans shrink in proportion and the tiles wrap in reading order, by row and then by column. At one column they stack."] },
-        { "id": "tile-layout-edit", "title": "Rearranging the tiles", "lead": "To make the tiles movable and resizable, set `Editable`. Dragging a tile moves it a cell at a time, and dragging its corner grip resizes it. Most dashboards turn editing on with an Edit layout button, and off with Save or Cancel.", "after": ["A tile in the way moves into the moved tile's old cells when it fits there, so two tiles of a size swap. Otherwise it moves down, and the tiles below it move with it. Tiles stay where they're dropped, so cells can stay empty. To have every tile rise into the space above it after each move, set `Compact`.", "`Collision` changes what a move onto a tile does: `Block` stops the tile at its last free spot, and `Overlap` lets it cover the other. A move that would leave the grid or break a tile's `MinColSpan`, `MaxColSpan`, `MinRowSpan` or `MaxRowSpan` is disabled.", "`ShowGrid` outlines every cell while editing, and `Rows` keeps the empty rows. Editing works at the widest column count; with fewer columns the handles hide.", "Each tile's handle opens a menu of the same moves. Each tile needs an `Id`, and a `Title` or `Label` to name its handle."],
+        { "id": "tile-layout-edit", "title": "Rearranging the tiles", "lead": "To make the tiles movable and resizable, set `Editable`. Dragging a tile moves it a cell at a time, and dragging its corner grip resizes it. Most dashboards turn editing on with an Edit layout button, and off with Save or Cancel.", "after": ["A tile in the way moves into the moved tile's old cells when it fits there, so two tiles of a size swap. Otherwise it moves down, and the tiles below it move with it.", "Tiles stay where they're dropped, so cells can stay empty. To have every tile rise into the space above it after each move, set `Compact`.", "`Collision` changes what a move onto a tile does: `Block` stops the tile at its last free spot, and `Overlap` lets it cover the other. A move that would leave the grid or break a tile's `MinColSpan`, `MaxColSpan`, `MinRowSpan` or `MaxRowSpan` is disabled.", "`ShowGrid` outlines every cell while editing, and `Rows` keeps the empty rows. Editing works at the widest column count; with fewer columns the handles hide.", "Each tile's handle opens a menu of the same moves. Each tile needs an `Id`, and a `Title` or `Label` to name its handle."],
           "notes": {
             "noscript": "Give the layout a `Name` inside a form, and pass the posted `TileLayoutPost` back as `Post`. Each move posts the form, and the page reloads with the tile moved. Save `Post.State` when the form's own button posted.",
             "static": "Tiles move in place, and the form posts the layout when it's submitted.",
@@ -819,7 +819,7 @@
             "interactive": "Nothing posts on interactive pages: the list is just empty."
           } },
         { "id": "form-confirm-leave", "title": "Asking before leaving", "height": 420, "page": true,
-          "lead": "A form can ask before the user leaves with unsaved changes: by a link, another form's post, a reload or closing the tab. To turn it on, set `ConfirmLeave`. A link or a post opens a dialog, and a reload or closing the tab shows the browser's own prompt. A save, or putting the values back, ends the asking.",
+          "lead": "A form can ask before the user leaves with unsaved changes: by a link, another form's post, a reload or closing the tab. To turn it on, set `ConfirmLeave`. A save, or putting the values back, ends the asking.", "after": ["A link or a post opens a dialog, and a reload or closing the tab shows the browser's own prompt."],
           "notes": {
             "noscript": "Nothing asks: leaving needs script to catch.",
             "static": "Change a field and choose Projects or Cancel: the dialog asks. Back and forward don't ask on static pages with enhanced navigation.",
@@ -977,7 +977,7 @@
         { "id": "rich-text-editor-extended", "title": "Layout tools", "lead": "For content the user lays out, such as newsletters and articles, set `Tools` to `RichTextTools.Extended`. It adds alignment, subscript and superscript, text color and highlight, sizes, and fonts from `Fonts`.", "after": ["The colors come from a palette that reads in light and dark themes. Sizes come in steps that scale with the text around them, or as fixed sizes from `FontSizes`.", "The value stores them as the library's own classes, plus a font from your list, so it still carries no free styles. `RichText` shows them when it has the same `Fonts`."] },
         { "id": "rich-text-editor-custom-colors", "title": "Custom colors", "lead": "To allow any color, such as a brand's, set `CustomColors`. The text color and highlight menus then end with \"Custom…\", which opens a color panel.", "after": ["The color is stored as a style with six hex digits. The sanitizer keeps that style only with the option, so set `CustomColors` on `RichText` too.", "The option is off by default because a color chosen in a light theme can be unreadable in a dark one. The palette's colors avoid that."] },
         { "id": "rich-text-editor-comment", "title": "A short comment", "lead": "For short notes and comments, set `Tools` to `RichTextTools.Basic`: bold, italic, links and the two lists. `Rows` sets the height the text starts at, and `Placeholder` the prompt in it while it's empty." },
-        { "id": "rich-text-editor-length", "title": "Limiting the length", "lead": "To limit the text, set `MaxLength`. It counts the characters the user sees, not the HTML around them, and the server checks it. To show the count under the field, set `ShowCount`. Don't use `[StringLength]` on the property: it would count the HTML.",
+        { "id": "rich-text-editor-length", "title": "Limiting the length", "lead": "To limit the text, set `MaxLength`. It counts the characters the user sees, not the HTML around them, and the server checks it. To show the count under the field, set `ShowCount`.", "after": ["Don't use `[StringLength]` on the property: it would count the HTML."],
           "notes": {
             "noscript": "The count shows the length the page loaded with. A text over the limit gets its message after posting.",
             "static": "IzzyBlazor's script keeps the count current as the user types and marks it once it passes the limit."
@@ -988,7 +988,7 @@
         {
           "id": "toolbar", "title": "Toolbar and shortcuts", "summary": "Choose the tools in the toolbar. Shortcuts work for every format, shown or not.", "members": ["Tools", "RichTextTools", "WrapToolbar", "ToolbarContent", "InsertHtmlAsync"],
           "intro": [
-            "`RichTextTools.Default` shows every tool except the layout tools that `RichTextTools.Extended` adds. `RichTextTools.Basic` shows five. To choose your own, combine tools with `|`. `RichTextTools.None` hides the toolbar and leaves the shortcuts. When the toolbar is too wide it wraps onto more rows, filling each; to keep it one row, with what doesn't fit in a … menu at its end, set `WrapToolbar` to false.",
+            "`RichTextTools.Default` shows every tool except the layout tools that `RichTextTools.Extended` adds. `RichTextTools.Basic` shows five. To choose your own, combine tools with `|`.", "`RichTextTools.None` hides the toolbar and leaves the shortcuts. When the toolbar is too wide it wraps onto more rows, filling each; to keep it one row, with what doesn't fit in a … menu at its end, set `WrapToolbar` to false.",
             "With nothing selected, a format's shortcut or tool turns it on for what's typed next, and again turns it off.",
             "Shortcuts: Ctrl+B bold, Ctrl+I italic, Ctrl+U underline, Ctrl+Shift+X strikethrough, Ctrl+= subscript, Ctrl+Shift+= superscript, Ctrl+Shift+L, E and R align start, center and end, Ctrl+E inline code, Ctrl+K link, Ctrl+Shift+8 bulleted list, Ctrl+Shift+7 numbered list, Ctrl+] and Ctrl+[ indent and outdent a list item, Ctrl+Alt+0 paragraph, Ctrl+Alt+2 to 4 headings, Ctrl+Z undo, Ctrl+Y redo, Ctrl+Shift+V paste as plain text. On a Mac, ⌘ takes Ctrl's place. Alt+F10 moves to the toolbar and Escape back to the text."
           ],
@@ -1093,7 +1093,7 @@
         { "feature": "Each pause in typing asks Search for new suggestions", "noscript": "none", "static": "full", "interactive": "full" }
       ],
       "examples": [
-        { "id": "mentions-usage", "title": "Mentioning teammates", "lead": "`Mentions` binds to a string. Typing `@` shows `Items`. Choosing one inserts `@`, its `ItemText` and a space. `ItemTemplate` shows more in the list, such as a picture and a full name.",
+        { "id": "mentions-usage", "title": "Mentioning teammates", "lead": "`Mentions` binds to a string. Typing `@` shows `Items`, and choosing one inserts `@`, its `ItemText` and a space. `ItemTemplate` shows more in the list, such as a picture and a full name.",
           "after": ["A mention ends at a space, so `ItemText` should be a handle without spaces. For a box at the bottom of the page, set `Placement` to `MentionsPlacement.Top` to open the list above the line."] },
         { "id": "mentions-search", "title": "Searching a directory", "lead": "For a list too long to send whole, set `Search`. It gets a `MentionQuery`, the trigger and what's typed after it, and returns the first matches. Each pause in typing asks again." },
         { "id": "mentions-form", "title": "In a form", "lead": "To find the names in the text, for a rule such as \"name at least two people\" or to notify them after saving, call `Mention.Parse`. For a one-line field that grows, set `Rows=\"1\"` and `AutoGrow`.",
@@ -1204,7 +1204,7 @@
       "examples": [
         { "id": "switch-usage", "title": "At the end of the row", "lead": "To put the switch at the end of the row, with the hint under the label, as in a list of settings, set `ControlPosition` to `ControlPosition.End`." },
         { "id": "switch-icons", "title": "Icons on rows", "lead": "To put a decorative icon at the start of the row, set `Icon`. Give every row in a group an icon, or none." },
-        { "id": "switch-save-on-change", "title": "Saving as it changes", "lead": "To save a setting as soon as it's switched, set `SubmitOnChange`: the switch posts its form as it changes. It posts the whole form, so it's for a form that contains only the switch. Several settings save together, with a button. With JavaScript off, give the form a submit button, here in a `noscript`.",
+        { "id": "switch-save-on-change", "title": "Saving as it changes", "lead": "To save a setting as soon as it's switched, set `SubmitOnChange`: the switch posts its form as it changes. It posts the whole form, so it's for a form that contains only the switch.", "after": ["Several settings save together, with a button. With JavaScript off, give the form a submit button, here in a `noscript`."],
           "notes": {
             "noscript": "Switching changes nothing until Save posts the form.",
             "static": "Switching posts the form, without a full reload, and the setting is saved.",
@@ -1279,7 +1279,7 @@
         { "feature": "The bound value follows while dragging (Live)", "noscript": "none", "static": "none", "interactive": "full" }
       ],
       "examples": [
-        { "id": "slider-usage", "title": "Showing the value", "lead": "To show the value in a tooltip over the thumb, set `ValueTooltip`. To label the ends, set `ShowEnds`. `ValueFormat` sets how values read, both shown and announced. `[Range]` sets the ends.",
+        { "id": "slider-usage", "title": "Showing the value", "lead": "To show the value in a tooltip over the thumb, set `ValueTooltip`, and to label the ends, set `ShowEnds`. `ValueFormat` sets how values read, both shown and announced. `[Range]` sets the ends.",
           "notes": {
             "noscript": "A plain range input with its ends labeled: no fill, and no tooltip.",
             "static": "IzzyBlazor's script fills the track to the thumb, and the tooltip follows as the user drags."
@@ -1349,7 +1349,7 @@
     },
 
     {
-      "id": "date-field", "icon": "Calendar", "name": "DateField", "category": "Date and time", "summary": "Accepts a due date, a birthday or an appointment's date and time, typed or chosen from a calendar.", "keywords": ["date picker", "datetime", "calendar", "time zone"],
+      "id": "date-field", "icon": "Calendar", "name": "DateField", "category": "Date and time", "summary": "Accepts a date, or a date and time, typed or chosen from a calendar.", "keywords": ["date picker", "datetime", "calendar", "time zone"],
       "features": [
         { "feature": "A calendar to choose a date from, or the browser's with UseNative", "noscript": "partial" },
         { "feature": "Min, Max and Step checked before posting, and Min, Max and DateDisabled checked again on the server" },
@@ -1389,7 +1389,7 @@
           "notes": {
             "static": "The server rejects a time outside the limits, whatever the browser let through."
           } },
-        { "id": "time-field-slots", "title": "The list of times", "lead": "The list offers a time every `Step`. Without a `Step`, it offers one every 30 minutes, and the input still accepts any minute. To turn times off, set `TimeDisabled`. The server checks it too. To keep the browser's picker, set `UseNative`.",
+        { "id": "time-field-slots", "title": "The list of times", "lead": "The list offers a time every `Step`. Without a `Step`, it offers one every 30 minutes, and the input still accepts any minute. To turn times off, set `TimeDisabled`.", "after": ["The server checks `TimeDisabled` too. To keep the browser's picker, set `UseNative`."],
           "notes": {
             "noscript": "The browser's picker opens instead, so `TimeDisabled` is enforced only when the form posts."
           } },
@@ -1465,7 +1465,7 @@
     },
 
     {
-      "id": "duration-field", "icon": "Timer", "name": "DurationField", "category": "Date and time", "summary": "Accepts a timeout, a cooking time or a video's length in hours, minutes and seconds.", "keywords": ["timespan", "timeout", "hours minutes seconds"],
+      "id": "duration-field", "icon": "Timer", "name": "DurationField", "category": "Date and time", "summary": "Accepts a timeout or a video's length in hours, minutes and seconds.", "keywords": ["timespan", "timeout", "hours minutes seconds"],
       "features": [
         { "feature": "A number box per unit, days to seconds, posted as one value", "noscript": "partial" },
         { "feature": "Min and Max checked on the server" },
@@ -1510,7 +1510,7 @@
         { "feature": "A hex box to type or paste in", "noscript": "none", "static": "full", "interactive": "full" }
       ],
       "examples": [
-        { "id": "color-picker-usage", "title": "Swatches", "lead": "The swatch opens a panel with swatches, a picker and fields. To offer your own colors, set `Swatches`. To name them for screen readers, set `SwatchText`. The value is a hex string such as `#2563eb`.",
+        { "id": "color-picker-usage", "title": "Swatches", "lead": "The swatch opens a panel with swatches, a picker and fields. To offer your own colors, set `Swatches`, and to name them for screen readers, set `SwatchText`. The value is a hex string such as `#2563eb`.",
           "notes": {
             "noscript": "The swatch fills the field and opens the browser's picker instead of the panel. There's no hex box.",
             "static": "IzzyBlazor's script adds the hex box, and the swatch opens the panel."
@@ -1732,7 +1732,7 @@
     },
 
     {
-      "id": "multi-select", "icon": "ListChecks", "name": "MultiSelect", "category": "Dropdowns", "summary": "Binds several options, shown as chips, and filters the list as the user types.", "keywords": ["tags input", "chips input"],
+      "id": "multi-select", "icon": "ListChecks", "name": "MultiSelect", "category": "Dropdowns", "summary": "Lets the user choose several options, shown as chips, and type to filter them.", "keywords": ["tags input", "chips input"],
       "features": [
         { "feature": "Choose several options, posted with the form" },
         { "feature": "Chips, and typing to filter, ignoring case and accents", "noscript": "none", "static": "full", "interactive": "full" },
@@ -2023,7 +2023,7 @@
             "static": "Selecting a tab also updates the URL, so the user can copy and share it."
           } },
         { "id": "tabs-bound", "title": "Binding the selected tab", "lead": "To know in C# which tab is selected, and to select one from C#, bind `@bind-Selected`. Each `Tab`'s `Value` is what C# gets.", "modes": ["interactive"] },
-        { "id": "tabs-closable", "title": "Closing and adding tabs", "lead": "To put a close button on each tab, handle `OnClose`, and remove the tab from your list there. To keep a tab open, such as after asking about unsaved changes, leave it in the list. To show an add button after the tabs, handle `OnAdd`. `Closable=\"false\"` keeps a tab open.", "modes": ["interactive"] },
+        { "id": "tabs-closable", "title": "Closing and adding tabs", "lead": "To put a close button on each tab, handle `OnClose`, and remove the tab from your list there. To keep a tab open, such as after asking about unsaved changes, leave it in the list. To show an add button after the tabs, handle `OnAdd`.", "after": ["`Closable=\"false\"` keeps a tab open."], "modes": ["interactive"] },
         { "id": "tabs-closable-links", "title": "Closing and adding with links", "lead": "On static pages, set each `Tab`'s `CloseHref` and the tabs' `AddHref` to links that drop or add the tab, here by keeping the open invoices in the URL." },
         { "id": "tabs-account-form", "title": "Account details", "height": 680, "page": true,
             "notes": {
@@ -2480,7 +2480,7 @@
         { "id": "table-bound", "title": "State in the component", "modes": ["interactive"] },
         { "id": "table-stacked", "phone": true, "title": "Rows that stack on a phone", "lead": "To turn each row into a card on a narrow screen instead of scrolling sideways, set `SmallScreen=\"TableSmallScreen.Stack\"`. Each column's title shows beside its value.", "after": ["The column titles stay in a row above, with their sort and filter buttons.", "The table goes by its own width, which the server works out from its columns, or by `StackBelow` if you set it. It works with JavaScript off."] },
         { "id": "table-bands", "widthSwitch": true, "title": "Column bands", "lead": "A column band is a header over several columns, such as a week over its planned and logged hours. Put the columns in a `ColumnBand` with a `Title`.", "after": ["Sorting and filtering stay on the columns."] },
-        { "id": "table-col-span", "title": "A cell across columns", "lead": "A row can give one value more room, such as a long text's changes across a Before and an After column. Set `ColSpan` on the column to the number of columns the row's cell spans. The cells it covers aren't rendered. A DataGrid's columns don't have it." }
+        { "id": "table-col-span", "title": "A cell across columns", "lead": "A row can give one value more room, such as a long text's changes across a Before and an After column. Set `ColSpan` on the column to the number of columns the row's cell spans.", "after": ["The cells it covers aren't rendered. A DataGrid's columns don't have it."] }
       ],
       "topics": [
         {
@@ -2576,7 +2576,7 @@
           ]
         },
         {
-          "id": "reference", "title": "Reference lines", "summary": "Reference lines mark a target or an average, and bands shade a range, such as a season. Each one's label shows on the chart, and screen readers hear it in the chart's description.", "members": ["ChartReferenceLine", "ChartReferenceBand"],
+          "id": "reference", "title": "Reference lines", "summary": "Reference lines mark a target or an average, and bands shade a range. Each label shows on the chart, and screen readers hear it in the chart's description.", "members": ["ChartReferenceLine", "ChartReferenceBand"],
           "examples": [
             { "id": "chart-reference", "title": "Reference lines and bands", "lead": "To mark a value, such as a target, put a `ChartReferenceLine` in the chart with its series and set its `Value`. It's a dashed line with its `Label` just above it at the left, or where `LabelAlign` puts it: `Start`, `Center` or `End`.", "after": ["The value axis always reaches a reference line, so a target above every value still shows. With `Statistic` and a series' name as `Series`, the line is that series' `Average` or `Median`.", "`ChartReferenceBand` shades a range of values from `From` to `To`, or of arguments from `ArgumentFrom` to `ArgumentTo`, here November and December."] }
           ]
@@ -2659,7 +2659,7 @@
           ]
         },
         {
-          "id": "live", "title": "Live data", "summary": "A chart can read its data again every few seconds, on static pages too. A Pause button stops it, and the item the user points at stays the same item as data comes and goes.", "members": ["Refresh", "RefreshFrom", "OnRefresh", "Live", "Paused", "HidePause"],
+          "id": "live", "title": "Live data", "summary": "A chart can read its data again every few seconds, on static pages too. A Pause button stops it. The item under the pointer stays the same as data changes.", "members": ["Refresh", "RefreshFrom", "OnRefresh", "Live", "Paused", "HidePause"],
           "examples": [
             { "id": "chart-live-refresh", "title": "Requests per second", "lead": "To read a chart's data again on an interval, set `Refresh` and give the chart an `id`. Here the last two minutes of requests come in every 5 seconds.",
               "after": ["On static pages, the page is fetched again and the chart is drawn from it, found by its `id`. `RefreshFrom` names a lighter page that renders the same chart, here the example's own frame. A failed fetch keeps the last drawing.", "Nothing is fetched while the tab is hidden or the chart is off-screen. On static pages, an update also waits while the pointer or focus is in the chart, so nothing moves while the user reads it.", "On interactive pages, `Refresh` raises `OnRefresh` instead, for you to load new `Items`. When your app pushes data on its own, from a timer or SignalR, set `Live` and change `Items`.", "Pause updates keeps the chart still, as WCAG asks of content that updates on its own. `Paused` starts it paused, and `@bind-Paused` with `HidePause` pauses it from your own control.", "The item you point at or reach with the keys stays the same item as new data arrives. Zoomed in at the latest item, the view moves on with new data; zoomed into the past, it stays there. Screen readers hear nothing on each update.", "The other charts, Sparkline and Gauge accept `Refresh`, `RefreshFrom` and `OnRefresh` too, with no Pause button or kept item: on a dashboard, give them the same interval as its charts."],
@@ -2905,7 +2905,7 @@
         { "feature": "Tooltips on hover and from the keyboard", "noscript": "none" }
       ],
       "examples": [
-        { "id": "waterfall-chart-usage", "title": "Changes and totals", "lead": "`ChartWaterfallSeries` reads each item's `Value` as a change, here from revenue down to net profit. Each item that `Total` marks stands on the baseline and shows the total so far, whatever its own `Value`: here gross, operating and net profit.", "after": ["The first bar, the starting amount, also stands on the baseline. Line items read best as bars across, with `Orientation` set to `Horizontal`, so their names stay flat.", "`IncreaseColor`, `DecreaseColor` and `Color` (the totals') set the colors. The default blue and red stay apart for red-green color blindness.", "Labels write each change signed, such as −$498K. With every bar labeled, the value axis isn't needed: here the `ChartValueAxis` sets `HideLabels` and `GridLines=\"false\"`. A waterfall is its chart's only series."] },
+        { "id": "waterfall-chart-usage", "title": "Changes and totals", "lead": "`ChartWaterfallSeries` reads each item's `Value` as a change, here from revenue down to net profit. Each item that `Total` marks stands on the baseline and shows the total so far, whatever its own `Value`: here gross, operating and net profit.", "after": ["The first bar, the starting amount, also stands on the baseline. Line items read best as bars across, with `Orientation` set to `Horizontal`, so their names stay flat.", "`IncreaseColor`, `DecreaseColor` and `Color` (the totals') set the colors. The default blue and red stay apart for red-green color blindness.", "Labels show each change with its sign, such as −$498K. With every bar labeled, the value axis isn't needed: here the `ChartValueAxis` sets `HideLabels` and `GridLines=\"false\"`. A waterfall is its chart's only series."] },
         { "id": "chart-waterfall-over-time", "title": "Changes over time", "lead": "For changes over time, such as a year's cash flow, keep the columns upright so time runs left to right: the opening balance, each month's net change, and the closing balance as a `Total`." }
       ]
     },
@@ -3220,7 +3220,7 @@
             { "id": "data-grid-editing", "title": "Editing rows", "lead": "Dialog editing opens a form in a dialog where the user adds or edits a row. Set `EditMode` to `DataGridEditMode.Dialog`, and handle `OnSave`.", "after": ["Each column, shown or not, gets a field that matches its type. To lock one, such as the key, set its `Editable` to false. A save is a form post, and only editable columns receive a value from it.", "To reject a save, call `AddError` in `OnSave`. The dialog stays open with the error on its field.", "To add an Add button, set `NewItem`. To add a Delete action that asks for confirmation, set `OnDelete`. To limit editing or deleting by row, set `ItemEditable` or `ItemDeletable`.", "To order the actions or add your own, write an `ActionColumn`.", "The dialog has a URL, so another page can open it: a contact's page links to `/contacts?edit=42`, or to `/contacts?add=1` for a new row. To come back when the dialog saves or closes, add `return`, a path on your site: `/contacts?edit=42&return=/contacts/42`. Without it, the user stays on the grid's page.", "When each row links to a page that has its own Edit button, set `RowActions` to false. The grid drops its actions column, and the dialog still opens from its URL.", "The grid needs an explicit `TItem`. On static pages, the row type also needs a parameterless constructor."] },
             { "id": "data-grid-edit-in-row", "title": "Editing in the row", "lead": "Row editing changes a row where it stands, with Save and Cancel in place of its actions, and suits a few short fields. Set `EditMode` to `DataGridEditMode.Row`; it works with JavaScript off.", "after": ["Only the columns shown have a field, so a hidden column keeps its value. A new row starts at the top of the page.", "Sorting or changing page ends the edit and drops what was typed. It can't be used with `Virtualize` or loading on scroll."] },
             { "id": "data-grid-edit-cells", "title": "Editing one cell at a time", "modes": ["interactive"], "lead": "Cell editing changes one value at a time, the quickest way to make small changes. Set `EditMode` to `DataGridEditMode.Cell`.", "after": ["A click, Enter, F2 or typing opens a cell. Tab, Enter or a click elsewhere saves it.", "`OnSave` runs for each cell that changed, and an invalid cell stays open. A new row is edited as with `Row`.", "Cell editing is for interactive pages. On static pages the same grid edits a row at a time, as with `Row`."] },
-            { "id": "data-grid-two-columns", "title": "Laying out the edit dialog", "lead": "To lay out the edit dialog's form, set `EditColumns`, `EditLayout` and `EditDialogTitle`, and `EditSaveText` for a button that names what it does, such as Create customer. The dialog widens to fit the columns. To set its size yourself, set `EditDialogSize`. This example uses two columns.", "after": ["In `EditDialog`, an `EditField` sets each field's place, `ColSpan`, `Label` and `Hint`. A column's `EditTemplate` replaces its field with your own.", "To show a disabled Delete with a tooltip instead of hiding it, set `DisabledReason` on the `DeleteAction`."] },
+            { "id": "data-grid-two-columns", "title": "Laying out the edit dialog", "lead": "To lay out the edit dialog's form, set `EditColumns`, `EditLayout` and `EditDialogTitle`, and `EditSaveText` for a button that names what it does, such as Create customer. The dialog widens to fit the columns. To set its size yourself, set `EditDialogSize`.", "after": ["In `EditDialog`, an `EditField` sets each field's place, `ColSpan`, `Label` and `Hint`. A column's `EditTemplate` replaces its field with your own.", "To show a disabled Delete with a tooltip instead of hiding it, set `DisabledReason` on the `DeleteAction`."] },
             { "id": "data-grid-own-form", "title": "A custom form in the dialog", "lead": "For a form that isn't fields of the row, write it in `EditDialogForm`; its context's `CloseAsync` closes the dialog once you've saved. The grid opens and closes the dialog; the form, its model and its post are yours. On static pages, guard against forged fields with a view model, as this example does." }
           ]
         },
@@ -3432,7 +3432,7 @@
     },
 
     {
-      "id": "kanban", "icon": "SquareKanban", "name": "Kanban", "category": "Data", "summary": "Shows cards in columns, such as tasks by status or deals by stage, that users move between columns.", "keywords": ["board", "task board", "pipeline", "swimlane", "trello", "drag and drop", "wip limit"],
+      "id": "kanban", "icon": "SquareKanban", "name": "Kanban", "category": "Data", "summary": "Shows cards in columns, such as tasks by status or deals by stage, that the user moves between columns.", "keywords": ["board", "task board", "pipeline", "swimlane", "trello", "drag and drop", "wip limit"],
       "parts": ["KanbanColumn", "KanbanLane"],
       "features": [
         { "feature": "Moving cards from each card's menu (with JavaScript off, each move posts the form)" },
