@@ -1246,7 +1246,7 @@ public class IzzyText
     public virtual string MoveRowsEditing { get; set; } = "Finish editing to move rows";
 
     /// <summary>An empty drop zone.</summary>
-    public virtual string DropHere { get; set; } = "Drop items here";
+    public virtual string DropHere { get; set; } = "Drag items here";
 
     /// <summary>A Kanban's name, when it has no Label.</summary>
     public virtual string KanbanName { get; set; } = "Board";
@@ -1294,7 +1294,7 @@ public class IzzyText
     public virtual string KanbanNewColumnTitle { get; set; } = "New column";
 
     /// <summary>Shown in a Kanban's column form when its column has gone.</summary>
-    public virtual string KanbanColumnGone { get; set; } = "This column isn't there any more.";
+    public virtual string KanbanColumnGone { get; set; } = "This column isn't there anymore.";
 
     /// <summary>Asked before a Kanban's form deletes a column.</summary>
     public virtual string KanbanDeleteColumnTitle { get; set; } = "Delete this column?";
@@ -1309,7 +1309,7 @@ public class IzzyText
     public virtual string KanbanColumnRefuses { get; set; } = "This card can't go in {0}.";
 
     /// <summary>Shown in a Kanban's form when its card has gone.</summary>
-    public virtual string KanbanGone { get; set; } = "This card isn't there any more.";
+    public virtual string KanbanGone { get; set; } = "This card isn't there anymore.";
 
     /// <summary>Asked before a Kanban's form deletes a card.</summary>
     public virtual string KanbanDeleteTitle { get; set; } = "Delete this card?";
