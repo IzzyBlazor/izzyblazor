@@ -96,7 +96,7 @@
     <div class="site-story-col">
         <div class="site-story-head">
             <Heading Level="2" Wrap="TextWrap.Balance" Class="site-h2">Every new page adds more work</Heading>
-            <TextBlock Color="Color.Muted">The components are the quick part. Here’s where the time goes once you build with IzzyBlazor every day.</TextBlock>
+            <TextBlock Color="Color.Muted">Components make building a single page quick. Building, upgrading and checking a growing app is where most libraries leave you on your own.</TextBlock>
         </div>
         <StoryPoints Items="Stakes" />
     </div>
@@ -207,7 +207,7 @@
                 Pro launches at $199 a year per developer instead of $299. If you renew each year, you keep paying $199 for as long as you have Pro, even after the price goes up. The founding price is available while the Pro catalog fills out and ends when the catalog is complete.
             </TextBlock>
             <TextBlock Color="Color.Muted">
-                Reserving includes Pro as a preview, free until Pro goes on sale: sign in to your account with the address you reserve and run <Code>izzy login</Code>. The preview ends at launch unless you buy Pro, and the code you generated stays yours.
+                Reserving includes Pro as a preview, free until Pro goes on sale. To use it, run <Code>izzy login</Code> and sign in with the address you reserved. The preview ends at launch unless you buy Pro, and the code you generated stays yours.
             </TextBlock>
         </div>
         <Card Size="ControlSize.Lg">
@@ -285,8 +285,8 @@
 
 <Section Class="site-band site-story">
     <div class="site-close">
-        <Heading Level="2" Wrap="TextWrap.Balance" Class="site-h2">Spend your days on features</Heading>
-        <TextBlock Color="Color.Muted">Let Pro handle the scaffolding, the audits and the upgrades, so your time goes to your app.</TextBlock>
+        <Heading Level="2" Wrap="TextWrap.Balance" Class="site-h2">Spend your time on features</Heading>
+        <TextBlock Color="Color.Muted">Pro handles the scaffolding, the audits and the upgrades, so your time goes to your app.</TextBlock>
         <Button Href="pricing#reserve" Size="ControlSize.Lg">Reserve the founding price</Button>
     </div>
 </Section>
@@ -304,14 +304,14 @@
         new(Lucide.Layers, "Get every page, variant and kit", "Get list, detail and form pages for any model, plus every variant of every block and every app kit."),
         new(Lucide.Accessibility, "Audit your whole site at once", "One run audits every page, judges each finding and traces it to the component and line behind it, so you know what to fix and where."),
         new(Lucide.RefreshCw, "Upgrade without surprises", "izzy upgrade finds every place your app uses something a release renamed or removed, and shows you each change for review before it’s applied."),
-        new(Lucide.Bot, "Your coding agent can use it too", "Pro adds skills that take an agent through an upgrade or a migration from start to finish, with the tools you use.", Planned: true),
+        new(Lucide.Bot, "Your coding agent can use it too", "Pro will add skills that guide an agent through an upgrade or a migration from start to finish, with the tools you use.", Planned: true),
         new(Lucide.FileCode, "The code stays yours", "Everything Pro generates lives in your project and keeps working if you stop paying."),
     ];
 
     // Before Pro is on sale: reserve, buy at launch, generate.
     private static readonly StorySteps.Step[] Plan =
     [
-        new("Reserve the founding price", "It takes your email address and nothing else. Reserving is free."),
+        new("Reserve the founding price", "It needs only your email address. Reserving is free."),
         new("Buy Pro at launch", "We’ll email you when Pro goes on sale, with $199 a year held for you."),
         new("Generate with izzy", "Sign in once on each machine, then create pages with the CLI or your coding agent.", "izzy login"),
     ];
@@ -366,6 +366,7 @@
         new("Blocks and pages", No, "15", "All"),
         new("App kits", No, "CRM", "All"),
         new("Admin pages: users, roles, audit log", No, No, Yes),
+        new("Models from an existing database (izzy database pull)", No, No, Yes),
         new("Find renamed names in your code (izzy upgrade)", Yes, Yes, Yes),
         new("Safe upgrades (izzy upgrade)", No, No, Yes),
         new("IDE plugins: inline docs and a live preview", Yes, Yes, Yes, Planned: true),
@@ -381,9 +382,9 @@
         ("Are the components really free?", "Yes. Every component is open source under the MIT license, and you can use them in any project, including commercial ones. You don’t need an account or a key, and there are no limits now or later."),
         ("Why does a free account need an email?", "The account is how izzy knows you can generate starters and blocks, so it doesn’t have to ask every time. You can sign in with a link we email you or with your Microsoft or GitHub account. There are no passwords, and from Microsoft or GitHub we only read your name, email address and avatar."),
         ("What do you do with my email?", "We use it to run your account: to sign you in and, if you buy Pro, to bill you. We only send product news if you ask for it, and you can turn it off at any time. We never sell or share your address."),
-        ("Does generated code need a license to run?", "No. izzy writes the code into your project, and it belongs to you. Nothing checks a license when it builds or runs, and the code never contacts us."),
+        ("Does generated code need a license to run?", "No. izzy adds the code to your project, and it belongs to you. Nothing checks a license when it builds or runs, and the code never contacts us."),
         ("Can I use it offline?", "Yes. Once you’ve run izzy login, starters and blocks are generated on your own machine without a connection. The components themselves never need one."),
-        ("What happens to my code if I stop paying?", "Nothing happens to it. The code you’ve generated is yours and keeps working. You stop getting new Pro items and izzy upgrade, and you keep your free account."),
+        ("What happens to my code if I stop paying?", "Nothing happens to it. The code you’ve generated is yours and keeps working. Pro’s tools and email support stop, and you keep your free account."),
         ("What support do I get?", "Everyone can ask questions in GitHub Discussions and anyone can report a bug in GitHub Issues, whatever their plan. Pro adds private help by email at support@izzyblazor.com with Pro itself: your key, sign-in, and any Pro generator, audit or upgrade that doesn’t work. For guaranteed response times, ask us about Enterprise."),
         ("Is it per developer or per project?", "Per developer. One Pro key covers every project you build, at work and at home."),
         ("Can my company buy several?", "Yes. You can buy a key for each developer in a single order. If you need an invoice or have ten or more developers, contact us."),

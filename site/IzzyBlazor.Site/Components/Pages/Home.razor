@@ -168,7 +168,7 @@
     <div class="site-free-col">
         <div class="site-free-intro">
             <Heading Level="2" Wrap="TextWrap.Balance" Class="site-h2">Free with an account</Heading>
-            <TextBlock Color="Color.Muted">Start from a running app instead of a blank page. A free account adds app starters, page blocks and a sample CRM, all generated on your machine as code you own.</TextBlock>
+            <TextBlock Color="Color.Muted">Start from a running app instead of a blank page. A free account adds app starters, page blocks and the CRM kit, all generated on your machine as code you own.</TextBlock>
         </div>
         <div class="site-free-cards">
             @foreach (var item in Free)
@@ -211,7 +211,7 @@
                 <span>For developers who build with IzzyBlazor every day</span>
             </div>
             <Heading Level="2" Wrap="TextWrap.Balance" Class="site-bridge-title">Build faster with Pro, and maintain with confidence</Heading>
-            <p>Pro gives you project-aware tools to create pages, fix accessibility problems and upgrade safely, from the CLI or your coding agent, and from your IDE once its plugins ship.</p>
+            <p>Pro gives you project-aware tools to create pages, audit your whole site for accessibility and upgrade safely, from the CLI or your coding agent, and from your IDE once its plugins ship.</p>
         </div>
         <div class="site-bridge-action">
             <Button Href="pricing" Size="ControlSize.Lg" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">See what Pro adds</Button>
@@ -262,7 +262,7 @@
 
     private static readonly StoryPoints.Point[] Stakes =
     [
-        new(Lucide.Server, "Interactive Server uses memory for every tab", "Every tab on an Interactive Server page holds a circuit in your server’s memory."),
+        new(Lucide.Server, "Interactive Server uses memory for every tab", "Every tab on an Interactive Server page keeps a circuit in your server’s memory."),
         new(Lucide.Download, "WebAssembly makes users wait", "The browser downloads the .NET runtime before the page can respond, which is slow on phones."),
         new(Lucide.Unplug, "A dropped connection stalls the page", "When a circuit drops, a reconnect overlay covers the page. If it can’t reconnect, anything typed into a form is lost."),
     ];
@@ -287,8 +287,8 @@
 
     private static readonly StorySteps.Step[] Plan =
     [
-        new("Create the app", "Start a new app in any render mode, with sign-in if you need it. For an app you already have, run izzy init instead.", "dotnet new starter-blazor"),
-        new("Build your pages", "Use the components in your pages, and generate a grid page for any model when you need one.", "izzy add crud Product"),
+        new("Create the app", "Start a new app in any render mode, with sign-in if you need it. In an existing app, run izzy init.", "dotnet new starter-blazor"),
+        new("Build your pages", "Use the components in your pages, and generate a grid page for any model.", "izzy add crud Product"),
         new("Ship it", "Deploy wherever ASP.NET Core runs. Static pages need no open connection, so they scale like any website."),
     ];
 

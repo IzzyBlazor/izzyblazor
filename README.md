@@ -15,7 +15,7 @@ scheduling, dialogs and complete app layouts.
 
 ## Interactivity shouldn't need a circuit or a download
 
-- **Interactive Server uses memory for every tab.** Every tab on an Interactive Server page holds a circuit in
+- **Interactive Server uses memory for every tab.** Every tab on an Interactive Server page keeps a circuit in
   your server's memory.
 - **WebAssembly makes users wait.** The browser downloads the .NET runtime before the page can respond, which
   is slow on phones.
@@ -39,7 +39,7 @@ events and two-way binding, and behave the same way.
 ## Built for every render mode
 
 The same components work in static SSR, Interactive Server, WebAssembly and Auto. On a static page, URLs,
-forms and the browser's own elements do the work; on an interactive page, C# events and binding do.
+forms and the browser's own elements do the work. On an interactive page, C# events and binding do.
 
 | | Static | Interactive |
 | --- | --- | --- |
@@ -93,8 +93,8 @@ To make each setup change yourself, see [Set up by hand](https://izzyblazor.com/
 
 ### Free with an account
 
-A [free account](https://izzyblazor.com/pricing) adds six app starters, 15 page blocks and the CRM kit, a complete
-sample app, all generated on your machine as code you own (`izzy login`, then `izzy add block hero`). You don't need
+A [free account](https://izzyblazor.com/pricing) adds six app starters, 12 blocks, 3 pages and the CRM kit, a
+complete sample app, all generated on your machine as code you own (`izzy login`, then `izzy add block hero`). You don't need
 an account for the components, the docs or the starter above.
 
 ## What's included
@@ -161,8 +161,8 @@ The project doesn't take pull requests for now.
 
 ## License
 
-MIT. Bundled Lucide icons are ISC licensed; the brand logos (from Tabler Icons, plus a few drawn for
-IzzyBlazor) are MIT licensed; the bundled Inter font is under the SIL Open Font License. See
+MIT. Bundled Lucide icons are ISC licensed. The brand logos (from Tabler Icons, plus a few drawn for
+IzzyBlazor) are MIT licensed. The bundled Inter font is under the SIL Open Font License. See
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 The starters, blocks and kits that come with an IzzyBlazor account are not MIT. Their templates are not in this

@@ -6,11 +6,18 @@
 
 Most Blazor components need a server circuit or a WebAssembly download to be interactive. IzzyBlazor's components are interactive in every render mode, even static SSR.
 
-An Interactive Server page holds a circuit in your server's memory for every open tab, and covers the page with a reconnect overlay when the connection drops. A WebAssembly page makes the browser download the .NET runtime before it can respond. On static pages, IzzyBlazor's components render as HTML and handle clicks, typing and keyboard navigation in the browser, with no circuit to keep open and no runtime to download. When a page needs C#, move it to Interactive Server, WebAssembly or Auto: the same components bind to C# with events and two-way binding.
+An Interactive Server page keeps a circuit in your server's memory for every open tab, and covers the page with a reconnect overlay when the connection drops. A WebAssembly page makes the browser download the .NET runtime before it can respond. On static pages, IzzyBlazor's components render as HTML and handle clicks, typing and keyboard navigation in the browser, with no circuit to keep open and no runtime to download. When a page needs C#, move it to Interactive Server, WebAssembly or Auto: the same components bind to C# with events and two-way binding.
 
 IzzyBlazor is open source under the MIT license, for .NET 10 and later.
 
-The components cover layout and app shell, inputs, date and time fields, selection, overlays, navigation, feedback, Table and DataGrid, TreeList, TreeView, Scheduler, Kanban, Chat, a rich text editor, and more than twenty chart types drawn on the server as SVG. They build to WCAG 2.2 level AA, with keyboard support, visible focus in high-contrast mode, and announcements for screen readers.
+The components cover:
+
+- **Data:** grids, trees, lists, kanban boards, chat and scheduling, with sorting, filtering, editing and export.
+- **Charts:** more than twenty chart types and gauges, drawn on the server as SVG, with zoom and drill-down.
+- **Forms and inputs:** validated fields, selection, dates, a rich text editor and file uploads, for static and interactive forms.
+- **App structure:** app shells, navigation, tabs, dialogs, drawers and feedback.
+
+They build to WCAG 2.2 level AA, with keyboard support, visible focus in high-contrast mode, and announcements for screen readers.
 
 [Explore the components](https://izzyblazor.com/docs/components) · [Get started](https://izzyblazor.com/docs/get-started/create-app)
 
@@ -20,7 +27,7 @@ The components cover layout and app shell, inputs, date and time fields, selecti
 
 ## Built for every render mode
 
-The same components work in static SSR, Interactive Server, WebAssembly and Auto. On a static page, URLs, forms and the browser's own elements do the work; on an interactive page, C# events and binding do.
+The same components work in static SSR, Interactive Server, WebAssembly and Auto. On a static page, URLs, forms and the browser's own elements do the work. On an interactive page, C# events and binding do.
 
 | Component | Static | Interactive |
 | --- | --- | --- |
@@ -34,7 +41,7 @@ Every page starts as working HTML: before IzzyBlazor's script loads, and while a
 
 ## Getting started
 
-For a new app, start from the starter (`dotnet new starter-blazor`, in the IzzyBlazor.Templates package); in an app you have, run `izzy init` (the IzzyBlazor.Cli tool). See [Get started](https://izzyblazor.com/docs/get-started/create-app). To set it up by hand, install the package in your server project:
+For a new app, use the IzzyBlazor App starter (`dotnet new starter-blazor`, in the IzzyBlazor.Templates package). In an app you already have, run `izzy init` (the IzzyBlazor.Cli tool). See [Get started](https://izzyblazor.com/docs/get-started/create-app). To set it up by hand, install the package in your server project:
 
 ```bash
 dotnet add package IzzyBlazor --prerelease

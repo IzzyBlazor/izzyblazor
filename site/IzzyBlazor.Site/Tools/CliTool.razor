@@ -26,7 +26,7 @@
             <Button Href="tools/cli/install" Size="ControlSize.Lg">Install and update</Button>
             <Button Href="tools/cli/commands" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Lg">All commands</Button>
         </Row>
-        <TextBlock Size="TextSize.Sm" Color="Color.Muted">Free to install and use. Pro blocks and kits, CRUD Pages, the admin pages, pulling from a database, upgrade renames and whole-site audits need Pro.</TextBlock>
+        <TextBlock Size="TextSize.Sm" Color="Color.Muted">Free to install and use. Some commands need a free account or Pro: see <Anchor Href="pricing">Pricing</Anchor>.</TextBlock>
     </Stack>
 
     <Heading Level="2">Pick a command by task</Heading>
@@ -42,7 +42,7 @@
     <DescriptionList>
         <DescriptionItem Term=".NET">The .NET 10 SDK</DescriptionItem>
         <DescriptionItem Term="Systems">Windows, macOS and Linux</DescriptionItem>
-        <DescriptionItem Term="Account">None for the IzzyBlazor App starter, <Code>izzy init</Code> and <Code>izzy add page</Code>; a free account for the other starters, blocks and kits. See <Anchor Href="tools/account">Your account</Anchor>.</DescriptionItem>
+        <DescriptionItem Term="Account">None for most commands and the IzzyBlazor App starter. The other starters, blocks, pages and kits, <Code>izzy add crud</Code>, <Code>izzy mcp</Code> and the markup edits need a free account. Pro items need Pro. See <Anchor Href="tools/account">Your account</Anchor>.</DescriptionItem>
         <DescriptionItem Term="Audits">Chrome or Edge, for <Code>izzy audit</Code>, which checks a page's accessibility: see <Anchor Href="docs/accessibility/audit">Audit a page</Anchor></DescriptionItem>
     </DescriptionList>
 
@@ -72,7 +72,7 @@
         new("Make pages for a model", "tools/cli/crud-datagrid", "CRUD DataGrid", "izzy add crud Product"),
         new("Move to a new release", "tools/cli/install#update", "Update", "izzy upgrade"),
         new("Check a page's accessibility", "docs/accessibility/audit", "Audit a page", "izzy audit /orders --run"),
-        new("Set up a coding agent", "tools/mcp/ai-assistants", "AI assistants", "izzy agent"),
+        new("Set up a coding agent", "tools/mcp/ai-assistants", "Coding agents", "izzy agent"),
         new("Check your setup", "tools/cli/install#check-your-setup", "Check your setup", "izzy doctor"),
     ];
 }
