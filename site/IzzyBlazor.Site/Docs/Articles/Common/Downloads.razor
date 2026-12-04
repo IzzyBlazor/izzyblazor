@@ -22,11 +22,11 @@
         <Code Block Language="csharp" Title="Program.cs (server)">@Excel</Code>
         <List Gap="2">
             <ListItem>The file contains the rows the user sees, from every page, and the columns shown, in their order.</ListItem>
-            <ListItem>It's a link, so it works on static pages and with JavaScript off.</ListItem>
+            <ListItem>It's a link, so it works on <Anchor Href="docs/common/render-modes">static pages</Anchor> too.</ListItem>
             <ListItem>
                 The fields you pass to <Code>DataExport</Code> set what can be written, filtered and searched, whatever
-                the URL asks for. <Code>DataFields.Of&lt;Order&gt;()</Code> is every property of the type: when it has
-                some a download shouldn't hold, pass only the others
+                the URL asks for. <Code>DataFields.Of&lt;Order&gt;()</Code> is every property of the type. When it has
+                some a download shouldn't contain, pass only the others
                 (<Code>DataFields.Of&lt;Order&gt;().Where(f =&gt; f.Key != "internalnote").ToList()</Code>). See
                 <Anchor Href="docs/components/data-grid/export">DataGrid export</Anchor>.
             </ListItem>
