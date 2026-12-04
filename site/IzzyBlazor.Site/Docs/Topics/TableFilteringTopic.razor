@@ -33,7 +33,7 @@
 <Heading Level="2">Choosing an operator</Heading>
 <TextBlock>An operator sets how a filter compares values, such as contains, equals or between. To let the user choose the operator in a column's filter, or to limit the operators it offers, set <Code>FilterOperators</Code>. DataGrid columns offer the choice by default.</TextBlock>
 <ExampleViewer Example="table-filter-operators" />
-<TextBlock>The first operator in the list is the default. A condition with an operator that isn't in the list matches nothing, even when someone types it into the URL. When the user picks an operator other than the default, the URL includes it: <Code>?f-total-op=between&amp;f-total=100&amp;f-total-to=500</Code>.</TextBlock>
+<TextBlock>The first operator in the list is the default. A condition with an operator that isn't in the list matches nothing, even when it's typed into the URL. When the user chooses an operator other than the default, the URL includes it: <Code>?f-total-op=between&amp;f-total=100&amp;f-total-to=500</Code>.</TextBlock>
 
 <Heading Level="2">Filters in code</Heading>
 <TextBlock>On interactive pages, <Code>@@bind-Filter</Code> reads and sets the table's filter from C#. The value is a <Code>Filter</Code> that joins the condition of every filtered column with and.</TextBlock>

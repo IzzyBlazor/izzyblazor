@@ -13,7 +13,7 @@
 <ExampleViewer Example="table-usage" />
 <TextBlock>The column titles and page numbers are links that set <Code>?sort=</Code> and <Code>?page=</Code> in the URL. Sorting and paging therefore work with JavaScript off, survive a reload, and can be shared as a link.</TextBlock>
 <List Gap="2">
-    <ListItem>To set the order before the user picks one, set <Code>InitialSort</Code>. <Code>"-date"</Code> sorts newest first.</ListItem>
+    <ListItem>To set the order before the user chooses one, set <Code>InitialSort</Code>. <Code>"-date"</Code> sorts newest first.</ListItem>
     <ListItem>To add a "Rows per page" menu, set <Code>PageSizeOptions</Code>.</ListItem>
 </List>
 
@@ -26,12 +26,12 @@
 <TextBlock>When the columns are known only at run time, such as rows from a query or a CSV file, add a <Code>DynamicColumn</Code> for each one in a loop. <Code>Field</Code> names the value to read and <Code>Type</Code> its type. <Anchor Href="docs/components/data-grid/columns#columns-at-run-time">DataGrid</Anchor> has an example.</TextBlock>
 
 <Heading Level="2">Column bands</Heading>
-<TextBlock>A column band is a header over several columns, such as a week over its planned and logged hours. Put the columns in a <Code>ColumnBand</Code> with a <Code>Title</Code>; a band can hold bands for another row of headers.</TextBlock>
+<TextBlock>A column band is a header over several columns, such as a week over its planned and logged hours. Put the columns in a <Code>ColumnBand</Code> with a <Code>Title</Code>. A band can contain bands for another row of headers.</TextBlock>
 <ExampleViewer Example="table-bands" />
 <TextBlock>Screen readers say the band's name before each of its columns' names, and a stacked row on a phone names it beside each value. Sorting and filtering stay on the columns.</TextBlock>
 
 <Heading Level="2">A cell across columns</Heading>
-<TextBlock>A row can give one value more room, such as a long text's changes across a Before and an After column. Set <Code>ColSpan</Code> on the column to the number of columns the row's cell takes, from the row's item; the cells it covers aren't drawn. A DataGrid's columns don't take it.</TextBlock>
+<TextBlock>A row can give one value more room, such as a long text's changes across a Before and an After column. Set <Code>ColSpan</Code> on the column to the number of columns the row's cell spans, from the row's item. The cells it covers aren't rendered. A DataGrid's columns don't have it.</TextBlock>
 <ExampleViewer Example="table-col-span" />
 
 <Heading Level="2">Totals row</Heading>

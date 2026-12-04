@@ -3,7 +3,7 @@
    sizes and states, and what to use when a change should filter the page. Accessibility and See
    also come from the doc comment. *@
 
-<TextBlock>A select is a field with a list of options, one of which the user picks, for short lists. It's a native select, so it posts with the form, <Anchor Href="docs/common/render-modes">with JavaScript off</Anchor> too.</TextBlock>
+<TextBlock>A select is a field with a list of options, one of which the user chooses, for short lists. It's a native select, so it posts with the form, <Anchor Href="docs/common/render-modes">with JavaScript off</Anchor> too.</TextBlock>
 <TextBlock>For a long list, see <Anchor Href="docs/components/combobox">Combobox</Anchor>, which the user types to filter. For several choices, see <Anchor Href="docs/components/multi-select">MultiSelect</Anchor>.</TextBlock>
 
 <Heading Level="2">Options</Heading>
@@ -22,7 +22,7 @@
 <TextBlock>The groups show in the order they first appear, with options that have no group first. They're the browser's own option groups, so they show with JavaScript off too.</TextBlock>
 
 <Heading Level="2">Required, with a placeholder</Heading>
-<TextBlock>A select can start with nothing chosen and require a choice. Bind a nullable property with <Code>[Required]</Code>, and set a <Code>Placeholder</Code>. Nothing is chosen until the user picks an option, and the placeholder can't be picked again.</TextBlock>
+<TextBlock>A select can start with nothing chosen and require a choice. Bind a nullable property with <Code>[Required]</Code>, and set a <Code>Placeholder</Code>. Nothing is chosen until the user chooses an option, and the placeholder can't be chosen again.</TextBlock>
 <ExampleViewer Example="select-required" />
 
 <Heading Level="2">Sizes, read-only and disabled</Heading>
@@ -31,7 +31,7 @@
 <TextBlock>HTML has no read-only select: a read-only Select shows its choice in a read-only text field and posts it from a hidden input. Before trusting a posted value, see <Anchor Href="docs/common/forms#values-a-form-post-can-change">Values a form post can change</Anchor>. Before saving a disabled value from a form post, see <Anchor Href="docs/common/forms#disabled-fields-and-form-posts">Disabled fields and form posts</Anchor>.</TextBlock>
 
 <Heading Level="2">Filtering a page</Heading>
-<TextBlock>A select doesn't post when it changes. To filter a list as soon as the user picks an option, use a <Code>FilterSelect</Code> in a <Anchor Href="docs/components/filter-form">FilterForm</Anchor>. It applies on change with IzzyBlazor's script, and shows an Apply button with JavaScript off.</TextBlock>
+<TextBlock>A select doesn't post when it changes. To filter a list as soon as the user chooses an option, use a <Code>FilterSelect</Code> in a <Anchor Href="docs/components/filter-form">FilterForm</Anchor>. It applies on change with IzzyBlazor's script, and shows an Apply button with JavaScript off.</TextBlock>
 <Code Block Language="razor">@Filter</Code>
 <TextBlock>On interactive pages, <Code>@@bind-Value:after</Code> runs C# after each change.</TextBlock>
 

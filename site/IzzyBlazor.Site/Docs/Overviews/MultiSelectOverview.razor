@@ -2,7 +2,7 @@
    several (previewed in each mode), at least one with ids for values, enum options with icons,
    sizes and states, and its own words. Accessibility and See also come from the doc comment. *@
 
-<TextBlock>A multi-select is a field where the user picks several options from a long list, typing to narrow it. The chosen options show as chips in the field.</TextBlock>
+<TextBlock>A multi-select is a field where the user chooses several options from a long list, typing to narrow it. The chosen options show as chips in the field.</TextBlock>
 <TextBlock>For a short list, see <Anchor Href="docs/components/checkbox-group">CheckboxGroup</Anchor>, which shows every option at once. For one choice, see <Anchor Href="docs/components/combobox">Combobox</Anchor> or <Anchor Href="docs/components/select">Select</Anchor>.</TextBlock>
 
 <Heading Level="2">Choosing several</Heading>
@@ -26,7 +26,7 @@
 </List>
 
 <Heading Level="2">Typed values</Heading>
-<TextBlock>To take values that aren't among the options, such as new labels or email addresses, set <Code>AllowCustom</Code>. <Code>Items</Code> become suggestions, and can be left out. It needs a collection of strings.</TextBlock>
+<TextBlock>To accept values that aren't among the options, such as new labels or email addresses, set <Code>AllowCustom</Code>. <Code>Items</Code> become suggestions, and can be left out. It needs a collection of strings.</TextBlock>
 <ExampleViewer Example="multi-select-recipients" />
 <List>
     <ListItem>Enter adds the typed text, unless the user moved to an option with the arrow keys. A comma or semicolon adds the text before it, and so does leaving the field.</ListItem>
@@ -39,13 +39,13 @@
 <Heading Level="2">Enum options with icons</Heading>
 <TextBlock>Each option in the list can show markup, such as an icon beside an enum value's name. Set <Code>ItemTemplate</Code> to the markup, and pass the enum's values to <Code>Items</Code>: <Code>Enum.GetValues&lt;IssueLabel&gt;()</Code>.</TextBlock>
 <ExampleViewer Example="multi-select-enum-icons" />
-<TextBlock>The chips, typing, and the plain list with JavaScript off use the option's text, not the template. The text is <Code>ItemText</Code>, or else the enum's <Code>[Display(Name)]</Code> or its name. The template writes its own text, so show the same text there.</TextBlock>
+<TextBlock>The chips, typing, and the plain list with JavaScript off use the option's text, not the template. The text is <Code>ItemText</Code>, or else the enum's <Code>[Display(Name)]</Code> or its name. The template shows its own text, so show the same text there.</TextBlock>
 
 <Heading Level="2">Groups</Heading>
 <TextBlock>To list the options under headings, set <Code>ItemGroup</Code>, as on <Anchor Href="docs/components/combobox#groups">Combobox</Anchor>: groups in the order they first appear, and a group with no match hidden as the user types. An enum's options group by their <Code>[Display(GroupName)]</Code>.</TextBlock>
 
 <Heading Level="2">Sizes, read-only and disabled</Heading>
-<TextBlock>The size lines the field up with buttons and other fields; set <Code>Size</Code> to choose one. For a value the user can see but not change, set <Code>ReadOnly</Code>; it still posts. For a value that doesn't post, set <Code>Disabled</Code>.</TextBlock>
+<TextBlock>To line the field up with buttons and other fields, set <Code>Size</Code>. For a value the user can see but not change, set <Code>ReadOnly</Code>; it still posts. For a value that doesn't post, set <Code>Disabled</Code>.</TextBlock>
 <ExampleViewer Example="multi-select-states" />
 <TextBlock>HTML has no read-only select, so a read-only MultiSelect shows its choices in a read-only text field and posts them from hidden inputs. Before trusting a posted value, see <Anchor Href="docs/common/forms#values-a-form-post-can-change">Values a form post can change</Anchor>. Before saving a disabled value from a form post, see <Anchor Href="docs/common/forms#disabled-fields-and-form-posts">Disabled fields and form posts</Anchor>.</TextBlock>
 
