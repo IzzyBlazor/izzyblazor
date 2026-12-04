@@ -25,7 +25,7 @@
             <p role="status" class="site-search-count">@CountText</p>
             @if (_areas.Count == 0)
             {
-                <EmptyState Icon="Lucide.SearchX" Title="@($"Nothing matches “{_query}”")" TitleLevel="2"
+                <EmptyState Icon="Lucide.SearchX" Title="@($"No problems match “{_query}”")" TitleLevel="2"
                             Description="Try a shorter word, or search the whole docs." Bordered>
                     <EmptyStateActions>
                         <Button Href="@($"search?q={Uri.EscapeDataString(_query)}")" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Search the docs</Button>

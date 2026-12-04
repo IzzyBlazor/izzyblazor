@@ -437,7 +437,7 @@
 
     public sealed class Reservation
     {
-        [Required(ErrorMessage = "Enter an email address, like name@example.com."), EmailAddress(ErrorMessage = "Enter an email address, like name@example.com."), StringLength(254)]
+        [Required(ErrorMessage = "Enter an email address, like name@example.com."), EmailAddress(ErrorMessage = "Enter an email address, like name@example.com."), StringLength(254, ErrorMessage = "Enter an email address of 254 characters or fewer.")]
         public string? Email { get; set; }
     }
 }
