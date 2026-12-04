@@ -99,7 +99,7 @@
         @if (_events.Count > 0 || (Query is null && _topic is null))
         {
             <Heading Level="2" id="events">Events (@_events.Count)</Heading>
-            <ApiMemberList Members="_events" Context="_context" ShowDeclaredOn EmptyText="@(Query is null ? "No events." : NoMatch)" />
+            <ApiMemberList Members="_events" Context="_context" ShowDeclaredOn EmptyText="@(Query is null ? "No events" : NoMatch)" />
         }
 
         @if (_methods.Count > 0)
@@ -148,7 +148,7 @@
                         <code>@part.DisplayName</code>
                     </Heading>
                     <DocHtml Html="@part.Summary" Context="_context" />
-                    <ApiMemberList Members="members" Context="_context" AnchorPrefix="@($"{anchor}-")" ShowDeclaredOn EmptyText="@(Query is null ? "No parameters of its own." : NoMatch)" />
+                    <ApiMemberList Members="members" Context="_context" AnchorPrefix="@($"{anchor}-")" ShowDeclaredOn EmptyText="@(Query is null ? "No parameters of its own" : NoMatch)" />
                     @if (_topic is null && Filter(part.Methods.Where(m => m.Obsolete is null)) is { Count: > 0 } methods)
                     {
                         <ApiMemberList Members="methods" Context="_context" AnchorPrefix="@($"{anchor}-")" IsMethod />
@@ -215,7 +215,7 @@
     private RegistryComponent? _previous;
     private RegistryComponent? _next;
 
-    private string? NoMatch => Query is null ? null : $"Nothing matches \"{Query}\".";
+    private string? NoMatch => Query is null ? null : $"No names match “{Query}”";
 
     private string ShowInheritedHref => Navigation.GetUriWithQueryParameter("inherited", true);
 
