@@ -7,8 +7,9 @@ other catalog items that IzzyBlazor provides to people with an IzzyBlazor
 account, free or Pro, and the files that make them up ("Templates"). It also
 covers the code the IzzyBlazor tools generate from them ("Generated Code").
 
-The IzzyBlazor component library, the izzy command-line tool and the "blazor"
-starter are not covered by this license.
+The IzzyBlazor component library, the izzy command-line tool, the IzzyBlazor
+App starter ("blazor") and the other catalog items that need no account are
+not covered by this license.
 They are under the MIT License in the public IzzyBlazor repository.
 
 1. The Templates
