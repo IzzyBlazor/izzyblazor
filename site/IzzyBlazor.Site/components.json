@@ -869,7 +869,7 @@
       "id": "field-frame", "icon": "Frame", "name": "FieldFrame", "category": "Inputs", "summary": "Adds the label, hint and errors to a control of your own.", "parts": ["FieldAddons", "FieldError"],
       "examples": [
         { "id": "field-frame-usage", "title": "A control of your own", "lead": "A field frame gives a control of your own the label, hint, required mark and messages of the built-in fields. Put the control in a `FieldFrame`, and point the control's `aria-describedby` at the hint and messages." },
-        { "id": "field-frame-addons", "title": "Add-ons", "lead": "To attach text or a button to the start or end of your own control, put it in a `FieldAddons`." }
+        { "id": "field-frame-addons", "title": "Add-ons", "lead": "To attach text or a button to the start or end of your own control, wrap the control in a `FieldAddons` and set `StartAddon` or `EndAddon`." }
       ]
     },
 
@@ -993,7 +993,7 @@
             "Shortcuts: Ctrl+B bold, Ctrl+I italic, Ctrl+U underline, Ctrl+Shift+X strikethrough, Ctrl+= subscript, Ctrl+Shift+= superscript, Ctrl+Shift+L, E and R align start, center and end, Ctrl+E inline code, Ctrl+K link, Ctrl+Shift+8 bulleted list, Ctrl+Shift+7 numbered list, Ctrl+] and Ctrl+[ indent and outdent a list item, Ctrl+Alt+0 paragraph, Ctrl+Alt+2 to 4 headings, Ctrl+Z undo, Ctrl+Y redo, Ctrl+Shift+V paste as plain text. On a Mac, ⌘ takes Ctrl's place. Alt+F10 moves to the toolbar and Escape back to the text."
           ],
           "examples": [
-            { "id": "rich-text-editor-tools", "title": "Choosing tools", "lead": "To show only the tools your content needs, set `Tools` to them, combined with `|`." },
+            { "id": "rich-text-editor-tools", "title": "Choosing tools", "lead": "To show only the tools your content needs, set `Tools` to them, combined with `|`. This example leaves out underline, which reads as a link." },
             { "id": "rich-text-editor-one-row", "title": "One row", "lead": "To keep the toolbar on one row, set `WrapToolbar` to false. The tools that don't fit move into a … menu at its end, with the same choices." },
             { "id": "rich-text-editor-signature", "title": "A tool of your own", "modes": ["interactive"], "lead": "To add your own tools, put them in `ToolbarContent`; they go at the end of the toolbar. `InsertHtmlAsync` puts HTML at the caret, sanitized, and Ctrl+Z undoes it. It works on interactive pages." }
           ]
@@ -1098,7 +1098,7 @@
         { "id": "mentions-search", "title": "Searching a directory", "lead": "For a list too long to send whole, set `Search`. It gets a `MentionQuery`, the trigger and what's typed after it, and returns the first matches. Each pause in typing asks again." },
         { "id": "mentions-form", "title": "In a form", "lead": "To find the names in the text, for a rule such as \"name at least two people\" or to notify them after saving, call `Mention.Parse`. For a one-line field that grows, set `Rows=\"1\"` and `AutoGrow`.",
           "after": ["`MentionText` shows the saved text with its names marked or linked."] },
-        { "id": "mentions-triggers", "title": "People and issues", "lead": "To use more triggers than `@`, set `Prefixes`. `Search` receives the trigger typed, so `@` can show people and `#` issues." }
+        { "id": "mentions-triggers", "title": "People and issues", "lead": "To set the triggers, such as `@` and `#`, set `Prefixes`. `Search` receives the trigger typed, so `@` can show people and `#` issues." }
       ]
     },
 
