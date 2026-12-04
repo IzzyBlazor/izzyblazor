@@ -130,7 +130,7 @@ static partial class Audit
         if (sweeps) run["sweeps"] = new JsonArray([.. Sweeps.Select(s => (JsonNode)s.Id)]);
         List<JsonNode> warnings = [];
         foreach (var (url, landed) in NeedSignIn(run))
-            warnings.Add($"{url} needs a login: it led to {landed}, so it wasn't checked. {(signIn?.Tried == true ? "Log in again" : "Log in for the audit")}: {signIn?.Again ?? "add --sign-in"}.");
+            warnings.Add($"{url} needs a login: it led to {landed}, so it wasn't checked. {(signIn?.Tried == true ? "Log in again" : "Log in for the audit")}: {signIn?.Again ?? "add --login"}.");
         foreach (var page in run["pages"]!.AsArray().Where(p => (bool?)p!["accessDenied"] == true).DistinctBy(p => (string)p!["url"]!))
             warnings.Add($"{(string)page!["url"]!} led to {(string)page["landed"]!}: the account izzy logged in as can't open it, so it wasn't checked. Log in as an account that can.");
         if (warnings.Count > 0) run["warnings"] = new JsonArray([.. warnings]);

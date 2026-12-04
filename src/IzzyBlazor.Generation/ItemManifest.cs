@@ -65,7 +65,7 @@ public sealed class ItemManifest
     public IReadOnlyList<ItemScreen> Screens { get; init; } = [];
 
     /// <summary>
-    /// The account a starter's or kit's sample data logs in as (<c>"sampleUser"</c>), which <c>izzy audit --sign-in sample</c>
+    /// The account a starter's or kit's sample data logs in as (<c>"sampleUser"</c>), which <c>izzy audit --login sample</c>
     /// uses. Null when it makes none.
     /// </summary>
     public SampleUser? SampleUser { get; init; }

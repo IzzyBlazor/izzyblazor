@@ -11,7 +11,7 @@
   "summary": "An app with its admin pages built, so admins can invite users, give them roles and check an audit log.",
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "none", "Auto": "none" },
   "modesNote": "The admin kit's pages read the database on the server, so they can't run in the browser as generated.",
-  // The Admin Data/SampleData.cs makes, for izzy audit --sign-in sample: the domain and password are the app's Seed settings.
+  // The Admin Data/SampleData.cs makes, for izzy audit --login sample: the domain and password are the app's Seed settings.
   "sampleUser": { "name": "Ada Lindqvist", "email": "ada@{Seed:Domain}", "password": "{Seed:Password}" },
   "screens": [
     { "file": "home", "caption": "Home", "alt": "Home: how many people are active, invited and can't log in, what needs attention, and recent activity" },

@@ -61,23 +61,23 @@
             page, isn't checked either, and the report says so.
         </TextBlock>
         <TextBlock>
-            <Code>--sign-in</Code> opens a browser window at the app's login page. Log in there the way the app has
+            <Code>--login</Code> opens a browser window at the app's login page. Log in there the way the app has
             you do it: a password, Microsoft or Google, your company's login, a second step. The window closes
             once you're in, and the audit runs logged in:
         </TextBlock>
-        <Code Block Language="bash">izzy audit /orders --run --sign-in</Code>
+        <Code Block Language="bash">izzy audit /orders --run --login</Code>
         <TextBlock>
             The audits after use the same login until the app stops taking it. Then the report says the page
-            needs a login again. izzy keeps the login in <Code>.izzy/sign-in.json</Code>: the cookies the app
+            needs a login again. izzy keeps the login in <Code>.izzy/login.json</Code>: the cookies the app
             gave the browser. Only you can read the file, a <Code>.gitignore</Code> beside it keeps it out of your
-            repository, and izzy never sends it anywhere but your app. <Code>izzy audit --sign-out</Code> deletes it.
+            repository, and izzy never sends it anywhere but your app. <Code>izzy audit --logout</Code> deletes it.
         </TextBlock>
         <TextBlock>
-            An app made from an izzy kit with sample data needs no window: <Code>--sign-in sample</Code> logs in as
+            An app made from an izzy kit with sample data needs no window: <Code>--login sample</Code> logs in as
             its sample user, with the email and password from <Code>appsettings.Development.json</Code>. In an
             app from <Anchor Href="templates/kits/crm">the CRM kit</Anchor>, that's Jamie Davis, an admin:
         </TextBlock>
-        <Code Block Language="bash">izzy audit /deals --run --sign-in sample</Code>
+        <Code Block Language="bash">izzy audit /deals --run --login sample</Code>
         <TextBlock>
             To log in some other way, pass the session cookie with <Code>--cookie</Code>. izzy sends it with every
             request. Repeat the option for more cookies:
@@ -142,9 +142,9 @@
         new("--site", "Audits every page of the site: its sitemap's, else those its links lead to. Pro."),
         new("--urls <file>", "Audits the addresses a file lists, one a line. Pro: without it, izzy audits the first and says so."),
         new("--max-pages 500", "The most pages --site audits."),
-        new("--sign-in", "Opens a browser window to log in to the app, then audits logged in. Later audits reuse the login."),
-        new("--sign-in sample", "Logs in as the sample user of an izzy kit's sample data, such as the CRM kit's Jamie Davis."),
-        new("--sign-out", "Deletes the login izzy kept. Alone, it audits nothing."),
+        new("--login", "Opens a browser window to log in to the app, then audits logged in. Later audits reuse the login."),
+        new("--login sample", "Logs in as the sample user of an izzy kit's sample data, such as the CRM kit's Jamie Davis."),
+        new("--logout", "Deletes the login izzy kept. Alone, it audits nothing."),
         new("--cookie name=value", "Sends a cookie with every request. Repeat it for more cookies."),
         new("--sizes 1440,375", "The widths to check, in pixels."),
         new("--schemes light,dark", "The color schemes to check. Each page is also opened once in forced colors."),

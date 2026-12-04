@@ -441,7 +441,7 @@ static partial class Audit
         {
             text.Append("\n## First\n\n");
             foreach (var (url, landed) in shut)
-                text.Append($"- [ ] **Log in for the audit:** {Code(PathOf(url))} led to the login page ({Code(PathOf(landed))}), so it wasn't checked. Audit it again while logged in: {Code((string?)run["signInCommand"] ?? "izzy audit <page> --sign-in")}.\n");
+                text.Append($"- [ ] **Log in for the audit:** {Code(PathOf(url))} led to the login page ({Code(PathOf(landed))}), so it wasn't checked. Audit it again while logged in: {Code((string?)run["signInCommand"] ?? "izzy audit <page> --login")}.\n");
         }
         foreach (var (verdict, title) in ((string, string)[])[(Real, "To fix"), (NeedsPerson, "To look at")])
         {

@@ -64,7 +64,7 @@ static class Commands
         ("describe.lists", 2, "A setting given once per value (add razor's --parameter) is \"type\": \"array\" of strings in --help --json, and an array in a changeset's settings."),
         ("describe.paths", 2, "show <kind> <id> --json marks path settings x-format (folder or file) and x-relative (true: from the app's project; false: anywhere); describe starter|kit gives a new app's Name and Output first."),
         ("audit.sign-in-required", 2, "A page that led to a login page has signInRequired: true beside landed (one the logged-in account may not open, accessDenied: true), is not checked (its error says so) and has a line in the run's warnings, with signInCommand to run; the reports never say no findings for it."),
-        ("audit.sign-in", 2, "audit --sign-in opens a browser window for you to log in, --sign-in sample logs in as an izzy kit's sample user, and later audits of the host reuse it (.izzy/sign-in.json) until --sign-out; results have signIn { as, at, kept } when logged in."),
+        ("audit.sign-in", 2, "audit --login opens a browser window for you to log in, --login sample logs in as an izzy kit's sample user, and later audits of the host reuse it (.izzy/login.json) until --logout; results have signIn { as, at, kept } when logged in."),
         ("new.editor-files", 3, "new and init write .vscode/launch.json and tasks.json, so F5 runs the app in VS Code without C# Dev Kit (init only when the app has no launch.json); --no-editor-files leaves out every editor file: those, the MCP settings and the skill."),
         ("upgrade.plan", 2, "izzy upgrade --plan --json: the app's IzzyBlazor packages and izzy, what the release needs (framework, packages) and whether the app has it, needsYou (global.json, Dockerfiles, CI, a trial restore), unchecked, and the uses of what it renamed."),
         ("list.tokens", 3, "izzy color --json: the app's own colors, each with its variable, light and dark values, the text on it, types, where theme.css and its members declare it, and how many places use it; warnings for a half-made one."),
@@ -157,7 +157,7 @@ static class Commands
         new("init", "izzy init [--preset <preset>] [--brand <color>] [--interactivity None|Server] [--keep-css] [--mcp] [--no-editor-files] [--project <path>] [--no-build] [--dry-run] [--diff] [--json] [--overwrite]", "free", null, null) { Group = "Create", Summary = "IzzyBlazor in the app you have." },
         new("upgrade", "izzy upgrade [--to <version>] [--apply] [--from <version>] [--no-build] [--project <path>] [--dry-run] [--diff] [--json]", "free", "The renames with --apply are Pro's.", null) { Group = "Update", Summary = "Moves the app to the newest IzzyBlazor, with what the releases renamed or removed." },
         new("upgrade --plan", "izzy upgrade --plan [--to <version>] [--no-restore] [--project <path>] [--json]", "pro", null, null) { Group = "Update", Summary = "What a move to another release takes (Pro)." },
-        new("audit", "izzy audit <url> [--sizes 1440,375] [--schemes light,dark] [--sign-in [sample]] [--sign-out] [--cookie <name=value>] [--out <folder>] [--format md,json,tasks,html,sarif] [--fail-on any|real|new] [--baseline <results.json>] [--browser <path>] [--json]", "free", "One page, with everything, free; the verdicts come with a free account (logged out, the checks still run). Several pages in a run are Pro.", null) { Group = "Check", Summary = "A page's accessibility, with a report to work through." },
+        new("audit", "izzy audit <url> [--sizes 1440,375] [--schemes light,dark] [--login [sample]] [--logout] [--cookie <name=value>] [--out <folder>] [--format md,json,tasks,html,sarif] [--fail-on any|real|new] [--baseline <results.json>] [--browser <path>] [--json]", "free", "One page, with everything, free; the verdicts come with a free account (logged out, the checks still run). Several pages in a run are Pro.", null) { Group = "Check", Summary = "A page's accessibility, with a report to work through." },
         new("audit --site", "izzy audit --site <url> [--max-pages 500], or izzy audit --urls <file>", "pro", null, null) { Group = "Check", Summary = "Every page of a site (Pro)." },
         new("audit --run", "izzy audit [<path> ...] --run [--site] [--project <path>]", "free", "Free for one page; --site or several pages is Pro.", null) { Group = "Check", Summary = "Starts this app for the audit and stops it after." },
         new("audit --recheck", "izzy audit --recheck <finding id> [--run] [--project <path>]", "free", null, null) { Group = "Check", Summary = "Whether a finding is fixed." },
@@ -490,9 +490,9 @@ static class Commands
             names the IzzyBlazor component that drew the element and the fix; with --run or --project it has the
             file and line in your source, and --format sarif writes results.sarif for code scanning. --format
             html writes report.html, one file with a picture of each element, to hand to a client.
-            A page behind a login is reported as needing it, not checked: --sign-in opens a browser window for
+            A page behind a login is reported as needing it, not checked: --login opens a browser window for
             you to log in, however the app has you do it, and the audits after use that login (kept in
-            .izzy/sign-in.json, never committed) until --sign-out; --sign-in sample logs in as the sample user
+            .izzy/login.json, never committed) until --logout; --login sample logs in as the sample user
             of an izzy kit's sample data (the CRM kit's Jamie Davis). --cookie sends a cookie with every request.
             Closed dialogs, keyboard order and screen reader output are not checked: a report with no findings is
             not a statement of conformance. One page a run is free; the verdicts and the reports beyond the

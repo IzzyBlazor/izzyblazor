@@ -6,9 +6,9 @@ using IzzyBlazor.Generation;
 
 namespace IzzyBlazor.Cli;
 
-// Auditing the pages behind a login: izzy audit --sign-in opens a browser for the person to log in however the
-// app does it, --sign-in sample logs in as an izzy kit's sample user, and what the browser was given (its cookies
-// for the app's site) is kept in .izzy/sign-in.json for the audits after, until the app stops taking it.
+// Auditing the pages behind a login: izzy audit --login opens a browser for the person to log in however the
+// app does it, --login sample logs in as an izzy kit's sample user, and what the browser was given (its cookies
+// for the app's site) is kept in .izzy/login.json for the audits after, until the app stops taking it.
 static partial class Audit
 {
     /// <summary>A login kept for later audits: the site's host, when it was made, who logged in (when izzy knows) and the cookies.</summary>
@@ -19,7 +19,7 @@ static partial class Audit
     }
 
     /// <summary>Where the logins of an app's audits are kept: beside its other audit files, never in its repository.</summary>
-    public static string SignInFile(string home) => Path.Combine(home, ".izzy", "sign-in.json");
+    public static string SignInFile(string home) => Path.Combine(home, ".izzy", "login.json");
 
     /// <summary>
     /// The kept login for <paramref name="site"/>'s host, without the cookies that have expired since; null when
@@ -73,7 +73,7 @@ static partial class Audit
         });
         var text = new JsonObject
         {
-            ["about"] = "izzy audit's logins: what the app gave the browser when someone logged in, for the audits after. Keep it to yourself; izzy audit --sign-out deletes it.",
+            ["about"] = "izzy audit's logins: what the app gave the browser when someone logged in, for the audits after. Keep it to yourself; izzy audit --logout deletes it.",
             ["sites"] = sites,
         }.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n";
         // Made empty and closed to others first, so the cookies are never in a file others can read.
@@ -87,8 +87,8 @@ static partial class Audit
         }
         var ignore = Path.Combine(folder, ".gitignore");
         var lines = File.Exists(ignore) ? File.ReadAllLines(ignore) : [];
-        if (!lines.Any(l => l.Trim() is "sign-in.json" or "/sign-in.json"))
-            File.AppendAllText(ignore, (lines.Length > 0 && !File.ReadAllText(ignore).EndsWith('\n') ? "\n" : "") + "# izzy audit's logins: cookies, never committed.\nsign-in.json\n");
+        if (!lines.Any(l => l.Trim() is "login.json" or "/login.json"))
+            File.AppendAllText(ignore, (lines.Length > 0 && !File.ReadAllText(ignore).EndsWith('\n') ? "\n" : "") + "# izzy audit's logins: cookies, never committed.\nlogin.json\n");
     }
 
     /// <summary>Deletes the kept logins; whether there were any.</summary>
@@ -340,7 +340,7 @@ static partial class Audit
             foreach (var part in m.Groups[1].Value.Split(':')) node = node is JsonObject o ? o.FirstOrDefault(p => string.Equals(p.Key, part, StringComparison.OrdinalIgnoreCase)).Value : null;
             if (node is JsonValue value && value.ToString() is { Length: > 0 } found) return found;
         }
-        throw new UsageException($"The sample user's {m.Groups[1].Value} isn't in the app's appsettings.Development.json, so izzy can't log in as them. Log in yourself with --sign-in.");
+        throw new UsageException($"The sample user's {m.Groups[1].Value} isn't in the app's appsettings.Development.json, so izzy can't log in as them. Log in yourself with --login.");
     });
 
     [GeneratedRegex(@"\{([A-Za-z0-9_.:-]+)\}")]

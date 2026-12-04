@@ -244,7 +244,7 @@ public sealed class AuditTests : IDisposable
         Assert.Contains("needs a login", (string)shut["error"]!);
 
         // As the sample user: the page itself, and the login is kept for the run after.
-        var signedIn = Audit("--sign-in", "sample");
+        var signedIn = Audit("--login", "sample");
         Assert.Equal("jamie@northstar.example", (string?)signedIn["signIn"]!["as"]);
         Assert.Equal("Orders", (string?)signedIn["pages"]![0]!["title"]);
         Assert.Equal("Orders", (string?)Audit()["pages"]![0]!["title"]);

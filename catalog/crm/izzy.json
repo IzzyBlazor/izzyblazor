@@ -11,7 +11,7 @@
   "summary": "A CRM app for contacts, companies, deals and activities, with reports, roles, an audit log and sample data.",
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "none", "Auto": "none" },
   "modesNote": "The CRM kit's pages read the database on the server, so they can't run in the browser as generated.",
-  // The admin Data/SampleData.cs makes, for izzy audit --sign-in sample: the domain and password are the app's Seed settings.
+  // The admin Data/SampleData.cs makes, for izzy audit --login sample: the domain and password are the app's Seed settings.
   "sampleUser": { "name": "Jamie Davis", "email": "jamie@{Seed:Domain}", "password": "{Seed:Password}" },
   "base": {
     "item": "blazor",
