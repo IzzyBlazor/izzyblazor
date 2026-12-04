@@ -15,7 +15,7 @@
             <Columns>
                 <TemplateColumn Title="File" Width="Length.Rem(9)"><code>@context!.Name</code></TemplateColumn>
                 <TemplateColumn Title="Written with" Width="Length.Rem(11)">@context!.With</TemplateColumn>
-                <TemplateColumn Title="Holds">@context!.Text</TemplateColumn>
+                <TemplateColumn Title="Contains">@context!.Text</TemplateColumn>
             </Columns>
         </Table>
         <TextBlock>
@@ -28,7 +28,7 @@
         <List Gap="2">
             <ListItem>What was checked: the pages, the widths, the color schemes, the browser and the version of axe-core.</ListItem>
             <ListItem>Each finding: its rule, the WCAG criterion, the element, its selector and where it was found. <Code>report.md</Code> and <Code>results.json</Code> have its id. With an account, also its verdict, its component and its place in your code.</ListItem>
-            <ListItem>The pages that need a login: each sent the browser to a login page, so it wasn't checked. In <Code>results.json</Code> such a page has <Code>signInRequired</Code> and <Code>landed</Code>, the address it led to, and the run has a line for it in <Code>warnings</Code> and the command that signs in in <Code>signInCommand</Code>. A page the logged-in account may not open has <Code>accessDenied</Code>. A run that logged in has <Code>signIn</Code>, and its reports say who it was logged in as. See <Anchor Href="docs/accessibility/audit">Pages behind a login</Anchor>.</ListItem>
+            <ListItem>The pages that need a login: each sent the browser to a login page, so it wasn't checked. In <Code>results.json</Code> such a page has <Code>signInRequired</Code> and <Code>landed</Code>, the URL it led to, and the run has a line for it in <Code>warnings</Code> and the command that logs in, in <Code>signInCommand</Code>. A page the logged-in account may not open has <Code>accessDenied</Code>. A run that logged in has <Code>signIn</Code>, and its reports say who it was logged in as. See <Anchor Href="docs/accessibility/audit">Pages behind a login</Anchor>.</ListItem>
             <ListItem>What axe couldn't measure, counted apart from the findings.</ListItem>
             <ListItem>What the run did not check. The list is in both, so a short report isn't read as a pass.</ListItem>
         </List>
@@ -54,7 +54,7 @@
             <Code>--format html</Code> writes <Code>report.html</Code>, the report as one file for a client, or
             as evidence for a procurement review. It opens in any browser, in light or dark, and prints. Each element has a picture
             of the page around it with the element outlined, in each color scheme it was found in. A group of
-            findings shows ten elements and counts the rest. An element the page doesn't draw as it loads, such as
+            findings shows ten elements and counts the rest. An element the page doesn't show as it loads, such as
             an item of a closed menu, has no picture. The pictures are also files in the run's
             <Code>pictures</Code> folder, and <Code>results.json</Code> names each finding's file in
             <Code>picture</Code>.

@@ -8,7 +8,7 @@
 <ArticlePage Section="theming" Slug="chart-colors">
     <Lead>
         Charts, gauges and the scheduler color their series from the theme's chart palette. The default, Brand, starts
-        at your brand color and keeps neighboring series apart for color-blind readers, in light and dark. You can pick
+        at your brand color and keeps neighboring series apart for color-blind users, in light and dark. You can choose
         another palette for the app, for part of a page or for one chart.
     </Lead>
     <ChildContent>
@@ -38,10 +38,9 @@
             Brand, the default, puts the brand color first, so a chart of one series is your app's color. The rest are
             Contrast's colors without the one nearest the brand, in the order that keeps neighbors furthest apart. It
             follows <Code>Brand</Code> on the <Code>IzzyTheme</Code>, a preset's brand, and a <Code>ThemeScope</Code>
-            that sets a brand of its own. The <Code>IzzyTheme</Code> works the palette out: a brand set only in CSS,
+            that sets a brand of its own. The <Code>IzzyTheme</Code> calculates the palette: a brand set only in CSS,
             with a <Code>data-ib-brand</Code> attribute or your own <Code>--ib-color-primary</Code>, keeps Contrast. So does
-            a brand with no color of its own, such as ink or a gray: a chart draws target ticks and reference lines in the
-            text color, and they'd be lost on a series of the same color.
+            a brand with no color of its own, such as ink or a gray.
         </TextBlock>
         <TextBlock>
             Contrast has eight colors of one lightness, each at least 3:1 on the surface in both schemes, so thin lines
@@ -54,7 +53,7 @@
             hiding one from the legend never repaints the others.
         </TextBlock>
         <TextBlock>
-            Okabe-Ito and Calm have some lighter colors under 3:1 in light mode. Keep a legend, labels or a table view with
+            Okabe-Ito and Calm have some lighter colors under 3:1 in the light scheme. Keep a legend, labels or a table view with
             them, so no series depends on its color alone.
         </TextBlock>
 
@@ -93,7 +92,7 @@
         <ExampleViewer Example="chart-diverging" />
         <Heading Level="3">Your own colors</Heading>
         <TextBlock>
-            <Code>ChartPalette.Of(...)</Code> takes your colors in order, for dashboards where each entity always has the
+            <Code>ChartPalette.Of(...)</Code> accepts your colors in order, for dashboards where each entity always has the
             same color, such as a product line. A series' <Code>Color</Code> still sets that one series.
         </TextBlock>
 
@@ -105,7 +104,7 @@
         </TextBlock>
         <Code Block Language="css">@CssSnippet</Code>
         <TextBlock>
-            Check your colors before you ship them. Neighbors should differ for color-blind readers as well as everyone
+            Check your colors before you ship them. Neighbors should differ for color-blind users as well as everyone
             else, and each color should be at least 3:1 on the surface in both schemes.
         </TextBlock>
 
@@ -115,7 +114,7 @@
             is simulated with the Machado, Oliveira and Fernandes (2009) model. Neighbors must stay at least 8 apart for
             protanopia and deuteranopia, and 15 apart for typical vision. The two-, three- and four-series sets check every
             pair. Contrast and its sets must keep 3:1 on the surface, as must the Emphasis gray. The Brand palette is
-            checked the same way for each built-in brand, and worked out with the same measure for a hex brand.
+            checked the same way for each built-in brand, and calculated with the same measure for a hex brand.
         </TextBlock>
 
         <Heading Level="2">Good practice</Heading>
@@ -143,7 +142,7 @@
         new("Brand", "", "The default. Starts at your brand color, then Contrast's colors."),
         new("Contrast", "contrast-", "The same in every app; every color stays visible on the surface."),
         new("OkabeIto", "okabe-ito-", "The widely used color-blind-safe set: seven colors, then gray. Familiar in science and reports."),
-        new("Calm", "calm-", "Muted colors for dashboards people read all day."),
+        new("Calm", "calm-", "Muted colors for dashboards users read all day."),
     ];
 
     private const string ThemeSnippet = """

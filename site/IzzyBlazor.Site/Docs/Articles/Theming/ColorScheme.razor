@@ -7,25 +7,25 @@
 <ArticlePage Section="theming" Slug="color-scheme">
     <Lead>
         Every color comes in a light and a dark version. Pages follow the device's setting until your app or the user
-        picks a scheme. Any part of a page can also have its own scheme.
+        chooses a scheme. Any part of a page can also have its own scheme.
     </Lead>
     <ChildContent>
         <Heading Level="2">The app's default</Heading>
         <TextBlock>
             To set the app's default scheme, set <Code>ColorScheme</Code> on the <Code>IzzyTheme</Code> in the
             <Code>head</Code>. <Code>Auto</Code>, the default, follows the device. <Code>Light</Code> or <Code>Dark</Code>
-            sets that scheme until the user picks another.
+            sets that scheme until the user chooses another.
         </TextBlock>
         <Code Block Language="razor">@Default</Code>
         <TextBlock>
             In plain HTML, you can also set <Code>data-ib-color-scheme="light"</Code> or <Code>"dark"</Code> on the
             <Code>html</Code> element. This attribute overrides the user's choice, so use <Code>IzzyTheme</Code> when the
-            user can pick a scheme.
+            user can choose a scheme.
         </TextBlock>
 
         <Heading Level="2">The user's choice</Heading>
         <TextBlock>
-            A <Anchor Href="docs/components/color-scheme-switch">ColorSchemeSwitch</Anchor> lets the user pick a scheme. It
+            With a <Anchor Href="docs/components/color-scheme-switch">ColorSchemeSwitch</Anchor>, the user chooses a scheme. It
             can display as a menu of System, Light and Dark for a header, as a light/dark toggle, or as all three options
             side by side for a settings page.
         </TextBlock>
@@ -38,7 +38,7 @@
         </TextBlock>
         <Code Block Language="csharp">@Services</Code>
         <TextBlock>
-            With JavaScript off, the switch is hidden, and pages follow the device or a choice saved earlier.
+            With <Anchor Href="docs/common/render-modes">JavaScript off</Anchor>, the switch is hidden, and pages follow the device or a choice saved earlier.
         </TextBlock>
         <TextBlock>
             To get the user's choice on interactive pages, use <Code>@@bind-Value</Code>. Its value is a
@@ -75,7 +75,7 @@
         <Heading Level="2">The browser's bars</Heading>
         <TextBlock>
             IzzyTheme gives browsers the color of the app's header for their own bars: Safari's toolbar and status bar,
-            Chrome's address bar on Android, and an installed app's title bar. They take the light or dark color as the
+            Chrome's address bar on Android, and an installed app's title bar. They use the light or dark color as the
             page does, and follow a <Anchor Href="docs/components/color-scheme-switch">ColorSchemeSwitch</Anchor> at once.
             To use another color, set <Code>ThemeColor</Code> on IzzyTheme to a CSS color; to leave the choice to the
             browser, set it to <Code>"none"</Code>.
