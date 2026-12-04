@@ -22,8 +22,9 @@
             <ListItem><strong>The form</strong> at <Code>/customers/new</Code> and <Code>/customers/42/edit</Code> (<Code>Edit.razor</Code>), to add a customer or edit one.</ListItem>
         </List>
         <TextBlock>
-            Every page works on static pages, with no circuit: the list's search and filters are in its address, and the
-            form and Delete post. When the app has accounts, people must log in to open them.
+            Every page works on <Anchor Href="docs/common/render-modes">static pages</Anchor>, with no circuit. The list's
+            search and filters are in its URL, and the form and Delete use a form post. When the app has accounts, the
+            user must log in to open them.
         </TextBlock>
 
         <Heading Level="2">The list</Heading>
@@ -39,7 +40,7 @@
         <Image Src="img/templates/crud/details.webp" DarkSrc="img/templates/crud/details-dark.webp" Ratio="16 / 10.0"
                Alt="One customer's page: their fields as a list of labels and values, with Edit and Delete in the header" />
         <TextBlock>
-            The page shows every field the model has, with Edit and Delete. Delete asks first. With Pro's linked
+            The page shows every field the model has, with Edit and Delete. Delete asks the user to confirm first. With Pro's linked
             records, a customer's page lists their newest orders, with a link to all of them: the orders list, filtered
             to that customer (<Code>/orders?customer=42</Code>).
         </TextBlock>
@@ -48,16 +49,17 @@
         <Image Src="img/templates/crud/form.webp" DarkSrc="img/templates/crud/form-dark.webp" Ratio="16 / 10.0"
                Alt="The customer form: the fields in a column, with Save and Cancel below" />
         <TextBlock>
-            One form adds and edits. It's checked on the server against the model's attributes and lists what to fix at
-            the top, beside each field too. A save goes to the record's page. A key people type in, such as an invoice
+            One form adds and edits. The server checks it against the model's attributes, and the form shows what to fix
+            at the top and beside each field. After a save, the record's page opens. A key the user types in, such as an invoice
             number, is asked for when adding a record and shown read-only when editing.
         </TextBlock>
 
         <Heading Level="2">Where the records are kept</Heading>
         <TextBlock>
-            The pages load and save records through an <Code>ICustomerStore</Code>: over a DbContext that has a
-            <Code>DbSet&lt;Customer&gt;</Code>, else in memory until the app stops. <Code>--store</Code> chooses, and
-            <Code>--store dapper</Code> writes a <Code>DapperCustomerStore</Code> that reads and writes the table in SQL.
+            The pages load and save records through an <Code>ICustomerStore</Code>. If one of your DbContexts has a
+            <Code>DbSet&lt;Customer&gt;</Code>, the store uses it. Otherwise the records are kept in memory until the app
+            stops. To choose for yourself, set <Code>--store</Code>. <Code>--store dapper</Code> creates a
+            <Code>DapperCustomerStore</Code> that reads and writes the table in SQL.
             The store and the export belong to the model, so the grid page and these pages can share them. See
             <Anchor Href="tools/cli/crud-datagrid#where-the-records-are-kept">CRUD DataGrid</Anchor>.
         </TextBlock>
@@ -75,8 +77,8 @@
         <TextBlock>
             A property that links to another model, such as <Code>Customer</Code> with its <Code>CustomerId</Code>, is a
             picker on the form that searches the customers on the server. The list and the record's page show the
-            customer by their first required text column, and <Code>--display Customer=CompanyName</Code> picks another
-            one. Pickers search the database, so the linked model needs the same DbContext, or the Dapper store.
+            customer by their first required text column. To show another column, set
+            <Code>--display Customer=CompanyName</Code>. Pickers search the database, so the linked model needs the same DbContext, or the Dapper store.
         </TextBlock>
 
         <Heading Level="2">Search and filters</Heading>
@@ -84,14 +86,16 @@
             The search looks in the record's name first, then in the list's other text and email columns, up to three.
             The bar's filters are the status (an enum named <Code>Status</Code>, else the list's first enum), the links
             the list shows (up to two) and the main date: the first required date that isn't an audit date such as
-            <Code>CreatedAt</Code>. A status is a list of its values, a link a picker, and a date a range with presets
-            such as Last 7 days. The filters are in the page's address, so a filtered list can be bookmarked or shared.
+            <Code>CreatedAt</Code>. A status filter is a list of its values, and a link filter is a picker. A date filter
+            is a range with presets such as Last 7 days. The filters are in the page's URL, so a filtered list can be
+            bookmarked or shared.
         </TextBlock>
         <TextBlock>
-            <Code>--search</Code> picks the columns the search looks in, or <Code>none</Code>. <Code>--filters</Code> picks
-            the filters by field name, a link by what it links to, and adds a yes or no or a number range.
-            <Code>--filter-style header</Code> moves the filters into the column headers, where every column that isn't
-            text gets one, and keeps the search in the bar. <Code>both</Code> keeps the bar and gives every other column
+            <Code>--search</Code> sets the columns the search looks in, and <Code>none</Code> removes the search.
+            <Code>--filters</Code> sets the filters by field name, and a link filter is named by what it links to. It can
+            also add a yes-or-no filter or a number range. To move the filters into the column headers, set
+            <Code>--filter-style header</Code>. Every column that isn't text gets a filter there, and the search stays
+            in the bar. <Code>both</Code> keeps the bar and gives every other column
             a filter in its header.
         </TextBlock>
         <Code Block Language="bash">@Filters</Code>
@@ -99,23 +103,23 @@
         <Heading Level="2">Several models in one run</Heading>
         <Code Block Language="bash">@Several</Code>
         <TextBlock>
-            Name several models to make pages for each one, with the options applying to all of them.
-            <Code>--fields</Code> picks a model's columns, and a link is named by what it links to, such as
+            Name several models to create pages for each one, with the options applying to all of them.
+            <Code>--fields</Code> sets a model's columns, and a link is named by what it links to, such as
             <Code>Customer</Code>. A field the form has to fill, such as required text, stays in the form.
-            <Code>--actions</Code> says what people can do besides list the records: view, add, edit and delete.
+            <Code>--actions</Code> sets what users can do besides view the list: view, add, edit and delete.
             <Code>--actions view</Code> is a list with a page for each record and no form.
         </TextBlock>
 
         <Heading Level="2">One page at a time</Heading>
         <Code Block Language="bash">@OnePage</Code>
         <TextBlock>
-            <Code>izzy add page list</Code>, <Code>details</Code> and <Code>form</Code> make one of these pages for a model,
+            <Code>izzy add page list</Code>, <Code>details</Code> and <Code>form</Code> create one of these pages for a model,
             with the same options and the model's store. Each page does only what it's for: the list is a list to read, a
             record's page is read-only, and the form adds and edits. <Code>--actions</Code> adds the rest, such as
             <Code>--actions view,add</Code> for a list that links to each record's page and to the form.
         </TextBlock>
         <TextBlock>
-            A page links to the model's other pages at their usual addresses. When one isn't made yet, the page gets a
+            A page links to the model's other pages at their usual URLs. When one doesn't exist yet, the page gets a
             <Code>TODO</Code> comment that names the command to make it, and izzy prints the same note.
         </TextBlock>
 
@@ -166,6 +170,6 @@
         new("--mode pages", "Creates the list, a page for each record and the form page. Without it, izzy creates one grid page that edits in a dialog: see CRUD DataGrid."),
         .. CrudDataGrid.Shared,
         new("--filter-style <style>", "Sets where the filters go: bar (the default: above the list), header (in the column headers) or both."),
-        new("--actions <list>", "Sets what people can do besides list the records: view, add, edit and delete, with commas. Delete needs view, as it's on the record's page. Defaults to all four."),
+        new("--actions <list>", "Sets what users can do besides view the list: view, add, edit and delete, with commas. Delete needs view, as it's on the record's page. Defaults to all four."),
     ];
 }

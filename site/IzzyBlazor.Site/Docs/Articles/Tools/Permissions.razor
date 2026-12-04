@@ -5,7 +5,7 @@
 
 <ArticlePage Section="tools" Slug="permissions">
     <Lead>
-        A policy names who may open a page: people with a role, a claim, or anyone logged in. izzy writes your app's
+        A policy names who may open a page: users with a role or a claim, or any logged-in user. izzy keeps your app's
         policies in one file, puts a page behind one, and hides the page's nav link from people who can't open it.
     </Lead>
     <ChildContent>
@@ -13,7 +13,8 @@
         <Code Block Language="bash">@AddPolicies</Code>
         <TextBlock>
             <Code>izzy policy add</Code> adds a constant and its rule to <Code>Security/Policies.cs</Code>. A policy with
-            several roles lets in anyone with one of them; a claim with no value asks only that the claim is there. The
+            several roles lets in any user with one of them. A claim with no value requires only that the user has the
+            claim. The
             app needs a way to log in first: run <Code>izzy auth add</Code>, as <Anchor Href="tools/cli/sign-in">Login</Anchor> shows.
         </TextBlock>
         <Code Block Language="csharp">@PoliciesFile</Code>
@@ -26,23 +27,24 @@
         <Heading Level="2">Put a page behind a policy</Heading>
         <Code Block Language="bash">@AddPages</Code>
         <TextBlock>
-            <Code>--access</Code> takes <Code>Everyone</Code>, <Code>Authenticated</Code> or one of your policies by name. The
+            <Code>--access</Code> accepts <Code>Everyone</Code>, <Code>Authenticated</Code> or one of your policies by name. The
             page gets <Code>@@attribute [Authorize(Policy = Policies.Admin)]</Code>, or <Code>[Authorize]</Code> for anyone
-            logged in. A policy the app doesn't have is refused, with the list of the ones it has.
+            logged in. izzy refuses a policy the app doesn't have and prints the ones it has.
         </TextBlock>
         <TextBlock>
             With <Code>--nav</Code>, the page's link gets <Code>Policy="@@Policies.Admin"</Code>, so the menu shows it only
-            to people who have the policy. The link only hides: the page's attribute is what keeps people out.
+            to users who have the policy. Hiding the link doesn't protect the page: the page's attribute keeps other
+            users out.
         </TextBlock>
         <TextBlock>
-            <Code>izzy add crud</Code> takes <Code>--access</Code> too, for its pages, its export and its API.
+            <Code>izzy add crud</Code> accepts <Code>--access</Code> too, for its pages, its export and its API.
             <Code>izzy set page</Code> changes a page's access later, with its nav link's.
         </TextBlock>
 
         <Heading Level="2">Every render mode</Heading>
         <TextBlock>
-            The server checks the policy before it sends any page, static or interactive: someone logged out goes to
-            Log in, and someone without the policy to Access denied. Pages and links running in the browser check it
+            The server checks the policy before it sends any page, <Anchor Href="docs/common/render-modes">static or
+            interactive</Anchor>. A logged-out user goes to Log in, and a user without the policy goes to Access denied. Pages and links running in the browser check it
             there too.
         </TextBlock>
         <TextBlock>
@@ -54,8 +56,8 @@
         <Heading Level="2">Roles and claims</Heading>
         <TextBlock>
             With Individual accounts, a role policy adds Identity's roles to <Code>Program.cs</Code>
-            (<Code>AddRoles&lt;IdentityRole&gt;</Code>). Give people roles on the Users page below, or in code with
-            <Code>UserManager.AddToRoleAsync</Code>. A role takes effect at the person's next login, or at their next
+            (<Code>AddRoles&lt;IdentityRole&gt;</Code>). Give users roles on the Users page below, or in code with
+            <Code>UserManager.AddToRoleAsync</Code>. A role takes effect at the user's next login, or at their next
             page once the app has the Users or Roles pages, which check the login on every request.
         </TextBlock>
         <TextBlock>
@@ -70,42 +72,41 @@
                Alt="Users: search, role and status filters, and seven people, each with their name, email, roles as badges, a status such as Active, Invited, Locked or Deactivated, when they last logged in, and a menu of actions" />
         <TextBlock>
             With IzzyBlazor Pro, <Code>izzy add page users</Code> adds Users pages at <Code>/admin/users</Code> for apps with
-            Individual accounts. Admins see everyone who can log in, filter them by role and status, and invite people by
-            email: an invite makes the account, and its link, good for 7 days, lets the person join, setting a password
-            unless the app signs in without one. The pages send a password reset, unlock people, reset their two-factor,
-            deactivate or reactivate them, and delete them once their email is typed. The pages ask for the
-            <Code>ManageUsers</Code> policy, which the Admin role has, and their nav link shows only to people who have it.
+            Individual accounts. Admins see every user who can log in, filter them by role and status, and invite new users by
+            email. An invite creates the account, and its link works for 7 days. The link lets the new user join and set
+            a password, unless the app logs in without passwords. The pages send a password reset, unlock users, reset their two-factor,
+            deactivate or reactivate them, and delete them once their email is typed. The pages require the
+            <Code>ManageUsers</Code> policy, which the Admin role has, and their nav link shows only to users who have it.
         </TextBlock>
         <TextBlock>
             <Code>--mode grid</Code>, the default, is one page whose dialogs invite people and change their name and roles,
-            with every account action in each person's row menu. <Code>--mode pages</Code> is a list, a page for each person
+            with every account action in each user's row menu. <Code>--mode pages</Code> is a list, a page for each user
             with every action on their account, and an invite page; the list's row menu has the common ones. Choose up front: to change it,
-            delete the Users pages and add them again. Add the audit log and email first: each action is in the audit log,
-            a person's page shows their recent activity and invites go by email only if the app has those when the pages
-            are made. Until the app sends email, the pages show the invite or reset link for you to pass on.
+            delete the Users pages and add them again. Add the audit log and email first. The pages log each action, show a user's recent activity
+            and send invites by email only if the app has the audit log and email when you add the pages. Until the app sends email, the pages show the invite or reset link for you to pass on.
         </TextBlock>
         <TextBlock>
             The roles are your app's own, in <Code>Security/Roles.cs</Code>: Admin, and every role a policy asks for.
             <Code>izzy policy add --role</Code> adds its role there, so the page can give it. Nobody can take Admin from
-            themselves, and the last Admin keeps it. A role given or taken counts from the person's next page. With the
+            themselves, and the last Admin keeps it. A role given or taken counts from the user's next page. With the
             Roles page below, the roles are the ones your Admins add there.
         </TextBlock>
         <TextBlock>
             Other roles can manage users too, such as a help desk's: list them in <Code>ManageUsers</Code> beside Admin
-            (<Code>policy.RequireRole("Admin", "Support")</Code>), or tick the permission for them on the Roles page.
-            Their people give and take every role but Admin, and leave Admins' accounts alone. A
-            <Code>ManageUsers</Code> without Admin, or one that asks for a claim or only a login, is refused.
+            (<Code>policy.RequireRole("Admin", "Support")</Code>), or check the permission for them on the Roles page.
+            Users in those roles can give and take every role but Admin, and can't change Admins' accounts. izzy refuses a
+            <Code>ManageUsers</Code> policy without Admin, or one that requires a claim or only a login.
         </TextBlock>
         <TextBlock>
             <Code>--admin</Code> names the first Admin in <Code>appsettings.json</Code> (<Code>Users:Admins</Code>, emails
-            separated by commas). That person registers the address, and gets the role when they log in once their email
+            separated by commas). That user registers the address, and gets the role when they log in once their email
             is confirmed. In production, set <Code>Users__Admins</Code> instead, and send email: an app that sends none
             gives no one the role this way outside Development, since its Register page shows the confirmation link.
         </TextBlock>
         <Code Block Language="bash">@SetUser</Code>
         <TextBlock>
             <Code>izzy user set</Code> confirms an account's email or gives it a role, straight in the app's database, with or
-            without Pro. Use it for the first Admin of an app that sends no email yet, or doesn't ask people to confirm their
+            without Pro. Use it for the first Admin of an app that sends no email yet, or doesn't ask users to confirm their
             email, and to give roles in an app with no Users page. The account
             must exist: register it in the app first. It works with string, Guid and int keys, and with the table and
             column names your migrations use.
@@ -117,7 +118,7 @@
         <Heading Level="2">Roles and permissions</Heading>
         <Code Block Language="bash">@AddRoles</Code>
         <Image Src="img/templates/roles/role.webp" DarkSrc="img/templates/roles/role-dark.webp" Ratio="16 / 10.0"
-               Alt="Manager: its name and description, then Records, a table of View, Add, Edit and Delete for Customers, Orders and Invoices, with View ticked and held wherever another is, then Other permissions such as See the audit log" />
+               Alt="Manager: its name and description, then Records, a table of View, Add, Edit and Delete for Customers, Orders and Invoices, with View checked wherever another is, then Other permissions such as See the audit log" />
         <TextBlock>
             With IzzyBlazor Pro, <Code>izzy add page roles</Code> lets your Admins add roles and choose what each one can
             do, in the app, for apps with Individual accounts. The roles are at <Code>/admin/roles</Code>, with what each is
@@ -128,18 +129,18 @@
         <TextBlock>
             Your policies become permissions. Each policy that asks only for roles is listed in <Code>Policies.All</Code>
             with a title and a description, and the roles it named get it once, at the app's next start; after that, the
-            Roles page says who has it. A policy that asks for a claim, or for anyone logged in, keeps its rule.
-            <Code>izzy policy add</Code> then adds a permission that Admin has, which you tick for other roles on the page;
+            Roles page shows who has it. A policy that requires a claim, or any logged-in user, keeps its rule.
+            <Code>izzy policy add</Code> then adds a permission that Admin has, which you check for other roles on the page;
             it refuses <Code>--role</Code>.
         </TextBlock>
         <Code Block Language="csharp">@PermissionsFile</Code>
         <TextBlock>
             In an app with the Roles page, <Code>izzy add crud</Code> gives the model's pages their own permissions:
             <Code>Customers.View</Code> to open them, and <Code>Customers.Add</Code>, <Code>.Edit</Code> and
-            <Code>.Delete</Code> for what they do. They're a row of the Records table. Ticking Edit for a role ticks View
-            too, and View stays ticked while Edit is. Someone without Add doesn't see New customer, and the form tells them
-            they can't add customers. <Code>--access</Code> or a policy says who may instead, with no permissions of the
-            model's own.
+            <Code>.Delete</Code> for what they do. They're a row of the Records table. Checking Edit for a role checks View
+            too, and View stays checked while Edit is. A user without Add doesn't see New customer, and the form tells them
+            they can't add customers. When you give <Code>--access</Code> or a policy instead, it sets who may open the
+            pages, and the model gets no permissions of its own.
         </TextBlock>
         <TextBlock>
             Pages made before the Roles page keep the access they had. <Code>izzy add page roles</Code> adds their model's
@@ -148,8 +149,8 @@
         </TextBlock>
         <Code Block Language="bash">@SetOlder</Code>
         <TextBlock>
-            The server checks permissions on every request. The login cookie carries only the person's roles; their
-            permissions come from the roles, kept in memory until the Roles page changes one. With several servers, the
+            The server checks permissions on every request. The login cookie carries only the user's roles. Their
+            permissions come from the roles, which the server keeps in memory until the Roles page changes one. With several servers, the
             others see a change within ten minutes. A WebAssembly or Auto page checks the same permissions in the browser.
         </TextBlock>
 
@@ -161,7 +162,7 @@
             With IzzyBlazor Pro, <Code>izzy add page audit-log</Code> records who changed what, and when. Each change to a
             model marked <Code>[Audited]</Code> is logged as it's saved, with every field's value before and after, and so
             is each login and failed login with Individual accounts. The log is at <Code>/admin/audit</Code> for the
-            <Code>ViewAudit</Code> policy, which the Admin role has; an event's page shows its changes side by side.
+            <Code>ViewAudit</Code> policy, which the Admin role has. An event's page shows its changes side by side.
         </TextBlock>
         <TextBlock>
             <Code>izzy add crud</Code> marks the models it makes pages for, before or after the log is added, and a
@@ -180,8 +181,8 @@
         <TextBlock>
             izzy lists the app's policies with the roles and claims each asks for, after its login, and the Users
             page's Admins. With
-            <Code>--json</Code>, each policy has its file and line. Every command here previews with <Code>--dry-run</Code>
-            or <Code>--diff</Code>; see <Anchor Href="tools/cli/changes">Previewing changes</Anchor>.
+            <Code>--json</Code>, each policy has its file and line. To preview any command here first, add
+            <Code>--dry-run</Code> or <Code>--diff</Code>. See <Anchor Href="tools/cli/changes">Previewing changes</Anchor>.
         </TextBlock>
     </ChildContent>
 </ArticlePage>
