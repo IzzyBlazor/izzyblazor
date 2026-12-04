@@ -81,8 +81,7 @@
             <Code>?page=2</Code>, and a filter sets <Code>?f-email=</Code>.
         </TextBlock>
         <TextBlock>
-            The view survives a reload and can be shared. The back button undoes a sort. It also works on static pages
-            and with JavaScript off. Two tables on one page share these keys unless one has a <Code>QueryPrefix</Code>.
+            The view survives a reload and can be shared. The back button undoes a sort. It also works on static pages. Two tables on one page share these keys unless one has a <Code>QueryPrefix</Code>.
         </TextBlock>
         <TextBlock>
             To keep the state in the component instead, as Radzen does, bind it on interactive pages:
@@ -97,7 +96,7 @@
         </TextBlock>
         <TextBlock>
             <Code>Form</Code> replaces <Code>RadzenTemplateForm</Code> and wraps Blazor's <Code>EditForm</Code>. On interactive
-            pages, it validates as the user edits. On static pages, it sends a form post, even with JavaScript off.
+            pages, it validates as the user edits. On static pages, it sends a form post.
         </TextBlock>
         <TextBlock>
             A form that posts on static pages requires a <Code>FormName</Code>. See
@@ -322,7 +321,7 @@
             Each item's handle opens a menu with the same moves: to another zone, up and down. Moving works with the
             keyboard, on touch and with JavaScript off. To reorder a single list, use a <Code>ListView</Code> with
             <Code>Reorderable</Code>. See <Anchor Href="docs/components/drop-zone-group">DropZoneGroup</Anchor>.
-            For a board of cards in columns, <Anchor Href="docs/components/kanban">Kanban</Anchor> draws the columns, their headers and counts.
+            For a board of cards in columns, <Anchor Href="docs/components/kanban">Kanban</Anchor> displays the columns, their headers and counts.
         </TextBlock>
 
         <Heading Level="2">Next steps</Heading>
@@ -448,7 +447,7 @@
         Map("`RadzenPanelMenu`", "`NavMenu`", "A list of links that marks the current page."),
         Map("`RadzenBreadCrumb`", "`Breadcrumb`"),
         Map("`RadzenSteps`", "`Stepper`", "Shows progress only: set `Current`, and render each step's content and buttons in the page."),
-        Map("`RadzenToc`", "`OnThisPage`", "Lists links to the page's headings, rendered on the server."),
+        Map("`RadzenToc`", "`OnThisPage`", "Displays links to the page's headings, rendered on the server."),
         Map("`RadzenLink`", "`Anchor`", "For a link that looks like a button, use `Button` with `Href`."),
 
         // Layout
@@ -480,7 +479,7 @@
 
         // Theming and setup
         Map("`RadzenTheme`", "`IzzyTheme`", "Sets the preset, brand color, fonts and color scheme. See Setup above."),
-        Map("`RadzenAppearanceToggle`", "`ColorSchemeSwitch`", "Lets the user pick System, Light or Dark."),
+        Map("`RadzenAppearanceToggle`", "`ColorSchemeSwitch`", "Offers System, Light or Dark."),
         Map("`RadzenComponents`", "`DialogHost`, `ToastRegion`", "See Setup above."),
 
         // Charts

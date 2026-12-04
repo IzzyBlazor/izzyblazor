@@ -56,9 +56,8 @@
 
         <Heading Level="2">Keep Bootstrap</Heading>
         <TextBlock>
-            IzzyBlazor's CSS is in cascade layers, so any of your CSS outside a layer wins over it. That makes IzzyBlazor
-            easy to adjust. It also means Bootstrap, and rules such as the template's <Code>a { color: … }</Code>, override
-            IzzyBlazor's components. Button links turn blue on blue, and headings change size.
+            IzzyBlazor's CSS is in cascade layers, so any of your CSS outside a layer wins over it. Bootstrap, and rules such
+            as the template's <Code>a { color: … }</Code>, then override IzzyBlazor's components. Button links turn blue on blue, and headings change size.
         </TextBlock>
         <TextBlock>
             When <Code>App.razor</Code> links Bootstrap, init moves Bootstrap into its own layer, declared before
@@ -157,10 +156,10 @@
     private static readonly Row[] Options =
     [
         new("--preset, --brand", "Sets the theme preset (Standard, Compact, Soft, Editorial) and the brand color, as in the starter."),
-        new("--interactivity Server", "For MVC and Razor Pages apps, lets a page run on the server over a circuit. Without it, every new page is static."),
+        new("--interactivity Server", "For MVC and Razor Pages apps, adds the Interactive Server render mode, so a page you mark runs on the server over a circuit. Without it, every new page is static."),
         new("--keep-css", "Leaves Bootstrap where App.razor links it."),
-        new("--mcp", "Sets up AI assistants as izzy agent does: the IzzyBlazor skill, the docs server and the izzy server. If you already have an MCP config, init keeps your servers and adds its two; it leaves a config with comments alone and prints the lines to add."),
-        new("--no-editor-files", "Leaves out the editor files. Without it, init adds .vscode/launch.json and its build task, so F5 runs the app in VS Code, when the app has no launch.json. It never changes a launch.json you have, and adds the build task to a tasks.json you have."),
+        new("--mcp", "Sets up coding agents as izzy agent does: the IzzyBlazor skill, the docs server and the izzy server. If you already have an MCP config, init keeps your servers and adds its two; it leaves a config with comments alone and prints the lines to add."),
+        new("--no-editor-files", "Leaves out the editor files. Without it, when the app has no launch.json, init adds .vscode/launch.json and its build task, so F5 runs the app in VS Code. It never changes a launch.json you have, and adds the build task to a tasks.json you have."),
         new("--no-build", "Skips the build at the end."),
     ];
 
