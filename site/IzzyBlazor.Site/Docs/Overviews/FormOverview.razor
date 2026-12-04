@@ -4,12 +4,12 @@
    as code. The Forms and validation article covers the model's attributes at more length.
    Accessibility and See also come from the doc comment. *@
 
-<TextBlock>A form is a set of fields bound to a model, which it validates and submits to your handler, for any data the user enters and saves. It works the same on <Anchor Href="docs/common/render-modes">static pages</Anchor> and interactive pages. <Anchor Href="docs/common/forms">Forms and validation</Anchor> covers the model's attributes at more length.</TextBlock>
+<TextBlock>A form is a set of fields bound to a model, which it validates and submits to your handler. It suits any data the user enters and saves, and works the same on <Anchor Href="docs/common/render-modes">static pages</Anchor> and interactive pages. <Anchor Href="docs/common/forms">Forms and validation</Anchor> covers the model's attributes at more length.</TextBlock>
 
 <Heading Level="2">Fields</Heading>
 <TextBlock>Each field in a form is bound to a property of the model, and gets its label, required mark, type and limits from the property's attributes. Bind each field with <Code>@@bind-Value</Code>. The fields post with the form.</TextBlock>
 <ExampleViewer Example="form-usage" />
-<TextBlock><Anchor Href="docs/common/forms">Forms and validation</Anchor> lists what each attribute does.</TextBlock>
+<TextBlock><Anchor Href="docs/common/forms">Forms and validation</Anchor> explains what each attribute does.</TextBlock>
 
 <Heading Level="2">Posting and submitting</Heading>
 <TextBlock>On static pages, a form post fills the model only when the form and the model property share a name. Set <Code>FormName</Code> on the form, and <Code>[SupplyParameterFromForm]</Code> with the same name on the property (<Anchor Href="docs/troubleshooting/form-name">what goes wrong without it</Anchor>).</TextBlock>
@@ -26,7 +26,7 @@
 </Prose>
 <List>
     <ListItem>On static pages, the form post is a real one. Blazor's enhanced form handling sends it without a full reload.</ListItem>
-    <ListItem>With JavaScript off, the browser posts the form and loads the page. To always load the page, set <Code>Enhance="false"</Code>.</ListItem>
+    <ListItem>With JavaScript off, the browser posts the form, and the page reloads. To always reload the page, set <Code>Enhance="false"</Code>.</ListItem>
     <ListItem>On interactive pages, the form submits to C#, with no form post.</ListItem>
 </List>
 
@@ -39,7 +39,7 @@
 <ExampleViewer Example="form-honeypot" />
 
 <Heading Level="2">Errors</Heading>
-<TextBlock>An error summary lists every message at the top of the form after a failed submit. Its title counts the fields to fix, and each message names its field and links to it. Add a <Code>FormErrors</Code> at the top of the form. To skip the browser's checks so the server's messages show at once, set <Code>NativeValidation="false"</Code>.</TextBlock>
+<TextBlock>An error summary shows every message at the top of the form after a failed submit. Its title counts the fields to fix, and each message names its field and links to it. Add a <Code>FormErrors</Code> at the top of the form. To skip the browser's checks so the server's messages show at once, set <Code>NativeValidation="false"</Code>.</TextBlock>
 <ExampleViewer Example="form-errors" />
 <TextBlock>The summary receives focus, so keyboard and screen reader users start there. A link moves focus to its field, or to a group's first option. A message about no field, such as one your handler adds for the whole form, has no link. Each field shows its own messages under it too. To show one property's messages beside an input of your own, add <Code>FieldError For="() =&gt; Model.Email" Id="email-error"</Code>, and set the input's <Code>aria-describedby</Code> to that <Code>Id</Code>.</TextBlock>
 
@@ -49,7 +49,7 @@
 <TextBlock>Two columns start at 32rem, three at 48rem and four at 64rem. <Code>FormActions</Code>, <Code>FormErrors</Code> and anything else that isn't a field fill the whole row.</TextBlock>
 
 <Heading Level="2">Buttons on a phone</Heading>
-<TextBlock>Stacked buttons fill a phone's width, so each is easy to tap, with the main action on top. To stack a form's buttons below a width, set <Code>StackBelow</Code> on <Code>FormActions</Code>, such as <Code>Breakpoint.Sm</Code> for phones. A <Code>DialogFooter</Code> takes it too.</TextBlock>
+<TextBlock>Stacked buttons fill a phone's width, so each is easy to tap, with the main action on top. To stack a form's buttons below a width, set <Code>StackBelow</Code> on <Code>FormActions</Code>, such as <Code>Breakpoint.Sm</Code> for phones. A <Code>DialogFooter</Code> has it too.</TextBlock>
 <Code Block Language="razor">@StackedActions</Code>
 <TextBlock>Write the buttons as on a wide screen: in a row packed at the end, the main action last; with <Code>Justify="Justify.Start"</Code>, first. Either way it stacks on top, and the order screen readers and the keyboard follow stays the written one.</TextBlock>
 

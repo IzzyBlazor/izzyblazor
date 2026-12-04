@@ -9,7 +9,7 @@
 <ExampleViewer Example="text-field-usage" />
 
 <Heading Level="2">A hint that states a status</Heading>
-<TextBlock>A hint can state a status, such as whether an address is verified. To show it as one, set <Code>HintStatus</Code>: the hint takes that status's color and icon, and its words still carry the meaning. Every field with a <Code>Hint</Code> takes it.</TextBlock>
+<TextBlock>A hint can state a status, such as whether an address is verified. To show it as one, set <Code>HintStatus</Code>: the hint gets that status's color and icon, and its words still carry the meaning. Every field with a <Code>Hint</Code> has it.</TextBlock>
 <ExampleViewer Example="text-field-hint-status" />
 
 <Heading Level="2">Types</Heading>
@@ -37,7 +37,7 @@
     </table>
 </Prose>
 <TextBlock>The value binds as shown, <Code>(416) 555-0199</Code>. To bind only the typed characters, <Code>4165550199</Code>, set <Code>RawValue</Code>.</TextBlock>
-<TextBlock>To add mask characters of your own, set <Code>MaskRules</Code> to each character and the class it takes, as <Code>new() { ['X'] = "[A-HJ-NP-Z]" }</Code>. A field whose mask has only digits gets the number keyboard on phones.</TextBlock>
+<TextBlock>To add mask characters of your own, set <Code>MaskRules</Code> to each character and the class it accepts, as <Code>new() { ['X'] = "[A-HJ-NP-Z]" }</Code>. A field whose mask has only digits gets the number keyboard on phones.</TextBlock>
 
 <Heading Level="2">Icons</Heading>
 <TextBlock>A field can show an icon inside it, such as a search icon. Set <Code>StartIcon</Code> or <Code>EndIcon</Code>.</TextBlock>

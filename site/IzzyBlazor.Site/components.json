@@ -521,7 +521,7 @@
     {
       "id": "mention-text", "icon": "AtSign", "name": "MentionText", "category": "Conversation & AI", "summary": "Shows text written in a Mentions field, with each @name marked or linked.", "keywords": ["mentions", "at mention", "hashtag", "comment", "activity"],
       "examples": [
-        { "id": "mention-text-usage", "title": "Mentions in a comment", "lead": "Set `Text` to the saved text: each mention is marked, and `Href` links it to a profile; here the link opens it under the comment. Its lines are kept.",
+        { "id": "mention-text-usage", "title": "Mentions in a comment", "lead": "To show text from a `Mentions` field, set `Text` to the saved text. Each mention is marked, and `Href` links it to a profile. The text keeps its line breaks.",
           "after": ["`Prefixes` sets the triggers to find, as on the `Mentions` field that wrote the text. `Mention.Parse` finds the same names in C#, to notify the people mentioned."] }
       ]
     },
@@ -819,7 +819,7 @@
             "interactive": "Nothing posts on interactive pages: the list is just empty."
           } },
         { "id": "form-confirm-leave", "title": "Asking before leaving", "height": 420, "page": true,
-          "lead": "`ConfirmLeave` asks before the user leaves with unsaved changes: by a link, another form's post, a reload or closing the tab. Links and posts open a dialog; reload and close show the browser's own prompt. A save, or putting the values back, ends the asking.",
+          "lead": "A form can ask before the user leaves with unsaved changes: by a link, another form's post, a reload or closing the tab. To turn it on, set `ConfirmLeave`. A link or a post opens a dialog, and a reload or closing the tab shows the browser's own prompt. A save, or putting the values back, ends the asking.",
           "notes": {
             "noscript": "Nothing asks: leaving needs script to catch.",
             "static": "Change a field and choose Projects or Cancel: the dialog asks. Back and forward don't ask on static pages with enhanced navigation.",
@@ -851,25 +851,25 @@
     },
 
     {
-      "id": "field-repeater", "icon": "ListPlus", "name": "FieldRepeater", "category": "Inputs", "summary": "Rows of the same fields that people add and remove, such as invoice lines.", "keywords": ["repeater", "field array", "line items", "dynamic fields", "add row"], "parts": ["FieldRepeaterValue"],
-      "use": "Use it inside a form for a list that's part of what's being filled in: an invoice's lines, a person's emergency contacts, price tiers. For records people browse, search and edit one at a time, use a DataGrid.",
+      "id": "field-repeater", "icon": "ListPlus", "name": "FieldRepeater", "category": "Inputs", "summary": "Repeats a row of fields the user adds and removes, such as invoice lines.", "keywords": ["repeater", "field array", "line items", "dynamic fields", "add row"], "parts": ["FieldRepeaterValue"],
+      "use": "A field repeater suits a list that's part of a form, such as an invoice's lines, a person's emergency contacts or price tiers. For records the user browses, searches and edits one at a time, use a DataGrid.",
       "examples": [
-        { "id": "field-repeater-usage", "title": "Invoice lines", "lead": "Bind `Items` to the model's list with `@bind-Items`, and put one row's fields inside, bound to the row (the `Context`). The rows post with the form as a list, so the model gets them back. `FieldRepeaterValue` shows a value worked out from the row, such as the amount, and `Footer` goes beside Add.", "after": ["Wide, the rows are a table with the fields' labels as headings; narrow, each row is a group with its fields one under another. It follows the repeater's own width, not the window's.", "Each row's fields are checked with the form, and the error summary says which row: \"Item 2, Description: Enter a description.\""],
+        { "id": "field-repeater-usage", "title": "Invoice lines", "lead": "Bind `Items` to the model's list with `@bind-Items`, and put one row's fields inside, bound to the row (the `Context`). The rows post with the form as a list, so the model gets them back. `FieldRepeaterValue` shows a value calculated from the row, such as the amount, and `Footer` goes beside Add.", "after": ["When the repeater is wide, the rows are a table with the fields' labels as headings. When it's narrow, each row is a group with its fields one under another. It follows the repeater's own width, not the window's.", "Each row's fields are checked with the form, and the error summary names the row: \"Item 2, Description: Enter a description.\""],
           "notes": {
             "noscript": "Add and Remove post the form and come back with the rows changed and what was typed kept.",
-            "static": "Add and Remove post the form without reloading the page; focus goes to the new row.",
+            "static": "Add and Remove post the form without a full reload, and focus moves to the new row.",
             "interactive": "Add and Remove change the list in place, and the amounts update as you type."
           } },
-        { "id": "field-repeater-stacked", "title": "Always stacked", "lead": "For rows with longer fields, such as contacts, set `Layout` to `Stacked`. `ItemLabel` names each row, here \"Contact 1\", and its Remove button says the same." },
-        { "id": "field-repeater-limits", "title": "Limits", "lead": "`MinItems` and `MaxItems` keep the count in range: Remove goes at the minimum and Add at the maximum, and a form with fewer rows than the minimum doesn't save." }
+        { "id": "field-repeater-stacked", "title": "Always stacked", "lead": "For rows with longer fields, such as contacts, set `Layout` to `Stacked`. `ItemLabel` names each row, such as \"Contact 1\", and its Remove button, \"Remove Contact 1\"." },
+        { "id": "field-repeater-limits", "title": "Limits", "lead": "To keep the number of rows in range, set `MinItems` and `MaxItems`. Remove is hidden at the minimum, and Add at the maximum. A form with fewer rows than the minimum doesn't save." }
       ]
     },
 
     {
       "id": "field-frame", "icon": "Frame", "name": "FieldFrame", "category": "Inputs", "summary": "Adds the label, hint and errors to a control of your own.", "parts": ["FieldAddons", "FieldError"],
       "examples": [
-        { "id": "field-frame-usage", "title": "A control of your own", "lead": "A field frame gives a control of your own the label, hint, required mark and messages of the built-in fields. Put the control in a `FieldFrame`. The control points at the hint and messages with `aria-describedby`." },
-        { "id": "field-frame-addons", "title": "Add-ons", "lead": "To attach text or a button to the start or end of your own control, use `FieldAddons`." }
+        { "id": "field-frame-usage", "title": "A control of your own", "lead": "A field frame gives a control of your own the label, hint, required mark and messages of the built-in fields. Put the control in a `FieldFrame`, and point the control's `aria-describedby` at the hint and messages." },
+        { "id": "field-frame-addons", "title": "Add-ons", "lead": "To attach text or a button to the start or end of your own control, put it in a `FieldAddons`." }
       ]
     },
 
@@ -883,14 +883,14 @@
       ],
       "examples": [
         { "id": "text-field-usage", "title": "Labels and hints" },
-        { "id": "text-field-hint-status", "title": "A hint that states a status", "lead": "To show a hint as a status, such as \"Verified.\", set `HintStatus`. The hint takes the status's color and icon; its words still carry the meaning." },
+        { "id": "text-field-hint-status", "title": "A hint that states a status", "lead": "To show a hint as a status, such as \"Verified.\", set `HintStatus`. The hint gets the status's color and icon, and its words still carry the meaning." },
         { "id": "text-field-clearable", "title": "A clear button", "lead": "A clear button empties the field, and shows while the field has a value. To add it, set `Clearable`. Every field whose value can be empty has it, and a `Select` goes back to its `Placeholder`.",
           "notes": {
             "noscript": "The button stays hidden, and the user can empty the field by hand."
           } },
         { "id": "text-field-masks", "title": "Masks",
           "notes": {
-            "noscript": "The fields take any text; the server puts it in the mask's form when the form posts.",
+            "noscript": "The fields accept any text, and the server puts it in the mask's form when the form posts.",
             "static": "The fields take the mask's form as you type; Save posts without a full reload.",
             "interactive": "The fields take the mask's form as you type; Save runs C# without a full reload."
           } },
@@ -968,16 +968,16 @@
         { "feature": "Toolbar, shortcuts and paste", "noscript": "none" }
       ],
       "examples": [
-        { "id": "rich-text-editor-usage", "title": "In a form", "lead": "A RichTextEditor's value is HTML: headings, lists, quotes, code, bold, italic and the like, with no styles or classes. It's sanitized on the server whenever it binds, so the model only ever holds safe HTML. To show it, use `RichText`.",
+        { "id": "rich-text-editor-usage", "title": "In a form", "lead": "A RichTextEditor's value is HTML: headings, lists, quotes, code, bold, italic and the like, with no styles or classes. It's sanitized on the server whenever it binds, so the model only ever contains safe HTML. To show it, use `RichText`.",
           "notes": {
             "noscript": "The field is a text box holding the HTML. It still posts, and is sanitized.",
             "static": "IzzyBlazor's script makes the text editable and keeps the field's value current as the user types, so it posts with the form."
           } },
         { "id": "rich-text-editor-formats", "title": "Everything it formats", "lead": "The default tools format headings and paragraphs, with bold, italic, underline, strikethrough and inline code. They also make numbered and bulleted lists nested in each other, quotes, code blocks and horizontal lines.", "after": ["The text-style menu offers normal text and headings 1 to 5. Quote and code block are tools of their own.", "When the text shows under a page's own heading 1, set `TopHeading` to 2, and the menu starts there (see Styling the content)."] },
-        { "id": "rich-text-editor-extended", "title": "Layout tools", "lead": "For pages people lay out, such as newsletters and articles, set `Tools` to `RichTextTools.Extended`. It adds alignment, subscript and superscript, text color and highlight, sizes, and fonts from `Fonts`.", "after": ["The colors come from a palette that reads in light and dark themes. Sizes come in steps that scale with the text around them, or as fixed sizes from `FontSizes`.", "The value stores them as the library's own classes, plus a font from your list, so it still carries no free styles. `RichText` shows them when it has the same `Fonts`."] },
+        { "id": "rich-text-editor-extended", "title": "Layout tools", "lead": "For content the user lays out, such as newsletters and articles, set `Tools` to `RichTextTools.Extended`. It adds alignment, subscript and superscript, text color and highlight, sizes, and fonts from `Fonts`.", "after": ["The colors come from a palette that reads in light and dark themes. Sizes come in steps that scale with the text around them, or as fixed sizes from `FontSizes`.", "The value stores them as the library's own classes, plus a font from your list, so it still carries no free styles. `RichText` shows them when it has the same `Fonts`."] },
         { "id": "rich-text-editor-custom-colors", "title": "Custom colors", "lead": "To allow any color, such as a brand's, set `CustomColors`. The text color and highlight menus then end with \"Custom…\", which opens a color panel.", "after": ["The color is stored as a style with six hex digits. The sanitizer keeps that style only with the option, so set `CustomColors` on `RichText` too.", "The option is off by default because a color chosen in a light theme can be unreadable in a dark one. The palette's colors avoid that."] },
         { "id": "rich-text-editor-comment", "title": "A short comment", "lead": "For short notes and comments, set `Tools` to `RichTextTools.Basic`: bold, italic, links and the two lists. `Rows` sets the height the text starts at, and `Placeholder` the prompt in it while it's empty." },
-        { "id": "rich-text-editor-length", "title": "Limiting the length", "lead": "To limit the text, set `MaxLength`; it counts the characters readers see, not the HTML around them, and is checked on the server. To show the count under the field, set `ShowCount`. Don't use `[StringLength]` on the property: it would count the HTML.",
+        { "id": "rich-text-editor-length", "title": "Limiting the length", "lead": "To limit the text, set `MaxLength`. It counts the characters the user sees, not the HTML around them, and the server checks it. To show the count under the field, set `ShowCount`. Don't use `[StringLength]` on the property: it would count the HTML.",
           "notes": {
             "noscript": "The count shows the length the page loaded with. A text over the limit gets its message after posting.",
             "static": "IzzyBlazor's script keeps the count current as the user types and marks it once it passes the limit."
@@ -988,21 +988,21 @@
         {
           "id": "toolbar", "title": "Toolbar and shortcuts", "summary": "Choose the tools in the toolbar. Shortcuts work for every format, shown or not.", "members": ["Tools", "RichTextTools", "WrapToolbar", "ToolbarContent", "InsertHtmlAsync"],
           "intro": [
-            "`RichTextTools.Default` shows every tool and `RichTextTools.Basic` four of them. To choose your own, combine tools with `|`. `RichTextTools.None` hides the toolbar and leaves the shortcuts. When the toolbar is too wide it wraps onto more rows, filling each; to keep it one row, with what doesn't fit in a … menu at its end, set `WrapToolbar` to false.",
+            "`RichTextTools.Default` shows every tool except the layout tools that `RichTextTools.Extended` adds. `RichTextTools.Basic` shows five. To choose your own, combine tools with `|`. `RichTextTools.None` hides the toolbar and leaves the shortcuts. When the toolbar is too wide it wraps onto more rows, filling each; to keep it one row, with what doesn't fit in a … menu at its end, set `WrapToolbar` to false.",
             "With nothing selected, a format's shortcut or tool turns it on for what's typed next, and again turns it off.",
             "Shortcuts: Ctrl+B bold, Ctrl+I italic, Ctrl+U underline, Ctrl+Shift+X strikethrough, Ctrl+= subscript, Ctrl+Shift+= superscript, Ctrl+Shift+L, E and R align start, center and end, Ctrl+E inline code, Ctrl+K link, Ctrl+Shift+8 bulleted list, Ctrl+Shift+7 numbered list, Ctrl+] and Ctrl+[ indent and outdent a list item, Ctrl+Alt+0 paragraph, Ctrl+Alt+2 to 4 headings, Ctrl+Z undo, Ctrl+Y redo, Ctrl+Shift+V paste as plain text. On a Mac, ⌘ takes Ctrl's place. Alt+F10 moves to the toolbar and Escape back to the text."
           ],
           "examples": [
-            { "id": "rich-text-editor-tools", "title": "Choosing tools", "lead": "These release notes leave out underline, which reads as a link, and the rule. Set `Tools` to the ones you want." },
-            { "id": "rich-text-editor-one-row", "title": "One row", "lead": "With `WrapToolbar` false, the toolbar stays one row, and the tools that don't fit move into a … menu at its end, with the same choices." },
+            { "id": "rich-text-editor-tools", "title": "Choosing tools", "lead": "To show only the tools your content needs, set `Tools` to them, combined with `|`." },
+            { "id": "rich-text-editor-one-row", "title": "One row", "lead": "To keep the toolbar on one row, set `WrapToolbar` to false. The tools that don't fit move into a … menu at its end, with the same choices." },
             { "id": "rich-text-editor-signature", "title": "A tool of your own", "modes": ["interactive"], "lead": "To add your own tools, put them in `ToolbarContent`; they go at the end of the toolbar. `InsertHtmlAsync` puts HTML at the caret, sanitized, and Ctrl+Z undoes it. It works on interactive pages." }
           ]
         },
         {
-          "id": "security", "title": "Security", "summary": "What the editor's value can hold, where it's sanitized, and how to show it safely.", "members": ["RichText"],
+          "id": "security", "title": "Security", "summary": "The server sanitizes the value every time it binds, and RichText sanitizes it again to show it.", "members": ["RichText"],
           "intro": [
             "The editor's value is sanitized on the server by `RichTextSanitizer` every time it binds, from a post or on an interactive page. Anyone can post to a form, so the server never trusts what the browser sends.",
-            "The sanitizer writes a new document from what it allows: paragraphs, headings, lists, quotes, code, rules, bold, italic, underline, strikethrough, links, images and tables. `href` and `src` are limited to web, mail, phone and relative URLs. Scripts, event handlers and `javascript:` links never get through.",
+            "The sanitizer builds a new document from what it allows: paragraphs, headings, lists, quotes, code, rules, bold, italic, underline, strikethrough, links, images and tables. `href` and `src` are limited to web, mail, phone and relative URLs. Scripts, event handlers and `javascript:` links never get through.",
             "Styles and classes are dropped, except the editor's own: its classes for alignment, color, highlight and size, a font or size from your `Fonts` and `FontSizes`, and, with `CustomColors`, a color or highlight as six hex digits.",
             "Pasted text goes through the same list, so a paste from Word or a web page keeps its headings, lists and bold, and drops its fonts, colors and classes. Ctrl+Shift+V pastes plain text.",
             "Show saved HTML with `RichText`, which sanitizes it again as it renders, so HTML saved before, or written by another system, is safe too. To clean HTML yourself, call `RichTextSanitizer.Sanitize`. A Content Security Policy that blocks inline script adds a second line of defense."
@@ -1010,7 +1010,7 @@
           "examples": []
         },
         {
-          "id": "markdown", "title": "Markdown shortcuts", "summary": "Typed Markdown becomes formats as you type, for people who write it out of habit.", "members": ["MarkdownShortcuts"],
+          "id": "markdown", "title": "Markdown shortcuts", "summary": "Markdown the user types turns into formats as they type it.", "members": ["MarkdownShortcuts"],
           "intro": [
             "At the start of a line, `## `, `### ` and `#### ` make headings, `- ` or `* ` a bulleted list, `1. ` a numbered list, `> ` a quote, and three backticks and a space a code block. `---` alone on a line, then Enter, makes a horizontal line. In a line, `**bold**`, `*italic*` and `` `code` `` turn into their formats as the closing mark is typed. Ctrl+Z undoes a change.",
             "The value is still HTML: Markdown is only a way of typing. To turn the shortcuts off, set `MarkdownShortcuts` to false."
@@ -1022,18 +1022,18 @@
         {
           "id": "links", "title": "Links", "summary": "Add, change and remove links, and open them in a new tab.", "members": ["RichTextTools"],
           "intro": [
-            "The link tool, or Ctrl+K, opens a dialog: the address, the link's text (the selected text, which a new text replaces), and whether it opens in a new tab. With the caret in a link, the same tool changes it or removes it, keeping its text. Escape or Cancel closes the dialog and puts focus back in the text, with its selection.",
-            "Addresses can be web (`https:`, `http:`), mail (`mailto:`), phone (`tel:`) or relative. Any other scheme, such as `javascript:`, is refused in the dialog and removed by the sanitizer. A link that opens a new tab gets `rel=\"noopener noreferrer\"`."
+            "The link tool, or Ctrl+K, opens a dialog: the URL, the link's text (the selected text, which a new text replaces), and whether it opens in a new tab. With the caret in a link, the same tool changes it or removes it, keeping its text. Escape or Cancel closes the dialog and puts focus back in the text, with its selection.",
+            "URLs can be web (`https:`, `http:`), mail (`mailto:`), phone (`tel:`) or relative. Any other scheme, such as `javascript:`, is refused in the dialog and removed by the sanitizer. A link that opens a new tab gets `rel=\"noopener noreferrer\"`."
           ],
           "examples": []
         },
         {
-          "id": "images", "title": "Images", "summary": "Add images by address, upload, paste or drop, each with a description.", "members": ["ImageUploadUrl", "AllowDataImages", "MaxImageSize"],
+          "id": "images", "title": "Images", "summary": "Add images by URL, upload, paste or drop, each with a description.", "members": ["ImageUploadUrl", "AllowDataImages", "MaxImageSize"],
           "intro": [
             "The image tool opens a dialog with the image's source, from your device or the web, its size, and its description: the alternative text screen readers read in its place. The size keeps the image's proportions. An image that only decorates can be marked decorative, with an empty description.",
             "The dialog opens on its own after an image is pasted or dropped, so every image gets a description. Clicking an image selects it, and the tool then changes or removes it.",
-            "To let people upload images, map an endpoint in your app and set `ImageUploadUrl` to it. The editor posts each chosen, pasted or dropped image there as multipart form data, in a field named `file`, with the form's antiforgery token. The endpoint stores it and answers with its URL, as text or as JSON `{ \"url\": \"...\" }`; the editor puts that URL in the value. Check the file's type and size on the server too.",
-            "With no endpoint, `AllowDataImages` embeds images in the value as `data:` URLs instead, which needs no storage but makes the value as large as its images. `MaxImageSize` limits both (2 MB by default). PNG, JPEG, GIF, WebP and AVIF are taken; SVG never is, since it can carry script."
+            "To allow image uploads, map an endpoint in your app and set `ImageUploadUrl` to it. The editor posts each chosen, pasted or dropped image there as multipart form data, in a field named `file`, with the form's antiforgery token. The endpoint stores it and answers with its URL, as text or as JSON `{ \"url\": \"...\" }`; the editor puts that URL in the value. Check the file's type and size on the server too.",
+            "With no endpoint, `AllowDataImages` embeds images in the value as `data:` URLs instead, which needs no storage but makes the value as large as its images. `MaxImageSize` limits both (2 MB by default). PNG, JPEG, GIF, WebP and AVIF are accepted. SVG never is, because it can contain script."
           ],
           "examples": [
             { "id": "rich-text-editor-images", "title": "Adding an image", "lead": "Choose the image tool, then Upload, or paste or drop an image into the text. Here images are embedded with `AllowDataImages`, so nothing is stored." }
@@ -1043,7 +1043,7 @@
           "id": "tables", "title": "Tables", "summary": "Insert tables, add and delete rows and columns, and give them a header row.", "members": ["RichTextTools"],
           "intro": [
             "The table tool is one menu. Insert table opens a dialog for the rows, the columns and a header row. With the caret in a table, the menu adds a row above or below or a column on either side, aligns the whole column, turns the header row on or off, or deletes a row, a column or the table. A new row keeps its column's alignment.",
-            "A cell holds what the rest of the text can: formats, links, lists, images, and its own alignment from the alignment tools. A header row's cells are column headers.",
+            "A cell can contain what the rest of the text can: formats, links, lists, images, and its own alignment from the alignment tools. A header row's cells are column headers.",
             "Tab and Shift+Tab move between cells. Tab in the last cell leaves the editor, so add a row from the menu."
           ],
           "examples": [
@@ -1051,18 +1051,18 @@
           ]
         },
         {
-          "id": "task-lists", "title": "Task lists", "summary": "Lists of tasks with checkboxes, ticked as they're done.", "members": ["RichTextTools"],
+          "id": "task-lists", "title": "Task lists", "summary": "Turn lines into tasks with checkboxes that the user checks as they're done.", "members": ["RichTextTools"],
           "intro": [
             "The task list tool (Ctrl+Shift+9) turns the selected lines into tasks, each with a checkbox in place of its bullet, and turns them back. Typing `[ ] ` or `[x] ` at the start of a line also starts a task, the second one already done.",
             "A click on a box checks it, and so does Ctrl+Enter with the caret in the task. Enter starts the next task, and Enter in an empty task ends the list. Tasks nest and indent like other list items.",
-            "The value holds each task as GitHub-flavored Markdown renders it, `<li><input type=\"checkbox\" disabled checked>`, so task lists from GitHub or Markdig keep their boxes when they're pasted or bound. `RichText` shows the boxes read-only. In both, each box is named by its task's text for screen readers."
+            "The value stores each task as GitHub-flavored Markdown renders it, `<li><input type=\"checkbox\" disabled checked>`, so task lists from GitHub or Markdig keep their boxes when they're pasted or bound. `RichText` shows the boxes read-only. In both, each box is named by its task's text for screen readers."
           ],
           "examples": [
-            { "id": "rich-text-editor-tasks", "title": "A release checklist", "lead": "Tick a task, then see the same value in `RichText` below the editor." }
+            { "id": "rich-text-editor-tasks", "title": "A release checklist", "lead": "Check a task, then see the same value in `RichText` below the editor." }
           ]
         },
         {
-          "id": "code-blocks", "title": "Code blocks", "summary": "Mark a code block's language; RichText shows it highlighted.", "members": ["CodeLanguages"],
+          "id": "code-blocks", "title": "Code blocks", "summary": "Mark a code block's language, and RichText shows it highlighted.", "members": ["CodeLanguages"],
           "intro": [
             "With the caret in a code block, a button at its corner shows the block's language and opens a list of them. The value keeps the language as the code's class, `<pre><code class=\"language-csharp\">`, as Markdown, Prism and highlight.js write it. No colors or markup are saved.",
             "`RichText` highlights blocks with a language on the server, with the same highlighter as `Code`, so it works on static pages. HTML shown elsewhere keeps the class for the app's own highlighting.",
@@ -1078,14 +1078,14 @@
             "The text is part of the page, not a frame, and has `Prose`'s styles: what you edit looks like what `RichText` shows. The theme's tokens reach it as they reach everything else. `FontSize` sets the text's size, on `Prose`'s scale. For rules of your own, give the editor a `ContentClass` and `RichText` the same `Class`; Prose's rules have the lowest weight, so yours win."
           ],
           "examples": [
-            { "id": "rich-text-editor-content-style", "title": "A class on the content", "lead": "This help article is large text, and its headings are the primary color, in the editor and, below it, as `RichText` shows it." }
+            { "id": "rich-text-editor-content-style", "title": "A class on the content", "lead": "To style the content, give the editor a `ContentClass` and `RichText` the same `Class`. This example sets large text and headings in the primary color." }
           ]
         }
       ]
     },
 
     {
-      "id": "mentions", "icon": "AtSign", "name": "Mentions", "category": "Inputs", "summary": "Suggests people or tags as the user types @ or # in a text area, and writes the chosen name into the text.", "keywords": ["mention", "at mention", "tag", "hashtag", "@", "typeahead", "comment box"],
+      "id": "mentions", "icon": "AtSign", "name": "Mentions", "category": "Inputs", "summary": "Suggests people or tags as the user types @ or # in a text area, and inserts the chosen name into the text.", "keywords": ["mention", "at mention", "tag", "hashtag", "@", "typeahead", "comment box"],
       "features": [
         { "feature": "The value is the plain text, posted with the form" },
         { "feature": "Typing a trigger suggests names at the caret, narrowed as you type", "noscript": "none", "static": "full", "interactive": "full" },
@@ -1093,12 +1093,12 @@
         { "feature": "Each pause in typing asks Search for new suggestions", "noscript": "none", "static": "full", "interactive": "full" }
       ],
       "examples": [
-        { "id": "mentions-usage", "title": "Mentioning teammates", "lead": "`Mentions` binds to a string. Typing `@` lists `Items`; choosing one writes `@` and its `ItemText` into the text, then a space. `ItemTemplate` shows more in the list, such as a picture and a full name.",
-          "after": ["A mention ends at a space, so `ItemText` should be a handle without spaces. `Placement=\"MentionsPlacement.Top\"` opens the list above the line, for a box at the bottom of the page."] },
+        { "id": "mentions-usage", "title": "Mentioning teammates", "lead": "`Mentions` binds to a string. Typing `@` shows `Items`. Choosing one inserts `@`, its `ItemText` and a space. `ItemTemplate` shows more in the list, such as a picture and a full name.",
+          "after": ["A mention ends at a space, so `ItemText` should be a handle without spaces. For a box at the bottom of the page, set `Placement` to `MentionsPlacement.Top` to open the list above the line."] },
         { "id": "mentions-search", "title": "Searching a directory", "lead": "For a list too long to send whole, set `Search`. It gets a `MentionQuery`, the trigger and what's typed after it, and returns the first matches. Each pause in typing asks again." },
-        { "id": "mentions-form", "title": "In a form", "lead": "`Mention.Parse` finds the names in the text, for a rule such as \"name at least two people\" or to notify them after saving. `Rows=\"1\"` with `AutoGrow` gives a one-line field that grows.",
+        { "id": "mentions-form", "title": "In a form", "lead": "To find the names in the text, for a rule such as \"name at least two people\" or to notify them after saving, call `Mention.Parse`. For a one-line field that grows, set `Rows=\"1\"` and `AutoGrow`.",
           "after": ["`MentionText` shows the saved text with its names marked or linked."] },
-        { "id": "mentions-triggers", "title": "People and issues", "lead": "`Prefixes` sets the triggers. `Search` gets the one typed, so `@` can list people and `#` issues." }
+        { "id": "mentions-triggers", "title": "People and issues", "lead": "To use more triggers than `@`, set `Prefixes`. `Search` receives the trigger typed, so `@` can show people and `#` issues." }
       ]
     },
 
@@ -1157,18 +1157,18 @@
             "interactive": "The browser stops the post with your `[Required]` message, and clearing a checked box shows the message under it at once."
           } },
         { "id": "checkbox-select-all", "title": "Indeterminate (select all)", "modes": ["interactive"], "lead": "A box can stand for several others, as a select-all box does. When only some of them are checked, set `Indeterminate` to show a dash. Set the others from the box's `ValueChanged`." },
-        { "id": "checkbox-submit-on-change", "title": "Saving as it changes", "lead": "To save a box as soon as it's ticked, such as a task marked done, set `SubmitOnChange`: the box posts its form as it changes. It posts the whole form, so it's for a form that holds only the box. With JavaScript off, give the form a submit button, here in a `noscript`.",
+        { "id": "checkbox-submit-on-change", "title": "Saving as it changes", "lead": "To save a box as soon as it's checked, such as a task marked done, set `SubmitOnChange`: the box posts its form as it changes. It posts the whole form, so it's for a form that contains only the box. With JavaScript off, give the form a submit button, here in a `noscript`.",
           "notes": {
-            "noscript": "Ticking changes nothing until Save posts the form.",
-            "static": "Ticking posts the form, without a full reload, and the task is saved.",
-            "interactive": "Ticking saves at once, in C#."
+            "noscript": "Checking the box changes nothing until Save posts the form.",
+            "static": "Checking the box posts the form, without a full reload, and the task is saved.",
+            "interactive": "Checking the box saves at once, in C#."
           } },
         { "id": "checkbox-sizes", "title": "Sizes and disabled", "lead": "To match a box to fields and buttons of the same `ControlSize`, set `Size`. A `Disabled` box doesn't post." }
       ]
     },
 
     {
-      "id": "checkbox-group", "icon": "ListTodo", "name": "CheckboxGroup", "category": "Inputs", "summary": "Lets the user pick several choices from a list of checkboxes.",
+      "id": "checkbox-group", "icon": "ListTodo", "name": "CheckboxGroup", "category": "Inputs", "summary": "Lets the user choose several options from a list of checkboxes.",
       "examples": [
         { "id": "checkbox-group-usage", "title": "Several choices", "lead": "A `CheckboxGroup` binds to a collection: an array, `List` or `HashSet`. Pass the options to `Items`. Each checked box posts its value, so the group works with JavaScript off." },
         { "id": "checkbox-group-chips", "title": "Filter chips", "lead": "To show the options as filter chips in a wrapping row, set `Chips`. They're still checkboxes: posting, keys and what screen readers hear don't change." },
@@ -1195,7 +1195,7 @@
           "notes": {
             "noscript": "The All boxes aren't shown, and nothing keeps View checked. Save adds View wherever another action is checked."
           } },
-        { "id": "checkbox-grid-narrow", "title": "Narrow spaces", "lead": "Narrower than about 36rem, each row becomes a block: its name, then its boxes with their column's text. The grid measures its own width, so this works in a card or a side panel." }
+        { "id": "checkbox-grid-narrow", "title": "Narrow spaces", "lead": "In a grid narrower than about 36rem, each row becomes a block: its name, then its boxes with their column's text. The grid measures its own width, so this works in a card or a side panel." }
       ]
     },
 
@@ -1204,7 +1204,7 @@
       "examples": [
         { "id": "switch-usage", "title": "At the end of the row", "lead": "To put the switch at the end of the row, with the hint under the label, as in a list of settings, set `ControlPosition` to `ControlPosition.End`." },
         { "id": "switch-icons", "title": "Icons on rows", "lead": "To put a decorative icon at the start of the row, set `Icon`. Give every row in a group an icon, or none." },
-        { "id": "switch-save-on-change", "title": "Saving as it changes", "lead": "To save a setting as soon as it's switched, set `SubmitOnChange`: the switch posts its form as it changes. It posts the whole form, so it's for a form that holds only the switch; several settings save together, with a button. With JavaScript off, give the form a submit button, here in a `noscript`.",
+        { "id": "switch-save-on-change", "title": "Saving as it changes", "lead": "To save a setting as soon as it's switched, set `SubmitOnChange`: the switch posts its form as it changes. It posts the whole form, so it's for a form that contains only the switch. Several settings save together, with a button. With JavaScript off, give the form a submit button, here in a `noscript`.",
           "notes": {
             "noscript": "Switching changes nothing until Save posts the form.",
             "static": "Switching posts the form, without a full reload, and the setting is saved.",
@@ -1215,23 +1215,23 @@
     },
 
     {
-      "id": "checkbox-cards", "icon": "ListChecks", "name": "CheckboxCards", "category": "Inputs", "summary": "Lets the user pick several options, each a box that says what it means.", "keywords": ["checkbox cards", "checkbox card", "selectable cards", "choice cards", "option cards"],
-      "use": "For a few options whose names alone don't say enough: roles, add-ons, features. Each option is a box with its name over a line saying what it means. For a plain list, or many options, use a CheckboxGroup.",
+      "id": "checkbox-cards", "icon": "ListChecks", "name": "CheckboxCards", "category": "Inputs", "summary": "Lets the user choose several options, each a box that explains what it means.", "keywords": ["checkbox cards", "checkbox card", "selectable cards", "choice cards", "option cards"],
+      "use": "Checkbox cards suit a few options whose names alone don't explain enough, such as roles, add-ons or features. Each option is a box with its name over a line that explains it. For a plain list, or many options, use a CheckboxGroup.",
       "examples": [
         { "id": "checkbox-cards-usage", "title": "Options that need explaining", "lead": "`CheckboxCards` binds to a collection, as a `CheckboxGroup` does. Pass the options to `Items` and a line for each to `ItemDescription`. The whole box toggles its option, and a chosen one is outlined in the brand color." },
-        { "id": "checkbox-cards-columns", "widthSwitch": true, "title": "In columns, the box at the end", "lead": "To put the boxes side by side, set `Columns`, per breakpoint as a `Grid`'s: `new() { Base = 1, Sm = 2 }` stacks them on a phone. To draw each box at the card's end, set `Indicator` to `CardIndicator.End`." }
+        { "id": "checkbox-cards-columns", "widthSwitch": true, "title": "In columns, the box at the end", "lead": "To put the boxes side by side, set `Columns`, per breakpoint as a `Grid`'s: `new() { Base = 1, Sm = 2 }` stacks them on a phone. To put each box at the card's end, set `Indicator` to `CardIndicator.End`." }
       ]
     },
     {
-      "id": "radio-cards", "icon": "CircleCheck", "name": "RadioCards", "category": "Inputs", "summary": "Lets the user pick one option, each a box that says what it means.", "keywords": ["radio cards", "radio card", "selectable cards", "choice cards", "plan picker"],
-      "use": "For a few options to choose one of, each needing a line of its own: a plan, a shipping speed, a role. For short options, use a RadioGroup or a SegmentedControl.",
+      "id": "radio-cards", "icon": "CircleCheck", "name": "RadioCards", "category": "Inputs", "summary": "Lets the user choose one option, each a box that explains what it means.", "keywords": ["radio cards", "radio card", "selectable cards", "choice cards", "plan picker"],
+      "use": "Radio cards suit a few options to choose one of when each needs a line of its own, such as a plan, a shipping speed or a role. For short options, use a RadioGroup or a SegmentedControl.",
       "examples": [
-        { "id": "radio-cards-usage", "title": "Choosing one", "lead": "`RadioCards` takes the options from an enum, or from `Items`. Set `ItemText` for each one's name and `ItemDescription` for the line under it. The arrow keys move the choice, as in a `RadioGroup`.", "after": ["`ItemDisabled` says which options can't be chosen now. One that's chosen already stays usable."] },
-        { "id": "radio-cards-columns", "title": "Icons, in columns, with no radio", "lead": "Set `ItemIcon` for an icon before each name, and `Columns` to put the boxes side by side. To leave out the radio, set `Indicator` to `CardIndicator.None`: the chosen box's thicker ring marks it, and the radio is still there for keys and screen readers." }
+        { "id": "radio-cards-usage", "title": "Choosing one", "lead": "`RadioCards` gets the options from an enum, or from `Items`. Set `ItemText` for each one's name and `ItemDescription` for the line under it. The arrow keys move the choice, as in a `RadioGroup`.", "after": ["To turn off options that can't be chosen now, set `ItemDisabled`. One that's chosen already stays usable."] },
+        { "id": "radio-cards-columns", "title": "Icons, in columns, with no radio", "lead": "To show an icon before each name, set `ItemIcon`. To put the boxes side by side, set `Columns`. To leave out the radio, set `Indicator` to `CardIndicator.None`: the chosen box's thicker ring marks it, and the radio is still there for keys and screen readers." }
       ]
     },
     {
-      "id": "radio-group", "icon": "CircleDot", "name": "RadioGroup", "category": "Inputs", "summary": "Lets the user pick one choice from a list of radio buttons.",
+      "id": "radio-group", "icon": "CircleDot", "name": "RadioGroup", "category": "Inputs", "summary": "Lets the user choose one option from a list of radio buttons.",
       "examples": [
         { "id": "radio-group-usage", "title": "Stacked or in a row", "lead": "Options stack by default. To put a few short ones in a row, set `Orientation` to `Orientation.Horizontal`; they wrap when space runs out." },
         { "id": "radio-group-chips", "title": "Chips", "lead": "To show the options as chips in a wrapping row, set `Chips`. They're still radio buttons: posting, keys and what screen readers hear don't change." },
@@ -1247,7 +1247,7 @@
     },
 
     {
-      "id": "segmented-control", "icon": "Columns2", "name": "SegmentedControl", "category": "Inputs", "summary": "Lets the user pick one of a few choices from joined buttons.", "keywords": ["exclusive toggle group", "single toggle group", "single select button group", "radio buttons as buttons"],
+      "id": "segmented-control", "icon": "Columns2", "name": "SegmentedControl", "category": "Inputs", "summary": "Lets the user choose one of a few options from joined buttons.", "keywords": ["exclusive toggle group", "single toggle group", "single select button group", "radio buttons as buttons"],
       "examples": [
         { "id": "segmented-control-usage", "title": "An enum", "lead": "Bind a `SegmentedControl` to an enum property, and each value is a segment, named by its `[Display(Name)]` or its name in words. It posts with the form like a radio group." },
         { "id": "segmented-control-icons", "title": "Icons", "lead": "To put an icon before each option's text, set `ItemIcon`. To show only the icons, set `IconOnly`; the text becomes a tooltip and stays for screen readers." },
@@ -1265,13 +1265,13 @@
         { "feature": "The chosen items post in their order" }
       ],
       "examples": [
-        { "id": "pick-list-usage", "title": "Columns, in order", "lead": "Bind `Value` to a collection and set `Items`. To let people set the order, set `Reorderable`: Move up and Move down sit beside the chosen list, and items drag within it. The chosen items post in their order." },
-        { "id": "pick-list-team", "title": "Search and a template", "lead": "For a longer list, set `Searchable`: a search box goes over each list, and Move all moves only the matches. To draw each item, set `ItemTemplate`; `ItemText` is what search matches." }
+        { "id": "pick-list-usage", "title": "Columns, in order", "lead": "Bind `Value` to a collection and set `Items`. To let the user set the order, set `Reorderable`: Move up and Move down sit beside the chosen list, and items drag within it. The chosen items post in their order." },
+        { "id": "pick-list-team", "title": "Search and a template", "lead": "For a longer list, set `Searchable`: a search box goes over each list, and Move all moves only the matches. To change how each item shows, set `ItemTemplate`. Search still matches `ItemText`." }
       ]
     },
 
     {
-      "id": "slider", "icon": "SlidersHorizontal", "name": "Slider", "category": "Inputs", "summary": "Lets the user pick a number by dragging along a range.", "keywords": ["range"],
+      "id": "slider", "icon": "SlidersHorizontal", "name": "Slider", "category": "Inputs", "summary": "Lets the user choose a number by dragging along a range.", "keywords": ["range"],
       "features": [
         { "feature": "Drag, arrow keys, Page Up/Down and Home/End; posted with the form" },
         { "feature": "The track fills to the thumb, and the value tooltip follows", "noscript": "none", "static": "full", "interactive": "full" },
@@ -1279,7 +1279,7 @@
         { "feature": "The bound value follows while dragging (Live)", "noscript": "none", "static": "none", "interactive": "full" }
       ],
       "examples": [
-        { "id": "slider-usage", "title": "Showing the value", "lead": "To show the value in a tooltip over the thumb, set `ValueTooltip`; to label the ends, `ShowEnds`. `ValueFormat` sets how values read, both shown and announced. `[Range]` sets the ends.",
+        { "id": "slider-usage", "title": "Showing the value", "lead": "To show the value in a tooltip over the thumb, set `ValueTooltip`. To label the ends, set `ShowEnds`. `ValueFormat` sets how values read, both shown and announced. `[Range]` sets the ends.",
           "notes": {
             "noscript": "A plain range input with its ends labeled: no fill, and no tooltip.",
             "static": "IzzyBlazor's script fills the track to the thumb, and the tooltip follows as the user drags."
@@ -1307,7 +1307,7 @@
     },
 
     {
-      "id": "range-slider", "icon": "SlidersHorizontal", "name": "RangeSlider", "category": "Inputs", "summary": "Lets the user pick a span of numbers with two thumbs on one track.", "keywords": ["range", "two thumbs", "dual slider", "price filter", "min max"],
+      "id": "range-slider", "icon": "SlidersHorizontal", "name": "RangeSlider", "category": "Inputs", "summary": "Lets the user choose a span of numbers with two thumbs on one track.", "keywords": ["range", "two thumbs", "dual slider", "price filter", "min max"],
       "features": [
         { "feature": "Two native range inputs on one track: drag, arrow keys, Page Up/Down and Home/End; both ends posted with the form" },
         { "feature": "The thumbs stop at each other", "noscript": "none", "static": "full", "interactive": "full" },
@@ -1349,7 +1349,7 @@
     },
 
     {
-      "id": "date-field", "icon": "Calendar", "name": "DateField", "category": "Date and time", "summary": "Takes a due date, a birthday or an appointment's date and time, typed or picked from a calendar.", "keywords": ["date picker", "datetime", "calendar", "time zone"],
+      "id": "date-field", "icon": "Calendar", "name": "DateField", "category": "Date and time", "summary": "Accepts a due date, a birthday or an appointment's date and time, typed or chosen from a calendar.", "keywords": ["date picker", "datetime", "calendar", "time zone"],
       "features": [
         { "feature": "A calendar to choose a date from, or the browser's with UseNative", "noscript": "partial" },
         { "feature": "Min, Max and Step checked before posting, and Min, Max and DateDisabled checked again on the server" },
@@ -1378,7 +1378,7 @@
     },
 
     {
-      "id": "time-field", "icon": "Clock", "name": "TimeField", "category": "Date and time", "summary": "Takes an opening hour, a reminder or a meeting's start, typed or picked from a list.", "keywords": ["time picker", "clock", "hours"],
+      "id": "time-field", "icon": "Clock", "name": "TimeField", "category": "Date and time", "summary": "Accepts an opening hour, a reminder or a meeting's start, typed or chosen from a list.", "keywords": ["time picker", "clock", "hours"],
       "features": [
         { "feature": "The browser's input, with Min, Max and Step checked before posting, and Min, Max and disabled times checked again on the server" },
         { "feature": "A list of times from Step, within Min and Max", "noscript": "none" },
@@ -1389,7 +1389,7 @@
           "notes": {
             "static": "The server rejects a time outside the limits, whatever the browser let through."
           } },
-        { "id": "time-field-slots", "title": "The list of times", "lead": "The list offers a time every `Step`, or every 30 minutes without one; then the input still accepts any minute. To turn times off, set `TimeDisabled`; the server enforces it too. To keep the browser's picker, set `UseNative`.",
+        { "id": "time-field-slots", "title": "The list of times", "lead": "The list offers a time every `Step`. Without a `Step`, it offers one every 30 minutes, and the input still accepts any minute. To turn times off, set `TimeDisabled`. The server checks it too. To keep the browser's picker, set `UseNative`.",
           "notes": {
             "noscript": "The browser's picker opens instead, so `TimeDisabled` is enforced only when the form posts."
           } },
@@ -1419,14 +1419,14 @@
     },
 
     {
-      "id": "multi-date-field", "icon": "CalendarDays", "name": "MultiDateField", "category": "Date and time", "summary": "Picks a set of days, such as time off or a class's dates, by clicking each one.", "keywords": ["multiple dates", "date picker", "several dates"],
+      "id": "multi-date-field", "icon": "CalendarDays", "name": "MultiDateField", "category": "Date and time", "summary": "Lets the user choose a set of days, such as time off, by clicking each one.", "keywords": ["multiple dates", "date picker", "several dates"],
       "features": [
         { "feature": "A month where each day toggles, in a panel or on the page", "noscript": "partial" },
         { "feature": "Min, Max and DateDisabled checked for each date on the server" },
         { "feature": "Binds an array, List or HashSet of DateOnly" }
       ],
       "examples": [
-        { "id": "multi-date-field-usage", "title": "Days off", "lead": "Choosing a day toggles it and writes the value at once, so the panel stays open. With `Required`, the user must choose at least one day. The server checks the rules for each date.",
+        { "id": "multi-date-field-usage", "title": "Days off", "lead": "Choosing a day toggles it and updates the value at once, so the panel stays open. With `Required`, the user must choose at least one day. The server checks the rules for each date.",
           "notes": {
             "noscript": "A date input shows for each date, plus an empty one, so the user can add one more date with each post."
           } },
@@ -1442,9 +1442,9 @@
         { "feature": "Min and Max compare whole months, and are checked again on the server" }
       ],
       "examples": [
-        { "id": "month-field-usage", "title": "A month", "lead": "A month field holds the month as its 1st day. On a desktop the user chooses it from a page of twelve; on a phone it's the browser's month input. `Min` and `Max` compare whole months, so a `Min` of March 15 allows March.",
+        { "id": "month-field-usage", "title": "A month", "lead": "A month field stores the month as its 1st day. On a desktop the user chooses it from a page of twelve; on a phone it's the browser's month input. `Min` and `Max` compare whole months, so a `Min` of March 15 allows March.",
           "notes": {
-            "noscript": "The browser's month input shows, or a text box taking YYYY-MM where the browser has none.",
+            "noscript": "The browser's month input shows, or a text box accepting YYYY-MM where the browser has none.",
             "static": "On a desktop, the user chooses the month rather than typing it. On a phone it's the browser's month input."
           } }
       ]
@@ -1457,7 +1457,7 @@
         { "feature": "Binds an int" }
       ],
       "examples": [
-        { "id": "year-field-usage", "title": "A year", "lead": "A year field holds a year in an `int`: a number input, with a page of twelve years to choose from beside it on a desktop. `Min` and `Max` set the earliest and latest year.",
+        { "id": "year-field-usage", "title": "A year", "lead": "A year field stores a year in an `int`: a number input, with a page of twelve years to choose from beside it on a desktop. `Min` and `Max` set the earliest and latest year.",
           "notes": {
             "noscript": "A number input, with no page of years."
           } }
@@ -1465,7 +1465,7 @@
     },
 
     {
-      "id": "duration-field", "icon": "Timer", "name": "DurationField", "category": "Date and time", "summary": "Takes a timeout, a cooking time or a video's length in hours, minutes and seconds.", "keywords": ["timespan", "timeout", "hours minutes seconds"],
+      "id": "duration-field", "icon": "Timer", "name": "DurationField", "category": "Date and time", "summary": "Accepts a timeout, a cooking time or a video's length in hours, minutes and seconds.", "keywords": ["timespan", "timeout", "hours minutes seconds"],
       "features": [
         { "feature": "A number box per unit, days to seconds, posted as one value", "noscript": "partial" },
         { "feature": "Min and Max checked on the server" },
@@ -1481,7 +1481,7 @@
     },
 
     {
-      "id": "calendar", "icon": "CalendarDays", "name": "Calendar", "category": "Date and time", "summary": "Puts a month on the page itself, for picking a day without opening a field.", "keywords": ["month", "date", "inline calendar", "week numbers"],
+      "id": "calendar", "icon": "CalendarDays", "name": "Calendar", "category": "Date and time", "summary": "Puts a month on the page itself, for choosing a day without opening a field.", "keywords": ["month", "date", "inline calendar", "week numbers"],
       "features": [
         { "feature": "A month grid that follows the page's culture, with the chosen day marked" },
         { "feature": "The browser's date input posts the value, with Min and Max checked before posting and on the server" },
@@ -1503,14 +1503,14 @@
     },
 
     {
-      "id": "color-picker", "icon": "Pipette", "name": "ColorPicker", "category": "Inputs", "summary": "A swatch and a hex box; the swatch opens a color panel.",
+      "id": "color-picker", "icon": "Pipette", "name": "ColorPicker", "category": "Inputs", "summary": "Shows a swatch that opens a color panel, and a hex box.",
       "features": [
-        { "feature": "Pick a color; posted with the form" },
+        { "feature": "Choose a color, posted with the form" },
         { "feature": "A panel with swatches, a picker, opacity and fields", "noscript": "none", "static": "full", "interactive": "full" },
         { "feature": "A hex box to type or paste in", "noscript": "none", "static": "full", "interactive": "full" }
       ],
       "examples": [
-        { "id": "color-picker-usage", "title": "Swatches", "lead": "The swatch opens a panel with swatches, a picker and fields. To offer your own colors, set `Swatches`, and name them for screen readers with `SwatchText`. The value is a hex string such as `#2563eb`.",
+        { "id": "color-picker-usage", "title": "Swatches", "lead": "The swatch opens a panel with swatches, a picker and fields. To offer your own colors, set `Swatches`. To name them for screen readers, set `SwatchText`. The value is a hex string such as `#2563eb`.",
           "notes": {
             "noscript": "The swatch fills the field and opens the browser's picker instead of the panel. There's no hex box.",
             "static": "IzzyBlazor's script adds the hex box, and the swatch opens the panel."
@@ -1538,10 +1538,10 @@
       "examples": [
         { "id": "color-panel-usage", "title": "Swatches and a picker", "lead": "A ColorPanel shows swatches for the usual choices and a picker for any other color. The value is a hex string such as `#22c55e`.", "after": ["The picker has a saturation and brightness area, a hue slider, and hex and RGB fields. Beside the sliders, a swatch shows the current color.", "To set your own swatches, set `Swatches`. To hide the picker or the fields, set `ShowPicker` or `ShowFields` to false."],
           "notes": {
-            "noscript": "The swatches choose the color and post with the form; the picker, sliders and number fields need script, and don't show.",
+            "noscript": "The swatches choose the color and post with the form; the picker, sliders and number fields need IzzyBlazor's script, and don't show.",
             "static": "IzzyBlazor's script runs the picker and fields, and keeps one value that posts with the form."
           } },
-        { "id": "color-panel-swatches-only", "title": "Swatches only", "lead": "For a fixed set of colors, set `ShowPicker` and `ShowFields` to false and give `Swatches`. Name each with `SwatchText`; otherwise screen readers hear the color's name, such as \"light green\". `Clearable` adds a swatch for no color." },
+        { "id": "color-panel-swatches-only", "title": "Swatches only", "lead": "For a fixed set of colors, set `ShowPicker` and `ShowFields` to false, and set `Swatches`. Name each with `SwatchText`; otherwise screen readers hear the color's name, such as \"light green\". `Clearable` adds a swatch for no color." },
         { "id": "color-panel-opacity", "title": "Any color, see-through", "lead": "For the picker alone, set `Swatches` to an empty list. `ShowAlpha` adds an opacity slider and field, and the value becomes `#rrggbbaa` when the color isn't opaque. `ShowEyedropper` adds a button that picks a color from the screen, in browsers that have one." }
       ]
     },
@@ -1555,7 +1555,7 @@
         { "feature": "OnChange gets the files", "member": "OnChange" }
       ],
       "examples": [
-        { "id": "file-upload-usage", "title": "Types, size and posting", "lead": "The field accepts files of the types and size you allow, and lists them as its hint. Set `Accept` and `MaxFileSize`.",
+        { "id": "file-upload-usage", "title": "Types, size and posting", "lead": "The field accepts files of the types and size you allow, and shows both under the prompt. Set `Accept` and `MaxFileSize`.",
           "notes": {
             "noscript": "Choose a file opens the picker, the browser names the chosen file under the prompt, and Upload posts the photo. Dropping a file and the size check need IzzyBlazor's script.",
             "static": "The user can also drop a photo on the zone. A photo over 2 MB is flagged before posting, and the chosen file's name and size replace the line of types and size.",
@@ -2371,8 +2371,8 @@
       "examples": [
         { "id": "chat-usage", "title": "An assistant", "lead": "Put a `ChatEntry` for each message in a `Chat`, oldest first, and set `Mine` on yours. `OnSend` gets what was typed, or the suggestion chosen; add it, then the reply.", "after": ["An assistant's reply is usually Markdown. Set `Markdown` on its entry, and it's shown as `RichText` shows it: sanitized, with code highlighted.", "While the reply is on its way, set `Status` to `Waiting`, then `Streaming`, and set the entry's `Pending`. Send becomes Stop (`OnStop`), and the entry shows dots and then a caret.", "`Suggestions` shows messages to send with one press. `EmptyContent` fills the log before the first entry.", "`AllowFiles` adds a button to attach files, limited by `Accept`, `MaxFileSize` and `MaxFiles`. The files come to `OnSend` as `Files`, checked on the server against those limits. To show an entry's own files, set its `Attachments`."],
           "notes": {
-            "noscript": "Send posts the form, and the page comes back with the whole reply: `CanStream` is false. Enter adds a line.",
-            "static": "The form posts without reloading the page. With `[StreamRendering]` on the page, the reply streams as it does interactively: `OnSend`'s `CanStream` is true when the post came with script. There's no Stop: the reply streams in a request a new post can't reach. Keep the conversation yourself between posts, under an id: this example sets `FormAction` to an address with the conversation's id, so each post goes there."
+            "noscript": "Send posts the form, and the page reloads with the whole reply: `CanStream` is false. Enter adds a line.",
+            "static": "The form posts without a full reload. With `[StreamRendering]` on the page, the reply streams as it does interactively: `OnSend`'s `CanStream` is true when the post came with script. There's no Stop: the reply streams in a request a new post can't reach. Keep the conversation yourself between posts, under an id: this example sets `FormAction` to a URL with the conversation's id, so each post goes there."
           } }
 ,
         { "id": "chat-dictation", "title": "A button of your own", "modes": ["interactive"], "lead": "To add a button of your own beside Send, put it in `ComposerActions`. Here a microphone dictates with the browser's speech recognition: `@bind-Draft` fills the box with what it hears, and Send sends it as typed text.", "after": ["Chrome, Edge and Safari have speech recognition, and Chrome and Edge send the audio to their speech services. Where it's missing, the button doesn't show.", "For another service, such as Azure Speech, send the audio there and set `Draft` from the result."] },
@@ -2384,7 +2384,7 @@
           "intro": [
             "Chat takes plain values, so it works with any model client, and with no dependency of its own. With Microsoft.Extensions.AI, keep the conversation as `ChatMessage` items and map each to a `ChatEntry`: `Mine` for the user's, `Markdown` for the assistant's. Send the history to `IChatClient.GetStreamingResponseAsync` and append each update's text to the last message.",
             "Set `Status` to `Waiting` until the first piece, then `Streaming`, and `Pending` on the entry being written. Render at most every 50 milliseconds or so (each render on an interactive page crosses the circuit), and once more at the end. Stop cancels the request through a `CancellationToken`; what arrived stays. On an error, set `Failed` on the entry and `Status` to `Failed`; `OnRetry` asks again.",
-            "On a static page, put `[StreamRendering]` on the page and stream only when `OnSend`'s `CanStream` is true; with JavaScript off, send the reply whole."
+            "On static pages, put `[StreamRendering]` on the page and stream only when `OnSend`'s `CanStream` is true; with JavaScript off, send the reply whole."
           ],
           "examples": [
             { "id": "chat-streaming", "title": "A cooking assistant", "modes": ["interactive"], "lead": "This site's `IChatClient` is a stand-in with canned answers; register your own (OpenAI, Azure OpenAI, Ollama) and the page stays the same." }
