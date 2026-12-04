@@ -15,19 +15,13 @@
     <Grid Columns="new() { Base = 1, Md = 2, Lg = 3 }" Gap="4">
         @foreach (var tool in ToolCatalog.All)
         {
+            @* The whole card is the link, so it has no "Learn more" line. *@
             <Card Title="@tool.Name" TitleLevel="2" Href="@tool.Opens" Description="@tool.Line">
                 <CardHeader><Pictogram Name="@tool.Icon" /></CardHeader>
                 @if (tool.Badge is { } badge)
                 {
                     <CardActions><Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="tool.BadgeVariant" Pill>@badge</Badge></CardActions>
                 }
-                <CardFooter>
-                    @* A planned tool's badge says it isn't out yet; its card has no footer line. *@
-                    @if (tool.Status != ToolStatus.Planned)
-                    {
-                        <TextBlock Size="TextSize.Sm" Weight="FontWeight.Medium">Learn more <Icon Name="Lucide.ArrowRight" /></TextBlock>
-                    }
-                </CardFooter>
             </Card>
         }
     </Grid>
