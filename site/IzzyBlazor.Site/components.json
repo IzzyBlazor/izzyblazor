@@ -160,7 +160,7 @@
       "parts": ["SplitterPane"],
       "features": [
         { "feature": "Pane sizes, limits and a pane that fills, on the first paint" },
-        { "feature": "Sizes each user leaves, saved and rendered by the server" },
+        { "feature": "Sizes each user leaves, saved in a cookie and rendered by the server" },
         { "feature": "Dragging a bar, and arrow keys on it", "noscript": "none" },
         { "feature": "Panes that collapse and restore", "noscript": "none" },
         { "feature": "One pane at a time below a breakpoint, for phones" }
