@@ -416,8 +416,8 @@
     // A level's cell: on a phone the level's name sits above it (site.css reads data-level).
     private static RenderFragment Cell(string level, string value) => value switch
     {
-        Yes => @<td data-level="@level"><Icon Name="Lucide.Check" Class="site-pricing-yes" /><span class="ib-visually-hidden">Included</span></td>,
-        No => @<td data-level="@level"><Icon Name="Lucide.Minus" Class="site-pricing-no" /><span class="ib-visually-hidden">Not included</span></td>,
+        Yes => @<td data-level="@level"><span class="site-yes"><Icon Name="Lucide.Check" /></span><span class="ib-visually-hidden">Included</span></td>,
+        No => @<td data-level="@level"><span class="site-no"><Icon Name="Lucide.Minus" /></span><span class="ib-visually-hidden">Not included</span></td>,
         _ => @<td data-level="@level">@value</td>,
     };
 

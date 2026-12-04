@@ -1254,8 +1254,12 @@ html:has(> body > .frame) body { margin: 0; }
 .site-pricing-table { inline-size: 100%; border-collapse: collapse; font-size: .875rem; text-align: start; }
 .site-pricing-table :is(th, td) { text-align: start; vertical-align: middle; }
 .site-pricing-table .ib-icon { display: block; inline-size: 1.125rem; block-size: 1.125rem; }
-.site-pricing-yes { color: var(--ib-color-success-text); }
-.site-pricing-no { color: var(--ib-color-subtle); }
+/* Included and not included in the Free/Pro tables (Pricing, /tools): a bold check in a soft circle, the dash
+   plain in a box of the same size so the columns line up. */
+.site-yes, .site-no { display: inline-grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; vertical-align: middle; }
+.site-yes { border-radius: 999px; background: var(--ib-color-success-soft); color: var(--ib-color-success-text); --ib-icon-stroke: 3; }
+.site-yes .ib-icon { inline-size: 0.875rem; block-size: 0.875rem; }
+.site-no { color: var(--ib-color-subtle); }
 @media (max-width: 47.99rem) {
   .site-pricing-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   .site-pricing-table tbody { display: block; }
