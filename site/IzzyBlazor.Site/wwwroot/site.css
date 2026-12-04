@@ -39,6 +39,16 @@
 .site-logo-ink { fill: light-dark(#14161a, #f5f4f1); }
 .site-logo-soft { fill: light-dark(#5a6069, #a9aeb6); }
 
+/* Bricolage Grotesque (SIL Open Font License, fonts/bricolage-grotesque-OFL.txt), served from this site so
+   no visit reaches Google: the latin subset of Google Fonts' file, bold, with its optical-size axis. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/bricolage-grotesque-latin.woff2") format("woff2");
+}
+
 /* The home page's hero (L1), on the page's own colors: Bricolage Grotesque for the headline, Ember text
    for its second line, and under it the app in a desktop window and a phone. The brand's knob glows behind
    the headline, cut off by the hero's top. It ends on a border, which cuts the pictures off. */
