@@ -28,7 +28,7 @@
     },
 
     {
-      "id": "row", "icon": "Columns3", "name": "Row", "category": "Layout", "summary": "Lines up buttons, badges or fields side by side, with a gap between them.",
+      "id": "row", "icon": "Columns3", "name": "Row", "category": "Layout", "summary": "Lines up items side by side, with a gap.",
       "examples": [
         { "id": "row-usage", "title": "Side by side", "lead": "Put the items in a `Row`. `Gap` sets the space between them, in spacing steps, and `Align=\"Align.Center\"` lines them up on one center line, here a heading and two badges.", "after": ["`Wrap` lets the badges move to a new line when the row runs out of room, as on a phone."] },
         { "id": "row-alignment", "title": "Alignment", "lead": "Alignment sets where children sit across the row, between its top and bottom. By default they stretch to the row's height. To line them up on one center line, as the avatar, text and button are here, set `Align` to `Align.Center`." },
@@ -39,7 +39,7 @@
     },
 
     {
-      "id": "column", "icon": "Rows3", "name": "Column", "category": "Layout", "summary": "Stacks fields, cards or text from top to bottom, with even spacing.",
+      "id": "column", "icon": "Rows3", "name": "Column", "category": "Layout", "summary": "Stacks content top to bottom with even spacing.",
       "examples": [
         { "id": "column-usage", "title": "Top to bottom", "lead": "Put the items in a `Column`, first at the top. `Gap` sets the space between them, in spacing steps.", "after": ["`MaxWidth=\"Length.Prose\"` stops the text at a comfortable line length."] },
         { "id": "column-spacing", "title": "Space between children", "lead": "To change the space between a column's children, set `Gap`. For a tighter group inside the column, nest a column with a smaller gap.", "after": ["Here the plan's name and description use `Gap=\"1\"` (4px), and the groups `Gap=\"5\"` (20px)."] },
@@ -48,7 +48,7 @@
     },
 
     {
-      "id": "stack", "icon": "Layers", "name": "Stack", "category": "Layout", "summary": "Lays out its children in a row or a column, changing with the screen width.",
+      "id": "stack", "icon": "Layers", "name": "Stack", "category": "Layout", "summary": "Lays out children in a row or a column.",
       "examples": [
         { "id": "stack-usage", "widthSwitch": true, "title": "Direction by breakpoint", "lead": "A stack can be a row on wide screens and a column on phones. Set `Direction` with a breakpoint map: these features sit side by side from Sm (640px) and stack in a column on phones." },
         { "id": "stack-page-header", "widthSwitch": true, "title": "Page header", "lead": "Alignment can change with the screen width too, since `Align` accepts a breakpoint map. In this page header, the title and actions share a line from Sm, spread apart by `Justify.Between`. On phones the actions stack under the title." }
@@ -56,7 +56,7 @@
     },
 
     {
-      "id": "grid", "icon": "LayoutGrid", "name": "Grid", "category": "Layout", "summary": "Lays out its children in columns set by breakpoint, by minimum width or by template.", "parts": ["GridItem"],
+      "id": "grid", "icon": "LayoutGrid", "name": "Grid", "category": "Layout", "summary": "Lays out its children in responsive columns.", "parts": ["GridItem"],
       "examples": [
         { "id": "grid-usage", "widthSwitch": true, "title": "Columns by breakpoint", "lead": "Put the items in a `Grid` and set `Columns` to the number of equal columns, here with a breakpoint map. Here there's one column on phones, two from Sm (640px) and three from Lg (1024px)." },
         { "id": "grid-min-width", "title": "As many columns as fit", "lead": "To fit as many columns as there's room for, set `MinChildWidth`. Each column is at least that wide, and there are no breakpoints to choose." },
@@ -90,7 +90,7 @@
     },
 
     {
-      "id": "section-header", "icon": "Heading", "name": "SectionHeader", "category": "Layout", "summary": "Introduces a section of a landing page: an eyebrow, a heading and a sentence.", "keywords": ["section title", "intro", "landing page", "marketing"],
+      "id": "section-header", "icon": "Heading", "name": "SectionHeader", "category": "Layout", "summary": "Introduces a landing page section with a heading.", "keywords": ["section title", "intro", "landing page", "marketing"],
       "examples": [
         { "id": "section-header-usage", "title": "Eyebrow, title and description", "lead": "A section header introduces a section of a landing page. Set `Title` and `Description`, and `Eyebrow` for a short line above them. It's an h2 by default; set `TitleLevel` for another level." },
         { "id": "section-header-align", "widthSwitch": true, "title": "Alignment", "lead": "A section header is centered by default. Over content that starts at the edge on phones, such as a list of features, set `Align` per breakpoint, so the section has one left edge on a narrow screen." }
@@ -130,7 +130,7 @@
     },
 
     {
-      "id": "divider", "icon": "SeparatorHorizontal", "name": "Divider", "category": "Layout", "summary": "Separates content with a line: plain, dashed, labeled or vertical.", "keywords": ["separator", "rule"],
+      "id": "divider", "icon": "SeparatorHorizontal", "name": "Divider", "category": "Layout", "summary": "Separates content with a line, labeled or not.", "keywords": ["separator", "rule"],
       "examples": [
         { "id": "divider-usage", "title": "Plain and dashed", "lead": "A `Divider` is an `hr` line. For a lighter break, such as the one before the total, set `Dashed`." },
         { "id": "divider-labeled", "title": "With a label", "lead": "To put text in the middle of the line, such as `or` between two ways to log in, set `Label`." },
@@ -139,7 +139,7 @@
     },
 
     {
-      "id": "tile-layout", "icon": "LayoutDashboard", "name": "TileLayout", "category": "Layout", "summary": "Places a dashboard's panels on a grid of columns and rows, each spanning as many as it needs.", "keywords": ["dashboard", "tiles", "widgets", "panels", "grid layout", "dashboard layout"],
+      "id": "tile-layout", "icon": "LayoutDashboard", "name": "TileLayout", "category": "Layout", "summary": "Places a dashboard's panels on a grid.", "keywords": ["dashboard", "tiles", "widgets", "panels", "grid layout", "dashboard layout"],
       "parts": ["Tile"],
       "examples": [
         { "id": "tile-layout-usage", "title": "A dashboard", "lead": "For a dashboard the user rearranges and keeps, put a `Tile` for each panel in a `TileLayout`. For a dashboard that never changes, use a `Grid` of `Card`s.", "after": ["`Col` and `Row` place a tile, counting from 1. `ColSpan` and `RowSpan` size it. `Columns` and `RowHeight` set the grid.", "A tile's `Title` and `Icon` make its header, and `HeaderEnd` puts buttons or a figure at its end. `Header` replaces the title with your own content. `Flush` runs the content to the tile's edges, for `Tabs` or a `DataGrid`.", "A `Chart` that is a tile's only content, with no `Height`, fills the tile. Name it by the tile's title: set the tile's `TitleId` and the chart's `TitledBy`. Put its buttons in `HeaderEnd`: `ChartDownload`, `ChartResetZoom`, `ChartZoom` and `ChartPause` act on the tile's chart.", "A tile without `Col` and `Row` fills the first free cells, row by row, in the order written. Cells no tile covers stay empty.", "`Columns` can change by breakpoint. Places and spans are for the widest count; at fewer columns, spans shrink in proportion and the tiles wrap in reading order, by row and then by column. At one column they stack."] },
@@ -156,7 +156,7 @@
     },
 
     {
-      "id": "splitter", "icon": "Columns2", "name": "Splitter", "category": "Layout", "summary": "Divides a view into panes the user resizes, such as a mail list beside the open message.", "keywords": ["split pane", "split view", "resizable panes", "panels", "divider", "resize"],
+      "id": "splitter", "icon": "Columns2", "name": "Splitter", "category": "Layout", "summary": "Divides a view into panes the user resizes.", "keywords": ["split pane", "split view", "resizable panes", "panels", "divider", "resize"],
       "parts": ["SplitterPane"],
       "features": [
         { "feature": "Pane sizes, limits and a pane that fills, on the first paint" },
@@ -173,7 +173,7 @@
     },
 
     {
-      "id": "app-shell", "icon": "PanelsTopLeft", "name": "AppShell", "category": "Layout", "summary": "Arranges a header, sidebar, main area, aside and footer with CSS.", "parts": ["AppHeader", "AppBrand", "AppMain", "AppAside", "AsideToggle", "AppFooter"],
+      "id": "app-shell", "icon": "PanelsTopLeft", "name": "AppShell", "category": "Layout", "summary": "Arranges a header, sidebar, main area and footer.", "parts": ["AppHeader", "AppBrand", "AppMain", "AppAside", "AsideToggle", "AppFooter"],
       "examples": [
         { "id": "app-shell-usage", "title": "The parts", "height": 600, "page": true,
           "notes": {
@@ -234,7 +234,7 @@
     },
 
     {
-      "id": "app-sidebar", "icon": "PanelLeft", "name": "AppSidebar", "category": "Layout", "summary": "Shows a sidebar that becomes a drawer or panel on small screens.", "keywords": ["sidebar", "navigation drawer"], "parts": ["SidebarHeader", "SidebarBody", "SidebarFooter", "SidebarAccount", "SidebarToggle"],
+      "id": "app-sidebar", "icon": "PanelLeft", "name": "AppSidebar", "category": "Layout", "summary": "Shows a sidebar that becomes a drawer on phones.", "keywords": ["sidebar", "navigation drawer"], "parts": ["SidebarHeader", "SidebarBody", "SidebarFooter", "SidebarAccount", "SidebarToggle"],
       "features": [
         { "feature": "A column beside the page, from its breakpoint up" },
         { "feature": "A drawer or panel on phones, opened and closed by the menu button" },
@@ -297,7 +297,7 @@
     },
 
     {
-      "id": "izzy-theme", "icon": "Palette", "name": "IzzyTheme", "category": "Utilities", "summary": "Sets the preset, brand color, fonts and color scheme on the server.",
+      "id": "izzy-theme", "icon": "Palette", "name": "IzzyTheme", "category": "Utilities", "summary": "Sets the theme's preset, brand color and fonts.",
       "examples": [
         { "id": "izzy-theme-presets", "title": "The four presets" },
         { "id": "izzy-theme-brands", "title": "Built-in brand colors" },
@@ -306,7 +306,7 @@
     },
 
     {
-      "id": "app-title", "icon": "PanelTop", "name": "AppTitle", "category": "Utilities", "summary": "Gives each page's title the app's name, as in Deals · Izzy CRM.", "keywords": ["page title", "PageTitle", "document title", "browser tab", "site name"],
+      "id": "app-title", "icon": "PanelTop", "name": "AppTitle", "category": "Utilities", "summary": "Adds the app's name to each page's title.", "keywords": ["page title", "PageTitle", "document title", "browser tab", "site name"],
       "use": "An app title is a page title that adds the app's name. Put it in place of `PageTitle` on every page, so a browser tab, a bookmark and what a screen reader says when the page opens all name the app as well as the page.",
       "examples": [
         { "id": "app-title-usage", "title": "A page's title", "height": 200, "page": true,
@@ -320,7 +320,7 @@
     },
 
     {
-      "id": "theme-scope", "icon": "PaintBucket", "name": "ThemeScope", "category": "Utilities", "summary": "Themes part of a page: its brand color, density, shape or color scheme.", "keywords": ["nested theme", "theme provider", "inverse", "dark panel"],
+      "id": "theme-scope", "icon": "PaintBucket", "name": "ThemeScope", "category": "Utilities", "summary": "Themes part of a page: brand, density or scheme.", "keywords": ["nested theme", "theme provider", "inverse", "dark panel"],
       "examples": [
         { "id": "theme-scope-usage", "title": "A panel in another theme", "lead": "Put the content inside a ThemeScope, and set any of `Brand`, a built-in `Gray`, `Radius`, `Density`, `Preset` (shape, density and depth) and `ColorScheme`, which here can also be `Inverse`. What it doesn't set comes from the theme around it." }
       ]
@@ -499,7 +499,7 @@
     },
 
     {
-      "id": "show-more", "icon": "UnfoldVertical", "name": "ShowMore", "category": "Disclosure", "summary": "Shows the first lines of long text, with a Show more button for the rest.", "keywords": ["read more", "truncate", "clamp", "expand", "spoiler"],
+      "id": "show-more", "icon": "UnfoldVertical", "name": "ShowMore", "category": "Disclosure", "summary": "Shows the start of long text, with Show more.", "keywords": ["read more", "truncate", "clamp", "expand", "spoiler"],
       "features": [
         { "feature": "The whole text, readable", "noscript": "full" },
         { "feature": "The cut to the first lines, and the Show more button", "noscript": "none" }
@@ -519,7 +519,7 @@
     },
 
     {
-      "id": "mention-text", "icon": "AtSign", "name": "MentionText", "category": "Conversation & AI", "summary": "Shows text written in a Mentions field, with each @name marked or linked.", "keywords": ["mentions", "at mention", "hashtag", "comment", "activity"],
+      "id": "mention-text", "icon": "AtSign", "name": "MentionText", "category": "Conversation & AI", "summary": "Shows text from Mentions, with each @name marked.", "keywords": ["mentions", "at mention", "hashtag", "comment", "activity"],
       "examples": [
         { "id": "mention-text-usage", "title": "Mentions in a comment", "lead": "To show text from a `Mentions` field, set `Text` to the saved text. Each mention is marked, and `Href` links it to a profile. The text keeps its line breaks.",
           "after": ["`Prefixes` sets the triggers to find, as on the `Mentions` field that wrote the text. `Mention.Parse` finds the same names in C#, to notify the people mentioned."] }
@@ -688,7 +688,7 @@
     },
 
     {
-      "id": "toolbar", "icon": "RectangleEllipsis", "name": "Toolbar", "category": "Buttons", "summary": "Lays out one row of controls and moves what doesn't fit into a … menu.", "keywords": ["action bar"],
+      "id": "toolbar", "icon": "RectangleEllipsis", "name": "Toolbar", "category": "Buttons", "summary": "Lays out a row of controls, with extras in a menu.", "keywords": ["action bar"],
       "parts": ["ToolbarButton", "ToolbarIconButton", "ToolbarToggleButton", "ToolbarButtonGroup", "ToolbarMenu", "ToolbarSplitButton", "ToolbarText", "ToolbarItem", "ToolbarSeparator"],
       "features": [
         { "feature": "What doesn't fit moves into the … menu, which opens and posts with JavaScript off", "noscript": "full", "static": "full", "interactive": "full" },
@@ -784,7 +784,7 @@
     },
 
     {
-      "id": "form", "icon": "ClipboardList", "name": "Form", "category": "Inputs", "summary": "Posts its fields on static pages and validates them live on interactive pages.", "keywords": ["unsaved changes", "confirm leave", "exit prompt", "navigation lock", "beforeunload", "dirty form"], "parts": ["FormActions", "FormErrors"],
+      "id": "form", "icon": "ClipboardList", "name": "Form", "category": "Inputs", "summary": "Posts and validates its fields in every render mode.", "keywords": ["unsaved changes", "confirm leave", "exit prompt", "navigation lock", "beforeunload", "dirty form"], "parts": ["FormActions", "FormErrors"],
       "examples": [
         { "id": "form-usage", "title": "A settings form, static or interactive",
           "notes": {
@@ -851,7 +851,7 @@
     },
 
     {
-      "id": "field-repeater", "icon": "ListPlus", "name": "FieldRepeater", "category": "Inputs", "summary": "Repeats a row of fields the user adds and removes, such as invoice lines.", "keywords": ["repeater", "field array", "line items", "dynamic fields", "add row"], "parts": ["FieldRepeaterValue"],
+      "id": "field-repeater", "icon": "ListPlus", "name": "FieldRepeater", "category": "Inputs", "summary": "Repeats a row of fields, such as invoice lines.", "keywords": ["repeater", "field array", "line items", "dynamic fields", "add row"], "parts": ["FieldRepeaterValue"],
       "use": "A field repeater suits a list that's part of a form, such as an invoice's lines, a person's emergency contacts or price tiers. For records the user browses, searches and edits one at a time, use a DataGrid.",
       "examples": [
         { "id": "field-repeater-usage", "title": "Invoice lines", "lead": "Bind `Items` to the model's list with `@bind-Items`, and put one row's fields inside, bound to the row (the `Context`). The rows post with the form as a list, so the model gets them back. `FieldRepeaterValue` shows a value calculated from the row, such as the amount, and `Footer` goes beside Add.", "after": ["When the repeater is wide, the rows are a table with the fields' labels as headings. When it's narrow, each row is a group with its fields one under another. It follows the repeater's own width, not the window's.", "Each row's fields are checked with the form, and the error summary names the row: \"Item 2, Description: Enter a description.\""],
@@ -874,7 +874,7 @@
     },
 
     {
-      "id": "text-field", "icon": "TextCursorInput", "name": "TextField", "category": "Inputs", "summary": "Lets the user enter a line of text, with a label, add-ons and masks.", "keywords": ["input", "textbox", "input mask"],
+      "id": "text-field", "icon": "TextCursorInput", "name": "TextField", "category": "Inputs", "summary": "Lets the user enter a line of text.", "keywords": ["input", "textbox", "input mask"],
       "features": [
         { "feature": "Label, hint, type and limits from the model" },
         { "feature": "Icons and add-ons" },
@@ -907,7 +907,7 @@
     },
 
     {
-      "id": "password-field", "icon": "KeyRound", "name": "PasswordField", "category": "Inputs", "summary": "Lets the user enter a password, show it, and see a new one's requirements.", "keywords": ["password", "password input", "show password", "password strength", "password rules"],
+      "id": "password-field", "icon": "KeyRound", "name": "PasswordField", "category": "Inputs", "summary": "Accepts a password and shows its requirements.", "keywords": ["password", "password input", "show password", "password strength", "password rules"],
       "features": [
         { "feature": "Label, hint and limits from the model" },
         { "feature": "Show/hide button", "noscript": "none", "static": "full", "interactive": "full" },
@@ -936,7 +936,7 @@
     },
 
     {
-      "id": "text-area", "icon": "TextAlignStart", "name": "TextArea", "category": "Inputs", "summary": "Lets the user enter several lines of text, and can grow and count them.", "keywords": ["textarea", "multiline"],
+      "id": "text-area", "icon": "TextAlignStart", "name": "TextArea", "category": "Inputs", "summary": "Lets the user enter several lines of text.", "keywords": ["textarea", "multiline"],
       "features": [
         { "feature": "Label, hint and length limits from the model" },
         { "feature": "Checks before posting, server messages under the field" },
@@ -1085,7 +1085,7 @@
     },
 
     {
-      "id": "mentions", "icon": "AtSign", "name": "Mentions", "category": "Inputs", "summary": "Suggests people or tags as the user types @ or # in a text area, and inserts the chosen name into the text.", "keywords": ["mention", "at mention", "tag", "hashtag", "@", "typeahead", "comment box"],
+      "id": "mentions", "icon": "AtSign", "name": "Mentions", "category": "Inputs", "summary": "Suggests people or tags as the user types @ or #.", "keywords": ["mention", "at mention", "tag", "hashtag", "@", "typeahead", "comment box"],
       "features": [
         { "feature": "The value is the plain text, posted with the form" },
         { "feature": "Typing a trigger suggests names at the caret, narrowed as you type", "noscript": "none", "static": "full", "interactive": "full" },
@@ -1130,7 +1130,7 @@
     },
 
     {
-      "id": "pin-field", "icon": "RectangleEllipsis", "name": "PinField", "category": "Inputs", "summary": "Accepts a one-time code or a PIN, with a box for each character.", "keywords": ["one-time code", "otp", "verification code", "two-factor", "2fa", "pin", "security code", "pin input", "code input", "authenticator"],
+      "id": "pin-field", "icon": "RectangleEllipsis", "name": "PinField", "category": "Inputs", "summary": "Accepts a one-time code, a box per character.", "keywords": ["one-time code", "otp", "verification code", "two-factor", "2fa", "pin", "security code", "pin input", "code input", "authenticator"],
       "features": [
         { "feature": "Pasting, autofill and screen readers work as in a text field" },
         { "feature": "A box per character", "noscript": "none", "static": "full", "interactive": "full" },
@@ -1168,7 +1168,7 @@
     },
 
     {
-      "id": "checkbox-group", "icon": "ListTodo", "name": "CheckboxGroup", "category": "Inputs", "summary": "Lets the user choose several options from a list of checkboxes.",
+      "id": "checkbox-group", "icon": "ListTodo", "name": "CheckboxGroup", "category": "Inputs", "summary": "Lets the user check several options in a list.",
       "examples": [
         { "id": "checkbox-group-usage", "title": "Several choices", "lead": "A `CheckboxGroup` binds to a collection: an array, `List` or `HashSet`. Pass the options to `Items`. Each checked box posts its value, so the group works with JavaScript off." },
         { "id": "checkbox-group-chips", "title": "Filter chips", "lead": "To show the options as filter chips in a wrapping row, set `Chips`. They're still checkboxes: posting, keys and what screen readers hear don't change." },
@@ -1188,7 +1188,7 @@
     },
 
     {
-      "id": "checkbox-grid", "icon": "TableProperties", "name": "CheckboxGrid", "category": "Inputs", "summary": "Lets the user check boxes in a table of rows and columns, bound to one collection.", "keywords": ["permissions", "matrix", "checkbox table"],
+      "id": "checkbox-grid", "icon": "TableProperties", "name": "CheckboxGrid", "category": "Inputs", "summary": "Lets the user check boxes in rows and columns.", "keywords": ["permissions", "matrix", "checkbox table"],
       "examples": [
         { "id": "checkbox-grid-usage", "title": "Rows and columns", "lead": "A `CheckboxGrid` binds to a collection, as a `CheckboxGroup` does. Pass the rows to `Rows`, the columns to `Columns`, and what each box adds to the collection to `CellValue`. `HasCell` leaves a cell blank." },
         { "id": "checkbox-grid-permissions", "title": "Select all and an implied column", "lead": "To add a box at the start of each row that checks or clears it, set `SelectAll`. To make one column part of every other in its row, as Edit includes View, set `ImpliedColumn`.",
@@ -1215,7 +1215,7 @@
     },
 
     {
-      "id": "checkbox-cards", "icon": "ListChecks", "name": "CheckboxCards", "category": "Inputs", "summary": "Lets the user choose several options, each a box that explains what it means.", "keywords": ["checkbox cards", "checkbox card", "selectable cards", "choice cards", "option cards"],
+      "id": "checkbox-cards", "icon": "ListChecks", "name": "CheckboxCards", "category": "Inputs", "summary": "Lets the user choose several options as cards.", "keywords": ["checkbox cards", "checkbox card", "selectable cards", "choice cards", "option cards"],
       "use": "Checkbox cards suit a few options whose names alone don't explain enough, such as roles, add-ons or features. Each option is a box with its name over a line that explains it. For a plain list, or many options, use a CheckboxGroup.",
       "examples": [
         { "id": "checkbox-cards-usage", "title": "Options that need explaining", "lead": "`CheckboxCards` binds to a collection, as a `CheckboxGroup` does. Pass the options to `Items` and a line for each to `ItemDescription`. The whole box toggles its option, and a chosen one is outlined in the brand color." },
@@ -1223,7 +1223,7 @@
       ]
     },
     {
-      "id": "radio-cards", "icon": "CircleCheck", "name": "RadioCards", "category": "Inputs", "summary": "Lets the user choose one option, each a box that explains what it means.", "keywords": ["radio cards", "radio card", "selectable cards", "choice cards", "plan picker"],
+      "id": "radio-cards", "icon": "CircleCheck", "name": "RadioCards", "category": "Inputs", "summary": "Lets the user choose one option shown as cards.", "keywords": ["radio cards", "radio card", "selectable cards", "choice cards", "plan picker"],
       "use": "Radio cards suit a few options to choose one of when each needs a line of its own, such as a plan, a shipping speed or a role. For short options, use a RadioGroup or a SegmentedControl.",
       "examples": [
         { "id": "radio-cards-usage", "title": "Choosing one", "lead": "`RadioCards` gets the options from an enum, or from `Items`. Set `ItemText` for each one's name and `ItemDescription` for the line under it. The arrow keys move the choice, as in a `RadioGroup`.", "after": ["To turn off options that can't be chosen now, set `ItemDisabled`. One that's chosen already stays usable."] },
@@ -1257,7 +1257,7 @@
     },
 
     {
-      "id": "pick-list", "icon": "ArrowLeftRight", "name": "PickList", "category": "Inputs", "summary": "Lets the user choose items by moving them from one list to another, in the order they want.", "keywords": ["transfer list", "dual list box", "list builder", "shuttle", "columns picker"],
+      "id": "pick-list", "icon": "ArrowLeftRight", "name": "PickList", "category": "Inputs", "summary": "Moves items from one list to another, in order.", "keywords": ["transfer list", "dual list box", "list builder", "shuttle", "columns picker"],
       "features": [
         { "feature": "Two lists, the move buttons, double-click and Enter", "noscript": "none" },
         { "feature": "Dragging between the lists and within Chosen", "noscript": "none" },
@@ -1307,7 +1307,7 @@
     },
 
     {
-      "id": "range-slider", "icon": "SlidersHorizontal", "name": "RangeSlider", "category": "Inputs", "summary": "Lets the user choose a span of numbers with two thumbs on one track.", "keywords": ["range", "two thumbs", "dual slider", "price filter", "min max"],
+      "id": "range-slider", "icon": "SlidersHorizontal", "name": "RangeSlider", "category": "Inputs", "summary": "Lets the user choose a span with two thumbs.", "keywords": ["range", "two thumbs", "dual slider", "price filter", "min max"],
       "features": [
         { "feature": "Two native range inputs on one track: drag, arrow keys, Page Up/Down and Home/End; both ends posted with the form" },
         { "feature": "The thumbs stop at each other", "noscript": "none", "static": "full", "interactive": "full" },
@@ -1349,7 +1349,7 @@
     },
 
     {
-      "id": "date-field", "icon": "Calendar", "name": "DateField", "category": "Date and time", "summary": "Accepts a date, or a date and time, typed or chosen from a calendar.", "keywords": ["date picker", "datetime", "calendar", "time zone"],
+      "id": "date-field", "icon": "Calendar", "name": "DateField", "category": "Date and time", "summary": "Accepts a date, typed or chosen from a calendar.", "keywords": ["date picker", "datetime", "calendar", "time zone"],
       "features": [
         { "feature": "A calendar to choose a date from, or the browser's with UseNative", "noscript": "partial" },
         { "feature": "Min, Max and Step checked before posting, and Min, Max and DateDisabled checked again on the server" },
@@ -1378,7 +1378,7 @@
     },
 
     {
-      "id": "time-field", "icon": "Clock", "name": "TimeField", "category": "Date and time", "summary": "Accepts an opening hour, a reminder or a meeting's start, typed or chosen from a list.", "keywords": ["time picker", "clock", "hours"],
+      "id": "time-field", "icon": "Clock", "name": "TimeField", "category": "Date and time", "summary": "Accepts a time, typed or chosen from a list.", "keywords": ["time picker", "clock", "hours"],
       "features": [
         { "feature": "The browser's input, with Min, Max and Step checked before posting, and Min, Max and disabled times checked again on the server" },
         { "feature": "A list of times from Step, within Min and Max", "noscript": "none" },
@@ -1419,7 +1419,7 @@
     },
 
     {
-      "id": "multi-date-field", "icon": "CalendarDays", "name": "MultiDateField", "category": "Date and time", "summary": "Lets the user choose a set of days, such as time off, by clicking each one.", "keywords": ["multiple dates", "date picker", "several dates"],
+      "id": "multi-date-field", "icon": "CalendarDays", "name": "MultiDateField", "category": "Date and time", "summary": "Lets the user choose a set of days on a calendar.", "keywords": ["multiple dates", "date picker", "several dates"],
       "features": [
         { "feature": "A month where each day toggles, in a panel or on the page", "noscript": "partial" },
         { "feature": "Min, Max and DateDisabled checked for each date on the server" },
@@ -1435,7 +1435,7 @@
     },
 
     {
-      "id": "month-field", "icon": "CalendarFold", "name": "MonthField", "category": "Date and time", "summary": "Lets the user choose a month, such as a card's expiry, from a page of twelve.", "keywords": ["month picker", "month input", "expiry date"],
+      "id": "month-field", "icon": "CalendarFold", "name": "MonthField", "category": "Date and time", "summary": "Lets the user choose a month and year.", "keywords": ["month picker", "month input", "expiry date"],
       "features": [
         { "feature": "A page of twelve months to choose from", "noscript": "partial" },
         { "feature": "Binds the 1st of the month, in a DateOnly or DateTime" },
@@ -1465,7 +1465,7 @@
     },
 
     {
-      "id": "duration-field", "icon": "Timer", "name": "DurationField", "category": "Date and time", "summary": "Accepts a timeout or a video's length in hours, minutes and seconds.", "keywords": ["timespan", "timeout", "hours minutes seconds"],
+      "id": "duration-field", "icon": "Timer", "name": "DurationField", "category": "Date and time", "summary": "Accepts a length of time in hours, minutes and seconds.", "keywords": ["timespan", "timeout", "hours minutes seconds"],
       "features": [
         { "feature": "A number box per unit, days to seconds, posted as one value", "noscript": "partial" },
         { "feature": "Min and Max checked on the server" },
@@ -1481,7 +1481,7 @@
     },
 
     {
-      "id": "calendar", "icon": "CalendarDays", "name": "Calendar", "category": "Date and time", "summary": "Puts a month on the page itself, for choosing a day without opening a field.", "keywords": ["month", "date", "inline calendar", "week numbers"],
+      "id": "calendar", "icon": "CalendarDays", "name": "Calendar", "category": "Date and time", "summary": "Shows a month on the page for choosing a day.", "keywords": ["month", "date", "inline calendar", "week numbers"],
       "features": [
         { "feature": "A month grid that follows the page's culture, with the chosen day marked" },
         { "feature": "The browser's date input posts the value, with Min and Max checked before posting and on the server" },
@@ -1530,7 +1530,7 @@
     },
 
     {
-      "id": "color-panel", "icon": "Palette", "name": "ColorPanel", "category": "Inputs", "summary": "Lets the user choose a color inline: swatches, a picker, or both.", "keywords": ["color picker", "swatches", "palette", "hex", "rgb", "opacity", "eyedropper"],
+      "id": "color-panel", "icon": "Palette", "name": "ColorPanel", "category": "Inputs", "summary": "Shows swatches and a color picker on the page.", "keywords": ["color picker", "swatches", "palette", "hex", "rgb", "opacity", "eyedropper"],
       "features": [
         { "feature": "Swatches that post with the form" },
         { "feature": "Picker, opacity slider and number fields", "noscript": "none" }
@@ -1581,7 +1581,7 @@
     },
 
     {
-      "id": "filter-builder", "icon": "ListFilter", "name": "FilterBuilder", "category": "Data", "summary": "Builds detailed filters on a grid's data, such as \"open orders over $500 from Europe\".",
+      "id": "filter-builder", "icon": "ListFilter", "name": "FilterBuilder", "category": "Data", "summary": "Builds detailed filters on a grid's data.",
       "features": [
         { "feature": "Groups and rules, from a type's fields, applied with a button", "noscript": "none" },
         { "feature": "The filter in the URL, or bound to C#", "noscript": "partial" }
@@ -1667,7 +1667,7 @@
     },
 
     {
-      "id": "combobox", "icon": "TextSearch", "name": "Combobox", "category": "Dropdowns", "summary": "Filters a list of options as the user types, or searches your data for them.", "keywords": ["typeahead"],
+      "id": "combobox", "icon": "TextSearch", "name": "Combobox", "category": "Dropdowns", "summary": "Filters a list of options as the user types.", "keywords": ["typeahead"],
       "features": [
         { "feature": "Choose an option, posted with the form" },
         { "feature": "Typing narrows the list in the browser, ignoring case and accents", "noscript": "none", "static": "full", "interactive": "full" },
@@ -1732,7 +1732,7 @@
     },
 
     {
-      "id": "multi-select", "icon": "ListChecks", "name": "MultiSelect", "category": "Dropdowns", "summary": "Lets the user choose several options, shown as chips, and type to filter them.", "keywords": ["tags input", "chips input"],
+      "id": "multi-select", "icon": "ListChecks", "name": "MultiSelect", "category": "Dropdowns", "summary": "Lets the user choose several options as chips.", "keywords": ["tags input", "chips input"],
       "features": [
         { "feature": "Choose several options, posted with the form" },
         { "feature": "Chips, and typing to filter, ignoring case and accents", "noscript": "none", "static": "full", "interactive": "full" },
@@ -1767,7 +1767,7 @@
     },
 
     {
-      "id": "tree-select", "icon": "ListTree", "name": "TreeSelect", "category": "Dropdowns", "summary": "Opens a tree from a field, so a choice from a deep hierarchy takes the space of one input.", "keywords": ["tree select", "dropdown tree", "drop-down tree", "hierarchy", "category picker", "cascader"],
+      "id": "tree-select", "icon": "ListTree", "name": "TreeSelect", "category": "Dropdowns", "summary": "Lets the user choose one item from a tree.", "keywords": ["tree select", "dropdown tree", "drop-down tree", "hierarchy", "category picker", "cascader"],
       "features": [
         { "feature": "Choose one item from a tree, posted with the form" },
         { "feature": "The field shows the choice as it's made", "noscript": "none", "static": "full", "interactive": "full" },
@@ -1795,7 +1795,7 @@
     },
 
     {
-      "id": "multi-tree-select", "icon": "ListTree", "name": "MultiTreeSelect", "category": "Dropdowns", "summary": "Opens a tree from a field to choose several items, shown as chips in the space of one input.", "keywords": ["tree select", "multi select tree", "checkbox tree", "dropdown tree", "hierarchy"],
+      "id": "multi-tree-select", "icon": "ListTree", "name": "MultiTreeSelect", "category": "Dropdowns", "summary": "Lets the user choose several items from a tree.", "keywords": ["tree select", "multi select tree", "checkbox tree", "dropdown tree", "hierarchy"],
       "features": [
         { "feature": "Choose several items from a tree, posted with the form" },
         { "feature": "Checking a parent checks its branch; mixed parents", "noscript": "none", "static": "full", "interactive": "full" },
@@ -1835,7 +1835,7 @@
     },
 
     {
-      "id": "confirm-dialog", "icon": "ShieldQuestionMark", "name": "ConfirmDialog", "category": "Overlays", "summary": "Asks before a menu item, row action or link acts: one dialog for a whole list.", "keywords": ["are you sure", "confirmation", "delete row"],
+      "id": "confirm-dialog", "icon": "ShieldQuestionMark", "name": "ConfirmDialog", "category": "Overlays", "summary": "Asks before an action: one dialog for a whole list.", "keywords": ["are you sure", "confirmation", "delete row"],
       "features": [
         { "feature": "A click on what it's for opens the dialog instead of acting", "noscript": "none", "static": "full", "interactive": "full" },
         { "feature": "Confirming posts the form, follows the link or runs the C# of the one clicked", "noscript": "none", "static": "full", "interactive": "full" },
@@ -1852,7 +1852,7 @@
     },
 
     {
-      "id": "reconnect-dialog", "icon": "WifiOff", "name": "ReconnectDialog", "category": "Utilities", "summary": "Tells the user, in your theme, when an interactive server page loses its connection.", "keywords": ["reconnect", "connection lost", "circuit", "components-reconnect-modal"],
+      "id": "reconnect-dialog", "icon": "WifiOff", "name": "ReconnectDialog", "category": "Utilities", "summary": "Tells the user when a server page loses connection.", "keywords": ["reconnect", "connection lost", "circuit", "components-reconnect-modal"],
       "features": [
         { "feature": "Shows while Blazor rejoins, retries, fails or is paused", "noscript": "none", "static": "none", "interactive": "full" }
       ],
@@ -1865,7 +1865,7 @@
     },
 
     {
-      "id": "action-sheet", "icon": "PanelBottom", "name": "ActionSheet", "category": "Overlays", "summary": "Offers a few actions on one thing in a sheet from the bottom, with Cancel last.", "keywords": ["action sheet", "bottom sheet", "actions", "mobile menu"], "parts": ["ActionSheetItem"],
+      "id": "action-sheet", "icon": "PanelBottom", "name": "ActionSheet", "category": "Overlays", "summary": "Offers a few actions in a sheet from the bottom.", "keywords": ["action sheet", "bottom sheet", "actions", "mobile menu"], "parts": ["ActionSheetItem"],
       "features": [
         { "feature": "Opens from a trigger or a ?dialog= link" },
         { "feature": "Items as links and form posts" },
@@ -2049,7 +2049,7 @@
     },
 
     {
-      "id": "breadcrumb", "icon": "ChevronsRight", "name": "Breadcrumb", "category": "Navigation", "summary": "Shows where a page sits in the site, with a link back up to each level.", "parts": ["BreadcrumbItem"],
+      "id": "breadcrumb", "icon": "ChevronsRight", "name": "Breadcrumb", "category": "Navigation", "summary": "Shows where a page sits, with a link to each level.", "parts": ["BreadcrumbItem"],
       "examples": [
         { "id": "breadcrumb-usage", "title": "Links and the current page", "lead": "A breadcrumb links to the pages above the current one. Give each `BreadcrumbItem` an `Href`, and leave it off the last, which is the current page. `Icon` adds an icon, such as a house for Home." },
         { "id": "breadcrumb-slash", "title": "Slashes", "lead": "To separate items with slashes in place of chevrons, set `Separator` to `BreadcrumbSeparator.Slash`." },
@@ -2079,7 +2079,7 @@
     },
 
     {
-      "id": "on-this-page", "icon": "TableOfContents", "name": "OnThisPage", "category": "Navigation", "summary": "Shows links to the page's headings, rendered on the server with the page.", "keywords": ["table of contents", "toc"],
+      "id": "on-this-page", "icon": "TableOfContents", "name": "OnThisPage", "category": "Navigation", "summary": "Shows links to the page's headings.", "keywords": ["table of contents", "toc"],
       "examples": [
         { "id": "on-this-page-usage", "title": "A guide with its outline", "height": 640, "page": true,
           "lead": "To show links to the page's headings beside the content, put an `OnThisPage` in an `AppAside`. Each `Heading` in `AppMain` adds itself, h2 and h3 by default, with h3 indented.", "after": ["With IzzyBlazor's script, headings in raw HTML, such as a `Prose` block, are listed too when they have ids."],
@@ -2196,7 +2196,7 @@
     },
 
     {
-      "id": "error-guard", "icon": "ShieldAlert", "name": "ErrorGuard", "category": "Utilities", "summary": "Keeps the rest of a page working when one part of it throws.", "keywords": ["error boundary", "ErrorBoundary", "exception", "fallback", "crash", "error state"],
+      "id": "error-guard", "icon": "ShieldAlert", "name": "ErrorGuard", "category": "Utilities", "summary": "Keeps a page working when one part throws.", "keywords": ["error boundary", "ErrorBoundary", "exception", "fallback", "crash", "error state"],
       "features": [
         { "feature": "Catches what throws while its content renders or loads, and shows an alert in its place" },
         { "feature": "Catches what throws in an event handler", "noscript": "none", "static": "none", "interactive": "full" },
@@ -2232,7 +2232,7 @@
     },
 
     {
-      "id": "card", "icon": "SquareStack", "name": "Card", "category": "Display", "summary": "Groups media, a header, body sections, actions and a footer in a box.", "keywords": ["panel", "tile"], "parts": ["CardMedia", "CardHeader", "CardActions", "CardBody", "CardFooter"],
+      "id": "card", "icon": "SquareStack", "name": "Card", "category": "Display", "summary": "Groups a header, body, actions and media in a box.", "keywords": ["panel", "tile"], "parts": ["CardMedia", "CardHeader", "CardActions", "CardBody", "CardFooter"],
       "examples": [
         { "id": "card-usage", "title": "Variants", "lead": "Put the card's content between the tags, and give it a header with `Title` and `Description`. A variant sets the card's look: `Outline` (the default), `Elevated` or `Filled`. To choose one, set `Variant`." },
         { "id": "card-sizes", "title": "Sizes", "lead": "A card's size sets its padding and its title's size. To change it, set `Size`." },
@@ -2350,7 +2350,7 @@
     },
 
     {
-      "id": "comment", "icon": "MessageSquareText", "name": "Comment", "category": "Conversation & AI", "summary": "Shows a comment in a discussion, with who wrote it, when, and replies nested under it.", "keywords": ["comments", "discussion", "thread", "reply", "feedback", "review"],
+      "id": "comment", "icon": "MessageSquareText", "name": "Comment", "category": "Conversation & AI", "summary": "Shows a comment with its author, time and replies.", "keywords": ["comments", "discussion", "thread", "reply", "feedback", "review"],
       "examples": [
         { "id": "comment-usage", "title": "Author, time and actions", "lead": "Set `Author`, `Time` and `Text`. The avatar shows the author's initials, or a picture from `Avatar`. To add buttons such as Reply under the comment, set `Actions`." },
         { "id": "comment-replies", "title": "Replies", "lead": "To answer a comment, put `Comment`s in its `Replies`. Each level steps in by one avatar.", "after": ["To load the rest of a long thread, put a link button after the replies. As a link, it works with JavaScript off.", "`RelativeTime` shows how long ago (\"5 hours ago\") with the full date on hover, worked out when the page renders. Comments older than a week show their date."] },
@@ -2360,7 +2360,7 @@
     },
 
     {
-      "id": "chat", "icon": "MessagesSquare", "name": "Chat", "category": "Conversation & AI", "summary": "Builds an AI assistant's chat panel or a conversation between people.", "keywords": ["ai chat", "assistant", "chatbot", "messages", "conversation", "copilot", "llm", "prompt"],
+      "id": "chat", "icon": "MessagesSquare", "name": "Chat", "category": "Conversation & AI", "summary": "Builds an AI assistant's chat or a conversation.", "keywords": ["ai chat", "assistant", "chatbot", "messages", "conversation", "copilot", "llm", "prompt"],
       "parts": ["ChatEntry"],
       "features": [
         { "feature": "A log that starts at its newest entry and stays there as entries arrive" },
@@ -2394,7 +2394,7 @@
     },
 
     {
-      "id": "barcode", "icon": "Barcode", "name": "Barcode", "category": "Display", "summary": "Shows a value as a barcode: Code 128, EAN-13, EAN-8 or UPC-A.", "keywords": ["barcode", "code 128", "ean", "ean-13", "upc", "upc-a", "gtin", "scan", "label", "shipping label"],
+      "id": "barcode", "icon": "Barcode", "name": "Barcode", "category": "Display", "summary": "Shows a value as a Code 128, EAN or UPC barcode.", "keywords": ["barcode", "code 128", "ean", "ean-13", "upc", "upc-a", "gtin", "scan", "label", "shipping label"],
       "examples": [
         { "id": "barcode-usage", "title": "A shipping or order number", "lead": "Set `Value`; it prints under the bars. Code 128, the default, accepts any ASCII text." },
         { "id": "barcode-product", "title": "Products", "lead": "For a retail product, set `Type` to `Ean13`, `UpcA` or `Ean8`. Without the check digit, the barcode adds it; with it, the barcode checks it." }
@@ -2459,7 +2459,7 @@
     },
 
     {
-      "id": "table", "icon": "Table", "name": "Table", "category": "Data", "summary": "Displays rows of data users can sort, filter, page and select, with the state in the URL.", "keywords": ["column bands", "column groups", "grouped headers", "multi-column headers", "stacked headers"], "parts": ["PropertyColumn", "TemplateColumn", "DynamicColumn", "ColumnBand"],
+      "id": "table", "icon": "Table", "name": "Table", "category": "Data", "summary": "Displays rows to sort, filter, page and select.", "keywords": ["column bands", "column groups", "grouped headers", "multi-column headers", "stacked headers"], "parts": ["PropertyColumn", "TemplateColumn", "DynamicColumn", "ColumnBand"],
       "features": [
         { "feature": "Sort, filter and page through the URL" },
         { "feature": "Selected rows post with a form" },
@@ -2540,7 +2540,7 @@
     },
 
     {
-      "id": "chart", "icon": "ChartNoAxesCombined", "name": "Chart", "category": "Charts", "base": true, "summary": "Renders a chart of a list of items on the server, with any series type.", "use": "Choose the series by the question. For change over time, use lines or areas. To compare amounts, use bars. To show how two measures relate, use a scatter or bubble chart. To show how values spread, use a histogram, box plot or violin. To explain how a total was reached, use a waterfall. Parts of a whole, flows and targets have components of their own, such as `PieChart`, `SankeyChart` and `BulletChart`.", "keywords": ["graph", "plot", "chart axis", "data labels", "legend", "tooltip", "reference line", "trend line", "zoom", "pan", "drag to zoom", "synchronized charts", "sync", "linked charts", "shared tooltip", "live data", "real-time", "streaming", "auto refresh", "drill-down", "drill down", "breadcrumb"],
+      "id": "chart", "icon": "ChartNoAxesCombined", "name": "Chart", "category": "Charts", "base": true, "summary": "Renders a chart on the server, with any series.", "use": "Choose the series by the question. For change over time, use lines or areas. To compare amounts, use bars. To show how two measures relate, use a scatter or bubble chart. To show how values spread, use a histogram, box plot or violin. To explain how a total was reached, use a waterfall. Parts of a whole, flows and targets have components of their own, such as `PieChart`, `SankeyChart` and `BulletChart`.", "keywords": ["graph", "plot", "chart axis", "data labels", "legend", "tooltip", "reference line", "trend line", "zoom", "pan", "drag to zoom", "synchronized charts", "sync", "linked charts", "shared tooltip", "live data", "real-time", "streaming", "auto refresh", "drill-down", "drill down", "breadcrumb"],
       "parts": ["ChartValueAxis", "ChartArgumentAxis", "ChartTooltip", "ChartReferenceLine", "ChartReferenceBand", "ChartAnnotation", "ChartDrillLevel", "ChartDownload", "ChartResetZoom", "ChartZoom", "ChartPause"],
       "features": [
         { "feature": "Drawn on the server, as wide as its container, with labels that thin out as it narrows" },
@@ -2689,7 +2689,7 @@
     },
 
     {
-      "id": "bar-chart", "icon": "ChartColumn", "name": "ChartBarSeries", "title": "Bar chart", "category": "Charts", "summary": "Compares values across names as bars: ranked across, grouped or stacked as columns.", "use": "Use bars to compare amounts across names, such as revenue by region. Bars start at zero, so their lengths compare fairly. Sort them when the order matters, as in a ranking. For many dates, use a line chart instead.", "keywords": ["bar chart", "column chart", "bar graph", "stacked bar chart", "grouped bar chart"],
+      "id": "bar-chart", "icon": "ChartColumn", "name": "ChartBarSeries", "title": "Bar chart", "category": "Charts", "summary": "Compares values across names as bars or columns.", "use": "Use bars to compare amounts across names, such as revenue by region. Bars start at zero, so their lengths compare fairly. Sort them when the order matters, as in a ranking. For many dates, use a line chart instead.", "keywords": ["bar chart", "column chart", "bar graph", "stacked bar chart", "grouped bar chart"],
       "features": [
         { "feature": "Bars across, or upright columns" },
         { "feature": "Grouped side by side, stacked, or stacked to 100%" },
@@ -2710,7 +2710,7 @@
     },
 
     {
-      "id": "line-chart", "icon": "ChartLine", "name": "ChartLineSeries", "title": "Line chart", "category": "Charts", "summary": "Shows how values change over time as lines, on a date or number scale.", "use": "A line chart is the standard way to show change over time. The value axis doesn't have to start at zero, so small changes show. More than four or five lines get hard to follow. Highlight the one that matters, or give each line its own chart.", "keywords": ["line chart", "line graph", "time series", "trend chart"],
+      "id": "line-chart", "icon": "ChartLine", "name": "ChartLineSeries", "title": "Line chart", "category": "Charts", "summary": "Shows how values change over time as lines.", "use": "A line chart is the standard way to show change over time. The value axis doesn't have to start at zero, so small changes show. More than four or five lines get hard to follow. Highlight the one that matters, or give each line its own chart.", "keywords": ["line chart", "line graph", "time series", "trend chart"],
       "features": [
         { "feature": "Lines over dates, numbers or names, straight, smooth or stepped" },
         { "feature": "Dashes and marker shapes that tell lines apart besides color" },
@@ -2729,7 +2729,7 @@
     },
 
     {
-      "id": "area-chart", "icon": "ChartArea", "name": "ChartAreaSeries", "title": "Area chart", "category": "Charts", "summary": "Shows a total over time as filled areas, stacked to show each part of the whole.", "use": "Use an area chart when the size of a total over time matters, such as visits by channel. Stacked areas show the total and how it splits. Only the bottom layer reads exactly, because the others sit on a moving base. To compare the parts, use a line chart.", "keywords": ["area chart", "stacked area chart", "area graph"],
+      "id": "area-chart", "icon": "ChartArea", "name": "ChartAreaSeries", "title": "Area chart", "category": "Charts", "summary": "Shows a total over time as filled areas.", "use": "Use an area chart when the size of a total over time matters, such as visits by channel. Stacked areas show the total and how it splits. Only the bottom layer reads exactly, because the others sit on a moving base. To compare the parts, use a line chart.", "keywords": ["area chart", "stacked area chart", "area graph"],
       "features": [
         { "feature": "Areas over dates, numbers or names, straight, smooth or stepped" },
         { "feature": "Stacked, or stacked to 100%" },
@@ -2759,7 +2759,7 @@
     },
 
     {
-      "id": "bubble-chart", "icon": "ChartScatter", "name": "ChartBubbleSeries", "title": "Bubble chart", "category": "Charts", "summary": "Shows how two measures relate, with a third as each item's size.", "use": "Use a bubble chart when a third measure adds to a scatter chart, such as revenue on top of growth and margin. Size reads far less exactly than position, so put the most important measures on the axes. Say what the size means in the title or the legend.", "keywords": ["bubble chart", "bubble plot"],
+      "id": "bubble-chart", "icon": "ChartScatter", "name": "ChartBubbleSeries", "title": "Bubble chart", "category": "Charts", "summary": "Shows how two measures relate, sized by a third.", "use": "Use a bubble chart when a third measure adds to a scatter chart, such as revenue on top of growth and margin. Size reads far less exactly than position, so put the most important measures on the axes. Say what the size means in the title or the legend.", "keywords": ["bubble chart", "bubble plot"],
       "features": [
         { "feature": "Circles sized by area, on one scale across series" },
         { "feature": "An optional size key of reference circles" },
@@ -2776,7 +2776,7 @@
     },
 
     {
-      "id": "range-bar-chart", "icon": "ChartGantt", "name": "ChartRangeBarSeries", "title": "Range bar chart", "category": "Charts", "summary": "Compares spans between two values, such as each day's low and high temperature.", "use": "Use range bars when the span between two values is the point, such as each day's low and high temperature. A range bar shows only the ends. When the spread between them matters, use a box plot. For a span over time, a range area chart reads better.", "keywords": ["range bar", "range column", "floating bar", "min max chart", "high low chart"],
+      "id": "range-bar-chart", "icon": "ChartGantt", "name": "ChartRangeBarSeries", "title": "Range bar chart", "category": "Charts", "summary": "Compares spans between a low and a high value.", "use": "Use range bars when the span between two values is the point, such as each day's low and high temperature. A range bar shows only the ends. When the spread between them matters, use a box plot. For a span over time, a range area chart reads better.", "keywords": ["range bar", "range column", "floating bar", "min max chart", "high low chart"],
       "features": [
         { "feature": "Bars from each item's low to its high, upright or across" },
         { "feature": "A value axis that fits the ranges, not drawn down to zero" },
@@ -2792,7 +2792,7 @@
     },
 
     {
-      "id": "range-area-chart", "icon": "ChartArea", "name": "ChartRangeAreaSeries", "title": "Range area chart", "category": "Charts", "summary": "Fills a band between each item's low and high values, such as a forecast's interval.", "use": "Use a range area for a span that changes over time, such as a forecast's uncertainty or a year of daily temperatures. A band's edges often read as hard limits, so name what it covers, such as \"80% interval\". For separate names instead of dates, use range bars.", "keywords": ["range area", "band chart", "confidence band", "forecast interval", "error band", "min max band"],
+      "id": "range-area-chart", "icon": "ChartArea", "name": "ChartRangeAreaSeries", "title": "Range area chart", "category": "Charts", "summary": "Fills a band between low and high values.", "use": "Use a range area for a span that changes over time, such as a forecast's uncertainty or a year of daily temperatures. A band's edges often read as hard limits, so name what it covers, such as \"80% interval\". For separate names instead of dates, use range bars.", "keywords": ["range area", "band chart", "confidence band", "forecast interval", "error band", "min max band"],
       "features": [
         { "feature": "A band between the lows and highs, edged on both sides" },
         { "feature": "A line through it from a line series, such as the forecast" },
@@ -2808,7 +2808,7 @@
     },
 
     {
-      "id": "candlestick-chart", "icon": "ChartCandlestick", "name": "ChartCandlestickSeries", "title": "Candlestick chart", "category": "Charts", "summary": "Charts a stock's or a currency's price by the day or hour, with up and down periods told apart at a glance.", "use": "Use candlesticks to show how a price moved in each period, such as a stock's day of trading. Up and down periods stand out at a glance. Over long histories the candles crowd together, so use an OHLC chart. For the closing price alone, use a line chart.", "keywords": ["candlestick", "candlestick chart", "stock chart", "financial chart", "price chart", "Japanese candlestick"],
+      "id": "candlestick-chart", "icon": "ChartCandlestick", "name": "ChartCandlestickSeries", "title": "Candlestick chart", "category": "Charts", "summary": "Charts a price's open, high, low and close.", "use": "Use candlesticks to show how a price moved in each period, such as a stock's day of trading. Up and down periods stand out at a glance. Over long histories the candles crowd together, so use an OHLC chart. For the closing price alone, use a line chart.", "keywords": ["candlestick", "candlestick chart", "stock chart", "financial chart", "price chart", "Japanese candlestick"],
       "features": [
         { "feature": "Candlesticks, hollow when the price closed up and filled when it closed down, so direction shows without color" },
         { "feature": "Trading days side by side, with no gaps for weekends and holidays, labeled where weeks, months and years begin" },
@@ -2841,7 +2841,7 @@
     },
 
     {
-      "id": "histogram", "icon": "ChartColumnBig", "name": "ChartHistogramSeries", "title": "Histogram", "category": "Charts", "summary": "Counts numbers or dates in equal bins, to show how they spread.", "use": "Use a histogram for a first look at one measure, such as delivery times. It shows where values bunch, whether they lean to one side, and whether there are two peaks. The bin width changes the picture, so try a few. To compare more than three groups, use box plots.", "keywords": ["histogram", "distribution", "frequency chart", "bins", "binning", "frequency distribution"],
+      "id": "histogram", "icon": "ChartColumnBig", "name": "ChartHistogramSeries", "title": "Histogram", "category": "Charts", "summary": "Counts values in equal bins to show their spread.", "use": "Use a histogram for a first look at one measure, such as delivery times. It shows where values bunch, whether they lean to one side, and whether there are two peaks. The bin width changes the picture, so try a few. To compare more than three groups, use box plots.", "keywords": ["histogram", "distribution", "frequency chart", "bins", "binning", "frequency distribution"],
       "features": [
         { "feature": "Values cut into round bins: by Sturges' rule, a most count, or a width" },
         { "feature": "Bars that touch, on an axis that marks the bins' edges" },
@@ -2859,7 +2859,7 @@
     },
 
     {
-      "id": "box-plot", "icon": "ChartCandlestick", "name": "ChartBoxPlotSeries", "title": "Box plot", "category": "Charts", "parts": ["ChartBoxSummarySeries"], "summary": "Compares how values spread across groups: each group's median, middle half, range and outliers.", "use": "Use box plots to compare how values spread across many groups, such as delivery times by carrier. A box is a summary, so it hides the shape. Two peaks look the same as one smooth spread. For large groups, use a violin plot to show the shape.", "keywords": ["box plot", "box and whisker", "box-and-whisker plot", "whisker chart", "quartiles", "distribution", "outliers", "five-number summary"],
+      "id": "box-plot", "icon": "ChartCandlestick", "name": "ChartBoxPlotSeries", "title": "Box plot", "category": "Charts", "parts": ["ChartBoxSummarySeries"], "summary": "Compares how values spread across groups.", "use": "Use box plots to compare how values spread across many groups, such as delivery times by carrier. A box is a summary, so it hides the shape. Two peaks look the same as one smooth spread. For large groups, use a violin plot to show the shape.", "keywords": ["box plot", "box and whisker", "box-and-whisker plot", "whisker chart", "quartiles", "distribution", "outliers", "five-number summary"],
       "features": [
         { "feature": "A box per group, worked out from raw values: quartiles, median and whiskers" },
         { "feature": "Tukey whiskers with outliers drawn as circles, or whiskers to the minimum and maximum" },
@@ -2879,7 +2879,7 @@
     },
 
     {
-      "id": "violin-plot", "icon": "ChartCandlestick", "name": "ChartViolinSeries", "title": "Violin plot", "category": "Charts", "summary": "Compares the shape of each group's values, such as two peaks a box plot hides.", "use": "Use violins when the shape of each group's values matters, such as a second peak a box plot would hide. They need many values per group. With only a few, the outline shows a shape that isn't really there, so use a box plot.", "keywords": ["violin plot", "violin chart", "density plot", "kernel density", "distribution", "bimodal", "box plot"],
+      "id": "violin-plot", "icon": "ChartCandlestick", "name": "ChartViolinSeries", "title": "Violin plot", "category": "Charts", "summary": "Compares the shape of each group's values.", "use": "Use violins when the shape of each group's values matters, such as a second peak a box plot would hide. They need many values per group. With only a few, the outline shows a shape that isn't really there, so use a box plot.", "keywords": ["violin plot", "violin chart", "density plot", "kernel density", "distribution", "bimodal", "box plot"],
       "features": [
         { "feature": "Each group's density, a Gaussian kernel with Silverman's bandwidth, trimmed to its values" },
         { "feature": "A slim box, median and whiskers inside, with outliers as circles" },
@@ -2895,7 +2895,7 @@
     },
 
     {
-      "id": "waterfall-chart", "icon": "ChartColumnIncreasing", "name": "ChartWaterfallSeries", "title": "Waterfall chart", "category": "Charts", "summary": "Walks from a starting amount through rises and falls to a result, with totals along the way.", "use": "Use a waterfall to explain how a total was reached, such as profit from revenue and costs, or a budget's variance. When nothing is subtracted, stacked bars are simpler. For the total's trend alone, use a line chart.", "keywords": ["waterfall chart", "bridge chart", "profit and loss chart", "cascade chart"],
+      "id": "waterfall-chart", "icon": "ChartColumnIncreasing", "name": "ChartWaterfallSeries", "title": "Waterfall chart", "category": "Charts", "summary": "Walks from a start through rises and falls to a result.", "use": "Use a waterfall to explain how a total was reached, such as profit from revenue and costs, or a budget's variance. When nothing is subtracted, stacked bars are simpler. For the total's trend alone, use a line chart.", "keywords": ["waterfall chart", "bridge chart", "profit and loss chart", "cascade chart"],
       "features": [
         { "feature": "Rises, falls and totals in three colors, keyed in the legend" },
         { "feature": "Changes written signed, so color isn't the only cue" },
@@ -2911,7 +2911,7 @@
     },
 
     {
-      "id": "bullet-chart", "icon": "ChartBarBig", "name": "BulletChart", "title": "Bullet chart", "category": "Charts", "summary": "Shows measures against their targets and ranges, a row each, such as a KPI scorecard.", "use": "Use bullet graphs to show measures against their targets, such as a KPI scorecard. Stephen Few designed them to replace dashboard gauges. A bar's length reads more exactly than a dial's angle, and many fit in the space of one gauge. Without ranges, a bar chart with `Target` on its bars does the same job.", "parts": ["GaugeBand"], "keywords": ["bullet graph", "KPI", "scorecard", "target", "quota", "actual vs target"],
+      "id": "bullet-chart", "icon": "ChartBarBig", "name": "BulletChart", "title": "Bullet chart", "category": "Charts", "summary": "Shows measures against their targets and ranges.", "use": "Use bullet graphs to show measures against their targets, such as a KPI scorecard. Stephen Few designed them to replace dashboard gauges. A bar's length reads more exactly than a dial's angle, and many fit in the space of one gauge. Without ranges, a bar chart with `Target` on its bars does the same job.", "parts": ["GaugeBand"], "keywords": ["bullet graph", "KPI", "scorecard", "target", "quota", "actual vs target"],
       "features": [
         { "feature": "A bar against a target tick, over ranges in grays (Stephen Few's bullet graph)" },
         { "feature": "A scale per row, for measures in different units, or one shared scale and axis" },
@@ -2927,7 +2927,7 @@
     },
 
     {
-      "id": "funnel-chart", "icon": "Funnel", "name": "FunnelChart", "title": "Funnel chart", "category": "Charts", "summary": "Shows how many make it through each step of a checkout, a sign-up or a sales pipeline, and where the most are lost.", "use": "Use a funnel for a fixed sequence of steps, each a subset of the one before, such as a checkout. It works best with four or more steps. When the exact numbers matter, use bars in step order. Values that just get smaller, such as sales by region, aren't a funnel.", "keywords": ["funnel", "conversion", "pipeline", "drop-off", "pyramid", "sales funnel"],
+      "id": "funnel-chart", "icon": "Funnel", "name": "FunnelChart", "title": "Funnel chart", "category": "Charts", "summary": "Shows how many make it through each step.", "use": "Use a funnel for a fixed sequence of steps, each a subset of the one before, such as a checkout. It works best with four or more steps. When the exact numbers matter, use bars in step order. Values that just get smaller, such as sales by region, aren't a funnel.", "keywords": ["funnel", "conversion", "pipeline", "drop-off", "pyramid", "sales funnel"],
       "features": [
         { "feature": "A funnel, each stage as wide as its value and sloping to the next" },
         { "feature": "A pyramid, each level as tall as its share of the total" },
@@ -2943,7 +2943,7 @@
     },
 
     {
-      "id": "heatmap-chart", "icon": "Grid3x3", "name": "HeatmapChart", "title": "Heatmap", "category": "Charts", "summary": "Shows where values run high or low across two dimensions, such as the busiest hours of the week.", "use": "Use a heatmap to spot patterns across two dimensions, such as the busiest hours of the week. It shows where values run high or low, not exact amounts. When the numbers matter, show them in the cells or use a bar chart.", "keywords": ["heatmap", "heat map", "matrix", "grid", "activity", "punch card", "color scale"], "parts": ["HeatmapRange", "HeatmapTooltip"],
+      "id": "heatmap-chart", "icon": "Grid3x3", "name": "HeatmapChart", "title": "Heatmap", "category": "Charts", "summary": "Shows where values run high across two dimensions.", "use": "Use a heatmap to spot patterns across two dimensions, such as the busiest hours of the week. It shows where values run high or low, not exact amounts. When the numbers matter, show them in the cells or use a bar chart.", "keywords": ["heatmap", "heat map", "matrix", "grid", "activity", "punch card", "color scale"], "parts": ["HeatmapRange", "HeatmapTooltip"],
       "features": [
         { "feature": "Cells colored in even steps from round bounds, light to dark, or blended continuously" },
         { "feature": "A diverging scale for values above and below a midpoint" },
@@ -2965,7 +2965,7 @@
     },
 
     {
-      "id": "calendar-heatmap", "icon": "Grid3x2", "name": "CalendarHeatmap", "title": "Calendar heatmap", "category": "Charts", "summary": "Shows a year of daily activity at a glance, such as a contributions graph, with busy days darker.", "use": "Use a calendar heatmap to spot daily rhythms, streaks and standout days, such as orders over a year. It shows patterns, not amounts. For exact values or the trend, use a line or bar chart of the same days. A few weeks of data looks sparse.", "keywords": ["calendar heatmap", "contribution graph", "activity calendar", "github calendar", "daily heatmap", "streak"], "parts": ["HeatmapRange", "HeatmapTooltip"],
+      "id": "calendar-heatmap", "icon": "Grid3x2", "name": "CalendarHeatmap", "title": "Calendar heatmap", "category": "Charts", "summary": "Shows a year of daily activity, busy days darker.", "use": "Use a calendar heatmap to spot daily rhythms, streaks and standout days, such as orders over a year. It shows patterns, not amounts. For exact values or the trend, use a line or bar chart of the same days. A few weeks of data looks sparse.", "keywords": ["calendar heatmap", "contribution graph", "activity calendar", "github calendar", "daily heatmap", "streak"], "parts": ["HeatmapRange", "HeatmapTooltip"],
       "features": [
         { "feature": "A column per week and a row per weekday, from the culture's first day or one you choose" },
         { "feature": "Months named along the top, thinning as the calendar narrows" },
@@ -2984,7 +2984,7 @@
     },
 
     {
-      "id": "radar-chart", "icon": "Hexagon", "name": "RadarChart", "title": "Radar chart", "category": "Charts", "summary": "Compares a few things across several measures on one scale, such as two phones' review scores.", "use": "Use a radar to compare one to three items across a handful of measures, such as two phones' review scores. The overall shape is the message. The shape changes with the order of the spokes, so it's hard to rank from. To compare exactly, use bars side by side.", "keywords": ["radar", "spider", "spider web", "web chart", "star chart", "polar", "profile", "skills"], "parts": ["RadarSeries"],
+      "id": "radar-chart", "icon": "Hexagon", "name": "RadarChart", "title": "Radar chart", "category": "Charts", "summary": "Compares a few things across several measures.", "use": "Use a radar to compare one to three items across a handful of measures, such as two phones' review scores. The overall shape is the message. The shape changes with the order of the spokes, so it's hard to rank from. To compare exactly, use bars side by side.", "keywords": ["radar", "spider", "spider web", "web chart", "star chart", "polar", "profile", "skills"], "parts": ["RadarSeries"],
       "features": [
         { "feature": "An outline per series with markers that differ by shape, or a light fill" },
         { "feature": "One shared scale from 0 to a round maximum, or your own Min and Max" },
@@ -3004,7 +3004,7 @@
     },
 
     {
-      "id": "sankey-chart", "icon": "Split", "name": "SankeyChart", "title": "Sankey chart", "category": "Charts", "summary": "Shows where an amount comes from and where it goes, such as a budget from income to spending.", "use": "Use a Sankey to show where an amount comes from and where it goes, such as a budget from income to spending. Many small flows make it cluttered, so combine them into one. For one process that loses some at each step, use a funnel.", "keywords": ["sankey", "flow", "flow diagram", "alluvial", "budget", "income statement", "funnel paths", "energy flow"], "parts": ["SankeyNode"],
+      "id": "sankey-chart", "icon": "Split", "name": "SankeyChart", "title": "Sankey chart", "category": "Charts", "summary": "Shows where an amount comes from and goes.", "use": "Use a Sankey to show where an amount comes from and where it goes, such as a budget from income to spending. Many small flows make it cluttered, so combine them into one. For one process that loses some at each step, use a funnel.", "keywords": ["sankey", "flow", "flow diagram", "alluvial", "budget", "income statement", "funnel paths", "energy flow"], "parts": ["SankeyNode"],
       "features": [
         { "feature": "Nodes worked out from the flows' names, with no list of nodes to keep" },
         { "feature": "Columns by the flows, with every end node in the last column, or each node as far left or right as it can go" },
@@ -3024,7 +3024,7 @@
     },
 
     {
-      "id": "treemap-chart", "icon": "LayoutDashboard", "name": "TreemapChart", "title": "Treemap", "category": "Charts", "summary": "Shows which parts take the biggest share of a total, such as the largest lines in a budget.", "use": "Use a treemap to find the biggest parts of a large total, such as spending by department and line. It fits many parts in little space. Areas are hard to compare exactly, so for exact comparisons, use a bar chart.", "keywords": ["treemap", "tree map", "part to whole", "hierarchy", "market map", "budget", "disk usage", "breakdown"],
+      "id": "treemap-chart", "icon": "LayoutDashboard", "name": "TreemapChart", "title": "Treemap", "category": "Charts", "summary": "Shows which parts take the biggest share of a total.", "use": "Use a treemap to find the biggest parts of a large total, such as spending by department and line. It fits many parts in little space. Areas are hard to compare exactly, so for exact comparisons, use a bar chart.", "keywords": ["treemap", "tree map", "part to whole", "hierarchy", "market map", "budget", "disk usage", "breakdown"],
       "features": [
         { "feature": "Tiles as near square as they can be, the largest at the top left" },
         { "feature": "Groups of tiles, each under a strip with its name" },
@@ -3047,7 +3047,7 @@
     },
 
     {
-      "id": "pie-chart", "icon": "ChartPie", "name": "PieChart", "title": "Pie chart", "category": "Charts", "summary": "Shows how one total splits into a few shares, such as customers by plan, each labeled with its share.", "use": "Use a pie when the point is how one total splits, and there are five or fewer parts with clearly different shares. Angles are hard to compare exactly. To compare similar shares or rank them, use a bar chart.", "keywords": ["pie", "donut", "doughnut", "ring chart", "share", "breakdown", "half donut", "semicircle", "semi-circle pie"],
+      "id": "pie-chart", "icon": "ChartPie", "name": "PieChart", "title": "Pie chart", "category": "Charts", "summary": "Shows how one total splits into a few shares.", "use": "Use a pie when the point is how one total splits, and there are five or fewer parts with clearly different shares. Angles are hard to compare exactly. To compare similar shares or rank them, use a bar chart.", "keywords": ["pie", "donut", "doughnut", "ring chart", "share", "breakdown", "half donut", "semicircle", "semi-circle pie"],
       "features": [
         { "feature": "A pie, or a donut with content in its middle" },
         { "feature": "A half circle, or any part of one, that takes only its own height" },
@@ -3067,7 +3067,7 @@
     },
 
     {
-      "id": "nested-donut-chart", "icon": "Donut", "name": "NestedDonutChart", "title": "Nested donut chart", "category": "Charts", "summary": "Shows how the same items split two or three totals, such as a country's exports and imports.", "use": "Use rings to compare how the same items split two or three totals, such as exports and imports. They show the overall mix, not exact shares. The same share looks bigger on the outer ring. For exact comparisons, use 100% stacked bars.", "keywords": ["donut", "doughnut", "rings", "multi-series pie", "nested pie", "share"],
+      "id": "nested-donut-chart", "icon": "Donut", "name": "NestedDonutChart", "title": "Nested donut chart", "category": "Charts", "summary": "Shows how the same items split two totals.", "use": "Use rings to compare how the same items split two or three totals, such as exports and imports. They show the overall mix, not exact shares. The same share looks bigger on the outer ring. For exact comparisons, use 100% stacked bars.", "keywords": ["donut", "doughnut", "rings", "multi-series pie", "nested pie", "share"],
       "parts": ["DonutRing"],
       "features": [
         { "feature": "A ring for each measure, the first outside, with the rings named under the title" },
@@ -3083,7 +3083,7 @@
     },
 
     {
-      "id": "sparkline", "icon": "ChartSpline", "name": "Sparkline", "category": "Charts", "summary": "Puts a trend beside a number or in a table row, in the space of a word.", "use": "Use a sparkline to show the trend beside a number or in a table row. It has no scale, and each one fits its own values. To compare levels between rows, use a line chart.", "keywords": ["spark", "trend line", "micro chart", "inline chart"],
+      "id": "sparkline", "icon": "ChartSpline", "name": "Sparkline", "category": "Charts", "summary": "Shows a trend in the space of a word.", "use": "Use a sparkline to show the trend beside a number or in a table row. It has no scale, and each one fits its own values. To compare levels between rows, use a line chart.", "keywords": ["spark", "trend line", "micro chart", "inline chart"],
       "features": [
         { "feature": "A line, an area, bars or win-loss bars, as wide as its container" },
         { "feature": "The latest value marked, and the first, lowest or highest when they matter" },
@@ -3099,7 +3099,7 @@
     },
 
     {
-      "id": "gauge", "icon": "Gauge", "name": "Gauge", "category": "Charts", "summary": "Shows one value against its range, such as progress toward a goal.", "use": "Use a gauge to show one value against its range, such as progress toward a goal. It needs a lot of space for one number and has no history. Several readings side by side read better as bullet graphs. Add a sparkline to show the trend.", "parts": ["GaugeBand", "GaugePointer"], "keywords": ["meter", "dial", "speedometer", "radial progress"],
+      "id": "gauge", "icon": "Gauge", "name": "Gauge", "category": "Charts", "summary": "Shows one value against its range on a dial.", "use": "Use a gauge to show one value against its range, such as progress toward a goal. It needs a lot of space for one number and has no history. Several readings side by side read better as bullet graphs. Add a sparkline to show the trend.", "parts": ["GaugeBand", "GaugePointer"], "keywords": ["meter", "dial", "speedometer", "radial progress"],
       "features": [
         { "feature": "A 240° dial with the value in the middle and the ends under it" },
         { "feature": "Bands along the dial that color the fill and name the value's range" },
@@ -3114,7 +3114,7 @@
     },
 
     {
-      "id": "linear-gauge", "icon": "Ruler", "name": "LinearGauge", "title": "Linear gauge", "category": "Charts", "summary": "Shows one reading on a scale, such as a tank's level or the air pressure.", "use": "Use a linear gauge for one reading on a known scale, such as a temperature or a tank's level. A length reads more exactly than a dial's angle, in less space. Against a target with ranges, use a bullet graph. For history, use a line chart.", "parts": ["GaugeBand", "GaugePointer"], "keywords": ["linear gauge", "meter", "thermometer", "level", "scale", "horizontal gauge", "vertical gauge"],
+      "id": "linear-gauge", "icon": "Ruler", "name": "LinearGauge", "title": "Linear gauge", "category": "Charts", "summary": "Shows one reading on a straight scale.", "use": "Use a linear gauge for one reading on a known scale, such as a temperature or a tank's level. A length reads more exactly than a dial's angle, in less space. Against a target with ranges, use a bullet graph. For history, use a line chart.", "parts": ["GaugeBand", "GaugePointer"], "keywords": ["linear gauge", "meter", "thermometer", "level", "scale", "horizontal gauge", "vertical gauge"],
       "features": [
         { "feature": "A bar from the scale's start, a marker at the value, or a needle into the bands" },
         { "feature": "Bands along the track that color the value and name its range" },
@@ -3132,7 +3132,7 @@
     },
 
     {
-      "id": "range-selector", "icon": "UnfoldHorizontal", "name": "RangeSelector", "category": "Charts", "parts": ["ChartRangeSelector"], "summary": "Chooses a span of dates, numbers or names on a strip that shows the whole range small, to filter by or to zoom a chart.", "keywords": ["range selector", "range navigator", "navigator", "zoom", "time range", "date range", "brush", "range buttons"],
+      "id": "range-selector", "icon": "UnfoldHorizontal", "name": "RangeSelector", "category": "Charts", "parts": ["ChartRangeSelector"], "summary": "Chooses a span on a strip that shows the whole range.", "keywords": ["range selector", "range navigator", "navigator", "zoom", "time range", "date range", "brush", "range buttons"],
       "features": [
         { "feature": "Under a chart's plot, the chart's series drawn small, zooming the chart" },
         { "feature": "On its own, a range over its own items, to filter a grid or sum a total" },
@@ -3151,7 +3151,7 @@
     },
 
     {
-      "id": "data-grid", "icon": "Table2", "name": "DataGrid", "category": "Data", "parts": ["ActionColumn", "RowAction", "RowActionDivider", "EditAction", "DeleteAction", "EditField", "DataGridAdd", "DataGridSearch", "DataGridExport", "DataGridExportFormat", "DataGridFilter", "DataGridFilterBuilder", "DataGridColumnPicker"], "summary": "Displays records in a grid that users search, filter, group, edit and export.", "keywords": ["data grid", "datagrid", "grid", "dynamic columns", "DataTable", "dictionary", "ExpandoObject", "column bands", "column groups", "grouped headers", "multi-column headers", "stacked headers"],
+      "id": "data-grid", "icon": "Table2", "name": "DataGrid", "category": "Data", "parts": ["ActionColumn", "RowAction", "RowActionDivider", "EditAction", "DeleteAction", "EditField", "DataGridAdd", "DataGridSearch", "DataGridExport", "DataGridExportFormat", "DataGridFilter", "DataGridFilterBuilder", "DataGridColumnPicker"], "summary": "Displays records to search, filter, edit and export.", "keywords": ["data grid", "datagrid", "grid", "dynamic columns", "DataTable", "dictionary", "ExpandoObject", "column bands", "column groups", "grouped headers", "multi-column headers", "stacked headers"],
       "features": [
         { "feature": "Sort, filter and page through the URL" },
         { "feature": "Column widths and sideways scrolling, set by the server" },
@@ -3296,7 +3296,7 @@
     },
 
     {
-      "id": "tree-list", "icon": "FolderTree", "name": "TreeList", "category": "Data", "parts": ["AddChildAction", "MoveAction"], "summary": "Shows rows nested in rows, such as an org chart or a folder tree, in a grid's columns.", "keywords": ["tree list", "treelist", "tree grid", "treegrid", "tree table", "hierarchy", "parent id", "self-referencing", "org chart", "bill of materials"],
+      "id": "tree-list", "icon": "FolderTree", "name": "TreeList", "category": "Data", "parts": ["AddChildAction", "MoveAction"], "summary": "Shows nested rows, such as a folder tree, in columns.", "keywords": ["tree list", "treelist", "tree grid", "treegrid", "tree table", "hierarchy", "parent id", "self-referencing", "org chart", "bill of materials"],
       "features": [
         { "feature": "Nested rows from a flat list with a parent key, or from children", "member": "ItemParentKey" },
         { "feature": "Open rows in the URL, so a static page opens them by a link" },
@@ -3368,7 +3368,7 @@
     },
 
     {
-      "id": "list-view", "icon": "List", "name": "ListView", "category": "Data", "summary": "Displays a list of items users can open, select, page through and reorder.", "keywords": ["data list", "list box", "reorder", "drag and drop", "sortable"],
+      "id": "list-view", "icon": "List", "name": "ListView", "category": "Data", "summary": "Displays items to open, select, page and reorder.", "keywords": ["data list", "list box", "reorder", "drag and drop", "sortable"],
       "features": [
         { "feature": "Links, the current item, actions and a ⋯ menu on each item" },
         { "feature": "Selection that posts with a form or binds in C#" },
@@ -3415,7 +3415,7 @@
     },
 
     {
-      "id": "drop-zone-group", "icon": "Columns3", "name": "DropZoneGroup", "category": "Data", "summary": "Moves items between lists you lay out yourself, such as available and chosen, by dragging or from each item's menu.", "keywords": ["drag and drop", "drop zone", "transfer list", "zones"],
+      "id": "drop-zone-group", "icon": "Columns3", "name": "DropZoneGroup", "category": "Data", "summary": "Moves items between lists by dragging or a menu.", "keywords": ["drag and drop", "drop zone", "transfer list", "zones"],
       "features": [
         { "feature": "Moving between zones from each handle's menu (with JavaScript off, each move posts the form)" },
         { "feature": "Dragging between zones and announcements", "noscript": "none" },
@@ -3432,7 +3432,7 @@
     },
 
     {
-      "id": "kanban", "icon": "SquareKanban", "name": "Kanban", "category": "Data", "summary": "Shows cards in columns, such as tasks by status or deals by stage, that the user moves between columns.", "keywords": ["board", "task board", "pipeline", "swimlane", "trello", "drag and drop", "wip limit"],
+      "id": "kanban", "icon": "SquareKanban", "name": "Kanban", "category": "Data", "summary": "Shows cards the user moves between columns.", "keywords": ["board", "task board", "pipeline", "swimlane", "trello", "drag and drop", "wip limit"],
       "parts": ["KanbanColumn", "KanbanLane"],
       "features": [
         { "feature": "Moving cards from each card's menu (with JavaScript off, each move posts the form)" },
@@ -3463,7 +3463,7 @@
     },
 
     {
-      "id": "list", "icon": "List", "name": "List", "category": "Display", "summary": "Shows items you write out: bullets, numbers, icons, or rows with actions.", "keywords": ["settings list", "check list", "bullets"], "parts": ["ListItem", "ListItemActions"],
+      "id": "list", "icon": "List", "name": "List", "category": "Display", "summary": "Shows items you write out, with bullets or icons.", "keywords": ["settings list", "check list", "bullets"], "parts": ["ListItem", "ListItemActions"],
       "examples": [
         { "id": "list-usage", "title": "Bulleted, numbered and plain", "lead": "Put a `ListItem` for each item in a `List`; it's bulleted by default. For a numbered list, set `Ordered`; for one with no bullets or indent, set `Plain`." },
         { "id": "list-checklist", "title": "Icon lists", "lead": "To put an icon in place of each bullet, set `Icon` and `IconColor` on the list. An item's own `Icon` overrides it." },
@@ -3480,7 +3480,7 @@
     },
 
     {
-      "id": "tree-view", "icon": "ListTree", "name": "TreeView", "category": "Data", "summary": "Shows items nested in items, such as folders, as branches that open and close.", "keywords": ["tree", "treeview", "hierarchy", "folders", "nested list", "file browser"],
+      "id": "tree-view", "icon": "ListTree", "name": "TreeView", "category": "Data", "summary": "Shows nested items as branches that open and close.", "keywords": ["tree", "treeview", "hierarchy", "folders", "nested list", "file browser"],
       "features": [
         { "feature": "Links and the current item" },
         { "feature": "Branches that open and close", "noscript": "none" },
@@ -3515,7 +3515,7 @@
     },
 
     {
-      "id": "scheduler", "icon": "CalendarDays", "name": "Scheduler", "category": "Data", "parts": ["SchedulerToday", "SchedulerArrows", "SchedulerPeriod", "SchedulerCategories", "SchedulerViews", "SchedulerNew"], "summary": "Shows appointments in a day, a week, a month or a list, rendered on the server, with its view and date in the URL.", "keywords": ["scheduler", "calendar", "event calendar", "appointments", "bookings", "week view", "month view", "agenda"],
+      "id": "scheduler", "icon": "CalendarDays", "name": "Scheduler", "category": "Data", "parts": ["SchedulerToday", "SchedulerArrows", "SchedulerPeriod", "SchedulerCategories", "SchedulerViews", "SchedulerNew"], "summary": "Shows appointments by day, week, month or list.", "keywords": ["scheduler", "calendar", "event calendar", "appointments", "bookings", "week view", "month view", "agenda"],
       "features": [
         { "feature": "Day, week, work week, month and agenda views" },
         { "feature": "All-day and several-day appointments as bars across their days" },
@@ -3559,7 +3559,7 @@
     },
 
     {
-      "id": "carousel", "icon": "GalleryHorizontal", "name": "Carousel", "category": "Media", "summary": "Shows slides in a row that swipes and scrolls a slide at a time.", "keywords": ["slider", "slideshow", "gallery", "swiper"],
+      "id": "carousel", "icon": "GalleryHorizontal", "name": "Carousel", "category": "Media", "summary": "Shows slides in a row that scrolls one at a time.", "keywords": ["slider", "slideshow", "gallery", "swiper"],
       "parts": ["CarouselItem"],
       "features": [
         { "feature": "Slides that swipe and scroll a slide at a time, several at once per breakpoint" },
