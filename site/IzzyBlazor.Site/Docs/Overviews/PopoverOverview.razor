@@ -8,7 +8,7 @@
 <Heading Level="2">A form in a popover</Heading>
 <TextBlock>A popover can contain anything, such as a <Anchor Href="docs/components/form">Form</Anchor> that filters the page. To give the panel a heading, set <Code>Title</Code>; it also names the panel for screen readers.</TextBlock>
 <ExampleViewer Example="popover-usage" />
-<TextBlock>On a static page, submitting a form in the panel closes it, and it opens again if the form comes back with errors. On an interactive page, close it from the submit handler: bind <Code>@@bind-Open</Code> and set it to false.</TextBlock>
+<TextBlock>On static pages, submitting a form in the panel closes it, and it opens again if the response has errors. On interactive pages, close it from the submit handler: bind <Code>@@bind-Open</Code> and set it to false.</TextBlock>
 
 <Heading Level="2">Placement and width</Heading>
 <TextBlock>A popover opens below its trigger, aligned to its start (<Code>BottomStart</Code>), by default. To open it on another side, set <Code>Placement</Code>. It's as wide as its content, up to 24rem; for a set width, set <Code>PanelWidth</Code>.</TextBlock>
@@ -22,7 +22,7 @@
 <Heading Level="2">Staying open</Heading>
 <TextBlock>To keep a popover open while the user works elsewhere on the page, set <Code>AutoClose="false"</Code>. Escape, a click outside and other popovers no longer close it, so it shows a close button.</TextBlock>
 <ExampleViewer Example="popover-manual" />
-<TextBlock>To add the close button to an <Code>Auto</Code> popover, or remove it from a manual one, set <Code>ShowCloseButton</Code>.</TextBlock>
+<TextBlock>To add the close button to a popover that closes on its own, or remove it from one with <Code>AutoClose="false"</Code>, set <Code>ShowCloseButton</Code>.</TextBlock>
 
 <Heading Level="2">A custom trigger</Heading>
 <TextBlock>A popover can open from a button of your own, such as an info icon. Set <Code>Trigger</Code> to the button, and pass it <Code>context</Code> with <Code>@@attributes</Code>, which connects it to the panel.</TextBlock>
@@ -30,7 +30,7 @@
 <TextBlock>The trigger must be a <Code>button</Code> with a name of its own. Without <Code>Trigger</Code>, the built-in button requires a <Code>Label</Code>. To style the built-in button, set <Code>StartIcon</Code>, <Code>Accent</Code>, <Code>Variant</Code> and <Code>Size</Code>.</TextBlock>
 
 <Heading Level="2">Opening from the server or C#</Heading>
-<TextBlock>A popover can be open when the page loads; set <Code>Open</Code>. On interactive pages, to open and close it from C# and follow what the user does, bind it with <Code>@@bind-Open</Code>.</TextBlock>
+<TextBlock>To open a popover as the page loads, set <Code>Open</Code>. On interactive pages, to open and close it from C# and follow what the user does, bind it with <Code>@@bind-Open</Code>.</TextBlock>
 <Code Block Language="razor">@FromCode</Code>
 <TextBlock>A popover opened this way leaves focus where it is. <Code>Open</Code> from the server requires IzzyBlazor's script. With JavaScript off, the panel stays closed until the user presses its trigger.</TextBlock>
 

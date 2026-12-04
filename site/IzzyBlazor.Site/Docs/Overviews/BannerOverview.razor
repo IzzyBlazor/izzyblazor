@@ -6,7 +6,7 @@
 <TextBlock>A banner is a message about the whole app or site, such as planned maintenance, a trial that's ending or an expired license. Put it at the top of the page, or in an <Anchor Href="docs/components/app-shell">AppShell</Anchor>, where it has a row of its own above the header. For a message about part of a page, see <Anchor Href="docs/components/alert">Alert</Anchor>.</TextBlock>
 
 <Heading Level="2">Status and color</Heading>
-<TextBlock>The status is the kind of message, and it sets the banner's color and icon. Set <Code>Status</Code> to choose one. For an announcement in your brand's color, set <Code>Accent</Code> and <Code>Icon</Code> instead.</TextBlock>
+<TextBlock>The status is the kind of message, and it sets the banner's color and icon. To choose one, set <Code>Status</Code>. For an announcement in your brand's color, set <Code>Accent</Code> and <Code>Icon</Code> instead.</TextBlock>
 <ExampleViewer Example="banner-usage" />
 <List>
     <ListItem>With <Code>Accent</Code>, the status still sets the icon and the word screen readers hear.</ListItem>
@@ -16,13 +16,13 @@
 </List>
 
 <Heading Level="2">Dismissing</Heading>
-<TextBlock>A dismissible banner has a close button, and once closed it stays closed on later pages. Set <Code>Dismissible</Code> to add it. The dismissal is remembered in a cookie named by <Code>RememberKey</Code>.</TextBlock>
+<TextBlock>A dismissible banner has a close button, and once closed it stays closed on later pages. To add it, set <Code>Dismissible</Code>. The dismissal is remembered in a cookie named by <Code>RememberKey</Code>.</TextBlock>
 <ExampleViewer Example="banner-dismiss" />
-<TextBlock><Anchor Href="docs/common/render-modes">IzzyBlazor's script</Anchor> writes the cookie as the banner closes. The server reads it and leaves the banner out of every later page, static or interactive. Where the server can't read cookies (WebAssembly), IzzyBlazor's script hides a remembered banner as the page loads.</TextBlock>
+<TextBlock><Anchor Href="docs/common/render-modes">IzzyBlazor's script</Anchor> sets the cookie as the banner closes. The server reads it and leaves the banner out of every later page, static or interactive. Where the server can't read cookies (WebAssembly), IzzyBlazor's script hides a remembered banner as the page loads.</TextBlock>
 <TextBlock>To show a new message to everyone again, give it a new key. Without a <Code>RememberKey</Code>, the key comes from the title, text and links, so changing the message does the same.</TextBlock>
 
 <Heading Level="2">How long it stays closed</Heading>
-<TextBlock>A dismissal can last until the browser closes, for a year, or for this page only. Set <Code>Remember</Code> to choose:</TextBlock>
+<TextBlock>A dismissal can last until the browser closes, for a year, or for this page only. To choose, set <Code>Remember</Code>:</TextBlock>
 <Prose Class="site-table ib-scroll" tabindex="0" role="group" aria-label="Table">
     <table>
         <thead><tr><th><Code>Remember</Code></th><th>The banner stays closed</th></tr></thead>
@@ -42,7 +42,7 @@
 <TextBlock>A sticky banner pushes the sticky header and sidebar down by its height. When the message wraps to a second line, IzzyBlazor's script measures the new height. With JavaScript off, the banner keeps room for one line.</TextBlock>
 
 <Heading Level="2">Announcement bar</Heading>
-<TextBlock>An announcement bar puts one line of news across the top of every page. Set <Code>Accent</Code> to your brand's color with <Code>Variant="AlertVariant.Solid"</Code>, and <Code>Center</Code> to center the message. A <Code>Badge</Code> in a solid banner takes the banner's text color, as the "New" here. Give each announcement its own <Code>RememberKey</Code>, so a new one shows again to people who closed the last.</TextBlock>
+<TextBlock>An announcement bar puts one line of news across the top of every page. Set <Code>Accent</Code> to your brand's color with <Code>Variant="AlertVariant.Solid"</Code>, and <Code>Center</Code> to center the message. A <Code>Badge</Code> in a solid banner uses the banner's text color. Give each announcement its own <Code>RememberKey</Code>, so a new one shows again to users who closed the last.</TextBlock>
 <ExampleViewer Example="banner-announcement-bar" />
 
 <Heading Level="2">Shown after the page loads</Heading>

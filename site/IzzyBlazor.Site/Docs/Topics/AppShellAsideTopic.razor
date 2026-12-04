@@ -2,7 +2,7 @@
    outline), a page's own panel, and one that is a drawer on phones. *@
 
 <Heading Level="2">An aside</Heading>
-<TextBlock>An aside is a column on the side opposite the sidebar, such as an outline of the page. Add an <Code>AppAside</Code> to the shell. For an outline, put an <Anchor Href="docs/components/on-this-page">OnThisPage</Anchor> in it, which lists the main area's headings from the server.</TextBlock>
+<TextBlock>An aside is a column on the side opposite the sidebar, such as an outline of the page. Add an <Code>AppAside</Code> to the shell. For an outline, put an <Anchor Href="docs/components/on-this-page">OnThisPage</Anchor> in it, which shows links to the main area's headings, rendered on the server.</TextBlock>
 <Code Block Language="razor">@Aside</Code>
 <List Gap="2">
     <ListItem>The aside shows from its <Code>Breakpoint</Code> up, 1024px by default.</ListItem>
@@ -13,7 +13,7 @@
 <ExampleViewer Example="app-shell-docs" WidthSwitch />
 
 <Heading Level="2">A panel for the chosen row</Heading>
-<TextBlock>A page can have a panel of its own in the aside column, such as the details of the row chosen in a table. Write an <Code>AppAside</Code> in the page, inside <Code>AppMain</Code>. It fills the shell's aside column, in place of the layout's aside if there is one, and pages without one leave no column.</TextBlock>
+<TextBlock>A page can have a panel of its own in the aside column, such as the details of the row chosen in a table. Put an <Code>AppAside</Code> in the page, inside <Code>AppMain</Code>. It fills the shell's aside column, in place of the layout's aside if there is one, and pages without one leave no column.</TextBlock>
 <ExampleViewer Example="app-shell-detail-panel" WidthSwitch />
 <TextBlock>To show the panel under the main area below its breakpoint, rather than hide it, set <Code>SmallScreen="AsideSmallScreen.Below"</Code>.</TextBlock>
 <TextBlock>Keep the chosen row in the URL, such as <Code>?rule=</Code>. Link each row to it with the <Anchor Href="docs/components/table">Table</Anchor>'s <Code>RowHref</Code>, and mark the chosen row with <Code>RowCurrent</Code>. The panel, and its <Anchor Href="docs/components/tabs">TabLinks</Anchor>, then work with <Anchor Href="docs/common/render-modes">JavaScript off</Anchor>.</TextBlock>

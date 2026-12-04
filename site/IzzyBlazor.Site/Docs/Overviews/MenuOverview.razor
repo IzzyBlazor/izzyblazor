@@ -6,7 +6,7 @@
 <TextBlock>A menu is a list of actions or links that opens from a button. It suits secondary actions, which it keeps out of the way until the user needs them. For a choice that sets a form field's value, see <Anchor Href="docs/components/select">Select</Anchor>.</TextBlock>
 
 <Heading Level="2">Links, posts and actions</Heading>
-<TextBlock>A menu item can go to a page, post a form, or run C#. Set <Code>Href</Code> on a <Code>MenuItem</Code> to go somewhere, <Code>Submit</Code> to post the form the menu is in, or <Code>OnClick</Code> to run C# on <Anchor Href="docs/common/render-modes">interactive pages</Anchor>. Links and form posts work on static pages, with JavaScript off too.</TextBlock>
+<TextBlock>A menu item can go to a page, post a form, or run C#. To go to a page, set <Code>Href</Code> on a <Code>MenuItem</Code>. To post the form the menu is in, set <Code>Submit</Code>. To run C# on <Anchor Href="docs/common/render-modes">interactive pages</Anchor>, set <Code>OnClick</Code>. Links and form posts work on static pages, with JavaScript off too.</TextBlock>
 <ExampleViewer Example="menu-usage" />
 <List>
     <ListItem>A submit item posts its <Code>Name</Code> and <Code>Value</Code>, so one form can tell its items apart.</ListItem>
@@ -18,7 +18,7 @@
 <TextBlock>A long menu reads better in labeled sections, with icons and keyboard shortcuts beside its items. For a labeled section, add a <Code>MenuGroup</Code>; for a line between items, add a <Code>MenuDivider</Code>. On an item, <Code>Icon</Code> adds an icon, <Code>Shortcut</Code> shows a key, and <Code>Accent="Accent.Danger"</Code> marks an item that destroys something.</TextBlock>
 <ExampleViewer Example="menu-groups" />
 <TextBlock>A shortcut is only shown; the app handles the keys.</TextBlock>
-<TextBlock>In a menu of places to go, such as a site's products, an item can say what it opens. Set <Code>Description</Code> for a muted line under its name; screen readers hear it after the name.</TextBlock>
+<TextBlock>In a menu of places to go, such as a site's products, an item can describe what it opens. For a muted line under its name, set <Code>Description</Code>; screen readers hear it after the name.</TextBlock>
 
 <Heading Level="2">A custom trigger</Heading>
 <TextBlock>The trigger is the button that opens the menu. For a button of your own, such as an <Anchor Href="docs/components/icon-button">IconButton</Anchor>, put it in <Code>Trigger</Code> and give it the menu's attributes with <Code>@@attributes="context"</Code>. To set where the menu opens, set <Code>Placement</Code>.</TextBlock>
@@ -44,7 +44,7 @@
 <TextBlock>A submenu is an item that opens another menu beside it. Add a <Code>MenuSub</Code>. Choosing an item in it closes the whole menu.</TextBlock>
 <ExampleViewer Example="menu-sub" />
 
-<Heading Level="2">Drawn on the page</Heading>
+<Heading Level="2">Shown on the page</Heading>
 <TextBlock>To show a menu open, as a theme preview or a help article does, set <Code>Inline</Code>. The menu has no button, and <Code>Label</Code> names it.</TextBlock>
 <ExampleViewer Example="menu-inline" />
 <TextBlock>Its items are plain links and buttons that still work, but it isn't a menu to screen readers and has no arrow keys. Don't use it in place of a list of actions: use a <Anchor Href="docs/components/toolbar">Toolbar</Anchor> or buttons.</TextBlock>

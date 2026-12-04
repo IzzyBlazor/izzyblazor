@@ -22,12 +22,12 @@
 <ExampleViewer Example="stepper-vertical" />
 
 <Heading Level="2">A step that only sometimes applies</Heading>
-<TextBlock>Some steps apply only sometimes, such as a gift message. To leave out a step that doesn't apply this time, set its <Code>Hidden</Code>. The steps after it are numbered to match.</TextBlock>
+<TextBlock>Some steps apply only sometimes, such as a gift message. To leave out a step that doesn't apply this time, set its <Code>Visible</Code> to false. The steps after it are numbered to match.</TextBlock>
 <ExampleViewer Example="stepper-optional" />
-<TextBlock>Use <Code>Hidden</Code> rather than <Code>@@if</Code>. On interactive pages, Blazor renders a step that appears later after the others, so it would be numbered last.</TextBlock>
+<TextBlock>Use <Code>Visible</Code> rather than <Code>@@if</Code>. On interactive pages, Blazor renders a step that appears later after the others, so it would be numbered last.</TextBlock>
 
 <Heading Level="2">Sizes</Heading>
-<TextBlock>The size scales the markers and the text with the buttons and fields around them. Set <Code>Size</Code> to choose one.</TextBlock>
+<TextBlock>The size scales the markers and the text with the buttons and fields around them. To choose one, set <Code>Size</Code>.</TextBlock>
 <ExampleViewer Example="stepper-sizes" />
 
 <Heading Level="2">Before the first step and after the last</Heading>

@@ -14,11 +14,11 @@
 <Code Block Language="razor">@FromTheRight</Code>
 
 <Heading Level="2">Pinned at the top and bottom</Heading>
-<TextBlock>A sidebar can pin content at its top and bottom while the links between them scroll. Put what stays at the top, such as a workspace, in a <Code>SidebarHeader</Code>, and what stays at the bottom, such as the account, in a <Code>SidebarFooter</Code>. Write both directly in the sidebar.</TextBlock>
+<TextBlock>A sidebar can pin content at its top and bottom while the links between them scroll. Put what stays at the top, such as a workspace, in a <Code>SidebarHeader</Code>, and what stays at the bottom, such as the account, in a <Code>SidebarFooter</Code>. Put both directly in the sidebar.</TextBlock>
 <Code Block Language="razor">@Pinned</Code>
-<TextBlock><Code>SidebarAccount</Code> is the logged-in person's row for the footer: an avatar, their name and a second line such as a role. With an <Code>Href</Code> it links to the account page. With <Anchor Href="docs/components/menu">menu</Anchor> items as its content it's a button, and the menu opens above it.</TextBlock>
+<TextBlock><Code>SidebarAccount</Code> is the logged-in user's row for the footer: an avatar, their name and a second line such as a role. With an <Code>Href</Code> it links to the account page. With <Anchor Href="docs/components/menu">menu</Anchor> items as its content it's a button, and the menu opens above it.</TextBlock>
 <Code Block Language="razor">@Account</Code>
-<TextBlock>In the drawer, the header shares the top row with the close button. With no <Code>SidebarHeader</Code>, the drawer's top row shows the shell's <Code>AppBrand</Code>. Links written straight in the sidebar are its body, so use <Code>SidebarBody</Code> only for spacing, such as a <Code>Gap</Code> between two lists.</TextBlock>
+<TextBlock>In the drawer, the header shares the top row with the close button. With no <Code>SidebarHeader</Code>, the drawer's top row shows the shell's <Code>AppBrand</Code>. Links placed directly in the sidebar are its body, so use <Code>SidebarBody</Code> only for spacing, such as a <Code>Gap</Code> between two lists.</TextBlock>
 
 <Heading Level="2">A panel under the header</Heading>
 <TextBlock>On phones, the sidebar can open as a full-width panel under the header instead of a drawer. The header stays in view, and the menu button becomes the panel's close button. Set <Code>SmallScreen="SidebarSmallScreen.Panel"</Code> to turn it on.</TextBlock>
@@ -29,7 +29,7 @@
 <TextBlock>An icon rail is the sidebar shrunk to its icons on wide screens, which leaves more room for the page. The menu button collapses and expands it, and each link's text shows as a tooltip. A <Code>SidebarAccount</Code> shrinks to its avatar. Set <Code>Collapsible</Code> to turn it on.</TextBlock>
 <ExampleViewer Example="app-sidebar-icon-rail" WidthSwitch />
 <List>
-    <ListItem>With <Anchor Href="docs/common/render-modes">IzzyBlazor's script</Anchor>, the user's choice is kept in a cookie that the server reads, so the next page arrives collapsed. The cookie is named after the sidebar's <Code>Id</Code>: <Code>rail-collapsed</Code> in this example, <Code>ib-sidebar-collapsed</Code> by default. To turn this off, set <Code>RememberState="false"</Code>.</ListItem>
+    <ListItem>With <Anchor Href="docs/common/render-modes">IzzyBlazor's script</Anchor>, the user's choice is stored in a cookie that the server reads, so the next page arrives collapsed. The cookie is named after the sidebar's <Code>Id</Code>: <Code>rail-collapsed</Code> in this example, <Code>ib-sidebar-collapsed</Code> by default. To turn this off, set <Code>RememberState="false"</Code>.</ListItem>
     <ListItem><Code>Collapsed</Code> sets how the sidebar starts when no choice is remembered.</ListItem>
     <ListItem>In a shell with no menu button, a chevron in the sidebar's footer row collapses it. To show or hide that chevron whatever the header has, set <Code>CollapseButton</Code>.</ListItem>
 </List>

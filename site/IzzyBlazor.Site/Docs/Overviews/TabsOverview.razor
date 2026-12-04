@@ -3,13 +3,13 @@
    vertical tabs, the tab in the address and bound to C#, tabs in a form and panel padding.
    Parts, Accessibility and See also come from the doc comments and components.json. *@
 
-<TextBlock>Tabs are a row of labels over panels of content, such as a record's details and its history; the user picks a tab to show its panel. They switch <Anchor Href="docs/common/render-modes">with JavaScript off</Anchor> too. For sections the user opens one by one, see <Anchor Href="docs/components/accordion">Accordion</Anchor>.</TextBlock>
+<TextBlock>Tabs are a row of labels over panels of content, such as a record's details and its history; the user selects a tab to show its panel. They switch <Anchor Href="docs/common/render-modes">with JavaScript off</Anchor> too. For sections the user opens one by one, see <Anchor Href="docs/components/accordion">Accordion</Anchor>.</TextBlock>
 
-<Heading Level="2">Picking a tab</Heading>
+<Heading Level="2">Selecting a tab</Heading>
 <TextBlock>The selected tab is the one whose panel shows. To set the tab that opens first, set <Code>Selected</Code>.</TextBlock>
 <ExampleViewer Example="tabs-usage" />
 <TextBlock>A tab's value is its <Code>Value</Code>, or its label in lower case with dashes, such as <Code>billing-history</Code>.</TextBlock>
-<TextBlock>Every panel renders with the page, and picking a tab only shows another panel. Switching is instant, and it keeps what the user typed. Content that's slow to build or rarely opened is better on a page of its own, behind a <Anchor Href="docs/components/tab-nav">TabNav</Anchor> link.</TextBlock>
+<TextBlock>Every panel renders with the page, and selecting a tab only shows another panel. Switching is instant, and it keeps what the user typed. Content that's slow to build or rarely opened is better on a page of its own, behind a <Anchor Href="docs/components/tab-nav">TabNav</Anchor> link.</TextBlock>
 
 <Heading Level="2">Variants, icons and badges</Heading>
 <TextBlock>Tabs come in three variants: an underline (the default), soft tabs, or a segmented control. Set <Code>Variant</Code>. Each <Code>Tab</Code> can have an <Code>Icon</Code> and a <Code>Badge</Code>, or be <Code>Disabled</Code>.</TextBlock>
@@ -32,16 +32,16 @@
 <ExampleViewer Example="tabs-bound" />
 
 <Heading Level="2">Closing and adding tabs</Heading>
-<TextBlock>Closable tabs suit documents the user opens and closes, such as invoices in an editor. Handle <Code>OnClose</Code> to put a close button on each tab, and remove the tab from your list there. Handle <Code>OnAdd</Code> to show an add button after the tabs.</TextBlock>
+<TextBlock>Closable tabs suit documents the user opens and closes, such as invoices in an editor. To put a close button on each tab, handle <Code>OnClose</Code>, and remove the tab from your list there. To show an add button after the tabs, handle <Code>OnAdd</Code>.</TextBlock>
 <ExampleViewer Example="tabs-closable" />
 <List Gap="2">
     <ListItem>The tab stays until it leaves the list. To ask first, as here for an unsaved draft, await a confirmation and remove it only on yes.</ListItem>
     <ListItem><Code>Closable="false"</Code> keeps one tab without a close button.</ListItem>
     <ListItem>When the selected tab closes, the tab after it opens, or the one before when it was last.</ListItem>
-    <ListItem>Delete or Backspace on a tab closes it, with script.</ListItem>
+    <ListItem>Delete or Backspace on a tab closes it, with IzzyBlazor's script.</ListItem>
     <ListItem>When the tabs don't fit, they scroll and the add button stays at the end of the row.</ListItem>
 </List>
-<TextBlock>On static pages, closing and adding are links. Set each <Code>Tab</Code>'s <Code>CloseHref</Code> and the tabs' <Code>AddHref</Code> to addresses that drop or add the tab, here by keeping the open invoices in the URL. With <Code>QueryKey</Code> set, a close link carries the tab that's open when it's followed.</TextBlock>
+<TextBlock>On static pages, closing and adding are links. Set each <Code>Tab</Code>'s <Code>CloseHref</Code> and the tabs' <Code>AddHref</Code> to URLs that drop or add the tab, here by keeping the open invoices in the URL. With <Code>QueryKey</Code> set, a close link carries the tab that's open when it's followed.</TextBlock>
 <ExampleViewer Example="tabs-closable-links" />
 
 <Heading Level="2">In a form</Heading>

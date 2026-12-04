@@ -17,7 +17,7 @@
     {
       "id": "box", "icon": "Square", "name": "Box", "category": "Layout", "summary": "Renders a block that accepts every style prop.",
       "examples": [
-        { "id": "box-usage", "title": "A panel", "lead": "A `Box` is one element, a `div` unless `As` names another, that takes every style prop: padding, background, border, radius, width. Use it for a panel or band that no other component shapes.", "after": ["A style prop takes one value or a breakpoint map, as `Padding` does here: 4 spacing steps on phones and 6 from Md (768px)."] },
+        { "id": "box-usage", "title": "A panel", "lead": "A `Box` is one element, a `div` unless `As` names another, that accepts every style prop. It suits a panel or band that no other component shapes.", "after": ["A style prop accepts one value or a breakpoint map, as `Padding` does here: 4 spacing steps on phones and 6 from Md (768px)."] },
         { "id": "box-borders", "title": "Bands, borders and a dashed card" },
         { "id": "box-scheme", "title": "A color scheme for part of a page" },
         { "id": "box-surfaces", "title": "Surfaces", "lead": "To set a background by its place on the page, set `Bg`: `Background` for the page and `Surface` for cards on it.", "after": ["Inside a surface, the three fills, `FillSubtle`, `Fill` and `FillStrong`, each sit a step further from it.", "`SurfaceSunken` sits below the surface in light and dark, for an area that has cards of its own, such as a board's columns. `SurfaceOverlay` is for what floats above, with a `Border` and a `Shadow`."] },
@@ -59,10 +59,10 @@
       "id": "grid", "icon": "LayoutGrid", "name": "Grid", "category": "Layout", "summary": "Lays out its children in columns set by breakpoint, by minimum width or by template.", "parts": ["GridItem"],
       "examples": [
         { "id": "grid-usage", "widthSwitch": true, "title": "Columns by breakpoint", "lead": "Put the items in a `Grid` and set `Columns` to the number of equal columns, here with a breakpoint map. Here there's one column on phones, two from Sm (640px) and three from Lg (1024px)." },
-        { "id": "grid-min-width", "title": "As many columns as fit", "lead": "To fit as many columns as there's room for, set `MinChildWidth`. Each column is at least that wide, and there are no breakpoints to pick." },
+        { "id": "grid-min-width", "title": "As many columns as fit", "lead": "To fit as many columns as there's room for, set `MinChildWidth`. Each column is at least that wide, and there are no breakpoints to choose." },
         { "id": "grid-few-items", "title": "Fewer items than columns", "lead": "With `MinChildWidth`, a row with fewer items keeps its empty columns, so every item has the same width (top). To let the items fill the row, add `Stretch` (bottom)." },
         { "id": "grid-side-column", "widthSwitch": true, "title": "Custom column sizes", "lead": "To set CSS column sizes per breakpoint, set `Template`. Here, from Sm, a 12rem side column sits beside the results; on phones there's one column." },
-        { "id": "grid-order", "widthSwitch": true, "title": "A different order on phones", "lead": "`LayoutOrder` moves a child before (lower) or after (higher) the others, per breakpoint. Here the summary comes first on phones and goes back beside the items from Md.", "after": ["Only the drawing moves: screen readers and the keyboard follow the written order, so write the content in the order that reads best. Any child of a `Grid`, `Stack`, `Row` or `Column` takes it."] },
+        { "id": "grid-order", "widthSwitch": true, "title": "A different order on phones", "lead": "To move a child before (lower) or after (higher) the others, per breakpoint, set `LayoutOrder`. Here the summary comes first on phones and goes back beside the items from Md.", "after": ["Only the visual order changes. Screen readers and the keyboard follow the written order, so write the content in the order that reads best. Any child of a `Grid`, `Stack`, `Row` or `Column` accepts it."] },
         { "id": "grid-spans", "title": "Spanning cells", "lead": "A child can span several columns or rows. Set `ColSpan` on any child to span columns, and wrap a child in a `GridItem` to set `RowSpan`. Here, from Sm, the revenue card spans two columns and two rows, and the activity card spans the whole row with `GridSpan.Full`." }
       ]
     },
@@ -79,12 +79,12 @@
     {
       "id": "page-header", "icon": "PanelTop", "name": "PageHeader", "category": "Layout", "summary": "Shows a page's title, its status, what it's for, and its actions.", "keywords": ["page title", "heading", "toolbar"], "parts": ["PageHeaderMedia", "PageHeaderActions"],
       "examples": [
-        { "id": "page-header-usage", "widthSwitch": true, "title": "Title, description and actions", "lead": "A page header names the page and says what it's for. Set `Title` and `Description`. For the page's main actions or its status, add `PageHeaderActions`; they sit at the end and wrap under the text on a phone." },
+        { "id": "page-header-usage", "widthSwitch": true, "title": "Title, description and actions", "lead": "A page header names the page and explains what it's for. Set `Title` and `Description`. For the page's main actions or its status, add `PageHeaderActions`; they sit at the end and wrap under the text on a phone." },
         { "id": "page-header-status-badge", "title": "A status beside the title", "lead": "For a record's page, such as one invoice, set `Badge` to where it stands and `BadgeStatus` to its color. The badge sits beside the title and wraps under a long one." },
-        { "id": "page-header-label-badge", "title": "A label beside the title", "lead": "A badge that names what something is rather than where it stands, such as a role that came with the app, has no status dot. Put a `Badge` in `AfterTitle`, which holds whatever goes on the title's line after the title." },
+        { "id": "page-header-label-badge", "title": "A label beside the title", "lead": "A badge that names what something is rather than where it stands, such as a role that came with the app, has no status dot. Put a `Badge` in `AfterTitle`, which contains whatever goes on the title's line after the title." },
         { "id": "page-header-media", "widthSwitch": true, "title": "An avatar before the title", "lead": "For a person's or a company's page, put an `Avatar` in `PageHeaderMedia`. It sits before the title, centered on the text, on a phone too." },
-        { "id": "page-header-float", "title": "Actions that float on a phone", "lead": "A page's main actions can leave the header on a phone and float in the screen's bottom corner, where the thumb reaches them. Set `FloatBelow` on each `Button`, which needs a `StartIcon`. One floats as a button; several share a speed dial, named by the actions' `FloatLabel`.", "height": 420, "page": true, "phone": true },
-        { "id": "page-header-sizes", "title": "Sizes", "lead": "`Size` sets the title's size: `Sm` for a section inside a page, `Md` (the default) for most pages, `Lg` for a page with little else on it, such as a login form. For a header under the page's own h1, set `TitleLevel`." },
+        { "id": "page-header-float", "title": "Actions that float on a phone", "lead": "A page's main actions can leave the header on a phone and float in the screen's bottom corner, where the thumb reaches them. Set `FloatBelow` on each `Button`, which requires a `StartIcon`. One floats as a button; several share a speed dial, named by the actions' `FloatLabel`.", "height": 420, "page": true, "phone": true },
+        { "id": "page-header-sizes", "title": "Sizes", "lead": "To set the title's size, set `Size`: `Sm` for a section inside a page, `Md` (the default) for most pages, `Lg` for a page with little else on it, such as a login form. For a header under the page's own h1, set `TitleLevel`." },
         { "id": "page-header-centered", "title": "Centered", "lead": "A page that is one narrow column, such as a login form, reads best with its header on the middle line. Set `Centered`. A logo or avatar in `PageHeaderMedia` moves above the title, and any actions go below the text." }
       ]
     },
@@ -93,7 +93,7 @@
       "id": "section-header", "icon": "Heading", "name": "SectionHeader", "category": "Layout", "summary": "Introduces a section of a landing page: an eyebrow, a heading and a sentence.", "keywords": ["section title", "intro", "landing page", "marketing"],
       "examples": [
         { "id": "section-header-usage", "title": "Eyebrow, title and description", "lead": "A section header introduces a section of a landing page. Set `Title` and `Description`, and `Eyebrow` for a short line above them. It's an h2 by default; set `TitleLevel` for another level." },
-        { "id": "section-header-align", "widthSwitch": true, "title": "Alignment", "lead": "Centered by default. Over content that starts at the edge on phones, such as a list of features, set `Align` per breakpoint, so the section has one left edge on a narrow screen." }
+        { "id": "section-header-align", "widthSwitch": true, "title": "Alignment", "lead": "A section header is centered by default. Over content that starts at the edge on phones, such as a list of features, set `Align` per breakpoint, so the section has one left edge on a narrow screen." }
       ]
     },
 
@@ -142,16 +142,16 @@
       "id": "tile-layout", "icon": "LayoutDashboard", "name": "TileLayout", "category": "Layout", "summary": "Places a dashboard's panels on a grid of columns and rows, each spanning as many as it needs.", "keywords": ["dashboard", "tiles", "widgets", "panels", "grid layout", "dashboard layout"],
       "parts": ["Tile"],
       "examples": [
-        { "id": "tile-layout-usage", "title": "A dashboard", "lead": "For a dashboard people rearrange and keep, put a `Tile` for each panel in a `TileLayout`; one that never changes is a `Grid` of `Card`s. `Col` and `Row` place it, from 1, and `ColSpan` and `RowSpan` size it. `Columns` and `RowHeight` set the grid.", "after": ["A tile's `Title` and `Icon` make its header, and `HeaderEnd` puts buttons or a figure at its end. `Header` replaces the title with your own content. `Flush` runs the content to the tile's edges, for `Tabs` or a `DataGrid`.", "A `Chart` that is a tile's only content, with no `Height`, fills the tile. Name it by the tile's title: set the tile's `TitleId` and the chart's `TitledBy`. Put its buttons in `HeaderEnd`: `ChartDownload`, `ChartResetZoom`, `ChartZoom` and `ChartPause` act on the tile's chart.", "A tile without `Col` and `Row` takes the first free cells, row by row, in the order written. Cells no tile covers stay empty.", "`Columns` can change by breakpoint. Places and spans are for the widest count; at fewer columns, spans shrink in proportion and the tiles wrap in reading order, by row and then by column. At one column they stack."] },
-        { "id": "tile-layout-edit", "title": "Rearranging the tiles", "lead": "Set `Editable` to let people move and resize the tiles. Dragging a tile moves it a cell at a time, and dragging its corner grip resizes it. Most dashboards turn editing on with an Edit layout button, and off with Save or Cancel.", "after": ["A tile in the way takes the moved tile's old cells when it fits there, so two tiles of a size swap. Otherwise it moves down, and the tiles below it move with it. Tiles stay where they're dropped, so cells can stay empty; set `Compact` to have every tile rise into the space above it after each move.", "`Collision` changes what a move onto a tile does: `Block` stops the tile at its last free spot, and `Overlap` lets it cover the other. A move that would leave the grid or break a tile's `MinColSpan`, `MaxColSpan`, `MinRowSpan` or `MaxRowSpan` is disabled.", "`ShowGrid` outlines every cell while editing, and `Rows` keeps the empty rows. Editing works at the widest column count; with fewer columns the handles hide.", "Each tile's handle opens a menu of the same moves. Each tile needs an `Id`, and a `Title` or `Label` to name its handle."],
+        { "id": "tile-layout-usage", "title": "A dashboard", "lead": "For a dashboard the user rearranges and keeps, put a `Tile` for each panel in a `TileLayout`. For a dashboard that never changes, use a `Grid` of `Card`s.", "after": ["`Col` and `Row` place a tile, counting from 1. `ColSpan` and `RowSpan` size it. `Columns` and `RowHeight` set the grid.", "A tile's `Title` and `Icon` make its header, and `HeaderEnd` puts buttons or a figure at its end. `Header` replaces the title with your own content. `Flush` runs the content to the tile's edges, for `Tabs` or a `DataGrid`.", "A `Chart` that is a tile's only content, with no `Height`, fills the tile. Name it by the tile's title: set the tile's `TitleId` and the chart's `TitledBy`. Put its buttons in `HeaderEnd`: `ChartDownload`, `ChartResetZoom`, `ChartZoom` and `ChartPause` act on the tile's chart.", "A tile without `Col` and `Row` fills the first free cells, row by row, in the order written. Cells no tile covers stay empty.", "`Columns` can change by breakpoint. Places and spans are for the widest count; at fewer columns, spans shrink in proportion and the tiles wrap in reading order, by row and then by column. At one column they stack."] },
+        { "id": "tile-layout-edit", "title": "Rearranging the tiles", "lead": "To make the tiles movable and resizable, set `Editable`. Dragging a tile moves it a cell at a time, and dragging its corner grip resizes it. Most dashboards turn editing on with an Edit layout button, and off with Save or Cancel.", "after": ["A tile in the way moves into the moved tile's old cells when it fits there, so two tiles of a size swap. Otherwise it moves down, and the tiles below it move with it. Tiles stay where they're dropped, so cells can stay empty. To have every tile rise into the space above it after each move, set `Compact`.", "`Collision` changes what a move onto a tile does: `Block` stops the tile at its last free spot, and `Overlap` lets it cover the other. A move that would leave the grid or break a tile's `MinColSpan`, `MaxColSpan`, `MinRowSpan` or `MaxRowSpan` is disabled.", "`ShowGrid` outlines every cell while editing, and `Rows` keeps the empty rows. Editing works at the widest column count; with fewer columns the handles hide.", "Each tile's handle opens a menu of the same moves. Each tile needs an `Id`, and a `Title` or `Label` to name its handle."],
           "notes": {
-            "noscript": "Give the layout a `Name` inside a form, and pass the posted `TileLayoutPost` back as `Post`. Each move posts the form and the page comes back with the tile moved. Save `Post.State` when the form's own button posted.",
+            "noscript": "Give the layout a `Name` inside a form, and pass the posted `TileLayoutPost` back as `Post`. Each move posts the form, and the page reloads with the tile moved. Save `Post.State` when the form's own button posted.",
             "static": "Tiles move in place, and the form posts the layout when it's submitted.",
             "interactive": "Tiles move in place, and `@bind-State` gets the new layout after each move."
           } },
-        { "id": "tile-layout-saved-layout", "title": "A saved layout", "lead": "To show a layout someone arranged, pass it as `State`. It places and sizes each tile by its `Id`, over the tile's own values.", "after": ["`ToString` writes a `TileLayoutState` as a short string, for a cookie or a database column, and `TileLayoutState.Parse` reads it back.", "Tiles the state doesn't name keep their own place, and entries for tiles that aren't there are ignored."] },
+        { "id": "tile-layout-saved-layout", "title": "A saved layout", "lead": "To show a layout the user arranged, pass it as `State`. It places and sizes each tile by its `Id`, over the tile's own values.", "after": ["`ToString` turns a `TileLayoutState` into a short string, for a cookie or a database column, and `TileLayoutState.Parse` reads it back.", "Tiles the state doesn't name keep their own place, and entries for tiles that aren't there are ignored."] },
         { "id": "tile-layout-store", "title": "A dashboard each person arranges", "height": 980, "page": true, "widthSwitch": true,
-          "lead": "To let people arrange a dashboard and keep it, turn `Editable` and `ShowGrid` on from an Edit layout button, and save `State` when they press Done. Cancel puts the saved layout back, and Reset layout goes back to the default.", "after": ["On static pages the buttons post the form, with the layout in it, and with JavaScript off each move posts it too. This example keeps the layout in a cookie; an app would save it with the user."] }
+          "lead": "For a dashboard each user arranges and keeps, turn `Editable` and `ShowGrid` on from an Edit layout button, and save `State` when the user presses Done. Cancel puts the saved layout back, and Reset layout goes back to the default.", "after": ["On static pages the buttons post the form, with the layout in it, and with JavaScript off each move posts it too. This example stores the layout in a cookie. An app would save it with the user."] }
       ]
     },
 
@@ -160,15 +160,15 @@
       "parts": ["SplitterPane"],
       "features": [
         { "feature": "Pane sizes, limits and a pane that fills, on the first paint" },
-        { "feature": "Sizes each person leaves, kept and drawn by the server" },
+        { "feature": "Sizes each user leaves, saved and rendered by the server" },
         { "feature": "Dragging a bar, and arrow keys on it", "noscript": "none" },
         { "feature": "Panes that collapse and restore", "noscript": "none" },
         { "feature": "One pane at a time below a breakpoint, for phones" }
       ],
       "examples": [
-        { "id": "splitter-usage", "title": "Three panes", "lead": "Put a `SplitterPane` for each pane in a `Splitter`, which needs a height. A pane with a `Size` starts at it, and a pane with none fills the rest.", "after": ["`Min` and `Max` hold a pane between them. `Collapsible` adds a button on the bar that collapses the pane.", "To keep the sizes each person leaves, set `LayoutKey`. The server renders them on the next visit."] },
+        { "id": "splitter-usage", "title": "Three panes", "lead": "Put a `SplitterPane` for each pane in a `Splitter`, which needs a height. A pane with a `Size` starts at it, and a pane with none fills the rest.", "after": ["`Min` and `Max` keep a pane's size between them. `Collapsible` adds a button on the bar that collapses the pane.", "To keep the sizes each user leaves, set `LayoutKey`. The server renders them on the next visit."] },
         { "id": "splitter-stacked", "title": "Stacked", "lead": "To stack the panes, set `Orientation` to `Vertical`. A `Size` in percent keeps the pane's share as the splitter resizes." },
-        { "id": "splitter-one-pane", "phone": true, "title": "One pane on phones", "lead": "For a list and its detail, set `OnePaneBelow` to a breakpoint. Below that window width the bars go and one pane fills the splitter: the pane marked `Current`.", "after": ["Mark the list until an item is chosen, then the detail, and put a link back to the list in the detail. With the chosen item in the address, the two screens work on a static page and the browser's Back returns to the list.", "The panes keep their sizes, so they are back when the window widens."] }
+        { "id": "splitter-one-pane", "phone": true, "title": "One pane on phones", "lead": "For a list and its detail, set `OnePaneBelow` to a breakpoint. Below that window width the bars go and one pane fills the splitter: the pane marked `Current`.", "after": ["Mark the list until an item is chosen, then the detail, and put a link back to the list in the detail. With the chosen item in the URL, the two screens work on static pages, and the browser's Back returns to the list.", "The panes keep their sizes, so they are back when the window widens."] }
       ]
     },
 
@@ -1827,9 +1827,9 @@
             "static": "Rename posts without a full reload. When the server finds an error, the dialog opens again at the field.",
             "interactive": "The field is checked when it changes, and Rename runs C# and closes the dialog."
           } },
-        { "id": "dialog-parts", "title": "Header, body and footer", "after": ["Write the `DialogFooter` anywhere in the dialog, or in its form. The dialog draws it under the body.", "To stack the footer's buttons at the full width on a phone, main action on top, set `StackBelow=\"Breakpoint.Sm\"`."] },
+        { "id": "dialog-parts", "title": "Header, body and footer", "after": ["Put the `DialogFooter` anywhere in the dialog, or in its form. The dialog renders it under the body.", "To stack the footer's buttons at the full width on a phone, main action on top, set `StackBelow=\"Breakpoint.Sm\"`."] },
         { "id": "dialog-placement", "title": "Size and placement" },
-        { "id": "dialog-inline", "title": "Drawn on the page", "lead": "To show a dialog open, as a theme preview or a help article does, set `Inline`. It sits in the page with no backdrop, isn't modal, and its close button does nothing." },
+        { "id": "dialog-inline", "title": "Shown on the page", "lead": "To show a dialog open, as a theme preview or a help article does, set `Inline`. It sits in the page with no backdrop, isn't modal, and its close button does nothing." },
         { "id": "dialog-service", "title": "Dialogs from code", "modes": ["interactive"] }
       ]
     },
@@ -1891,7 +1891,7 @@
             "static": "Show orders posts without a full reload, and the drawer closes.",
             "interactive": "Show orders runs C# and closes the drawer through @bind-Open."
           } },
-        { "id": "drawer-edges", "title": "Edges and widths", "lead": "At the end edge, `Size` sets the drawer's width. For a sheet along the bottom, set `Placement` to `DialogPlacement.Bottom`." },
+        { "id": "drawer-edges", "title": "Edges and widths", "lead": "To set the drawer's width at the end edge, set `Size`. For a sheet along the bottom, set `Placement` to `DialogPlacement.Bottom`." },
         { "id": "drawer-nav", "widthSwitch": true, "title": "A menu from the start edge", "lead": "For navigation that slides in from the start edge, set `Placement` to `DialogPlacement.Start` with a small `Size`." }
       ]
     },
@@ -1910,10 +1910,10 @@
             "noscript": "Right-click shows the browser's own menu; the toolbar has the same actions.",
             "static": "IzzyBlazor's script opens the menu at the pointer. Its items are links."
           } },
-        { "id": "context-menu-shared", "title": "One menu for every card", "lead": "A selector as `For`, such as `.file-card`, opens one menu from every element it matches. Each says which it is with `data-menu-value`, and `{0}` in an item's `Value` or `Href` is the value of the one pressed. On interactive pages `OnOpen` gets it, for items that run C#.",
+        { "id": "context-menu-shared", "title": "One menu for every card", "lead": "A selector as `For`, such as `.file-card`, opens one menu from every element it matches. Each one identifies itself with `data-menu-value`, and `{0}` in an item's `Value` or `Href` is the value of the one pressed. On interactive pages, `OnOpen` receives it, for items that run C#.",
           "notes": {
             "noscript": "Right-click shows the browser's own menu, so each file needs its actions somewhere else too, such as its own page.",
-            "static": "IzzyBlazor's script puts the pressed card's value into the items as the menu opens. Open is a link; Duplicate and Delete post the form. Each card takes focus (`tabindex=\"0\"`, named by `aria-label`), so Shift+F10 opens its menu."
+            "static": "IzzyBlazor's script puts the pressed card's value into the items as the menu opens. Open is a link; Duplicate and Delete post the form. Each card can receive focus (`tabindex=\"0\"`, named by `aria-label`), so Shift+F10 opens its menu."
           } }
       ]
     },
@@ -1940,7 +1940,7 @@
             "noscript": "A click opens a submenu. Opening one on hover or with the arrow keys needs IzzyBlazor's script.",
             "static": "Hover and the right arrow open a submenu and the left arrow closes it, as on interactive pages."
           } },
-        { "id": "menu-inline", "title": "Drawn on the page", "lead": "To show a menu open, as a theme preview or a help article does, set `Inline`. It has no button, and its items are plain links and buttons, with no menu keys. `Label` names it." }
+        { "id": "menu-inline", "title": "Shown on the page", "lead": "To show a menu open, as a theme preview or a help article does, set `Inline`. It has no button, and its items are plain links and buttons, with no menu keys. `Label` names it." }
       ]
     },
 
@@ -1969,7 +1969,7 @@
     {
       "id": "tooltip", "icon": "Info", "name": "Tooltip", "category": "Overlays", "summary": "Shows text on hover and keyboard focus.", "keywords": ["hint"],
       "features": [
-        { "feature": "Shows on hover and keyboard focus, on the side Placement picks" },
+        { "feature": "Shows on hover and keyboard focus, on the side Placement sets" },
         { "feature": "Heard by screen readers as the trigger's description", "noscript": "none", "static": "full", "interactive": "full" },
         { "feature": "Escape hides it", "noscript": "none", "static": "full", "interactive": "full" },
         { "feature": "In the top layer, where nothing clips it", "noscript": "none", "static": "full", "interactive": "full" }
@@ -1985,12 +1985,12 @@
     },
 
     {
-      "id": "nav-menu", "icon": "Navigation", "name": "NavMenu", "category": "Navigation", "summary": "Lists links and marks the current page.", "keywords": ["sidebar navigation"], "parts": ["NavItem", "NavGroup", "NavLabel", "NavDivider"],
+      "id": "nav-menu", "icon": "Navigation", "name": "NavMenu", "category": "Navigation", "summary": "Shows links and marks the current page.", "keywords": ["sidebar navigation"], "parts": ["NavItem", "NavGroup", "NavLabel", "NavDivider"],
       "examples": [
         { "id": "nav-menu-usage", "title": "Labels, groups and badges", "lead": "Put a `NavItem` for each link in a `NavMenu`; the server marks the one for the current page. To organize a sidebar's links, add `NavLabel`, `NavGroup` and `NavDivider`. For a count or a label on an item, set its `Badge`." },
         { "id": "nav-menu-horizontal", "widthSwitch": true, "title": "Horizontal", "lead": "For a row of section links, set `Orientation` to `Orientation.Horizontal`." },
         { "id": "nav-menu-counts", "title": "Quiet counts", "lead": "For totals with no fill, as docs and mail sidebars show them, set an item's `BadgeVariant` to `BadgeVariant.Plain`. Long labels wrap.",
-          "after": ["To show a link only to people who can open its page, set the item's or group's `Policy` to the policy the page's `[Authorize]` names, such as `Policy=\"Admin\"`. It hides the link only: the page's own `[Authorize]` keeps others out. In an app without logins, an item with a policy stays hidden."] }
+          "after": ["To show a link only to users who can open its page, set the item's or group's `Policy` to the policy the page's `[Authorize]` names, such as `Policy=\"Admin\"`. It hides the link only: the page's own `[Authorize]` keeps others out. In an app without logins, an item with a policy stays hidden."] }
       ]
     },
 
@@ -2000,7 +2000,7 @@
         { "feature": "Switch panels, keeping what's typed" },
         { "feature": "Heard as tabs, with Home and End", "noscript": "none", "static": "full", "interactive": "full" },
         { "feature": "Open a tab from a ?tab= link" },
-        { "feature": "The URL follows the picked tab", "noscript": "none", "static": "full", "interactive": "full" },
+        { "feature": "The URL follows the selected tab", "noscript": "none", "static": "full", "interactive": "full" },
         { "feature": "In a form: error counts, the tab with errors opens", "noscript": "none", "static": "full", "interactive": "full" },
         { "feature": "Selected bound to C#", "member": "Selected" },
         { "feature": "Close and add tabs with C#", "member": "OnClose" },
@@ -2012,18 +2012,18 @@
           "notes": {
             "noscript": "Radio buttons and CSS switch the panels, and the arrow keys work.",
             "static": "IzzyBlazor's script makes them ARIA tabs, with roving focus.",
-            "interactive": "The same ARIA tabs as on a static page; to follow the selected tab in C#, see Binding the selected tab."
+            "interactive": "The same ARIA tabs as on static pages; to follow the selected tab in C#, see Binding the selected tab."
           } },
         { "id": "tabs-variants", "title": "Variants, icons and badges", "lead": "A variant sets the tabs' look: an underline (the default), soft tabs or a segmented control. To choose one, set `Variant`. Each `Tab` can have an `Icon` or a `Badge`, or be `Disabled`." },
         { "id": "tabs-sizes", "title": "Sizes and full width", "lead": "To match buttons and fields, set `Size`. To stretch the tabs across the row, set `FullWidth`." },
         { "id": "tabs-vertical", "widthSwitch": true, "title": "Vertical", "lead": "To put the tabs in a column beside the panels, set `Orientation` to `Orientation.Vertical`. That applies from 640px up; on phones the tabs stay in a row above." },
         { "id": "tabs-url", "widthSwitch": true, "title": "In the URL", "lead": "To keep the selected tab in the URL, set `QueryKey`. A link to `?tab=billing` then opens Billing.",
           "notes": {
-            "noscript": "The link opens Billing, but picking a tab doesn't change the URL.",
-            "static": "Picking a tab also updates the URL, so the user can copy and share it."
+            "noscript": "The link opens Billing, but selecting a tab doesn't change the URL.",
+            "static": "Selecting a tab also updates the URL, so the user can copy and share it."
           } },
         { "id": "tabs-bound", "title": "Binding the selected tab", "lead": "To know in C# which tab is selected, and to select one from C#, bind `@bind-Selected`. Each `Tab`'s `Value` is what C# gets.", "modes": ["interactive"] },
-        { "id": "tabs-closable", "title": "Closing and adding tabs", "lead": "To put a close button on each tab, handle `OnClose`, and remove the tab from your list there; to keep it, such as after asking about unsaved changes, don't. To show an add button after the tabs, handle `OnAdd`. `Closable=\"false\"` keeps a tab open.", "modes": ["interactive"] },
+        { "id": "tabs-closable", "title": "Closing and adding tabs", "lead": "To put a close button on each tab, handle `OnClose`, and remove the tab from your list there. To keep a tab open, such as after asking about unsaved changes, leave it in the list. To show an add button after the tabs, handle `OnAdd`. `Closable=\"false\"` keeps a tab open.", "modes": ["interactive"] },
         { "id": "tabs-closable-links", "title": "Closing and adding with links", "lead": "On static pages, set each `Tab`'s `CloseHref` and the tabs' `AddHref` to links that drop or add the tab, here by keeping the open invoices in the URL." },
         { "id": "tabs-account-form", "title": "Account details", "height": 680, "page": true,
             "notes": {
@@ -2036,15 +2036,15 @@
     },
 
     {
-      "id": "tab-nav", "icon": "PanelTop", "name": "TabNav", "category": "Navigation", "summary": "Links to pages of their own, drawn as tabs.", "keywords": ["tab links", "link tabs", "tabs as links", "route tabs", "nav tabs", "secondary navigation"], "parts": ["TabLink"],
+      "id": "tab-nav", "icon": "PanelTop", "name": "TabNav", "category": "Navigation", "summary": "Links to pages of their own, shown as tabs.", "keywords": ["tab links", "link tabs", "tabs as links", "route tabs", "nav tabs", "secondary navigation"], "parts": ["TabLink"],
       "features": [
         { "feature": "The current page's tab marked on the server" },
         { "feature": "Links told apart by the query, one current at a time" },
         { "feature": "A tab marked current from C# (TabLink Current)" }
       ],
       "examples": [
-        { "id": "tab-nav-usage", "title": "Tabs that are links", "lead": "Each `TabLink` is a link to its page, here to this page with `?view=`. The server marks the tab for the current URL as current.", "after": ["`Variant`, `Size` and `FullWidth` work as on Tabs.", "A tab stays current on the pages below its link, so a `settings` tab is current on `settings/billing` too. To stop that, set `Match=\"NavLinkMatch.All\"`.", "A `Disabled` tab isn't a link. To say why, set `DisabledReason`, which shows as its tooltip."] },
-        { "id": "tab-nav-counts", "widthSwitch": true, "title": "Counts that fit a phone", "lead": "`Badge` puts a count after a tab's label, and `BadgeStatus` colors one that needs attention. A row of five tabs with counts is too wide for a phone, so set `BadgeVisibleFrom=\"Breakpoint.Sm\"` on the counts that matter less: they show from Sm up." }
+        { "id": "tab-nav-usage", "title": "Tabs that are links", "lead": "Each `TabLink` is a link to its page, here to this page with `?view=`. The server marks the tab for the current URL as current.", "after": ["`Variant`, `Size` and `FullWidth` work as on Tabs.", "A tab stays current on the pages below its link, so a `settings` tab is current on `settings/billing` too. To stop that, set `Match=\"NavLinkMatch.All\"`.", "A `Disabled` tab isn't a link. To explain why, set `DisabledReason`, which shows as its tooltip."] },
+        { "id": "tab-nav-counts", "widthSwitch": true, "title": "Counts that fit a phone", "lead": "To put a count after a tab's label, set `Badge`. To color one that needs attention, set `BadgeStatus`. A row of five tabs with counts is too wide for a phone, so set `BadgeVisibleFrom=\"Breakpoint.Sm\"` on the counts that matter less: they show from Sm up." }
       ]
     },
 
@@ -2065,7 +2065,7 @@
       ],
       "examples": [
         { "id": "pagination-usage", "title": "Pages in the URL", "lead": "Each page is a link that sets `?page=`, so paging survives a reload and can be shared. Set `TotalItems` and `PageSize`, or `PageCount`, and read the page with `[SupplyParameterFromQuery]`." },
-        { "id": "pagination-sizes", "title": "Sizes and how many pages show", "lead": "To match buttons and fields, set `Size`. `Siblings` sets how many pages show on each side of the current one, and `Boundaries` how many always show at each end." },
+        { "id": "pagination-sizes", "title": "Sizes and how many pages show", "lead": "To match buttons and fields, set `Size`. To set how many pages show on each side of the current one, set `Siblings`. To set how many always show at each end, set `Boundaries`." },
         { "id": "pagination-bound", "widthSwitch": true, "title": "Bound to C#", "lead": "On interactive pages, `@bind-Page` pages in C#, with buttons in place of links, and the URL stays as it is.", "modes": ["interactive"] }
       ]
     },
@@ -2079,10 +2079,10 @@
     },
 
     {
-      "id": "on-this-page", "icon": "TableOfContents", "name": "OnThisPage", "category": "Navigation", "summary": "Lists links to the page's headings, rendered on the server with the page.", "keywords": ["table of contents", "toc"],
+      "id": "on-this-page", "icon": "TableOfContents", "name": "OnThisPage", "category": "Navigation", "summary": "Shows links to the page's headings, rendered on the server with the page.", "keywords": ["table of contents", "toc"],
       "examples": [
         { "id": "on-this-page-usage", "title": "A guide with its outline", "height": 640, "page": true,
-          "lead": "To list the page's headings beside the content as links, put an `OnThisPage` in an `AppAside`. Each `Heading` in `AppMain` lists itself, h2 and h3 by default, with h3 indented.", "after": ["With IzzyBlazor's script, headings in raw HTML, such as a `Prose` block, are listed too when they have ids."],
+          "lead": "To show links to the page's headings beside the content, put an `OnThisPage` in an `AppAside`. Each `Heading` in `AppMain` adds itself, h2 and h3 by default, with h3 indented.", "after": ["With IzzyBlazor's script, headings in raw HTML, such as a `Prose` block, are listed too when they have ids."],
           "notes": {
             "noscript": "The section in view isn't marked, and the two headings in the Prose block (What's new in 1.4, Upgrading) aren't listed.",
             "static": "Scrolling marks the section in view, and the Prose block's headings are listed."
@@ -2118,10 +2118,10 @@
             "static": "The close button is a real button, and focus moves on to the next control on the page as the alert closes. A reload brings it back.",
             "interactive": "The close button moves focus on as the alert closes, and @bind-Dismissed tells C# it closed. The switch below follows it, and turning the switch on shows the alert again."
           } },
-        { "id": "alert-saved", "title": "After a form post", "lead": "An `Alert` that the handler renders can say what a form post did. On interactive pages, bind `@bind-Dismissed` so a new save shows it again.",
+        { "id": "alert-saved", "title": "After a form post", "lead": "An `Alert` that the handler renders can report what a form post did. On interactive pages, bind `@bind-Dismissed` so a new save shows it again.",
           "notes": {
             "noscript": "Save posts the form, and the page reloads with the alert. Closing hides it until the next save renders it again; focus doesn't move.",
-            "static": "Save posts without a full reload, and the alert comes back with each response, closed or not. Closing it moves focus to the name field.",
+            "static": "Save posts without a full reload, and the alert is rendered again with each response, closed or not. Closing it moves focus to the name field.",
             "interactive": "Save runs C# without a full reload. Closing sets the example's flag through @bind-Dismissed, and the next save clears it, so the alert shows again."
           } }
       ]
@@ -2142,20 +2142,20 @@
         { "id": "banner-dismiss", "title": "Dismissing", "lead": "To add a close button, set `Dismissible`. The banner then stays closed on later pages, remembered under its `RememberKey`.",
           "notes": {
             "noscript": "The close button hides the banner on this page only: with JavaScript off, nothing is remembered. If it was closed in another render mode first, the cookie keeps it out of this one too.",
-            "static": "Closing writes a cookie, and the server leaves the banner out of later pages until the browser closes."
+            "static": "Closing sets a cookie, and the server leaves the banner out of later pages until the browser closes."
           } },
         { "id": "banner-remembered", "title": "Maintenance notice", "height": 400, "page": true,
             "notes": {
               "noscript": "Closing hides the banner on this page only: it's back after Exports or Billing. If it was closed in another render mode first, the cookie keeps it out of this one too; Post a new notice brings it back.",
-              "static": "Closing writes a cookie for a year, so the server leaves it out of every later page."
+              "static": "Closing sets a cookie for a year, so the server leaves it out of every later page."
             } }
       ]
     },
 
     {
-      "id": "toast", "icon": "Bell", "name": "Toast", "category": "Feedback", "summary": "Draws one toast on the page, for previews and docs.", "keywords": ["toast", "snackbar", "notification preview"],
+      "id": "toast", "icon": "Bell", "name": "Toast", "category": "Feedback", "summary": "Renders one toast on the page, for previews and docs.", "keywords": ["toast", "snackbar", "notification preview"],
       "examples": [
-        { "id": "toast-usage", "title": "A toast on the page", "lead": "A `Toast` looks like one in a `ToastRegion`, but it's part of the page: for a theme preview, a mockup or a help article. Set `Status` and `Title`, write the message inside, and put any button in `AlertActions`. To tell people something just happened, use `ToastService` instead." }
+        { "id": "toast-usage", "title": "A toast on the page", "lead": "A `Toast` looks like one in a `ToastRegion`, but it's part of the page: for a theme preview, a mockup or a help article. Set `Status` and `Title`, write the message inside, and put any button in `AlertActions`. To tell the user something just happened, use `ToastService` instead." }
       ]
     },
 
@@ -2257,7 +2257,7 @@
       "examples": [
         { "id": "stat-usage", "title": "Trends", "lead": "Set `Label` and `Value`. A trend shows which way the figure moved and by how much: set `Trend` for the direction and `Change` for the amount. When a drop is good news, such as for costs, set `ChangeStatus` to color it as good news." },
         { "id": "stat-sizes", "title": "Sizes", "lead": "To change the text size of the label and the figure, set `Size`." },
-        { "id": "stat-spark", "title": "A sparkline", "lead": "To show the figure's recent history under it, give `Sparkline` the values, such as the last twelve weeks. `SparklineType` draws them as a line, an area or bars. Screen readers hear it as an image named by `SparklineLabel`, with its first, last, lowest and highest values formatted by `SparklineFormat`; give the period there, as \"Weekly revenue, last 12 weeks\" does." },
+        { "id": "stat-spark", "title": "A sparkline", "lead": "To show the figure's recent history under it, give `Sparkline` the values, such as the last twelve weeks. `SparklineType` shows them as a line, an area or bars. Screen readers hear it as an image named by `SparklineLabel`, with its first, last, lowest and highest values formatted by `SparklineFormat`; give the period there, as \"Weekly revenue, last 12 weeks\" does." },
         { "id": "stat-linked", "title": "Leading to a list", "lead": "When the figure counts something a page lists, set `Href` to that page, such as the list filtered to what's counted. The label becomes the link, and in a `Card` the whole card follows it, with a chevron at the end. Screen readers hear the label as the link's name."}
       ]
     },
@@ -2265,8 +2265,8 @@
     {
       "id": "avatar", "icon": "CircleUserRound", "name": "Avatar", "category": "Display", "summary": "Shows a photo, initials or an icon for a person or thing.",
       "examples": [
-        { "id": "avatar-usage", "title": "Initials and icons", "lead": "Set `Name`, and the avatar shows its initials in a color picked from the name; for a photo, set `Src` too. Without a name, the avatar shows a person icon.", "after": ["For teams and companies, set `Square`."] },
-        { "id": "avatar-variants", "title": "Colors and variants", "lead": "A variant sets the avatar's fill, `Soft` or `Solid`. To choose one, set `Variant`. For a color other than the one picked from `Name`, set `Accent`." },
+        { "id": "avatar-usage", "title": "Initials and icons", "lead": "Set `Name`, and the avatar shows its initials in a color based on the name; for a photo, set `Src` too. Without a name, the avatar shows a person icon.", "after": ["For teams and companies, set `Square`."] },
+        { "id": "avatar-variants", "title": "Colors and variants", "lead": "A variant sets the avatar's fill, `Soft` or `Solid`. To choose one, set `Variant`. For a color other than the one based on `Name`, set `Accent`." },
         { "id": "avatar-sizes", "title": "Sizes and status", "lead": "Avatars come in sizes from `Xs` to `Xl2`. To choose one, set `Size`. For a status dot in the corner, set `Status` with a `StatusLabel`." },
         { "id": "avatar-beside-name", "title": "Beside a name", "lead": "When the name is written beside the avatar, set `Decorative`, so screen readers don't hear it twice." }
       ]
@@ -2340,10 +2340,10 @@
       "id": "timeline", "icon": "GitCommitVertical", "name": "Timeline", "category": "Display", "summary": "Shows events on a rail, such as an order's history.", "parts": ["TimelineItem"],
       "examples": [
         { "id": "timeline-usage", "title": "Links and the current item", "lead": "Put a `TimelineItem` for each event in a `Timeline`, with its `Title`. To make the title a link, set `Href`. To show when it happened, set `Value`: it reads \"2 hours ago\" and stays current.", "after": ["For wording of your own, such as \"Q3\", set `Time`, with `DateTime` for the machine-readable value.", "To mark where things stand now, set `Current` on that item."] },
-        { "id": "timeline-progress", "title": "Done and still to come", "lead": "For steps in an order, such as an order's tracking, set `Done` on each finished step. Its marker fills and the rail runs solid to the next step; the steps after stay faint. `Marker=\"TimelineMarker.Ring\"` draws larger rings, which show a check once done.", "after": ["Screen readers hear \"(completed)\" after a done step's title."] },
+        { "id": "timeline-progress", "title": "Done and still to come", "lead": "For a process with steps, such as an order's tracking, set `Done` on each finished step. Its marker fills and the rail runs solid to the next step; the steps after stay faint. `Marker=\"TimelineMarker.Ring\"` shows larger rings, which show a check once done.", "after": ["Screen readers hear \"(completed)\" after a done step's title."] },
         { "id": "timeline-pipeline", "title": "Badges and the running step", "lead": "`Badge` puts a short label after the title, such as how long a step took or its state; `BadgeStatus` colors it. Set `Current` on the step under way." },
         { "id": "timeline-roadmap", "title": "Dates in a column", "lead": "The time sits above the title by default. For a roadmap read down its dates, set `TimePlacement` to `Start`: the times line up in a column before the markers.", "after": ["`End` puts the time at the end of the title's line, for a log with short titles."] },
-        { "id": "timeline-activity", "title": "Who did it", "lead": "For an activity feed, set `Avatar` to the person's name: their initials are the marker, or their picture with `AvatarSrc`. `TitleContent` takes markup in place of `Title`, so the name can stand out from the action. `TimePlacement=\"TimelinePlacement.Below\"` puts the time last, after what happened." },
+        { "id": "timeline-activity", "title": "Who did it", "lead": "For an activity feed, set `Avatar` to the person's name: their initials are the marker, or their picture with `AvatarSrc`. `TitleContent` accepts markup in place of `Title`, so the name can stand out from the action. `TimePlacement=\"TimelinePlacement.Below\"` puts the time last, after what happened." },
         { "id": "timeline-icons", "title": "Icons and status", "lead": "To change an item's marker, set `Icon` and `Status`." },
         { "id": "timeline-compact", "title": "Compact", "lead": "`Size=\"ControlSize.Sm\"` makes the markers, text and spacing smaller, for a sidebar or a card. A `Status` fills each dot with its color." }
       ]
@@ -2404,7 +2404,7 @@
     {
       "id": "qr-code", "icon": "QrCode", "name": "QrCode", "category": "Display", "summary": "Shows text, such as a link, as a QR code to scan.", "keywords": ["qr", "qr code", "barcode", "scan", "two-factor", "2fa", "authenticator", "otpauth"],
       "examples": [
-        { "id": "qr-code-usage", "title": "A link to scan", "lead": "Set `Value` to the text, and `Label` to what scanning it does. A QR code renders on the server as an SVG and works with JavaScript off. Write the link beside it for a user without a camera." },
+        { "id": "qr-code-usage", "title": "A link to scan", "lead": "Set `Value` to the text, and `Label` to what scanning it does. A QR code renders on the server as an SVG and works with JavaScript off. Show the link beside it for a user without a camera." },
         { "id": "qr-code-two-factor", "title": "Setting up two-factor login", "lead": "An authenticator app scans an `otpauth://` link and shows a new code every 30 seconds. Show the key beside the code for typing in, and a `PinField` for the code the app shows. Scan it with any authenticator app to try it.",
           "notes": {
             "noscript": "Verify posts the code; the field is one wide text box, not boxes. The key's copy button needs IzzyBlazor's script.",
@@ -2453,7 +2453,7 @@
       "examples": [
         { "id": "empty-state-usage", "title": "Icon, title and actions", "lead": "An empty state tells the user why an area is empty and what to do about it. To explain why, set `Icon`, `Title` and `Description`. To offer the action that fills the area, add `EmptyStateActions`." },
         { "id": "empty-state-bordered", "title": "Bordered and small", "lead": "For an empty area inside a page, set `Bordered`. For a smaller one, set `Size`." },
-        { "id": "empty-state-no-results", "title": "No results", "lead": "When a search or filter finds nothing, keep the search above the empty state, so people see what they looked for, and offer one way on: clearing it." },
+        { "id": "empty-state-no-results", "title": "No results", "lead": "When a search or filter finds nothing, keep the search above the empty state, so the user sees what they looked for, and offer one way on: clearing it." },
         { "id": "empty-state-message-page", "title": "A page that's only a message", "lead": "For a page with one message, such as no access or an error, center a large EmptyState in a narrow column, its title the page's heading. `Status` tints the icon: `Warning` for no access, `Danger` for an error, `Info` for maintenance. The starter's Not found and Error pages work this way." }
       ]
     },
@@ -3463,16 +3463,16 @@
     },
 
     {
-      "id": "list", "icon": "List", "name": "List", "category": "Display", "summary": "Lists items you write out: bullets, numbers, icons, or rows with actions.", "keywords": ["settings list", "check list", "bullets"], "parts": ["ListItem", "ListItemActions"],
+      "id": "list", "icon": "List", "name": "List", "category": "Display", "summary": "Shows items you write out: bullets, numbers, icons, or rows with actions.", "keywords": ["settings list", "check list", "bullets"], "parts": ["ListItem", "ListItemActions"],
       "examples": [
         { "id": "list-usage", "title": "Bulleted, numbered and plain", "lead": "Put a `ListItem` for each item in a `List`; it's bulleted by default. For a numbered list, set `Ordered`; for one with no bullets or indent, set `Plain`." },
         { "id": "list-checklist", "title": "Icon lists", "lead": "To put an icon in place of each bullet, set `Icon` and `IconColor` on the list. An item's own `Icon` overrides it." },
-        { "id": "list-settings", "title": "Rows with actions", "lead": "A list of settings names each one, says its state and offers what you can do about it. Give each `ListItem` a `Description` and add `ListItemActions`; set `Dividers` on the list for a line between rows.", "after": ["The actions wrap under the text when a row gets narrow.", "For items that come from data, such as a list of devices, use `ListView`."] }
+        { "id": "list-settings", "title": "Rows with actions", "lead": "A list of settings names each one, shows its state and offers what you can do about it. Give each `ListItem` a `Description` and add `ListItemActions`; set `Dividers` on the list for a line between rows.", "after": ["The actions wrap under the text when a row gets narrow.", "For items that come from data, such as a list of devices, use `ListView`."] }
       ]
     },
 
     {
-      "id": "description-list", "icon": "BookText", "name": "DescriptionList", "category": "Display", "summary": "Lists terms and their details.", "keywords": ["key value", "definition list"], "parts": ["DescriptionItem"],
+      "id": "description-list", "icon": "BookText", "name": "DescriptionList", "category": "Display", "summary": "Shows terms and their details.", "keywords": ["key value", "definition list"], "parts": ["DescriptionItem"],
       "examples": [
         { "id": "description-list-usage", "widthSwitch": true, "title": "Terms beside details", "lead": "Put a `DescriptionItem` with a `Term` for each pair, with the detail inside. Terms sit beside their details from 640px up, and above them on phones. To add lines between items, set `Dividers`." },
         { "id": "description-list-columns", "widthSwitch": true, "title": "Vertical, in columns", "lead": "To put each term above its detail, set `Orientation` to `Orientation.Vertical`. To flow the items into columns, set `Columns`: one number applies from 640px up and phones get one column, and a map such as `new() { Base = 2, Md = 3 }` sets the count at each width." }

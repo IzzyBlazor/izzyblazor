@@ -9,7 +9,7 @@
 <TextBlock>An app shell is the frame around every page of an app: a header, a sidebar and the main area, and optionally an aside and a footer. It suits apps whose pages share the same navigation.</TextBlock>
 
 <Heading Level="2">Page regions</Heading>
-<TextBlock>Each part of the shell is a region of the page: <Code>AppHeader</Code>, <Code>AppSidebar</Code>, <Code>AppMain</Code>, <Code>AppAside</Code> and <Code>AppFooter</Code>. Write the ones you need, in any order. Each part goes to its own place, and a part you leave out leaves no gap.</TextBlock>
+<TextBlock>Each part of the shell is a region of the page: <Code>AppHeader</Code>, <Code>AppSidebar</Code>, <Code>AppMain</Code>, <Code>AppAside</Code> and <Code>AppFooter</Code>. Add the ones you need, in any order. Each part goes to its own place, and a part you leave out leaves no gap.</TextBlock>
 <ExampleViewer Example="app-shell-usage" WidthSwitch />
 <TextBlock>At phone width the sidebar becomes a drawer behind the menu button (<Code>SidebarToggle</Code>), and the aside hides. Each changes below its own <Code>Breakpoint</Code>; this example sets 768px for both. The <Anchor Href="docs/components/app-sidebar">AppSidebar</Anchor> page covers the drawer, an icon rail and a panel under the header.</TextBlock>
 
@@ -22,7 +22,7 @@
 <OverviewTopics Component="Component" />
 
 <Heading Level="2">Variants</Heading>
-<TextBlock>A variant sets how the parts are layered. Set <Code>Variant</Code> to choose one:</TextBlock>
+<TextBlock>A variant sets how the parts are layered. To choose one, set <Code>Variant</Code>:</TextBlock>
 <Prose Class="site-table ib-scroll" tabindex="0" role="group" aria-label="Table">
     <table>
         <thead><tr><th>Variant</th><th>Look</th></tr></thead>
@@ -53,11 +53,11 @@
 <TextBlock>The name stays on one line. On a narrow screen it's cut short with an ellipsis rather than pushing the header's buttons off. A sidebar with no <Code>SidebarHeader</Code> shows the brand in its drawer's top row too.</TextBlock>
 
 <Heading Level="2">A whole app</Heading>
-<TextBlock>A store's operations dashboard puts the shell around a full page of components: charts, a form, a data grid and an agenda. Its range switch, sorting, paging and sidebar are links, so every control works on a static page.</TextBlock>
+<TextBlock>A store's operations dashboard puts the shell around a full page of components: charts, a form, a data grid and an agenda. Its range switch, sorting, paging and sidebar are links, so every control works on static pages.</TextBlock>
 <ExampleViewer Example="home-store" WidthSwitch />
 
 <Heading Level="2">Labels and localization</Heading>
-<TextBlock>The shell's "Skip to content" link has no parameter. To set them for the whole app, see <Anchor Href="docs/common/text">Text and other languages</Anchor>. The sidebar's names are on the <Anchor Href="docs/components/app-sidebar#labels-and-localization">AppSidebar</Anchor> page.</TextBlock>
+<TextBlock>The shell's "Skip to content" link has no parameter. To set its text for the whole app, see <Anchor Href="docs/common/text">Text and other languages</Anchor>. The sidebar's names are on the <Anchor Href="docs/components/app-sidebar#labels-and-localization">AppSidebar</Anchor> page.</TextBlock>
 
 @if (OverviewParts.Of(Component, Api).Count > 0)
 {
