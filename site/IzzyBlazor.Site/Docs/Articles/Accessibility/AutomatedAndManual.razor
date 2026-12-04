@@ -25,7 +25,7 @@
         <Heading Level="2">What a tool settles</Heading>
         <TextBlock>
             These are measurements. A tool's report of one is usually right, and
-            <Code>izzy audit</Code>'s verdict says when a rule is wrong about a pattern. A fix can be checked by
+            <Code>izzy audit</Code>'s verdict marks when a rule is wrong about a pattern. A fix can be checked by
             running the tool again. No finding means the measurement passed on what the tool could measure, as
             the page loaded.
         </TextBlock>
@@ -35,9 +35,9 @@
             <ListItem>ARIA is wrong: a role that doesn't exist, an attribute its role doesn't allow, a required child that is missing.</ListItem>
             <ListItem>The page has no <Code>lang</Code> or no title.</ListItem>
             <ListItem>A heading skips a level. This is a best practice, not a WCAG criterion.</ListItem>
-            <ListItem>A control is smaller than 24 by 24 pixels, takes clicks in a smaller area and has no room around it. Whether an exception applies, such as a link in a sentence, is for a person.</ListItem>
+            <ListItem>A control is smaller than 24 by 24 pixels, accepts clicks in a smaller area and has no room around it. Whether an exception applies, such as a link in a sentence, is for a person.</ListItem>
             <ListItem>A link or button that takes focus stays hidden under a header or footer that stays in place. A pass covers only that case.</ListItem>
-            <ListItem>In forced colors, a control doesn't change at all when it takes focus. WCAG doesn't name forced colors: this check finds what people who use a contrast theme lose.</ListItem>
+            <ListItem>In forced colors, a control doesn't change at all when it takes focus. WCAG doesn't name forced colors. This check finds what users of a contrast theme lose.</ListItem>
         </List>
 
         <Heading Level="2">What a tool points at, and a person decides</Heading>
