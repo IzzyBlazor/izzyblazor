@@ -2172,10 +2172,10 @@ public class IzzyText
     public virtual string RichTextImageFromWeb { get; set; } = "From the web";
 
     /// <summary>A RichTextEditor's image dialog: the button that opens the file picker.</summary>
-    public virtual string RichTextImageSelect { get; set; } = "Select a file";
+    public virtual string RichTextImageSelect { get; set; } = "Choose a file";
 
-    /// <summary>A RichTextEditor's image dialog: the text beside Select a file.</summary>
-    public virtual string RichTextImageDrop { get; set; } = "or drop a file here";
+    /// <summary>A RichTextEditor's image dialog: the text beside Choose a file.</summary>
+    public virtual string RichTextImageDrop { get; set; } = "or drag it here";
 
     /// <summary>A RichTextEditor's image dialog: the width field.</summary>
     public virtual string RichTextImageWidth { get; set; } = "Width (px)";
