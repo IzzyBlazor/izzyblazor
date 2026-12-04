@@ -36,39 +36,32 @@
         }
     </Grid>
 
-    @* The same surface as the tool cards above it. *@
+    @* Design board TL5: grouped, the rows where the plans differ first; the Pro column tinted. A plain table, as
+       Pricing's, for the rowgroup headings. *@
     <Card>
         <Stack Gap="4">
-            <Stack Gap="2">
-                <Heading Level="2" id="free-and-pro">Free to use, with Pro for advanced work</Heading>
-                <TextBlock Color="Color.Muted">Everyday work is free in every tool, including the changes they make to your project. Pro adds advanced features: Pro blocks, kits and pages, guided upgrades and whole-site accessibility audits.</TextBlock>
+            <Heading Level="2" id="free-and-pro">Free to use, with Pro for advanced work</Heading>
+            <TextBlock Color="Color.Muted">Everyday work is free in every tool. Pro adds Pro pages, guided upgrades and whole-site audits.</TextBlock>
+            <table class="site-plans" aria-labelledby="free-and-pro">
+                <thead>
+                    <tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col" class="site-plans-pro">Pro</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var group in Groups)
+                    {
+                        <tr class="site-plans-group"><th scope="rowgroup" colspan="2">@group.Name</th><td class="site-plans-pro"></td></tr>
+                        @foreach (var row in group.Rows)
+                        {
+                            <tr class="site-plans-row"><th scope="row">@row.Name</th><td>@Mark(row.Free)</td><td class="site-plans-pro">@Mark(row.Pro)</td></tr>
+                        }
+                    }
+                    <tr class="site-plans-end"><td colspan="2"></td><td class="site-plans-pro"></td></tr>
+                </tbody>
+            </table>
+            <Stack Gap="1">
+                <TextBlock Size="TextSize.Sm" Color="Color.Muted">App starters, blocks and kits are compared on the pricing page.</TextBlock>
+                <TextBlock Size="TextSize.Sm" Color="Color.Muted">The VS Code, Visual Studio and Rider plugins are planned. Their everyday features will be free.</TextBlock>
             </Stack>
-            <Table Items="Rows" Caption="What's free and what's Pro" Size="ControlSize.Sm" Bordered="false" VisibleFrom="Breakpoint.Md">
-                <Columns>
-                    <TemplateColumn Title="Feature">@Name(context!)</TemplateColumn>
-                    <TemplateColumn Title="Free" Align="CellAlign.Center" Width="Length.Rem(7)">@Mark(context!.Free)</TemplateColumn>
-                    <TemplateColumn Title="Pro" Align="CellAlign.Center" Width="Length.Rem(7)">@Mark(context!.Pro)</TemplateColumn>
-                </Columns>
-            </Table>
-            @* On phones, a list (TL1): the plan a row needs, or what each plan gets where they differ by amount. *@
-            <List Plain Dividers Gap="3" HiddenFrom="Breakpoint.Md">
-                @foreach (var row in Rows)
-                {
-                    <ListItem Description="@(row.Free is Yes or No ? null : $"Free: {row.Free} · Pro: {row.Pro}")">
-                        <Row Gap="2" Align="Align.Center" Justify="Justify.Between">
-                            <span>@Name(row)</span>
-                            @if (row.Free == Yes)
-                            {
-                                <Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="BadgeVariant.Soft" Pill>Free</Badge>
-                            }
-                            else if (row.Free == No)
-                            {
-                                <Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="BadgeVariant.Solid" Pill>Pro</Badge>
-                            }
-                        </Row>
-                    </ListItem>
-                }
-            </List>
             <TextBlock Weight="FontWeight.Medium"><Anchor Href="pricing" Underline="AnchorUnderline.Hover">Compare plans <Icon Name="Lucide.ArrowRight" /></Anchor></TextBlock>
         </Stack>
     </Card>
@@ -84,40 +77,37 @@
 </article>
 
 @code {
-    // A feature's row: a check, a dash, or what the plan gets where the plans differ by amount ("6" / "All").
-    private sealed record Row(string Name, string Free, string Pro = Yes, bool Planned = false);
+    // A feature's row: a check, a dash, or what the plan gets where the plans differ by amount.
+    private sealed record Row(string Name, string Free, string Pro = Yes);
+
+    private sealed record Group(string Name, Row[] Rows);
 
     private const string Yes = "yes", No = "no";
 
-    // Feature-table rules: one feature a row, a short noun phrase, in the order a developer meets them; where the
-    // plans differ by amount, the cells say how much rather than two rows. The facts are Pricing's
+    // The tools' features only (TL5): content (starters, blocks, kits) is Pricing's to compare, and planned tools
+    // are a note. In each group the rows where the plans differ come first. The facts are Pricing's
     // (Components/Pages/Pricing.razor, Makes): keep the two in step.
-    private static readonly Row[] Rows =
+    private static readonly Group[] Groups =
     [
-        new("Component, block and template catalog", Yes),
-        new("Docs and live previews in your IDE", Yes, Planned: true),
-        new("izzy command-line tool", Yes),
-        new("MCP server for AI coding agents", "Free catalog", "Full catalog"),
-        new("App starters", "6", "All"),
-        new("Blocks and pages", "15", "All"),
-        new("App kits", "CRM", "All"),
-        new("CRUD screens on a DataGrid", Yes),
-        new("CRUD Pages: list, record and form pages", No),
-        new("Admin pages: users, roles and audit log", No),
-        new("Markup refactoring: wrap, unwrap and extract", Yes),
-        new("Upgrade check for renamed APIs", Yes),
-        new("Automatic renames on upgrade", No),
-        new("Accessibility audit", "One page", "Whole site"),
+        new("Agents and catalog",
+        [
+            new("MCP server for AI coding agents", "Free catalog", "Full catalog"),
+            new("Component, block and template catalog", Yes),
+        ]),
+        new("Generating code",
+        [
+            new("CRUD pages: list, record and form", No),
+            new("Admin pages: users, roles and audit log", No),
+            new("CRUD screens on a DataGrid", Yes),
+            new("Markup refactoring: wrap, unwrap and extract", Yes),
+        ]),
+        new("Upgrades and quality",
+        [
+            new("Automatic renames on upgrade", No),
+            new("Accessibility audit", "One page", "Whole site"),
+            new("Upgrade check for renamed APIs", Yes),
+        ]),
     ];
-
-    private static RenderFragment Name(Row row) => __builder =>
-    {
-        @row.Name
-        @if (row.Planned)
-        {
-            @(" ")<Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="BadgeVariant.Outline" Pill>Planned</Badge>
-        }
-    };
 
     private static RenderFragment Mark(string value) => __builder =>
     {
