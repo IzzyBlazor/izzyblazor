@@ -69,7 +69,7 @@
         <List Gap="2">
             <ListItem><strong>The URL.</strong> The interactive part navigates to change a value in the URL, and the server renders the static parts for the new URL.</ListItem>
             <ListItem><strong>The database.</strong> The interactive part saves, and the static parts read the saved rows on the next request.</ListItem>
-            <ListItem><strong>A cookie.</strong> For a preference both halves read, such as a layout the user chose.</ListItem>
+            <ListItem><strong>A cookie.</strong> A cookie stores a preference that both halves read, such as a layout the user chose.</ListItem>
         </List>
 
         <Heading Level="2">Navigation and form posts without a full reload</Heading>
@@ -89,7 +89,7 @@
                     <tr><td>A chat, a feed or a dashboard that updates by itself</td><td>The server pushes changes to the page with no request from the user.</td></tr>
                     <tr><td>An editor where each change recalculates others</td><td>C# runs on every change, faster than a post per change.</td></tr>
                     <tr><td>A wizard whose steps depend on unsaved answers</td><td>The state lives in memory until the last step saves it.</td></tr>
-                    <tr><td>A grid edited cell by cell, with selection and bulk actions</td><td>Many small C# events on one screen.</td></tr>
+                    <tr><td>A grid edited cell by cell, with selection and bulk actions</td><td>The grid runs C# for many small events on one screen.</td></tr>
                 </tbody>
             </table>
         </Prose>

@@ -7,7 +7,7 @@
 
 <ArticlePage Section="architecture" Slug="what-each-render-mode-adds">
     <Lead>
-        You choose a render mode for each page, and each one costs something to build and to run. A static page is
+        You choose a <Anchor Href="docs/common/render-modes">render mode</Anchor> for each page, and each one costs something to build and to run. A static page is
         four pieces in one project. The same page in the browser is seven pieces in two. Count them before you make
         a page interactive.
     </Lead>
@@ -23,7 +23,7 @@
             <table>
                 <thead><tr><th>Render mode</th><th>What you write</th><th>Projects</th><th>While the page is open</th></tr></thead>
                 <tbody>
-                    <tr><td>Static</td><td>4 pieces: the page, the interface, a store, one registration</td><td>1</td><td>Nothing runs. Each click is a request.</td></tr>
+                    <tr><td>Static</td><td>4 pieces: the page, the interface, a store, one registration</td><td>1</td><td>No circuit and no .NET runtime. A sort or a save is a request.</td></tr>
                     <tr><td>Interactive Server</td><td>The same 4, and one line on the page</td><td>1</td><td>A circuit on the server</td></tr>
                     <tr><td>WebAssembly</td><td>7 pieces: those 4, a client store, endpoints, a second registration</td><td>2</td><td>The .NET runtime in the browser, calling your API</td></tr>
                     <tr><td>Auto</td><td>The same 7</td><td>2</td><td>A circuit on the first visit, the browser's runtime after that</td></tr>
@@ -42,21 +42,21 @@
             The table still sorts, filters and pages, through the URL, and a form on the page still validates and
             saves, through a form post. See
             <Anchor Href="docs/architecture/data-access-server">Data access on the server</Anchor> for the store.
-            <Anchor Href="tools/cli/crud-datagrid"><Code>izzy add crud</Code></Anchor> writes these pieces for a model you name.
+            <Anchor Href="tools/cli/crud-datagrid"><Code>izzy add crud</Code></Anchor> creates these pieces for a model you name.
         </TextBlock>
 
         <Heading Level="2">Interactive Server: one line more</Heading>
         <Code Block Language="razor" Title="Customers.razor">@Server</Code>
         <TextBlock>
             The four pieces stay as they are. The store already opens a context for each call, which a circuit needs.
-            The cost is at run time: the server holds each open page in memory and stays connected to it. An app on
+            The cost is at run time: the server keeps each open page in memory and stays connected to it. An app on
             several servers must send each user back to the same one, and a dropped connection needs
             <Anchor Href="docs/common/session-recovery">session recovery</Anchor>.
         </TextBlock>
 
         <Heading Level="2">WebAssembly and Auto: seven pieces in two projects</Heading>
         <TextBlock>
-            The browser can't reach your database, so the page's data crosses an API. The page and the interface move to
+            The browser can't reach your database, so the page gets its data from an API. The page and the interface move to
             the <Code>.Client</Code> project, and three pieces are new:
         </TextBlock>
         <List Gap="2">
@@ -78,7 +78,7 @@
         <Heading Level="2">Add them in this order</Heading>
         <List Gap="2">
             <ListItem>
-                <strong>Start static.</strong> IzzyBlazor's components respond in the browser on a static page: dialogs
+                <strong>Start static.</strong> IzzyBlazor's components respond in the browser on static pages: dialogs
                 and menus open, tabs switch, tables sort and filter, forms validate and save. Most pages need no more.
             </ListItem>
             <ListItem>
