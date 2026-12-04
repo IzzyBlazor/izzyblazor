@@ -677,7 +677,7 @@ public static class SiteApp
 
         app.MapMethods("/robots.txt", ["GET", "HEAD"], () => Results.Text(Sitemap.Robots, "text/plain"));
         // Microsoft reads this to show izzyblazor.com as the publisher of "Continue with Microsoft" on the account
-        // service's sign-in (the Entra app registration's publisher domain). An endpoint, not a file: the build
+        // service's login page (the Entra app registration's publisher domain). An endpoint, not a file: the build
         // leaves out folders whose name starts with a dot. The content type must be application/json alone,
         // with no charset, or Microsoft's check fails.
         app.MapMethods("/.well-known/microsoft-identity-association.json", ["GET", "HEAD"], () => Results.Bytes(

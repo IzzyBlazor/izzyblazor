@@ -187,7 +187,7 @@
             @if (SignedIn)
             {
                 <Button Href="templates" Size="ControlSize.Lg">Browse templates</Button>
-                <TextBlock As="span" Size="TextSize.Sm" Color="Color.Muted">You’re signed in. Run <code>izzy login</code> once on each machine.</TextBlock>
+                <TextBlock As="span" Size="TextSize.Sm" Color="Color.Muted">You’re logged in. Run <code>izzy login</code> once on each machine.</TextBlock>
             }
             else
             {
@@ -242,7 +242,7 @@
 @code {
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
-    // The account service's cookie says this browser is signed in: the prompts to make an account go.
+    // The account service's cookie says this browser is logged in: the prompts to make an account go.
     private bool SignedIn => AccountService.SignedIn(HttpContext?.Request) is not null;
 
     // The hero's dashboard, as a page of its own.
@@ -257,7 +257,7 @@
     [
         new("templates/rail", "Six starters", "6", "app starters", "Six layouts, from a sidebar app to a docs site, each ready to run as soon as it’s generated.", "Browse starters", "templates?kind=starters"),
         new("blocks/pricing", "The pricing block", "12", "blocks", "Finished page sections, such as a hero, pricing and an FAQ, that you add to any page with izzy add.", "Browse blocks", "templates?kind=blocks"),
-        new("templates/crm", "The CRM kit’s dashboard", "CRM", "kit", "A complete app with a deal pipeline, contacts, reports and sign-in that you can build on.", "See the CRM kit", "templates/kits/crm"),
+        new("templates/crm", "The CRM kit’s dashboard", "CRM", "kit", "A complete app with a deal pipeline, contacts, reports and a login that you can build on.", "See the CRM kit", "templates/kits/crm"),
     ];
 
     private static readonly StoryPoints.Point[] Stakes =
@@ -287,7 +287,7 @@
 
     private static readonly StorySteps.Step[] Plan =
     [
-        new("Create the app", "Start a new app in any render mode, with sign-in if you need it. In an existing app, run izzy init.", "dotnet new starter-blazor"),
+        new("Create the app", "Start a new app in any render mode, with a login if you need one. In an existing app, run izzy init.", "dotnet new starter-blazor"),
         new("Build your pages", "Use the components in your pages, and generate a grid page for any model.", "izzy add crud Product"),
         new("Ship it", "Deploy wherever ASP.NET Core runs. Static pages need no open connection, so they scale like any website."),
     ];

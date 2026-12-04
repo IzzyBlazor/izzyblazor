@@ -18,7 +18,7 @@ public static class LlmsTxt
 
             Install with `dotnet add package IzzyBlazor --prerelease`, add `@using IzzyBlazor` to `_Imports.razor`, and follow the Blazor Web App article for the stylesheet, `IzzyTheme` and `AddIzzyBlazor()`. Component names and parameters are IzzyBlazor's own; look them up rather than guessing.
 
-            For assistants: the MCP server at {Sitemap.Origin}mcp (Streamable HTTP, no sign-in) searches these docs and returns any component's API and examples' source as Markdown. Every component's API is also in one JSON file: [API metadata]({Sitemap.Origin}izzyblazor.api.json).
+            For assistants: the MCP server at {Sitemap.Origin}mcp (Streamable HTTP, no login) searches these docs and returns any component's API and examples' source as Markdown. Every component's API is also in one JSON file: [API metadata]({Sitemap.Origin}izzyblazor.api.json).
 
             """);
 

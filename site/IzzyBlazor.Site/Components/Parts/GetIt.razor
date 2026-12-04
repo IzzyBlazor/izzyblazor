@@ -1,6 +1,6 @@
 @* How to get a template or a block (design board, page A · Access, T2 and T3): the command in a Card. An item
    that comes with an account leads with izzy login, as numbered steps, since the command alone fails on a
-   machine that hasn't signed in. A Pro item says so and points at the founding price. Signed in (the account
+   machine that hasn't logged in. A Pro item says so and points at the founding price. Logged in (the account
    service's cookie), an account item is its command alone and a line saying the account includes it. *@
 <Card Class="site-getit">
     <CardBody Gap="3">
@@ -34,7 +34,7 @@
                 <li>
                     <span aria-hidden="true">1</span>
                     <div>
-                        <strong>Sign in once on this machine</strong>
+                        <strong>Log in once on this machine</strong>
                         <Code Block>izzy login</Code>
                         <p>@LoginNote</p>
                     </div>
@@ -83,7 +83,7 @@
     /// <summary>The line under step 2's command.</summary>
     [Parameter] public RenderFragment? StepNote { get; set; }
 
-    /// <summary>What closes the card of an account item for a signed-in visitor, in place of the content that offers an account.</summary>
+    /// <summary>What closes the card of an account item for a logged-in visitor, in place of the content that offers an account.</summary>
     [Parameter] public RenderFragment? SignedInContent { get; set; }
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }

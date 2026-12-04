@@ -1,5 +1,5 @@
 @* Generated from catalog/access-denied by BlockPreviewTests: don't edit. *@
-@* Where login sends someone who is signed in but lacks the role a page needs, from izzy add
+@* Where login sends someone who is logged in but lacks the role a page needs, from izzy add
    access-denied. Centered, as the other one-message pages: what happened, which role it needs and
    who can give it, the one way on, then the usual cause, the wrong account. *@
 @* The docs preview: the stack in the middle of its frame. *@
@@ -14,14 +14,14 @@
         @if (SignedInAs is not null)
         {
             <TextBlock Size="TextSize.Sm" Color="Color.Muted" Align="TextAlign.Center">
-                Signed in as @SignedInAs. <Button Href="#" Variant="ButtonVariant.Link" Accent="Accent.Neutral">Switch account</Button>
+                Logged in as @SignedInAs. <Button Href="#" Variant="ButtonVariant.Link" Accent="Accent.Neutral">Switch account</Button>
             </TextBlock>
         }
     </Column>
 </Container>
 
 @code {
-    // The docs preview has no one signed in: the design's sample.
+    // The docs preview has no one logged in: the design's sample.
     private string? SignedInAs => "ada@example.com";
 
     private IReadOnlyList<IReadOnlyList<string>> Roles => [["Admin"]];

@@ -5,7 +5,7 @@
         <Switch @bind-Value="Model!.Mentions" ControlPosition="ControlPosition.End" />
         <Switch @bind-Value="Model!.Digest" ControlPosition="ControlPosition.End" />
     </Fieldset>
-    <Fieldset Label="Security" Description="How you sign in." Icon="Lucide.Shield" Dividers Gap="3">
+    <Fieldset Label="Security" Description="How you log in." Icon="Lucide.Shield" Dividers Gap="3">
         <Switch @bind-Value="Model!.TwoFactor" ControlPosition="ControlPosition.End" />
         <Switch @bind-Value="Model!.NewDevice" ControlPosition="ControlPosition.End" />
     </Fieldset>
@@ -25,7 +25,7 @@
         [Display(Name = "Weekly digest")]
         public bool Digest { get; set; }
 
-        [Display(Name = "Two-step sign-in")]
+        [Display(Name = "Two-step login")]
         public bool TwoFactor { get; set; } = true;
 
         [Display(Name = "Email me about new devices")]

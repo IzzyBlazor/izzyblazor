@@ -9,7 +9,7 @@ namespace IzzyBlazor.Site.Examples.Table;
 /// </summary>
 public static class Events
 {
-    private static readonly string[] Actions = ["Signed in", "Changed a rule", "Exported a report", "Invited a member", "Rotated a key", "Signed out"];
+    private static readonly string[] Actions = ["Logged in", "Changed a rule", "Exported a report", "Invited a member", "Rotated a key", "Logged out"];
     private static readonly string[] People = ["ada", "grace", "alan", "katherine", "margaret"];
 
     private static readonly IReadOnlyList<AuditEvent> All = Enumerable.Range(1, 64)

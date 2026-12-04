@@ -33,7 +33,7 @@ public static class Articles
         new("tools", "Tools", "Wrench",
         [
             new("account", "Your account", "KeyRound",
-                "Sign in with izzy login for the app starters, blocks and kits, and use a key on build servers."),
+                "Log in with izzy login for the app starters, blocks and kits, and use a key on build servers."),
             new("license", "License", "Scale",
                 "What you can do with the code izzy creates, and which parts are MIT licensed."),
             new("install", "Install and update", "Download",
@@ -60,7 +60,7 @@ public static class Articles
                 "Pull models and pages from a database you already have, and keep them in step with it.") { Tool = "cli", Pro = true },
             new("email", "Email", "Mail",
                 "Send the app's email through your provider's SMTP server, with Identity's emails when it has accounts.") { Tool = "cli" },
-            new("sign-in", "Sign-in", "LogIn",
+            new("sign-in", "Login", "LogIn",
                 "Accounts with passkeys, Google, Microsoft and GitHub logins, Entra ID or OpenID Connect.") { Tool = "cli" },
             new("permissions", "Permissions", "ShieldCheck",
                 "Name who may open a page with a policy, put pages behind it, and hide their links from everyone else.") { Tool = "cli" },
@@ -113,8 +113,8 @@ public static class Articles
                 "The store over EF Core that Static and Interactive Server pages ask, with a context for each call."),
             new("data-access-browser", "Data access in the browser", "AppWindow",
                 "WebAssembly and Auto pages call your API through a client store, and the endpoint repeats the page's checks."),
-            new("sign-in", "Sign-in across render modes", "LogIn",
-                "Sign-in pages stay static to set the cookie, and each render mode learns who the user is in its own way."),
+            new("sign-in", "Login across render modes", "LogIn",
+                "Login pages stay static to set the cookie, and each render mode learns who the user is in its own way."),
         ]),
         new("accessibility", "Accessibility", "Accessibility",
         [

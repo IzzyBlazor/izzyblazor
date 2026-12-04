@@ -43,7 +43,7 @@
         <TextBlock>
             The simplest way needs no provider. Pass an EF Core query as a Table's <Code>Items</Code>, and the database sorts,
             filters and pages it. Write an <Code>ItemsProvider</Code> when you need more. For example, a provider can limit
-            the rows to the signed-in user on each request, call an API, or run your own search.
+            the rows to the logged-in user on each request, call an API, or run your own search.
         </TextBlock>
         <TextBlock>
             In a provider, <Code>ToResultAsync</Code> does the work. It filters, searches and sorts the query. It counts the

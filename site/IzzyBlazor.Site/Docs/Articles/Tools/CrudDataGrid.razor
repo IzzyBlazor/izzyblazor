@@ -71,7 +71,7 @@
         <Code Block Language="bash">izzy add crud Customer --name AdminCustomers --route admin/customers</Code>
         <TextBlock>
             Every set uses the same store, so the new set takes the model's store, and izzy stops if you ask for another
-            one. The export and the API check sign-in and policies for every set, so the new set needs the same
+            one. The export and the API check the login and policies for every set, so the new set needs the same
             <Code>--authorize</Code> and policies as the first.
         </TextBlock>
 
@@ -158,7 +158,7 @@
         <TextBlock>
             In the browser the grid's search, sort, filters and paging travel in the request's address, and the server
             runs them in the database. While the server draws the page first, it reads the server's store directly.
-            The API asks for the same sign-in and policies as the page. It sends only the fields the page shows, so a
+            The API asks for the same login and policies as the page. It sends only the fields the page shows, so a
             property izzy left out stays on the server. It checks what it is sent: the model's validation runs, and
             only the fields the form edits are saved.
         </TextBlock>
@@ -229,7 +229,7 @@
         new("--search <a,b>|none", "Picks the text columns the search looks in (Pro), such as --search Order=ShipName, or turns the search off with none (free). Defaults to the record's name and the list's text, up to 3."),
         new("--filters <a,b>|none", "Pro. Picks the list's filters, such as --filters Order=Status,Customer,OrderDate, or none. Defaults to the status, the links and the main date in a bar, and every column that isn't text in the headers."),
         new("--access <who>", "Who may open the page: Everyone, Authenticated or one of the app's policies, such as Admin, whose nav link shows only to its people. It sets --authorize and --view-policy. Left out in an app with the Roles page, the pages ask for the model's own permissions, such as Customers.View. See Permissions."),
-        new("--authorize", "Lets only signed-in people open the page. On by default when the app has accounts."),
+        new("--authorize", "Lets only logged-in people open the page. On by default when the app has accounts."),
         new("--view-policy <name>", "Lets only people the authorization policy allows open the page, such as ViewSales."),
         new("--edit-policy <name>", "Lets only people the policy allows add, edit and delete. Everyone else who can open the pages sees the records read-only."),
         new("--add-policy <name>", "Lets only people the policy allows add records, when it isn't --edit-policy's."),
