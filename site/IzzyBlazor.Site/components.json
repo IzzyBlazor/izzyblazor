@@ -1995,7 +1995,7 @@
     },
 
     {
-      "id": "tabs", "icon": "LayoutPanelTop", "name": "Tabs", "category": "Navigation", "summary": "Switches between panels, even with JavaScript off.", "keywords": ["tab strip", "tab panels", "closable tabs", "close tab", "add tab", "dynamic tabs", "document tabs"], "parts": ["Tab"],
+      "id": "tabs", "icon": "LayoutPanelTop", "name": "Tabs", "category": "Navigation", "summary": "Switches between panels.", "keywords": ["tab strip", "tab panels", "closable tabs", "close tab", "add tab", "dynamic tabs", "document tabs"], "parts": ["Tab"],
       "features": [
         { "feature": "Switch panels, keeping what's typed" },
         { "feature": "Heard as tabs, with Home and End", "noscript": "none", "static": "full", "interactive": "full" },

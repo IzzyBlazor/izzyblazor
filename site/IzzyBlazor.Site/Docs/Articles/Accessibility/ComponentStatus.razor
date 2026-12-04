@@ -34,6 +34,8 @@
             open: @Run.FalsePositives were false positives of a rule, @Run.DemoPages came from a docs
             page showing a component several times, and @Run.Accepted are low-contrast text in docs examples
             that show a color on purpose. Those @Run.Accepted are real and accepted, with the reason in the report.
+            The other @Run.Fixed were real. Two were on FilterForm and are fixed. The third, a focus ring on a DataGrid
+            page in forced colors, didn't come back when the page was audited again.
             axe could not measure the contrast of some text, such as text over a picture or a gradient. Those
             elements are counted apart and are not passes.
         </TextBlock>
@@ -97,15 +99,90 @@
 
     private sealed record Status(string Name, string Href, bool Keys, string Audit, string ScreenReaders);
 
-    // The run the Audit column reports: .izzy/audit-baseline.json, remade Nov 25, 2026 after the triage.
-    private static readonly (string On, string Pages, int Findings, int FalsePositives, int DemoPages, int Accepted) Run =
-        ("November 25, 2026", "543", 88, 27, 58, 3);
+    // The run the Audit column reports: .izzy/audit-baseline.json, remade Dec 3, 2026. Remake these numbers, the
+    // Accepted list and the sentence about the real ones whenever the baseline is remade.
+    private static readonly (string On, string Pages, int Findings, int FalsePositives, int DemoPages, int Accepted, int Fixed) Run =
+        ("December 3, 2026", "759", 92, 27, 59, 3, 3);
 
     // Components the screen reader pass has reached, with what was run and how. Everything else is "Not yet".
+    // Update after every screen reader run (artifacts/a11y-audit/SCREEN-READER-PASS.md); last updated Dec 4, 2026, through the Nov 29 runs.
     private static readonly Dictionary<string, string> ScreenReaders = new()
     {
-        ["Switch"] = "VoiceOver with Safari, by script: transcript read, one open question",
+        ["Accordion"] = "VoiceOver with Safari, by script: one bug found and fixed",
+        ["Autocomplete"] = "VoiceOver with Safari, by script: one bug found and fixed",
+        ["Breadcrumb"] = "VoiceOver with Safari, by script: transcript read",
+        ["Button"] = "VoiceOver with Safari, by script: transcript read",
+        ["ButtonGroup"] = "VoiceOver with Safari, by script: transcript read",
+        ["Calendar"] = "VoiceOver with Safari, by script: two bugs found and fixed",
+        ["Checkbox"] = "VoiceOver with Safari, by script: transcript read",
+        ["CheckboxGroup"] = "VoiceOver with Safari, by script: transcript read",
+        ["Collapsible"] = "VoiceOver with Safari, by script: one bug found and fixed",
+        ["ColorPanel"] = "VoiceOver with Safari, by script: one bug found and fixed",
+        ["ColorPicker"] = "VoiceOver with Safari, by script: one bug found and fixed",
+        ["Combobox"] = "VoiceOver with Safari, by script: one bug found and fixed",
+        ["ConfirmButton"] = "VoiceOver with Safari, by script: transcript read",
+        ["ContextMenu"] = "VoiceOver with Safari, by script: two bugs found and fixed",
+        ["CopyButton"] = "VoiceOver with Safari, by script: transcript read",
+        ["DataGrid"] = "VoiceOver with Safari, by script: six bugs found and fixed, one open question",
+        ["DateField"] = "VoiceOver with Safari, by script: two bugs found and fixed",
+        ["DateRangeField"] = "VoiceOver with Safari, by script: two bugs found and fixed",
+        ["Dialog"] = "VoiceOver with Safari, by script: one bug found and fixed",
+        ["Drawer"] = "VoiceOver with Safari, by script: one bug found and fixed",
+        ["DropZoneGroup"] = "VoiceOver with Safari, by script: transcript read",
+        ["DurationField"] = "VoiceOver with Safari, by script: transcript read",
+        ["FieldFrame"] = "VoiceOver with Safari, by script: transcript read",
+        ["FieldRepeater"] = "VoiceOver with Safari, by script: transcript read",
+        ["Fieldset"] = "VoiceOver with Safari, by script: transcript read",
+        ["FileUpload"] = "VoiceOver with Safari, by script: transcript read",
+        ["FilterBuilder"] = "VoiceOver with Safari, by script: transcript read",
+        ["FilterForm"] = "VoiceOver with Safari, by script: transcript read",
+        ["Form"] = "VoiceOver with Safari, by script: one bug found and fixed, one open question",
+        ["IconButton"] = "VoiceOver with Safari, by script: transcript read",
+        ["Kanban"] = "VoiceOver with Safari, by script: one bug found and fixed",
+        ["ListView"] = "VoiceOver with Safari, by script: one bug found and fixed",
         ["LiveRegion"] = "VoiceOver with Safari, by script: one bug found and fixed",
+        ["Mentions"] = "VoiceOver with Safari, by script: one bug found and fixed",
+        ["Menu"] = "VoiceOver with Safari, by script: two bugs found and fixed",
+        ["MonthField"] = "VoiceOver with Safari, by script: transcript read",
+        ["MultiDateField"] = "VoiceOver with Safari, by script: transcript read",
+        ["MultiSelect"] = "VoiceOver with Safari, by script: two bugs found and fixed",
+        ["MultiTreeSelect"] = "VoiceOver with Safari, by script: transcript read",
+        ["NavMenu"] = "VoiceOver with Safari, by script: one bug found and fixed",
+        ["NumberField"] = "VoiceOver with Safari, by script: transcript read",
+        ["OnThisPage"] = "VoiceOver with Safari, by script: transcript read",
+        ["Pagination"] = "VoiceOver with Safari, by script: transcript read",
+        ["PasswordField"] = "VoiceOver with Safari, by script: transcript read",
+        ["PickList"] = "VoiceOver with Safari, by script: two bugs found and fixed",
+        ["PinField"] = "VoiceOver with Safari, by script: transcript read",
+        ["PrevNext"] = "VoiceOver with Safari, by script: transcript read",
+        ["RadioGroup"] = "VoiceOver with Safari, by script: transcript read",
+        ["RangeSlider"] = "VoiceOver with Safari, by script: transcript read",
+        ["Rating"] = "VoiceOver with Safari, by script: transcript read",
+        ["RichTextEditor"] = "VoiceOver with Safari, by script: transcript read",
+        ["Scheduler"] = "VoiceOver with Safari, by script: two bugs found and fixed",
+        ["SegmentedControl"] = "VoiceOver with Safari, by script: one bug found and fixed",
+        ["Select"] = "VoiceOver with Safari, by script: transcript read",
+        ["ShowMore"] = "VoiceOver with Safari, by script: transcript read",
+        ["SiteNav"] = "VoiceOver with Safari, by script: transcript read",
+        ["Slider"] = "VoiceOver with Safari, by script: transcript read",
+        ["SpeedDial"] = "VoiceOver with Safari, by script: transcript read",
+        ["SplitButton"] = "VoiceOver with Safari, by script: transcript read",
+        ["Stepper"] = "VoiceOver with Safari, by script: transcript read",
+        ["Switch"] = "VoiceOver with Safari, by script: transcript read, one open question",
+        ["TabNav"] = "VoiceOver with Safari, by script: transcript read",
+        ["Table"] = "VoiceOver with Safari, by script: two bugs found and fixed",
+        ["Tabs"] = "VoiceOver with Safari, by script: transcript read",
+        ["TextArea"] = "VoiceOver with Safari, by script: transcript read",
+        ["TextField"] = "VoiceOver with Safari, by script: transcript read",
+        ["TimeField"] = "VoiceOver with Safari, by script: four bugs found and fixed",
+        ["ToastRegion"] = "VoiceOver with Safari, by script: two bugs found and fixed, one open question",
+        ["ToggleButton"] = "VoiceOver with Safari, by script: one bug found and fixed",
+        ["ToggleGroup"] = "VoiceOver with Safari, by script: transcript read",
+        ["Toolbar"] = "VoiceOver with Safari, by script: transcript read",
+        ["TreeList"] = "VoiceOver with Safari, by script: transcript read",
+        ["TreeSelect"] = "VoiceOver with Safari, by script: transcript read",
+        ["TreeView"] = "VoiceOver with Safari, by script: four bugs found and fixed",
+        ["YearField"] = "VoiceOver with Safari, by script: transcript read",
     };
 
     // Components whose docs examples have accepted findings in the baseline.
