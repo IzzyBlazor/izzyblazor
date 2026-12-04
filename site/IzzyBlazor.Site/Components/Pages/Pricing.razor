@@ -20,7 +20,7 @@
                 <Badge Variant="BadgeVariant.Outline" Pill>Preview</Badge>
             </div>
             <Heading Level="1" Wrap="TextWrap.Balance" Class="site-pricing-title">Build faster. Maintain with confidence.</Heading>
-            <TextBlock Color="Color.Muted" Class="site-pricing-hero-lead">Pro gives you project-aware tools to create pages, audit your whole site for accessibility and upgrade safely, from the CLI or your coding agent, and from your IDE once its plugins ship.</TextBlock>
+            <TextBlock Color="Color.Muted" Class="site-pricing-hero-lead">Pro creates list, detail and form pages for any model in your app. It audits every page for accessibility. It updates your code for name changes when you upgrade. Use it from the CLI or your coding agent, and from your IDE once its plugins ship.</TextBlock>
             <div class="site-pricing-hero-actions">
                 <Button Href="pricing#reserve" Size="ControlSize.Lg">Reserve the founding price</Button>
                 <Button Href="pricing#plans" Size="ControlSize.Lg" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Compare plans</Button>
@@ -286,7 +286,7 @@
 <Section Class="site-band site-story">
     <div class="site-close">
         <Heading Level="2" Wrap="TextWrap.Balance" Class="site-h2">Spend your time on features</Heading>
-        <TextBlock Color="Color.Muted">Pro handles the scaffolding, the audits and the upgrades, so your time goes to your app.</TextBlock>
+        <TextBlock Color="Color.Muted">One command creates a model’s list, detail and form pages. One audit run checks every page. One upgrade updates your code for name changes.</TextBlock>
         <Button Href="pricing#reserve" Size="ControlSize.Lg">Reserve the founding price</Button>
     </div>
 </Section>
@@ -301,7 +301,9 @@
 
     private static readonly StoryPoints.Point[] Value =
     [
-        new(Lucide.Layers, "Get every page, variant and kit", "Get list, detail and form pages for any model, plus every variant of every block and every app kit."),
+        new(Lucide.Layers, "Create pages for any model", "izzy add crud --mode pages creates a list with filters, a page for each record and a form, for any model in your project."),
+        new(Lucide.LayoutTemplate, "Get every block layout", "Pro adds more layouts to four blocks, such as Cards, Logos and Stats for testimonials."),
+        new(Lucide.Boxes, "Add the admin pages", "izzy add page adds Users, Roles or an Audit log to your app. The admin kit starts a new app with all three."),
         new(Lucide.Accessibility, "Audit your whole site at once", "One run audits every page, judges each finding and traces it to the component and line behind it, so you know what to fix and where."),
         new(Lucide.RefreshCw, "Upgrade without surprises", "izzy upgrade finds every place your app uses something a release renamed or removed, and shows you each change for review before it’s applied."),
         new(Lucide.Bot, "Your coding agent can use it too", "Pro will add skills that guide an agent through an upgrade or a migration from start to finish, with the tools you use.", Planned: true),
@@ -382,7 +384,7 @@
     [
         ("Are the components really free?", "Yes. Every component is open source under the MIT license, and you can use them in any project, including commercial ones. You don’t need an account or a key, and there are no limits now or later."),
         ("Why does a free account need an email?", "The account is how izzy knows you can generate starters and blocks, so it doesn’t have to ask every time. You can log in with a link we email you or with your Microsoft or GitHub account. There are no passwords, and from Microsoft or GitHub we only read your name, email address and avatar."),
-        ("What do you do with my email?", "We use it to run your account: to sign you in and, if you buy Pro, to bill you. We only send product news if you ask for it, and you can turn it off at any time. We never sell or share your address."),
+        ("What do you do with my email?", "We use it to run your account: to log you in and, if you buy Pro, to bill you. We only send product news if you ask for it, and you can turn it off at any time. We never sell or share your address."),
         ("Does generated code need a license to run?", "No. izzy adds the code to your project, and it belongs to you. Nothing checks a license when it builds or runs, and the code never contacts us."),
         ("Can I use it offline?", "Yes. Once you’ve run izzy login, starters and blocks are generated on your own machine without a connection. The components themselves never need one."),
         ("What happens to my code if I stop paying?", "Nothing happens to it. The code you’ve generated is yours and keeps working. Pro’s tools and email support stop, and you keep your free account."),
