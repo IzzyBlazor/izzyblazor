@@ -1,0 +1,9 @@
+<Row Gap="2" Justify="Justify.Center">
+    <ToggleButton Icon="Lucide.Star" @bind-Value="_starred">Starred</ToggleButton>
+    <ToggleButton Icon="Lucide.Paperclip" @bind-Value="_attachments">Has attachments</ToggleButton>
+    <ToggleButton Icon="Lucide.Mail" @bind-Value="_unread">Unread</ToggleButton>
+</Row>
+
+@code {
+    private bool _starred = true, _attachments, _unread = true;
+}

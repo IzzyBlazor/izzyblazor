@@ -1,0 +1,11 @@
+<Stack Gap="4" Align="Align.Center">
+    <SegmentedControl Label="View" @bind-Value="_view" Items="Views" />
+    <SegmentedControl Label="Period" @bind-Value="_period" Items="Periods" Size="ControlSize.Sm" />
+</Stack>
+
+@code {
+    private string? _view = "Board";
+    private string? _period = "Month";
+    private static readonly string[] Views = ["List", "Board", "Calendar"];
+    private static readonly string[] Periods = ["Day", "Week", "Month", "Year"];
+}

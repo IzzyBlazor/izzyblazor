@@ -1,0 +1,8 @@
+<Stack Style="width: 18rem; height: 15rem" data-pic-click="input">
+    <Combobox Label="Country" @bind-Value="_country" Items="Countries" Placeholder="Search countries" />
+</Stack>
+
+@code {
+    private string? _country;
+    private static readonly string[] Countries = ["Germany", "Portugal", "Spain", "United Kingdom"];
+}

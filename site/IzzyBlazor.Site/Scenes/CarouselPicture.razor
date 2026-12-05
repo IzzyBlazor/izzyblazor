@@ -1,0 +1,20 @@
+<Carousel Label="Getting started" Class="pic-wide">
+    @foreach (var (title, text, color) in Slides)
+    {
+        <CarouselItem Label="@title">
+            <Stack Gap="2" PaddingY="6" PaddingX="16" Bg="color" Radius="Radius.Md" MinHeight="Length.Rem(9)" Justify="Justify.Center">
+                <Heading Level="3" Size="TextSize.Lg">@title</Heading>
+                <TextBlock Color="Color.Muted">@text</TextBlock>
+            </Stack>
+        </CarouselItem>
+    }
+</Carousel>
+
+@code {
+    private static readonly (string, string, Color)[] Slides =
+    [
+        ("Install the package", "Add IzzyBlazor from NuGet and register it in Program.cs.", Color.FillStrong),
+        ("Add the stylesheet", "One link brings the theme and every component's styles.", Color.SuccessSoft),
+        ("Build a page", "Components render on the server, so the page works before any script runs.", Color.WarningSoft),
+    ];
+}

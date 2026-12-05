@@ -6,7 +6,7 @@ namespace IzzyBlazor.Cli;
 /// <summary>
 /// Where the docs site has an item's page and pictures, for a front end (an editor's panel, a coding agent) to
 /// show: izzy holds no pictures itself. A block has one picture, a starter or kit a card picture and its
-/// screens, a component one of its first example; each comes in the light
+/// screens, a component one of its picture scene (the site's Scenes folder); each comes in the light
 /// and the dark scheme, at 1x and 2x, with the size to show it at in CSS pixels, so a page draws it at that size
 /// and lets the browser pick the file for the display (srcset).
 /// </summary>
@@ -64,7 +64,7 @@ static class Pictures
     };
 
     /// <summary>
-    /// A component's picture: its docs page's first example, centered in one 640 by 320 frame for every component;
+    /// A component's picture: its picture scene at its real size, in one 640 by 320 frame for every component;
     /// null for a part, which has no page. Every component the site lists has one (ComponentPictureTests).
     /// </summary>
     public static JsonObject? Component(JsonObject c) => (string?)c["id"] is { } id

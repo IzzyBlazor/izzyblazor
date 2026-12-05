@@ -1,0 +1,11 @@
+<Stack Gap="4" Class="pic-wide">
+    <TextBlock>Install the package, then call <Code>AddIzzyBlazor()</Code> in <Code>Program.cs</Code>.</TextBlock>
+    <Code Block Language="csharp">@Snippet</Code>
+</Stack>
+
+@code {
+    private const string Snippet = """
+        var builder = WebApplication.CreateBuilder(args);
+        builder.Services.AddIzzyBlazor();
+        """;
+}

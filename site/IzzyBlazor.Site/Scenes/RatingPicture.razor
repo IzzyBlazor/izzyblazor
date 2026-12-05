@@ -1,0 +1,11 @@
+<Stack Gap="4">
+    <Rating Label="Your rating" @bind-Value="_stars" />
+    <Row Gap="2" Align="Align.End">
+        <Rating Label="Average rating" Value="4.5" ReadOnly />
+        <TextBlock As="span" Size="TextSize.Sm" Color="Color.Muted">4.5 from 128 reviews</TextBlock>
+    </Row>
+</Stack>
+
+@code {
+    private int? _stars = 4;
+}

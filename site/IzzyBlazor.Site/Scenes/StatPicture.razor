@@ -1,0 +1,11 @@
+<Grid Columns="2" Gap="4" Class="pic-wide">
+    <Card><Stat Label="Weekly revenue" Value="$48,210" Change="12%" Trend="StatTrend.Up" Description="vs last week"
+                Sparkline="_revenue" SparklineLabel="Weekly revenue, last 12 weeks" SparklineFormat="C0" /></Card>
+    <Card><Stat Label="Active users" Value="2,340" Change="3.1%" Trend="StatTrend.Down" Description="vs last week"
+                Sparkline="_users" SparklineLabel="Active users, last 12 weeks" SparklineType="SparklineType.Area" SparklineFormat="N0" /></Card>
+</Grid>
+
+@code {
+    private readonly double?[] _revenue = [36_400, 38_100, 37_200, 39_800, 41_300, 40_100, 42_700, 41_900, 44_600, 43_200, 43_050, 48_210];
+    private readonly double?[] _users = [2_210, 2_260, 2_310, 2_290, 2_350, 2_400, 2_380, 2_430, 2_460, 2_440, 2_415, 2_340];
+}

@@ -1,0 +1,11 @@
+<Dialog Inline Title="Rename project" Size="DialogSize.Sm">
+    <TextField Label="Name" @bind-Value="_name" />
+    <DialogFooter>
+        <DialogClose Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Cancel</DialogClose>
+        <Button>Rename</Button>
+    </DialogFooter>
+</Dialog>
+
+@code {
+    private string? _name = "Website redesign";
+}

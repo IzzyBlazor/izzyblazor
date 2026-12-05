@@ -1,0 +1,14 @@
+<Row Align="Align.Start" Style="height: 15.25rem; width: 18rem" data-pic-click="button">
+    <Popover Label="Filters" StartIcon="Lucide.ListFilter" Title="Filter issues">
+        <Stack Gap="3">
+            <Checkbox @bind-Value="_open">Open</Checkbox>
+            <Checkbox @bind-Value="_closed">Closed</Checkbox>
+            <Checkbox @bind-Value="_mine">Assigned to me</Checkbox>
+            <Row><Button Size="ControlSize.Sm">Apply</Button></Row>
+        </Stack>
+    </Popover>
+</Row>
+
+@code {
+    private bool _open = true, _closed, _mine = true;
+}

@@ -1,0 +1,23 @@
+<Grid Columns="2" Gap="4" Class="pic-wide">
+    @foreach (var set in Sets)
+    {
+        <ThemeScope Preset="set.Preset" Brand="@set.Brand" Gray="@set.Gray">
+            <Card Title="@set.Preset.ToString()" Description="@set.Description" Size="ControlSize.Sm" Height="Length.Full">
+                <Row Gap="2" Align="Align.Center">
+                    <Button>Invite</Button>
+                    <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Later</Button>
+                </Row>
+            </Card>
+        </ThemeScope>
+    }
+</Grid>
+
+@code {
+    private sealed record PresetSet(ThemePreset Preset, string Brand, string Gray, string Description);
+
+    private static readonly PresetSet[] Sets =
+    [
+        new(ThemePreset.Standard, "blue", "neutral", "36px controls, a medium radius."),
+        new(ThemePreset.Soft, "teal", "neutral", "40px controls, a large radius."),
+    ];
+}

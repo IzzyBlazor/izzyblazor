@@ -1,0 +1,17 @@
+@implements IzzyBlazor.Site.Scenes.IViewportPicture
+@code { public const string Address = "billing.example.com/invoices"; }
+
+<Stack Gap="3" Padding="4">
+    <Heading Level="1" Size="TextSize.Xl">Invoices</Heading>
+    @foreach (var i in Enumerable.Range(1, 6))
+    {
+        <Card Padding="3">Invoice @(1040 + i)</Card>
+    }
+</Stack>
+<div data-pic-click="button">
+    <SpeedDial Label="Create" ShowLabels>
+        <SpeedDialAction Icon="Lucide.FileText" Label="Invoice" Href="#" />
+        <SpeedDialAction Icon="Lucide.UserPlus" Label="Customer" Href="#" />
+        <SpeedDialAction Icon="Lucide.Package" Label="Product" Href="#" />
+    </SpeedDial>
+</div>

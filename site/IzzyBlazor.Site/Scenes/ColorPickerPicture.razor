@@ -1,0 +1,9 @@
+<Stack Gap="4" Class="pic-wide" MaxWidth="18.Rem">
+    <ColorPicker Label="Brand color" @bind-Value="_brand" Hint="Used for buttons, links and focus rings." />
+    <ColorPicker Label="Label color" @bind-Value="_label" />
+</Stack>
+
+@code {
+    private string? _brand = "#2563eb";
+    private string? _label = "#16a34a";
+}

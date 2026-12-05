@@ -1,0 +1,25 @@
+@implements IzzyBlazor.Site.Scenes.IViewportPicture
+@code { public const string Address = "crm.example.com"; }
+
+<AppShell>
+    <AppHeader>
+        <SidebarToggle />
+        <AppBrand Href="#" Icon="Lucide.Zap" Label="Acme CRM" />
+    </AppHeader>
+    <AppSidebar>
+        <NavMenu>
+            <NavItem Href="#" Icon="Lucide.House" Current>Home</NavItem>
+            <NavItem Href="#" Icon="Lucide.Handshake" Badge="3">Deals</NavItem>
+            <NavItem Href="#" Icon="Lucide.Users">Contacts</NavItem>
+        </NavMenu>
+    </AppSidebar>
+    <AppMain>
+        <Stack Gap="3" Padding="4">
+            <Heading Level="1" Size="TextSize.Xl">Home</Heading>
+            <Grid Columns="2" Gap="3">
+                <Card Size="ControlSize.Sm"><Stat Label="Open deals" Value="12" Size="ControlSize.Sm" /></Card>
+                <Card Size="ControlSize.Sm"><Stat Label="Pipeline" Value="$84,200" Size="ControlSize.Sm" /></Card>
+            </Grid>
+        </Stack>
+    </AppMain>
+</AppShell>

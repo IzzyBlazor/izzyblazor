@@ -1,0 +1,19 @@
+<Diff OldText="@Old" NewText="@New" Language="json" Title="appsettings.json" Class="pic-wide" />
+
+@code {
+    private const string Old = """
+        {
+          "Region": "us-east",
+          "Timeout": 30,
+          "Retries": 3
+        }
+        """;
+
+    private const string New = """
+        {
+          "Region": "eu-west",
+          "Timeout": 30,
+          "Retries": 5
+        }
+        """;
+}

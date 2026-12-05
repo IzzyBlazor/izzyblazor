@@ -1,0 +1,17 @@
+<Stack Gap="3" Class="pic-wide" MaxWidth="26.Rem">
+    <TextField Label="Search help" @bind-Value="_query" StartIcon="Lucide.Search" />
+    <List Gap="3" Plain>
+        <ListItem>
+            <TextBlock Weight="FontWeight.Medium"><Highlight Text="Invoice reminders" Query="invoice" /></TextBlock>
+            <TextBlock Size="TextSize.Sm" Color="Color.Muted"><Highlight Text="Email customers before an invoice is due." Query="invoice" /></TextBlock>
+        </ListItem>
+        <ListItem>
+            <TextBlock Weight="FontWeight.Medium"><Highlight Text="Recurring invoices" Query="invoice" /></TextBlock>
+            <TextBlock Size="TextSize.Sm" Color="Color.Muted"><Highlight Text="Bill the same amount every month." Query="invoice" /></TextBlock>
+        </ListItem>
+    </List>
+</Stack>
+
+@code {
+    private string? _query = "invoice";
+}

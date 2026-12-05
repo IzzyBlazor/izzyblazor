@@ -1,0 +1,12 @@
+<Comment Author="Aisha Bello" Time="Posted" Class="pic-wide" MaxWidth="30.Rem">
+    <MentionText Text="@Text" Href="@(_ => "#")" />
+</Comment>
+
+@code {
+    private static readonly DateTimeOffset Posted = new(2026, 11, 20, 9, 15, 0, TimeSpan.Zero);
+
+    private const string Text = """
+        The revised quote is in. @daniel.kim can you check it against the budget?
+        @mei.chen the install dates moved to the 14th.
+        """;
+}

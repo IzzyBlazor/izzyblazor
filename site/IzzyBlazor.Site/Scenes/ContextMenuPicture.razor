@@ -1,0 +1,15 @@
+<Stack Gap="3" Style="width: 22rem; height: 15rem">
+    <Card id="pic-files" tabindex="0" role="group" aria-label="Project files" Size="ControlSize.Sm" data-pic-context>
+        <Stack Gap="2">
+            <Row Gap="2" Align="Align.Center"><Icon Name="Lucide.Folder" /><TextBlock>designs</TextBlock></Row>
+            <Row Gap="2" Align="Align.Center"><Icon Name="Lucide.FileText" /><TextBlock>brief.pdf</TextBlock></Row>
+            <Row Gap="2" Align="Align.Center"><Icon Name="Lucide.FileImage" /><TextBlock>logo.png</TextBlock></Row>
+        </Stack>
+    </Card>
+    <ContextMenu For="pic-files" Label="Folder actions">
+        <MenuItem Href="#" Icon="Lucide.FolderPlus">New folder</MenuItem>
+        <MenuItem Href="#" Icon="Lucide.Upload">Upload</MenuItem>
+        <MenuDivider />
+        <MenuItem Href="#" Icon="Lucide.RefreshCw">Refresh</MenuItem>
+    </ContextMenu>
+</Stack>

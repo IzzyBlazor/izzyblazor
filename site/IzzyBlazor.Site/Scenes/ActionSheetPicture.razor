@@ -1,0 +1,12 @@
+@implements IzzyBlazor.Site.Scenes.IViewportPicture
+@code { public const string Address = "photos.example.com/lisbon"; }
+
+<Stack Gap="3" Padding="4">
+    <Heading Level="1" Size="TextSize.Xl">Lisbon, October</Heading>
+    <DialogTrigger For="pic-photo" StartIcon="Lucide.Ellipsis" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" data-pic-click>IMG_2041.jpg</DialogTrigger>
+</Stack>
+<ActionSheet Id="pic-photo" Title="IMG_2041.jpg">
+    <ActionSheetItem Icon="Lucide.Share2">Share</ActionSheetItem>
+    <ActionSheetItem Icon="Lucide.Copy">Duplicate</ActionSheetItem>
+    <ActionSheetItem Accent="Accent.Danger" Icon="Lucide.Trash">Delete</ActionSheetItem>
+</ActionSheet>

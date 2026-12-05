@@ -1,0 +1,24 @@
+<Table Items="Orders" Caption="Orders" Class="pic-wide" QueryPrefix="pic-">
+    <Columns>
+        <PropertyColumn Property="o => o.Number" Title="Order" Align="CellAlign.Start" />
+        <PropertyColumn Property="o => o.Customer" Sortable />
+        <PropertyColumn Property="o => o.Date" Format="MMM d" Sortable />
+        <PropertyColumn Property="o => o.Status">
+            <Badge Status="StatusOf(context.Status)" Dot>@context.Status</Badge>
+        </PropertyColumn>
+        <PropertyColumn Property="o => o.Total" Format="C" Sortable />
+    </Columns>
+</Table>
+
+@code {
+    private sealed record Order(int Number, string Customer, DateOnly Date, string Status, decimal Total);
+
+    private static readonly Order[] Orders =
+    [
+        new(1042, "Northwind Traders", new(2026, 11, 20), "Paid", 1280.00m),
+        new(1041, "Contoso", new(2026, 11, 19), "Sent", 640.50m),
+        new(1040, "Fabrikam", new(2026, 11, 18), "Overdue", 2310.00m),
+    ];
+
+    private static Status StatusOf(string s) => s switch { "Paid" => Status.Success, "Overdue" => Status.Danger, _ => Status.Info };
+}

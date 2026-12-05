@@ -1,0 +1,8 @@
+<Stack Gap="4" Class="pic-wide" MaxWidth="26.Rem">
+    <Switch Label="Deploy automatically" @bind-Value="_auto" ControlPosition="ControlPosition.End" Hint="Deploy main when its checks pass." />
+    <Switch Label="Preview deployments" @bind-Value="_previews" ControlPosition="ControlPosition.End" Hint="A preview URL on every pull request." />
+</Stack>
+
+@code {
+    private bool _auto = true, _previews;
+}

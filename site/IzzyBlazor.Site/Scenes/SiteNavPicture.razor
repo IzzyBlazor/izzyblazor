@@ -1,0 +1,20 @@
+@implements IzzyBlazor.Site.Scenes.IViewportPicture
+@code { public const string Address = "acme.example.com"; }
+
+<AppShell Variant="ShellVariant.Flat">
+    <AppHeader>
+        <AppBrand Href="#" Icon="Lucide.Zap" Label="Acme" />
+        <Box Grow />
+        <SiteNav Breakpoint="Breakpoint.Sm">
+            <NavItem Href="#" Current>Projects</NavItem>
+            <NavItem Href="#">Articles</NavItem>
+            <NavItem Href="#">About</NavItem>
+        </SiteNav>
+    </AppHeader>
+    <AppMain>
+        <Stack Gap="3" Padding="4">
+            <Heading Level="1" Size="TextSize.Xl">Projects</Heading>
+            <Card TitleLevel="2" Title="Rulebook console" Description="A rules engine admin, from empty repo to deployed." Size="ControlSize.Sm" />
+        </Stack>
+    </AppMain>
+</AppShell>

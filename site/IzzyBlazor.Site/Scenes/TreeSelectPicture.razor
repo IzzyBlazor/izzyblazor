@@ -1,0 +1,15 @@
+<Stack Style="width: 18rem; height: 15.75rem" data-pic-click="[aria-haspopup]">
+    <TreeSelect Label="Category" @bind-Value="_category" Items="Categories" ItemChildren="c => c.Children" ItemValue="c => c.Id" ItemText="c => c.Name" Placeholder="Choose a category" />
+</Stack>
+
+@code {
+    private string? _category = "headphones";
+
+    private sealed record Category(string Id, string Name, Category[]? Children = null);
+
+    private static readonly Category[] Categories =
+    [
+        new("audio", "Audio", [new("headphones", "Headphones"), new("speakers", "Speakers")]),
+        new("cameras", "Cameras", [new("mirrorless", "Mirrorless")]),
+    ];
+}

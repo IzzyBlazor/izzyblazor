@@ -1,0 +1,9 @@
+<Row Gap="4" Align="Align.Start">
+    <TimeField Label="Opens" @bind-Value="_opens" Width="Length.Rem(11)" />
+    <TimeField Label="Closes" @bind-Value="_closes" Width="Length.Rem(11)" Hint="Doors close at 6." />
+</Row>
+
+@code {
+    private TimeOnly? _opens = new(9, 0);
+    private TimeOnly? _closes = new(18, 0);
+}

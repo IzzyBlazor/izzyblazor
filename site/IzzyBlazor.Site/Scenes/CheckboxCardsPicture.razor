@@ -1,0 +1,12 @@
+<CheckboxCards Label="Roles" @bind-Value="_roles" Items="Roles.Keys" ItemDescription="role => Roles[role]" Columns="3" Class="pic-wide" />
+
+@code {
+    private List<string> _roles = ["Manager"];
+
+    private static readonly Dictionary<string, string> Roles = new()
+    {
+        ["Admin"] = "Can do everything, including users.",
+        ["Manager"] = "Runs sales day to day.",
+        ["Viewer"] = "Sees sales, changes nothing.",
+    };
+}

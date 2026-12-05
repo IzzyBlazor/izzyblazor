@@ -1,0 +1,11 @@
+@implements IzzyBlazor.Site.Scenes.IViewportPicture
+@code { public const string Address = "billing.example.com/invoices"; }
+
+<Stack Gap="3" Padding="4">
+    <Heading Level="1" Size="TextSize.Xl">Invoices</Heading>
+    @foreach (var i in Enumerable.Range(1, 6))
+    {
+        <Card Padding="3">Invoice @(1040 + i)</Card>
+    }
+</Stack>
+<FloatingButton Icon="Lucide.Plus" Label="New invoice" ShowLabel />

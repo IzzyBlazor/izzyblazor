@@ -1,0 +1,21 @@
+@implements IzzyBlazor.Site.Scenes.IViewportPicture
+@code { public const string Address = "acme.example.com/gallery"; }
+
+<Lightbox Label="Page screenshots" Counter @bind-Index="_index">
+    <Grid Columns="3" Gap="3" Padding="4">
+        @foreach (var (name, alt) in Pages)
+        {
+            <LightboxItem Src="@($"img/blocks/{name}.webp")" DarkSrc="@($"img/blocks/{name}-dark.webp")" Alt="@alt" />
+        }
+    </Grid>
+</Lightbox>
+
+@code {
+    private static readonly (string, string)[] Pages =
+    [
+        ("hero", "A landing page's hero"), ("pricing", "A pricing table"), ("faq", "Frequently asked questions"),
+        ("features", "A features grid"), ("testimonials", "Customer quotes"), ("footer", "A site footer"),
+    ];
+
+    private int? _index = 1;
+}

@@ -1,0 +1,23 @@
+@implements IzzyBlazor.Site.Scenes.IViewportPicture
+@code { public const string Address = "shop.example.com/orders"; }
+
+<Stack Gap="3" Padding="4">
+    <Row Gap="3" Align="Align.Center">
+        <Heading Level="1" Size="TextSize.Xl" Grow>Orders</Heading>
+        <DialogTrigger For="pic-filters" StartIcon="Lucide.SlidersHorizontal" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" data-pic-click>Filters</DialogTrigger>
+    </Row>
+    <Card Size="ControlSize.Sm">Order #1042 · Grace Hopper · $1,280.00</Card>
+    <Card Size="ControlSize.Sm">Order #1041 · Alan Turing · $640.00</Card>
+</Stack>
+<Drawer Id="pic-filters" Title="Filters" Size="DialogSize.Sm">
+    <DialogBody Gap="4">
+        <RadioGroup Label="Status" @bind-Value="_status" Items="Statuses" />
+        <Checkbox @bind-Value="_paid">Paid only</Checkbox>
+    </DialogBody>
+</Drawer>
+
+@code {
+    private string? _status = "Open";
+    private bool _paid = true;
+    private static readonly string[] Statuses = ["Open", "Shipped", "Returned"];
+}

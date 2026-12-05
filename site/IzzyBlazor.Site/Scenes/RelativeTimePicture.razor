@@ -1,0 +1,19 @@
+<List Dividers Class="pic-wide" MaxWidth="28.Rem">
+    @foreach (var (target, commit, ago) in Deploys)
+    {
+        <ListItem Icon="Lucide.Rocket" Description="@commit">
+            <Row Gap="2" Justify="Justify.Between">
+                <TextBlock As="span" Weight="FontWeight.Medium">@target</TextBlock>
+                <TextBlock As="span" Size="TextSize.Sm" Color="Color.Muted"><RelativeTime Value="DateTimeOffset.UtcNow - ago" /></TextBlock>
+            </Row>
+        </ListItem>
+    }
+</List>
+
+@code {
+    private static readonly (string, string, TimeSpan)[] Deploys =
+    [
+        ("Production", "Fix the invoice total rounding", TimeSpan.FromMinutes(12)),
+        ("Staging", "New export button on reports", TimeSpan.FromHours(3)),
+    ];
+}

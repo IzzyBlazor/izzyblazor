@@ -1,0 +1,37 @@
+<Chart Items="_pages" Argument="p => p.LoadSeconds" Title="Load time against bounce rate, by page and device" Height="Length.Rem(7.75)" DataTable="ChartDataTable.None" Class="pic-wide">
+    <ChartValueAxis Format="P0" Title="Bounce rate" />
+    <ChartArgumentAxis Format="0.0' s'" Title="Load time" />
+    <ChartScatterSeries Value="p => p.BounceRate" SeriesBy="p => p.Device" Trend="ChartTrend.Linear"
+                        LabelText="p => p.Path" Labels="ChartLabels.None" />
+    <ChartTooltip>
+        <div class="ib-chart-tooltip-title">@context.Item.Path</div>
+        <div>@context.Item.Device, loads in @context.Argument</div>
+        <div>@context.Points.First(p => p.Text is not null).Text bounce</div>
+    </ChartTooltip>
+</Chart>
+
+@code {
+    private record PageStats(string Path, string Device, double LoadSeconds, double BounceRate);
+
+    private static readonly string[] Sections = ["docs", "blog", "products", "pricing", "guides", "changelog", "help", "customers"];
+
+    private readonly PageStats[] _pages = Pages();
+
+    // 50 pages, each on desktop and on mobile: bounce rate rises with load time, with some spread;
+    // on mobile pages load slower and bounce a little more.
+    private static PageStats[] Pages()
+    {
+        var random = new Random(42);
+        return Enumerable.Range(0, 50).SelectMany(i =>
+        {
+            var path = $"/{Sections[i % Sections.Length]}/page-{i / Sections.Length + 1}";
+            var weight = random.NextDouble() * random.NextDouble();
+            return new[] { ("Desktop", 0.5 + weight * 3.0, 0.0), ("Mobile", 1.2 + weight * 4.6, 0.06) }.Select(d =>
+            {
+                var load = Math.Round(d.Item2 + (random.NextDouble() - 0.5) * 0.4, 1);
+                var bounce = Math.Clamp(0.16 + d.Item3 + load * 0.07 + (random.NextDouble() - 0.5) * 0.16, 0.08, 0.92);
+                return new PageStats(path, d.Item1, load, Math.Round(bounce, 3));
+            });
+        }).ToArray();
+    }
+}

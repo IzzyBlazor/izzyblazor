@@ -1,0 +1,5 @@
+<TextArea Label="What happened?" @bind-Value="_notes" Rows="4" Class="pic-wide" MaxWidth="26.Rem" Hint="Steps to reproduce, what you expected, what happened." />
+
+@code {
+    private string? _notes = "Exporting the Q3 report to PDF stops at 80% and the download never starts. It worked last week.";
+}

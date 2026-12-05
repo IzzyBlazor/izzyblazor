@@ -1,0 +1,22 @@
+@implements IzzyBlazor.Site.Scenes.IViewportPicture
+@code { public const string Address = "marketing.example.com"; }
+
+<AppShell>
+    <AppHeader>
+        <SidebarToggle data-pic-click />
+        <AppBrand Href="#" Icon="Lucide.Megaphone" Label="Marketing" />
+    </AppHeader>
+    <AppSidebar Width="Length.Rem(15)">
+        <NavMenu>
+            <NavItem Href="#" Icon="Lucide.House" Current>Home</NavItem>
+            <NavItem Href="#" Icon="Lucide.Megaphone" Badge="3">Campaigns</NavItem>
+            <NavItem Href="#" Icon="Lucide.ChartColumn">Reports</NavItem>
+        </NavMenu>
+    </AppSidebar>
+    <AppMain>
+        <Stack Gap="3" Padding="4">
+            <Heading Level="1" Size="TextSize.Xl">Home</Heading>
+            <Card TitleLevel="2" Title="Spring launch" Description="Scheduled for March 3, three channels." Size="ControlSize.Sm" />
+        </Stack>
+    </AppMain>
+</AppShell>

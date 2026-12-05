@@ -1,0 +1,9 @@
+<FilterBuilder Fields="Fields" Name="pic-filter" Value="Value" Class="pic-wide" />
+
+@code {
+    private sealed record Order(string Customer, string Status, decimal Total);
+
+    private static readonly IReadOnlyList<DataField<Order>> Fields = DataFields.Of<Order>();
+
+    private static readonly Filter Value = Filter.Parse("Status eq 'Paid' and Total gt 500");
+}

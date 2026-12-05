@@ -1,0 +1,18 @@
+<PieChart Items="_plans" Argument="p => p.Plan" Value="p => p.Subscriptions" Title="Subscriptions by plan" Donut DataTable="ChartDataTable.None" Size="Length.Rem(11)" Class="pic-wide">
+    <Center>
+        <TextBlock Size="TextSize.Xl2" Weight="FontWeight.Semibold" TabularNums>@_plans.Sum(p => p.Subscriptions).ToString("N0")</TextBlock>
+        <TextBlock Size="TextSize.Sm" Color="Color.Muted">subscriptions</TextBlock>
+    </Center>
+</PieChart>
+
+@code {
+    private record PlanCount(string Plan, int Subscriptions);
+
+    private readonly PlanCount[] _plans =
+    [
+        new("Starter", 1_284),
+        new("Pro", 862),
+        new("Team", 341),
+        new("Enterprise", 57),
+    ];
+}

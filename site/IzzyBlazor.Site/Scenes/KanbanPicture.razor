@@ -1,0 +1,18 @@
+<Kanban TItem="LaunchTask" Items="Tasks" ItemKey="t => t.Id" ColumnOf="t => t.Status" ItemText="t => t.Title" ItemDescription="t => t.Owner"
+        Label="Launch tasks" ReadOnly ColumnWidth="Length.Rem(11)" Class="pic-wide" QueryPrefix="pic-">
+    <Columns>
+        <KanbanColumn Value="todo" Title="To do" />
+        <KanbanColumn Value="doing" Title="In progress" />
+        <KanbanColumn Value="done" Title="Done" />
+    </Columns>
+</Kanban>
+
+@code {
+    private sealed record LaunchTask(string Id, string Title, string Owner, string Status);
+
+    private static readonly LaunchTask[] Tasks =
+    [
+        new("1", "Pricing copy", "Maya", "todo"), new("2", "Launch email", "Jonas", "todo"),
+        new("3", "Product tour", "Sara", "doing"), new("4", "Press kit", "Priya", "done"),
+    ];
+}

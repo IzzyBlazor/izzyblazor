@@ -1,0 +1,18 @@
+<CheckboxGrid @bind-Value="_alerts" Label="Notify me" Rows="Events" RowText="e => e.Title" RowsTitle="Event"
+              Columns="Enum.GetValues<Channel>()" CellValue="@((e, channel) => $"{e.Key}.{channel}")"
+              HasCell="(e, channel) => e.Channels.Contains(channel)" Class="pic-wide" />
+
+@code {
+    private List<string>? _alerts = ["paid.Email", "overdue.Email", "overdue.Sms", "comment.Push"];
+
+    private static readonly Event[] Events =
+    [
+        new("paid", "Invoice paid", [Channel.Email, Channel.Push]),
+        new("overdue", "Invoice overdue", [Channel.Email, Channel.Push, Channel.Sms]),
+        new("comment", "New comment", [Channel.Email, Channel.Push]),
+    ];
+
+    private sealed record Event(string Key, string Title, Channel[] Channels);
+
+    public enum Channel { Email, Push, [System.ComponentModel.DataAnnotations.Display(Name = "SMS")] Sms }
+}

@@ -1,0 +1,9 @@
+<Stack Gap="4" Class="pic-wide" MaxWidth="22.Rem">
+    <TextField Label="Full name" @bind-Value="_name" AutoComplete="name" />
+    <TextField Label="Email" @bind-Value="_email" Hint="We'll send the invitation here." StartIcon="Lucide.Mail" />
+</Stack>
+
+@code {
+    private string? _name = "Ada Lovelace";
+    private string? _email = "ada@example.com";
+}

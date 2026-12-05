@@ -1,0 +1,14 @@
+@* An interactive scene's root (PictureFramePage). The capture waits for data-ib-live. *@
+
+@if (PictureScenes.TypeOf(Id) is { } type)
+{
+    <DynamicComponent Type="type" />
+}
+@if (RendererInfo.IsInteractive)
+{
+    <span data-ib-live hidden></span>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+}

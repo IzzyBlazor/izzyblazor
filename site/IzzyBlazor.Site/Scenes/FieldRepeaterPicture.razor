@@ -1,0 +1,18 @@
+<FieldRepeater @bind-Items="_lines" NewItem="() => new Line()" Label="Items" AddText="Add item" Context="line" Class="pic-wide">
+    <ChildContent>
+        <TextField @bind-Value="line.Description" Label="Description" />
+        <NumberField @bind-Value="line.Quantity" Label="Qty" Width="Length.Rem(5)" />
+        <NumberField @bind-Value="line.UnitPrice" Label="Unit price" Width="Length.Rem(8)" />
+    </ChildContent>
+</FieldRepeater>
+
+@code {
+    private List<Line> _lines = [new() { Description = "Design review", Quantity = 2, UnitPrice = 450 }, new() { Description = "Hosting, monthly", Quantity = 1, UnitPrice = 49 }];
+
+    public sealed class Line
+    {
+        public string? Description { get; set; }
+        public int Quantity { get; set; } = 1;
+        public decimal UnitPrice { get; set; }
+    }
+}

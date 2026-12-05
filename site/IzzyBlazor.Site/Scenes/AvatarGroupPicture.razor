@@ -1,0 +1,19 @@
+<Stack Gap="4" Align="Align.Center">
+    <AvatarGroup Max="4" Label="Project members" Size="AvatarSize.Lg">
+        @foreach (var name in Members)
+        {
+            <Avatar Name="@name" />
+        }
+    </AvatarGroup>
+    <AvatarGroup Max="3" Label="Reviewers">
+        @foreach (var name in Members.Take(3))
+        {
+            <Avatar Name="@name" />
+        }
+    </AvatarGroup>
+</Stack>
+
+@code {
+    private static readonly string[] Members =
+        ["Grace Hopper", "Alan Turing", "Ada Lovelace", "Margaret Hamilton", "Katherine Johnson", "Dennis Ritchie", "Barbara Liskov"];
+}

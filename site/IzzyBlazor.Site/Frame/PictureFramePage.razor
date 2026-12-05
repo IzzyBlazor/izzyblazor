@@ -1,0 +1,79 @@
+@page "/frame/picture/{Id}"
+@layout FrameLayout
+@using IzzyBlazor.Site.Scenes
+@inject NavigationManager Navigation
+
+@* A component's picture scene (Scenes/<Name>Picture.razor) alone in the picture's 640 by 320 frame,
+   for izzy's list and show --json and the editors that show them: ComponentPictureTests takes it. The
+   scene fits the frame's 576 by 256 safe area at its real size; the test fails when it doesn't. A scene
+   that needs a circuit implements IInteractivePicture and renders in InteractiveServer. One that needs a
+   window of its own (a drawer, a floating button, an app's shell) implements IViewportPicture: the frame
+   shows a BrowserFrame over the safe area with the scene's page (?viewport=1) inside it. To show a menu,
+   a popover or a drawer open, the capture clicks every [data-pic-click] in the scene, in order (or, when
+   the attribute has a value, the element inside it that the value selects, such as a component's own
+   button), right-clicks [data-pic-context] and hovers [data-pic-hover]. *@
+
+<PageTitle>@Id picture</PageTitle>
+<HeadContent><meta name="robots" content="noindex" /></HeadContent>
+
+@if (_type is not null)
+{
+    @if (Viewport == 1)
+    {
+        <ThemeScope Brand="blue" Gray="neutral" Class="pic-viewport">
+            @Scene
+        </ThemeScope>
+    }
+    else
+    {
+        <ThemeScope Brand="blue" Gray="neutral" Class="pic-frame">
+            <div class="pic-safe" data-pic="@Id">
+                @if (_address is not null)
+                {
+                    <BrowserFrame Address="@_address" Class="pic-wide">
+                        <iframe class="pic-window" src="@($"frame/picture/{Id}?viewport=1")" title="@Id"></iframe>
+                    </BrowserFrame>
+                }
+                else
+                {
+                    @Scene
+                }
+            </div>
+        </ThemeScope>
+    }
+}
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+
+    /// <summary>1 for a viewport scene's own page, inside its frame's BrowserFrame.</summary>
+    [SupplyParameterFromQuery(Name = "viewport")] public int? Viewport { get; set; }
+
+    private Type? _type;
+    private bool _interactive;
+    private string? _address;
+
+    private RenderFragment Scene => __builder =>
+    {
+        if (_interactive)
+        {
+            <PictureHost Id="@Id" @rendermode="InteractiveServer" />
+        }
+        else
+        {
+            <DynamicComponent Type="_type" />
+        }
+    };
+
+    protected override void OnParametersSet()
+    {
+        _type = PictureScenes.TypeOf(Id);
+        if (_type is null)
+        {
+            Navigation.NotFound();
+            return;
+        }
+        _interactive = typeof(IInteractivePicture).IsAssignableFrom(_type);
+        _address = typeof(IViewportPicture).IsAssignableFrom(_type) ? PictureScenes.AddressOf(_type) : null;
+    }
+}

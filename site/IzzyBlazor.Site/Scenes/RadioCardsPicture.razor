@@ -1,0 +1,12 @@
+<RadioCards Label="Plan" @bind-Value="_plan" Items="Plans.Keys" ItemDescription="p => Plans[p!]" Columns="3" Class="pic-wide" />
+
+@code {
+    private string? _plan = "Team";
+
+    private static readonly Dictionary<string, string> Plans = new()
+    {
+        ["Starter"] = "Free for up to 3 people.",
+        ["Team"] = "$12 a person a month.",
+        ["Business"] = "$24, with single sign-on.",
+    };
+}
