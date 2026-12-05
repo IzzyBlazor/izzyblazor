@@ -100,6 +100,14 @@ public sealed class CrudTests : IDisposable
         var tasks = Izzy(app, "add", "crud", "Task", "--folder", "Components/Pages/Admin", "--layout", "MainLayout", "--render", "InteractiveServer", "--nav", "false");
         Assert.True(tasks.Exit == 0, tasks.Error);
         Assert.Contains("Add --store http (Pro)", Izzy(app, "add", "crud", "Task", "--name", "Chores", "--render", "webassembly").Error);
+        // An address another page has is refused before anything is written, and the form says so first.
+        var clash = Izzy(app, "add", "crud", "Customer", "--name", "Jobs", "--route", "tasks");
+        Assert.Equal(1, clash.Exit);
+        Assert.Contains("/tasks is already the route of Components/Pages/Admin/Tasks/Index.razor. Choose another --route.", clash.Error);
+        File.WriteAllText(Path.Combine(app, "Components", "Pages", "Billing.razor"), "@page \"/invoices\"\n");
+        Assert.Contains("/invoices is already the route of Components/Pages/Billing.razor: set Route to another address.",
+            (string)System.Text.Json.Nodes.JsonNode.Parse(Izzy(app, "add", "crud", "Invoice", "--help", "--json").Out)!["models"]!.AsArray().Single(m => (string)m!["name"]! == "Invoice")!["note"]!);
+        File.Delete(Path.Combine(app, "Components", "Pages", "Billing.razor"));
         Assert.Contains("--mode pages (Pro)", Izzy(app, "add", "crud", "Invoice").Error);
         Assert.Equal(3, Izzy(app, "add", "crud", "Customer", "--mode", "pages").Exit);
 
@@ -184,8 +192,9 @@ public sealed class CrudTests : IDisposable
             return (new Cli.Cli(Path.Combine(ProjectBuild.RepoRoot, "catalog"), app, output, error, proRoot: ProjectBuild.PrivateCatalog).Run(args), error.ToString());
         }
         Assert.Equal(0, Pro("database", "pull", "--table", "Customers", "--table", "Orders").Exit);
+        // Each model's own address and words, as the IDE's tab per model gives them.
         var run = Pro("add", "crud", "Customer", "Order", "--mode", "pages", "--fields", "Order=Customer,Placed,ShipName", "--icon", "Customer=Users",
-            "--search", "Customer=none", "--filters", "Order=Customer");
+            "--search", "Customer=none", "--filters", "Order=Customer", "--route", "Order=sales/orders", "--plural", "Customer=Clients");
         Assert.True(run.Exit == 0, run.Error);
         var grid = Pro("add", "crud", "Order", "--name", "OrderList", "--actions", "view");
         Assert.True(grid.Exit == 0, grid.Error);
@@ -197,7 +206,7 @@ public sealed class CrudTests : IDisposable
         var orderForm = File.ReadAllText(Path.Combine(app, "Components", "Pages", "Orders", "Edit.razor"));
         Assert.Contains("Search=\"FindCustomer\"", orderForm);
         Assert.DoesNotContain("Model.Notes", orderForm);
-        Assert.Contains("orders/{x.OrderId}", File.ReadAllText(Path.Combine(app, "Components", "Pages", "Customers", "Details.razor")));
+        Assert.Contains("sales/orders/{x.OrderId}", File.ReadAllText(Path.Combine(app, "Components", "Pages", "Customers", "Details.razor")));
         // The read-only grid filters orders by customer in the column's header, from the customers' names.
         var orderGrid = File.ReadAllText(Path.Combine(app, "Components", "Pages", "OrderList", "Index.razor"));
         Assert.DoesNotContain("OnSave", orderGrid);
@@ -206,8 +215,8 @@ public sealed class CrudTests : IDisposable
         Assert.Contains("\"Placed\"", items);
         // Each model's nav icon: the one picked, else Rows3.
         var nav = File.ReadAllText(Path.Combine(app, "Components", "Layout", "MainLayout.razor"));
-        Assert.Contains("<NavItem Href=\"customers\" Icon=\"Lucide.Users\">", nav);
-        Assert.Contains("<NavItem Href=\"orders\" Icon=\"Lucide.Rows3\">", nav);
+        Assert.Contains("<NavItem Href=\"customers\" Icon=\"Lucide.Users\">Clients</NavItem>", nav);
+        Assert.Contains("<NavItem Href=\"sales/orders\" Icon=\"Lucide.Rows3\">", nav);
 
         // One of Pages mode's pages alone: a record's page made first links to a list that isn't made yet, with a TODO
         // in the page and a note. The list made after says the TODO can go, and is a list to read.

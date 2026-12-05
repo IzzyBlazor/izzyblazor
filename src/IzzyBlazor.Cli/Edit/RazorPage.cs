@@ -28,6 +28,24 @@ sealed record RazorTag(string Name, int Start, int End, int NameEnd, bool SelfCl
 /// </summary>
 static partial class RazorPage
 {
+    /// <summary>
+    /// Why markup can't go at <paramref name="offset"/> of the page at <paramref name="path"/>, or null when it can:
+    /// inside an <c>@code</c> or <c>@functions</c> block (C#), or inside a tag's attributes. <paramref name="where"/>
+    /// is the place as given (12, or 12:5).
+    /// </summary>
+    public static string? NoMarkupAt(string text, string path, int offset, string where)
+    {
+        int Line(int at) => text.AsSpan(0, Math.Min(at, text.Length)).Count('\n') + 1;
+        if (CodeBlocks(text).FirstOrDefault(b => offset > b.Open && offset <= b.Close) is { Close: > 0 } block)
+        {
+            var directive = text.AsSpan(block.Start).TrimStart().StartsWith("@functions") ? "@functions" : "@code";
+            return $"{path}:{where} is inside the page's {directive} block (lines {Line(block.Start)} to {Line(block.Close)}), which is C#, not markup. Give a line outside it, such as {Line(block.Start)}, above {directive}.";
+        }
+        if (Tags(text).FirstOrDefault(t => offset > t.Start && offset < t.End) is { } tag)
+            return $"{path}:{where} is inside the <{tag.Name}> tag's attributes (lines {Line(tag.Start)} to {Line(tag.End - 1)}). Give a line above the tag, such as {Line(tag.Start)}, or below it, such as {Line(tag.End - 1) + 1}.";
+        return null;
+    }
+
     /// <summary>The <c>@code</c> blocks: where each starts, and where its braces are.</summary>
     public static List<(int Start, int Open, int Close)> CodeBlocks(string text)
     {

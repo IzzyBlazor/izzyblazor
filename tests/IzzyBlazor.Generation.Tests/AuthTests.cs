@@ -198,6 +198,17 @@ public sealed class AuthTests : IDisposable
         Assert.Contains("\"Support\"", Read("Desk/Security/Policies.cs"));
         Assert.Contains("@attribute [Authorize(Policy = Policies.ManageUsers)]", Read("Desk/Components/Pages/Admin/Users.razor"));
         Assert.Contains("add the Admin role", Izzy(null, "add", "page", "users", "--project", "Help").Error);
+
+        // An IDE's Add page asks before the click: whether the template fits, whether the app has it, and who may open it.
+        JsonNode Template(string project) => JsonNode.Parse(Izzy(null, "add", "page", "users", "--help", "--json", "--project", project).Out)!;
+        var has = Template(".");
+        Assert.Equal((true, "Grid", "/admin/users"), ((bool)has["fits"]!, (string)has["has"]![0]!["mode"]!, (string)has["has"]![0]!["route"]!));
+        Assert.Equal("admin", (string)has["parameters"]!["properties"]!["Admins"]!["x-option"]!);
+        Assert.Equal(["Admin", "Support"], Template("Desk")["access"]!["roles"]!.AsArray().Select(r => (string)r!));
+        var portal = Template("Portal");
+        Assert.False((bool)portal["fits"]!);
+        Assert.Contains("The Users page is for Individual accounts", (string)portal["reason"]!);
+        Assert.Contains("individual-accounts", portal["missing"]!.AsArray().Select(r => (string)r!));
     }
 
     [Fact]

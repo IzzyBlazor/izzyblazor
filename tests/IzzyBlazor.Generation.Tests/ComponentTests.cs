@@ -153,6 +153,26 @@ public sealed class ComponentTests : IDisposable
         Assert.Contains("<Diff Lines=\"lines2\" />", text);
     }
 
+    // The IDE places a tag at the cursor, which is often in the page's C# or a tag's attributes: refused there, with
+    // where it can go. A type Blazor can't infer is written on the tag.
+    [Fact]
+    public void A_tag_goes_only_where_markup_can_with_its_type()
+    {
+        ChangesetWriter.Apply(Generator.Generate(ProjectBuild.Item("blazor"), ProjectBuild.StarterSettings(), ProjectInfo.ForNewProject("Acme")), _work);
+        const string weather = "Components/Pages/Weather.razor";
+        var lines = File.ReadAllLines(Path.Combine(_work, weather));
+        var code = Array.FindIndex(lines, l => l.StartsWith("@code", StringComparison.Ordinal)) + 1;
+        var inCode = Izzy("add", "component", "Button", "--tag", "--at", $"{weather}:{code + 1}");
+        Assert.Equal(1, inCode.Exit);
+        Assert.Contains($"{weather}:{code + 1} is inside the page's @code block", inCode.Error);
+        var grid = Array.FindIndex(lines, l => l.TrimStart().StartsWith("<DataGrid", StringComparison.Ordinal)) + 1;
+        Assert.Contains("is inside the <DataGrid> tag's attributes", Izzy("add", "component", "Button", "--example", "usage", "--at", $"{weather}:{grid + 1}").Error);
+
+        var typed = Izzy("add", "component", "ChartLineSeries", "--tag", "--type", "TItem=WeatherForecast", "--at", $"{weather}:{code}");
+        Assert.True(typed.Exit == 0, typed.Error);
+        Assert.Contains("<ChartLineSeries TItem=\"WeatherForecast\"", File.ReadAllText(Path.Combine(_work, weather)));
+    }
+
     // An app restored against a package that holds the data is described by that data: its own version's.
     [Fact]
     public void An_app_is_described_by_the_data_in_its_own_package()
