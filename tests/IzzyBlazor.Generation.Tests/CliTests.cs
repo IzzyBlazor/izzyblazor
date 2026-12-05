@@ -215,5 +215,42 @@ public sealed class CliTests : IDisposable
         return await output;
     }
 
+    // Every picture izzy names (list's cards and components, show's screens), at 1x and 2x, is a file the docs site
+    // serves, at the size izzy says: a front end draws it at width by height and picks the file for the display.
+    [Fact]
+    public void Every_picture_izzy_names_is_on_the_site_at_its_size()
+    {
+        var wwwroot = Path.Combine(ProjectBuild.RepoRoot, "site", "IzzyBlazor.Site", "wwwroot");
+        var listed = JsonNode.Parse(Izzy(_work, "list", "--json").Out)!.AsArray();
+        var pictures = listed.Select(i => i!["picture"]).OfType<JsonObject>().ToList();
+        var screened = Catalog.Load(Path.Combine(ProjectBuild.RepoRoot, "catalog")).Items.Values.Where(i => i.Manifest.Screens.Count > 0).Select(i => i.Manifest.Id).ToHashSet();
+        foreach (var item in listed.Where(i => screened.Contains((string)i!["id"]!)))
+            { var shown = (string)item!["id"]! == "crud" ? Izzy(_work, "add", "crud", "--help", "--json") : Izzy(_work, "show", (string)item["kind"]!, (string)item["id"]!, "--json"); Assert.True(shown.Exit == 0, $"show {item["kind"]} {item["id"]}: {shown.Error}"); pictures.AddRange(JsonNode.Parse(shown.Out)!["screens"]!.AsArray().OfType<JsonObject>()); }
+        Assert.NotEmpty(pictures);
+
+        var wrong = new List<string>();
+        foreach (var picture in pictures)
+        {
+            var (width, height) = ((int)picture["width"]!, (int)picture["height"]!);
+            foreach (var (key, scale) in new[] { ("light", 1), ("dark", 1), ("light2x", 2), ("dark2x", 2) })
+            {
+                var file = Path.Combine(wwwroot, ((string)picture[key]!)["https://izzyblazor.com/".Length..]);
+                if (!File.Exists(file)) { wrong.Add($"{picture[key]} is missing"); continue; }
+                var (w, h) = WebpSize(File.ReadAllBytes(file));
+                if ((w, h) != (width * scale, height * scale)) wrong.Add($"{picture[key]} is {w} by {h}, not {width * scale} by {height * scale}");
+            }
+        }
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+    }
+
+    // A WebP's size from its header: VP8 (lossy), VP8L (lossless) or VP8X (extended).
+    static (int Width, int Height) WebpSize(byte[] b) => System.Text.Encoding.ASCII.GetString(b, 12, 4) switch
+    {
+        "VP8 " => (BitConverter.ToUInt16(b, 26) & 0x3FFF, BitConverter.ToUInt16(b, 28) & 0x3FFF),
+        "VP8L" => (1 + (b[21] | (b[22] & 0x3F) << 8), 1 + ((b[22] >> 6) | b[23] << 2 | (b[24] & 0x0F) << 10)),
+        "VP8X" => (1 + (b[24] | b[25] << 8 | b[26] << 16), 1 + (b[27] | b[28] << 8 | b[29] << 16)),
+        var other => throw new InvalidDataException($"Not a WebP chunk: {other}"),
+    };
+
     public void Dispose() => Directory.Delete(_work, recursive: true);
 }

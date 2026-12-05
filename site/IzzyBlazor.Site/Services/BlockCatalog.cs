@@ -40,6 +40,12 @@ public sealed record Block(ItemDefinition Definition)
 
     /// <summary>The same picture in the dark scheme (<c>img/blocks/{id}-dark.webp</c>).</summary>
     public string PictureDark => $"img/blocks/{Id}-dark.webp";
+
+    /// <summary>The picture at twice the pixels, for high-density displays (<c>img/blocks/{id}-2x.webp</c>).</summary>
+    public string Picture2x => $"img/blocks/{Id}-2x.webp";
+
+    /// <summary>The dark picture at twice the pixels (<c>img/blocks/{id}-dark-2x.webp</c>).</summary>
+    public string PictureDark2x => $"img/blocks/{Id}-dark-2x.webp";
 }
 
 /// <summary>
