@@ -44,6 +44,10 @@
   "variations": [
     { "key": "columns", "label": "Columns", "setting": "Columns", "options": { "Three": "3", "Two": "2" } }
   ],
+  // Rows' placeholder picture, written only for Rows.
+  "exclude": [
+    { "if": "Layout != \"Rows\"", "paths": ["wwwroot/images/feature-screenshot.svg"] }
+  ],
   "inserts": [
     { "file": "{{Into}}", "position": "end", "place": true, "textFrom": "layouts/{{Layout}}.razor" }
   ]
