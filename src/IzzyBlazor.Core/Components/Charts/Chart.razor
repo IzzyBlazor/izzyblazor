@@ -964,9 +964,10 @@
                             <path class="@SeriesClass(s, $"ib-chart-line ib-chart-dash{s.Dash}{Trend(s)}")" style="@ColorStyle(s)" d="@s.Line" data-ib-series="@s.Index" data-ib-hidden="@Off(s)" />
                         }
                     </svg>
-                    @foreach (var s in model.Series.Where(s => s.Marks.Count > 0))
+                    @* Unseen marks are only their names: none with no tooltips, as drawn marks have none. *@
+                    @foreach (var s in model.Series.Where(s => s.Marks.Count > 0 && (tooltip || !s.Unseen)))
                     {
-                        <g class="@SeriesClass(s, s.Data.IsPoint ? "ib-chart-marks ib-chart-scatter" : "ib-chart-marks")" style="@ColorStyle(s)" data-ib-series="@s.Index" data-ib-hidden="@Off(s)" aria-hidden="@Unspoken(s.Marks.Count)">
+                        <g class="@SeriesClass(s, s.Data.IsPoint ? "ib-chart-marks ib-chart-scatter" : s.Unseen ? "ib-chart-marks ib-chart-unseen" : "ib-chart-marks")" style="@ColorStyle(s)" data-ib-series="@s.Index" data-ib-hidden="@Off(s)" aria-hidden="@Unspoken(s.Marks.Count)">
                             @foreach (var mark in s.Marks)
                             {
                                 @if (mark.R is { } radius)
@@ -1758,9 +1759,8 @@
     // Past this many points a series' points aren't named one by one to Safari, which reads inside the plot's image, as Highcharts does
     // (pointDescriptionEnabledThreshold): the keys, the live region and Show data still give every value.
     // Their titles stay for the no-script hover.
-    private const int SpokenPointLimit = 200;
 
-    private static string? Unspoken(int points) => points > SpokenPointLimit ? "true" : null;
+    private static string? Unspoken(int points) => points > ChartLayout.SpokenPointLimit ? "true" : null;
 
     // A trend's line is its series' color toward the text's, so it reads over the series' bars.
     // A TrendColor is used as given.

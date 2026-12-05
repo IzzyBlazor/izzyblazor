@@ -316,6 +316,9 @@
     fill: var(--ib-chart-c);
   }
 
+  /* A line's or an area's points named for screen readers, with no marker drawn. */
+  .ib-chart-unseen { opacity: 0; pointer-events: none; }
+
   /* A scatter's points are see-through as bars are, so where they crowd shows darker. Bubbles,
      larger, are lighter still, with an edge in the series' color. */
   .ib-chart-scatter { fill: var(--ib-chart-see); }

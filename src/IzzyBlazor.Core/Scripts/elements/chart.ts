@@ -673,10 +673,16 @@ class Chart extends IzzyElement {
         .filter(Boolean)
         .join(", ");
     };
+    // Where the keys start: zoomed, the first item in view (the last, going back), not one the view would pan to.
+    const first = (by: number) => {
+      const order = keys();
+      const seen = zoomOn ? order.filter(shown) : order;
+      return (by > 0 ? seen[0] : seen[seen.length - 1]) ?? (by > 0 ? order[0] : order[order.length - 1]);
+    };
     const step = (by: number) => {
       const order = keys();
-      const k = order.indexOf(current);
-      return order[k < 0 ? (by > 0 ? 0 : order.length - 1) : Math.min(order.length - 1, Math.max(0, k + by))];
+      const k = zoomOn && !shown(current) ? -1 : order.indexOf(current);
+      return k < 0 ? first(by) : order[Math.min(order.length - 1, Math.max(0, k + by))];
     };
     // Focus from the keys shows the tooltip; a click's focus leaves it with the pointer.
     frame.addEventListener(
@@ -684,7 +690,7 @@ class Chart extends IzzyElement {
       () => {
         if (!frame.matches(":focus-visible")) return;
         byKeys = true;
-        show(current >= 0 ? current : keys()[0], null);
+        show(current >= 0 && (!zoomOn || shown(current)) ? current : first(1), null);
         announce();
         tellHover();
       },

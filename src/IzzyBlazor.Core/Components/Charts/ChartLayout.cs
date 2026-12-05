@@ -292,6 +292,9 @@ internal sealed class SeriesShape
     /// <summary>Whether its points are marked: in the legend's key, and when the script draws it again.</summary>
     public bool Markers { get; init; }
 
+    /// <summary>Its marks name the points for screen readers and aren't drawn: a line with no markers, or an area.</summary>
+    public bool Unseen { get; set; }
+
     /// <summary>A bubble series' radius by item, in pixels (0 with no size), worked out even when it's hidden, for the script.</summary>
     public double[]? Radii { get; init; }
 
@@ -505,7 +508,7 @@ internal static class ChartLayout
             Horizontal = input.Horizontal,
             Kind = kind,
             Edges = input.Histogram is not null,
-            ArgumentTexts = input.Arguments.Select(a => input.ArgumentFormatter?.Invoke(a) ?? ArgumentText(a, input.ArgumentFormat, culture)).ToArray(),
+            ArgumentTexts = input.Arguments.Select(ArgumentTexter(input, culture)).ToArray(),
             SizeTexts = input.Series.Select(s => s.Sizes?.Select(v => v is { } x ? x.ToString(s.SizeFormat ?? "#,##0.##", culture) : null).ToArray()).ToArray(),
             TargetTexts = input.Series.Select(s => s.Targets?.Select(v => v is not { } x ? null
                 : s.Secondary ? x.ToString(input.SecondaryFormat ?? "#,##0.##", culture)
@@ -1078,7 +1081,12 @@ internal static class ChartLayout
 
             shape.Area = area.Length > 0 ? area.ToString() : null;
 
-            if (shape.Markers)
+            // With no markers, a line's or an area's points are still named for screen readers, on
+            // marks no one sees, as Highcharts does, up to the 200 a screen reader reads point by point.
+            // A trend's aren't: its series has them.
+            shape.Unseen = !shape.Markers && data.Type is ChartType.Line or ChartType.Area && data.ColorFrom is null
+                && shown.Count <= SpokenPointLimit;
+            if (shape.Markers || shape.Unseen)
             {
                 foreach (var p in points)
                 {
@@ -1172,14 +1180,14 @@ internal static class ChartLayout
     {
         var culture = input.Culture;
         var n = input.Arguments.Count;
-        string ArgText(object? a) => input.ArgumentFormatter?.Invoke(a) ?? ArgumentText(a, input.ArgumentFormat, culture);
+        var argText = ArgumentTexter(input, culture);
 
         // A name's index, or a number or date's place on the scale.
         int IndexOf(object? a)
         {
             for (var i = 0; i < n; i++)
             {
-                if (Equals(input.Arguments[i], a) || model.ArgumentTexts[i] == ArgText(a)) return i;
+                if (Equals(input.Arguments[i], a) || model.ArgumentTexts[i] == argText(a)) return i;
             }
 
             return -1;
@@ -1237,7 +1245,7 @@ internal static class ChartLayout
 
                 case (ChartMarkKind.Line, MarkAxis.Argument) when At(m.At) is { } p:
                 {
-                    var at = ArgText(m.At);
+                    var at = argText(m.At);
                     model.Marks.Add(new MarkShape(m.Kind, m.Axis, Math.Clamp(p, 0, 1), 0, 0, m.Label ?? at) { Align = m.Align, InLegend = m.InLegend, Zoom = Shares(Share(m.At), Share(m.At)), Out = !InView(p) });
                     model.MarkTexts.Add(m.Label is not null ? Said(m.Label, at) : at);
                     break;
@@ -1288,7 +1296,7 @@ internal static class ChartLayout
                         (p, q) = (Math.Min(p.Value, q.Value), Math.Max(p.Value, q.Value));
                     }
 
-                    var range = $"{ArgText(m.At)} {input.Text.ChartRangeTo} {ArgText(m.AtTo)}";
+                    var range = $"{argText(m.At)} {input.Text.ChartRangeTo} {argText(m.AtTo)}";
                     var shares = kind == ArgumentKind.Category
                         ? input.Zoom ? itemShares : null
                         : Shares(Share(m.At), Share(m.AtTo)) is { } z ? (Math.Min(z.Item1, z.Item2), Math.Max(z.Item1, z.Item2)) : null;
@@ -1303,7 +1311,7 @@ internal static class ChartLayout
 
                 case (ChartMarkKind.Note, _) when m.Value is { } v && At(m.At) is { } a:
                     model.Marks.Add(new MarkShape(m.Kind, MarkAxis.Value, scale(v), 0, Math.Clamp(a, 0, 1), m.Label ?? "") { V = v, Zoom = Shares(Share(m.At), Share(m.At)), Out = !InView(a) });
-                    model.MarkTexts.Add($"{m.Label}: {ArgText(m.At)}, {ValueText(v)}");
+                    model.MarkTexts.Add($"{m.Label}: {argText(m.At)}, {ValueText(v)}");
                     break;
             }
 
@@ -2002,6 +2010,9 @@ internal static class ChartLayout
     }
 
     /// <summary>Whether a place along the arguments is in the plot (zoomed, the rest run past it).</summary>
+    /// <summary>Past this many points a series isn't read point by point, as Highcharts' pointDescriptionEnabledThreshold.</summary>
+    internal const int SpokenPointLimit = 200;
+
     private static bool InView(double p) => p >= -1e-9 && p <= 1 + 1e-9;
 
     /// <summary>
@@ -2020,7 +2031,7 @@ internal static class ChartLayout
             int Index(object? a, int fallback)
             {
                 if (a is null) return fallback;
-                var text = input.ArgumentFormatter?.Invoke(a) ?? ArgumentText(a, input.ArgumentFormat, input.Culture);
+                var text = ArgumentTexter(input, input.Culture)(a);
                 for (var i = 0; i < n; i++)
                 {
                     if (Equals(input.Arguments[i], a) || texts[i] == text) return i;
@@ -2609,6 +2620,15 @@ internal static class ChartLayout
         _ when kind == ArgumentKind.Number => Convert.ToDouble(value, CultureInfo.InvariantCulture) is var x && double.IsFinite(x) ? x : null,
         _ => null,
     };
+
+    // An argument's words. Dates with a time of day all say it, so midnight in a day of readings
+    // reads "11/5/2026 12:00 AM" as the rest do, not a bare date.
+    private static Func<object?, string> ArgumentTexter(ChartInput input, CultureInfo culture)
+    {
+        var format = input.ArgumentFormat
+            ?? (input.Arguments.Any(a => a is DateTime { TimeOfDay.Ticks: > 0 } or DateTimeOffset { TimeOfDay.Ticks: > 0 }) ? "g" : null);
+        return a => input.ArgumentFormatter?.Invoke(a) ?? ArgumentText(a, format, culture);
+    }
 
     internal static string ArgumentText(object? value, string? format, CultureInfo culture) => value switch
     {

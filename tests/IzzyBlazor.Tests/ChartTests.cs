@@ -1050,6 +1050,35 @@ public class ChartRenderTests : BunitContext
     }
 
     [Fact]
+    public void A_line_with_no_markers_still_names_its_points_for_screen_readers()
+    {
+        var cut = Render<Chart<int>>(p => p
+            .Add(c => c.Items, Enumerable.Range(1, 30).ToList())
+            .Add(c => c.Argument, i => i)
+            .Add(c => c.Title, "Daily")
+            .AddChildContent<ChartLineSeries<int>>(s => s.Add(x => x.Value, i => i * 10).Add(x => x.Name, "Visits")));
+
+        var marks = cut.Find("g.ib-chart-unseen");
+        Assert.Null(marks.GetAttribute("aria-hidden"));
+        Assert.Equal(30, marks.QuerySelectorAll("title").Length);
+        Assert.Equal("1, Visits: 10", marks.QuerySelector("title")!.TextContent);
+    }
+
+    [Fact]
+    public void Midnight_in_a_day_of_readings_says_its_time()
+    {
+        var day = Enumerable.Range(0, 4).Select(h => new DateTime(2026, 11, 5).AddHours(h * 6)).ToList();
+        var cut = Render<Chart<DateTime>>(p => p
+            .Add(c => c.Items, day)
+            .Add(c => c.Argument, t => t)
+            .Add(c => c.Title, "Readings")
+            .AddChildContent<ChartBarSeries<DateTime>>(s => s.Add(x => x.Value, t => t.Hour).Add(x => x.Name, "Load")));
+
+        var midnight = new DateTime(2026, 11, 5).ToString("g", CultureInfo.CurrentCulture);
+        Assert.Contains(cut.FindAll("title"), t => t.TextContent.StartsWith(midnight + ", Load"));
+    }
+
+    [Fact]
     public void A_reference_line_in_the_legend_is_named_there_and_not_on_the_line()
     {
         var cut = Render<Chart<Month>>(p => p
