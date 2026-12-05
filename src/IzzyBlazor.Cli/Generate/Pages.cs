@@ -299,7 +299,8 @@ static class Pages
     /// </summary>
     public static string? RouteOf(ProjectInfo project, string route, IReadOnlyCollection<string>? except = null)
     {
-        if (project.Directory is not { } root) return null;
+        // A new project (izzy new kit's steps) has no folder yet: nothing of the app's own to clash with.
+        if (project.Directory is not { } root || !Directory.Exists(root)) return null;
         var wanted = RouteKey(route);
         return Directory.EnumerateFiles(root, "*.razor", SearchOption.AllDirectories)
             .Select(f => Path.GetRelativePath(root, f).Replace('\\', '/'))
