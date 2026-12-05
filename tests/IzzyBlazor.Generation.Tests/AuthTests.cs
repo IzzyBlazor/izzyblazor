@@ -79,6 +79,40 @@ public sealed class AuthTests : IDisposable
     }
 
     [Fact]
+    public void An_app_with_accounts_moves_to_Entra_ID_keeping_its_people_and_policies()
+    {
+        Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", ".", "-n", "Shop", "--auth", "individual", "--no-restore").Exit);
+        Assert.Equal(0, Izzy(null, "auth", "add", "google", "--client-id", "1234.apps.googleusercontent.com").Exit);
+        Assert.Equal(0, Izzy(null, "policy", "add", "Admin", "--role", "Admin").Exit);
+
+        // A login on top of the accounts goes first, and goes back to what it was.
+        var refused = Izzy(null, "auth", "remove", "individual");
+        Assert.Equal(1, refused.Exit);
+        Assert.Contains("izzy auth remove google", refused.Error);
+        Assert.Equal(0, Izzy(null, "auth", "remove", "google").Exit);
+        Assert.DoesNotContain("AddGoogle", Read("Program.cs"));
+        Assert.DoesNotContain("Google", Read("Shop.csproj"));
+        Assert.DoesNotContain("Google", Read("appsettings.json"));
+
+        // The account pages go; the people's tables and the policies stay.
+        var removed = Izzy(null, "auth", "remove", "individual", "--json");
+        Assert.True(removed.Exit == 0, removed.Error);
+        Assert.Contains(JsonNode.Parse(removed.Out)!["deletes"]!.AsArray(), d => (string)d! == "Components/Account/Pages/Login.razor");
+        Assert.False(File.Exists(Path.Combine(_work, "Components", "Account", "Pages", "Login.razor")));
+        Assert.True(File.Exists(Path.Combine(_work, "Data", "ApplicationDbContext.cs")));
+        var program = Read("Program.cs");
+        Assert.DoesNotContain("AddIdentityCore", program);
+        Assert.Contains("AddDbContext<ApplicationDbContext>", program);
+        Assert.Contains("<RouteView RouteData=\"routeData\"", Read("Components/Routes.razor"));
+        Assert.DoesNotContain("<AccountMenu />", Read("Components/Layout/MainLayout.razor"));
+        Assert.Contains("RequireRole(\"Admin\")", Read("Security/Policies.cs"));
+
+        var entra = Izzy(null, "auth", "add", "entra", "--tenant-id", "contoso.onmicrosoft.com", "--client-id", "11111111-2222-3333-4444-555555555555");
+        Assert.True(entra.Exit == 0, entra.Error);
+        Assert.Contains(".AddMicrosoftIdentityWebApp(", Read("Program.cs"));
+    }
+
+    [Fact]
     public void A_new_app_signs_in_with_an_OpenID_Connect_provider()
     {
         const string secret = "kc-s3cr3t";
@@ -138,6 +172,49 @@ public sealed class AuthTests : IDisposable
         Assert.Empty(described["warnings"]!.AsArray());
     }
 
+    [Fact]
+    public void A_policy_is_changed_renamed_and_removed_once_no_page_asks_for_it()
+    {
+        Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", ".", "-n", "Shop", "--auth", "individual", "--no-restore").Exit);
+        Assert.Equal(0, Izzy(null, "policy", "add", "Admin", "--role", "Admin").Exit);
+        Assert.Equal(0, Izzy(null, "add", "page", "--name", "Reports", "--access", "Admin", "--nav").Exit);
+
+        // Where it's used: the page behind it, with its route, and the nav link; policy add's form with the roles.
+        var listed = JsonNode.Parse(Izzy(null, "policy", "--json").Out)!;
+        var uses = listed["policies"]![0]!["uses"]!.AsArray();
+        Assert.Contains(uses, u => (string)u!["kind"]! == "page" && (string)u["route"]! == "/reports" && ((string)u["path"]!).EndsWith("Reports.razor", StringComparison.Ordinal));
+        Assert.Equal(["Admin"], listed["roles"]!.AsArray().Select(r => (string)r!["name"]!));
+        var form = JsonNode.Parse(Izzy(null, "policy", "add", "--help", "--json").Out)!["parameters"]!["properties"]!;
+        Assert.Equal(["Admin"], form["Role"]!["items"]!["x-suggestions"]!.AsArray().Select(r => (string)r!));
+        Assert.Equal("boolean", (string)form["Authenticated"]!["type"]!);
+
+        // The rule replaced, and the description izzy wrote follows it.
+        var set = Izzy(null, "policy", "set", "admin", "--role", "Admin", "--role", "Owner");
+        Assert.True(set.Exit == 0, set.Error);
+        var policies = Read("Security/Policies.cs");
+        Assert.Contains("options.AddPolicy(Admin, policy => policy.RequireRole(\"Admin\", \"Owner\"));", policies);
+        Assert.Contains("/// <summary>People with the Admin or Owner role.</summary>", policies);
+        Assert.Equal(0, Izzy(null, "policy", "set", "Admin", "--authenticated", "true", "--role", "Owner").Exit);
+        Assert.Contains(".RequireAuthenticatedUser()", Read("Security/Policies.cs"));
+
+        // A new name everywhere the app names it.
+        var renamed = Izzy(null, "policy", "rename", "Admin", "--to", "Managers");
+        Assert.True(renamed.Exit == 0, renamed.Error);
+        Assert.Contains("public const string Managers = nameof(Managers);", Read("Security/Policies.cs"));
+        Assert.Contains("options.AddPolicy(Managers, policy => policy", Read("Security/Policies.cs"));
+        Assert.Contains("@attribute [Authorize(Policy = Policies.Managers)]", Read("Components/Pages/Reports.razor"));
+
+        // Refused while the page asks for it, with the places; then gone.
+        var refused = Izzy(null, "policy", "remove", "Managers", "--json");
+        Assert.Equal(7, refused.Exit);
+        Assert.Contains(JsonNode.Parse(refused.Out)!["uses"]!.AsArray(), u => (string)u!["kind"]! == "page");
+        Assert.Equal(0, Izzy(null, "set", "Components/Pages/Reports.razor", "--access", "Authenticated").Exit);
+        var removed = Izzy(null, "policy", "remove", "Managers");
+        Assert.True(removed.Exit == 0, removed.Error);
+        Assert.DoesNotContain("Managers", Read("Security/Policies.cs"));
+        Assert.DoesNotContain("Policies.Managers", Read("Components/Layout/MainLayout.razor"));
+    }
+
     // The Users page is Pro: its files are in the private catalog.
     [AccountFact]
     public void A_new_app_has_a_Users_page_whose_roles_follow_the_policies()
@@ -175,6 +252,12 @@ public sealed class AuthTests : IDisposable
         Assert.True((bool)changed["emailConfirmed"]!);
         Assert.Equal(["Admin"], changed["rolesGiven"]!.AsArray().Select(r => (string)r!));
         Assert.Contains("has the Admin role already", Izzy(null, "user", "set", "owner@example.com", "--role", "Admin").Out);
+        // The accounts as Configure lists them, with the roles user set gives.
+        var listed = JsonNode.Parse(Izzy(null, "user", "--json").Out)!;
+        var owner = listed["users"]!.AsArray().Single()!;
+        Assert.True((bool)owner["confirmed"]!);
+        Assert.Equal(["Admin"], owner["roles"]!.AsArray().Select(r => (string)r!));
+        Assert.Equal(["Admin", "Editor"], listed["roles"]!.AsArray().Select(r => (string)r!["name"]!));
 
         // Run again, nothing changes; an app logging in elsewhere is refused.
         Assert.Contains("Nothing to change", Izzy(null, "add", "page", "users").Out);

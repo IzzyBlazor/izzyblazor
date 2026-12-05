@@ -76,6 +76,43 @@ sealed partial class Cli
         return 0;
     }
 
+    // izzy auth remove google, izzy auth remove individual
+    int RemoveAuth(Args args)
+    {
+        const string usage = "izzy auth remove individual|google|microsoft|github|entra|oidc [--project <path>] [--dry-run] [--diff] [--json]";
+        Words(args, 3, usage);
+        var provider = Auth.Find(args.Words[2]);
+        _projectFolder = args.Take("project");
+        var flags = Flags(args);
+        NoSettings(args);
+        var project = AppProject();
+        var state = Auth.Read(project, userSecrets);
+        var removal = Auth.Remove(state, provider, provider.Kind == "external" ? null : StarterOf(project), AppPolicies.Read(project));
+        var changes = removal.Changeset;
+        Expect(changes);
+        var write = !flags.DryRun;
+        if (flags.Diff && !flags.Json) _data.Write(MaskedDiff(changes, project));
+        if (flags.Json)
+        {
+            var json = ChangesetJson(changes, write);
+            json["provider"] = provider.Id;
+            json["notes"] = new JsonArray([.. removal.Notes.Select(n => (JsonNode)n)]);
+            Print(json);
+        }
+        foreach (var warning in changes.Warnings) error.WriteLine($"warning: {warning}");
+        if (!write)
+        {
+            if (!flags.Json && !flags.Diff) Summary(changes, "Would create", "Would change", "Would add package");
+            return 0;
+        }
+        ChangesetWriter.Apply(changes, project.Directory!);
+        if (removal.Recorded.Count > 0) RecordAuth(project.Directory!, removal.Recorded);
+        if (flags.Json) return 0;
+        Summary(changes, "Created", "Changed", "Added package");
+        foreach (var note in removal.Notes) output.WriteLine(note);
+        return 0;
+    }
+
     // Where to register the app, the redirect URIs, and the notes.
     void AuthNext(Auth.Change change)
     {
@@ -274,14 +311,6 @@ sealed partial class Cli
             state.Warnings.Add($"{project.Client}Program.cs doesn't call AddAppPolicies, so pages and links running in the browser can't check the policies: builder.Services.AddAuthorizationCore(options => options.AddAppPolicies()).");
         if (state.Individual && policies.Policies.Any(p => p.Roles.Count > 0) && IdentityModel.Read(project, state.Program, IdentityModel.ContextOf(state.Program)) is { HasRoles: false } model)
             state.Warnings.Add($"{state.ProgramCs}'s AddIdentityCore has no .AddRoles<{model.RoleType}>(), so the accounts have no roles and the role policies let no one in.");
-        JsonNode PolicyJson(AppPolicies.Policy p) => new JsonObject
-        {
-            ["name"] = p.Name, ["value"] = p.Value, ["summary"] = p.Summary,
-            ["roles"] = new JsonArray([.. p.Roles.Select(r => (JsonNode)r)]),
-            ["authenticated"] = p.Authenticated,
-            ["claims"] = new JsonArray([.. p.Claims.Select(c => (JsonNode)new JsonObject { ["type"] = c.Type, ["values"] = new JsonArray([.. c.Values.Select(v => (JsonNode)v)]) })]),
-            ["path"] = policies.Path, ["line"] = p.Line,
-        };
         JsonObject Provider(string id)
         {
             var p = Auth.Find(id);
@@ -298,6 +327,7 @@ sealed partial class Cli
                 ["registerAt"] = p.RegisterAt.Length > 0 ? p.RegisterAt : null,
             };
         }
+        var uses = json ? AppPolicies.Uses(policies, policies.Policies) : null;
         if (json)
         {
             Print(new JsonObject
@@ -321,7 +351,9 @@ sealed partial class Cli
                     ["admins"] = new JsonArray([.. Admins(project).Select(a => (JsonNode)a)]),
                 } : null,
                 // Who may open what: the app's policies, for add page --access and set --access.
-                ["policies"] = new JsonArray([.. policies.Policies.Select(PolicyJson)]),
+                ["policies"] = new JsonArray([.. policies.Policies.Select(p => (JsonNode)PolicyJson(policies, p, uses![p.Name]))]),
+                // The roles izzy user set --role takes.
+                ["roles"] = RolesJson(policies),
                 ["policiesFile"] = policies.Text is null ? null : new JsonObject
                 {
                     ["path"] = policies.Path, ["namespace"] = policies.Namespace, ["server"] = policies.ServerRegisters, ["client"] = policies.ClientRegisters,
