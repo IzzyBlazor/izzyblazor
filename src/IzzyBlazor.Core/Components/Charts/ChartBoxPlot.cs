@@ -129,7 +129,7 @@ public abstract class ChartBoxSeriesBase<TItem> : ChartSeriesBase<TItem>
             throw new InvalidOperationException($"A {Kind} takes no Trend: its boxes are groups of values, not a run of them.");
         }
 
-        if (Labels != ChartLabels.None || LabelText is not null)
+        if (Labels is not (null or ChartLabels.None) || LabelText is not null)
         {
             throw new InvalidOperationException($"A {Kind} takes no Labels: each box's median, quartiles and whiskers are in its tooltip.");
         }

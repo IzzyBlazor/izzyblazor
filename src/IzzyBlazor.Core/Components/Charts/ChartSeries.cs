@@ -73,8 +73,9 @@ public abstract class ChartSeriesBase<TItem> : ComponentBase, IDisposable
     /// <summary>
     /// Writes each value beside its bar or point. Labels that would overlap others are left out at
     /// the widths where they would, and screen readers skip them: the data table has every value.
+    /// Unset, it's <see cref="ChartLabels.None"/>, or <see cref="ChartLabels.Auto"/> with a <see cref="LabelText"/>.
     /// </summary>
-    [Parameter] public ChartLabels Labels { get; set; }
+    [Parameter] public ChartLabels? Labels { get; set; }
 
     /// <summary>A .NET format string for this series' labels, such as <c>C0</c>. Defaults to the values' own text.</summary>
     [Parameter] public string? LabelFormat { get; set; }
@@ -82,7 +83,9 @@ public abstract class ChartSeriesBase<TItem> : ComponentBase, IDisposable
     /// <summary>
     /// What each label says in place of its value, such as <c>r =&gt; r.Region</c> to name each
     /// bubble or point. Setting it turns the labels on (<see cref="ChartLabels.Auto"/>, unless
-    /// <see cref="Labels"/> says otherwise), and the tooltip stays on for the values.
+    /// <see cref="Labels"/> says otherwise), and the tooltip stays on for the values. It also names
+    /// each item where the label isn't read: to screen readers, in the tooltip's title and in Show data.
+    /// With <see cref="Labels"/> set to <see cref="ChartLabels.None"/>, it names the items without drawing labels.
     /// </summary>
     [Parameter] public Expression<Func<TItem, object?>>? LabelText { get; set; }
 
@@ -386,9 +389,10 @@ public abstract class ChartSeriesBase<TItem> : ComponentBase, IDisposable
             ShowSizeKey = ShowSizeKeyOf,
             Opacity = OpacityOf,
             Hidden = Hidden,
-            Labels = Labels == ChartLabels.None && _labelText is not null ? ChartLabels.Auto : Labels,
+            Labels = Labels ?? (_labelText is not null ? ChartLabels.Auto : ChartLabels.None),
             LabelFormat = LabelFormat,
             LabelTexts = _labelTexts,
+            LabelName = LabelText is null ? null : ChartMembers.Name(LabelText),
             LabelOverlap = LabelOverlap,
             Trend = Trend,
             TrendOrder = TrendOrder,
@@ -841,7 +845,7 @@ public abstract class ChartPriceSeriesBase<TItem> : ChartSeriesBase<TItem>
             throw new InvalidOperationException($"A {Kind} can't be split with SeriesBy: give each instrument a series, or a chart, of its own.");
         }
 
-        if (Labels != ChartLabels.None || LabelText is not null)
+        if (Labels is not (null or ChartLabels.None) || LabelText is not null)
         {
             throw new InvalidOperationException($"A {Kind} takes no Labels: its prices are in each item's tooltip.");
         }

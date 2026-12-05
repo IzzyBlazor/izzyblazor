@@ -1130,6 +1130,26 @@ public class ChartRenderTests : BunitContext
     }
 
     [Fact]
+    public void A_label_text_names_each_point_to_screen_readers_in_the_tooltip_and_in_show_data()
+    {
+        IRenderedComponent<Chart<Month>> Build(ChartLabels? labels) => Render<Chart<Month>>(p => p
+            .Add(c => c.Items, Data)
+            .Add(c => c.Argument, m => m.Revenue)
+            .Add(c => c.Title, "Revenue against costs")
+            .AddChildContent<ChartScatterSeries<Month>>(s => s.Add(x => x.Value, m => m.Costs).Add(x => x.Name, "Costs")
+                .Add(x => x.LabelText, m => m.Name).Add(x => x.Labels, labels)));
+
+        var drawn = Build(null);
+        Assert.NotEmpty(drawn.FindAll(".ib-chart-dl:not(.ib-chart-js) > *"));
+        var cut = Build(ChartLabels.None);
+        Assert.Empty(cut.FindAll(".ib-chart-dl:not(.ib-chart-js) > *"));
+        Assert.Equal("Feb, 120, Costs: 70.5", cut.FindAll(".ib-chart-marks use title")[1].TextContent);
+        Assert.Equal("Feb, 120", cut.FindAll("[data-ib-tip] .ib-chart-tooltip-title")[1].TextContent);
+        Assert.Equal(["Name", "Revenue", "Costs"], cut.FindAll(".ib-chart-table thead th").Select(th => th.TextContent));
+        Assert.Equal("Feb", cut.FindAll(".ib-chart-table tbody th[scope=row]")[1].TextContent);
+    }
+
+    [Fact]
     public void A_bubbles_size_is_in_the_table_and_the_tooltip_and_it_needs_one()
     {
         var cut = Render<Chart<Month>>(p => p

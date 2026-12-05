@@ -24,8 +24,14 @@ internal sealed record ChartSeriesData(string Name, ChartType Type, double?[] Va
     public ChartLabels Labels { get; init; }
     public string? LabelFormat { get; init; }
 
-    /// <summary>Each item's label text in place of its value (a series' LabelText), or null.</summary>
+    /// <summary>
+    /// Each item's label text in place of its value (a series' LabelText), or null. It also names the item to
+    /// screen readers, in the tooltip and in Show data, whether or not the labels are drawn.
+    /// </summary>
     public string?[]? LabelTexts { get; init; }
+
+    /// <summary>The LabelText's member name, such as "Country": the heading of Show data's name column.</summary>
+    public string? LabelName { get; init; }
     public ChartLabelOverlap LabelOverlap { get; init; }
     public ChartTrend Trend { get; init; }
     public int TrendOrder { get; init; } = 2;
@@ -892,7 +898,7 @@ internal static class ChartLayout
                     if (reverse) a0 = 1 - a0 - width;
                     var v0 = sc(lows[s][i] ?? 0);
                     var v1 = sc(top);
-                    var title = $"{model.ArgumentTexts[i]}, {data.Name}: {model.ValueTexts[s][i]}";
+                    var title = Named(data, i, $"{model.ArgumentTexts[i]}, {data.Name}: {model.ValueTexts[s][i]}");
                     if (model.TargetTexts[s]?[i] is { } targetText) title += ", " + string.Format(culture, input.Text.GaugeTarget, targetText);
                     var (lo, hi) = (Math.Min(v0, v1), Math.Max(v0, v1));
                     var rect = input.Horizontal
@@ -992,7 +998,7 @@ internal static class ChartLayout
                         shape.Violins += outline.Append('Z').ToString();
                     }
 
-                    var title = $"{model.ArgumentTexts[i]}{(data.Name.Length > 0 ? ", " + data.Name : "")}: {model.ValueTexts[s][i]}";
+                    var title = Named(data, i, $"{model.ArgumentTexts[i]}{(data.Name.Length > 0 ? ", " + data.Name : "")}: {model.ValueTexts[s][i]}");
                     var rect = input.Horizontal
                         ? new BarRect(lo, start, hi - lo, width * 100, title)
                         : new BarRect(start, lo, width * 100, hi - lo, title);
@@ -1078,7 +1084,7 @@ internal static class ChartLayout
                 {
                     if (p is not { } point || !InView(point.A)) continue;
                     var (x, y) = Map(point.A, point.V, input.Horizontal);
-                    var title = $"{model.ArgumentTexts[point.I]}, {data.Name}: {model.ValueTexts[s][point.I]}";
+                    var title = Named(data, point.I, $"{model.ArgumentTexts[point.I]}, {data.Name}: {model.ValueTexts[s][point.I]}");
                     if (data.Type == ChartType.Bubble)
                     {
                         var r = shape.Radii![point.I];
@@ -1139,6 +1145,13 @@ internal static class ChartLayout
             : values.Length % 2 == 1 ? values[values.Length / 2] : (values[values.Length / 2 - 1] + values[values.Length / 2]) / 2;
         return m with { Value = value };
     }).ToList();
+
+    /// <summary>
+    /// A point's or bar's title, led by its item's name when the series has a LabelText ("Legacy CRM, +22%, Products:
+    /// 38%"): the label drawn on the chart is hidden from screen readers, so the name is said here.
+    /// </summary>
+    internal static string Named(ChartSeriesData data, int i, string title) =>
+        data.LabelTexts is { } names && i < names.Length && !string.IsNullOrWhiteSpace(names[i]) ? $"{names[i]}, {title}" : title;
 
     /// <summary>
     /// A labeled mark in words: its label, then where it is, unless the label already says that

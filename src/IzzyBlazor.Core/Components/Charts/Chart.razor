@@ -1121,7 +1121,7 @@
                         }
                         else
                         {
-                            <div class="ib-chart-tooltip-title">@tip.Argument</div>
+                            <div class="ib-chart-tooltip-title">@(ItemName(model, i) is { } name ? $"{name}, {tip.Argument}" : tip.Argument)</div>
                             @if (boxes)
                             {
                                 @BoxTip(model, i)
@@ -1190,6 +1190,10 @@
                         {
                         <thead>
                             <tr>
+                                @if (NameHeader(model) is { } nameHeader)
+                                {
+                                    <th scope="col">@nameHeader</th>
+                                }
                                 <th scope="col">@(drill?.LevelName ?? ArgumentTitle ?? (bins is null ? _argumentName : binsName) ?? TextDefaults.ChartItem)</th>
                                 @foreach (var s in model.Series)
                                 {
@@ -1210,10 +1214,22 @@
                             {
                                 var row = i;
                                 <tr>
+                                    @if (NameHeader(model) is not null)
+                                    {
+                                        @* The item's name heads its row; the argument is a value beside it. *@
+                                        <th scope="row">@ItemName(model, row)</th>
+                                        <td>@if (drill?.Hrefs?[row] is { } href)
+                                        {<a href="@href">@model.ArgumentTexts[row]</a>}
+                                        else
+                                        {@model.ArgumentTexts[row]}</td>
+                                    }
+                                    else
+                                    {
                                     <th scope="row">@if (drill?.Hrefs?[row] is { } href)
                                     {<a href="@href">@model.ArgumentTexts[row]</a>}
                                     else
                                     {@model.ArgumentTexts[row]}</th>
+                                    }
                                     @for (var s = 0; s < model.Series.Count; s++)
                                     {
                                         <td>@model.ValueTexts[s][row]</td>
@@ -1727,6 +1743,15 @@
         $"{kind} ib-chart-s{s.Slot}".TrimStart();
 
     private static string? Off(SeriesShape s) => s.Data.Hidden ? "" : null;
+
+    // The items' names, from the first series with a LabelText: they lead the tooltip's title and head Show data's rows.
+    private static string?[]? ItemNames(ChartModel model) => model.Series.Select(s => s.Data.LabelTexts).FirstOrDefault(n => n is not null);
+
+    private static string? ItemName(ChartModel model, int i) =>
+        ItemNames(model) is { } names && i < names.Length && !string.IsNullOrWhiteSpace(names[i]) ? names[i] : null;
+
+    private string? NameHeader(ChartModel model) =>
+        ItemNames(model) is null ? null : model.Series.Select(s => s.Data.LabelName).FirstOrDefault(n => n is not null) ?? TextDefaults.ChartItem;
 
     // Past this many points a series' points aren't named to screen readers one by one, as Highcharts does
     // (pointDescriptionEnabledThreshold): the keys, the live region and Show data still give every value.
