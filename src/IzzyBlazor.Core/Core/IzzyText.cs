@@ -1361,6 +1361,9 @@ public class IzzyText
     /// <summary>Read after a finished step's label.</summary>
     public virtual string Completed { get; set; } = "(completed)";
 
+    /// <summary>Read after the current Timeline item's title.</summary>
+    public virtual string Current { get; set; } = "(current)";
+
     /// <summary>AppShell's skip link, the first thing a keyboard reaches.</summary>
     public virtual string SkipToContent { get; set; } = "Skip to content";
 

@@ -13,7 +13,7 @@ namespace IzzyBlazor;
 /// <accessibility>
 /// <list type="bullet">
 /// <item>It renders an ordered list: an <c>ol</c> with <c>role="list"</c> (which Safari otherwise drops from a list with no markers), with each <see cref="TimelineItem"/> an <c>li</c>, in the order written.</item>
-/// <item><see cref="TimelineItem.Current"/> sets <c>aria-current="true"</c> on the title's link, or on the item when the title isn't a link; <see cref="TimelineItem.Done"/> adds hidden text after the title ("(completed)", <see cref="IzzyText.Completed"/>).</item>
+/// <item><see cref="TimelineItem.Done"/> and <see cref="TimelineItem.Current"/> add hidden text after the title: "(completed)" (<see cref="IzzyText.Completed"/>) and "(current)" (<see cref="IzzyText.Current"/>). The current item has no <c>aria-current</c>: Safari reads it on every line of an item.</item>
 /// <item>The marker and its icon or avatar are hidden, and its <see cref="TimelineItem.Status"/> color isn't read: put a status that matters in the title, the badge or the content.</item>
 /// <item>With <see cref="TimelineItem.Href"/> the title is a link; with <see cref="TimelineItem.DateTime"/> or <see cref="TimelineItem.Value"/> the time is a <c>time</c> element. The time is read before the title, wherever it's placed.</item>
 /// </list>
@@ -242,14 +242,6 @@ public class TimelineItem : IzzyComponentBase
         builder.AddMultipleAttributes(1, AdditionalAttributes);
         builder.AddAttribute(2, "class", cssClass);
         builder.AddAttribute(3, "style", style);
-        // Safari reads a container's aria-current on everything in it, so a linked title takes it;
-        // on a plain-text title (a span) Safari wouldn't read it, so the item keeps it then.
-        var linkTitle = Href is not null && (Title is not null || TitleContent is not null);
-        if (Current && !linkTitle)
-        {
-            builder.AddAttribute(4, "aria-current", "true");
-        }
-
         builder.OpenElement(5, "span");
         builder.AddAttribute(6, "class", "ib-timeline-marker");
         builder.AddAttribute(7, "aria-hidden", "true");
@@ -286,10 +278,6 @@ public class TimelineItem : IzzyComponentBase
                 if (Href is not null)
                 {
                     builder.AddAttribute(34, "href", Href);
-                    if (Current)
-                    {
-                        builder.AddAttribute(35, "aria-current", "true");
-                    }
                 }
 
                 if (TitleContent is not null)
@@ -301,11 +289,13 @@ public class TimelineItem : IzzyComponentBase
                     builder.AddContent(36, Title);
                 }
 
-                if (Done)
+                // Hidden status text, read once after the title, as step indicators do. Not aria-current:
+                // Safari reads an item's aria-current on every line in it, and ignores it on a span.
+                if (Done || Current)
                 {
                     builder.OpenElement(37, "span");
                     builder.AddAttribute(38, "class", "ib-visually-hidden");
-                    builder.AddContent(39, " " + TextDefaults.Completed);
+                    builder.AddContent(39, " " + (Current ? TextDefaults.Current : TextDefaults.Completed));
                     builder.CloseElement();
                 }
 
