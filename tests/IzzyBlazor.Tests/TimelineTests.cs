@@ -24,6 +24,10 @@ public class TimelineTests : BunitContext
         var linked = Render<TimelineItem>(p => p.Add(x => x.Title, "Add a Section").Add(x => x.Href, "/commits/93c85d4").Add(x => x.Current, true));
         Assert.Equal("Add a Section (current)", linked.Find("a.ib-timeline-title").TextContent);
         Assert.Empty(linked.FindAll("[aria-current]"));
+
+        // With no title, the body starts with it.
+        var untitled = Render<TimelineItem>(p => p.Add(x => x.Current, true).AddChildContent("Deploying"));
+        Assert.Equal("(current) Deploying", untitled.Find(".ib-timeline-body").TextContent.Trim());
     }
 
     [Fact]

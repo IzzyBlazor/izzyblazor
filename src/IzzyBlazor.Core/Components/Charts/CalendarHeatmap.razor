@@ -19,7 +19,9 @@
 
     Accessibility:
     - The chart is a figure captioned by Title, or named by a heading on the page with TitledBy.
-    - The calendar is one image named by the caption. The legend lists the scale's classes.
+    - The calendar is one image named by the caption. Safari also reads each day inside it, named
+      as the keys say it; past 200 days, a summary (the count and the highest) instead. The legend
+      lists the scale's classes.
     - "Show data" under the chart opens the values as a table, a column per month and a row per
       day of the month (DataTable).
     - With script, the calendar is one Tab stop: the arrow keys move from day to day and say each
@@ -303,7 +305,7 @@
         var valueName = _valueName ?? TextDefaults.ChartValue;
         bool Day(int i) => !heat.Cells[i].Out && model.DateTexts[i] is not null;
         string DayName(int i) => $"{model.DateTexts[i]}, {valueName}, {heat.Cells[i].Text ?? TextDefaults.HeatmapNoData}";
-        var summary = HeatmapChart<TItem>.Summary(heat.Cells, Enumerable.Range(0, heat.Cells.Length).Where(Day), DayName, TextDefaults.CalendarHeatmapSummary);
+        var summary = HeatmapChart<TItem>.Summary(heat.Cells, Enumerable.Range(0, heat.Cells.Length).Where(Day), DayName, TextDefaults.CalendarHeatmapSummary, TextDefaults.HeatmapNoData);
         string Cell(HeatmapCell c) => c.Out ? "ib-heat-out" : c.Class < 0 ? "" : (heat.Continuous ? (c.Low ? "ib-lo" : "") : $"ib-k{c.Class + 1}");
 
         <ib-chart data-ib-refresh="@_refresh.Every" data-ib-refresh-from="@_refresh.From" class="@legendClass" style="@style"

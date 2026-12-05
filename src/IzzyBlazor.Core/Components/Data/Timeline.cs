@@ -13,7 +13,7 @@ namespace IzzyBlazor;
 /// <accessibility>
 /// <list type="bullet">
 /// <item>It renders an ordered list: an <c>ol</c> with <c>role="list"</c> (which Safari otherwise drops from a list with no markers), with each <see cref="TimelineItem"/> an <c>li</c>, in the order written.</item>
-/// <item><see cref="TimelineItem.Done"/> and <see cref="TimelineItem.Current"/> add hidden text after the title: "(completed)" (<see cref="IzzyText.Completed"/>) and "(current)" (<see cref="IzzyText.Current"/>). The current item has no <c>aria-current</c>: Safari reads it on every line of an item.</item>
+/// <item><see cref="TimelineItem.Done"/> and <see cref="TimelineItem.Current"/> add hidden text after the title (at the start of the item when it has no title): "(completed)" (<see cref="IzzyText.Completed"/>) and "(current)" (<see cref="IzzyText.Current"/>). The current item has no <c>aria-current</c>: Safari reads it on every line of an item.</item>
 /// <item>The marker and its icon or avatar are hidden, and its <see cref="TimelineItem.Status"/> color isn't read: put a status that matters in the title, the badge or the content.</item>
 /// <item>With <see cref="TimelineItem.Href"/> the title is a link; with <see cref="TimelineItem.DateTime"/> or <see cref="TimelineItem.Value"/> the time is a <c>time</c> element. The time is read before the title, wherever it's placed.</item>
 /// </list>
@@ -265,6 +265,16 @@ public class TimelineItem : IzzyComponentBase
 
         builder.OpenElement(14, "div");
         builder.AddAttribute(15, "class", "ib-timeline-body");
+
+        // No title to follow: the status text leads the body.
+        if ((Done || Current) && Title is null && TitleContent is null)
+        {
+            builder.OpenElement(60, "span");
+            builder.AddAttribute(61, "class", "ib-visually-hidden");
+            builder.AddContent(62, (Current ? TextDefaults.Current : TextDefaults.Completed) + " ");
+            builder.CloseElement();
+        }
+
         AddTime(builder);
 
         if (Title is not null || TitleContent is not null || Badge is not null)

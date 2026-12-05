@@ -104,6 +104,11 @@ public sealed class ChartHistogramSeries<TItem> : ChartSeriesBase<TItem>
             throw new InvalidOperationException("A ChartHistogramSeries takes no Trend: its bars are counts of bins, not a run of values.");
         }
 
+        if (LabelText is not null)
+        {
+            throw new InvalidOperationException("A ChartHistogramSeries takes no LabelText: its bars are bins, not items, and are named by their range.");
+        }
+
         base.OnParametersSet();
     }
 

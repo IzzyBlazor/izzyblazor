@@ -9,6 +9,9 @@
  *
  * Only on the same page: a navigation that lands on another page with an info alert on it
  * doesn't read it, as a full page load doesn't.
+ *
+ * Only new words: an interactive component that attaches renders its prerendered messages again
+ * as new elements, and the same text where it was isn't new.
  */
 const STATUS = '.ib-alert[role="status"], .ib-banner-body[role="status"], .ib-spinner[role="status"]';
 const DISMISS = "input.ib-alert-dismiss, input.ib-banner-dismiss";
@@ -20,7 +23,11 @@ const said = new WeakSet<Element>();
 const queued = new Set<Element>();
 /** Messages closed when their form posted: the post's answer shows them again with no DOM change. */
 const closed = new Set<HTMLInputElement>();
+/** The messages' words at the last look, to tell a re-render from a new message. */
+let shown = new Set<string>();
+/** The page as the last flush saw it (interactive navigations) and as the last enhanced load left it. */
 let path = "";
+let loaded = "";
 let timer = 0;
 let say: Say = () => {};
 
@@ -30,9 +37,9 @@ export function installStatusMessages(speak: Say): void {
     document.addEventListener("DOMContentLoaded", () => installStatusMessages(speak), { once: true });
     return;
   }
-  path = location.pathname;
+  path = loaded = location.pathname;
   // What the first load rendered isn't new: the screen reader reads it with the page.
-  for (const message of document.querySelectorAll(STATUS)) said.add(message);
+  seeAll();
 
   // Any change can make one: Blazor's patch may turn an element already on the page into the message.
   new MutationObserver(() => {
@@ -54,6 +61,15 @@ export function installStatusMessages(speak: Say): void {
 
 /** After an enhanced load: reads a message in the posted form that was closed and shows again. */
 export function statusMessagesArrived(): void {
+  // Another page: Blazor changes the URL before the fetch, so a flush in between may have seen
+  // the new path already; the page itself arrives only now.
+  if (location.pathname !== loaded) {
+    path = loaded = location.pathname;
+    closed.clear();
+    queued.clear();
+    seeAll();
+    return;
+  }
   for (const input of closed) {
     const message = input.parentElement;
     if (input.isConnected && !input.checked && message) {
@@ -67,9 +83,12 @@ export function statusMessagesArrived(): void {
 
 function flush(): void {
   timer = 0;
-  const fresh = [...document.querySelectorAll(STATUS)].filter((message) => !said.has(message) || queued.has(message));
+  const before = shown;
+  const fresh = [...document.querySelectorAll(STATUS)].filter(
+    (message) => queued.has(message) || (!said.has(message) && !before.has(textOf(message)))
+  );
   queued.clear();
-  for (const message of fresh) said.add(message);
+  seeAll();
   // A navigation: the new page's messages are read with it.
   if (location.pathname !== path) {
     path = location.pathname;
@@ -78,6 +97,14 @@ function flush(): void {
   for (const message of fresh) {
     const text = message.checkVisibility() ? textOf(message) : "";
     if (text) say(text);
+  }
+}
+
+function seeAll(): void {
+  shown = new Set();
+  for (const message of document.querySelectorAll(STATUS)) {
+    said.add(message);
+    shown.add(textOf(message));
   }
 }
 

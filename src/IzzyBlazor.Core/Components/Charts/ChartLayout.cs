@@ -1159,7 +1159,7 @@ internal static class ChartLayout
     /// so "Q1 target" at 1 still says its value.
     /// </summary>
     internal static string Said(string label, string where) =>
-        System.Text.RegularExpressions.Regex.IsMatch(label, $@"(?<![\p{{L}}\p{{N}}.,]){System.Text.RegularExpressions.Regex.Escape(where)}(?![\p{{N}}])")
+        System.Text.RegularExpressions.Regex.IsMatch(label, $@"(?<![\p{{L}}\p{{N}}.,\-\u2212]){System.Text.RegularExpressions.Regex.Escape(where)}(?![\p{{N}}]|[.,]\p{{N}})")
             ? label
             : $"{label}: {where}";
 

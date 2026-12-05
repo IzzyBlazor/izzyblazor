@@ -31,7 +31,9 @@
     - The chart is a figure captioned by Title, or named by a heading on the page with TitledBy.
     - The plot and its axes are one image named by the caption, so a screen reader hears the
       chart, not each tick.
-    - "Show data" under the chart opens a table of every value (DataTable), with no script.
+    - "Show data" under the chart opens a table of every value (DataTable), with no script. Keep it
+      for a series past 200 points: Safari reads each point inside the image only up to 200, and a
+      touch screen reader has no arrow keys.
     - Lines differ by dash and marker shape as well as color; bars keep the legend's order.
     - The palette's colors are 3:1 against the surface in dark mode; in light mode pink, yellow,
       aqua and orange are lighter than that, which the legend, tooltips and table make up for.
@@ -1753,7 +1755,7 @@
     private string? NameHeader(ChartModel model) =>
         ItemNames(model) is null ? null : model.Series.Select(s => s.Data.LabelName).FirstOrDefault(n => n is not null) ?? TextDefaults.ChartItem;
 
-    // Past this many points a series' points aren't named to screen readers one by one, as Highcharts does
+    // Past this many points a series' points aren't named one by one to Safari, which reads inside the plot's image, as Highcharts does
     // (pointDescriptionEnabledThreshold): the keys, the live region and Show data still give every value.
     // Their titles stay for the no-script hover.
     private const int SpokenPointLimit = 200;

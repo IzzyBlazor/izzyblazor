@@ -98,6 +98,6 @@ public class CalendarHeatmapTests : BunitContext
         var year = Build(365);
         Assert.Equal("true", year.Find(".ib-heat-grid").GetAttribute("aria-hidden"));
         var frame = year.Find(".ib-heat-frame");
-        Assert.Equal("365 days, the highest Friday, January 10, 2025, Count, 12", year.Find("#" + frame.GetAttribute("aria-describedby")).TextContent);
+        Assert.Equal("365 days. Highest: Friday, January 10, 2025, Count, 12", year.Find("#" + frame.GetAttribute("aria-describedby")).TextContent);
     }
 }

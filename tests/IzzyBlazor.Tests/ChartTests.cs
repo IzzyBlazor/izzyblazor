@@ -1029,6 +1029,8 @@ public class ChartRenderTests : BunitContext
 
         Assert.Equal("Goal: 150", cut.Find("#" + cut.Find("[role=img]").GetAttribute("aria-describedby")).TextContent);
         Assert.Equal("Q1 target: 1", ChartLayout.Said("Q1 target", "1"));
+        Assert.Equal("Goal: 150.5: 150", ChartLayout.Said("Goal: 150.5", "150"));
+        Assert.Equal("Floor: -150: 150", ChartLayout.Said("Floor: -150", "150"));
     }
 
     [Fact]
