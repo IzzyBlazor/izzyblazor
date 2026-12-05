@@ -18,6 +18,18 @@ public class TimelineTests : BunitContext
     }
 
     [Fact]
+    public void The_current_item_is_marked_on_its_link_or_else_on_the_item()
+    {
+        // Safari reads an item's aria-current on every line in it, and ignores it on a plain span.
+        var linked = Render<TimelineItem>(p => p.Add(x => x.Title, "Add a Section").Add(x => x.Href, "/commits/93c85d4").Add(x => x.Current, true));
+        Assert.Equal("true", linked.Find("a.ib-timeline-title").GetAttribute("aria-current"));
+        Assert.False(linked.Find("li").HasAttribute("aria-current"));
+
+        var plain = Render<TimelineItem>(p => p.Add(x => x.Title, "Run tests").Add(x => x.Current, true));
+        Assert.Equal("true", plain.Find("li").GetAttribute("aria-current"));
+    }
+
+    [Fact]
     public void Done_steps_avatars_and_the_time_read_in_order()
     {
         var timeline = Render<Timeline>(p => p
