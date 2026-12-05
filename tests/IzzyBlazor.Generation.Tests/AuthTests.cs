@@ -225,7 +225,44 @@ public sealed class AuthTests : IDisposable
         Assert.Equal("smtp", (string)described["provider"]!);
         Assert.True((bool)described["identity"]!["throughEmailSender"]!);
         Assert.True((bool)described["password"]!["set"]!);
+        Assert.Equal(["mailpit", "resend", "sendgrid", "other"], described["settings"]!["x-presets"]!.AsArray().Select(p => (string)p!["id"]!));
         Assert.Contains("Nothing to change", Izzy(null, "email", "add", "smtp").Out);
+    }
+
+    [Fact]
+    public void A_warning_names_the_command_that_fixes_it_and_the_fix_clears_it()
+    {
+        Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", ".", "-n", "Shop", "--auth", "individual", "--no-restore").Exit);
+        // An app that lost the proxy's headers, and a page still on <PageTitle>.
+        var program = Read("Program.cs");
+        File.WriteAllText(Path.Combine(_work, "Program.cs"), Regex.Replace(program, @"// Behind a proxy[\s\S]*?app\.UseAuthorization\(\);\n", "var app = builder.Build();\n"));
+        File.WriteAllText(Path.Combine(_work, "Components", "Pages", "Old.razor"), "@page \"/old\"\n\n<PageTitle>Old page</PageTitle>\n");
+
+        foreach (var (service, id) in new[] { ("auth", "forwarded-headers"), ("app", "page-titles") })
+        {
+            var detail = JsonNode.Parse(Izzy(null, service, "--json").Out)!["warningsDetail"]!.AsArray().Single(w => (string?)w!["id"] == id)!;
+            var fix = detail["fix"]!["args"]!.AsArray().Select(a => (string)a!).ToArray();
+            var applied = Izzy(null, fix);
+            Assert.True(applied.Exit == 0, applied.Error);
+            Assert.DoesNotContain(JsonNode.Parse(Izzy(null, service, "--json").Out)!["warningsDetail"]!.AsArray(), w => (string?)w!["id"] == id);
+        }
+        Assert.Contains("app.UseForwardedHeaders();", Read("Program.cs"));
+        Assert.Contains("<AppTitle>Old page</AppTitle>", Read("Components/Pages/Old.razor"));
+    }
+
+    [Fact]
+    public void A_page_under_a_folder_that_asks_for_login_opens_to_everyone_on_its_own()
+    {
+        Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", ".", "-n", "Shop", "--auth", "individual", "--no-restore").Exit);
+        JsonNode Access(string path) => JsonNode.Parse(Izzy(null, "routes", "--json").Out)!["pages"]!.AsArray().Single(p => (string)p!["path"]! == path)!["access"]!;
+        const string page = "Components/Account/Pages/Manage/Email.razor";
+        Assert.Equal("authenticated", (string)Access(page)["kind"]!);
+        Assert.Equal("Components/Account/Pages/Manage/_Imports.razor", (string)Access(page)["from"]!);
+
+        var set = Izzy(null, "set", page, "--access", "Everyone");
+        Assert.True(set.Exit == 0, set.Error);
+        Assert.Contains("@attribute [AllowAnonymous]", Read(page));
+        Assert.Equal("everyone", (string)Access(page)["kind"]!);
     }
 
     [Fact]

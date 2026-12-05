@@ -327,6 +327,7 @@ sealed partial class Cli
                     ["path"] = policies.Path, ["namespace"] = policies.Namespace, ["server"] = policies.ServerRegisters, ["client"] = policies.ClientRegisters,
                 },
                 ["warnings"] = new JsonArray([.. state.Warnings.Select(w => (JsonNode)w)]),
+                ["warningsDetail"] = WarningDetails.Of(state.Warnings),
             });
             return 0;
         }

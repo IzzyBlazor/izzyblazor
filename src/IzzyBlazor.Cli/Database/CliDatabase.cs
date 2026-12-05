@@ -156,6 +156,7 @@ sealed partial class Cli
             };
             foreach (var (k, v) in read) answer[k] = v?.DeepClone();
             answer["warnings"] = new JsonArray([.. state.Warnings.Select(w => (JsonNode)w)]);
+            answer["warningsDetail"] = WarningDetails.Of(state.Warnings);
             Print(answer);
             return ok ? 0 : 1;
         }
@@ -403,6 +404,7 @@ sealed partial class Cli
                     ["name"] = c.Name, ["main"] = c.Main, ["provider"] = c.Provider, ["context"] = c.Context, ["value"] = c.Value, ["source"] = c.Source,
                 })]),
                 ["warnings"] = new JsonArray([.. state.Warnings.Select(w => (JsonNode)w)]),
+                ["warningsDetail"] = WarningDetails.Of(state.Warnings),
             };
             if (tested is not null) described["check"] = tested;
             Print(described);

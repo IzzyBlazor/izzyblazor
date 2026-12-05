@@ -13,7 +13,7 @@ sealed partial class Cli
     [
         ("app", ["show", "set"], "the app's name, icons and description"),
         ("database", ["show", "add", "set", "check", "tables", "pull"], "the app's database"),
-        ("auth", ["show", "add"], "how the app logs people in"),
+        ("auth", ["show", "add", "set"], "how the app logs people in"),
         ("policy", ["list", "add"], "who may open a page"),
         ("user", ["set"], "an account in the app's database"),
         ("email", ["show", "add", "set", "check"], "the email the app sends"),
@@ -52,6 +52,7 @@ sealed partial class Cli
             case ("database", "pull"): As("database", "pull"); return DatabasePull(args);
             case ("auth", "show"): As("describe", "auth"); return DescribeAuth(args);
             case ("auth", "add"): As("add", "auth"); return AddAuth(args);
+            case ("auth", "set"): As("set", "auth"); return SetAuth(args);
             case ("policy", "list"): As("list", "policy"); return ListPolicies(args);
             case ("policy", "add"): As("add", "policy"); return AddPolicy(args);
             case ("user", "set"): As("set", "user"); return SetUser(args);

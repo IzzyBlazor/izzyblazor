@@ -104,7 +104,7 @@ static partial class AppSettings
         {
             var titles = AppTokens.Sources(project).Where(s => s.Path.EndsWith(".razor", StringComparison.Ordinal) && Regex.IsMatch(s.Text, @"<PageTitle\b")).Select(s => s.Path).ToList();
             if (titles.Count > 0)
-                warnings.Add($"{Count(titles.Count, "page uses", "pages use")} <PageTitle>, so {(titles.Count == 1 ? "its title doesn't" : "their titles don't")} end with the app's name: use <AppTitle> ({string.Join(", ", titles.Take(5))}{(titles.Count > 5 ? ", …" : "")}).");
+                warnings.Add($"{Count(titles.Count, "page uses", "pages use")} <PageTitle>, so {(titles.Count == 1 ? "its title doesn't" : "their titles don't")} end with the app's name: use <AppTitle> ({string.Join(", ", titles)}). izzy app set --titles app changes {(titles.Count == 1 ? "it" : "them")}.");
         }
 
         var app = project.ReadFile(files.AppRazor);
@@ -284,6 +284,17 @@ static partial class AppSettings
                     warnings.Add($"{group.Key}:{brand.Line}'s AppBrand says \"{brand.Label}\", which isn't the app's old name: izzy left it.");
             }
             if (brandIcon is not null && brands.Count == 0) warnings.Add("No layout has an AppBrand, so --brand-icon has nowhere to go.");
+        }
+
+        // --titles app: every page's <PageTitle> becomes <AppTitle>, its title kept, so it ends with the app's name.
+        if (Given("Titles") is { } titlesTo)
+        {
+            if (titlesTo != "app") throw new UsageException($"--titles takes app (every page's <PageTitle> becomes <AppTitle>), not \"{titlesTo}\".");
+            foreach (var (path, _) in AppTokens.Sources(project).Where(s => s.Path.EndsWith(".razor", StringComparison.Ordinal)))
+            {
+                if (Text(path) is not { } page || !Regex.IsMatch(page, @"</?PageTitle\b")) continue;
+                Write(path, Regex.Replace(page, @"(</?)PageTitle\b", "${1}AppTitle"));
+            }
         }
 
         // App.razor's head, and the manifest.

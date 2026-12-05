@@ -240,8 +240,11 @@ public enum ItemKind
     Block,
     /// <summary>A part of a page wired to data or services.</summary>
     Section,
-    /// <summary>A worked pattern, with the files it touches.</summary>
-    Recipe,
+    /// <summary>
+    /// A service of the app, set up by its own command's group (<c>izzy email add smtp</c>), which uses the item's files:
+    /// not listed, and not added by id.
+    /// </summary>
+    Service,
     /// <summary>IzzyBlazor's own setup, which <c>izzy init</c> runs: not listed, and not added by id.</summary>
     Setup,
 }
@@ -267,6 +270,7 @@ public static class ItemKinds
         manifest.Id switch
         {
             "crud" => "izzy add crud <Model>",
+            "email" => "izzy email add smtp",
             "users" => "izzy add page users",
             "page" => "izzy add page --name <Name>",
             "razor" => "izzy add razor --name <Name>",

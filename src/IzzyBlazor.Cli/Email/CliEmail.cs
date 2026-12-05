@@ -132,8 +132,19 @@ sealed partial class Cli
                 ["logsOnly"] = state.Registered && string.IsNullOrWhiteSpace(host),
                 ["password"] = new JsonObject { ["set"] = state.PasswordSet, ["key"] = AppEmail.PasswordKey, ["inSettings"] = state.PasswordInSettings },
                 ["userSecrets"] = new JsonObject { ["id"] = state.Auth.SecretsId, ["path"] = state.Auth.SecretsPath },
-                ["settings"] = new JsonObject { ["type"] = "object", ["properties"] = settings },
+                ["settings"] = new JsonObject
+                {
+                    ["type"] = "object", ["properties"] = settings,
+                    // Where to start: each fills the settings it names, and says what the password is.
+                    ["x-presets"] = new JsonArray([.. AppEmail.Presets.Select(p => (JsonNode)new JsonObject
+                    {
+                        ["id"] = p.Id, ["title"] = p.Title, ["description"] = p.Description,
+                        ["values"] = new JsonObject(p.Values.Select(v => KeyValuePair.Create(v.Key, v.Value is int n ? (JsonNode?)n : (string)v.Value))),
+                        ["passwordHint"] = p.PasswordHint, ["docs"] = p.Docs,
+                    })]),
+                },
                 ["warnings"] = new JsonArray([.. state.Warnings.Select(w => (JsonNode)w)]),
+                ["warningsDetail"] = WarningDetails.Of(state.Warnings),
             };
             if (tested is not null) described["check"] = tested;
             Print(described);
