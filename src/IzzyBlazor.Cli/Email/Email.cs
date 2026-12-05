@@ -19,6 +19,27 @@ static class AppEmail
     /// <summary>The option's word for each of MailKit's SecureSocketOptions.</summary>
     public static readonly (string Option, string Value)[] Security = [("auto", "Auto"), ("starttls", "StartTls"), ("ssl", "SslOnConnect"), ("none", "None")];
 
+    /// <summary>A provider's settings to start from (email --json's x-presets), checked against each provider's SMTP docs.</summary>
+    public sealed record Preset(string Id, string Title, string Description, IReadOnlyDictionary<string, object> Values, string PasswordHint, string? Docs);
+
+    /// <summary>The servers the front ends offer first: a test inbox on this machine, two API-key providers, any other.</summary>
+    public static readonly Preset[] Presets =
+    [
+        new("mailpit", "Mailpit on this machine", "A test inbox: nothing leaves the machine, and each email shows at http://localhost:8025.",
+            new Dictionary<string, object> { ["Host"] = "localhost", ["Port"] = 1025, ["Security"] = "none", ["UserName"] = "" },
+            "No password: Mailpit takes mail without a login.", "https://mailpit.axllent.org/docs/install/"),
+        new("resend", "Resend", "Resend's SMTP server, with TLS from the start. The From address must be on a domain verified in Resend.",
+            new Dictionary<string, object> { ["Host"] = "smtp.resend.com", ["Port"] = 465, ["Security"] = "ssl", ["UserName"] = "resend" },
+            "An API key from Resend (API Keys), with sending access.", "https://resend.com/docs/send-with-smtp"),
+        new("sendgrid", "SendGrid", "SendGrid's SMTP relay over STARTTLS. The From address must be a verified sender or on an authenticated domain.",
+            new Dictionary<string, object> { ["Host"] = "smtp.sendgrid.net", ["Port"] = 587, ["Security"] = "starttls", ["UserName"] = "apikey" },
+            "An API key from SendGrid (Settings, API Keys) with Mail Send access. The user name is the word apikey, not the key.",
+            "https://www.twilio.com/docs/sendgrid/for-developers/sending-email/integrating-with-the-smtp-api"),
+        new("other", "Other server", "Any SMTP server: your provider's or your organization's. Its settings page gives the server, port and login.",
+            new Dictionary<string, object> { ["Port"] = 587, ["Security"] = "auto" },
+            "The account's password, or the API key the provider gives for SMTP.", null),
+    ];
+
     public static readonly Field[] Fields =
     [
         new("Host", "host", "Server", "The SMTP server's name, such as smtp.example.com. Empty: in Development each email is written to the log instead, elsewhere sending fails.", ""),

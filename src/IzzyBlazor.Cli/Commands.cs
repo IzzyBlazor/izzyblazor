@@ -39,6 +39,13 @@ static class Commands
     [
         ("upgrade.one", 4, "izzy upgrade is the one command for a move: without --apply its JSON is the plan (from, to, renamesFrom, renamesTo, pro, inserts for the versions and, with Pro, the renames; changes; uses, each renamed: true when Pro renames it), --apply writes it and builds. izzy update and izzy check are gone; --global is dotnet tool update -g IzzyBlazor.Cli."),
         ("cli.groups", 4, "The app's services are noun groups, the bare group showing their state: izzy app [set], database [add|set|check], auth [add <provider>], policy [add], user set <email>, email [add smtp|set|check], color [add|rename|remove] (was add/rename/remove token and list tokens). describe is gone: izzy show starter|kit|block <id> and show component <Name>; list tokens (the library's variables) and list icons [<word>]; a command's settings with --help --json (add page|razor|crud [<Model>], add page <template>, add block <id>, new starter|kit <id>, init, color add). add users is add page users (was add users-page), set page <file> --access is set <file> --access. MCP: show_item, describe_app, show_database and show_auth are show_*, check_database is its own tool, add_users is add_users_page, and show_email, add_email, set_email and check_email are new."),
+        ("catalog.no-recipes", 5, "The recipe kind is gone: izzy list --json has no email item, and izzy show recipe email and izzy add recipe email are refused. Email is izzy email add smtp, under Configure."),
+        ("email.presets", 5, "izzy email --json's settings have x-presets: [{ id (mailpit, resend, sendgrid, other), title, description, values { Host?, Port, Security, UserName? } (setting names as in properties; Port a number), passwordHint, docs (null for other) }]. A preset fills those settings; Password is still the person's."),
+        ("warnings.detail", 5, "Every --json with warnings (auth, email, database, app, color list, upgrade, and every changeset's) has warningsDetail beside them, in the same order: [{ id (kebab-case, stable across releases; null for a sentence izzy doesn't classify yet), message (the warnings sentence), fix? { args (an izzy command without --project, to preview with --dry-run --json), label }, docs? (a URL) }]. forwarded-headers and authentication-order fix with auth set --forwarded-headers; page-titles with app set --titles app."),
+        ("auth.forwarded-headers", 5, "izzy auth set --forwarded-headers [--proxy <address|network> ...]: a changeset over Program.cs that reads the proxy's X-Forwarded-For and X-Forwarded-Proto (ForwardedHeadersOptions, app.UseForwardedHeaders(), then app.UseAuthentication() and UseAuthorization() when missing). With no --proxy the trusted lists are cleared (a hosted proxy has no fixed address: keep the app reachable through it alone); --proxy 10.0.0.5 or 10.0.0.0/8 trusts only those (KnownProxies, KnownIPNetworks), replacing the cleared lists of an app that has them. Nothing to change: empty inserts, exit 0. auth add no longer names itself as this fix."),
+        ("routes", 5, "izzy routes [--json]: { version, project, pages: [{ path, line (its first @page), routes, title (AppTitle's or PageTitle's plain text, else null), access { kind: everyone|authenticated|policy|roles, policy?, roles?, from? } }] }, every routed .razor file of the app by path. access is the page's own [Authorize] or [AllowAnonymous], else the nearest _Imports.razor's (from names it), else Program.cs's fallback policy (from is Program.cs); [AllowAnonymous] wins over [Authorize]."),
+        ("set.access.inherited", 5, "izzy set <file> --access Everyone (and add page --access Everyone) on a page whose folder's _Imports.razor has @attribute [Authorize…] writes @attribute [AllowAnonymous] on the page, as it does under a fallback policy, instead of an empty change."),
+        ("app.titles", 5, "izzy app set --titles app: a changeset turning every .razor file's <PageTitle> into <AppTitle> (the title inside kept), so titles end with the app's name. The page-titles warning lists every file and names it."),
         ("capabilities", 2, "izzy capabilities --json: this list."),
         ("changeset.expect", 2, "Every changeset's JSON has hash and generated; --expect <hash> writes only the previewed changes, else exit code 6."),
         ("audit.files-with-json", 2, "audit --json --out writes every --format, report.html with its pictures."),
@@ -135,7 +142,9 @@ static class Commands
         new("color add", "izzy color add <name> --light <color> [--dark <color>] [--on <color>[,<dark color>]] [--types accent,color] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's own color, for light and dark mode." },
         new("color rename", "izzy color rename <name> <new name> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "Renames one of the app's colors, wherever it's used." },
         new("color remove", "izzy color remove <name> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "Removes one of the app's colors." },
-        new("app set", "izzy app set --<setting> <value> ... [--icon <file> ...] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's name, icons, description and the rest." },
+        new("auth set", "izzy auth set --forwarded-headers [--proxy <address|network> ...] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "Reads a proxy's headers in Program.cs, so login works behind it." },
+        new("routes", "izzy routes [--project <path>] [--json]", "free", null, null) { Group = "Find", Summary = "The app's pages: each one's routes and who may open it." },
+        new("app set", "izzy app set --<setting> <value> ... [--icon <file> ...] [--titles app] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's name, icons, description and the rest." },
         new("database set", "izzy database set [--connection <Name>] [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string <string>] [--password-stdin] [--force] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's database provider or connection, its password kept out of the code." },
         new("database check", "izzy database check [--connection <Name>] [--timeout <seconds>] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "Opens the database's connection and says which migrations it lacks." },
         new("database tables", "izzy database tables [--connection <Name>] [--schema <schema> ...] [--timeout <seconds>] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "The database's tables, their columns and links, and which can be pulled." },
@@ -264,6 +273,8 @@ static class Commands
             --company, --copyright, --license (an SPDX id), --repository and --version set the server
             project's Authors, Company, Copyright, PackageLicenseExpression, RepositoryUrl and Version. --short-name
             or --icon makes the manifest when there's none. An empty value takes a tag or property out.
+            --titles app turns every page's <PageTitle> into <AppTitle>, the title inside kept, so each ends
+            with the app's name.
             """,
         ["database"] = """
             Shows the app's database: the provider (SQLite, SQL Server or PostgreSQL) and its package, the DbContext
@@ -310,6 +321,18 @@ static class Commands
             redirect URI to register at the app's development address, then the app's policies and what each
             asks for. Warnings name a secret in appsettings.json, an ID not set, a missing UseForwardedHeaders and
             policies Program.cs doesn't register. --json gives auth add's settings as JSON Schema.
+            """,
+        ["auth set"] = """
+            --forwarded-headers makes Program.cs read a proxy's X-Forwarded-For and X-Forwarded-Proto (Fly,
+            Cloudflare, a load balancer), with authentication after them, so login sees the browser's https and
+            the redirect URIs match. With no --proxy it trusts the headers from any address, since a hosted
+            proxy has none fixed: keep the app reachable through the proxy alone. --proxy 10.0.0.5 or
+            10.0.0.0/8, once per address or network, trusts only those, as Microsoft's proxy guidance recommends.
+            """,
+        ["routes"] = """
+            Lists the app's pages: each one's routes, its file and line, and who may open it: everyone, anyone
+            logged in, a policy or roles, from the page's own [Authorize] or [AllowAnonymous], else the nearest
+            _Imports.razor's, else Program.cs's fallback policy. izzy set <file> --access changes it.
             """,
         ["policy add"] = """
             Adds a named policy: a constant in the app's policies file (Security/Policies.cs, in the .Client
@@ -370,7 +393,8 @@ static class Commands
             """,
         ["set --access"] = """
             Changes who may open a page: its @attribute [Authorize] (with the policy, or none for Everyone) and
-            the Policy of its nav link, so the menu hides the link from people without the policy.
+            the Policy of its nav link, so the menu hides the link from people without the policy. Everyone on a
+            page whose folder's _Imports.razor asks for login writes [AllowAnonymous] on the page.
             """,
         ["auth add"] = """
             Adds a way to log in, as izzy new --auth makes it. individual adds ASP.NET Core Identity's pages

@@ -82,7 +82,7 @@ public sealed class InsertTests : IDisposable
     }
 
     [Fact]
-    public void A_recipe_puts_its_snippet_at_the_line_and_writes_no_file()
+    public void A_block_with_no_usual_place_puts_its_snippet_at_the_line_and_writes_no_file()
     {
         var recipe = new ItemDefinition
         {

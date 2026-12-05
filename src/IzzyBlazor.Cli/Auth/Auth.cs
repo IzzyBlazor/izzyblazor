@@ -180,9 +180,9 @@ static partial class Auth
                 warnings.Add($"The {Find(id).Title} client secret isn't in this machine's user secrets ({secret.Key}). izzy auth add {id} --client-secret-stdin puts it there.");
         }
         if (state.Active.Count > 0 && !state.ForwardedHeaders)
-            warnings.Add($"{programCs} has no UseForwardedHeaders: behind a proxy (Fly, Cloudflare, a load balancer) the redirect URI is http and login fails. izzy auth add {state.Active[0]} adds it.");
+            warnings.Add($"{programCs} has no UseForwardedHeaders: behind a proxy (Fly, Cloudflare, a load balancer) the redirect URI is http and login fails. izzy auth set --forwarded-headers adds it.");
         else if (state.Active.Count > 0 && !program.Contains("UseAuthentication(", StringComparison.Ordinal))
-            warnings.Add($"{programCs} has no app.UseAuthentication() after UseForwardedHeaders, so ASP.NET Core runs authentication first and, behind a proxy, login sees http: the redirect URI doesn't match. izzy auth add {state.Active[0]} adds it.");
+            warnings.Add($"{programCs} has no app.UseAuthentication() after UseForwardedHeaders, so ASP.NET Core runs authentication first and, behind a proxy, login sees http: the redirect URI doesn't match. izzy auth set --forwarded-headers adds it.");
         if (state.EmailLogin && Regex.IsMatch(program, @"\bAdd\w+<\s*IEmailSender<[^>]+>\s*,\s*([\w.]+\.)?IdentityNoOpEmailSender\s*>"))
             warnings.Add("The accounts log in by email, and the app has no email sender: in Development the Login page shows the link and code, but anywhere else nobody can log in. izzy email add smtp adds one.");
         if (state.Active.Count > 0 && state.UsesWebAssembly && !state.Serialization)

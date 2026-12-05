@@ -1,6 +1,6 @@
 @page "/tools/cli/blocks"
 
-@* izzy add block <id>: the block's markup on your page, where it goes (--into and --at), its code, recipes,
+@* izzy add block <id>: the block's markup on your page, where it goes (--into and --at), its code, blocks with no usual place,
    settings, and the .Client project. *@
 
 <ArticlePage Section="tools" Slug="blocks">
@@ -47,8 +47,7 @@
             <Code>@@page</Code>. A file with no <Code>&lt;AppTitle&gt;</Code> or <Code>&lt;PageTitle&gt;</Code> for a hero to follow gets it at the end.
         </TextBlock>
         <TextBlock>
-            Some items are recipes, such as an empty state. A recipe has no usual place on a page, so you always choose
-            the line:
+            Some blocks, such as an empty state, have no usual place on a page, so you always choose the line:
         </TextBlock>
         <Code Block Language="bash">izzy add block empty-state --at Components/Pages/Orders.razor:24</Code>
 

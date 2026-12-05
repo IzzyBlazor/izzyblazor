@@ -76,6 +76,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 "add" => Add(args),
                 "inspect" => Inspect(args),
                 "set" => Set(args),
+                "routes" => Routes(args),
                 var group when IsGroup(group) => Group(args),
                 "wrap" => Wrap(args),
                 "unwrap" => Unwrap(args),
@@ -97,7 +98,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 "capabilities" => Capabilities(args),
                 "describe" => throw (args.Words.Count > 1 ? Described(args.Words[1].ToLowerInvariant(), args.Words.ElementAtOrDefault(2)) : new UsageException("izzy show <kind> <id> shows a starter, kit, block or component; a service shows itself: izzy app, izzy database, izzy auth, izzy email.")),
                 "rename" or "remove" => throw new UsageException($"The app's own colors are izzy color's: izzy color {args.Words[0]} <name>."),
-                var other => throw new UsageException($"Unknown command \"{other}\". Commands: new, add, set, list, show, inspect, wrap, unwrap, extract, init, app, database, auth, policy, user, email, color, upgrade, audit, agent, mcp, doctor, theme, capabilities, login, logout, account, feedback, help. izzy --help says what each does."),
+                var other => throw new UsageException($"Unknown command \"{other}\". Commands: new, add, set, list, show, inspect, routes, wrap, unwrap, extract, init, app, database, auth, policy, user, email, color, upgrade, audit, agent, mcp, doctor, theme, capabilities, login, logout, account, feedback, help. izzy --help says what each does."),
             };
         }
         catch (PreviewChangedException e)
@@ -582,7 +583,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // --tag Marketing: the items with that tag (what they're for); components have none.
         var tag = args.Take("tag");
         var components = tag is null && (kind is null || kind.Equals("component", StringComparison.OrdinalIgnoreCase));
-        if (kind is not null && !components && !Enum.GetValues<ItemKind>().Any(k => k != ItemKind.Setup && k.ToString().Equals(kind, StringComparison.OrdinalIgnoreCase)))
+        if (kind is not null && !components && !Enum.GetValues<ItemKind>().Any(k => k is not (ItemKind.Setup or ItemKind.Service) && k.ToString().Equals(kind, StringComparison.OrdinalIgnoreCase)))
             throw new UsageException($"\"{kind}\" isn't a kind of item. Usage: {usage}");
         var json = args.Switch("json");
         NoSettings(args);
@@ -593,7 +594,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             error.WriteLine("This izzy has no component data (components.json is missing beside it), so the components aren't listed. Reinstall the tool.");
         }
         var items = Catalog.Items.Values.Select(i => i.Manifest)
-            .Where(m => m.Kind != ItemKind.Setup)
+            .Where(m => m.Kind is not (ItemKind.Setup or ItemKind.Service))
             .Where(m => kind is null || m.Kind.ToString().Equals(kind, StringComparison.OrdinalIgnoreCase))
             .Where(m => tag is null || m.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase)).ToList();
         if (tag is not null && items.Count == 0)
@@ -668,6 +669,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 ["version"] = Library.Version,
                 ["tokens"] = new JsonArray(tokens.Select(t => (JsonNode)t).ToArray()),
                 ["warnings"] = new JsonArray(warnings.Select(w => (JsonNode)w).ToArray()),
+                ["warningsDetail"] = WarningDetails.Of(warnings),
             });
             return 0;
         }
@@ -1781,10 +1783,12 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (noIcons && icons!.Count > 0) throw new UsageException("--icon \"\" takes every icon out: give it alone, or give only the icons to keep.");
         AppSettings.Image? social = null;
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
+        // --titles app: an action on the pages, not a value the app keeps.
+        if (args.Take("titles") is { } titles) values["Titles"] = titles.Trim();
         foreach (var (option, value) in args.Options)
         {
             var setting = AppSettings.All.FirstOrDefault(s => s.Option == option || s.Name.Equals(option, StringComparison.OrdinalIgnoreCase))
-                ?? throw new UsageException($"The app has no setting --{option}. Settings: {string.Join(", ", AppSettings.All.Select(s => "--" + s.Option))}.");
+                ?? throw new UsageException($"The app has no setting --{option}. Settings: {string.Join(", ", AppSettings.All.Select(s => "--" + s.Option))}, --titles app.");
             var given = value ?? (setting.Name == "NameInTitle" ? "true" : throw new UsageException($"--{setting.Option} needs a value."));
             if (setting.Name == "SocialImage" && given.Length > 0) social = Image(given, setting.Option);
             values[setting.Name] = given.Trim();
@@ -1832,6 +1836,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 ["settings"] = schema,
                 ["icons"] = new JsonArray(state.Icons.Select(i => (JsonNode)i).ToArray()),
                 ["warnings"] = new JsonArray(state.Warnings.Select(w => (JsonNode)w).ToArray()),
+                ["warningsDetail"] = WarningDetails.Of(state.Warnings),
             });
             return 0;
         }
@@ -2720,6 +2725,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                     return (JsonNode)use;
                 }).ToArray()),
                 ["warnings"] = new JsonArray(warnings.Select(w => (JsonNode)w).ToArray()),
+                ["warningsDetail"] = WarningDetails.Of(warnings),
             });
             return 0;
         }
@@ -2915,7 +2921,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         }
         if (changes.Creates.Count == 0 && changes.Inserts.Count == 0 && changes.Packages.Count == 0)
         {
-            // An item with no file of its own and no page named (a recipe without --at) was printed above.
+            // An item with no file of its own and no page named (a block with no usual place, without --at) was printed above.
             if (!flags.Json && !changes.Warnings.Any(w => w.Contains("isn't placed on a page", StringComparison.Ordinal)))
                 output.WriteLine(item.Manifest.Kind == ItemKind.Setup
                     ? "Nothing to change: IzzyBlazor is set up here."
@@ -3058,6 +3064,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (args.Words.Count == 2)
         {
             if (!Catalog.Items.TryGetValue(args.Words[1], out var alone)) throw new UsageException($"Usage: {usage}");
+            if (alone.Manifest.Kind == ItemKind.Service) throw ServiceItem(alone.Manifest);
             if (alone.Manifest.Kind == ItemKind.Setup || alone.Manifest.NamedAlone()) return alone;
             if (command == "izzy add" && alone.Manifest.Kind.MakesProject())
                 throw new UsageException($"{alone.Manifest.Id} makes a new project: {alone.Manifest.NewCommand()} -n <name>.");
@@ -3065,6 +3072,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         }
         Words(args, 3, usage);
         var item = Catalog[args.Words[2]];
+        if (item.Manifest.Kind == ItemKind.Service) throw ServiceItem(item.Manifest);
         if (item.Manifest.Kind == ItemKind.Setup || item.Manifest.NamedAlone())
             throw new UsageException($"{item.Manifest.Id} is named alone: {(command == "izzy add" ? item.Manifest.Kind == ItemKind.Setup ? "izzy init" : item.Manifest.AddCommand() : $"{command} {item.Manifest.Id}")}.");
         var kind = item.Manifest.Kind.ToString().ToLowerInvariant();
@@ -3072,6 +3080,10 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             throw new UsageException($"{item.Manifest.Id} is a {kind}: {command} {kind} {item.Manifest.Id}.");
         return item;
     }
+
+    // A service (email) is set up by its group's command, not added or shown as an item.
+    static UsageException ServiceItem(ItemManifest manifest) =>
+        new($"{manifest.Name} is set up with {manifest.AddCommand()}; izzy {manifest.Id} shows it.");
 
     static void Words(Args args, int count, string usage)
     {
@@ -3217,6 +3229,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         ["packages"] = new JsonArray(c.Packages.Select(p => (JsonNode)new JsonObject { ["id"] = p.Id, ["version"] = p.Version }).ToArray()),
         ["conflicts"] = new JsonArray(c.Conflicts.Select(p => (JsonNode)p).ToArray()),
         ["warnings"] = new JsonArray(c.Warnings.Select(w => (JsonNode)w).ToArray()),
+        ["warningsDetail"] = WarningDetails.Of(c.Warnings),
         ["settings"] = SettingsJson(c.Settings, c.Settings.Keys, item),
         ["generated"] = SettingsJson(c.Settings, c.Generated, item),
         ["hash"] = c.Hash(),

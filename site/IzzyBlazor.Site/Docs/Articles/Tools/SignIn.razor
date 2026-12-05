@@ -124,7 +124,13 @@
         </TextBlock>
         <TextBlock>
             The app trusts those headers from any address, as Microsoft's guidance does for a proxy that isn't on the
-            same machine. Keep the app reachable only through the proxy.
+            same machine. Keep the app reachable only through the proxy. When the proxy has fixed addresses, trust only
+            those:
+        </TextBlock>
+        <Code Block Language="bash">izzy auth set --forwarded-headers --proxy 10.0.0.5 --proxy 172.16.0.0/12</Code>
+        <TextBlock>
+            The same command adds the headers and <Code>UseAuthentication</Code> to an app that lost them. izzy's
+            warning names it.
         </TextBlock>
 
         <Heading Level="2">See the logins</Heading>

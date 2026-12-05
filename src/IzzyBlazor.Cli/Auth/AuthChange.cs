@@ -403,18 +403,7 @@ static partial class Auth
             program = Code.Chain(program, "AddInteractiveWebAssemblyComponents", [".AddAuthenticationStateSerialization()"]) ?? program;
         if (!program.Contains("UseForwardedHeaders(", StringComparison.Ordinal))
         {
-            program = Code.BeforeBuild(program,
-            [
-                "// Behind a proxy (Fly, Cloudflare, a load balancer) the app sees the proxy's request, not the browser's: it",
-                "// takes the scheme and address from X-Forwarded-Proto and X-Forwarded-For, so the login's redirect URIs stay https.",
-                "// The lists are cleared because such a proxy isn't on this machine: keep the app reachable through the proxy alone.",
-                "builder.Services.Configure<ForwardedHeadersOptions>(options =>",
-                "{",
-                "    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;",
-                "    options.KnownIPNetworks.Clear();",
-                "    options.KnownProxies.Clear();",
-                "});",
-            ], state.ProgramCs);
+            program = Code.BeforeBuild(program, ForwardedHeaderLines([]), state.ProgramCs);
             program = Code.AfterBuild(program, "app.UseForwardedHeaders();");
             program = Code.Usings(program, ["Microsoft.AspNetCore.HttpOverrides"]);
         }

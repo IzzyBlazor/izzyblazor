@@ -715,7 +715,8 @@ static class AppPolicies
         void Need(string ns) { if (!Imported(imports, ns)) lines.Add($"@using {ns}"); }
         switch (access.Kind)
         {
-            case "Everyone" when fallback:
+            // [AllowAnonymous] too where a folder's _Imports.razor makes its pages ask for login.
+            case "Everyone" when fallback || AppRoutes.AuthorizingImports(state.Project, file) is not null:
                 Need("Microsoft.AspNetCore.Authorization");
                 lines.Add("@attribute [AllowAnonymous]");
                 break;

@@ -8,7 +8,7 @@
   "id": "email",
   "name": "Email (SMTP)",
   "keywords": ["email", "smtp", "mail", "mailkit", "email sender"],
-  "kind": "recipe",
+  "kind": "service",
   "summary": "Sends the app's email through an SMTP server, with Identity's emails when the app has accounts.",
   "considerations": ["Without an SMTP server set, Development writes each message to the log instead, and the page after Register still shows the confirmation link.", "With Individual accounts, it sends Identity's emails too: confirming an address and resetting a password."],
   "parameters": {
