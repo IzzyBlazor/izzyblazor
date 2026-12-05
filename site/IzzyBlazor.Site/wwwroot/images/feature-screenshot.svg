@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+  <!-- A placeholder for a picture of the feature: replace it with a screenshot of yours. It follows the system's light or dark scheme. -->
+  <style>
+    .main { fill: #fafafa } .side { fill: #f1f2f4 } .edge { fill: #e4e5e8 } .brand { fill: #3b6fd8 } .pill { fill: #dce5fb } .pill-line { fill: #3b6fd8 }
+    .line { fill: #d6d8dd } .title { fill: #3a3b40 } .card { fill: #ffffff; stroke: #e4e5e8 }
+    .value { fill: #3a3b40 } .up { fill: #5aa36a } .down { fill: #d0574f } .bar { fill: #3b6fd8 } .bar-now { fill: #a9c1f2 }
+    @media (prefers-color-scheme: dark) {
+      .main { fill: #121215 } .side { fill: #18181c } .edge { fill: #2c2d33 } .pill { fill: #1f2a46 } .pill-line { fill: #7a9ff0 }
+      .line { fill: #34353b } .title { fill: #d8d9dd } .card { fill: #1a1a1e; stroke: #2c2d33 }
+      .value { fill: #d8d9dd } .up { fill: #3f8a52 } .down { fill: #b0473f } .bar { fill: #3466c8 } .bar-now { fill: #26365e }
+    }
+  </style>
+  <rect class="main" width="640" height="400"/>
+  <rect class="side" width="136" height="400"/>
+  <rect class="edge" x="136" width="1" height="400"/>
+  <rect class="brand" x="16" y="18" width="16" height="16" rx="4"/>
+  <rect class="line" x="40" y="23" width="56" height="7" rx="3.5"/>
+  <rect class="pill" x="12" y="56" width="112" height="20" rx="5"/>
+  <rect class="pill-line" x="22" y="63" width="60" height="6" rx="3"/>
+  <rect class="line" x="22" y="91" width="70" height="6" rx="3"/>
+  <rect class="line" x="22" y="115" width="52" height="6" rx="3"/>
+  <rect class="line" x="22" y="139" width="64" height="6" rx="3"/>
+  <rect class="title" x="160" y="24" width="140" height="12" rx="6"/>
+  <rect class="line" x="160" y="46" width="220" height="7" rx="3.5"/>
+  <rect class="card" x="160.5" y="72.5" width="140" height="72" rx="8"/>
+  <rect class="card" x="312.5" y="72.5" width="140" height="72" rx="8"/>
+  <rect class="card" x="464.5" y="72.5" width="140" height="72" rx="8"/>
+  <rect class="line" x="174" y="86" width="56" height="6" rx="3"/>
+  <rect class="line" x="326" y="86" width="64" height="6" rx="3"/>
+  <rect class="line" x="478" y="86" width="48" height="6" rx="3"/>
+  <rect class="value" x="174" y="102" width="52" height="16" rx="4"/>
+  <rect class="value" x="326" y="102" width="40" height="16" rx="4"/>
+  <rect class="value" x="478" y="102" width="60" height="16" rx="4"/>
+  <rect class="up" x="174" y="128" width="30" height="6" rx="3"/>
+  <rect class="up" x="326" y="128" width="30" height="6" rx="3"/>
+  <rect class="down" x="478" y="128" width="30" height="6" rx="3"/>
+  <rect class="card" x="160.5" y="160.5" width="444" height="216" rx="8"/>
+  <rect class="line" x="176" y="178" width="96" height="7" rx="3.5"/>
+  <rect class="bar" x="186" y="270" width="20" height="88" rx="3"/>
+  <rect class="bar" x="221" y="244" width="20" height="114" rx="3"/>
+  <rect class="bar" x="256" y="290" width="20" height="68" rx="3"/>
+  <rect class="bar" x="291" y="226" width="20" height="132" rx="3"/>
+  <rect class="bar" x="326" y="256" width="20" height="102" rx="3"/>
+  <rect class="bar" x="361" y="214" width="20" height="144" rx="3"/>
+  <rect class="bar" x="396" y="236" width="20" height="122" rx="3"/>
+  <rect class="bar" x="431" y="204" width="20" height="154" rx="3"/>
+  <rect class="bar" x="466" y="248" width="20" height="110" rx="3"/>
+  <rect class="bar" x="501" y="222" width="20" height="136" rx="3"/>
+  <rect class="bar" x="536" y="198" width="20" height="160" rx="3"/>
+  <rect class="bar-now" x="571" y="230" width="20" height="128" rx="3"/>
+</svg>

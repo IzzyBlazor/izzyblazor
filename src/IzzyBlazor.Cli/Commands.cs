@@ -30,9 +30,9 @@ static class Commands
 {
     /// <summary>
     /// The contract with front ends (the VS Code extension, agents): raised when a command's answer changes shape or
-    /// a front end must do something new. 1 is 0.1.0-alpha.30's, 2 alpha.31's (3: color remove's refusal is exit code 7); <see cref="Features"/> says what each raise added.
+    /// a front end must do something new. 1 is 0.1.0-alpha.30's, 2 alpha.31's (3: color remove's refusal is exit code 7; 4 alpha.33's; 5 the VS Code hand-off items 40 to 57); <see cref="Features"/> says what each raise added.
     /// </summary>
-    public const int Contract = 4;
+    public const int Contract = 5;
 
     /// <summary>What a front end can rely on, each with the contract that brought it.</summary>
     public static readonly (string Id, int Contract, string Summary)[] Features =
