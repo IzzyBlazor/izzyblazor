@@ -1,0 +1,16 @@
+<Box Width="Length.Rem(26)" Height="Length.Rem(15.5)" data-pic-type=" @@">
+<Mentions @bind-Value="_note" Label="Note" Items="Team" ItemText="p => p.Handle" Rows="2">
+    <ItemTemplate Context="person">
+        <Avatar Name="@person.Name" Size="AvatarSize.Xs" Decorative />
+        <span>@person.Name</span>
+    </ItemTemplate>
+</Mentions>
+</Box>
+
+@code {
+    private string? _note = "Ready for review. Can you check the totals,";
+
+    private sealed record Person(string Name, string Handle);
+
+    private static readonly Person[] Team = [new("Aisha Bello", "aisha.bello"), new("Daniel Kim", "daniel.kim"), new("Mei Chen", "mei.chen")];
+}

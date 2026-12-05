@@ -1,0 +1,9 @@
+<Row Gap="4" Align="Align.Start">
+    <MonthField Label="Starts" @bind-Value="_starts" Width="Length.Rem(13)" />
+    <MonthField Label="Ends" @bind-Value="_ends" Width="Length.Rem(13)" />
+</Row>
+
+@code {
+    private DateOnly? _starts = new(2027, 1, 1);
+    private DateOnly? _ends = new(2027, 6, 1);
+}

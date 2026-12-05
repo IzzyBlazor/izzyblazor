@@ -1,0 +1,15 @@
+<Stack Gap="3" Class="pic-wide" MaxWidth="30.Rem">
+    <FilterForm Label="Filter issues">
+        <FilterSearch Placeholder="Search issues" />
+        <FilterSelect Name="label" Label="Label" Items="Labels" />
+        <FilterCheckbox Name="mine" Label="Assigned to me" />
+    </FilterForm>
+    <List Plain Gap="2">
+        <ListItem><Row Gap="2" Align="Align.Center"><TextBlock As="span">Export stops at 80%</TextBlock><Badge Size="BadgeSize.Sm">Bug</Badge></Row></ListItem>
+        <ListItem><Row Gap="2" Align="Align.Center"><TextBlock As="span">Dark mode for charts</TextBlock><Badge Size="BadgeSize.Sm">Feature</Badge></Row></ListItem>
+    </List>
+</Stack>
+
+@code {
+    private static readonly string[] Labels = ["Bug", "Feature", "Docs"];
+}

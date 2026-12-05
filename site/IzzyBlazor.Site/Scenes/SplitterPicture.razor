@@ -1,0 +1,27 @@
+<Splitter Height="Length.Rem(15)" Border="1" Radius="Radius.Md" Class="pic-wide">
+    <SplitterPane Label="Folders" Size="Length.Rem(10)" Min="Length.Rem(8)">
+        <NavMenu Padding="2">
+            <NavItem Href="#" Icon="Lucide.Inbox" Badge="4" Current>Inbox</NavItem>
+            <NavItem Href="#" Icon="Lucide.Send">Sent</NavItem>
+            <NavItem Href="#" Icon="Lucide.Archive">Archive</NavItem>
+        </NavMenu>
+    </SplitterPane>
+    <SplitterPane Label="Messages" Min="Length.Rem(12)">
+        <Stack Gap="0">
+            @foreach (var (from, subject) in Messages)
+            {
+                <Box PaddingX="4" PaddingY="3" BorderBottom="1">
+                    <TextBlock Weight="FontWeight.Semibold">@from</TextBlock>
+                    <TextBlock Size="TextSize.Sm" Color="Color.Muted">@subject</TextBlock>
+                </Box>
+            }
+        </Stack>
+    </SplitterPane>
+</Splitter>
+
+@code {
+    private static readonly (string, string)[] Messages =
+    [
+        ("Maya Chen", "Q3 numbers are in"), ("Jonas Weber", "Offsite agenda"), ("Sara Costa", "Re: invoice INV-1042"),
+    ];
+}

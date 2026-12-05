@@ -1,0 +1,20 @@
+<Scheduler Items="Meetings" Start="m => m.Start" End="m => m.End" Title="m => m.Title" Color="m => m.Color"
+           View="SchedulerView.WorkWeek" Date="Monday" DayStart="9" Height="Length.Rem(8)" QueryPrefix="pic-" Class="pic-wide" />
+
+@code {
+    private record Meeting(string Title, DateTime Start, DateTime End, string Color);
+
+    private const string Team = "var(--ib-chart-7)", Clients = "var(--ib-chart-6)", Focus = "var(--ib-chart-5)";
+
+    private static readonly DateOnly Monday = new(2026, 11, 16);
+
+    private static DateTime At(int day, int hour, int minute = 0) => Monday.AddDays(day).ToDateTime(new TimeOnly(hour, minute));
+
+    private static readonly Meeting[] Meetings =
+    [
+        new("Standup", At(0, 9, 30), At(0, 10), Team), new("Standup", At(2, 9, 30), At(2, 10), Team),
+        new("Sprint planning", At(0, 10, 30), At(0, 12), Team), new("Focus: checkout", At(1, 9), At(1, 11), Focus),
+        new("Acme renewal", At(1, 11, 30), At(1, 12, 30), Clients), new("Contoso demo", At(3, 10), At(3, 11, 30), Clients),
+        new("Retro", At(4, 11), At(4, 12), Team),
+    ];
+}

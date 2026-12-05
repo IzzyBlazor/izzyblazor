@@ -1,0 +1,26 @@
+<Form Model="_model" FormName="pic-form" Class="pic-wide" MaxWidth="30.Rem">
+    <Row Gap="4">
+        <TextField @bind-Value="_model.Name" Grow />
+        <Select @bind-Value="_model.Region" Grow />
+    </Row>
+    <Switch @bind-Value="_model.Alerts" ControlPosition="ControlPosition.End" Hint="An email when a deploy fails." />
+    <FormActions><Button Submit>Save</Button></FormActions>
+</Form>
+
+@code {
+    private readonly Workspace _model = new();
+
+    public sealed class Workspace
+    {
+        public string Name { get; set; } = "Acme";
+        public Region Region { get; set; } = Region.Europe;
+        [System.ComponentModel.DataAnnotations.Display(Name = "Deploy alerts")]
+        public bool Alerts { get; set; } = true;
+    }
+
+    public enum Region
+    {
+        [System.ComponentModel.DataAnnotations.Display(Name = "US East")] UsEast,
+        [System.ComponentModel.DataAnnotations.Display(Name = "Europe")] Europe,
+    }
+}

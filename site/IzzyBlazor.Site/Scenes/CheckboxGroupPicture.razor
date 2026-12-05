@@ -1,0 +1,11 @@
+<Stack Gap="5">
+    <CheckboxGroup Label="Toppings" @bind-Value="_toppings" Items="Toppings" Orientation="Orientation.Horizontal" />
+    <CheckboxGroup Label="Sizes" @bind-Value="_sizes" Items="Sizes" Orientation="Orientation.Horizontal" Chips />
+</Stack>
+
+@code {
+    private List<string> _toppings = ["Cheese", "Olives"];
+    private List<string> _sizes = ["M", "L"];
+    private static readonly string[] Toppings = ["Cheese", "Mushrooms", "Olives", "Peppers"];
+    private static readonly string[] Sizes = ["XS", "S", "M", "L", "XL"];
+}

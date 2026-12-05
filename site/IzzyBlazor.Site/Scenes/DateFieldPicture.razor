@@ -1,0 +1,9 @@
+<Row Gap="4" Align="Align.Start">
+    <DateField Label="Check in" @bind-Value="_in" Width="Length.Rem(13)" />
+    <DateField Label="Check out" @bind-Value="_out" Width="Length.Rem(13)" Hint="Up to two weeks." />
+</Row>
+
+@code {
+    private DateOnly? _in = new(2027, 3, 8);
+    private DateOnly? _out = new(2027, 3, 12);
+}

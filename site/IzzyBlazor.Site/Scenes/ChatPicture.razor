@@ -1,0 +1,10 @@
+<Box Class="pic-wide">
+    <Chat Label="Help desk assistant" FormName="pic-chat" Placeholder="Ask about an order, a refund or shipping" Height="Length.Rem(15.5)">
+        <ChatEntry Mine Text="Where's my order #1042?" Time="Asked" />
+        <ChatEntry Author="Assistant" Initials="IB" Markdown="It shipped yesterday with **UPS** and arrives on Thursday." Time="Answered" />
+    </Chat>
+</Box>
+
+@code {
+    private static readonly DateTimeOffset Asked = new(2026, 11, 20, 14, 2, 0, TimeSpan.Zero), Answered = Asked.AddSeconds(4);
+}

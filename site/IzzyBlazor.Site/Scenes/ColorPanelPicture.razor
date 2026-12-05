@@ -1,0 +1,6 @@
+<ColorPanel @bind-Value="_color" Label="Category color" ShowFields="false" Swatches="Swatches" />
+
+@code {
+    private string? _color = "#2563eb";
+    private static readonly string[] Swatches = ["#dc2626", "#ea580c", "#ca8a04", "#16a34a", "#2563eb", "#9333ea", "#475569"];
+}

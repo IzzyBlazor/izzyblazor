@@ -1,0 +1,12 @@
+<TreeView Items="Folders" ItemChildren="f => f.Children" ItemKey="f => f.Id" ItemText="f => f.Name" ItemIcon="_ => Lucide.Folder"
+          ItemHref="@(_ => "#")" ItemCurrent="@(f => f.Id == "invoices")" ItemExpanded="_ => true" Label="Folders" Width="Length.Rem(16)" />
+
+@code {
+    private sealed record Folder(string Id, string Name, Folder[]? Children = null);
+
+    private static readonly Folder[] Folders =
+    [
+        new("finance", "Finance", [new("invoices", "Invoices"), new("receipts", "Receipts")]),
+        new("projects", "Projects", [new("website", "Website"), new("app", "Mobile app")]),
+    ];
+}

@@ -1,0 +1,5 @@
+<DateRangeField Label="Stay" @bind-Value="_stay" Hint="Two nights to two weeks." Width="Length.Rem(20)" />
+
+@code {
+    private DateRange? _stay = new(new DateOnly(2027, 3, 8), new DateOnly(2027, 3, 12));
+}

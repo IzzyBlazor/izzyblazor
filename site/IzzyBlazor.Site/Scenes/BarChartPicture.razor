@@ -1,0 +1,18 @@
+<Chart Items="_pages" Argument="p => p.Path" Title="Most visited pages, October" Orientation="Orientation.Horizontal" Height="Length.Rem(11)" DataTable="ChartDataTable.None" Class="pic-wide">
+    <ChartValueAxis HideLabels GridLines="false" />
+    <ChartBarSeries Value="p => p.Views" Name="Views" Labels="ChartLabels.Auto" LabelFormat="N0" />
+</Chart>
+
+@code {
+    private record PageViews(string Path, int Views);
+
+    private readonly PageViews[] _pages =
+    [
+        new("/docs/get-started/install", 48_210),
+        new("/docs/components/data-grid", 31_904),
+        new("/docs/components/table", 22_470),
+        new("/docs/get-started/from-radzen", 17_366),
+        new("/docs/components/chart", 12_085),
+        new("/pricing", 9_412),
+    ];
+}

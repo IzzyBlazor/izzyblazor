@@ -1,0 +1,11 @@
+<Row Gap="4" Align="Align.Start">
+    <NumberField Label="Quantity" @bind-Value="_quantity" Hint="1 to 99 per order." Width="Length.Rem(10)" />
+    <NumberField Label="Unit price" @bind-Value="_price" Step="0.01" Width="Length.Rem(10)">
+        <StartAddon>$</StartAddon>
+    </NumberField>
+</Row>
+
+@code {
+    private int? _quantity = 12;
+    private decimal? _price = 24.50m;
+}

@@ -1,0 +1,29 @@
+<Chart Items="_days" Argument="d => d.Date" Title="Daily high, Chicago" View="_lastQuarter" Height="Length.Rem(4)" DataTable="ChartDataTable.None" Class="pic-wide">
+    <ChartValueAxis Format="0'°F'" />
+    <ChartLineSeries Value="d => d.High" Name="High" />
+    <ChartRangeSelector />
+</Chart>
+
+@code {
+    private record Day(DateOnly Date, double High);
+
+    private readonly ChartView _lastQuarter = new(new DateOnly(2025, 10, 1), null);
+
+    private readonly Day[] _days = Highs();
+
+    // A seasonal curve (coldest in late January, warmest in late July) and weather that lasts a
+    // few days: each day's departure from normal carries over from the day before.
+    private static Day[] Highs()
+    {
+        var random = new Random(11);
+        var first = new DateOnly(2023, 1, 1);
+        var departure = 0.0;
+        return Enumerable.Range(0, new DateOnly(2025, 12, 31).DayNumber - first.DayNumber + 1).Select(i =>
+        {
+            var date = first.AddDays(i);
+            var normal = 58 - 27 * Math.Cos((date.DayOfYear - 22) / 365.0 * 2 * Math.PI);
+            departure = departure * 0.75 + (random.NextDouble() - 0.5) * 12;
+            return new Day(date, Math.Round(normal + departure));
+        }).ToArray();
+    }
+}

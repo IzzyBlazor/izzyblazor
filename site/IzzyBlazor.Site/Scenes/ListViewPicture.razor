@@ -1,0 +1,11 @@
+<ListView Items="People" ItemKey="p => p.Email" ItemText="p => p.Name" ItemDescription="p => p.Email"
+          ItemIcon="_ => Lucide.CircleUser" ItemHref="@(_ => "#")" ItemCurrent="@(p => p.Name == "Daniel Kim")" Bordered Width="Length.Rem(22)" />
+
+@code {
+    private sealed record Person(string Name, string Email);
+
+    private static readonly Person[] People =
+    [
+        new("Aisha Bello", "aisha@example.com"), new("Daniel Kim", "daniel@example.com"), new("Mei Chen", "mei@example.com"),
+    ];
+}

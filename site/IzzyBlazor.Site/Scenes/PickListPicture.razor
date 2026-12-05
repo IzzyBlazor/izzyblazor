@@ -1,0 +1,6 @@
+<PickList Label="Columns" @bind-Value="_columns" Items="AllColumns" Reorderable Class="pic-wide" />
+
+@code {
+    private List<string> _columns = ["Order", "Customer", "Total"];
+    private static readonly string[] AllColumns = ["Order", "Date", "Customer", "Status", "Total", "Paid"];
+}

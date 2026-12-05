@@ -1,0 +1,15 @@
+<Row Gap="4" Align="Align.Center" Justify="Justify.Center">
+    <ToggleGroup Label="Text style">
+        <ToggleButton Icon="Lucide.Bold" Label="Bold" IconOnly @bind-Value="_bold" />
+        <ToggleButton Icon="Lucide.Italic" Label="Italic" IconOnly @bind-Value="_italic" />
+        <ToggleButton Icon="Lucide.Underline" Label="Underline" IconOnly @bind-Value="_underline" />
+    </ToggleGroup>
+    <ToggleGroup Label="Lists">
+        <ToggleButton Icon="Lucide.List" Label="Bulleted list" IconOnly @bind-Value="_bullets" />
+        <ToggleButton Icon="Lucide.ListOrdered" Label="Numbered list" IconOnly @bind-Value="_numbers" />
+    </ToggleGroup>
+</Row>
+
+@code {
+    private bool _bold = true, _italic, _underline = true, _bullets, _numbers = true;
+}

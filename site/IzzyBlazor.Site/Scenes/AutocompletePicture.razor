@@ -1,0 +1,8 @@
+<Stack Style="width: 18rem; height: 15rem" data-pic-type="Lo">
+    <Autocomplete Label="City" @bind-Value="_city" Items="Cities" Placeholder="Start typing a city" />
+</Stack>
+
+@code {
+    private string? _city;
+    private static readonly string[] Cities = ["Lisbon", "London", "Los Angeles", "Lyon"];
+}

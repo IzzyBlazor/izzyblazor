@@ -1,0 +1,13 @@
+<Fieldset Label="Shipping address" Description="Where we send your order." Class="pic-wide" MaxWidth="28.Rem">
+    <TextField Label="Street" @bind-Value="_street" />
+    <Row Gap="3">
+        <TextField Label="City" @bind-Value="_city" Grow />
+        <TextField Label="Postal code" @bind-Value="_postal" MaxWidth="9.Rem" />
+    </Row>
+</Fieldset>
+
+@code {
+    private string? _street = "1 Navy Yard";
+    private string? _city = "Arlington";
+    private string? _postal = "22202";
+}

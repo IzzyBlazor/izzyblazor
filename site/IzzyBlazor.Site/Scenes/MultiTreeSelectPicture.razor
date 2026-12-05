@@ -1,0 +1,15 @@
+<Stack Style="width: 20rem; height: 15.75rem" data-pic-click="[aria-haspopup]">
+    <MultiTreeSelect Label="Share with" @bind-Value="_teams" Items="Departments" ItemChildren="d => d.Teams" ItemValue="d => d.Id" ItemText="d => d.Name" Placeholder="Choose teams" />
+</Stack>
+
+@code {
+    private string[]? _teams = ["design"];
+
+    private sealed record Department(string Id, string Name, Department[]? Teams = null);
+
+    private static readonly Department[] Departments =
+    [
+        new("product", "Product", [new("design", "Design"), new("research", "Research")]),
+        new("sales", "Sales", [new("emea", "EMEA"), new("americas", "Americas")]),
+    ];
+}

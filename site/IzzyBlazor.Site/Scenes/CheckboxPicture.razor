@@ -1,0 +1,9 @@
+<Stack Gap="3">
+    <Checkbox @bind-Value="_a">Publish under the <Anchor Href="#">MIT license</Anchor></Checkbox>
+    <Checkbox @bind-Value="_b">Email me when someone comments</Checkbox>
+    <Checkbox @bind-Value="_c" Hint="Only admins can change this.">Require two-factor login</Checkbox>
+</Stack>
+
+@code {
+    private bool _a = true, _b, _c = true;
+}

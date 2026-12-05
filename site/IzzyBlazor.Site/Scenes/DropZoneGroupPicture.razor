@@ -1,0 +1,23 @@
+<DropZoneGroup Items="Tasks" ItemKey="t => t.Id" ZoneOf="t => t.Zone" Name="pic-board">
+    <Grid Columns="2" Gap="3" Width="Length.Rem(28)">
+        @foreach (var (zone, label) in Zones)
+        {
+            <Stack Gap="3" Padding="3" Bg="Color.SurfaceSunken" Radius="Radius.Lg">
+                <Heading Level="3" Size="TextSize.Md">@label</Heading>
+                <ListView Zone="@zone" Label="@label" Cards ItemText="t => t.Title" Size="ControlSize.Sm" />
+            </Stack>
+        }
+    </Grid>
+</DropZoneGroup>
+
+@code {
+    private sealed record Task(string Id, string Title, string Zone);
+
+    private static readonly (string, string)[] Zones = [("backlog", "Backlog"), ("sprint", "This sprint")];
+
+    private static readonly Task[] Tasks =
+    [
+        new("1", "Export to CSV", "backlog"), new("2", "Dark mode for charts", "backlog"),
+        new("3", "Invoice reminders", "sprint"), new("4", "Faster search", "sprint"),
+    ];
+}

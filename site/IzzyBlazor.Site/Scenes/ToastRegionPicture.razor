@@ -1,0 +1,14 @@
+@implements IzzyBlazor.Site.Scenes.IViewportPicture
+@code { public const string Address = "docs.example.com/q3-roadmap"; }
+@inject ToastService Toasts
+
+<Stack Gap="3" Padding="4">
+    <Heading Level="1" Size="TextSize.Xl">Q3 roadmap</Heading>
+    <TextBlock Color="Color.Muted">Ship the new editor, move billing to Stripe, and open the EU region.</TextBlock>
+    <Row><Button StartIcon="Lucide.Save">Save</Button></Row>
+</Stack>
+<ToastRegion Duration="TimeSpan.FromMinutes(5)" />
+
+@code {
+    protected override void OnInitialized() => Toasts.Success("Your changes are live.", "Saved");
+}

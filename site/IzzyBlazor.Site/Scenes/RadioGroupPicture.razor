@@ -1,0 +1,11 @@
+<Row Gap="10" Align="Align.Start">
+    <RadioGroup Label="Email digest" @bind-Value="_digest" Items="Digests" />
+    <RadioGroup Label="Delivery" @bind-Value="_delivery" Items="Deliveries" />
+</Row>
+
+@code {
+    private string? _digest = "Weekly";
+    private string? _delivery = "Express";
+    private static readonly string[] Digests = ["Daily", "Weekly", "Never"];
+    private static readonly string[] Deliveries = ["Standard", "Express", "Pick up"];
+}

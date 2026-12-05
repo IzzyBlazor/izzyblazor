@@ -1,0 +1,18 @@
+<TreeList Items="People" ItemKey="p => p.Id.ToString()" ItemParentKey="p => p.ManagerId?.ToString()" ExpandAll Caption="People" Class="pic-wide" QueryPrefix="pic-">
+    <Columns>
+        <PropertyColumn Property="p => p.Name" />
+        <PropertyColumn Property="p => p.Title" />
+        <PropertyColumn Property="p => p.Location" />
+    </Columns>
+</TreeList>
+
+@code {
+    private sealed record Person(int Id, int? ManagerId, string Name, string Title, string Location);
+
+    private static readonly Person[] People =
+    [
+        new(1, null, "Maya Chen", "CEO", "Lisbon"),
+        new(2, 1, "Jonas Weber", "Head of Sales", "Berlin"),
+        new(4, 1, "Priya Nair", "VP Engineering", "London"),
+    ];
+}

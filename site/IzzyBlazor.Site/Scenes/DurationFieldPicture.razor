@@ -1,0 +1,9 @@
+<Row Gap="4" Align="Align.Start">
+    <DurationField Label="Session timeout" @bind-Value="_timeout" Hint="From a second to an hour." />
+    <DurationField Label="Keep logs for" @bind-Value="_retention" LargestUnit="DurationUnit.Days" SmallestUnit="DurationUnit.Hours" />
+</Row>
+
+@code {
+    private TimeSpan? _timeout = TimeSpan.FromMinutes(30);
+    private TimeSpan? _retention = TimeSpan.FromDays(14);
+}

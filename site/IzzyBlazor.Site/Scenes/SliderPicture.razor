@@ -1,0 +1,9 @@
+<Stack Gap="5" Class="pic-wide" MaxWidth="24.Rem">
+    <Slider Label="Volume" @bind-Value="_volume" />
+    <Slider Label="Discount" @bind-Value="_discount" Max="50" Step="5" ValueFormat="{0}%" ValueTooltip="SliderTooltip.Always" ShowEnds />
+</Stack>
+
+@code {
+    private double _volume = 60;
+    private double _discount = 15;
+}

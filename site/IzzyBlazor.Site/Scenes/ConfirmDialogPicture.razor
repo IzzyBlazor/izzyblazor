@@ -1,0 +1,17 @@
+@implements IzzyBlazor.Site.Scenes.IViewportPicture
+@code { public const string Address = "console.example.com/settings/api-keys"; }
+
+<Stack Padding="4">
+    <Card Title="API keys" Size="ControlSize.Sm">
+        <List Plain>
+            <ListItem Icon="Lucide.KeyRound" Description="Used 2 hours ago">
+                Production
+                <ListItemActions>
+                    <IconButton Class="pic-revoke" data-confirm="Production" data-pic-click Label="Revoke Production" Icon="Lucide.Trash"
+                                Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" />
+                </ListItemActions>
+            </ListItem>
+        </List>
+    </Card>
+    <ConfirmDialog For=".pic-revoke" Title="Revoke this key?" Message="Apps using it stop working at once." ConfirmText="Revoke" Accent="Accent.Danger" />
+</Stack>

@@ -857,6 +857,17 @@ html:has(> body > .frame) body { margin: 0; }
 /* A whole app (AppShell) fills its frame: no padding, or its 100dvh would grow the frame with
    every resize. */
 .frame-page:has(> .ib-shell) { padding: 0; }
+/* A component's picture (PictureFramePage): its scene centered in the 640 by 320 frame, inside the
+   576 by 256 safe area at its real size. The safe area doesn't clip: the capture measures the scene
+   and fails one that runs past it. */
+.pic-frame { width: 640px; height: 320px; display: grid; place-items: center; background: light-dark(var(--ib-color-surface), var(--ib-color-background)); }
+.pic-safe { width: 576px; height: 256px; display: flex; justify-content: center; align-items: center; }
+.pic-safe > :not(.ib-maxw) { max-width: 100%; }
+/* A scene as wide as the safe area: a grid, a chart, a page. */
+.pic-safe > .pic-wide { width: 100%; }
+/* A scene with a window of its own: its page in the BrowserFrame, filling the safe area's height. */
+.pic-window { display: block; width: 100%; height: var(--pic-window-h, 214px); border: 0; }
+.pic-viewport { min-height: 100dvh; }
 
 /* Reference tables in articles scroll sideways on phones rather than widening the page. */
 /* An article's diagram: a place (browser, server) is a tinted box, and what runs there a plain one. */

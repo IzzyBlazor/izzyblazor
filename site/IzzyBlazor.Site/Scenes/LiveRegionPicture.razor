@@ -1,0 +1,25 @@
+<Stack Gap="4" Class="pic-wide" MaxWidth="26.Rem">
+    <TextField Label="Filter people" @bind-Value="_query" StartIcon="Lucide.Search" />
+    <LiveRegion Text="2 people" />
+    <List Plain Gap="3">
+        <ListItem>
+            <Row Gap="3" Align="Align.Center">
+                <Avatar Name="Mei Chen" Decorative Size="AvatarSize.Sm" />
+                <TextBlock As="span" Grow>Mei Chen</TextBlock>
+                <TextBlock As="span" Size="TextSize.Sm" Color="Color.Muted">Design</TextBlock>
+            </Row>
+        </ListItem>
+        <ListItem>
+            <Row Gap="3" Align="Align.Center">
+                <Avatar Name="Tomás Ortega" Decorative Size="AvatarSize.Sm" />
+                <TextBlock As="span" Grow>Tomás Ortega</TextBlock>
+                <TextBlock As="span" Size="TextSize.Sm" Color="Color.Muted">Design</TextBlock>
+            </Row>
+        </ListItem>
+    </List>
+    <TextBlock Size="TextSize.Sm" Color="Color.Muted">Screen readers hear "2 people".</TextBlock>
+</Stack>
+
+@code {
+    private string? _query = "design";
+}

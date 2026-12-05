@@ -1,0 +1,8 @@
+<Stack Style="width: 20rem; height: 15rem" data-pic-click="input[role=combobox]">
+    <MultiSelect Label="Skills" @bind-Value="_skills" Items="Skills" Placeholder="Add skills" />
+</Stack>
+
+@code {
+    private string[]? _skills = ["Design", "Research"];
+    private static readonly string[] Skills = ["Design", "Research", "Writing", "Data analysis", "Sales"];
+}

@@ -1,0 +1,7 @@
+<ThemeScope Density="ThemeDensity.Compact">
+    <Calendar Label="Delivery" HideLabel @bind-Value="_day" Min="new DateOnly(2026, 3, 2)" />
+</ThemeScope>
+
+@code {
+    private DateOnly? _day = new(2026, 3, 18);
+}

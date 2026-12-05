@@ -1,0 +1,7 @@
+<ThemeScope Density="ThemeDensity.Compact">
+    <MultiDateField Label="Days off" HideLabel @bind-Value="_days" Inline />
+</ThemeScope>
+
+@code {
+    private IReadOnlyList<DateOnly>? _days = [new(2026, 5, 1), new(2026, 5, 22), new(2026, 5, 25), new(2026, 5, 26)];
+}
