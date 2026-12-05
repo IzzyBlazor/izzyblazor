@@ -292,16 +292,23 @@ static class Pages
         return project.Host + path;
     }
 
-    // The page that has this route already, if one does: its @page line, with or without the first slash.
-    static string? RouteOf(ProjectInfo project, string route)
+    /// <summary>
+    /// The page that has this route already, if one does, from its <c>@page</c> lines: with or without the first slash,
+    /// a parameter matching any parameter ("orders/{id:int}" is "orders/{Id}"). <paramref name="except"/> are files
+    /// the run writes over, whose routes don't count.
+    /// </summary>
+    public static string? RouteOf(ProjectInfo project, string route, IReadOnlyCollection<string>? except = null)
     {
-        var root = project.Directory!;
-        var line = new Regex($@"^\s*@page\s+""/?{Regex.Escape(route)}/?""\s*$", RegexOptions.Multiline | RegexOptions.IgnoreCase);
+        if (project.Directory is not { } root) return null;
+        var wanted = RouteKey(route);
         return Directory.EnumerateFiles(root, "*.razor", SearchOption.AllDirectories)
             .Select(f => Path.GetRelativePath(root, f).Replace('\\', '/'))
-            .Where(f => !Regex.IsMatch(f, @"(^|/)(bin|obj|\.izzy|node_modules|\.git)/"))
-            .FirstOrDefault(f => line.IsMatch(File.ReadAllText(Path.Combine(root, f))));
+            .Where(f => !Regex.IsMatch(f, @"(^|/)(bin|obj|\.izzy|node_modules|\.git)/") && except?.Contains(f) != true)
+            .FirstOrDefault(f => project.ReadFile(f) is { } text
+                && Regex.Matches(text, @"^\s*@page\s+""(?<r>[^""]*)""\s*$", RegexOptions.Multiline).Any(m => RouteKey(m.Groups["r"].Value) == wanted));
     }
+
+    static string RouteKey(string route) => Regex.Replace(route.Trim().Trim('/'), @"\{[^}]*\}", "{}").ToLowerInvariant();
 
     static string Kebab(string name) => Regex.Replace(name, @"(?<=[a-z0-9])(?=[A-Z])", "-").ToLowerInvariant();
 }

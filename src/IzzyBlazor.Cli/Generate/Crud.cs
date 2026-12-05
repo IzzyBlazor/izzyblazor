@@ -63,6 +63,9 @@ static partial class Crud
                 if (note is not null) modes = [];
                 else if (GridRefusal(info) is { } grid) (modes, note) = (["Pages"], grid);
                 else modes = ["Grid", "Pages"];
+                // Its pages' default address another page has: add crud would refuse it, so the form says so first.
+                if (modes.Length > 0 && TakenRoute(project, info) is { } taken)
+                    note = (note is null ? "" : note + " ") + taken;
             }
             catch (UsageException e)
             {
@@ -79,6 +82,21 @@ static partial class Crud
             list.Add(entry);
         }
         return list;
+    }
+
+    // The sentence for a model whose default address (its plural in kebab case, or the one its set was made with) is
+    // another page's, or null.
+    static string? TakenRoute(ProjectInfo project, ModelInfo info)
+    {
+        var name = Plural(info.Name);
+        var set = Sets(project, info.Name).FirstOrDefault(s => (string?)s["Name"] == name);
+        var route = (set?["Route"]?.ToString() is { Length: > 0 } made ? made : Kebab(name)).Trim('/');
+        // Where the set's pages are (they don't count): the folder it was made with, else the usual one.
+        var folder = (set?["Folder"]?.ToString() is { Length: > 0 } given ? Pages.InApp(project, given.Replace('\\', '/').Trim('/'))
+            : "Http".Equals(set?["Store"]?.ToString(), StringComparison.OrdinalIgnoreCase) ? project.Client + "Pages" : project.Host + "Components/Pages") + $"/{name}/";
+        return Pages.RouteOf(project, route, [folder + "Index.razor", folder + "Details.razor", folder + "Edit.razor"]) is { } file
+            ? $"/{route} is already the route of {file}: set Route to another address."
+            : null;
     }
 
     // For the IDE's form, a model's tree: its key, its DbContexts, and its columns as --fields names them (a link by
@@ -535,6 +553,19 @@ static partial class Crud
         if (pageLayout is not null && !Regex.IsMatch(pageLayout, @"^[A-Za-z_]\w*(\.[A-Za-z_]\w*)*$"))
             throw new UsageException($"--layout is a layout component's name, such as EmptyLayout, not \"{pageLayout}\".");
         var noNav = "false".Equals(Given("Nav"), StringComparison.OrdinalIgnoreCase);
+
+        // An address another page has already: both would answer it, and the app fails there. The set's own pages
+        // from an earlier run don't count, since this run writes over them.
+        var ownFolder = (pagesFolder?[2..] ?? (http ? project.Client + "Pages" : project.Host + "Components/Pages")) + $"/{name}/";
+        var addresses = new List<string>();
+        if (partOf is null or "List") addresses.Add(route);
+        if (pagesMode && actions.Contains("View") && partOf is null or "Details") addresses.Add(route + "/{id}");
+        if (pagesMode && actions.Contains("Add") && partOf is null or "Form") addresses.Add(route + "/new");
+        if (pagesMode && actions.Contains("Edit") && partOf is null or "Form") addresses.Add(route + "/{id}/edit");
+        string[] own = [ownFolder + "Index.razor", ownFolder + "Details.razor", ownFolder + "Edit.razor"];
+        foreach (var address in addresses)
+            if (Pages.RouteOf(project, address, own) is { } taken)
+                throw new UsageException($"/{address} is already the route of {taken}. Choose another --route.");
 
         settings["Model"] = info.Name;
         settings["Name"] = name;

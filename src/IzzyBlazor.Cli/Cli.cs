@@ -708,8 +708,15 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // izzy add crud Activity: --help --json the settings' defaults for that model in this app, as add crud works them out.
         var model = m.Id == "crud" ? args.Take("model") : null;
         // add crud --help --json --project: the models; add page --help --json --project: Nav's default is whether the app has a menu for the link to go in.
-        var projectPath = model is not null || m.Id is "crud" or "page" or "razor" ? args.Take("project") : null;
+        var projectPath = model is not null || m.Id is "crud" or "page" or "razor" || m.Kind == ItemKind.Page ? args.Take("project") : null;
         NoSettings(args);
+        // A page template, in an app (--project, else the one izzy is run in): whether it fits and whether the app has it.
+        ProjectInfo? templateProject = null;
+        if (m.Kind == ItemKind.Page && m.Id is not ("page" or "razor" or "crud") && json)
+        {
+            try { templateProject = ProjectInfo.FromProject(FindProject(projectPath)); }
+            catch (UsageException) when (projectPath is null) { }
+        }
         var crudProject = m.Id == "crud" && (model is not null || projectPath is not null) ? ProjectInfo.FromProject(FindProject(projectPath)) : null;
         var defaults = model is not null ? Crud.Defaults(crudProject!, model) : null;
         string? navNote = null;
@@ -786,6 +793,10 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             };
             // With a project: the models in it crud would take, each with the modes it can have and why not the other.
             if (crudProject is not null) described["models"] = Crud.Models(crudProject, Plan == ItemTier.Pro);
+            // The admin pages: the policy each asks for and who has it.
+            if (AdminAccess(m.Id, templateProject) is { } adminAccess) described["access"] = adminAccess;
+            if (templateProject is not null)
+                foreach (var (key, value) in TemplateInApp(item, templateProject)) described[key] = value?.DeepClone();
             Print(described);
             return 0;
         }
@@ -892,6 +903,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 error.WriteLine("Pages for several models in one run come with IzzyBlazor Pro. Without it, run izzy add crud once for each model. If your account has Pro, run izzy login.");
                 return 3;
             }
+            var words = CrudWords(settings, models);
             var searched = CrudFields(settings, models, "Search", "search");
             var filtered = CrudFields(settings, models, "Filters", "filters");
             if (picked.Count > 0 && !HasPro)
@@ -907,7 +919,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             }
             // Each model's picks, by the setting they go in.
             var picks = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
-            foreach (var (key, values) in new[] { ("Columns", picked), ("Search", searched), ("Filters", filtered) })
+            foreach (var (key, values) in new[] { ("Columns", picked), ("Search", searched), ("Filters", filtered) }.Concat(words.Select(w => (w.Key, w.Value))))
                 foreach (var (model, value) in values)
                     (picks.TryGetValue(model, out var own) ? own : picks[model] = [])[key] = value;
             if (models.Count > 1) return AddCrudModels(item, project, models, settings, picks, navIcons, flags);
@@ -1005,6 +1017,43 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         return picked;
     }
 
+    // --name, --route, --singular and --plural: with several models each names its model (--route Deal=sales/deals, given
+    // once a model or with commas), by setting and then model; with one model a bare value (or Model=value), left in the
+    // settings. Taken out of the settings when there are several.
+    static Dictionary<string, Dictionary<string, string>> CrudWords(Dictionary<string, string> settings, List<string> models)
+    {
+        var words = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
+        static string Simple(string name) => name[(name.LastIndexOf('.') + 1)..];
+        foreach (var (key, option) in new[] { ("Name", "name"), ("Route", "route"), ("Singular", "singular"), ("Plural", "plural") })
+        {
+            if (!settings.TryGetValue(key, out var given)) continue;
+            var lines = given.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+            if (models.Count == 1)
+            {
+                var only = lines.Select(l => l.IndexOf('=') is var i and > 0 && Simple(models[0]).Equals(Simple(l[..i].Trim()), StringComparison.OrdinalIgnoreCase) ? l[(i + 1)..].Trim() : l)
+                    .Distinct(StringComparer.Ordinal).ToList();
+                if (only.Count > 1) throw new UsageException($"--{option} is given twice: {string.Join(" and ", only)}.");
+                settings[key] = only.FirstOrDefault() ?? "";
+                continue;
+            }
+            settings.Remove(key);
+            var byModel = words[key] = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var pair in lines.SelectMany(l => l.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)))
+            {
+                var equals = pair.IndexOf('=');
+                if (equals < 0) throw new UsageException($"--{option} names its model when there are several: --{option} {Simple(models[0])}={pair}.");
+                var named = pair[..equals].Trim();
+                var model = models.FirstOrDefault(m => m.Equals(named, StringComparison.OrdinalIgnoreCase) || Simple(m).Equals(Simple(named), StringComparison.OrdinalIgnoreCase))
+                    ?? throw new UsageException($"--{option} {named}=…: {named} isn't one of the models this run makes pages for ({string.Join(", ", models)}).");
+                var value = pair[(equals + 1)..].Trim();
+                if (value.Length == 0) throw new UsageException($"--{option} {Simple(model)}= gives no value: such as --{option} {Simple(model)}={(key == "Route" ? "sales/" + Crud.Kebab(Crud.Plural(Simple(model))) : Crud.Plural(Simple(model)))}.");
+                if (byModel.TryGetValue(model, out var earlier) && earlier != value) throw new UsageException($"--{option} gives {Simple(model)} two values, {earlier} and {value}.");
+                byModel[model] = value;
+            }
+        }
+        return words;
+    }
+
     // --icon Users, or Customer=Users,Order=ShoppingCart: each model's nav icon, as the library writes it
     // (Lucide.Users), checked against the library's icons. Taken out of the settings.
     Dictionary<string, string> CrudIcons(Dictionary<string, string> settings, List<string> models)
@@ -1052,9 +1101,6 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     int AddCrudModels(ItemDefinition item, ProjectInfo project, List<string> models, Dictionary<string, string> settings, Dictionary<string, Dictionary<string, string>> picks,
         Dictionary<string, string> navIcons, (bool Json, bool DryRun, bool Diff, bool Overwrite) flags)
     {
-        foreach (var one in new[] { "Name", "Route", "Singular", "Plural" })
-            if (settings.ContainsKey(one))
-                throw new UsageException($"--{item.Manifest.Parameters.First(p => p.Name == one).Option} names one set of pages: with several models, each gets its own from its class (Customers at customers). Run add crud for that model alone to change it.");
         static string Simple(string name) => name[(name.LastIndexOf('.') + 1)..];
         if (models.GroupBy(m => Simple(m), StringComparer.OrdinalIgnoreCase).FirstOrDefault(g => g.Count() > 1) is { } twice)
             throw new UsageException($"{twice.Key} is named twice.");
@@ -1075,11 +1121,13 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var mode = settings.GetValueOrDefault("Mode");
         foreach (var model in models.Select(Simple))
         {
-            var name = Crud.Plural(model);
+            var own = picks.FirstOrDefault(p => Simple(p.Key) == model).Value;
+            var name = own?.GetValueOrDefault("Name") ?? Crud.Plural(model);
             var set = items.OfType<JsonObject>().FirstOrDefault(i => (string?)i["id"] == "crud" && (string?)i["settings"]?["Model"] == model && (string?)i["settings"]?["Name"] == name)?["settings"] as JsonObject;
             if (set is null) items.Add(new JsonObject { ["id"] = "crud", ["settings"] = set = new JsonObject { ["Model"] = model, ["Name"] = name, ["Planned"] = true } });
             set["Mode"] = mode ?? set["Mode"]?.ToString() ?? "Grid";
-            set["Route"] ??= Crud.Kebab(name);
+            if (own?.GetValueOrDefault("Route") is { } route) set["Route"] = route.Trim('/');
+            else set["Route"] ??= Crud.Kebab(name);
             if (settings.GetValueOrDefault("Actions") is { } actions) set["Actions"] = string.Join(",", Crud.ParseActions(actions));
             if (picks.FirstOrDefault(p => Simple(p.Key) == model).Value?.GetValueOrDefault("Columns") is { } columns)
                 set["Columns"] = new JsonArray([.. columns.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Select(c => (JsonNode)c)]);
@@ -1486,13 +1534,32 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     // (an editor's buffer, perhaps unsaved) and nothing is written: the changes are the answer.
     int AddComponent(Args args)
     {
-        const string usage = "izzy add component <Name> [--example <name> | --tag] --at <file>:<line>[:<col>]";
+        const string usage = "izzy add component <Name> [--example <name> | --tag [--type <TParam>=<Type> ...]] --at <file>:<line>[:<col>]";
         Words(args, 3, usage);
         var component = Library.Find(args.Words[2]);
         var name = (string)component["name"]!;
         var tag = args.Switch("tag");
         var wanted = args.Take("example");
         if (tag && wanted is not null) throw new UsageException("--tag adds the tag alone and --example an example: give one of them.");
+        // --type TItem=Deal: a type argument Blazor can't infer, written on the tag (TItem="Deal").
+        var typeParameters = (component["typeParameters"]?.AsArray() ?? []).Select(t => (string)t!).ToList();
+        var types = new List<(string Name, string Type)>();
+        while (args.Take("type") is { } given)
+        {
+            if (!tag) throw new UsageException("--type goes with --tag: an example brings its own data, and Blazor infers its types from it.");
+            var equals = given.IndexOf('=');
+            var parameter = equals > 0 ? given[..equals].Trim() : "";
+            var type = equals > 0 ? given[(equals + 1)..].Trim() : "";
+            if (parameter.Length == 0 || type.Length == 0)
+                throw new UsageException($"--type is a type parameter and its type, such as --type {typeParameters.FirstOrDefault() ?? "TItem"}=Deal, not \"{given}\".");
+            var known = typeParameters.FirstOrDefault(t => t.Equals(parameter, StringComparison.OrdinalIgnoreCase))
+                ?? throw new UsageException(typeParameters.Count == 0 ? $"{name} has no type parameters, so it takes no --type."
+                    : $"{name}'s type {(typeParameters.Count == 1 ? "parameter is" : "parameters are")} {string.Join(" and ", typeParameters)}, not {parameter}.");
+            if (!Regex.IsMatch(type, @"^[A-Za-z_][\w.]*(<[\w.,\s<>?\[\]]+>)?\??(\[\])?$"))
+                throw new UsageException($"--type {known}= is a C# type, such as Deal or Models.Deal, not \"{type}\".");
+            if (types.Any(t => t.Name == known)) throw new UsageException($"--type gives {known} twice.");
+            types.Add((known, type));
+        }
         var stdin = args.Switch("stdin");
         var at = args.Take("at");
         var folder = _projectFolder = args.Take("project");
@@ -1507,7 +1574,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         {
             var required = Library.Parameters(component).Where(p => (bool?)p["required"] == true).Select(p => $" {(string)p["name"]!}=\"\"");
             var content = (component["slots"]?.AsArray() ?? []).Any(s => (string)s!["name"]! == "ChildContent");
-            text = $"<{name}{string.Concat(required)}{(content ? $"></{name}>" : " />")}";
+            var typed = types.Select(t => $" {t.Name}=\"{t.Type}\"");
+            text = $"<{name}{string.Concat(typed)}{string.Concat(required)}{(content ? $"></{name}>" : " />")}";
         }
         else
         {
@@ -1539,20 +1607,36 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var inserts = new List<TextInsert>();
         var creates = new List<FileCreate>();
         var warnings = new List<string>();
+        // Markup goes where markup can: not in the page's C#, nor in a tag's attributes.
+        void Markup(int offset)
+        {
+            if (RazorPage.NoMarkupAt(page, path, offset, column is { } c ? $"{line}:{c}" : $"{line}") is { } refusal) throw new UsageException(refusal);
+        }
         if (tag)
         {
             // At a column the tag goes into the line as it is; at a line it takes a line of its own.
-            if (column is { } col) inserts.Add(new TextInsert(path, RazorPage.Offset(page, path, line, col), text, Inserts.Hash(page)));
+            if (column is { } col)
+            {
+                var offset = RazorPage.Offset(page, path, line, col);
+                Markup(offset);
+                inserts.Add(new TextInsert(path, offset, text, Inserts.Hash(page)));
+            }
             else
             {
                 var (offset, body) = Inserts.AtLine(page, path, line, text);
+                Markup(offset);
                 inserts.Add(new TextInsert(path, offset, body, Inserts.Hash(page)));
             }
+            // A type Blazor may not infer: said, so the person writes it (or runs again with --type).
+            var untyped = typeParameters.Where(t => types.All(g => g.Name != t)).ToList();
+            if (untyped.Count > 0)
+                warnings.Add($"{name} has the type parameter{(untyped.Count == 1 ? "" : "s")} {string.Join(" and ", untyped)}. When Blazor can't infer {(untyped.Count == 1 ? "it" : "them")} from the tag's parameters, write {(untyped.Count == 1 ? "it" : "them")} on the tag ({untyped[0]}=\"Deal\"), or add it with --type {untyped[0]}=<type>.");
         }
         else
         {
             var imports = Imports(project, path);
             var (offset, _) = Inserts.AtLine(page, path, line, "");
+            Markup(offset);
             var where = Path.GetDirectoryName(path)!.Replace('\\', '/');
             // The page's namespace: its files' own, where the example's sample-data files go too. It's the
             // namespace of the project the page is in, then the folders inside that project, as Razor names them.
@@ -3111,8 +3195,10 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 ?? throw new UsageException($"{manifest.Id} has no setting --{option}. Settings: {string.Join(", ", manifest.Parameters.Where(p => !p.Hidden).Select(p => "--" + p.Option))}.");
             var given = value ?? (p.Type == ParameterType.Bool ? "true"
                 : throw new UsageException($"--{option} needs a value{(p.Choices.Count > 0 ? ": " + string.Join(", ", p.Choices) : "")}."));
-            // A list setting is given once per value (--parameter Title:string --parameter Count:int), held one per line.
-            settings[p.Name] = p.Type == ParameterType.List && settings.TryGetValue(p.Name, out var earlier) ? earlier + "\n" + given : given;
+            // A list setting is given once per value (--parameter Title:string --parameter Count:int), held one per line;
+            // so are crud's words for each model (--route Deal=sales/deals --route Contact=people).
+            var joined = p.Type == ParameterType.List || manifest.Id == "crud" && p.Name is "Name" or "Route" or "Singular" or "Plural";
+            settings[p.Name] = joined && settings.TryGetValue(p.Name, out var earlier) ? earlier + "\n" + given : given;
         }
         return settings;
     }

@@ -57,6 +57,7 @@
     "type": "object",
     "properties": {
       "Mode": { "type": "string", "enum": ["Grid", "Pages"], "default": "Grid", "x-priority": "important", "description": "Grid: one page whose grid invites and edits people in dialogs, with each account action in its row's menu. Pages: a list with filters, a page for each person and an invite page." },
+      "Admins": { "type": "array", "items": { "type": "string", "format": "email" }, "x-option": "admin", "title": "First admins", "description": "Accounts that are Admins: each email goes in Users:Admins in appsettings.json, and that person gets the Admin role at login once their email is confirmed. Give --admin once per email." },
       "AuditLog": { "type": "boolean", "default": false, "x-hidden": true, "description": "Whether the app has the audit log (izzy add page audit-log): each account action is an entry, and a person's page (--mode pages) shows their recent activity." },
       "Email": { "type": "boolean", "default": false, "x-hidden": true, "description": "Whether the app sends email (izzy email add smtp): invites and resets are emailed rather than shown as a link." },
       "Passwords": { "type": "boolean", "default": true, "x-hidden": true, "description": "Whether the accounts have passwords: off, an invite asks for a name alone and there's no password reset." }
