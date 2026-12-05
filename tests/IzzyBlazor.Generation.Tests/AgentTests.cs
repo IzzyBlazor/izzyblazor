@@ -26,7 +26,7 @@ public sealed class AgentTests : IDisposable
         await using var session = await Session.Start(cli);
         var client = session.Client;
 
-        Assert.Equal(["add_auth", "add_crud", "add_database", "add_email", "add_item", "add_page", "add_policy", "add_users_page", "audit_page", "check_database", "check_email", "extract_component", "find_icons", "init_app", "inspect_component", "list_items", "list_tables", "new_app", "pull_models", "recheck_finding", "set_app", "set_database", "set_email", "set_options", "set_page_access", "set_user", "show_app", "show_auth", "show_database", "show_email", "show_item", "unwrap_element", "wrap_element"],
+        Assert.Equal(["add_auth", "add_crud", "add_database", "add_email", "add_item", "add_page", "add_policy", "add_users_page", "audit_page", "check_database", "check_email", "extract_component", "find_icons", "init_app", "inspect_component", "list_items", "list_tables", "list_users", "new_app", "pull_models", "recheck_finding", "remove_auth", "remove_policy", "rename_policy", "set_app", "set_database", "set_email", "set_options", "set_page_access", "set_policy", "set_user", "show_app", "show_auth", "show_database", "show_email", "show_item", "unwrap_element", "wrap_element"],
             (await client.ListToolsAsync()).Select(t => t.Name).Order(StringComparer.Ordinal));
 
         var created = await client.CallToolAsync("new_app", new Dictionary<string, object?>

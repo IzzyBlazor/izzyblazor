@@ -13,9 +13,9 @@ sealed partial class Cli
     [
         ("app", ["show", "set"], "the app's name, icons and description"),
         ("database", ["show", "add", "set", "check", "tables", "pull"], "the app's database"),
-        ("auth", ["show", "add"], "how the app logs people in"),
-        ("policy", ["list", "add"], "who may open a page"),
-        ("user", ["set"], "an account in the app's database"),
+        ("auth", ["show", "add", "remove"], "how the app logs people in"),
+        ("policy", ["list", "add", "set", "rename", "remove"], "who may open a page"),
+        ("user", ["list", "set"], "the accounts in the app's database"),
         ("email", ["show", "add", "set", "check"], "the email the app sends"),
         ("color", ["list", "add", "rename", "remove"], "the app's own colors"),
     ];
@@ -29,8 +29,6 @@ sealed partial class Cli
         var verb = args.Words.Count > 1 ? args.Words[1].ToLowerInvariant() : group.Verbs[0];
         if (!group.Verbs.Contains(verb))
             throw new UsageException($"izzy {group.Group} takes {string.Join(", ", group.Verbs)}, not \"{args.Words[1]}\": {group.What}. izzy {group.Group} --help says more.");
-        if (group.Group == "user" && args.Words.Count == 1)
-            throw new UsageException("Usage: izzy user set <email> [--confirm-email] [--role <Role> ...]");
         var rest = args.Words.Skip(2).ToList();
         void As(params string[] words)
         {
@@ -52,8 +50,13 @@ sealed partial class Cli
             case ("database", "pull"): As("database", "pull"); return DatabasePull(args);
             case ("auth", "show"): As("describe", "auth"); return DescribeAuth(args);
             case ("auth", "add"): As("add", "auth"); return AddAuth(args);
+            case ("auth", "remove"): As("remove", "auth"); return RemoveAuth(args);
             case ("policy", "list"): As("list", "policy"); return ListPolicies(args);
             case ("policy", "add"): As("add", "policy"); return AddPolicy(args);
+            case ("policy", "set"): As("set", "policy"); return SetPolicy(args);
+            case ("policy", "rename"): As("rename", "policy"); return RenamePolicy(args);
+            case ("policy", "remove"): As("remove", "policy"); return RemovePolicy(args);
+            case ("user", "list"): As("list", "users"); return ListUsers(args);
             case ("user", "set"): As("set", "user"); return SetUser(args);
             case ("email", "show" or "check"): As("describe", "email"); return DescribeEmail(args);
             case ("email", "add"): As("add", "email"); return ChangeEmail(args, add: true);
@@ -79,42 +82,6 @@ sealed partial class Cli
         };
         return new UsageException($"izzy {verb} {noun} is {now} now. izzy --help lists the commands.");
     }
-
-    // izzy policy: the app's policies, each with who has it.
-    int ListPolicies(Args args)
-    {
-        Words(args, 2, "izzy policy [list] [--project <path>] [--json]");
-        var json = args.Switch("json");
-        _projectFolder = args.Take("project");
-        NoSettings(args);
-        var project = AppProject();
-        var policies = AppPolicies.Read(project);
-        if (json)
-        {
-            Print(new JsonObject
-            {
-                ["version"] = IzzyBlazor.Generation.Generator.IzzyBlazorVersion,
-                ["project"] = new JsonObject { ["name"] = project.Name, ["folder"] = project.Directory, ["server"] = project.Host },
-                ["path"] = policies.Text is not null ? policies.Path : null,
-                ["policies"] = new JsonArray([.. policies.Policies.Select(p => (JsonNode)new JsonObject
-                {
-                    ["name"] = p.Name, ["roles"] = new JsonArray([.. p.Roles.Select(r => (JsonNode)r)]), ["authenticated"] = p.Authenticated,
-                    ["claims"] = new JsonArray([.. p.Claims.Select(c => (JsonNode)new JsonObject { ["type"] = c.Type, ["values"] = new JsonArray([.. c.Values.Select(v => (JsonNode)v)]) })]),
-                    ["rule"] = AppPolicies.Describe(p),
-                })]),
-            });
-            return 0;
-        }
-        if (policies.Policies.Count == 0)
-        {
-            output.WriteLine($"{project.Name} has no policies. izzy policy add <Name> --role <Role> adds one.");
-            return 0;
-        }
-        foreach (var p in policies.Policies) output.WriteLine($"  {p.Name,-20}{AppPolicies.Describe(p)}");
-        output.WriteLine();
-        output.WriteLine($"In {policies.Path}. izzy policy add <Name> adds one; izzy set <page> --access <Policy> puts a page behind it.");
-        return 0;
-    }
 }
 
 sealed partial class Cli
@@ -137,6 +104,8 @@ sealed partial class Cli
             ["color", "add", ..] => ["describe", "token"],
             _ => null,
         };
+        // izzy policy add --help --json: policy add's settings, with the app's roles.
+        if (w is ["policy", "add" or "set", ..]) return DescribePolicy(args, set: w[1] == "set");
         if (described is null)
         {
             // A service's settings are in its own --json; the rest take no settings of their own.

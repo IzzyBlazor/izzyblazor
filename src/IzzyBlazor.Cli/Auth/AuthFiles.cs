@@ -95,6 +95,39 @@ static partial class Auth
             return null;
         }
 
+        /// <summary>
+        /// The file without the value or section at <paramref name="path"/> (Authentication:Google), and without a
+        /// section left empty by it; the text as it is when it hasn't the path, null when it isn't JSON izzy can read.
+        /// </summary>
+        public static string? Remove(string text, string path)
+        {
+            var parts = path.Split(':');
+            var open = RootOpen(text);
+            if (open < 0) return null;
+            for (var i = 0; i < parts.Length; i++)
+            {
+                if (Read(text, open) is not { } layout) return null;
+                var (properties, close) = layout;
+                var index = properties.FindIndex(p => p.Name.Equals(parts[i], StringComparison.OrdinalIgnoreCase));
+                if (index < 0) return text;
+                var match = properties[index];
+                if (i < parts.Length - 1)
+                {
+                    if (!match.IsObject) return text;
+                    open = match.ValueStart;
+                    continue;
+                }
+                string removed;
+                // With the comma and line break between it and its neighbor.
+                if (index + 1 < properties.Count) removed = text[..match.NameStart] + text[properties[index + 1].NameStart..];
+                else if (index > 0) removed = text[..properties[index - 1].ValueEnd] + text[match.ValueEnd..];
+                else removed = text[..(open + 1)] + text[close..];
+                // The section it was the last of goes too.
+                return properties.Count == 1 && i > 0 ? Remove(removed, string.Join(':', parts[..i])) : removed;
+            }
+            return text;
+        }
+
         static string Entry(string[] parts, string value, string indent, string nl) =>
             parts.Length == 1
                 ? $"{JsonSerializer.Serialize(parts[0], Strings)}: {JsonSerializer.Serialize(value, Strings)}"

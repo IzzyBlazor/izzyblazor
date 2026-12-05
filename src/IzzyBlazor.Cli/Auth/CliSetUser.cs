@@ -10,9 +10,85 @@ using Npgsql;
 
 namespace IzzyBlazor.Cli;
 
-// izzy user set: an account's confirmed email and roles, in the app's database.
+// izzy user and user set: the accounts, and an account's confirmed email and roles, in the app's database.
 sealed partial class Cli
 {
+    // izzy user: the accounts with their roles, and the roles user set --role takes.
+    int ListUsers(Args args)
+    {
+        const string usage = "izzy user [list] [--project <path>] [--json]";
+        Words(args, 2, usage);
+        _projectFolder = args.Take("project");
+        var json = args.Switch("json");
+        NoSettings(args);
+        var project = AppProject();
+        var auth = Auth.Read(project, userSecrets);
+        var (model, database, context) = AccountsModel(project, auth);
+        var policies = AppPolicies.Read(project);
+        var (connection, builder, failed) = Database.Connect(database, 15, readOnly: true);
+        if (failed is not null)
+            throw new UsageException($"izzy couldn't open the accounts' database: {(string?)failed["error"]?["message"]} izzy database check tests the connection.");
+        List<Accounts.Account> users;
+        List<string> databaseRoles;
+        using (connection!)
+        {
+            try
+            {
+                connection!.Open();
+                (users, databaseRoles) = Accounts.List(connection, model, database.Provider ?? "sqlite");
+            }
+            catch (Exception e) when (e is DbException or SocketException or TimeoutException or InvalidOperationException or AuthenticationException or IOException)
+            {
+                var (kind, _) = Database.ClassifyError(database, builder!, e);
+                throw new UsageException(NoTable(e)
+                    ? $"The database has no Identity tables: dotnet ef database update{(context is null ? "" : $" --context {context}")} makes them. ({e.Message.Trim()})"
+                    : $"izzy couldn't read the accounts ({kind}): {e.Message.Trim()}");
+            }
+        }
+        // The app's roles, then any the database has beside them (one added on the Roles page).
+        var roles = RolesJson(policies);
+        foreach (var r in databaseRoles.Where(r => !roles.Any(k => string.Equals((string?)k!["name"], r, StringComparison.OrdinalIgnoreCase))))
+            roles.Add(new JsonObject { ["name"] = r, ["source"] = "database", ["path"] = null });
+        if (json)
+        {
+            Print(new JsonObject
+            {
+                ["version"] = Generator.IzzyBlazorVersion,
+                ["project"] = new JsonObject { ["name"] = project.Name, ["folder"] = project.Directory, ["server"] = project.Host },
+                ["users"] = new JsonArray([.. users.Select(u => (JsonNode)new JsonObject
+                {
+                    ["id"] = u.Id, ["email"] = u.Email, ["confirmed"] = u.Confirmed, ["roles"] = new JsonArray([.. u.Roles.Select(r => (JsonNode)r)]),
+                })]),
+                ["roles"] = roles,
+            });
+            return 0;
+        }
+        if (users.Count == 0) output.WriteLine($"{project.Name} has no accounts yet.");
+        foreach (var u in users)
+            output.WriteLine($"  {u.Email,-32}{(u.Confirmed ? "confirmed" : "not confirmed"),-15}{string.Join(", ", u.Roles)}");
+        output.WriteLine();
+        output.WriteLine("izzy user set <email> --role <Role> gives one a role; --confirm-email confirms its email.");
+        return 0;
+    }
+
+    // The accounts' database and tables: the context Identity's stores use, and its tables as its migrations made them.
+    (IdentityModel Model, Database.State Database, string? Context) AccountsModel(ProjectInfo project, Auth.State auth)
+    {
+        if (!auth.Individual)
+            throw new UsageException(auth.Entra || auth.Oidc
+                ? $"{project.Name} logs people in with {(auth.Entra ? "Microsoft Entra ID" : "OpenID Connect")}, which keeps people's accounts and roles: change them at the provider."
+                : $"{project.Name} has no accounts. izzy auth add individual adds them.");
+        var context = IdentityModel.ContextOf(auth.Program);
+        var database = Database.Read(project, userSecrets, context);
+        // Another context's database isn't the accounts' one.
+        if (context is not null && database.Registration is null)
+            throw new UsageException($"izzy can't find where {context} is registered (AddDbContext<{context}>), so it doesn't know which database holds the accounts. Change the account in the app, or register {context} with AddDbContext.");
+        var model = IdentityModel.Read(project, auth.Program, context, database.Provider);
+        if (model.TablesUnknown is { } unknown)
+            throw new UsageException($"{unknown}, so izzy can't be sure which tables to use. Add a migration (dotnet ef migrations add <Name>{(context is null ? "" : $" --context {context}")}), or change the account in the app.");
+        return (model, database, context);
+    }
+
     // izzy user set you@example.com --confirm-email --role Admin
     int SetUser(Args args)
     {
@@ -29,20 +105,7 @@ sealed partial class Cli
         var email = args.Words[2].Trim();
         var project = AppProject();
         var auth = Auth.Read(project, userSecrets);
-        if (!auth.Individual)
-            throw new UsageException(auth.Entra || auth.Oidc
-                ? $"{project.Name} logs people in with {(auth.Entra ? "Microsoft Entra ID" : "OpenID Connect")}, which keeps people's accounts and roles: change them at the provider."
-                : $"{project.Name} has no accounts. izzy auth add individual adds them.");
-
-        // The accounts' database: the context Identity's stores use, and its tables as its migrations made them.
-        var context = IdentityModel.ContextOf(auth.Program);
-        var database = Database.Read(project, userSecrets, context);
-        // Another context's database isn't the accounts' one.
-        if (context is not null && database.Registration is null)
-            throw new UsageException($"izzy can't find where {context} is registered (AddDbContext<{context}>), so it doesn't know which database holds the accounts. Change the account in the app, or register {context} with AddDbContext.");
-        var model = IdentityModel.Read(project, auth.Program, context, database.Provider);
-        if (model.TablesUnknown is { } unknown)
-            throw new UsageException($"{unknown}, so izzy can't be sure which tables to change. Add a migration (dotnet ef migrations add <Name>{(context is null ? "" : $" --context {context}")}), or change the account in the app.");
+        var (model, database, context) = AccountsModel(project, auth);
 
         // Without a role store, Identity puts no roles in a login: a role given would never count.
         if (roles.Count > 0 && model.Roles is null)
@@ -122,6 +185,51 @@ sealed partial class Cli
 /// </summary>
 static class Accounts
 {
+    /// <summary>An account: its key as text, email, whether its email is confirmed, and its roles.</summary>
+    public sealed record Account(string Id, string Email, bool Confirmed, List<string> Roles);
+
+    /// <summary>Every account, by email, with its roles; and every role the database has.</summary>
+    public static (List<Account> Users, List<string> Roles) List(DbConnection connection, IdentityModel model, string provider)
+    {
+        string T(IdentityModel.Table t) => (t.Schema is { } schema && provider != "sqlite" ? Q(schema) + "." : "") + Q(t.Name);
+        static string Q(string name) => "\"" + name.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
+        string C(IdentityModel.Table t, string property) => Q(t.Column(property));
+        static string Text(object? v) => Convert.ToString(v, System.Globalization.CultureInfo.InvariantCulture) ?? "";
+        var users = model.Users;
+        var accounts = new List<Account>();
+        var byId = new Dictionary<string, Account>(StringComparer.Ordinal);
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = $"SELECT {C(users, "Id")}, {C(users, "Email")}, {C(users, "EmailConfirmed")} FROM {T(users)} ORDER BY {C(users, "NormalizedEmail")}";
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                var account = new Account(Text(reader.GetValue(0)), reader.IsDBNull(1) ? "" : reader.GetString(1),
+                    !reader.IsDBNull(2) && Convert.ToBoolean(reader.GetValue(2), System.Globalization.CultureInfo.InvariantCulture), []);
+                accounts.Add(account);
+                byId[account.Id] = account;
+            }
+        }
+        var roles = new List<string>();
+        if (model.Roles is { } r && model.UserRoles is { } ur && model.HasRoles)
+        {
+            using (var command = connection.CreateCommand())
+            {
+                command.CommandText = $"SELECT {C(r, "Name")} FROM {T(r)} ORDER BY {C(r, "Name")}";
+                using var reader = command.ExecuteReader();
+                while (reader.Read()) if (!reader.IsDBNull(0)) roles.Add(reader.GetString(0));
+            }
+            using (var command = connection.CreateCommand())
+            {
+                command.CommandText = $"SELECT a.{C(ur, "UserId")}, b.{C(r, "Name")} FROM {T(ur)} a JOIN {T(r)} b ON b.{C(r, "Id")} = a.{C(ur, "RoleId")} ORDER BY b.{C(r, "Name")}";
+                using var reader = command.ExecuteReader();
+                while (reader.Read())
+                    if (byId.TryGetValue(Text(reader.GetValue(0)), out var account) && !reader.IsDBNull(1)) account.Roles.Add(reader.GetString(1));
+            }
+        }
+        return (accounts, roles);
+    }
+
     /// <param name="existing">Roles given only when the database has them (ones added on the Roles page), never made.</param>
     public static JsonObject Set(DbConnection connection, IdentityModel model, string provider, string email, bool confirm, List<string> roles, bool write, IReadOnlySet<string>? existing = null)
     {

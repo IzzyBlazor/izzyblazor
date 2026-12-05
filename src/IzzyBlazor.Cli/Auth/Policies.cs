@@ -13,7 +13,7 @@ namespace IzzyBlazor.Cli;
 /// browser's both register the same rules, as a page or nav link running in the browser checks them there. The
 /// CRM kit's file (a list of each policy's roles) is read and added to in its own shape.
 /// </summary>
-static class AppPolicies
+static partial class AppPolicies
 {
     /// <summary>A policy: its constant, its value, what it asks for and where it's declared.</summary>
     public sealed record Policy(string Name, string Value, List<string> Roles, bool Authenticated, List<(string Type, List<string> Values)> Claims, string? Summary, int Line);

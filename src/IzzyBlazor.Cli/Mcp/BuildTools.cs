@@ -23,7 +23,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         changes. These tools write files in the project; they never replace a file with other content unless
         overwrite is set, so ask the user first. For component APIs and examples use the izzyblazor docs server
         (https://izzyblazor.com/mcp). To change markup already on a page, inspect_component reads a tag and
-        set_options, wrap_element, unwrap_element and extract_component edit it; find_icons gives an icon's name; show_app and set_app read and change the app's name, icons and description; show_database, check_database, add_database and set_database its database (a password only ever through the user's own terminal), list_tables and pull_models models of a database it has already (add_crud then makes pages for them); show_auth and add_auth its login (a client secret only ever through the user's own terminal); add_policy, add_page's access and set_page_access who may open a page, add_users_page (Pro) pages where admins invite people, give them roles and manage their accounts, add_item with kind page and item roles (Pro) pages where admins add roles and tick their permissions, and set_user an account's confirmed email and roles; show_email, add_email, set_email and check_email the email it sends (a password only ever through the user's own terminal). After you add or change a page, audit_page checks its accessibility and
+        set_options, wrap_element, unwrap_element and extract_component edit it; find_icons gives an icon's name; show_app and set_app read and change the app's name, icons and description; show_database, check_database, add_database and set_database its database (a password only ever through the user's own terminal), list_tables and pull_models models of a database it has already (add_crud then makes pages for them); show_auth, add_auth and remove_auth its login (a client secret only ever through the user's own terminal); add_policy, set_policy, rename_policy, remove_policy, add_page's access and set_page_access who may open a page, add_users_page (Pro) pages where admins invite people, give them roles and manage their accounts, add_item with kind page and item roles (Pro) pages where admins add roles and tick their permissions, list_users the accounts and set_user an account's confirmed email and roles; show_email, add_email, set_email and check_email the email it sends (a password only ever through the user's own terminal). After you add or change a page, audit_page checks its accessibility and
         recheck_finding says whether a finding you fixed is gone: they report and change no code, and a report
         with no findings is not a statement of conformance. The tools come with a free IzzyBlazor account: if
         one answers that the user must run izzy login, tell them.
@@ -353,6 +353,50 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
         Run(["policy", "add", Plain(name, "policy name"), .. (roles ?? []).SelectMany(r => Option("role", r)), .. authenticated ? ["--authenticated"] : Array.Empty<string>(),
             .. (claims ?? []).SelectMany(c => Option("claim", c)), .. Option("description", description), .. Option("project", project), .. Flags(dryRun, false)]);
+
+    [McpServerTool(Name = "remove_auth", Title = "Take a way to log in out of the app", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false)]
+    [Description("Takes a way to log in out of the app, the reverse of add_auth. google, microsoft or github: its call in Program.cs, its package and its settings. individual, entra or oidc (the app's login): its files (the account pages, the menu, the login endpoints) and its lines in Program.cs; for individual the accounts' tables, context and migrations stay, with the people in them, so the app can move to entra or oidc next. Refused while something needs it: a login on top of individual, the Users or Roles pages, the audit log, the CRM kit. Pages that ask for login fail until a login is added again; the answer says which. With dryRun it writes nothing and answers with a diff.")]
+    public string RemoveAuth(
+        [Description("individual, google, microsoft, github, entra or oidc.")] string provider,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
+        Run(["auth", "remove", Plain(provider, "provider"), .. Option("project", project), .. Flags(dryRun, false)]);
+
+    [McpServerTool(Name = "set_policy", Title = "Change an authorization policy", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Changes one of the app's policies (show_auth lists them): roles, authenticated and claims given together are its whole new rule (left out, the rule stays); description replaces its summary. A permission (the Roles page's) is refused: roles are given it there. With dryRun it writes nothing and answers with a diff.")]
+    public string SetPolicy(
+        [Description("The policy's name.")] string name,
+        [Description("Roles that have it; any of them will do.")] string[]? roles = null,
+        [Description("Whether anyone logged in has it. Leave out to keep it as part of a rule given by roles or claims.")] bool? authenticated = null,
+        [Description("Claims it asks for, each type or type=value, such as department=Sales.")] string[]? claims = null,
+        [Description("What it lets people do, in a sentence, for its summary.")] string? description = null,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
+        Run(["policy", "set", Plain(name, "policy name"), .. (roles ?? []).SelectMany(r => Option("role", r)), .. Bool("authenticated", authenticated),
+            .. (claims ?? []).SelectMany(c => Option("claim", c)), .. Option("description", description), .. Option("project", project), .. Flags(dryRun, false)]);
+
+    [McpServerTool(Name = "rename_policy", Title = "Rename an authorization policy", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Renames one of the app's policies: its constant in the policies file and every Policies.<Name> in the app's pages, nav links and code. A permission (the Roles page's) is refused, since roles keep it by name. With dryRun it writes nothing and answers with a diff.")]
+    public string RenamePolicy(
+        [Description("The policy's name.")] string name,
+        [Description("Its new name, a C# name such as Managers.")] string to,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
+        Run(["policy", "rename", Plain(name, "policy name"), .. Option("to", to), .. Option("project", project), .. Flags(dryRun, false)]);
+
+    [McpServerTool(Name = "remove_policy", Title = "Remove an authorization policy", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false)]
+    [Description("Takes one of the app's policies out of its policies file. Refused while a page or a part of the app names it: the answer lists the places (uses, each with path, line and kind page or part); change them first with set_page_access. With dryRun it writes nothing and answers with a diff.")]
+    public string RemovePolicy(
+        [Description("The policy's name.")] string name,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
+        Run(["policy", "remove", Plain(name, "policy name"), .. Option("project", project), .. Flags(dryRun, false)]);
+
+    [McpServerTool(Name = "list_users", Title = "List the app's accounts", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("The Individual accounts in the app's database, as JSON: each with its email, whether its email is confirmed, and its roles; and roles, the ones set_user can give. It reads the database as the app does in Development.")]
+    public string ListUsers(
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) =>
+        Run(["user", "list", .. Option("project", project), "--json"]);
 
     [McpServerTool(Name = "add_users_page", Title = "Add the Users page", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Adds the Users pages (/admin/users) to an app with Individual accounts (Pro; without it, set_user gives roles): everyone who can log in, invites by email, their names and roles, and account actions (password reset, unlock, two-factor reset, deactivate, delete). mode grid (the default) is one page with dialogs; pages is a list, a page per person and an invite page. The mode is chosen once: a different one is refused until the Users pages are deleted. Add the audit log and email first: the pages take them in only when they're made. It writes the app's roles (Security/Roles.cs), the ManageUsers policy, Program.cs's lines and a nav link. admin names the first Admin by email (Users:Admins): they get the role when they log in, once their email is confirmed. With dryRun it writes nothing and answers with a diff.")]
