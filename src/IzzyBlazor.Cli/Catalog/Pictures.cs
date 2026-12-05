@@ -7,7 +7,8 @@ namespace IzzyBlazor.Cli;
 /// Where the docs site has an item's page and pictures, for a front end (an editor's panel, a coding agent) to
 /// show: izzy holds no pictures itself. A block has one picture, a starter or kit a card picture and its
 /// screens, a component one of its first example; each comes in the light
-/// and the dark scheme.
+/// and the dark scheme, at 1x and 2x, with the size to show it at in CSS pixels, so a page draws it at that size
+/// and lets the browser pick the file for the display (srcset).
 /// </summary>
 static class Pictures
 {
@@ -27,10 +28,17 @@ static class Pictures
         _ => null,
     };
 
-    /// <summary>The picture for a list or a card, as <c>{ light, dark }</c>; null for an item without one.</summary>
-    public static JsonNode? Card(ItemManifest m) => Folder(m) is { } folder
-        ? new JsonObject { ["light"] = $"{Site}img/{folder}/{m.Id}.webp", ["dark"] = $"{Site}img/{folder}/{m.Id}-dark.webp" }
-        : null;
+    /// <summary>
+    /// The picture for a list or a card, as <c>{ light, dark, light2x, dark2x, width, height }</c>; null for an item without
+    /// one. A block's or page template's is taken at both densities (BlockPictureTests), 960 by 600; a starter's or kit's
+    /// card is a 1440 by 900 capture shown at 720 by 450, its 1x an exact half of it.
+    /// </summary>
+    public static JsonNode? Card(ItemManifest m) => Folder(m) switch
+    {
+        "blocks" => Sizes($"{Site}img/blocks/{m.Id}", "", "-2x", 960, 600),
+        "templates" => Sizes($"{Site}img/templates/{m.Id}", "-1x", "", 720, 450),
+        _ => null,
+    };
 
     /// <summary>A starter's or kit's screens, or the pages crud, users, audit-log or roles makes, in order, each with its full picture and a thumbnail in both schemes.</summary>
     public static JsonArray Screens(ItemManifest m)
@@ -39,17 +47,28 @@ static class Pictures
         return new JsonArray(m.Screens.Select(s => (JsonNode)new JsonObject
         {
             ["caption"] = s.Caption, ["alt"] = s.Alt, ["phone"] = s.Phone,
-            ["light"] = $"{at}{s.File}.webp", ["dark"] = $"{at}{s.File}-dark.webp",
+            // Captured at 2x (a desktop's 1440 at 1.5, shown at 1080; a phone's 375 at 2); the 1x is an exact half.
+            ["light"] = $"{at}{s.File}-1x.webp", ["dark"] = $"{at}{s.File}-dark-1x.webp",
+            ["light2x"] = $"{at}{s.File}.webp", ["dark2x"] = $"{at}{s.File}-dark.webp",
+            ["width"] = s.Phone ? 375 : 1080, ["height"] = s.Phone ? 812 : 675,
             ["thumbnail"] = $"{at}{s.File}-thumb.webp", ["thumbnailDark"] = $"{at}{s.File}-dark-thumb.webp",
         }).ToArray());
     }
 
+    // A picture's four files, from its path without the extension: the 1x and 2x suffixes, and its size in CSS pixels.
+    static JsonObject Sizes(string path, string one, string two, int width, int height) => new()
+    {
+        ["light"] = $"{path}{one}.webp", ["dark"] = $"{path}-dark{one}.webp",
+        ["light2x"] = $"{path}{two}.webp", ["dark2x"] = $"{path}-dark{two}.webp",
+        ["width"] = width, ["height"] = height,
+    };
+
     /// <summary>
-    /// A component's picture: its docs page's first example, 720px wide; null for a part, which has no page.
-    /// Every component the site lists has one (ComponentPictureTests).
+    /// A component's picture: its docs page's first example, centered in one 640 by 320 frame for every component;
+    /// null for a part, which has no page. Every component the site lists has one (ComponentPictureTests).
     /// </summary>
     public static JsonObject? Component(JsonObject c) => (string?)c["id"] is { } id
-        ? new() { ["light"] = $"{Site}img/components/{id}.webp", ["dark"] = $"{Site}img/components/{id}-dark.webp" }
+        ? Sizes($"{Site}img/components/{id}", "", "-2x", 640, 320)
         : null;
 
     static string? Folder(ItemManifest m) => m.Kind switch

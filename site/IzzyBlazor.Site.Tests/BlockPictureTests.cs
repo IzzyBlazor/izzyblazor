@@ -5,7 +5,8 @@ namespace IzzyBlazor.Site.Tests;
 
 // Each block's card pictures (wwwroot/img/blocks/{id}.webp, and {id}-dark.webp in the dark scheme) are its first preview at a desktop's
 // width, taken in its own 1280px viewport so it lays out as on a desktop: the block with a margin
-// around it, at the card's 16:10, scaled down.
+// around it, at the card's 16:10, scaled down: 960 by 600, and again from a capture at twice the pixels
+// ({id}-2x.webp, 1920 by 1200) for high-density displays.
 // To retake them after changing a block: set IZZY_UPDATE_PREVIEWS=1 and run this test.
 public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixture>
 {
@@ -23,7 +24,7 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
 
         if (Environment.GetEnvironmentVariable("IZZY_UPDATE_PREVIEWS") != "1")
         {
-            var missing = blocks.SelectMany(b => new[] { b.Picture, b.PictureDark }).Where(p => !File.Exists(Path.Combine(folder, p))).ToList();
+            var missing = blocks.SelectMany(b => new[] { b.Picture, b.PictureDark, b.Picture2x, b.PictureDark2x }).Where(p => !File.Exists(Path.Combine(folder, p))).ToList();
             Assert.True(missing.Count == 0, $"Blocks with no picture; set IZZY_UPDATE_PREVIEWS=1 and run this test: {string.Join(", ", missing)}");
             return;
         }
@@ -31,11 +32,12 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
         var browser = await TestBrowser.OpenAsync();
         await using var _ = browser;
         // Each block in the light scheme and the dark one: the Blocks pages show the one the site is in.
-        foreach (var (scheme, dark) in new[] { (Microsoft.Playwright.ColorScheme.Light, false), (Microsoft.Playwright.ColorScheme.Dark, true) })
+        foreach (var (scheme, dark, density) in new[] { (Microsoft.Playwright.ColorScheme.Light, false, 1), (Microsoft.Playwright.ColorScheme.Dark, true, 1), (Microsoft.Playwright.ColorScheme.Light, false, 2), (Microsoft.Playwright.ColorScheme.Dark, true, 2) })
         {
         var page = await browser.NewPageAsync(new()
         {
             ViewportSize = new() { Width = Width, Height = Height },
+            DeviceScaleFactor = density,
             ColorScheme = scheme,
             ReducedMotion = ReducedMotion.Reduce,
             Locale = "en-US",
@@ -98,8 +100,9 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
                     return canvas.toDataURL("image/webp", 0.85).split(",")[1];
                 }
                 """,
-                new object[] { png, Saved, Saved * Height / Width, (double)box[4], (double)box[5], (double)box[6] });
-            await File.WriteAllBytesAsync(Path.Combine(folder, dark ? block.PictureDark : block.Picture), Convert.FromBase64String(webp));
+                new object[] { png, Saved * density, Saved * Height / Width * density, (double)box[4] * density, (double)box[5] * density, (double)box[6] * density });
+            var file = (dark, density) switch { (false, 1) => block.Picture, (true, 1) => block.PictureDark, (false, _) => block.Picture2x, _ => block.PictureDark2x };
+            await File.WriteAllBytesAsync(Path.Combine(folder, file), Convert.FromBase64String(webp));
         }
         await page.CloseAsync();
         }
