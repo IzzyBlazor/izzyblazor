@@ -219,6 +219,23 @@
 
     private static string Num(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 
+    // Past this many cells, they aren't named to screen readers one by one, as Chart's series and Highcharts
+    // (pointDescriptionEnabledThreshold): a summary is read in their place. The keys and Show data give every value.
+    internal const int SpokenCellLimit = 200;
+
+    /// <summary>
+    /// The description that stands in for the cells past <see cref="SpokenCellLimit"/>: their count and the highest,
+    /// "365 days, the highest Monday, March 3, 2025, Commits, 12". Null at or under the limit, where each cell is named.
+    /// </summary>
+    internal static string? Summary(HeatmapCell[] cells, IEnumerable<int> spoken, Func<int, string> name, string format)
+    {
+        var at = spoken.ToList();
+        if (at.Count <= SpokenCellLimit) return null;
+        var top = at.Where(i => cells[i].Value is not null).DefaultIfEmpty(-1).MaxBy(i => i < 0 ? double.MinValue : cells[i].Value!.Value);
+        return string.Format(CultureInfo.CurrentCulture, format, at.Count.ToString("N0", CultureInfo.CurrentCulture),
+            top < 0 ? "" : name(top));
+    }
+
     /// <inheritdoc />
     protected override void OnInitialized()
     {
@@ -295,6 +312,11 @@
             _ => "ib-heatmap",
         };
         var legendFirst = Place is ChartLegend.Top or ChartLegend.Start;
+        // Each cell is named as the keys read it ("Mon, 8 AM, Orders, 12"); past 200, a summary in their place.
+        var valueName = _valueName ?? TextDefaults.ChartValue;
+        string CellTitle(int i) => string.Join(", ", new[] { model.RowTexts[i / cols], model.ColumnTexts[i % cols] }.Where(t => !string.IsNullOrEmpty(t)));
+        string CellName(int i) => $"{CellTitle(i)}, {valueName}, {model.Cells[i].Text ?? TextDefaults.HeatmapNoData}";
+        var summary = Summary(model.Cells, Enumerable.Range(0, model.Cells.Length), CellName, TextDefaults.HeatmapSummary);
         string Cell(HeatmapCell c) => c.Class < 0 ? "" : (model.Continuous ? (c.Low ? "ib-lo " : "") : $"ib-k{c.Class + 1} ") + (c.Ink > 0 ? $"ib-i{c.Ink}" : "");
 
         <ib-chart data-ib-refresh="@_refresh.Every" data-ib-refresh-from="@_refresh.From" class="@legendClass" style="@style"
@@ -315,11 +337,17 @@
                         <span class="@(model.RowShown[r] ? null : "ib-heat-skip")">@model.RowTexts[r]</span>
                     }
                 </div>
-                <div class="ib-heat-frame" role="img" aria-labelledby="@NameId">
-                    <div class="ib-heat-grid">
-                        @foreach (var c in model.Cells)
+                <div class="ib-heat-frame" role="img" aria-labelledby="@NameId" aria-describedby="@(summary is not null ? $"{_labelId}-sum" : null)">
+                    @if (summary is not null)
+                    {
+                        <span id="@(_labelId)-sum" class="ib-visually-hidden">@summary</span>
+                    }
+                    <div class="ib-heat-grid" aria-hidden="@(summary is not null ? "true" : null)">
+                        @for (var i = 0; i < model.Cells.Length; i++)
                         {
-                            <div class="@(Cell(c) is { Length: > 0 } k ? k.TrimEnd() : null)" style="@(model.Continuous && c.Class >= 0 ? $"--t:{Num(c.T * 100)}%" : null)">@c.Text</div>
+                            var c = model.Cells[i];
+                            <div class="@(Cell(c) is { Length: > 0 } k ? k.TrimEnd() : null)" style="@(model.Continuous && c.Class >= 0 ? $"--t:{Num(c.T * 100)}%" : null)"
+                                 role="@(summary is null ? "img" : null)" aria-label="@(summary is null ? CellName(i) : null)">@c.Text</div>
                         }
                     </div>
                     @if (Tooltip != false)

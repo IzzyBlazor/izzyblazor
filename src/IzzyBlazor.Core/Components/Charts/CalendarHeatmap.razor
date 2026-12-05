@@ -299,6 +299,11 @@
             _ => "ib-heatmap",
         };
         var legendFirst = Place is ChartLegend.Top or ChartLegend.Start;
+        // Each day is named as the keys read it ("Wednesday, January 1, 2025, Commits, 1"); past 200 days, a summary.
+        var valueName = _valueName ?? TextDefaults.ChartValue;
+        bool Day(int i) => !heat.Cells[i].Out && model.DateTexts[i] is not null;
+        string DayName(int i) => $"{model.DateTexts[i]}, {valueName}, {heat.Cells[i].Text ?? TextDefaults.HeatmapNoData}";
+        var summary = HeatmapChart<TItem>.Summary(heat.Cells, Enumerable.Range(0, heat.Cells.Length).Where(Day), DayName, TextDefaults.CalendarHeatmapSummary);
         string Cell(HeatmapCell c) => c.Out ? "ib-heat-out" : c.Class < 0 ? "" : (heat.Continuous ? (c.Low ? "ib-lo" : "") : $"ib-k{c.Class + 1}");
 
         <ib-chart data-ib-refresh="@_refresh.Every" data-ib-refresh-from="@_refresh.From" class="@legendClass" style="@style"
@@ -326,11 +331,18 @@
                         <span class="@(model.RowKept[r] ? null : "ib-cal-thin")">@heat.RowTexts[r]</span>
                     }
                 </div>
-                <div class="ib-heat-frame" role="img" aria-labelledby="@NameId">
-                    <div class="ib-heat-grid">
-                        @foreach (var c in heat.Cells)
+                <div class="ib-heat-frame" role="img" aria-labelledby="@NameId" aria-describedby="@(summary is not null ? $"{_labelId}-sum" : null)">
+                    @if (summary is not null)
+                    {
+                        <span id="@(_labelId)-sum" class="ib-visually-hidden">@summary</span>
+                    }
+                    <div class="ib-heat-grid" aria-hidden="@(summary is not null ? "true" : null)">
+                        @for (var i = 0; i < heat.Cells.Length; i++)
                         {
-                            <div class="@(Cell(c) is { Length: > 0 } k ? k : null)" style="@(heat.Continuous && c.Class >= 0 ? $"--t:{Num(c.T * 100)}%" : null)">@c.Text</div>
+                            var c = heat.Cells[i];
+                            var day = summary is null && Day(i);
+                            <div class="@(Cell(c) is { Length: > 0 } k ? k : null)" style="@(heat.Continuous && c.Class >= 0 ? $"--t:{Num(c.T * 100)}%" : null)"
+                                 role="@(day ? "img" : null)" aria-label="@(day ? DayName(i) : null)" aria-hidden="@(summary is null && !Day(i) ? "true" : null)">@c.Text</div>
                         }
                     </div>
                     @if (Tooltip)

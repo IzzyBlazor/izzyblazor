@@ -80,4 +80,24 @@ public class CalendarHeatmapTests : BunitContext
         Assert.Equal(["No data", ""], Row(31));   // Jan 31: in range, no item
         Assert.Equal(["", ""], Row(29));          // Feb 29 doesn't exist in 2025; Jan 29 is before the range
     }
+
+    [Fact]
+    public void Each_day_is_named_and_a_year_is_summed_up_instead()
+    {
+        IRenderedComponent<CalendarHeatmap<Commits>> Build(int days) => Render<CalendarHeatmap<Commits>>(p => p
+            .Add(c => c.Items, Enumerable.Range(0, days).Select(d => new Commits(new DateOnly(2025, 1, 1).AddDays(d), d == 9 ? 12 : 1)).ToList())
+            .Add(c => c.Date, c => c.Day)
+            .Add(c => c.Value, c => c.Count)
+            .Add(c => c.Title, "Commits"));
+
+        var month = Build(31);
+        var named = month.FindAll(".ib-heat-grid [role=img]").Select(d => d.GetAttribute("aria-label")).ToList();
+        Assert.Equal(31, named.Count);
+        Assert.Contains("Wednesday, January 1, 2025, Count, 1", named);
+
+        var year = Build(365);
+        Assert.Equal("true", year.Find(".ib-heat-grid").GetAttribute("aria-hidden"));
+        var frame = year.Find(".ib-heat-frame");
+        Assert.Equal("365 days, the highest Friday, January 10, 2025, Count, 12", year.Find("#" + frame.GetAttribute("aria-describedby")).TextContent);
+    }
 }

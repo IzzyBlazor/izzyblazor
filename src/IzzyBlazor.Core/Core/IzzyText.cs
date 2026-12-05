@@ -1797,6 +1797,12 @@ public class IzzyText
     /// <summary>A HeatmapChart cell with no value: in its tooltip, what screen readers hear, and the data table.</summary>
     public virtual string HeatmapNoData { get; set; } = "No data";
 
+    /// <summary>A HeatmapChart's description past 200 cells, when its cells aren't read one by one: "{0} cells, the highest {1}".</summary>
+    public virtual string HeatmapSummary { get; set; } = "{0} cells, the highest {1}";
+
+    /// <summary>A CalendarHeatmap's description past 200 days, when its days aren't read one by one: "{0} days, the highest {1}".</summary>
+    public virtual string CalendarHeatmapSummary { get; set; } = "{0} days, the highest {1}";
+
     /// <summary>A HeatmapChart's legend: the name of its color scale, for screen readers.</summary>
     public virtual string HeatmapScale { get; set; } = "Color scale";
 
