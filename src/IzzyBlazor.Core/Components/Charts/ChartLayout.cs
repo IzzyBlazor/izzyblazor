@@ -2011,6 +2011,18 @@ internal static class ChartLayout
 
     /// <summary>Whether a place along the arguments is in the plot (zoomed, the rest run past it).</summary>
     /// <summary>Past this many points a series isn't read point by point, as Highcharts' pointDescriptionEnabledThreshold.</summary>
+    /// <summary>A chart's height in pixels at a 16px root, for laying out text over it: a px or rem
+    /// <see cref="Length"/>, else the default 18rem (288px).</summary>
+    internal static double HeightInPixels(Length? height)
+    {
+        var css = height?.Css;
+        if (css is null) return 288;
+        var match = System.Text.RegularExpressions.Regex.Match(css, @"^([\d.]+)(px|rem)$");
+        return match.Success && double.TryParse(match.Groups[1].Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v)
+            ? match.Groups[2].Value == "rem" ? v * 16 : v
+            : 288;
+    }
+
     internal const int SpokenPointLimit = 200;
 
     private static bool InView(double p) => p >= -1e-9 && p <= 1 + 1e-9;

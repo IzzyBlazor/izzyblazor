@@ -223,16 +223,6 @@
 
     private string Format(double value) => value.ToString(ValueFormat ?? "#,##0.##", CultureInfo.CurrentCulture);
 
-    private static double HeightInPixels(Length? height)
-    {
-        var css = height?.Css;
-        if (css is null) return 288;
-        var match = System.Text.RegularExpressions.Regex.Match(css, @"^([\d.]+)(px|rem)$");
-        return match.Success && double.TryParse(match.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var v)
-            ? match.Groups[2].Value == "rem" ? v * 16 : v
-            : 288;
-    }
-
     /// <inheritdoc />
     protected override void OnInitialized()
     {
@@ -297,7 +287,7 @@
         string? Custom(int k) => options.TryGetValue(nodeNames[k], out var o) && o.Color is { } c ? StyleValues.Raw(c, "color") : null;
 
         // Below 40px there's no room for a label; the layout keeps that as its least.
-        var height = Math.Max(40, HeightInPixels(Height));
+        var height = Math.Max(40, ChartLayout.HeightInPixels(Height));
         var model = SankeyLayout.Build(nodeNames.Length, flows.Select(f => new SankeyLinkInput(f.From, f.To, f.Value)).ToList(),
             nodeNames.Select((_, k) => Label(k)).ToList(), NodeAlign, NodeOrder, height);
         var last = Math.Max(1, model.Columns - 1);

@@ -108,7 +108,7 @@
     {
         @ChartDrill.Crumbs(drilled, TextDefaults.ChartDrillTop, Title, TextDefaults)
     }
-    <div class="@(Pyramid ? "ib-funnel ib-funnel-pyramid" : "ib-funnel")" style="@Palette?.Style(items.Count)">
+    <div class="@(Pyramid ? "ib-funnel ib-funnel-pyramid" : "ib-funnel")" style="@((Height is { } h ? $"--ib-funnel-height:{h.Css};" : "") + Palette?.Style(items.Count))">
         <div class="ib-funnel-plot">
             <svg class="ib-funnel-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                 @foreach (var stage in stages)
@@ -349,6 +349,9 @@
     /// </summary>
     [Parameter] public bool Pyramid { get; set; }
 
+    /// <summary>The shape's height, with the labels beside it. Defaults to 18rem. On a narrow screen the labels go under the shape, which is then at most 14rem.</summary>
+    [Parameter] public Length? Height { get; set; }
+
     /// <summary>
     /// Where the labels go: beside the shape, joined to their stages by lines, by default (Auto or
     /// <see cref="ChartLabels.Outside"/>);
@@ -368,9 +371,9 @@
     /// <summary>The values as a table: by default behind a "Show data" button that opens it over the chart; <see cref="ChartDataTable.Collapsed"/> puts it in a disclosure under the chart.</summary>
     [Parameter] public ChartDataTable DataTable { get; set; } = ChartDataTable.Popover;
 
-    // The shape's height (chart.css's 18rem) and a label's line (1.25rem), at a 16px root: the
-    // labels are spread over it, so only their ratio counts.
-    private const double HeightPx = 288;
+    // The shape's height (Height, else chart.css's 18rem) and a label's line (1.25rem), at a 16px
+    // root: the labels are spread over it, so only their ratio counts.
+    private double HeightPx => Math.Max(40, ChartLayout.HeightInPixels(Height));
 
     private const double LinePx = 20;
 

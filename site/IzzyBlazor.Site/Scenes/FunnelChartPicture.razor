@@ -1,5 +1,4 @@
-@implements IzzyBlazor.Site.Scenes.IFullFramePicture
-<FunnelChart Items="_stages" Argument="s => s.Stage" Value="s => s.People" Title="Trial sign-ups, October" DataTable="ChartDataTable.None" HideTitle Class="pic-wide" />
+<FunnelChart Items="_stages" Argument="s => s.Stage" Value="s => s.People" Title="Trial sign-ups, October" DataTable="ChartDataTable.None" Height="Length.Rem(14)" HideTitle Class="pic-wide" />
 
 @code {
     private record SignupStage(string Stage, int People);

@@ -113,9 +113,7 @@ public sealed class ComponentPictureTests(SiteFixture site) : IClassFixture<Site
                 }
 
                 var box = await Drawn(page);
-                // A scene that can't fit the safe area (IFullFramePicture) may use the frame's margins.
-                var margin = typeof(IFullFramePicture).IsAssignableFrom(type) ? (FrameHeight - SafeHeight) / 2 : 0;
-                if (box[0] < -0.5 - margin || box[1] < -0.5 - margin || box[2] > SafeWidth + 0.5 + margin || box[3] > SafeHeight + 0.5 + margin)
+                if (box[0] < -0.5 || box[1] < -0.5 || box[2] > SafeWidth + 0.5 || box[3] > SafeHeight + 0.5)
                     overflow.Add($"{id}: {box[2] - box[0]:0} by {box[3] - box[1]:0} from ({box[0]:0}, {box[1]:0})");
 
                 var png = Convert.ToBase64String(await page.Locator(".pic-frame").ScreenshotAsync(new() { Type = ScreenshotType.Png }));

@@ -10,12 +10,6 @@ public interface IInteractivePicture;
 public interface IViewportPicture;
 
 /// <summary>
-/// A picture scene that can't fit the 576 by 256 safe area at its real size, so it may use the whole 640 by 320 frame:
-/// FunnelChart, whose plot is a fixed 18rem with no Height to set.
-/// </summary>
-public interface IFullFramePicture;
-
-/// <summary>
 /// Each component's picture scene: Scenes/&lt;Name&gt;Picture.razor, made for the picture's 640 by 320 frame and
 /// kept apart from the docs examples, so a picture shows the component at its best whatever its first example is.
 /// </summary>

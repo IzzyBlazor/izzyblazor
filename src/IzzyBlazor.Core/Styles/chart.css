@@ -1277,7 +1277,7 @@
     display: grid;
     grid-template-columns: minmax(10rem, 1fr) minmax(0, max-content);
     grid-template-rows: minmax(0, 1fr);
-    height: 18rem;
+    height: var(--ib-funnel-height, 18rem);
     font-size: var(--ib-text-sm);
     line-height: 1.25rem;
   }
@@ -1371,7 +1371,7 @@
 
   @container ib-chart (width < 28rem) {
     .ib-funnel { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; height: auto; row-gap: var(--ib-space-4); }
-    .ib-funnel-plot { height: 14rem; }
+    .ib-funnel-plot { height: min(var(--ib-funnel-height, 14rem), 14rem); }
     .ib-funnel-leader { display: none; }
     .ib-funnel-labels { gap: var(--ib-space-1); }
     /* A pyramid's base is drawn at the bottom: its labels list from the top level down, as drawn. */

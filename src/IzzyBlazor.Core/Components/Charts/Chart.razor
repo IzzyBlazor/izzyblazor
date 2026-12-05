@@ -556,16 +556,6 @@
         return IsSecond(name, "A reference mark") ? mark with { Axis = MarkAxis.Secondary } : mark;
     }
 
-    private static double HeightInPixels(Length? height)
-    {
-        var css = height?.Css;
-        if (css is null) return 288;
-        var match = System.Text.RegularExpressions.Regex.Match(css, @"^([\d.]+)(px|rem)$");
-        return match.Success && double.TryParse(match.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var v)
-            ? match.Groups[2].Value == "rem" ? v * 16 : v
-            : 288;
-    }
-
     private void RenderPlot(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder)
     {
         // Paused, a live chart keeps the items it drew (a copy: an app may change its list in place).
@@ -704,7 +694,7 @@
             Stacked = Stacked,
             Horizontal = horizontal,
             BarWidth = BarWidth,
-            HeightPx = HeightInPixels(Height),
+            HeightPx = ChartLayout.HeightInPixels(Height),
             ValueFormat = ValueFormat,
             ArgumentFormat = ArgumentFormat,
             ValueMin = ValueMin,
@@ -2378,13 +2368,13 @@
             // The tick count up the side, as the server worked it out from Height.
             // A histogram's bars fill their bins, square, and its counts tick by whole numbers.
             if (model.Edges) w.WriteBoolean("hb", true);
-            w.WriteNumber("vc", Math.Max(2, (int)Math.Round(Math.Max(80, HeightInPixels(Height)) / 56)));
+            w.WriteNumber("vc", Math.Max(2, (int)Math.Round(Math.Max(80, ChartLayout.HeightInPixels(Height)) / 56)));
             // Bubbles pad the value axis by their largest radius (ChartLayout.PadEnds).
             if (model.Series.Any(s => s.Data.Type == ChartType.Bubble))
             {
                 w.WriteStartArray("bp");
-                w.WriteNumberValue(ChartLayout.BubbleRadius(HeightInPixels(Height)));
-                w.WriteNumberValue(Math.Max(80, HeightInPixels(Height)));
+                w.WriteNumberValue(ChartLayout.BubbleRadius(ChartLayout.HeightInPixels(Height)));
+                w.WriteNumberValue(Math.Max(80, ChartLayout.HeightInPixels(Height)));
                 w.WriteEndArray();
             }
             // The series the server drew hidden: the script compares the legend's with these.
