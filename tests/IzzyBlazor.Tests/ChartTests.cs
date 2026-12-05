@@ -1018,6 +1018,36 @@ public class ChartRenderTests : BunitContext
     }
 
     [Fact]
+    public void A_reference_label_that_says_its_value_is_read_once()
+    {
+        var cut = Render<Chart<Month>>(p => p
+            .Add(c => c.Items, Data)
+            .Add(c => c.Argument, m => m.Name)
+            .Add(c => c.Title, "Revenue")
+            .AddChildContent<ChartBarSeries<Month>>(s => s.Add(x => x.Value, m => m.Revenue))
+            .AddChildContent<ChartReferenceLine>(r => r.Add(x => x.Value, 150).Add(x => x.Label, "Goal: 150")));
+
+        Assert.Equal("Goal: 150", cut.Find("#" + cut.Find("[role=img]").GetAttribute("aria-describedby")).TextContent);
+        Assert.Equal("Q1 target: 1", ChartLayout.Said("Q1 target", "1"));
+    }
+
+    [Fact]
+    public void Past_200_points_a_series_is_not_read_point_by_point()
+    {
+        IRenderedComponent<Chart<int>> Build(int n) => Render<Chart<int>>(p => p
+            .Add(c => c.Items, Enumerable.Range(1, n).ToList())
+            .Add(c => c.Argument, i => i)
+            .Add(c => c.Title, "Daily")
+            .AddChildContent<ChartBarSeries<int>>(s => s.Add(x => x.Value, i => i)));
+
+        Assert.Null(Build(200).Find("g[data-ib-series]").GetAttribute("aria-hidden"));
+        var many = Build(201).Find("g[data-ib-series]");
+        Assert.Equal("true", many.GetAttribute("aria-hidden"));
+        // The titles stay, for the hover with no script.
+        Assert.Equal(201, many.QuerySelectorAll("title").Length);
+    }
+
+    [Fact]
     public void A_reference_line_in_the_legend_is_named_there_and_not_on_the_line()
     {
         var cut = Render<Chart<Month>>(p => p

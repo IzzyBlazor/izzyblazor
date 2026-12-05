@@ -922,7 +922,7 @@
                     </svg>
                     @foreach (var s in model.Series.Where(s => s.Bars.Count > 0))
                     {
-                        <g class="@SeriesClass(s, s.Data.Violin ? "ib-chart-bars ib-chart-box ib-chart-box-in" : s.Data.IsBox ? "ib-chart-bars ib-chart-box" : s.Data.IsOhlc ? s.Data.OhlcBars ? "ib-chart-bars ib-chart-ohlc ib-chart-ohlc-bars" : "ib-chart-bars ib-chart-ohlc" : !model.Edges ? "ib-chart-bars" : s.Data.Opacity is null ? "ib-chart-bars ib-chart-hist" : "ib-chart-bars ib-chart-hist ib-chart-hist-see")" style="@ColorStyle(s)" data-ib-series="@s.Index" data-ib-hidden="@Off(s)">
+                        <g class="@SeriesClass(s, s.Data.Violin ? "ib-chart-bars ib-chart-box ib-chart-box-in" : s.Data.IsBox ? "ib-chart-bars ib-chart-box" : s.Data.IsOhlc ? s.Data.OhlcBars ? "ib-chart-bars ib-chart-ohlc ib-chart-ohlc-bars" : "ib-chart-bars ib-chart-ohlc" : !model.Edges ? "ib-chart-bars" : s.Data.Opacity is null ? "ib-chart-bars ib-chart-hist" : "ib-chart-bars ib-chart-hist ib-chart-hist-see")" style="@ColorStyle(s)" data-ib-series="@s.Index" data-ib-hidden="@Off(s)" aria-hidden="@Unspoken(s.Bars.Count)">
                             @foreach (var bar in s.Bars.Where(b => b.Prices is not null))
                             {
                                 var p = bar.Prices!.Value;
@@ -964,7 +964,7 @@
                     </svg>
                     @foreach (var s in model.Series.Where(s => s.Marks.Count > 0))
                     {
-                        <g class="@SeriesClass(s, s.Data.IsPoint ? "ib-chart-marks ib-chart-scatter" : "ib-chart-marks")" style="@ColorStyle(s)" data-ib-series="@s.Index" data-ib-hidden="@Off(s)">
+                        <g class="@SeriesClass(s, s.Data.IsPoint ? "ib-chart-marks ib-chart-scatter" : "ib-chart-marks")" style="@ColorStyle(s)" data-ib-series="@s.Index" data-ib-hidden="@Off(s)" aria-hidden="@Unspoken(s.Marks.Count)">
                             @foreach (var mark in s.Marks)
                             {
                                 @if (mark.R is { } radius)
@@ -1045,7 +1045,7 @@
                 }
                 @if (tooltip)
                 {
-                    <div class="ib-chart-tooltip" hidden></div>
+                    <div class="ib-chart-tooltip" aria-hidden="true" hidden></div>
                 }
                 @if (model.ZoomPositions is not null)
                 {
@@ -1727,6 +1727,13 @@
         $"{kind} ib-chart-s{s.Slot}".TrimStart();
 
     private static string? Off(SeriesShape s) => s.Data.Hidden ? "" : null;
+
+    // Past this many points a series' points aren't named to screen readers one by one, as Highcharts does
+    // (pointDescriptionEnabledThreshold): the keys, the live region and Show data still give every value.
+    // Their titles stay for the no-script hover.
+    private const int SpokenPointLimit = 200;
+
+    private static string? Unspoken(int points) => points > SpokenPointLimit ? "true" : null;
 
     // A trend's line is its series' color toward the text's, so it reads over the series' bars.
     // A TrendColor is used as given.

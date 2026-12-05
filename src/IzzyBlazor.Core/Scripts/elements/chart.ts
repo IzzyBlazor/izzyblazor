@@ -513,9 +513,6 @@ class Chart extends IzzyElement {
       this.#key = syncAt?.k[index];
       lastY = pointerY;
       if (!tipsOn) return;
-      // Shown for another synced chart, screen readers leave it to that one.
-      if (byPeer) tooltip.setAttribute("aria-hidden", "true");
-      else tooltip.removeAttribute("aria-hidden");
       peerShown = byPeer;
       tooltip.innerHTML = tips[index].innerHTML;
       for (const row of tooltip.querySelectorAll<HTMLElement>("[data-ib-series]")) {
@@ -671,7 +668,8 @@ class Chart extends IzzyElement {
     const announce = () => {
       if (!live || !tipsOn) return;
       live.textContent = [...tooltip.children]
-        .map((c) => (c.textContent ?? "").replace(/\s+/g, " ").trim())
+        // A box's hidden ", Median " runs on from the series' name: no space before its comma.
+        .map((c) => (c.textContent ?? "").replace(/\s+/g, " ").replace(/ ,/g, ",").trim())
         .filter(Boolean)
         .join(", ");
     };
@@ -693,6 +691,8 @@ class Chart extends IzzyElement {
       { signal }
     );
     frame.addEventListener("blur", drop, { signal });
+    // The live region's last value would be read again as page text after the chart.
+    frame.addEventListener("blur", () => live && (live.textContent = ""), { signal });
     // Arrived by the keys from the level above: the plot has focus (a new level's first item), and says where it is.
     try {
       if (this.dataset.ibDrilled && sessionStorage.getItem("ib-drill") === `${location.pathname} ${this.dataset.ibDrill}`) {

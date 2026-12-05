@@ -212,6 +212,8 @@ export function pie(host: HTMLElement, signal: AbortSignal, keyboard: (frame: HT
     { signal }
   );
   frame.addEventListener("blur", hide, { signal });
+  // The live region's last value would be read again as page text after the chart.
+  frame.addEventListener("blur", () => live && (live.textContent = ""), { signal });
   if (arrived(host, frame, live)) current = -1;
   frame.addEventListener(
     "keydown",

@@ -171,6 +171,8 @@ export function sankey(chart: HTMLElement, signal: AbortSignal, keyboard: (frame
     { signal }
   );
   frame.addEventListener("blur", hide, { signal });
+  // The live region's last value would be read again as page text after the chart.
+  frame.addEventListener("blur", () => live && (live.textContent = ""), { signal });
   frame.addEventListener(
     "keydown",
     (event) => {

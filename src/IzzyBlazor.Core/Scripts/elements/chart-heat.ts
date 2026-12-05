@@ -236,6 +236,8 @@ export function heat(
     { signal }
   );
   frame.addEventListener("blur", hide, { signal });
+  // The live region's last value would be read again as page text after the chart.
+  frame.addEventListener("blur", () => live && (live.textContent = ""), { signal });
 
   // A calendar's days in date order: down each week's column, then the next week's.
   const day = (i: number) => (i % cols) * 7 + Math.floor(i / cols);

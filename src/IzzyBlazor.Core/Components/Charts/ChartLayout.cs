@@ -1141,6 +1141,16 @@ internal static class ChartLayout
     }).ToList();
 
     /// <summary>
+    /// A labeled mark in words: its label, then where it is, unless the label already says that
+    /// ("Good: 2.5 s" at 2.5 isn't read "Good: 2.5 s: 2.5"). The value must stand alone in the label,
+    /// so "Q1 target" at 1 still says its value.
+    /// </summary>
+    internal static string Said(string label, string where) =>
+        System.Text.RegularExpressions.Regex.IsMatch(label, $@"(?<![\p{{L}}\p{{N}}.,]){System.Text.RegularExpressions.Regex.Escape(where)}(?![\p{{N}}])")
+            ? label
+            : $"{label}: {where}";
+
+    /// <summary>
     /// Places the marks: value-axis ones by the scale, argument ones at their argument (a name's
     /// band, or a number or date on the scale). A mark at an argument the chart doesn't have is
     /// left out. Each is put in words for the chart's description.
@@ -1208,7 +1218,7 @@ internal static class ChartLayout
                     var name = m.Statistic is { } st ? st == ChartStatistic.Average ? input.Text.ChartAverage : input.Text.ChartMedian : null;
                     var text = m.Label ?? (name is not null ? $"{name}: {value}" : value);
                     model.Marks.Add(new MarkShape(m.Kind, m.Axis, scale(v), 0, 0, text) { V = v, Series = series, Align = m.Align, InLegend = m.InLegend });
-                    model.MarkTexts.Add(m.Label is not null ? $"{m.Label}: {value}" : text);
+                    model.MarkTexts.Add(m.Label is not null ? Said(m.Label, value) : text);
                     break;
                 }
 
@@ -1216,7 +1226,7 @@ internal static class ChartLayout
                 {
                     var at = ArgText(m.At);
                     model.Marks.Add(new MarkShape(m.Kind, m.Axis, Math.Clamp(p, 0, 1), 0, 0, m.Label ?? at) { Align = m.Align, InLegend = m.InLegend, Zoom = Shares(Share(m.At), Share(m.At)), Out = !InView(p) });
-                    model.MarkTexts.Add(m.Label is not null ? $"{m.Label}: {at}" : at);
+                    model.MarkTexts.Add(m.Label is not null ? Said(m.Label, at) : at);
                     break;
                 }
 
@@ -1225,7 +1235,7 @@ internal static class ChartLayout
                     var range = $"{ValueText(Math.Min(from, to))} {input.Text.ChartRangeTo} {ValueText(Math.Max(from, to))}";
                     var (p, q) = (scale(Math.Min(from, to)), scale(Math.Max(from, to)));
                     model.Marks.Add(new MarkShape(m.Kind, m.Axis, p, q, 0, m.Label ?? range) { V = Math.Min(from, to), VTo = Math.Max(from, to) });
-                    model.MarkTexts.Add(m.Label is not null ? $"{m.Label}: {range}" : range);
+                    model.MarkTexts.Add(m.Label is not null ? Said(m.Label, range) : range);
                     break;
                 }
 
@@ -1274,7 +1284,7 @@ internal static class ChartLayout
                         Zoom = input.Zoom ? shares : null,
                         Out = q <= 0 || p >= 1,
                     });
-                    model.MarkTexts.Add(m.Label is not null ? $"{m.Label}: {range}" : range);
+                    model.MarkTexts.Add(m.Label is not null ? Said(m.Label, range) : range);
                     break;
                 }
 
