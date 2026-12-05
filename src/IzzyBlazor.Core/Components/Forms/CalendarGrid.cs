@@ -135,7 +135,7 @@ internal static class CalendarGrid
                 options.AddContent(3, names.MonthNames[month]);
                 options.CloseElement();
             }
-        }));
+        }, names.MonthNames[..12]));
         builder.AddContent(10, Pick(view.Disabled, view.Text.CalendarYear, options =>
         {
             // The script adds the rest.
@@ -471,10 +471,12 @@ internal static class CalendarGrid
     };
 
     // A select with no name, as it isn't a value of the form.
-    private static RenderFragment Pick(bool disabled, string label, RenderFragment options) => builder =>
+    // sizes: every option's text, laid invisibly under the select so the field is as wide as the longest
+    // (a base-select is only as wide as the chosen one).
+    private static RenderFragment Pick(bool disabled, string label, RenderFragment options, IReadOnlyList<string>? sizes = null) => builder =>
     {
         builder.OpenElement(0, "div");
-        builder.AddAttribute(1, "class", "ib-field-control ib-has-end");
+        builder.AddAttribute(1, "class", sizes is null ? "ib-field-control ib-has-end" : "ib-field-control ib-has-end ib-calendar-sized");
         builder.OpenElement(2, "select");
         builder.AddAttribute(3, "class", "ib-field-input ib-field-select");
         builder.AddAttribute(4, "aria-label", label);
@@ -485,6 +487,19 @@ internal static class CalendarGrid
         builder.AddComponentParameter(8, nameof(Icon.Purpose), (IconPurpose?)IconPurpose.ChevronDown);
         builder.AddComponentParameter(9, nameof(Icon.Class), "ib-field-icon ib-field-icon-end");
         builder.CloseComponent();
+        if (sizes is not null)
+        {
+            builder.OpenElement(10, "span");
+            builder.AddAttribute(11, "class", "ib-calendar-sizer");
+            builder.AddAttribute(12, "aria-hidden", "true");
+            foreach (var text in sizes)
+            {
+                builder.OpenElement(13, "span");
+                builder.AddContent(14, text);
+                builder.CloseElement();
+            }
+            builder.CloseElement();
+        }
         builder.CloseElement();
     };
 

@@ -30,9 +30,9 @@
     min-height: 0;
   }
 
+  /* The header is as wide as the longest month's name needs, and the days spread to match it
+     (most often the days are the wider, and the header takes their width). */
   .ib-calendar-head {
-    /* The days decide the width: a long month's name in a select mustn't stretch the popup past them. */
-    width: 0;
     min-width: 100%;
     display: flex;
     align-items: center;
@@ -57,14 +57,48 @@
     --ib-field-px: var(--ib-space-2);
     --ib-field-font: var(--ib-control-font-sm);
     --ib-icon-size: 0.875rem;
-    flex: 1 1 0;
+    flex: 1 1 auto;
     gap: var(--ib-space-1);
     min-width: 0;
   }
 
   .ib-calendar-selects > :first-child {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     min-width: 0;
+  }
+
+  /* The month's select over every month's name, laid out invisibly with its padding: the field is as
+     wide as the longest, in any language. */
+  .ib-calendar-sized {
+    display: grid;
+  }
+
+  .ib-calendar-sized > select.ib-field-input {
+    grid-area: 1 / 1;
+    width: 100%;
+  }
+
+  .ib-calendar-sizer {
+    grid-area: 1 / 1;
+    display: grid;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    border-inline: 1px solid transparent;
+    padding-inline: var(--ib-field-px) calc(var(--ib-field-px) + var(--ib-icon-size) + var(--ib-space-1));
+    font-size: var(--ib-field-font);
+    white-space: nowrap;
+  }
+
+  .ib-calendar-sizer > span {
+    grid-area: 1 / 1;
+  }
+
+  /* As the field's text, at least 16px on phones and tablets (form.css). */
+  @media (pointer: coarse) {
+    .ib-calendar-sizer {
+      font-size: max(16px, var(--ib-field-font));
+    }
   }
 
   /* A small calendar on the page has narrower days, and the month's name needs the room. */
@@ -78,8 +112,8 @@
     width: calc(var(--ib-field-font) * 2.7 + var(--ib-field-px) * 2 + var(--ib-icon-size) + var(--ib-space-1));
   }
 
-  /* English's longest month fits. Longer, in another language, it's cut short, clear of the chevron
-     (a styleable select's text can't end in an ellipsis). */
+  /* Room for the chevron. Where the screen is too narrow for the calendar, the name is cut short, clear
+     of the chevron (a styleable select's text can't end in an ellipsis). */
   .ib-calendar-selects .ib-has-end select.ib-field-input {
     overflow: hidden;
     overflow: clip;
@@ -101,6 +135,7 @@
   /* Square days, narrowing together where the screen has too little room for them. */
   .ib-calendar-grid {
     width: calc(var(--ib-calendar-cell) * 7);
+    min-width: 100%;
     max-width: 100%;
     border-collapse: collapse;
     table-layout: fixed;
