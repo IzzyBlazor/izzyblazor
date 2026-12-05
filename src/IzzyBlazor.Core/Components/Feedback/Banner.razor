@@ -26,7 +26,8 @@
     Accessibility:
     - It's a `region` landmark named "Announcement" (`Label`), so screen readers can find it.
     - It isn't announced by default; `Announce` makes the message `role="alert"` (Danger,
-      Warning) or `role="status"`, for a banner shown after the page loads.
+      Warning) or `role="status"`, for a banner shown after the page loads. As on Alert, the
+      script reads a status banner that appears through the page's live region.
     - Screen readers hear the status in words before the message ("Warning: "), from
       `StatusLabel`.
     - With script, the close control is a `button` named "Dismiss" (`DismissLabel`), and focus

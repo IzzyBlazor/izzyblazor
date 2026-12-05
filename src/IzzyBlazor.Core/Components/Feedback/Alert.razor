@@ -17,6 +17,9 @@
     Accessibility:
     - Danger and Warning alerts are `role="alert"`, so screen readers announce them at once when
       they appear; the rest are `role="status"`, read politely. `Announce` turns this off.
+    - Screen readers don't read a status region that arrives with its text, so the script reads a
+      status alert that appears after the page loads (a form post's answer, an interactive render)
+      through the page's live region. Alerts on the page when it loads are read with the page.
     - Screen readers hear the status in words before the message ("Error: "), from `StatusLabel`.
     - With script, the close control is a `button` named "Dismiss" (`DismissLabel`); when it
       closes the alert, focus moves to the next control after it, or else the one before.

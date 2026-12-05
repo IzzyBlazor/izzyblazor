@@ -30,6 +30,7 @@ import { installScrollbarWidth, measureScrollbar } from "./scrollbar";
 import { installTabScroll, revealSelectedTabs } from "./tab-scroll";
 import { installReconnectDialog } from "./reconnect";
 import { installPrint } from "./print";
+import { installStatusMessages, statusMessagesArrived } from "./status-messages";
 
 installLazyElements();
 installSchemeSync();
@@ -65,6 +66,7 @@ installHomeEndGuard();
 installRereadFocused();
 installReconnectDialog();
 installPrint();
+installStatusMessages((text) => void announcer().then((module) => module.announce(text), () => {}));
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", () => openActiveNavGroups());
 } else {
@@ -184,6 +186,7 @@ export function afterWebStarted(blazor: BlazorLike): void {
     reopenAfterPost();
     clearClosedDialogQuery();
     keepDismissed();
+    statusMessagesArrived();
     focusMarked();
     rereadFocused();
     announceRendered();

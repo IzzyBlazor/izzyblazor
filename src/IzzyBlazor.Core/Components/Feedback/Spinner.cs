@@ -11,6 +11,7 @@ namespace IzzyBlazor;
 /// <accessibility>
 /// <list type="bullet">
 /// <item>It has <c>role="status"</c> and visually hidden text, <see cref="Label"/> (default "Loading"); the ring itself is hidden from screen readers.</item>
+/// <item>Screen readers don't read a status region that arrives with its text, so the script reads the label of a spinner that appears after the page loads through the page's live region.</item>
 /// <item>With reduced motion it spins more slowly rather than stopping, since the motion says "still working".</item>
 /// <item>For a button that's working, use its <see cref="ButtonBase.Loading"/>, which sets <c>aria-busy</c>, rather than a spinner inside it.</item>
 /// </list>
