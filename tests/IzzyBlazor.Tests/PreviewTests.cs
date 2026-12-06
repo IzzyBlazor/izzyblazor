@@ -94,6 +94,7 @@ public sealed class PreviewTests : IAsyncLifetime
         var response = await Get("/admin", "role:Admin");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("Preview: Admin", await response.Content.ReadAsStringAsync());
+        Assert.Equal("role:Admin", response.Headers.GetValues(IzzyPreview.AppliedHeader).Single());
     }
 
     [Fact]
@@ -101,7 +102,10 @@ public sealed class PreviewTests : IAsyncLifetime
     {
         await Start("Development");
         Assert.Equal(HttpStatusCode.OK, (await Get("/account", user: "Ana")).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await Get("/account", "signed-out", user: "Ana")).StatusCode);
+        // The challenge carries the confirmation too: a tool that doesn't follow it still sees the preview took.
+        var challenged = await Get("/account", "signed-out", user: "Ana");
+        Assert.Equal(HttpStatusCode.Unauthorized, challenged.StatusCode);
+        Assert.Equal("signed-out", challenged.Headers.GetValues(IzzyPreview.AppliedHeader).Single());
     }
 
     [Fact]
