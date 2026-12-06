@@ -197,6 +197,11 @@ sealed class Components
         c["parameters"]!.AsArray().Select(p => p!.AsObject())
             .Concat((c["bases"]?.AsArray() ?? []).SelectMany(b => _bases.TryGetValue((string)b!, out var shared) ? shared["parameters"]!.AsArray().Select(p => p!.AsObject()) : []));
 
+    /// <summary>A component's events (OnClick), its own and then its bases'.</summary>
+    public IEnumerable<string> Events(JsonObject c) =>
+        (c["events"]?.AsArray() ?? []).Select(e => (string)e!["name"]!)
+            .Concat((c["bases"]?.AsArray() ?? []).SelectMany(b => _bases.TryGetValue((string)b!, out var shared) ? (shared["events"]?.AsArray() ?? []).Select(e => (string)e!["name"]!) : []));
+
     /// <summary>
     /// The types an app can add tokens to (Accent, Color), each with its built-in values in order; empty in data
     /// from before the list (alpha.30 and earlier).

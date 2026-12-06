@@ -943,6 +943,26 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var at = Placement(args.Take("at"), project);
         var flags = Flags(args);
         var settings = Settings(item.Manifest, args);
+        // A block goes in a .razor file the app has, where markup can go: not in its C#, nor in a tag's attributes.
+        if (item.Manifest.Inserts.Any(i => i.Place))
+        {
+            if (at is not null)
+            {
+                RazorFile(at.Path);
+                var page = project.ReadFile(at.Path) ?? throw new UsageException($"{at.Path} isn't in the project. Give its path from the project's folder, such as Components/Pages/Home.razor.");
+                try
+                {
+                    if (RazorPage.NoMarkupAt(page, at.Path, Inserts.AtLine(page, at.Path, at.Line, "").Offset, $"{at.Line}") is { } refusal) throw new UsageException(refusal);
+                }
+                catch (GenerationException e) { throw new UsageException(e.Message); }
+            }
+            else if (settings.GetValueOrDefault("Into") is { Length: > 0 } into)
+            {
+                RazorFile(into);
+                if (project.ReadFile(Pages.InApp(project, into.Replace('\\', '/'))) is null)
+                    throw new UsageException($"{into} isn't in the project. Give --into a page's path from the project's folder, such as Components/Pages/Home.razor.");
+            }
+        }
         var notes = new List<string>();
         var written = new List<string>();
         if (crud)
@@ -1657,6 +1677,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         }
 
         var project = ProjectInfo.FromProject(FindProject(folder));
+        var host = Path.Combine(project.Directory!, project.Host, project.Name + ".csproj");
+        if (!ReferencesIzzyBlazor(File.ReadAllText(host)))
+            throw new UsageException($"{Path.GetFileName(host)} doesn't reference IzzyBlazor. Run izzy init first.");
         var (path, line, column) = Position(at, project);
         RazorFile(path);
         if (column is not null && !tag) throw new UsageException("A column places a tag: add --tag, or give the line alone for the example.");
@@ -1674,6 +1697,10 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             // At a column the tag goes into the line as it is; at a line it takes a line of its own.
             if (column is { } col)
             {
+                var start = RazorPage.Offset(page, path, line, 1);
+                var length = RazorPage.Offset(page, path, line, int.MaxValue / 2) - start;
+                if (col > length + 1)
+                    throw new UsageException($"{path}:{line} has {length} characters, so column {col} is past its end. Give a column from 1 to {length + 1}, or the line alone for a line of its own.");
                 var offset = RazorPage.Offset(page, path, line, col);
                 Markup(offset);
                 inserts.Add(new TextInsert(path, offset, text, Inserts.Hash(page)));
@@ -1720,7 +1747,12 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             }
             if ((bool?)listed["interactiveOnly"] == true && !page.Contains("@rendermode", StringComparison.Ordinal)
                 && project.ReadFile(project.Host + "Components/App.razor")?.Contains("@rendermode", StringComparison.Ordinal) != true)
-                warnings.Add($"This example needs an interactive page, and {path} has no @rendermode.");
+            {
+                var circuits = Regex.IsMatch(project.ReadFile(project.Host + "Program.cs") ?? "", @"\bAddInteractiveServerComponents\b");
+                var routed = Regex.IsMatch(page, @"^\s*@page\b", RegexOptions.Multiline);
+                warnings.Add($"This example needs an interactive page, and {path} has no @rendermode: add @rendermode InteractiveServer {(routed ? "below its @page line" : "to the page that uses it")}"
+                    + (circuits ? "." : $", and interactive server components to {project.Host}Program.cs (AddInteractiveServerComponents, AddInteractiveServerRenderMode)."));
+            }
         }
 
         var changes = new Changeset { Creates = creates, Inserts = inserts, Packages = [], Conflicts = [], Warnings = warnings };
@@ -1815,7 +1847,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     // own IzzyBlazor (the package it restored) or this izzy's copy, for a preview with no app running.
     int Theme(Args args)
     {
-        const string usage = "izzy theme vars [--preset <preset>] [--brand <color>] [--gray <color>] [--radius <radius>] [--density <density>] [--chart-palette <palette>] [--scrollbars <scrollbars>] [--color-scheme auto|light|dark] [--body-font <fonts>] [--heading-font <fonts>] [--mono-font <fonts>] [--heading-weight <weight>] [--project <path>] [--json]\n       izzy theme sample [the same settings] [--base <url>] [--project <path>] [--json]";
+        const string usage = "izzy theme vars [--preset <preset>] [--brand <color>] [--gray <color>] [--radius <radius>] [--density <density>] [--chart-palette <palette>] [--scrollbars <scrollbars>] [--color-scheme auto|light|dark] [--theme-color <color>|none] [--body-font <fonts>] [--heading-font <fonts>] [--mono-font <fonts>] [--heading-weight <weight>] [--project <path>] [--json]\n       izzy theme sample [the same settings] [--base <url>] [--project <path>] [--json]";
         if (args.Words.Count != 2 || args.Words[1] is not ("vars" or "sample")) throw new UsageException($"Usage: {usage}");
         var sample = args.Words[1] == "sample";
         var json = args.Switch("json");
@@ -1944,7 +1976,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             catch (UsageException) { }
         var changes = AppSettings.Set(project, Library, values, icons, social, names);
         var exit = Edited(changes, project, flags, stdin: false);
-        if (changes.Creates.Count == 0 && changes.Inserts.Count == 0 && !flags.Json) output.WriteLine("Nothing to change: the app has these settings.");
+        if (changes.Creates.Count == 0 && changes.Inserts.Count == 0 && !flags.Json) output.WriteLine(changes.Warnings.Count > 0 ? "Nothing was changed." : "Nothing to change: the app has these settings.");
         return exit;
 
         static void Check(Dictionary<string, string> values, string name, string pattern, string message)
@@ -2354,9 +2386,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
 
         (string, int, int?) Named(int line)
         {
-            var file = string.Join(':', parts[..count]);
-            try { return (project.Relative(Path.GetFullPath(file, workingDirectory)), line, column); }
-            catch (GenerationException) { throw new UsageException($"{file} isn't in the project. Give its path from the project's folder, such as Components/Pages/Home.razor."); }
+            return (InProject(string.Join(':', parts[..count]), project), line, column);
         }
     }
 
@@ -2421,7 +2451,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             throw new UsageException($"Say what {named.Manifest.Id} is: {named.Manifest.NewCommand()} -n <name>.");
         Words(args, 3, usage);
         if (args.Words[1] is not ("starter" or "kit")) throw new UsageException($"Usage: {usage}");
-        var item = Catalog[args.Words[2]];
+        var item = Named(args.Words[1], args.Words[2], "izzy new", usage);
         if (!item.Manifest.Kind.MakesProject())
             throw new UsageException($"{item.Manifest.Id} goes into a project you have: {item.Manifest.AddCommand()}.");
         if (!item.Manifest.Kind.ToString().Equals(args.Words[1], StringComparison.OrdinalIgnoreCase))
@@ -3224,7 +3254,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             throw new UsageException($"Say what {alone.Manifest.Id} is: {command} {alone.Manifest.Kind.ToString().ToLowerInvariant()} {alone.Manifest.Id}.");
         }
         Words(args, 3, usage);
-        var item = Catalog[args.Words[2]];
+        var item = Named(args.Words[1], args.Words[2], command, usage);
         if (item.Manifest.Kind == ItemKind.Service) throw ServiceItem(item.Manifest);
         if (item.Manifest.Kind == ItemKind.Setup || item.Manifest.NamedAlone())
             throw new UsageException($"{item.Manifest.Id} is named alone: {(command == "izzy add" ? item.Manifest.Kind == ItemKind.Setup ? "izzy init" : item.Manifest.AddCommand() : $"{command} {item.Manifest.Id}")}.");
@@ -3232,6 +3262,26 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (!kind.Equals(args.Words[1], StringComparison.OrdinalIgnoreCase))
             throw new UsageException($"{item.Manifest.Id} is a {kind}: {command} {kind} {item.Manifest.Id}.");
         return item;
+    }
+
+    // The item a command names by its kind and id. One the catalog doesn't have is answered with that kind's ids (izzy
+    // add block herro, izzy new starter x), and izzy add page Orders or izzy add razor OrderSummary with the --name command.
+    ItemDefinition Named(string kindWord, string id, string command, string usage)
+    {
+        if (Catalog.Items.TryGetValue(id, out var item)) return item;
+        var word = kindWord.ToLowerInvariant();
+        var asName = Regex.IsMatch(id, @"^[A-Z][A-Za-z0-9_]*$");
+        if (word == "razor" && command == "izzy add")
+            throw new UsageException(asName ? $"A component named {id} is izzy add razor --name {id}." : "Usage: izzy add razor --name <Name>, such as izzy add razor --name OrderSummary.");
+        if (!Enum.TryParse<ItemKind>(word, ignoreCase: true, out var kind) || kind is ItemKind.Setup or ItemKind.Service || int.TryParse(word, out _))
+            throw new UsageException($"Usage: {usage}");
+        var ids = string.Join(", ", Catalog.Items.Values.Where(i => i.Manifest.Kind == kind && !i.Manifest.NamedAlone()).Select(i => i.Manifest.Id).Order(StringComparer.Ordinal));
+        var plural = kind == ItemKind.Page ? "page templates" : word + "s";
+        if (kind == ItemKind.Page && command == "izzy add")
+            throw new UsageException(asName
+                ? $"A new page named {id} is izzy add page --name {id}. The {plural}: {ids}."
+                : $"No page template \"{id}\". The {plural}: {ids}. A new page is izzy add page --name <Name>.");
+        throw new UsageException($"No {(kind == ItemKind.Page ? "page template" : word)} \"{id}\". The {plural}: {ids}.");
     }
 
     // A service (email) is set up by its group's command, not added or shown as an item.
@@ -3327,8 +3377,24 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var colon = at.LastIndexOf(':');
         if (colon <= 0 || !int.TryParse(at[(colon + 1)..], out var line) || line < 1)
             throw new UsageException($"--at is <file>:<line>, such as Components/Pages/Home.razor:12, not \"{at}\".");
-        try { return new Placement(project.Relative(Path.GetFullPath(at[..colon], workingDirectory)), line); }
-        catch (GenerationException) { throw new UsageException($"{at[..colon]} isn't in the project. Give its path from the project's folder, such as Components/Pages/Home.razor."); }
+        return new Placement(InProject(at[..colon], project), line);
+    }
+
+    // A file given on the command line, by its path from the app's folder: from here (or absolute) when the project has
+    // it there, else from the project's own folder (--project app --at Components/Pages/Home.razor:5 from the folder above).
+    string InProject(string file, ProjectInfo project)
+    {
+        string? Try(string from)
+        {
+            try { return project.Relative(Path.GetFullPath(file, from)); }
+            catch (GenerationException) { return null; }
+        }
+        var here = Try(workingDirectory);
+        if (here is not null && project.ReadFile(here) is not null) return here;
+        if (!Path.IsPathRooted(file) && project.Directory is { } root)
+            foreach (var folder in new[] { project.Host, "", project.Client }.OfType<string>().Distinct())
+                if (Try(Path.Combine(root, folder)) is { } there && project.ReadFile(there) is not null) return there;
+        return here ?? throw new UsageException($"{file} isn't in the project. Give its path from the project's folder, such as Components/Pages/Home.razor.");
     }
 
     static bool ReferencesIzzyBlazor(string csproj) =>
