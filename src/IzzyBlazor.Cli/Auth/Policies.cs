@@ -300,6 +300,12 @@ static partial class AppPolicies
             notes.Add($"Give people roles on a Users page with izzy add page users, or one at a time with izzy user set <email> --role {roles[0]}. They have it from their next login.");
         else if (roles.Count > 0 && (auth.Entra || auth.Oidc))
             notes.Add(auth.Entra ? $"Roles are the app registration's app roles (App roles, then assign people under Enterprise applications): the token's roles claim carries them." : "Roles come from the provider's roles claim: have the provider put the role in the ID token under roles.");
+        // Where an account's claim comes from: izzy gives roles, never claims.
+        if (claimRules.Count > 0)
+            notes.Add(auth.Individual
+                ? $"An account has the {claimRules[0].Type} claim when the AspNetUserClaims table gives it one (UserManager.AddClaimAsync in the app), or a claims factory of the app's adds it at login."
+                : auth.Entra || auth.Oidc ? $"The {claimRules[0].Type} claim comes in the provider's ID token: have the provider issue it."
+                : $"The {claimRules[0].Type} claim comes from the app's login, once it has one (izzy auth add).");
         // Every claim to the browser, or a claim rule fails there: the server passes the name and roles alone.
         if (claimRules.Count > 0 && auth.UsesWebAssembly)
         {

@@ -256,7 +256,7 @@ static partial class AppPreview
     static readonly JsonSerializerOptions Indented = new() { WriteIndented = true, IndentSize = 2, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     /// <summary>The personas file written with <paramref name="personas"/>: created, or changed in place.</summary>
-    public static Changeset WritePersonas(string path, string? text, IEnumerable<Persona> personas)
+    public static Changeset WritePersonas(string path, string? text, IEnumerable<Persona> personas, IReadOnlyList<string>? warnings = null)
     {
         var root = new JsonObject
         {
@@ -270,8 +270,8 @@ static partial class AppPreview
             })]),
         };
         var written = root.ToJsonString(Indented).ReplaceLineEndings(text is null ? "\n" : Newline(text)) + (text is null ? "\n" : Newline(text));
-        if (text is null) return new Changeset { Creates = [new FileCreate(path, written, null)], Inserts = [], Packages = [], Conflicts = [], Warnings = [] };
-        return new Changeset { Creates = [], Inserts = written == text ? [] : [AppSettings.Replace(path, text, written)], Packages = [], Conflicts = [], Warnings = [] };
+        if (text is null) return new Changeset { Creates = [new FileCreate(path, written, null)], Inserts = [], Packages = [], Conflicts = [], Warnings = warnings ?? [] };
+        return new Changeset { Creates = [], Inserts = written == text ? [] : [AppSettings.Replace(path, text, written)], Packages = [], Conflicts = [], Warnings = warnings ?? [] };
     }
 
     /// <summary>A persona's name as the header carries it: letters, digits, spaces and - _ . only.</summary>

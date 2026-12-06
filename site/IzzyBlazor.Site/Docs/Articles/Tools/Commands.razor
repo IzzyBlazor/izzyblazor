@@ -69,6 +69,7 @@
         new("izzy auth set --forwarded-headers", "Makes Program.cs read a proxy's X-Forwarded-Proto and X-Forwarded-For, so login sees https behind Fly, Cloudflare or a load balancer. --proxy <address> trusts only that proxy. See Login."),
         new("izzy policy", "Lists your app's policies and who has each. See Permissions."),
         new("izzy policy add <Name>", "Adds a policy that names who may open a page, such as izzy policy add Admin --role Admin: by --role, --claim or --authenticated, in Security/Policies.cs, checked on the server and in the browser. See Permissions."),
+        new("izzy user add <email>", "Creates an account in your app's database, such as izzy user add you@example.com --role Admin, for an app without Register. In Development it prints a link to choose the password. See Permissions."),
         new("izzy user set <email>", "Confirms an account's email or gives it roles, such as izzy user set you@example.com --role Admin, straight in your app's database. See Permissions."),
         new("izzy preview", "Lists who your app can run as while you develop: Me, Signed out, each role and policy, and your own personas. See Preview as a role."),
         new("izzy preview add", "Sets up Preview as a role in Program.cs, so the VS Code preview and izzy audit --as run the app as a role or signed out. See Preview as a role."),

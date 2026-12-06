@@ -102,7 +102,8 @@
         </TextBlock>
         <TextBlock>
             <Code>--admin</Code> names the first Admin in <Code>appsettings.json</Code> (<Code>Users:Admins</Code>, emails
-            separated by commas). That user registers the address, and gets the role when they log in once their email
+            separated by commas). That user registers the address (in an app without Register,
+            <Code>izzy user add</Code> makes the account), and gets the role when they log in once their email
             is confirmed. In production, set <Code>Users__Admins</Code> instead, and send email: an app that sends none
             gives no one the role this way outside Development, since its Register page shows the confirmation link.
         </TextBlock>
@@ -111,8 +112,16 @@
             <Code>izzy user set</Code> confirms an account's email or gives it a role, straight in the app's database, with or
             without Pro. Use it for the first Admin of an app that sends no email yet, or doesn't ask users to confirm their
             email, and to give roles in an app with no Users page. The account
-            must exist: register it in the app first. It works with string, Guid and int keys, and with the table and
-            column names your migrations use.
+            must exist: register it in the app, or make it with <Code>izzy user add</Code>. It works with string, Guid
+            and int keys, and with the table and column names your migrations use.
+        </TextBlock>
+        <Code Block Language="bash">@AddUser</Code>
+        <TextBlock>
+            <Code>izzy user add</Code> makes an account in the app's database, its email confirmed, with the roles you
+            give. Use it for the first account of an app without Register (<Code>--registration false</Code>). The
+            account has no password: in Development, izzy prints a link to the app's own page for choosing one, which
+            works once, for a day. In an app without passwords, the account logs in by email. izzy never takes a
+            password on the command line.
         </TextBlock>
         <TextBlock>
             With Microsoft Entra ID or OpenID Connect, people and roles live at the provider, so there's no Users page.
@@ -264,6 +273,10 @@
 
     private const string SetUser = """
         izzy user set you@example.com --confirm-email --role Admin
+        """;
+
+    private const string AddUser = """
+        izzy user add you@example.com --role Admin
         """;
 
     private const string AddPages = """

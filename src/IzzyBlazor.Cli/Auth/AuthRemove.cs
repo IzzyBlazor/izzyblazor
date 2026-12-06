@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using IzzyBlazor.Generation;
 using Microsoft.CodeAnalysis;
@@ -30,13 +31,22 @@ static partial class Auth
         {
             if (state.External.Count > 0)
                 throw new UsageException($"{string.Join(" and ", state.External.Select(e => Find(e).Title))} {(state.External.Count == 1 ? "logs" : "log")} people in on top of Individual accounts: take {(state.External.Count == 1 ? "it" : "them")} out first (izzy auth remove {state.External[0]}).");
-            var needs = new List<string>();
-            if (AppUsers.PageOf(project) is { } users) needs.Add($"the Users page ({users})");
-            if (project.ReadFile(host + AppRoles.Page) is not null) needs.Add($"the Roles page ({host}{AppRoles.Page})");
-            if (state.Program.Contains("AuditingSignInManager", StringComparison.Ordinal)) needs.Add("the audit log, which records each login");
-            if (policies.RoleList) needs.Add($"the CRM kit's team, roles and invites ({policies.Path})");
+            // Each with what taking it out means: its files (as .izzy/items.json records them) and Program.cs's lines.
+            var needs = new List<(string What, string? TakeOut)>();
+            if (AppUsers.PageOf(project) is { } users)
+                needs.Add(("the Users pages", TakeOut(state, "users", [users], ["UserAdmin", "UserEmails", "SignInTimes", "InviteTokenProvider", "ConfiguredAdminsClaimsPrincipalFactory"])));
+            if (project.ReadFile(host + AppRoles.Page) is not null)
+                needs.Add(("the Roles pages", TakeOut(state, "roles", [host + AppRoles.Page], ["RoleAdmin", "AddPermissionClaims", "PermissionSeed"])));
+            if (state.Program.Contains("AuditingSignInManager", StringComparison.Ordinal))
+                needs.Add(("the audit log", TakeOut(state, "audit-log", [], ["AuditInterceptor", "Audit", "AuditingSignInManager"]) is { Length: > 0 } audit ? audit + "; then take [Audited] off the models" : null));
+            if (policies.RoleList) needs.Add(($"the CRM kit's team, roles and invites ({policies.Path})", null));
             if (needs.Count > 0)
-                throw new UsageException($"{string.Join(", ", needs)} {(needs.Count == 1 ? "is" : "are")} written for Individual accounts, so izzy doesn't take them out from under {(needs.Count == 1 ? "it" : "them")}. Delete {(needs.Count == 1 ? "it" : "them")} first, then run izzy auth remove individual again.");
+            {
+                var what = needs.Count == 1 ? needs[0].What : string.Join(", ", needs.SkipLast(1).Select(n => n.What)) + " and " + needs[^1].What;
+                throw new UsageException($"{char.ToUpperInvariant(what[0])}{what[1..]} {(needs.Count == 1 ? "is" : "are")} written for Individual accounts, so izzy doesn't take the accounts out from under {(needs.Count == 1 ? "it" : "them")}. "
+                    + $"Take {(needs.Count == 1 ? "it" : "them")} out first, then run izzy auth remove individual again."
+                    + string.Concat(needs.Where(n => n.TakeOut is { Length: > 0 }).Select(n => $" {char.ToUpperInvariant(n.What[0])}{n.What[1..]}: {n.TakeOut}.")));
+            }
         }
 
         var warnings = new List<string>();
@@ -97,14 +107,20 @@ static partial class Auth
                 if (Same(mine, file.Text)) Write(path, mine.Contains("\r\n", StringComparison.Ordinal) ? bare.Text.ReplaceLineEndings("\r\n") : bare.Text.ReplaceLineEndings("\n"));
                 else if (Unmarkup(path, mine, project) is { } edited && edited != mine) Write(path, edited);
             }
+            // Whoever made them: a stock app's account pages aren't the starter's either.
             if (changed.Count > 0)
-                notes.Add($"These were changed since izzy made them, and go with the login: {string.Join(", ", changed)}.");
+                notes.Add($"{changed.Count} of the login's files {(changed.Count == 1 ? "isn't" : "aren't")} as izzy's starter makes {(changed.Count == 1 ? "it, and goes" : "them, and go")} with it, changes and all: {string.Join(", ", changed.Take(8))}{(changed.Count > 8 ? $" and {changed.Count - 8} more" : "")}.");
         }
         else if (login) throw new UsageException($"izzy needs the blazor starter's files to take {p.Title} out, and this izzy has none.");
         // Every account page and the account code beside them, the starter's or added since (the email sender's).
         if (p.Kind == "individual" && project.Directory is { } root && Directory.Exists(Path.Combine(root, host, "Components", "Account")))
             foreach (var file in Directory.EnumerateFiles(Path.Combine(root, host, "Components", "Account"), "*", SearchOption.AllDirectories))
                 deletes.Add(Path.GetRelativePath(root, file).Replace('\\', '/'));
+        // A menu of the app's own (a stock app's NavMenu.razor): its links to the account pages go with them.
+        if (p.Kind == "individual" && project.Directory is { } appRoot)
+            foreach (var file in ReleaseChanges.Files(appRoot).Where(f => f.StartsWith(host + "Components/Layout/", StringComparison.Ordinal)
+                && f.EndsWith(".razor", StringComparison.Ordinal) && !f.EndsWith("/MainLayout.razor", StringComparison.Ordinal) && !deletes.Contains(f)))
+                if (Text(file) is { } menu && AccountLinks().Replace(menu, "") is var edited && edited != menu) Write(file, edited);
 
         // Program.cs: the way's lines, and its usings.
         var program = Text(state.ProgramCs)!;
@@ -190,6 +206,27 @@ static partial class Auth
         }, p, notes, recorded);
     }
 
+    // What taking out an item izzy added means: deleting its files that are still there (as .izzy/items.json records
+    // them, else the ones given), and Program.cs's lines that name its classes.
+    static string TakeOut(State state, string id, string[] known, string[] names)
+    {
+        var project = state.Project;
+        var files = new List<string>();
+        try
+        {
+            if (JsonNode.Parse(project.ReadFile(".izzy/items.json") ?? "{}")?["items"] is JsonArray items)
+                foreach (var item in items.Where(i => (string?)i?["id"] == id))
+                    if (item?["files"] is JsonArray recorded) files.AddRange(recorded.Select(f => (string?)f).OfType<string>());
+        }
+        catch (System.Text.Json.JsonException) { }
+        files = [.. (files.Count > 0 ? files : [.. known]).Distinct(StringComparer.Ordinal).Where(f => project.ReadFile(f) is not null)];
+        var named = names.Where(n => Regex.IsMatch(state.Program, $@"\b{Regex.Escape(n)}\b")).ToList();
+        var parts = new List<string>();
+        if (files.Count > 0) parts.Add($"delete {string.Join(", ", files)}");
+        if (named.Count > 0) parts.Add($"{(files.Count > 0 ? "and " : "delete ")}the lines in {state.ProgramCs} that name {string.Join(", ", named.Take(named.Count - 1))}{(named.Count > 1 ? " and " : "")}{named[^1]}");
+        return string.Join(", ", parts);
+    }
+
     // Login's lines in a file of the app's own that the starter changes for it, taken out.
     static string? Unmarkup(string path, string text, ProjectInfo project)
     {
@@ -254,4 +291,8 @@ static partial class Auth
             return WithoutStatements(code, s => s.Contains("." + method + "(", StringComparison.Ordinal) && !s.Contains(".AddIdentityCookies(", StringComparison.Ordinal));
         return code[..receiver.Span.End] + code[call.Span.End..];
     }
+
+    // An AuthorizeView in a menu that links to the account pages (Account/Manage, Logout, Register, Login), with the blank line before it.
+    [GeneratedRegex(@"(?:^[ \t]*\r?\n)?^[ \t]*<AuthorizeView>(?:(?!</AuthorizeView>)[\s\S])*?""Account/(?:Login|Logout|Register|Manage)""(?:(?!</AuthorizeView>)[\s\S])*</AuthorizeView>[ \t]*\r?\n", RegexOptions.Multiline)]
+    private static partial Regex AccountLinks();
 }

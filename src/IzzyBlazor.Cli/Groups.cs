@@ -15,7 +15,7 @@ sealed partial class Cli
         ("database", ["show", "add", "set", "check", "tables", "pull"], "the app's database"),
         ("auth", ["show", "add", "set", "remove"], "how the app logs people in"),
         ("policy", ["list", "add", "set", "rename", "remove"], "who may open a page"),
-        ("user", ["list", "set"], "the accounts in the app's database"),
+        ("user", ["list", "add", "set"], "the accounts in the app's database"),
         ("email", ["show", "add", "set", "check"], "the email the app sends"),
         ("color", ["list", "add", "rename", "remove"], "the app's own colors"),
         ("preview", ["show", "add", "persona"], "who the app runs as in Development: a role, a policy's holder or signed out"),
@@ -59,6 +59,7 @@ sealed partial class Cli
             case ("policy", "rename"): As("rename", "policy"); return RenamePolicy(args);
             case ("policy", "remove"): As("remove", "policy"); return RemovePolicy(args);
             case ("user", "list"): As("list", "users"); return ListUsers(args);
+            case ("user", "add"): As("add", "user"); return AddUser(args);
             case ("user", "set"): As("set", "user"); return SetUser(args);
             case ("email", "show" or "check"): As("describe", "email"); return DescribeEmail(args);
             case ("email", "add"): As("add", "email"); return ChangeEmail(args, add: true);

@@ -102,7 +102,10 @@ sealed partial class Cli
         foreach (var warning in changes.Warnings) error.WriteLine($"warning: {warning}");
         if (!write)
         {
-            if (!flags.Json && !flags.Diff) Summary(changes, "Would create", "Would change", "Would add package");
+            if (flags.Json) return 0;
+            if (!flags.Diff) Summary(changes, "Would create", "Would change", "Would add package");
+            // What goes with it, before anything does.
+            foreach (var note in removal.Notes) output.WriteLine(note);
             return 0;
         }
         ChangesetWriter.Apply(changes, project.Directory!);

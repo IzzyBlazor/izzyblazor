@@ -88,10 +88,16 @@ static class AppEmail
         var inSettings = settings is not null && Get(settings, PasswordKey) is { Length: > 0 };
         var warnings = new List<string>();
         if (inSettings) warnings.Add($"{SettingsPath(project)} has Email:Password: move it to user secrets (izzy email set --password-stdin) and out of the repo.");
+        var passwordSet = Auth.Secrets.Has(auth.SecretsPath, PasswordKey) || inSettings;
+        // Half set up: the server takes no email without a From address, and no login without its password.
+        if (registered && !string.IsNullOrWhiteSpace(values["Host"]) && string.IsNullOrWhiteSpace(values["From"]))
+            warnings.Add("Email:From isn't set, so the server refuses the app's email. izzy email set --from noreply@example.com sets the address it comes from.");
+        if (registered && !string.IsNullOrWhiteSpace(values["UserName"]) && !passwordSet)
+            warnings.Add($"Email:UserName is {values["UserName"]}, and its password isn't in this machine's user secrets, so the server refuses the login. izzy email set --password-stdin puts it there.");
         return new State
         {
             Project = project, Auth = auth, Registered = registered, Identity = identitySender == "IdentityEmailSender", IdentitySender = identitySender,
-            Values = values, PasswordSet = Auth.Secrets.Has(auth.SecretsPath, PasswordKey) || inSettings, PasswordInSettings = inSettings, Warnings = warnings,
+            Values = values, PasswordSet = passwordSet, PasswordInSettings = inSettings, Warnings = warnings,
         };
     }
 
@@ -240,7 +246,7 @@ static class AppEmail
         // The values the app will have, for the notes.
         string? Value(string name) => given.TryGetValue(name, out var v) ? v : state.Values.GetValueOrDefault(name);
         if (string.IsNullOrWhiteSpace(Value("Host")))
-            notes.Add($"No SMTP server is set, so in Development each email goes to the log ({(state.Auth.EmailLogin ? "and the Login page shows the login link and code" : "and the page after Register shows its link")}). izzy email set --host smtp.example.com --from noreply@example.com --user … --password-stdin sends real email; Mailpit on this machine is --host localhost --port 1025 --security none.");
+            notes.Add($"No SMTP server is set, so in Development each email goes to the log{(state.Auth.EmailLogin ? " (and the Login page shows the login link and code)" : state.Auth.Individual && state.Auth.Registration && state.Auth.ConfirmEmail is not false ? " (and the page after Register shows its link)" : "")}. izzy email set --host smtp.example.com --from noreply@example.com --user … --password-stdin sends real email; Mailpit on this machine is --host localhost --port 1025 --security none.");
         else if (string.IsNullOrWhiteSpace(Value("From")))
             notes.Add("Set the address email comes from, which your provider allows: izzy email set --from noreply@example.com.");
         if (password is null && !state.PasswordSet && !string.IsNullOrWhiteSpace(Value("UserName")))

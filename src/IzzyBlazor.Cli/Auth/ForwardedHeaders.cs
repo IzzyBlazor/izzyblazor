@@ -76,14 +76,36 @@ static partial class Auth
             }
             else warnings.Add($"{state.ProgramCs} configures ForwardedHeadersOptions its own way, so izzy left it: add the proxies to KnownProxies or KnownIPNetworks there.");
         }
-        if (!program.Contains("UseAuthentication(", StringComparison.Ordinal))
-            program = Code.AfterForwardedHeaders(program,
-            [
-                "// Authentication runs after the forwarded headers, so the login sees the browser's https scheme.",
-                "app.UseAuthentication();",
-                .. program.Contains("UseAuthorization(", StringComparison.Ordinal) ? Array.Empty<string>() : ["app.UseAuthorization();"],
-            ]) ?? program;
+        // Authentication after them, in an app that has a login: without one, UseAuthentication has no services and
+        // the app stops at startup.
+        if (HasLogin(state, program))
+        {
+            if (UseAuthentication(program) is not { } authentication)
+                program = Code.AfterForwardedHeaders(program,
+                [
+                    "// Authentication runs after the forwarded headers, so the login sees the browser's https scheme.",
+                    "app.UseAuthentication();",
+                    .. program.Contains("UseAuthorization(", StringComparison.Ordinal) ? Array.Empty<string>() : ["app.UseAuthorization();"],
+                ]) ?? program;
+            // Forwarded headers read after authentication come too late: they go first, straight after Build.
+            else if (Code.ForwardedHeaders(program) is { } forwarded && forwarded.SpanStart > authentication)
+                program = Code.ForwardedHeadersFirst(program) ?? Warn(program, $"{state.ProgramCs} calls UseForwardedHeaders inside a block, after app.UseAuthentication(), so izzy left it: move it before UseAuthentication, so the login sees the browser's https scheme.");
+        }
         var inserts = program == state.Program ? new List<TextInsert>() : [AppSettings.Replace(state.ProgramCs, state.Program, program)];
         return new Changeset { Creates = [], Inserts = inserts, Packages = [], Conflicts = [], Warnings = warnings };
+
+        string Warn(string code, string warning)
+        {
+            warnings.Add(warning);
+            return code;
+        }
     }
+
+    /// <summary>Whether Program.cs adds authentication's services: a login, or AddAuthentication of its own.</summary>
+    static bool HasLogin(State state, string program) =>
+        state.Active.Count > 0 || Regex.IsMatch(program, @"\.AddAuthentication\s*\(|\bAdd(?:Default)?Identity(?:Core)?\s*<");
+
+    /// <summary>Where app.UseAuthentication() is called outside a comment, or null.</summary>
+    public static int? UseAuthentication(string program) =>
+        Regex.Match(program, @"^(?![ \t]*//)[^\r\n]*?\bUseAuthentication\s*\(", RegexOptions.Multiline) is { Success: true } m ? m.Index + m.Length : null;
 }

@@ -174,17 +174,24 @@ static partial class Auth
         {
             foreach (var field in Fields.Where(f => f.Provider == id && f.Key is not null && !f.Secret && f.Default is null && f.Name is not "Scope"))
                 if (!field.IsSet(values[field.Key!]))
-                    warnings.Add($"{field.Key} isn't set, so logging in with {Find(id).Title} fails. izzy auth add {id} --{field.Option} <value> sets it.");
+                    warnings.Add($"{field.Key} {(string.IsNullOrEmpty(values[field.Key!]) ? "isn't set" : "is still izzy's placeholder")}, so logging in with {Find(id).Title} fails. izzy auth add {id} --{field.Option} <value> sets it.");
             var secret = Fields.First(f => f.Provider == id && f.Secret);
             if (!secretsSet.Contains(secret.Key!) && id is "google" or "microsoft" or "github")
                 warnings.Add($"The {Find(id).Title} client secret isn't in this machine's user secrets ({secret.Key}). izzy auth add {id} --client-secret-stdin puts it there.");
         }
         if (state.Active.Count > 0 && !state.ForwardedHeaders)
             warnings.Add($"{programCs} has no UseForwardedHeaders: behind a proxy (Fly, Cloudflare, a load balancer) the redirect URI is http and login fails. izzy auth set --forwarded-headers adds it.");
-        else if (state.Active.Count > 0 && !program.Contains("UseAuthentication(", StringComparison.Ordinal))
+        else if (state.Active.Count > 0 && UseAuthentication(program) is null)
             warnings.Add($"{programCs} has no app.UseAuthentication() after UseForwardedHeaders, so ASP.NET Core runs authentication first and, behind a proxy, login sees http: the redirect URI doesn't match. izzy auth set --forwarded-headers adds it.");
-        if (state.EmailLogin && Regex.IsMatch(program, @"\bAdd\w+<\s*IEmailSender<[^>]+>\s*,\s*([\w.]+\.)?IdentityNoOpEmailSender\s*>"))
+        else if (state.Active.Count > 0 && Code.ForwardedHeaders(program) is { } forwarded && forwarded.SpanStart > UseAuthentication(program))
+            warnings.Add($"{programCs} calls app.UseAuthentication() before UseForwardedHeaders, so behind a proxy login sees http: the redirect URI doesn't match. izzy auth set --forwarded-headers moves UseForwardedHeaders first.");
+        var noSender = Regex.IsMatch(program, @"\bAdd\w+<\s*IEmailSender<[^>]+>\s*,\s*([\w.]+\.)?IdentityNoOpEmailSender\s*>");
+        if (state.EmailLogin && noSender)
             warnings.Add("The accounts log in by email, and the app has no email sender: in Development the Login page shows the link and code, but anywhere else nobody can log in. izzy email add smtp adds one.");
+        // Identity's template shows the confirmation link on the page after Register while there's no sender, in production too.
+        else if (individual && state.Registration && confirm is not false && noSender
+            && project.ReadFile(host + "Components/Account/Pages/RegisterConfirmation.razor") is { } confirmation && confirmation.Contains("is IdentityNoOpEmailSender", StringComparison.Ordinal))
+            warnings.Add("People confirm their email, and the app has no email sender: the page after Register shows the confirmation link wherever the app runs, so anyone can confirm an address that isn't theirs. izzy email add smtp adds one.");
         if (state.Active.Count > 0 && state.UsesWebAssembly && !state.Serialization)
             warnings.Add($"{programCs} has no AddAuthenticationStateSerialization, so components running in the browser don't know who logged in.");
         return state;
