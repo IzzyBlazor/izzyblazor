@@ -103,19 +103,44 @@ static partial class Audit
                         if ((string?)e["method"] != "Fetch.requestPaused" || e["params"] is not JsonObject paused) return false;
                         var request = new JsonObject { ["requestId"] = (string?)paused["requestId"] };
                         if (!Ours((string?)paused["request"]?["url"]) && paused["request"]?["headers"] is JsonObject sent)
-                            request["headers"] = new JsonArray([.. sent.Where(h => !headers.Keys.Any(k => k.Equals(h.Key, StringComparison.OrdinalIgnoreCase)))
-                                .Select(h => (JsonNode)new JsonObject { ["name"] = h.Key, ["value"] = (string?)h.Value })]);
-                        _ = Continue(request);
+                        {
+                            string? Sent(string name) => (string?)sent.FirstOrDefault(h => h.Key.Equals(name, StringComparison.OrdinalIgnoreCase)).Value;
+                            bool Preview(string name) => headers.Keys.Any(k => k.Equals(name, StringComparison.OrdinalIgnoreCase));
+                            var kept = sent.Where(h => !Preview(h.Key)).Select(h => (Name: h.Key, Value: (string?)h.Value)).ToList();
+                            // A CORS preflight the preview's headers caused: the browser asks the other site whether it may
+                            // send them before Fetch takes them off. One that asks for nothing else is answered here, as a
+                            // site that allows it would, so the real request goes out as it would without the preview.
+                            if ((string?)paused["request"]?["method"] == "OPTIONS" && Sent("Access-Control-Request-Method") is { } method
+                                && Sent("Access-Control-Request-Headers") is { } asked)
+                            {
+                                var others = asked.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Where(n => !Preview(n)).ToList();
+                                if (others.Count == 0)
+                                {
+                                    JsonNode Header(string name, string value) => new JsonObject { ["name"] = name, ["value"] = value };
+                                    _ = Answer("Fetch.fulfillRequest", new JsonObject
+                                    {
+                                        ["requestId"] = (string?)paused["requestId"], ["responseCode"] = 204,
+                                        ["responseHeaders"] = new JsonArray(Header("Access-Control-Allow-Origin", Sent("Origin") ?? "*"),
+                                            Header("Access-Control-Allow-Methods", method), Header("Access-Control-Allow-Headers", asked),
+                                            Header("Access-Control-Allow-Credentials", "true"), Header("Access-Control-Max-Age", "60"), Header("Vary", "Origin")),
+                                    });
+                                    return true;
+                                }
+                                kept = [.. kept.Select(h => h.Name.Equals("Access-Control-Request-Headers", StringComparison.OrdinalIgnoreCase) ? (h.Name, Value: (string?)string.Join(", ", others)) : h)];
+                            }
+                            request["headers"] = new JsonArray([.. kept.Select(h => (JsonNode)new JsonObject { ["name"] = h.Name, ["value"] = h.Value })]);
+                        }
+                        _ = Answer("Fetch.continueRequest", request);
                         return true;
                     };
                     await browser.Send("Fetch.enable", new JsonObject { ["patterns"] = new JsonArray(new JsonObject { ["urlPattern"] = "*", ["requestStage"] = "Request" }) });
                     await browser.Send("Network.enable");
                     await browser.Send("Network.setExtraHTTPHeaders", new JsonObject { ["headers"] = new JsonObject(headers.Select(h => KeyValuePair.Create(h.Key, (JsonNode?)h.Value))) });
 
-                    async Task Continue(JsonObject request)
+                    async Task Answer(string method, JsonObject request)
                     {
                         // A request the page gave up on (a navigation away) can't be continued: nothing waits on it.
-                        try { await browser.Send("Fetch.continueRequest", request); }
+                        try { await browser.Send(method, request); }
                         catch (GenerationException) { }
                     }
                 }
