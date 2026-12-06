@@ -1976,7 +1976,13 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             catch (UsageException) { }
         var changes = AppSettings.Set(project, Library, values, icons, social, names);
         var exit = Edited(changes, project, flags, stdin: false);
-        if (changes.Creates.Count == 0 && changes.Inserts.Count == 0 && !flags.Json) output.WriteLine(changes.Warnings.Count > 0 ? "Nothing was changed." : "Nothing to change: the app has these settings.");
+        if (changes.Creates.Count == 0 && changes.Inserts.Count == 0 && !flags.Json)
+        {
+            // A setting with nowhere to go (--brand-icon with no AppBrand) isn't one the app has: the warning said why.
+            var now = AppSettings.Read(project).Values;
+            var missed = values.Any(v => now.TryGetValue(v.Key, out var has) && has is JsonValue value && value.TryGetValue<string>(out var text) && text != v.Value);
+            output.WriteLine(missed ? "Nothing was changed." : "Nothing to change: the app has these settings.");
+        }
         return exit;
 
         static void Check(Dictionary<string, string> values, string name, string pattern, string message)

@@ -87,6 +87,22 @@ public sealed class CliTests : IDisposable
         Assert.Contains("Components/Pages/Counter.razor already has a level-1 heading", added.Error);
     }
 
+    // add page --nav finds each starter's menu: the docs site's is in DocsNav.razor (after Home, not in its loop), and
+    // the website's has no Home link, so the new one goes after its last.
+    [AccountFact]
+    public void A_new_page_s_link_goes_in_the_starter_s_own_menu()
+    {
+        Assert.Equal(0, Izzy(_work, "new", "starter", "docs", "-n", "Docs", "--no-restore").Exit);
+        Assert.Equal(0, Izzy(Path.Combine(_work, "Docs"), "add", "page", "--name", "Reports", "--nav").Exit);
+        Assert.Contains("<NavItem Href=\"\" Match=\"NavLinkMatch.All\">Home</NavItem>\n    <NavItem Href=\"reports\">Reports</NavItem>\n",
+            File.ReadAllText(Path.Combine(_work, "Docs", "Components", "Layout", "DocsNav.razor")).ReplaceLineEndings("\n"));
+
+        Assert.Equal(0, Izzy(_work, "new", "starter", "site", "-n", "Site", "--no-restore").Exit);
+        Assert.Equal(0, Izzy(Path.Combine(_work, "Site"), "add", "page", "--name", "Reports", "--nav").Exit);
+        Assert.Contains("<NavItem Href=\"about\">About</NavItem>\n            <NavItem Href=\"reports\">Reports</NavItem>\n",
+            File.ReadAllText(Path.Combine(_work, "Site", "Components", "Layout", "MainLayout.razor")).ReplaceLineEndings("\n"));
+    }
+
     // Words a person writes can hold quotes, an ampersand or an @: they stay text in markup and in C# strings.
     [AccountFact]
     public void A_setting_s_words_are_escaped_where_they_land()
