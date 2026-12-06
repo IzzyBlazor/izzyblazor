@@ -113,6 +113,11 @@ sealed partial class Cli
             Print(json);
         }
         foreach (var warning in changes.Warnings) error.WriteLine($"warning: {warning}");
+        if (changes.Creates.Count == 0 && changes.Inserts.Count == 0 && changes.Deletes.Count == 0 && changes.Packages.Count == 0)
+        {
+            if (!flags.Json) output.WriteLine($"Nothing to change: {change.Name} is like that already.");
+            return 0;
+        }
         if (!write)
         {
             if (!flags.Json && !flags.Diff) Summary(changes, "Would create", "Would change", "Would add package");

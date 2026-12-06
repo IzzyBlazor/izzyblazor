@@ -135,7 +135,19 @@ sealed partial class Cli
                 var (path, text, personas) = AppPreview.ReadPersonas(project);
                 if (personas.Any(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
                     throw new UsageException($"{path} has a persona named {name}. izzy preview persona remove {name} takes it out first.");
-                var changes = AppPreview.WritePersonas(path, text, [.. personas, new AppPreview.Persona(name, [.. roles.Distinct(StringComparer.Ordinal)], claims, user)]);
+                // Written all the same: a persona for a login or role the app gets later.
+                var warnings = new List<string>();
+                if (!AppPreview.Read(project).Login)
+                    warnings.Add("The app has no login, so there's no one to preview as and the persona does nothing yet. izzy auth add individual adds accounts.");
+                else if (AppPolicies.Read(project) is { Permissions: false } policies)
+                {
+                    var known = AppPolicies.KnownRoles(policies).Select(r => r.Name).ToList();
+                    foreach (var r in roles.Distinct(StringComparer.Ordinal).Where(r => !known.Contains(r, StringComparer.Ordinal)))
+                        warnings.Add(known.FirstOrDefault(k => k.Equals(r, StringComparison.OrdinalIgnoreCase)) is { } spelled
+                            ? $"The app's role is {spelled}, and roles are compared by case, so {r} opens nothing {spelled} does. Give --role {spelled}."
+                            : $"{r} isn't one of the app's roles{(known.Count == 0 ? "" : $" ({string.Join(", ", known)})")}, so no page asks for it. izzy policy add <Name> --role {r} adds a policy that does.");
+                }
+                var changes = AppPreview.WritePersonas(path, text, [.. personas, new AppPreview.Persona(name, [.. roles.Distinct(StringComparer.Ordinal)], claims, user)], warnings);
                 return PreviewChanged(changes, project, flags, "");
             }
             case "remove":
