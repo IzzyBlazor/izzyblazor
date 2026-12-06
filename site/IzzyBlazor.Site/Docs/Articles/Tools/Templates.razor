@@ -60,6 +60,10 @@
             If the folder already has a file with different content, izzy stops and writes nothing. To compare
             the two, add <Code>--diff</Code>. To replace the file, add <Code>--overwrite</Code>.
         </TextBlock>
+        <TextBlock>
+            izzy doesn't create an app in a folder that already holds one, with a <Code>.csproj</Code>,
+            <Code>.sln</Code> or <Code>.slnx</Code> file. To add IzzyBlazor to that app, run <Code>izzy init</Code>.
+        </TextBlock>
 
         <Heading Level="2">With dotnet new</Heading>
         <TextBlock>

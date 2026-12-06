@@ -21,6 +21,8 @@ sealed class Args
     public static Args Parse(string[] args)
     {
         var parsed = new Args();
+        // Words after an option (izzy audit --as Admin <url>): the line is said back with its words first.
+        var late = new List<int>();
         for (var i = 0; i < args.Length; i++)
         {
             var word = args[i];
@@ -29,8 +31,8 @@ sealed class Args
                 : null;
             if (name is null)
             {
-                if (parsed.Options.Count > 0) throw new UsageException($"\"{word}\" follows an option that takes no value. Put the item first: izzy add block hero --layout Split.");
-                parsed.Words.Add(word);
+                if (parsed.Options.Count > 0) late.Add(i);
+                else parsed.Words.Add(word);
                 continue;
             }
             string? value = null;
@@ -40,6 +42,13 @@ sealed class Args
             // izzy add component's --tag is a switch.
             else if ((!Switches.Contains(name) || (name == "version" && parsed.Words is ["app", "set"]) || (name == "tag" && parsed.Words is ["list", ..])) && i + 1 < args.Length && (!args[i + 1].StartsWith('-') || Number(args[i + 1]))) value = args[++i];
             parsed.Options.Add((name.ToLowerInvariant(), value));
+        }
+        if (late.Count > 0)
+        {
+            static string Shown(string word) => word.Length == 0 || word.Any(char.IsWhiteSpace) ? $"\"{word}\"" : word;
+            var words = parsed.Words.Concat(late.Select(i => args[i]));
+            var options = args.Skip(parsed.Words.Count).Where((_, i) => !late.Contains(i + parsed.Words.Count));
+            throw new UsageException($"\"{args[late[0]]}\" comes after an option. Put the command's words first: izzy {string.Join(' ', words.Concat(options).Select(Shown))}");
         }
         return parsed;
     }

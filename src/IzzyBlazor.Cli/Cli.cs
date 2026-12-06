@@ -44,6 +44,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             var args = Args.Parse(arguments);
             if (args.Words.Count == 0)
             {
+                if (args.Options.FindIndex(o => o.Name is not ("help" or "version")) is var unknown and >= 0)
+                    throw new UsageException($"izzy has no option --{args.Options[unknown].Name} before a command. izzy --help lists the commands.");
                 if (args.Has("version")) output.WriteLine(Generator.IzzyBlazorVersion);
                 else output.Write(Help.ReplaceLineEndings("\n") + "\n");
                 return 0;
@@ -61,6 +63,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 }
                 // izzy auth add google --help: the longest command the words start with.
                 var words = (args.Words[0] == "help" ? args.Words.Skip(1) : args.Words).ToList();
+                // izzy help check: what the old command is now.
+                if (Removed(words) is { } moved) throw moved;
                 var help = Enumerable.Range(1, words.Count).Reverse().Select(n => Commands.HelpFor(string.Join(' ', words.Take(n)))).FirstOrDefault(h => h is not null)
                     ?? throw new UsageException($"No command is named \"{topic}\". izzy --help lists them.");
                 output.Write(help.ReplaceLineEndings("\n") + "\n");
@@ -86,7 +90,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 "new" => New(args),
                 "init" => Init(args),
                 "upgrade" => Upgrade(args),
-                "update" or "check" => throw new UsageException($"izzy {args.Words[0]} is izzy upgrade now: it {(args.Words[0] == "check" ? "lists where the app uses what a release renamed or removed" : "shows the move, and --apply makes it, the app's izzy too")}. The izzy on this machine updates with dotnet tool update -g IzzyBlazor.Cli --prerelease."),
+                "update" or "check" or "describe" or "rename" or "remove" => throw Removed(args.Words)!,
                 "audit" => AuditPages(args),
                 "agent" => Agent(args),
                 "mcp" => Mcp(args),
@@ -96,8 +100,6 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 "account" => Account(args, "izzy account [--json]", "json").Status(output, args.Switch("json")),
                 "feedback" => Feedback(args),
                 "capabilities" => Capabilities(args),
-                "describe" => throw (args.Words.Count > 1 ? Described(args.Words[1].ToLowerInvariant(), args.Words.ElementAtOrDefault(2)) : new UsageException("izzy show <kind> <id> shows a starter, kit, block or component; a service shows itself: izzy app, izzy database, izzy auth, izzy email.")),
-                "rename" or "remove" => throw new UsageException($"The app's own colors are izzy color's: izzy color {args.Words[0]} <name>."),
                 var other => throw new UsageException($"Unknown command \"{other}\". Commands: new, add, set, list, show, inspect, routes, wrap, unwrap, extract, init, app, database, auth, policy, user, email, color, preview, upgrade, audit, agent, mcp, doctor, theme, capabilities, login, logout, account, feedback, help. izzy --help says what each does."),
             };
         }
@@ -131,6 +133,17 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     }
 
     bool _generates;
+
+    // A command izzy no longer has, and what to type now; null for any other.
+    static UsageException? Removed(IReadOnlyList<string> words) => words.FirstOrDefault() switch
+    {
+        // izzy check database: the group's own check.
+        "check" when words.Count > 1 && Commands.HelpFor($"{words[1]} check") is not null => new UsageException($"izzy check {words[1]} is izzy {words[1]} check now."),
+        "update" or "check" => new UsageException($"izzy {words[0]} is izzy upgrade now: it {(words[0] == "check" ? "lists where the app uses what a release renamed or removed" : "shows the move, and --apply makes it, the app's izzy too")}. The izzy on this machine updates with dotnet tool update -g IzzyBlazor.Cli --prerelease."),
+        "describe" => words.Count > 1 ? Described(words[1].ToLowerInvariant(), words.ElementAtOrDefault(2)) : new UsageException("izzy show <kind> <id> shows a starter, kit, block or component; a service shows itself: izzy app, izzy database, izzy auth, izzy email."),
+        "rename" or "remove" => new UsageException($"The app's own colors are izzy color's: izzy color {words[0]} <name>."),
+        _ => null,
+    };
 
     // Where data goes (JSON, a file's text): the output as it was given, with nothing renamed in it.
     TextWriter _data = TextWriter.Null;
@@ -2432,6 +2445,13 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var folder = args.Take("output");
         var directory = Path.GetFullPath(folder ?? name ?? ".", workingDirectory);
         name ??= Path.GetFileName(directory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+        // A folder that holds an app already: a new one would mix its files in. IzzyBlazor in that app is izzy init's.
+        if (Directory.Exists(directory) && Directory.EnumerateFiles(directory)
+                .FirstOrDefault(f => Path.GetExtension(f).ToLowerInvariant() is ".csproj" or ".sln" or ".slnx") is { } app)
+        {
+            var where = Path.GetRelativePath(workingDirectory, directory) is var shown && shown == "." ? "This folder" : shown;
+            throw new UsageException($"{where} already holds an app ({Path.GetFileName(app)}), so izzy won't make one in it. For a new app: {item.Manifest.NewCommand()} -n <Name>{(where == "This folder" ? ", in the folder above" : ", with another name")}. To add IzzyBlazor to this app: izzy init{(where == "This folder" ? "" : $" --project {where}")}.");
+        }
         var flags = Flags(args);
         var project = ProjectInfo.ForNewProject(name) with { ReadFile = path => ReadFile(directory, path) };
         var (authGiven, authSecret) = NewAuthSettings(item.Manifest, args);
@@ -2449,6 +2469,12 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         changes = KitSteps(item, changes, project, directory, admins, usersNotes, stepRecords, afterWrite, out var kitUsersChange);
         usersChange ??= kitUsersChange;
         NoEditorFilesAlone(changes.Settings);
+        // A project named as a package it references can't restore (NU1108: the project and the package make a cycle).
+        var packageIds = changes.Creates.Where(c => c.Path.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase) && c.Text is not null)
+            .SelectMany(c => Regex.Matches(c.Text!, """<PackageReference\s+Include="([^"]+)" """.TrimEnd()).Select(m => m.Groups[1].Value))
+            .Concat(changes.Packages.Select(p => p.Id));
+        if (packageIds.FirstOrDefault(id => id.Equals(name, StringComparison.OrdinalIgnoreCase)) is { } package)
+            throw new UsageException($"The app can't be named {name}: it uses the {package} package, and NuGet can't restore a project named as a package it uses. Choose another name: {item.Manifest.NewCommand()} -n <Name>.");
         // --mcp: the agent files are izzy agent's to write, with izzy's own server and the skill beside the
         // docs server the starter's files name.
         var agent = changes.Settings.GetValueOrDefault("Mcp") == "true";
@@ -2468,7 +2494,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         }
         if (exit == 0 && !flags.DryRun && usersChange is not null) RecordUsers(directory, usersChange);
         if (exit == 0 && !flags.DryRun) foreach (var (stepItem, record) in stepRecords) Record(directory, stepItem, record);
-        if (exit == 0) KitCommands(afterWrite, directory, !flags.DryRun && changes.Restore, flags.Json, usersNotes);
+        if (exit == 0) KitCommands(afterWrite, directory, !flags.DryRun && changes.Restore && !_restoreFailed, flags.Json, usersNotes);
         if (exit == 0 && !flags.Json && usersNotes.Count > 0)
         {
             output.WriteLine();
@@ -2482,8 +2508,11 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             output.WriteLine("The SQL Server connection is this machine's server, logged in as your Windows account. For SQL Server in a container (on a Mac, on Linux), give a SQL login and trust the container's own certificate:");
             output.WriteLine("izzy database set --auth sql --user sa --password-stdin --trust-server-certificate");
         }
-        return exit;
+        return exit == 0 && _restoreFailed ? 1 : exit;
     }
+
+    // A new app's dotnet restore failed: what it said is above, and the command ends with exit code 1.
+    bool _restoreFailed;
 
     ReleaseChanges? _changes;
 
@@ -3092,14 +3121,19 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (!quiet) Summary(changes, "Created", "Changed", "Added package");
         // A new starter's packages are in the project files it wrote; an existing app's go in the project each names.
         if (existing) AddPackages(directory, changes, quiet);
-        if (changes.Restore) Dotnet(directory, quiet, "restore");
+        if (changes.Restore && !Dotnet(directory, quiet, "restore") && !existing) _restoreFailed = true;
         // The app's own izzy, from its tool manifest: with a new app's packages, or when init put it there.
         if ((changes.Restore || existing) && changes.Creates.Select(c => c.Path).Concat(changes.Inserts.Select(i => i.Path)).Any(ToolManifest.Is))
             Dotnet(directory, quiet, "tool", "restore");
         foreach (var record in records ?? [changes]) Record(directory, item.Manifest, record);
         // A new app says where to go next: its README has how to run it, what was made and, where it has
         // accounts, how to log in.
-        if (!quiet && !existing && changes.Creates.Any(c => c.Path == "README.md"))
+        if (_restoreFailed)
+        {
+            var folder = Path.GetRelativePath(workingDirectory, directory);
+            error.WriteLine($"izzy made the app, but dotnet restore failed. Fix what it says above, then run dotnet restore {(folder == "." ? "here" : $"in {folder}")}.");
+        }
+        else if (!quiet && !existing && changes.Creates.Any(c => c.Path == "README.md"))
         {
             var folder = Path.GetRelativePath(Environment.CurrentDirectory, directory);
             output.WriteLine();
@@ -3305,10 +3339,14 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     static string? OneProject(string directory)
     {
         var projects = Directory.GetFiles(directory, "*.csproj");
-        if (projects.Length > 1) throw new UsageException($"More than one .csproj file in {directory}. Choose one with --project.");
+        if (projects.Length > 1)
+            throw new UsageException($"More than one .csproj file in {directory} ({string.Join(", ", projects.Select(Path.GetFileName).Order(StringComparer.Ordinal))}). Give the app's with --project, such as --project {Path.GetFileName(projects.Order(StringComparer.Ordinal).First())}.");
         if (projects.Length == 1) return projects[0];
         // A solution folder: the web project it lists (MyApp, not MyApp.Client).
         var solutions = Directory.GetFiles(directory, "*.sln").Concat(Directory.GetFiles(directory, "*.slnx")).ToList();
+        // A .sln and its .slnx side by side: izzy can't tell which is the app's.
+        if (solutions.Count > 1)
+            throw new UsageException($"More than one solution file in {directory} ({string.Join(", ", solutions.Select(Path.GetFileName).Order(StringComparer.Ordinal))}). Give the app's .csproj with --project <path>.");
         if (solutions.Count != 1) return null;
         var web = Regex.Matches(File.ReadAllText(solutions[0]), @"[\w.\-\\/ ]+\.csproj")
             .Select(m => Path.GetFullPath(Path.Combine(directory, m.Value.Trim().Replace('\\', Path.DirectorySeparatorChar))))
@@ -3318,7 +3356,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // Two web projects (the app and an API): the one with a .Client project, else ask.
         if (web.Count > 1 && web.Where(p => Regex.IsMatch(File.ReadAllText(p), @"ProjectReference\s+Include=""[^""]*\.Client\.csproj""", RegexOptions.IgnoreCase)).ToList() is [var app]) return app;
         if (web.Count > 1)
-            throw new UsageException($"{Path.GetFileName(solutions[0])} has more than one web project ({string.Join(", ", web.Select(Path.GetFileNameWithoutExtension))}). Choose one with --project.");
+            throw new UsageException($"{Path.GetFileName(solutions[0])} has more than one web project ({string.Join(", ", web.Select(Path.GetFileNameWithoutExtension))}). Give the app's .csproj with --project, such as --project {Path.GetRelativePath(directory, web[0]).Replace('\\', '/')}.");
         return web.Count == 1 ? web[0] : null;
     }
 

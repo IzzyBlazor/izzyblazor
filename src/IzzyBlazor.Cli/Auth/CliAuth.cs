@@ -238,6 +238,10 @@ sealed partial class Cli
         var auth = args.Options.LastOrDefault(o => o.Name == "auth").Value;
         if (auth is not null && manifest.Fixed.TryGetValue("Auth", out var fixedAuth) && !auth.Equals(fixedAuth as string, StringComparison.OrdinalIgnoreCase))
             throw new UsageException($"{manifest.Name} logs people in with Individual accounts: its team, roles and invites are written for them, so it takes no --auth {auth}. izzy auth add google (or microsoft, github) adds a login on top; izzy new starter blazor --auth {auth.ToLowerInvariant()} starts an app without the kit.");
+        // Individual accounts' settings, for an app with no login: refused, not left out without a word.
+        var login = auth ?? (manifest.Fixed.TryGetValue("Auth", out var fixedLogin) ? fixedLogin as string : null) ?? manifest.Parameters.FirstOrDefault(p => p.Name == "Auth")?.Default;
+        if ("None".Equals(login, StringComparison.OrdinalIgnoreCase) && args.Options.FirstOrDefault(o => o.Name is "registration" or "passwords" or "confirm-email" or "two-factor") is { Name: { } individual })
+            throw new UsageException($"--{individual} is a setting of Individual accounts, and {(auth is null ? "without --auth the app has no login" : "--auth none makes an app with no login")}. For accounts kept in the app, add --auth individual.");
         // As auth add has it: with no passwords, logging in by email confirms the address and is the second step.
         if (string.Equals(args.Options.LastOrDefault(o => o.Name == "passwords").Value, "false", StringComparison.OrdinalIgnoreCase)
             && args.Options.FirstOrDefault(o => o.Name is "confirm-email" or "two-factor") is { Name: { } refused })
