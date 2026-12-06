@@ -288,10 +288,11 @@ static partial class Audit
     }
 
     /// <summary>
-    /// The app's reason when it answers <paramref name="page"/> asked for with the preview's <paramref name="headers"/>
-    /// with a 400 (a stale token, a persona it doesn't know); null when it takes them, or couldn't be asked.
+    /// What the app answers <paramref name="page"/> asked for with the preview's <paramref name="headers"/>: whether it
+    /// answered at all, its reason when it refused them with a 400 (a stale token, a persona it doesn't know), and
+    /// whether the answer says it was made as the persona (X-Izzy-Preview).
     /// </summary>
-    public static async Task<string?> PreviewRefused(Uri page, IReadOnlyDictionary<string, string> headers)
+    public static async Task<(bool Answered, string? Refused, bool Confirmed)> PreviewAnswer(Uri page, IReadOnlyDictionary<string, string> headers)
     {
         using var client = new HttpClient(new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(30) };
         client.DefaultRequestHeaders.UserAgent.ParseAdd("izzy-audit");
@@ -301,11 +302,11 @@ static partial class Audit
             foreach (var (name, value) in headers) request.Headers.TryAddWithoutValidation(name, value);
             request.Headers.Accept.ParseAdd("text/html");
             using var response = await client.SendAsync(request);
-            if ((int)response.StatusCode != 400) return null;
+            if ((int)response.StatusCode != 400) return (true, null, response.Headers.Contains(AppPreview.ConfirmHeader));
             var said = (await response.Content.ReadAsStringAsync()).Trim();
-            return said.Length is > 0 and < 400 && !said.Contains('<', StringComparison.Ordinal) ? said : "it answered 400 Bad Request.";
+            return (true, said.Length is > 0 and < 400 && !said.Contains('<', StringComparison.Ordinal) ? said : "it answered 400 Bad Request.", false);
         }
-        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or UriFormatException) { return null; }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or UriFormatException) { return (false, null, false); }
     }
 
     // Whether the app has a login page there: it answers, on its own host, with a password field.

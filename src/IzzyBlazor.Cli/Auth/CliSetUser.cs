@@ -186,7 +186,11 @@ sealed partial class Cli
 static class Accounts
 {
     /// <summary>An account: its key as text, email, whether its email is confirmed, and its roles.</summary>
-    public sealed record Account(string Id, string Email, bool Confirmed, List<string> Roles);
+    public sealed record Account(string Id, string Email, bool Confirmed, List<string> Roles)
+    {
+        /// <summary>Its user name, which the preview orders accounts by (the email, as the starter makes them).</summary>
+        public string UserName { get; init; } = "";
+    }
 
     /// <summary>Every account, by email, with its roles; and every role the database has.</summary>
     public static (List<Account> Users, List<string> Roles) List(DbConnection connection, IdentityModel model, string provider)
@@ -200,12 +204,13 @@ static class Accounts
         var byId = new Dictionary<string, Account>(StringComparer.Ordinal);
         using (var command = connection.CreateCommand())
         {
-            command.CommandText = $"SELECT {C(users, "Id")}, {C(users, "Email")}, {C(users, "EmailConfirmed")} FROM {T(users)} ORDER BY {C(users, "NormalizedEmail")}";
+            command.CommandText = $"SELECT {C(users, "Id")}, {C(users, "Email")}, {C(users, "EmailConfirmed")}, {C(users, "UserName")} FROM {T(users)} ORDER BY {C(users, "NormalizedEmail")}";
             using var reader = command.ExecuteReader();
             while (reader.Read())
             {
                 var account = new Account(Text(reader.GetValue(0)), reader.IsDBNull(1) ? "" : reader.GetString(1),
-                    !reader.IsDBNull(2) && Convert.ToBoolean(reader.GetValue(2), System.Globalization.CultureInfo.InvariantCulture), []);
+                    !reader.IsDBNull(2) && Convert.ToBoolean(reader.GetValue(2), System.Globalization.CultureInfo.InvariantCulture), [])
+                { UserName = reader.IsDBNull(3) ? "" : reader.GetString(3) };
                 accounts.Add(account);
                 byId[account.Id] = account;
             }

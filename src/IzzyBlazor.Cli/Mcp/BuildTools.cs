@@ -143,8 +143,9 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
     public string RecheckFinding(
         [Description("The finding's id, from report.md.")] string finding,
         [Description("Starts this project's app for the audit and stops it after, as for audit_page.")] bool run = false,
-        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) =>
-        Run(["audit", .. Option("recheck", Plain(finding, "finding")), .. run ? ["--run"] : Array.Empty<string>(), .. Option("project", project), "--format=md,json,tasks"], findings: true);
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Audits as this persona (as audit_page takes it). Leave out to audit as the run that found the finding did.")] string? @as = null) =>
+        Run(["audit", .. Option("recheck", Plain(finding, "finding")), .. run ? ["--run"] : Array.Empty<string>(), .. Option("project", project), .. Option("as", @as), "--format=md,json,tasks"], findings: true);
 
     [McpServerTool(Name = "inspect_component", Title = "Read the component at a place in a page", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("The IzzyBlazor component or HTML element at a place in a .razor file, as JSON: its name, where its tag starts and ends, and each of its attributes with what it says (the option's type, choices and description, and for Accent and Color the app's own colors beside the library's). Call it before set_options, to see what a tag takes.")]

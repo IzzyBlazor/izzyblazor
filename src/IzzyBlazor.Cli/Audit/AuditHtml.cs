@@ -222,6 +222,7 @@ static partial class Audit
 
         text.Append("<section aria-labelledby=\"summary\">\n<h2 id=\"summary\">Summary</h2>\n");
         if (run["signIn"] is { } signedIn) text.Append($"<p>Audited while logged in{((string?)signedIn["as"] is { } who ? $" as {H(who)}" : "")}.</p>\n");
+        if ((string?)run["previewAs"] is { } persona) text.Append($"<p>Audited as {H(Persona(persona))} (izzy preview), not as a real login.</p>\n");
         foreach (var warning in run["warnings"]?.AsArray() ?? []) text.Append($"<p><strong>{H((string)warning!)}</strong></p>\n");
         if (groups.Count == 0) text.Append($"<p>{H(NoFindings(run))}</p>\n");
         else

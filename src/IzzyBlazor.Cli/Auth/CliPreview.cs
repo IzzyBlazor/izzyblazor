@@ -73,6 +73,8 @@ sealed partial class Cli
         var project = AppProject();
         var state = AppPreview.Read(project);
         var changes = new Changeset { Creates = [], Inserts = AppPreview.Changes(state), Packages = [], Conflicts = [], Warnings = [] };
+        // Code the app's IzzyBlazor can't compile is refused, with the move that makes it possible.
+        if (changes.Inserts.Count > 0 && AppPreview.TooOld(ProjectVersion(_projectFolder)) is { } old) throw new UsageException(old);
         return PreviewChanged(changes, project, flags, $"Nothing to change: {state.ProgramCs} has Preview as a role.");
     }
 
@@ -206,14 +208,15 @@ sealed partial class Cli
             new("Signed out", "signed-out", [], new Dictionary<string, string>(), null, "builtin"),
         };
         var policies = AppPolicies.Read(project);
-        var accounts = users ? PreviewAccounts(project) : null;
+        var (accounts, storeRoles) = users ? PreviewAccounts(project) : (null, []);
+        // The account the app uses for a role: the first by user name, as the library picks it.
         string? UserWith(string? role) => role is null ? null
-            : accounts?.Where(a => a.Roles.Contains(role, StringComparer.Ordinal)).OrderBy(a => a.Email, StringComparer.Ordinal).FirstOrDefault()?.Email;
-        // The policies' roles, then any a page names itself ([Authorize(Roles = "…")]).
+            : accounts?.Where(a => a.Roles.Contains(role, StringComparer.Ordinal)).OrderBy(a => a.UserName, StringComparer.Ordinal).FirstOrDefault()?.Email;
+        // The policies' roles, then any a page names itself ([Authorize(Roles = "…")]), then the role store's.
         var roles = AppPolicies.KnownRoles(policies).Select(r => r.Name).ToList();
-        if (project.Directory is not null)
-            foreach (var role in AppRoutes.Read(project).SelectMany(p => p.Access.Roles ?? []))
-                if (!roles.Contains(role, StringComparer.Ordinal)) roles.Add(role);
+        var pageRoles = project.Directory is null ? [] : AppRoutes.Read(project).SelectMany(p => p.Access.Roles ?? []);
+        foreach (var role in pageRoles.Concat(storeRoles))
+            if (!roles.Contains(role, StringComparer.Ordinal)) roles.Add(role);
         foreach (var role in roles)
             personas.Add(new(role, "role:" + role, [role], new Dictionary<string, string>(), UserWith(role), "derived"));
         foreach (var p in policies.Policies)
@@ -227,24 +230,25 @@ sealed partial class Cli
         return personas;
     }
 
-    // The app's accounts, read as izzy user list reads them; null when it has none or izzy can't open the database.
-    List<Accounts.Account>? PreviewAccounts(ProjectInfo project)
+    // The app's accounts and the role store's roles, read as izzy user list reads them; none when it has no accounts or
+    // izzy can't open the database.
+    (List<Accounts.Account>? Accounts, List<string> Roles) PreviewAccounts(ProjectInfo project)
     {
         try
         {
             var auth = Auth.Read(project, userSecrets);
-            if (!auth.Individual) return null;
+            if (!auth.Individual) return (null, []);
             var (model, database, _) = AccountsModel(project, auth);
             var (connection, _, failed) = Database.Connect(database, 3, readOnly: true);
-            if (failed is not null || connection is null) return null;
+            if (failed is not null || connection is null) return (null, []);
             using (connection)
             {
                 connection.Open();
-                return Accounts.List(connection, model, database.Provider ?? "sqlite").Users;
+                return Accounts.List(connection, model, database.Provider ?? "sqlite");
             }
         }
         catch (Exception e) when (e is UsageException or GenerationException or DbException or SocketException or TimeoutException or InvalidOperationException
-            or AuthenticationException or IOException or ArgumentException) { return null; }
+            or AuthenticationException or IOException or ArgumentException) { return (null, []); }
     }
 
     /// <summary>

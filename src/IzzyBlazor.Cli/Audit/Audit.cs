@@ -64,6 +64,9 @@ static partial class Audit
         string? product = null;
         using var stop = new CancellationTokenSource();
 
+        // A request to one of the audited sites, which --as's headers go to.
+        bool Ours(string? url) => Uri.TryCreate(url, UriKind.Absolute, out var u) && sites.Contains(u.GetLeftPart(UriPartial.Authority), StringComparer.OrdinalIgnoreCase);
+
         // One browser's share: it takes the next load until none is left, or another browser's failure ends the run.
         async Task Work()
         {
@@ -88,12 +91,33 @@ static partial class Audit
                     if ((bool?)(await browser.Send("Network.setCookie", new JsonObject { ["name"] = cookie.Key, ["value"] = cookie.Value, ["url"] = site, ["secure"] = site?.StartsWith("https:", StringComparison.OrdinalIgnoreCase) == true }))["success"] == false)
                         throw new UsageException($"The browser refused the cookie {cookie.Key} for {site}. Check the --cookie value (name=value).");
 
-                // --as: the preview's headers on every request the page makes, its circuit's WebSocket handshake
-                // included (Chromium applies them there too: devtools_instrumentation's ApplyExtraHeadersForWebSocket).
+                // --as: the preview's headers. Network.setExtraHTTPHeaders is the only way to put them on the circuit's
+                // WebSocket handshake (Chromium applies them there: ApplyExtraHeadersForWebSocket), but it puts them on
+                // every request, and on a cross-origin CORS request (a web font) they'd force a preflight the other
+                // site refuses, and send the token away. So every request is paused (Fetch, which never sees
+                // WebSockets), and one to another site goes on without them.
                 if (headers is { Count: > 0 })
                 {
+                    browser.Intercept = e =>
+                    {
+                        if ((string?)e["method"] != "Fetch.requestPaused" || e["params"] is not JsonObject paused) return false;
+                        var request = new JsonObject { ["requestId"] = (string?)paused["requestId"] };
+                        if (!Ours((string?)paused["request"]?["url"]) && paused["request"]?["headers"] is JsonObject sent)
+                            request["headers"] = new JsonArray([.. sent.Where(h => !headers.Keys.Any(k => k.Equals(h.Key, StringComparison.OrdinalIgnoreCase)))
+                                .Select(h => (JsonNode)new JsonObject { ["name"] = h.Key, ["value"] = (string?)h.Value })]);
+                        _ = Continue(request);
+                        return true;
+                    };
+                    await browser.Send("Fetch.enable", new JsonObject { ["patterns"] = new JsonArray(new JsonObject { ["urlPattern"] = "*", ["requestStage"] = "Request" }) });
                     await browser.Send("Network.enable");
                     await browser.Send("Network.setExtraHTTPHeaders", new JsonObject { ["headers"] = new JsonObject(headers.Select(h => KeyValuePair.Create(h.Key, (JsonNode?)h.Value))) });
+
+                    async Task Continue(JsonObject request)
+                    {
+                        // A request the page gave up on (a navigation away) can't be continued: nothing waits on it.
+                        try { await browser.Send("Fetch.continueRequest", request); }
+                        catch (GenerationException) { }
+                    }
                 }
 
                 (int, string)? set = null;
@@ -721,7 +745,18 @@ static partial class Audit
     // The pages that need a login, as a paragraph of a report.
     static string SignInParagraph(JsonObject run) =>
         (run["signIn"] is { } signIn ? $"Audited while logged in{((string?)signIn["as"] is { } who ? $" as {Plain(who)}" : "")}.\n\n" : "")
+        + ((string?)run["previewAs"] is { } persona ? $"Audited as {Plain(Persona(persona))} (izzy preview), not as a real login.\n\n" : "")
         + (run["warnings"] is JsonArray { Count: > 0 } warnings ? string.Concat(warnings.Select(w => $"{Plain((string)w!)}\n\n")) : "");
+
+    /// <summary>The preview's header value as a report says it: signed out, the role Sales, the persona Lead.</summary>
+    public static string Persona(string value) => value switch
+    {
+        "signed-out" => "signed out",
+        _ when value.StartsWith("role:", StringComparison.Ordinal) => $"the role {value[5..]}",
+        _ when value.StartsWith("policy:", StringComparison.Ordinal) => $"a holder of the policy {value[7..]}",
+        _ when value.StartsWith("persona:", StringComparison.Ordinal) => $"the persona {value[8..]}",
+        _ => value,
+    };
 
     /// <summary>
     /// The pages a run didn't check as asked: one that didn't load, or that answered with an error. A build that

@@ -21,13 +21,19 @@ static partial class AppPreview
     public const string TokenFile = "obj/izzy/preview-token";
     public const string PersonaFile = ".izzy/preview.json";
 
+    /// <summary>The header the app's answer carries when the middleware made it as a persona: its value is the persona's.</summary>
+    public const string ConfirmHeader = "X-Izzy-Preview";
+
     /// <summary>The starter's revalidating provider, from the server project's folder.</summary>
     public const string ProviderFile = "Components/Account/IdentityRevalidatingAuthenticationStateProvider.cs";
 
     public const string NoLogin = "The app has no login, so there's no one to preview as. Add one first: izzy auth add individual.";
 
     const string Comment = "// Development only: the VS Code preview and izzy audit --as show the app as a role or signed out (izzy preview).";
-    const string Middleware = "app.UseIzzyPreview();";
+    const string BlockComment = "// The login's user, then the preview's persona in its place (izzy preview), then what each may open.";
+
+    /// <summary>The release Preview as a role came with: the one after 0.1.0-alpha.33.</summary>
+    public const string FirstVersion = "0.1.0-alpha.34";
     const string KeepComment = "// A preview persona (izzy preview) isn't a signed-in account: keep it.";
     const string Keep = "if (IzzyBlazor.IzzyPreview.IsPreview(authenticationState.User)) return true;";
 
@@ -52,6 +58,11 @@ static partial class AppPreview
         public string? ProviderText { get; init; }
         public bool ProviderKeeps { get; init; }
         public required List<string> Warnings { get; init; }
+        /// <summary>The names Program.cs gives the builder and the app (builder, app).</summary>
+        public string Builder { get; init; } = "builder";
+        public string App { get; init; } = "app";
+        /// <summary>Whether AddIzzyPreview has no user type (AddIzzyPreview()).</summary>
+        public bool PlainServices { get; init; }
 
         public bool Installed => Services && Middleware;
     }
@@ -63,6 +74,7 @@ static partial class AppPreview
         var login = Crud.SignsIn(program);
         var user = IdentityUser().Match(program) is { Success: true } u ? u.Groups["t"].Value.Split('.')[^1] : null;
         var services = AddPreview().IsMatch(program);
+        var build = Build().Match(program);
         var middleware = UsePreview().IsMatch(program);
         var inPlace = middleware && InPlaceAfterAuthentication(program);
         var providerPath = project.Host + ProviderFile;
@@ -87,8 +99,18 @@ static partial class AppPreview
             Services = services, Middleware = middleware, InPlace = inPlace,
             ProviderPath = providerText is null ? null : providerPath, ProviderText = providerText, ProviderKeeps = keeps,
             Warnings = warnings,
+            Builder = build.Success ? build.Groups["builder"].Value : "builder", App = build.Success ? build.Groups["app"].Value : "app",
+            PlainServices = PlainPreview().IsMatch(program),
         };
     }
+
+    /// <summary>
+    /// Why the app's IzzyBlazor can't take Preview as a role, or null when it can: <paramref name="version"/> (the package
+    /// it references; null when izzy can't tell) is older than <see cref="FirstVersion"/>. This izzy's own library has it.
+    /// </summary>
+    public static string? TooOld(string? version) =>
+        version is null || version == Generator.IzzyBlazorVersion || Releases.Compare(version, FirstVersion) >= 0 ? null
+            : $"The app's IzzyBlazor is {version}, and Preview as a role (AddIzzyPreview) comes with {FirstVersion}. izzy upgrade moves the app to a release with it; then run izzy preview add.";
 
     /// <summary>
     /// izzy preview add: the contract's lines in Program.cs (and the revalidating provider's), each an insert in the
@@ -101,43 +123,52 @@ static partial class AppPreview
         var program = state.Program;
         var nl = Newline(program);
         var hash = Inserts.Hash(program);
+        var app = state.App;
+        var build = Build().Match(program);
         if (!state.Services)
         {
-            var build = Build().Match(program);
             if (!build.Success)
                 throw new UsageException($"{state.ProgramCs} has no var app = builder.Build(); for izzy to register Preview as a role before. Add {ServicesLine(state)} there by hand.");
             var indent = build.Groups["indent"].Value;
             inserts.Add(new TextInsert(state.ProgramCs, build.Index, indent + Comment + nl + indent + ServicesLine(state) + nl + nl, hash));
         }
+        // AddIzzyPreview() from before the app had Identity's accounts: the user type, so personas are real accounts.
+        else if (state.PlainServices && state.UserType is { } user && PlainPreview().Match(program) is { Success: true } plain)
+            inserts.Add(new TextInsert(state.ProgramCs, plain.Index, $"AddIzzyPreview<{user}>(", hash) { Length = plain.Length });
         if (!state.Middleware || !state.InPlace)
         {
-            // A misplaced one goes, whole line, before it's put in its place.
-            if (state.Middleware && UsePreviewLine().Match(program) is { Success: true } misplaced)
-                inserts.Add(new TextInsert(state.ProgramCs, misplaced.Index, "", hash) { Length = misplaced.Length });
+            var misplaced = state.Middleware ? UsePreviewLine().Match(program) : Match.Empty;
             // Authorization after it, so a page's [Authorize] checks the persona. Without app.UseAuthorization(), ASP.NET
             // Core adds it at the pipeline's start, before the persona is made.
-            var authorization = UseAuthorization().IsMatch(program) ? null : "app.UseAuthorization();";
+            var authorization = UseAuthorization().IsMatch(program) ? "" : $"{app}.UseAuthorization();";
+            int at;
+            string indent, text;
             if (UseAuthentication().Match(program) is { Success: true } authentication)
             {
-                var lineEnd = program.IndexOf('\n', authentication.Index + authentication.Length);
-                var at = lineEnd < 0 ? program.Length : lineEnd + 1;
-                var indent = authentication.Groups["indent"].Value;
-                inserts.Add(new TextInsert(state.ProgramCs, at, (lineEnd < 0 ? nl : "") + indent + Middleware + nl + (authorization is null ? "" : indent + authorization + nl), hash));
+                at = LineAfter(program, authentication.Index + authentication.Length);
+                indent = authentication.Groups["indent"].Value;
+                text = Lines(indent, nl, $"{app}.UseIzzyPreview();", authorization);
             }
             else
             {
                 // An app that leaves authentication to ASP.NET Core (dotnet new's): it goes in, the persona after it,
-                // straight after var app = builder.Build() (or app.UseForwardedHeaders(), which comes first).
-                var build = Build().Match(program);
+                // straight after var app = builder.Build(), or after the app.UseForwardedHeaders() straight after it.
                 if (!build.Success)
                     throw new UsageException($"{state.ProgramCs} has no var app = builder.Build(); for izzy to put app.UseAuthentication() and app.UseIzzyPreview() after. Add them there by hand.");
-                var after = ForwardedHeadersLine().Match(program) is { Success: true } forwarded ? forwarded : build;
-                var lineEnd = program.IndexOf('\n', after.Index + after.Length);
-                var at = lineEnd < 0 ? program.Length : lineEnd + 1;
-                var indent = build.Groups["indent"].Value;
-                inserts.Add(new TextInsert(state.ProgramCs, at, (lineEnd < 0 ? nl : "")
-                    + indent + "// The login's user, then the preview's persona in its place (izzy preview), then what each may open." + nl
-                    + indent + "app.UseAuthentication();" + nl + indent + Middleware + nl + (authorization is null ? "" : indent + authorization + nl), hash));
+                at = LineAfter(program, build.Index + build.Length);
+                if (Regex.Match(program[at..], $@"^[ \t]*{Regex.Escape(app)}\.UseForwardedHeaders\(\)\s*;[^\r\n]*") is { Success: true } forwarded)
+                    at = LineAfter(program, at + forwarded.Length);
+                indent = build.Groups["indent"].Value;
+                text = Lines(indent, nl, BlockComment, $"{app}.UseAuthentication();", $"{app}.UseIzzyPreview();", authorization);
+            }
+            if (at == program.Length && !program.EndsWith('\n')) text = nl + text;
+            // A misplaced one where the new lines go is replaced by them; anywhere else it goes, whole line.
+            if (misplaced.Success && misplaced.Index == at)
+                inserts.Add(new TextInsert(state.ProgramCs, at, text, hash) { Length = misplaced.Length });
+            else
+            {
+                if (misplaced.Success) inserts.Add(new TextInsert(state.ProgramCs, misplaced.Index, "", hash) { Length = misplaced.Length });
+                inserts.Add(new TextInsert(state.ProgramCs, at, text, hash));
             }
         }
         if (state.ProviderText is { } provider && !state.ProviderKeeps
@@ -151,9 +182,18 @@ static partial class AppPreview
         return inserts;
     }
 
+    // Where the line after the one <paramref name="index"/> is on starts (the text's end on its last line).
+    static int LineAfter(string text, int index)
+    {
+        var end = text.IndexOf('\n', index);
+        return end < 0 ? text.Length : end + 1;
+    }
+
+    static string Lines(string indent, string nl, params string[] lines) => string.Concat(lines.Where(l => l.Length > 0).Select(l => indent + l + nl));
+
     /// <summary>builder.Services.AddIzzyPreview&lt;ApplicationUser&gt;(); with Identity's accounts, else the plain one.</summary>
     public static string ServicesLine(State state) =>
-        state.UserType is { } user ? $"builder.Services.AddIzzyPreview<{user}>();" : "builder.Services.AddIzzyPreview();";
+        state.UserType is { } user ? $"{state.Builder}.Services.AddIzzyPreview<{user}>();" : $"{state.Builder}.Services.AddIzzyPreview();";
 
     /// <summary>
     /// Program.cs after a login is taken out (izzy auth remove): the preview's lines go when the app has no login
@@ -165,7 +205,9 @@ static partial class AppPreview
         if (!Crud.SignsIn(program))
         {
             program = Regex.Replace(program, @"^[ \t]*// Development only: the VS Code preview[^\r\n]*\r?\n", "", RegexOptions.Multiline);
-            program = Regex.Replace(program, @"^[ \t]*builder\.Services\.AddIzzyPreview\s*(?:<[^>()]*>)?\s*\(\s*\)\s*;[^\r\n]*\r?\n", "", RegexOptions.Multiline);
+            // The block preview add wrote in an app that left authentication to ASP.NET Core: all of it is izzy's.
+            program = Regex.Replace(program, @"^[ \t]*// The login's user, then the preview's persona[^\r\n]*\r?\n(?:[ \t]*\w+\.(?:UseAuthentication|UseIzzyPreview|UseAuthorization)\(\)\s*;[^\r\n]*\r?\n)*", "", RegexOptions.Multiline);
+            program = Regex.Replace(program, @"^[ \t]*\w+\.Services\.AddIzzyPreview\s*(?:<[^>()]*>)?\s*\(\s*\)\s*;[^\r\n]*\r?\n", "", RegexOptions.Multiline);
             return UsePreviewLine().Replace(program, "");
         }
         return identity ? program : Regex.Replace(program, @"\bAddIzzyPreview\s*<[^>()]*>\s*\(", "AddIzzyPreview(");
@@ -256,10 +298,10 @@ static partial class AppPreview
     [GeneratedRegex(@"\b\w+\.UseAuthorization\(\)\s*;")]
     private static partial Regex UseAuthorization();
 
-    [GeneratedRegex(@"^[ \t]*\w+\.UseForwardedHeaders\(\)\s*;[^\r\n]*", RegexOptions.Multiline)]
-    private static partial Regex ForwardedHeadersLine();
+    [GeneratedRegex(@"\bAddIzzyPreview\s*\(")]
+    private static partial Regex PlainPreview();
 
-    [GeneratedRegex(@"^(?<indent>[ \t]*)var\s+app\s*=\s*builder\.Build\(\)\s*;", RegexOptions.Multiline)]
+    [GeneratedRegex(@"^(?<indent>[ \t]*)var\s+(?<app>\w+)\s*=\s*(?<builder>\w+)\.Build\(\)\s*;[^\r\n]*", RegexOptions.Multiline)]
     private static partial Regex Build();
 
     // ValidateAuthenticationStateAsync's declaration through the line of its body's opening brace.

@@ -21,6 +21,15 @@ sealed class Chromium : IAsyncDisposable
     readonly ConcurrentDictionary<int, TaskCompletionSource<JsonNode>> _pending = new();
     readonly Channel<JsonNode> _events = Channel.CreateUnbounded<JsonNode>();
     readonly CancellationTokenSource _closed = new();
+    // A WebSocket takes one send at a time: a reply sent from the receiving loop (Intercept's) waits its turn.
+    readonly SemaphoreSlim _sending = new(1, 1);
+
+    /// <summary>
+    /// Sees each event on the receiving loop before it's queued, and answers true when it handled it (it isn't
+    /// queued then): for an event that must be answered at once whatever the page is waiting for, such as
+    /// Fetch.requestPaused.
+    /// </summary>
+    public Func<JsonNode, bool>? Intercept { get; set; }
 
     /// <summary>Whether the browser is gone: closed here, or dead on its own.</summary>
     public bool Closed => _closed.IsCancellationRequested || _socket.State != System.Net.WebSockets.WebSocketState.Open;
@@ -138,7 +147,9 @@ sealed class Chromium : IAsyncDisposable
         JsonNode reply;
         try
         {
-            await _socket.SendAsync(Encoding.UTF8.GetBytes(message.ToJsonString()), WebSocketMessageType.Text, true, _closed.Token);
+            await _sending.WaitAsync(_closed.Token);
+            try { await _socket.SendAsync(Encoding.UTF8.GetBytes(message.ToJsonString()), WebSocketMessageType.Text, true, _closed.Token); }
+            finally { _sending.Release(); }
             reply = await answer.Task.WaitAsync(TimeSpan.FromSeconds(120));
         }
         catch (TimeoutException)
@@ -208,7 +219,7 @@ sealed class Chromium : IAsyncDisposable
                 {
                     if (_pending.TryRemove(id, out var answer)) answer.TrySetResult(node);
                 }
-                else _events.Writer.TryWrite(node);
+                else if (Intercept?.Invoke(node) != true) _events.Writer.TryWrite(node);
             }
         }
         catch (Exception e) when (e is OperationCanceledException or WebSocketException or ObjectDisposedException) { }

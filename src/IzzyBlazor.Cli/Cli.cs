@@ -267,6 +267,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             past = baseline is not null && Audit.Has(baseline, recheck) ? baseline : baseline is null ? Audit.RunWith(Path.Combine(home, ".izzy", "audit"), recheck) : null;
             if (past is null) throw new UsageException(baseline is not null ? $"{baselineFile} has no finding {recheck}." : $"No run in .izzy/audit has a finding {recheck}. Audit the page first, or name a run's results with --baseline <results.json>.");
             var address = (string)Audit.AllFindings(past).First(f => f.Id == recheck).Page["url"]!;
+            // As the run that found it: the same persona, unless this run logs in.
+            if (!signIn) asGiven ??= (string?)past["previewAs"];
             // With --run the app has a new port: the page is its path.
             pages.Add(run && Uri.TryCreate(address, UriKind.Absolute, out var before) ? before.PathAndQuery : address);
             try
@@ -360,6 +362,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 try { previewProject = ProjectInfo.FromProject(csproj); }
                 catch (Exception e) when (e is GenerationException or IOException or System.Xml.XmlException) { }
             previewAs = PreviewAs(asGiven, previewProject);
+            // Me is the browser as it is: nothing to send.
+            if (previewAs == "me") previewAs = null;
             if (previewProject is not null && AppPreview.Read(previewProject) is { Installed: false } preview)
             {
                 error.WriteLine(preview.Login
@@ -394,11 +398,19 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // A login made now, or the one kept for this site's host: its cookies go with every request to that host.
         var first = new Uri(site ? Resolve(siteStart!) : urls[0]);
         // The app refuses a preview it can't make (a stale token, an unknown persona) with a 400 and its reason: said before any page loads.
-        if (previewHeaders is not null && Audit.PreviewRefused(first, previewHeaders).GetAwaiter().GetResult() is { } refused)
-            throw new UsageException($"The app refused --as {asGiven} ({previewAs}): {refused} "
-                + (refused.Contains("token", StringComparison.OrdinalIgnoreCase)
-                    ? $"The token izzy read isn't the running app's: restart the app so it writes a new {AppPreview.TokenFile}, or let izzy start it with --run."
-                    : "izzy preview lists the personas the app knows."));
+        // An answer without X-Izzy-Preview wasn't made as the persona: auditing it would audit the real user.
+        if (previewHeaders is not null)
+        {
+            var (answered, refused, confirmed) = Audit.PreviewAnswer(first, previewHeaders).GetAwaiter().GetResult();
+            if (refused is not null)
+                throw new UsageException($"The app refused --as {asGiven} ({previewAs}): {refused} "
+                    + (refused.Contains("token", StringComparison.OrdinalIgnoreCase)
+                        ? $"The token izzy read isn't the running app's: restart the app so it writes a new {AppPreview.TokenFile}, or let izzy start it with --run."
+                        : "izzy preview lists the personas the app knows."));
+            if (answered && !confirmed)
+                throw new UsageException($"{first} didn't answer as {previewAs}: its response has no {AppPreview.ConfirmHeader} header, so the audit would see the real user. "
+                    + "The app isn't running in Development, its Program.cs has no app.UseIzzyPreview() (izzy preview add), its IzzyBlazor is older than Preview as a role (izzy upgrade), or the address is another app's.");
+        }
         if (previewAs is not null) Progress($"Auditing as {previewAs}");
         bool HasSample()
         {
@@ -2975,8 +2987,17 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // Preview as a role, as izzy preview add writes it, in an app with login.
         var preview = new List<TextInsert>();
         if (generated.Settings.GetValueOrDefault("Preview") == "true" && AppPreview.Read(project) is { Login: true } previewState)
-            try { preview = AppPreview.Changes(previewState); }
-            catch (UsageException e) { warnings.Add($"Preview as a role wasn't set up: {e.Message}"); }
+            try
+            {
+                preview = AppPreview.Changes(previewState);
+                // The app's own IzzyBlazor, when it has one; else this izzy's, which init adds.
+                if (preview.Count > 0 && AppPreview.TooOld(ProjectVersion(Path.Combine(project.Directory!, project.Host))) is { } old) throw new UsageException(old);
+            }
+            catch (UsageException e)
+            {
+                preview = [];
+                warnings.Add($"Preview as a role wasn't set up: {e.Message}");
+            }
         var changes = new Changeset
         {
             Creates = [.. generated.Creates.Where(c => !configs.Contains(c.Path)), .. launch.Creates, .. tool.Create is null ? Array.Empty<FileCreate>() : [tool.Create]],

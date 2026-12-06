@@ -46,10 +46,11 @@
             authorization, pages and nav links all see the persona. Signed out replaces a valid login.
         </TextBlock>
         <TextBlock>
-            The token changes on every run. The app takes it from <Code>IZZY_PREVIEW_TOKEN</Code>, or makes one, and
-            writes it to <Code>obj/izzy/preview-token</Code>, readable only by you. The app accepts the headers only
-            from this machine. In a dev container or WSL, the token alone is enough. A wrong token or an unknown
-            persona gets a 400 with the reason, never your own login.
+            The app makes a new token every run, unless <Code>IZZY_PREVIEW_TOKEN</Code> sets one. It writes the
+            token to <Code>obj/izzy/preview-token</Code>. On macOS and Linux only you can read the file; on Windows
+            it keeps your user folder's default access. The app accepts the headers only from this machine. In a dev
+            container or WSL, the token alone is enough. A wrong token or an unknown persona gets a 400 with the
+            reason, never your own login.
         </TextBlock>
 
         <Heading Level="2">Audit as a persona</Heading>
@@ -60,6 +61,16 @@
             <Code>persona:Lead</Code>. With <Code>--run</Code>, izzy starts the app with a token of its own. For an app
             that's already running, izzy reads the token from <Code>obj/izzy/preview-token</Code>. See
             <Anchor Href="docs/accessibility/audit">Accessibility audit</Anchor>.
+        </TextBlock>
+        <TextBlock>
+            izzy checks the app's first answer for the <Code>X-Izzy-Preview</Code> header, which says the persona
+            made it. Without it, izzy stops rather than audit your real login. A recheck of a finding runs as the
+            persona that found it.
+        </TextBlock>
+        <TextBlock>
+            The headers go only to your app: izzy takes them off every request to another site, such as a web
+            font's. The one exception is a WebSocket to another site, which can only get the headers the browser
+            sends everywhere. Your app's own circuit gets them, which is what an interactive page needs.
         </TextBlock>
 
         <Heading Level="2">Coding agents</Heading>
