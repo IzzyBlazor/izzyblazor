@@ -145,6 +145,13 @@ public class Program
             options.KnownIPNetworks.Clear();
             options.KnownProxies.Clear();
         });
+
+        // Development only: the VS Code preview and izzy audit --as show the app as a role or signed out (izzy preview).
+#if (IndividualLocalAuth)
+        builder.Services.AddIzzyPreview<ApplicationUser>();
+#else
+        builder.Services.AddIzzyPreview();
+#endif
 #endif
 
         var app = builder.Build();
@@ -152,6 +159,7 @@ public class Program
         app.UseForwardedHeaders();
         // Authentication runs after the forwarded headers, so the login sees the browser's https scheme.
         app.UseAuthentication();
+        app.UseIzzyPreview();
         app.UseAuthorization();
 #if (EmailLogin)
         app.UseRateLimiter();
@@ -331,6 +339,13 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
 });
+
+// Development only: the VS Code preview and izzy audit --as show the app as a role or signed out (izzy preview).
+#if (IndividualLocalAuth)
+builder.Services.AddIzzyPreview<ApplicationUser>();
+#else
+builder.Services.AddIzzyPreview();
+#endif
 #endif
 
 var app = builder.Build();
@@ -338,6 +353,7 @@ var app = builder.Build();
 app.UseForwardedHeaders();
 // Authentication runs after the forwarded headers, so the login sees the browser's https scheme.
 app.UseAuthentication();
+app.UseIzzyPreview();
 app.UseAuthorization();
 #if (EmailLogin)
 app.UseRateLimiter();
