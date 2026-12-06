@@ -427,7 +427,7 @@ sealed partial class Cli
             {
                 var pending = tested["migrations"]!["pending"]!.AsArray();
                 output.WriteLine(Row("Check", $"connected ({state.Provider switch { "sqlite" => "SQLite", "sqlserver" => "SQL Server", _ => "PostgreSQL" }} {(string?)tested["serverVersion"]})"
-                    + (state.Named ? "" : pending.Count == 0 ? ", migrations applied" : $", {pending.Count} {(pending.Count == 1 ? "migration" : "migrations")} to apply: dotnet ef database update")));
+                    + (state.Named ? "" : pending.Count == 0 ? ", migrations applied" : $", {pending.Count} {(pending.Count == 1 ? "migration" : "migrations")} to apply: {state.Ef("database update")}")));
             }
             else
             {

@@ -84,10 +84,16 @@ The app has its own accounts, kept by ASP.NET Core Identity.
 <!--#else -->
 - **Accounts:** there is no Register page, so people can't make their own. Create accounts in your own code with `UserManager<ApplicationUser>`.
 <!--#endif -->
-<!--#if (UseLocalDB) -->
+<!--#if (UseLocalDB && UseWebAssembly) -->
+- **The database:** SQL Server LocalDB, named in `appsettings.json`. Create it with `dotnet ef database update --project {{ProjectName}}` before the first login.
+<!--#elif (UseLocalDB) -->
 - **The database:** SQL Server LocalDB, named in `appsettings.json`. Create it with `dotnet ef database update` before the first login.
+<!--#elif (DbSqlServer && UseWebAssembly) -->
+- **The database:** SQL Server, on this machine to start with (`appsettings.json`), logged in as your Windows account. Point it at your server with `dotnet izzy database set`, then create the tables with `dotnet ef database update --project {{ProjectName}}` before the first login. For SQL Server in a container (on a Mac, on Linux): `dotnet izzy database set --auth sql --user sa --password-stdin --trust-server-certificate`.
 <!--#elif (DbSqlServer) -->
 - **The database:** SQL Server, on this machine to start with (`appsettings.json`), logged in as your Windows account. Point it at your server with `dotnet izzy database set`, then create the tables with `dotnet ef database update` before the first login. For SQL Server in a container (on a Mac, on Linux): `dotnet izzy database set --auth sql --user sa --password-stdin --trust-server-certificate`.
+<!--#elif (DbPostgres && UseWebAssembly) -->
+- **The database:** PostgreSQL, on this machine to start with (`appsettings.json`). Point it at your server with `dotnet izzy database set`, then create the tables with `dotnet ef database update --project {{ProjectName}}` before the first login.
 <!--#elif (DbPostgres) -->
 - **The database:** PostgreSQL, on this machine to start with (`appsettings.json`). Point it at your server with `dotnet izzy database set`, then create the tables with `dotnet ef database update` before the first login.
 <!--#else -->
@@ -128,7 +134,11 @@ The app keeps its data in PostgreSQL through Entity Framework Core: `AppDbContex
 The app keeps its data in SQLite through Entity Framework Core: `AppDbContext` in `Data/`, registered in `Program.cs`. The database is the file `Data/app.db`.
 <!--#endif -->
 
+<!--#if (UseWebAssembly) -->
+- **Your models:** give `AppDbContext` a `DbSet` for each, then make the tables with `dotnet ef migrations add <Name> --project {{ProjectName}}` and `dotnet ef database update --project {{ProjectName}}`.
+<!--#else -->
 - **Your models:** give `AppDbContext` a `DbSet` for each, then make the tables with `dotnet ef migrations add <Name>` and `dotnet ef database update`.
+<!--#endif -->
 - **The connection:** `dotnet izzy database check` tests it, and `dotnet izzy database set` changes it. A password goes to the project's user secrets, never into `appsettings.json`; in production, set the `ConnectionStrings__DefaultConnection` environment variable.
 
 <!--#endif -->

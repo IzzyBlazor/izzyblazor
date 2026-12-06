@@ -14,13 +14,30 @@ public sealed class DatabaseTests : IDisposable
     readonly string _work = Directory.CreateTempSubdirectory("izzy-database-").FullName;
     readonly string _secrets = Directory.CreateTempSubdirectory("izzy-secrets-").FullName;
 
-    (int Exit, string Out, string Error) Izzy(string? input, params string[] args)
+    (int Exit, string Out, string Error) Izzy(string? input, params string[] args) => IzzyIn(_work, input, args);
+
+    (int Exit, string Out, string Error) IzzyIn(string folder, string? input, params string[] args)
     {
         var output = new StringWriter();
         var error = new StringWriter();
-        var exit = new Cli.Cli(Path.Combine(ProjectBuild.RepoRoot, "catalog"), _work, output, error, access: ItemTier.Pro,
+        var exit = new Cli.Cli(Path.Combine(ProjectBuild.RepoRoot, "catalog"), folder, output, error, access: ItemTier.Pro,
             input: input is null ? null : new StringReader(input), userSecrets: _secrets).Run(args);
         return (exit, output.ToString(), error.ToString());
+    }
+
+    [Fact]
+    public void A_new_auto_apps_database_comes_with_its_first_migration()
+    {
+        // Without accounts, --database sqlite is an AppDbContext whose file comes with the first migration.
+        Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", "Shop", "-n", "Shop", "--interactivity", "Auto", "--database", "sqlite", "--no-restore").Exit);
+        Assert.Contains("builder.Services.AddDbContext<AppDbContext>(options =>\n    options.UseSqlite(connectionString));", File.ReadAllText(Path.Combine(_work, "Shop", "Shop", "Program.cs")).ReplaceLineEndings("\n"));
+        JsonNode Missing(string folder) => JsonNode.Parse(IzzyIn(Path.Combine(_work, folder), null, "database", "check", "--json").Out)!["check"]!["error"]!;
+        Assert.Equal(("database-missing", "File"), ((string)Missing("Shop")["kind"]!, (string)Missing("Shop")["field"]!));
+        Assert.False(File.Exists(Path.Combine(_work, "Shop", "Shop", "Data", "app.db")));
+
+        // The server project is Shop/Shop: the dotnet ef lines take --project from the solution's folder, none from its own.
+        Assert.Contains("make one with dotnet ef migrations add InitialCreate --project Shop, then dotnet ef database update --project Shop makes", (string)Missing("Shop")["message"]!);
+        Assert.Contains("make one with dotnet ef migrations add InitialCreate, then dotnet ef database update makes", (string)Missing(Path.Combine("Shop", "Shop"))["message"]!);
     }
 
     [Fact]
@@ -140,15 +157,6 @@ public sealed class DatabaseTests : IDisposable
         Assert.Contains("builder.Services.AddDbContextFactory<LegacyContext>(options => options.UseSqlite(builder.Configuration.GetConnectionString(\"Legacy\")));", File.ReadAllText(Path.Combine(_work, "Program.cs")));
         var connections = JsonNode.Parse(Izzy(null, "database", "--json").Out)!["connections"]!.AsArray();
         Assert.Equal(("Legacy", "LegacyContext"), ((string)connections[1]!["name"]!, (string)connections[1]!["context"]!));
-
-        // Without accounts, --database sqlite is an AppDbContext whose file comes with the first migration.
-        var plain = Path.Combine(_work, "Plain");
-        Directory.CreateDirectory(plain);
-        Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", "Plain", "--database", "sqlite", "--no-restore").Exit);
-        Assert.Contains("builder.Services.AddDbContext<AppDbContext>(options =>\n    options.UseSqlite(connectionString));", File.ReadAllText(Path.Combine(plain, "Program.cs")).ReplaceLineEndings("\n"));
-        var missing = JsonNode.Parse(Izzy(null, "database", "check", "--project", "Plain", "--json").Out)!["check"]!["error"]!;
-        Assert.Equal(("database-missing", "File"), ((string)missing["kind"]!, (string)missing["field"]!));
-        Assert.False(File.Exists(Path.Combine(plain, "Data", "app.db")));
     }
 
     public void Dispose()
