@@ -125,8 +125,13 @@ static class Pages
     public static string NoMenuNote(ProjectInfo project, string navFile, string route, string? policy)
     {
         var menuFile = navFile[..(navFile.LastIndexOf('/') + 1)] + "NavMenu.razor";
-        var withPolicy = policy is null ? "" : $" Give it Policy=\"@Policies.{policy}\", so only people who can open the page see it.";
-        return project.ReadFile(menuFile) is not null
+        var menu = project.ReadFile(menuFile);
+        // NavItem takes Policy; .NET's NavLink doesn't (it passes the attribute to the HTML and hides nothing).
+        var withPolicy = policy is null ? ""
+            : menu is not null && !menu.Contains("<NavItem")
+                ? $" Put it inside <AuthorizeView Policy=\"@Policies.{policy}\">, so only people who can open the page see it."
+                : $" Give it Policy=\"@Policies.{policy}\", so only people who can open the page see it.";
+        return menu is not null
             ? $"izzy adds links only to a starter's menu, and this app's menu is in {menuFile}, so no link was added. Add a link to /{route} there.{withPolicy}"
             : $"izzy didn't find a menu it adds links to in {navFile}, so no link was added. Add a link to /{route} in your app's menu.{withPolicy}";
     }
