@@ -88,7 +88,7 @@ static class Pages
         {
             if (!Regex.IsMatch(layout, @"^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$"))
                 throw new UsageException($"--layout is a layout component's name, such as EmptyLayout, not \"{layout}\".");
-            CheckLayout(project, layout);
+            if (LayoutNote(project, layout) is { } unknown) notes.Add(unknown);
             facts["HasLayout"] = true;
         }
 
@@ -141,7 +141,7 @@ static class Pages
                 ? $" Put it inside <AuthorizeView Policy=\"@Policies.{policy}\">, so only people who can open the page see it."
                 : $" Give it Policy=\"@Policies.{policy}\", so only people who can open the page see it.";
         if (menu is not null)
-            return $"izzy adds links only to a starter's menu, and this app's menu is in {menuFile}, so no link was added. Add a link to /{route} there.{withPolicy}";
+            return $"izzy adds links to a menu of NavItem tags, and this app's menu in {menuFile} {(menu.Contains("<NavLink", StringComparison.Ordinal) ? "uses NavLink" : "isn't one")}, so no link was added. Add a link to /{route} there.{withPolicy}";
         return project.ReadFile(navFile) is not null
             ? $"izzy didn't find a menu it adds links to in {navFile}, so no link was added. Add a link to /{route} in your app's menu.{withPolicy}"
             : $"izzy didn't find the app's menu, so no link was added. Add a link to /{route} in your app's menu.{withPolicy}";
@@ -192,13 +192,25 @@ static class Pages
         return new Menu(layout, null);
     }
 
-    // The last one-line NavItem among the menu's first level (as indented as its first NavItem: not one in a loop), trimmed.
+    // The last one-line NavItem among the menu's first level (as indented as its first NavItem: not one in a loop),
+    // trimmed: up to the line that closes the menu (one indented less), so not one of a footer's links after it,
+    // which may repeat the menu's lines.
     static string? LastItem(string text)
     {
-        var items = Regex.Matches(text, @"^(?<indent>[ \t]*)(?<item><NavItem\b[^\r\n]*?(?:</NavItem>|/>))[ \t]*\r?$", RegexOptions.Multiline);
-        if (items.Count == 0) return null;
-        var indent = items[0].Groups["indent"].Value;
-        return items.LastOrDefault(m => m.Groups["indent"].Value == indent)?.Groups["item"].Value;
+        var item = new Regex(@"^(?<indent>[ \t]*)(?<item><NavItem\b[^\r\n]*?(?:</NavItem>|/>))[ \t]*$");
+        string? indent = null, last = null;
+        foreach (var line in text.Split('\n').Select(l => l.TrimEnd('\r')))
+        {
+            var match = item.Match(line);
+            if (indent is null)
+            {
+                if (match.Success) (indent, last) = (match.Groups["indent"].Value, match.Groups["item"].Value);
+                continue;
+            }
+            if (line.Trim().Length > 0 && line.Length - line.TrimStart().Length < indent.Length) break;
+            if (match.Success && match.Groups["indent"].Value == indent) last = match.Groups["item"].Value;
+        }
+        return last;
     }
 
     // The layout Routes.razor's RouteView names (DefaultLayout="typeof(Layout.MainLayout)"), as a file of the app.
@@ -223,29 +235,61 @@ static class Pages
     static bool IsAccountFile(string path) => path.Contains("/Account/", StringComparison.Ordinal);
 
     /// <summary>
-    /// Refuses a --layout the app has no layout of: a .razor file inheriting LayoutComponentBase (or a C# class deriving
-    /// from it) with that name, the last part of a dotted one (Layout.MainLayout).
+    /// The note for a --layout izzy finds no layout of in the app: a .razor file or C# class inheriting
+    /// LayoutComponentBase, or a layout class of the app's that does (AppLayoutBase), with that name, the last part of
+    /// a dotted one (Layout.MainLayout). Null when it's there, or izzy found no layouts to check against (an app izzy
+    /// new is still making). Not a refusal: the layout may be in a library the app references.
     /// </summary>
-    public static void CheckLayout(ProjectInfo project, string layout)
+    public static string? LayoutNote(ProjectInfo project, string layout)
     {
-        var razor = RazorFiles(project).Where(f => project.ReadFile(f) is { } text && Regex.IsMatch(text, @"^\s*@inherits\s+(?:[\w.]+\.)?LayoutComponentBase\b", RegexOptions.Multiline))
-            .Select(f => Path.GetFileNameWithoutExtension(f));
-        var classes = Crud.SourceFiles(project).SelectMany(f => Regex.Matches(f.Text, @"\bclass\s+(\w+)\b[^{;]*?:\s*(?:[\w.]+\.)?LayoutComponentBase\b").Select(m => m.Groups[1].Value));
-        var layouts = razor.Concat(classes).Distinct().Order(StringComparer.Ordinal).ToList();
+        var razor = RazorFiles(project).Select(f => (Name: Path.GetFileNameWithoutExtension(f), Base: project.ReadFile(f) is { } text
+            && Regex.Match(text, @"^\s*@inherits\s+(?:[\w.]+\.)?(?<b>\w+)\b", RegexOptions.Multiline) is { Success: true } m ? m.Groups["b"].Value : null));
+        var classes = Crud.SourceFiles(project).Where(f => InProjects(project, f.Path))
+            .SelectMany(f => Regex.Matches(f.Text, @"\bclass\s+(?<c>\w+)\b[^{;]*?:\s*(?:[\w.]+\.)?(?<b>\w+)\b").Select(m => (Name: m.Groups["c"].Value, Base: (string?)m.Groups["b"].Value)));
+        var all = razor.Concat(classes).Where(x => x.Base is not null).ToList();
+        // LayoutComponentBase, and every class of the app's that inherits one of those.
+        var bases = new HashSet<string>(StringComparer.Ordinal) { "LayoutComponentBase" };
+        while (all.Where(x => bases.Contains(x.Base!) && !bases.Contains(x.Name)).Select(x => x.Name).ToList() is { Count: > 0 } more) bases.UnionWith(more);
+        var layouts = all.Where(x => bases.Contains(x.Base!)).Select(x => x.Name).Distinct().Order(StringComparer.Ordinal).ToList();
         var name = layout[(layout.LastIndexOf('.') + 1)..];
-        // An app izzy new is still making, or one izzy can't read layouts in: nothing to check against.
-        if (layouts.Count == 0 || layouts.Contains(name)) return;
-        throw new UsageException($"{project.Name} has no layout named {name}. Its layouts: {string.Join(", ", layouts)}.");
+        if (layouts.Count == 0 || layouts.Contains(name)) return null;
+        // Listed: the layouts a page uses, not the base classes others inherit (AppLayoutBase).
+        var used = layouts.Where(l => !all.Any(x => x.Base == l)).ToList();
+        var shown = used.Count > 0 ? used : layouts;
+        return $"izzy didn't find a layout named {name} in {project.Name} (its layouts: {string.Join(", ", shown)}). Unless {name} is in a library the app references, the build fails.";
     }
 
-    /// <summary>The app's .razor files, by path from its folder: from memory for an app izzy new is still making, else from disk.</summary>
+    /// <summary>
+    /// The app's .razor files, by path from its folder: from memory for an app izzy new is still making, else from disk;
+    /// only its projects' (the server's and the .Client's), not another project's in the same folder.
+    /// </summary>
     internal static List<string> RazorFiles(ProjectInfo project)
     {
         static bool Kept(string f) => f.EndsWith(".razor", StringComparison.Ordinal) && !Regex.IsMatch(f, @"(^|/)(bin|obj|\.izzy|node_modules|\.git)/");
-        if (project.ListFiles is { } list) return [.. list().Where(Kept).Order(StringComparer.Ordinal)];
+        if (project.ListFiles is { } list) return [.. list().Where(f => Kept(f) && InProjects(project, f)).Order(StringComparer.Ordinal)];
         if (project.Directory is not { } root || !Directory.Exists(root)) return [];
-        return [.. Directory.EnumerateFiles(root, "*.razor", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(root, f).Replace('\\', '/')).Where(Kept).Order(StringComparer.Ordinal)];
+        return [.. new[] { project.Host, project.Client }.OfType<string>()
+            .Where(folder => Directory.Exists(Path.Combine(root, folder)))
+            .SelectMany(folder => AppFiles(Path.Combine(root, folder), ".razor").Select(f => folder + f))
+            .Where(Kept).Distinct().Order(StringComparer.Ordinal)];
     }
+
+    // Whether a path from the app's folder is in one of its projects: the server's or the .Client's.
+    static bool InProjects(ProjectInfo project, string path) =>
+        path.StartsWith(project.Host, StringComparison.Ordinal) || project.Client is { } client && path.StartsWith(client, StringComparison.Ordinal);
+
+    /// <summary>
+    /// The files under <paramref name="root"/> ending in <paramref name="extension"/>, by path from it: not in what
+    /// a build or a package manager makes (bin, obj, node_modules) nor in .git or .izzy, which aren't walked, and
+    /// past a folder izzy can't read (a database container's bind mount, such as ./pgdata).
+    /// </summary>
+    internal static IEnumerable<string> AppFiles(string root, string extension) =>
+        new System.IO.Enumeration.FileSystemEnumerable<string>(root, (ref System.IO.Enumeration.FileSystemEntry e) => e.ToFullPath(),
+            new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = 0 })
+        {
+            ShouldIncludePredicate = (ref System.IO.Enumeration.FileSystemEntry e) => !e.IsDirectory && e.FileName.EndsWith(extension, StringComparison.OrdinalIgnoreCase),
+            ShouldRecursePredicate = (ref System.IO.Enumeration.FileSystemEntry e) => e.FileName is not ("bin" or "obj" or "node_modules" or ".git" or ".izzy"),
+        }.Select(f => Path.GetRelativePath(root, f).Replace('\\', '/'));
 
     // A component's type parameters (--typeparam TItem), its [Parameter] properties (--parameter Title:string, once
     // each) and ChildContent, as the loops of its files read them; the line that shows how to use it; the class its
@@ -401,14 +445,7 @@ static class Pages
     }
 
     // The path in the app of a path from the project's folder, as the generator places it.
-    internal static string InApp(ProjectInfo project, string path)
-    {
-        if (project.Client is { } client && path.StartsWith(client, StringComparison.Ordinal)) return path;
-        if (project.Host.Length > 0 && path.StartsWith(project.Host, StringComparison.Ordinal)) return path;
-        const string components = "Components/";
-        if (project.LayoutInBrowser && project.Client is { } inBrowser && path.StartsWith(components, StringComparison.Ordinal)) return inBrowser + path[components.Length..];
-        return project.Host + path;
-    }
+    internal static string InApp(ProjectInfo project, string path) => Generator.ToApp(path, project);
 
     /// <summary>
     /// The page that has this route already, if one does, from its <c>@page</c> lines: with or without the first slash,
@@ -420,9 +457,8 @@ static class Pages
         // A new project (izzy new kit's steps) has no folder yet: nothing of the app's own to clash with.
         if (project.Directory is not { } root || !Directory.Exists(root)) return null;
         var wanted = RouteKey(route);
-        return Directory.EnumerateFiles(root, "*.razor", SearchOption.AllDirectories)
-            .Select(f => Path.GetRelativePath(root, f).Replace('\\', '/'))
-            .Where(f => !Regex.IsMatch(f, @"(^|/)(bin|obj|\.izzy|node_modules|\.git)/") && except?.Contains(f) != true)
+        return AppFiles(root, ".razor")
+            .Where(f => except?.Contains(f) != true)
             .FirstOrDefault(f => project.ReadFile(f) is { } text
                 && Regex.Matches(text, @"^\s*@page\s+""(?<r>[^""]*)""\s*$", RegexOptions.Multiline).Any(m => RouteKey(m.Groups["r"].Value) == wanted));
     }

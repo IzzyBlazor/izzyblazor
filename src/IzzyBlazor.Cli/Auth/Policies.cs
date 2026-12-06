@@ -128,9 +128,8 @@ static partial class AppPolicies
         if (places.FirstOrDefault(p => project.ReadFile(p) is not null) is { } found) return found;
         if (project.Directory is { } root && Directory.Exists(root))
         {
-            var own = Directory.EnumerateFiles(root, FileName, SearchOption.AllDirectories)
-                .Select(f => System.IO.Path.GetRelativePath(root, f).Replace('\\', '/'))
-                .Where(f => !Regex.IsMatch(f, @"(^|/)(bin|obj|\.izzy|node_modules|\.git)/"))
+            var own = Pages.AppFiles(root, ".cs")
+                .Where(f => System.IO.Path.GetFileName(f).Equals(FileName, StringComparison.OrdinalIgnoreCase))
                 .FirstOrDefault(f => Regex.IsMatch(project.ReadFile(f) ?? "", @"\bstatic\s+(partial\s+)?class\s+Policies\b"));
             if (own is not null) return own;
         }
@@ -228,7 +227,7 @@ static partial class AppPolicies
         if (state.Text is null)
         {
             creates.Add(new FileCreate(state.Path, NewFile(state.Namespace, name, summary, Rule(name, roles, authenticated, claimRules, "        ")), null));
-            notes.Add($"{state.Path} has the app's policies: {name} is Policies.{name}. Pages ask for it with @attribute [Authorize(Policy = Policies.{name})], and izzy add page --access {name} writes that (with --nav, and a link in a starter's menu that only they see).");
+            notes.Add($"{state.Path} has the app's policies: {name} is Policies.{name}. Pages ask for it with @attribute [Authorize(Policy = Policies.{name})], and izzy add page --access {name} writes that, and with --nav a link in the app's NavItem menu that only they see.");
         }
         else if (state.Permissions)
         {

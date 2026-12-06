@@ -352,7 +352,7 @@ public static class Generator
     /// there (Components/Pages/Home.razor is MyApp.Client/Pages/Home.razor), except App.razor, the Identity pages
     /// and what the item marks as server-only; everything else is the server project's.
     /// </summary>
-    static string ToApp(string path, ProjectInfo project, List<Glob> server)
+    internal static string ToApp(string path, ProjectInfo project, List<Glob>? server = null)
     {
         // ~/ is the app's own folder: the one holding both projects (.mcp.json).
         if (path.StartsWith("~/", StringComparison.Ordinal)) return path[2..];
@@ -361,7 +361,7 @@ public static class Generator
         const string components = "Components/";
         if (project.LayoutInBrowser && project.Client is { } inBrowser && path.StartsWith(components, StringComparison.Ordinal)
             && path != "Components/App.razor" && !path.StartsWith("Components/Account/", StringComparison.Ordinal)
-            && !server.Any(g => g.Matches(path)))
+            && server?.Any(g => g.Matches(path)) != true)
             return inBrowser + path[components.Length..];
         return project.Host + path;
     }

@@ -206,9 +206,7 @@ static partial class Crud
             : project.Directory is { } root && Directory.Exists(root) ? SourceFiles(root) : [];
 
     internal static List<(string Path, string Text)> SourceFiles(string root) =>
-        Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
-            .Select(f => Path.GetRelativePath(root, f).Replace('\\', '/'))
-            .Where(f => !Regex.IsMatch(f, @"(^|/)(bin|obj|\.izzy|node_modules|\.git)/"))
+        Pages.AppFiles(root, ".cs").Order(StringComparer.Ordinal)
             .Select(f => (f, File.ReadAllText(Path.Combine(root, f))))
             .ToList();
 
@@ -433,9 +431,9 @@ static partial class Crud
         }
         else written.Add($"The {modelPlural} are kept in memory until the app stops: Memory{info.Name}Store. " + (AppContexts(project) switch
         {
-            [] => $"To keep them in a database: izzy database add, give its AppDbContext a DbSet<{info.Name}>, then run again with --store ef --overwrite.",
-            [var only] => $"When {only} has a DbSet<{info.Name}>, run again with --store ef --overwrite.",
-            _ => $"When a DbContext has a DbSet<{info.Name}>, run again with --store ef --overwrite.",
+            [] => $"To keep them in a database: izzy database add, give its AppDbContext a DbSet<{info.Name}> and make its table ({Database.Ef(project, $"migrations add {Plural(info.Name)}")}, then {Database.Ef(project, "database update")}), then run again with --store ef --overwrite.",
+            [var only] => $"To keep them in a database: give {only} a DbSet<{info.Name}> and make its table ({Database.Ef(project, $"migrations add {Plural(info.Name)}", only)}, then {Database.Ef(project, "database update", only)}), then run again with --store ef --overwrite.",
+            _ => $"To keep them in a database: give a DbContext a DbSet<{info.Name}> and make its table ({Database.Ef(project, $"migrations add {Plural(info.Name)}", "<Context>", several: true)}, then {Database.Ef(project, "database update", "<Context>", several: true)}), then run again with --store ef --overwrite.",
         }));
 
         // The store and export (and the API) are the model's, shared by every set of its pages: a new set takes the
@@ -570,7 +568,7 @@ static partial class Crud
         var pageLayout = Given("Layout") is { Length: > 0 } named2 ? named2 : null;
         if (pageLayout is not null && !Regex.IsMatch(pageLayout, @"^[A-Za-z_]\w*(\.[A-Za-z_]\w*)*$"))
             throw new UsageException($"--layout is a layout component's name, such as EmptyLayout, not \"{pageLayout}\".");
-        if (pageLayout is not null) Pages.CheckLayout(project, pageLayout);
+        if (pageLayout is not null && Pages.LayoutNote(project, pageLayout) is { } unknownLayout) notes.Add(unknownLayout);
         var noNav = "false".Equals(Given("Nav"), StringComparison.OrdinalIgnoreCase);
 
         // An address another page has already: both would answer it, and the app fails there. The set's own pages
