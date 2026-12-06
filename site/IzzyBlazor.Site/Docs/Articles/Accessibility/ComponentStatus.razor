@@ -106,6 +106,10 @@
 
     // Components the screen reader pass has reached, with what was run and how. Everything else is "Not yet".
     // Update after every screen reader run (artifacts/a11y-audit/SCREEN-READER-PASS.md); last updated Dec 5, 2026, through the Dec 4–5 charts run.
+    // Components that only lay out or style their content: no role, name or text of their own for a screen reader.
+    private static readonly HashSet<string> LayoutOnly =
+        ["Box", "Row", "Column", "Stack", "Grid", "Container", "Center", "Spacer", "AspectRatio", "IzzyTheme", "ThemeScope"];
+
     private static readonly Dictionary<string, string> ScreenReaders = new()
     {
         ["Accordion"] = "VoiceOver",
@@ -242,13 +246,13 @@
     [
         new("Keyboard", "\"Keys documented\" links to the component's Keyboard navigation table, for keys that IzzyBlazor's script adds. \"No keys of its own\" means the component uses a native element's keys or isn't interactive. The column shows where the keys are documented, not that they were tested. The overview describes the keyboard tests."),
         new("Audit", "What izzy audit left open on the component's docs pages, in every example, as they load."),
-        new("Screen readers", "The screen readers the component's examples have been run through, and how, or \"Not yet\"."),
+        new("Screen readers", "The screen readers the component's examples have been run through, with anything still open, or \"Not yet\". \"Not applicable\" means the component only lays out or styles its content, and has nothing of its own for a screen reader to read."),
     ];
 
     private List<Status> Rows(string category) =>
         [.. Registry.InCategory(category).Select(c => new Status(
             c.DisplayName, Registry.OverviewHref(c), Api.Component(c.Name)?.Keyboard is { Count: > 0 }, AuditOf(c.Name),
-            ScreenReaders.GetValueOrDefault(c.Name, "Not yet")))];
+            ScreenReaders.GetValueOrDefault(c.Name, LayoutOnly.Contains(c.Name) ? "Not applicable" : "Not yet")))];
 
     private static string AuditOf(string name) =>
         "No open findings"
