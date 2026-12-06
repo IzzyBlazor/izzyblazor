@@ -51,7 +51,7 @@ public sealed class UpdateTests : IDisposable
             return releases.Notice("dotnet izzy");
         }
 
-        Assert.Equal("IzzyBlazor 0.1.0-alpha.30 is out (this is 0.1.0-alpha.29). To move the app: dotnet izzy upgrade --apply", Run());
+        Assert.Equal("IzzyBlazor 0.1.0-alpha.30 is out (this izzy is 0.1.0-alpha.29). To move the app: dotnet izzy upgrade --apply", Run());
         now = Now.AddHours(2);
         Assert.Null(Run());
         Assert.Equal(1, nuget.Asked);

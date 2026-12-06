@@ -24,5 +24,5 @@ var cli = new Cli(Path.Combine(AppContext.BaseDirectory, "catalog"), Environment
 var notify = Releases.Wanted(args, terminal: !Console.IsOutputRedirected && !Console.IsErrorRedirected);
 if (notify) releases.Begin();
 var exit = cli.Run(args);
-if (notify && releases.Notice(ToolManifest.Lists(Environment.CurrentDirectory) ? "dotnet izzy" : "izzy") is { } newer) Console.Error.WriteLine(newer);
+if (notify && releases.Notice(ToolManifest.Lists(Environment.CurrentDirectory) ? "dotnet izzy" : "izzy", Releases.InApp(Environment.CurrentDirectory)) is { } newer) Console.Error.WriteLine(newer);
 return exit;

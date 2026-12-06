@@ -64,9 +64,10 @@ sealed class Releases(string home, string version, HttpMessageHandler? handler =
     /// <summary>
     /// The line to end the command with, or null: a newer release is known (from today's check if it is done,
     /// else from the last one) and the line wasn't said in the past day. <paramref name="izzy"/> is how this
-    /// app runs izzy: <c>izzy</c> or <c>dotnet izzy</c>.
+    /// app runs izzy: <c>izzy</c> or <c>dotnet izzy</c>. In an app (<paramref name="app"/>) the line says how to
+    /// move it; elsewhere, how to update the izzy on this machine.
     /// </summary>
-    public string? Notice(string izzy = "izzy")
+    public string? Notice(string izzy = "izzy", bool app = true)
     {
         try
         {
@@ -82,12 +83,26 @@ sealed class Releases(string home, string version, HttpMessageHandler? handler =
             if (Time(state, "told") is { } told && Now - told < Every) return null;
             state["told"] = Now.ToString("O");
             Write(state);
-            return $"IzzyBlazor {latest} is out (this is {version}). To move the app: {izzy} upgrade --apply";
+            return app
+                ? $"IzzyBlazor {latest} is out (this izzy is {version}). To move the app: {izzy} upgrade --apply"
+                : $"IzzyBlazor {latest} is out (this izzy is {version}). To update izzy: dotnet tool update -g IzzyBlazor.Cli --prerelease";
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or FormatException)
         {
             return null;
         }
+    }
+
+    /// <summary>Whether <paramref name="directory"/> is in an app: it or a folder above holds a project or a solution.</summary>
+    public static bool InApp(string directory)
+    {
+        try
+        {
+            for (var dir = new DirectoryInfo(directory); dir is not null; dir = dir.Parent)
+                if (dir.EnumerateFiles().Any(f => f.Extension.ToLowerInvariant() is ".csproj" or ".sln" or ".slnx")) return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { }
+        return false;
     }
 
     /// <summary>

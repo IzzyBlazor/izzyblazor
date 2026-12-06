@@ -2558,7 +2558,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
 
     // The versions izzy upgrade moves: each IzzyBlazor package reference (or central version) to the target, and
     // the app's own izzy in its tool manifest. The oldest version found is where the app comes from.
-    sealed record VersionMove(ProjectInfo Project, AppLayout Layout, ProjectInfo Files, List<TextInsert> Inserts, List<string> Warnings, string? From);
+    /// <param name="Unread">A version izzy can't read (0.1.0-*, $(IzzyVersion)) is left to change by hand.</param>
+    sealed record VersionMove(ProjectInfo Project, AppLayout Layout, ProjectInfo Files, List<TextInsert> Inserts, List<string> Warnings, string? From, bool Unread);
 
     VersionMove MoveVersions(ProjectInfo project, string target)
     {
@@ -2572,6 +2573,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         string? from = null;
         var referenced = false;
         var central = false;
+        var unread = false;
         foreach (var path in layout.VersionFiles)
         {
             var text = File.ReadAllText(Path.Combine(root, path));
@@ -2589,6 +2591,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 if (!ToolManifest.Exact(at.Value))
                 {
                     warnings.Add($"{path} sets {reference.Groups[2].Value}'s version as {at.Value}, which izzy leaves as it is: change it by hand.");
+                    unread = true;
                     continue;
                 }
                 if (from is null || Releases.Compare(at.Value, from) < 0) from = at.Value;
@@ -2602,7 +2605,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // The app's own izzy moves with its library. An app with no manifest, or one without izzy, gets none here.
         // The manifest dotnet izzy finds from the server project's folder, in the solution.
         if (ToolManifest.Change(p => files.ReadFile(layout.ManifestFolder + p), target) is { Insert: { Length: > 0 } tool }) inserts.Add(tool with { Path = layout.ManifestFolder + tool.Path });
-        return new VersionMove(project, layout, files, inserts, warnings, from);
+        return new VersionMove(project, layout, files, inserts, warnings, from, unread || unversioned.Count > 0 && !central);
     }
 
     // izzy upgrade: moves the app to a release (the newest, or --to), with what the releases in between renamed
@@ -2634,7 +2637,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (!restore && !plan) throw new UsageException("--no-restore skips the trial restore of izzy upgrade --plan, so it goes with --plan.");
         string csproj;
         try { csproj = FindProject(folder); }
-        catch (UsageException) when (folder is null)
+        catch (UsageException e) when (folder is null && e.Message == NoProjectHere)
         {
             throw new UsageException("izzy upgrade moves an app's IzzyBlazor: run it in the app's folder, or give --project. To update the izzy on this machine: dotnet tool update -g IzzyBlazor.Cli --prerelease");
         }
@@ -2725,14 +2728,19 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
 
         if (move.Inserts.Count == 0 && found.Count == 0)
         {
-            output.WriteLine($"Nothing to change: {project.Name} is on IzzyBlazor {target} and uses nothing a release before it renamed or removed.");
+            output.WriteLine(move.Unread
+                ? $"izzy can't read the IzzyBlazor version {project.Name} sets, so it moved nothing: set it to {target} by hand."
+                : $"Nothing to change: {project.Name} is on IzzyBlazor {target} and uses nothing a release before it renamed or removed.");
             return exit;
         }
         if (move.Inserts.Count > 0)
         {
             var versions = move.From is null ? $"to IzzyBlazor {target}" : $"from IzzyBlazor {move.From} to {target}";
             if (!flags.Diff) foreach (var path in move.Inserts.Select(i => i.Path).Distinct()) output.WriteLine($"{(write ? "Changed" : "Would change")} {path}");
-            output.WriteLine($"{(write ? "Updated" : "Would update")} {project.Name} {versions}");
+            // Only the app's izzy moves when the package's version is one izzy can't read.
+            output.WriteLine(move.Inserts.Any(i => !ToolManifest.Is(i.Path)) || !move.Unread
+                ? $"{(write ? "Updated" : "Would update")} {project.Name} {versions}"
+                : $"{(write ? "Updated" : "Would update")} {project.Name}'s izzy to {target}. Set its IzzyBlazor version to {target} by hand: izzy can't read it.");
         }
         // With --diff the renames are in the diff: what's left is listed.
         foreach (var use in found.Where(u => !flags.Diff || !pro || u.Fix is null)) output.WriteLine($"{use.Path}:{use.Line}:{use.Column}  {use.Change.Line}");
@@ -2741,8 +2749,15 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (!pro && renamable > 0) output.WriteLine($"{renamable} {(renamable == 1 ? "has" : "have")} a new name: IzzyBlazor Pro's izzy upgrade --apply makes the {(renamable == 1 ? "rename" : "renames")}, or change {(renamable == 1 ? "it" : "them")} by hand.");
         var noName = found.Count(u => u.Fix is null);
         if (noName > 0) output.WriteLine($"{noName} to change by hand: {(noName == 1 ? "it has" : "they have")} no plain new name.");
-        if (found.Count > 0) output.WriteLine("Razor takes an old parameter name without a warning, and the page fails when it's opened.");
-        if (!apply) output.WriteLine($"Nothing was written. To make the move: izzy upgrade --apply{(to is null ? "" : $" --to {to}")}");
+        if (found.Any(u => u.Change.Of is "component" or "base" && u.Change.Member is not null))
+            output.WriteLine("Razor takes an old parameter name without a warning, and the page fails when it's opened.");
+        // --apply has something to write: the versions, or Pro's renames.
+        if (!apply && changeset.Inserts.Count > 0)
+            output.WriteLine($"Nothing was written. To make the {(move.Inserts.Count > 0 ? "move" : "renames")}: izzy upgrade --apply{(to is null ? "" : $" --to {to}")}");
+        else if (apply && !flags.DryRun && changeset.Inserts.Count == 0 && found.Count > 0)
+            output.WriteLine(!pro && renamable > 0
+                ? "Nothing was written: the renames come with IzzyBlazor Pro. If your account has Pro, run izzy login; otherwise change what's listed by hand."
+                : "Nothing was written: change what's listed by hand.");
         else if (write) output.WriteLine($"What changed in each release: {Releases.Notes}");
         return exit;
     }
@@ -3333,8 +3348,10 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         }
         for (var dir = new DirectoryInfo(workingDirectory); dir is not null; dir = dir.Parent)
             if (OneProject(dir.FullName) is { } csproj) return csproj;
-        throw new UsageException("No .csproj file here or in a folder above. Run izzy in your project, or give --project <path>.");
+        throw new UsageException(NoProjectHere);
     }
+
+    const string NoProjectHere = "No .csproj file here or in a folder above. Run izzy in your project, or give --project <path>.";
 
     static string? OneProject(string directory)
     {
