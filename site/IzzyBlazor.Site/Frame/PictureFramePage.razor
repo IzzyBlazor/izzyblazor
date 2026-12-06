@@ -31,7 +31,14 @@
                 @if (_address is not null)
                 {
                     <BrowserFrame Address="@_address" Class="pic-wide">
-                        <iframe class="pic-window" src="@($"frame/picture/{Id}?viewport=1")" title="@Id"></iframe>
+                        @if (_page)
+                        {
+                            <div class="pic-page-window"><iframe class="pic-window" src="@($"frame/picture/{Id}?viewport=1")" title="@Id"></iframe></div>
+                        }
+                        else
+                        {
+                            <iframe class="pic-window" src="@($"frame/picture/{Id}?viewport=1")" title="@Id"></iframe>
+                        }
                     </BrowserFrame>
                 }
                 else
@@ -52,6 +59,7 @@
     private Type? _type;
     private bool _interactive;
     private string? _address;
+    private bool _page;
 
     private RenderFragment Scene => __builder =>
     {
@@ -75,5 +83,6 @@
         }
         _interactive = typeof(IInteractivePicture).IsAssignableFrom(_type);
         _address = typeof(IViewportPicture).IsAssignableFrom(_type) ? PictureScenes.AddressOf(_type) : null;
+        _page = typeof(IPagePicture).IsAssignableFrom(_type);
     }
 }

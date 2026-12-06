@@ -10,6 +10,12 @@ public interface IInteractivePicture;
 public interface IViewportPicture;
 
 /// <summary>
+/// A viewport scene that lays out a whole page (an app's shell, a site's header): its window is laid out 1080 wide, as
+/// the page templates' screens are, and drawn scaled down to fit the frame, so it shows the desktop layout.
+/// </summary>
+public interface IPagePicture : IViewportPicture;
+
+/// <summary>
 /// Each component's picture scene: Scenes/&lt;Name&gt;Picture.razor, made for the picture's 640 by 320 frame and
 /// kept apart from the docs examples, so a picture shows the component at its best whatever its first example is.
 /// </summary>
