@@ -110,7 +110,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         }
         catch (ProRequiredException e)
         {
-            error.WriteLine($"{e.Message} Pro items arrive with IzzyBlazor Pro.");
+            error.WriteLine($"{e.Message} {(e.Choice ? "Pro choices come" : "Pro items come")} with IzzyBlazor Pro.{(account is { SignedIn: false } ? " If your account has Pro, run izzy login." : "")}");
             return 3;
         }
         catch (AccountRequiredException e)
@@ -280,6 +280,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             past = baseline is not null && Audit.Has(baseline, recheck) ? baseline : baseline is null ? Audit.RunWith(Path.Combine(home, ".izzy", "audit"), recheck) : null;
             if (past is null) throw new UsageException(baseline is not null ? $"{baselineFile} has no finding {recheck}." : $"No run in .izzy/audit has a finding {recheck}. Audit the page first, or name a run's results with --baseline <results.json>.");
             var address = (string)Audit.AllFindings(past).First(f => f.Id == recheck).Page["url"]!;
+            // A run that started the app (--run) had a port of its own, gone now: this one starts the app again.
+            if ((bool?)past["startedApp"] == true && !run)
+                throw new UsageException($"Finding {recheck} is from a run that started the app (--run), on a port that's gone now. Recheck it with --run: izzy audit --recheck {recheck} --run");
             // As the run that found it: the same persona, unless this run logs in.
             if (!signIn) asGiven ??= (string?)past["previewAs"];
             // With --run the app has a new port: the page is its path.
@@ -306,7 +309,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             siteStart ??= run ? "/" : throw new UsageException("--site needs the site's address: izzy audit --site https://localhost:5001/, or izzy audit --run --site for this project's app.");
             if (!HasPro)
             {
-                error.WriteLine("Auditing a whole site comes with IzzyBlazor Pro. One page is free, and a free account adds verdicts and the other reports: izzy audit <url>.");
+                error.WriteLine("Auditing a whole site comes with IzzyBlazor Pro. One page is free, and a free account adds verdicts and the other reports: izzy audit <url>. If your account has Pro, run izzy login.");
                 return 3;
             }
         }
@@ -323,17 +326,18 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var sampleUser = sample ? SampleUser() ?? throw new UsageException("This app wasn't made from an izzy kit with sample data (its .izzy/items.json names none), so there's no sample user to log in as. Log in yourself with --login.") : default((string Name, string Email, string Password, string SignIn)?);
         if (!run && !site && pages.Count == 0) throw new UsageException($"Say which page: izzy audit https://localhost:5001/, or izzy audit --run to start this project's app. Usage: {usage}");
         if (run && !site && pages.Count == 0) pages.Add("/");
-        if (pages.Count > 1 && !HasPro)
-        {
-            error.WriteLine($"Auditing several pages in one run comes with IzzyBlazor Pro: this run audits {pages[0]}.");
-            pages.RemoveRange(1, pages.Count - 1);
-        }
         // Verdicts come from the pack in an account's copy of the catalog and the app's own .izzy/audit.json.
+        // Refused before the pages are cut to one, so a refused run doesn't first say what it audits.
         var verdicts = failOn is "real" or "new" || baselineFile is not null || formats.Contains("tasks") || formats.Contains("html") || formats.Contains("sarif");
         if (verdicts && Plan == ItemTier.Free)
         {
             error.WriteLine("A verdict for each finding, tasks.md, report.html, results.sarif, --baseline and --fail-on real or new come with a free IzzyBlazor account. Run izzy login. Without one, --fail-on any fails on any finding.");
             return 4;
+        }
+        if (pages.Count > 1 && !HasPro)
+        {
+            error.WriteLine($"Auditing several pages in one run comes with IzzyBlazor Pro: this run audits {pages[0]}.");
+            pages.RemoveRange(1, pages.Count - 1);
         }
         var browser = Chromium.Find(given) ?? throw new UsageException("izzy audit needs Chrome, Edge or Chromium, and found none on this machine. Install one, or say where one is with --browser <path>.");
 
@@ -490,6 +494,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             // One page names the elements axe couldn't decide, up to 20 of a rule; a site's run would carry tens of thousands.
             undecided: urls.Count == 1 ? 20 : 0, signIn: signInUse, headers: previewHeaders).GetAwaiter().GetResult();
         if (previewAs is not null) results["previewAs"] = previewAs;
+        if (run) results["startedApp"] = true;
         if (session is not null) results["signIn"] = new JsonObject { ["as"] = session.As, ["at"] = session.At, ["kept"] = ".izzy/login.json" };
         if (baseline is not null) Audit.Compare(results, baseline, baselineFile!.Replace('\\', '/'));
         if (past is not null) results["recheck"] = Audit.Recheck(results, past, recheck!);

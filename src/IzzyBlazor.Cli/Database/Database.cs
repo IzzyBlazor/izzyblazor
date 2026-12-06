@@ -869,8 +869,12 @@ static partial class Database
                         + $"With --force izzy switches the provider and leaves them: then delete them and make a first migration for {Title(to)} (dotnet ef migrations add InitialCreate). The data in the {Title(from!)} database isn't moved either way.");
                 warnings.Add($"The migrations ({list}) are still {Title(from!)}'s: delete them and make a first migration for {Title(to)} with dotnet ef migrations add InitialCreate, then dotnet ef database update.");
             }
-            if (from == "sqlite" && state.Connection is { } old2 && TryParse("sqlite", old2) is SqliteConnectionStringBuilder { DataSource: { Length: > 0 } oldFile } && File.Exists(Path.Combine(state.ContentRoot, oldFile)))
-                warnings.Add($"{oldFile} is the SQLite database the app used: its data isn't moved to {Title(to)}. Delete it when you don't need it.");
+            // A SQLite file that was never made holds no data to leave behind.
+            if (from == "sqlite" && state.Connection is { } old2 && TryParse("sqlite", old2) is SqliteConnectionStringBuilder { DataSource: { Length: > 0 } oldFile })
+            {
+                if (File.Exists(Path.Combine(state.ContentRoot, oldFile)))
+                    warnings.Add($"{oldFile} is the SQLite database the app used: its data isn't moved to {Title(to)}. Delete it when you don't need it.");
+            }
             else warnings.Add($"The data in the {Title(from!)} database isn't moved: the {Title(to)} database starts empty.");
             if (to != "sqlite") notes.Add($"Make the {Title(to)} database's tables with dotnet ef database update (in development, the app's error page offers to apply migrations too).");
         }

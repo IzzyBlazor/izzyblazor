@@ -262,7 +262,7 @@ public static class Generator
             throw new AccountRequiredException($"{manifest.Name} ({manifest.Id}) comes with a free IzzyBlazor account.");
         foreach (var p in manifest.Parameters)
             if (p.ProChoices.Contains(values[p.Name] as string))
-                throw new ProRequiredException($"{p.Name} {values[p.Name]} is a Pro choice of {manifest.Id}. Free choices: {string.Join(", ", p.Choices.Except(p.ProChoices))}.");
+                throw new ProRequiredException($"{p.Name} {values[p.Name]} is a Pro choice of {manifest.Id}. Free choices: {string.Join(", ", p.Choices.Except(p.ProChoices))}.", choice: true);
     }
 
     /// <summary>

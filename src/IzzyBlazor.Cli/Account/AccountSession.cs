@@ -157,12 +157,22 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
         try
         {
             using var response = _http.PostAsJsonAsync("v1/device/start", new JsonObject { ["machine"] = Environment.MachineName, ["version"] = version, ["os"] = Os }).GetAwaiter().GetResult();
-            response.EnsureSuccessStatusCode();
+            // Reached, and refused: not a connection to check.
+            if (!response.IsSuccessStatusCode)
+            {
+                error.WriteLine($"izzy couldn't start a login: {service.Host} answered {(int)response.StatusCode} {response.ReasonPhrase}. Run izzy login again later.");
+                return 1;
+            }
             start = JsonNode.Parse(response.Content.ReadAsStringAsync().GetAwaiter().GetResult())!;
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
         {
             error.WriteLine($"Couldn't reach {service.Host} to log in. Check the connection and run izzy login again.");
+            return 1;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            error.WriteLine($"izzy couldn't start a login: {service.Host}'s answer wasn't one it can read. Run izzy login again later.");
             return 1;
         }
         var address = (string?)start["verification_uri_complete"] ?? (string)start["verification_uri"]!;
@@ -179,6 +189,8 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
             try
             {
                 using var response = _http.PostAsJsonAsync("v1/device/token", new JsonObject { ["device_code"] = (string)start["device_code"]! }).GetAwaiter().GetResult();
+                // The service failing for a moment: ask again, as for a dropped request.
+                if ((int)response.StatusCode >= 500) continue;
                 var body = JsonNode.Parse(response.Content.ReadAsStringAsync().GetAwaiter().GetResult());
                 if (response.IsSuccessStatusCode)
                 {
@@ -205,8 +217,11 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
                     case "access_denied":
                         error.WriteLine("The login was canceled. Run izzy login to start again.");
                         return 1;
-                    default:
+                    case "expired_token":
                         error.WriteLine("The code expired. Run izzy login again.");
+                        return 1;
+                    case var other:
+                        error.WriteLine($"izzy couldn't log in: {service.Host} answered {other ?? $"{(int)response.StatusCode} {response.ReasonPhrase}"}. Run izzy login again.");
                         return 1;
                 }
             }
@@ -266,10 +281,14 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
             output.WriteLine("Not logged in. Run izzy login.");
             return 0;
         }
-        output.WriteLine($"Logged in. Plan: {(key.Tier != ItemTier.Pro ? "Free" : key.Preview ? "Pro preview" : "Pro")}.");
-        if (key is { Tier: ItemTier.Pro, Preview: true })
+        // A Pro key past its date reaches the free plan's items only (Plan), until it renews.
+        var paused = key.Tier == ItemTier.Pro && state == AccountKeyState.Expired;
+        output.WriteLine($"Logged in. Plan: {(key.Tier != ItemTier.Pro || paused ? "Free" : key.Preview ? "Pro preview" : "Pro")}.");
+        if (key is { Tier: ItemTier.Pro, Preview: true } && !paused)
             output.WriteLine("You reserved the founding price, so Pro is yours to use until it goes on sale. Tell us what works and what doesn't: izzy feedback.");
-        output.WriteLine(state == AccountKeyState.Expired
+        output.WriteLine(paused
+            ? "The login needs renewing, and Pro comes back with it. izzy renews it the next time this machine is online."
+            : state == AccountKeyState.Expired
             ? "The login needs renewing. izzy renews it the next time this machine is online."
             : $"The login renews by itself, by {key.Expires.ToLocalTime():MMMM d, yyyy} at the latest.");
         output.WriteLine($"Manage the account at {new Uri(service, "/").AbsoluteUri.TrimEnd('/')}.");
