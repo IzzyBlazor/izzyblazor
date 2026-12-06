@@ -59,7 +59,8 @@
         </TextBlock>
         <TextBlock>
             When users can register, an address's first login creates its account. With
-            <Code>--registration false</Code>, the app sends nothing to an address with no account. You make this choice
+            <Code>--registration false</Code>, the app sends nothing to an address with no account, and
+            <Code>izzy user add &lt;email&gt;</Code> creates one. You make this choice
             when you add the accounts, and
             <Code>--confirm-email</Code> and <Code>--two-factor</Code> don't apply: the email confirms the address.
         </TextBlock>
@@ -129,8 +130,9 @@
         </TextBlock>
         <Code Block Language="bash">izzy auth set --forwarded-headers --proxy 10.0.0.5 --proxy 172.16.0.0/12</Code>
         <TextBlock>
-            The same command adds the headers and <Code>UseAuthentication</Code> to an app that lost them. izzy's
-            warning names it.
+            The same command adds the headers, and in an app with a login <Code>UseAuthentication</Code> after them, to an
+            app that lost them. When <Code>UseAuthentication</Code> runs first, it moves <Code>UseForwardedHeaders</Code>
+            up to the first middleware. izzy's warning names it.
         </TextBlock>
 
         <Heading Level="2">See the logins</Heading>
@@ -138,7 +140,8 @@
         <TextBlock>
             izzy lists the app's ways to log in, each with its IDs as the app reads them, whether its secret is in
             user secrets, and its redirect URI. Warnings name a secret in <Code>appsettings.json</Code>, an ID that
-            isn't set, and a missing <Code>UseForwardedHeaders</Code> or <Code>UseAuthentication</Code>.
+            isn't set, a missing <Code>UseForwardedHeaders</Code> or <Code>UseAuthentication</Code> or one in the wrong
+            order, and confirmation links the app shows on the page because it has no email sender.
         </TextBlock>
         <TextBlock>
             With <Code>--json</Code>, the settings are a JSON schema with your app's values, for an editor's form. To
@@ -171,7 +174,7 @@
     private static readonly OptionRow[] Switches =
     [
         new("--passwords true|false", "Lets users log in with a password. false logs them in with a link or code emailed to them, with no password pages; the first login creates the account."),
-        new("--registration true|false", "Lets users create their own accounts. false leaves out Register, for an app whose accounts you make, such as by invite."),
+        new("--registration true|false", "Lets users create their own accounts. false leaves out Register, for an app whose accounts you make, such as by invite or with izzy user add."),
         new("--confirm-email true|false", "Makes users confirm their email address before they can log in."),
         new("--two-factor true|false", "Links the pages where users turn on an authenticator app and get recovery codes."),
         new("--database sqlite|sqlserver|postgres", "Sets where the accounts go, with izzy auth add individual on an app without a database. Defaults to SQLite."),

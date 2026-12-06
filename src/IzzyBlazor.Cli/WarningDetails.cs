@@ -22,13 +22,14 @@ static class WarningDetails
         // izzy auth
         new("client-secret-in-settings", R(@"appsettings\.json \(or its Development file\) has \S+: anyone with the code has it")),
         new("two-logins", R(@"adds Individual accounts and .+ as the app's login: izzy sets up one of them")),
-        new("login-setting-missing", R(@"^\S+ isn't set, so logging in with .+ fails")),
+        new("login-setting-missing", R(@"^\S+ (isn't set|is still izzy's placeholder), so logging in with .+ fails")),
         new("client-secret-missing", R(@"client secret isn't in this machine's user secrets")),
         new("forwarded-headers", R(@"has no UseForwardedHeaders: behind a proxy"),
             _ => (["auth", "set", "--forwarded-headers"], "Add to Program.cs"), ProxyDocs),
-        new("authentication-order", R(@"has no app\.UseAuthentication\(\) after UseForwardedHeaders"),
-            _ => (["auth", "set", "--forwarded-headers"], "Add to Program.cs"), ProxyDocs),
-        new("email-login-no-sender", R(@"The accounts log in by email, and the app has no email sender")),
+        new("authentication-order", R(@"has no app\.UseAuthentication\(\) after UseForwardedHeaders|calls app\.UseAuthentication\(\) before UseForwardedHeaders"),
+            m => (["auth", "set", "--forwarded-headers"], m.Value.StartsWith("calls", StringComparison.Ordinal) ? "Move it first" : "Add to Program.cs"), ProxyDocs),
+        new("email-login-no-sender", R(@"The accounts log in by email, and the app has no email sender"), _ => (["email", "add", "smtp"], "Add an email sender")),
+        new("confirm-email-no-sender", R(@"^People confirm their email, and the app has no email sender"), _ => (["email", "add", "smtp"], "Add an email sender")),
         new("auth-state-serialization", R(@"has no AddAuthenticationStateSerialization")),
 
         // izzy preview
@@ -40,6 +41,8 @@ static class WarningDetails
 
         // izzy email
         new("email-password-in-settings", R(@"has Email:Password: move it to user secrets")),
+        new("email-from-missing", R(@"^Email:From isn't set, so the server refuses")),
+        new("email-password-missing", R(@"^Email:UserName is .+, and its password isn't in this machine's user secrets")),
         new("identity-sender-own", R(@"sends Identity's emails with .+, its own, so izzy left it")),
         new("email-settings-file-missing", R(@"isn't there, so set the Email section with environment variables")),
 

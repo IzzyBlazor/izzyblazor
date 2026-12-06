@@ -70,7 +70,8 @@ public sealed class AuthTests : IDisposable
         Assert.True((bool)field["writeOnly"]! && (bool)field["x-has-value"]!);
         Assert.Null(field["default"]);
         Assert.Equal("1234.apps.googleusercontent.com", (string)d["settings"]!["properties"]!["Google"]!["properties"]!["ClientId"]!["default"]!);
-        Assert.Empty(d["warnings"]!.AsArray());
+        // Only that it sends no email yet, so the page after Register shows the confirmation link.
+        Assert.Equal(["confirm-email-no-sender"], d["warningsDetail"]!.AsArray().Select(w => (string?)w!["id"]));
 
         // Entra replaces Individual accounts: refused, with what to do instead.
         var entra = Izzy(null, "auth", "add", "entra", "--tenant-id", "contoso.onmicrosoft.com", "--client-id", "x");
@@ -169,7 +170,7 @@ public sealed class AuthTests : IDisposable
         Assert.Equal("Admin", (string)admin["name"]!);
         Assert.Equal(["Admin"], admin["roles"]!.AsArray().Select(r => (string)r!));
         Assert.True((bool)described["policiesFile"]!["client"]!);
-        Assert.Empty(described["warnings"]!.AsArray());
+        Assert.Equal(["confirm-email-no-sender"], described["warningsDetail"]!.AsArray().Select(w => (string?)w!["id"]));
     }
 
     [Fact]
@@ -391,6 +392,27 @@ public sealed class AuthTests : IDisposable
         var passwords = Izzy(null, "auth", "add", "individual", "--passwords", "true");
         Assert.Equal(1, passwords.Exit);
         Assert.Contains("log in by email", passwords.Error);
+    }
+
+    [Fact]
+    public void An_app_without_Register_gets_its_first_Admin_from_user_add()
+    {
+        Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", ".", "-n", "Shop", "--auth", "individual", "--registration", "false", "--no-restore").Exit);
+        Assert.Equal(0, Izzy(null, "policy", "add", "Admins", "--role", "Admin").Exit);
+        // There's no Register page to make the account with: user set says what does.
+        Assert.Contains("izzy user add owner@example.com", Izzy(null, "user", "set", "owner@example.com", "--role", "Admin").Error);
+
+        var added = Izzy(null, "user", "add", "Owner@example.com", "--role", "admin", "--json");
+        Assert.True(added.Exit == 0, added.Error);
+        var made = JsonNode.Parse(added.Out)!;
+        Assert.Equal(["Admin"], made["rolesGiven"]!.AsArray().Select(r => (string)r!));
+        Assert.Contains("/Account/ResetPassword?userId=", (string)made["passwordLink"]!);
+        // In the database as the app reads it: confirmed, with the role.
+        var owner = JsonNode.Parse(Izzy(null, "user", "--json").Out)!["users"]!.AsArray().Single()!;
+        Assert.Equal("Owner@example.com", (string)owner["email"]!);
+        Assert.True((bool)owner["confirmed"]!);
+        Assert.Equal(["Admin"], owner["roles"]!.AsArray().Select(r => (string)r!));
+        Assert.Contains("has an account already", Izzy(null, "user", "add", "owner@example.com").Error);
     }
 
     public void Dispose()

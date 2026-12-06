@@ -123,7 +123,7 @@ static partial class Auth
                 else
                 {
                     databaseMode = "beside";
-                    notes.Add($"The accounts have a context of their own, ApplicationDbContext, in {Database.Title(provider)} beside {registration.Context}: dotnet ef takes --context ApplicationDbContext (or --context {registration.Context}) now.");
+                    notes.Add($"The accounts have a context of their own, ApplicationDbContext, in {Database.Title(provider)} beside {registration.Context}: dotnet ef takes --context ApplicationDbContext (or --context {registration.Context}) now, such as {Database.Ef(project, "database update", "ApplicationDbContext", several: true)}.");
                 }
             }
             else if (databaseProvider is not null)
@@ -169,6 +169,8 @@ static partial class Auth
             var before = starter.Render(settings);
             foreach (var (key, value) in recorded) settings[key] = value;
             goal = starter.Render(settings);
+            // Whether the app's file is the starter's as it made it, which becomes the starter's with login.
+            bool StarterLayout(string path) => project.ReadFile(path) is { } mine && before.TryGetValue(path, out var was) && was.Text is not null && Same(mine, was.Text);
             foreach (var (path, file) in goal.OrderBy(g => g.Key, StringComparer.Ordinal))
             {
                 if (Skipped(path, project)) continue;
@@ -176,6 +178,10 @@ static partial class Auth
                 if (was is not null && Same(was, file)) continue;
                 var at = path;
                 var text = file.Text;
+                // The starter's layout puts Log in at the foot of the phone's menu panel; a layout of the app's own (a stock
+                // app's) has none, so the account menu shows Log in and Register at every width.
+                if (text is not null && path == host + "Components/Layout/AccountMenu.razor" && !StarterLayout(host + "Components/Layout/MainLayout.razor"))
+                    text = text.Replace(" VisibleFrom=\"Breakpoint.Md\"", "", StringComparison.Ordinal);
                 // Login links use the accounts' context, which is the app's own AppDbContext when it's reused.
                 if (databaseMode == "reuse" && text is not null && path == host + "Components/Account/SignInLinks.cs")
                     text = text.Replace("ApplicationDbContext", "AppDbContext", StringComparison.Ordinal);
@@ -197,7 +203,7 @@ static partial class Auth
                         var file2 = database?.Connection is { } cs && Database.TryValues("sqlite", cs)?["File"] is { } f ? ((string?)f)?.Replace('\\', '/') : "Data/app.db";
                         if (provider != "sqlite" || file2 != "Data/app.db" || File.Exists(Path.Combine(project.Directory!, host, "Data", "app.db")))
                         {
-                            notes.Add($"Make the accounts' tables with dotnet ef database update{(databaseMode == "beside" ? " --context ApplicationDbContext" : "")} (in development, the app's error page offers to apply the migration too).");
+                            notes.Add($"Make the accounts' tables with {Database.Ef(project, "database update", "ApplicationDbContext", several: databaseMode == "beside")} (in development, the app's error page offers to apply the migration too).");
                             continue;
                         }
                     }
@@ -519,7 +525,7 @@ static partial class Auth
             notes.Add(secret is not null
                 ? $"The client secret is in this machine's user secrets for {project.Name} ({secretField.Key}); appsettings.json has the IDs only."
                 : state.SecretsSet.Contains(secretField.Key!) ? $"The client secret stays in this machine's user secrets ({secretField.Key})."
-                : p.Kind is "external" ? $"Give the client secret with --client-secret-stdin: izzy puts it in user secrets ({secretField.Key}). Until then, logging in with {p.Title} fails in Development, and elsewhere the app stops at its first request." : $"A client secret, when the provider gives one, goes in with --client-secret-stdin ({secretField.Key} in user secrets).");
+                : p.Kind is "external" ? $"Give the client secret with izzy auth add {p.Id} --client-secret-stdin, which reads it from standard input: izzy puts it in user secrets ({secretField.Key}). Until then, logging in with {p.Title} fails in Development, and elsewhere the app stops at its first request." : $"A client secret, when the provider gives one, goes in with izzy auth add {p.Id} --client-secret-stdin, which reads it from standard input ({secretField.Key} in user secrets).");
             notes.Add($"In production, set the {env} environment variable, or keep it in Azure Key Vault. User secrets are for development on this machine: they aren't encrypted, and nothing deploys them.");
         }
 
@@ -588,10 +594,10 @@ static partial class Auth
                 var header = Regex.Match(text, @"^(?<i>[ \t]*)</AppHeader>", RegexOptions.Multiline);
                 if (!header.Success)
                 {
-                    warnings.Add($"{path} has no AppHeader for izzy to put the account menu in: add <AccountMenu /> where people should log in and out.");
+                    warnings.Add($"{path} has no AppHeader for izzy to put the account menu in: add <AccountMenu /> where people should log in and out, such as the top of the app's menu. It shows Log in at every width.");
                     return text;
                 }
-                warnings.Add($"{path} isn't the starter's as it made it, so izzy put <AccountMenu /> at the end of its header only; on phones, add a Log in button to the menu panel's footer, as a new app made with --auth {(p.Kind == "external" ? "individual" : p.Id)} has.");
+                // At the end of the header, where the account menu shows Log in at every width (phones too).
                 return text.Insert(header.Index, $"{header.Groups["i"].Value}    <AccountMenu />{nl}");
             default:
                 return text;
@@ -646,14 +652,37 @@ static partial class Auth
             return code.Insert(run.Index, Lines(lines, run.Groups["indent"].Value, nl) + nl);
         }
 
-        /// <summary>Lines straight after app.UseForwardedHeaders();, null when the app doesn't call it.</summary>
+        /// <summary>
+        /// Lines straight after the app.UseForwardedHeaders(…); statement (with its options or without), null when
+        /// the app doesn't call it.
+        /// </summary>
         public static string? AfterForwardedHeaders(string code, IEnumerable<string> lines)
         {
-            var forwarded = Regex.Match(code, @"^(?<indent>[ \t]*)app\.UseForwardedHeaders\(\)\s*;[^\r\n]*(?<nl>\r?\n)?", RegexOptions.Multiline);
-            if (!forwarded.Success) return null;
+            if (ForwardedHeaders(code) is not { } statement) return null;
             var nl = Newline(code);
-            var at = forwarded.Index + forwarded.Length;
-            return code.Insert(at, (forwarded.Groups["nl"].Success ? "" : nl) + Lines(lines, forwarded.Groups["indent"].Value, nl));
+            var lineStart = code.LastIndexOf('\n', Math.Max(0, statement.SpanStart - 1)) + 1;
+            var indent = Regex.Match(code[lineStart..], @"^[ \t]*").Value;
+            var end = code.IndexOf('\n', statement.Span.End);
+            return end < 0 ? code + nl + Lines(lines, indent, nl) : code.Insert(end + 1, Lines(lines, indent, nl));
+        }
+
+        /// <summary>The statement that calls UseForwardedHeaders, or null.</summary>
+        public static ExpressionStatementSyntax? ForwardedHeaders(string code) =>
+            CSharpSyntaxTree.ParseText(code).GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .FirstOrDefault(i => i.Expression is MemberAccessExpressionSyntax { Name.Identifier.Text: "UseForwardedHeaders" })?.FirstAncestorOrSelf<ExpressionStatementSyntax>();
+
+        /// <summary>
+        /// A top-level UseForwardedHeaders statement moved to straight after var app = builder.Build();, the first
+        /// middleware, as ASP.NET Core's proxy guidance has it; null when it's inside a block izzy leaves alone.
+        /// </summary>
+        public static string? ForwardedHeadersFirst(string code)
+        {
+            if (ForwardedHeaders(code) is not { Parent: GlobalStatementSyntax } statement) return null;
+            var lineStart = code.LastIndexOf('\n', Math.Max(0, statement.SpanStart - 1)) + 1;
+            var end = code.IndexOf('\n', statement.Span.End);
+            end = end < 0 ? code.Length : end + 1;
+            var moved = code[lineStart..end].TrimEnd('\r', '\n').TrimStart(' ', '\t');
+            return AfterBuild(code.Remove(lineStart, end - lineStart), moved);
         }
 
         /// <summary>A line run only in development: in the app's if (app.Environment.IsDevelopment()) block, or one of its own.</summary>
