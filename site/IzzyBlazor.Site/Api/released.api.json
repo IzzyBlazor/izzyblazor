@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0-alpha.33",
+  "version": "0.1.0-alpha.34",
   "components": [
     {
       "name": "Accordion",
@@ -1601,7 +1601,8 @@
         "IzzyComponentBase"
       ],
       "important": [
-        "Separator"
+        "Separator",
+        "SmallScreen"
       ],
       "properties": [
         {
@@ -1613,6 +1614,11 @@
           "type": "BreadcrumbSeparator"
         },
         {
+          "name": "SmallScreen",
+          "type": "BreadcrumbSmallScreen",
+          "addedIn": "0.1.0-alpha.34"
+        },
+        {
           "name": "Label",
           "type": "string?"
         }
@@ -1620,7 +1626,8 @@
       "events": [],
       "methods": [],
       "types": [
-        "BreadcrumbSeparator"
+        "BreadcrumbSeparator",
+        "BreadcrumbSmallScreen"
       ]
     },
     {
@@ -2851,7 +2858,7 @@
         },
         {
           "name": "Labels",
-          "type": "ChartLabels",
+          "type": "ChartLabels?",
           "addedIn": "0.1.0-alpha.22"
         },
         {
@@ -3045,7 +3052,7 @@
         },
         {
           "name": "Labels",
-          "type": "ChartLabels",
+          "type": "ChartLabels?",
           "addedIn": "0.1.0-alpha.22"
         },
         {
@@ -3159,7 +3166,7 @@
         },
         {
           "name": "Labels",
-          "type": "ChartLabels",
+          "type": "ChartLabels?",
           "addedIn": "0.1.0-alpha.23"
         },
         {
@@ -3297,7 +3304,7 @@
         },
         {
           "name": "Labels",
-          "type": "ChartLabels",
+          "type": "ChartLabels?",
           "addedIn": "0.1.0-alpha.23"
         },
         {
@@ -3418,7 +3425,7 @@
         },
         {
           "name": "Labels",
-          "type": "ChartLabels",
+          "type": "ChartLabels?",
           "addedIn": "0.1.0-alpha.22"
         },
         {
@@ -3547,7 +3554,7 @@
         },
         {
           "name": "Labels",
-          "type": "ChartLabels",
+          "type": "ChartLabels?",
           "addedIn": "0.1.0-alpha.23"
         },
         {
@@ -3712,7 +3719,7 @@
         },
         {
           "name": "Labels",
-          "type": "ChartLabels",
+          "type": "ChartLabels?",
           "addedIn": "0.1.0-alpha.23"
         },
         {
@@ -3843,7 +3850,7 @@
         },
         {
           "name": "Labels",
-          "type": "ChartLabels",
+          "type": "ChartLabels?",
           "addedIn": "0.1.0-alpha.22"
         },
         {
@@ -3974,7 +3981,7 @@
         },
         {
           "name": "Labels",
-          "type": "ChartLabels",
+          "type": "ChartLabels?",
           "addedIn": "0.1.0-alpha.23"
         },
         {
@@ -4118,7 +4125,7 @@
         },
         {
           "name": "Labels",
-          "type": "ChartLabels",
+          "type": "ChartLabels?",
           "addedIn": "0.1.0-alpha.23"
         },
         {
@@ -4232,7 +4239,7 @@
         },
         {
           "name": "Labels",
-          "type": "ChartLabels",
+          "type": "ChartLabels?",
           "addedIn": "0.1.0-alpha.23"
         },
         {
@@ -4518,7 +4525,7 @@
         },
         {
           "name": "Labels",
-          "type": "ChartLabels",
+          "type": "ChartLabels?",
           "addedIn": "0.1.0-alpha.22"
         },
         {
@@ -4734,7 +4741,7 @@
         },
         {
           "name": "Labels",
-          "type": "ChartLabels",
+          "type": "ChartLabels?",
           "addedIn": "0.1.0-alpha.23"
         },
         {
@@ -4857,7 +4864,7 @@
         },
         {
           "name": "Labels",
-          "type": "ChartLabels",
+          "type": "ChartLabels?",
           "addedIn": "0.1.0-alpha.22"
         },
         {
@@ -10698,6 +10705,11 @@
           "addedIn": "0.1.0-alpha.22"
         },
         {
+          "name": "Height",
+          "type": "Length?",
+          "addedIn": "0.1.0-alpha.34"
+        },
+        {
           "name": "Labels",
           "type": "ChartLabels",
           "addedIn": "0.1.0-alpha.22"
@@ -10727,7 +10739,8 @@
         "ChartLabels",
         "ChartPalette",
         "DataAggregate",
-        "FunnelLabelContext"
+        "FunnelLabelContext",
+        "Length"
       ],
       "addedIn": "0.1.0-alpha.22"
     },
@@ -23646,6 +23659,25 @@
       ]
     },
     {
+      "name": "BreadcrumbSmallScreen",
+      "fullName": "IzzyBlazor.BreadcrumbSmallScreen",
+      "kind": "enum",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Parent",
+          "type": "BreadcrumbSmallScreen",
+          "addedIn": "0.1.0-alpha.34"
+        },
+        {
+          "name": "Full",
+          "type": "BreadcrumbSmallScreen",
+          "addedIn": "0.1.0-alpha.34"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.34"
+    },
+    {
       "name": "Breakpoint",
       "fullName": "IzzyBlazor.Breakpoint",
       "kind": "enum",
@@ -27295,6 +27327,83 @@
       ]
     },
     {
+      "name": "IzzyPreview",
+      "fullName": "IzzyBlazor.IzzyPreview",
+      "kind": "static class",
+      "package": "IzzyBlazor",
+      "members": [
+        {
+          "name": "AsHeader",
+          "type": "const string = \u0022X-Izzy-Preview-As\u0022",
+          "addedIn": "0.1.0-alpha.34"
+        },
+        {
+          "name": "TokenHeader",
+          "type": "const string = \u0022X-Izzy-Preview-Token\u0022",
+          "addedIn": "0.1.0-alpha.34"
+        },
+        {
+          "name": "TokenEnvironmentVariable",
+          "type": "const string = \u0022IZZY_PREVIEW_TOKEN\u0022",
+          "addedIn": "0.1.0-alpha.34"
+        },
+        {
+          "name": "TokenFile",
+          "type": "const string = \u0022obj/izzy/preview-token\u0022",
+          "addedIn": "0.1.0-alpha.34"
+        },
+        {
+          "name": "PersonaFile",
+          "type": "const string = \u0022.izzy/preview.json\u0022",
+          "addedIn": "0.1.0-alpha.34"
+        },
+        {
+          "name": "AppliedHeader",
+          "type": "const string = \u0022X-Izzy-Preview\u0022",
+          "addedIn": "0.1.0-alpha.34"
+        },
+        {
+          "name": "IsPreview",
+          "type": "bool IsPreview(ClaimsPrincipal? user)",
+          "addedIn": "0.1.0-alpha.34"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.34"
+    },
+    {
+      "name": "IzzyPreviewApplicationBuilderExtensions",
+      "fullName": "Microsoft.AspNetCore.Builder.IzzyPreviewApplicationBuilderExtensions",
+      "kind": "static class",
+      "package": "IzzyBlazor",
+      "members": [
+        {
+          "name": "UseIzzyPreview",
+          "type": "IApplicationBuilder UseIzzyPreview(this IApplicationBuilder app)",
+          "addedIn": "0.1.0-alpha.34"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.34"
+    },
+    {
+      "name": "IzzyPreviewServiceCollectionExtensions",
+      "fullName": "Microsoft.Extensions.DependencyInjection.IzzyPreviewServiceCollectionExtensions",
+      "kind": "static class",
+      "package": "IzzyBlazor",
+      "members": [
+        {
+          "name": "AddIzzyPreview",
+          "type": "IServiceCollection AddIzzyPreview(this IServiceCollection services)",
+          "addedIn": "0.1.0-alpha.34"
+        },
+        {
+          "name": "AddIzzyPreview",
+          "type": "IServiceCollection AddIzzyPreview\u003CTUser\u003E(this IServiceCollection services)",
+          "addedIn": "0.1.0-alpha.34"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.34"
+    },
+    {
       "name": "IzzyRequest",
       "fullName": "IzzyBlazor.IzzyRequest",
       "kind": "static class",
@@ -29050,6 +29159,11 @@
           "type": "string"
         },
         {
+          "name": "Current",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.34"
+        },
+        {
           "name": "SkipToContent",
           "type": "string"
         },
@@ -29620,6 +29734,16 @@
         {
           "name": "HeatmapNoData",
           "type": "string"
+        },
+        {
+          "name": "HeatmapSummary",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.34"
+        },
+        {
+          "name": "CalendarHeatmapSummary",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.34"
         },
         {
           "name": "HeatmapScale",
