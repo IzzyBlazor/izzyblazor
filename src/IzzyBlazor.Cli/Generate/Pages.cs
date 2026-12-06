@@ -46,6 +46,12 @@ static class Pages
             throw new UsageException($"A page that runs in the browser is in the .Client project: give --folder a folder under {project.Client}, or leave it out.");
         var file = InApp(project, $"{folder}/{name}.razor");
         if (project.ReadFile(file) is not null) throw new UsageException($"{file} is already there. Choose another --name or --folder.");
+        // A folder no _Imports.razor with @using IzzyBlazor reaches (Pages/, beside Components/): the tags wouldn't render.
+        var importsAbove = new List<string>();
+        for (var dir = Path.GetDirectoryName(file)?.Replace('\\', '/'); dir is not null; dir = dir.Length == 0 ? null : Path.GetDirectoryName(dir)?.Replace('\\', '/'))
+            importsAbove.Add(project.ReadFile((dir.Length > 0 ? dir + "/" : "") + "_Imports.razor") ?? "");
+        if (project.Directory is not null && !importsAbove.Any(i => Regex.IsMatch(i, @"^\s*@using\s+IzzyBlazor\s*;?\s*$", RegexOptions.Multiline)))
+            notes.Add($"No _Imports.razor in {folder} or above it has @using IzzyBlazor, so IzzyBlazor's tags in {name}.razor won't render. Put it under Components/ (--folder Components/{folder}), or add an _Imports.razor with the lines of Components/_Imports.razor to {folder}.");
 
         var facts = new Dictionary<string, object>(project.Facts) { ["Routed"] = routed, ["AddNav"] = false, ["NavIcons"] = false, ["HasLayout"] = false, ["SaysRenderMode"] = false, ["AddUsing"] = false };
         var tokens = new Dictionary<string, string>(project.Tokens) { ["File"] = "~/" + file, ["Title"] = ModelReader.Words(name) };
@@ -82,6 +88,7 @@ static class Pages
         {
             if (!Regex.IsMatch(layout, @"^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$"))
                 throw new UsageException($"--layout is a layout component's name, such as EmptyLayout, not \"{layout}\".");
+            CheckLayout(project, layout);
             facts["HasLayout"] = true;
         }
 
@@ -214,6 +221,22 @@ static class Pages
 
     // Identity's account pages have menus and layouts of their own (ManageNavMenu), which aren't the app's.
     static bool IsAccountFile(string path) => path.Contains("/Account/", StringComparison.Ordinal);
+
+    /// <summary>
+    /// Refuses a --layout the app has no layout of: a .razor file inheriting LayoutComponentBase (or a C# class deriving
+    /// from it) with that name, the last part of a dotted one (Layout.MainLayout).
+    /// </summary>
+    public static void CheckLayout(ProjectInfo project, string layout)
+    {
+        var razor = RazorFiles(project).Where(f => project.ReadFile(f) is { } text && Regex.IsMatch(text, @"^\s*@inherits\s+(?:[\w.]+\.)?LayoutComponentBase\b", RegexOptions.Multiline))
+            .Select(f => Path.GetFileNameWithoutExtension(f));
+        var classes = Crud.SourceFiles(project).SelectMany(f => Regex.Matches(f.Text, @"\bclass\s+(\w+)\b[^{;]*?:\s*(?:[\w.]+\.)?LayoutComponentBase\b").Select(m => m.Groups[1].Value));
+        var layouts = razor.Concat(classes).Distinct().Order(StringComparer.Ordinal).ToList();
+        var name = layout[(layout.LastIndexOf('.') + 1)..];
+        // An app izzy new is still making, or one izzy can't read layouts in: nothing to check against.
+        if (layouts.Count == 0 || layouts.Contains(name)) return;
+        throw new UsageException($"{project.Name} has no layout named {name}. Its layouts: {string.Join(", ", layouts)}.");
+    }
 
     /// <summary>The app's .razor files, by path from its folder: from memory for an app izzy new is still making, else from disk.</summary>
     internal static List<string> RazorFiles(ProjectInfo project)

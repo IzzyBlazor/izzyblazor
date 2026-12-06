@@ -228,7 +228,7 @@ static partial class AppPolicies
         if (state.Text is null)
         {
             creates.Add(new FileCreate(state.Path, NewFile(state.Namespace, name, summary, Rule(name, roles, authenticated, claimRules, "        ")), null));
-            notes.Add($"{state.Path} has the app's policies: {name} is Policies.{name}. Pages ask for it with @attribute [Authorize(Policy = Policies.{name})], and izzy add page --access {name} writes that and its nav link.");
+            notes.Add($"{state.Path} has the app's policies: {name} is Policies.{name}. Pages ask for it with @attribute [Authorize(Policy = Policies.{name})], and izzy add page --access {name} writes that (with --nav, and a link in a starter's menu that only they see).");
         }
         else if (state.Permissions)
         {

@@ -193,6 +193,10 @@ static partial class Crud
         return Regex.IsMatch(program, $@"\b{m}Api\.Map\(") ? ("Http", $"Http{model}Store") : (match.Groups["store"].Value, match.Groups["store"].Value + model + "Store");
     }
 
+    // The names of the app's DbContexts (a class deriving from DbContext or IdentityDbContext), in the order of its files.
+    static List<string> AppContexts(ProjectInfo project) =>
+        [.. SourceFiles(project).SelectMany(f => Regex.Matches(f.Text, @"\bclass\s+(\w+)\b[^{;]*?:\s*(?:[\w.]+\.)?\w*DbContext\b").Select(m => m.Groups[1].Value)).Distinct()];
+
     // The app's C# files: from memory for an app izzy new is still making (ProjectInfo.ListFiles), else from disk;
     // none for a folder that isn't there yet.
     internal static List<(string Path, string Text)> SourceFiles(ProjectInfo project) =>
@@ -417,13 +421,22 @@ static partial class Crud
         else if (store.Equals("Ef", StringComparison.OrdinalIgnoreCase))
         {
             if (contexts.Count == 0)
-                throw new UsageException($"No DbContext in {project.Name} has a DbSet<{info.Name}>. Add one (public DbSet<{info.Name}> {Plural(info.Name)} => Set<{info.Name}>();) and a migration, or use --store memory.");
+                throw new UsageException(AppContexts(project) switch
+                {
+                    [] => $"{project.Name} has no DbContext to keep the {modelPlural} in. izzy database add --provider sqlite|sqlserver|postgres adds one (AppDbContext); then give it a DbSet<{info.Name}> and a migration. Or use --store memory.",
+                    var names => $"No DbContext in {project.Name} has a DbSet<{info.Name}>. Add one to {string.Join(" or ", names)} (public DbSet<{info.Name}> {Plural(info.Name)} => Set<{info.Name}>();) and a migration, or use --store memory.",
+                });
             if (contexts.Count > 1)
                 throw new UsageException($"{string.Join(" and ", contexts.Select(c => c.Name))} each have a DbSet<{info.Name}>: choose one with --context.");
             context = contexts[0];
             settings["Context"] = context.Name;
         }
-        else written.Add($"The {modelPlural} are kept in memory until the app stops: Memory{info.Name}Store. When there's a DbSet<{info.Name}>, run again with --store ef --overwrite.");
+        else written.Add($"The {modelPlural} are kept in memory until the app stops: Memory{info.Name}Store. " + (AppContexts(project) switch
+        {
+            [] => $"To keep them in a database: izzy database add, give its AppDbContext a DbSet<{info.Name}>, then run again with --store ef --overwrite.",
+            [var only] => $"When {only} has a DbSet<{info.Name}>, run again with --store ef --overwrite.",
+            _ => $"When a DbContext has a DbSet<{info.Name}>, run again with --store ef --overwrite.",
+        }));
 
         // The store and export (and the API) are the model's, shared by every set of its pages: a new set takes the
         // store the others have. Running a set again with another store moves them all to it.
@@ -488,6 +501,9 @@ static partial class Crud
                 throw new UsageException($"{info.Name}{(http ? "Api and " + info.Name + "Export check" : "Export checks")} who may see the {modelPlural} as {PagesOf(project, others[..1])} has it, and every set of a model's pages shares {(http ? "them" : "it")}: use {string.Join(" and ", same)}.");
             }
         }
+        // Behind login without being asked: said, with the way out.
+        if (Given("Authorize") is null && authorize == "true")
+            written.Add($"The pages are behind login ([Authorize]), since {project.Name} logs people in. --authorize false opens them to everyone.");
 
         if (http)
         {
@@ -554,6 +570,7 @@ static partial class Crud
         var pageLayout = Given("Layout") is { Length: > 0 } named2 ? named2 : null;
         if (pageLayout is not null && !Regex.IsMatch(pageLayout, @"^[A-Za-z_]\w*(\.[A-Za-z_]\w*)*$"))
             throw new UsageException($"--layout is a layout component's name, such as EmptyLayout, not \"{pageLayout}\".");
+        if (pageLayout is not null) Pages.CheckLayout(project, pageLayout);
         var noNav = "false".Equals(Given("Nav"), StringComparison.OrdinalIgnoreCase);
 
         // An address another page has already: both would answer it, and the app fails there. The set's own pages

@@ -219,7 +219,10 @@ static partial class ModelReader
 
         // The pages make a new one with new() and let the form fill it in, as Blazor's form binding does.
         var constructors = parts.SelectMany(p => p.Decl.Members.OfType<ConstructorDeclarationSyntax>()).Where(c => !c.Modifiers.Any(SyntaxKind.StaticKeyword)).ToList();
-        if (positional.Count > 0 || constructors.Count > 0 && !constructors.Any(c => c.ParameterList.Parameters.Count == 0 && c.Modifiers.Any(SyntaxKind.PublicKeyword)))
+        // A primary constructor's parameters must be given by every other constructor (CS8862), so new() can't be added.
+        if (positional.Count > 0)
+            throw new UsageException($"{simple} takes its values in its declaration ({string.Join(", ", positional.Select(p => p.Identifier.Text))}), so it can't be made empty, and crud's form makes one empty and fills it in. Declare them as properties with set accessors in its body instead (public string Name {{ get; set; }} = \"\";).");
+        if (constructors.Count > 0 &&!constructors.Any(c => c.ParameterList.Parameters.Count == 0 && c.Modifiers.Any(SyntaxKind.PublicKeyword)))
             throw new UsageException($"{simple} has no public constructor without parameters, which crud's form needs to make one: add public {simple}() {{ }}, or give crud a class with settable properties.");
         // The edit page changes the saved one: an init-only property can't be set after it's made.
         if (properties.FirstOrDefault(p => p.AccessorList?.Accessors.Any(a => a.IsKind(SyntaxKind.InitAccessorDeclaration) && !a.Modifiers.Any()) == true) is { } initOnly)
