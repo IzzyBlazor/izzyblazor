@@ -108,7 +108,7 @@ static class Pages
             tokens["LayoutFile"] = "~/" + navFile;
             if (route.Contains('{')) notes.Add($"/{route} has a parameter, so no nav link was added: a link needs a whole address.");
             else if (nav is null)
-                notes.Add($"No nav was found in {navFile}, so no link was added: add one to /{route} where your app's nav is.");
+                notes.Add(NoMenuNote(project, navFile, route, null));
             else if (!Regex.IsMatch(nav, $@"<NavItem\b[^>]*\bHref=""/?{Regex.Escape(route)}""", RegexOptions.IgnoreCase))
             {
                 facts["AddNav"] = true;
@@ -116,6 +116,19 @@ static class Pages
             }
         }
         return project with { Facts = facts, Tokens = tokens };
+    }
+
+    /// <summary>
+    /// The note when <see cref="Nav"/> found no menu izzy adds links to: names the app's own menu file when it has one
+    /// beside the layout (NavMenu.razor, as .NET's Blazor template makes), else the layout.
+    /// </summary>
+    public static string NoMenuNote(ProjectInfo project, string navFile, string route, string? policy)
+    {
+        var menuFile = navFile[..(navFile.LastIndexOf('/') + 1)] + "NavMenu.razor";
+        var withPolicy = policy is null ? "" : $" Give it Policy=\"@Policies.{policy}\", so only people who can open the page see it.";
+        return project.ReadFile(menuFile) is not null
+            ? $"izzy adds links only to a starter's menu, and this app's menu is in {menuFile}, so no link was added. Add a link to /{route} there.{withPolicy}"
+            : $"izzy didn't find a menu it adds links to in {navFile}, so no link was added. Add a link to /{route} in your app's menu.{withPolicy}";
     }
 
     /// <summary>

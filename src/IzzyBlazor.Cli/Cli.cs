@@ -788,7 +788,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             defaults = new Dictionary<string, object> { ["Nav"] = nav is not null };
             navNote = nav is not null
                 ? $"Adds a link to the page in {navFile}."
-                : $"This app has no navigation menu for the link to go in ({navFile} has none izzy adds to): with it, nothing is added and a note says so.";
+                : $"This app has no menu izzy adds links to in {navFile}, so with Nav nothing is added and a note says where to add the link.";
         }
         if (json)
         {

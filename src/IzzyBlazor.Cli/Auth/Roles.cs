@@ -117,7 +117,7 @@ static class AppRoles
         var (navFile, nav) = Pages.Nav(project);
         nav = nav is null ? null : Text(navFile);
         if (nav is null)
-            notes.Add($"No nav was found in {navFile}, so no link was added: link to /{Route} from your app's nav, with Policy=\"@Policies.{Policy}\".");
+            notes.Add(Pages.NoMenuNote(project, navFile, Route, Policy));
         else if (!Regex.IsMatch(nav, $@"<NavItem\b[^>]*\bHref=""/?{Regex.Escape(Route)}""", RegexOptions.IgnoreCase))
         {
             var policy = policies.Find(Policy)!;
