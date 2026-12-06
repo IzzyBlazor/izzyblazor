@@ -33,12 +33,25 @@ public static class IzzyPreview
     /// <summary>The app's custom personas, relative to the content root. Edits apply on the next request.</summary>
     public const string PersonaFile = ".izzy/preview.json";
 
+    /// <summary>
+    /// The response header on every response whose request ran as a preview user; its value is the
+    /// <see cref="AsHeader"/> value. A tool reads it to confirm the preview took.
+    /// </summary>
+    public const string AppliedHeader = "X-Izzy-Preview";
+
     /// <summary>The claim the middleware puts on every user it makes; its value is the <see cref="AsHeader"/> value.</summary>
     internal const string MarkerClaim = "izzy:preview";
+
+    /// <summary>
+    /// The marker claim's issuer. Claims loaded from an account store carry another issuer, so a stored claim of the
+    /// same type never counts as a preview.
+    /// </summary>
+    internal const string MarkerIssuer = "IzzyPreview";
 
     /// <summary>
     /// Returns true when preview made <paramref name="user"/>, so it isn't a signed-in account. An app's revalidating
     /// authentication state provider uses it to keep the preview user instead of signing it out.
     /// </summary>
-    public static bool IsPreview(ClaimsPrincipal? user) => user?.HasClaim(c => c.Type == MarkerClaim) == true;
+    public static bool IsPreview(ClaimsPrincipal? user) =>
+        user?.HasClaim(c => c.Type == MarkerClaim && c.Issuer == MarkerIssuer) == true;
 }

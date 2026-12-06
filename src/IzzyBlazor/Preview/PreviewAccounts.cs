@@ -7,8 +7,8 @@ namespace IzzyBlazor.Preview;
 /// <summary>The app's real accounts, for mapping a persona to a user. Scoped, like <see cref="UserManager{TUser}"/>.</summary>
 internal interface IPreviewAccounts
 {
-    /// <summary>True when the app's role store has <paramref name="role"/>.</summary>
-    Task<bool> RoleExistsAsync(string role);
+    /// <summary>The role's name as the app's role store has it (matched without case), or null when it has none.</summary>
+    Task<string?> RoleNameAsync(string role);
 
     /// <summary>The principal of the first user in <paramref name="role"/> (by user name, ordinal), or null.</summary>
     Task<ClaimsPrincipal?> FindInRoleAsync(string role);
@@ -20,7 +20,7 @@ internal interface IPreviewAccounts
 /// <summary>An app without Identity accounts: every persona is made up.</summary>
 internal sealed class NoPreviewAccounts : IPreviewAccounts
 {
-    public Task<bool> RoleExistsAsync(string role) => Task.FromResult(false);
+    public Task<string?> RoleNameAsync(string role) => Task.FromResult<string?>(null);
     public Task<ClaimsPrincipal?> FindInRoleAsync(string role) => Task.FromResult<ClaimsPrincipal?>(null);
     public Task<ClaimsPrincipal?> FindByEmailAsync(string email) => Task.FromResult<ClaimsPrincipal?>(null);
 }
@@ -55,16 +55,25 @@ internal sealed class IdentityPreviewAccounts<TUser>(
     PreviewServiceList services,
     IServiceProvider provider) : IPreviewAccounts where TUser : class
 {
-    public async Task<bool> RoleExistsAsync(string role)
+    // RoleManager<TRole>'s FindByNameAsync (it normalizes the name) and GetRoleNameAsync, for whichever TRole the app has.
+    public async Task<string?> RoleNameAsync(string role)
     {
-        if (services.RoleManagerType is { } type && provider.GetService(type) is { } roleManager
-            && type.GetMethod(nameof(RoleManager<object>.RoleExistsAsync)) is { } exists
-            && exists.Invoke(roleManager, [role]) is Task<bool> task)
+        if (services.RoleManagerType is not { } type || provider.GetService(type) is not { } roleManager
+            || type.GetMethod(nameof(RoleManager<object>.FindByNameAsync)) is not { } find
+            || type.GetMethod(nameof(RoleManager<object>.GetRoleNameAsync)) is not { } getName
+            || find.Invoke(roleManager, [role]) is not Task found)
         {
-            return await task;
+            return null;
         }
 
-        return false;
+        await found;
+        if (found.GetType().GetProperty(nameof(Task<object>.Result))?.GetValue(found) is not { } stored
+            || getName.Invoke(roleManager, [stored]) is not Task<string?> name)
+        {
+            return null;
+        }
+
+        return await name;
     }
 
     public async Task<ClaimsPrincipal?> FindInRoleAsync(string role)

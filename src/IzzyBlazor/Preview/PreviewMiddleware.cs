@@ -43,7 +43,7 @@ internal sealed class PreviewMiddleware(
             return;
         }
 
-        var refusal = Refuse(context) ?? await ReplaceUserAsync(context, value);
+        var refusal = Refuse(context) ?? await OwnSchemeAsync(context) ?? await ReplaceUserAsync(context, value);
         if (refusal is not null)
         {
             logger.LogWarning("Preview as {Value} refused: {Reason}", value, refusal);
@@ -52,6 +52,13 @@ internal sealed class PreviewMiddleware(
             await context.Response.WriteAsync($"Preview refused: {refusal}\n");
             return;
         }
+
+        // Says the preview took, so a tool can tell a preview page from the real user's.
+        context.Response.OnStarting(() =>
+        {
+            context.Response.Headers[IzzyPreview.AppliedHeader] = value;
+            return Task.CompletedTask;
+        });
 
         var level = IsPageOrCircuit(context.Request) ? LogLevel.Information : LogLevel.Debug;
         logger.Log(level, "Preview as {Value}: {Method} {Path}", value, context.Request.Method, context.Request.Path);
@@ -73,6 +80,22 @@ internal sealed class PreviewMiddleware(
         }
 
         return TokenAlone || FromThisMachine(context) ? null : "the request didn't come from this machine.";
+    }
+
+    /// <summary>
+    /// Why the matched endpoint can't be previewed, or null. An endpoint whose authorization names authentication
+    /// schemes signs in again with them (PolicyEvaluator), which would put the real user back in place of the preview.
+    /// </summary>
+    private async Task<string?> OwnSchemeAsync(HttpContext context)
+    {
+        // As AuthorizationMiddleware combines it: the endpoint's [Authorize] and policies, else the fallback policy.
+        var metadata = context.GetEndpoint()?.Metadata;
+        var policy = await AuthorizationPolicy.CombineAsync(policies,
+            metadata?.GetOrderedMetadata<IAuthorizeData>() ?? [],
+            metadata?.GetOrderedMetadata<AuthorizationPolicy>() ?? []);
+        return policy is { AuthenticationSchemes.Count: > 0 }
+            ? $"this page authenticates with its own scheme ({string.Join(", ", policy.AuthenticationSchemes)}), so the preview can't replace its user."
+            : null;
     }
 
     /// <summary>
@@ -109,7 +132,7 @@ internal sealed class PreviewMiddleware(
     private async Task<string?> ReplaceUserAsync(HttpContext context, string value)
     {
         var accounts = context.RequestServices.GetRequiredService<IPreviewAccounts>();
-        var marker = new Claim(IzzyPreview.MarkerClaim, value);
+        var marker = new Claim(IzzyPreview.MarkerClaim, value, ClaimValueTypes.String, IzzyPreview.MarkerIssuer);
 
         if (value == "signed-out")
         {
@@ -138,12 +161,12 @@ internal sealed class PreviewMiddleware(
         switch (kind)
         {
             case "role":
-                if (!await IsKnownRoleAsync(name, accounts, personas))
+                if (await KnownRoleAsync(name, accounts, personas) is not { } role)
                 {
                     return $"there's no role named '{name}' (in the role store, a policy, a page's [Authorize] or {IzzyPreview.PersonaFile}).";
                 }
 
-                context.User = Mark(await accounts.FindInRoleAsync(name) ?? MadeUp(name, [name], new Dictionary<string, string>()), marker);
+                context.User = Mark(await accounts.FindInRoleAsync(role) ?? MadeUp(role, [role], new Dictionary<string, string>()), marker);
                 return null;
 
             case "policy":
@@ -151,6 +174,11 @@ internal sealed class PreviewMiddleware(
                 if (policy is null)
                 {
                     return $"there's no policy named '{name}'.";
+                }
+
+                if (policy.AuthenticationSchemes.Count > 0)
+                {
+                    return $"the policy '{name}' authenticates with its own scheme ({string.Join(", ", policy.AuthenticationSchemes)}), so the preview can't replace its user.";
                 }
 
                 context.User = Mark(await ForPolicyAsync(name, policy, accounts), marker);
@@ -211,26 +239,28 @@ internal sealed class PreviewMiddleware(
         return principal;
     }
 
-    private async Task<bool> IsKnownRoleAsync(string role, IPreviewAccounts accounts, IReadOnlyList<PreviewPersona> personas)
+    /// <summary>
+    /// The role as the app names it, matched without case: from the role store, a registered policy, a page's
+    /// [Authorize(Roles)] or a persona, in that order. Null when nothing names it.
+    /// </summary>
+    private async Task<string?> KnownRoleAsync(string role, IPreviewAccounts accounts, IReadOnlyList<PreviewPersona> personas)
     {
-        if (personas.Any(p => p.Roles.Contains(role)) || await accounts.RoleExistsAsync(role))
+        if (await accounts.RoleNameAsync(role) is { } stored)
         {
-            return true;
+            return stored;
         }
 
-        foreach (var policy in await RegisteredPoliciesAsync())
-        {
-            if (policy.Requirements.OfType<RolesAuthorizationRequirement>().Any(r => r.AllowedRoles.Contains(role)))
-            {
-                return true;
-            }
-        }
+        var policyRoles = (await RegisteredPoliciesAsync())
+            .SelectMany(p => p.Requirements.OfType<RolesAuthorizationRequirement>())
+            .SelectMany(r => r.AllowedRoles);
 
         // A page's [Authorize(Roles = "...")]: the role only shows up there in many apps.
-        var endpoints = services.GetService<EndpointDataSource>()?.Endpoints ?? [];
-        return endpoints
+        var pageRoles = (services.GetService<EndpointDataSource>()?.Endpoints ?? [])
             .SelectMany(e => e.Metadata.GetOrderedMetadata<IAuthorizeData>())
-            .Any(a => a.Roles?.Split(',', StringSplitOptions.TrimEntries).Contains(role) == true);
+            .SelectMany(a => a.Roles?.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries) ?? []);
+
+        return policyRoles.Concat(pageRoles).Concat(personas.SelectMany(p => p.Roles))
+            .FirstOrDefault(r => string.Equals(r, role, StringComparison.OrdinalIgnoreCase));
     }
 
     // AuthorizationOptions keeps its named policies private: read them, or none when that changes.
@@ -264,7 +294,10 @@ internal sealed class PreviewMiddleware(
     private static ClaimsPrincipal AddOnTop(ClaimsPrincipal principal, IEnumerable<string> roles, IReadOnlyDictionary<string, string> claims)
     {
         var identity = (ClaimsIdentity)principal.Identity!;
-        foreach (var role in roles.Where(r => !principal.IsInRole(r)))
+        // Without case, as the role was matched: a role the user has in another casing isn't added twice.
+        var has = principal.Claims.Where(c => c.Type == identity.RoleClaimType).Select(c => c.Value)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var role in roles.Where(has.Add))
         {
             identity.AddClaim(new Claim(identity.RoleClaimType, role));
         }
