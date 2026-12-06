@@ -30,12 +30,12 @@ static class Pictures
 
     /// <summary>
     /// The picture for a list or a card, as <c>{ light, dark, light2x, dark2x, width, height }</c>; null for an item without
-    /// one. A block's or page template's is taken at both densities (BlockPictureTests), 960 by 600; a starter's or kit's
-    /// card is a 1440 by 900 capture shown at 720 by 450, its 1x an exact half of it.
+    /// one. A block's or page template's is the page frame, 1280 by 800, taken at both densities (BlockPictureTests); a
+    /// starter's or kit's card is a 1440 by 900 capture shown at 720 by 450, its 1x an exact half of it.
     /// </summary>
     public static JsonNode? Card(ItemManifest m) => Folder(m) switch
     {
-        "blocks" => Sizes($"{Site}img/blocks/{m.Id}", "", "-2x", 960, 600),
+        "blocks" => Sizes($"{Site}img/blocks/{m.Id}", "", "-2x", PageWidth, PageHeight),
         "templates" => Sizes($"{Site}img/templates/{m.Id}", "-1x", "", 720, 450),
         _ => null,
     };
@@ -47,10 +47,11 @@ static class Pictures
         return new JsonArray(m.Screens.Select(s => (JsonNode)new JsonObject
         {
             ["caption"] = s.Caption, ["alt"] = s.Alt, ["phone"] = s.Phone,
-            // Captured at 2x (a desktop's 1440 at 1.5, shown at 1080; a phone's 375 at 2); the 1x is an exact half.
+            // A desktop screen is the page frame, a 1280 by 800 viewport, captured at 1x and 2x; a phone's is 375 by
+            // 812 captured at 2x, its 1x an exact half.
             ["light"] = $"{at}{s.File}-1x.webp", ["dark"] = $"{at}{s.File}-dark-1x.webp",
             ["light2x"] = $"{at}{s.File}.webp", ["dark2x"] = $"{at}{s.File}-dark.webp",
-            ["width"] = s.Phone ? 375 : 1080, ["height"] = s.Phone ? 812 : 675,
+            ["width"] = s.Phone ? 375 : PageWidth, ["height"] = s.Phone ? 812 : PageHeight,
             ["thumbnail"] = $"{at}{s.File}-thumb.webp", ["thumbnailDark"] = $"{at}{s.File}-dark-thumb.webp",
         }).ToArray());
     }
@@ -64,12 +65,21 @@ static class Pictures
     };
 
     /// <summary>
-    /// A component's picture: its picture scene at its real size, in one 640 by 320 frame for every component;
-    /// null for a part, which has no page. Every component the site lists has one (ComponentPictureTests).
+    /// A component's picture: its picture scene at its real size, in one 640 by 320 frame for every component but the
+    /// ones that are a whole page, which are in the page frame, 1280 by 800; null for a part, which has no page. Every
+    /// component the site lists has one (ComponentPictureTests).
     /// </summary>
     public static JsonObject? Component(JsonObject c) => (string?)c["id"] is { } id
-        ? Sizes($"{Site}img/components/{id}", "", "-2x", 640, 320)
+        ? PageComponents.Contains(id)
+            ? Sizes($"{Site}img/components/{id}", "", "-2x", PageWidth, PageHeight)
+            : Sizes($"{Site}img/components/{id}", "", "-2x", 640, 320)
         : null;
+
+    /// <summary>The page frame's size in CSS pixels: a desktop page, 1280 by 800.</summary>
+    const int PageWidth = 1280, PageHeight = 800;
+
+    /// <summary>The components whose picture is a whole page, in the page frame: the site's IPagePicture scenes.</summary>
+    static readonly HashSet<string> PageComponents = ["app-shell", "app-sidebar", "site-nav"];
 
     static string? Folder(ItemManifest m) => m.Kind switch
     {

@@ -867,9 +867,6 @@ html:has(> body > .frame) body { margin: 0; }
 .pic-safe > .pic-wide { width: 100%; }
 /* A scene with a window of its own: its page in the BrowserFrame, filling the safe area's height. */
 .pic-window { display: block; width: 100%; height: var(--pic-window-h, 214px); border: 0; }
-/* A page's window (IPagePicture): laid out 1080 wide like the templates' screens, scaled to the BrowserFrame's 574. */
-.pic-page-window { height: var(--pic-window-h, 214px); overflow: hidden; }
-.pic-page-window > .pic-window { width: 1080px; height: calc(var(--pic-window-h, 214px) * 1080 / 574); transform: scale(calc(574 / 1080)); transform-origin: 0 0; }
 .pic-viewport { min-height: 100dvh; }
 
 /* Reference tables in articles scroll sideways on phones rather than widening the page. */

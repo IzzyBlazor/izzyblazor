@@ -1,22 +1,75 @@
 @implements IzzyBlazor.Site.Scenes.IPagePicture
-@code { public const string Address = "marketing.example.com"; }
 
+@* A marketing app at a desktop's 1280 by 800: the sidebar with its workspace at the top, its links and the account
+   at the bottom, beside the campaigns page. *@
 <AppShell>
     <AppHeader>
         <SidebarToggle />
-        <AppBrand Href="#" Icon="Lucide.Megaphone" Label="Marketing" />
+        <AppBrand Href="#" Icon="Lucide.Megaphone" Label="Outreach" />
+        <Box Grow />
+        <IconButton Icon="Lucide.Bell" Label="Notifications" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" />
     </AppHeader>
-    <AppSidebar Width="Length.Rem(15)">
+    <AppSidebar>
+        <SidebarHeader>
+            <Row Gap="2" Align="Align.Center">
+                <Avatar Name="Marketing" Size="AvatarSize.Sm" Square Decorative />
+                <TextBlock As="span" Weight="FontWeight.Semibold">Marketing</TextBlock>
+            </Row>
+        </SidebarHeader>
         <NavMenu>
-            <NavItem Href="#" Icon="Lucide.House" Current>Home</NavItem>
-            <NavItem Href="#" Icon="Lucide.Megaphone" Badge="3">Campaigns</NavItem>
+            <NavItem Href="#" Icon="Lucide.House">Home</NavItem>
+            <NavItem Href="#" Icon="Lucide.Megaphone" Badge="3" Current>Campaigns</NavItem>
+            <NavItem Href="#" Icon="Lucide.Users">Audiences</NavItem>
+            <NavItem Href="#" Icon="Lucide.Mail">Email templates</NavItem>
             <NavItem Href="#" Icon="Lucide.ChartColumn">Reports</NavItem>
+            <NavDivider />
+            <NavLabel>Channels</NavLabel>
+            <NavItem Href="#" Icon="Lucide.Send">Newsletter</NavItem>
+            <NavItem Href="#" Icon="Lucide.MessageSquare">Social</NavItem>
+            <NavItem Href="#" Icon="Lucide.Globe">Landing pages</NavItem>
         </NavMenu>
+        <SidebarFooter>
+            <SidebarAccount Name="Ada Lovelace" Description="Owner" Href="#" />
+        </SidebarFooter>
     </AppSidebar>
     <AppMain>
-        <Stack Gap="3" Padding="4">
-            <Heading Level="1" Size="TextSize.Xl">Home</Heading>
-            <Card TitleLevel="2" Title="Spring launch" Description="Scheduled for March 3, three channels." Size="ControlSize.Sm" />
+        <Stack Gap="6" Padding="8">
+            <Row Gap="3" Align="Align.Center">
+                <Stack Gap="1" Grow>
+                    <Heading Level="1" Size="TextSize.Xl2">Campaigns</Heading>
+                    <TextBlock Size="TextSize.Sm" Color="Color.Muted">Three running, two scheduled for the spring launch.</TextBlock>
+                </Stack>
+                <Button StartIcon="Lucide.Plus">New campaign</Button>
+            </Row>
+            <Table Items="Campaigns" Caption="Campaigns">
+                <Columns>
+                    <PropertyColumn Property="c => c.Name" Title="Campaign" />
+                    <PropertyColumn Property="c => c.Channel" />
+                    <PropertyColumn Property="c => c.Status">
+                        <Badge Status="@StatusOf(context.Status)" Dot>@context.Status</Badge>
+                    </PropertyColumn>
+                    <PropertyColumn Property="c => c.Audience" Format="N0" />
+                    <PropertyColumn Property="c => c.OpenRate" Title="Open rate" Format="P0" />
+                    <PropertyColumn Property="c => c.Starts" Format="MMM d" />
+                </Columns>
+            </Table>
         </Stack>
     </AppMain>
 </AppShell>
+
+@code {
+    private sealed record Campaign(string Name, string Channel, string Status, int Audience, double? OpenRate, DateOnly Starts);
+
+    private static readonly Campaign[] Campaigns =
+    [
+        new("Spring launch teaser", "Email", "Scheduled", 18_400, null, new(2027, 3, 3)),
+        new("Spring launch", "Email, social", "Scheduled", 42_100, null, new(2027, 3, 10)),
+        new("Winter sale", "Email", "Running", 36_250, 0.41, new(2026, 11, 28)),
+        new("Webinar: reporting 101", "Email, landing page", "Running", 9_800, 0.38, new(2026, 11, 16)),
+        new("Holiday gift guide", "Social", "Running", 54_000, null, new(2026, 11, 20)),
+        new("Black Friday", "Email, social", "Ended", 61_300, 0.44, new(2026, 11, 24)),
+        new("Product update: October", "Newsletter", "Ended", 22_700, 0.36, new(2026, 10, 14)),
+    ];
+
+    private static Status StatusOf(string s) => s switch { "Running" => Status.Success, "Scheduled" => Status.Info, _ => Status.Neutral };
+}

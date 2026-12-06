@@ -11,14 +11,15 @@
    shows a BrowserFrame over the safe area with the scene's page (?viewport=1) inside it. To show a menu,
    a popover or a drawer open, the capture clicks every [data-pic-click] in the scene, in order (or, when
    the attribute has a value, the element inside it that the value selects, such as a component's own
-   button), right-clicks [data-pic-context] and hovers [data-pic-hover]. *@
+   button), right-clicks [data-pic-context] and hovers [data-pic-hover]. A page scene (IPagePicture: an app's shell,
+   a site's header) is the page itself, for the 1280 by 800 page frame: no component frame, no browser chrome. *@
 
 <PageTitle>@Id picture</PageTitle>
 <HeadContent><meta name="robots" content="noindex" /></HeadContent>
 
 @if (_type is not null)
 {
-    @if (Viewport == 1)
+    @if (Viewport == 1 || _page)
     {
         <ThemeScope Brand="blue" Gray="neutral" Class="pic-viewport">
             @Scene
@@ -31,14 +32,7 @@
                 @if (_address is not null)
                 {
                     <BrowserFrame Address="@_address" Class="pic-wide">
-                        @if (_page)
-                        {
-                            <div class="pic-page-window"><iframe class="pic-window" src="@($"frame/picture/{Id}?viewport=1")" title="@Id"></iframe></div>
-                        }
-                        else
-                        {
-                            <iframe class="pic-window" src="@($"frame/picture/{Id}?viewport=1")" title="@Id"></iframe>
-                        }
+                        <iframe class="pic-window" src="@($"frame/picture/{Id}?viewport=1")" title="@Id"></iframe>
                     </BrowserFrame>
                 }
                 else

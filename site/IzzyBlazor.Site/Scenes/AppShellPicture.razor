@@ -1,25 +1,95 @@
 @implements IzzyBlazor.Site.Scenes.IPagePicture
-@code { public const string Address = "crm.example.com"; }
 
-<AppShell>
+@* A CRM's home at a desktop's 1280 by 800: the header, the sidebar and the page in Canvas, so each card has an edge. *@
+<AppShell Variant="ShellVariant.Canvas">
     <AppHeader>
         <SidebarToggle />
         <AppBrand Href="#" Icon="Lucide.Zap" Label="Acme CRM" />
+        <Box Grow />
+        <IconButton Icon="Lucide.Search" Label="Search" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" />
+        <IconButton Icon="Lucide.Bell" Label="Notifications" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" />
+        <Avatar Name="Jamie Rivera" Size="AvatarSize.Sm" />
     </AppHeader>
     <AppSidebar>
         <NavMenu>
             <NavItem Href="#" Icon="Lucide.House" Current>Home</NavItem>
-            <NavItem Href="#" Icon="Lucide.Handshake" Badge="3">Deals</NavItem>
+            <NavItem Href="#" Icon="Lucide.Handshake" Badge="12">Deals</NavItem>
             <NavItem Href="#" Icon="Lucide.Users">Contacts</NavItem>
+            <NavItem Href="#" Icon="Lucide.Building">Companies</NavItem>
+            <NavItem Href="#" Icon="Lucide.CalendarCheck" Badge="4">Activities</NavItem>
+            <NavItem Href="#" Icon="Lucide.ChartColumn">Reports</NavItem>
+            <NavDivider />
+            <NavLabel>Workspace</NavLabel>
+            <NavItem Href="#" Icon="Lucide.Settings">Settings</NavItem>
         </NavMenu>
     </AppSidebar>
     <AppMain>
-        <Stack Gap="3" Padding="4">
-            <Heading Level="1" Size="TextSize.Xl">Home</Heading>
-            <Grid Columns="2" Gap="3">
-                <Card Size="ControlSize.Sm"><Stat Label="Open deals" Value="12" Size="ControlSize.Sm" /></Card>
-                <Card Size="ControlSize.Sm"><Stat Label="Pipeline" Value="$84,200" Size="ControlSize.Sm" /></Card>
+        <Stack Gap="6" Padding="8">
+            <Row Gap="3" Align="Align.Center">
+                <Stack Gap="1" Grow>
+                    <Heading Level="1" Size="TextSize.Xl2">Good morning, Jamie</Heading>
+                    <TextBlock Size="TextSize.Sm" Color="Color.Muted">Your pipeline and follow-ups for Thursday, December 3.</TextBlock>
+                </Stack>
+                <Button StartIcon="Lucide.Plus">New deal</Button>
+            </Row>
+            <Grid Columns="4" Gap="4">
+                <Card><Stat Label="Open pipeline" Value="$184,200" Change="8%" Trend="StatTrend.Up" Icon="Lucide.Handshake" /></Card>
+                <Card><Stat Label="Won this month" Value="$42,750" Change="12%" Trend="StatTrend.Up" Icon="Lucide.Trophy" /></Card>
+                <Card><Stat Label="Win rate" Value="31%" Change="2 pts" Trend="StatTrend.Down" Icon="Lucide.Target" /></Card>
+                <Card><Stat Label="Follow-ups due" Value="4" Icon="Lucide.CalendarCheck" /></Card>
+            </Grid>
+            <Grid Columns="3" Gap="4">
+                <Card TitleLevel="2" Title="Deals closing soon" Description="Open deals, by close date." ColSpan="2">
+                    <CardBody Flush>
+                        <Table Items="Deals" Caption="Deals closing soon">
+                            <Columns>
+                                <PropertyColumn Property="d => d.Name" Title="Deal" />
+                                <PropertyColumn Property="d => d.Company" />
+                                <PropertyColumn Property="d => d.Stage">
+                                    <Badge Status="@(context.Stage == "Negotiation" ? Status.Warning : Status.Info)" Dot>@context.Stage</Badge>
+                                </PropertyColumn>
+                                <PropertyColumn Property="d => d.Value" Format="C0" />
+                                <PropertyColumn Property="d => d.Closes" Format="MMM d" />
+                            </Columns>
+                        </Table>
+                    </CardBody>
+                </Card>
+                <Card TitleLevel="2" Title="Follow-ups" Description="Due today and tomorrow.">
+                    <Stack Gap="4">
+                        @foreach (var (who, what, when) in FollowUps)
+                        {
+                            <Row Gap="3" Align="Align.Center">
+                                <Avatar Name="@who" Size="AvatarSize.Sm" Decorative />
+                                <Stack Gap="0" Grow>
+                                    <TextBlock Size="TextSize.Sm" Weight="FontWeight.Medium">@what</TextBlock>
+                                    <TextBlock Size="TextSize.Xs" Color="Color.Muted">@who · @when</TextBlock>
+                                </Stack>
+                            </Row>
+                        }
+                    </Stack>
+                </Card>
             </Grid>
         </Stack>
     </AppMain>
 </AppShell>
+
+@code {
+    private sealed record Deal(string Name, string Company, string Stage, decimal Value, DateOnly Closes);
+
+    private static readonly Deal[] Deals =
+    [
+        new("Annual renewal", "Northwind Traders", "Negotiation", 48_000m, new(2026, 12, 8)),
+        new("Warehouse rollout", "Fabrikam", "Proposal", 36_500m, new(2026, 12, 12)),
+        new("Support upgrade", "Contoso", "Negotiation", 12_400m, new(2026, 12, 15)),
+        new("Pilot, 40 seats", "Tailspin Toys", "Qualified", 9_800m, new(2026, 12, 19)),
+        new("Data migration", "Litware", "Proposal", 22_000m, new(2026, 12, 22)),
+    ];
+
+    private static readonly (string Who, string What, string When)[] FollowUps =
+    [
+        ("Priya Shah", "Send the revised quote", "Today, 11:00"),
+        ("Marcus Lee", "Call about the pilot", "Today, 2:30"),
+        ("Elena Petrova", "Demo for the ops team", "Tomorrow, 10:00"),
+        ("Tom Becker", "Check in after the trial", "Tomorrow, 4:00"),
+    ];
+}

@@ -7,13 +7,16 @@ namespace IzzyBlazor.Site.Tests;
 // (Scenes/<Name>Picture.razor, on /frame/picture/{id}) in one 640 by 320 frame for every component
 // (wwwroot/img/components/{id}.webp, {id}-dark.webp in the dark scheme, and {id}-2x.webp, {id}-dark-2x.webp at twice
 // the pixels). A scene draws the component at its real size inside the frame's 576 by 256 safe area: nothing is
-// scaled or cut, and a scene that runs past it fails here.
+// scaled or cut, and a scene that runs past it fails here. A page scene (IPagePicture: an app's shell, its sidebar, a
+// site's header) is the page itself in the page frame instead: a 1280 by 800 viewport (2560 by 1600 at 2x), top-aligned,
+// and where the page runs on below it, cut with a fade into the page's background over the last 64 pixels.
 // To retake them after changing a scene: set IZZY_UPDATE_PREVIEWS=1 and run this test. To retake only some, also set
 // IZZY_PREVIEW_ONLY to their ids (button,app-shell).
 public sealed class ComponentPictureTests(SiteFixture site) : IClassFixture<SiteFixture>
 {
     private const int FrameWidth = 640, FrameHeight = 320;
     private const int SafeWidth = 576, SafeHeight = 256;
+    private const int PageWidth = 1280, PageHeight = 800, Fade = 64;
 
     public static string File(string id, bool dark, int density = 1) => $"img/components/{id}{(dark ? "-dark" : "")}{(density == 2 ? "-2x" : "")}.webp";
 
@@ -68,11 +71,27 @@ public sealed class ComponentPictureTests(SiteFixture site) : IClassFixture<Site
                 Locale = "en-US",
                 TimezoneId = "America/New_York",
             });
+            // A page scene's: the page frame's viewport.
+            var whole = await browser.NewPageAsync(new()
+            {
+                ViewportSize = new() { Width = PageWidth, Height = PageHeight },
+                DeviceScaleFactor = density,
+                ColorScheme = scheme,
+                ReducedMotion = ReducedMotion.Reduce,
+                Locale = "en-US",
+                TimezoneId = "America/New_York",
+            });
             foreach (var id in ids)
             {
+                var type = PictureScenes.TypeOf(id);
+                var paged = typeof(IPagePicture).IsAssignableFrom(type);
+                if (paged)
+                {
+                    await TakePageAsync(whole, id, Path.Combine(folder, File(id, dark, density)));
+                    continue;
+                }
                 var response = await page.GotoAsync(new Uri(site.Client.BaseAddress!, $"frame/picture/{id}").ToString(), new() { WaitUntil = WaitUntilState.Load });
                 Assert.True(response?.Ok, $"/frame/picture/{id} answered {response?.Status}");
-                var type = PictureScenes.TypeOf(id);
                 // A viewport scene's page is in an iframe: wait for it as for the page.
                 if (typeof(IViewportPicture).IsAssignableFrom(type))
                     await page.WaitForFunctionAsync("() => document.querySelector('iframe.pic-window')?.contentDocument?.readyState === 'complete'", null, new() { PollingInterval = 100, Timeout = 30_000 });
@@ -135,9 +154,88 @@ public sealed class ComponentPictureTests(SiteFixture site) : IClassFixture<Site
                 await System.IO.File.WriteAllBytesAsync(Path.Combine(folder, File(id, dark, density)), bytes);
             }
             await page.CloseAsync();
+            await whole.CloseAsync();
         }
         Assert.True(overflow.Count == 0, $"Scenes past the frame's {SafeWidth} by {SafeHeight} safe area (make them smaller, never scaled): {string.Join("; ", overflow.Distinct())}");
     }
+
+    // A page scene's picture: the viewport as it stands, faded at the bottom where the page goes on below it.
+    private async Task TakePageAsync(IPage page, string id, string file)
+    {
+        var response = await page.GotoAsync(new Uri(site.Client.BaseAddress!, $"frame/picture/{id}").ToString(), new() { WaitUntil = WaitUntilState.Load });
+        Assert.True(response?.Ok, $"/frame/picture/{id} answered {response?.Status}");
+        await page.EvaluateAsync("() => document.fonts.ready");
+        try { await page.WaitForLoadStateAsync(LoadState.NetworkIdle, new() { Timeout = 5_000 }); } catch (TimeoutException) { }
+        await page.EvaluateAsync("() => new Promise((done) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(done)), 400))");
+        await page.EvaluateAsync(FadeScript, Fade);
+        var png = Convert.ToBase64String(await page.ScreenshotAsync(new() { Type = ScreenshotType.Png }));
+        var webp = await page.EvaluateAsync<string>(
+            """
+            async (png) => {
+                const image = new Image();
+                image.src = "data:image/png;base64," + png;
+                await image.decode();
+                const canvas = document.createElement("canvas");
+                [canvas.width, canvas.height] = [image.width, image.height];
+                canvas.getContext("2d").drawImage(image, 0, 0);
+                return canvas.toDataURL("image/webp", 0.82).split(",")[1];
+            }
+            """, png);
+        await System.IO.File.WriteAllBytesAsync(file, Convert.FromBase64String(webp));
+    }
+
+    /// <summary>
+    /// Fades the bottom of a page into its background where it runs on below the viewport: fixed strips over the last
+    /// <c>fade</c> pixels, a strip a run of columns with one background. The page frame's pictures use it (the page
+    /// templates' screens are taken the same way).
+    /// </summary>
+    public const string FadeScript =
+        """
+        (fade) => {
+            // Where the page runs on below the frame's bottom edge, a fade into that column's background over the last
+            // `fade` pixels: fixed strips over the bottom, one for each run of columns that scrolls and has the same
+            // background. A column whose content ends above the edge (a sidebar's footer) isn't faded.
+            const [w, h] = [innerWidth, innerHeight];
+            const clear = (c) => c === "rgba(0, 0, 0, 0)" || c === "transparent";
+            const inTop = (el) => el.closest("dialog[open], [popover]:popover-open") !== null;
+            const runs = [];
+            for (let x = 0; x < w; x += 4) {
+                const stack = document.elementsFromPoint(x + 2, h - 2).filter((el) => !inTop(el));
+                let cut = false, color = null;
+                if (stack.length > 0) {
+                    // The nearest scroller decides whether the content goes on; a fixed box never scrolls.
+                    for (let el = stack[0]; el; el = el.parentElement) {
+                        const css = getComputedStyle(el);
+                        if (css.position === "fixed") { cut = false; break; }
+                        if (el === document.documentElement || el === document.body) {
+                            cut = document.scrollingElement.scrollHeight > h + 1; break;
+                        }
+                        if (/(auto|scroll)/.test(css.overflowY)) { cut = el.scrollHeight > el.clientHeight + 1; break; }
+                    }
+                    // The column's background: the topmost box that fills most of the frame's height (a sidebar, the main
+                    // area), so a card the edge crosses still fades into the page, not the card.
+                    for (const el of stack) {
+                        const r = el.getBoundingClientRect(), bg = getComputedStyle(el).backgroundColor;
+                        if (!clear(bg) && r.height >= h * 0.5) { color = bg; break; }
+                    }
+                }
+                color ??= getComputedStyle(document.body).backgroundColor;
+                if (clear(color)) color = getComputedStyle(document.documentElement).backgroundColor;
+                if (clear(color)) color = "rgb(255, 255, 255)";
+                const last = runs[runs.length - 1];
+                if (last && last.cut === cut && last.color === color) last.x1 = Math.min(w, x + 4);
+                else runs.push({ x0: x, x1: Math.min(w, x + 4), cut, color });
+            }
+            for (const run of runs.filter((r) => r.cut)) {
+                const strip = document.createElement("div");
+                strip.setAttribute("data-pic-fade", "");
+                strip.style.cssText = `position:fixed;left:${run.x0}px;width:${run.x1 - run.x0}px;bottom:0;height:${fade}px;` +
+                    `background:linear-gradient(to bottom, transparent, ${run.color});z-index:2147483647;pointer-events:none`;
+                document.body.appendChild(strip);
+            }
+            return runs.filter((r) => r.cut).length;
+        }
+        """;
 
     // What the scene draws, [left, top, right, bottom] in the safe area's coordinates: every element and text in it
     // that shows (an overlay's panel too), so one running past the safe area is found.

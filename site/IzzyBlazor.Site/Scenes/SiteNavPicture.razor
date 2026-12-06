@@ -1,20 +1,45 @@
 @implements IzzyBlazor.Site.Scenes.IPagePicture
-@code { public const string Address = "acme.example.com"; }
 
-<AppShell Variant="ShellVariant.Flat">
+@* A content site at a desktop's 1280 by 800: SiteNav's links in the header over the home page. *@
+<AppShell Variant="ShellVariant.Flat" ContentWidth="Length.Rem(72)">
     <AppHeader>
-        <AppBrand Href="#" Icon="Lucide.Zap" Label="Acme" />
+        <AppBrand Href="#" Icon="Lucide.Zap" Label="Acme Labs" />
         <Box Grow />
-        <SiteNav Breakpoint="Breakpoint.Sm">
+        <SiteNav>
             <NavItem Href="#" Current>Projects</NavItem>
             <NavItem Href="#">Articles</NavItem>
+            <NavItem Href="#">Guides</NavItem>
             <NavItem Href="#">About</NavItem>
         </SiteNav>
+        <IconButton Icon="Brands.GitHub" Label="GitHub" Href="#" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" />
     </AppHeader>
     <AppMain>
-        <Stack Gap="3" Padding="4">
-            <Heading Level="1" Size="TextSize.Xl">Projects</Heading>
-            <Card TitleLevel="2" Title="Rulebook console" Description="A rules engine admin, from empty repo to deployed." Size="ControlSize.Sm" />
-        </Stack>
+        <Section Spacing="SectionSpacing.Lg">
+            <Stack Align="Align.Center">
+                <Stack Gap="5" MaxWidth="Length.Rem(40)" Align="Align.Center">
+                    <Badge Status="Status.Info">New series</Badge>
+                    <Heading Level="1" Size="TextSize.Xl5" MinSize="TextSize.Xl3" Align="TextAlign.Center">Build real apps, one commit at a time</Heading>
+                    <TextBlock Size="TextSize.Lg" Color="Color.Muted" Align="TextAlign.Center">Every episode ships a working feature. Watch the change, read the diff, and run the code at that exact step.</TextBlock>
+                    <Row Gap="3" Justify="Justify.Center">
+                        <Button Href="#" StartIcon="Lucide.Play" Size="ControlSize.Lg">Watch the series</Button>
+                        <Button Href="#" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Lg">Browse projects</Button>
+                    </Row>
+                </Stack>
+            </Stack>
+        </Section>
+        <Section Bg="Color.FillSubtle">
+            <Grid Columns="3" Gap="4">
+                <Card TitleLevel="2" Title="Rulebook console" Description="A rules engine admin, from empty repo to deployed." Href="#" />
+                <Card TitleLevel="2" Title="Invoice kit" Description="Billing with PDFs, email and a customer portal." Href="#" />
+                <Card TitleLevel="2" Title="Field notes" Description="An offline-first notes app with sync." Href="#" />
+            </Grid>
+        </Section>
     </AppMain>
+    <AppFooter>
+        <Row Gap="4" Align="Align.Center">
+            <TextBlock Size="TextSize.Sm" Color="Color.Muted" Grow>© 2026 Acme Labs</TextBlock>
+            <TextBlock As="span" Size="TextSize.Sm"><Anchor Href="#">About</Anchor></TextBlock>
+            <TextBlock As="span" Size="TextSize.Sm"><Anchor Href="#">Sponsors</Anchor></TextBlock>
+        </Row>
+    </AppFooter>
 </AppShell>
