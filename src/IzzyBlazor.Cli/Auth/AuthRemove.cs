@@ -31,20 +31,28 @@ static partial class Auth
         {
             if (state.External.Count > 0)
                 throw new UsageException($"{string.Join(" and ", state.External.Select(e => Find(e).Title))} {(state.External.Count == 1 ? "logs" : "log")} people in on top of Individual accounts: take {(state.External.Count == 1 ? "it" : "them")} out first (izzy auth remove {state.External[0]}).");
-            // Each with what taking it out means: its files (as .izzy/items.json records them) and Program.cs's lines.
-            var needs = new List<(string What, string? TakeOut)>();
+            // The CRM kit is built on the accounts throughout: there's nothing to take out first.
+            if (policies.RoleList)
+                throw new UsageException($"The CRM kit's team, roles and invites ({policies.Path}) are written for Individual accounts, and izzy can't take them out, so {project.Name} keeps its Individual accounts.");
+            // Each with what taking it out means: its files (as .izzy/items.json records them) and its lines in Program.cs.
+            var needs = new List<(string What, bool Plural, string? TakeOut)>();
             if (AppUsers.PageOf(project) is { } users)
-                needs.Add(("the Users pages", TakeOut(state, "users", [users], ["UserAdmin", "UserEmails", "SignInTimes", "InviteTokenProvider", "ConfiguredAdminsClaimsPrincipalFactory"])));
+                needs.Add(("the Users pages", true, TakeOut(state, "users", [users], ["UserAdmin", "UserEmails", "SignInTimes", "InviteTokenProvider", "ConfiguredAdminsClaimsPrincipalFactory"], project.RootNamespace + ".Admin")));
             if (project.ReadFile(host + AppRoles.Page) is not null)
-                needs.Add(("the Roles pages", TakeOut(state, "roles", [host + AppRoles.Page], ["RoleAdmin", "AddPermissionClaims", "PermissionSeed"])));
+                needs.Add(("the Roles pages", true, TakeOut(state, "roles", [host + AppRoles.Page], ["RoleAdmin", "AddPermissionClaims", "PermissionSeed"], project.RootNamespace + ".Admin")));
             if (state.Program.Contains("AuditingSignInManager", StringComparison.Ordinal))
-                needs.Add(("the audit log", TakeOut(state, "audit-log", [], ["AuditInterceptor", "Audit", "AuditingSignInManager"]) is { Length: > 0 } audit ? audit + "; then take [Audited] off the models" : null));
-            if (policies.RoleList) needs.Add(($"the CRM kit's team, roles and invites ({policies.Path})", null));
+            {
+                // The log's table, in the context izzy added it to.
+                var table = Database.ServerSources(project).FirstOrDefault(s => s.Text.Contains("DbSet<AuditEvent>", StringComparison.Ordinal)).Path is { } context
+                    ? $", the AuditEvents DbSet in {context} with its using {project.RootNamespace}.Auditing" : "";
+                needs.Add(("the audit log", false, TakeOut(state, "audit-log", [], ["AuditInterceptor", "Audit", "AuditingSignInManager"], project.RootNamespace + ".Auditing") is { Length: > 0 } audit ? audit + table + "; then take [Audited] off the models" : null));
+            }
             if (needs.Count > 0)
             {
                 var what = needs.Count == 1 ? needs[0].What : string.Join(", ", needs.SkipLast(1).Select(n => n.What)) + " and " + needs[^1].What;
-                throw new UsageException($"{char.ToUpperInvariant(what[0])}{what[1..]} {(needs.Count == 1 ? "is" : "are")} written for Individual accounts, so izzy doesn't take the accounts out from under {(needs.Count == 1 ? "it" : "them")}. "
-                    + $"Take {(needs.Count == 1 ? "it" : "them")} out first, then run izzy auth remove individual again."
+                var plural = needs.Count > 1 || needs[0].Plural;
+                throw new UsageException($"{char.ToUpperInvariant(what[0])}{what[1..]} {(plural ? "are" : "is")} written for Individual accounts, so izzy doesn't take the accounts out from under {(plural ? "them" : "it")}. "
+                    + $"Take {(plural ? "them" : "it")} out first, then run izzy auth remove individual again."
                     + string.Concat(needs.Where(n => n.TakeOut is { Length: > 0 }).Select(n => $" {char.ToUpperInvariant(n.What[0])}{n.What[1..]}: {n.TakeOut}.")));
             }
         }
@@ -109,7 +117,7 @@ static partial class Auth
             }
             // Whoever made them: a stock app's account pages aren't the starter's either.
             if (changed.Count > 0)
-                notes.Add($"{changed.Count} of the login's files {(changed.Count == 1 ? "isn't" : "aren't")} as izzy's starter makes {(changed.Count == 1 ? "it, and goes" : "them, and go")} with it, changes and all: {string.Join(", ", changed.Take(8))}{(changed.Count > 8 ? $" and {changed.Count - 8} more" : "")}.");
+                notes.Add($"{changed.Count} of the login's files {(changed.Count == 1 ? "differs" : "differ")} from izzy's starter, and {(changed.Count == 1 ? "is" : "are")} deleted with the login, changes and all: {string.Join(", ", changed.Take(8))}{(changed.Count > 8 ? $" and {changed.Count - 8} more" : "")}.");
         }
         else if (login) throw new UsageException($"izzy needs the blazor starter's files to take {p.Title} out, and this izzy has none.");
         // Every account page and the account code beside them, the starter's or added since (the email sender's).
@@ -207,8 +215,8 @@ static partial class Auth
     }
 
     // What taking out an item izzy added means: deleting its files that are still there (as .izzy/items.json records
-    // them, else the ones given), and Program.cs's lines that name its classes.
-    static string TakeOut(State state, string id, string[] known, string[] names)
+    // them, else the ones given), and Program.cs's lines that name its classes and the using of its namespace.
+    static string TakeOut(State state, string id, string[] known, string[] names, string ns)
     {
         var project = state.Project;
         var files = new List<string>();
@@ -223,7 +231,9 @@ static partial class Auth
         var named = names.Where(n => Regex.IsMatch(state.Program, $@"\b{Regex.Escape(n)}\b")).ToList();
         var parts = new List<string>();
         if (files.Count > 0) parts.Add($"delete {string.Join(", ", files)}");
-        if (named.Count > 0) parts.Add($"{(files.Count > 0 ? "and " : "delete ")}the lines in {state.ProgramCs} that name {string.Join(", ", named.Take(named.Count - 1))}{(named.Count > 1 ? " and " : "")}{named[^1]}");
+        var usesIt = Regex.IsMatch(state.Program, $@"^[ \t]*using\s+{Regex.Escape(ns)}\s*;", RegexOptions.Multiline);
+        if (named.Count > 0) parts.Add($"{(files.Count > 0 ? "and " : "delete ")}the lines in {state.ProgramCs} that name {string.Join(", ", named.Take(named.Count - 1))}{(named.Count > 1 ? " and " : "")}{named[^1]}{(usesIt ? $", and using {ns}" : "")}");
+        else if (usesIt) parts.Add($"{(files.Count > 0 ? "and " : "delete ")}using {ns} in {state.ProgramCs}");
         return string.Join(", ", parts);
     }
 

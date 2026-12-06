@@ -154,7 +154,7 @@ public static partial class Setup
         foreach (var folder in new[] { project.Host, project.Client }.Where(f => f is not null).Distinct())
         {
             var start = Path.Combine(root, folder!);
-            foreach (var file in Directory.EnumerateFiles(start, "*.razor", SearchOption.AllDirectories))
+            foreach (var file in Directory.EnumerateFiles(start, "*.razor", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = 0 }))
             {
                 var path = Path.GetRelativePath(root, file).Replace('\\', '/');
                 var inProject = path[folder!.Length..];

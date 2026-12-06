@@ -191,8 +191,11 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
                 using var response = _http.PostAsJsonAsync("v1/device/token", new JsonObject { ["device_code"] = (string)start["device_code"]! }).GetAwaiter().GetResult();
                 // The service failing for a moment: ask again, as for a dropped request.
                 if ((int)response.StatusCode >= 500) continue;
-                var body = JsonNode.Parse(response.Content.ReadAsStringAsync().GetAwaiter().GetResult());
-                if (response.IsSuccessStatusCode)
+                // An answer that isn't JSON (a proxy's HTML page) isn't the service's: said as it came, not asked again.
+                JsonNode? body;
+                try { body = JsonNode.Parse(response.Content.ReadAsStringAsync().GetAwaiter().GetResult()); }
+                catch (System.Text.Json.JsonException) { body = null; }
+                if (response.IsSuccessStatusCode && body is not null)
                 {
                     var text = (string)body!["key"]!;
                     if (AccountKey.Read(text, publicKeys, Now, out var state) is null || state != AccountKeyState.Valid)

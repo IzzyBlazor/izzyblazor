@@ -127,6 +127,9 @@ static partial class Database
         /// <summary>The migrations of the registered context (none for another connection's).</summary>
         public List<Migration> Own => Named && Registration is null ? []
             : [.. Migrations.Where(m => Registration is null || m.Context is null || m.Context == Registration.Context || m.Context.EndsWith("." + Registration.Context, StringComparison.Ordinal))];
+
+        /// <summary>A dotnet ef line for the registered context, as it runs from the folder izzy ran in.</summary>
+        public string Ef(string command) => Database.Ef(Project, command, Registration?.Context, Contexts.Count > 1);
     }
 
     /// <summary>The id of a connection's entry in .izzy/items.json, which keeps the provider of a connection no context reads yet.</summary>
@@ -297,12 +300,12 @@ static partial class Database
         if (source == "environment")
             warnings.Add($"The ConnectionStrings__{name} environment variable is set here, so the app (and izzy's check) read it instead of the project's files.");
         if (snapshotProvider is not null && provider is not null && snapshotProvider != provider)
-            warnings.Add($"The migrations of {registration!.Context} were made for {Title(snapshotProvider)}, and the app is on {Title(provider)}: they won't make the right tables. Make a first migration for {Title(provider)} (dotnet ef migrations add InitialCreate) in place of them.");
+            warnings.Add($"The migrations of {registration!.Context} were made for {Title(snapshotProvider)}, and the app is on {Title(provider)}: they won't make the right tables. Make a first migration for {Title(provider)} ({state.Ef("migrations add InitialCreate")}) in place of them.");
         return state;
     }
 
     // The server project's .cs files, not the .Client project's.
-    static List<(string Path, string Text)> ServerSources(ProjectInfo project) =>
+    internal static List<(string Path, string Text)> ServerSources(ProjectInfo project) =>
         [.. AppTokens.Sources(project).Where(s => s.Path.EndsWith(".cs", StringComparison.Ordinal) && s.Path.StartsWith(project.Host, StringComparison.Ordinal)
             && (project.Client is null || !s.Path.StartsWith(project.Client, StringComparison.Ordinal)))];
 
@@ -866,8 +869,8 @@ static partial class Database
                 var list = string.Join(", ", own.Take(5).Select(o => o.Id)) + (own.Count > 5 ? ", …" : "");
                 if (!force)
                     throw new UsageException($"{project.Name}'s migrations ({list}) were made for {Title(from!)}, and they can't make {Title(to)}'s tables. "
-                        + $"With --force izzy switches the provider and leaves them: then delete them and make a first migration for {Title(to)} (dotnet ef migrations add InitialCreate). The data in the {Title(from!)} database isn't moved either way.");
-                warnings.Add($"The migrations ({list}) are still {Title(from!)}'s: delete them and make a first migration for {Title(to)} with dotnet ef migrations add InitialCreate, then dotnet ef database update.");
+                        + $"With --force izzy switches the provider and leaves them: then delete them and make a first migration for {Title(to)} ({state.Ef("migrations add InitialCreate")}). The data in the {Title(from!)} database isn't moved either way.");
+                warnings.Add($"The migrations ({list}) are still {Title(from!)}'s: delete them and make a first migration for {Title(to)} with {state.Ef("migrations add InitialCreate")}, then {state.Ef("database update")}.");
             }
             // A SQLite file that was never made holds no data to leave behind.
             if (from == "sqlite" && state.Connection is { } old2 && TryParse("sqlite", old2) is SqliteConnectionStringBuilder { DataSource: { Length: > 0 } oldFile })
@@ -876,7 +879,7 @@ static partial class Database
                     warnings.Add($"{oldFile} is the SQLite database the app used: its data isn't moved to {Title(to)}. Delete it when you don't need it.");
             }
             else warnings.Add($"The data in the {Title(from!)} database isn't moved: the {Title(to)} database starts empty.");
-            if (to != "sqlite") notes.Add($"Make the {Title(to)} database's tables with dotnet ef database update (in development, the app's error page offers to apply migrations too).");
+            if (to != "sqlite") notes.Add($"Make the {Title(to)} database's tables with {state.Ef("database update")} (in development, the app's error page offers to apply migrations too).");
         }
 
         // appsettings.json, or the file the app reads the string from now: the whole string, or without its password.

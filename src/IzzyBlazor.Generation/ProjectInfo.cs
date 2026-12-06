@@ -169,7 +169,7 @@ public sealed record ProjectInfo(string Name, string RootNamespace)
 
     // Whether a .razor file in the folder holds the app's Router.
     static bool HasRouter(string directory) =>
-        System.IO.Directory.EnumerateFiles(directory, "*.razor", SearchOption.AllDirectories)
+        System.IO.Directory.EnumerateFiles(directory, "*.razor", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = 0 })
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Any(f => File.ReadAllText(f).Contains("<Router ", StringComparison.Ordinal));
