@@ -122,8 +122,10 @@
             <Code>izzy user add</Code> makes an account in the app's database, its email confirmed, with the roles you
             give. Use it for the first account of an app without Register (<Code>--registration false</Code>). The
             account has no password: in Development, izzy prints a link to the app's own page for choosing one, which
-            works once, for a day. In an app without passwords, the account logs in by email. izzy never takes a
-            password on the command line.
+            works once, for a day. If the page says the token is invalid, Forgot password on the Login page sends
+            another. In an app without passwords, the account logs in by email. izzy never takes a password on the
+            command line. The email takes only letters a-z, digits and <Code>-._@@+</Code>, as Identity's user names
+            do, unless the app sets <Code>AllowedUserNameCharacters</Code>.
         </TextBlock>
         <TextBlock>
             With Microsoft Entra ID or OpenID Connect, people and roles live at the provider, so there's no Users page.

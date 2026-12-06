@@ -212,10 +212,10 @@ static class AppUsers
             }
             // An app that sends no email gives Admin this way in Development only; an invite-only app has no Register page.
             const string noSender = "an app that sends none gives no one Admin this way outside Development, and izzy user set <email> --role Admin gives it in the database";
-            if (named.Count == 0)
-                notes.Add($"Name the first Admin in {settingsPath}: \"Users\": {{ \"Admins\": \"you@example.com\" }}. They get the role when they log in, once their email is confirmed, and give everyone else theirs at /{Route}."
-                    + (auth.Registration ? "" : " The app has no Register page: izzy user add you@example.com makes the account.")
-                    + (sendsEmail ? "" : $" In production, send email (izzy email add smtp): {noSender}."));
+            if (named.Count == 0 && !auth.Registration)
+                notes.Add($"The app has no Register page: izzy user add you@example.com --role Admin makes the first Admin, who gives everyone else theirs at /{Route}.");
+            else if (named.Count == 0)
+                notes.Add($"Name the first Admin in {settingsPath}: \"Users\": {{ \"Admins\": \"you@example.com\" }}. They get the role when they log in, once their email is confirmed, and give everyone else theirs at /{Route}."                    + (sendsEmail ? "" : $" In production, send email (izzy email add smtp): {noSender}."));
             else
                 notes.Add($"{value} {(named.Count > 1 ? "get" : "gets")} the Admin role at login, once {(named.Count > 1 ? "their" : "the")} email is confirmed: "
                     + (auth.Registration ? $"register {(named.Count > 1 ? "them" : "it")}" : named.Count > 1 ? "make each account with izzy user add <email>" : $"make the account with izzy user add {named[0]}")
@@ -354,11 +354,10 @@ static class AppUsers
                 .FirstOrDefault(m => m.Success)?.Groups["n"].Value;
         // An app izzy new is making has the starter's ApplicationUser, in Data.
         if (project.Directory is not { } root || !File.Exists(Path.Combine(root, project.Host, project.Name + ".csproj"))) return null;
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(root, project.Host), "*.cs", SearchOption.AllDirectories))
+        var host = Path.Combine(root, project.Host);
+        foreach (var file in Pages.AppFiles(host, ".cs"))
         {
-            var relative = Path.GetRelativePath(root, file).Replace('\\', '/');
-            if (Regex.IsMatch(relative, @"(^|/)(bin|obj|\.izzy|node_modules|\.git)/")) continue;
-            var text = File.ReadAllText(file);
+            var text = File.ReadAllText(Path.Combine(host, file));
             if (!Regex.IsMatch(text, $@"\bclass\s+{Regex.Escape(type)}\b")) continue;
             if (Regex.Match(text, @"^\s*namespace\s+(?<n>[\w.]+)", RegexOptions.Multiline) is { Success: true } ns) return ns.Groups["n"].Value;
         }

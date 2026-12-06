@@ -195,6 +195,11 @@ sealed partial class Cli
             throw new UsageException($"\"{email}\" isn't an email address, such as you@example.com. The account's user name is its email.");
         var project = AppProject();
         var auth = Auth.Read(project, userSecrets);
+        // Identity takes as user names only what its AllowedUserNameCharacters allows, by default letters a-z, digits
+        // and -._@+: an account with another one can't log in or choose its password ("Username is invalid").
+        var serverCode = string.Join("\n", Database.ServerSources(project).Select(s => s.Text));
+        if (!Regex.IsMatch(email, @"^[a-zA-Z0-9\-._@+]+$") && !serverCode.Contains("AllowedUserNameCharacters", StringComparison.Ordinal))
+            throw new UsageException($"izzy can't make an account for {email}: the app's user names take only letters a-z, digits and -._@+ (Identity's AllowedUserNameCharacters), so the account couldn't log in. To allow more, set options.User.AllowedUserNameCharacters in AddIdentityCore's options, then run izzy user add again.");
         var (model, database, context) = AccountsModel(project, auth);
         var added = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         roles = GivenRoles(project, auth, model, context, roles, added);
@@ -222,7 +227,7 @@ sealed partial class Cli
         var development = database.Environment.Equals("Development", StringComparison.OrdinalIgnoreCase);
         var noSender = Regex.IsMatch(auth.Program, @"\bIdentityNoOpEmailSender\b");
         var link = dryRun || auth.EmailLogin || !development ? null
-            : PasswordLink.Make(auth.Program, database.ContentRoot, (string)result["user"]!["id"]!, stamp, at);
+            : PasswordLink.Make(serverCode, database.ContentRoot, (string)result["user"]!["id"]!, stamp, at);
         if (json)
         {
             result["written"] = !dryRun;
@@ -234,17 +239,23 @@ sealed partial class Cli
         output.WriteLine(dryRun ? $"Would make an account for {email}, its email confirmed." : $"Made an account for {email}, its email confirmed.");
         foreach (var given in result["rolesGiven"]!.AsArray()) output.WriteLine($"{(dryRun ? "Would give" : "Gave")} {email} the {given} role.");
         if (dryRun) return 0;
+        var once = noSender ? " once the app sends email (izzy email add smtp)" : "";
         if (auth.EmailLogin)
-            output.WriteLine($"It logs in by email at {at}/Account/Login{(noSender ? ": with no email sender, in Development the page shows the link and code" : "")}.");
+            output.WriteLine(development
+                ? $"It logs in by email at {at}/Account/Login{(noSender ? ": with no email sender, in Development the page shows the link and code" : "")}."
+                : noSender
+                    ? "It logs in by email at the app's /Account/Login, and the app can't send email: nobody can log in by email until it does. To send it: izzy email add smtp"
+                    : "It logs in by email at the app's /Account/Login.");
         else if (link is not null)
         {
             output.WriteLine("Open this link to choose its password. It works once, for a day:");
             output.WriteLine($"  {link}");
+            output.WriteLine($"If the page says the token is invalid, the app keeps its keys in a way izzy didn't see: Forgot password on the Login page emails a link{once}.");
         }
         else
             output.WriteLine(development
-                ? $"izzy couldn't make a link to choose its password: {auth.ProgramCs} keeps Data Protection's keys its own way. Forgot password on the Login page emails one{(noSender ? " once the app sends email (izzy email add smtp)" : "")}."
-                : $"It has no password: Forgot password on the Login page emails a link to choose one{(noSender ? " once the app sends email (izzy email add smtp)" : "")}.");
+                ? $"izzy couldn't make a link to choose its password: the app keeps Data Protection's keys its own way. Forgot password on the Login page emails one{once}."
+                : $"It has no password: Forgot password on the Login page emails a link to choose one{once}.");
         return 0;
     }
 
@@ -460,14 +471,15 @@ static class Accounts
 /// </summary>
 static class PasswordLink
 {
-    /// <summary>The link, or null when Program.cs keeps the keys its own way (PersistKeysTo…, ProtectKeysWith…).</summary>
-    public static string? Make(string program, string contentRoot, string userId, string securityStamp, string at)
+    /// <summary>The link, or null when the app keeps the keys its own way (PersistKeysTo…, ProtectKeysWith…).</summary>
+    /// <param name="serverCode">The server project's C# code, every file of it: keys may be set up in an extension method.</param>
+    public static string? Make(string serverCode, string contentRoot, string userId, string securityStamp, string at)
     {
-        if (Regex.IsMatch(program, @"\.(PersistKeysTo\w+|ProtectKeysWith\w+|DisableAutomaticKeyGeneration|UseEphemeralDataProtectionProvider)\s*\(")) return null;
+        if (Regex.IsMatch(serverCode, @"\.(PersistKeysTo\w+|ProtectKeysWith\w+|DisableAutomaticKeyGeneration|UseEphemeralDataProtectionProvider)\s*\(")) return null;
         // The app's name for its keys: SetApplicationName's, else its content root ending in a separator, as ASP.NET
         // Core's HostingApplicationDiscriminator gives it.
-        var name = Regex.Match(program, @"\.SetApplicationName\(\s*""(?<n>[^""]+)""\s*\)") is { Success: true } m ? m.Groups["n"].Value
-            : Regex.IsMatch(program, @"\.SetApplicationName\(") ? null
+        var name = Regex.Match(serverCode, @"\.SetApplicationName\(\s*""(?<n>[^""]+)""\s*\)") is { Success: true } m ? m.Groups["n"].Value
+            : Regex.IsMatch(serverCode, @"\.SetApplicationName\(") ? null
             : contentRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
         if (name is null) return null;
         var services = new ServiceCollection();
