@@ -43,6 +43,13 @@ public sealed class CliTests : IDisposable
         var homePath = Path.Combine(app, "Components", "Pages", "Home.razor");
         Assert.DoesNotContain("hero-title", File.ReadAllText(homePath));
 
+        // --diff is a preview too: the diff, and nothing written.
+        var diff = Izzy(app, "add", "block", "hero", "--layout", "Split", "--diff");
+        Assert.Equal(0, diff.Exit);
+        Assert.Contains("+++ b/Components/Pages/Home.razor", diff.Out);
+        Assert.DoesNotContain("hero-title", File.ReadAllText(homePath));
+        Assert.False(File.Exists(Path.Combine(app, "wwwroot", "images", "hero-screenshot.svg")));
+
         // A page changed after the preview: nothing is written, and the editor previews again.
         var before = File.ReadAllText(homePath);
         File.AppendAllText(homePath, "<p>Edited</p>\n");

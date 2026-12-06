@@ -3248,7 +3248,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         _expect = args.Take("expect");
         if (_expect is not null && !Regex.IsMatch(_expect, "^[0-9a-fA-F]{64}$"))
             throw new UsageException($"--expect takes the hash a preview printed (--dry-run --json), not \"{_expect}\".");
-        return (args.Switch("json"), args.Switch("dry-run"), args.Switch("diff"), args.Switch("overwrite"));
+        // --diff is a preview: it writes nothing, as --dry-run doesn't.
+        var (json, dryRun, diff) = (args.Switch("json"), args.Switch("dry-run"), args.Switch("diff"));
+        return (json, dryRun || diff, diff, args.Switch("overwrite"));
     }
 
     // --expect: the hash of the changes a preview showed. A run whose changes differ writes nothing.
