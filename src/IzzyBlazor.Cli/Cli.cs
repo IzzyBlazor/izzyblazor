@@ -98,7 +98,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 "capabilities" => Capabilities(args),
                 "describe" => throw (args.Words.Count > 1 ? Described(args.Words[1].ToLowerInvariant(), args.Words.ElementAtOrDefault(2)) : new UsageException("izzy show <kind> <id> shows a starter, kit, block or component; a service shows itself: izzy app, izzy database, izzy auth, izzy email.")),
                 "rename" or "remove" => throw new UsageException($"The app's own colors are izzy color's: izzy color {args.Words[0]} <name>."),
-                var other => throw new UsageException($"Unknown command \"{other}\". Commands: new, add, set, list, show, inspect, routes, wrap, unwrap, extract, init, app, database, auth, policy, user, email, color, upgrade, audit, agent, mcp, doctor, theme, capabilities, login, logout, account, feedback, help. izzy --help says what each does."),
+                var other => throw new UsageException($"Unknown command \"{other}\". Commands: new, add, set, list, show, inspect, routes, wrap, unwrap, extract, init, app, database, auth, policy, user, email, color, preview, upgrade, audit, agent, mcp, doctor, theme, capabilities, login, logout, account, feedback, help. izzy --help says what each does."),
             };
         }
         catch (PreviewChangedException e)
@@ -203,7 +203,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     // izzy audit https://localhost:5001/orders: the page in a browser on this machine, checked with axe-core.
     int AuditPages(Args args)
     {
-        const string usage = "izzy audit <url> [--site] [--urls <file>] [--max-pages 500] [--login [sample]] [--logout] [--cookie <name=value>] [--sizes 1440,375] [--schemes light,dark] [--out <folder>] [--format md,json,tasks,html,sarif] [--fail-on any|real|new] [--baseline <results.json>] [--browser <path>] [--json], or izzy audit [<path> ...] --run [--site] [--project <path>], or izzy audit --recheck <finding id> [--run]";
+        const string usage = "izzy audit <url> [--site] [--urls <file>] [--max-pages 500] [--login [sample]] [--logout] [--as <persona>] [--cookie <name=value>] [--sizes 1440,375] [--schemes light,dark] [--out <folder>] [--format md,json,tasks,html,sarif] [--fail-on any|real|new] [--baseline <results.json>] [--browser <path>] [--json], or izzy audit [<path> ...] --run [--site] [--project <path>], or izzy audit --recheck <finding id> [--run]";
         var run = args.Switch("run");
         // --site with an address, or alone after one (or with --run, for the app's root).
         var site = args.Has("site");
@@ -218,6 +218,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var sample = string.Equals(signInWord, "sample", StringComparison.OrdinalIgnoreCase);
         var signOut = args.Switch("logout");
         if (signIn && signOut) throw new UsageException("--login and --logout can't go together: --logout deletes the kept login, --login makes a new one in its place.");
+        // --as Sales: the page as a persona (izzy preview), by the headers the app's middleware reads.
+        var asGiven = args.Take("as");
+        if (asGiven is not null && signIn) throw new UsageException("--as audits the page as a persona, and --login logs in: give one of them.");
         var maxPages = args.Take("max-pages") is { } most ? int.TryParse(most, out var limit) && limit >= 1 ? limit : throw new UsageException($"--max-pages takes a number of pages: \"{most}\" isn't one.") : 500;
         var cookies = new List<KeyValuePair<string, string>>();
         while (args.Take("cookie") is { } cookie)
@@ -348,7 +351,38 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             if (json) return;
             lock (saying) error.WriteLine(line);
         }
-        using var app = run ? Audit.App.StartAsync(csproj!, Progress).GetAwaiter().GetResult() : null;
+        // --as: the persona's header value, when the app has Preview as a role; without it, the run is as before.
+        string? previewAs = null;
+        if (asGiven is not null)
+        {
+            ProjectInfo? previewProject = null;
+            if (csproj is not null)
+                try { previewProject = ProjectInfo.FromProject(csproj); }
+                catch (Exception e) when (e is GenerationException or IOException or System.Xml.XmlException) { }
+            previewAs = PreviewAs(asGiven, previewProject);
+            if (previewProject is not null && AppPreview.Read(previewProject) is { Installed: false } preview)
+            {
+                error.WriteLine(preview.Login
+                    ? $"warning: --as needs Preview as a role, and {preview.ProgramCs} doesn't have it, so this run audits as before (logged in only with --login or a kept login). izzy preview add sets it up."
+                    : $"warning: --as needs Preview as a role, and the app has no login to preview, so this run audits as before.");
+                previewAs = null;
+            }
+        }
+        // The run's token: izzy's own IZZY_PREVIEW_TOKEN, given to an app it starts (a new one when it has none), else
+        // the one the running app wrote to its obj/izzy/preview-token.
+        var previewToken = previewAs is null ? null : Environment.GetEnvironmentVariable(AppPreview.TokenEnvironmentVariable) is { Length: > 0 } fromEnvironment ? fromEnvironment
+            : run ? Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_') : null;
+        using var app = run ? Audit.App.StartAsync(csproj!, Progress, previewToken).GetAwaiter().GetResult() : null;
+        if (previewAs is not null && previewToken is null)
+        {
+            var tokenFile = csproj is null ? null : Path.Combine(Path.GetDirectoryName(csproj)!, AppPreview.TokenFile);
+            if (tokenFile is null)
+                throw new UsageException($"--as needs the running app's preview token: run izzy in the app's folder (or name it with --project), where izzy reads {AppPreview.TokenFile}, or set {AppPreview.TokenEnvironmentVariable} to the token the app was started with.");
+            if (!File.Exists(tokenFile))
+                throw new UsageException($"--as needs the running app's preview token, and {Path.GetRelativePath(workingDirectory, tokenFile).Replace('\\', '/')} isn't there: the app writes it when it starts in Development. Start the app (dotnet run, or F5) and audit again, or let izzy start it: izzy audit <path> --run --as {asGiven}.");
+            previewToken = File.ReadAllText(tokenFile).Trim();
+        }
+        var previewHeaders = previewAs is null ? null : new Dictionary<string, string> { [AppPreview.AsHeader] = previewAs, [AppPreview.TokenHeader] = previewToken! };
         string Resolve(string page)
         {
             if (app is not null && page.StartsWith('/')) return app.Url + page;
@@ -359,6 +393,13 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var urls = pages.Select(Resolve).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         // A login made now, or the one kept for this site's host: its cookies go with every request to that host.
         var first = new Uri(site ? Resolve(siteStart!) : urls[0]);
+        // The app refuses a preview it can't make (a stale token, an unknown persona) with a 400 and its reason: said before any page loads.
+        if (previewHeaders is not null && Audit.PreviewRefused(first, previewHeaders).GetAwaiter().GetResult() is { } refused)
+            throw new UsageException($"The app refused --as {asGiven} ({previewAs}): {refused} "
+                + (refused.Contains("token", StringComparison.OrdinalIgnoreCase)
+                    ? $"The token izzy read isn't the running app's: restart the app so it writes a new {AppPreview.TokenFile}, or let izzy start it with --run."
+                    : "izzy preview lists the personas the app knows."));
+        if (previewAs is not null) Progress($"Auditing as {previewAs}");
         bool HasSample()
         {
             if (sampleUser is not null) return true;
@@ -388,7 +429,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             tried = true;
             Progress("Logged in. The audits after this one use the same login (kept in .izzy/login.json) until the app stops taking it; --logout deletes it.");
         }
-        else if (!signOut && Audit.SavedSignIn(home, first) is { } kept)
+        // A persona other than me is the user: the kept login isn't needed.
+        else if (!signOut && previewAs is null or "me" && Audit.SavedSignIn(home, first) is { } kept)
         {
             tried = true;
             var day = kept.At.Length >= 10 ? kept.At[..10] : "an earlier run";
@@ -406,7 +448,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         {
             var start = Resolve(siteStart!);
             Progress($"Looking for the pages of {start}");
-            var found = Audit.Discover(new Uri(start), maxPages, [.. cookies, .. signInUse.Cookies]).GetAwaiter().GetResult();
+            var found = Audit.Discover(new Uri(start), maxPages, [.. cookies, .. signInUse.Cookies], previewHeaders).GetAwaiter().GetResult();
             Progress(found.FromSitemap ? $"sitemap.xml lists {found.Found} page{(found.Found == 1 ? "" : "s")}." : $"No sitemap.xml: {found.Pages.Count} page{(found.Pages.Count == 1 ? "" : "s")} found by following links.");
             if (found.Found > found.Pages.Count)
                 error.WriteLine(found.FromSitemap ? $"This run audits the first {found.Pages.Count} of them. For more, raise --max-pages." : $"The search stopped at {found.Pages.Count} pages, and the site has more. For more, raise --max-pages.");
@@ -421,7 +463,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var pictures = formats.Contains("html") && (!json || outFolder is not null) ? new Audit.Pictures() : null;
         var results = Audit.Run(browser, urls, widths, schemes, Generator.IzzyBlazorVersion, Progress, judge, cookies, browsers, tracer, pictures, sweeps: true,
             // One page names the elements axe couldn't decide, up to 20 of a rule; a site's run would carry tens of thousands.
-            undecided: urls.Count == 1 ? 20 : 0, signIn: signInUse).GetAwaiter().GetResult();
+            undecided: urls.Count == 1 ? 20 : 0, signIn: signInUse, headers: previewHeaders).GetAwaiter().GetResult();
+        if (previewAs is not null) results["previewAs"] = previewAs;
         if (session is not null) results["signIn"] = new JsonObject { ["as"] = session.As, ["at"] = session.At, ["kept"] = ".izzy/login.json" };
         if (baseline is not null) Audit.Compare(results, baseline, baselineFile!.Replace('\\', '/'));
         if (past is not null) results["recheck"] = Audit.Recheck(results, past, recheck!);
@@ -2929,10 +2972,15 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var library = ProjectVersion(Path.Combine(project.Directory!, project.Host)) is { } referenced && ToolManifest.Exact(referenced) ? referenced : Generator.IzzyBlazorVersion;
         var tool = ToolManifest.Change(project.ReadFile, library);
         if (tool.Warning is not null) warnings.Add(tool.Warning);
+        // Preview as a role, as izzy preview add writes it, in an app with login.
+        var preview = new List<TextInsert>();
+        if (generated.Settings.GetValueOrDefault("Preview") == "true" && AppPreview.Read(project) is { Login: true } previewState)
+            try { preview = AppPreview.Changes(previewState); }
+            catch (UsageException e) { warnings.Add($"Preview as a role wasn't set up: {e.Message}"); }
         var changes = new Changeset
         {
             Creates = [.. generated.Creates.Where(c => !configs.Contains(c.Path)), .. launch.Creates, .. tool.Create is null ? Array.Empty<FileCreate>() : [tool.Create]],
-            Inserts = [.. generated.Inserts, .. Setup.QualifyClashes(project), .. launch.Inserts, .. tool.Insert is null ? Array.Empty<TextInsert>() : [tool.Insert]],
+            Inserts = [.. generated.Inserts, .. Setup.QualifyClashes(project), .. launch.Inserts, .. tool.Insert is null ? Array.Empty<TextInsert>() : [tool.Insert], .. preview],
             // A package the project has already is nothing to do.
             Packages = [.. generated.Packages.Where(p => !References(Path.Combine(project.Directory!, p.Project), p.Id))],
             Conflicts = [.. generated.Conflicts.Except(configs)],

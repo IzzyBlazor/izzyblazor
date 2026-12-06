@@ -137,6 +137,8 @@ static partial class Auth
             foreach (var u in usings) program = Regex.Replace(program, $@"^[ \t]*using\s+{Regex.Escape(u)}\s*;[ \t]*\r?\n", "", RegexOptions.Multiline);
             // Authentication/: OpenID Connect's helpers, named in its usings.
             if (p.Kind == "oidc") program = Regex.Replace(program, $@"^[ \t]*using\s+{Regex.Escape(ns)}\.Authentication\s*;[ \t]*\r?\n", "", RegexOptions.Multiline);
+            // Preview as a role: with no login left there's no one to preview as; with another login, no Identity user to map to.
+            program = AppPreview.WithoutLogin(program, identity: p.Kind != "individual");
         }
         program = Regex.Replace(program, @"(\r?\n)([ \t]*\r?\n){2,}", "$1$1");
         if (program != texts[state.ProgramCs].Original) Write(state.ProgramCs, program);

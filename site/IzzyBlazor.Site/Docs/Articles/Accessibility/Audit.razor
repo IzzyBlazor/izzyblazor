@@ -83,6 +83,12 @@
             request. Repeat the option for more cookies:
         </TextBlock>
         <Code Block Language="bash">izzy audit /orders --run --cookie .AspNetCore.Identity.Application=CfDJ8...</Code>
+        <TextBlock>
+            An app with <Anchor Href="tools/cli/preview">Preview as a role</Anchor> needs no login at all:
+            <Code>--as</Code> audits the page as a role, a policy's holder, a persona of your own or a signed-out
+            visitor.
+        </TextBlock>
+        <Code Block Language="bash">izzy audit /orders --run --as Viewer</Code>
 
         <Heading Level="2">Audit the whole site</Heading>
         <TextBlock>
@@ -145,6 +151,7 @@
         new("--login", "Opens a browser window to log in to the app, then audits logged in. Later audits reuse the login."),
         new("--login sample", "Logs in as the sample user of an izzy kit's sample data, such as the CRM kit's Jamie Davis."),
         new("--logout", "Deletes the login izzy kept. Alone, it audits nothing."),
+        new("--as <persona>", "Audits as a persona of Preview as a role, such as Viewer, signed-out or role:Sales, with no login."),
         new("--cookie name=value", "Sends a cookie with every request. Repeat it for more cookies."),
         new("--sizes 1440,375", "The widths to check, in pixels."),
         new("--schemes light,dark", "The color schemes to check. Each page is also opened once in forced colors."),

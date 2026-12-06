@@ -23,7 +23,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         changes. These tools write files in the project; they never replace a file with other content unless
         overwrite is set, so ask the user first. For component APIs and examples use the izzyblazor docs server
         (https://izzyblazor.com/mcp). To change markup already on a page, inspect_component reads a tag and
-        set_options, wrap_element, unwrap_element and extract_component edit it; find_icons gives an icon's name; show_app and set_app read and change the app's name, icons and description; show_database, check_database, add_database and set_database its database (a password only ever through the user's own terminal), list_tables and pull_models models of a database it has already (add_crud then makes pages for them); show_auth, add_auth and remove_auth its login (a client secret only ever through the user's own terminal); add_policy, set_policy, rename_policy, remove_policy, add_page's access and set_page_access who may open a page, add_users_page (Pro) pages where admins invite people, give them roles and manage their accounts, add_item with kind page and item roles (Pro) pages where admins add roles and tick their permissions, list_users the accounts and set_user an account's confirmed email and roles; show_email, add_email, set_email and check_email the email it sends (a password only ever through the user's own terminal). After you add or change a page, audit_page checks its accessibility and
+        set_options, wrap_element, unwrap_element and extract_component edit it; find_icons gives an icon's name; show_app and set_app read and change the app's name, icons and description; show_database, check_database, add_database and set_database its database (a password only ever through the user's own terminal), list_tables and pull_models models of a database it has already (add_crud then makes pages for them); show_auth, add_auth and remove_auth its login (a client secret only ever through the user's own terminal); add_policy, set_policy, rename_policy, remove_policy, add_page's access and set_page_access who may open a page, add_users_page (Pro) pages where admins invite people, give them roles and manage their accounts, add_item with kind page and item roles (Pro) pages where admins add roles and tick their permissions, list_users the accounts and set_user an account's confirmed email and roles; show_preview, add_preview, add_preview_persona and remove_preview_persona who the app can run as in Development (a role, a policy's holder, a persona or signed out); show_email, add_email, set_email and check_email the email it sends (a password only ever through the user's own terminal). After you add or change a page, audit_page checks its accessibility and
         recheck_finding says whether a finding you fixed is gone: they report and change no code, and a report
         with no findings is not a statement of conformance. The tools come with a free IzzyBlazor account: if
         one answers that the user must run izzy login, tell them.
@@ -134,8 +134,9 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
     public string AuditPage(
         [Description("The page: its address (https://localhost:5001/orders), or with run a path in the app (/orders).")] string page,
         [Description("Starts this project's app for the audit and stops it after. It builds first, which can take a minute. Leave out when the app is already running, and give its address.")] bool run = false,
-        [Description("The app's folder or .csproj file, when it isn't where the server runs. Without run, set it when the page is this app's, for each finding's file and line.")] string? project = null) =>
-        Run(["audit", Plain(page, "page"), .. run ? ["--run"] : Array.Empty<string>(), .. Option("project", project), "--format=md,json,tasks"], findings: true);
+        [Description("The app's folder or .csproj file, when it isn't where the server runs. Without run, set it when the page is this app's, for each finding's file and line.")] string? project = null,
+        [Description("Audits the page as a persona, as show_preview lists them: its as value (role:Sales, policy:ViewRecords, signed-out) or its name. Needs Preview as a role (add_preview). Leave out to audit as the browser is.")] string? @as = null) =>
+        Run(["audit", Plain(page, "page"), .. run ? ["--run"] : Array.Empty<string>(), .. Option("project", project), .. Option("as", @as), "--format=md,json,tasks"], findings: true);
 
     [McpServerTool(Name = "recheck_finding", Title = "Check a finding again after a fix", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = true)]
     [Description("Audits again the page a finding is on, after a fix, and says whether the finding is fixed, still there, or couldn't be checked. \"Still there, accepted\" (or false positive, or demo page) means the element still fails the rule and the finding doesn't count: don't call that fixed. Take the id from report.md of an audit_page run in this project (Id, twelve characters). An edit that moves the element gives its finding a new id: the answer then says how many findings of the same rule the earlier run lacks and names one, so look at that one before you call a finding fixed. Set run as audit_page was called; a running app must have the fix built in.")]
@@ -397,6 +398,39 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
     public string ListUsers(
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) =>
         Run(["user", "list", .. Option("project", project), "--json"]);
+
+    [McpServerTool(Name = "show_preview", Title = "Read the app's Preview as a role", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("Whether the app has Preview as a role (installed: AddIzzyPreview and UseIzzyPreview in Program.cs), as JSON: the personas it can run as in Development, each with as (the exact X-Izzy-Preview-As value: me, signed-out, role:<Role>, policy:<Policy> or persona:<Name>), roles, claims, user and source; header, tokenHeader, tokenEnv and tokenFile (from the server project's folder), and warnings. To test a page as a persona, send both headers yourself, the token from tokenEnv or tokenFile of the running app, or audit it with audit_page's as.")]
+    public string ShowPreview(
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) =>
+        Run(["preview", "show", .. Option("project", project), "--json"], data: true);
+
+    [McpServerTool(Name = "add_preview", Title = "Set up Preview as a role", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Sets up Preview as a role in an app with login: builder.Services.AddIzzyPreview() (AddIzzyPreview<ApplicationUser>() with Identity's accounts) before builder.Build(), app.UseIzzyPreview() right after app.UseAuthentication(), and with Individual accounts the revalidating provider's line that keeps a persona. It runs only in Development. Already set up, it changes nothing; an app without login is refused (add_auth first). With dryRun it writes nothing and answers with a diff.")]
+    public string AddPreview(
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
+        Run(["preview", "add", .. Option("project", project), .. Flags(dryRun, false)]);
+
+    [McpServerTool(Name = "add_preview_persona", Title = "Add a persona to preview as", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Adds a persona of the app's own to .izzy/preview.json, beside the ones show_preview derives from roles and policies: its roles, claims (each type=value) and the account it stands for by email (user), so pages that load the current user work. The header value is persona:<name>. A name the file has is refused. With dryRun it writes nothing and answers with a diff.")]
+    public string AddPreviewPersona(
+        [Description("The persona's name: letters, digits, spaces, - _ and .")] string name,
+        [Description("Roles it has.")] string[]? roles = null,
+        [Description("Claims it has, each type=value, such as Region=West.")] string[]? claims = null,
+        [Description("The email of the account it stands for.")] string? user = null,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
+        Run(["preview", "persona", "add", Plain(name, "persona name"), .. (roles ?? []).SelectMany(r => Option("role", r)), .. (claims ?? []).SelectMany(c => Option("claim", c)),
+            .. Option("user", user), .. Option("project", project), .. Flags(dryRun, false)]);
+
+    [McpServerTool(Name = "remove_preview_persona", Title = "Remove a persona", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false)]
+    [Description("Takes one of the app's own personas out of .izzy/preview.json (show_preview lists them, source custom). With dryRun it writes nothing and answers with a diff.")]
+    public string RemovePreviewPersona(
+        [Description("The persona's name.")] string name,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
+        Run(["preview", "persona", "remove", Plain(name, "persona name"), .. Option("project", project), .. Flags(dryRun, false)]);
 
     [McpServerTool(Name = "add_users_page", Title = "Add the Users page", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Adds the Users pages (/admin/users) to an app with Individual accounts (Pro; without it, set_user gives roles): everyone who can log in, invites by email, their names and roles, and account actions (password reset, unlock, two-factor reset, deactivate, delete). mode grid (the default) is one page with dialogs; pages is a list, a page per person and an invite page. The mode is chosen once: a different one is refused until the Users pages are deleted. Add the audit log and email first: the pages take them in only when they're made. It writes the app's roles (Security/Roles.cs), the ManageUsers policy, Program.cs's lines and a nav link. admin names the first Admin by email (Users:Admins): they get the role when they log in, once their email is confirmed. With dryRun it writes nothing and answers with a diff.")]

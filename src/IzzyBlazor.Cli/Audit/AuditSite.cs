@@ -20,7 +20,7 @@ static partial class Audit
     /// fragment alone is the same page. <paramref name="start"/> with a path keeps the search inside it
     /// (<c>/docs</c> is /docs and what is under it).
     /// </summary>
-    public static async Task<SitePages> Discover(Uri start, int max, IReadOnlyList<KeyValuePair<string, string>> cookies)
+    public static async Task<SitePages> Discover(Uri start, int max, IReadOnlyList<KeyValuePair<string, string>> cookies, IReadOnlyDictionary<string, string>? headers = null)
     {
         using var client = new HttpClient(new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false, AutomaticDecompression = DecompressionMethods.All }) { Timeout = TimeSpan.FromSeconds(30) };
         client.DefaultRequestHeaders.UserAgent.ParseAdd("izzy-audit");
@@ -32,6 +32,7 @@ static partial class Audit
             {
                 var request = new HttpRequestMessage(HttpMethod.Get, address);
                 if (cookies.Count > 0 && SameSite(address, origin)) request.Headers.Add("Cookie", string.Join("; ", cookies.Select(c => $"{c.Key}={c.Value}")));
+                if (headers is not null && SameSite(address, origin)) foreach (var (name, value) in headers) request.Headers.TryAddWithoutValidation(name, value);
                 var response = await client.SendAsync(request);
                 if ((int)response.StatusCode is not (301 or 302 or 303 or 307 or 308) || response.Headers.Location is not { } to || hops == 10) return response;
                 response.Dispose();

@@ -31,6 +31,13 @@ static class WarningDetails
         new("email-login-no-sender", R(@"The accounts log in by email, and the app has no email sender")),
         new("auth-state-serialization", R(@"has no AddAuthenticationStateSerialization")),
 
+        // izzy preview
+        new("preview-no-login", R(@"^The app has no login, so there's no one to preview as"), _ => (["auth", "add", "individual"], "Add accounts")),
+        new("preview-middleware-missing", R(@"calls AddIzzyPreview but not app\.UseIzzyPreview\(\)"), _ => (["preview", "add"], "Add to Program.cs")),
+        new("preview-services-missing", R(@"calls app\.UseIzzyPreview\(\) without builder\.Services\.AddIzzyPreview\(\)"), _ => (["preview", "add"], "Add to Program.cs")),
+        new("preview-middleware-order", R(@"calls app\.UseIzzyPreview\(\) somewhere other than right after app\.UseAuthentication\(\)"), _ => (["preview", "add"], "Move it")),
+        new("preview-revalidation", R(@"signs a preview persona out at its next check"), _ => (["preview", "add"], "Keep personas")),
+
         // izzy email
         new("email-password-in-settings", R(@"has Email:Password: move it to user secrets")),
         new("identity-sender-own", R(@"sends Identity's emails with .+, its own, so izzy left it")),

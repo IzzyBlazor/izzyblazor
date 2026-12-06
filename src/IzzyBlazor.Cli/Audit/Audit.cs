@@ -52,7 +52,8 @@ static partial class Audit
     /// once more, in forced colors.
     /// </summary>
     public static async Task<JsonObject> Run(string browserPath, IReadOnlyList<string> urls, IReadOnlyList<int> widths, IReadOnlyList<string> schemes, string izzyVersion, Action<string>? progress = null, Judge? judge = null,
-        IReadOnlyList<KeyValuePair<string, string>>? cookies = null, int browsers = 1, Tracer? tracer = null, Pictures? pictures = null, bool sweeps = false, int undecided = 0, SignInUse? signIn = null)
+        IReadOnlyList<KeyValuePair<string, string>>? cookies = null, int browsers = 1, Tracer? tracer = null, Pictures? pictures = null, bool sweeps = false, int undecided = 0, SignInUse? signIn = null,
+        IReadOnlyDictionary<string, string>? headers = null)
     {
         var loads = (from width in widths from scheme in schemes from url in urls select (Width: width, Scheme: scheme, Url: url)).ToList();
         // Forced colors once for each address, at the widest width: what it erases is erased at every width.
@@ -86,6 +87,14 @@ static partial class Audit
                     .Concat((signIn?.Cookies ?? []).SelectMany(c => sites.Where(s => Uri.TryCreate(s, UriKind.Absolute, out var u) && string.Equals(u.Host, signIn!.Host, StringComparison.OrdinalIgnoreCase)).Select(s => (c, s)))))
                     if ((bool?)(await browser.Send("Network.setCookie", new JsonObject { ["name"] = cookie.Key, ["value"] = cookie.Value, ["url"] = site, ["secure"] = site?.StartsWith("https:", StringComparison.OrdinalIgnoreCase) == true }))["success"] == false)
                         throw new UsageException($"The browser refused the cookie {cookie.Key} for {site}. Check the --cookie value (name=value).");
+
+                // --as: the preview's headers on every request the page makes, its circuit's WebSocket handshake
+                // included (Chromium applies them there too: devtools_instrumentation's ApplyExtraHeadersForWebSocket).
+                if (headers is { Count: > 0 })
+                {
+                    await browser.Send("Network.enable");
+                    await browser.Send("Network.setExtraHTTPHeaders", new JsonObject { ["headers"] = new JsonObject(headers.Select(h => KeyValuePair.Create(h.Key, (JsonNode?)h.Value))) });
+                }
 
                 (int, string)? set = null;
                 while (!stop.IsCancellationRequested && Interlocked.Increment(ref next) is var at && at < loads.Count)
@@ -738,7 +747,8 @@ static partial class Audit
 
         App(Process process, string url) => (_process, Url) = (process, url);
 
-        public static async Task<App> StartAsync(string csproj, Action<string> progress)
+        /// <param name="previewToken">The token the app's Preview as a role takes (IZZY_PREVIEW_TOKEN), when izzy audits as a persona.</param>
+        public static async Task<App> StartAsync(string csproj, Action<string> progress, string? previewToken = null)
         {
             int port;
             using (var probe = new TcpListener(IPAddress.Loopback, 0))
@@ -752,6 +762,7 @@ static partial class Audit
             start.Environment["ASPNETCORE_URLS"] = url;
             start.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
             start.Environment["DOTNET_ENVIRONMENT"] = "Development";
+            if (previewToken is not null) start.Environment["IZZY_PREVIEW_TOKEN"] = previewToken;
             progress($"Starting {Path.GetFileNameWithoutExtension(csproj)} at {url}");
             Process process;
             try { process = Process.Start(start) ?? throw new GenerationException("dotnet run didn't start, so nothing was audited."); }
