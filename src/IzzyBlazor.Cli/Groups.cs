@@ -18,6 +18,7 @@ sealed partial class Cli
         ("user", ["list", "set"], "the accounts in the app's database"),
         ("email", ["show", "add", "set", "check"], "the email the app sends"),
         ("color", ["list", "add", "rename", "remove"], "the app's own colors"),
+        ("preview", ["show", "add", "persona"], "who the app runs as in Development: a role, a policy's holder or signed out"),
     ];
 
     static bool IsGroup(string word) => Groups.Any(g => g.Group == word);
@@ -62,6 +63,9 @@ sealed partial class Cli
             case ("email", "show" or "check"): As("describe", "email"); return DescribeEmail(args);
             case ("email", "add"): As("add", "email"); return ChangeEmail(args, add: true);
             case ("email", "set"): As("set", "email"); return ChangeEmail(args, add: false);
+            case ("preview", "show"): As("preview", "show"); return ShowPreview(args);
+            case ("preview", "add"): As("preview", "add"); return AddPreview(args);
+            case ("preview", "persona"): As("preview", "persona"); return PreviewPersonaCommand(args);
             case ("color", "list"): As("list", "tokens"); return ListTokens(args);
             case ("color", "add"): As("add", "token"); return AddToken(args);
             case ("color", "rename"): As("rename", "token"); return ChangeToken(args);

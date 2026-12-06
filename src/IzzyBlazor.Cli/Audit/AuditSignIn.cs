@@ -287,6 +287,27 @@ static partial class Audit
         return Unknown;
     }
 
+    /// <summary>
+    /// The app's reason when it answers <paramref name="page"/> asked for with the preview's <paramref name="headers"/>
+    /// with a 400 (a stale token, a persona it doesn't know); null when it takes them, or couldn't be asked.
+    /// </summary>
+    public static async Task<string?> PreviewRefused(Uri page, IReadOnlyDictionary<string, string> headers)
+    {
+        using var client = new HttpClient(new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(30) };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("izzy-audit");
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, page);
+            foreach (var (name, value) in headers) request.Headers.TryAddWithoutValidation(name, value);
+            request.Headers.Accept.ParseAdd("text/html");
+            using var response = await client.SendAsync(request);
+            if ((int)response.StatusCode != 400) return null;
+            var said = (await response.Content.ReadAsStringAsync()).Trim();
+            return said.Length is > 0 and < 400 && !said.Contains('<', StringComparison.Ordinal) ? said : "it answered 400 Bad Request.";
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or UriFormatException) { return null; }
+    }
+
     // Whether the app has a login page there: it answers, on its own host, with a password field.
     static async Task<bool> HasSignIn(Uri address)
     {

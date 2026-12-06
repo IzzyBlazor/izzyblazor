@@ -64,6 +64,8 @@ public static class Articles
                 "Add accounts with passkeys, Google, Microsoft or GitHub logins, Entra ID or OpenID Connect.") { Tool = "cli" },
             new("permissions", "Permissions", "ShieldCheck",
                 "Put pages behind a policy, and hide their links from users it doesn't allow.") { Tool = "cli" },
+            new("preview", "Preview as a role", "VenetianMask",
+                "Run the app as a role, a policy's holder or signed out while you develop, and audit pages that way.") { Tool = "cli" },
             new("changes", "Previewing changes", "FileDiff",
                 "See a change first as a diff or JSON, keep the files you've changed, and read the exit codes.") { Tool = "cli" },
             new("ai-assistants", "Coding agents", "Bot",

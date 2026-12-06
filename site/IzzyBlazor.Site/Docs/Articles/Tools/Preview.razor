@@ -1,0 +1,97 @@
+@page "/tools/cli/preview"
+
+@* izzy preview, preview add and preview persona (src/IzzyBlazor.Cli/Auth/Preview.cs, CliPreview.cs); izzy audit --as
+   (Cli.AuditPages, Audit.Run's headers); the library's AddIzzyPreview and UseIzzyPreview (src/IzzyBlazor). Hand-off
+   item 41, "Preview as a role". *@
+
+<ArticlePage Section="tools" Slug="preview">
+    <Lead>
+        Preview as a role runs your app as someone else while you develop it: a role, a policy's holder, a persona
+        of your own, or a signed-out visitor. Check what a Viewer sees without a second account.
+    </Lead>
+    <ChildContent>
+        <Heading Level="2">Set it up</Heading>
+        <Code Block Language="bash">izzy preview add</Code>
+        <TextBlock>
+            <Code>izzy preview add</Code> registers the preview in <Code>Program.cs</Code>. With Identity's accounts,
+            it also keeps a persona signed in when the app rechecks the login. New apps from the starters and kits
+            have it already, and <Code>izzy init</Code> sets it up in an app with login. The app needs a login first:
+            run <Code>izzy auth add</Code>, as <Anchor Href="tools/cli/sign-in">Login</Anchor> shows.
+        </TextBlock>
+        <Code Block Language="csharp">@ProgramLines</Code>
+        <TextBlock>
+            The preview runs only in Development. In any other environment, <Code>UseIzzyPreview</Code> does nothing
+            and logs a warning.
+        </TextBlock>
+
+        <Heading Level="2">Personas</Heading>
+        <Code Block Language="bash">izzy preview</Code>
+        <TextBlock>
+            <Code>izzy preview</Code> lists who the app can run as. Me is you, as you logged in. Signed out is a
+            visitor with no account. Then come your roles and your policies, each by its description, such as Can
+            view records. With Identity's accounts, a role's persona is the first account that has the role, so a
+            page that loads the current user finds one.
+        </TextBlock>
+        <Code Block Language="bash">@Personas</Code>
+        <TextBlock>
+            <Code>izzy preview persona add</Code> adds a persona of your own to <Code>.izzy/preview.json</Code>:
+            roles, claims and the account it stands for. The app reads the file on every request, so a new persona
+            needs no restart. <Code>izzy preview persona remove</Code> takes one out.
+        </TextBlock>
+
+        <Heading Level="2">How it works</Heading>
+        <TextBlock>
+            Each request names its persona in the <Code>X-Izzy-Preview-As</Code> header, with the run's token in
+            <Code>X-Izzy-Preview-Token</Code>. The app's middleware replaces the user right after authentication, so
+            authorization, pages and nav links all see the persona. Signed out replaces a valid login.
+        </TextBlock>
+        <TextBlock>
+            The token changes on every run. The app takes it from <Code>IZZY_PREVIEW_TOKEN</Code>, or makes one, and
+            writes it to <Code>obj/izzy/preview-token</Code>, readable only by you. The app accepts the headers only
+            from this machine. In a dev container or WSL, the token alone is enough. A wrong token or an unknown
+            persona gets a 400 with the reason, never your own login.
+        </TextBlock>
+
+        <Heading Level="2">Audit as a persona</Heading>
+        <Code Block Language="bash">@Audits</Code>
+        <TextBlock>
+            <Code>izzy audit --as</Code> checks a page as a persona, with no login window. Give a persona's name, or
+            the header's value: <Code>signed-out</Code>, <Code>role:Sales</Code>, <Code>policy:ViewRecords</Code> or
+            <Code>persona:Lead</Code>. With <Code>--run</Code>, izzy starts the app with a token of its own. For an app
+            that's already running, izzy reads the token from <Code>obj/izzy/preview-token</Code>. See
+            <Anchor Href="docs/accessibility/audit">Accessibility audit</Anchor>.
+        </TextBlock>
+
+        <Heading Level="2">Coding agents</Heading>
+        <TextBlock>
+            <Code>izzy mcp</Code> gives your agent the same commands: <Code>show_preview</Code>, <Code>add_preview</Code>,
+            <Code>add_preview_persona</Code> and <Code>remove_preview_persona</Code>. An agent can't switch your
+            editor's preview, but <Code>audit_page</Code> takes a persona. To preview any command here first, add
+            <Code>--dry-run</Code> or <Code>--diff</Code>. See <Anchor Href="tools/cli/changes">Previewing changes</Anchor>.
+        </TextBlock>
+    </ChildContent>
+</ArticlePage>
+
+@code {
+    private const string ProgramLines = """
+        // Development only: the VS Code preview and izzy audit --as show the app as a role or signed out (izzy preview).
+        builder.Services.AddIzzyPreview<ApplicationUser>();
+
+        var app = builder.Build();
+        app.UseForwardedHeaders();
+        app.UseAuthentication();
+        app.UseIzzyPreview();
+        app.UseAuthorization();
+        """;
+
+    private const string Personas = """
+        izzy preview persona add Lead --role Sales --claim Region=West --user lead@example.com
+        izzy preview persona remove Lead
+        """;
+
+    private const string Audits = """
+        izzy audit /orders --run --as Viewer
+        izzy audit /orders --run --as signed-out
+        izzy audit https://localhost:5001/deals --as persona:Lead
+        """;
+}

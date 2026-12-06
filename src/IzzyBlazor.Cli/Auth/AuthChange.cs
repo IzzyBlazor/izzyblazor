@@ -667,7 +667,7 @@ static partial class Auth
             var i = build.Groups["indent"].Value;
             var at = build.Index + build.Length;
             // After UseForwardedHeaders, when it's straight after Build.
-            var forwarded = Regex.Match(code[at..], @"^[ \t]*app\.UseForwardedHeaders\(\)\s*;[^\r\n]*\r?\n([ \t]*(//|app\.UseAuthentication\(\)\s*;|app\.UseAuthorization\(\)\s*;)[^\r\n]*\r?\n)*");
+            var forwarded = Regex.Match(code[at..], @"^[ \t]*app\.UseForwardedHeaders\(\)\s*;[^\r\n]*\r?\n([ \t]*(//|app\.UseAuthentication\(\)\s*;|app\.UseIzzyPreview\(\)\s*;|app\.UseAuthorization\(\)\s*;)[^\r\n]*\r?\n)*");
             if (forwarded.Success) at += forwarded.Length;
             return code.Insert(at, $"{nl}{i}if (app.Environment.IsDevelopment()){nl}{i}{{{nl}{i}    {line}{nl}{i}}}{nl}");
         }

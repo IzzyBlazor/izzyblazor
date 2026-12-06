@@ -120,6 +120,7 @@ static class Commands
         ("crud.words-per-model", 5, "izzy add crud with several models takes --route, --name, --singular and --plural as Model=value (--route Deal=sales/deals --plural Deal=Opportunities, once a model or with commas), as --fields does; a bare value is the one model's when there's one, and refused when there are several."),
         ("page.template-in-app", 5, "izzy add page <template> --help --json (and show page <template> --json) in an app (--project, else the folder izzy runs in) adds fits (false when the add would refuse: reason is its sentence; for a template that only needs login, the add's check), missing (what it needs that the app hasn't, by id: individual-accounts, sign-in, ef-database) and has: null, or an array with each copy the app has, { files, route, mode? } (Legal can be added more than once; mode for users), or { starter: true, files, route } for the login starter's own Access denied page. Outside an app the three are left out."),
         ("page.admin-access", 5, "add page users|roles|audit-log --help --json adds access { policy, roles }: the policy the pages ask for (ManageUsers, ManageUsers, ViewAudit) and the roles that have it in the app, else Admin. users' parameters have Admins (type array, items format email, x-option admin)."),
+        ("preview.as", 5, "izzy preview [show] [--json]: { version, contract, project { name, folder, server }, installed (Program.cs has both builder.Services.AddIzzyPreview(…) and app.UseIzzyPreview()), header: X-Izzy-Preview-As, tokenHeader: X-Izzy-Preview-Token, tokenEnv: IZZY_PREVIEW_TOKEN, tokenFile: obj/izzy/preview-token (from the server project's folder), personas: [{ name, as (the header's exact value), roles, claims { type: value }, user (an account's email or null), source: builtin|derived|policy|custom }], warnings, warningsDetail }. Builtins Me (me) and Signed out (signed-out); derived one per role izzy policy --json lists, then each role a page's [Authorize(Roles = …)] names (role:<Role>, user the first account with it by email when izzy can open the accounts' database, else null); policy one per policy (policy:<Name>, named by its description else its name); custom from .izzy/preview.json in the server project (persona:<Name>). warningsDetail ids: preview-no-login (fix auth add individual), preview-middleware-missing, preview-services-missing, preview-middleware-order and preview-revalidation (fix preview add). izzy preview add [--dry-run --diff --json]: a changeset writing builder.Services.AddIzzyPreview<TUser>(); (the app's Identity user type; AddIzzyPreview() without Individual accounts) with its comment line before var app = builder.Build();, app.UseIzzyPreview(); on the line after app.UseAuthentication(); (a misplaced one moved), and the revalidating provider's IsPreview line when the app has Components/Account/IdentityRevalidatingAuthenticationStateProvider.cs; empty inserts when it's all there; an app with no login exits 1. izzy preview persona [list] [--json] gives { version, project, path, personas }; persona add <name> [--role <Role> ...] [--claim <type>=<value> ...] [--user <email>] and persona remove <name> are changesets over .izzy/preview.json ({ personas: [{ name, roles?, claims?, user? }] }); a name the file has (add) or hasn't (remove) exits 1. izzy audit --as <persona> (me, signed-out, role:<R>, policy:<P>, persona:<N>, or a persona's name) sends both headers on every request the browser makes, the WebSocket's included, with the token from IZZY_PREVIEW_TOKEN, else the project's obj/izzy/preview-token (--run gives the app a token of izzy's); results have previewAs. init takes Preview (true by default; applied only to an app with login). MCP: show_preview, add_preview, add_preview_persona, remove_preview_persona."),
         ("component.markup-only", 5, "izzy add component --tag|--example --at refuses a line (or line and column) inside the page's @code or @functions block, or inside a tag's attributes: \"Components/Pages/Reports.razor:5 is inside the page's @code block (lines 4 to 20), which is C#, not markup. Give a line outside it, such as 4, above @code.\", exit 1. --tag takes --type <TParam>=<Type> (once a type parameter), written first on the tag (TItem=\"Deal\"); a type parameter not given is a warning. --type with --example is refused: an example brings its own data."),
     ];
 
@@ -168,6 +169,11 @@ static class Commands
         new("policy set", "izzy policy set <Name> [--role <Role> ...] [--authenticated true|false] [--claim <type>[=<value>] ...] [--description <text>] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "Changes a policy's rule: who has it." },
         new("policy rename", "izzy policy rename <Name> --to <New name> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "Renames a policy, wherever the app names it." },
         new("policy remove", "izzy policy remove <Name> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "Removes a policy no page asks for." },
+        new("preview", "izzy preview [show] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "Who the app can run as in Development: its roles, policies and personas." },
+        new("preview add", "izzy preview add [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "Lets the VS Code preview and izzy audit --as run the app as a role." },
+        new("preview persona", "izzy preview persona [list] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "The personas to preview as, the app's own with the ones izzy derives." },
+        new("preview persona add", "izzy preview persona add <name> [--role <Role> ...] [--claim <type>=<value> ...] [--user <email>] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "A persona of your own: its roles, claims and account." },
+        new("preview persona remove", "izzy preview persona remove <name> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "Removes one of your personas." },
         new("user", "izzy user [list] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's accounts and their roles." },
         new("auth remove", "izzy auth remove individual|google|microsoft|github|entra|oidc [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "Takes a way to log in out of the app." },
         new("user set", "izzy user set <email> [--confirm-email] [--role <Role> ...] [--project <path>] [--dry-run] [--json]", "free", null, null) { Group = "Configure", Summary = "Confirms an account's email or gives it roles, in the app's database." },
@@ -180,10 +186,10 @@ static class Commands
         new("extract", "izzy extract <file>:<line>:<col>[-<line>:<col>] --name <Name> [--folder <folder>] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "account", null, null) { Group = "Change", Summary = "Moves markup to a component of its own." },
         new("add crud", "izzy add crud <Model> [<Model> ...] [--fields [<Model>=]<a,b,c> ...] [--display <Model>=<column>,...] [--search [<Model>=]<a,b>|none ...] [--filters [<Model>=]<a,b>|none ...] [--filter-style Bar|Header|Both] [--actions view,add,edit,delete] [--folder <folder>] [--layout <Layout>] [--render Server|WebAssembly|Auto] [--nav false] [--icon [<Model>=]<Icon>,...] [--name [<Model>=]<Plural> ...] [--singular [<Model>=]<words> ...] [--plural [<Model>=]<words> ...] [--route [<Model>=]<path> ...] [--mode Grid|Pages] [--store Ef|Memory|Dapper|Http] [--connection <Name>] [--context <DbContext>] [--access Everyone|Authenticated|<Policy>] [--authorize] [--view-policy <name>] [--edit-policy <name>] [--add-policy <name>] [--delete-policy <name>] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]", "account", "A free account in grid mode; --mode Pages, --store Dapper and --store Http are Pro (proChoices), and so are several models in one run, --fields, --display, --filters and choosing --search's columns (--search none is free).", new Dictionary<string, string[]> { ["--mode"] = ["Pages"], ["--store"] = ["Dapper", "Http"] }) { Group = "Create", Summary = "Pages that list, add, edit and delete a model's records." },
         new("new", "izzy new starter|kit <id> [-n <name>] [-o <folder>] [--<setting> <value> ...] [--dry-run] [--diff] [--json] [--overwrite]", "item", "The plan is the starter's or kit's: izzy list --json gives each item's tier.", null) { Group = "Create", Summary = "A new app from a starter or an app kit." },
-        new("init", "izzy init [--preset <preset>] [--brand <color>] [--interactivity None|Server] [--keep-css] [--mcp] [--no-editor-files] [--project <path>] [--no-build] [--dry-run] [--diff] [--json] [--overwrite]", "free", null, null) { Group = "Create", Summary = "IzzyBlazor in the app you have." },
+        new("init", "izzy init [--preset <preset>] [--brand <color>] [--interactivity None|Server] [--keep-css] [--mcp] [--preview false] [--no-editor-files] [--project <path>] [--no-build] [--dry-run] [--diff] [--json] [--overwrite]", "free", null, null) { Group = "Create", Summary = "IzzyBlazor in the app you have." },
         new("upgrade", "izzy upgrade [--to <version>] [--apply] [--from <version>] [--no-build] [--project <path>] [--dry-run] [--diff] [--json]", "free", "The renames with --apply are Pro's.", null) { Group = "Update", Summary = "Moves the app to the newest IzzyBlazor, with what the releases renamed or removed." },
         new("upgrade --plan", "izzy upgrade --plan [--to <version>] [--no-restore] [--project <path>] [--json]", "pro", null, null) { Group = "Update", Summary = "What a move to another release takes (Pro)." },
-        new("audit", "izzy audit <url> [--sizes 1440,375] [--schemes light,dark] [--login [sample]] [--logout] [--cookie <name=value>] [--out <folder>] [--format md,json,tasks,html,sarif] [--fail-on any|real|new] [--baseline <results.json>] [--browser <path>] [--json]", "free", "One page, with everything, free; the verdicts come with a free account (logged out, the checks still run). Several pages in a run are Pro.", null) { Group = "Check", Summary = "A page's accessibility, with a report to work through." },
+        new("audit", "izzy audit <url> [--sizes 1440,375] [--schemes light,dark] [--login [sample]] [--logout] [--as <persona>] [--cookie <name=value>] [--out <folder>] [--format md,json,tasks,html,sarif] [--fail-on any|real|new] [--baseline <results.json>] [--browser <path>] [--json]", "free", "One page, with everything, free; the verdicts come with a free account (logged out, the checks still run). Several pages in a run are Pro.", null) { Group = "Check", Summary = "A page's accessibility, with a report to work through." },
         new("audit --site", "izzy audit --site <url> [--max-pages 500], or izzy audit --urls <file>", "pro", null, null) { Group = "Check", Summary = "Every page of a site (Pro)." },
         new("audit --run", "izzy audit [<path> ...] --run [--site] [--project <path>]", "free", "Free for one page; --site or several pages is Pro.", null) { Group = "Check", Summary = "Starts this app for the audit and stops it after." },
         new("audit --recheck", "izzy audit --recheck <finding id> [--run] [--project <path>]", "free", null, null) { Group = "Check", Summary = "Whether a finding is fixed." },
@@ -199,7 +205,7 @@ static class Commands
         new("feedback", "izzy feedback [\"<what happened>\"] [--about \"<command>\"] [--yes] [--json]", "pro", "Pro and Pro preview.", null) { Group = "Account", Summary = "Tells us what works and what doesn't (Pro)." },
     ];
 
-    static readonly string[] Services = ["app", "auth", "policy", "user", "database", "email", "color"];
+    static readonly string[] Services = ["app", "auth", "policy", "user", "preview", "database", "email", "color"];
 
     static readonly string[] Groups = ["Find", "Create", "Change", "Configure", "Check", "Update", "Account", "For editors and agents"];
 
@@ -345,6 +351,24 @@ static class Commands
             the redirect URIs match. With no --proxy it trusts the headers from any address, since a hosted
             proxy has none fixed: keep the app reachable through the proxy alone. --proxy 10.0.0.5 or
             10.0.0.0/8, once per address or network, trusts only those, as Microsoft's proxy guidance recommends.
+            """,
+        ["preview"] = """
+            Shows whether the app has Preview as a role, and who it can run as: Me, Signed out, each role, each
+            policy's holder and your own personas from .izzy/preview.json. A role's persona names the account the
+            app uses for it when izzy can open the accounts' database. The VS Code preview and izzy audit --as send
+            X-Izzy-Preview-As with the run's token, and the app's middleware makes that user, in Development only.
+            Warnings name a half-done setup, and izzy preview add fixes each.
+            """,
+        ["preview add"] = """
+            Writes builder.Services.AddIzzyPreview() (AddIzzyPreview<ApplicationUser>() with Identity's accounts)
+            before var app = builder.Build(), and app.UseIzzyPreview() right after app.UseAuthentication(), so the
+            persona replaces the login's user. With Individual accounts it keeps a persona past the revalidating
+            provider's check. It does nothing outside Development, and needs the app's login: izzy auth add first.
+            """,
+        ["preview persona add"] = """
+            Adds a persona of your own to .izzy/preview.json: --role once per role, --claim Region=West once per
+            claim, and --user <email> for the account it stands for, so pages that load the current user work.
+            The app reads the file on each request, so a new persona needs no restart.
             """,
         ["routes"] = """
             Lists the app's pages: each one's routes, its file and line, and who may open it: everyone, anyone
@@ -492,6 +516,7 @@ static class Commands
         ["init"] = """
             Sets up IzzyBlazor in the app you have: a Blazor Web App, or an MVC or Razor Pages app, which gets a
             Blazor root beside its pages. It builds the app afterwards and says how to fix a name clash.
+            In an app with login it sets up Preview as a role too, as izzy preview add does; --preview false leaves it out.
             """,
         ["upgrade"] = """
             Moves the app in this folder to the newest IzzyBlazor, or --to a version. Without --apply it is the
@@ -538,6 +563,10 @@ static class Commands
             you to log in, however the app has you do it, and the audits after use that login (kept in
             .izzy/login.json, never committed) until --logout; --login sample logs in as the sample user
             of an izzy kit's sample data (the CRM kit's Jamie Davis). --cookie sends a cookie with every request.
+            --as audits the page as a persona instead, with no login: Signed out, a role (--as Sales or
+            role:Sales), a policy's holder or one of your own, as izzy preview lists them. It needs Preview as a
+            role in the app (izzy preview add) and the running app's token, which izzy reads from the project's
+            obj/izzy/preview-token; with --run izzy gives the app its own.
             Closed dialogs, keyboard order and screen reader output are not checked: a report with no findings is
             not a statement of conformance. One page a run is free; the verdicts and the reports beyond the
             first two need the account.
