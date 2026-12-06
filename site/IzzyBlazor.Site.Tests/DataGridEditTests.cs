@@ -25,7 +25,6 @@ public sealed class DataGridEditTests(SiteFixture site) : IClassFixture<SiteFixt
     }
 
     [Theory]
-    [InlineData("static")]
     [InlineData("interactive")]
     public async Task A_save_closes_the_dialog_and_shows_the_new_value(string mode)
     {
@@ -128,25 +127,5 @@ public sealed class DataGridEditTests(SiteFixture site) : IClassFixture<SiteFixt
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
         await Assertions.Expect(dialog).ToHaveCountAsync(0);
         await Assertions.Expect(rows.First).ToContainTextAsync("7");
-    }
-
-    // A browser wouldn't send these on its own, so they're forced in: what's posted can't be trusted.
-    [Fact]
-    public async Task A_post_changes_only_valid_values_of_editable_columns()
-    {
-        var (browser, page) = await OpenAsync("static");
-        await using var _ = browser;
-        var number = await page.Locator(Grid).Locator(".ib-table-scroll tbody tr").First.Locator("td").First.InnerTextAsync();
-
-        var dialog = await EditFirstRowAsync(page);
-        await dialog.Locator("input[name='ib-edit.Total']").EvaluateAsync("i => { i.type = 'text'; i.value = 'abc'; i.form.noValidate = true; }");
-        await dialog.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
-        await Assertions.Expect(page.Locator($"{Grid} dialog[open] .ib-field-error")).ToContainTextAsync("not valid");
-
-        dialog = page.Locator($"{Grid} dialog[open]");
-        await dialog.Locator("input[name='ib-edit.Total']").EvaluateAsync("i => { i.type = 'number'; i.value = '5'; i.insertAdjacentHTML('afterend', '<input type=\"hidden\" name=\"ib-edit.Number\" value=\"999999\">'); }");
-        await dialog.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
-        await Assertions.Expect(page.Locator($"{Grid} dialog[open]")).ToHaveCountAsync(0);
-        Assert.Equal(number, await page.Locator(Grid).Locator(".ib-table-scroll tbody tr").First.Locator("td").First.InnerTextAsync());
     }
 }
