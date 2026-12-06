@@ -210,10 +210,16 @@ static class AppUsers
                 if (Auth.Settings.Set(settings, "Users:Admins", value) is { } set) Write(settingsPath, set);
                 else warnings.Add($"{settingsPath} isn't JSON izzy can read, so set Users:Admins there yourself: \"Users\": {{ \"Admins\": \"{value}\" }}.");
             }
+            // An app that sends no email gives Admin this way in Development only; an invite-only app has no Register page.
+            const string noSender = "an app that sends none gives no one Admin this way outside Development, and izzy user set <email> --role Admin gives it in the database";
             if (named.Count == 0)
-                notes.Add($"Name the first Admin in {settingsPath}: \"Users\": {{ \"Admins\": \"you@example.com\" }}. They get the role when they log in, once their email is confirmed, and give everyone else theirs at /{Route}.");
+                notes.Add($"Name the first Admin in {settingsPath}: \"Users\": {{ \"Admins\": \"you@example.com\" }}. They get the role when they log in, once their email is confirmed, and give everyone else theirs at /{Route}."
+                    + (auth.Registration ? "" : " The app has no Register page: izzy user add you@example.com makes the account.")
+                    + (sendsEmail ? "" : $" In production, send email (izzy email add smtp): {noSender}."));
             else
-                notes.Add($"{value} {(named.Count > 1 ? "get" : "gets")} the Admin role at login, once {(named.Count > 1 ? "their" : "the")} email is confirmed: register {(named.Count > 1 ? "them" : "it")}, log in and open /{Route}. In production, set Users__Admins{(sendsEmail ? "" : ", and send email (izzy email add smtp): an app that sends none gives no one Admin this way outside Development, and izzy user set <email> --role Admin gives it in the database")}.");
+                notes.Add($"{value} {(named.Count > 1 ? "get" : "gets")} the Admin role at login, once {(named.Count > 1 ? "their" : "the")} email is confirmed: "
+                    + (auth.Registration ? $"register {(named.Count > 1 ? "them" : "it")}" : named.Count > 1 ? "make each account with izzy user add <email>" : $"make the account with izzy user add {named[0]}")
+                    + $", log in and open /{Route}. In production, set Users__Admins{(sendsEmail ? "" : $", and send email (izzy email add smtp): {noSender}")}.");
         }
         else warnings.Add($"{settingsPath} isn't there, so name the first Admin with the Users__Admins environment variable (an email address).");
         if (auth.ConfirmEmail is false)
@@ -248,7 +254,7 @@ static class AppUsers
             if (withFields != userText)
             {
                 Write(userFile, withFields);
-                notes.Add($"{userFile} has Name, Created and LastSignIn now, new columns in the accounts' table: make them with dotnet ef migrations add Users, then dotnet ef database update.");
+                notes.Add($"{userFile} has Name, Created and LastSignIn now, new columns in the accounts' table: make them with {Database.Ef(project, "migrations add Users", IdentityModel.ContextOf(program))}, then {Database.Ef(project, "database update", IdentityModel.ContextOf(program))}.");
             }
         }
         else throw new UsageException($"izzy couldn't add Name, Created and LastSignIn to {userFile}'s {userType}: add public string? Name {{ get; set; }}, public DateTime? Created {{ get; set; }} and public DateTime? LastSignIn {{ get; set; }}, then run izzy again.");

@@ -52,6 +52,7 @@ static class Commands
         ("policy.edit", 5, "izzy policy set <Name> [--role <Role> ...] [--authenticated true|false] [--claim <type>[=<value>] ...] [--description <text>]: the rule replaced by the one given (left out, it stays), and the summary izzy wrote follows it; policy rename <Name> --to <New>: the constant and every Policies.<Name> in the app (and Policy=\"<Name>\" when its value is nameof(Name)); policy remove <Name>: refused while the app names it, exit 7, and with --json { removed: false, reason: \"in-use\", message, uses } as color remove. All three are changesets (--dry-run --json); permissions (the Roles page's) refuse set and rename. MCP: set_policy, rename_policy, remove_policy."),
         ("user.list", 5, "izzy user [list] [--json]: { version, project, users: [{ id, email, confirmed, roles }], roles: [{ name, source: roles|policies|database, path }] }, the app's Individual accounts read from its database as user set opens it; an app without them, or a database izzy can't open, exits 1 with why. MCP: list_users."),
         ("auth.remove", 5, "izzy auth remove individual|google|microsoft|github|entra|oidc [--dry-run --json]: a changeset (with deletes) taking a way to log in out, the reverse of auth add. google, microsoft, github: its .Add<Login>(…) call, package and settings section. individual, entra, oidc: the starter's files for it (Components/Account/, AccountMenu, Auth, AccessDenied, RedirectToLogin, Authentication/), its Program.cs lines and usings (UseAuthentication when nothing authenticates), its package and settings, and the shared files as the starter has them without login (or login's lines out of them); individual keeps the accounts' context, migrations and database, and Identity's package. Refused (exit 1) for individual while a login on top, the Users or Roles pages, the audit log or the CRM kit needs it. warnings name the pages that ask for login; notes the client secret left in user secrets. MCP: remove_auth."),
+        ("user.add", 6, "izzy user add <email> [--role <Role> ...] [--dry-run] [--json]: an Individual account made in the app's database as UserManager.CreateAsync makes it (the email its user name, its email confirmed, no password), with the roles given as user set gives them, in one transaction; refused (exit 1) when the email has an account. Its JSON is user set's ({ user { id, email }, emailConfirmedBefore, emailConfirmed, rolesGiven, rolesHad, written }) with created: true, logsInByEmail (an app without passwords: the account logs in by email) and passwordLink: in Development, for an app with passwords, the app's /Account/ResetPassword link with a reset token (Identity's default provider, the app's Data Protection keys on this machine), which sets the password once, within a day; null otherwise. MCP: add_user."),
         ("capabilities", 2, "izzy capabilities --json: this list."),
         ("changeset.expect", 2, "Every changeset's JSON has hash and generated; --expect <hash> writes only the previewed changes, else exit code 6."),
         ("audit.files-with-json", 2, "audit --json --out writes every --format, report.html with its pictures."),
@@ -175,6 +176,7 @@ static class Commands
         new("preview persona add", "izzy preview persona add <name> [--role <Role> ...] [--claim <type>=<value> ...] [--user <email>] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "A persona of your own: its roles, claims and account." },
         new("preview persona remove", "izzy preview persona remove <name> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "Removes one of your personas." },
         new("user", "izzy user [list] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's accounts and their roles." },
+        new("user add", "izzy user add <email> [--role <Role> ...] [--project <path>] [--dry-run] [--json]", "free", null, null) { Group = "Configure", Summary = "Makes an account in the app's database, with a link to choose its password." },
         new("auth remove", "izzy auth remove individual|google|microsoft|github|entra|oidc [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "Takes a way to log in out of the app." },
         new("user set", "izzy user set <email> [--confirm-email] [--role <Role> ...] [--project <path>] [--dry-run] [--json]", "free", null, null) { Group = "Configure", Summary = "Confirms an account's email or gives it roles, in the app's database." },
         new("set --access", "izzy set <file> --access Everyone|Authenticated|<Policy> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "Who may open a page, and who sees its nav link." },
@@ -347,7 +349,8 @@ static class Commands
             """,
         ["auth set"] = """
             --forwarded-headers makes Program.cs read a proxy's X-Forwarded-For and X-Forwarded-Proto (Fly,
-            Cloudflare, a load balancer), with authentication after them, so login sees the browser's https and
+            Cloudflare, a load balancer), with authentication after them in an app with a login (UseForwardedHeaders
+            moved first when it ran after UseAuthentication), so login sees the browser's https and
             the redirect URIs match. With no --proxy it trusts the headers from any address, since a hosted
             proxy has none fixed: keep the app reachable through the proxy alone. --proxy 10.0.0.5 or
             10.0.0.0/8, once per address or network, trusts only those, as Microsoft's proxy guidance recommends.
@@ -430,7 +433,14 @@ static class Commands
             else the roles its policies ask for).
             It's how the first Admin gets the role when the app sends no email, and it works on any database izzy
             can open: the connection as the app reads it here (izzy database check tests it). The
-            account must exist: register it in the app first.
+            account must exist: register it in the app, or make it with izzy user add.
+            """,
+        ["user add"] = """
+            Makes an account in the app's database, for Individual accounts, as the app's Register page would: the
+            email is its user name, and it's confirmed. --role gives it a role, as user set does. It's how an app
+            without Register (--registration false) gets its first account. It has no password: in Development
+            izzy prints the app's own link to choose one, which works once, for a day. An app without passwords
+            logs it in by email. izzy never takes a password.
             """,
         ["set --access"] = """
             Changes who may open a page: its @attribute [Authorize] (with the policy, or none for Everyone) and

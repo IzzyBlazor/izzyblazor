@@ -165,7 +165,7 @@ static class AppAuditLog
             else if (original != text) inserts.Add(AppSettings.Replace(path, original, text));
         }
 
-        notes.Add($"The log is a new table in {main}'s database: make it with dotnet ef migrations add AuditLog{(contexts.Count > 1 ? $" --context {main}" : "")}, then dotnet ef database update. It's at /{Route}, for the Admin role (Policies.{Policy}).");
+        notes.Add($"The log is a new table in {main}'s database: make it with {Database.Ef(project, "migrations add AuditLog", main, contexts.Count > 1 ? true : null)}, then {Database.Ef(project, "database update", main, contexts.Count > 1 ? true : null)}. It's at /{Route}, for the Admin role (Policies.{Policy}).");
         if (audited.Count > 0)
             notes.Add($"Changes to {string.Join(", ", audited)} are logged. Put [Audited] on another model to log its changes too.");
         else

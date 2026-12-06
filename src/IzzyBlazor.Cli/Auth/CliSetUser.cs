@@ -4,13 +4,16 @@ using System.Security.Authentication;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using IzzyBlazor.Generation;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Data.SqlClient;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
 namespace IzzyBlazor.Cli;
 
-// izzy user and user set: the accounts, and an account's confirmed email and roles, in the app's database.
+// izzy user, user add and user set: the accounts, a new one, and an account's confirmed email and roles, in the app's database.
 sealed partial class Cli
 {
     // izzy user: the accounts with their roles, and the roles user set --role takes.
@@ -25,7 +28,7 @@ sealed partial class Cli
         var auth = Auth.Read(project, userSecrets);
         var (model, database, context) = AccountsModel(project, auth);
         var policies = AppPolicies.Read(project);
-        var (connection, builder, failed) = Database.Connect(database, 15, readOnly: true);
+        var (connection, builder, failed) = Database.Connect(database, 15, readOnly: ReadOnly(database, true));
         if (failed is not null)
             throw new UsageException($"izzy couldn't open the accounts' database: {(string?)failed["error"]?["message"]} izzy database check tests the connection.");
         List<Accounts.Account> users;
@@ -39,10 +42,7 @@ sealed partial class Cli
             }
             catch (Exception e) when (e is DbException or SocketException or TimeoutException or InvalidOperationException or AuthenticationException or IOException)
             {
-                var (kind, _) = Database.ClassifyError(database, builder!, e);
-                throw new UsageException(NoTable(e)
-                    ? $"The database has no Identity tables: dotnet ef database update{(context is null ? "" : $" --context {context}")} makes them. ({e.Message.Trim()})"
-                    : $"izzy couldn't read the accounts ({kind}): {e.Message.Trim()}");
+                throw AccountsFailed(project, database, builder!, context, e, "read the accounts");
             }
         }
         // The app's roles, then any the database has beside them (one added on the Roles page).
@@ -85,8 +85,49 @@ sealed partial class Cli
             throw new UsageException($"izzy can't find where {context} is registered (AddDbContext<{context}>), so it doesn't know which database holds the accounts. Change the account in the app, or register {context} with AddDbContext.");
         var model = IdentityModel.Read(project, auth.Program, context, database.Provider);
         if (model.TablesUnknown is { } unknown)
-            throw new UsageException($"{unknown}, so izzy can't be sure which tables to use. Add a migration (dotnet ef migrations add <Name>{(context is null ? "" : $" --context {context}")}), or change the account in the app.");
+            throw new UsageException($"{unknown}, so izzy can't be sure which tables to use. Add a migration ({Database.Ef(project, "migrations add <Name>", context)}), or change the account in the app.");
         return (model, database, context);
+    }
+
+    // SQLite opens a WAL database (the stock template's app.db) read only only beside its -shm file, which isn't there
+    // until the app runs: izzy opens a SQLite file to read and write, and reads.
+    static bool ReadOnly(Database.State database, bool readOnly) => readOnly && database.Provider != "sqlite";
+
+    // A database izzy opened and couldn't use: no Identity tables yet, or why.
+    static UsageException AccountsFailed(ProjectInfo project, Database.State database, DbConnectionStringBuilder builder, string? context, Exception e, string what)
+    {
+        var (kind, _) = Database.ClassifyError(database, builder, e);
+        return new UsageException(NoTable(e)
+            ? $"The database has no Identity tables: {Database.Ef(project, "database update", context)} makes them. ({e.Message.Trim()})"
+            : $"izzy couldn't {what} ({kind}): {e.Message.Trim()}");
+    }
+
+    // The roles given, as the app spells them: Security/Roles.cs's (izzy add page users), else the ones its policies
+    // ask for. With the Roles page (izzy add page roles), a role added there counts too: it must be in the database (added).
+    List<string> GivenRoles(ProjectInfo project, Auth.State auth, IdentityModel model, string? context, List<string> roles, HashSet<string> added)
+    {
+        if (roles.Count == 0) return roles;
+        // Without a role store, Identity puts no roles in a login: a role given would never count.
+        if (model.Roles is null)
+            throw new UsageException($"{context} is an IdentityUserContext, which keeps no roles, so izzy can't give one. Make it an IdentityDbContext with roles, or give access with claims.");
+        if (!model.HasRoles)
+            throw new UsageException($"{auth.ProgramCs}'s Identity has no .AddRoles<{model.RoleType}>(), so a role given here wouldn't reach anyone's login. izzy policy add <Name> --role {roles[0]} adds it, with a policy that asks for the role.");
+
+        // A role as the app spells it: a login's role claim is the role's name, and RequireRole compares it by case.
+        var policies = AppPolicies.Read(project);
+        var rolesPath = AppUsers.RolesPath(policies.Path);
+        var rolesFile = project.ReadFile(rolesPath);
+        var known = rolesFile is not null ? AppUsers.RoleConstants(rolesFile).Values.ToList()
+            : [.. policies.Policies.SelectMany(p => p.Roles).Distinct(StringComparer.Ordinal)];
+        for (var i = 0; i < roles.Count; i++)
+            roles[i] = known.FirstOrDefault(k => k.Equals(roles[i], StringComparison.OrdinalIgnoreCase))
+                ?? (policies.Permissions && added.Add(roles[i]) ? roles[i] : null)
+                ?? throw new UsageException(rolesFile is not null
+                    ? $"{roles[i]} isn't one of the app's roles in {rolesPath}: {string.Join(", ", known)}. izzy policy add <Name> --role {roles[i]} adds one."
+                    : known.Count == 0
+                        ? $"No policy of {project.Name}'s asks for a role, so {roles[i]} would let no one in. izzy policy add <Name> --role {roles[i]} adds one."
+                        : $"No policy of {project.Name}'s asks for the role {roles[i]}: {string.Join(", ", known)}. izzy policy add <Name> --role {roles[i]} adds one.");
+        return [.. roles.Distinct(StringComparer.OrdinalIgnoreCase)];
     }
 
     // izzy user set you@example.com --confirm-email --role Admin
@@ -106,33 +147,10 @@ sealed partial class Cli
         var project = AppProject();
         var auth = Auth.Read(project, userSecrets);
         var (model, database, context) = AccountsModel(project, auth);
-
-        // Without a role store, Identity puts no roles in a login: a role given would never count.
-        if (roles.Count > 0 && model.Roles is null)
-            throw new UsageException($"{context} is an IdentityUserContext, which keeps no roles, so izzy can't give one. Make it an IdentityDbContext with roles, or give access with claims.");
-        if (roles.Count > 0 && !model.HasRoles)
-            throw new UsageException($"{auth.ProgramCs}'s Identity has no .AddRoles<{model.RoleType}>(), so a role given here wouldn't reach anyone's login. izzy add page users (or izzy policy add --role) adds it.");
-
-        // A role as the app spells it: a login's role claim is the role's name, and RequireRole compares it by case.
-        // The app's roles are Security/Roles.cs's (izzy add page users), else the roles its policies ask for.
-        var policies = AppPolicies.Read(project);
-        var rolesPath = AppUsers.RolesPath(policies.Path);
-        var rolesFile = project.ReadFile(rolesPath);
-        var known = rolesFile is not null ? AppUsers.RoleConstants(rolesFile).Values.ToList()
-            : [.. policies.Policies.SelectMany(p => p.Roles).Distinct(StringComparer.Ordinal)];
-        // With the Roles page (izzy add page roles), a role added there is the app's too: it must be in the database.
         var added = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        for (var i = 0; i < roles.Count; i++)
-            roles[i] = known.FirstOrDefault(k => k.Equals(roles[i], StringComparison.OrdinalIgnoreCase))
-                ?? (policies.Permissions && added.Add(roles[i]) ? roles[i] : null)
-                ?? throw new UsageException(rolesFile is not null
-                    ? $"{roles[i]} isn't one of the app's roles in {rolesPath}: {string.Join(", ", known)}. izzy policy add --role adds one."
-                    : known.Count == 0
-                        ? $"No policy of {project.Name}'s asks for a role, so {roles[i]} would let no one in. izzy policy add <Name> --role {roles[i]} adds one."
-                        : $"No policy of {project.Name}'s asks for the role {roles[i]}: {string.Join(", ", known)}. izzy policy add <Name> --role {roles[i]} adds one.");
-        roles = [.. roles.Distinct(StringComparer.OrdinalIgnoreCase)];
+        roles = GivenRoles(project, auth, model, context, roles, added);
 
-        var (connection, builder, failed) = Database.Connect(database, 15, readOnly: dryRun);
+        var (connection, builder, failed) = Database.Connect(database, 15, readOnly: ReadOnly(database, dryRun));
         if (failed is not null)
             throw new UsageException($"izzy couldn't open the accounts' database: {(string?)failed["error"]?["message"]} izzy database check tests the connection.");
         using (connection!)
@@ -141,14 +159,11 @@ sealed partial class Cli
             try
             {
                 connection!.Open();
-                result = Accounts.Set(connection, model, database.Provider ?? "sqlite", email, confirm, roles, write: !dryRun, added);
+                result = Accounts.Set(connection, model, database.Provider ?? "sqlite", email, confirm, roles, write: !dryRun, added, registers: auth.Registration);
             }
             catch (Exception e) when (e is DbException or SocketException or TimeoutException or InvalidOperationException or AuthenticationException or IOException)
             {
-                var (kind, _) = Database.ClassifyError(database, builder!, e);
-                throw new UsageException(NoTable(e)
-                    ? $"The database has no Identity tables: dotnet ef database update{(context is null ? "" : $" --context {context}")} makes them. ({e.Message.Trim()})"
-                    : $"izzy couldn't change the account ({kind}): {e.Message.Trim()}");
+                throw AccountsFailed(project, database, builder!, context, e, "change the account");
             }
             if (json)
             {
@@ -165,6 +180,76 @@ sealed partial class Cli
                 output.WriteLine(Regex.IsMatch(auth.Program, @"ValidationInterval\s*=\s*TimeSpan\.Zero") ? "It counts from their next page." : "It counts from their next login.");
             return 0;
         }
+    }
+
+    // izzy user add you@example.com --role Admin: an account made in the database, as an app without Register needs.
+    // It has no password: in Development izzy prints the app's own link to set one, made as Forgot password makes it.
+    int AddUser(Args args)
+    {
+        const string usage = "izzy user add <email> [--role <Role> ...] [--project <path>] [--dry-run] [--json]";
+        Words(args, 3, usage);
+        _projectFolder = args.Take("project");
+        var roles = new List<string>();
+        while (args.Take("role") is { } role) roles.AddRange(role.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
+        var json = args.Switch("json");
+        var dryRun = args.Switch("dry-run");
+        NoSettings(args);
+        var email = args.Words[2].Trim();
+        if (!Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+            throw new UsageException($"\"{email}\" isn't an email address, such as you@example.com. The account's user name is its email.");
+        var project = AppProject();
+        var auth = Auth.Read(project, userSecrets);
+        var (model, database, context) = AccountsModel(project, auth);
+        var added = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        roles = GivenRoles(project, auth, model, context, roles, added);
+
+        var (connection, builder, failed) = Database.Connect(database, 15, readOnly: ReadOnly(database, dryRun));
+        if (failed is not null)
+            throw new UsageException($"izzy couldn't open the accounts' database: {(string?)failed["error"]?["message"]} izzy database check tests the connection.");
+        var stamp = Guid.NewGuid().ToString("N").ToUpperInvariant();
+        JsonObject result;
+        using (connection!)
+        {
+            try
+            {
+                connection!.Open();
+                result = Accounts.Set(connection, model, database.Provider ?? "sqlite", email, false, roles, write: !dryRun, added, create: stamp);
+            }
+            catch (Exception e) when (e is DbException or SocketException or TimeoutException or InvalidOperationException or AuthenticationException or IOException)
+            {
+                throw AccountsFailed(project, database, builder!, context, e, "make the account");
+            }
+        }
+
+        // How they get in: by email with no passwords; else a password, set at the app's reset link in Development.
+        var at = auth.DevUrl ?? "https://localhost:<port>";
+        var development = database.Environment.Equals("Development", StringComparison.OrdinalIgnoreCase);
+        var noSender = Regex.IsMatch(auth.Program, @"\bIdentityNoOpEmailSender\b");
+        var link = dryRun || auth.EmailLogin || !development ? null
+            : PasswordLink.Make(auth.Program, database.ContentRoot, (string)result["user"]!["id"]!, stamp, at);
+        if (json)
+        {
+            result["written"] = !dryRun;
+            result["logsInByEmail"] = auth.EmailLogin;
+            result["passwordLink"] = link;
+            Print(result);
+            return 0;
+        }
+        output.WriteLine(dryRun ? $"Would make an account for {email}, its email confirmed." : $"Made an account for {email}, its email confirmed.");
+        foreach (var given in result["rolesGiven"]!.AsArray()) output.WriteLine($"{(dryRun ? "Would give" : "Gave")} {email} the {given} role.");
+        if (dryRun) return 0;
+        if (auth.EmailLogin)
+            output.WriteLine($"It logs in by email at {at}/Account/Login{(noSender ? ": with no email sender, in Development the page shows the link and code" : "")}.");
+        else if (link is not null)
+        {
+            output.WriteLine("Open this link to choose its password. It works once, for a day:");
+            output.WriteLine($"  {link}");
+        }
+        else
+            output.WriteLine(development
+                ? $"izzy couldn't make a link to choose its password: {auth.ProgramCs} keeps Data Protection's keys its own way. Forgot password on the Login page emails one{(noSender ? " once the app sends email (izzy email add smtp)" : "")}."
+                : $"It has no password: Forgot password on the Login page emails a link to choose one{(noSender ? " once the app sends email (izzy email add smtp)" : "")}.");
+        return 0;
     }
 
     // A table that isn't there: SQLite's "no such table", SQL Server's 208, PostgreSQL's 42P01.
@@ -236,7 +321,13 @@ static class Accounts
     }
 
     /// <param name="existing">Roles given only when the database has them (ones added on the Roles page), never made.</param>
-    public static JsonObject Set(DbConnection connection, IdentityModel model, string provider, string email, bool confirm, List<string> roles, bool write, IReadOnlySet<string>? existing = null)
+    /// <param name="registers">Whether people register in the app, for what to say when no account has the email.</param>
+    /// <param name="create">
+    /// The security stamp of an account to make (izzy user add), as UserManager.CreateAsync would: the email its user
+    /// name, confirmed, no password. Refused when the email or user name has an account.
+    /// </param>
+    public static JsonObject Set(DbConnection connection, IdentityModel model, string provider, string email, bool confirm, List<string> roles, bool write,
+        IReadOnlySet<string>? existing = null, bool registers = true, string? create = null)
     {
         DbTransaction? transaction = null;
         object? Scalar(string sql, params (string Name, object Value)[] values)
@@ -259,14 +350,43 @@ static class Accounts
         // UserManager.FindByEmailAsync refuses an email that several accounts have, and so does this.
         var count = Convert.ToInt32(Scalar($"SELECT COUNT(*) FROM {T(users)} WHERE {C(users, "NormalizedEmail")} = @email", ("email", normalized)), System.Globalization.CultureInfo.InvariantCulture);
         if (count > 1) throw new UsageException($"{count} accounts have the email {email}, so izzy can't tell which one to change. Change it in the app.");
-        var userId = Scalar($"SELECT {C(users, "Id")} FROM {T(users)} WHERE {C(users, "NormalizedEmail")} = @email", ("email", normalized))
-            ?? throw new UsageException($"No account has the email {email}. Register it in the app first, then run this again.");
-        var confirmed = Scalar($"SELECT {C(users, "EmailConfirmed")} FROM {T(users)} WHERE {C(users, "Id")} = @id", ("id", userId)) is { } flag
+        var userId = Scalar($"SELECT {C(users, "Id")} FROM {T(users)} WHERE {C(users, "NormalizedEmail")} = @email", ("email", normalized));
+        if (create is not null)
+        {
+            if (userId is not null || Scalar($"SELECT {C(users, "Id")} FROM {T(users)} WHERE {C(users, "NormalizedUserName")} = @email", ("email", normalized)) is not null)
+                throw new UsageException($"{email} has an account already. izzy user set {email} --role <Role> gives it a role.");
+            if (model.Key is not ("string" or "Guid") && !model.KeyFromDatabase)
+                throw new UsageException($"The app's keys are {model.Key}s, and izzy makes an account's key only for string, Guid and number keys. Make the account in the app.");
+        }
+        else if (userId is null)
+            throw new UsageException(registers
+                ? $"No account has the email {email}. Register it in the app first, then run this again."
+                : $"No account has the email {email}, and the app has no Register page: izzy user add {email} makes it, and takes --role too.");
+        var confirmed = userId is not null && Scalar($"SELECT {C(users, "EmailConfirmed")} FROM {T(users)} WHERE {C(users, "Id")} = @id", ("id", userId)) is { } flag
             && Convert.ToBoolean(flag, System.Globalization.CultureInfo.InvariantCulture);
         transaction = write ? connection.BeginTransaction() : null;
         using var _ = transaction;
+        if (create is not null && write)
+        {
+            // As UserManager.CreateAsync makes it: the email its user name, the lockout on, no password; confirmed,
+            // since the developer made it.
+            var columns = string.Join(", ", new[] { "UserName", "NormalizedUserName", "Email", "NormalizedEmail", "EmailConfirmed", "SecurityStamp", "ConcurrencyStamp",
+                "PhoneNumberConfirmed", "TwoFactorEnabled", "LockoutEnabled", "AccessFailedCount" }.Select(p => C(users, p)));
+            const string parameters = "@email, @normalized, @email, @normalized, @yes, @security, @stamp, @no, @no, @yes, @zero";
+            (string, object)[] values = [("email", email), ("normalized", normalized), ("yes", true), ("no", false), ("security", create), ("stamp", Guid.NewGuid().ToString()), ("zero", 0)];
+            if (model.KeyFromDatabase)
+                userId = Scalar(provider == "sqlserver"
+                    ? $"INSERT INTO {T(users)} ({columns}) OUTPUT INSERTED.{C(users, "Id")} VALUES ({parameters})"
+                    : $"INSERT INTO {T(users)} ({columns}) VALUES ({parameters}) RETURNING {C(users, "Id")}", values);
+            else
+            {
+                userId = model.Key == "Guid" ? Guid.NewGuid() : Guid.NewGuid().ToString();
+                Run($"INSERT INTO {T(users)} ({C(users, "Id")}, {columns}) VALUES (@id, {parameters})", [("id", userId), .. values]);
+            }
+            confirmed = true;
+        }
         if (confirm && !confirmed && write)
-            Run($"UPDATE {T(users)} SET {C(users, "EmailConfirmed")} = @yes, {C(users, "ConcurrencyStamp")} = @stamp WHERE {C(users, "Id")} = @id", ("yes", true), ("stamp", Guid.NewGuid().ToString()), ("id", userId));
+            Run($"UPDATE {T(users)} SET {C(users, "EmailConfirmed")} = @yes, {C(users, "ConcurrencyStamp")} = @stamp WHERE {C(users, "Id")} = @id", ("yes", true), ("stamp", Guid.NewGuid().ToString()), ("id", userId!));
         var given = new JsonArray();
         var had = new JsonArray();
         if (roles.Count > 0)
@@ -279,7 +399,7 @@ static class Accounts
                 var role = roleId is null ? asked : Scalar($"SELECT {C(r, "Name")} FROM {T(r)} WHERE {C(r, "Id")} = @id", ("id", roleId)) as string ?? asked;
                 if (roleId is null && existing?.Contains(role) == true)
                     throw new UsageException($"{role} isn't one of the app's roles: add it on the Roles page (/{AppRoles.Route}) first.");
-                if (roleId is not null && Scalar($"SELECT {C(ur, "RoleId")} FROM {T(ur)} WHERE {C(ur, "UserId")} = @user AND {C(ur, "RoleId")} = @role", ("user", userId), ("role", roleId)) is not null)
+                if (roleId is not null && userId is not null && Scalar($"SELECT {C(ur, "RoleId")} FROM {T(ur)} WHERE {C(ur, "UserId")} = @user AND {C(ur, "RoleId")} = @role", ("user", userId), ("role", roleId)) is not null)
                 {
                     had.Add(role);
                     continue;
@@ -304,18 +424,20 @@ static class Accounts
                         Run($"INSERT INTO {T(r)} ({C(r, "Id")}, {columns}) VALUES (@id, @name, @normalized, @stamp)", [("id", roleId), .. values]);
                     }
                 }
-                Run($"INSERT INTO {T(ur)} ({C(ur, "UserId")}, {C(ur, "RoleId")}) VALUES (@user, @role)", ("user", userId), ("role", roleId!));
+                Run($"INSERT INTO {T(ur)} ({C(ur, "UserId")}, {C(ur, "RoleId")}) VALUES (@user, @role)", ("user", userId!), ("role", roleId!));
             }
         }
         transaction?.Commit();
-        return new JsonObject
+        var result = new JsonObject
         {
             ["user"] = new JsonObject { ["id"] = Convert.ToString(userId, System.Globalization.CultureInfo.InvariantCulture), ["email"] = email },
-            ["emailConfirmedBefore"] = confirmed,
-            ["emailConfirmed"] = confirmed || confirm,
+            ["emailConfirmedBefore"] = confirmed && create is null,
+            ["emailConfirmed"] = confirmed || confirm || create is not null,
             ["rolesGiven"] = given,
             ["rolesHad"] = had,
         };
+        if (create is not null) result["created"] = true;
+        return result;
 
         DbCommand Command(DbConnection c, string sql, (string Name, object Value)[] values)
         {
@@ -331,5 +453,43 @@ static class Accounts
             }
             return command;
         }
+    }
+}
+
+/// <summary>
+/// The app's own link to choose a password (Components/Account/Pages/ResetPassword.razor), as Forgot password makes
+/// it: a reset token from Identity's default token provider (DataProtectorTokenProvider: the time, the account's id,
+/// the purpose and its security stamp, protected), with the Data Protection keys the app uses in Development on this
+/// machine (the user's key folder, the app's content root as its name).
+/// </summary>
+static class PasswordLink
+{
+    /// <summary>The link, or null when Program.cs keeps the keys its own way (PersistKeysTo…, ProtectKeysWith…).</summary>
+    public static string? Make(string program, string contentRoot, string userId, string securityStamp, string at)
+    {
+        if (Regex.IsMatch(program, @"\.(PersistKeysTo\w+|ProtectKeysWith\w+|DisableAutomaticKeyGeneration|UseEphemeralDataProtectionProvider)\s*\(")) return null;
+        // The app's name for its keys: SetApplicationName's, else its content root ending in a separator, as ASP.NET
+        // Core's HostingApplicationDiscriminator gives it.
+        var name = Regex.Match(program, @"\.SetApplicationName\(\s*""(?<n>[^""]+)""\s*\)") is { Success: true } m ? m.Groups["n"].Value
+            : Regex.IsMatch(program, @"\.SetApplicationName\(") ? null
+            : contentRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        if (name is null) return null;
+        var services = new ServiceCollection();
+        services.AddDataProtection().SetApplicationName(name);
+        using var provider = services.BuildServiceProvider();
+        var protector = provider.GetDataProtector("DataProtectorTokenProvider");
+
+        // As DataProtectorTokenProvider.GenerateAsync writes it, for UserManager's ResetPassword purpose.
+        using var stream = new MemoryStream();
+        using (var writer = new BinaryWriter(stream, new System.Text.UTF8Encoding(false, true), leaveOpen: true))
+        {
+            writer.Write(DateTimeOffset.UtcNow.UtcTicks);
+            writer.Write(userId);
+            writer.Write("ResetPassword");
+            writer.Write(securityStamp);
+        }
+        var token = Convert.ToBase64String(protector.Protect(stream.ToArray()));
+        var code = WebEncoders.Base64UrlEncode(System.Text.Encoding.UTF8.GetBytes(token));
+        return $"{at}/Account/ResetPassword?userId={Uri.EscapeDataString(userId)}&code={code}";
     }
 }
