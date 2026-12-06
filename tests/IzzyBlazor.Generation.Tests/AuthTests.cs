@@ -266,30 +266,30 @@ public sealed class AuthTests : IDisposable
         var switched = Izzy(null, "add", "page", "users", "--mode", "pages");
         Assert.Equal(1, switched.Exit);
         Assert.Contains("izzy doesn't switch modes", switched.Error);
-        Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", "Portal", "-n", "Portal", "--auth", "oidc", "--no-restore").Exit);
-        var refused = Izzy(null, "add", "page", "users", "--project", "Portal");
+        Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", Beside("Portal"), "-n", "Portal", "--auth", "oidc", "--no-restore").Exit);
+        var refused = Izzy(null, "add", "page", "users", "--project", Beside("Portal"));
         Assert.Equal(1, refused.Exit);
         Assert.Contains("The Users page is for Individual accounts", refused.Error);
 
         // A help desk manages users beside Admin, keeping the app's policy; without Admin it's refused.
         foreach (var (app, roles, exit) in new[] { ("Desk", new[] { "Admin", "Support" }, 0), ("Help", new[] { "Support" }, 1) })
         {
-            Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", app, "-n", app, "--auth", "individual", "--no-restore").Exit);
-            Assert.Equal(0, Izzy(null, ["policy", "add", "ManageUsers", .. roles.SelectMany(r => new[] { "--role", r }), "--project", app]).Exit);
-            var added = Izzy(null, "add", "page", "users", "--project", app);
+            Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", Beside(app), "-n", app, "--auth", "individual", "--no-restore").Exit);
+            Assert.Equal(0, Izzy(null, ["policy", "add", "ManageUsers", .. roles.SelectMany(r => new[] { "--role", r }), "--project", Beside(app)]).Exit);
+            var added = Izzy(null, "add", "page", "users", "--project", Beside(app));
             Assert.True(added.Exit == exit, added.Error);
         }
-        Assert.Contains("\"Support\"", Read("Desk/Security/Policies.cs"));
-        Assert.Contains("@attribute [Authorize(Policy = Policies.ManageUsers)]", Read("Desk/Components/Pages/Admin/Users.razor"));
-        Assert.Contains("add the Admin role", Izzy(null, "add", "page", "users", "--project", "Help").Error);
+        Assert.Contains("\"Support\"", File.ReadAllText(Path.Combine(Beside("Desk"), "Security", "Policies.cs")));
+        Assert.Contains("@attribute [Authorize(Policy = Policies.ManageUsers)]", File.ReadAllText(Path.Combine(Beside("Desk"), "Components", "Pages", "Admin", "Users.razor")));
+        Assert.Contains("add the Admin role", Izzy(null, "add", "page", "users", "--project", Beside("Help")).Error);
 
         // An IDE's Add page asks before the click: whether the template fits, whether the app has it, and who may open it.
         JsonNode Template(string project) => JsonNode.Parse(Izzy(null, "add", "page", "users", "--help", "--json", "--project", project).Out)!;
         var has = Template(".");
         Assert.Equal((true, "Grid", "/admin/users"), ((bool)has["fits"]!, (string)has["has"]![0]!["mode"]!, (string)has["has"]![0]!["route"]!));
         Assert.Equal("admin", (string)has["parameters"]!["properties"]!["Admins"]!["x-option"]!);
-        Assert.Equal(["Admin", "Support"], Template("Desk")["access"]!["roles"]!.AsArray().Select(r => (string)r!));
-        var portal = Template("Portal");
+        Assert.Equal(["Admin", "Support"], Template(Beside("Desk"))["access"]!["roles"]!.AsArray().Select(r => (string)r!));
+        var portal = Template(Beside("Portal"));
         Assert.False((bool)portal["fits"]!);
         Assert.Contains("The Users page is for Individual accounts", (string)portal["reason"]!);
         Assert.Contains("individual-accounts", portal["missing"]!.AsArray().Select(r => (string)r!));
@@ -415,9 +415,12 @@ public sealed class AuthTests : IDisposable
         Assert.Contains("has an account already", Izzy(null, "user", "add", "owner@example.com").Error);
     }
 
+    // A second app goes beside the first: izzy new refuses a folder inside a project's folder.
+    string Beside(string app) => Path.Combine(_work + "-apps", app);
+
     public void Dispose()
     {
-        foreach (var folder in new[] { _work, _secrets })
+        foreach (var folder in new[] { _work, _work + "-apps", _secrets })
             try { Directory.Delete(folder, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
     }
 }

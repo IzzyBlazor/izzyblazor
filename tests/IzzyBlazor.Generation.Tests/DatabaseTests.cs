@@ -142,18 +142,18 @@ public sealed class DatabaseTests : IDisposable
         Assert.Equal(("Legacy", "LegacyContext"), ((string)connections[1]!["name"]!, (string)connections[1]!["context"]!));
 
         // Without accounts, --database sqlite is an AppDbContext whose file comes with the first migration.
-        var plain = Path.Combine(_work, "Plain");
+        var plain = Path.Combine(_work + "-apps", "Plain");
         Directory.CreateDirectory(plain);
-        Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", "Plain", "--database", "sqlite", "--no-restore").Exit);
+        Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", plain, "--database", "sqlite", "--no-restore").Exit);
         Assert.Contains("builder.Services.AddDbContext<AppDbContext>(options =>\n    options.UseSqlite(connectionString));", File.ReadAllText(Path.Combine(plain, "Program.cs")).ReplaceLineEndings("\n"));
-        var missing = JsonNode.Parse(Izzy(null, "database", "check", "--project", "Plain", "--json").Out)!["check"]!["error"]!;
+        var missing = JsonNode.Parse(Izzy(null, "database", "check", "--project", plain, "--json").Out)!["check"]!["error"]!;
         Assert.Equal(("database-missing", "File"), ((string)missing["kind"]!, (string)missing["field"]!));
         Assert.False(File.Exists(Path.Combine(plain, "Data", "app.db")));
     }
 
     public void Dispose()
     {
-        foreach (var folder in new[] { _work, _secrets })
+        foreach (var folder in new[] { _work, _work + "-apps", _secrets })
             try { Directory.Delete(folder, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
     }
 }
