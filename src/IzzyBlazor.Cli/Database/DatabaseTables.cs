@@ -44,7 +44,7 @@ static partial class Database
     public static JsonObject Tables(State state, IReadOnlyList<string> schemas, TimeSpan timeout)
     {
         var seconds = Math.Max(1, (int)timeout.TotalSeconds);
-        var (opened, parsed, failed) = Connect(state, seconds, readOnly: true);
+        var (opened, parsed, failed) = Connect(state, seconds);
         if (failed is not null) return failed;
         var provider = state.Provider!;
         using var connection = opened!;

@@ -251,7 +251,7 @@ sealed partial class Cli
             var auth = Auth.Read(project, userSecrets);
             if (!auth.Individual) return (null, []);
             var (model, database, _) = AccountsModel(project, auth);
-            var (connection, _, failed) = Database.Connect(database, 3, readOnly: true);
+            var (connection, _, failed) = Database.Connect(database, 3);
             if (failed is not null || connection is null) return (null, []);
             using (connection)
             {

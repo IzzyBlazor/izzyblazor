@@ -28,7 +28,7 @@ sealed partial class Cli
         var auth = Auth.Read(project, userSecrets);
         var (model, database, context) = AccountsModel(project, auth);
         var policies = AppPolicies.Read(project);
-        var (connection, builder, failed) = Database.Connect(database, 15, readOnly: ReadOnly(database, true));
+        var (connection, builder, failed) = Database.Connect(database, 15);
         if (failed is not null)
             throw new UsageException($"izzy couldn't open the accounts' database: {(string?)failed["error"]?["message"]} izzy database check tests the connection.");
         List<Accounts.Account> users;
@@ -89,10 +89,6 @@ sealed partial class Cli
         return (model, database, context);
     }
 
-    // SQLite opens a WAL database (the stock template's app.db) read only only beside its -shm file, which isn't there
-    // until the app runs: izzy opens a SQLite file to read and write, and reads.
-    static bool ReadOnly(Database.State database, bool readOnly) => readOnly && database.Provider != "sqlite";
-
     // A database izzy opened and couldn't use: no Identity tables yet, or why.
     static UsageException AccountsFailed(ProjectInfo project, Database.State database, DbConnectionStringBuilder builder, string? context, Exception e, string what)
     {
@@ -150,7 +146,7 @@ sealed partial class Cli
         var added = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         roles = GivenRoles(project, auth, model, context, roles, added);
 
-        var (connection, builder, failed) = Database.Connect(database, 15, readOnly: ReadOnly(database, dryRun));
+        var (connection, builder, failed) = Database.Connect(database, 15);
         if (failed is not null)
             throw new UsageException($"izzy couldn't open the accounts' database: {(string?)failed["error"]?["message"]} izzy database check tests the connection.");
         using (connection!)
@@ -203,7 +199,7 @@ sealed partial class Cli
         var added = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         roles = GivenRoles(project, auth, model, context, roles, added);
 
-        var (connection, builder, failed) = Database.Connect(database, 15, readOnly: ReadOnly(database, dryRun));
+        var (connection, builder, failed) = Database.Connect(database, 15);
         if (failed is not null)
             throw new UsageException($"izzy couldn't open the accounts' database: {(string?)failed["error"]?["message"]} izzy database check tests the connection.");
         var stamp = Guid.NewGuid().ToString("N").ToUpperInvariant();

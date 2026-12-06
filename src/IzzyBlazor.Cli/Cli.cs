@@ -2457,6 +2457,14 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             var where = Path.GetRelativePath(workingDirectory, directory) is var shown && shown == "." ? "This folder" : shown;
             throw new UsageException($"{where} already holds an app ({Path.GetFileName(app)}), so izzy won't make one in it. For a new app: {item.Manifest.NewCommand()} -n <Name>{(where == "This folder" ? ", in the folder above" : ", with another name")}. To add IzzyBlazor to this app: izzy init{(where == "This folder" ? "" : $" --project {where}")}.");
         }
+        // Inside a project's folder: that project builds every file under it, the new app's too. (A solution's folder is
+        // fine: its apps sit in folders of their own.)
+        for (var up = Path.GetDirectoryName(directory); up is not null; up = Path.GetDirectoryName(up))
+            if (Directory.Exists(up) && Directory.EnumerateFiles(up, "*.csproj").FirstOrDefault() is { } outer)
+            {
+                var beside = Path.GetRelativePath(workingDirectory, Path.Combine(Path.GetDirectoryName(up) ?? up, name));
+                throw new UsageException($"{Path.GetRelativePath(workingDirectory, directory)} is inside the folder of {Path.GetRelativePath(workingDirectory, outer)}, which would build the new app's files as its own. Make it beside that project: {item.Manifest.NewCommand()} -n {name} -o {beside}");
+            }
         var flags = Flags(args);
         var project = ProjectInfo.ForNewProject(name) with { ReadFile = path => ReadFile(directory, path) };
         var (authGiven, authSecret) = NewAuthSettings(item.Manifest, args);

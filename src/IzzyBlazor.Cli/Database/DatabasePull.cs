@@ -154,7 +154,7 @@ static partial class Database
         if (record is null && request.Add.Count == 0 && !request.All)
             throw new UsageException("Name the tables to pull: izzy database pull --table <name> (once per table), or --all for every table it can. izzy database tables lists them.");
 
-        var (opened, parsed, fail) = Connect(state, Math.Max(1, (int)request.Timeout.TotalSeconds), readOnly: true);
+        var (opened, parsed, fail) = Connect(state, Math.Max(1, (int)request.Timeout.TotalSeconds));
         if (fail is not null) { failed = fail; return null; }
         using var connection = opened!;
         using var services = DesignTimeServices(provider);

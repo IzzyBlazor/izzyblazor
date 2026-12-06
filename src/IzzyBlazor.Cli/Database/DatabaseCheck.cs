@@ -117,7 +117,7 @@ static partial class Database
     public static JsonObject Check(State state, TimeSpan timeout)
     {
         var seconds = Math.Max(1, (int)timeout.TotalSeconds);
-        var (opened, parsed, failed) = Connect(state, seconds, readOnly: true);
+        var (opened, parsed, failed) = Connect(state, seconds);
         if (failed is not null) return failed;
         var (connection, builder, provider) = (opened!, parsed!, state.Provider!);
         using (connection)
@@ -156,14 +156,14 @@ static partial class Database
 
     // How a missing database is made: from the app's migrations, after a first one when it has none.
     static string MakeIt(State state) => state.Own.Count > 0
-        ? "dotnet ef database update makes it, with its tables."
-        : "The app has no migrations yet: make one with dotnet ef migrations add InitialCreate, then dotnet ef database update makes the database with its tables.";
+        ? $"{Ef(state.Project, "database update")} makes it, with its tables."
+        : $"The app has no migrations yet: make one with {Ef(state.Project, "migrations add InitialCreate")}, then {Ef(state.Project, "database update")} makes the database with its tables.";
 
     /// <summary>
     /// The app's connection as it would open it, not yet open: the resolved string, a SQLite file from the server
-    /// project's folder (read only when <paramref name="readOnly"/>); or, when izzy can't, why, as Check reports it.
+    /// project's folder; or, when izzy can't, why, as Check reports it.
     /// </summary>
-    public static (DbConnection? Connection, DbConnectionStringBuilder? Builder, JsonObject? Failed) Connect(State state, int seconds, bool readOnly)
+    public static (DbConnection? Connection, DbConnectionStringBuilder? Builder, JsonObject? Failed) Connect(State state, int seconds)
     {
         if (state.Provider is not { } provider)
             return (null, null, Failed("other", "Provider", "The app has no database: izzy database add adds one."));
@@ -179,8 +179,9 @@ static partial class Database
                 var file = Path.GetFullPath(q.DataSource, state.ContentRoot);
                 if (!File.Exists(file)) return (null, builder, Failed("database-missing", "File", $"{q.DataSource} isn't there ({file}). {MakeIt(state)}"));
                 UseSystemSqlite();
-                // Read only for a test, which never makes or changes the file.
-                return (new SqliteConnection(new SqliteConnectionStringBuilder(q.ConnectionString) { DataSource = file, Mode = readOnly ? SqliteOpenMode.ReadOnly : SqliteOpenMode.ReadWrite, Pooling = false }.ConnectionString), builder, null);
+                // Read-write even for a test, which only reads: a database in WAL mode (the .NET template's app.db) with no
+                // -shm file beside it can't be opened read-only (SQLite error 14). ReadWrite never makes the file.
+                return (new SqliteConnection(new SqliteConnectionStringBuilder(q.ConnectionString) { DataSource = file, Mode = SqliteOpenMode.ReadWrite, Pooling = false }.ConnectionString), builder, null);
             case SqlConnectionStringBuilder s:
                 if (AuthOf(s).StartsWith("entra", StringComparison.Ordinal))
                     return (null, builder, Failed("other", "Auth", "izzy can't log in with Microsoft Entra ID to the database (its client is left out of izzy to keep it small). Run the app to test it."));
