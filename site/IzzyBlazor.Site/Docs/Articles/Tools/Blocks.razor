@@ -45,6 +45,7 @@
             To add the block to another page, set <Code>--into</Code>. To add it at a specific line, set
             <Code>--at</Code> with the file and line number. Both accept any <Code>.razor</Code> file, including a component with no
             <Code>@@page</Code>. A file with no <Code>&lt;AppTitle&gt;</Code> or <Code>&lt;PageTitle&gt;</Code> for a hero to follow gets it at the end.
+            izzy refuses a file the app doesn't have, and a line inside the page's <Code>@@code</Code> block, a tag or a comment.
         </TextBlock>
         <TextBlock>
             Some blocks, such as an empty state, have no usual place on a page, so you always choose the line:

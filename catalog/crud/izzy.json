@@ -155,8 +155,8 @@
     { "if": "OverHttp", "file": "{{Client}}Program.cs", "anchor": "await builder.Build().RunAsync();", "position": "before", "text": "builder.Services.AddScoped<{{StoreNamespace}}.I{{Model}}Store, {{StoreNamespace}}.Http{{Model}}Store>();\n\n" },
     { "if": "MakesList", "file": "Program.cs", "anchor": "app.Run();", "position": "before", "text": "{{RootNamespace}}.Data.{{Model}}Export.Map(app);\n\n" },
     { "if": "MakesList && NavRenamed", "file": "{{LayoutFile}}", "position": "replace", "pattern": "{{NavEntry}}", "text": "{{Plural}}" },
-    { "if": "MakesList && NavIcons && !HasNavLink", "file": "{{LayoutFile}}", "pattern": "<NavItem Href=\"\" Match=\"NavLinkMatch.All\"[^>]*\\bIcon=", "position": "after", "text": "<NavItem Href=\"{{Route}}\" Icon=\"{{NavIcon}}\"{{NavPolicy}}>{{Plural}}</NavItem>\n" },
+    { "if": "MakesList && HasMenu && NavIcons && !HasNavLink", "file": "{{LayoutFile}}", "pattern": "{{NavAnchor}}", "position": "after", "text": "<NavItem Href=\"{{Route}}\" Icon=\"{{NavIcon}}\"{{NavPolicy}}>{{Plural}}</NavItem>\n" },
     { "if": "MakesList && NavIconChanged", "file": "{{LayoutFile}}", "position": "replace", "pattern": "{{NavIconEntry}}", "text": "{{NavIcon}}" },
-    { "if": "MakesList && !NavIcons && !HasNavLink", "file": "{{LayoutFile}}", "pattern": "<NavItem Href=\"\" Match=\"NavLinkMatch.All\"", "position": "after", "text": "<NavItem Href=\"{{Route}}\"{{NavPolicy}}>{{Plural}}</NavItem>\n" }
+    { "if": "MakesList && HasMenu && !NavIcons && !HasNavLink", "file": "{{LayoutFile}}", "pattern": "{{NavAnchor}}", "position": "after", "text": "<NavItem Href=\"{{Route}}\"{{NavPolicy}}>{{Plural}}</NavItem>\n" }
   ]
 }

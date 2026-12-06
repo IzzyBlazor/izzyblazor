@@ -114,7 +114,8 @@ static class AppRoles
         if (program != before) Write(programCs, Auth.Code.Usings(program, [project.RootNamespace + ".Admin"]));
 
         // The nav link, for those with the permission.
-        var (navFile, nav) = Pages.Nav(project);
+        var menu = Pages.Nav(project);
+        var (navFile, nav) = menu;
         nav = nav is null ? null : Text(navFile);
         if (nav is null)
             notes.Add(Pages.NoMenuNote(project, navFile, Route, Policy));
@@ -127,7 +128,7 @@ static class AppRoles
                 attribute = "";
                 warnings.Add(AppPolicies.NavPolicyLeftOff(old, Policy, Route));
             }
-            if (AppUsers.NavLink(nav, Route, "Lucide.Shield", "Roles", attribute) is { } linked) Write(navFile, linked);
+            if (AppUsers.NavLink(nav, menu.Anchor, Route, "Lucide.Shield", "Roles", attribute) is { } linked) Write(navFile, linked);
             else notes.Add($"izzy couldn't find where {navFile}'s links end, so no link was added: link to /{Route} with Policy=\"@Policies.{Policy}\".");
         }
 

@@ -228,7 +228,7 @@ static partial class AppPolicies
         if (state.Text is null)
         {
             creates.Add(new FileCreate(state.Path, NewFile(state.Namespace, name, summary, Rule(name, roles, authenticated, claimRules, "        ")), null));
-            notes.Add($"{state.Path} has the app's policies: {name} is Policies.{name}. Pages ask for it with @attribute [Authorize(Policy = Policies.{name})], and izzy add page --access {name} writes that and its nav link.");
+            notes.Add($"{state.Path} has the app's policies: {name} is Policies.{name}. Pages ask for it with @attribute [Authorize(Policy = Policies.{name})], and izzy add page --access {name} writes that (with --nav, and a link in a starter's menu that only they see).");
         }
         else if (state.Permissions)
         {
@@ -853,6 +853,16 @@ static partial class AppPolicies
                 if (tag != link.Value) inserts.Add(AppSettings.Replace(navFile, nav, nav[..link.Index] + tag + nav[(link.Index + link.Length)..]));
             }
         }
+        // A link izzy doesn't change (.NET's NavLink, which has no Policy): said, since it still shows to everyone,
+        // unless it's inside an AuthorizeView already.
+        if (route is not null && !route.Contains('{') && access.Kind != "Everyone" && !(nav is not null && Regex.IsMatch(nav, $@"<NavItem\b[^>]*\bHref=""/?{Regex.Escape(route)}""", RegexOptions.IgnoreCase)))
+            foreach (var file in new[] { navFile, Pages.NavMenuFile(project, navFile) }.OfType<string>().Distinct())
+                if (project.ReadFile(file) is { } menu && Regex.Match(menu, $@"<(?:NavLink|a)\b[^>]*\bhref=""/?{Regex.Escape(route)}""", RegexOptions.IgnoreCase) is { Success: true } other
+                    && Regex.Matches(menu[..other.Index], "<AuthorizeView\\b").Count <= Regex.Matches(menu[..other.Index], "</AuthorizeView>").Count)
+                {
+                    warnings.Add($"{file}'s link to /{route} still shows to everyone: put it inside <AuthorizeView{(access.Policy is { } p ? $" Policy=\"@Policies.{p.Name}\"" : "")}>, so only people who can open the page see it.");
+                    break;
+                }
         return new Changeset { Creates = [], Inserts = inserts, Packages = [], Conflicts = [], Warnings = warnings, Settings = new Dictionary<string, string>(StringComparer.Ordinal) { ["Access"] = access.Shown } };
     }
 }

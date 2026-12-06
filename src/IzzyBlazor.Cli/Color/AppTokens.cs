@@ -337,7 +337,10 @@ static partial class AppTokens
             var (onLight, onDark) = Values("on-" + name);
             var own = members.Where(m => m.Token == name).ToList();
             var member = Member(name);
-            if (own.Count == 0) warnings.Add($"--ib-color-{name} in {path} has no Accent or Color member: izzy color add {name} --light {light} adds one.");
+            // The command keeps the colors it has: both fills, and the text on them when there's an on- token.
+            static string Arg(string? value) => value is null || Regex.IsMatch(value, @"^[\w#.%-]+$") ? value ?? "" : $"\"{value}\"";
+            var keep = $"--light {Arg(light)} --dark {Arg(dark)}" + (onLight is null ? IsHex(light!) ? "" : " --on <color>" : $" --on {Arg(onLight == onDark ? onLight : $"{onLight},{onDark}")}");
+            if (own.Count == 0) warnings.Add($"--ib-color-{name} in {path} has no Accent or Color member: izzy color add {name} {keep} adds one.");
             tokens.Add(new JsonObject
             {
                 ["name"] = name,

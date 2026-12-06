@@ -41,6 +41,8 @@ static partial class RazorPage
             var directive = text.AsSpan(block.Start).TrimStart().StartsWith("@functions") ? "@functions" : "@code";
             return $"{path}:{where} is inside the page's {directive} block (lines {Line(block.Start)} to {Line(block.Close)}), which is C#, not markup. Give a line outside it, such as {Line(block.Start)}, above {directive}.";
         }
+        if (Comments(text).FirstOrDefault(c => offset > c.Start && offset < c.End) is { End: > 0 } comment)
+            return $"{path}:{where} is inside a comment (lines {Line(comment.Start)} to {Line(comment.End - 1)}), where markup is text. Give a line above it, such as {Line(comment.Start)}, or below it, such as {Line(comment.End - 1) + 1}.";
         if (Tags(text).FirstOrDefault(t => offset > t.Start && offset < t.End) is { } tag)
             return $"{path}:{where} is inside the <{tag.Name}> tag's attributes (lines {Line(tag.Start)} to {Line(tag.End - 1)}). Give a line above the tag, such as {Line(tag.Start)}, or below it, such as {Line(tag.End - 1) + 1}.";
         return null;

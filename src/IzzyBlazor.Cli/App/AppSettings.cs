@@ -87,7 +87,14 @@ static partial class AppSettings
         values["NameInTitle"] = server?.GetValueOrDefault("AppNameInTitle") is "false" ? false : true;
         if (program is null) warnings.Add($"{files.ProgramCs} isn't there, so izzy can't read the app's name.");
         else if (server is null) warnings.Add($"{files.ProgramCs} doesn't call AddIzzyBlazor(), so the library's services and the app's name aren't set up. izzy init sets it up.");
-        else if (name is null) warnings.Add($"{files.ProgramCs} gives the app no name (AddIzzyBlazor's AppName), so page titles don't end with it. izzy app set --name \"<name>\" sets it.");
+        else if (name is null)
+        {
+            // Pages with <PageTitle> don't add the name once it's there: the command changes them too.
+            var pageTitles = AppTokens.Sources(project).Any(s => s.Path.EndsWith(".razor", StringComparison.Ordinal) && Regex.IsMatch(s.Text, @"<PageTitle\b"));
+            warnings.Add(pageTitles
+                ? $"{files.ProgramCs} gives the app no name (AddIzzyBlazor's AppName), so page titles don't end with it. izzy app set --name \"<name>\" --titles app sets it and moves the pages from <PageTitle> to <AppTitle>, which adds it."
+                : $"{files.ProgramCs} gives the app no name (AddIzzyBlazor's AppName), so page titles don't end with it. izzy app set --name \"<name>\" sets it.");
+        }
         if (files.ClientProgramCs is { } clientPath && project.ReadFile(clientPath) is { } clientCode)
         {
             var client = ReadOptions(clientCode, "AddIzzyBlazorCore");

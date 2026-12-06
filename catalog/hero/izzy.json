@@ -87,7 +87,7 @@
   "checks": [
     {
       "if": "HeadingLevel == \"1\"", "file": "{{Into}}", "pattern": "<h1[ >]|Level=\"1\"(?! id=\"welcome-title\")|<PageHeader(?![^>]*TitleLevel=\"[2-6]\")",
-      "message": "{{Into}} already has a level-1 heading, and the hero's headline is one too. Remove one, or set HeadingLevel to 2."
+      "message": "{{Into}} already has a level-1 heading, and the hero's headline is one too. Remove one, or add the hero with --heading-level 2."
     }
   ]
 }

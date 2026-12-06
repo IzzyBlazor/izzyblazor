@@ -38,7 +38,9 @@
         </TextBlock>
         <TextBlock>
             <Code>izzy add crud</Code> accepts <Code>--access</Code> too, for its pages, its export and its API.
-            <Code>izzy set &lt;file&gt; --access</Code> changes a page's access later, with its nav link's. <Code>izzy routes</Code> lists
+            <Code>izzy set &lt;file&gt; --access</Code> changes a page's access later, with its nav link's. A <Code>NavLink</Code>, as
+            .NET's <Code>NavMenu.razor</Code> has, takes no policy: izzy leaves it and tells you to put it inside an
+            <Code>AuthorizeView</Code>. <Code>izzy routes</Code> lists
             every page with who may open it, and where that comes from: the page, its folder's <Code>_Imports.razor</Code>
             or a fallback policy. <Code>Everyone</Code> on a page whose folder asks for login gives the page
             <Code>[AllowAnonymous]</Code>.

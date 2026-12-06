@@ -33,7 +33,7 @@
     { "if": "Routed", "paths": { "Page.razor": "{{File}}" } }
   ],
   "inserts": [
-    { "if": "AddNav && NavIcons", "file": "{{LayoutFile}}", "pattern": "<NavItem Href=\"\" Match=\"NavLinkMatch.All\"[^>]*\\bIcon=", "position": "after", "text": "<NavItem Href=\"{{NavRoute}}\" Icon=\"Lucide.File\"{{NavPolicy}}>{{Title}}</NavItem>\n" },
-    { "if": "AddNav && !NavIcons", "file": "{{LayoutFile}}", "pattern": "<NavItem Href=\"\" Match=\"NavLinkMatch.All\"", "position": "after", "text": "<NavItem Href=\"{{NavRoute}}\"{{NavPolicy}}>{{Title}}</NavItem>\n" }
+    { "if": "AddNav && NavIcons", "file": "{{LayoutFile}}", "pattern": "{{NavAnchor}}", "position": "after", "text": "<NavItem Href=\"{{NavRoute}}\" Icon=\"Lucide.File\"{{NavPolicy}}>{{Title}}</NavItem>\n" },
+    { "if": "AddNav && !NavIcons", "file": "{{LayoutFile}}", "pattern": "{{NavAnchor}}", "position": "after", "text": "<NavItem Href=\"{{NavRoute}}\"{{NavPolicy}}>{{Title}}</NavItem>\n" }
   ]
 }

@@ -226,7 +226,8 @@ static class AppUsers
             warnings.Add($"{project.Name} doesn't ask people to confirm their email, and an Admin named in Users:Admins needs a confirmed one, so nobody takes the role by registering with the address first. Once they've registered, confirm it with izzy user set you@example.com --confirm-email.");
 
         // The nav link, for those with the policy.
-        var (navFile, nav) = Pages.Nav(project);
+        var menu = Pages.Nav(project);
+        var (navFile, nav) = menu;
         nav = nav is null ? null : Text(navFile);
         if (nav is null)
             notes.Add(Pages.NoMenuNote(project, navFile, Route, Policy));
@@ -239,7 +240,7 @@ static class AppUsers
                 attribute = "";
                 warnings.Add(AppPolicies.NavPolicyLeftOff(old, Policy, Route));
             }
-            if (NavLink(nav, Route, "Lucide.Users", "Users", attribute) is { } linked) Write(navFile, linked);
+            if (NavLink(nav, menu.Anchor, Route, "Lucide.Users", "Users", attribute) is { } linked) Write(navFile, linked);
             else notes.Add($"izzy couldn't find where {navFile}'s links end, so no link was added: link to /{Route} with Policy=\"@Policies.{Policy}\".");
         }
 
@@ -364,22 +365,27 @@ static class AppUsers
         return null;
     }
 
-    /// <summary>A link to <paramref name="route"/> after the last one in the nav that has the home page's (the starters' menus); null when there's none.</summary>
     // The admin pages' routes, in the order their links go under the Admin label.
     static readonly string[] AdminRoutes = [Route, AppRoles.Route, AppAuditLog.Route];
 
-    internal static string? NavLink(string nav, string route, string icon, string text, string attribute)
+    /// <summary>
+    /// A link to <paramref name="route"/> after the last one of the menu whose line <paramref name="anchor"/> matches
+    /// (<see cref="Pages.Menu.Anchor"/>); null when there's none.
+    /// </summary>
+    internal static string? NavLink(string nav, string anchor, string route, string icon, string text, string attribute)
     {
-        var home = Regex.Match(nav, @"<NavItem Href="""" Match=""NavLinkMatch\.All""[^\r\n]*");
+        var home = Regex.Match(nav, anchor + @"[^\r\n]*", RegexOptions.Multiline);
         if (!home.Success) return null;
         var icons = home.Value.Contains("Icon=", StringComparison.Ordinal);
+        var homeStart = nav.LastIndexOf('\n', Math.Max(0, home.Index - 1)) + 1;
+        var indent = Regex.Match(nav[homeStart..], @"^[ \t]*").Value;
         var end = Regex.Match(nav[home.Index..], @"</NavMenu>|</SiteNav>|<SiteNavFooter\b|</NavGroup>");
         var scope = end.Success ? home.Index + end.Index : nav.Length;
-        var items = Regex.Matches(nav[..scope], @"<NavItem\b[^\r\n]*</NavItem>[^\r\n]*(\r?\n)").Where(m => m.Index >= home.Index).ToList();
+        // The menu's own links, as indented as the anchor's: not those in a loop or a group below it.
+        var items = Regex.Matches(nav[..scope], @"^[ \t]*<NavItem\b[^\r\n]*</NavItem>[^\r\n]*(\r?\n)", RegexOptions.Multiline)
+            .Where(m => m.Index >= homeStart && m.Value.StartsWith(indent + "<", StringComparison.Ordinal)).ToList();
         var last = items.LastOrDefault();
         if (last is null) return null;
-        var lineStart = nav.LastIndexOf('\n', Math.Max(0, last.Index - 1)) + 1;
-        var indent = Regex.Match(nav[lineStart..], @"^[ \t]*").Value;
         var link = $"{indent}<NavItem Href=\"{route}\"{(icons ? $" Icon=\"{icon}\"" : "")}{attribute}>{text}</NavItem>{Newline(nav)}";
         // The admin pages' links go together under an Admin label, Users, Roles, then Audit log, whichever is added
         // first (the audit log is, so the others record to it).

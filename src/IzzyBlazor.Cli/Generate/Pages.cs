@@ -46,6 +46,12 @@ static class Pages
             throw new UsageException($"A page that runs in the browser is in the .Client project: give --folder a folder under {project.Client}, or leave it out.");
         var file = InApp(project, $"{folder}/{name}.razor");
         if (project.ReadFile(file) is not null) throw new UsageException($"{file} is already there. Choose another --name or --folder.");
+        // A folder no _Imports.razor with @using IzzyBlazor reaches (Pages/, beside Components/): the tags wouldn't render.
+        var importsAbove = new List<string>();
+        for (var dir = Path.GetDirectoryName(file)?.Replace('\\', '/'); dir is not null; dir = dir.Length == 0 ? null : Path.GetDirectoryName(dir)?.Replace('\\', '/'))
+            importsAbove.Add(project.ReadFile((dir.Length > 0 ? dir + "/" : "") + "_Imports.razor") ?? "");
+        if (project.Directory is not null && !importsAbove.Any(i => Regex.IsMatch(i, @"^\s*@using\s+IzzyBlazor\s*;?\s*$", RegexOptions.Multiline)))
+            notes.Add($"No _Imports.razor in {folder} or above it has @using IzzyBlazor, so IzzyBlazor's tags in {name}.razor won't render. Put it under Components/ (--folder Components/{folder}), or add an _Imports.razor with the lines of Components/_Imports.razor to {folder}.");
 
         var facts = new Dictionary<string, object>(project.Facts) { ["Routed"] = routed, ["AddNav"] = false, ["NavIcons"] = false, ["HasLayout"] = false, ["SaysRenderMode"] = false, ["AddUsing"] = false };
         var tokens = new Dictionary<string, string>(project.Tokens) { ["File"] = "~/" + file, ["Title"] = ModelReader.Words(name) };
@@ -82,6 +88,7 @@ static class Pages
         {
             if (!Regex.IsMatch(layout, @"^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$"))
                 throw new UsageException($"--layout is a layout component's name, such as EmptyLayout, not \"{layout}\".");
+            CheckLayout(project, layout);
             facts["HasLayout"] = true;
         }
 
@@ -98,7 +105,9 @@ static class Pages
         tokens["NavPolicy"] = "";
         if ("true".Equals(Given("Nav"), StringComparison.OrdinalIgnoreCase))
         {
-            var (navFile, nav) = Nav(project);
+            var menu = Nav(project);
+            var (navFile, nav) = menu;
+            tokens["NavAnchor"] = menu.Anchor;
             tokens["NavPolicy"] = AppPolicies.NavAttribute(access, policies, navFile);
             if (tokens["NavPolicy"].Length > 0 && !route.Contains('{') && AppPolicies.WithoutNavPolicy(project) is { } old)
             {
@@ -108,11 +117,11 @@ static class Pages
             tokens["LayoutFile"] = "~/" + navFile;
             if (route.Contains('{')) notes.Add($"/{route} has a parameter, so no nav link was added: a link needs a whole address.");
             else if (nav is null)
-                notes.Add(NoMenuNote(project, navFile, route, null));
+                notes.Add(NoMenuNote(project, navFile, route, access.Policy?.Name));
             else if (!Regex.IsMatch(nav, $@"<NavItem\b[^>]*\bHref=""/?{Regex.Escape(route)}""", RegexOptions.IgnoreCase))
             {
                 facts["AddNav"] = true;
-                facts["NavIcons"] = Regex.IsMatch(nav, @"<NavItem\b[^>]*\bIcon=");
+                facts["NavIcons"] = menu.Icons;
             }
         }
         return project with { Facts = facts, Tokens = tokens };
@@ -120,31 +129,122 @@ static class Pages
 
     /// <summary>
     /// The note when <see cref="Nav"/> found no menu izzy adds links to: names the app's own menu file when it has one
-    /// beside the layout (NavMenu.razor, as .NET's Blazor template makes), else the layout.
+    /// (NavMenu.razor, as .NET's Blazor template makes), else the layout when it's there; only files the app has.
     /// </summary>
     public static string NoMenuNote(ProjectInfo project, string navFile, string route, string? policy)
     {
-        var menuFile = navFile[..(navFile.LastIndexOf('/') + 1)] + "NavMenu.razor";
-        var menu = project.ReadFile(menuFile);
+        var menuFile = NavMenuFile(project, navFile);
+        var menu = menuFile is null ? null : project.ReadFile(menuFile);
         // NavItem takes Policy; .NET's NavLink doesn't (it passes the attribute to the HTML and hides nothing).
         var withPolicy = policy is null ? ""
             : menu is not null && !menu.Contains("<NavItem")
                 ? $" Put it inside <AuthorizeView Policy=\"@Policies.{policy}\">, so only people who can open the page see it."
                 : $" Give it Policy=\"@Policies.{policy}\", so only people who can open the page see it.";
-        return menu is not null
-            ? $"izzy adds links only to a starter's menu, and this app's menu is in {menuFile}, so no link was added. Add a link to /{route} there.{withPolicy}"
-            : $"izzy didn't find a menu it adds links to in {navFile}, so no link was added. Add a link to /{route} in your app's menu.{withPolicy}";
+        if (menu is not null)
+            return $"izzy adds links only to a starter's menu, and this app's menu is in {menuFile}, so no link was added. Add a link to /{route} there.{withPolicy}";
+        return project.ReadFile(navFile) is not null
+            ? $"izzy didn't find a menu it adds links to in {navFile}, so no link was added. Add a link to /{route} in your app's menu.{withPolicy}"
+            : $"izzy didn't find the app's menu, so no link was added. Add a link to /{route} in your app's menu.{withPolicy}";
+    }
+
+    /// <summary>The app's own menu file (NavMenu.razor, as .NET's Blazor template makes): beside the layout, else anywhere; null when it has none.</summary>
+    public static string? NavMenuFile(ProjectInfo project, string navFile)
+    {
+        var beside = navFile[..(navFile.LastIndexOf('/') + 1)] + "NavMenu.razor";
+        return project.ReadFile(beside) is not null ? beside
+            : RazorFiles(project).FirstOrDefault(f => (f == "NavMenu.razor" || f.EndsWith("/NavMenu.razor", StringComparison.Ordinal)) && !IsAccountFile(f));
     }
 
     /// <summary>
-    /// The layout a new page's link goes in, and its text when it has the menu izzy adds links to (a NavItem
-    /// for the home page, as the starters' menus have); null text when it hasn't.
+    /// The file holding the menu izzy adds links to, and its text; null text when the app has none (the file is then
+    /// the app's layout, which may not be there). <see cref="Menu.Anchor"/> is the line a new link goes after.
     /// </summary>
-    public static (string File, string? Text) Nav(ProjectInfo project)
+    /// <param name="File">The file, from the app's folder.</param>
+    /// <param name="Text">Its text when it holds the menu; null when no menu was found.</param>
+    public sealed record Menu(string File, string? Text)
     {
-        var file = project.LayoutInBrowser ? project.Client + "Layout/MainLayout.razor" : project.Host + "Components/Layout/MainLayout.razor";
-        var text = project.ReadFile(file);
-        return (file, text is not null && Regex.IsMatch(text, @"<NavItem Href="""" Match=""NavLinkMatch\.All""") ? text : null);
+        /// <summary>A pattern for the line a new link goes after: the home page's NavItem, else the menu's last NavItem.</summary>
+        public string Anchor { get; init; } = HomeItem;
+
+        /// <summary>Whether that line's link has an icon, so a new one gets one too.</summary>
+        public bool Icons => Text is not null && Regex.Match(Text, Anchor + @"[^\r\n]*", RegexOptions.Multiline).Value.Contains("Icon=", StringComparison.Ordinal);
+    }
+
+    /// <summary>The starters' NavItem for the home page, which new links go after.</summary>
+    public const string HomeItem = @"<NavItem Href="""" Match=""NavLinkMatch\.All""";
+
+    /// <summary>
+    /// The menu a new page's link goes in: in the layout Routes.razor names (DefaultLayout), else in any layout file,
+    /// the one with a NavItem for the home page (the starters' menus); else a NavItem menu without one, where links
+    /// go after its last NavItem. When there's none, the layout and null text.
+    /// </summary>
+    public static Menu Nav(ProjectInfo project)
+    {
+        var files = RazorFiles(project);
+        var conventional = project.LayoutInBrowser ? project.Client + "Layout/MainLayout.razor" : project.Host + "Components/Layout/MainLayout.razor";
+        var layout = DefaultLayout(project, files) ?? conventional;
+        var candidates = new[] { layout }.Concat(files.Where(f => f != layout && !IsAccountFile(f) && IsLayoutFile(f, project.ReadFile(f)))).ToList();
+        foreach (var file in candidates)
+            if (project.ReadFile(file) is { } text && Regex.IsMatch(text, HomeItem)) return new Menu(file, text);
+        foreach (var file in candidates)
+            if (project.ReadFile(file) is { } text && LastItem(text) is { } line)
+                return new Menu(file, text) { Anchor = $@"^[ \t]*{Regex.Escape(line)}[ \t]*\r?$" };
+        return new Menu(layout, null);
+    }
+
+    // The last one-line NavItem among the menu's first level (as indented as its first NavItem: not one in a loop), trimmed.
+    static string? LastItem(string text)
+    {
+        var items = Regex.Matches(text, @"^(?<indent>[ \t]*)(?<item><NavItem\b[^\r\n]*?(?:</NavItem>|/>))[ \t]*\r?$", RegexOptions.Multiline);
+        if (items.Count == 0) return null;
+        var indent = items[0].Groups["indent"].Value;
+        return items.LastOrDefault(m => m.Groups["indent"].Value == indent)?.Groups["item"].Value;
+    }
+
+    // The layout Routes.razor's RouteView names (DefaultLayout="typeof(Layout.MainLayout)"), as a file of the app.
+    static string? DefaultLayout(ProjectInfo project, List<string> files)
+    {
+        foreach (var routes in files.Where(f => f == "Routes.razor" || f.EndsWith("/Routes.razor", StringComparison.Ordinal)))
+            if (project.ReadFile(routes) is { } text && Regex.Match(text, @"\bDefaultLayout=""@?(?:typeof\()?\s*(?<t>[\w.]+)\s*\)?""") is { Success: true } m)
+            {
+                var name = m.Groups["t"].Value[(m.Groups["t"].Value.LastIndexOf('.') + 1)..];
+                var matches = files.Where(f => Path.GetFileName(f) == name + ".razor").ToList();
+                return matches.FirstOrDefault(f => f.Contains("/Layout/", StringComparison.Ordinal) || f.StartsWith("Layout/", StringComparison.Ordinal)) ?? matches.FirstOrDefault();
+            }
+        return null;
+    }
+
+    // A layout (it inherits LayoutComponentBase) or a file in a Layout folder, as the docs starter's DocsNav.razor is.
+    static bool IsLayoutFile(string path, string? text) =>
+        path.Contains("/Layout/", StringComparison.Ordinal) || path.StartsWith("Layout/", StringComparison.Ordinal)
+        || text is not null && Regex.IsMatch(text, @"^\s*@inherits\s+(?:[\w.]+\.)?LayoutComponentBase\b", RegexOptions.Multiline);
+
+    // Identity's account pages have menus and layouts of their own (ManageNavMenu), which aren't the app's.
+    static bool IsAccountFile(string path) => path.Contains("/Account/", StringComparison.Ordinal);
+
+    /// <summary>
+    /// Refuses a --layout the app has no layout of: a .razor file inheriting LayoutComponentBase (or a C# class deriving
+    /// from it) with that name, the last part of a dotted one (Layout.MainLayout).
+    /// </summary>
+    public static void CheckLayout(ProjectInfo project, string layout)
+    {
+        var razor = RazorFiles(project).Where(f => project.ReadFile(f) is { } text && Regex.IsMatch(text, @"^\s*@inherits\s+(?:[\w.]+\.)?LayoutComponentBase\b", RegexOptions.Multiline))
+            .Select(f => Path.GetFileNameWithoutExtension(f));
+        var classes = Crud.SourceFiles(project).SelectMany(f => Regex.Matches(f.Text, @"\bclass\s+(\w+)\b[^{;]*?:\s*(?:[\w.]+\.)?LayoutComponentBase\b").Select(m => m.Groups[1].Value));
+        var layouts = razor.Concat(classes).Distinct().Order(StringComparer.Ordinal).ToList();
+        var name = layout[(layout.LastIndexOf('.') + 1)..];
+        // An app izzy new is still making, or one izzy can't read layouts in: nothing to check against.
+        if (layouts.Count == 0 || layouts.Contains(name)) return;
+        throw new UsageException($"{project.Name} has no layout named {name}. Its layouts: {string.Join(", ", layouts)}.");
+    }
+
+    /// <summary>The app's .razor files, by path from its folder: from memory for an app izzy new is still making, else from disk.</summary>
+    internal static List<string> RazorFiles(ProjectInfo project)
+    {
+        static bool Kept(string f) => f.EndsWith(".razor", StringComparison.Ordinal) && !Regex.IsMatch(f, @"(^|/)(bin|obj|\.izzy|node_modules|\.git)/");
+        if (project.ListFiles is { } list) return [.. list().Where(Kept).Order(StringComparer.Ordinal)];
+        if (project.Directory is not { } root || !Directory.Exists(root)) return [];
+        return [.. Directory.EnumerateFiles(root, "*.razor", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(root, f).Replace('\\', '/')).Where(Kept).Order(StringComparer.Ordinal)];
     }
 
     // A component's type parameters (--typeparam TItem), its [Parameter] properties (--parameter Title:string, once

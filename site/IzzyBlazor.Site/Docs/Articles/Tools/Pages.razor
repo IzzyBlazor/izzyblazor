@@ -129,8 +129,8 @@
         new("--route <path>", "The page's route, such as reports or reports/{year:int}. Without it, the name in kebab case."),
         new("--folder <folder>", "The folder the file goes in, from the project's folder. Without it, Components/Pages."),
         new("--mode Static", "Where the page's C# runs: Static, Server, WebAssembly or Auto."),
-        new("--layout <Layout>", "The layout component, such as EmptyLayout, when the page doesn't use the app's default."),
-        new("--nav", "Adds a link to the page in the app's nav. In an app with no nav, it adds none and says so."),
+        new("--layout <Layout>", "The layout component, such as EmptyLayout, when the page doesn't use the app's default. izzy refuses a layout the app doesn't have."),
+        new("--nav", "Adds a link to the page in the app's menu: after Home in a starter's, or after the last link of another NavItem menu. In an app whose menu has no NavItem, such as .NET's NavMenu.razor, it adds none and says where to add it."),
         new("--access <who>", "Who may open the page: Everyone, Authenticated or one of the app's policies, such as Admin. With a policy, the nav link shows only to users the policy allows. Without it, the page has no attribute. See Permissions."),
         new("--project <path>", "The app's project, when it isn't the folder you run izzy in."),
     ];

@@ -151,8 +151,21 @@ static partial class TagEdit
         var added = new List<string>();
         foreach (var (option, value) in changes)
         {
-            var parameter = parameters.FirstOrDefault(p => Same((string)p["name"]!, option))
-                ?? throw new UsageException($"{tag.Name} has no option named \"{option}\". izzy show component {tag.Name} lists them.");
+            var parameter = parameters.FirstOrDefault(p => Same((string)p["name"]!, option));
+            // An event (OnClick) is a handler the page writes: --unset takes it off the tag, and nothing sets it.
+            if (parameter is null && library.Events(component).FirstOrDefault(e => Same(e, option)) is { } handler)
+            {
+                if (value is not null)
+                    throw new UsageException($"{handler} is an event, not an option: write its handler on the tag, such as {handler}=\"@Save\".");
+                if (tag.Attributes.FirstOrDefault(a => a.Name.Equals(handler, StringComparison.OrdinalIgnoreCase)) is { } wired)
+                {
+                    var start = wired.Start;
+                    while (start > tag.NameEnd && char.IsWhiteSpace(page[start - 1])) start--;
+                    edits.Add(new TextInsert(path, start, "", hash) { Length = wired.End - start });
+                }
+                continue;
+            }
+            if (parameter is null) throw new UsageException($"{tag.Name} has no option named \"{option}\". izzy show component {tag.Name} lists them.");
             var name = (string)parameter["name"]!;
             if (tag.Attributes.Any(a => a.Name == $"@bind-{name}" || a.Name.StartsWith($"@bind-{name}:", StringComparison.Ordinal)))
                 throw new UsageException($"{name} is bound with @bind-{name}: change what it's bound to on the page.");
