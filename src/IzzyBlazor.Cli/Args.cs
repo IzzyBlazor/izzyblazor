@@ -23,6 +23,8 @@ sealed class Args
         var parsed = new Args();
         // Words after an option (izzy audit --as Admin <url>): the line is said back with its words first.
         var late = new List<int>();
+        // A switch given a value as the next word (--overwrite true): where it is, and its name.
+        (int At, string Name)? switchBefore = null;
         for (var i = 0; i < args.Length; i++)
         {
             var word = args[i];
@@ -31,7 +33,14 @@ sealed class Args
                 : null;
             if (name is null)
             {
-                if (parsed.Options.Count > 0) late.Add(i);
+                if (parsed.Options.Count > 0)
+                {
+                    if (late.Count == 0 && switchBefore is { } s && s.At == i - 1 && word.ToLowerInvariant() is "true" or "false" or "yes" or "no" or "on" or "off")
+                        throw new UsageException(word.Equals("false", StringComparison.OrdinalIgnoreCase)
+                            ? $"--{s.Name} takes no value: leave it out for false."
+                            : $"--{s.Name} takes no value: leave out \"{word}\".");
+                    late.Add(i);
+                }
                 else parsed.Words.Add(word);
                 continue;
             }
@@ -42,6 +51,7 @@ sealed class Args
             // izzy add component's --tag is a switch.
             else if ((!Switches.Contains(name) || (name == "version" && parsed.Words is ["app", "set"]) || (name == "tag" && parsed.Words is ["list", ..])) && i + 1 < args.Length && (!args[i + 1].StartsWith('-') || Number(args[i + 1]))) value = args[++i];
             parsed.Options.Add((name.ToLowerInvariant(), value));
+            if (value is null && equals < 0 && Switches.Contains(name)) switchBefore = (i, name);
         }
         if (late.Count > 0)
         {

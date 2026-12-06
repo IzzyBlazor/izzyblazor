@@ -38,6 +38,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     {
         // In an app that pins izzy as a local tool, the commands izzy names are written as the app runs them.
         _data = output;
+        // The dotnet ef lines izzy prints run from here.
+        Database.RunFrom.Value = workingDirectory;
         if (ToolManifest.Lists(workingDirectory)) (output, error) = (new LocalToolWriter(output), new LocalToolWriter(error));
         try
         {
@@ -806,7 +808,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             defaults = new Dictionary<string, object> { ["Nav"] = nav is not null };
             navNote = nav is not null
                 ? $"Adds a link to the page in {navFile}."
-                : "This app has no menu izzy adds links to (a starter's NavItem menu), so with Nav nothing is added and a note says where to add the link.";
+                : "This app has no menu izzy adds links to (a menu of NavItem tags in a layout), so with Nav nothing is added and a note says where to add the link.";
         }
         if (json)
         {
@@ -2494,9 +2496,14 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             throw new UsageException($"{where} already holds an app ({Path.GetFileName(app)}), so izzy won't make one in it. For a new app: {item.Manifest.NewCommand()} -n <Name>{(where == "This folder" ? ", in the folder above" : ", with another name")}. To add IzzyBlazor to this app: izzy init{(where == "This folder" ? "" : $" --project {where}")}.");
         }
         // Inside a project's folder: that project builds every file under it, the new app's too. (A solution's folder is
-        // fine: its apps sit in folders of their own.)
+        // fine: its apps sit in folders of their own.) A folder above that izzy can't read holds none it can see.
+        static string? ProjectIn(string folder)
+        {
+            try { return Directory.Exists(folder) ? Directory.EnumerateFiles(folder, "*.csproj").FirstOrDefault() : null; }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { return null; }
+        }
         for (var up = Path.GetDirectoryName(directory); up is not null; up = Path.GetDirectoryName(up))
-            if (Directory.Exists(up) && Directory.EnumerateFiles(up, "*.csproj").FirstOrDefault() is { } outer)
+            if (ProjectIn(up) is { } outer)
             {
                 var beside = Path.GetRelativePath(workingDirectory, Path.Combine(Path.GetDirectoryName(up) ?? up, name));
                 throw new UsageException($"{Path.GetRelativePath(workingDirectory, directory)} is inside the folder of {Path.GetRelativePath(workingDirectory, outer)}, which would build the new app's files as its own. Make it beside that project: {item.Manifest.NewCommand()} -n {name} -o {beside}");
@@ -2803,9 +2810,11 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // --apply has something to write: the versions, or Pro's renames.
         if (!apply && changeset.Inserts.Count > 0)
             output.WriteLine($"Nothing was written. To make the {(move.Inserts.Count > 0 ? "move" : "renames")}: izzy upgrade --apply{(to is null ? "" : $" --to {to}")}");
+        else if (apply && flags.Diff && changeset.Inserts.Count > 0)
+            output.WriteLine($"Nothing was written: --diff only shows the changes. To make them, run it again without --diff: izzy upgrade --apply{(to is null ? "" : $" --to {to}")}");
         else if (apply && !flags.DryRun && changeset.Inserts.Count == 0 && found.Count > 0)
             output.WriteLine(!pro && renamable > 0
-                ? "Nothing was written: the renames come with IzzyBlazor Pro. If your account has Pro, run izzy login; otherwise change what's listed by hand."
+                ? $"Nothing was written: the renames come with IzzyBlazor Pro. {(account is { SignedIn: false } ? "If your account has Pro, run izzy login; otherwise change" : "Change")} what's listed by hand."
                 : "Nothing was written: change what's listed by hand.");
         else if (write) output.WriteLine($"What changed in each release: {Releases.Notes}");
         return exit;
@@ -3422,11 +3431,13 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
 
     const string NoProjectHere = "No .csproj file here or in a folder above. Run izzy in your project, or give --project <path>.";
 
-    static string? OneProject(string directory)
+    string? OneProject(string directory)
     {
+        // A path as typed here: from the folder izzy runs in.
+        string Here(string path) => Path.GetRelativePath(workingDirectory, path).Replace('\\', '/');
         var projects = Directory.GetFiles(directory, "*.csproj");
         if (projects.Length > 1)
-            throw new UsageException($"More than one .csproj file in {directory} ({string.Join(", ", projects.Select(Path.GetFileName).Order(StringComparer.Ordinal))}). Give the app's with --project, such as --project {Path.GetFileName(projects.Order(StringComparer.Ordinal).First())}.");
+            throw new UsageException($"More than one .csproj file in {directory} ({string.Join(", ", projects.Select(Path.GetFileName).Order(StringComparer.Ordinal))}). Give the app's .csproj with --project, such as --project {Here(projects.Order(StringComparer.Ordinal).First())}.");
         if (projects.Length == 1) return projects[0];
         // A solution folder: the web project it lists (MyApp, not MyApp.Client).
         var solutions = Directory.GetFiles(directory, "*.sln").Concat(Directory.GetFiles(directory, "*.slnx")).ToList();
@@ -3442,7 +3453,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // Two web projects (the app and an API): the one with a .Client project, else ask.
         if (web.Count > 1 && web.Where(p => Regex.IsMatch(File.ReadAllText(p), @"ProjectReference\s+Include=""[^""]*\.Client\.csproj""", RegexOptions.IgnoreCase)).ToList() is [var app]) return app;
         if (web.Count > 1)
-            throw new UsageException($"{Path.GetFileName(solutions[0])} has more than one web project ({string.Join(", ", web.Select(Path.GetFileNameWithoutExtension))}). Give the app's .csproj with --project, such as --project {Path.GetRelativePath(directory, web[0]).Replace('\\', '/')}.");
+            throw new UsageException($"{Path.GetFileName(solutions[0])} has more than one web project ({string.Join(", ", web.Select(Path.GetFileNameWithoutExtension))}). Give the app's .csproj with --project, such as --project {Here(web[0])}.");
         return web.Count == 1 ? web[0] : null;
     }
 
