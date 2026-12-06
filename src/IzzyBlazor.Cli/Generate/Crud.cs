@@ -469,8 +469,10 @@ static partial class Crud
         if (stale.Count > 0)
             notes.Add($"From a run with {(http ? "the store on the server" : "--store http")}, and in the way now: delete {string.Join(", ", stale)}.");
         // The pages' own files, in the project whose pages they are.
-        var layoutFile = project.LayoutInBrowser ? "~/" + project.Client + "Layout/MainLayout.razor" : "Components/Layout/MainLayout.razor";
-        var layout = project.ReadFile(project.LayoutInBrowser ? project.Client + "Layout/MainLayout.razor" : project.Host + "Components/Layout/MainLayout.razor");
+        // The menu the list's link goes in (Pages.Nav): null text when the app has none izzy adds links to.
+        var menu = Pages.Nav(project);
+        var layoutFile = "~/" + menu.File;
+        var layout = menu.Text;
         var clientProgram = http ? project.ReadFile(project.Client + "Program.cs") ?? "" : "";
         var authorize = Given("Authorize") ?? (SignsIn(program) ? "true" : "false");
         // The export (and the API) check who may read and change the records as the first set of pages has them.
@@ -746,7 +748,8 @@ static partial class Crud
             // A key people choose (an invoice number): typed on New, fixed after.
             ["KeyInput"] = keyInput,
             ["HasFactory"] = context is not null && Regex.IsMatch(program, $@"AddDbContextFactory\s*<\s*{Regex.Escape(context.Name)}\b"),
-            ["NavIcons"] = layout is not null && Regex.IsMatch(layout, @"<NavItem\b[^>]*\bIcon="),
+            ["NavIcons"] = menu.Icons,
+            ["HasMenu"] = layout is not null,
             ["OverHttp"] = http,
             ["InEf"] = context is not null,
             ["InDapper"] = dapper,
@@ -812,6 +815,9 @@ static partial class Crud
         // pages as a whole set does; one that isn't made yet gets a TODO in the page, and the same note here (Israel, Dec 1).
         var part = settings.GetValueOrDefault("Part") is { Length: > 0 } p0 ? p0 : null;
         facts["MakesList"] = part is null or "List";
+        // No menu izzy adds links to (a stock app's NavMenu.razor): where to add the list's link, and for whom.
+        if (part is null or "List" && layout is null && !(bool)facts["HasNavLink"])
+            notes.Add(Pages.NoMenuNote(project, menu.File, route, settings.GetValueOrDefault("ViewPolicy") is { Length: > 0 } menuPolicy ? menuPolicy : null));
         facts["MakesDetails"] = part is null or "Details";
         facts["MakesForm"] = part is null or "Form";
         var partTodo = new List<string>();
@@ -856,7 +862,7 @@ static partial class Crud
 
         var keyType = info.Key.Type.TrimEnd('?');
         // A new link with the pages' policy needs an IzzyBlazor whose NavItem has Policy.
-        var navPolicyLibrary = settings.GetValueOrDefault("ViewPolicy") is { Length: > 0 } && !(bool)facts["HasNavLink"] ? AppPolicies.WithoutNavPolicy(project) : null;
+        var navPolicyLibrary = settings.GetValueOrDefault("ViewPolicy") is { Length: > 0 } && !(bool)facts["HasNavLink"] && layout is not null ? AppPolicies.WithoutNavPolicy(project) : null;
         if (navPolicyLibrary is not null) notes.Add(AppPolicies.NavPolicyLeftOff(navPolicyLibrary, settings["ViewPolicy"], route));
         var tokens = new Dictionary<string, string>(project.Tokens)
         {
@@ -880,6 +886,7 @@ static partial class Crud
             // The pages are the server's alone, unless they run in the browser.
             ["ServerOnly"] = http ? "Components/Pages/{{Name}}/-" : "Components/**",
             ["LayoutFile"] = layoutFile,
+            ["NavAnchor"] = menu.Anchor,
             ["NavEntry"] = navRenamed ? NavEntry(route, named!) : "",
             ["NavIcon"] = navIcon,
             ["NavIconEntry"] = NavIconEntry(route),

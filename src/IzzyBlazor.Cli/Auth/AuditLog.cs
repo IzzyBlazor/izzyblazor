@@ -125,7 +125,8 @@ static class AppAuditLog
         var audited = AuditModels(project, sources, Text, Write, notes);
 
         // The nav link, for those with the policy.
-        var (navFile, nav) = Pages.Nav(project);
+        var menu = Pages.Nav(project);
+        var (navFile, nav) = menu;
         nav = nav is null ? null : Text(navFile);
         if (nav is null)
             notes.Add(Pages.NoMenuNote(project, navFile, Route, Policy));
@@ -138,7 +139,7 @@ static class AppAuditLog
                 attribute = "";
                 warnings.Add(AppPolicies.NavPolicyLeftOff(old, Policy, Route));
             }
-            if (AppUsers.NavLink(nav, Route, "Lucide.RotateCcwClock", "Audit log", attribute) is { } linked) Write(navFile, linked);
+            if (AppUsers.NavLink(nav, menu.Anchor, Route, "Lucide.RotateCcwClock", "Audit log", attribute) is { } linked) Write(navFile, linked);
             else notes.Add($"izzy couldn't find where {navFile}'s links end, so no link was added: link to /{Route} with Policy=\"@Policies.{Policy}\".");
         }
 
