@@ -80,12 +80,13 @@ public sealed record Block(ItemDefinition Definition)
     /// </summary>
     public IReadOnlyList<TemplateScreen> Screens =>
         [
-            .. ScreenLayouts.Select(l => new TemplateScreen(l.Slug, Caption(l.Layout, l.Pro, phone: false), Alt(l.Layout, phone: false))),
-            .. ScreenLayouts.Select(l => new TemplateScreen($"phone-{l.Slug}", Caption(l.Layout, l.Pro, phone: true), Alt(l.Layout, phone: true), Phone: true)),
+            .. ScreenLayouts.Select(l => new TemplateScreen(l.Slug, Caption(l.Layout, phone: false), Alt(l.Layout, phone: false), Pro: l.Pro)),
+            .. ScreenLayouts.Select(l => new TemplateScreen($"phone-{l.Slug}", Caption(l.Layout, phone: true), Alt(l.Layout, phone: true), Phone: true, Pro: l.Pro)),
         ];
 
-    private static string Caption(string? layout, bool pro, bool phone) =>
-        $"{layout ?? (phone ? "On a phone" : "At a desktop's width")}{(layout is not null && phone ? " on a phone" : "")}{(pro ? " (Pro)" : "")}";
+    // "Split layout", "Split layout on a phone"; with no Layout setting, "At a desktop's width" and "On a phone".
+    private static string Caption(string? layout, bool phone) =>
+        layout is null ? (phone ? "On a phone" : "At a desktop's width") : $"{layout} layout{(phone ? " on a phone" : "")}";
 
     private string Alt(string? layout, bool phone) =>
         $"The {Name}{(IsPage || Name.EndsWith(" page", StringComparison.OrdinalIgnoreCase) ? "" : " block")}{(layout is null ? "" : $"'s {layout} layout")} at a {(phone ? "phone" : "desktop")}'s width";

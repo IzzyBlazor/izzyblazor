@@ -42,8 +42,11 @@ public sealed record Template(ItemDefinition Definition)
     public IEnumerable<ItemParameter> Options => Manifest.Parameters.Where(p => !p.Hidden && !Manifest.Fixed.ContainsKey(p.Name));
 }
 
-/// <summary>A screenshot of a starter or kit: its file name under <c>img/templates/{id}/</c> without the extension, what it shows, and whether it was taken at a phone's width.</summary>
-public sealed record TemplateScreen(string File, string Caption, string Alt, bool Phone = false);
+/// <summary>
+/// A screenshot of a template: its file name under its folder without the extension, what it shows, whether it was taken
+/// at a phone's width, and whether what it shows is Pro (a free block's Pro layout).
+/// </summary>
+public sealed record TemplateScreen(string File, string Caption, string Alt, bool Phone = false, bool Pro = false);
 
 /// <summary>The starters and app kits, read from the catalog copied beside the site (<c>catalog/</c> in its output).</summary>
 public sealed class TemplateCatalog

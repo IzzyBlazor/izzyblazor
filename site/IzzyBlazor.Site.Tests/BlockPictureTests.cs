@@ -124,15 +124,25 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
                         if (y.width > 0 && y.height > 0) add(y);
                     }
                 }
-                return [l, t, r, b, document.documentElement.scrollWidth, document.documentElement.scrollHeight, band];
+                // The block's outer top (its band, card or section, not its first line), and whether it's pinned to the screen.
+                const preview = root.querySelector(".ib-example-preview") ?? root;
+                let outer = Infinity, pinned = 0;
+                for (const el of preview.children) {
+                    const x = el.getBoundingClientRect();
+                    if (x.width > 0 && x.height > 0) outer = Math.min(outer, x.top + scrollY);
+                }
+                for (const el of preview.querySelectorAll("*")) if (getComputedStyle(el).position === "fixed") { pinned = 1; break; }
+                return [l, t, r, b, document.documentElement.scrollWidth, document.documentElement.scrollHeight, band, outer, pinned];
             }
             """);
         var (left, first, right, bottom, pageWidth, pageHeight) = (box[0], box[1], box[2], box[3], box[4], box[5]);
         // Where the frame starts on the page: the block's middle at the frame's, or, for a block taller than the
         // frame with its margins, a margin above its top. It may start above the page or end below it: the canvas
         // fills what the page hasn't with its background.
+        // From the top (a phone's screen), a margin above the block's outer top, so a band or a card keeps its edge and
+        // a section its own padding; a block pinned to the screen (a cookie notice) as the screen shows it.
         var tall = bottom - first + 2 * Margin > frameHeight;
-        var from = tall || top ? first - Margin : (first + bottom - frameHeight) / 2;
+        var from = top ? (box[8] == 1 ? 0 : box[7] - Margin) : tall ? first - Margin : (first + bottom - frameHeight) / 2;
         // Across, the block's middle at the frame's when it fits with its margins (a block that keeps to one side
         // of a wide page, such as a hero, isn't left against the edge); else, or for a band the width of the page, the page as it lays out.
         var fromX = box[6] == 0 && right - left + 2 * Margin <= frameWidth ? (left + right - frameWidth) / 2 : 0;

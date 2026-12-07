@@ -1156,7 +1156,9 @@ html:has(> body > .frame) body { margin: 0; }
 .site-template-screens { margin-block: var(--ib-space-4) var(--ib-space-8); }
 .site-template-screen { display: block; border: 1px solid var(--ib-color-border); overflow: hidden; }
 .site-template-phones { aspect-ratio: 16 / 10; }
-.site-template-phones .site-template-screen { height: 100%; aspect-ratio: 375 / 812; }
+/* Each phone a column of its screen and its caption: the screen takes the height the caption leaves. */
+.site-template-phone { height: 100%; min-width: 0; }
+.site-template-phones .site-template-screen { flex: 1; min-height: 0; aspect-ratio: 375 / 812; }
 
 /*
  * The pricing page (PR1 on the design board): a 1120px column, its numbers from the sheet. A change of

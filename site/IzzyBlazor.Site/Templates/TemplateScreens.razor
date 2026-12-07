@@ -1,6 +1,6 @@
 @*
     A template's screenshots: a Carousel of its desktop screens, then its phone screens side by side on one slide,
-    each in the light and the dark scheme, opening full size in a Lightbox. Starter and kit pages use it, and so do
+    each in the light and the dark scheme, captioned under its picture (a Pro one badged), opening full size in a Lightbox. Starter and kit pages use it, and so do
     page templates shown by screens rather than a live preview (the Users page, crud's pages).
 *@
 
@@ -9,13 +9,16 @@
         @foreach (var screen in Screens.Where(s => !s.Phone))
         {
             var path = Path(screen);
-            <CarouselItem Label="@screen.Caption" Thumbnail="@($"{path}-thumb.webp")" DarkThumbnail="@($"{path}-dark-thumb.webp")">
-                <LightboxItem Src="@($"{path}.webp")" DarkSrc="@($"{path}-dark.webp")"
-                              Thumbnail="@($"{path}-thumb.webp")" DarkThumbnail="@($"{path}-dark-thumb.webp")"
-                              Alt="@screen.Alt" Caption="@screen.Caption" Class="site-template-screen">
-                    <Image Src="@($"{path}.webp")" DarkSrc="@($"{path}-dark.webp")" Alt="@screen.Alt"
-                           Ratio="16 / 10.0" Lazy="@(screen != Screens[0])" />
-                </LightboxItem>
+            <CarouselItem Label="@Said(screen)" Thumbnail="@($"{path}-thumb.webp")" DarkThumbnail="@($"{path}-dark-thumb.webp")">
+                <Stack Gap="2">
+                    <LightboxItem Src="@($"{path}.webp")" DarkSrc="@($"{path}-dark.webp")"
+                                  Thumbnail="@($"{path}-thumb.webp")" DarkThumbnail="@($"{path}-dark-thumb.webp")"
+                                  Alt="@screen.Alt" Caption="@Said(screen)" Class="site-template-screen">
+                        <Image Src="@($"{path}.webp")" DarkSrc="@($"{path}-dark.webp")" Alt="@screen.Alt"
+                               Ratio="16 / 10.0" Lazy="@(screen != Screens[0])" />
+                    </LightboxItem>
+                    @Caption(screen)
+                </Stack>
             </CarouselItem>
         }
         @if (Screens.Any(s => s.Phone))
@@ -26,9 +29,12 @@
                     @foreach (var screen in Screens.Where(s => s.Phone))
                     {
                         var path = Path(screen);
-                        <LightboxItem Src="@($"{path}.webp")" DarkSrc="@($"{path}-dark.webp")"
-                                      Thumbnail="@($"{path}-thumb.webp")" DarkThumbnail="@($"{path}-dark-thumb.webp")"
-                                      Alt="@screen.Alt" Caption="@screen.Caption" Class="site-template-screen" />
+                        <Stack Gap="2" Class="site-template-phone">
+                            <LightboxItem Src="@($"{path}.webp")" DarkSrc="@($"{path}-dark.webp")"
+                                          Thumbnail="@($"{path}-thumb.webp")" DarkThumbnail="@($"{path}-dark-thumb.webp")"
+                                          Alt="@screen.Alt" Caption="@Said(screen)" Class="site-template-screen" />
+                            @Caption(screen)
+                        </Stack>
                     }
                 </Row>
             </CarouselItem>
@@ -47,4 +53,17 @@
     [Parameter, EditorRequired] public IReadOnlyList<TemplateScreen> Screens { get; set; } = [];
 
     private string Path(TemplateScreen screen) => $"{Folder}/{screen.File}";
+
+    // Its caption as words, for a label or the lightbox's caption: "Split layout (Pro)".
+    private static string Said(TemplateScreen screen) => screen.Pro ? $"{screen.Caption} (Pro)" : screen.Caption;
+
+    // Under its picture, so it says what the slide shows: the caption, and a Pro badge for a Pro layout.
+    private static RenderFragment Caption(TemplateScreen screen) =>
+        @<Row Gap="2" Align="Align.Center" Justify="Justify.Center" Class="site-template-caption">
+            <TextBlock Size="TextSize.Sm" Color="Color.Muted">@screen.Caption</TextBlock>
+            @if (screen.Pro)
+            {
+                <Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Pill>Pro</Badge>
+            }
+        </Row>;
 }
