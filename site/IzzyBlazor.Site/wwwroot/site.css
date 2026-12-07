@@ -1080,19 +1080,6 @@ html:has(> body > .frame) body { margin: 0; }
 .site-steps strong { align-self: center; }
 .site-steps strong { font-size: var(--ib-text-sm); font-weight: 600; }
 .site-steps p { margin: 0; font-size: var(--ib-text-xs); line-height: 1.6; color: var(--ib-color-muted); }
-.site-block-switches {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: var(--ib-space-3) var(--ib-space-5);
-  margin-block-end: var(--ib-space-3);
-}
-.site-block-switch { display: flex; flex-direction: column; gap: var(--ib-space-1); }
-.site-block-switch-label { font-size: var(--ib-text-xs); font-weight: var(--ib-weight-medium); color: var(--ib-color-muted); }
-.site-block-width { margin-inline-start: auto; }
-/* The Preview heading leads the row, its line on the switches' baseline. */
-.site-block-switches > h2 { margin: 0; align-self: end; }
-@media (width < 768px) { .site-block-width { display: none; } }
 .site-block-stage {
   border: 1px solid var(--ib-color-border);
   border-radius: var(--ib-radius-lg);
@@ -1103,11 +1090,6 @@ html:has(> body > .frame) body { margin: 0; }
   overflow: hidden;
 }
 @media (width < 768px) { .site-block-stage { --ib-example-padding: var(--ib-space-4); } }
-/* A Pro layout's picture, in the padding a live preview has, at its width: where the live one sits, at its size. */
-.site-block-shot { padding: var(--ib-example-padding); }
-.site-block-shot > img { width: 100%; height: auto; vertical-align: top; }
-/* Under a Pro layout's picture: what it is and the command that adds it. */
-.site-block-pro-note { margin-block-start: var(--ib-space-3); }
 .site-block-phone {
   display: grid;
   place-items: center;

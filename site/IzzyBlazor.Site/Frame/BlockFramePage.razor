@@ -3,8 +3,8 @@
 @inject BlockCatalog Blocks
 @inject NavigationManager Navigation
 
-@* A block's preview on a bare page, for the block page's phone-width frame: the variant the query
-   picks, in the library's default theme, with a page's padding around it. *@
+@* A block's preview on a bare page, for its pictures (BlockPictureTests: its card and the screens its page shows):
+   the variant the query picks, in the library's default theme, with a page's padding around it. *@
 
 <PageTitle>@_title</PageTitle>
 <HeadContent><meta name="robots" content="noindex" /></HeadContent>
@@ -36,7 +36,7 @@
 
         var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(new Uri(Navigation.Uri).Query);
         var variant = BlockCatalog.Variant(block, key => query.TryGetValue(key, out var v) ? v.ToString() : null);
-        // A Pro layout (?layout=split) renders only in a local build with the private catalog, for its pictures.
+        // A Pro layout (?layout=split) renders only in a local build with the private catalog, for its screens.
         _type = BlockCatalog.ProLayout(block, query.TryGetValue("layout", out var layout) ? layout.ToString() : null) is { } pro
             ? BlockCatalog.ProPreviewType(block, pro)
             : BlockCatalog.PreviewType(variant);

@@ -4,13 +4,12 @@
 @inject BlockCatalog Blocks
 @inject Registry Registry
 @inject NavigationManager Navigation
-@inject IWebHostEnvironment Env
 @using IzzyBlazor.Site.Templates
 @inject TemplateGallery Gallery
 
 @*
     A block's or a page template's page (/templates/blocks/hero, /templates/pages/legal; a page shown by screens, such as /templates/pages/users, is ScreenedPage), generated from its manifest (catalog/<id>/izzy.json), in the component page's
-    frame: the command, a preview switched between its variations (links), its settings, mode
+    frame: the command, its screens (each layout, at a desktop's and a phone's width), its settings, mode
     support, accessibility and the components it uses. The page has the manifest only: a block's
     template is in the private catalog, so its code isn't shown. Blocks are static SSR, so there's no mode switch.
 *@
@@ -39,95 +38,19 @@ else if (_block is not null)
             <div class="site-lead">@_block.Manifest.Summary</div>
         </Stack>
 
-        @* The switches reload the page; site.js keeps this region where it was on the screen (as for an
-           example's own links), and without script the address's fragment brings it into view. The heading
-           leads the switches' row, so there's no gap between it and the width switch. *@
-        <div id="block-preview" data-site-return>
-        <div class="site-block-switches">
-            <Heading Level="2" id="preview">Preview</Heading>
-            @* A free block with Pro layouts: a Layout switch of its default and those, each Pro one shown by its pictures. *@
-            @if (_block.ProLayouts.Count > 0)
-            {
-                <div class="site-block-switch">
-                    <span class="site-block-switch-label">Layout</span>
-                    <TabNav Label="Layout" Variant="TabsVariant.Segmented" Size="ControlSize.Sm">
-                        <TabLink Href="@SwitchHref("layout", null)" Label="@_layoutParameter!.Default" Current="@(_proLayout is null)" />
-                        @foreach (var proLayout in _block.ProLayouts)
-                        {
-                            <TabLink Href="@SwitchHref("layout", Block.LayoutSlug(proLayout))" Label="@proLayout" Badge="Pro" Current="@(_proLayout == proLayout)" />
-                        }
-                    </TabNav>
-                </div>
-            }
-            @* A Pro layout's picture has the block's first preview's settings: its other switches wait for the default. *@
-            @foreach (var (variation, i) in _block.Manifest.Variations.Select((v, i) => (v, i)).Where(_ => _proLayout is null))
-            {
-                <div class="site-block-switch">
-                    <span class="site-block-switch-label" id="@($"switch-{variation.Key}")">@variation.Label</span>
-                    <TabNav Label="@variation.Label" Variant="TabsVariant.Segmented" Size="ControlSize.Sm">
-                        @foreach (var option in variation.Options)
-                        {
-                            <TabLink Href="@SwitchHref(variation.Key, option.Slug)" Label="@option.Label" Current="@(option == _variant.Picks[i])" />
-                        }
-                    </TabNav>
-                </div>
-            }
-            @* A Pro block has only its picture until the generation service draws its previews. *@
-            @if (_block.Free && _proLayout is null)
-            {
-                <div class="site-block-switch site-block-width">
-                    <span class="site-block-switch-label">Width</span>
-                    <TabNav Label="Preview width" Variant="TabsVariant.Segmented" Size="ControlSize.Sm">
-                        <TabLink Href="@SwitchHref("width", null)" Label="Desktop" Current="!_phone" />
-                        <TabLink Href="@SwitchHref("width", "phone")" Label="Phone" Current="_phone" />
-                    </TabNav>
-                </div>
-            }
-        </div>
-
-        @if (_phone)
+        @* Its screens, as a page or an app template shows them: each layout at a desktop's width, Pro ones marked,
+           then each at a phone's. A Pro block (its template never reaches the site) has its card's picture. *@
+        <Heading Level="2" id="screens">@(_block.Free ? "Screens" : "Preview")</Heading>
+        @if (_block.Free)
         {
-            <div class="site-block-phone">
-                <iframe class="site-block-frame" src="@($"frame/blocks/{_block.Id}?{_variant.Query}")" title="@($"{_block.Name} preview at a phone's width")"></iframe>
-            </div>
+            <TemplateScreens Name="@_block.Name" Folder="@_block.ScreenFolder" Screens="_block.Screens" />
         }
-        else if (_proLayout is not null)
+        else
         {
-            @* A Pro layout's template is only in the private catalog, so its preview is a render of it. *@
-            @* Shot at the stage's width (BlockPictureTests' StageShot), in the preview's padding: where a live preview
-               sits, at its size. Its size is given up front, so nothing moves when it loads. *@
-            <div class="site-block-stage site-block-shot">
-                @foreach (var dark in new[] { false, true })
-                {
-                    var size = BlockCatalog.WebpSize(Env.WebRootFileProvider.GetFileInfo(_block.PictureOf(_proLayout, dark)));
-                    <img src="@_block.PictureOf(_proLayout, dark)" srcset="@($"{_block.PictureOf(_proLayout, dark, 2)} 2x")"
-                         width="@size?.Width" height="@size?.Height" alt="@($"The {_block.Name} block's {_proLayout} layout")"
-                         class="@(dark ? "site-pic-dark" : "site-pic-light")" />
-                }
-            </div>
-            <TextBlock Size="TextSize.Sm" Color="Color.Muted" Class="site-block-pro-note">
-                @_proLayout is a Pro layout. With Pro, <code>@($"{_block.Manifest.AddCommand()} --{_layoutParameter!.Option} {_proLayout}")</code> adds it.
-                <Anchor Href="pricing">Compare Free and Pro</Anchor>
-            </TextBlock>
-        }
-        else if (!_block.Free)
-        {
-            @* A Pro block's template isn't in the site, so its preview is a render of it. *@
             <div class="site-block-stage">
                 <BlockPicture Block="_block" Alt="@($"The {_block.Name} block")" />
             </div>
         }
-        else if (_previewType is not null)
-        {
-            @* The library's default theme, not the site's: a preview shows what an app gets. A
-               CodeExample with no code keeps the block's headings out of "On this page". *@
-            <ThemeScope Brand="blue" Gray="neutral" Class="ex-theme">
-                <CodeExample Class="site-block-stage">
-                    <DynamicComponent Type="_previewType" />
-                </CodeExample>
-            </ThemeScope>
-        }
-        </div>
 
         @* T3: the card that adds it, then its settings. *@
         <div class="site-item-get">
@@ -204,19 +127,12 @@ else if (_block is not null)
 
     private Block? _block;
     private ScreenedTemplate? _screened;
-    private BlockVariant _variant = null!;
-    private Type? _previewType;
-    private bool _phone;
-    private ItemParameter? _layoutParameter;
-    private string? _proLayout;
     private List<ItemParameter> _settings = [];
     private Block? _previous;
     private Block? _next;
 
     // A block is static SSR throughout: one row, working in both.
     private static readonly RegistryFeature[] Everything = [new() { Feature = "Everything", Static = ModeLevel.Full, Interactive = ModeLevel.Full }];
-
-    private Dictionary<string, string> _query = [];
 
     protected override void OnParametersSet()
     {
@@ -239,13 +155,6 @@ else if (_block is not null)
             return;
         }
 
-        _query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(new Uri(Navigation.Uri).Query)
-            .ToDictionary(p => p.Key, p => p.Value.ToString());
-        _variant = BlockCatalog.Variant(_block, key => _query.GetValueOrDefault(key));
-        _previewType = BlockCatalog.PreviewType(_variant);
-        _layoutParameter = _block.Manifest.Parameters.FirstOrDefault(p => p.Name == "Layout");
-        _proLayout = BlockCatalog.ProLayout(_block, _query.GetValueOrDefault("layout"));
-        _phone = _block.Free && _proLayout is null && _query.GetValueOrDefault("width") == "phone";
         _settings = _block.Manifest.Parameters.Where(p => !p.Hidden).ToList();
 
         // A to Z within its kind, as the sidebar lists them.
@@ -253,23 +162,6 @@ else if (_block is not null)
         var index = order.IndexOf(_block);
         _previous = index > 0 ? order[index - 1] : null;
         _next = index < order.Count - 1 ? order[index + 1] : null;
-    }
-
-    // The page with one switch changed and the others kept, at the preview.
-    private string SwitchHref(string key, string? value)
-    {
-        var query = new Dictionary<string, string>(_query);
-        query.Remove(key);
-        if (value is not null)
-        {
-            query[key] = value;
-        }
-
-        // In the switches' order, so each variant has one address.
-        var keys = _block!.Manifest.Variations.Select(v => v.Key).Prepend("layout").Append("width").Distinct();
-        var parts = keys.Where(query.ContainsKey).Select(k => $"{k}={Uri.EscapeDataString(query[k])}");
-        var text = string.Join('&', parts);
-        return $"{_block.Href}{(text.Length > 0 ? "?" + text : "")}#block-preview";
     }
 
     // "Puts its markup on Home, after its <AppTitle>, for you to change. Add it again for another copy."

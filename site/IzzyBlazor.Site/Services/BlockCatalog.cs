@@ -49,21 +49,46 @@ public sealed record Block(ItemDefinition Definition)
 
     /// <summary>
     /// A free block's Pro layouts (<c>"x-tiers"</c> on its Layout setting), such as faq's Split. Their templates are
-    /// only in the private catalog, so the page shows each by its pictures (<see cref="PictureOf"/>).
+    /// only in the private catalog, so the site has only their screens (<see cref="Screens"/>).
     /// </summary>
     public IReadOnlyList<string> ProLayouts => Free
         ? Manifest.Parameters.FirstOrDefault(p => p.Name == "Layout")?.ProChoices ?? []
         : [];
 
-    /// <summary>A layout's slug in the address and its pictures' names, such as <c>split</c>.</summary>
+    /// <summary>A layout's slug in the frame's address and its screens' names, such as <c>split</c>.</summary>
     public static string LayoutSlug(string layout) => layout.ToLowerInvariant().Replace(' ', '-');
 
+    /// <summary>Where its screens are (<see cref="Screens"/>), such as <c>img/blocks/faq</c>.</summary>
+    public string ScreenFolder => $"img/blocks/{Id}";
+
     /// <summary>
-    /// A Pro layout's picture, such as <c>img/blocks/faq-split-dark-2x.webp</c>; with no layout, the card's own
-    /// (<see cref="Picture"/> and the rest).
+    /// Its layouts as its screens show them: the default (null when it has no Layout setting), then each Pro one,
+    /// with the name its screens' files take (<c>split</c>; <c>preview</c> with no Layout setting).
     /// </summary>
-    public string PictureOf(string? layout, bool dark = false, int density = 1) =>
-        $"img/blocks/{Id}{(layout is null ? "" : "-" + LayoutSlug(layout))}{(dark ? "-dark" : "")}{(density > 1 ? "-2x" : "")}.webp";
+    public IReadOnlyList<(string? Layout, string Slug, bool Pro)> ScreenLayouts
+    {
+        get
+        {
+            var layout = Manifest.Parameters.FirstOrDefault(p => p.Name == "Layout")?.Default is { Length: > 0 } d ? d : null;
+            return [(layout, layout is null ? "preview" : LayoutSlug(layout), false), .. ProLayouts.Select(l => ((string?)l, LayoutSlug(l), true))];
+        }
+    }
+
+    /// <summary>
+    /// Its screens, as a page or an app template has them (TemplateScreens): each layout at a desktop's width, then each
+    /// at a phone's, taken by BlockPictureTests from its previews (a Pro layout's from a build with the private catalog).
+    /// </summary>
+    public IReadOnlyList<TemplateScreen> Screens =>
+        [
+            .. ScreenLayouts.Select(l => new TemplateScreen(l.Slug, Caption(l.Layout, l.Pro, phone: false), Alt(l.Layout, phone: false))),
+            .. ScreenLayouts.Select(l => new TemplateScreen($"phone-{l.Slug}", Caption(l.Layout, l.Pro, phone: true), Alt(l.Layout, phone: true), Phone: true)),
+        ];
+
+    private static string Caption(string? layout, bool pro, bool phone) =>
+        $"{layout ?? (phone ? "On a phone" : "At a desktop's width")}{(layout is not null && phone ? " on a phone" : "")}{(pro ? " (Pro)" : "")}";
+
+    private string Alt(string? layout, bool phone) =>
+        $"The {Name}{(IsPage || Name.EndsWith(" page", StringComparison.OrdinalIgnoreCase) ? "" : " block")}{(layout is null ? "" : $"'s {layout} layout")} at a {(phone ? "phone" : "desktop")}'s width";
 }
 
 /// <summary>
@@ -237,32 +262,6 @@ public sealed class BlockCatalog
     /// <summary>A Pro layout's preview component, or null where it isn't built (anywhere but a local build with the private catalog).</summary>
     public static Type? ProPreviewType(Block block, string layout) =>
         typeof(BlockCatalog).Assembly.GetType($"IzzyBlazor.Site.{ProPreviewFolder.Replace('/', '.')}.{block.TypeName}.{ProComponentName(block, layout)}");
-
-    /// <summary>
-    /// A WebP picture's width and height from its header (lossy, lossless or extended), or null for a file that isn't
-    /// one: the page gives an image its size before it loads, so nothing moves when it arrives.
-    /// </summary>
-    public static (int Width, int Height)? WebpSize(Microsoft.Extensions.FileProviders.IFileInfo file)
-    {
-        if (!file.Exists) return null;
-        Span<byte> h = stackalloc byte[30];
-        using (var stream = file.CreateReadStream())
-        {
-            if (stream.ReadAtLeast(h, 30, throwOnEndOfStream: false) < 30) return null;
-        }
-        if (!h[..4].SequenceEqual("RIFF"u8) || !h[8..12].SequenceEqual("WEBP"u8)) return null;
-        var chunk = h[12..16];
-        if (chunk.SequenceEqual("VP8 "u8))
-            return ((h[26] | h[27] << 8) & 0x3fff, (h[28] | h[29] << 8) & 0x3fff);
-        if (chunk.SequenceEqual("VP8L"u8))
-        {
-            var bits = h[21] | h[22] << 8 | h[23] << 16 | h[24] << 24;
-            return ((bits & 0x3fff) + 1, (bits >> 14 & 0x3fff) + 1);
-        }
-        if (chunk.SequenceEqual("VP8X"u8))
-            return ((h[24] | h[25] << 8 | h[26] << 16) + 1, (h[27] | h[28] << 8 | h[29] << 16) + 1);
-        return null;
-    }
 
     /// <summary>The Pro layout an address picks with <c>layout=</c>, such as faq's Split for <c>layout=split</c>, or null.</summary>
     public static string? ProLayout(Block block, string? slug) =>
