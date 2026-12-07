@@ -25,7 +25,7 @@
                 <Button Href="pricing#reserve" Size="ControlSize.Lg">Reserve the founding price</Button>
                 <Button Href="pricing#plans" Size="ControlSize.Lg" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Compare plans</Button>
             </div>
-            <p class="site-pricing-note">$199 a year at the founding price, instead of $299. Reserving is free, and you pay nothing until launch.</p>
+            <p class="site-pricing-note">$299 a year instead of $499 for the first 100 developers who reserve. Reserving is free, and you pay nothing until launch.</p>
         </div>
         @* A drawing of the plugin's wizard, to show the idea: the form, then the changes to review. In a
            project window from 1024px, on its own below. *@
@@ -204,7 +204,7 @@
         <div>
             <Heading Level="2" Wrap="TextWrap.Balance" Class="site-pricing-founding-title">The founding price</Heading>
             <TextBlock Color="Color.Muted">
-                Pro launches at $199 a year per developer instead of $299. If you renew each year, you keep paying $199 for as long as you have Pro, even after the price goes up. The founding price is available while the Pro catalog fills out and ends when the catalog is complete.
+                The founding price is $299 a year per developer instead of $499. If you renew each year, you keep paying $299 for as long as you have Pro, even if the price goes up. It is for the first 100 developers who reserve it.
             </TextBlock>
             <TextBlock Color="Color.Muted">
                 Reserving includes Pro as a preview, free until Pro goes on sale. To use it, run <Code>izzy login</Code> and log in with the address you reserved. The preview ends at launch unless you buy Pro, and the code you generated stays yours.
@@ -213,7 +213,7 @@
         <Card Size="ControlSize.Lg">
             @if (_reserved is not null)
             {
-                <Alert Status="Status.Success" Title="Reserved.">We’ll email @_reserved when Pro goes on sale and hold the $199 price for you.</Alert>
+                <Alert Status="Status.Success" Title="Reserved.">We’ll email @_reserved when Pro goes on sale and hold the $299 price for you.</Alert>
             }
             else
             {
@@ -313,7 +313,7 @@
     private static readonly StorySteps.Step[] Plan =
     [
         new("Reserve the founding price", "It needs only your email address. Reserving is free."),
-        new("Buy Pro at launch", "We’ll email you when Pro goes on sale, with $199 a year held for you."),
+        new("Buy Pro at launch", "We’ll email you when Pro goes on sale, with $299 a year held for you."),
         new("Generate with izzy", "Log in once on each machine, then create pages with the CLI or your coding agent.", "izzy login"),
     ];
 
@@ -341,7 +341,7 @@
                 "The CRM kit, a complete sample app to build on",
                 new("Edit component options, wrap, unwrap and extract markup in your IDE", Planned: true),
             ]),
-        new("pro", "Pro", "For building faster and maintaining with confidence.", "$199", ["a year", "per developer"], "Instead of $299, for as long as you renew.",
+        new("pro", "Pro", "For building faster and maintaining with confidence.", "$299", ["a year", "per developer"], "Instead of $499, for as long as you renew.",
             "Reserve the founding price", "pricing#reserve", "It’s free, and you pay nothing until launch.", false, false, "Everything in the free account, plus:",
             [
                 "All block variants",
