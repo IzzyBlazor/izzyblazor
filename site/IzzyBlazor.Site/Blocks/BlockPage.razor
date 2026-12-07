@@ -269,7 +269,8 @@ else if (_block is not null)
             {
                 var option = v.Options.Count > 1 ? v.Options[1] : v.Options[0];
                 var flag = _block.Manifest.Parameters.FirstOrDefault(p => p.Name == v.Setting)?.Option ?? v.Key;
-                var value = option.Value.Contains(' ') ? $"\"{option.Value}\"" : option.Value;
+                // An empty value (a setting turned off, such as the second button) is "" on a command line.
+                var value = option.Value.Length == 0 || option.Value.Contains(' ') ? $"\"{option.Value}\"" : option.Value;
                 return $"--{flag} {value}";
             });
             return $"{_block.Manifest.AddCommand()} {string.Join(' ', flags)}";
