@@ -480,13 +480,13 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         Run(["email", "show", .. Option("project", project), "--json"]);
 
     [McpServerTool(Name = "add_email", Title = "Send the app's email through an SMTP server", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Adds an SMTP sender (MailKit) to the app as code it owns, Email/EmailSender.cs, and with Individual accounts sends Identity's confirmation and reset emails through it. The server's settings go to appsettings.json's Email section. No password goes through this tool: ask the user to run `izzy email set --password-stdin` in a terminal, which keeps it in user secrets. Without a host, in Development each email goes to the log. With dryRun it writes nothing and answers with a diff.")]
+    [Description("Adds an SMTP sender (MailKit) to the app as code it owns, Email/EmailSender.cs, and with Individual accounts sends Identity's confirmation and reset emails through it. The server's settings go to appsettings.json's Email section. No password goes through this tool: ask the user to run `izzy email set --password-stdin` in a terminal, which keeps it in user secrets. Without a host, in Development each email goes to the log. Refused when the app already sends email (set_email changes it) or already has a type it would write. With dryRun it writes nothing and answers with a diff.")]
     public string AddEmail(
         [Description("The SMTP server's name, such as smtp.example.com.")] string? host = null,
         [Description("The server's port: 587 for STARTTLS, 465 for TLS from the start.")] int? port = null,
         [Description("auto, starttls, ssl or none.")] string? security = null,
         [Description("The account to log in to the server with.")] string? user = null,
-        [Description("The address email comes from, such as noreply@example.com.")] string? from = null,
+        [Description("The address email comes from, such as noreply@example.com: an address, never a name (that's fromName).")] string? from = null,
         [Description("The name shown beside it.")] string? fromName = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>

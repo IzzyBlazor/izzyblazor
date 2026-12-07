@@ -112,6 +112,8 @@ sealed partial class Cli
             {
                 var property = new JsonObject { ["title"] = field.Title, ["description"] = field.Description, ["type"] = field.Name == "Port" ? "integer" : "string" };
                 if (field.Choices is { } choices) property["enum"] = new JsonArray([.. choices.Select(c => (JsonNode)c)]);
+                // An address or nothing, as email add smtp and email set check it.
+                if (field.Name == "From") property["pattern"] = AppEmail.AddressPattern;
                 var value = AppEmail.Shown(field, state.Values.GetValueOrDefault(field.Name)) ?? field.Default;
                 property["default"] = field.Name == "Port" && int.TryParse(value, out var port) ? port : value;
                 property["x-option"] = field.Option;
