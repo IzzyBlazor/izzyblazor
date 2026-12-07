@@ -25,16 +25,16 @@
         {
             var phone = Path(Screens.First(s => s.Phone));
             <CarouselItem Label="On a phone" Thumbnail="@($"{phone}-thumb.webp")" DarkThumbnail="@($"{phone}-dark-thumb.webp")">
-                <Row Gap="4" Justify="Justify.Center" Class="site-template-phones">
+                <Row Gap="4" Justify="Justify.Center" Class="site-template-phones" style="@($"--phones: {Screens.Count(s => s.Phone)}")">
                     @foreach (var screen in Screens.Where(s => s.Phone))
                     {
                         var path = Path(screen);
-                        <Stack Gap="2" Class="site-template-phone">
+                        <Box Class="site-template-phone">
                             <LightboxItem Src="@($"{path}.webp")" DarkSrc="@($"{path}-dark.webp")"
                                           Thumbnail="@($"{path}-thumb.webp")" DarkThumbnail="@($"{path}-dark-thumb.webp")"
                                           Alt="@screen.Alt" Caption="@Said(screen)" Class="site-template-screen" />
                             @Caption(screen)
-                        </Stack>
+                        </Box>
                     }
                 </Row>
             </CarouselItem>
