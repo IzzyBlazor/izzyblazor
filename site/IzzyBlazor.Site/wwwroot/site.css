@@ -1103,6 +1103,9 @@ html:has(> body > .frame) body { margin: 0; }
   overflow: hidden;
 }
 @media (width < 768px) { .site-block-stage { --ib-example-padding: var(--ib-space-4); } }
+/* A Pro layout's picture, in the padding a live preview has, at its width: where the live one sits, at its size. */
+.site-block-shot { padding: var(--ib-example-padding); }
+.site-block-shot > img { width: 100%; height: auto; vertical-align: top; }
 /* Under a Pro layout's picture: what it is and the command that adds it. */
 .site-block-pro-note { margin-block-start: var(--ib-space-3); }
 .site-block-phone {

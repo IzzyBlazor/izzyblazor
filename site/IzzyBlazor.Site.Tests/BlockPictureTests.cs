@@ -8,8 +8,8 @@ namespace IzzyBlazor.Site.Tests;
 // The block sits centered on the theme's page background (across too, when it's narrower than the frame); one taller than the frame starts a margin
 // below its top and is cut at the bottom, where it fades into the page's background over the last 64 pixels. Taken
 // again at twice the pixels ({id}-2x.webp, 2560 by 1600) for high-density displays.
-// A free block's Pro layouts get the same four ({id}-{layout}.webp, such as faq-split-dark-2x.webp), from previews only a
-// build with the private catalog has (BlockPreviewTests writes them where git and Docker don't look).
+// A free block's Pro layouts get four of their own ({id}-{layout}.webp, such as faq-split-dark-2x.webp), shot as the block
+// page's stage shows a live preview (StageShot), from previews only a build with the private catalog has (BlockPreviewTests writes them where git and Docker don't look).
 // To retake them after changing a block: set IZZY_UPDATE_PREVIEWS=1 and run BlockPreviewTests, build, then run this test.
 public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixture>
 {
@@ -55,6 +55,11 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
             // IZZY_UPDATE_PREVIEWS=1 first, then build.
             Assert.True(await page.QuerySelectorAsync(".frame-block") is not null, $"{address} has no preview: generate the Pro layouts' previews (BlockPreviewTests) and build");
             await page.EvaluateAsync("() => document.fonts.ready");
+            if (layout is not null)
+            {
+                await File.WriteAllBytesAsync(Path.Combine(folder, block.PictureOf(layout, dark, density)), await StageShot(page));
+                continue;
+            }
             // What the block draws, top to bottom: the boxes of its text, pictures, controls and anything framed (a
             // border, a shadow or a fill narrower than the page), together.
             var box = await page.EvaluateAsync<float[]>(
@@ -145,4 +150,53 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
     // Each block's first preview, then each of its Pro layouts (pictured, as the site can't show their markup).
     private static IEnumerable<(Block Block, string? Layout)> Shots(IEnumerable<Block> blocks) =>
         blocks.SelectMany(b => b.ProLayouts.Select(l => (b, (string?)l)).Prepend((b, null)));
+
+    // The block page's stage at its widest: 1088 wide, its preview's padding 24 at the sides, so a block lays out 1038 wide.
+    private const int StageBlockWidth = 1038;
+
+    // A Pro layout as the block page's stage shows a live preview: laid out at the stage's width, the block's own box
+    // and nothing else, on the stage's tone (the surface in light, the page in dark). The page shows it in the stage's
+    // padding at its width, so it sits where a live preview does, at the same size.
+    private static async Task<byte[]> StageShot(IPage page)
+    {
+        var frame = page.ViewportSize!;
+        // The frame page's padding (16 a side) around the block.
+        await page.SetViewportSizeAsync(StageBlockWidth + 32, frame.Height);
+        var box = await page.EvaluateAsync<float[]>(
+            """
+            () => {
+                const root = document.querySelector(".frame-block");
+                const tone = document.createElement("div");
+                tone.style.background = "light-dark(var(--ib-color-surface), var(--ib-color-background))";
+                root.append(tone);
+                const fill = getComputedStyle(tone).backgroundColor;
+                tone.remove();
+                for (const el of [document.documentElement, document.body, root]) el.style.background = fill;
+                const preview = root.querySelector(".ib-example-preview") ?? root;
+                let [l, t, r, b] = [Infinity, Infinity, -Infinity, -Infinity];
+                for (const el of preview.children) {
+                    const x = el.getBoundingClientRect();
+                    if (x.width === 0 || x.height === 0) continue;
+                    [l, t, r, b] = [Math.min(l, x.left), Math.min(t, x.top + scrollY), Math.max(r, x.right), Math.max(b, x.bottom + scrollY)];
+                }
+                return [l, t, r - l, b - t];
+            }
+            """);
+        Assert.True(Math.Abs(box[2] - StageBlockWidth) < 1, $"{page.Url} laid out {box[2]} wide, not the stage's {StageBlockWidth}");
+        var png = Convert.ToBase64String(await page.ScreenshotAsync(new() { Type = ScreenshotType.Png, FullPage = true, Clip = new Clip { X = box[0], Y = box[1], Width = box[2], Height = box[3] } }));
+        var webp = await page.EvaluateAsync<string>(
+            """
+            async (png) => {
+                const image = new Image();
+                image.src = "data:image/png;base64," + png;
+                await image.decode();
+                const canvas = document.createElement("canvas");
+                [canvas.width, canvas.height] = [image.naturalWidth, image.naturalHeight];
+                canvas.getContext("2d").drawImage(image, 0, 0);
+                return canvas.toDataURL("image/webp", 0.82).split(",")[1];
+            }
+            """, png);
+        await page.SetViewportSizeAsync(frame.Width, frame.Height);
+        return Convert.FromBase64String(webp);
+    }
 }

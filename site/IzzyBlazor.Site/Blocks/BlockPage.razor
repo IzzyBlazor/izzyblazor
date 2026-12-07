@@ -4,6 +4,7 @@
 @inject BlockCatalog Blocks
 @inject Registry Registry
 @inject NavigationManager Navigation
+@inject IWebHostEnvironment Env
 @using IzzyBlazor.Site.Templates
 @inject TemplateGallery Gallery
 
@@ -93,8 +94,16 @@ else if (_block is not null)
         else if (_proLayout is not null)
         {
             @* A Pro layout's template is only in the private catalog, so its preview is a render of it. *@
-            <div class="site-block-stage">
-                <BlockPicture Block="_block" Layout="@_proLayout" Alt="@($"The {_block.Name} block's {_proLayout} layout")" />
+            @* Shot at the stage's width (BlockPictureTests' StageShot), in the preview's padding: where a live preview
+               sits, at its size. Its size is given up front, so nothing moves when it loads. *@
+            <div class="site-block-stage site-block-shot">
+                @foreach (var dark in new[] { false, true })
+                {
+                    var size = BlockCatalog.WebpSize(Env.WebRootFileProvider.GetFileInfo(_block.PictureOf(_proLayout, dark)));
+                    <img src="@_block.PictureOf(_proLayout, dark)" srcset="@($"{_block.PictureOf(_proLayout, dark, 2)} 2x")"
+                         width="@size?.Width" height="@size?.Height" alt="@($"The {_block.Name} block's {_proLayout} layout")"
+                         class="@(dark ? "site-pic-dark" : "site-pic-light")" />
+                }
             </div>
             <TextBlock Size="TextSize.Sm" Color="Color.Muted" Class="site-block-pro-note">
                 @_proLayout is a Pro layout. With Pro, <code>@($"{_block.Manifest.AddCommand()} --{_layoutParameter!.Option} {_proLayout}")</code> adds it.

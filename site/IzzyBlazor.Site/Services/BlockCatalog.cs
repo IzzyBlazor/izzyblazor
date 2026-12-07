@@ -238,6 +238,32 @@ public sealed class BlockCatalog
     public static Type? ProPreviewType(Block block, string layout) =>
         typeof(BlockCatalog).Assembly.GetType($"IzzyBlazor.Site.{ProPreviewFolder.Replace('/', '.')}.{block.TypeName}.{ProComponentName(block, layout)}");
 
+    /// <summary>
+    /// A WebP picture's width and height from its header (lossy, lossless or extended), or null for a file that isn't
+    /// one: the page gives an image its size before it loads, so nothing moves when it arrives.
+    /// </summary>
+    public static (int Width, int Height)? WebpSize(Microsoft.Extensions.FileProviders.IFileInfo file)
+    {
+        if (!file.Exists) return null;
+        Span<byte> h = stackalloc byte[30];
+        using (var stream = file.CreateReadStream())
+        {
+            if (stream.ReadAtLeast(h, 30, throwOnEndOfStream: false) < 30) return null;
+        }
+        if (!h[..4].SequenceEqual("RIFF"u8) || !h[8..12].SequenceEqual("WEBP"u8)) return null;
+        var chunk = h[12..16];
+        if (chunk.SequenceEqual("VP8 "u8))
+            return ((h[26] | h[27] << 8) & 0x3fff, (h[28] | h[29] << 8) & 0x3fff);
+        if (chunk.SequenceEqual("VP8L"u8))
+        {
+            var bits = h[21] | h[22] << 8 | h[23] << 16 | h[24] << 24;
+            return ((bits & 0x3fff) + 1, (bits >> 14 & 0x3fff) + 1);
+        }
+        if (chunk.SequenceEqual("VP8X"u8))
+            return ((h[24] | h[25] << 8 | h[26] << 16) + 1, (h[27] | h[28] << 8 | h[29] << 16) + 1);
+        return null;
+    }
+
     /// <summary>The Pro layout an address picks with <c>layout=</c>, such as faq's Split for <c>layout=split</c>, or null.</summary>
     public static string? ProLayout(Block block, string? slug) =>
         slug is null ? null : block.ProLayouts.FirstOrDefault(l => Block.LayoutSlug(l) == slug);
