@@ -104,7 +104,7 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
                 const page = root.getBoundingClientRect();
                 let [l, t, r, b] = [Infinity, Infinity, -Infinity, -Infinity];
                 // A band the width of the page (a fill or a rule, as Stats and the footer have) keeps the page's own place across.
-                let band = 0;
+                let band = 0, bandTop = Infinity;
                 for (const el of root.querySelectorAll("*")) {
                     if (el.closest("svg") !== null && el.tagName !== "svg") continue;
                     const x = el.getBoundingClientRect();
@@ -113,7 +113,7 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
                     const framed = x.width < page.width * 0.9
                         && (css.borderTopWidth !== "0px" || css.boxShadow !== "none" || css.backgroundColor !== "rgba(0, 0, 0, 0)");
                     const add = (x) => [l, t, r, b] = [Math.min(l, x.left), Math.min(t, x.top + scrollY), Math.max(r, x.right), Math.max(b, x.bottom + scrollY)];
-                    if (x.width >= page.width * 0.9 && (css.borderTopWidth !== "0px" || css.backgroundColor !== "rgba(0, 0, 0, 0)")) band = 1;
+                    if (x.width >= page.width * 0.9 && (css.borderTopWidth !== "0px" || css.backgroundColor !== "rgba(0, 0, 0, 0)")) { band = 1; bandTop = Math.min(bandTop, x.top + scrollY); }
                     if (framed || el.matches("img, svg, input, button, iframe")) { add(x); continue; }
                     // Text by its lines, not its box: a heading's box runs the width of its column.
                     for (const n of el.childNodes) {
@@ -124,13 +124,10 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
                         if (y.width > 0 && y.height > 0) add(y);
                     }
                 }
-                // The block's outer top (its band, card or section, not its first line), and whether it's pinned to the screen.
+                // The top of the first thing to see (a line, a picture, a card or a band; not a section's padding), and
+                // whether the block is pinned to the screen.
                 const preview = root.querySelector(".ib-example-preview") ?? root;
-                let outer = Infinity, pinned = 0;
-                for (const el of preview.children) {
-                    const x = el.getBoundingClientRect();
-                    if (x.width > 0 && x.height > 0) outer = Math.min(outer, x.top + scrollY);
-                }
+                let outer = Math.min(t, bandTop), pinned = 0;
                 for (const el of preview.querySelectorAll("*")) if (getComputedStyle(el).position === "fixed") { pinned = 1; break; }
                 return [l, t, r, b, document.documentElement.scrollWidth, document.documentElement.scrollHeight, band, outer, pinned];
             }
@@ -139,8 +136,9 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
         // Where the frame starts on the page: the block's middle at the frame's, or, for a block taller than the
         // frame with its margins, a margin above its top. It may start above the page or end below it: the canvas
         // fills what the page hasn't with its background.
-        // From the top (a phone's screen), a margin above the block's outer top, so a band or a card keeps its edge and
-        // a section its own padding; a block pinned to the screen (a cookie notice) as the screen shows it.
+        // From the top (a phone's screen), a margin above the first thing to see, so a band or a card keeps its edge and
+        // every block starts the same way down, whatever its section's padding; a block pinned to the screen (a cookie
+        // notice) as the screen shows it.
         var tall = bottom - first + 2 * Margin > frameHeight;
         var from = top ? (box[8] == 1 ? 0 : box[7] - Margin) : tall ? first - Margin : (first + bottom - frameHeight) / 2;
         // Across, the block's middle at the frame's when it fits with its margins (a block that keeps to one side
