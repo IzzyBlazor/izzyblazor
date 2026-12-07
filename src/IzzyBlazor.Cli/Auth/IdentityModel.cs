@@ -30,6 +30,18 @@ sealed record IdentityModel
     public Table? Roles { get; init; }
     public Table? UserRoles { get; init; }
 
+    /// <summary>
+    /// The accounts' columns beyond Identity's own (the user class's Created, Name…), which a new account fills as the
+    /// app's Register page would: from the migration snapshot, else from the user class.
+    /// </summary>
+    public IReadOnlyList<Extra> UserExtras { get; init; } = [];
+
+    /// <summary>
+    /// A column of the accounts' table beyond Identity's own: its property, its C# type, whether it must have a value,
+    /// whether the database gives it one (a default), and the user class's starting value (its initializer), if any.
+    /// </summary>
+    public sealed record Extra(string Property, string Type, bool Required, bool DatabaseDefault, string? Initializer);
+
     /// <summary>Why izzy can't be sure of the tables, when it can't: the reason, for a refusal.</summary>
     public string? TablesUnknown { get; init; }
 
@@ -125,10 +137,71 @@ sealed record IdentityModel
             Roles = userContextOnly ? null : Of(entities.FirstOrDefault(e => Last(e.Name) == roleName), "AspNetRoles"),
             UserRoles = userContextOnly ? null : Of(entities.FirstOrDefault(e => Last(e.Name) == "IdentityUserRole"), "AspNetUserRoles"),
             TablesUnknown = unknown,
+            UserExtras = Extras(userEntity, sources, userType, snapshot is not null),
         };
     }
 
-    sealed record Entity(string Name, string? Table, string? Schema, string? IdType, Dictionary<string, string> Columns);
+    // IdentityUser's own properties, which izzy user add fills itself or leaves empty, as UserManager does.
+    static readonly HashSet<string> IdentityOwn = ["Id", "UserName", "NormalizedUserName", "Email", "NormalizedEmail", "EmailConfirmed", "PasswordHash",
+        "SecurityStamp", "ConcurrencyStamp", "PhoneNumber", "PhoneNumberConfirmed", "TwoFactorEnabled", "LockoutEnd", "LockoutEnabled", "AccessFailedCount"];
+
+    static readonly string[] Scalars = ["string", "bool", "int", "long", "short", "byte", "decimal", "double", "float", "DateTime", "DateTimeOffset",
+        "DateOnly", "TimeOnly", "TimeSpan", "Guid"];
+
+    // The user's columns beyond Identity's: the snapshot's (what the table has), else the class's scalar properties
+    // (an app without migrations); each with the class's initializer, the value Register's new TUser() starts with.
+    static List<Extra> Extras(Entity? entity, List<(string Path, string Text)> sources, string userType, bool hasSnapshot)
+    {
+        var properties = ClassProperties(sources, userType);
+        var extras = new List<Extra>();
+        if (hasSnapshot)
+        {
+            if (entity is null) return extras;
+            foreach (var (name, type, chain) in entity.Properties)
+            {
+                if (IdentityOwn.Contains(name)) continue;
+                var t = type.Replace("System.", "", StringComparison.Ordinal);
+                var required = chain.Contains(".IsRequired()", StringComparison.Ordinal) || (!t.EndsWith('?') && t is not ("string" or "byte[]"));
+                var databaseDefault = Regex.IsMatch(chain, @"\.(HasDefaultValue|HasDefaultValueSql|HasComputedColumnSql|ValueGeneratedOnAdd)\b");
+                extras.Add(new Extra(name, t, required, databaseDefault, properties.GetValueOrDefault(name).Initializer));
+            }
+            return extras;
+        }
+        foreach (var (name, (type, required, initializer)) in properties)
+            if (!IdentityOwn.Contains(name) && Scalars.Contains(type.TrimEnd('?').Replace("System.", "", StringComparison.Ordinal)))
+                extras.Add(new Extra(name, type, required, false, initializer));
+        return extras;
+    }
+
+    // The user class's auto-properties, through the app's own base classes: type, whether it must have a value
+    // (a value type that isn't nullable, a string without ?, or required), and its initializer.
+    static Dictionary<string, (string Type, bool Required, string? Initializer)> ClassProperties(List<(string Path, string Text)> sources, string type)
+    {
+        var found = new Dictionary<string, (string, bool, string?)>(StringComparer.Ordinal);
+        for (var depth = 0; depth < 5; depth++)
+        {
+            var start = sources.Select(s => Regex.Match(s.Text, $@"\bclass\s+{Regex.Escape(type)}\b[^{{;]*?(?::\s*(?<base>[\w.]+)(?:<[^{{]*>)?)?\s*\{{"))
+                .FirstOrDefault(m => m.Success);
+            if (start is null) break;
+            var text = start.Result("$'");
+            foreach (Match p in Regex.Matches(text,
+                @"\bpublic\s+(?<req>required\s+)?(?:virtual\s+|override\s+)*(?<t>[\w.]+(?:<[^<>;]*>)?\??)\s+(?<p>\w+)\s*\{\s*get;\s*(?:set|init);\s*\}(?:\s*=\s*(?<i>[^;]+);)?"))
+            {
+                var t = p.Groups["t"].Value;
+                var required = p.Groups["req"].Success || !t.EndsWith('?');
+                found.TryAdd(p.Groups["p"].Value, (t, required, p.Groups["i"].Success ? p.Groups["i"].Value.Trim() : null));
+            }
+            if (!start.Groups["base"].Success || Last(start.Groups["base"].Value) == "IdentityUser") break;
+            type = Last(start.Groups["base"].Value);
+        }
+        return found;
+    }
+
+    sealed record Entity(string Name, string? Table, string? Schema, string? IdType, Dictionary<string, string> Columns)
+    {
+        /// <summary>The entity's properties as the snapshot has them: name, type and the rest of the line (IsRequired, defaults).</summary>
+        public List<(string Name, string Type, string Chain)> Properties { get; init; } = [];
+    }
 
     // The context's snapshot; with one per database, the provider's.
     static string? Snapshot(List<(string Path, string Text)> sources, string context, string? provider)
@@ -149,13 +222,15 @@ sealed record IdentityModel
             var body = snapshot[starts[i].Index..(i + 1 < starts.Count ? starts[i + 1].Index : snapshot.Length)];
             if (Regex.Match(body, @"\bb\.ToTable\(""(?<t>[^""]+)""(?:\s*,\s*(?:\(string\)null|""(?<s>[^""]+)""))?") is not { Success: true } table) continue;
             var columns = new Dictionary<string, string>(StringComparer.Ordinal);
+            var properties = new List<(string, string, string)>();
             string? idType = null;
             foreach (Match p in Regex.Matches(body, @"\bb\.Property<(?<type>[^>]+)>\(""(?<p>\w+)""\)(?<chain>[^;]*);"))
             {
+                properties.Add((p.Groups["p"].Value, p.Groups["type"].Value, p.Groups["chain"].Value));
                 if (p.Groups["p"].Value == "Id") idType = p.Groups["type"].Value.TrimEnd('?');
                 if (Regex.Match(p.Groups["chain"].Value, @"\.HasColumnName\(""(?<c>[^""]+)""\)") is { Success: true } c) columns[p.Groups["p"].Value] = c.Groups["c"].Value;
             }
-            list.Add(new Entity(starts[i].Groups["n"].Value, table.Groups["t"].Value, table.Groups["s"].Success ? table.Groups["s"].Value : null, idType, columns));
+            list.Add(new Entity(starts[i].Groups["n"].Value, table.Groups["t"].Value, table.Groups["s"].Success ? table.Groups["s"].Value : null, idType, columns) { Properties = properties });
         }
         return list;
     }

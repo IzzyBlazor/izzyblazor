@@ -67,7 +67,7 @@ sealed partial class Cli
         foreach (var u in users)
             output.WriteLine($"  {u.Email,-32}{(u.Confirmed ? "confirmed" : "not confirmed"),-15}{string.Join(", ", u.Roles)}");
         output.WriteLine();
-        output.WriteLine("izzy user set <email> --role <Role> gives one a role; --confirm-email confirms its email.");
+        output.WriteLine("izzy user set <email> --role <Role> gives one a role, --remove-role <Role> takes one away, and --confirm-email confirms its email.");
         return 0;
     }
 
@@ -129,22 +129,31 @@ sealed partial class Cli
     // izzy user set you@example.com --confirm-email --role Admin
     int SetUser(Args args)
     {
-        const string usage = "izzy user set <email> [--confirm-email] [--role <Role> ...] [--project <path>] [--dry-run] [--json]";
+        const string usage = "izzy user set <email> [--confirm-email] [--role <Role> ...] [--remove-role <Role> ...] [--project <path>] [--dry-run] [--json]";
         Words(args, 3, usage);
         _projectFolder = args.Take("project");
         var confirm = args.Switch("confirm-email");
         var roles = new List<string>();
         while (args.Take("role") is { } role) roles.AddRange(role.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
+        var remove = new List<string>();
+        while (args.Take("remove-role") is { } role) remove.AddRange(role.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
+        remove = [.. remove.Distinct(StringComparer.OrdinalIgnoreCase)];
         var json = args.Switch("json");
         var dryRun = args.Switch("dry-run");
         NoSettings(args);
-        if (!confirm && roles.Count == 0) throw new UsageException($"Say what to change: --confirm-email, --role <Role> or both. Usage: {usage}");
+        if (!confirm && roles.Count == 0 && remove.Count == 0)
+            throw new UsageException($"Say what to change: --confirm-email, --role <Role>, --remove-role <Role>, or several. Usage: {usage}");
+        if (roles.FirstOrDefault(r => remove.Contains(r, StringComparer.OrdinalIgnoreCase)) is { } both)
+            throw new UsageException($"{both} is in both --role and --remove-role: say whether to give it or take it away.");
         var email = args.Words[2].Trim();
         var project = AppProject();
         var auth = Auth.Read(project, userSecrets);
         var (model, database, context) = AccountsModel(project, auth);
         var added = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         roles = GivenRoles(project, auth, model, context, roles, added);
+        // A role to take away needs only the role store; its name is the database's, whatever the app's roles are now.
+        if (remove.Count > 0 && model.Roles is null)
+            throw new UsageException($"{context} is an IdentityUserContext, which keeps no roles, so there's none to take away.");
 
         var (connection, builder, failed) = Database.Connect(database, 15);
         if (failed is not null)
@@ -155,7 +164,7 @@ sealed partial class Cli
             try
             {
                 connection!.Open();
-                result = Accounts.Set(connection, model, database.Provider ?? "sqlite", email, confirm, roles, write: !dryRun, added, registers: auth.Registration);
+                result = Accounts.Set(connection, model, database.Provider ?? "sqlite", email, confirm, roles, write: !dryRun, added, registers: auth.Registration, remove: remove);
             }
             catch (Exception e) when (e is DbException or SocketException or TimeoutException or InvalidOperationException or AuthenticationException or IOException)
             {
@@ -171,8 +180,10 @@ sealed partial class Cli
             if (confirm) output.WriteLine((bool)result["emailConfirmedBefore"]! ? $"{email}'s email is confirmed already." : $"{verb}{(dryRun ? "confirm" : "Confirmed")} {email}'s email.");
             foreach (var given in result["rolesGiven"]!.AsArray()) output.WriteLine($"{verb}{(dryRun ? "give" : "Gave")} {email} the {given} role.");
             foreach (var had in result["rolesHad"]!.AsArray()) output.WriteLine($"{email} has the {had} role already.");
-            // With add page users's check on every request, a role counts from the next page; otherwise from the next login.
-            if (!dryRun && result["rolesGiven"]!.AsArray().Count > 0)
+            foreach (var taken in result["rolesRemoved"]!.AsArray()) output.WriteLine($"{(dryRun ? "Would take" : "Took")} the {taken} role from {email}.");
+            foreach (var none in result["rolesNotHad"]!.AsArray()) output.WriteLine($"{email} doesn't have the {none} role.");
+            // With add page users's check on every request, a change counts from the next page; otherwise from the next login.
+            if (!dryRun && result["rolesGiven"]!.AsArray().Count + result["rolesRemoved"]!.AsArray().Count > 0)
                 output.WriteLine(Regex.IsMatch(auth.Program, @"ValidationInterval\s*=\s*TimeSpan\.Zero") ? "It counts from their next page." : "It counts from their next login.");
             return 0;
         }
@@ -203,6 +214,8 @@ sealed partial class Cli
         var (model, database, context) = AccountsModel(project, auth);
         var added = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         roles = GivenRoles(project, auth, model, context, roles, added);
+        // The app's own columns, as its Register page fills them; refused here, so the dry run says so too.
+        var filled = Accounts.Filled(model);
 
         var (connection, builder, failed) = Database.Connect(database, 15);
         if (failed is not null)
@@ -214,7 +227,7 @@ sealed partial class Cli
             try
             {
                 connection!.Open();
-                result = Accounts.Set(connection, model, database.Provider ?? "sqlite", email, false, roles, write: !dryRun, added, create: stamp);
+                result = Accounts.Set(connection, model, database.Provider ?? "sqlite", email, false, roles, write: !dryRun, added, create: stamp, filled: filled);
             }
             catch (Exception e) when (e is DbException or SocketException or TimeoutException or InvalidOperationException or AuthenticationException or IOException)
             {
@@ -327,15 +340,110 @@ static class Accounts
         return (accounts, roles);
     }
 
+    /// <summary>
+    /// What a new account puts in the columns beyond Identity's, as the app's Register page would (new TUser(), then
+    /// CreateAsync): each property's starting value, else its type's default. Refused, naming the column, where the
+    /// column needs a value izzy can't tell.
+    /// </summary>
+    public static List<(string Property, object Value)> Filled(IdentityModel model)
+    {
+        var filled = new List<(string, object)>();
+        foreach (var extra in model.UserExtras)
+        {
+            var type = extra.Type.TrimEnd('?');
+            // EF's column for the type of a class in a hierarchy (TPH): the user class's name.
+            var value = extra.Property == "Discriminator" && type == "string" ? model.UserType
+                : extra.Initializer is { } start ? Start(start, type)
+                : extra.Required && !extra.DatabaseDefault ? Default(type) : null;
+            if (value is not null)
+            {
+                filled.Add((extra.Property, value));
+                continue;
+            }
+            if (!extra.Required || extra.DatabaseDefault) continue;
+            var column = $"{model.Users.Name}.{model.Users.Column(extra.Property)}";
+            throw new UsageException(extra.Initializer is { } unknown
+                ? $"izzy can't make the account: {column} needs a value, and {model.UserType}.{extra.Property} starts as {unknown}, which izzy can't work out. Give the property a plain starting value (a literal, or DateTime.UtcNow), or make the account in the app."
+                : $"izzy can't make the account: {column} needs a value, and {model.UserType}.{extra.Property} has none to start with. Give the property one in {model.UserType} (= …), or make the account in the app.");
+        }
+        return filled;
+    }
+
+    // A property's starting value as C# would make it, for the plain ones: a literal, now, a new Guid. Null otherwise.
+    static object? Start(string code, string type)
+    {
+        code = code.TrimEnd('!').Trim();
+        var number = System.Globalization.CultureInfo.InvariantCulture;
+        switch (code)
+        {
+            case "DateTime.UtcNow": return DateTime.UtcNow;
+            case "DateTime.Now": return DateTime.Now;
+            case "DateTime.Today": return DateTime.Today;
+            case "DateTime.UtcNow.Date": return DateTime.UtcNow.Date;
+            case "DateTimeOffset.UtcNow": return DateTimeOffset.UtcNow;
+            case "DateTimeOffset.Now": return DateTimeOffset.Now;
+            case "DateOnly.FromDateTime(DateTime.UtcNow)": return DateOnly.FromDateTime(DateTime.UtcNow);
+            case "DateOnly.FromDateTime(DateTime.Now)" or "DateOnly.FromDateTime(DateTime.Today)": return DateOnly.FromDateTime(DateTime.Now);
+            case "Guid.NewGuid()": return type == "string" ? Guid.NewGuid().ToString() : Guid.NewGuid();
+            case "\"\"" or "string.Empty" or "String.Empty": return "";
+            case "true": return true;
+            case "false": return false;
+            case "default": return Default(type);
+            case "null": return null;
+        }
+        if (Regex.Match(code, @"^""(?<s>[^""\\]*)""$") is { Success: true } text) return text.Groups["s"].Value;
+        if (Regex.Match(code, @"^(?<n>-?\d+(?:\.\d+)?)[mMdDfFlL]?$") is { Success: true } literal)
+        {
+            var n = literal.Groups["n"].Value;
+            return type switch
+            {
+                "int" or "Int32" => int.TryParse(n, number, out var i) ? i : null,
+                "long" or "Int64" => long.TryParse(n, number, out var l) ? l : null,
+                "short" or "Int16" => short.TryParse(n, number, out var h) ? h : null,
+                "byte" => byte.TryParse(n, number, out var b) ? b : null,
+                "decimal" => decimal.Parse(n, number),
+                "double" => double.Parse(n, number),
+                "float" => float.Parse(n, number),
+                _ => null,
+            };
+        }
+        return null;
+    }
+
+    // The type's default, as a new object has it for a property with no starting value; null for a type izzy doesn't know.
+    static object? Default(string type) => type switch
+    {
+        "bool" or "Boolean" => false,
+        "int" or "Int32" => 0,
+        "long" or "Int64" => 0L,
+        "short" or "Int16" => (short)0,
+        "byte" => (byte)0,
+        "decimal" => 0m,
+        "double" => 0d,
+        "float" => 0f,
+        "DateTime" => DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Utc),
+        "DateTimeOffset" => DateTimeOffset.MinValue,
+        "DateOnly" => DateOnly.MinValue,
+        "TimeOnly" => TimeOnly.MinValue,
+        "TimeSpan" => TimeSpan.Zero,
+        "Guid" => Guid.Empty,
+        _ => null,
+    };
+
     /// <param name="existing">Roles given only when the database has them (ones added on the Roles page), never made.</param>
     /// <param name="registers">Whether people register in the app, for what to say when no account has the email.</param>
     /// <param name="create">
     /// The security stamp of an account to make (izzy user add), as UserManager.CreateAsync would: the email its user
     /// name, confirmed, no password. Refused when the email or user name has an account.
     /// </param>
+    /// <param name="filled">A new account's other columns, by property (<see cref="Filled"/>).</param>
+    /// <param name="remove">Roles taken away; one the account hasn't is noted (rolesNotHad), not refused.</param>
     public static JsonObject Set(DbConnection connection, IdentityModel model, string provider, string email, bool confirm, List<string> roles, bool write,
-        IReadOnlySet<string>? existing = null, bool registers = true, string? create = null)
+        IReadOnlySet<string>? existing = null, bool registers = true, string? create = null,
+        IReadOnlyList<(string Property, object Value)>? filled = null, List<string>? remove = null)
     {
+        filled ??= [];
+        remove ??= [];
         DbTransaction? transaction = null;
         object? Scalar(string sql, params (string Name, object Value)[] values)
         {
@@ -377,10 +485,13 @@ static class Accounts
         {
             // As UserManager.CreateAsync makes it: the email its user name, the lockout on, no password; confirmed,
             // since the developer made it.
+            // The app's own columns (the user class's Created…) as its Register page fills them.
             var columns = string.Join(", ", new[] { "UserName", "NormalizedUserName", "Email", "NormalizedEmail", "EmailConfirmed", "SecurityStamp", "ConcurrencyStamp",
-                "PhoneNumberConfirmed", "TwoFactorEnabled", "LockoutEnabled", "AccessFailedCount" }.Select(p => C(users, p)));
-            const string parameters = "@email, @normalized, @email, @normalized, @yes, @security, @stamp, @no, @no, @yes, @zero";
-            (string, object)[] values = [("email", email), ("normalized", normalized), ("yes", true), ("no", false), ("security", create), ("stamp", Guid.NewGuid().ToString()), ("zero", 0)];
+                "PhoneNumberConfirmed", "TwoFactorEnabled", "LockoutEnabled", "AccessFailedCount" }.Concat(filled.Select(f => f.Property)).Select(p => C(users, p)));
+            var parameters = "@email, @normalized, @email, @normalized, @yes, @security, @stamp, @no, @no, @yes, @zero"
+                + string.Concat(filled.Select((_, i) => $", @extra{i}"));
+            (string, object)[] values = [("email", email), ("normalized", normalized), ("yes", true), ("no", false), ("security", create), ("stamp", Guid.NewGuid().ToString()), ("zero", 0),
+                .. filled.Select((f, i) => ($"extra{i}", f.Value))];
             if (model.KeyFromDatabase)
                 userId = Scalar(provider == "sqlserver"
                     ? $"INSERT INTO {T(users)} ({columns}) OUTPUT INSERTED.{C(users, "Id")} VALUES ({parameters})"
@@ -434,6 +545,32 @@ static class Accounts
                 Run($"INSERT INTO {T(ur)} ({C(ur, "UserId")}, {C(ur, "RoleId")}) VALUES (@user, @role)", ("user", userId!), ("role", roleId!));
             }
         }
+        // As UserManager.RemoveFromRoleAsync: the account's row in the user-roles table goes; the role stays.
+        var removed = new JsonArray();
+        var notHad = new JsonArray();
+        if (remove.Count > 0 && userId is not null)
+        {
+            var (r, ur) = (model.Roles!, model.UserRoles!);
+            foreach (var asked in remove)
+            {
+                var roleId = Scalar($"SELECT {C(r, "Id")} FROM {T(r)} WHERE {C(r, "NormalizedName")} = @name", ("name", asked.ToUpperInvariant()));
+                var role = roleId is null ? asked : Scalar($"SELECT {C(r, "Name")} FROM {T(r)} WHERE {C(r, "Id")} = @id", ("id", roleId)) as string ?? asked;
+                if (roleId is null || Scalar($"SELECT {C(ur, "RoleId")} FROM {T(ur)} WHERE {C(ur, "UserId")} = @user AND {C(ur, "RoleId")} = @role", ("user", userId), ("role", roleId)) is null)
+                {
+                    notHad.Add(role);
+                    continue;
+                }
+                // The Admin role (izzy's Users and Roles pages, the CRM kit) manages everyone else's: someone must keep it.
+                if (role.Equals("Admin", StringComparison.OrdinalIgnoreCase)
+                    && Convert.ToInt32(Scalar($"SELECT COUNT(*) FROM {T(ur)} WHERE {C(ur, "RoleId")} = @role AND {C(ur, "UserId")} <> @user", ("role", roleId), ("user", userId)), System.Globalization.CultureInfo.InvariantCulture) == 0)
+                    throw new UsageException($"{email} is the only account with the {role} role, so taking it away would leave nobody who can manage the app's people and roles. Give another account the role first (izzy user set <email> --role {role}), then take it from {email}.");
+                removed.Add(role);
+                if (write)
+                    Run($"DELETE FROM {T(ur)} WHERE {C(ur, "UserId")} = @user AND {C(ur, "RoleId")} = @role", ("user", userId), ("role", roleId));
+            }
+            if (write && removed.Count > 0)
+                Run($"UPDATE {T(users)} SET {C(users, "ConcurrencyStamp")} = @stamp WHERE {C(users, "Id")} = @id", ("stamp", Guid.NewGuid().ToString()), ("id", userId));
+        }
         transaction?.Commit();
         var result = new JsonObject
         {
@@ -442,8 +579,25 @@ static class Accounts
             ["emailConfirmed"] = confirmed || confirm || create is not null,
             ["rolesGiven"] = given,
             ["rolesHad"] = had,
+            ["rolesRemoved"] = removed,
+            ["rolesNotHad"] = notHad,
         };
-        if (create is not null) result["created"] = true;
+        if (create is not null)
+        {
+            result["created"] = true;
+            var columns = new JsonObject();
+            foreach (var (property, value) in filled)
+                columns[property] = value switch
+                {
+                    DateTime d => d.ToString("o", System.Globalization.CultureInfo.InvariantCulture),
+                    DateTimeOffset o => o.ToString("o", System.Globalization.CultureInfo.InvariantCulture),
+                    DateOnly d => d.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+                    bool b => b,
+                    string s => s,
+                    _ => Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture),
+                };
+            result["filled"] = columns;
+        }
         return result;
 
         DbCommand Command(DbConnection c, string sql, (string Name, object Value)[] values)
