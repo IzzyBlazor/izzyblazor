@@ -105,9 +105,14 @@ public sealed class CrudTests : IDisposable
         Assert.Equal(1, clash.Exit);
         Assert.Contains("/tasks is already the route of Components/Pages/Admin/Tasks/Index.razor. Choose another --route.", clash.Error);
         File.WriteAllText(Path.Combine(app, "Components", "Pages", "Billing.razor"), "@page \"/invoices\"\n");
-        Assert.Contains("/invoices is already the route of Components/Pages/Billing.razor: set Route to another address.",
-            (string)System.Text.Json.Nodes.JsonNode.Parse(Izzy(app, "add", "crud", "Invoice", "--help", "--json").Out)!["models"]!.AsArray().Single(m => (string)m!["name"]! == "Invoice")!["note"]!);
+        File.WriteAllText(Path.Combine(app, "Components", "Pages", "Bill.razor"), "@page \"/invoices/{Id:int}\"\n");
+        var invoice = System.Text.Json.Nodes.JsonNode.Parse(Izzy(app, "add", "crud", "Invoice", "--help", "--json").Out)!["models"]!.AsArray().Single(m => (string)m!["name"]! == "Invoice")!;
+        Assert.Contains("/invoices is already the route of Components/Pages/Billing.razor: set Route to another address.", (string)invoice["note"]!);
+        // Every address the pages would have, by mode: the record's page is Pages mode's.
+        Assert.Equal("/invoices Billing.razor Pages; /invoices/{id} Bill.razor Pages", string.Join("; ", invoice["routeTaken"]!.AsArray()
+            .Select(t => $"{t!["route"]} {Path.GetFileName((string)t["file"]!)} {string.Join(' ', t["modes"]!.AsArray().Select(x => (string)x!))}")));
         File.Delete(Path.Combine(app, "Components", "Pages", "Billing.razor"));
+        File.Delete(Path.Combine(app, "Components", "Pages", "Bill.razor"));
         Assert.Contains("--mode pages (Pro)", Izzy(app, "add", "crud", "Invoice").Error);
         Assert.Equal(3, Izzy(app, "add", "crud", "Customer", "--mode", "pages").Exit);
 

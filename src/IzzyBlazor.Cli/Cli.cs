@@ -785,7 +785,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // izzy add crud Activity: --help --json the settings' defaults for that model in this app, as add crud works them out.
         var model = m.Id == "crud" ? args.Take("model") : null;
         // add crud --help --json --project: the models; add page --help --json --project: Nav's default is whether the app has a menu for the link to go in.
-        var projectPath = model is not null || m.Id is "crud" or "page" or "razor" || m.Kind == ItemKind.Page ? args.Take("project") : null;
+        var projectPath = model is not null || m.Id is "crud" or "page" or "razor" or "init" || m.Kind == ItemKind.Page ? args.Take("project") : null;
         NoSettings(args);
         // A page template, in an app (--project, else the one izzy is run in): whether it fits and whether the app has it.
         ProjectInfo? templateProject = null;
@@ -869,7 +869,15 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 ["parameters"] = schema,
             };
             // With a project: the models in it crud would take, each with the modes it can have and why not the other.
-            if (crudProject is not null) described["models"] = Crud.Models(crudProject, Plan == ItemTier.Pro);
+            if (crudProject is not null) described["models"] = Crud.Models(crudProject, Plan == ItemTier.Pro, _describedPart);
+            // izzy init --help --json in an app (or with --project): what init would find there, as its preview says.
+            if (m.Id == "init")
+            {
+                ProjectInfo? initProject = null;
+                try { initProject = ProjectInfo.FromProject(FindProject(projectPath)); }
+                catch (UsageException) when (projectPath is null) { }
+                if (initProject is not null) described["app"] = AppFoundJson(initProject);
+            }
             // The admin pages: the policy each asks for and who has it.
             if (AdminAccess(m.Id, templateProject) is { } adminAccess) described["access"] = adminAccess;
             if (templateProject is not null)
@@ -3112,9 +3120,24 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         };
         var writes = !flags.DryRun && (changes.Conflicts.Count == 0 || flags.Overwrite)
             && (changes.Creates.Count > 0 || changes.Inserts.Count > 0 || changes.Packages.Count > 0);
-        var exit = Finish(item, changes, project, project.Directory!, existing: true, flags);
+        var exit = Finish(item, changes, project, project.Directory!, existing: true, flags, app: AppFoundJson(project));
         if (exit == 0 && agent) AgentFiles.Write(project.Directory!, flags.DryRun, flags.Json ? TextWriter.Null : output, error);
         return exit == 0 && writes && build ? Build(project, flags.Json) : exit;
+    }
+
+    // What izzy init found in the app, for its JSON and init --help --json: kind, framework, the stylesheet libraries it
+    // links, whether it logs people in, and why init can't set it up, when it can't.
+    static JsonObject AppFoundJson(ProjectInfo project)
+    {
+        var found = Setup.Found(project);
+        return new JsonObject
+        {
+            ["kind"] = found.Kind,
+            ["framework"] = found.Framework,
+            ["styles"] = new JsonArray([.. found.Styles.Select(s => (JsonNode)new JsonObject { ["name"] = s.Name, ["version"] = s.Version, ["file"] = s.File })]),
+            ["login"] = Crud.SignsIn(project.ReadFile(project.Host + "Program.cs") ?? ""),
+            ["reason"] = found.Reason,
+        };
     }
 
     // --mcp writes the MCP settings and the skill, which --no-editor-files leaves out.
@@ -3160,14 +3183,20 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
 
     // Shows or writes a changeset, then adds packages, restores and records the item.
     /// <param name="records">Each item the changeset makes, when it makes several (add crud over several models): each is recorded on its own.</param>
+    /// <param name="app">izzy init's: what it found in the app, which its JSON carries as <c>app</c>.</param>
     int Finish(ItemDefinition item, Changeset changes, ProjectInfo project, string directory, bool existing, (bool Json, bool DryRun, bool Diff, bool Overwrite) flags,
-        IReadOnlyList<Changeset>? records = null)
+        IReadOnlyList<Changeset>? records = null, JsonObject? app = null)
     {
         Expect(changes);
         var blocked = changes.Conflicts.Count > 0 && !flags.Overwrite;
         var write = !flags.DryRun && !blocked;
         if (flags.Diff) _data.Write(MaskedDiff(changes, project));
-        if (flags.Json) Print(ChangesetJson(changes, write, item.Manifest));
+        if (flags.Json)
+        {
+            var json = ChangesetJson(changes, write, item.Manifest);
+            if (app is not null) json["app"] = app;
+            Print(json);
+        }
         foreach (var warning in changes.Warnings) error.WriteLine($"warning: {warning}");
         if (blocked)
         {
