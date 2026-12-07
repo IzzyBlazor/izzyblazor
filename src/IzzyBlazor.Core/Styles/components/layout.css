@@ -374,13 +374,14 @@
     padding-inline: var(--ib-bleed-pad, 0px);
   }
 
-  /* A band with a background keeps its content off its edges where there's no column to line up
-     with (outside an AppMain with a ContentWidth, or a band kept on the column). */
-  .ib-section-bleed.ib-bg {
+  /* A band with a background (its own, or its color scheme's surface) keeps its content off its edges
+     where there's no column to line up with (outside an AppMain with a ContentWidth, or a band kept
+     on the column). */
+  .ib-section-bleed:is(.ib-bg, .ib-scheme-light, .ib-scheme-dark, .ib-scheme-inverse) {
     padding-inline: var(--ib-bleed-pad, var(--ib-space-6));
   }
 
-  .ib-section.ib-bg:not(.ib-section-bleed) {
+  .ib-section:is(.ib-bg, .ib-scheme-light, .ib-scheme-dark, .ib-scheme-inverse):not(.ib-section-bleed) {
     padding-inline: var(--ib-space-6);
   }
 
