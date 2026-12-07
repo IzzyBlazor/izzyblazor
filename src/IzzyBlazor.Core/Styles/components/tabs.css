@@ -176,6 +176,13 @@
     border-radius: calc(var(--ib-radius-control, var(--ib-radius-md)) - 2px);
   }
 
+  /* On the track a gray count is lost (its soft fill is a step from the track's): on a tab that isn't chosen it
+     takes the raised tab's fill, its edge as the badge's own border (a ring inside it left the fill showing around it), so it reads as a chip in both schemes. A count in a status color keeps it. */
+  .ib-tabs-segmented > .ib-tabs-list > .ib-tab:not(:has(> .ib-tab-input:checked), [aria-current]) .ib-badge-neutral.ib-badge-soft {
+    background-color: var(--ib-segment-fill);
+    border-color: var(--ib-segment-edge);
+  }
+
   /* Its track's fill and the raised chosen tab are set with SegmentedControl's (form.css). */
   .ib-tabs-segmented > .ib-tabs-list > .ib-tab:is(:has(> .ib-tab-input:checked), [aria-current]) {
     background-color: var(--ib-segment-fill);
