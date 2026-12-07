@@ -10,3 +10,4 @@ artifacts/
 *.user
 Dockerfile
 fly.toml
+**/Blocks/ProPreviews/

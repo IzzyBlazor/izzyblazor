@@ -44,7 +44,9 @@ public class BlockPreviewTests
         Assert.NotEmpty(catalog.All);
         var update = Environment.GetEnvironmentVariable("IZZY_UPDATE_PREVIEWS") == "1";
 
-        var expected = catalog.All.SelectMany(BlockCatalog.PreviewFiles).ToList();
+        // The Pro layouts' previews too: they go in a folder git and Docker ignore, so only this build compiles them,
+        // for BlockPictureTests to take their pictures.
+        var expected = catalog.All.SelectMany(BlockCatalog.PreviewFiles).Concat(catalog.All.SelectMany(BlockCatalog.ProPreviewFiles)).ToList();
         var stale = new List<string>();
         foreach (var (path, content) in expected)
         {
@@ -62,9 +64,9 @@ public class BlockPreviewTests
         }
 
         // A preview no variant generates any more (a variation or a block removed).
-        var previews = Path.Combine(site, BlockCatalog.PreviewFolder);
         var wanted = expected.Select(e => Path.GetFullPath(Path.Combine(site, e.Path))).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        foreach (var file in Directory.Exists(previews) ? Directory.EnumerateFiles(previews, "*.razor", SearchOption.AllDirectories) : [])
+        var folders = new[] { BlockCatalog.PreviewFolder, BlockCatalog.ProPreviewFolder }.Select(f => Path.Combine(site, f)).Where(Directory.Exists);
+        foreach (var file in folders.SelectMany(f => Directory.EnumerateFiles(f, "*.razor", SearchOption.AllDirectories)))
         {
             if (wanted.Contains(Path.GetFullPath(file)))
             {

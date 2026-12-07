@@ -46,6 +46,24 @@ public sealed record Block(ItemDefinition Definition)
 
     /// <summary>The dark picture at twice the pixels (<c>img/blocks/{id}-dark-2x.webp</c>).</summary>
     public string PictureDark2x => $"img/blocks/{Id}-dark-2x.webp";
+
+    /// <summary>
+    /// A free block's Pro layouts (<c>"x-tiers"</c> on its Layout setting), such as faq's Split. Their templates are
+    /// only in the private catalog, so the page shows each by its pictures (<see cref="PictureOf"/>).
+    /// </summary>
+    public IReadOnlyList<string> ProLayouts => Free
+        ? Manifest.Parameters.FirstOrDefault(p => p.Name == "Layout")?.ProChoices ?? []
+        : [];
+
+    /// <summary>A layout's slug in the address and its pictures' names, such as <c>split</c>.</summary>
+    public static string LayoutSlug(string layout) => layout.ToLowerInvariant().Replace(' ', '-');
+
+    /// <summary>
+    /// A Pro layout's picture, such as <c>img/blocks/faq-split-dark-2x.webp</c>; with no layout, the card's own
+    /// (<see cref="Picture"/> and the rest).
+    /// </summary>
+    public string PictureOf(string? layout, bool dark = false, int density = 1) =>
+        $"img/blocks/{Id}{(layout is null ? "" : "-" + LayoutSlug(layout))}{(dark ? "-dark" : "")}{(density > 1 ? "-2x" : "")}.webp";
 }
 
 /// <summary>
@@ -81,6 +99,12 @@ public sealed class BlockCatalog
 {
     /// <summary>Where the generated previews live in the site's source, and their namespace below the site's.</summary>
     public const string PreviewFolder = "Blocks/Previews";
+
+    /// <summary>
+    /// Where the Pro layouts' previews are generated, for their pictures: ignored by git and Docker, so the Pro
+    /// markup is compiled only into a local build that has the private catalog, never published.
+    /// </summary>
+    public const string ProPreviewFolder = "Blocks/ProPreviews";
 
     private readonly Dictionary<string, Block> _byId;
 
@@ -189,6 +213,34 @@ public sealed class BlockCatalog
             yield return (path, content);
         }
     }
+
+    /// <summary>
+    /// A free block's Pro layouts' previews, by path under the site (<see cref="ProPreviewFolder"/>): each layout with
+    /// the preview settings and every variation at its first option, as the block's first preview. Needs the block's
+    /// files and Pro (a catalog read with its private root).
+    /// </summary>
+    public static IEnumerable<(string Path, byte[] Content)> ProPreviewFiles(Block block)
+    {
+        foreach (var layout in block.ProLayouts)
+        {
+            var settings = Variants(block).First().Settings(preview: true);
+            settings["Layout"] = layout;
+            var changes = Generator.Generate(block.Definition, settings, ProjectInfo.ForNewProject("MyApp"));
+            var razor = changes.Creates.FirstOrDefault(c => c.Path.EndsWith(".razor", StringComparison.Ordinal))?.Text ?? Recipe(block, settings);
+            var text = $"@* Generated from the private catalog's {block.Id} by BlockPreviewTests, for its {layout} pictures: never committed. *@\n" + razor.Replace("\r\n", "\n");
+            yield return ($"{ProPreviewFolder}/{block.TypeName}/{ProComponentName(block, layout)}.razor", System.Text.Encoding.UTF8.GetBytes(text));
+        }
+    }
+
+    static string ProComponentName(Block block, string layout) => $"{block.TypeName}_{Identifier(Block.LayoutSlug(layout))}";
+
+    /// <summary>A Pro layout's preview component, or null where it isn't built (anywhere but a local build with the private catalog).</summary>
+    public static Type? ProPreviewType(Block block, string layout) =>
+        typeof(BlockCatalog).Assembly.GetType($"IzzyBlazor.Site.{ProPreviewFolder.Replace('/', '.')}.{block.TypeName}.{ProComponentName(block, layout)}");
+
+    /// <summary>The Pro layout an address picks with <c>layout=</c>, such as faq's Split for <c>layout=split</c>, or null.</summary>
+    public static string? ProLayout(Block block, string? slug) =>
+        slug is null ? null : block.ProLayouts.FirstOrDefault(l => Block.LayoutSlug(l) == slug);
 
     /// <summary>A variant's preview component, or null if it hasn't been generated.</summary>
     public static Type? PreviewType(BlockVariant variant) =>

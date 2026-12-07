@@ -8,7 +8,9 @@ namespace IzzyBlazor.Site.Tests;
 // The block sits centered on the theme's page background (across too, when it's narrower than the frame); one taller than the frame starts a margin
 // below its top and is cut at the bottom, where it fades into the page's background over the last 64 pixels. Taken
 // again at twice the pixels ({id}-2x.webp, 2560 by 1600) for high-density displays.
-// To retake them after changing a block: set IZZY_UPDATE_PREVIEWS=1 and run this test.
+// A free block's Pro layouts get the same four ({id}-{layout}.webp, such as faq-split-dark-2x.webp), from previews only a
+// build with the private catalog has (BlockPreviewTests writes them where git and Docker don't look).
+// To retake them after changing a block: set IZZY_UPDATE_PREVIEWS=1 and run BlockPreviewTests, build, then run this test.
 public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixture>
 {
     private const int Width = 1280;
@@ -25,7 +27,8 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
 
         if (Environment.GetEnvironmentVariable("IZZY_UPDATE_PREVIEWS") != "1")
         {
-            var missing = blocks.SelectMany(b => new[] { b.Picture, b.PictureDark, b.Picture2x, b.PictureDark2x }).Where(p => !File.Exists(Path.Combine(folder, p))).ToList();
+            var missing = Shots(blocks).SelectMany(s => new[] { s.Block.PictureOf(s.Layout), s.Block.PictureOf(s.Layout, dark: true), s.Block.PictureOf(s.Layout, density: 2), s.Block.PictureOf(s.Layout, dark: true, density: 2) })
+                .Where(p => !File.Exists(Path.Combine(folder, p))).ToList();
             Assert.True(missing.Count == 0, $"Blocks with no picture; set IZZY_UPDATE_PREVIEWS=1 and run this test: {string.Join(", ", missing)}");
             return;
         }
@@ -43,10 +46,14 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
             ReducedMotion = ReducedMotion.Reduce,
             Locale = "en-US",
         });
-        foreach (var block in blocks)
+        foreach (var (block, layout) in Shots(blocks))
         {
-            var response = await page.GotoAsync(new Uri(site.Client.BaseAddress!, $"frame/blocks/{block.Id}").ToString(), new() { WaitUntil = WaitUntilState.NetworkIdle });
-            Assert.True(response?.Ok, $"frame/blocks/{block.Id} answered {response?.Status}");
+            var address = $"frame/blocks/{block.Id}{(layout is null ? "" : "?layout=" + Block.LayoutSlug(layout))}";
+            var response = await page.GotoAsync(new Uri(site.Client.BaseAddress!, address).ToString(), new() { WaitUntil = WaitUntilState.NetworkIdle });
+            Assert.True(response?.Ok, $"{address} answered {response?.Status}");
+            // A Pro layout's preview is built only where the private catalog is: run BlockPreviewTests with
+            // IZZY_UPDATE_PREVIEWS=1 first, then build.
+            Assert.True(await page.QuerySelectorAsync(".frame-block") is not null, $"{address} has no preview: generate the Pro layouts' previews (BlockPreviewTests) and build");
             await page.EvaluateAsync("() => document.fonts.ready");
             // What the block draws, top to bottom: the boxes of its text, pictures, controls and anything framed (a
             // border, a shadow or a fill narrower than the page), together.
@@ -56,6 +63,8 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
                     const root = document.querySelector(".frame-block");
                     const page = root.getBoundingClientRect();
                     let [l, t, r, b] = [Infinity, Infinity, -Infinity, -Infinity];
+                    // A band the width of the page (a fill or a rule, as Stats and the footer have) keeps the page's own place across.
+                    let band = 0;
                     for (const el of root.querySelectorAll("*")) {
                         if (el.closest("svg") !== null && el.tagName !== "svg") continue;
                         const x = el.getBoundingClientRect();
@@ -64,6 +73,7 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
                         const framed = x.width < page.width * 0.9
                             && (css.borderTopWidth !== "0px" || css.boxShadow !== "none" || css.backgroundColor !== "rgba(0, 0, 0, 0)");
                         const add = (x) => [l, t, r, b] = [Math.min(l, x.left), Math.min(t, x.top + scrollY), Math.max(r, x.right), Math.max(b, x.bottom + scrollY)];
+                        if (x.width >= page.width * 0.9 && (css.borderTopWidth !== "0px" || css.backgroundColor !== "rgba(0, 0, 0, 0)")) band = 1;
                         if (framed || el.matches("img, svg, input, button, iframe")) { add(x); continue; }
                         // Text by its lines, not its box: a heading's box runs the width of its column.
                         for (const n of el.childNodes) {
@@ -74,7 +84,7 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
                             if (y.width > 0 && y.height > 0) add(y);
                         }
                     }
-                    return [l, t, r, b, document.documentElement.scrollWidth, document.documentElement.scrollHeight];
+                    return [l, t, r, b, document.documentElement.scrollWidth, document.documentElement.scrollHeight, band];
                 }
                 """);
             var (left, top, right, bottom, pageWidth, pageHeight) = (box[0], box[1], box[2], box[3], box[4], box[5]);
@@ -84,8 +94,8 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
             var tall = bottom - top + 2 * Margin > Height;
             var from = tall ? top - Margin : (top + bottom - Height) / 2;
             // Across, the block's middle at the frame's when it fits with its margins (a block that keeps to one side
-            // of a wide page, such as a hero, isn't left against the edge); else the page as it lays out.
-            var fromX = right - left + 2 * Margin <= Width ? (left + right - Width) / 2 : 0;
+            // of a wide page, such as a hero, isn't left against the edge); else, or for a band the width of the page, the page as it lays out.
+            var fromX = box[6] == 0 && right - left + 2 * Margin <= Width ? (left + right - Width) / 2 : 0;
             var shotLeft = Math.Max(0, fromX);
             var shotWidth = Math.Min(fromX + Width, pageWidth) - shotLeft;
             var shotTop = Math.Max(0, from);
@@ -125,10 +135,14 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
                 }
                 """,
                 new object[] { png, Width * density, Height * density, (double)(shotLeft - fromX) * density, (double)(shotTop - from) * density, tall ? Fade * density : 0 });
-            var file = (dark, density) switch { (false, 1) => block.Picture, (true, 1) => block.PictureDark, (false, _) => block.Picture2x, _ => block.PictureDark2x };
+            var file = block.PictureOf(layout, dark, density);
             await File.WriteAllBytesAsync(Path.Combine(folder, file), Convert.FromBase64String(webp));
         }
         await page.CloseAsync();
         }
     }
+
+    // Each block's first preview, then each of its Pro layouts (pictured, as the site can't show their markup).
+    private static IEnumerable<(Block Block, string? Layout)> Shots(IEnumerable<Block> blocks) =>
+        blocks.SelectMany(b => b.ProLayouts.Select(l => (b, (string?)l)).Prepend((b, null)));
 }

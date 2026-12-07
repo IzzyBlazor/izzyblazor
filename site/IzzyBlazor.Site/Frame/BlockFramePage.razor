@@ -36,7 +36,10 @@
 
         var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(new Uri(Navigation.Uri).Query);
         var variant = BlockCatalog.Variant(block, key => query.TryGetValue(key, out var v) ? v.ToString() : null);
-        _type = BlockCatalog.PreviewType(variant);
+        // A Pro layout (?layout=split) renders only in a local build with the private catalog, for its pictures.
+        _type = BlockCatalog.ProLayout(block, query.TryGetValue("layout", out var layout) ? layout.ToString() : null) is { } pro
+            ? BlockCatalog.ProPreviewType(block, pro)
+            : BlockCatalog.PreviewType(variant);
         _title = $"{block.Name} block preview";
     }
 }

@@ -62,3 +62,6 @@ src/IzzyBlazor.Core/wwwroot/site-nav.css
 
 # izzy audit writes its reports here
 **/.izzy/audit/
+
+# A free block's Pro layouts, generated from the private catalog for their pictures only (BlockPreviewTests)
+site/IzzyBlazor.Site/Blocks/ProPreviews/
