@@ -247,6 +247,14 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("Another connection of the app's, by its name in ConnectionStrings (such as Legacy): a database to pull models from beside the app's own. Leave it out for the app's database.")] string? connection = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) => Checked(["database", "check", .. Option("connection", connection), .. Option("project", project), "--json"]);
 
+    [McpServerTool(Name = "update_database", Title = "Apply the app's migrations", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = true)]
+    [Description("Applies the app's pending migrations to its database, as dotnet ef database update does but without the dotnet-ef tool, making the database first when it isn't there (a new app's SQLite file). It builds the app, so it takes a while. Answers with applied (the migration ids), created (the database was made) and notes, or ok false with error (kind auth, network, tls or other) and nothing applied. Call it when check_database says database-missing or lists pending migrations. With dryRun it builds nothing and answers with the migrations it would apply.")]
+    public string UpdateDatabase(
+        [Description("Another connection of the app's, by its name in ConnectionStrings, whose context has migrations of its own. Leave it out for the app's database.")] string? connection = null,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Applies nothing and answers with the migrations it would apply.")] bool dryRun = false) =>
+        Checked(["database", "update", .. Option("connection", connection), .. Option("project", project), .. dryRun ? ["--dry-run"] : Array.Empty<string>(), "--json"]);
+
     // A failed check is the answer, not an error: its JSON says why.
     string Checked(string[] arguments)
     {

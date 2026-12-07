@@ -128,6 +128,8 @@ static class Commands
         ("init.app", 7, "izzy init --dry-run --json, and izzy init --help --json run in an app (or with --project), carry app: what init found. { \"kind\": \"blazor-web-app\" | \"razor-pages\" | \"mvc\" | \"aspnet-core\" | \"blazor-wasm\" | \"blazor-server\" | \"other\", \"framework\": \"net10.0\" (the project file's TargetFramework, null when it isn't there), \"styles\": [{ \"name\": \"Bootstrap\", \"version\": \"5.3.8\" (null when izzy can't tell), \"file\": \"Pages/Shared/_Layout.cshtml\" }], \"login\": true, \"reason\": null }. reason is why init can't set the app up (a standalone WebAssembly app, a Blazor Server app with _Host, below .NET 10, not ASP.NET Core), the sentence init refuses with; null when it can. --keep-css acts on a Blazor app's Components/App.razor; an MVC or Razor Pages app's layout keeps its Bootstrap whatever it says, since init's Blazor root has its own. Outside an app init --help --json has no app."),
         ("user.remove-role", 7, "izzy user set <email> --remove-role <Role> (once per role, or with commas) takes a role away, beside --role; a role in both is refused. JSON adds rolesRemoved (the roles taken, as the database spells them) and rolesNotHad (asked for but the account hasn't them: a note, not a failure) to { user, emailConfirmedBefore, emailConfirmed, rolesGiven, rolesHad, written }; user add's JSON has both, empty. Taking the Admin role from the only account with it is refused (exit 1), dry run too: \"<email> is the only account with the Admin role, so taking it away would leave nobody who can manage the app's people and roles. Give another account the role first (izzy user set <email> --role Admin), then take it from <email>.\" MCP: set_user takes removeRoles."),
         ("user.add-columns", 7, "izzy user add fills the accounts' columns beyond Identity's own (the user class's Created, Name…) as the app's Register page would: each property's starting value (a literal, DateTime.UtcNow and the like, Guid.NewGuid()), else its type's default; a column with a database default and a nullable one without a starting value are left to the database. Its JSON adds filled: { Property: value } (dates as ISO 8601). A column that needs a value izzy can't tell (a required string with no starting value, a starting value izzy can't work out) is refused before anything is written, dry run too, exit 1, naming the table's column and the property: \"izzy can't make the account: AspNetUsers.Plan needs a value, and ApplicationUser.Plan starts as Plans.Default(), which izzy can't work out. …\". The CRM kit's accounts (Created) are made now."),
+        ("database.update", 7, "izzy database update [--connection <Name>] [--timeout <seconds>] [--project <path>] [--dry-run] [--json] applies the app's pending migrations, making the database first when it isn't there, without the dotnet-ef tool: izzy builds the server project and runs EF Core's ef.dll (the app's Microsoft.EntityFrameworkCore.Tools package's, else izzy's own) in the app's runtime, as dotnet ef database update does. JSON: { version, project { name, folder, server }, provider, connection, context, ok: true, database, applied: [migration ids] (with --dry-run, those it would apply), created (the database was missing and is made), written (false with --dry-run and when there's nothing to apply), notes } (nothing pending: applied [] and a note); a failure is { …, ok: false, error { kind, field, message }, applied: [], created: false, written: false } with database check's kinds (auth, network, tls, other; a build failure, no Microsoft.EntityFrameworkCore.Design, or EF Core's own error is other), exit 1. An app with no migrations, or a connection no context reads, exits 1 with why. MCP: update_database."),
+        ("database.migrates-on-start", 7, "A database-missing error (database check, database tables, user, user add|set) has migratesOnStart: true when the app's server code calls Database.Migrate, MigrateAsync, EnsureCreated or EnsureCreatedAsync (the CRM kit's Data/Setup.cs), else false; its message says the app makes the database the first time it runs, or that izzy database update makes it now (it named dotnet ef database update before)."),
     ];
 
     /// <summary>The options every command that answers with a changeset takes.</summary>
@@ -166,6 +168,7 @@ static class Commands
         new("app set", "izzy app set --<setting> <value> ... [--icon <file> ...] [--titles app] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's name, icons, description and the rest." },
         new("database set", "izzy database set [--connection <Name>] [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string <string>] [--password-stdin] [--force] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's database provider or connection, its password kept out of the code." },
         new("database check", "izzy database check [--connection <Name>] [--timeout <seconds>] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "Opens the database's connection and says which migrations it lacks." },
+        new("database update", "izzy database update [--connection <Name>] [--timeout <seconds>] [--project <path>] [--dry-run] [--json]", "free", null, null) { Group = "Configure", Summary = "Applies the app's migrations, making the database when it isn't there." },
         new("database tables", "izzy database tables [--connection <Name>] [--schema <schema> ...] [--timeout <seconds>] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "The database's tables, their columns and links, and which can be pulled." },
         new("database pull", "izzy database pull [--table <name> ...] [--all] [--remove <name> ...] [--schema <schema> ...] [--connection <Name>] [--context <Name>] [--store ef|dapper] [--client] [--timeout <seconds>] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]", "pro", null, null) { Group = "Configure", Summary = "Models of the database's tables, kept in step with it (Pro)." },
         new("email", "izzy email [show] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "The email the app sends: its SMTP server and whether Identity's emails go through it." },
@@ -313,8 +316,18 @@ static class Commands
             Warnings name a password in appsettings.json, no UserSecretsId, LocalDB on a machine that isn't Windows,
             a trusted certificate, and migrations made for another provider. izzy database check opens the connection, runs
             SELECT 1 and says which migrations the database hasn't applied; a failure says whether it's the
-            login, the network, TLS or a missing database. --json gives all of it, and database add's and set's settings as JSON Schema (settings).
+            login, the network, TLS or a missing database; izzy database update applies the migrations, making the
+            database when it isn't there. --json gives all of it, and database add's and set's settings as JSON Schema (settings).
             It lists the app's other connections too, each a database to pull from; --connection <Name> shows one.
+            """,
+        ["database update"] = """
+            Applies the migrations the database hasn't applied, as dotnet ef database update does, without the
+            dotnet-ef tool: izzy builds the app, then runs EF Core's own runner with the app's EF Core, provider and
+            DbContext. A database that isn't there yet (a new app's SQLite file, a database the server hasn't got)
+            is made first. It uses the app's DbContext and connection as the app reads them here; --connection
+            <Name> applies another context's migrations. --dry-run says which migrations it would apply, without
+            building. A connection that fails (the login, the network, TLS) stops it before the build, with
+            database check's reason.
             """,
         ["database tables"] = """
             Lists the database's tables and views as EF Core reads them, which is what database pull makes models
@@ -607,7 +620,7 @@ static class Commands
             list_items, show_item, add_item, add_crud, add_page, new_app and init_app make things;
             inspect_component, set_options, wrap_element, unwrap_element and extract_component change markup on a
             page; show_app and set_app read and change the app's name, icons and description;
-            show_database, check_database, add_database and set_database the database (never its password),
+            show_database, check_database, update_database, add_database and set_database the database (never its password),
             list_tables and pull_models models of a database the app has already; show_auth
             and add_auth the login (never a client secret), add_policy and set_page_access who may open a
             page; find_icons

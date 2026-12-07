@@ -870,7 +870,7 @@ static partial class Database
                 if (!force)
                     throw new UsageException($"{project.Name}'s migrations ({list}) were made for {Title(from!)}, and they can't make {Title(to)}'s tables. "
                         + $"With --force izzy switches the provider and leaves them: then delete them and make a first migration for {Title(to)} ({state.Ef("migrations add InitialCreate")}). The data in the {Title(from!)} database isn't moved either way.");
-                warnings.Add($"The migrations ({list}) are still {Title(from!)}'s: delete them and make a first migration for {Title(to)} with {state.Ef("migrations add InitialCreate")}, then {state.Ef("database update")}.");
+                warnings.Add($"The migrations ({list}) are still {Title(from!)}'s: delete them and make a first migration for {Title(to)} with {state.Ef("migrations add InitialCreate")}, then {UpdateLine(state)}.");
             }
             // A SQLite file that was never made holds no data to leave behind.
             if (from == "sqlite" && state.Connection is { } old2 && TryParse("sqlite", old2) is SqliteConnectionStringBuilder { DataSource: { Length: > 0 } oldFile })
@@ -879,7 +879,7 @@ static partial class Database
                     warnings.Add($"{oldFile} is the SQLite database the app used: its data isn't moved to {Title(to)}. Delete it when you don't need it.");
             }
             else warnings.Add($"The data in the {Title(from!)} database isn't moved: the {Title(to)} database starts empty.");
-            if (to != "sqlite") notes.Add($"Make the {Title(to)} database's tables with {state.Ef("database update")} (in development, the app's error page offers to apply migrations too).");
+            if (to != "sqlite") notes.Add($"Make the {Title(to)} database's tables with {UpdateLine(state)}.");
         }
 
         // appsettings.json, or the file the app reads the string from now: the whole string, or without its password.

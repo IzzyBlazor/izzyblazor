@@ -112,7 +112,8 @@ static partial class Database
     /// Opens the app's connection as it would (the resolved string, a SQLite file from the server project's
     /// folder and only read), runs SELECT 1, and compares the app's migrations with __EFMigrationsHistory:
     /// { ok, serverVersion, migrations: { applied, pending, notInApp } }, or { ok: false, error: { kind, field, message } }
-    /// with kind auth, network, tls, database-missing or other and the form field it belongs to.
+    /// with kind auth, network, tls, database-missing or other and the form field it belongs to; a missing database
+    /// says whether the app makes it when it starts (migratesOnStart).
     /// </summary>
     public static JsonObject Check(State state, TimeSpan timeout)
     {
@@ -149,17 +150,22 @@ static partial class Database
             catch (Exception e) when (e is DbException or SocketException or TimeoutException or InvalidOperationException or AuthenticationException or PlatformNotSupportedException or IOException or DllNotFoundException or EntryPointNotFoundException)
             {
                 var (kind, field) = Classify(provider, builder, e);
-                return Failed(kind, field, e.Message.Trim() + (kind == "database-missing" && MakeIt(state) is { Length: > 0 } make ? " " + make : ""));
+                return kind == "database-missing"
+                    ? Missing(state, field!, e.Message.Trim() + (MakeIt(state) is { Length: > 0 } make ? " " + make : ""))
+                    : Failed(kind, field, e.Message.Trim());
             }
         }
     }
 
-    // How a missing database is made: from the app's migrations, after a first one when it has none. A connection
-    // no context of the app's reads (a database to pull from) has no migrations: nothing to say.
+    // How a missing database is made: by the app when it migrates on start, else from the app's migrations, after a
+    // first one when it has none. A connection no context of the app's reads (a database to pull from) has no
+    // migrations: nothing to say.
     static string MakeIt(State state) => state.Own.Count > 0
-        ? $"{state.Ef("database update")} makes it, with its tables."
+        ? MigratesOnStart(state) is { } where
+            ? $"The app makes it the first time it runs (in {where}), or {UpdateLine(state)} makes it now, with its tables."
+            : $"{UpdateLine(state)} makes it, with its tables."
         : state.Named && state.Registration is null ? ""
-        : $"The app has no migrations yet: make one with {state.Ef("migrations add InitialCreate")}, then {state.Ef("database update")} makes the database with its tables.";
+        : $"The app has no migrations yet: make one with {state.Ef("migrations add InitialCreate")}, then {UpdateLine(state)} makes the database with its tables.";
 
     /// <summary>
     /// The app's connection as it would open it, not yet open: the resolved string, a SQLite file from the server
@@ -179,7 +185,7 @@ static partial class Database
             case SqliteConnectionStringBuilder q:
                 if (q.DataSource is ":memory:" or "") return (null, builder, Failed("other", "File", "The database is in memory, so there's nothing to open before the app runs."));
                 var file = Path.GetFullPath(q.DataSource, state.ContentRoot);
-                if (!File.Exists(file)) return (null, builder, Failed("database-missing", "File", $"{q.DataSource} isn't there ({file}). {MakeIt(state)}".TrimEnd()));
+                if (!File.Exists(file)) return (null, builder, Missing(state, "File", $"{q.DataSource} isn't there ({file}). {MakeIt(state)}".TrimEnd()));
                 UseSystemSqlite();
                 // Read-write even for a test, which only reads: a database in WAL mode (the .NET template's app.db) with no
                 // -shm file beside it can't be opened read-only (SQLite error 14). ReadWrite never makes the file.

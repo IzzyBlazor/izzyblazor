@@ -39,6 +39,9 @@
     <PackageReference Include="SQLitePCLRaw.provider.sqlite3" Version="2.1.13" />
     <PackageReference Include="SQLitePCLRaw.provider.winsqlite3" Version="2.1.11" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" IncludeAssets="all" PrivateAssets="none" />
+    <!-- izzy database update: EF Core's ef.dll, run in the app's runtime as dotnet ef runs it, for an app that
+         doesn't reference this package itself. Only the file is used: no assets go into izzy. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.15" GeneratePathProperty="true" ExcludeAssets="all" PrivateAssets="all" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite.Core" Version="10.0.15" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
@@ -75,6 +78,8 @@
     <!-- What each release removed or renamed (izzy upgrade), beside the dll like the components. -->
     <None Include="$(RepoRoot)site/IzzyBlazor.Site/Api/changes.json" Link="changes.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
     <None Include="$(RepoRoot)site/IzzyBlazor.Site/Api/requirements.json" Link="requirements.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+    <!-- ef.dll beside the tool (ef/ef.dll), for izzy database update. -->
+    <None Include="$(PkgMicrosoft_EntityFrameworkCore_Tools)/tools/net8.0/any/ef.dll" Link="ef/ef.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
     <None Include="$(RepoRoot)THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="\" Visible="false" />
     <None Include="$(RepoRoot)docs/nuget-readme-cli.md" Pack="true" PackagePath="\README.md" Visible="false" />
     <None Include="$(RepoRoot)brand/nuget/icon.png" Pack="true" PackagePath="\" Visible="false" />

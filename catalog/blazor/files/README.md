@@ -85,17 +85,17 @@ The app has its own accounts, kept by ASP.NET Core Identity.
 - **Accounts:** there is no Register page, so people can't make their own. Create accounts in your own code with `UserManager<ApplicationUser>`.
 <!--#endif -->
 <!--#if (UseLocalDB && UseWebAssembly) -->
-- **The database:** SQL Server LocalDB, named in `appsettings.json`. Create it with `dotnet ef database update --project {{ProjectName}}` before the first login.
+- **The database:** SQL Server LocalDB, named in `appsettings.json`. Create it with `dotnet izzy database update` before the first login.
 <!--#elif (UseLocalDB) -->
-- **The database:** SQL Server LocalDB, named in `appsettings.json`. Create it with `dotnet ef database update` before the first login.
+- **The database:** SQL Server LocalDB, named in `appsettings.json`. Create it with `dotnet izzy database update` before the first login.
 <!--#elif (DbSqlServer && UseWebAssembly) -->
-- **The database:** SQL Server, on this machine to start with (`appsettings.json`), logged in as your Windows account. Point it at your server with `dotnet izzy database set`, then create the tables with `dotnet ef database update --project {{ProjectName}}` before the first login. For SQL Server in a container (on a Mac, on Linux): `dotnet izzy database set --auth sql --user sa --password-stdin --trust-server-certificate`.
+- **The database:** SQL Server, on this machine to start with (`appsettings.json`), logged in as your Windows account. Point it at your server with `dotnet izzy database set`, then create the tables with `dotnet izzy database update` before the first login. For SQL Server in a container (on a Mac, on Linux): `dotnet izzy database set --auth sql --user sa --password-stdin --trust-server-certificate`.
 <!--#elif (DbSqlServer) -->
-- **The database:** SQL Server, on this machine to start with (`appsettings.json`), logged in as your Windows account. Point it at your server with `dotnet izzy database set`, then create the tables with `dotnet ef database update` before the first login. For SQL Server in a container (on a Mac, on Linux): `dotnet izzy database set --auth sql --user sa --password-stdin --trust-server-certificate`.
+- **The database:** SQL Server, on this machine to start with (`appsettings.json`), logged in as your Windows account. Point it at your server with `dotnet izzy database set`, then create the tables with `dotnet izzy database update` before the first login. For SQL Server in a container (on a Mac, on Linux): `dotnet izzy database set --auth sql --user sa --password-stdin --trust-server-certificate`.
 <!--#elif (DbPostgres && UseWebAssembly) -->
-- **The database:** PostgreSQL, on this machine to start with (`appsettings.json`). Point it at your server with `dotnet izzy database set`, then create the tables with `dotnet ef database update --project {{ProjectName}}` before the first login.
+- **The database:** PostgreSQL, on this machine to start with (`appsettings.json`). Point it at your server with `dotnet izzy database set`, then create the tables with `dotnet izzy database update` before the first login.
 <!--#elif (DbPostgres) -->
-- **The database:** PostgreSQL, on this machine to start with (`appsettings.json`). Point it at your server with `dotnet izzy database set`, then create the tables with `dotnet ef database update` before the first login.
+- **The database:** PostgreSQL, on this machine to start with (`appsettings.json`). Point it at your server with `dotnet izzy database set`, then create the tables with `dotnet izzy database update` before the first login.
 <!--#else -->
 - **The database:** SQLite, in the file `Data/app.db`. It starts with no accounts.
 <!--#endif -->
