@@ -24,6 +24,12 @@
             message that can't be sent is logged and the page goes on, so the page says the same whether or not an
             address has an account.
         </TextBlock>
+        <TextBlock>
+            An app adds the sender once: <Code>izzy email add smtp</Code> refuses an app that already sends email, and
+            <Code>izzy email set</Code> changes its settings. It also refuses an app with its own email class of the same
+            name, such as <Code>EmailOptions</Code>, because the app wouldn't build with both. The CRM kit's mail goes
+            through this sender, so the commands here work on a CRM app as it's made.
+        </TextBlock>
 
         <Heading Level="2">Before you have a server</Heading>
         <TextBlock>
@@ -73,7 +79,7 @@
         new("--security <mode>", "Sets the security: auto, starttls, ssl or none. auto uses TLS on 465 and STARTTLS when the server offers it."),
         new("--user <name>", "Sets the account the app logs in as; an API-key provider names it (apikey, resend)."),
         new("--password-stdin", "Reads the password or API key from standard input. --password <password> accepts it on the command line."),
-        new("--from <address>", "Sets the address email comes from, which your provider must allow."),
+        new("--from <address>", "Sets the address email comes from, which your provider must allow. izzy refuses a value that isn't an address."),
         new("--from-name <name>", "Sets the name shown beside it. A new sender starts with the project's name."),
     ];
 }

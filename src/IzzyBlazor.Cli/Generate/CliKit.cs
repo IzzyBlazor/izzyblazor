@@ -64,8 +64,21 @@ sealed partial class Cli
                     records.Add((crud.Manifest, change));
                     break;
                 }
+                case ["email", "add", "smtp"]:
+                {
+                    // The kit's settings as the command takes them (--from-name= leaves the name empty for the app to fill).
+                    var given = new Dictionary<string, string>(StringComparer.Ordinal);
+                    foreach (var (option, value) in args.Options)
+                        given[(AppEmail.Fields.FirstOrDefault(f => f.Option == option) ?? throw new GenerationException($"{item.Manifest.Id}'s step \"{step.Run}\": email has no setting --{option}.")).Name] = value ?? "";
+                    var email = Catalog["email"];
+                    var mail = AppEmail.Set(AppEmail.Read(made, userSecrets), true, given, null, email);
+                    notes.AddRange(mail.Notes);
+                    records.Add((email.Manifest, Own(mail.ItemFiles)));
+                    change = mail.Changeset;
+                    break;
+                }
                 default:
-                    throw new GenerationException($"{item.Manifest.Id}'s step \"{step.Run}\" isn't one a kit can run: add page users|roles|audit-log, or add crud <Model>.");
+                    throw new GenerationException($"{item.Manifest.Id}'s step \"{step.Run}\" isn't one a kit can run: add page users|roles|audit-log, add crud <Model>, or email add smtp.");
             }
             if (change.Conflicts.Count > 0)
                 throw new GenerationException($"{item.Manifest.Id}'s step \"{step.Run}\" would overwrite {string.Join(", ", change.Conflicts)}.");

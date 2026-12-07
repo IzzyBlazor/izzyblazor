@@ -321,7 +321,7 @@ public sealed class AuthTests : IDisposable
         Assert.True((bool)described["identity"]!["throughEmailSender"]!);
         Assert.True((bool)described["password"]!["set"]!);
         Assert.Equal(["mailpit", "resend", "sendgrid", "other"], described["settings"]!["x-presets"]!.AsArray().Select(p => (string)p!["id"]!));
-        Assert.Contains("Nothing to change", Izzy(null, "email", "add", "smtp").Out);
+        Assert.Contains("already sends email", Izzy(null, "email", "add", "smtp").Error);
     }
 
     [Fact]

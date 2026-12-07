@@ -54,6 +54,9 @@ static class AppEmail
 
     public const string SenderPath = "Email/EmailSender.cs";
 
+    /// <summary>A From address, or nothing (no address set): what --from takes, and its pattern in email --json's settings.</summary>
+    public const string AddressPattern = @"^([^@\s<>""]+@[^@\s<>""]+)?$";
+
     /// <summary>The app's email as it is.</summary>
     public sealed record State
     {
@@ -79,7 +82,10 @@ static class AppEmail
         var auth = Auth.Read(project, secretsRoot);
         var program = auth.Program;
         var registered = Regex.IsMatch(program, @"\bAdd(Singleton|Scoped|Transient)<\s*([\w.]+\.)?EmailSender\s*>");
-        var identitySender = Regex.Match(program, @"\bAdd\w+<\s*IEmailSender<[^>]+>\s*,\s*(?<t>[\w.]+)\s*>") is { Success: true } m ? m.Groups["t"].Value.Split('.')[^1] : null;
+        // AddScoped<IEmailSender<User>, Sender>(), or a factory that hands one over: (s => s.GetRequiredService<Sender>()).
+        var identitySender = (Regex.Match(program, @"\bAdd\w+<\s*IEmailSender<[^>]+>\s*,\s*(?<t>[\w.]+)\s*>") is { Success: true } m ? m
+            : Regex.Match(program, @"\bAdd\w+<\s*IEmailSender<[^>]+>\s*>\s*\(\s*\w+\s*=>\s*\w+\.GetRequiredService<\s*(?<t>[\w.]+)\s*>")) is { Success: true } found
+            ? found.Groups["t"].Value.Split('.')[^1] : null;
         var settings = project.ReadFile(SettingsPath(project));
         var development = project.ReadFile(project.Host + "appsettings.Development.json");
         var values = new Dictionary<string, string?>(StringComparer.Ordinal);
@@ -96,7 +102,8 @@ static class AppEmail
             warnings.Add($"Email:UserName is {values["UserName"]}, and its password isn't in this machine's user secrets, so the server refuses the login. izzy email set --password-stdin puts it there.");
         return new State
         {
-            Project = project, Auth = auth, Registered = registered, Identity = identitySender == "IdentityEmailSender", IdentitySender = identitySender,
+            Project = project, Auth = auth, Registered = registered, IdentitySender = identitySender,
+            Identity = identitySender == "IdentityEmailSender" || (identitySender is not null && Through(project, identitySender, 2)),
             Values = values, PasswordSet = passwordSet, PasswordInSettings = inSettings, Warnings = warnings,
         };
     }
@@ -115,6 +122,29 @@ static class AppEmail
         catch (System.Text.Json.JsonException) { return null; }
     }
 
+    // Whether the class named takes EmailSender in its constructor, or (to depth) a class that does: an app's own
+    // Identity sender that writes its emails in its own words and sends them through Email/EmailSender.cs.
+    static bool Through(ProjectInfo project, string type, int depth)
+    {
+        foreach (var (_, text) in Crud.SourceFiles(project))
+        {
+            var ctor = Regex.Match(text, $@"\bclass\s+{Regex.Escape(type)}\s*\((?<p>[^)]*)\)") is { Success: true } primary ? primary
+                : Regex.Match(text, $@"\bpublic\s+{Regex.Escape(type)}\s*\((?<p>[^)]*)\)");
+            if (!ctor.Success) continue;
+            var types = Regex.Matches(ctor.Groups["p"].Value, @"(?:^|,)\s*(?:[\w.]+\.)?(?<t>\w+)(?:<[^>]*>)?\??\s+\w+\s*(?=,|$)").Select(t => t.Groups["t"].Value).ToList();
+            return types.Contains("EmailSender") || (depth > 1 && types.Any(t => t != type && Through(project, t, depth - 1)));
+        }
+        return false;
+    }
+
+    // The types a C# file declares, each as namespace.Name.
+    static IEnumerable<string> Declared(string text)
+    {
+        var ns = Regex.Match(text, @"^\s*namespace\s+(?<n>[\w.]+)", RegexOptions.Multiline) is { Success: true } n ? n.Groups["n"].Value + "." : "";
+        return Regex.Matches(text, @"^[ \t]*(?:(?:public|internal|private|protected|sealed|static|abstract|partial|readonly|file)\s+)*(?:class|record|struct|interface|enum)\s+(?<t>\w+)", RegexOptions.Multiline)
+            .Select(t => ns + t.Groups["t"].Value);
+    }
+
     /// <summary>What add or email set does: the changeset, the password to write after it and what to tell the user.</summary>
     public sealed record Change(Changeset Changeset, List<string> Notes, List<string> ItemFiles, string? Password, string? SecretsPath);
 
@@ -129,6 +159,8 @@ static class AppEmail
         var host = project.Host;
         if (!add && !state.Registered)
             throw new UsageException($"{project.Name} doesn't send email yet: izzy email add smtp adds the sender, with these settings.");
+        if (add && state.Registered)
+            throw new UsageException($"{project.Name} already sends email ({project.Host}{SenderPath}): izzy email set changes its settings.");
         foreach (var (name, value) in given) Check(Fields.First(f => f.Name == name), value);
 
         var notes = new List<string>();
@@ -161,12 +193,22 @@ static class AppEmail
                 tokens["UserType"] = model.UserType;
                 tokens["UserNamespace"] = model.UserType == "IdentityUser" ? "Microsoft.AspNetCore.Identity" : AppUsers.Namespace(project, model.UserType) ?? ns + ".Data";
             }
+            // An app whose own Identity sender goes through EmailSender keeps it: no IdentityEmailSender beside it.
+            var ownIdentity = state.Identity && state.IdentitySender != "IdentityEmailSender";
             var generated = Generator.Generate(item, new Dictionary<string, string>
             {
-                ["Identity"] = auth.Individual ? "true" : "false", ["SignInLinks"] = auth.EmailLogin ? "true" : "false",
+                ["Identity"] = auth.Individual && !ownIdentity ? "true" : "false", ["SignInLinks"] = auth.EmailLogin ? "true" : "false",
             }, project with { Tokens = tokens });
             foreach (var kept in generated.Conflicts) notes.Add($"{kept} is there already, with your changes: izzy kept it.");
-            creates.AddRange(generated.Creates.Where(c => project.ReadFile(c.Path) is null));
+            var made = generated.Creates.Where(c => project.ReadFile(c.Path) is null).ToList();
+            // A type the app has already, in the same namespace, would stop it building (CS0101): refuse, naming it.
+            var paths = made.Select(c => c.Path).ToHashSet(StringComparer.Ordinal);
+            var mine = made.Where(c => c.Path.EndsWith(".cs", StringComparison.Ordinal)).SelectMany(c => Declared(c.Text ?? "").Select(t => (Type: t, c.Path))).ToList();
+            if (mine.Count > 0)
+                foreach (var (path, text) in Crud.SourceFiles(project).Where(f => !paths.Contains(f.Path)))
+                    if (mine.FirstOrDefault(t => Declared(text).Contains(t.Type)) is { Type: not null } clash)
+                        throw new UsageException($"{path} already defines {clash.Type}, which izzy would write in {clash.Path}, and the app wouldn't build with both. The app may send email its own way: to use izzy's sender, rename or remove its {clash.Type.Split('.')[^1]}, then run izzy email add smtp again.");
+            creates.AddRange(made);
             itemFiles.AddRange(generated.Creates.Select(c => c.Path).Concat(generated.Conflicts).Distinct().Order(StringComparer.Ordinal));
             warnings.AddRange(generated.Warnings);
 
@@ -193,7 +235,7 @@ static class AppEmail
                 else if (state.IdentitySender is null)
                     program = Auth.Code.AfterStatement(program, "AddEntityFrameworkStores", ["builder.Services.AddSingleton<IEmailSender<" + tokens["UserType"] + ">, IdentityEmailSender>();"])
                         ?? throw new UsageException($"{auth.ProgramCs} has no Identity chain with .AddEntityFrameworkStores<…>() for izzy to register Identity's emails after: add builder.Services.AddSingleton<IEmailSender<{tokens["UserType"]}>, IdentityEmailSender>(); there.");
-                else if (state.IdentitySender != "IdentityEmailSender")
+                else if (state.IdentitySender != "IdentityEmailSender" && !ownIdentity)
                     warnings.Add($"{auth.ProgramCs} sends Identity's emails with {state.IdentitySender}, its own, so izzy left it: register IdentityEmailSender in its place to send them through Email/EmailSender.cs.");
 
                 // The login page shows the login link and code while the app only logs email, in Development.
@@ -212,7 +254,7 @@ static class AppEmail
                         .Replace("To send real email, see <Anchor Href=\"https://aka.ms/aspaccountconf\" External>Microsoft's guide to account confirmation</Anchor>.", "izzy email set --host … sends real email.", StringComparison.Ordinal));
             }
             if (program != before)
-                Write(auth.ProgramCs, Auth.Code.Usings(program, [ns + ".Email", .. auth.Individual ? [ns + ".Components.Account"] : Array.Empty<string>()]));
+                Write(auth.ProgramCs, Auth.Code.Usings(program, [ns + ".Email", .. auth.Individual && !ownIdentity ? [ns + ".Components.Account"] : Array.Empty<string>()]));
 
             // The package, and a user secrets id for the password.
             var csproj = Text(auth.Csproj) ?? throw new UsageException($"{auth.Csproj} isn't there, so izzy can't add the email package.");
@@ -286,7 +328,7 @@ static class AppEmail
                 throw new UsageException($"--security is {string.Join(", ", Security.Select(s => s.Option))}, not \"{value}\".");
             case "Host" when value.Contains("://", StringComparison.Ordinal) || value.Any(char.IsWhiteSpace):
                 throw new UsageException($"--host is the server's name, such as smtp.example.com, not \"{value}\".");
-            case "From" when value.Length > 0 && !Regex.IsMatch(value, @"^[^@\s<>""]+@[^@\s<>""]+$"):
+            case "From" when !Regex.IsMatch(value, AddressPattern):
                 throw new UsageException($"--from is an email address, such as noreply@example.com, not \"{value}\": the name goes in --from-name.");
         }
     }

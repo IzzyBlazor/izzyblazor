@@ -4,8 +4,11 @@ using MimeKit;
 
 namespace {{RootNamespace}}.Email;
 
-/// <summary>An email to send: the same words as HTML and as plain text, for mail apps that show only text.</summary>
-public sealed record EmailMessage(string To, string Subject, string Html, string Text);
+/// <summary>
+/// An email to send: the same words as HTML and as plain text, for mail apps that show only text. FromName is the
+/// name beside the address when Email:FromName isn't set.
+/// </summary>
+public sealed record EmailMessage(string To, string Subject, string Html, string Text, string? FromName = null);
 
 /// <summary>
 /// Sends the app's email through the SMTP server in <see cref="EmailOptions"/>, one connection per message.
@@ -31,7 +34,7 @@ public sealed class EmailSender(IOptionsMonitor<EmailOptions> options, IHostEnvi
             throw new InvalidOperationException("Email:From isn't set: the address email comes from, which your provider allows.");
 
         var mail = new MimeMessage();
-        mail.From.Add(new MailboxAddress(settings.FromName, settings.From));
+        mail.From.Add(new MailboxAddress(settings.FromName is { Length: > 0 } name ? name : message.FromName ?? "", settings.From));
         mail.To.Add(MailboxAddress.Parse(message.To));
         mail.Subject = message.Subject;
         mail.Body = new BodyBuilder { HtmlBody = message.Html, TextBody = message.Text }.ToMessageBody();

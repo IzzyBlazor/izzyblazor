@@ -60,13 +60,27 @@ public sealed class StarterBuildTests : IDisposable
         await ProjectBuild.BuildAsync(_work, $"{id} {settings}");
     }
 
+    // izzy new kit crm runs its step, email add smtp, so the kit's mail goes through izzy's sender: izzy email
+    // reads it, a second email add smtp is refused, and the app builds.
     [AccountFact]
-    public async Task The_crm_kit_builds()
+    public async Task The_crm_kit_builds_and_izzy_email_reads_its_email()
     {
-        var changes = Generator.Generate(ProjectBuild.Item("crm"), ProjectBuild.StarterSettings(), ProjectInfo.ForNewProject("Acme"));
-        ChangesetWriter.Apply(changes, _work);
-        ProjectBuild.PointAtRepo(_work);
-        await ProjectBuild.BuildAsync(_work, "crm");
+        (int Exit, string Out, string Error) Izzy(string folder, params string[] args)
+        {
+            var output = new StringWriter();
+            var error = new StringWriter();
+            var exit = new Cli.Cli(Path.Combine(ProjectBuild.RepoRoot, "catalog"), folder, output, error, proRoot: ProjectBuild.PrivateCatalog, access: ItemTier.Account).Run(args);
+            return (exit, output.ToString(), error.ToString());
+        }
+        var made = Izzy(_work, "new", "kit", "crm", "-n", "Acme", "--no-restore");
+        Assert.True(made.Exit == 0, made.Error);
+        var app = Path.Combine(_work, "Acme");
+        var email = System.Text.Json.Nodes.JsonNode.Parse(Izzy(app, "email", "--json").Out)!;
+        Assert.Equal("smtp", (string?)email["provider"]);
+        Assert.True((bool)email["identity"]!["throughEmailSender"]!);
+        Assert.Contains("already sends email", Izzy(app, "email", "add", "smtp").Error);
+        ProjectBuild.PointAtRepo(app);
+        await ProjectBuild.BuildAsync(app, "crm");
     }
 
     public void Dispose()
