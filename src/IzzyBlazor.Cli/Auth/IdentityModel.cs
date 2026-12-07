@@ -40,7 +40,7 @@ sealed record IdentityModel
     /// A column of the accounts' table beyond Identity's own: its property, its C# type, whether it must have a value,
     /// whether the database gives it one (a default), and the user class's starting value (its initializer), if any.
     /// </summary>
-    public sealed record Extra(string Property, string Type, bool Required, bool DatabaseDefault, string? Initializer);
+    public sealed record Extra(string Property, string Type, bool Required, bool DatabaseDefault, string? Initializer, bool Shadow = false);
 
     /// <summary>Why izzy can't be sure of the tables, when it can't: the reason, for a refusal.</summary>
     public string? TablesUnknown { get; init; }
@@ -137,7 +137,8 @@ sealed record IdentityModel
             Roles = userContextOnly ? null : Of(entities.FirstOrDefault(e => Last(e.Name) == roleName), "AspNetRoles"),
             UserRoles = userContextOnly ? null : Of(entities.FirstOrDefault(e => Last(e.Name) == "IdentityUserRole"), "AspNetUserRoles"),
             TablesUnknown = unknown,
-            UserExtras = Extras(userEntity, sources, userType, snapshot is not null),
+            UserExtras = Extras(userEntity, sources, userType, snapshot is not null,
+                project.ReadFile(project.Host + project.Name + ".csproj") is { } csproj && Regex.IsMatch(csproj, @"<Nullable>\s*(enable|annotations)\s*</Nullable>", RegexOptions.IgnoreCase)),
         };
     }
 
@@ -150,9 +151,9 @@ sealed record IdentityModel
 
     // The user's columns beyond Identity's: the snapshot's (what the table has), else the class's scalar properties
     // (an app without migrations); each with the class's initializer, the value Register's new TUser() starts with.
-    static List<Extra> Extras(Entity? entity, List<(string Path, string Text)> sources, string userType, bool hasSnapshot)
+    static List<Extra> Extras(Entity? entity, List<(string Path, string Text)> sources, string userType, bool hasSnapshot, bool nullable)
     {
-        var properties = ClassProperties(sources, userType);
+        var properties = ClassProperties(sources, userType, nullable);
         var extras = new List<Extra>();
         if (hasSnapshot)
         {
@@ -163,7 +164,9 @@ sealed record IdentityModel
                 var t = type.Replace("System.", "", StringComparison.Ordinal);
                 var required = chain.Contains(".IsRequired()", StringComparison.Ordinal) || (!t.EndsWith('?') && t is not ("string" or "byte[]"));
                 var databaseDefault = Regex.IsMatch(chain, @"\.(HasDefaultValue|HasDefaultValueSql|HasComputedColumnSql|ValueGeneratedOnAdd)\b");
-                extras.Add(new Extra(name, t, required, databaseDefault, properties.GetValueOrDefault(name).Initializer));
+                // A shadow property (EF Core keeps it out of the class, such as a foreign key): nothing says its value.
+                var shadow = !properties.ContainsKey(name) && !sources.Any(s => Regex.IsMatch(s.Text, $@"\b{Regex.Escape(name)}\s*(\{{|=>)"));
+                extras.Add(new Extra(name, t, required, databaseDefault, properties.GetValueOrDefault(name).Initializer, shadow));
             }
             return extras;
         }
@@ -174,8 +177,10 @@ sealed record IdentityModel
     }
 
     // The user class's auto-properties, through the app's own base classes: type, whether it must have a value
-    // (a value type that isn't nullable, a string without ?, or required), and its initializer.
-    static Dictionary<string, (string Type, bool Required, string? Initializer)> ClassProperties(List<(string Path, string Text)> sources, string type)
+    // (a value type that isn't nullable, a string without ? where nullable reference types are on, or required),
+    // and its initializer. Only the class's own body counts (not later classes in the file, nor nested ones), and
+    // not a [NotMapped] property, which has no column.
+    static Dictionary<string, (string Type, bool Required, string? Initializer)> ClassProperties(List<(string Path, string Text)> sources, string type, bool nullable)
     {
         var found = new Dictionary<string, (string, bool, string?)>(StringComparer.Ordinal);
         for (var depth = 0; depth < 5; depth++)
@@ -183,18 +188,47 @@ sealed record IdentityModel
             var start = sources.Select(s => Regex.Match(s.Text, $@"\bclass\s+{Regex.Escape(type)}\b[^{{;]*?(?::\s*(?<base>[\w.]+)(?:<[^{{]*>)?)?\s*\{{"))
                 .FirstOrDefault(m => m.Success);
             if (start is null) break;
-            var text = start.Result("$'");
+            var text = Body(start.Result("$'"));
             foreach (Match p in Regex.Matches(text,
-                @"\bpublic\s+(?<req>required\s+)?(?:virtual\s+|override\s+)*(?<t>[\w.]+(?:<[^<>;]*>)?\??)\s+(?<p>\w+)\s*\{\s*get;\s*(?:set|init);\s*\}(?:\s*=\s*(?<i>[^;]+);)?"))
+                @"(?<attrs>(?:\[[^\]]*\]\s*)*)\bpublic\s+(?<req>required\s+)?(?:virtual\s+|override\s+)*(?<t>[\w.]+(?:<[^<>;]*>)?\??)\s+(?<p>\w+)\s*\{\s*get;\s*(?:set|init);\s*\}(?:\s*=\s*(?<i>[^;]+);)?"))
             {
+                if (Regex.IsMatch(p.Groups["attrs"].Value, @"\bNotMapped\b")) continue;
                 var t = p.Groups["t"].Value;
-                var required = p.Groups["req"].Success || !t.EndsWith('?');
+                var bare = t.TrimEnd('?').Replace("System.", "", StringComparison.Ordinal);
+                var reference = bare is "string" or "byte[]" || !Scalars.Contains(bare);
+                var required = p.Groups["req"].Success || !t.EndsWith('?') && (!reference || nullable);
                 found.TryAdd(p.Groups["p"].Value, (t, required, p.Groups["i"].Success ? p.Groups["i"].Value.Trim() : null));
             }
             if (!start.Groups["base"].Success || Last(start.Groups["base"].Value) == "IdentityUser") break;
             type = Last(start.Groups["base"].Value);
         }
         return found;
+
+        // The class's body, from after its opening brace to its closing one, nested types' bodies left out.
+        static string Body(string after)
+        {
+            var body = new System.Text.StringBuilder();
+            var depth = 1;
+            var skipFrom = -1; // the depth a nested type's body opened at, while it's skipped
+            var nested = new Regex(@"\b(?:class|record|struct|interface|enum)\s+\w+[^{;]*$");
+            for (var i = 0; i < after.Length; i++)
+            {
+                var c = after[i];
+                if (c == '{')
+                {
+                    if (skipFrom < 0 && depth == 1 && nested.IsMatch(after[Math.Max(0, i - 200)..i])) skipFrom = depth;
+                    depth++;
+                }
+                else if (c == '}')
+                {
+                    depth--;
+                    if (depth == 0) break;
+                    if (skipFrom == depth) { skipFrom = -1; continue; }
+                }
+                if (skipFrom < 0) body.Append(c);
+            }
+            return body.ToString();
+        }
     }
 
     sealed record Entity(string Name, string? Table, string? Schema, string? IdType, Dictionary<string, string> Columns)

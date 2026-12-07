@@ -94,7 +94,7 @@ sealed partial class Cli
     {
         var (kind, _) = Database.ClassifyError(database, builder, e);
         return new UsageException(NoTable(e)
-            ? $"The database has no Identity tables: {Database.Ef(project, "database update", context)} makes them. ({e.Message.Trim()})"
+            ? $"The database has no Identity tables: {Database.Update(project, context)} makes them. ({e.Message.Trim()})"
             : $"izzy couldn't {what} ({kind}): {e.Message.Trim()}");
     }
 
@@ -184,7 +184,7 @@ sealed partial class Cli
             foreach (var none in result["rolesNotHad"]!.AsArray()) output.WriteLine($"{email} doesn't have the {none} role.");
             // With add page users's check on every request, a change counts from the next page; otherwise from the next login.
             if (!dryRun && result["rolesGiven"]!.AsArray().Count + result["rolesRemoved"]!.AsArray().Count > 0)
-                output.WriteLine(Regex.IsMatch(auth.Program, @"ValidationInterval\s*=\s*TimeSpan\.Zero") ? "It counts from their next page." : "It counts from their next login.");
+                output.WriteLine(Regex.IsMatch(auth.Program, @"ValidationInterval\s*=\s*TimeSpan\.Zero") ? "It counts from their next page." : "It counts once the app next checks their login (every 30 minutes, unless the app sets another interval), or from their next login.");
             return 0;
         }
     }
@@ -354,7 +354,7 @@ static class Accounts
             // EF's column for the type of a class in a hierarchy (TPH): the user class's name.
             var value = extra.Property == "Discriminator" && type == "string" ? model.UserType
                 : extra.Initializer is { } start ? Start(start, type)
-                : extra.Required && !extra.DatabaseDefault ? Default(type) : null;
+                : extra.Required && !extra.DatabaseDefault && !extra.Shadow ? Default(type) : null;
             if (value is not null)
             {
                 filled.Add((extra.Property, value));
@@ -362,9 +362,11 @@ static class Accounts
             }
             if (!extra.Required || extra.DatabaseDefault) continue;
             var column = $"{model.Users.Name}.{model.Users.Column(extra.Property)}";
+            if (extra.Shadow)
+                throw new UsageException($"izzy can't make the account: {column} needs a value, and {model.UserType} has no {extra.Property} property to say which (EF Core keeps the column out of the class, as it does a foreign key). Make the account in the app.");
             throw new UsageException(extra.Initializer is { } unknown
                 ? $"izzy can't make the account: {column} needs a value, and {model.UserType}.{extra.Property} starts as {unknown}, which izzy can't work out. Give the property a plain starting value (a literal, or DateTime.UtcNow), or make the account in the app."
-                : $"izzy can't make the account: {column} needs a value, and {model.UserType}.{extra.Property} has none to start with. Give the property one in {model.UserType} (= …), or make the account in the app.");
+                : $"izzy can't make the account: {column} needs a value, and {model.UserType}.{extra.Property} has none to start with. Give the property a starting value in {model.UserType}, such as = DateTime.UtcNow, or make the account in the app.");
         }
         return filled;
     }
@@ -377,11 +379,13 @@ static class Accounts
         switch (code)
         {
             case "DateTime.UtcNow": return DateTime.UtcNow;
-            case "DateTime.Now": return DateTime.Now;
-            case "DateTime.Today": return DateTime.Today;
-            case "DateTime.UtcNow.Date": return DateTime.UtcNow.Date;
+            // Local times stored as UTC: PostgreSQL's timestamp with time zone takes only UTC, and the app's
+            // Register page on another machine would give another zone anyway.
+            case "DateTime.Now": return DateTime.UtcNow;
+            case "DateTime.Today": return DateTime.SpecifyKind(DateTime.UtcNow.Date, DateTimeKind.Utc);
+            case "DateTime.UtcNow.Date": return DateTime.SpecifyKind(DateTime.UtcNow.Date, DateTimeKind.Utc);
             case "DateTimeOffset.UtcNow": return DateTimeOffset.UtcNow;
-            case "DateTimeOffset.Now": return DateTimeOffset.Now;
+            case "DateTimeOffset.Now": return DateTimeOffset.UtcNow;
             case "DateOnly.FromDateTime(DateTime.UtcNow)": return DateOnly.FromDateTime(DateTime.UtcNow);
             case "DateOnly.FromDateTime(DateTime.Now)" or "DateOnly.FromDateTime(DateTime.Today)": return DateOnly.FromDateTime(DateTime.Now);
             case "Guid.NewGuid()": return type == "string" ? Guid.NewGuid().ToString() : Guid.NewGuid();
@@ -479,7 +483,9 @@ static class Accounts
                 : $"No account has the email {email}, and the app has no Register page: izzy user add {email} makes it, and takes --role too.");
         var confirmed = userId is not null && Scalar($"SELECT {C(users, "EmailConfirmed")} FROM {T(users)} WHERE {C(users, "Id")} = @id", ("id", userId)) is { } flag
             && Convert.ToBoolean(flag, System.Globalization.CultureInfo.InvariantCulture);
-        transaction = write ? connection.BeginTransaction() : null;
+        // Serializable when a role is taken away: the last-Admin check and the delete see one state, so two
+        // removals at once (izzy and the app's Users page) can't both pass.
+        transaction = write ? remove.Count > 0 ? connection.BeginTransaction(System.Data.IsolationLevel.Serializable) : connection.BeginTransaction() : null;
         using var _ = transaction;
         if (create is not null && write)
         {
@@ -561,16 +567,19 @@ static class Accounts
                     continue;
                 }
                 // The Admin role (izzy's Users and Roles pages, the CRM kit) manages everyone else's: someone must keep it.
-                if (role.Equals("Admin", StringComparison.OrdinalIgnoreCase)
-                    && Convert.ToInt32(Scalar($"SELECT COUNT(*) FROM {T(ur)} WHERE {C(ur, "RoleId")} = @role AND {C(ur, "UserId")} <> @user", ("role", roleId), ("user", userId)), System.Globalization.CultureInfo.InvariantCulture) == 0)
-                    throw new UsageException($"{email} is the only account with the {role} role, so taking it away would leave nobody who can manage the app's people and roles. Give another account the role first (izzy user set <email> --role {role}), then take it from {email}.");
+                // Only accounts that can log in count: one locked out (the CRM kit's Deactivate, LockoutEnd far ahead) can't manage anyone.
+                if (role.Equals("Admin", StringComparison.OrdinalIgnoreCase) && !OtherActive(roleId, userId))
+                    throw new UsageException($"{email} is the only account with the {role} role that can log in, so taking it away would leave nobody who can manage the app's people and roles. Give another account the role first (izzy user set <email> --role {role}), then take it from {email}.");
                 removed.Add(role);
                 if (write)
                     Run($"DELETE FROM {T(ur)} WHERE {C(ur, "UserId")} = @user AND {C(ur, "RoleId")} = @role", ("user", userId), ("role", roleId));
             }
-            if (write && removed.Count > 0)
-                Run($"UPDATE {T(users)} SET {C(users, "ConcurrencyStamp")} = @stamp WHERE {C(users, "Id")} = @id", ("stamp", Guid.NewGuid().ToString()), ("id", userId));
         }
+        // As UserManager.AddToRoleAsync and RemoveFromRoleAsync: a new security stamp, so the app's stamp check
+        // (SecurityStampValidator) logs the person in again with the roles they have now.
+        if (write && create is null && userId is not null && given.Count + removed.Count > 0)
+            Run($"UPDATE {T(users)} SET {C(users, "SecurityStamp")} = @security, {C(users, "ConcurrencyStamp")} = @stamp WHERE {C(users, "Id")} = @id",
+                ("security", Guid.NewGuid().ToString("N").ToUpperInvariant()), ("stamp", Guid.NewGuid().ToString()), ("id", userId));
         transaction?.Commit();
         var result = new JsonObject
         {
@@ -594,11 +603,34 @@ static class Accounts
                     DateOnly d => d.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
                     bool b => b,
                     string s => s,
+                    int or long or short or byte or decimal or double or float => JsonValue.Create(Convert.ToDecimal(value, System.Globalization.CultureInfo.InvariantCulture)),
                     _ => Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture),
                 };
             result["filled"] = columns;
         }
         return result;
+
+        // Whether an account other than this one has the role and can log in: not locked out (LockoutEnd past or none).
+        bool OtherActive(object roleId, object user)
+        {
+            using var command = Command(connection, $"SELECT u.{C(users, "LockoutEnd")} FROM {T(model.UserRoles!)} a JOIN {T(users)} u ON u.{C(users, "Id")} = a.{C(model.UserRoles!, "UserId")} WHERE a.{C(model.UserRoles!, "RoleId")} = @role AND a.{C(model.UserRoles!, "UserId")} <> @user",
+                [("role", roleId), ("user", user)]);
+            command.Transaction = transaction;
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                if (reader.IsDBNull(0)) return true;
+                DateTimeOffset? end = reader.GetValue(0) switch
+                {
+                    DateTimeOffset o => o,
+                    DateTime d => new DateTimeOffset(DateTime.SpecifyKind(d, d.Kind == DateTimeKind.Unspecified ? DateTimeKind.Utc : d.Kind)),
+                    string text when DateTimeOffset.TryParse(text, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out var parsed) => parsed,
+                    _ => null,
+                };
+                if (end is null || end <= DateTimeOffset.UtcNow) return true;
+            }
+            return false;
+        }
 
         DbCommand Command(DbConnection c, string sql, (string Name, object Value)[] values)
         {

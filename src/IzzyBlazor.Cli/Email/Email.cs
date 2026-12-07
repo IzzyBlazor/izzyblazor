@@ -240,14 +240,15 @@ static class AppEmail
 
                 // The login page shows the login link and code while the app only logs email, in Development.
                 var login = host + "Components/Account/Pages/Login.razor";
-                if (auth.EmailLogin && Text(login) is { } loginPage && loginPage.Contains("EmailSender is IdentityNoOpEmailSender", StringComparison.Ordinal))
+                // Not when the app's own sender sends Identity's emails: IdentityEmailSender isn't written then.
+                if (!ownIdentity && auth.EmailLogin && Text(login) is { } loginPage && loginPage.Contains("EmailSender is IdentityNoOpEmailSender", StringComparison.Ordinal))
                     Write(login, loginPage
                         .Replace("EmailSender is IdentityNoOpEmailSender", "EmailSender is IdentityEmailSender { ShowsLinks: true }", StringComparison.Ordinal)
                         .Replace("No email sender is set up, so the link and code are shown here instead of emailed.", "No SMTP server is set (Email:Host), so the link and code are shown here instead of emailed.", StringComparison.Ordinal));
 
                 // The page after Register shows the link while the app only logs email.
                 var confirmation = host + "Components/Account/Pages/RegisterConfirmation.razor";
-                if (Text(confirmation) is { } page && page.Contains("EmailSender is IdentityNoOpEmailSender", StringComparison.Ordinal))
+                if (!ownIdentity && Text(confirmation) is { } page && page.Contains("EmailSender is IdentityNoOpEmailSender", StringComparison.Ordinal))
                     Write(confirmation, page
                         .Replace("EmailSender is IdentityNoOpEmailSender", "EmailSender is IdentityEmailSender { ShowsLinks: true }", StringComparison.Ordinal)
                         .Replace("No email sender is set up, so the confirmation link is shown here instead of emailed.", "No SMTP server is set (Email:Host), so the confirmation link is shown here instead of emailed.", StringComparison.Ordinal)

@@ -57,7 +57,9 @@ static partial class Database
         catch (Exception e) when (e is DbException or SocketException or TimeoutException or InvalidOperationException or AuthenticationException or PlatformNotSupportedException or IOException or DllNotFoundException or EntryPointNotFoundException)
         {
             var (kind, field) = Classify(provider, parsed!, e);
-            return Failed(kind, field, e.Message.Trim());
+            return kind == "database-missing"
+                ? Missing(state, field!, e.Message.Trim() + (MakeIt(state) is { Length: > 0 } make ? " " + make : ""))
+                : Failed(kind, field, e.Message.Trim());
         }
         // The model EF would write: each column's class and property, and its C# type (SQLite's inferred from the
         // data where the declared type doesn't say); a column it can't map has none.

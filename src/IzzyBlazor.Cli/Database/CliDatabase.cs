@@ -262,8 +262,9 @@ sealed partial class Cli
             }
             else
             {
+                // The kind and field are for front ends; a person reads the message, with the setting it's about.
                 var e = failed["error"]!;
-                error.WriteLine($"izzy couldn't update the database ({(string)e["kind"]!}{((string?)e["field"] is { } f ? ", " + f : "")}): {(string)e["message"]!}");
+                error.WriteLine($"izzy couldn't update the database{((string?)e["field"] is { } f ? $" ({f})" : "")}: {(string)e["message"]!}");
             }
             return 1;
         }
@@ -294,18 +295,28 @@ sealed partial class Cli
         if (built is null) return Fail(Error($"{project.Name} doesn't build, so no migration was applied: {string.Join(" ", errors.Take(3))}"));
         var ef = Database.EfDll(built, out var design);
         if (!design) return Fail(Error($"{project.Name} doesn't reference Microsoft.EntityFrameworkCore.Design, which EF Core needs to apply migrations: dotnet add package Microsoft.EntityFrameworkCore.Design adds it."));
-        if (ef is null) return Fail(Error("izzy couldn't find EF Core's ef.dll beside it or in the app's packages: reinstall izzy (dotnet tool update -g IzzyBlazor.Cli)."));
+        if (ef is null) return Fail(Error($"izzy couldn't find EF Core's ef.dll beside it ({Path.Combine(AppContext.BaseDirectory, "ef")}) or in the app's packages. Add Microsoft.EntityFrameworkCore.Tools to the app (dotnet add package Microsoft.EntityFrameworkCore.Tools), or install izzy again."));
         if (Database.RunUpdate(state, built, ef) is { } failed) return Fail(Error(failed));
 
-        // What was applied: what was pending less what still is.
+        // What was applied: what was pending less what still is. EF Core said it applied them, so a check that
+        // fails now (the network, a timeout) is a note: the update stands, as pending had it.
         var after = Database.Check(state, timeout);
-        if (!(bool)after["ok"]!) return Fail(after);
-        var still = after["migrations"]!["pending"]!.AsArray().Select(p => (string)p!).ToList();
-        var applied = pending.Where(p => !still.Contains(p)).ToList();
-        List<string> notes = still.Count > 0 ? [$"{Migrations(still.Count)} still to apply: {string.Join(", ", still)}."] : [];
+        List<string> notes = [];
+        List<string> applied;
+        if ((bool)after["ok"]!)
+        {
+            var still = after["migrations"]!["pending"]!.AsArray().Select(p => (string)p!).ToList();
+            applied = pending.Where(p => !still.Contains(p)).ToList();
+            if (still.Count > 0) notes.Add($"{Migrations(still.Count)} still to apply: {string.Join(", ", still)}.");
+        }
+        else
+        {
+            applied = pending;
+            notes.Add($"EF Core applied the migrations, but izzy couldn't check the database afterward: {(string?)after["error"]?["message"]} izzy database check checks it again.");
+        }
         if (json)
         {
-            Answer(after["database"], applied, missing, true, notes);
+            Answer((bool)after["ok"]! ? after["database"] : before["database"], applied, missing, true, notes);
             return 0;
         }
         output.WriteLine((missing ? $"Made {label} and applied {Migrations(applied.Count)}: " : $"Applied {Migrations(applied.Count)} to {label}: ") + string.Join(", ", applied));

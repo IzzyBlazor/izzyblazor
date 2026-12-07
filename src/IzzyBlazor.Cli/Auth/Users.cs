@@ -255,7 +255,7 @@ static class AppUsers
             if (withFields != userText)
             {
                 Write(userFile, withFields);
-                notes.Add($"{userFile} has Name, Created and LastSignIn now, new columns in the accounts' table: make them with {Database.Ef(project, "migrations add Users", IdentityModel.ContextOf(program))}, then {Database.Ef(project, "database update", IdentityModel.ContextOf(program))}.");
+                notes.Add($"{userFile} has Name, Created and LastSignIn now, new columns in the accounts' table: make them with {Database.Ef(project, "migrations add Users", IdentityModel.ContextOf(program))}, then {Database.Update(project, IdentityModel.ContextOf(program))}.");
             }
         }
         else throw new UsageException($"izzy couldn't add Name, Created and LastSignIn to {userFile}'s {userType}: add public string? Name {{ get; set; }}, public DateTime? Created {{ get; set; }} and public DateTime? LastSignIn {{ get; set; }}, then run izzy again.");

@@ -123,7 +123,7 @@ static partial class Auth
                 else
                 {
                     databaseMode = "beside";
-                    notes.Add($"The accounts have a context of their own, ApplicationDbContext, in {Database.Title(provider)} beside {registration.Context}: dotnet ef takes --context ApplicationDbContext (or --context {registration.Context}) now, such as {Database.Ef(project, "database update", "ApplicationDbContext", several: true)}.");
+                    notes.Add($"The accounts have a context of their own, ApplicationDbContext, in {Database.Title(provider)} beside {registration.Context}: dotnet ef takes --context ApplicationDbContext (or --context {registration.Context}) now, such as {Database.Update(project, "ApplicationDbContext", several: true)}.");
                 }
             }
             else if (databaseProvider is not null)
@@ -203,7 +203,7 @@ static partial class Auth
                         var file2 = database?.Connection is { } cs && Database.TryValues("sqlite", cs)?["File"] is { } f ? ((string?)f)?.Replace('\\', '/') : "Data/app.db";
                         if (provider != "sqlite" || file2 != "Data/app.db" || File.Exists(Path.Combine(project.Directory!, host, "Data", "app.db")))
                         {
-                            notes.Add($"Make the accounts' tables with {Database.Ef(project, "database update", "ApplicationDbContext", several: databaseMode == "beside")} (in development, the app's error page offers to apply the migration too).");
+                            notes.Add($"Make the accounts' tables with {Database.Update(project, "ApplicationDbContext", several: databaseMode == "beside")} (in development, the app's error page offers to apply the migration too).");
                             continue;
                         }
                     }

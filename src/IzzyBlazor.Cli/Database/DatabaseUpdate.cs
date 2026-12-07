@@ -25,12 +25,31 @@ static partial class Database
         {
             if (!path.StartsWith(state.Project.Host, StringComparison.Ordinal) || state.Project.Client is { } client && path.StartsWith(client, StringComparison.Ordinal)) continue;
             if (Regex.IsMatch(path, @"(^|/)Migrations/")) continue;
-            if (OnStart().IsMatch(text)) return path;
+            // Comments left out: a call commented out doesn't run.
+            var code = Regex.Replace(text, @"//[^\n]*|/\*.*?\*/", "", RegexOptions.Singleline);
+            foreach (Match call in OnStart().Matches(code))
+            {
+                // The context the call is on, where the code says it (GetRequiredService<AppDbContext>(), a
+                // parameter or variable typed as one): another context's migrations don't make this one's tables.
+                if (state.Registration?.Context is { } context && ContextOfCall(code, call.Index, call.Groups["on"].Value) is { } other && other != context) continue;
+                return path;
+            }
         }
         return null;
     }
 
-    [GeneratedRegex(@"\.Database\s*\.\s*(Migrate|MigrateAsync|EnsureCreated|EnsureCreatedAsync)\s*\(")]
+    // The context a .Database call is made on, when the code shows its type: <c>GetRequiredService&lt;X&gt;()</c>
+    // (or GetService) right before it, or a variable or parameter declared as X; null when it can't tell.
+    static string? ContextOfCall(string code, int at, string receiver)
+    {
+        if (Regex.Match(receiver, @"Get(?:Required)?Service<\s*(?:[\w.]+\.)?(?<t>\w+)\s*>") is { Success: true } service) return service.Groups["t"].Value;
+        if (Regex.Match(receiver, @"(?<v>\w+)\s*$") is not { Success: true } name) return null;
+        var before = code[..at];
+        var declared = Regex.Matches(before, $@"\b(?:[\w.]+\.)?(?<t>\w+)\??\s+{Regex.Escape(name.Groups["v"].Value)}\s*[=,;)]");
+        return declared.Count > 0 && declared[^1].Groups["t"].Value is var t && t != "var" ? t : null;
+    }
+
+    [GeneratedRegex(@"(?<on>(?:\w+(?:<[\w.]+>)?(?:\(\))?\.)*\w+(?:<[\w.]+>)?(?:\(\))?)\s*\.Database\s*\.\s*(Migrate|MigrateAsync|EnsureCreated|EnsureCreatedAsync)\s*\(")]
     private static partial Regex OnStart();
 
     // A missing database, as Check reports it: with whether the app makes it when it starts.
@@ -115,8 +134,10 @@ static partial class Database
             {
                 var tool = Path.Combine(folder, (string)path!, "tools");
                 if (!Directory.Exists(tool)) continue;
-                // tools/net8.0/any/ef.dll in EF Core 8 to 10; the newest framework's when there are several.
-                if (Directory.GetFiles(tool, "ef.dll", SearchOption.AllDirectories).Where(f => f.Contains(Path.DirectorySeparatorChar + "any" + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+                // tools/net8.0/any/ef.dll in EF Core 8 to 10, tools/net/ef.dll in 11; the newest framework's when
+                // there are several. Not .NET Framework's (tools/net472).
+                if (Directory.GetFiles(tool, "ef.dll", SearchOption.AllDirectories)
+                    .Where(f => !Path.GetRelativePath(tool, f).Replace('\\', '/').StartsWith("net4", StringComparison.Ordinal))
                     .OrderByDescending(f => f, StringComparer.Ordinal).FirstOrDefault() is { } found) return found;
             }
         return File.Exists(own) ? own : null;
@@ -146,7 +167,9 @@ static partial class Database
         if (built.TargetFramework is { } framework) arguments.AddRange(["--framework", framework]);
         if (built.RootNamespace is { } ns) arguments.AddRange(["--root-namespace", ns]);
         if (built.Nullable) arguments.Add("--nullable");
-        if (state.Registration?.Context is { } context && state.Contexts.Count > 1) arguments.AddRange(["--context", context]);
+        // Always the context izzy means: ef.dll also finds contexts the app's source doesn't have (a package's, a
+        // referenced project's), and with two it refuses to pick.
+        if (state.Registration?.Context is { } context) arguments.AddRange(["--context", context]);
         using var process = DotnetHost.Start(dir, arguments, "so no migration was applied.");
         var stdout = process.StandardOutput.ReadToEndAsync();
         var stderr = process.StandardError.ReadToEndAsync();

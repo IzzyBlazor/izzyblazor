@@ -62,10 +62,11 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
     [Description("An item as JSON: its summary, the components it uses, render mode support, accessibility notes and its settings as a JSON schema (each with its choices, default and description). The settings' names are what add_item, new_app and init_app take. For a component (kind component, by its name): its options as a JSON schema, its content, events, parts and examples.")]
     public string DescribeItem(
         [Description("The item's id, from list_items.")] string item,
-        [Description("The item's kind, from list_items: starter, kit, page (a page template such as legal), block or component. Leave out only for crud, page, razor and init.")] string? kind = null) =>
+        [Description("The item's kind, from list_items: starter, kit, page (a page template such as legal), block or component. Leave out only for crud, page, razor and init.")] string? kind = null,
+        [Description("For crud, page, razor and init: the app's folder or .csproj file, when it isn't where the server runs. With it, crud lists the app's models (each with routeTaken) and init says what app it found (app).")] string? project = null) =>
         // crud, page, razor and init are commands of their own: their settings are the command's --help --json.
-        kind is null && item.ToLowerInvariant() is "crud" or "page" or "razor" ? Run(["add", item.ToLowerInvariant(), "--help", "--json"], data: true)
-            : kind is null && item.Equals("init", StringComparison.OrdinalIgnoreCase) ? Run(["init", "--help", "--json"], data: true)
+        kind is null && item.ToLowerInvariant() is "crud" or "page" or "razor" ? Run(["add", item.ToLowerInvariant(), "--help", "--json", .. Option("project", project)], data: true)
+            : kind is null && item.Equals("init", StringComparison.OrdinalIgnoreCase) ? Run(["init", "--help", "--json", .. Option("project", project)], data: true)
             : Run(["show", .. Word(kind), item, "--json"], data: true);
 
     [McpServerTool(Name = "add_item", Title = "Add a catalog item to the app", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
@@ -479,7 +480,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) =>
         Run(["email", "show", .. Option("project", project), "--json"]);
 
-    [McpServerTool(Name = "add_email", Title = "Send the app's email through an SMTP server", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [McpServerTool(Name = "add_email", Title = "Send the app's email through an SMTP server", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Adds an SMTP sender (MailKit) to the app as code it owns, Email/EmailSender.cs, and with Individual accounts sends Identity's confirmation and reset emails through it. The server's settings go to appsettings.json's Email section. No password goes through this tool: ask the user to run `izzy email set --password-stdin` in a terminal, which keeps it in user secrets. Without a host, in Development each email goes to the log. Refused when the app already sends email (set_email changes it) or already has a type it would write. With dryRun it writes nothing and answers with a diff.")]
     public string AddEmail(
         [Description("The SMTP server's name, such as smtp.example.com.")] string? host = null,

@@ -121,7 +121,8 @@
         <TextBlock>
             <Code>--remove-role</Code> takes a role away, once per role, and works beside <Code>--role</Code>. A role
             the account doesn't have is noted and skipped. izzy refuses to take Admin from the only account that has
-            it, so someone can always manage people and roles: give the role to another account first.
+            it and can log in, so someone can always manage people and roles: give the role to another account first.
+            The change logs the person in again with their new roles the next time the app checks their login.
         </TextBlock>
         <Code Block Language="bash">@AddUser</Code>
         <TextBlock>

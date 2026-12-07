@@ -135,9 +135,9 @@ The app keeps its data in SQLite through Entity Framework Core: `AppDbContext` i
 <!--#endif -->
 
 <!--#if (UseWebAssembly) -->
-- **Your models:** give `AppDbContext` a `DbSet` for each, then make the tables with `dotnet ef migrations add <Name> --project {{ProjectName}}` and `dotnet ef database update --project {{ProjectName}}`.
+- **Your models:** give `AppDbContext` a `DbSet` for each, then make the tables with `dotnet ef migrations add <Name> --project {{ProjectName}}` and `dotnet izzy database update`.
 <!--#else -->
-- **Your models:** give `AppDbContext` a `DbSet` for each, then make the tables with `dotnet ef migrations add <Name>` and `dotnet ef database update`.
+- **Your models:** give `AppDbContext` a `DbSet` for each, then make the tables with `dotnet ef migrations add <Name>` and `dotnet izzy database update`.
 <!--#endif -->
 - **The connection:** `dotnet izzy database check` tests it, and `dotnet izzy database set` changes it. A password goes to the project's user secrets, never into `appsettings.json`; in production, set the `ConnectionStrings__DefaultConnection` environment variable.
 

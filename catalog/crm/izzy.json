@@ -38,8 +38,9 @@
   // Its email is izzy email add smtp's sender (Email/EmailSender.cs), so izzy email, email set and email check
   // work on it. The kit's own Email/Mailer.cs, IdentityEmails.cs and Reminders.cs write its mail and send it
   // through that sender. The From name stays empty: the workspace's name is used until Email:FromName is set.
+  // STARTTLS is required, as the kit's own mail required it: the password never goes over a plain connection.
   "steps": [
-    { "run": "email add smtp --from-name=" }
+    { "run": "email add smtp --from-name= --security starttls" }
   ],
   "screens": [
     {"file": "dashboard", "caption": "My day", "alt": "My day: the open pipeline, follow-ups due, next moves and recent activity"},

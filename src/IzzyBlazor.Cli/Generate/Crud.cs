@@ -80,7 +80,7 @@ static partial class Crud
                 ["modes"] = new JsonArray([.. modes.Select(m => (JsonNode)m)]),
                 ["note"] = note,
             };
-            if (info is not null && modes.Length > 0) entry["routeTaken"] = RoutesTaken(project, info, modes, part);
+            entry["routeTaken"] = info is not null && modes.Length > 0 ? RoutesTaken(project, info, modes, part) : new JsonArray();
             if (info is not null && modes.Length > 0) Describe(entry, info, trees, pro);
             list.Add(entry);
         }
@@ -459,9 +459,9 @@ static partial class Crud
         }
         else written.Add($"The {modelPlural} are kept in memory until the app stops: Memory{info.Name}Store. " + (AppContexts(project) switch
         {
-            [] => $"To keep them in a database: izzy database add, give its AppDbContext a DbSet<{info.Name}> and make its table ({Database.Ef(project, $"migrations add {Plural(info.Name)}")}, then {Database.Ef(project, "database update")}), then run again with --store ef --overwrite.",
-            [var only] => $"To keep them in a database: give {only} a DbSet<{info.Name}> and make its table ({Database.Ef(project, $"migrations add {Plural(info.Name)}", only)}, then {Database.Ef(project, "database update", only)}), then run again with --store ef --overwrite.",
-            _ => $"To keep them in a database: give a DbContext a DbSet<{info.Name}> and make its table ({Database.Ef(project, $"migrations add {Plural(info.Name)}", "<Context>", several: true)}, then {Database.Ef(project, "database update", "<Context>", several: true)}), then run again with --store ef --overwrite.",
+            [] => $"To keep them in a database: izzy database add, give its AppDbContext a DbSet<{info.Name}> and make its table ({Database.Ef(project, $"migrations add {Plural(info.Name)}")}, then {Database.Update(project)}), then run again with --store ef --overwrite.",
+            [var only] => $"To keep them in a database: give {only} a DbSet<{info.Name}> and make its table ({Database.Ef(project, $"migrations add {Plural(info.Name)}", only)}, then {Database.Update(project, only)}), then run again with --store ef --overwrite.",
+            _ => $"To keep them in a database: give a DbContext a DbSet<{info.Name}> and make its table ({Database.Ef(project, $"migrations add {Plural(info.Name)}", "<Context>", several: true)}, then {Database.Update(project, "<Context>", several: true)}), then run again with --store ef --overwrite.",
         }));
 
         // The store and export (and the API) are the model's, shared by every set of its pages: a new set takes the
