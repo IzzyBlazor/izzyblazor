@@ -51,7 +51,17 @@ static class Pages
         for (var dir = Path.GetDirectoryName(file)?.Replace('\\', '/'); dir is not null; dir = dir.Length == 0 ? null : Path.GetDirectoryName(dir)?.Replace('\\', '/'))
             importsAbove.Add(project.ReadFile((dir.Length > 0 ? dir + "/" : "") + "_Imports.razor") ?? "");
         if (project.Directory is not null && !importsAbove.Any(i => Regex.IsMatch(i, @"^\s*@using\s+IzzyBlazor\s*;?\s*$", RegexOptions.Multiline)))
-            notes.Add($"No _Imports.razor in {folder} or above it has @using IzzyBlazor, so IzzyBlazor's tags in {name}.razor won't render. Put it under Components/ (--folder Components/{folder}), or add an _Imports.razor with the lines of Components/_Imports.razor to {folder}.");
+        {
+            // The project's own _Imports.razor reaches the folder (it's missing, or lacks the line): say to fix that
+            // one. Only a folder outside it (Pages/, beside Components/) is told to move.
+            var reaching = new[] { project.Host + "Components/_Imports.razor", project.Client is { } c ? c + "_Imports.razor" : null }
+                .FirstOrDefault(i => i is not null && file.StartsWith(i[..^"_Imports.razor".Length], StringComparison.Ordinal));
+            notes.Add(reaching is not null
+                ? project.ReadFile(reaching) is null
+                    ? $"{reaching} wasn't found, so IzzyBlazor's tags in {name}.razor won't render. Add it with the line @using IzzyBlazor."
+                    : $"{reaching} has no @using IzzyBlazor, so IzzyBlazor's tags in {name}.razor won't render. Add that line to it."
+                : $"No _Imports.razor in {folder} or above it has @using IzzyBlazor, so IzzyBlazor's tags in {name}.razor won't render. Put it under Components/ (--folder Components/{folder}), or add an _Imports.razor with the lines of Components/_Imports.razor to {folder}.");
+        }
 
         var facts = new Dictionary<string, object>(project.Facts) { ["Routed"] = routed, ["AddNav"] = false, ["NavIcons"] = false, ["HasLayout"] = false, ["SaysRenderMode"] = false, ["AddUsing"] = false };
         var tokens = new Dictionary<string, string>(project.Tokens) { ["File"] = "~/" + file, ["Title"] = ModelReader.Words(name) };
