@@ -23,6 +23,11 @@ public sealed class SetupTests : IDisposable
         var app = Path.Combine(_work, "Acme");
         var host = File.Exists(Path.Combine(app, "Acme.csproj")) ? Path.Combine(app, "Acme.csproj") : Path.Combine(app, "Acme", "Acme.csproj");
         var project = Setup.Inspect(ProjectInfo.FromProject(host));
+        // What init says it found, before it changes anything: the kind, and Bootstrap where the app links it.
+        var found = Setup.Found(project);
+        Assert.Equal(template == "mvc" ? "mvc" : "blazor-web-app", found.Kind);
+        Assert.Null(found.Reason);
+        Assert.EndsWith(template == "mvc" ? "Views/Shared/_Layout.cshtml" : "Components/App.razor", Assert.Single(found.Styles).File);
         var generated = Generator.Generate(ProjectBuild.Item("init"), new Dictionary<string, string>(), project);
         Assert.Empty(generated.Warnings);
         ChangesetWriter.Apply(new Changeset

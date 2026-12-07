@@ -45,7 +45,7 @@ static partial class Crud
     /// both, why. One that can't have pages at all is listed with no modes and crud's reason, so a form can say why
     /// it isn't offered. The same checks as <see cref="Prepare"/>, so the list and the command agree.
     /// </summary>
-    public static JsonArray Models(ProjectInfo project, bool pro)
+    public static JsonArray Models(ProjectInfo project, bool pro, string? part = null)
     {
         var trees = ModelReader.Parse(SourceFiles(project));
         var candidates = ModelReader.Candidates(trees);
@@ -64,7 +64,9 @@ static partial class Crud
                 else if (GridRefusal(info) is { } grid) (modes, note) = (["Pages"], grid);
                 else modes = ["Grid", "Pages"];
                 // Its pages' default address another page has: add crud would refuse it, so the form says so first.
-                if (modes.Length > 0 && TakenRoute(project, info) is { } taken)
+                // The list's address is made in every mode, so its note stands for all; the record's and form's are
+                // in routeTaken, by mode. A details or form page alone doesn't make the list.
+                if (modes.Length > 0 && part is null or "List" && TakenRoute(project, info) is { } taken)
                     note = (note is null ? "" : note + " ") + taken;
             }
             catch (UsageException e)
@@ -78,22 +80,48 @@ static partial class Crud
                 ["modes"] = new JsonArray([.. modes.Select(m => (JsonNode)m)]),
                 ["note"] = note,
             };
+            if (info is not null && modes.Length > 0) entry["routeTaken"] = RoutesTaken(project, info, modes, part);
             if (info is not null && modes.Length > 0) Describe(entry, info, trees, pro);
             list.Add(entry);
         }
         return list;
     }
 
-    // The sentence for a model whose default address (its plural in kebab case, or the one its set was made with) is
-    // another page's, or null.
-    static string? TakenRoute(ProjectInfo project, ModelInfo info)
+    // A model's pages' default address (its plural in kebab case, or the one its set was made with) and the folder of
+    // its set's pages, which don't count against it: the folder it was made with, else the usual one.
+    static (string Route, string Folder) DefaultRoute(ProjectInfo project, ModelInfo info)
     {
         var name = Plural(info.Name);
         var set = Sets(project, info.Name).FirstOrDefault(s => (string?)s["Name"] == name);
         var route = (set?["Route"]?.ToString() is { Length: > 0 } made ? made : Kebab(name)).Trim('/');
-        // Where the set's pages are (they don't count): the folder it was made with, else the usual one.
         var folder = (set?["Folder"]?.ToString() is { Length: > 0 } given ? Pages.InApp(project, given.Replace('\\', '/').Trim('/'))
             : "Http".Equals(set?["Store"]?.ToString(), StringComparison.OrdinalIgnoreCase) ? project.Client + "Pages" : project.Host + "Components/Pages") + $"/{name}/";
+        return (route, folder);
+    }
+
+    // Every default address of the model's pages another page has, with the modes that would make it, as add crud
+    // refuses them: the list's in every mode the model can have, the record's and the form's in Pages mode. For add
+    // page list|details|form, only that page's own (Pages mode's page alone).
+    static JsonArray RoutesTaken(ProjectInfo project, ModelInfo info, string[] modes, string? part)
+    {
+        var (route, folder) = DefaultRoute(project, info);
+        string[] own = [folder + "Index.razor", folder + "Details.razor", folder + "Edit.razor"];
+        string[] pages = part is null ? [.. modes.Where(m => m == "Pages")] : ["Pages"];
+        var addresses = new List<(string Address, string[] Modes)>();
+        if (part is null or "List") addresses.Add((route, part is null ? modes : pages));
+        if (pages.Length > 0 && part is null or "Details") addresses.Add((route + "/{id}", pages));
+        if (pages.Length > 0 && part is null or "Form") addresses.AddRange([(route + "/new", pages), (route + "/{id}/edit", pages)]);
+        var taken = new JsonArray();
+        foreach (var (address, made) in addresses)
+            if (Pages.RouteOf(project, address, own) is { } file)
+                taken.Add(new JsonObject { ["route"] = "/" + address, ["file"] = file, ["modes"] = new JsonArray([.. made.Select(m => (JsonNode)m)]) });
+        return taken;
+    }
+
+    // The sentence for a model whose default address is another page's, or null.
+    static string? TakenRoute(ProjectInfo project, ModelInfo info)
+    {
+        var (route, folder) = DefaultRoute(project, info);
         return Pages.RouteOf(project, route, [folder + "Index.razor", folder + "Details.razor", folder + "Edit.razor"]) is { } file
             ? $"/{route} is already the route of {file}: set Route to another address."
             : null;
