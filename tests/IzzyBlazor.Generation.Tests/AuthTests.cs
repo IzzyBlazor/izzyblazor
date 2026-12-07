@@ -407,12 +407,23 @@ public sealed class AuthTests : IDisposable
         var made = JsonNode.Parse(added.Out)!;
         Assert.Equal(["Admin"], made["rolesGiven"]!.AsArray().Select(r => (string)r!));
         Assert.Contains("/Account/ResetPassword?userId=", (string)made["passwordLink"]!);
+        // The user class's own columns as Register fills them: Created starts at now.
+        Assert.StartsWith(DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), (string)made["filled"]!["Created"]!);
         // In the database as the app reads it: confirmed, with the role.
         var owner = JsonNode.Parse(Izzy(null, "user", "--json").Out)!["users"]!.AsArray().Single()!;
         Assert.Equal("Owner@example.com", (string)owner["email"]!);
         Assert.True((bool)owner["confirmed"]!);
         Assert.Equal(["Admin"], owner["roles"]!.AsArray().Select(r => (string)r!));
         Assert.Contains("has an account already", Izzy(null, "user", "add", "owner@example.com").Error);
+
+        // The only Admin keeps the role; once a second account has it, the first can give it up.
+        Assert.Contains("only account with the Admin role", Izzy(null, "user", "set", "owner@example.com", "--remove-role", "Admin").Error);
+        Assert.Equal(0, Izzy(null, "user", "add", "second@example.com", "--role", "Admin").Exit);
+        var removed = Izzy(null, "user", "set", "owner@example.com", "--remove-role", "Admin", "--json");
+        Assert.True(removed.Exit == 0, removed.Error);
+        Assert.Equal(["Admin"], JsonNode.Parse(removed.Out)!["rolesRemoved"]!.AsArray().Select(r => (string)r!));
+        var after = JsonNode.Parse(Izzy(null, "user", "--json").Out)!["users"]!.AsArray();
+        Assert.Empty(after.Single(u => (string)u!["email"]! == "Owner@example.com")!["roles"]!.AsArray());
     }
 
     // A second app goes beside the first: izzy new refuses a folder inside a project's folder.

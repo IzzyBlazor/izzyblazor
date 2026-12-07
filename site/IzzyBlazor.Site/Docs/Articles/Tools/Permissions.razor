@@ -117,6 +117,12 @@
             must exist: register it in the app, or make it with <Code>izzy user add</Code>. It works with string, Guid
             and int keys, and with the table and column names your migrations use.
         </TextBlock>
+        <Code Block Language="bash">@RemoveRole</Code>
+        <TextBlock>
+            <Code>--remove-role</Code> takes a role away, once per role, and works beside <Code>--role</Code>. A role
+            the account doesn't have is noted and skipped. izzy refuses to take Admin from the only account that has
+            it, so someone can always manage people and roles: give the role to another account first.
+        </TextBlock>
         <Code Block Language="bash">@AddUser</Code>
         <TextBlock>
             <Code>izzy user add</Code> makes an account in the app's database, its email confirmed, with the roles you
@@ -126,6 +132,11 @@
             another. In an app without passwords, the account logs in by email. izzy never takes a password on the
             command line. The email takes only letters a-z, digits and <Code>-._@@+</Code>, as Identity's user names
             do, unless the app sets <Code>AllowedUserNameCharacters</Code>.
+        </TextBlock>
+        <TextBlock>
+            Your user class's own properties, such as <Code>Created</Code>, get the values the class starts them with,
+            as the app's Register page would give them. A property the database requires but the class gives no
+            value izzy can work out stops the command before anything changes, and the message names the column.
         </TextBlock>
         <TextBlock>
             With Microsoft Entra ID or OpenID Connect, people and roles live at the provider, so there's no Users page.
@@ -277,6 +288,10 @@
 
     private const string SetUser = """
         izzy user set you@example.com --confirm-email --role Admin
+        """;
+
+    private const string RemoveRole = """
+        izzy user set alex@example.com --role Viewer --remove-role Manager
         """;
 
     private const string AddUser = """

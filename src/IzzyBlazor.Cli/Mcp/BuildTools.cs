@@ -452,15 +452,17 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         Run(["user", "add", Plain(email, "email"), .. (roles ?? []).SelectMany(r => Option("role", r)),
             .. Option("project", project), .. dryRun ? ["--dry-run"] : Array.Empty<string>()]);
 
-    [McpServerTool(Name = "set_user", Title = "Confirm an account or give it roles", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Changes an Individual account in the app's database: confirms its email, gives it roles, or both. The account must exist. With dryRun it changes nothing and says what it would do.")]
+    [McpServerTool(Name = "set_user", Title = "Confirm an account or change its roles", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
+    [Description("Changes an Individual account in the app's database: confirms its email, gives it roles, takes roles away, or several at once. The account must exist. A role it hasn't is noted, not refused; taking Admin from the only account with it is refused. With dryRun it changes nothing and says what it would do.")]
     public string SetUser(
         [Description("The account's email address.")] string email,
         [Description("Confirms the account's email.")] bool confirmEmail = false,
         [Description("Roles to give the account, such as Admin.")] string[]? roles = null,
+        [Description("Roles to take away from the account, such as Manager.")] string[]? removeRoles = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Changes nothing and says what it would do.")] bool dryRun = false) =>
         Run(["user", "set", Plain(email, "email"), .. confirmEmail ? ["--confirm-email"] : Array.Empty<string>(), .. (roles ?? []).SelectMany(r => Option("role", r)),
+            .. (removeRoles ?? []).SelectMany(r => Option("remove-role", r)),
             .. Option("project", project), .. dryRun ? ["--dry-run"] : Array.Empty<string>()]);
 
     [McpServerTool(Name = "show_email", Title = "Read the email the app sends", ReadOnly = true, Idempotent = true, OpenWorld = false)]

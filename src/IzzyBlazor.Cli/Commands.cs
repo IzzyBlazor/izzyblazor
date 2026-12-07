@@ -126,6 +126,8 @@ static class Commands
         ("diff.preview", 6, "--diff is a preview: it writes nothing, as --dry-run doesn't, wherever a command takes it (every changeset command, izzy upgrade --apply). The changeset's written is false. To write, run the command again without --diff. --dry-run --diff --json answers as before."),
         ("crud.routes-taken", 7, "add crud --help --json --project (and add crud <Model> --help --json) gives each model routeTaken: every default address of its pages another page has, with the modes that would make it, as add crud refuses them: [{ \"route\": \"/notes/{id}\", \"file\": \"Components/Pages/Notes/Detail.razor\", \"modes\": [\"Pages\"] }]. The list's address is in every mode the model can have; the record's (/{route}/{id}) and the form's (/{route}/new, /{route}/{id}/edit) are Pages mode's. Empty when none is taken. add page list|details|form <Model> --help --json lists only that page's own addresses, with modes [\"Pages\"]; there the list-address note is only on add page list. The note for a taken list address stays as it was."),
         ("init.app", 7, "izzy init --dry-run --json, and izzy init --help --json run in an app (or with --project), carry app: what init found. { \"kind\": \"blazor-web-app\" | \"razor-pages\" | \"mvc\" | \"aspnet-core\" | \"blazor-wasm\" | \"blazor-server\" | \"other\", \"framework\": \"net10.0\" (the project file's TargetFramework, null when it isn't there), \"styles\": [{ \"name\": \"Bootstrap\", \"version\": \"5.3.8\" (null when izzy can't tell), \"file\": \"Pages/Shared/_Layout.cshtml\" }], \"login\": true, \"reason\": null }. reason is why init can't set the app up (a standalone WebAssembly app, a Blazor Server app with _Host, below .NET 10, not ASP.NET Core), the sentence init refuses with; null when it can. --keep-css acts on a Blazor app's Components/App.razor; an MVC or Razor Pages app's layout keeps its Bootstrap whatever it says, since init's Blazor root has its own. Outside an app init --help --json has no app."),
+        ("user.remove-role", 7, "izzy user set <email> --remove-role <Role> (once per role, or with commas) takes a role away, beside --role; a role in both is refused. JSON adds rolesRemoved (the roles taken, as the database spells them) and rolesNotHad (asked for but the account hasn't them: a note, not a failure) to { user, emailConfirmedBefore, emailConfirmed, rolesGiven, rolesHad, written }; user add's JSON has both, empty. Taking the Admin role from the only account with it is refused (exit 1), dry run too: \"<email> is the only account with the Admin role, so taking it away would leave nobody who can manage the app's people and roles. Give another account the role first (izzy user set <email> --role Admin), then take it from <email>.\" MCP: set_user takes removeRoles."),
+        ("user.add-columns", 7, "izzy user add fills the accounts' columns beyond Identity's own (the user class's Created, Name…) as the app's Register page would: each property's starting value (a literal, DateTime.UtcNow and the like, Guid.NewGuid()), else its type's default; a column with a database default and a nullable one without a starting value are left to the database. Its JSON adds filled: { Property: value } (dates as ISO 8601). A column that needs a value izzy can't tell (a required string with no starting value, a starting value izzy can't work out) is refused before anything is written, dry run too, exit 1, naming the table's column and the property: \"izzy can't make the account: AspNetUsers.Plan needs a value, and ApplicationUser.Plan starts as Plans.Default(), which izzy can't work out. …\". The CRM kit's accounts (Created) are made now."),
     ];
 
     /// <summary>The options every command that answers with a changeset takes.</summary>
@@ -181,7 +183,7 @@ static class Commands
         new("user", "izzy user [list] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's accounts and their roles." },
         new("user add", "izzy user add <email> [--role <Role> ...] [--project <path>] [--dry-run] [--json]", "free", null, null) { Group = "Configure", Summary = "Makes an account in the app's database, with a link to choose its password." },
         new("auth remove", "izzy auth remove individual|google|microsoft|github|entra|oidc [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "Takes a way to log in out of the app." },
-        new("user set", "izzy user set <email> [--confirm-email] [--role <Role> ...] [--project <path>] [--dry-run] [--json]", "free", null, null) { Group = "Configure", Summary = "Confirms an account's email or gives it roles, in the app's database." },
+        new("user set", "izzy user set <email> [--confirm-email] [--role <Role> ...] [--remove-role <Role> ...] [--project <path>] [--dry-run] [--json]", "free", null, null) { Group = "Configure", Summary = "Confirms an account's email or changes its roles, in the app's database." },
         new("set --access", "izzy set <file> --access Everyone|Authenticated|<Policy> [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Change", Summary = "Who may open a page, and who sees its nav link." },
         new("inspect", "izzy inspect <file>:<line>:<col> [--stdin] [--project <path>] --json", "account", null, null) { Group = "For editors and agents", Summary = "The component at a place on a page and what its attributes say." },
         new("set", "izzy set <file>:<line>:<col> --<option> <value> ... [--unset <option>] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "account", null, null) { Group = "Change", Summary = "Changes or removes a component's options on a page." },
@@ -432,15 +434,17 @@ static class Commands
             """,
         ["user set"] = """
             Changes an account in the app's database, for Individual accounts: --confirm-email confirms its email,
-            and --role gives it a role (once per role; Security/Roles.cs's roles when the app has the Users page,
-            else the roles its policies ask for).
+            --role gives it a role (once per role; Security/Roles.cs's roles when the app has the Users page,
+            else the roles its policies ask for), and --remove-role takes one away. izzy won't take the Admin role
+            from the only account that has it.
             It's how the first Admin gets the role when the app sends no email, and it works on any database izzy
             can open: the connection as the app reads it here (izzy database check tests it). The
             account must exist: register it in the app, or make it with izzy user add.
             """,
         ["user add"] = """
             Makes an account in the app's database, for Individual accounts, as the app's Register page would: the
-            email is its user name, and it's confirmed. --role gives it a role, as user set does. It's how an app
+            email is its user name, it's confirmed, and the app's own columns (such as Created) get the values the
+            user class starts with. --role gives it a role, as user set does. It's how an app
             without Register (--registration false) gets its first account. It has no password: in Development
             izzy prints the app's own link to choose one, which works once, for a day. An app without passwords
             logs it in by email. izzy never takes a password.
