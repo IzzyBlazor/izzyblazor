@@ -3,7 +3,7 @@ using IzzyBlazor.Generation;
 namespace IzzyBlazor.Generation.Tests;
 
 /// <summary>
-/// Every block's Pro layouts (faq Split, features Rows, testimonials Cards, Logos and Stats, footer Columns) go on
+/// Every block's Pro layouts (cta Split, faq Split, features Rows, testimonials Cards, Logos and Stats, footer Columns) go on
 /// a page with Pro, and the project builds; without Pro, a Pro layout is refused by name. Alpha.33 shipped the
 /// choices without their files, so each one stopped with "isn't in its files".
 /// </summary>
@@ -22,7 +22,7 @@ public sealed class ProLayoutTests : IDisposable
             .Where(i => i.Manifest.Kind == ItemKind.Block)
             .SelectMany(i => i.Manifest.Parameters.Where(p => p.Name == "Layout").SelectMany(p => p.ProChoices).Select(c => (Id: i.Manifest.Id, Layout: c)))
             .ToList();
-        Assert.Equal(["faq Split", "features Rows", "footer Columns", "testimonials Cards", "testimonials Logos", "testimonials Stats"],
+        Assert.Equal(["cta Split", "faq Split", "features Rows", "footer Columns", "testimonials Cards", "testimonials Logos", "testimonials Stats"],
             layouts.Select(l => $"{l.Id} {l.Layout}").Order(StringComparer.Ordinal));
 
         foreach (var (id, layout) in layouts)
@@ -36,6 +36,7 @@ public sealed class ProLayoutTests : IDisposable
             ChangesetWriter.Apply(changes, _work);
         }
         Assert.True(File.Exists(Path.Combine(_work, "wwwroot", "images", "feature-screenshot.svg")));
+        Assert.True(File.Exists(Path.Combine(_work, "wwwroot", "images", "cta-screenshot.svg")));
 
         // Without Pro, the layout is refused by name before anything is looked for.
         var free = Catalog.Load(Path.Combine(ProjectBuild.RepoRoot, "catalog"), ProjectBuild.PrivateCatalog, ItemTier.Account);

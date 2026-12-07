@@ -1,0 +1,56 @@
+// The call to action: the last section of a page, one sentence and the main action. izzy add block cta puts
+// its markup at the end of a page, the page's to change. Its Split layout is Pro: that file lives only in the
+// Pro catalog.
+{
+  "id": "cta",
+  "name": "Call to action",
+  "kind": "block",
+  "tier": "account",
+  "tags": ["Marketing"],
+  "summary": "The closing section of a landing page, with a heading, a sentence and the main action.",
+  "considerations": ["End a page with this block or the sign-up block, not both: two closing asks in a row compete."],
+  "components": ["Section", "SectionHeader", "Container", "Column", "Stack", "Button"],
+  "roles": {
+    "Section": "A full-width band in the opposite color scheme, dark on a light page",
+    "SectionHeader": "The heading and the sentence under it, centered",
+    "Stack": "The buttons in a row from 640px, stacked on phones",
+    "Button": "The main action and an optional second one"
+  },
+  "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "Layout": {
+        "type": "string", "enum": ["Banner", "Split"], "default": "Banner", "x-tiers": { "Split": "pro" }, "x-priority": "important",
+        "description": "Banner is a full-width band in the opposite color scheme; Split is a tinted panel with a picture beside the words, for pages where a dark band is too loud."
+      },
+      "Title": { "type": "string", "default": "Ready to ship faster?", "x-priority": "important", "description": "The section's heading." },
+      "Lead": { "type": "string", "default": "Start free today. No card needed, and you can cancel any time.", "description": "A sentence under the heading. Empty leaves it out." },
+      "PrimaryText": { "type": "string", "default": "Get started", "description": "The main button." },
+      "PrimaryHref": { "type": "string", "default": "get-started", "description": "Where the main button goes." },
+      "SecondaryText": { "type": "string", "default": "Talk to sales", "description": "The second button. Empty leaves it out." },
+      "SecondaryHref": { "type": "string", "default": "contact", "description": "Where the second button goes." },
+      "Into": { "title": "Page to place it on", "type": "string", "default": "Components/Pages/Home.razor", "x-format": "file", "x-relative": true, "description": "The page it goes on, at the end. Any .razor file, a component with no @page too." }
+    }
+  },
+  "computed": {
+    "HasLead": "Lead != \"\"",
+    "HasSecondary": "SecondaryText != \"\""
+  },
+  "accessibility": [
+    "The section is named by its heading, an h2.",
+    "The buttons are links, named by their text.",
+    "The band's colors come from the opposite color scheme, so text and buttons keep their contrast in light and dark."
+  ],
+  "variations": [
+    { "key": "second", "label": "Second button", "setting": "SecondaryText", "options": { "On": "Talk to sales", "Off": "" } }
+  ],
+  "preview": { "PrimaryHref": "#", "SecondaryHref": "#" },
+  // Split's placeholder picture, written only for Split.
+  "exclude": [
+    { "if": "Layout != \"Split\"", "paths": ["wwwroot/images/cta-screenshot.svg"] }
+  ],
+  "inserts": [
+    { "file": "{{Into}}", "position": "end", "place": true, "textFrom": "layouts/{{Layout}}.razor" }
+  ]
+}
