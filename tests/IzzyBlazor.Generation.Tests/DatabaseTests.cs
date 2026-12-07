@@ -35,9 +35,11 @@ public sealed class DatabaseTests : IDisposable
         Assert.Equal(("database-missing", "File"), ((string)Missing("Shop")["kind"]!, (string)Missing("Shop")["field"]!));
         Assert.False(File.Exists(Path.Combine(_work, "Shop", "Shop", "Data", "app.db")));
 
-        // The server project is Shop/Shop: the dotnet ef lines take --project from the solution's folder, none from its own.
-        Assert.Contains("make one with dotnet ef migrations add InitialCreate --project Shop, then dotnet ef database update --project Shop makes", (string)Missing("Shop")["message"]!);
-        Assert.Contains("make one with dotnet ef migrations add InitialCreate, then dotnet ef database update makes", (string)Missing(Path.Combine("Shop", "Shop"))["message"]!);
+        // The server project is Shop/Shop: the dotnet ef line takes --project from the solution's folder, none from
+        // its own; izzy database update finds the app from either.
+        Assert.Contains("make one with dotnet ef migrations add InitialCreate --project Shop, then izzy database update makes", (string)Missing("Shop")["message"]!);
+        Assert.Contains("make one with dotnet ef migrations add InitialCreate, then izzy database update makes", (string)Missing(Path.Combine("Shop", "Shop"))["message"]!);
+        Assert.False((bool)Missing("Shop")["migratesOnStart"]!);
     }
 
     [Fact]

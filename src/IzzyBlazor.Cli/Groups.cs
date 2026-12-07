@@ -12,7 +12,7 @@ sealed partial class Cli
     static readonly (string Group, string[] Verbs, string What)[] Groups =
     [
         ("app", ["show", "set"], "the app's name, icons and description"),
-        ("database", ["show", "add", "set", "check", "tables", "pull"], "the app's database"),
+        ("database", ["show", "add", "set", "check", "update", "tables", "pull"], "the app's database"),
         ("auth", ["show", "add", "set", "remove"], "how the app logs people in"),
         ("policy", ["list", "add", "set", "rename", "remove"], "who may open a page"),
         ("user", ["list", "add", "set"], "the accounts in the app's database"),
@@ -47,6 +47,7 @@ sealed partial class Cli
             case ("database", "show" or "check"): As("describe", "database"); return DescribeDatabase(args);
             case ("database", "add"): As("add", "database"); return ChangeDatabase(args, add: true);
             case ("database", "set"): As("set", "database"); return ChangeDatabase(args, add: false);
+            case ("database", "update"): As("database", "update"); return DatabaseUpdate(args);
             case ("database", "tables"): As("database", "tables"); return DatabaseTables(args);
             case ("database", "pull"): As("database", "pull"); return DatabasePull(args);
             case ("auth", "show"): As("describe", "auth"); return DescribeAuth(args);

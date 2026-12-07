@@ -82,6 +82,19 @@
             JSON schema with your app's values, for an editor's form.
         </TextBlock>
 
+        <Heading Level="2">Apply the migrations</Heading>
+        <Code Block Language="bash">izzy database update</Code>
+        <TextBlock>
+            <Code>izzy database update</Code> builds your app and applies the migrations the database hasn't applied,
+            as <Code>dotnet ef database update</Code> does, without the <Code>dotnet-ef</Code> tool. When the database
+            isn't there yet, such as a new app's SQLite file, it makes it first. <Code>--dry-run</Code> lists the
+            migrations it would apply.
+        </TextBlock>
+        <TextBlock>
+            The CRM kit applies its migrations when the app starts, so its database appears the first time it runs.
+            Until then, <Code>izzy database check</Code> says so, and <Code>izzy database update</Code> makes it now.
+        </TextBlock>
+
         <Heading Level="2">Switch providers</Heading>
         <Code Block Language="bash">izzy database set --provider postgres</Code>
         <TextBlock>
@@ -96,8 +109,7 @@
             the new provider with <Code>dotnet ef migrations add InitialCreate</Code>. The CRM kit keeps its data in SQLite.
         </TextBlock>
         <TextBlock>
-            After a switch, or when the check lists pending migrations, run <Code>dotnet ef database update</Code>
-            to create the tables.
+            After a switch, run <Code>izzy database update</Code> to create the tables.
         </TextBlock>
 
         <Heading Level="2">Add a second connection</Heading>

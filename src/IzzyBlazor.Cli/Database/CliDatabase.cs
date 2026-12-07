@@ -202,6 +202,117 @@ sealed partial class Cli
         return 0;
     }
 
+    // izzy database update: the app's migrations applied to its database, made first when it isn't there, with EF
+    // Core's own runner in the app's runtime (Database.RunUpdate), so the dotnet-ef tool isn't needed.
+    int DatabaseUpdate(Args args)
+    {
+        Words(args, 2, "izzy database update [--connection <Name>] [--timeout <seconds>] [--project <path>] [--dry-run] [--json]");
+        var json = args.Switch("json");
+        var dryRun = args.Switch("dry-run");
+        var named = ConnectionOption(args);
+        var timeoutText = args.Take("timeout");
+        _projectFolder = args.Take("project");
+        NoSettings(args);
+        var timeout = TimeSpan.FromSeconds(15);
+        if (timeoutText is not null)
+            timeout = int.TryParse(timeoutText, out var s) && s is > 0 and <= 300 ? TimeSpan.FromSeconds(s) : throw new UsageException($"--timeout is a number of seconds from 1 to 300, not \"{timeoutText}\".");
+        var project = AppProject();
+        var state = Database.Read(project, userSecrets, connectionName: named);
+        NoConnection(state);
+        if (state.Provider is null) throw new UsageException("The app has no database: izzy database add adds one.");
+        if (state.Registration is null)
+            throw new UsageException(state.Named
+                ? $"No context of the app's reads {state.ConnectionName}, so it has no migrations to apply: it's a database to pull models from (izzy database pull --connection {state.ConnectionName})."
+                : "izzy can't find the app's DbContext (AddDbContext<…> in Program.cs), so it doesn't know which migrations to apply.");
+        var own = state.Own;
+        if (own.Count == 0)
+            throw new UsageException(state.Named
+                ? $"{state.Registration.Context} has no migrations: its tables are the database's own, read by izzy database pull."
+                : $"The app has no migrations yet: make one with {state.Ef("migrations add InitialCreate")}, then run izzy database update again.");
+
+        var label = Database.Label(state) ?? state.ConnectionName;
+        var answer = new JsonObject
+        {
+            ["version"] = Generator.IzzyBlazorVersion,
+            ["project"] = new JsonObject { ["name"] = project.Name, ["folder"] = project.Directory, ["server"] = project.Host },
+            ["provider"] = state.Provider,
+            ["connection"] = state.ConnectionName,
+            ["context"] = state.Registration.Context,
+        };
+        void Answer(JsonNode? database, IEnumerable<string> applied, bool created, bool written, IEnumerable<string> notes)
+        {
+            answer["ok"] = true;
+            // SQLite's file as the app names it (its connection says main).
+            answer["database"] = state.Provider == "sqlite" ? label : database?.DeepClone();
+            answer["applied"] = new JsonArray([.. applied.Select(p => (JsonNode)p)]);
+            answer["created"] = created;
+            answer["written"] = written;
+            answer["notes"] = new JsonArray([.. notes.Select(n => (JsonNode)n)]);
+            Print(answer);
+        }
+        int Fail(JsonObject failed)
+        {
+            if (json)
+            {
+                foreach (var (k, v) in failed) answer[k] = v?.DeepClone();
+                answer["applied"] = new JsonArray();
+                answer["created"] = false;
+                answer["written"] = false;
+                Print(answer);
+            }
+            else
+            {
+                var e = failed["error"]!;
+                error.WriteLine($"izzy couldn't update the database ({(string)e["kind"]!}{((string?)e["field"] is { } f ? ", " + f : "")}): {(string)e["message"]!}");
+            }
+            return 1;
+        }
+        static JsonObject Error(string message) => new() { ["ok"] = false, ["error"] = new JsonObject { ["kind"] = "other", ["field"] = null, ["message"] = message } };
+        static string Migrations(int n) => n == 1 ? "1 migration" : $"{n} migrations";
+
+        // What the database has now: a missing database is made; anything else that fails is why nothing is done.
+        var before = Database.Check(state, timeout);
+        var missing = !(bool)before["ok"]! && (string?)before["error"]?["kind"] == "database-missing";
+        if (!(bool)before["ok"]! && !missing) return Fail(before);
+        List<string> pending = missing ? [.. own.Select(m => m.Id)] : [.. before["migrations"]!["pending"]!.AsArray().Select(p => (string)p!)];
+        if (pending.Count == 0)
+        {
+            var nothing = $"Nothing to apply: {label} has all of the app's migrations ({own.Count}).";
+            if (json) Answer(before["database"], [], false, false, [nothing]);
+            else output.WriteLine(nothing);
+            return 0;
+        }
+        if (dryRun)
+        {
+            if (json) Answer(before["database"], pending, missing, false, []);
+            else output.WriteLine((missing ? $"Would make {label} and apply {Migrations(pending.Count)}: " : $"Would apply {Migrations(pending.Count)} to {label}: ") + string.Join(", ", pending));
+            return 0;
+        }
+
+        if (!json) output.WriteLine($"Building {project.Name}…");
+        var (built, errors) = Database.Build(project);
+        if (built is null) return Fail(Error($"{project.Name} doesn't build, so no migration was applied: {string.Join(" ", errors.Take(3))}"));
+        var ef = Database.EfDll(built, out var design);
+        if (!design) return Fail(Error($"{project.Name} doesn't reference Microsoft.EntityFrameworkCore.Design, which EF Core needs to apply migrations: dotnet add package Microsoft.EntityFrameworkCore.Design adds it."));
+        if (ef is null) return Fail(Error("izzy couldn't find EF Core's ef.dll beside it or in the app's packages: reinstall izzy (dotnet tool update -g IzzyBlazor.Cli)."));
+        if (Database.RunUpdate(state, built, ef) is { } failed) return Fail(Error(failed));
+
+        // What was applied: what was pending less what still is.
+        var after = Database.Check(state, timeout);
+        if (!(bool)after["ok"]!) return Fail(after);
+        var still = after["migrations"]!["pending"]!.AsArray().Select(p => (string)p!).ToList();
+        var applied = pending.Where(p => !still.Contains(p)).ToList();
+        List<string> notes = still.Count > 0 ? [$"{Migrations(still.Count)} still to apply: {string.Join(", ", still)}."] : [];
+        if (json)
+        {
+            Answer(after["database"], applied, missing, true, notes);
+            return 0;
+        }
+        output.WriteLine((missing ? $"Made {label} and applied {Migrations(applied.Count)}: " : $"Applied {Migrations(applied.Count)} to {label}: ") + string.Join(", ", applied));
+        foreach (var note in notes) output.WriteLine(note);
+        return 0;
+    }
+
     // izzy database pull (Pro): models and a context for the tables picked, kept in step with the database.
     int DatabasePull(Args args)
     {
@@ -427,7 +538,7 @@ sealed partial class Cli
             {
                 var pending = tested["migrations"]!["pending"]!.AsArray();
                 output.WriteLine(Row("Check", $"connected ({state.Provider switch { "sqlite" => "SQLite", "sqlserver" => "SQL Server", _ => "PostgreSQL" }} {(string?)tested["serverVersion"]})"
-                    + (state.Named ? "" : pending.Count == 0 ? ", migrations applied" : $", {pending.Count} {(pending.Count == 1 ? "migration" : "migrations")} to apply: {state.Ef("database update")}")));
+                    + (state.Named ? "" : pending.Count == 0 ? ", migrations applied" : $", {pending.Count} {(pending.Count == 1 ? "migration" : "migrations")} to apply: {Database.UpdateLine(state)}")));
             }
             else
             {
