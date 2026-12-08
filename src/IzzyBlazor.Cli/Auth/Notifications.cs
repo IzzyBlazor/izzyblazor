@@ -68,7 +68,6 @@ static class AppNotifications
             List<string> lines =
             [
                 "// Notifications (Notifications/, izzy add page notifications): INotificationService sends them, in the app and by email.",
-                "builder.Services.AddHttpContextAccessor();",
                 "builder.Services.AddScoped<INotificationService, NotificationService>();",
                 "builder.Services.AddScoped<IUnreadNotifications, UnreadNotifications>();",
                 "builder.Services.AddHostedService<NotificationWorker>();",
@@ -81,18 +80,24 @@ static class AppNotifications
         if (project.LayoutInBrowser) usings.Add(UnreadNamespace(project));
         if (program != before) Write(programCs, Auth.Code.Usings(program, usings));
 
-        // The bell, before the account menu in the layout's header.
+        // The bell, before the account menu in the layout's header: on a line of its own when the menu starts its line,
+        // else just before the menu's tag.
+        var placed = false;
         if (Pages.LayoutWith(project, @"<AccountMenu\b") is { } layoutFile)
         {
             var layout = Text(layoutFile)!;
+            placed = true;
             if (!layout.Contains("<NotificationBell", StringComparison.Ordinal))
             {
-                var menu = Regex.Match(layout, @"^(?<indent>[ \t]*)<AccountMenu\b", RegexOptions.Multiline);
+                var line = Regex.Match(layout, @"^(?<indent>[ \t]*)<AccountMenu\b", RegexOptions.Multiline);
                 var nl = layout.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
-                Write(layoutFile, layout.Insert(menu.Index, menu.Groups["indent"].Value + "<NotificationBell />" + nl));
+                var tag = layout.IndexOf("<AccountMenu", StringComparison.Ordinal);
+                Write(layoutFile, line.Success
+                    ? layout.Insert(line.Index, line.Groups["indent"].Value + "<NotificationBell />" + nl)
+                    : layout.Insert(tag, "<NotificationBell /> "));
             }
         }
-        else
+        if (!placed)
             notes.Add("izzy couldn't find the account menu (<AccountMenu />) in a layout, so the bell isn't in the header: put <NotificationBell /> in yours, before the account menu.");
 
         // The item's own files, with the app's names.
@@ -105,7 +110,7 @@ static class AppNotifications
         var clientProgram = project.LayoutInBrowser ? project.ReadFile(project.Client + "Program.cs") ?? "" : "";
         var facts = new Dictionary<string, object>(project.Facts)
         {
-            ["HasHttpClient"] = Regex.IsMatch(clientProgram, @"new\s+HttpClient\b|\bAddHttpClient\b|<\s*HttpClient\s*>"),
+            ["HasHttpClient"] = Regex.IsMatch(clientProgram, @"new\s+HttpClient\b|<\s*HttpClient\s*>"),
         };
         var generated = Generator.Generate(item, new Dictionary<string, string>(), project with { Tokens = tokens, Facts = facts });
 
@@ -120,6 +125,7 @@ static class AppNotifications
         }
 
         notes.Add($"The notifications are new tables in {main}'s database: make them with {Database.Ef(project, "migrations add Notifications", main)}, then {Database.Update(project, main)}. They're at /{Route}, and the bell in the header counts the unread.");
+        notes.Add("Links in notification emails start with Email:AppUrl, the app's address (https://app.example.com): set it, or the emails go without links.");
         notes.Add("Nothing sends one yet: inject INotificationService and call NotifyAsync([userId], NotificationTypes.InvoicePaid, \"Invoice INV-0041 was paid\", body, \"invoices/41\") where something happens. The kinds, and what people get until they choose, are in Notifications/NotificationTypes.cs.");
         return new Change(new Changeset
         {

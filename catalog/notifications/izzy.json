@@ -2,7 +2,7 @@
 // INotificationService.NotifyAsync(recipients, type, title, body, link) where something happens; each person gets
 // it in the app and by email as they've chosen (Notifications/NotificationService.cs), at once or in a daily or
 // weekly summary (NotificationWorker.cs, which also deletes read ones after 90 days). The kinds are code
-// (NotificationTypes.cs): their defaults, and Required ones that are always sent.
+// (NotificationTypes.cs): their defaults, and Required ones that are always emailed.
 // Pages: the list at /notifications (C7) and one notification (C7 detail), the preferences (C11), and the header's
 // bell (Components/Layout/NotificationBell.razor) with the unread count. With the layout in the .Client project,
 // the bell asks the server's api/notifications/unread (HttpUnreadNotifications.cs goes there).
@@ -17,10 +17,10 @@
   "tags": ["Account"],
   "summary": "Notifications in the app and by email, a bell with the unread count, and preferences for each kind.",
   "requires": ["Individual accounts (`izzy auth add individual`), in an Entity Framework Core database: the notifications are kept beside them.", "Email (`izzy email add smtp`): notifications are emailed through the app's sender."],
-  "considerations": ["The notifications are new tables: run `dotnet ef migrations add Notifications`, then `izzy database update`.", "Nothing sends a notification until your code does: call `INotificationService.NotifyAsync` where something happens, with a kind from `Notifications/NotificationTypes.cs`. Replace the sample kinds with your own.", "Summary emails link to the app only when `Email:AppUrl` is set to its address, such as https://app.example.com.", "The summaries and the clean-up run in the app, every hour. With more than one copy of the app running, run them in one only.", "Read notifications are deleted after 90 days."],
+  "considerations": ["The notifications are new tables: run `dotnet ef migrations add Notifications`, then `izzy database update`.", "Nothing sends a notification until your code does: call `INotificationService.NotifyAsync` where something happens, with a kind from `Notifications/NotificationTypes.cs`. Replace the sample kinds with your own.", "Notification emails link to the app only when `Email:AppUrl` is set to its address, such as https://app.example.com: never to the address a request came to.", "The summaries and the clean-up run in the app, every hour: a host that stops an idle app (scale to zero) sends a summary when it starts again. With more than one copy of the app running, run them in one only.", "Read notifications are deleted after 90 days, and those only emailed as old."],
   "screens": [
     {"file": "list", "caption": "Notifications", "alt": "Notifications: You have 3 unread, Mark all as read, and All and Unread tabs above notifications grouped under Today, Yesterday and Earlier, each with a colored icon, a title such as Invoice INV-0041 was paid, a line under it and when it came; the unread ones bold, tinted and dotted"},
-    {"file": "preferences", "caption": "Notification preferences", "alt": "Notification preferences: Customers, Payments and Team, each a table of events, such as A payment fails, with an Email and an In app switch; Security alerts' switches on and fixed; then Summary email, Weekly on Mondays, and Save preferences"},
+    {"file": "preferences", "caption": "Notification preferences", "alt": "Notification preferences: Customers, Payments and Team, each a table of events, such as A payment fails, with an Email and an In app switch; Security alerts always emailed, that switch on and fixed; then Summary email, Weekly on Mondays, and Save preferences"},
     {"file": "detail", "caption": "One notification", "alt": "A notification on its own page: its icon, title and when it came, what it says, and Mark as unread and Delete"}
   ],
   "components": ["PageHeader", "TabNav", "ListView", "Avatar", "RelativeTime", "Menu", "EmptyState", "Breadcrumb", "Card", "Form", "Fieldset", "Table", "Switch", "Select", "FormActions", "IconButton", "Button", "Heading", "TextBlock"],

@@ -805,7 +805,7 @@ static partial class Crud
             // In an app whose pages are static unless they say otherwise, a page in the .Client project says so.
             ["ClientRenderMode"] = !appWide && (http || render == "server"),
             ["HasLayout"] = pageLayout is not null,
-            ["HasHttpClient"] = Regex.IsMatch(clientProgram, @"new\s+HttpClient\b|\bAddHttpClient\b|<\s*HttpClient\s*>"),
+            ["HasHttpClient"] = Regex.IsMatch(clientProgram, @"new\s+HttpClient\b|<\s*HttpClient\s*>"),
             // A run with the other store replaces its registration rather than adding a second.
             ["HasStoreRegistration"] = registration.IsMatch(program),
             // The nav links to the pages already (a second run, or a kit's nav): no second link.
