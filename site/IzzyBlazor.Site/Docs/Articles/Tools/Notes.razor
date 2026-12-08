@@ -1,0 +1,58 @@
+@page "/tools/cli/notes"
+
+@* izzy add page notes (src/IzzyBlazor.Cli/Auth/Notes.cs; catalog/notes, files in the Pro catalog: Notes/*.cs,
+   Components/Notes/RecordNotes.razor). Screenshots: img/templates/notes. *@
+
+<ArticlePage Section="tools" Slug="notes">
+    <Lead>
+        With IzzyBlazor Pro, izzy adds notes to the records of an app with accounts: a section on a record's page where
+        the team writes what others should know, and @@mentions the people who need to see it.
+    </Lead>
+    <ChildContent>
+        <Heading Level="2">Add notes</Heading>
+        <Code Block Language="bash">@Add</Code>
+        <TextBlock>
+            The app needs Individual accounts: a note says who wrote it, and mentions name people. izzy adds the notes'
+            table to the accounts' database context, registers two services in <Code>Program.cs</Code>, and adds the
+            <Code>ManageNotes</Code> policy for the Admin role. Make the table with <Code>dotnet ef migrations add</Code>.
+        </TextBlock>
+
+        <Heading Level="2">On a record's page</Heading>
+        <Image Src="img/templates/notes/notes.webp" DarkSrc="img/templates/notes/notes-dark.webp" Ratio="16 / 10.0"
+               Alt="A customer's page: her details, then Notes, a box to add a note with Only your team sees notes and Add note, and the notes, newest first, each with its author's initials, name and when, and an @@mention marked in its text" />
+        <TextBlock>
+            <Code>izzy add crud</Code> puts the notes on each record page it makes after this. For a page made before,
+            or one of your own, izzy prints the line to add, naming the model and the record's key:
+        </TextBlock>
+        <Code Block Language="razor">@Section</Code>
+        <TextBlock>
+            The notes show newest first, 20 at a time, under a box to add one. Everyone who can see the page sees its
+            notes. A note's author edits or deletes it from its menu, and an edited note says so. The Admin role
+            deletes anyone's note. A deleted note is gone; with the audit log in the app, the log keeps it.
+        </TextBlock>
+
+        <Heading Level="2">Mentions</Heading>
+        <TextBlock>
+            Typing @@ in a note suggests people by name and email. A person's handle is their email's name: @@ada for
+            ada@acme.com. When two people share it, each gets their domain too, such as @@ada.acme.
+            <Code>Notes/NotePeople.cs</Code> lists who can be mentioned: everyone with an account. Filter it to mention
+            only those who can see a record.
+        </TextBlock>
+        <TextBlock>
+            With notifications in the app, a mention tells the person, as the kind "Someone mentions you", which they
+            can turn off on their preferences page. An edit tells only the people it newly mentions.
+            <Code>Notes/NoteMentions.cs</Code> sends it. Without notifications, that's where to send one yourself.
+        </TextBlock>
+    </ChildContent>
+</ArticlePage>
+
+@code {
+    private const string Add = """
+        izzy add page notes
+        dotnet ef migrations add Notes
+        """;
+
+    private const string Section = """
+        <RecordNotes Type="Customer" Id="@Id.ToString()" Name="@customer.Name" />
+        """;
+}
