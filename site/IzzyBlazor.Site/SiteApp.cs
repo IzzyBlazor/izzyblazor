@@ -203,6 +203,8 @@ public static class SiteApp
                     ("users", "tools/cli/permissions#users-and-roles", "Users and roles, in Permissions"),
                     ("audit-log", "tools/cli/permissions#audit-log", "Audit log, in Permissions"),
                     ("roles", "tools/cli/permissions#roles-and-permissions", "Roles and permissions, in Permissions"),
+                    ("notifications", "tools/cli/notifications", "Notifications"),
+                    ("notes", "tools/cli/notes", "Notes"),
                 }.Where(s => items.ContainsKey(s.Item1)).Select(s => (items[s.Item1].Manifest, s.Item2, s.Item3)));
         });
         // The Chat examples' stand-in model (canned answers, no API key).
