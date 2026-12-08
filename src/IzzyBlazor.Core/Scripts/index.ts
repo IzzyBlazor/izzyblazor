@@ -21,7 +21,7 @@ import { installDismissMemory, keepDismissed } from "./dismiss";
 import { clearClosedDialogQuery, installCommandFallback, installDialogAutoClose, reopenAfterPost } from "./elements/dialog";
 import { installDateZones, installStaleErrors, installSubmitFeedback, installSubmitOnChange, installValidityMessages, settlePosted } from "./forms";
 import { installSelects, syncSelects } from "./select";
-import { installKeepPlace, keepPlaceArrived, openActiveNavGroups } from "./nav";
+import { installKeepPlace, keepPlaceArrived, refindFragment, openActiveNavGroups } from "./nav";
 import { installToggleBridge, type ToggleDetail } from "./toggle";
 import { installDisabledUntil, installImplied, installIndeterminate, installSelectAll, syncDisabledUntil, syncIndeterminate } from "./checkbox";
 import { focusMarked, installFocusRescue, installHomeEndGuard, installRereadFocused, installSkipLinks, rereadFocused } from "./focus";
@@ -173,6 +173,7 @@ export function afterWebStarted(blazor: BlazorLike): void {
   blazor.addEventListener?.("enhancedload", () => {
     settlePosted();
     keepPlaceArrived();
+    refindFragment();
     openActiveNavGroups();
     resetShellScroll();
     syncShells();

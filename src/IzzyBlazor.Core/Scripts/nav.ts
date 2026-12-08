@@ -53,3 +53,27 @@ export function keepPlaceArrived(): void {
   const id = location.hash && decodeURIComponent(location.hash.slice(1));
   if (!id || !document.getElementById(id)) window.scrollTo(0, 0);
 }
+
+/**
+ * After enhanced navigation to a #fragment Blazor scrolls to it at once, but a component's own
+ * stylesheet (a <link> in the page, such as CheckboxGrid's) can still be loading: the page is shorter
+ * or laid out differently, and when it arrives the target moves. Once it has, and Blazor has
+ * scrolled, this scrolls to the target again, unless the reader has moved the page themselves.
+ */
+export function refindFragment(): void {
+  const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  const pending = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].filter((link) => !link.sheet);
+  if (!target || !pending.length) return;
+  let moved = false;
+  const move = () => (moved = true);
+  const inputs = ["wheel", "touchmove", "keydown", "pointerdown"];
+  inputs.forEach((name) => addEventListener(name, move, { once: true, passive: true }));
+  const once = (on: EventTarget, ...names: string[]) =>
+    new Promise((done) => names.forEach((name) => on.addEventListener(name, done, { once: true })));
+  // Blazor scrolls just after this event: its scroll, or a moment without one.
+  const scrolled = Promise.race([once(window, "scroll"), new Promise((done) => setTimeout(done, 150))]);
+  Promise.all([...pending.map((link) => once(link, "load", "error")), scrolled]).then(() => {
+    inputs.forEach((name) => removeEventListener(name, move));
+    if (!moved && target.isConnected) target.scrollIntoView();
+  });
+}
