@@ -9,7 +9,10 @@
  * each with its column's text. One DOM for both, so the table keeps explicit roles.
  */
 @layer izzy.components {
+  /* The legend isn't a flex item, so the field's gap doesn't reach it: the space below the label, as
+     CheckboxGroup's options have. */
   .ib-checkgrid {
+    margin-top: var(--ib-space-1);
     container-type: inline-size;
     --ib-checkgrid-line: var(--ib-color-border);
     --ib-checkgrid-head-bg: light-dark(color-mix(in oklab, var(--ib-color-fill-subtle) 75%, var(--ib-color-surface)), color-mix(in oklab, var(--ib-color-fill-subtle) 60%, var(--ib-color-surface)));
