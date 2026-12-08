@@ -148,11 +148,11 @@
     }
 
     /* A grid of the table's columns: the row's box over the start of its name, a line, then the
-       boxes it has, each in the next column (blank cells go), placed after the full-width two. */
+       boxes it has, each in the next column (blank cells go), placed after the full-width two. The
+       columns are equal, so a box sits in the same place in every card whatever the name's length. */
     .ib-checkgrid-table > tbody > tr {
       display: grid;
-      grid-template-columns: repeat(var(--ib-checkgrid-cols), auto);
-      justify-content: space-between;
+      grid-template-columns: repeat(var(--ib-checkgrid-cols), minmax(0, 1fr));
       gap: var(--ib-space-3) var(--ib-space-2);
       padding: var(--ib-space-3);
       border: 1px solid var(--ib-checkgrid-line);
@@ -234,8 +234,7 @@
   /* Too narrow for a line of boxes: two to a line. */
   @container (width < 17rem) {
     .ib-checkgrid-table > tbody > tr {
-      grid-template-columns: repeat(2, auto);
-      justify-content: normal;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: var(--ib-space-6);
     }
   }
