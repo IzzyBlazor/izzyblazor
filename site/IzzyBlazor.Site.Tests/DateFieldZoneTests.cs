@@ -26,7 +26,8 @@ public sealed class DateFieldZoneTests(SiteFixture site) : IClassFixture<SiteFix
         var body = Uri.UnescapeDataString((post.PostData ?? "").Replace('+', ' '));
         Assert.Contains("2027-07-01T09:30-04:00", body);
 
-        var saved = page.GetByText("Saved 2027-07-01");
+        // The alert itself, not the announcer's copy of it for screen readers.
+        var saved = page.Locator(".ib-alert-message").GetByText("Saved 2027-07-01");
         await saved.WaitForAsync(new() { Timeout = 10000 });
         Assert.Equal("Saved 2027-07-01 09:30:00Z and 2027-07-01 09:30 -04:00.", (await saved.TextContentAsync())?.Trim());
 
