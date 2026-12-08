@@ -45,8 +45,11 @@ public class BlockPreviewTests
         var update = Environment.GetEnvironmentVariable("IZZY_UPDATE_PREVIEWS") == "1";
 
         // The Pro layouts' previews too: they go in a folder git and Docker ignore, so only this build compiles them,
-        // for BlockPictureTests to take their pictures.
-        var expected = catalog.All.SelectMany(BlockCatalog.PreviewFiles).Concat(catalog.All.SelectMany(BlockCatalog.ProPreviewFiles)).ToList();
+        // for BlockPictureTests to take their pictures. A fresh clone (CI) has no such folder and takes no pictures, so
+        // they're checked where the folder is, or when updating makes it.
+        var withPro = update || Directory.Exists(Path.Combine(site, BlockCatalog.ProPreviewFolder));
+        var expected = catalog.All.SelectMany(BlockCatalog.PreviewFiles)
+            .Concat(withPro ? catalog.All.SelectMany(BlockCatalog.ProPreviewFiles) : []).ToList();
         var stale = new List<string>();
         foreach (var (path, content) in expected)
         {
