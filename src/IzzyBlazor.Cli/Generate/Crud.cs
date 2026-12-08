@@ -900,6 +900,9 @@ static partial class Crud
         // With the audit log in the app (izzy add page audit-log), a record's page ends with its history; one in the
         // .Client project can't read the log, so it has none.
         facts["HasHistory"] = AppAuditLog.In(project) && !http && pages && actions.Contains("View");
+        // With notes in the app (izzy add page notes), a record's page has its notes, before its history: a page in
+        // the .Client project can't read them, so it has none.
+        facts["HasNotes"] = AppNotes.In(project) && !http && pages && actions.Contains("View");
         // A Dapper or memory store writes without EF Core, so the interceptor never sees it: it records its own changes.
         facts["HasAudit"] = AppAuditLog.In(project) && (dapper || context is null);
 

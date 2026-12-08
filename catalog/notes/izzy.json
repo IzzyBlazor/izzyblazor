@@ -1,0 +1,43 @@
+// izzy add page notes (Pro): notes on a record, written into the project as code you own. RecordNotes
+// (Components/Notes/) is a section of a record's details page (C2's Notes): a box to add one, then the notes, newest
+// first, each with its author and when. Notes are plain text; @ada mentions a person by their email's name
+// (Notes/NotePeople.cs) and, with notifications, tells them (NoteMentions.cs). An author edits or deletes their own;
+// the Admin role deletes anyone's (ManageNotes). With the audit log, notes are [Audited], so a deleted note is kept there.
+// The CLI (Notes.cs) writes what depends on the app: the context's DbSet, Program.cs's lines, the ManageNotes
+// policy, and the Mentioned kind in NotificationTypes.cs. izzy add crud puts RecordNotes on the record pages it
+// makes after this. Every file is in the private catalog.
+{
+  "id": "notes",
+  "name": "Notes",
+  "keywords": ["notes", "comments", "record notes", "internal notes", "mentions", "activity", "team notes"],
+  "kind": "page",
+  "tier": "pro",
+  "tags": ["Records"],
+  "summary": "Notes on any record for your team, with @mentions that notify the people named.",
+  "requires": ["Individual accounts (`izzy auth add individual`), in an Entity Framework Core database: notes are kept beside them, and mentions name their people."],
+  "considerations": ["The notes are a new table: run `dotnet ef migrations add Notes`, then `izzy database update`.", "`izzy add crud` puts notes on the record pages it makes after this. A record page made before shows none: izzy prints the line that adds them.", "Mentions notify only with notifications (`izzy add page notifications`), as the kind Someone mentions you. Add notifications first, or send the notification yourself in `Notes/NoteMentions.cs`.", "Everyone with an account can be mentioned. To mention only those who can see a record, filter `NotePeople`.", "Add the audit log first, so deleted notes are kept in it."],
+  "screens": [
+    {"file": "notes", "caption": "A record's notes", "alt": "A customer's page: her details, then Notes, a box to add a note with Only your team sees notes and Add note, and the notes, newest first, each with its author's initials, name and when, and an @mention marked in its text"}
+  ],
+  "components": ["PageHeader", "Form", "Mentions", "Comment", "MentionText", "Menu", "IconButton", "Dialog", "Button", "TextBlock"],
+  "roles": {
+    "PageHeader": "Notes, and how many",
+    "Mentions": "The box to write a note in, suggesting people as you type @",
+    "Comment": "Each note, with its author's initials, name and when",
+    "MentionText": "A note's text, with its mentions marked",
+    "Menu": "Edit or delete, for its author; delete, for the Admin role",
+    "Dialog": "Asks before a note is deleted"
+  },
+  "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
+  "modesNote": "RecordNotes reads the notes from the database, so it goes on record pages in the server project.",
+  "parameters": {
+    "type": "object",
+    "properties": {}
+  },
+  "accessibility": [
+    "The notes are an ordered list named Notes, newest first, under a level-two heading; each author's name is a level-three heading.",
+    "Each note's menu is named for its author's note, and deleting asks first in an alert dialog.",
+    "The box is labeled Add a note; its suggestions are a list the arrow keys move through, read as each person's name and email."
+  ],
+  "server": ["Components/Notes/**", "Notes/**"]
+}

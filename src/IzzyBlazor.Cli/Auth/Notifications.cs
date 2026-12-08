@@ -127,6 +127,9 @@ static class AppNotifications
         notes.Add($"The notifications are new tables in {main}'s database: make them with {Database.Ef(project, "migrations add Notifications", main)}, then {Database.Update(project, main)}. They're at /{Route}, and the bell in the header counts the unread.");
         notes.Add("Links in notification emails start with Email:AppUrl, the app's address (https://app.example.com): set it, or the emails go without links.");
         notes.Add("Nothing sends one yet: inject INotificationService and call NotifyAsync([userId], NotificationTypes.InvoicePaid, new(\"Invoice INV-0041 was paid\") { Summary = \"Daniel Okafor · $1,140.00\", Link = \"invoices/41\" }) where something happens: the Summary is the line in the list; a Body and Facts are the whole message, on its own page and in its email. The kinds, and what people get until they choose, are in Notifications/NotificationTypes.cs.");
+        // Notes made before notifications tell no one of a mention: their hook says what to send.
+        if (AppNotes.In(project))
+            notes.Add("Notes were added before notifications, so mentions tell no one yet: in Notes/NoteMentions.cs, inject INotificationService and send one (the file says how), and add a Mentioned kind to Notifications/NotificationTypes.cs.");
         return new Change(new Changeset
         {
             Creates = [.. creates.OrderBy(c => c.Path, StringComparer.Ordinal)], Inserts = inserts, Packages = generated.Packages, Conflicts = [],

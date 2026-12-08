@@ -30,9 +30,9 @@ static class Commands
 {
     /// <summary>
     /// The contract with front ends (the VS Code extension, agents): raised when a command's answer changes shape or
-    /// a front end must do something new. 1 is 0.1.0-alpha.30's, 2 alpha.31's (3: color remove's refusal is exit code 7; 4 alpha.33's; 5 the VS Code hand-off items 40 to 57, alpha.34's; 6 the Dec 6 review of warnings and errors: --diff writes nothing, izzy user add; 8 add page notifications); <see cref="Features"/> says what each raise added.
+    /// a front end must do something new. 1 is 0.1.0-alpha.30's, 2 alpha.31's (3: color remove's refusal is exit code 7; 4 alpha.33's; 5 the VS Code hand-off items 40 to 57, alpha.34's; 6 the Dec 6 review of warnings and errors: --diff writes nothing, izzy user add; 8 add page notifications; 9 add page notes); <see cref="Features"/> says what each raise added.
     /// </summary>
-    public const int Contract = 8;
+    public const int Contract = 9;
 
     /// <summary>What a front end can rely on, each with the contract that brought it.</summary>
     public static readonly (string Id, int Contract, string Summary)[] Features =
@@ -134,6 +134,7 @@ static class Commands
         ("email.add-once", 7, "email add smtp refuses (exit 1) an app that already sends email through Email/EmailSender.cs (\"… already sends email (Email/EmailSender.cs): izzy email set changes its settings.\"), and an app with a type of the same namespace and name as one it would write (\"Email/Mailer.cs already defines App.Email.EmailOptions, which izzy would write in Email/EmailOptions.cs …\"), dry run too. izzy email reads an Identity sender registered through a factory (AddScoped<IEmailSender<User>>(s => s.GetRequiredService<Sender>())), and identity.throughEmailSender is true for the app's own sender when it, or a class it takes, takes EmailSender."),
         ("kit.crm-email", 7, "izzy new kit crm runs email add smtp as a step: the kit's mail (invitations, resets, reminders) goes through Email/EmailSender.cs, so izzy email reports provider smtp (identity.sender IdentityEmails, throughEmailSender true), and email set and email check work on it. Its Email:FromName starts empty (the workspace's name is used), and Email:Security is StartTls, as the kit's own mail required. The kit's own EmailOptions is gone; Email:AppUrl, set only when the app's address is given, is read from configuration by Email/Mailer.cs. Without Email:Host the kit sends nothing: its team page gives the admin each link, and new kit's note says so."),
         ("add.notifications", 8, "izzy add page notifications (Pro): a changeset that writes notifications (Notifications/: the model, INotificationService and NotificationService, NotificationTypes, the hourly NotificationWorker for summaries and clean-up; the pages at /notifications, /notifications/{id} and /notifications/preferences; Components/Layout/NotificationBell.razor), their DbSets in the accounts' context, Program.cs's lines, and the bell before the layout's <AccountMenu />. It refuses (exit 1) an app without Individual accounts in an EF Core database or without email (Email/EmailSender.cs). --json adds page, route, context and notes. A kit's steps can run it. add page notifications --help --json in an app gives missing the new id email (izzy email add smtp) beside individual-accounts and ef-database."),
+        ("add.notes", 9, "izzy add page notes (Pro): a changeset that writes notes on a record (Notes/: Note, NotePeople, whose handles are each email's name, and NoteMentions; Components/Notes/RecordNotes.razor, a section for a details page), the Note DbSet in the accounts' context, Program.cs's lines (NotePeople, NoteMentions, Identity roles), the ManageNotes policy (role Admin), and with notifications the Mentioned kind in NotificationTypes.cs. After it, add crud puts RecordNotes on the record pages it makes; earlier ones get a note with the line. Refused without Individual accounts in EF Core and for the CRM kit. Its JSON adds section, context and notes. MCP: add_item with kind page."),
     ];
 
     /// <summary>The options every command that answers with a changeset takes.</summary>
@@ -160,6 +161,7 @@ static class Commands
         new("add page roles", "izzy add page roles [--project <path>] [--dry-run] [--diff] [--json]", "pro", null, null) { Group = "Create", Summary = "Roles your admins change in the app, each with its permissions." },
         new("add page audit-log", "izzy add page audit-log [--project <path>] [--dry-run] [--diff] [--json]", "pro", null, null) { Group = "Create", Summary = "An audit log: who changed which record, and when, and every login." },
         new("add page notifications", "izzy add page notifications [--project <path>] [--dry-run] [--diff] [--json]", "pro", null, null) { Group = "Create", Summary = "Notifications in the app and by email, with a bell and preferences." },
+        new("add page notes", "izzy add page notes [--project <path>] [--dry-run] [--diff] [--json]", "pro", null, null) { Group = "Create", Summary = "Notes on records for your team, with @mentions." },
         new("add razor", "izzy add razor --name <Name> [--folder <folder>] [--parameter <Name:type> ...] [--child-content] [--typeparam <T>] [--item-template] [--code-behind] [--css] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A new component, with no route." },
         new("add component", "izzy add component <Name> [--example <name> | --tag [--type <TParam>=<Type> ...]] --at <file>:<line>[:<col>] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A component's usage example from the docs, on a page." },
         new("auth add", "izzy auth add individual|google|microsoft|github|entra|oidc [--<setting> <value> ...] [--client-secret-stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "Login: accounts, Google, Microsoft or GitHub logins, Entra ID or OpenID Connect." },
@@ -458,6 +460,13 @@ static class Commands
             INotificationService.NotifyAsync, naming a kind from Notifications/NotificationTypes.cs. Emails go at
             once through the app's sender, or in the person's summary. The notifications are tables in the
             accounts' context: make them with dotnet ef migrations add. Pro.
+            """,
+        ["add page notes"] = """
+            Adds notes on records, for apps with Individual accounts: RecordNotes, a section for a record's details
+            page with a box to add a note and the notes, newest first. A note is plain text; @ada mentions a person
+            by their email's name and, with notifications, tells them. Authors edit and delete their own; the
+            Admin role deletes anyone's (ManageNotes). izzy add crud puts it on the record pages it makes after
+            this. The notes are a table in the accounts' context: make it with dotnet ef migrations add. Pro.
             """,
         ["user set"] = """
             Changes an account in the app's database, for Individual accounts: --confirm-email confirms its email,
