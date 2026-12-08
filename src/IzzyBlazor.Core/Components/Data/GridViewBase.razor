@@ -350,6 +350,9 @@
     internal override TItem? NewRowItem => RowEditKey == NewRowKey ? _editModel : default;
 
     /// <inheritdoc />
+    internal override bool AddingRow => RowEditKey == NewRowKey && _editModel is not null;
+
+    /// <inheritdoc />
     internal override RenderFragment? EditCell(ColumnBase<TItem> column) => !column.IsEditable ? null : __builder =>
     {
         @* Keyed by it: a field can't take another context, as a bound parent keeping the key after a save gives it. *@

@@ -95,9 +95,15 @@ public partial class Table<TItem>
         var rows = $"{t}>:is(tbody,tfoot)>tr";
         var css = new StringBuilder("@layer izzy.components{@container (width < ").Append(StackWidth).Append("){");
         css.Append(CultureInfo.InvariantCulture, $"{t},{t}>*,{t}>*>tr{{display:block}}");
-        // The header's buttons, in a row that wraps.
-        css.Append(CultureInfo.InvariantCulture, $"{t}>thead>tr{{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ib-space-2) var(--ib-space-3);padding:var(--ib-table-py) var(--ib-table-px);border-block-end:1px solid var(--ib-color-border)}}");
-        css.Append(CultureInfo.InvariantCulture, $"{t}>thead>tr>th{{display:block;width:auto;padding:0;border:0}}");
+        // The header's buttons, in a row that wraps. With none (no sort, filter or select-all), the titles alone would
+        // repeat what each value's title says, so the row is hidden, kept for screen readers as the cells' headers.
+        if (Selectable || Shown.Any(c => c.Sortable || c.Filterable))
+        {
+            css.Append(CultureInfo.InvariantCulture, $"{t}>thead>tr{{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ib-space-2) var(--ib-space-3);padding:var(--ib-table-py) var(--ib-table-px);border-block-end:1px solid var(--ib-color-border)}}");
+            css.Append(CultureInfo.InvariantCulture, $"{t}>thead>tr>th{{display:block;width:auto;padding:0;border:0}}");
+        }
+        else
+            css.Append(CultureInfo.InvariantCulture, $"{t}>thead{{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}");
         // Each value's title names its bands instead.
         if (HasBands)
         {
@@ -107,6 +113,8 @@ public partial class Table<TItem>
         css.Append(CultureInfo.InvariantCulture, $"{rows}{{padding-block:var(--ib-table-py);border-block-end:1px solid var(--ib-color-border)}}{rows}:last-child{{border-block-end:0}}");
         // The title floats at the start, and the cell's content, however many parts, flows at the end.
         css.Append(CultureInfo.InvariantCulture, $"{rows}>td{{display:flow-root;padding-block:var(--ib-space-1);border:0;text-align:end}}");
+        // A block as narrow as its content, such as a switch's field, goes to the end too, as text does.
+        css.Append(CultureInfo.InvariantCulture, $"{rows}>td>*{{margin-inline-start:auto}}");
         css.Append(CultureInfo.InvariantCulture, $"{rows}>td:not([colspan])::before{{float:inline-start;margin-inline-end:var(--ib-space-3);color:var(--ib-color-muted);text-align:start}}");
 
         // Each column's title beside its value: one rule a column, not a label on every cell. The

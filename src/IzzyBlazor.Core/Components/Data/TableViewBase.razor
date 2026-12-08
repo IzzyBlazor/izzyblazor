@@ -322,7 +322,7 @@
                         }
                     </thead>
                     <tbody class="@RowsClass" role="@StackRole("rowgroup")">
-                        @if (_loadError is null && NewRowOnTop && NewRowItem is { } added)
+                        @if (_loadError is null && NewRowOnTop && AddingRow && NewRowItem is { } added)
                         {
                             @AddedRow(added, null)
                         }
@@ -2583,7 +2583,11 @@
     /// <summary>The column's name on a cell that starts editing by itself, for the script.</summary>
     internal virtual string? EditColumnKey(TItem item, ColumnBase<TItem> column) => null;
 
-    /// <summary>The new row being edited, which isn't among those loaded.</summary>
+    /// <summary>Whether a new row is being added: <see cref="NewRowItem"/> is it.</summary>
+    /// <remarks>A flag of its own, since for items of a value type (a Table of ints) the default NewRowItem is 0, not null.</remarks>
+    internal virtual bool AddingRow => false;
+
+    /// <summary>The new row being edited, which isn't among those loaded; read it only while <see cref="AddingRow"/>.</summary>
     internal virtual TItem? NewRowItem => default;
 
     /// <summary>Whether the new row being added goes above the rows: a TreeList's child goes under its parent.</summary>
