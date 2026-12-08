@@ -66,7 +66,7 @@
     { "file": "Program.cs", "anchor": "app.Run();", "position": "before", "text": "await app.SetupAsync(); // the sample data in Development (Data/Setup.cs)\n\n" },
     {
       "file": "appsettings.Development.json", "anchor": "\"DetailedErrors\": true,", "position": "after", "unless": "\"Seed\"",
-      "text": "  // A new database starts with the sample team and a week of their activity (Data/SampleData.cs): ada@ (Admin) and\n  // the others at this domain, each with this password. To start empty, set SampleData to false, delete Data/app.db\n  // and name the first Admin in appsettings.json's Users:Admins.\n  \"Seed\": {\n    \"SampleData\": true,\n    \"Domain\": \"example.com\",\n    \"Password\": \"Sample-Pass-1\"\n  },\n"
+      "text": "  // A new database starts with the sample team and a week of their activity (Data/SampleData.cs): ada@ (Admin) and\n  // the others at this domain, each with this password. To start empty, set SampleData to false, delete Data/app.db\n  // and name the first Admin in appsettings.json's Users:Admins.\n  \"Seed\": {\n    \"SampleData\": true,\n    \"Domain\": \"example.com\",\n    \"Password\": \"Password123!\"\n  },\n"
     },
     {
       "if": "SampleRecords", "file": "Data/ApplicationDbContext.cs", "pattern": "^\\{", "position": "after",

@@ -207,13 +207,13 @@ public sealed class AuditTests : IDisposable
         File.WriteAllText(Path.Combine(_work, "App.csproj"), "<Project Sdk=\"Microsoft.NET.Sdk.Web\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>");
         Directory.CreateDirectory(Path.Combine(_work, ".izzy"));
         File.WriteAllText(Path.Combine(_work, ".izzy", "items.json"), """{ "items": [ { "id": "crm", "version": "0.1.0-alpha.30", "settings": {} } ] }""");
-        File.WriteAllText(Path.Combine(_work, "appsettings.Development.json"), """{ "Seed": { "SampleData": true, "Domain": "northstar.example", "Password": "Sample-Pass-1" } }""");
+        File.WriteAllText(Path.Combine(_work, "appsettings.Development.json"), """{ "Seed": { "SampleData": true, "Domain": "northstar.example", "Password": "Password123!" } }""");
         using var site = new Site((request, response) =>
         {
             if (request.Url!.AbsolutePath == "/Account/Login")
             {
                 if (request.HttpMethod == "POST" && new StreamReader(request.InputStream).ReadToEnd() is var form
-                    && form.Contains("jamie%40northstar.example", StringComparison.Ordinal) && form.Contains("Sample-Pass-1", StringComparison.Ordinal))
+                    && form.Contains("jamie%40northstar.example", StringComparison.Ordinal) && form.Contains("Password123%21", StringComparison.Ordinal))
                 {
                     response.AppendHeader("Set-Cookie", "auth=jamie; Path=/; HttpOnly");
                     response.Redirect(Uri.UnescapeDataString(request.QueryString["ReturnUrl"] ?? "/"));
