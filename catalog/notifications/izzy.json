@@ -21,19 +21,21 @@
   "screens": [
     {"file": "list", "caption": "Notifications", "alt": "Notifications: You have 3 unread, Mark all as read, and All and Unread tabs above one list of notifications, newest first, each with a colored icon, a title such as Invoice INV-0041 was paid, a line under it and when it came; the unread ones bold and tinted"},
     {"file": "preferences", "caption": "Notification preferences", "alt": "Notification preferences: Customers, Payments and Team, each a grid of events, such as A payment fails, with an Email and an In app checkbox; Security alerts' email checked and locked; then Summary email, Weekly on Mondays, and Save preferences"},
-    {"file": "detail", "caption": "One notification", "alt": "A notification on its own page, with no card around it: its icon beside its title and when it came, what it says, and Mark as unread and Delete"}
+    {"file": "detail", "caption": "One notification", "alt": "A notification on its own page, with no card around it: its icon beside its title and when it came, what it says, a box of its facts such as Device and IP address, and Mark as unread and Delete"}
   ],
-  "components": ["PageHeader", "TabNav", "ListView", "Avatar", "RelativeTime", "Menu", "EmptyState", "Breadcrumb", "Form", "CheckboxGrid", "Select", "FormActions", "IconButton", "Button", "Heading", "TextBlock"],
+  "components": ["PageHeader", "TabNav", "ListView", "Avatar", "RelativeTime", "Menu", "EmptyState", "Breadcrumb", "Card", "DescriptionList", "Form", "CheckboxGrid", "Select", "FormActions", "IconButton", "Button", "Heading", "TextBlock"],
   "roles": {
     "IconButton": "The header's bell, with the unread count as its badge",
     "PageHeader": "The title, how many are unread, and Mark all as read",
     "TabNav": "All and Unread, with the unread count",
-    "ListView": "The notifications in each day, the unread ones bold and tinted",
+    "ListView": "The notifications, newest first, the unread ones bold and tinted",
     "Avatar": "Each notification's kind, as a colored icon",
-    "RelativeTime": "When each notification came",
-    "Menu": "Mark as read or unread, and Delete, for each notification",
+    "RelativeTime": "When each notification came, in the reader's time zone",
+    "Menu": "Mark as read or unread, turn off notifications like it, or delete it, for each notification",
     "EmptyState": "What shows before the first notification, and when nothing is unread",
     "Breadcrumb": "The path back to Notifications",
+    "Card": "The box around a notification's facts, on its own page",
+    "DescriptionList": "A notification's facts, such as Device and IP address",
     "CheckboxGrid": "Each group of kinds, with a box for Email and In app; security alerts' email checked and locked",
     "Select": "How often the summary email goes"
   },
@@ -55,7 +57,7 @@
   ],
   "accessibility": [
     "The bell is a link named Notifications, with the unread count in its name (\"Notifications, 3 unread\"); on the Notifications page it's the current page.",
-    "Each day's notifications are a list under a level-two heading; an unread one is read as \"Unread:\" before its title, and its menu is named for it.",
+    "The notifications are one list, named Notifications; an unread one is read as \"Unread:\" before its title, and its menu is named for it.",
     "On the preferences page each group is a section with its heading, holding a grid of checkboxes in a fieldset named the same; each box is named for its channel and kind, such as \"Email A payment fails\", and the locked security alert email is a disabled box, out of the Tab order."
   ],
   "server": ["Components/Pages/**", "Notifications/**"]
