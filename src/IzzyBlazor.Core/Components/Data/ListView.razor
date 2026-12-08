@@ -809,7 +809,8 @@
     private RenderFragment MenuButton(TItem item, string key, int index, bool moves, bool own) => __builder =>
     {
         var focus = moves && !Live && key == _focusKey;
-        <Menu>
+        @* At the row's end, so the menu lines up with the button's end, as a row's ⋯ menu does. *@
+        <Menu Placement="Placement.BottomEnd">
             <Trigger Context="wire">
                 <IconButton Icon="IconSet.Current.Get(IconPurpose.MoreHorizontal)" Label="@string.Format(CultureInfo.CurrentCulture, TextDefaults.ItemMenu, LabelOf(item))"
                             Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" Class="@(moves ? "ib-listview-menu ib-sortable-trigger" : "ib-listview-menu")"

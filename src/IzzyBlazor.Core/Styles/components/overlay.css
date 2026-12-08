@@ -67,9 +67,15 @@
   }
 
   /* Menus are at least 10rem wide (more with long labels or shortcuts), so a short menu doesn't
-     read as cramped. */
+     read as cramped, and as wide as their longest item up to 24rem, where descriptions wrap: near
+     the window's edge a menu flips to the other side rather than squeezing its items onto two lines. */
   .ib-pop.ib-menu {
     min-width: min(10rem, calc(100vw - 1rem));
+  }
+
+  .ib-pop.ib-menu:not(.ib-pop-sized, .ib-pop-inline) {
+    width: max-content;
+    max-width: min(24rem, calc(100vw - 1rem));
   }
 
   /* Inline (Menu Inline, Dialog Inline): the panel drawn on the page, as a picture of it open. In
