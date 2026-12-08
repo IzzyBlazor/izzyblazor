@@ -19,7 +19,7 @@
   "requires": ["Individual accounts (`izzy auth add individual`), in an Entity Framework Core database: the notifications are kept beside them.", "Email (`izzy email add smtp`): notifications are emailed through the app's sender."],
   "considerations": ["The notifications are new tables: run `dotnet ef migrations add Notifications`, then `izzy database update`.", "Nothing sends a notification until your code does: call `INotificationService.NotifyAsync` where something happens, with a kind from `Notifications/NotificationTypes.cs`. Replace the sample kinds with your own.", "Notification emails link to the app only when `Email:AppUrl` is set to its address, such as https://app.example.com: never to the address a request came to.", "The summaries and the clean-up run in the app, every hour: a host that stops an idle app (scale to zero) sends a summary when it starts again. With more than one copy of the app running, run them in one only.", "Read notifications are deleted after 90 days, and those only emailed as old."],
   "screens": [
-    {"file": "list", "caption": "Notifications", "alt": "Notifications: You have 3 unread, Mark all as read, and All and Unread tabs above notifications grouped under Today, Yesterday and Earlier, each with a colored icon, a title such as Invoice INV-0041 was paid, a line under it and when it came; the unread ones bold, tinted and dotted"},
+    {"file": "list", "caption": "Notifications", "alt": "Notifications: You have 3 unread, Mark all as read, and All and Unread tabs above notifications grouped under Today, Yesterday and Earlier, each with a colored icon, a title such as Invoice INV-0041 was paid, a line under it and when it came; the unread ones bold and tinted"},
     {"file": "preferences", "caption": "Notification preferences", "alt": "Notification preferences: Customers, Payments and Team, each a table of events, such as A payment fails, with an Email and an In app switch; Security alerts always emailed, that switch on and fixed; then Summary email, Weekly on Mondays, and Save preferences"},
     {"file": "detail", "caption": "One notification", "alt": "A notification on its own page: its icon, title and when it came, what it says, and Mark as unread and Delete"}
   ],
@@ -28,7 +28,7 @@
     "IconButton": "The header's bell, with the unread count as its badge",
     "PageHeader": "The title, how many are unread, and Mark all as read",
     "TabNav": "All and Unread, with the unread count",
-    "ListView": "The notifications in each day, the unread ones bold, tinted and dotted",
+    "ListView": "The notifications in each day, the unread ones bold and tinted",
     "Avatar": "Each notification's kind, as a colored icon",
     "RelativeTime": "When each notification came",
     "Menu": "Mark as read or unread, and Delete, for each notification",

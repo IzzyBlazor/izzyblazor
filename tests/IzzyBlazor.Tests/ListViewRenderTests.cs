@@ -36,8 +36,6 @@ public class ListViewRenderTests : BunitContext
         var items = cut.FindAll("li.ib-listview-item");
         Assert.Equal(["Ada", "Unread: Brian", "Cleo"], cut.FindAll("a.ib-listview-action").Select(a => a.TextContent));
         Assert.True(items[1].ClassList.Contains("ib-listview-unread"));
-        Assert.NotNull(items[1].QuerySelector(".ib-listview-trail .ib-listview-unread-dot[aria-hidden=true]"));
-        Assert.Null(items[0].QuerySelector(".ib-listview-unread-dot"));
     }
 
     [Fact]

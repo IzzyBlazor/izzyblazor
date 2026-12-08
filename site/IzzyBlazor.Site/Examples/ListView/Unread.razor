@@ -1,4 +1,4 @@
-@* A notifications list: the ones not opened yet are bold, tinted and dotted, and screen readers
+@* A notifications list: the ones not opened yet are bold and tinted, and screen readers
    hear "Unread:" before their names. Each opens what it's about. *@
 <ListView Items="_notifications" ItemKey="n => n.Id" ItemText="n => n.Title" ItemDescription="n => n.Detail" ItemIcon="n => n.Icon"
           ItemHref="@(_ => "#")" ItemUnread="n => !n.Read" Label="Notifications" Bordered Context="notification" style="width: 100%; max-width: 36rem">

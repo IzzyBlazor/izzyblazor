@@ -234,8 +234,8 @@
     [Parameter] public Func<TItem, bool>? ItemCurrent { get; set; }
 
     /// <summary>
-    /// The items not seen yet, such as unread notifications or messages: a bold title, a faint
-    /// tint and a dot at the end, and "Unread:" before the item's name for screen readers.
+    /// The items not seen yet, such as unread notifications or messages: a bold title and a faint
+    /// tint, and "Unread:" before the item's name for screen readers.
     /// Opening an item usually marks it read, so the next page draws it plain.
     /// </summary>
     [Parameter] public Func<TItem, bool>? ItemUnread { get; set; }
@@ -610,7 +610,7 @@
             @* The first item of each page Load more adds can take focus, which goes to it when it arrives. *@
             @* By key, so an item keeps its elements (and focus) when the order changes; without an
                ItemKey the string forms may repeat, which @key doesn't allow. *@
-            <li @key="(KeyFunc is null ? row : key)" class="@ItemClasses(href is not null || clickable, current is not null, disabled, actions is not null || menu || unread, unread)"
+            <li @key="(KeyFunc is null ? row : key)" class="@ItemClasses(href is not null || clickable, current is not null, disabled, actions is not null || menu, unread)"
                 data-ib-key="@(Sortable ? key : null)" data-ib-label="@(Sortable ? LabelOf(item) : null)"
                 data-ib-movable="@(Sortable && !NotMovable && !disabled ? "" : null)"
                 data-ib-to="@(InGroup ? AcceptingZones(item) : null)"
@@ -661,15 +661,11 @@
                         @DefaultRow(item)
                     }
                 </div>
-                @if (actions is not null || menu || unread)
+                @if (actions is not null || menu)
                 {
                     @* One box, so the actions and the ⋯ button wrap under the content together on a narrow item. *@
                     <div class="ib-listview-trail">
                         @actions
-                        @if (unread)
-                        {
-                            <span class="ib-listview-unread-dot" aria-hidden="true"></span>
-                        }
                         @if (menu)
                         {
                             @MenuButton(item, key, row, moves, own)
