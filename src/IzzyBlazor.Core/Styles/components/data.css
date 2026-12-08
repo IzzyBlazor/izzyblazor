@@ -506,6 +506,15 @@
     text-align: center;
   }
 
+  /* A block as narrow as its content, such as a switch's field, follows the column's alignment as text does. */
+  td.ib-cell-end > * {
+    margin-inline-start: auto;
+  }
+
+  td.ib-cell-center > * {
+    margin-inline: auto;
+  }
+
   /* A state layer over the cell's own background, so it shows on striped rows too. A row that's a link
      always has it, as all of it can be clicked; for the rest it's asked for, and an edit has its own. */
   .ib-table-row-hover > * > .ib-table-grid > tbody > tr:not(.ib-table-empty, .ib-grid-group, .ib-grid-group-foot, .ib-grid-detail, [data-ib-editing], :has(> td[data-ib-editing])):hover > td,
