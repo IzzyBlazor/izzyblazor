@@ -2,7 +2,7 @@ using Microsoft.Playwright;
 
 namespace IzzyBlazor.Site.Tests;
 
-/// <summary>A fading carousel in Chromium: with no scrollbar, a mouse drag moves it.</summary>
+/// <summary>Carousels in Chromium: a mouse drag moves a fading one; a page reached by enhanced navigation starts its own on the first slide.</summary>
 public sealed class CarouselTests(SiteFixture site) : IClassFixture<SiteFixture>
 {
     [Fact]
@@ -31,5 +31,27 @@ public sealed class CarouselTests(SiteFixture site) : IClassFixture<SiteFixture>
         await page.Mouse.UpAsync();
 
         await Assertions.Expect(shown).ToHaveAttributeAsync("aria-label", after);
+    }
+
+    [Fact]
+    public async Task The_next_page_starts_its_carousel_on_the_first_slide()
+    {
+        await using var browser = await TestBrowser.OpenAsync();
+        var page = await browser.NewPageAsync(new() { ViewportSize = new() { Width = 1400, Height = 900 } });
+        await page.GotoAsync(new Uri(site.Client.BaseAddress!, "templates/blocks/cta").ToString(), new() { WaitUntil = WaitUntilState.NetworkIdle });
+        await page.WaitForFunctionAsync("() => customElements.get('ib-carousel')");
+        var track = page.Locator(".site-template-screens .ib-carousel-track").First;
+        await page.Locator(".site-template-screens > ib-carousel .ib-carousel-next").First.ClickAsync();
+        // Landed on the second slide.
+        await page.WaitForFunctionAsync("() => document.querySelector('.site-template-screens .ib-carousel-dots > :nth-child(2)')?.hasAttribute('aria-current')");
+
+        // Enhanced navigation keeps the carousel element: the next block's screens start on their first, not where this one was.
+        await page.Locator("a[href$='templates/blocks/faq']").First.ClickAsync();
+        await page.WaitForURLAsync("**/templates/blocks/faq");
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        // Once the carousel has set itself up again on the new page.
+        await page.WaitForTimeoutAsync(1000);
+        Assert.Equal(0, await track.EvaluateAsync<int>("t => Math.round(t.scrollLeft)"));
+        Assert.Equal(0, await track.EvaluateAsync<int>("t => [...t.parentElement.querySelectorAll(':scope > .ib-carousel-dots > *')].findIndex(d => d.hasAttribute('aria-current'))"));
     }
 }

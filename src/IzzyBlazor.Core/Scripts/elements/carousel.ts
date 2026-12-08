@@ -96,7 +96,9 @@ class Carousel extends IzzyElement {
 
     const start = this.#wanted();
     this.#reported = start;
-    if (start > 0) this.#go(start, true);
+    // Enhanced navigation keeps the element, and its track's scroll from the page before: start
+    // where the server's markup says, not on the last page's slide.
+    if (start > 0 || track.scrollLeft !== 0) this.#go(start, true);
     this.#update();
   }
 
