@@ -31,7 +31,7 @@
     "ListView": "The notifications, newest first, the unread ones bold and tinted",
     "Avatar": "Each notification's kind, as a colored icon",
     "RelativeTime": "When each notification came, in the reader's time zone",
-    "Menu": "Mark as read or unread, turn off notifications like it, or delete it, for each notification",
+    "Menu": "Mark as read or unread, delete, or change the preferences for its kind, for each notification",
     "EmptyState": "What shows before the first notification, and when nothing is unread",
     "Breadcrumb": "The path back to Notifications",
     "Card": "The box around a notification's facts, on its own page",
