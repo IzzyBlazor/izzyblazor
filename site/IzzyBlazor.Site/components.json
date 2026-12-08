@@ -543,6 +543,7 @@
         { "feature": "Submit or reset a form, follow a link" },
         { "feature": "Several submit buttons told apart by Name and Value" },
         { "feature": "Loading and disabled states" },
+        { "feature": "A count on the corner, such as unread notifications", "member": "Badge" },
         { "feature": "OnClick runs C#", "member": "OnClick" }
       ],
       "examples": [
@@ -611,6 +612,7 @@
       "features": [
         { "feature": "Submit or reset a form, follow a link; Name and Value tell buttons apart" },
         { "feature": "Loading and disabled states" },
+        { "feature": "A count on the corner, such as unread notifications", "member": "Badge" },
         { "feature": "OnClick runs C#", "member": "OnClick" }
       ],
       "examples": [
@@ -622,6 +624,7 @@
             "static": "Delete posts without a full reload, and the response redirects to a URL listing what's deleted.",
             "interactive": "Delete runs OnClick in C#, and nothing is posted."
           } },
+        { "id": "icon-button-count-badge", "title": "A count on the corner", "lead": "A notifications bell shows how many are unread. Set `Badge` to the count, and leave it out at zero. Say what it counts in `Label`; otherwise the count is added to the name." },
         { "id": "icon-button-account-menu", "title": "An avatar in place of the icon", "lead": "To open an account menu from the user's picture, put an `Avatar` in the button instead of setting `Icon`. The button stays square, round around the avatar, and `Label` names it, so make the avatar `Decorative`." }
       ]
     },

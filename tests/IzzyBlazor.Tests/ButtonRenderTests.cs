@@ -93,6 +93,20 @@ public class ButtonRenderTests : BunitContext
     }
 
     [Fact]
+    public void A_bells_count_is_in_its_name_once()
+    {
+        var bell = Render<IconButton>(p => p.Add(b => b.Icon, Lucide.Bell).Add(b => b.Label, "Notifications").Add(b => b.Href, "/notifications").Add(b => b.Badge, "3"));
+        var link = bell.Find("a");
+        Assert.Equal("Notifications, 3", link.GetAttribute("aria-label"));
+        var badge = link.QuerySelector(".ib-btn-badge.ib-badge-danger")!;
+        Assert.Equal("true", badge.GetAttribute("aria-hidden"));
+        Assert.Equal("3", badge.TextContent);
+
+        bell.Render(p => p.Add(b => b.Label, "Notifications, 3 unread"));
+        Assert.Equal("Notifications, 3 unread", bell.Find("a").GetAttribute("aria-label"));
+    }
+
+    [Fact]
     public void IconButton_requires_a_label()
     {
         Assert.Throws<InvalidOperationException>(() =>

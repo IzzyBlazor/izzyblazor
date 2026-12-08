@@ -25,6 +25,10 @@
 <TextBlock>An account menu opens from the user's picture. Put an <Code>Avatar</Code> in the button instead of setting <Code>Icon</Code>: the button stays square and goes round around it, and <Code>Label</Code> names it, so make the avatar <Code>Decorative</Code>.</TextBlock>
 <ExampleViewer Example="icon-button-account-menu" />
 
+<Heading Level="2">A count on the corner</Heading>
+<TextBlock>A notifications bell shows how many are unread. Set <Code>Badge</Code> to the count, and leave it out at zero. Say what it counts in <Code>Label</Code> ("Notifications, 3 unread"); otherwise the count is added to the name. <Code>BadgeStatus</Code> colors it; the default is <Code>Danger</Code>.</TextBlock>
+<ExampleViewer Example="icon-button-count-badge" />
+
 <Heading Level="2">A tooltip on focus</Heading>
 <TextBlock>The label's tooltip shows on hover. For a hint that also shows on keyboard focus, or for more than the label, such as a shortcut, wrap the button in a <Anchor Href="docs/components/tooltip">Tooltip</Anchor>.</TextBlock>
 <Code Block Language="razor">@WithTooltip</Code>

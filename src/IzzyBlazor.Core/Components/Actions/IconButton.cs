@@ -16,6 +16,7 @@ namespace IzzyBlazor;
 /// <item>The tooltip is the native <c>title</c>, so it shows on mouse hover, not on keyboard focus. Inside a <see cref="Tooltip"/> it has none, and the Tooltip shows on hover and focus.</item>
 /// <item>A loading button (not a link) keeps focus and sets <c>aria-busy</c> and <c>aria-disabled</c>; screen readers hear <see cref="ButtonBase.LoadingLabel"/> before the label ("Loading Delete").</item>
 /// <item>A disabled or loading link loses its <c>href</c>, keeps <c>role="link"</c> and sets <c>aria-disabled</c>.</item>
+/// <item>A <see cref="Badge"/> is hidden from screen readers and added to the name instead ("Notifications, 3"), unless <see cref="Label"/> already says it ("Notifications, 3 unread"), so the count is heard once and voice control finds the button by the number on it.</item>
 /// <item>For a button that stays on or off, use <see cref="ToggleButton"/> with <c>IconOnly</c>.</item>
 /// </list>
 /// </accessibility>
@@ -24,7 +25,7 @@ namespace IzzyBlazor;
 /// <seealso cref="Tooltip"/>
 /// <seealso cref="CopyButton"/>
 [ModeSupport]
-[ImportantParameters(nameof(Icon), nameof(Variant), nameof(Accent), nameof(Href), nameof(Size))]
+[ImportantParameters(nameof(Icon), nameof(Variant), nameof(Accent), nameof(Href), nameof(Badge), nameof(Size))]
 public class IconButton : ButtonBase
 {
     /// <summary>The icon. Set this or the content (an <see cref="Avatar"/>, say), not both.</summary>
@@ -34,6 +35,20 @@ public class IconButton : ButtonBase
     [Parameter, EditorRequired] public string Label { get; set; } = "";
 
     [CascadingParameter] private TooltipScope? InTooltip { get; set; }
+
+    /// <summary>
+    /// A count pinned to the button's top end corner, such as the unread count on a header's
+    /// notifications bell. Leave it out (null) when there's nothing to count, rather than "0".
+    /// Say what it counts in <see cref="Label"/> ("Notifications, 3 unread"); otherwise the count
+    /// is added to the name ("Notifications, 3").
+    /// </summary>
+    [Parameter] public string? Badge { get; set; }
+
+    /// <summary>
+    /// Colors the <see cref="Badge"/>, solid. Defaults to <see cref="Status.Danger"/>, the usual
+    /// color for something waiting for you; <see cref="Status.Neutral"/> for a quieter count.
+    /// </summary>
+    [Parameter] public Status BadgeStatus { get; set; } = Status.Danger;
 
     /// <summary>Renders a link to this URL instead of a button.</summary>
     [Parameter] public string? Href { get; set; }
@@ -83,7 +98,12 @@ public class IconButton : ButtonBase
         StateHasChanged();
     }
 
-    private string AccessibleName => string.IsNullOrEmpty(_shown) || Label.Contains(_shown, StringComparison.OrdinalIgnoreCase) ? Label : $"{Label}, {_shown}";
+    private string AccessibleName => WithShown(WithShown(Label, ChildContent is null ? null : _shown), ShowsBadge ? Badge : null);
+
+    private static string WithShown(string name, string? text) =>
+        string.IsNullOrEmpty(text) || name.Contains(text, StringComparison.OrdinalIgnoreCase) ? name : $"{name}, {text}";
+
+    private bool ShowsBadge => !string.IsNullOrEmpty(Badge) && !Loading;
 
     /// <inheritdoc />
     protected override bool IconOnly => true;
@@ -151,7 +171,7 @@ public class IconButton : ButtonBase
         }
 
         // Loading reads like Button's: "Loading Delete" (LoadingLabel, then the label).
-        builder.AddAttribute(13, "aria-label", Loading ? $"{LoadingLabel ?? TextDefaults.Loading} {Label}" : ChildContent is null ? Label : AccessibleName);
+        builder.AddAttribute(13, "aria-label", Loading ? $"{LoadingLabel ?? TextDefaults.Loading} {Label}" : AccessibleName);
         // The native tooltip, unless a Tooltip around it shows one.
         if (InTooltip is null)
         {
@@ -170,6 +190,7 @@ public class IconButton : ButtonBase
         builder.AddMultipleAttributes(17, AdditionalAttributes);
         builder.AddAttribute(18, "class", cssClass);
         builder.AddAttribute(19, "style", style);
+        builder.AddAttribute(27, "data-ib-badged", ShowsBadge ? "" : null);
 
         if (ChildContent is not null && !Loading)
         {
@@ -186,6 +207,19 @@ public class IconButton : ButtonBase
             builder.AddComponentParameter(21, nameof(IzzyBlazor.Icon.Name), (IconData?)(Loading ? IconSet.Current.Get(IconPurpose.Loading) : Icon));
             builder.AddComponentParameter(22, nameof(IzzyBlazor.Icon.Spin), Loading);
             builder.CloseComponent();
+        }
+
+        if (ShowsBadge)
+        {
+            // In the name already, so screen readers don't hear the count twice.
+            builder.OpenElement(28, "span");
+            builder.AddAttribute(29, "class", $"ib-badge ib-badge-sm ib-badge-pill ib-badge-solid ib-badge-{BadgeStatus.ToString().ToLowerInvariant()} ib-btn-badge");
+            builder.AddAttribute(30, "aria-hidden", "true");
+            builder.OpenElement(31, "span");
+            builder.AddAttribute(32, "class", "ib-badge-label");
+            builder.AddContent(33, Badge);
+            builder.CloseElement();
+            builder.CloseElement();
         }
 
         builder.CloseElement();

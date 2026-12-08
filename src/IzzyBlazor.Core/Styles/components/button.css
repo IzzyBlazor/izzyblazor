@@ -116,6 +116,28 @@
     }
   }
 
+  /* A count on the top end corner (IconButton Badge), such as unread notifications, over the
+     button's edge. No ring: the color behind a header varies, and a ring of the wrong one shows. */
+  .ib-btn[data-ib-badged] {
+    position: relative;
+    overflow: visible;
+  }
+
+  .ib-btn-badge {
+    position: absolute;
+    top: -0.25rem;
+    inset-inline-end: -0.25rem;
+    pointer-events: none;
+  }
+
+  @media (forced-colors: active) {
+    .ib-btn-badge {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+
   .ib-btn-full {
     display: flex;
     width: 100%;
