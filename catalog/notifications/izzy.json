@@ -34,7 +34,6 @@
     "Menu": "Mark as read or unread, and Delete, for each notification",
     "EmptyState": "What shows before the first notification, and when nothing is unread",
     "Breadcrumb": "The path back to Notifications",
-    "Card": "One notification on its own page",
     "CheckboxGrid": "Each group of kinds, with a box for Email and In app; security alerts' email checked and locked",
     "Select": "How often the summary email goes"
   },
