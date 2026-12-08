@@ -21,9 +21,9 @@
   "screens": [
     {"file": "list", "caption": "Notifications", "alt": "Notifications: You have 3 unread, Mark all as read, and All and Unread tabs above notifications grouped under Today, Yesterday and Earlier, each with a colored icon, a title such as Invoice INV-0041 was paid, a line under it and when it came; the unread ones bold and tinted"},
     {"file": "preferences", "caption": "Notification preferences", "alt": "Notification preferences: Customers, Payments and Team, each a grid of events, such as A payment fails, with an Email and an In app checkbox; Security alerts' email checked and locked; then Summary email, Weekly on Mondays, and Save preferences"},
-    {"file": "detail", "caption": "One notification", "alt": "A notification on its own page: its icon, title and when it came, what it says, and Mark as unread and Delete"}
+    {"file": "detail", "caption": "One notification", "alt": "A notification on its own page, with no card around it: its icon beside its title and when it came, what it says, and Mark as unread and Delete"}
   ],
-  "components": ["PageHeader", "TabNav", "ListView", "Avatar", "RelativeTime", "Menu", "EmptyState", "Breadcrumb", "Card", "Form", "CheckboxGrid", "Select", "FormActions", "IconButton", "Button", "Heading", "TextBlock"],
+  "components": ["PageHeader", "TabNav", "ListView", "Avatar", "RelativeTime", "Menu", "EmptyState", "Breadcrumb", "Form", "CheckboxGrid", "Select", "FormActions", "IconButton", "Button", "Heading", "TextBlock"],
   "roles": {
     "IconButton": "The header's bell, with the unread count as its badge",
     "PageHeader": "The title, how many are unread, and Mark all as read",
