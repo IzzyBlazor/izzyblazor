@@ -20,10 +20,10 @@
   "considerations": ["The notifications are new tables: run `dotnet ef migrations add Notifications`, then `izzy database update`.", "Nothing sends a notification until your code does: call `INotificationService.NotifyAsync` where something happens, with a kind from `Notifications/NotificationTypes.cs`. Replace the sample kinds with your own.", "Notification emails link to the app only when `Email:AppUrl` is set to its address, such as https://app.example.com: never to the address a request came to.", "The summaries and the clean-up run in the app, every hour: a host that stops an idle app (scale to zero) sends a summary when it starts again. With more than one copy of the app running, run them in one only.", "Read notifications are deleted after 90 days, and those only emailed as old."],
   "screens": [
     {"file": "list", "caption": "Notifications", "alt": "Notifications: You have 3 unread, Mark all as read, and All and Unread tabs above notifications grouped under Today, Yesterday and Earlier, each with a colored icon, a title such as Invoice INV-0041 was paid, a line under it and when it came; the unread ones bold and tinted"},
-    {"file": "preferences", "caption": "Notification preferences", "alt": "Notification preferences: Customers, Payments and Team, each a table of events, such as A payment fails, with an Email and an In app switch; Security alerts always emailed, that switch on and fixed; then Summary email, Weekly on Mondays, and Save preferences"},
+    {"file": "preferences", "caption": "Notification preferences", "alt": "Notification preferences: Customers, Payments and Team, each a grid of events, such as A payment fails, with an Email and an In app checkbox; Security alerts' email checked and locked; then Summary email, Weekly on Mondays, and Save preferences"},
     {"file": "detail", "caption": "One notification", "alt": "A notification on its own page: its icon, title and when it came, what it says, and Mark as unread and Delete"}
   ],
-  "components": ["PageHeader", "TabNav", "ListView", "Avatar", "RelativeTime", "Menu", "EmptyState", "Breadcrumb", "Card", "Form", "Fieldset", "Table", "Switch", "Select", "FormActions", "IconButton", "Button", "Heading", "TextBlock"],
+  "components": ["PageHeader", "TabNav", "ListView", "Avatar", "RelativeTime", "Menu", "EmptyState", "Breadcrumb", "Card", "Form", "CheckboxGrid", "Select", "FormActions", "IconButton", "Button", "Heading", "TextBlock"],
   "roles": {
     "IconButton": "The header's bell, with the unread count as its badge",
     "PageHeader": "The title, how many are unread, and Mark all as read",
@@ -35,9 +35,7 @@
     "EmptyState": "What shows before the first notification, and when nothing is unread",
     "Breadcrumb": "The path back to Notifications",
     "Card": "One notification on its own page",
-    "Fieldset": "Each group of kinds on the preferences page",
-    "Table": "Each kind with its Email and In app switches; a card for each on a phone",
-    "Switch": "Whether a kind is emailed, and whether it shows in the app",
+    "CheckboxGrid": "Each group of kinds, with a box for Email and In app; security alerts' email checked and locked",
     "Select": "How often the summary email goes"
   },
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
@@ -59,7 +57,7 @@
   "accessibility": [
     "The bell is a link named Notifications, with the unread count in its name (\"Notifications, 3 unread\"); on the Notifications page it's the current page.",
     "Each day's notifications are a list under a level-two heading; an unread one is read as \"Unread:\" before its title, and its menu is named for it.",
-    "On the preferences page each group is a fieldset, and each switch is named for its kind and channel, such as \"A payment fails by email\"."
+    "On the preferences page each group is a grid of checkboxes in a fieldset, named by the group; each box is named for its channel and kind, such as \"Email A payment fails\", and the locked security alert email is a disabled box, out of the Tab order."
   ],
   "server": ["Components/Pages/**", "Notifications/**"]
 }
