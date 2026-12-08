@@ -1086,6 +1086,9 @@ public class IzzyText
     /// <summary>Stat, a figure that didn't change.</summary>
     public virtual string TrendFlat { get; set; } = "No change";
 
+    /// <summary>A ListView's unread item (ItemUnread), before its name for screen readers: {0} is the name.</summary>
+    public virtual string UnreadItem { get; set; } = "Unread: {0}";
+
     /// <summary>A ListView's name for screen readers in its pagination, when it has no Label.</summary>
     public virtual string ListName { get; set; } = "List";
 

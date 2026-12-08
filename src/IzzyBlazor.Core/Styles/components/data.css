@@ -2606,6 +2606,32 @@
     box-shadow: inset -2px 0 0 var(--ib-color-primary);
   }
 
+  /* Unread (ItemUnread): a faint tint, fainter than the current item's, a bold title and a dot
+     at the end. */
+  /* Hover and the current item keep their own color. */
+  .ib-listview-unread:not(.ib-listview-current, .ib-listview-actionable:hover) {
+    background-color: light-dark(color-mix(in oklab, var(--ib-color-primary) 3%, transparent), color-mix(in oklab, var(--ib-color-primary) 7%, transparent));
+  }
+
+  .ib-listview-unread .ib-listview-title {
+    font-weight: var(--ib-weight-semibold);
+  }
+
+  .ib-listview-unread-dot {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--ib-radius-full);
+    background-color: var(--ib-color-primary);
+  }
+
+  @media (forced-colors: active) {
+    .ib-listview-unread-dot {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+  }
+
   /* A disabled item's actions and menu still work, so only the rest dims. */
   .ib-listview-disabled > :not(.ib-listview-trail, .ib-listview-action) {
     opacity: 0.55;

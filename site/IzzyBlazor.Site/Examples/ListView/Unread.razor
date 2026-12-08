@@ -1,0 +1,21 @@
+@* A notifications list: the ones not opened yet are bold, tinted and dotted, and screen readers
+   hear "Unread:" before their names. Each opens what it's about. *@
+<ListView Items="_notifications" ItemKey="n => n.Id" ItemText="n => n.Title" ItemDescription="n => n.Detail" ItemIcon="n => n.Icon"
+          ItemHref="@(_ => "#")" ItemUnread="n => !n.Read" Label="Notifications" Bordered Context="notification" style="width: 100%; max-width: 36rem">
+    <ItemActions>
+        <TextBlock Size="TextSize.Xs" Color="Color.Muted">@notification.When</TextBlock>
+    </ItemActions>
+</ListView>
+
+@code {
+    private readonly Notification[] _notifications =
+    [
+        new("1", "Payment failed for Northwind Traders", "The card ending 4242 was declined. We'll retry on Dec 9.", Lucide.CreditCard, "9:42 AM"),
+        new("2", "Maya Chen invited you to Q4 pipeline", "You can view and edit its deals.", Lucide.UserPlus, "8:15 AM"),
+        new("3", "Invoice INV-0042 was paid", "$976.50 from Contoso Ltd.", Lucide.Receipt, "Yesterday", Read: true),
+        new("4", "Your export is ready", "contacts-2026-12-06.csv, 1,204 rows", Lucide.Download, "Dec 6", Read: true),
+    ];
+    @* hide *@
+    private sealed record Notification(string Id, string Title, string Detail, IconData Icon, string When, bool Read = false);
+    @* /hide *@
+}

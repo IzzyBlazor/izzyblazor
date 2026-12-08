@@ -42,6 +42,8 @@
     - With `ItemHref` or `OnItemClick`, each item has one link or button, named by `ItemLabel`
       (or the key), stretched over the item: one Tab stop per item.
     - The current item (`ItemCurrent`) is marked `aria-current` (on its link when it has one).
+    - An unread item (`ItemUnread`) starts with "Unread:" for screen readers, in its link or
+      button's name when it has one; its dot is hidden from them.
     - A disabled item (`ItemDisabled`) has no link or button, and is dimmed.
     - Each item's ⋯ button (`ItemMenu`) is named "Actions for" and its label. Tab goes through
       an item's controls in order: handle, link, checkbox, content, ItemActions, the ⋯ button.
@@ -230,6 +232,13 @@
     /// drawn as selected, and marked <c>aria-current</c> (on its link with <see cref="ItemHref"/>).
     /// </summary>
     [Parameter] public Func<TItem, bool>? ItemCurrent { get; set; }
+
+    /// <summary>
+    /// The items not seen yet, such as unread notifications or messages: a bold title, a faint
+    /// tint and a dot at the end, and "Unread:" before the item's name for screen readers.
+    /// Opening an item usually marks it read, so the next page draws it plain.
+    /// </summary>
+    [Parameter] public Func<TItem, bool>? ItemUnread { get; set; }
 
     /// <summary>Makes each item a button that runs this, on interactive pages. Items with an <see cref="ItemHref"/> are links instead.</summary>
     [Parameter, ModeSupport(NoScript = ModeLevel.None, Static = ModeLevel.None)]
@@ -444,12 +453,17 @@
 
     private string PagesLabel => string.Format(CultureInfo.CurrentCulture, TextDefaults.TablePages, Label ?? TextDefaults.ListName);
 
-    private string ItemClasses(bool action, bool current, bool disabled, bool trail) =>
+    private string ItemClasses(bool action, bool current, bool disabled, bool trail, bool unread) =>
         (Sortable ? "ib-listview-item ib-sortable-item" : "ib-listview-item")
         + (action ? " ib-listview-actionable" : "")
         + (current ? " ib-listview-current" : "")
+        + (unread ? " ib-listview-unread" : "")
         + (disabled ? " ib-listview-disabled" : "")
         + (trail ? " ib-listview-has-trail" : "");
+
+    // An item's link or button name: "Unread: Payment failed" for an unread one.
+    private string ActionName(TItem item, bool unread) =>
+        unread ? string.Format(CultureInfo.CurrentCulture, TextDefaults.UnreadItem, LabelOf(item)) : LabelOf(item);
 
     /// <inheritdoc />
     private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
@@ -587,6 +601,7 @@
             var href = disabled ? null : ItemHref?.Invoke(item);
             var clickable = !disabled && href is null && OnItemClick.HasDelegate;
             var current = ItemCurrent?.Invoke(item) == true ? "true" : null;
+            var unread = ItemUnread?.Invoke(item) == true;
             // Fragments that write nothing for this item (an @if around their content) leave no space and no ⋯ button.
             var actions = ItemActions?.Invoke(item) is { } fragment && HasContent(fragment) ? fragment : null;
             var moves = !disabled && MovesInMenu;
@@ -595,7 +610,7 @@
             @* The first item of each page Load more adds can take focus, which goes to it when it arrives. *@
             @* By key, so an item keeps its elements (and focus) when the order changes; without an
                ItemKey the string forms may repeat, which @key doesn't allow. *@
-            <li @key="(KeyFunc is null ? row : key)" class="@ItemClasses(href is not null || clickable, current is not null, disabled, actions is not null || menu)"
+            <li @key="(KeyFunc is null ? row : key)" class="@ItemClasses(href is not null || clickable, current is not null, disabled, actions is not null || menu || unread, unread)"
                 data-ib-key="@(Sortable ? key : null)" data-ib-label="@(Sortable ? LabelOf(item) : null)"
                 data-ib-movable="@(Sortable && !NotMovable && !disabled ? "" : null)"
                 data-ib-to="@(InGroup ? AcceptingZones(item) : null)"
@@ -616,11 +631,11 @@
                 @if (href is not null)
                 {
                     @* One link per item, stretched over it; controls in the item stay clickable above it. *@
-                    <a class="ib-listview-action" href="@href" aria-current="@current"><span class="ib-visually-hidden">@LabelOf(item)</span></a>
+                    <a class="ib-listview-action" href="@href" aria-current="@current"><span class="ib-visually-hidden">@ActionName(item, unread)</span></a>
                 }
                 else if (clickable)
                 {
-                    <button type="button" class="ib-listview-action" aria-current="@current" @onclick="() => OnItemClick.InvokeAsync(item)"><span class="ib-visually-hidden">@LabelOf(item)</span></button>
+                    <button type="button" class="ib-listview-action" aria-current="@current" @onclick="() => OnItemClick.InvokeAsync(item)"><span class="ib-visually-hidden">@ActionName(item, unread)</span></button>
                 }
                 @if (Selectable)
                 {
@@ -633,6 +648,10 @@
                     }
                 }
                 <div class="ib-listview-content">
+                    @if (unread && href is null && !clickable)
+                    {
+                        <span class="ib-visually-hidden">@string.Format(CultureInfo.CurrentCulture, TextDefaults.UnreadItem, "")</span>
+                    }
                     @if (ItemTemplate is not null)
                     {
                         @ItemTemplate(item)
@@ -642,11 +661,15 @@
                         @DefaultRow(item)
                     }
                 </div>
-                @if (actions is not null || menu)
+                @if (actions is not null || menu || unread)
                 {
                     @* One box, so the actions and the ⋯ button wrap under the content together on a narrow item. *@
                     <div class="ib-listview-trail">
                         @actions
+                        @if (unread)
+                        {
+                            <span class="ib-listview-unread-dot" aria-hidden="true"></span>
+                        }
                         @if (menu)
                         {
                             @MenuButton(item, key, row, moves, own)
