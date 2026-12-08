@@ -20,7 +20,7 @@ sealed partial class Cli
 
     /// <summary>
     /// fits (true, or false with reason: the sentence the add prints), missing (what the template needs that the app
-    /// hasn't, by id: individual-accounts, sign-in, ef-database) and has (null, or each copy the app has:
+    /// hasn't, by id: individual-accounts, sign-in, ef-database, email) and has (null, or each copy the app has:
     /// { files, route, mode? }, or { starter: true, files, route } for the starter's own Access denied page).
     /// </summary>
     JsonObject TemplateInApp(ItemDefinition item, ProjectInfo project)
@@ -43,6 +43,11 @@ sealed partial class Cli
             case "access-denied":
                 if (!individual) missing.Add("individual-accounts");
                 break;
+            case "notifications":
+                if (!individual) missing.Add("individual-accounts");
+                if (!Regex.IsMatch(program, @"\bAddEntityFrameworkStores\b")) missing.Add("ef-database");
+                if (project.ReadFile(project.Host + "Email/EmailSender.cs") is null) missing.Add("email");
+                break;
             case "audit-log":
                 if (!signsIn) missing.Add("sign-in");
                 if (!Regex.IsMatch(program, @"\bAddDbContext(Factory|Pool|PooledFactory)?<")) missing.Add("ef-database");
@@ -51,7 +56,7 @@ sealed partial class Cli
 
         // The admin pages: what their own add says. The rest: what they need, in the words of the add's check.
         string? reason = null;
-        if (m.Id is "users" or "roles" or "audit-log")
+        if (m.Id is "users" or "roles" or "audit-log" or "notifications")
         {
             try
             {
@@ -60,6 +65,7 @@ sealed partial class Cli
                 {
                     "users" => (object)AppUsers.Add(project, state, item, []),
                     "roles" => AppRoles.Add(project, state, item),
+                    "notifications" => AppNotifications.Add(project, state, item),
                     _ => AppAuditLog.Add(project, state, item),
                 };
             }
@@ -93,7 +99,7 @@ sealed partial class Cli
         try { items = JsonNode.Parse(project.ReadFile(".izzy/items.json") ?? "{}")?["items"] as JsonArray ?? []; }
         catch (JsonException) { items = []; }
         // The admin pages' address is known; another template's is its first page's @page.
-        string? RouteIn(IEnumerable<string> files) => m.Id switch { "users" => "/" + AppUsers.Route, "roles" => "/" + AppRoles.Route, "audit-log" => "/" + AppAuditLog.Route, _ => null }
+        string? RouteIn(IEnumerable<string> files) => m.Id switch { "users" => "/" + AppUsers.Route, "roles" => "/" + AppRoles.Route, "audit-log" => "/" + AppAuditLog.Route, "notifications" => "/" + AppNotifications.Route, _ => null }
             ?? files.Where(f => f.EndsWith(".razor", StringComparison.Ordinal))
             .Select(f => project.ReadFile(f) is { } text ? Regex.Match(text, @"^\s*@page\s+""(?<r>[^""]*)""", RegexOptions.Multiline) : Match.Empty)
             .FirstOrDefault(x => x.Success)?.Groups["r"].Value;
@@ -113,6 +119,7 @@ sealed partial class Cli
                 "users" => AppUsers.PageOf(project),
                 "roles" => project.ReadFile(project.Host + AppRoles.Page) is not null ? project.Host + AppRoles.Page : null,
                 "audit-log" => AppAuditLog.In(project) && project.ReadFile(project.Host + AppAuditLog.Page) is not null ? project.Host + AppAuditLog.Page : null,
+                "notifications" => AppNotifications.In(project) && project.ReadFile(project.Host + AppNotifications.Page) is not null ? project.Host + AppNotifications.Page : null,
                 _ => null,
             };
             if (page is not null)

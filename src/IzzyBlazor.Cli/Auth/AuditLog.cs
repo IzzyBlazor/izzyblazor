@@ -63,7 +63,7 @@ static class AppAuditLog
             ?? throw new UsageException($"izzy couldn't find the class {main} (the DbContext Program.cs registers) in {project.Name}'s files.");
         var contextText = Text(contextFile)!;
         if (!Regex.IsMatch(contextText, @"DbSet<\s*(?:[\w.]+\.)?AuditEvent\s*>"))
-            Write(contextFile, WithAuditEvents(contextText, main, project.RootNamespace + ".Auditing")
+            Write(contextFile, WithMembers(contextText, main, [("The audit log (Auditing/AuditEvent.cs).", "public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();")], project.RootNamespace + ".Auditing")
                 ?? throw new UsageException($"izzy couldn't add the log's table to {contextFile}: add public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>(); to {main} (using {project.RootNamespace}.Auditing;), then run izzy again."));
 
         // The policy the pages ask for: the Admin role. One the app has already is kept as it is.
@@ -179,7 +179,7 @@ static class AppAuditLog
     }
 
     // The file a context's class is in, and its namespace.
-    static (string File, string Namespace)? ContextFile(IReadOnlyList<(string Path, string Text)> sources, string context)
+    internal static (string File, string Namespace)? ContextFile(IReadOnlyList<(string Path, string Text)> sources, string context)
     {
         foreach (var (path, text) in sources)
         {
@@ -191,15 +191,18 @@ static class AppAuditLog
         return null;
     }
 
-    // The context with the log's DbSet, last in its class, and the Auditing namespace imported; null when its class can't take one.
-    static string? WithAuditEvents(string text, string context, string auditing)
+    /// <summary>
+    /// The context with <paramref name="members"/> (each a summary and a declaration, such as a DbSet) last in its
+    /// class, and <paramref name="ns"/> imported; null when its class can't take them.
+    /// </summary>
+    internal static string? WithMembers(string text, string context, IReadOnlyList<(string Summary, string Declaration)> members, string ns)
     {
         var root = CSharpSyntaxTree.ParseText(text).GetCompilationUnitRoot();
         if (root.DescendantNodes().OfType<ClassDeclarationSyntax>().FirstOrDefault(c => c.Identifier.Text == context) is not { OpenBraceToken.IsMissing: false } type) return null;
         var nl = text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
         var lineStart = text.LastIndexOf('\n', Math.Max(0, type.SpanStart - 1)) + 1;
         var indent = Regex.Match(text[lineStart..], @"^[ \t]*").Value + "    ";
-        var member = $"{indent}/// <summary>The audit log (Auditing/AuditEvent.cs).</summary>{nl}{indent}public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();{nl}";
+        var member = string.Concat(members.Select(m => $"{indent}/// <summary>{m.Summary}</summary>{nl}{indent}{m.Declaration}{nl}"));
         // Before the closing brace's line, after a blank line when the class has members.
         var close = type.CloseBraceToken.SpanStart;
         var closeLine = text.LastIndexOf('\n', Math.Max(0, close - 1)) + 1;
@@ -209,7 +212,7 @@ static class AppAuditLog
             ? (type.Members.Count > 0 ? nl : "") + member
             : nl + member + indent[..^4];
         text = text.Insert(at, insert);
-        return Auth.Code.Usings(text, [auditing]);
+        return Auth.Code.Usings(text, [ns]);
     }
 
     /// <summary>Whether the app has the audit log (izzy add page audit-log): its events' file is there (the server's).</summary>

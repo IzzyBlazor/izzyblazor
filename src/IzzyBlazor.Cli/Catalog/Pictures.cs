@@ -25,6 +25,7 @@ static class Pictures
         _ when m.Id == "users" => Site + "tools/cli/permissions#users-and-roles",
         _ when m.Id == "audit-log" => Site + "tools/cli/permissions#audit-log",
         _ when m.Id == "roles" => Site + "tools/cli/permissions#roles-and-permissions",
+        _ when m.Id == "notifications" => Site + "tools/cli/notifications",
         _ => null,
     };
 
@@ -40,7 +41,7 @@ static class Pictures
         _ => null,
     };
 
-    /// <summary>A starter's or kit's screens, or the pages crud, users, audit-log or roles makes, in order, each with its full picture and a thumbnail in both schemes.</summary>
+    /// <summary>A starter's or kit's screens, or the pages crud, users, audit-log, roles or notifications makes, in order, each with its full picture and a thumbnail in both schemes.</summary>
     public static JsonArray Screens(ItemManifest m)
     {
         var at = $"{Site}img/templates/{m.Id}/";

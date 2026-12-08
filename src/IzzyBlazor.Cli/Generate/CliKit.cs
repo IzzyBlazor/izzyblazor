@@ -54,6 +54,14 @@ sealed partial class Cli
                     change = log.Changeset;
                     break;
                 }
+                case ["add", "page", "notifications"]:
+                {
+                    var sent = AppNotifications.Add(made, Auth.Read(made, userSecrets), Catalog["notifications"]);
+                    notes.AddRange(sent.Notes);
+                    records.Add((Catalog["notifications"].Manifest, Own(sent.ItemFiles)));
+                    change = sent.Changeset;
+                    break;
+                }
                 case ["add", "crud", var model]:
                 {
                     var crud = Catalog["crud"];
@@ -82,7 +90,7 @@ sealed partial class Cli
                     break;
                 }
                 default:
-                    throw new GenerationException($"{item.Manifest.Id}'s step \"{step.Run}\" isn't one a kit can run: add page users|roles|audit-log, add crud <Model>, or email add smtp.");
+                    throw new GenerationException($"{item.Manifest.Id}'s step \"{step.Run}\" isn't one a kit can run: add page users|roles|audit-log|notifications, add crud <Model>, or email add smtp.");
             }
             if (change.Conflicts.Count > 0)
                 throw new GenerationException($"{item.Manifest.Id}'s step \"{step.Run}\" would overwrite {string.Join(", ", change.Conflicts)}.");

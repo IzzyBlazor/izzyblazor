@@ -202,6 +202,19 @@ static class Pages
         return new Menu(layout, null);
     }
 
+    /// <summary>
+    /// The layout whose text matches <paramref name="pattern"/> (such as the header's &lt;AccountMenu), looking first in
+    /// the layout Routes.razor names, then in the app's other layouts; null when none does.
+    /// </summary>
+    public static string? LayoutWith(ProjectInfo project, string pattern)
+    {
+        var files = RazorFiles(project);
+        var conventional = project.LayoutInBrowser ? project.Client + "Layout/MainLayout.razor" : project.Host + "Components/Layout/MainLayout.razor";
+        var layout = DefaultLayout(project, files) ?? conventional;
+        return new[] { layout }.Concat(files.Where(f => f != layout && !IsAccountFile(f) && IsLayoutFile(f, project.ReadFile(f))))
+            .FirstOrDefault(f => project.ReadFile(f) is { } text && Regex.IsMatch(text, pattern));
+    }
+
     // The last one-line NavItem among the menu's first level (as indented as its first NavItem: not one in a loop),
     // trimmed: up to the line that closes the menu (one indented less), so not one of a footer's links after it,
     // which may repeat the menu's lines.

@@ -1,0 +1,65 @@
+// izzy add page notifications (Pro): notifications, written into the project as code you own. The app calls
+// INotificationService.NotifyAsync(recipients, type, title, body, link) where something happens; each person gets
+// it in the app and by email as they've chosen (Notifications/NotificationService.cs), at once or in a daily or
+// weekly summary (NotificationWorker.cs, which also deletes read ones after 90 days). The kinds are code
+// (NotificationTypes.cs): their defaults, and Required ones that are always sent.
+// Pages: the list at /notifications (C7) and one notification (C7 detail), the preferences (C11), and the header's
+// bell (Components/Layout/NotificationBell.razor) with the unread count. With the layout in the .Client project,
+// the bell asks the server's api/notifications/unread (HttpUnreadNotifications.cs goes there).
+// The CLI (Notifications.cs) writes what depends on the app: the context's DbSets, Program.cs's lines and the bell
+// in the layout's header. Every file is in the private catalog.
+{
+  "id": "notifications",
+  "name": "Notifications",
+  "keywords": ["notifications", "notification center", "bell", "inbox", "alerts", "notification preferences", "email digest"],
+  "kind": "page",
+  "tier": "pro",
+  "tags": ["Account"],
+  "summary": "Notifications in the app and by email, a bell with the unread count, and preferences for each kind.",
+  "requires": ["Individual accounts (`izzy auth add individual`), in an Entity Framework Core database: the notifications are kept beside them.", "Email (`izzy email add smtp`): notifications are emailed through the app's sender."],
+  "considerations": ["The notifications are new tables: run `dotnet ef migrations add Notifications`, then `izzy database update`.", "Nothing sends a notification until your code does: call `INotificationService.NotifyAsync` where something happens, with a kind from `Notifications/NotificationTypes.cs`. Replace the sample kinds with your own.", "Summary emails link to the app only when `Email:AppUrl` is set to its address, such as https://app.example.com.", "The summaries and the clean-up run in the app, every hour. With more than one copy of the app running, run them in one only.", "Read notifications are deleted after 90 days."],
+  "screens": [
+    {"file": "list", "caption": "Notifications", "alt": "Notifications: You have 3 unread, Mark all as read, and All and Unread tabs above notifications grouped under Today, Yesterday and Earlier, each with a colored icon, a title such as Invoice INV-0041 was paid, a line under it and when it came; the unread ones bold, tinted and dotted"},
+    {"file": "preferences", "caption": "Notification preferences", "alt": "Notification preferences: Customers, Payments and Team, each a table of events, such as A payment fails, with an Email and an In app switch; Security alerts' switches on and fixed; then Summary email, Weekly on Mondays, and Save preferences"},
+    {"file": "detail", "caption": "One notification", "alt": "A notification on its own page: its icon, title and when it came, what it says, and Mark as unread and Delete"}
+  ],
+  "components": ["PageHeader", "TabNav", "ListView", "Avatar", "RelativeTime", "Menu", "EmptyState", "Breadcrumb", "Card", "Form", "Fieldset", "Table", "Switch", "Select", "FormActions", "IconButton", "Button", "Heading", "TextBlock"],
+  "roles": {
+    "IconButton": "The header's bell, with the unread count as its badge",
+    "PageHeader": "The title, how many are unread, and Mark all as read",
+    "TabNav": "All and Unread, with the unread count",
+    "ListView": "The notifications in each day, the unread ones bold, tinted and dotted",
+    "Avatar": "Each notification's kind, as a colored icon",
+    "RelativeTime": "When each notification came",
+    "Menu": "Mark as read or unread, and Delete, for each notification",
+    "EmptyState": "What shows before the first notification, and when nothing is unread",
+    "Breadcrumb": "The path back to Notifications",
+    "Card": "One notification on its own page",
+    "Fieldset": "Each group of kinds on the preferences page",
+    "Table": "Each kind with its Email and In app switches; a card for each on a phone",
+    "Switch": "Whether a kind is emailed, and whether it shows in the app",
+    "Select": "How often the summary email goes"
+  },
+  "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
+  "modesNote": "The pages are the server's and always static: they read the notifications from the database. The bell follows the layout: on the server it reads the count there, in the browser it asks the server.",
+  "parameters": {
+    "type": "object",
+    "properties": {}
+  },
+  "rename": [
+    { "if": "LayoutInBrowser", "paths": { "Notifications/HttpUnreadNotifications.cs": "{{Client}}Notifications/HttpUnreadNotifications.cs" } }
+  ],
+  "exclude": [
+    { "if": "!LayoutInBrowser", "paths": ["Notifications/HttpUnreadNotifications.cs"] }
+  ],
+  "inserts": [
+    { "if": "LayoutInBrowser && !HasHttpClient", "file": "{{Client}}Program.cs", "anchor": "await builder.Build().RunAsync();", "position": "before", "text": "builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });\n" },
+    { "if": "LayoutInBrowser", "file": "{{Client}}Program.cs", "anchor": "await builder.Build().RunAsync();", "position": "before", "text": "// The header bell's unread count, from the server (Notifications/HttpUnreadNotifications.cs).\nbuilder.Services.AddScoped<{{UnreadNamespace}}.IUnreadNotifications, {{UnreadNamespace}}.HttpUnreadNotifications>();\n\n" }
+  ],
+  "accessibility": [
+    "The bell is a link named Notifications, with the unread count in its name (\"Notifications, 3 unread\"); on the Notifications page it's the current page.",
+    "Each day's notifications are a list under a level-two heading; an unread one is read as \"Unread:\" before its title, and its menu is named for it.",
+    "On the preferences page each group is a fieldset, and each switch is named for its kind and channel, such as \"A payment fails by email\"."
+  ],
+  "server": ["Components/Pages/**", "Notifications/**"]
+}
