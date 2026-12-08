@@ -1,0 +1,90 @@
+@page "/tools/cli/notifications"
+
+@* izzy add page notifications (src/IzzyBlazor.Cli/Auth/Notifications.cs; catalog/notifications, files in the Pro catalog:
+   Notifications/*.cs, Components/Pages/Notifications/*.razor, Components/Layout/NotificationBell.razor). Screenshots:
+   img/templates/notifications. *@
+
+<ArticlePage Section="tools" Slug="notifications">
+    <Lead>
+        With IzzyBlazor Pro, izzy adds notifications to an app with accounts: a bell in the header with the unread
+        count, a page of each person's notifications, and their choices of what reaches them in the app and by email.
+        Your code says when something happens; the rest is code in your app.
+    </Lead>
+    <ChildContent>
+        <Heading Level="2">Add notifications</Heading>
+        <Code Block Language="bash">@Add</Code>
+        <TextBlock>
+            The app needs Individual accounts and an email sender: <Code>izzy email add smtp</Code> adds the sender,
+            and <Code>izzy add page notifications</Code> refuses an app without one. izzy puts the bell before the
+            account menu in the header, registers the service and the hourly job in <Code>Program.cs</Code>, and adds
+            three tables to the accounts' database context. Make them with <Code>dotnet ef migrations add</Code>.
+        </TextBlock>
+
+        <Heading Level="2">Send one</Heading>
+        <Code Block Language="csharp">@Send</Code>
+        <TextBlock>
+            Inject <Code>INotificationService</Code> where something happens and call <Code>NotifyAsync</Code> with the
+            people to tell, the kind, and what it says. The <Code>Summary</Code> is the line under the title in the
+            list. The <Code>Body</Code> and the <Code>Facts</Code> are the whole message, on the notification's own
+            page and in its email. With a <Code>Link</Code>, opening the notification goes to that page instead.
+        </TextBlock>
+        <TextBlock>
+            Each person gets it as they've chosen: in the app, by email, or both. An email goes at once, or waits for
+            the person's daily or weekly summary. <Code>NotifyAsync</Code> saves in a database context of its own, so
+            changes your code hasn't saved stay yours, and an email that fails is logged, not thrown.
+        </TextBlock>
+
+        <Heading Level="2">The kinds</Heading>
+        <TextBlock>
+            <Code>Notifications/NotificationTypes.cs</Code> lists every kind the app sends, with its group and words on
+            the preferences page, its icon and color, and whether people get it by email and in the app until they
+            choose. Replace the sample kinds with your own. A <Code>Required</Code> kind, such as a security alert,
+            always goes by email: its box is checked and locked. A kind with <Code>SameAs</Code> follows another's
+            choices with its own icon, such as a cancellation beside an upgrade.
+        </TextBlock>
+
+        <Heading Level="2">The pages</Heading>
+        <Image Src="img/templates/notifications/list.webp" DarkSrc="img/templates/notifications/list-dark.webp" Ratio="16 / 10.0"
+               Alt="Notifications: You have 3 unread, Mark all as read, and All and Unread tabs above one list of notifications, newest first, each with a colored icon, a title such as Invoice INV-0041 was paid, a line under it and when it came" />
+        <TextBlock>
+            <Code>/notifications</Code> lists the person's notifications, newest first, 20 at a time, with an Unread
+            tab. Unread ones are bold and tinted, and the bell counts them. Each one's menu marks it read or unread,
+            turns off notifications like it, or deletes it. Opening one marks it read.
+        </TextBlock>
+        <Image Src="img/templates/notifications/preferences.webp" DarkSrc="img/templates/notifications/preferences-dark.webp" Ratio="16 / 10.0"
+               Alt="Notification preferences: Customers, Payments and Team, each a grid of events with an Email and an In app checkbox, Security alerts' email checked and locked, then Summary email and Save preferences" />
+        <TextBlock>
+            <Code>/notifications/preferences</Code> has an Email and an In app box for each kind, under its group, and
+            how often the summary email goes: off, daily or weekly. A kind nobody has chosen for yet uses its defaults.
+        </TextBlock>
+        <TextBlock>
+            A notification without a link opens on a page of its own, <Code>/notifications/{id}</Code>, with its whole
+            message, its facts, and Mark as unread and Delete. The page marks where a kind's own actions go, such as
+            "This wasn't me" on a security alert.
+        </TextBlock>
+
+        <Heading Level="2">Email and summaries</Heading>
+        <TextBlock>
+            Set <Code>Email:AppUrl</Code> to the app's address, such as <Code>https://app.example.com</Code>, so emails
+            link to the notification. Without it they go without links: izzy never uses the address a request came to.
+            The hourly job sends the daily summaries from 08:00 UTC, and the weekly ones on Mondays. It deletes read
+            notifications after 90 days. With more than one copy of the app running, run the job in one only.
+        </TextBlock>
+    </ChildContent>
+</ArticlePage>
+
+@code {
+    private const string Add = """
+        izzy email add smtp
+        izzy add page notifications
+        dotnet ef migrations add Notifications
+        """;
+
+    private const string Send = """
+        await notifications.NotifyAsync([invoice.OwnerId], NotificationTypes.InvoicePaid, new("Invoice INV-0041 was paid")
+        {
+            Summary = "Daniel Okafor · $1,140.00",
+            Link = "invoices/41",
+        });
+        """;
+}

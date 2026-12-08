@@ -60,6 +60,8 @@ public static class Articles
                 "Pull models and pages from a database you already have, and keep them in step with it.") { Tool = "cli", Pro = true },
             new("email", "Email", "Mail",
                 "Send the app's email through your provider's SMTP server, with Identity's emails when it has accounts.") { Tool = "cli" },
+            new("notifications", "Notifications", "Bell",
+                "Tell people in the app and by email when something happens, with a bell and their own choices.") { Tool = "cli", Pro = true },
             new("sign-in", "Login", "LogIn",
                 "Add accounts with passkeys, Google, Microsoft or GitHub logins, Entra ID or OpenID Connect.") { Tool = "cli" },
             new("permissions", "Permissions", "ShieldCheck",
