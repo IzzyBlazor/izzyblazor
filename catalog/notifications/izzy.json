@@ -1,5 +1,5 @@
 // izzy add page notifications (Pro): notifications, written into the project as code you own. The app calls
-// INotificationService.NotifyAsync(recipients, type, title, body, link) where something happens; each person gets
+// INotificationService.NotifyAsync(recipients, type, message) where something happens; each person gets
 // it in the app and by email as they've chosen (Notifications/NotificationService.cs), at once or in a daily or
 // weekly summary (NotificationWorker.cs, which also deletes read ones after 90 days). The kinds are code
 // (NotificationTypes.cs): their defaults, and Required ones that are always emailed.
