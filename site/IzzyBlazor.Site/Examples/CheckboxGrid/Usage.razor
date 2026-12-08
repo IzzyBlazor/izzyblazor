@@ -4,7 +4,8 @@
 <Form Model="Model" FormName="checkbox-grid-usage" OnValidSubmit="Save" Grow>
     <CheckboxGrid @bind-Value="Model!.Alerts" Rows="Events" RowText="e => e.Title" RowDescription="e => e.When" RowsTitle="Event"
                   Columns="Enum.GetValues<Channel>()" CellValue="@((e, channel) => $"{e.Key}.{channel}")"
-                  HasCell="(e, channel) => e.Channels.Contains(channel)" />
+                  HasCell="(e, channel) => e.Channels.Contains(channel)"
+                  CellDisabled="@((e, channel) => e.Key == "security" && channel == Channel.Email)" />
     <Row Gap="3" Align="Align.Center" Wrap>
         <Button Submit>Save</Button>
         @if (_saved is not null)
@@ -27,7 +28,7 @@
     {
         var posted = HttpContext?.Request.HasFormContentType == true
             && HttpContext.Request.Form["_handler"] == "checkbox-grid-usage";
-        Model ??= posted ? new() : new() { Alerts = ["paid.Email", "overdue.Email", "overdue.Sms", "comment.Push", "summary.Email"] };
+        Model ??= posted ? new() : new() { Alerts = ["paid.Email", "overdue.Email", "overdue.Sms", "comment.Push", "summary.Email", "security.Email"] };
     }
 
     private void Save() => _saved = Model!.Alerts is { Count: 1 } ? "1 notification" : $"{Model.Alerts?.Count ?? 0} notifications";
@@ -39,6 +40,7 @@
         new("overdue", "Invoice overdue", "An invoice passes its due date", [Channel.Email, Channel.Push, Channel.Sms]),
         new("comment", "New comment", "On a record you follow", [Channel.Email, Channel.Push]),
         new("summary", "Weekly summary", "Sales and open invoices, every Monday", [Channel.Email]),
+        new("security", "Security alert", "A new sign-in to your account. Always sent by email", [Channel.Email, Channel.Push]),
     ];
 
     private sealed record Event(string Key, string Title, string When, Channel[] Channels);

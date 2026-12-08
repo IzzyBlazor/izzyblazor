@@ -1193,7 +1193,7 @@
     {
       "id": "checkbox-grid", "icon": "TableProperties", "name": "CheckboxGrid", "category": "Inputs", "summary": "Lets the user check boxes in rows and columns.", "keywords": ["permissions", "matrix", "checkbox table"],
       "examples": [
-        { "id": "checkbox-grid-usage", "title": "Rows and columns", "lead": "A `CheckboxGrid` binds to a collection, as a `CheckboxGroup` does. Pass the rows to `Rows`, the columns to `Columns`, and what each box adds to the collection to `CellValue`. `HasCell` leaves a cell blank." },
+        { "id": "checkbox-grid-usage", "title": "Rows and columns", "lead": "A `CheckboxGrid` binds to a collection, as a `CheckboxGroup` does. Pass the rows to `Rows`, the columns to `Columns`, and what each box adds to the collection to `CellValue`. `HasCell` leaves a cell blank, and `CellDisabled` locks a box, such as an email that's always sent; a checked one still posts." },
         { "id": "checkbox-grid-permissions", "title": "Select all and an implied column", "lead": "To add a box at the start of each row that checks or clears it, set `SelectAll`. To make one column part of every other in its row, as Edit includes View, set `ImpliedColumn`.",
           "notes": {
             "noscript": "The All boxes aren't shown, and nothing keeps View checked. Save adds View wherever another action is checked."

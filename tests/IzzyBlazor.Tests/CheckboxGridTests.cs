@@ -16,7 +16,7 @@ public class CheckboxGridTests : BunitContext
 
     private readonly Role _role = new();
 
-    private IRenderedComponent<CheckboxGrid<List<string>, string, Kind, string>> Grid(FormOptions? options = null) =>
+    private IRenderedComponent<CheckboxGrid<List<string>, string, Kind, string>> Grid(FormOptions? options = null, Func<Kind, string, bool>? cellDisabled = null) =>
         Render<CheckboxGrid<List<string>, string, Kind, string>>(p =>
         {
             p.AddCascadingValue(new EditContext(_role));
@@ -30,7 +30,8 @@ public class CheckboxGridTests : BunitContext
                 .Add(c => c.CellValue, (k, a) => $"{k.Name}.{a}")
                 .Add(c => c.HasCell, (k, a) => k.Actions.Contains(a))
                 .Add(c => c.SelectAll, true)
-                .Add(c => c.ImpliedColumn, a => a == "View");
+                .Add(c => c.ImpliedColumn, a => a == "View")
+                .Add(c => c.CellDisabled, cellDisabled);
         });
 
     private static AngleSharp.Dom.IElement Box(IRenderedComponent<CheckboxGrid<List<string>, string, Kind, string>> cut, string value) =>
@@ -66,6 +67,23 @@ public class CheckboxGridTests : BunitContext
         cut = Grid(new FormOptions(Disabled: false, ReadOnly: true, RequiredMark.Required));
         Assert.All(cut.FindAll("input[type=checkbox]"), b => Assert.True(b.HasAttribute("disabled")));
         Assert.Equal(["Customers.View", "Customers.Edit", "Payments.View", "Payments.Add"], Posted(cut));
+    }
+
+    [Fact]
+    public void A_disabled_cell_keeps_its_value_and_the_rows_all_box_leaves_it()
+    {
+        // Payments' Add can't change, as an email that's always sent.
+        _role.Granted = ["Payments.Add"];
+        var cut = Grid(cellDisabled: (k, a) => k.Name == "Payments" && a == "Add");
+
+        var add = Box(cut, "Payments.Add");
+        Assert.True(add.HasAttribute("disabled"));
+        Assert.True(add.HasAttribute("checked"));
+        // It still posts (from a hidden input), with the View it holds.
+        Assert.Equal(["Payments.View", "Payments.Add"], Posted(cut));
+        // The row's All box controls only View.
+        var all = cut.FindAll("input[data-ib-select-all]")[1];
+        Assert.Equal(Box(cut, "Payments.View").Id, all.GetAttribute("aria-controls"));
     }
 
     [Fact]

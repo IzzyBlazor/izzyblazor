@@ -31,6 +31,10 @@
     still posting. With JavaScript off nothing holds it, so the server should treat the others as
     including it. Each row's SelectAll box still clears the whole row.
 
+    CellDisabled names the boxes that can't be changed, such as an email that's always sent: each
+    is drawn disabled, checked or not as the value says, and a checked one still posts its value,
+    so the bound collection keeps it. A row's SelectAll box leaves them as they are.
+
     Narrower than about 36rem (the grid's own width, so in a narrow card too), each row becomes a
     block: its name, then its boxes in a row with their column's text beside each.
 
@@ -42,6 +46,8 @@
       narrow layout the column's text shows beside it. The whole cell is its click target.
     - A row's SelectAll box is named "All Customers" (`IzzyText.CheckboxGridRowAll`) and controls
       the row's boxes (`aria-controls`). It's announced as "mixed" when only some are checked.
+    - A CellDisabled box is a native disabled checkbox: out of the Tab order and heard as dimmed,
+      its state still read out. Say why it can't change near it, such as in the row's description.
     - A held ImpliedColumn box is checked with `aria-disabled="true"`, not `disabled`, so it stays
       in the Tab order, is heard as dimmed and still posts.
     - The hint and errors are linked to the group with `aria-describedby`, and each box sets
@@ -57,7 +63,7 @@
             Hint="@Hint" HintStatus="HintStatus" HintId="@HintId" Errors="Errors" ErrorId="@ErrorId">
     @{
         var grid = Build();
-        var first = grid.SelectMany(r => r.Cells).FirstOrDefault(c => c.Has);
+        var first = grid.SelectMany(r => r.Cells).FirstOrDefault(c => c.Has && !c.Disabled);
     }
     <div class="ib-checkgrid">
         <table class="ib-checkgrid-table" role="table" aria-labelledby="@LabelId" style="--ib-checkgrid-cols: @ChoiceOptions.Of(Columns).Count()">
@@ -84,7 +90,7 @@
             <tbody role="rowgroup">
                 @foreach (var row in grid)
                 {
-                    var boxes = row.Cells.Where(c => c.Has).ToList();
+                    var boxes = row.Cells.Where(c => c.Has && !c.Disabled).ToList();
                     <tr role="row">
                         @if (SelectAll)
                         {
@@ -143,8 +149,8 @@
                                                value="@ChoiceOptions.Value(cell.Item)"
                                                checked="@Checked(row, cell)"
                                                @onchange="e => Toggle(row, cell, e)"
-                                               disabled="@IsDisabled"
-                                               aria-disabled="@(held && !IsDisabled ? "true" : null)"
+                                               disabled="@(IsDisabled || cell.Disabled)"
+                                               aria-disabled="@(held && !IsDisabled && !cell.Disabled ? "true" : null)"
                                                aria-invalid="@(Invalid ? "true" : null)"
                                                data-ib-implied="@(cell.Implied && row.HasOthers ? "" : null)"
                                                data-ib-implies="@(!cell.Implied && row.ImpliedId is { } implied ? implied : null)"
@@ -153,6 +159,11 @@
                                         <span class="ib-checkgrid-text">@cell.Text</span>
                                         <span class="ib-visually-hidden">@(" " + row.Text)</span>
                                     </label>
+                                    @if (cell.Disabled && !PostsReadOnlyValue && !string.IsNullOrEmpty(NameAttributeValue) && Checked(row, cell))
+                                    {
+                                        @* A disabled box doesn't post, so this keeps its value in the collection. *@
+                                        <input type="hidden" name="@NameAttributeValue" value="@ChoiceOptions.Value(cell.Item)" />
+                                    }
                                 </td>
                             }
                         }
@@ -176,7 +187,7 @@
 
 @code {
     /// <inheritdoc />
-    internal override string SummaryTargetId => Build().SelectMany(r => r.Cells).FirstOrDefault(c => c.Has)?.Id ?? FieldId;
+    internal override string SummaryTargetId => Build().SelectMany(r => r.Cells).FirstOrDefault(c => c.Has && !c.Disabled)?.Id ?? FieldId;
 
     /// <inheritdoc />
     protected override bool TakesReadOnly => false;
@@ -230,9 +241,17 @@
     [Parameter, ModeSupport(NoScript = ModeLevel.Partial, NoScriptNotes = "With JavaScript off, nothing stops the box being cleared; the server should treat the others as including it.")]
     public Func<TColumn, bool>? ImpliedColumn { get; set; }
 
+    /// <summary>
+    /// The boxes that can't be changed, such as an email that's always sent: drawn disabled, checked or
+    /// not as the value says. A checked one still posts its value, so the bound collection keeps it; a
+    /// row's <see cref="SelectAll"/> box leaves them as they are. Say why nearby, such as in the row's
+    /// description.
+    /// </summary>
+    [Parameter] public Func<TRow, TColumn, bool>? CellDisabled { get; set; }
+
     private string LabelId => $"{FieldId}-label";
 
-    private sealed record Cell(TItem Item, string Text, string Id, bool Has, bool Implied);
+    private sealed record Cell(TItem Item, string Text, string Id, bool Has, bool Implied, bool Disabled);
 
     private sealed record Line(string Text, string? Description, string AllId, IReadOnlyList<Cell> Cells, string? ImpliedId, bool HasOthers, bool OthersChecked);
 
@@ -251,7 +270,7 @@
                 // One implied box a row: the first column that says so.
                 var implied = has && !impliedTaken && ImpliedColumn?.Invoke(column) == true;
                 impliedTaken |= implied;
-                cells.Add(new Cell(has ? CellValue(row, column) : default!, ChoiceOptions.Text(column, ColumnText), $"{FieldId}-{r}-{c}", has, implied));
+                cells.Add(new Cell(has ? CellValue(row, column) : default!, ChoiceOptions.Text(column, ColumnText), $"{FieldId}-{r}-{c}", has, implied, has && CellDisabled?.Invoke(row, column) == true));
             }
 
             var others = cells.Where(c => c.Has && !c.Implied).ToList();
