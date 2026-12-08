@@ -1153,12 +1153,12 @@ html:has(> body > .frame) body { margin: 0; }
 /* Templates: a kit's screenshots are one carousel, a screen at a time. Each is a link with a
    hairline, so a light shot shows on a light page. The phone screens share the last slide, at the
    height of the others. */
-/* No taller than the window can show under the header: a 16:10 slide, its caption and the thumbnails (about
-   12rem with the header and some room) fit on the screen at once, the carousel centered when that's narrower than
-   the column. */
+/* The page's top in the window as it opens: the header, the title and summary over it (about 16rem), then a 16:10
+   slide, its caption and the thumbnails (about 7rem with some room under them), the carousel centered when that's
+   narrower than the column. */
 .site-template-screens {
   margin-block: var(--ib-space-4) var(--ib-space-8);
-  max-inline-size: max(24rem, calc((100svh - 12rem) * 1.6));
+  max-inline-size: max(24rem, calc((100svh - 23rem) * 1.6));
   margin-inline: auto;
 }
 .site-template-screen { display: block; border: 1px solid var(--ib-color-border); overflow: hidden; }

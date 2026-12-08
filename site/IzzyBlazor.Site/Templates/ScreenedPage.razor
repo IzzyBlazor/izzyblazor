@@ -29,8 +29,6 @@
         <div class="site-lead">@Template.Summary</div>
     </Stack>
 
-    <Heading Level="2" id="screens">Screens</Heading>
-    <TextBlock>@($"{Template.Name} in an app with sample data. Choose a screen to see it full size.")</TextBlock>
     <TemplateScreens Name="@Template.Name" Folder="@Template.Folder" Screens="Template.Screens" />
 
     <div class="site-item-get">

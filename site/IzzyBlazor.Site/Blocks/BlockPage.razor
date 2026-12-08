@@ -40,7 +40,6 @@ else if (_block is not null)
 
         @* Its screens, as a page or an app template shows them: each layout at a desktop's width, Pro ones marked,
            then each at a phone's. A Pro block (its template never reaches the site) has its card's picture. *@
-        <Heading Level="2" id="screens">@(_block.Free ? "Screens" : "Preview")</Heading>
         @if (_block.Free)
         {
             <TemplateScreens Name="@_block.Name" Folder="@_block.ScreenFolder" Screens="_block.Screens" />
