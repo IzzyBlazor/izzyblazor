@@ -177,6 +177,9 @@ static class AppUsers
             }
             else warnings.Add($"{programCs} has no .AddEntityFrameworkStores<…>() for izzy to add .AddClaimsPrincipalFactory<ConfiguredAdminsClaimsPrincipalFactory>() to: add it to Identity's chain after .AddRoles<{model.RoleType}>(), or nobody Users:Admins names becomes an Admin.");
         }
+        // The starter's own factory only adds the name claim, which the configured Admins' one adds too: swapped.
+        else if (factory.Groups["t"].Value.Split('.')[^1] == "NameClaimsPrincipalFactory")
+            program = program.Remove(factory.Index, factory.Length).Insert(factory.Index, ".AddClaimsPrincipalFactory<ConfiguredAdminsClaimsPrincipalFactory>");
         else if (factory.Groups["t"].Value.Split('.')[^1] != "ConfiguredAdminsClaimsPrincipalFactory")
             warnings.Add($"{programCs} has its own claims factory ({factory.Groups["t"].Value}), so izzy left it: make it give the Admin role to the people Users:Admins names, as Admin/ConfiguredAdmins.cs does, or nobody becomes an Admin.");
         // Invite links, which last 7 days (Admin/InviteTokens.cs), last in Identity's chain.

@@ -112,6 +112,9 @@ public class Program
 #endif
                 options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
             })
+            .AddRoles<IdentityRole>()
+            // Your name in your login, for the account menu.
+            .AddClaimsPrincipalFactory<NameClaimsPrincipalFactory>()
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddSignInManager()
             .AddDefaultTokenProviders();
@@ -306,6 +309,9 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
 #endif
         options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
     })
+    .AddRoles<IdentityRole>()
+    // Your name in your login, for the account menu.
+    .AddClaimsPrincipalFactory<NameClaimsPrincipalFactory>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddSignInManager()
     .AddDefaultTokenProviders();

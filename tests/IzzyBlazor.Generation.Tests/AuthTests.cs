@@ -228,6 +228,8 @@ public sealed class AuthTests : IDisposable
         // After AddRoles, which would replace it; then the invites' token provider.
         Assert.Matches(@"\.AddRoles<IdentityRole>\(\)[^;]*\.AddClaimsPrincipalFactory<ConfiguredAdminsClaimsPrincipalFactory>\(\)[^;]*\.AddTokenProvider<InviteTokenProvider>\(InviteTokenProvider\.Name\);", program);
         Assert.Contains("builder.Services.AddScoped<UserAdmin>();", program);
+        // It takes the place of the starter's name claim factory, and adds the name claim itself.
+        Assert.DoesNotContain("NameClaimsPrincipalFactory", program);
         Assert.Equal("owner@example.com", (string)JsonNode.Parse(Read("appsettings.json"))!["Users"]!["Admins"]!);
         Assert.Contains("<NavItem Href=\"admin/users\" Icon=\"Lucide.Users\"", Read("Components/Layout/MainLayout.razor"));
 
