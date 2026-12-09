@@ -1,6 +1,7 @@
 // The admin kit, Pro: an app whose admin side is done, over the blazor starter (Individual accounts, every page
-// static, the sidebar, accounts by invite). It runs the commands that make the Users, Roles and Audit log pages
-// (its steps), so its pages are those pages; its own files are the Home page (K8), the sample data and the README.
+// static, accounts by invite). It runs the commands that make the Users, Roles and Audit log pages (its steps), so
+// its pages are those pages; its own files are the shell (the CRM kit's collapsible sidebar, with the account at its
+// foot and the breadcrumbs in the header), the Home page (K8), the sample data and the README.
 // Design: artifacts/izzyblazor-screen-specs.md section 5b, the board's K8 sheet.
 {
   "id": "admin",
@@ -56,13 +57,9 @@
     },
     { "if": "!SampleRecords", "paths": ["{{ProjectName}}/Data/Customer.cs"] }
   ],
-  // The starter's sample pages' links go with their pages; the app sets itself up (Data/Setup.cs) once it runs;
-  // dotnet-ef comes with the app, for the steps' migration and the developer's own.
+  // The app sets itself up (Data/Setup.cs) once it runs; dotnet-ef comes with the app, for the steps' migration and
+  // the developer's own.
   "inserts": [
-    { "file": "Components/Layout/MainLayout.razor", "pattern": "<NavItem Href=\"counter\"[^\\r\\n]*</NavItem>", "position": "replace", "text": "" },
-    { "file": "Components/Layout/MainLayout.razor", "pattern": "<NavItem Href=\"weather\"[^\\r\\n]*</NavItem>", "position": "replace", "text": "" },
-    { "file": "Components/Layout/MainLayout.razor", "pattern": "<NavItem Href=\"contact\"[^\\r\\n]*</NavItem>", "position": "replace", "text": "" },
-    { "file": "Components/Layout/MainLayout.razor", "pattern": "<NavItem Href=\"auth\"[^\\r\\n]*</NavItem>", "position": "replace", "text": "" },
     { "file": "Program.cs", "anchor": "app.Run();", "position": "before", "text": "await app.SetupAsync(); // the sample data in Development (Data/Setup.cs)\n\n" },
     {
       "file": "appsettings.Development.json", "anchor": "\"DetailedErrors\": true,", "position": "after", "unless": "\"Seed\"",
