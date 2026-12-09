@@ -80,6 +80,9 @@ public sealed class TemplateCatalog
     /// <summary>Every template: the starters in the design's order (IzzyBlazor App first), then the kits.</summary>
     public IReadOnlyList<Template> All { get; }
 
+    /// <summary>How many app starters a free account adds (the open base starter isn't one), for the copy that counts them.</summary>
+    public int FreeStarters => All.Count(t => !t.IsKit && t.Account);
+
     /// <summary>The groups that have a template, in order.</summary>
     public IEnumerable<string> Groups => All.Select(t => t.Group).Distinct();
 

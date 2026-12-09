@@ -4,6 +4,9 @@
    the private izzyblazor-account repo). What the CLI sends is a promise the Privacy page repeats: keep the
    three in step. *@
 
+@inject BlockCatalog Blocks
+@inject TemplateCatalog Templates
+
 <ArticlePage Section="tools" Slug="account">
     <Lead>
         App starters, blocks, pages and the CRM kit come with a free IzzyBlazor account. <Code>izzy login</Code> logs
@@ -116,11 +119,12 @@
     // 2026 it was on the Developer tools overview.
     private sealed record Need(string Name, string Open, string Free, string Pro);
 
-    private static readonly Need[] Needs =
+    // The counts come from the catalog, as the pricing page's do.
+    private Need[] Needs =>
     [
-        new("App starters", "The IzzyBlazor App starter", "Six app starters", "Every app starter"),
+        new("App starters", "The IzzyBlazor App starter", $"{Templates.FreeStarters} app starters", "Every app starter"),
         new("App kits", "None", "The CRM kit", "Every app kit"),
-        new("Blocks and pages", "A new page (izzy add page)", "12 blocks and 3 pages", "Every block variant and page"),
+        new("Blocks and pages", "A new page (izzy add page)", $"{Blocks.FreeBlocks} blocks and {Blocks.FreePages} pages", "Every block variant and page"),
         new("CRUD DataGrid (izzy add crud)", "None", "Yes", "Yes"),
         new("CRUD Pages (izzy add crud)", "None", "None", "Yes"),
         new("Admin pages: users, roles, audit log (izzy add page)", "None", "None", "Yes"),

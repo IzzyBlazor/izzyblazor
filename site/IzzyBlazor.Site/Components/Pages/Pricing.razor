@@ -1,7 +1,10 @@
 @page "/pricing"
 @layout HomeLayout
 @using System.ComponentModel.DataAnnotations
+@using System.Globalization
 @inject AccountService Account
+@inject BlockCatalog Blocks
+@inject TemplateCatalog Templates
 @inject FormLimit Limit
 
 <PageMeta Title="Pricing · IzzyBlazor"
@@ -319,9 +322,14 @@
 
     private const string Yes = "yes", No = "no";
 
+    // What a free account adds, counted from the catalog, so a new block or starter shows up here.
+    private int FreeBlocks => Blocks.FreeBlocks;
+    private int FreePages => Blocks.FreePages;
+    private int FreeStarters => Templates.FreeStarters;
+
     // Each level: who it's for, its price and unit, the line under the price, its action and the line under
     // that, and what it adds.
-    private static readonly Level[] Levels =
+    private Level[] Levels =>
     [
         new("open", "Open", "For every Blazor project.", "$0", ["forever", "no account"], null,
             "Get started", "docs/get-started/create-app", "dotnet new starter-blazor", true, false, null,
@@ -336,8 +344,8 @@
             "Create free account", AccountService.SignIn, "Code is generated on your machine, offline.", false, true, "Everything in Open, plus:",
             [
                 "CRUD DataGrid: a grid page for any model, with izzy add crud",
-                "Six app starters, from a sidebar app to a docs site",
-                "12 blocks, such as hero, pricing and FAQ, and 3 pages",
+                $"{FreeStarters} app starters, from a sidebar app to a docs site",
+                $"{FreeBlocks} blocks, such as hero, pricing and FAQ, and {FreePages} pages",
                 "The CRM kit, a complete sample app to build on",
                 new("Edit component options, wrap, unwrap and extract markup in your IDE", Planned: true),
             ]),
@@ -357,15 +365,15 @@
     ];
 
     // A row of the table: "yes" draws a check, "no" a dash, anything else is the cell's words.
-    private static readonly Make[] Makes =
+    private Make[] Makes =>
     [
         new("Every component", Yes, Yes, Yes),
         new("Docs, and the docs MCP server for coding agents", Yes, Yes, Yes),
         new("IzzyBlazor App, the base starter", Yes, Yes, Yes),
         new("CRUD DataGrid (izzy add crud)", No, Yes, Yes),
         new("CRUD Pages (izzy add crud)", No, No, Yes),
-        new("App starters", No, "6", "All"),
-        new("Blocks and pages", No, "15", "All"),
+        new("App starters", No, FreeStarters.ToString(CultureInfo.InvariantCulture), "All"),
+        new("Blocks and pages", No, (FreeBlocks + FreePages).ToString(CultureInfo.InvariantCulture), "All"),
         new("App kits", No, "CRM", "All"),
         new("Admin pages: users, roles, audit log", No, No, Yes),
         new("Models from an existing database (izzy database pull)", No, No, Yes),

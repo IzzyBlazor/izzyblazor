@@ -1,16 +1,29 @@
 @* How to get a template or a block (design board, page A · Access, T2 and T3): the command in a Card. An item
    that comes with an account leads with izzy login, as numbered steps, since the command alone fails on a
-   machine that hasn't logged in. A Pro item says so and points at the founding price. Logged in (the account
-   service's cookie), an account item is its command alone and a line saying the account includes it. *@
+   machine that hasn't logged in. A Pro item says so and points at the founding price; to a free account it says
+   the account doesn't include it. Logged in (the account service's cookie), an item the account includes is
+   its command alone and a line saying so: a free account's items, and Pro's for a reservation's preview. *@
 <Card Class="site-getit">
     <CardBody Gap="3">
         <Heading Level="2" Size="TextSize.Md" id="get-it">@Title</Heading>
-        @if (Pro)
+        @if (Pro && Visitor is { HasPro: true })
+        {
+            <Code Block>@Command</Code>
+            @if (StepNote is not null)
+            {
+                <TextBlock Size="TextSize.Sm" Color="Color.Muted">@StepNote</TextBlock>
+            }
+            <Row Gap="2" Align="Align.Start" Wrap="false">
+                <Icon Name="Lucide.CircleCheck" />
+                <TextBlock Size="TextSize.Sm" Color="Color.Muted">@(Visitor.Plan == AccountPlan.Pro ? "Included in your Pro plan." : "Included in your Pro preview.") If this machine hasn’t run <code>izzy login</code> yet, run it once first.</TextBlock>
+            </Row>
+        }
+        else if (Pro)
         {
             <Code Block>@Command</Code>
             <Alert Status="Status.Info" Title="Needs Pro">
                 <Stack Gap="3" Align="Align.Start">
-                    <span>Pro adds tools to build faster and maintain with confidence. It goes on sale with the beta. Reserve the founding price of $299 a year, and we’ll email you when it does.</span>
+                    <span>@(Visitor is null ? "" : "Your free account doesn’t include it. ")Pro adds tools to build faster and maintain with confidence. It goes on sale with the beta. Reserve the founding price of $299 a year, and we’ll email you when it does.</span>
                     <Button Href="pricing" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm">Reserve the founding price</Button>
                 </Stack>
             </Alert>
@@ -88,7 +101,9 @@
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
-    private bool SignedIn => AccountService.SignedIn(HttpContext?.Request) is not null;
+    private SignedInAccount? Visitor => AccountService.SignedIn(HttpContext?.Request);
+
+    private bool SignedIn => Visitor is not null;
 
     /// <summary>What closes the card.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }

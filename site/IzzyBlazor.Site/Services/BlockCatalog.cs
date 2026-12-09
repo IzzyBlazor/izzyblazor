@@ -158,6 +158,12 @@ public sealed class BlockCatalog
     /// <summary>The page templates, A to Z.</summary>
     public IEnumerable<Block> Pages => All.Where(b => b.IsPage);
 
+    /// <summary>How many blocks a free account adds, for the copy that counts them.</summary>
+    public int FreeBlocks => Blocks.Count(b => b.Account);
+
+    /// <summary>How many page templates a free account adds.</summary>
+    public int FreePages => Pages.Count(b => b.Account);
+
     /// <summary>A block by its id, or null.</summary>
     public Block? ById(string id) => _byId.GetValueOrDefault(id);
 

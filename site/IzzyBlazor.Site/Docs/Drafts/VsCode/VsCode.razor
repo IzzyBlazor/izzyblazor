@@ -6,6 +6,9 @@
    Check Setup (out/doctor.js). The plans table repeats pricing's rows (Components/Pages/Pricing.razor) and the
    overview's "What each needs": keep the three in step. *@
 
+@inject BlockCatalog Blocks
+@inject TemplateCatalog Templates
+
 <ArticlePage Section="tools" Slug="vs-code">
     <Lead>
         The IzzyBlazor extension puts the catalog, the component reference, a properties panel, a live preview
@@ -145,10 +148,10 @@
         new("Help and Feedback", "Check Setup, the docs, Report a Bug and, with Pro or its preview, Send Feedback.", "tools/vscode#when-something-doesnt-work", "When something doesn't work"),
     ];
 
-    private static readonly Plan[] Plans =
+    private Plan[] Plans =>
     [
         new("The catalog and every component's reference", "Everything", "Everything", "Everything"),
-        new("Create an app and add to it", "The IzzyBlazor App starter, pages, components and a grid page for a model", "Also six app starters, 15 blocks and the CRM kit", "Everything"),
+        new("Create an app and add to it", "The IzzyBlazor App starter, pages, components and a grid page for a model", $"Also {Templates.FreeStarters} app starters, {Blocks.FreeBlocks} blocks and the CRM kit", "Everything"),
         new("Live preview", "Yes", "Yes", "Yes"),
         new("Component properties", "No", "View and edit", "View and edit"),
         new("Accessibility audit", "One page", "One page, with a verdict on each finding", "The whole app in one run"),

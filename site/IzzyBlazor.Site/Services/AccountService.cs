@@ -25,7 +25,12 @@ public sealed class AccountService(HttpClient http, ILogger<AccountService> logg
     /// <summary>The account the browser says it's logged in to, for the header; null when it isn't, or the cookie isn't one of ours.</summary>
     public static SignedInAccount? SignedIn(HttpRequest? request)
     {
-        if (request?.Cookies[SignedInCookie] is not { Length: > 0 and <= 1024 } value || value.Split('|') is not [var email, var name]) return null;
+        // email|name, and since Dec 8, 2026 |plan (free, reserved, pro): an older cookie counts as free.
+        if (request?.Cookies[SignedInCookie] is not { Length: > 0 and <= 1024 } value) return null;
+        var parts = value.Split('|');
+        if (parts is not ([_, _] or [_, _, _])) return null;
+        var (email, name) = (parts[0], parts[1]);
+        var plan = parts.Length == 3 ? parts[2] switch { "reserved" => AccountPlan.Reserved, "pro" => AccountPlan.Pro, _ => AccountPlan.Free } : AccountPlan.Free;
         try
         {
             email = Uri.UnescapeDataString(email).Trim();
@@ -36,7 +41,7 @@ public sealed class AccountService(HttpClient http, ILogger<AccountService> logg
             return null;
         }
 
-        return email.Length is 0 or > 254 || !email.Contains('@') || name.Length > 100 ? null : new SignedInAccount(email, name.Length == 0 ? null : name);
+        return email.Length is 0 or > 254 || !email.Contains('@') || name.Length > 100 ? null : new SignedInAccount(email, name.Length == 0 ? null : name, plan);
     }
 
     /// <summary>Where a subscriber changes or ends the newsletter: the account's email settings.</summary>
@@ -100,8 +105,24 @@ public enum Subscription
 }
 
 /// <summary>The account a browser is logged in to at the account service, as its cookie names it.</summary>
-public sealed record SignedInAccount(string Email, string? Name)
+public sealed record SignedInAccount(string Email, string? Name, AccountPlan Plan = AccountPlan.Free)
 {
+    /// <summary>Whether the account can use Pro items: bought, or reserved (a labeled preview until Pro is on sale).</summary>
+    public bool HasPro => Plan is AccountPlan.Pro or AccountPlan.Reserved;
+
     /// <summary>The name, or the email where the account has none.</summary>
     public string Display => Name ?? Email;
+}
+
+/// <summary>An account's plan, as the account service's cookie says it.</summary>
+public enum AccountPlan
+{
+    /// <summary>The free account.</summary>
+    Free,
+
+    /// <summary>Reserved the founding price: Pro as a labeled preview until it's on sale.</summary>
+    Reserved,
+
+    /// <summary>Bought Pro.</summary>
+    Pro,
 }

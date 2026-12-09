@@ -1,6 +1,8 @@
 @page "/"
 @layout HomeLayout
 @inject Registry Registry
+@inject BlockCatalog Blocks
+@inject TemplateCatalog Templates
 
 <PageMeta Title="IzzyBlazor: Blazor components for every render mode"
           Description="@Description">
@@ -243,6 +245,10 @@
     // The account service's cookie says this browser is logged in: the prompts to make an account go.
     private bool SignedIn => AccountService.SignedIn(HttpContext?.Request) is not null;
 
+    private int FreeStarters => Templates.FreeStarters;
+
+    private static string Count(int n) => n.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
     // The hero's dashboard, as a page of its own.
     private const string RunningHref = "frame/home-store";
 
@@ -251,10 +257,11 @@
     // L4's cards: a picture, the count beside its name (the CRM kit has a word for its count), a line and a link.
     private sealed record FreeItem(string Picture, string Alt, string Count, string Name, string Line, string Link, string Href);
 
-    private static readonly FreeItem[] Free =
+    // The counts come from the catalog, so a new block or starter shows up here.
+    private FreeItem[] Free =>
     [
-        new("templates/rail", "Six starters", "6", "app starters", "Six layouts, from a sidebar app to a docs site, each ready to run as soon as it’s generated.", "Browse starters", "templates?kind=starters"),
-        new("blocks/pricing", "The pricing block", "12", "blocks", "Finished page sections, such as a hero, pricing and an FAQ, that you add to any page with izzy add.", "Browse blocks", "templates?kind=blocks"),
+        new("templates/rail", $"{FreeStarters} starters", Count(FreeStarters), "app starters", $"{FreeStarters} layouts, from a sidebar app to a docs site, each ready to run as soon as it’s generated.", "Browse starters", "templates?kind=starters"),
+        new("blocks/pricing", "The pricing block", Count(Blocks.FreeBlocks), "blocks", "Finished page sections, such as a hero, pricing and an FAQ, that you add to any page with izzy add.", "Browse blocks", "templates?kind=blocks"),
         new("templates/crm", "The CRM kit’s dashboard", "CRM", "kit", "A complete app with a deal pipeline, contacts, reports and a login that you can build on.", "See the CRM kit", "templates/kits/crm"),
     ];
 
