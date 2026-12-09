@@ -3,9 +3,10 @@ using IzzyBlazor.Generation;
 namespace IzzyBlazor.Generation.Tests;
 
 /// <summary>
-/// The phase 1 gate for blocks: izzy add block hero into a project the blazor starter made. Its markup goes on
-/// Home with the settings filled in, the placeholder image beside it; added again, it's a second copy with ids
-/// of its own and the h1 warning; and the project builds.
+/// The phase 1 gate for blocks: izzy add block hero into a project the blazor starter made. Its markup goes at
+/// the end of Home with the settings filled in, the placeholder image beside it, and the page's own heading
+/// untouched; added again, it's a second copy with ids of its own, and as an h1 it gets the warning; and the
+/// project builds.
 /// </summary>
 [Collection(ProjectBuild.Collection)]
 public sealed class HeroBlockTests : IDisposable
@@ -21,26 +22,26 @@ public sealed class HeroBlockTests : IDisposable
 
         var changes = Generator.Generate(hero, settings, ProjectInfo.FromDirectory(_work));
         Assert.Equal(["wwwroot/images/hero-screenshot.svg"], changes.Creates.Select(c => c.Path));
-        // Home is the welcome page: the hero goes in, and the page's own heading gives way to the hero's.
-        Assert.Equal(["Components/Pages/Home.razor", "Components/Pages/Home.razor"], changes.Inserts.Select(i => i.Path));
+        Assert.Equal(["Components/Pages/Home.razor"], changes.Inserts.Select(i => i.Path));
         Assert.Empty(changes.Warnings);
 
         var markup = changes.Inserts[0].Text;
         Assert.StartsWith("@* Hero, from izzy add block hero.", markup.TrimStart());
         Assert.Contains("<Grid Columns=", markup);
         Assert.Contains("<Tag Label=\"New in 2.0\" Accent=\"Accent.Primary\" Pill", markup);
-        Assert.Contains("<Heading Level=\"1\" id=\"hero-title\"", markup);
+        Assert.Contains("<Heading Level=\"2\" id=\"hero-title\"", markup);
         Assert.Contains("aria-labelledby=\"hero-title\"", markup);
         Assert.DoesNotContain("#if", markup);
         Assert.DoesNotContain("{{", markup);
 
         ChangesetWriter.Apply(changes, _work);
         var home = File.ReadAllText(Path.Combine(_work, "Components", "Pages", "Home.razor"));
-        Assert.Matches(@"<AppTitle />\s+@\* Hero, from izzy add block hero\.", home);
-        Assert.Contains("<Heading Level=\"2\" id=\"welcome-title\"", home);
+        // At the end of the page's markup, under the welcome page's own h1, which stays as it was.
+        Assert.Contains("<Heading Level=\"1\" id=\"welcome-title\"", home);
+        Assert.True(home.IndexOf("@* Hero, from izzy add block hero.", StringComparison.Ordinal) > home.IndexOf("To replace this page", StringComparison.Ordinal));
 
         // Again, with other words: a copy of its own, whose ids don't repeat the first's, and the image is shared.
-        var again = Generator.Generate(hero, new Dictionary<string, string>(settings) { ["Headline"] = "Sales at a glance" }, ProjectInfo.FromDirectory(_work));
+        var again = Generator.Generate(hero, new Dictionary<string, string>(settings) { ["Headline"] = "Sales at a glance", ["HeadingLevel"] = "1" }, ProjectInfo.FromDirectory(_work));
         Assert.Empty(again.Creates);
         Assert.Empty(again.Conflicts);
         Assert.Contains("aria-labelledby=\"hero-2-title\"", again.Inserts[0].Text);

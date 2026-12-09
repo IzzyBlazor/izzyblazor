@@ -1,5 +1,6 @@
-// The hero: the top of a landing page. izzy add block hero puts its markup on a page, after its
-// <AppTitle> (or <PageTitle>), with the settings filled in: the page's to change, a copy of its own each time.
+// The hero: a headline section, often a landing page's opening. izzy add block hero puts its markup on a page,
+// at its end like any block, or where --at says, with the settings filled in: the page's to change, a copy of
+// its own each time. It never changes the page's own headings.
 {
   "id": "hero",
   "name": "Hero",
@@ -7,11 +8,11 @@
   "tier": "account",
   "tags": ["Marketing"],
   "summary": "The opening section of a landing page, with a headline, a sentence, two buttons and a screenshot.",
-  "considerations": ["Its headline is the page's main heading unless you set `HeadingLevel` to 2: a page that has a level-1 heading already needs one or the other."],
+  "considerations": ["It goes at the end of the page; use `--at` to put it first. Its headline is a level-2 heading, under the page's own: set `HeadingLevel` to 1 when the hero is the page's main heading and the page has no other."],
   "components": ["Section", "Container", "Grid", "Stack", "Box", "Tag", "Heading", "TextBlock", "Button", "BrowserFrame", "Image"],
   "roles": {
     "Tag": "The eyebrow pill above the headline",
-    "Heading": "The headline, an h1 by default",
+    "Heading": "The headline, an h2 by default",
     "TextBlock": "The subhead under the headline",
     "Button": "The main action and an optional second one",
     "Stack": "The buttons in a row from 640px, stacked on phones",
@@ -42,8 +43,8 @@
       "Address": { "type": "string", "default": "myapp.com", "description": "The address in the screenshot's browser bar. Empty shows only the dots." },
       "ImageSrc": { "type": "string", "default": "", "description": "The image, from wwwroot. Empty uses a placeholder to replace: a dashboard for Screenshot, a landscape for Image." },
       "ImageAlt": { "type": "string", "default": "A screenshot of the app", "description": "What the image shows, for screen readers. Empty marks it decorative." },
-      "HeadingLevel": { "type": "string", "enum": ["1", "2"], "default": "1", "description": "1 makes the headline the page's main heading; use 2 when the page has its own." },
-      "Into": { "title": "Page to place it on", "type": "string", "default": "Components/Pages/Home.razor", "x-format": "file", "x-relative": true, "description": "The page it goes on: after its <AppTitle> or <PageTitle>, or under the page's own heading with HeadingLevel 2. Any .razor file, a component with no @page too." }
+      "HeadingLevel": { "type": "string", "enum": ["1", "2"], "default": "2", "description": "2 puts the headline under the page's own heading; 1 makes it the page's main heading, for a page with no other." },
+      "Into": { "title": "Page to place it on", "type": "string", "default": "Components/Pages/Home.razor", "x-format": "file", "x-relative": true, "description": "The page it goes on, at the end. Any .razor file, a component with no @page too." }
     }
   },
   "computed": {
@@ -60,7 +61,7 @@
     "PicturePlaceholder": "Media == \"Image\" && ImageSrc == \"\""
   },
   "accessibility": [
-    "The section is named by its headline, which is the page's h1 (HeadingLevel 1) or an h2 under the page's own heading (HeadingLevel 2).",
+    "The section is named by its headline, an h2 under the page's own heading, or the page's h1 with HeadingLevel 1.",
     "The buttons are links, the main one first in reading order. On phones they stack at full width.",
     "The screenshot's browser bar is hidden from screen readers, so they read only the image's alt text. Empty alt text marks the image decorative.",
     "A linked eyebrow is a plain link named by its text."
@@ -78,15 +79,12 @@
     { "if": "!PicturePlaceholder", "paths": ["wwwroot/images/hero-image.svg"] }
   ],
   "inserts": [
-    // The page's main heading comes first: after <AppTitle> or <PageTitle>, or under the page's own heading for an h2.
-    { "file": "{{Into}}", "pattern": "<(AppTitle|PageTitle)\\b", "position": "after", "place": true, "if": "HeadingLevel == \"1\"", "textFrom": "Hero.razor" },
-    { "file": "{{Into}}", "pattern": "<PageHeader[^>]*/>|</PageHeader>|</h1>", "position": "after", "place": true, "if": "HeadingLevel == \"2\"", "textFrom": "Hero.razor" },
-    // On a starter's welcome page the hero's headline is the page's heading, so "Your app is running." becomes a level 2.
-    { "file": "{{Into}}", "anchor": "<Heading Level=\"1\" id=\"welcome-title\"", "position": "replace", "if": "HeadingLevel == \"1\"", "text": "<Heading Level=\"2\" id=\"welcome-title\"" }
+    // At the end of the page, as every block goes; --at puts it anywhere else.
+    { "file": "{{Into}}", "position": "end", "place": true, "textFrom": "Hero.razor" }
   ],
   "checks": [
     {
-      "if": "HeadingLevel == \"1\"", "file": "{{Into}}", "pattern": "<h1[ >]|Level=\"1\"(?! id=\"welcome-title\")|<PageHeader(?![^>]*TitleLevel=\"[2-6]\")",
+      "if": "HeadingLevel == \"1\"", "file": "{{Into}}", "pattern": "<h1[ >]|Level=\"1\"|<PageHeader(?![^>]*TitleLevel=\"[2-6]\")",
       "message": "{{Into}} already has a level-1 heading, and the hero's headline is one too. Remove one, or add the hero with --heading-level 2."
     }
   ]

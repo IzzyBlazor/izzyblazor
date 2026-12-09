@@ -4,18 +4,23 @@
 @attribute [ExcludeFromInteractiveRouting]
 @layout {{RootNamespace}}.Client.Layout.MainLayout
 @*#endif *@
-@* Logged in, but without the page's policy: the app shell, so the nav and your account stay in reach. *@
+@*#if (HeaderTitle) *@
+@using Microsoft.AspNetCore.Components.Sections
+@*#endif *@
 
 <AppTitle>Access denied</AppTitle>
+@*#if (HeaderTitle) *@
+<SectionContent SectionName="page-title">Access denied</SectionContent>
+@*#endif *@
 
-<Column Gap="6">
-    <PageHeader Title="Access denied" Description="This area is restricted." />
-    <Card>
-        <EmptyState Icon="Lucide.ShieldCheck" Status="Status.Warning" TitleLevel="2" Title="You don’t have access to this page"
-                    Description="Ask whoever manages this app if you need it.">
-            <EmptyStateActions>
-                <Button Href="">Back to home</Button>
-            </EmptyStateActions>
-        </EmptyState>
-    </Card>
-</Column>
+@* Logged in, but without what the page needs: a page that's only a message, as Not found is, in the
+   app shell so the nav and your account stay in reach. izzy add page access-denied replaces it with one
+   that names the role and offers to switch accounts. *@
+<Container Size="ContainerSize.Xs" Align="ContainerAlign.Center" MaxWidth="Length.Rem(27.5)" Gutters="false" MarginTop="new() { Base = 0, Md = 12 }">
+    <EmptyState Size="ControlSize.Lg" Status="Status.Warning" Icon="Lucide.Lock" TitleLevel="1" Title="You don’t have access to this page"
+                Description="Ask whoever manages this app if you need it.">
+        <EmptyStateActions>
+            <Button Href="" Width="new() { Base = Length.Percent(100), Sm = Length.Auto }" MinWidth="Length.Rem(12.5)">Go to the home page</Button>
+        </EmptyStateActions>
+    </EmptyState>
+</Container>

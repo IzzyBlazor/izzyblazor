@@ -12,151 +12,154 @@
 @*#endif *@
 @* The welcome page of a new app: it says the app runs, shows what it was made with and a few components in
    its theme, and points at what to do next. It's static, and it's one file: replace it with your own Home. *@
+@* An overview page: up to 80rem wide, centered in the content area. *@
+<Container Size="ContainerSize.Xl" Gutters="false">
 @*#if (Preset == "Compact") *@
-<Column Gap="8" MaxWidth="Length.Rem(75)">
+    <Column Gap="8">
 @*#else *@
-<Column Gap="new() { Base = 8, Md = 10 }" MaxWidth="Length.Rem(75)">
+    <Column Gap="new() { Base = 8, Md = 10 }">
 @*#endif *@
-    <Card Overflow="Overflow.Hidden">
-        <CardBody Flush Class="welcome-opening" Gap="3" Align="Align.Start" Justify="Justify.Center"
-                  PaddingX="new() { Base = 5, Md = 10 }" PaddingY="new() { Base = 6, Md = 10 }" MinHeight="new() { Md = Length.Rem(15) }">
-            <Image Src="img/izzyblazor-knob.svg" Alt="" Class="welcome-knob" Lazy="false" />
-            <Image Src="img/izzyblazor-wordmark-light.svg" DarkSrc="img/izzyblazor-wordmark-dark.svg" Alt="IzzyBlazor" Class="welcome-wordmark" Lazy="false" />
-            <Heading Level="1" id="welcome-title" Size="new() { Base = TextSize.Xl2, Md = TextSize.Xl4 }" Wrap="TextWrap.NoWrap">Your app is running.</Heading>
-            <TextBlock Size="new() { Base = TextSize.Lg, Md = TextSize.Xl }" Weight="FontWeight.Medium" Color="Color.Muted" Wrap="TextWrap.NoWrap">No circuit required.</TextBlock>
-        </CardBody>
-        <CardFooter Bg="Color.FillSubtle" BorderTop="1" PaddingX="new() { Base = 5, Md = 10 }" PaddingY="new() { Base = 4, Md = 5 }">
-            <VisuallyHidden As="h2">What you generated</VisuallyHidden>
-            <DescriptionList Orientation="Orientation.Vertical" Columns="new() { Base = 2, Md = 3 }" Size="ControlSize.Sm" Grow>
-                <DescriptionItem Term="App">{{ProjectName}}</DescriptionItem>
+        <Card Overflow="Overflow.Hidden">
+            <CardBody Flush Class="welcome-opening" Gap="3" Align="Align.Start" Justify="Justify.Center"
+                      PaddingX="new() { Base = 5, Md = 10 }" PaddingY="new() { Base = 6, Md = 10 }" MinHeight="new() { Md = Length.Rem(15) }">
+                <Image Src="img/izzyblazor-knob.svg" Alt="" Class="welcome-knob" Lazy="false" />
+                <Image Src="img/izzyblazor-wordmark-light.svg" DarkSrc="img/izzyblazor-wordmark-dark.svg" Alt="IzzyBlazor" Class="welcome-wordmark" Lazy="false" />
+                <Heading Level="1" id="welcome-title" Size="new() { Base = TextSize.Xl2, Md = TextSize.Xl4 }" Wrap="TextWrap.NoWrap">Your app is running.</Heading>
+                <TextBlock Size="new() { Base = TextSize.Lg, Md = TextSize.Xl }" Weight="FontWeight.Medium" Color="Color.Muted" Wrap="TextWrap.NoWrap">No circuit required.</TextBlock>
+            </CardBody>
+            <CardFooter Bg="Color.FillSubtle" BorderTop="1" PaddingX="new() { Base = 5, Md = 10 }" PaddingY="new() { Base = 4, Md = 5 }">
+                <VisuallyHidden As="h2">What you generated</VisuallyHidden>
+                <DescriptionList Orientation="Orientation.Vertical" Columns="new() { Base = 2, Md = 3 }" Size="ControlSize.Sm" Grow>
+                    <DescriptionItem Term="App">{{ProjectName}}</DescriptionItem>
 @*#if (ShellStarter) *@
-                <DescriptionItem Term="Starter">{{Starter}}</DescriptionItem>
+                    <DescriptionItem Term="Starter">{{Starter}}</DescriptionItem>
 @*#else *@
-                <DescriptionItem Term="Starter">IzzyBlazor App</DescriptionItem>
+                    <DescriptionItem Term="Starter">IzzyBlazor App</DescriptionItem>
 @*#endif *@
 @*#if (Interactivity == "None") *@
-                <DescriptionItem Term="Render mode">Static SSR</DescriptionItem>
+                    <DescriptionItem Term="Render mode">Static SSR</DescriptionItem>
 @*#elif (InteractiveAtRoot) *@
-                <DescriptionItem Term="Render mode">Interactive {{Interactivity}}</DescriptionItem>
+                    <DescriptionItem Term="Render mode">Interactive {{Interactivity}}</DescriptionItem>
 @*#else *@
-                <DescriptionItem Term="Render mode">Static SSR + {{Interactivity}}</DescriptionItem>
+                    <DescriptionItem Term="Render mode">Static SSR + {{Interactivity}}</DescriptionItem>
 @*#endif *@
-                <DescriptionItem Term="Preset">{{Preset}}</DescriptionItem>
-                <DescriptionItem Term="Brand color">
-                    <Row Gap="2" Align="Align.Center">
-                        <Box As="span" Width="Length.Px(12)" Height="Length.Px(12)" Bg="Color.Primary" Radius="Radius.Full" Shrink="false" aria-hidden="true" />
+                    <DescriptionItem Term="Preset">{{Preset}}</DescriptionItem>
+                    <DescriptionItem Term="Brand color">
+                        <Row Gap="2" Align="Align.Center">
+                            <Box As="span" Width="Length.Px(12)" Height="Length.Px(12)" Bg="Color.Primary" Radius="Radius.Full" Shrink="false" aria-hidden="true" />
 @*#if (Brand != "") *@
-                        {{Brand}}
+                            {{Brand}}
 @*#elif (Preset == "Compact") *@
-                        Indigo
+                            Indigo
 @*#elif (Preset == "Soft") *@
-                        Teal
+                            Teal
 @*#elif (Preset == "Editorial") *@
-                        Ink
+                            Ink
 @*#else *@
-                        Blue
+                            Blue
 @*#endif *@
-                    </Row>
-                </DescriptionItem>
+                        </Row>
+                    </DescriptionItem>
 @*#if (IndividualLocalAuth) *@
-                <DescriptionItem Term="Log in">Individual accounts</DescriptionItem>
+                    <DescriptionItem Term="Log in">Individual accounts</DescriptionItem>
 @*#elif (EntraAuth) *@
-                <DescriptionItem Term="Log in">Microsoft Entra ID</DescriptionItem>
+                    <DescriptionItem Term="Log in">Microsoft Entra ID</DescriptionItem>
 @*#elif (OidcAuth) *@
-                <DescriptionItem Term="Log in">OpenID Connect</DescriptionItem>
+                    <DescriptionItem Term="Log in">OpenID Connect</DescriptionItem>
 @*#else *@
-                <DescriptionItem Term="Log in">None</DescriptionItem>
+                    <DescriptionItem Term="Log in">None</DescriptionItem>
 @*#endif *@
-            </DescriptionList>
-        </CardFooter>
-    </Card>
+                </DescriptionList>
+            </CardFooter>
+        </Card>
 
-    <Column As="section" Gap="4" aria-labelledby="welcome-sample">
-        <Row Gap="3" Align="Align.Center" Wrap>
-            <Heading Level="2" id="welcome-sample" Size="TextSize.Lg">Your theme, in components</Heading>
-            <Badge>Sample data</Badge>
-        </Row>
+        <Column As="section" Gap="4" aria-labelledby="welcome-sample">
+            <Row Gap="3" Align="Align.Center" Wrap>
+                <Heading Level="2" id="welcome-sample" Size="TextSize.Lg">Your theme, in components</Heading>
+                <Badge>Sample data</Badge>
+            </Row>
 @*#if (SidebarNav) *@
-        <Grid Columns="new() { Base = 2, Lg = 3 }" Gap="new() { Base = 3, Md = 4 }">
-            <Card ColSpan="new() { Base = 2, Lg = 1 }">
+            <Grid Columns="new() { Base = 2, Lg = 3 }" Gap="new() { Base = 3, Md = 4 }">
+                <Card ColSpan="new() { Base = 2, Lg = 1 }">
 @*#else *@
-        <Grid Columns="new() { Base = 2, Sm = 3 }" Gap="new() { Base = 3, Md = 4 }">
-            <Card ColSpan="new() { Base = 2, Sm = 1 }">
+            <Grid Columns="new() { Base = 2, Sm = 3 }" Gap="new() { Base = 3, Md = 4 }">
+                <Card ColSpan="new() { Base = 2, Sm = 1 }">
 @*#endif *@
-                <Stat Label="Revenue" Value="$48,210" Change="12%" Trend="StatTrend.Up"
-                      Sparkline="Revenue" SparklineType="SparklineType.Area" SparklineLabel="Revenue, last 10 weeks" SparklineFormat="C0" />
-            </Card>
-            <Card><Stat Label="Orders" Value="1,284" Change="4%" Trend="StatTrend.Up" Description="Last 7 days" /></Card>
-            <Card><Stat Label="Conversion" Value="3.4%" Description="Last 7 days" /></Card>
-        </Grid>
+                    <Stat Label="Revenue" Value="$48,210" Change="12%" Trend="StatTrend.Up"
+                          Sparkline="Revenue" SparklineType="SparklineType.Area" SparklineLabel="Revenue, last 10 weeks" SparklineFormat="C0" />
+                </Card>
+                <Card><Stat Label="Orders" Value="1,284" Change="4%" Trend="StatTrend.Up" Description="Last 7 days" /></Card>
+                <Card><Stat Label="Conversion" Value="3.4%" Description="Last 7 days" /></Card>
+            </Grid>
 @*#if (SidebarNav) *@
-        <Grid Template='new() { Base = "minmax(0, 1fr)", Xl = "minmax(0, 2fr) minmax(0, 1fr)" }' Gap="4">
+            <Grid Template='new() { Base = "minmax(0, 1fr)", Xl = "minmax(0, 2fr) minmax(0, 1fr)" }' Gap="4">
 @*#else *@
-        <Grid Template='new() { Base = "minmax(0, 1fr)", Lg = "minmax(0, 2fr) minmax(0, 1fr)" }' Gap="4">
+            <Grid Template='new() { Base = "minmax(0, 1fr)", Lg = "minmax(0, 2fr) minmax(0, 1fr)" }' Gap="4">
 @*#endif *@
-            <Card Title="Orders this week" TitleId="welcome-orders">
-                <CardActions><TextBlock Size="TextSize.Xs" Color="Color.Muted">378 total</TextBlock></CardActions>
-                <Chart Items="Orders" Argument="day => day.Name" TitledBy="welcome-orders" Height="Length.Rem(12.5)">
-                    <ChartBarSeries Value="day => day.Count" Name="Orders" />
-                </Chart>
-            </Card>
-            <Card Title="Controls">
-                <CardBody Gap="4" Align="Align.Start">
-                    <SegmentedControl @bind-Value="range" Items="Ranges" Label="Range" HideLabel Size="ControlSize.Sm" />
-                    <Switch @bind-Value="summary" Label="Email me a weekly summary" ControlPosition="ControlPosition.End" AlignSelf="Align.Stretch" />
-                    <Row Gap="2" Wrap>
-                        <Badge Status="Status.Success">Paid</Badge>
-                        <Badge Status="Status.Warning">Pending</Badge>
-                        <Badge Accent="Accent.Primary">New</Badge>
-                        <Badge>Draft</Badge>
-                    </Row>
-                    <Row Gap="2">
-                        <Button Size="ControlSize.Sm">Save</Button>
-                        <Button Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Cancel</Button>
-                    </Row>
-                </CardBody>
-            </Card>
-        </Grid>
-    </Column>
+                <Card Title="Orders this week" TitleId="welcome-orders">
+                    <CardActions><TextBlock Size="TextSize.Xs" Color="Color.Muted">378 total</TextBlock></CardActions>
+                    <Chart Items="Orders" Argument="day => day.Name" TitledBy="welcome-orders" Height="Length.Rem(12.5)">
+                        <ChartBarSeries Value="day => day.Count" Name="Orders" />
+                    </Chart>
+                </Card>
+                <Card Title="Controls">
+                    <CardBody Gap="4" Align="Align.Start">
+                        <SegmentedControl @bind-Value="range" Items="Ranges" Label="Range" HideLabel Size="ControlSize.Sm" />
+                        <Switch @bind-Value="summary" Label="Email me a weekly summary" ControlPosition="ControlPosition.End" AlignSelf="Align.Stretch" />
+                        <Row Gap="2" Wrap>
+                            <Badge Status="Status.Success">Paid</Badge>
+                            <Badge Status="Status.Warning">Pending</Badge>
+                            <Badge Accent="Accent.Primary">New</Badge>
+                            <Badge>Draft</Badge>
+                        </Row>
+                        <Row Gap="2">
+                            <Button Size="ControlSize.Sm">Save</Button>
+                            <Button Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Cancel</Button>
+                        </Row>
+                    </CardBody>
+                </Card>
+            </Grid>
+        </Column>
 
-    <Column As="section" Gap="4" aria-labelledby="welcome-next">
-        <Heading Level="2" id="welcome-next" Size="TextSize.Lg">Next steps</Heading>
-        @* Each leaves the app for the docs site, so its arrow points out. *@
-        <ListView Items="Steps" Columns="2" ItemAlign="Align.Start" Label="Next steps"
-                  ItemText="step => step.Title" ItemDescription="step => step.Text" ItemHref="step => step.Href"
-                  ItemLabel='step => $"{step.Title} (opens the IzzyBlazor docs)"' Context="step">
-            <ItemMedia><Avatar Icon="step.Icon" Square Accent="Accent.Primary" Decorative /></ItemMedia>
-            <ItemActions><Icon Name="Lucide.ArrowUpRight" Size="IconSize.Sm" Color="Color.Muted" /></ItemActions>
-        </ListView>
-        <Heading Level="3" Size="TextSize.Sm" MarginTop="2">Add to your app</Heading>
+        <Column As="section" Gap="4" aria-labelledby="welcome-next">
+            <Heading Level="2" id="welcome-next" Size="TextSize.Lg">Next steps</Heading>
+            @* Each leaves the app for the docs site, so its arrow points out. *@
+            <ListView Items="Steps" Columns="2" ItemAlign="Align.Start" Label="Next steps"
+                      ItemText="step => step.Title" ItemDescription="step => step.Text" ItemHref="step => step.Href"
+                      ItemLabel='step => $"{step.Title} (opens the IzzyBlazor docs)"' Context="step">
+                <ItemMedia><Avatar Icon="step.Icon" Square Accent="Accent.Primary" Decorative /></ItemMedia>
+                <ItemActions><Icon Name="Lucide.ArrowUpRight" Size="IconSize.Sm" Color="Color.Muted" /></ItemActions>
+            </ListView>
+            <Heading Level="3" Size="TextSize.Sm" MarginTop="2">Add to your app</Heading>
 @*#if (ShellStarter && SidebarNav) *@
-        <Grid Columns="new() { Base = 1, Lg = 2 }" Gap="4">
+            <Grid Columns="new() { Base = 1, Lg = 2 }" Gap="4">
 @*#elif (ShellStarter) *@
-        <Grid Columns="new() { Base = 1, Sm = 2 }" Gap="4">
+            <Grid Columns="new() { Base = 1, Sm = 2 }" Gap="4">
 @*#elif (SidebarNav) *@
-        <Grid Columns="new() { Base = 1, Xl = 3 }" Gap="4">
+            <Grid Columns="new() { Base = 1, Xl = 3 }" Gap="4">
 @*#else *@
-        <Grid Columns="new() { Base = 1, Lg = 3 }" Gap="4">
+            <Grid Columns="new() { Base = 1, Lg = 3 }" Gap="4">
 @*#endif *@
-            @foreach (var command in Commands)
-            {
-                <Column Gap="2">
-                    <Code Block Language="bash" CopyLabel="Copy command">@command.Text</Code>
-                    <TextBlock Size="TextSize.Sm" Color="Color.Muted">@command.Does</TextBlock>
-                </Column>
-            }
-        </Grid>
-    </Column>
+                @foreach (var command in Commands)
+                {
+                    <Column Gap="2">
+                        <Code Block Language="bash" CopyLabel="Copy command">@command.Text</Code>
+                        <TextBlock Size="TextSize.Sm" Color="Color.Muted">@command.Does</TextBlock>
+                    </Column>
+                }
+            </Grid>
+        </Column>
 
-    <Row Gap="2" Align="Align.Start" BorderTop="1" PaddingTop="5">
-        <Icon Name="Lucide.FileCode" Color="Color.Muted" />
-        @*#if (UseWebAssembly && InteractiveAtRoot) *@
-        <TextBlock Size="TextSize.Sm" Color="Color.Muted">To replace this page, edit <Code>{{ProjectName}}.Client/Pages/Home.razor</Code></TextBlock>
-        @*#else *@
-        <TextBlock Size="TextSize.Sm" Color="Color.Muted">To replace this page, edit <Code>Components/Pages/Home.razor</Code></TextBlock>
-        @*#endif *@
-    </Row>
-</Column>
+        <Row Gap="2" Align="Align.Start" BorderTop="1" PaddingTop="5">
+            <Icon Name="Lucide.FileCode" Color="Color.Muted" />
+            @*#if (UseWebAssembly && InteractiveAtRoot) *@
+            <TextBlock Size="TextSize.Sm" Color="Color.Muted">To replace this page, edit <Code>{{ProjectName}}.Client/Pages/Home.razor</Code></TextBlock>
+            @*#else *@
+            <TextBlock Size="TextSize.Sm" Color="Color.Muted">To replace this page, edit <Code>Components/Pages/Home.razor</Code></TextBlock>
+            @*#endif *@
+        </Row>
+    </Column>
+</Container>
 
 @* The artwork: the knob at the card's end, clipped by the card, and the wordmark's size. *@
 <style>
@@ -207,10 +210,10 @@
     [
         new("izzy add crud Product", "A grid page for Product."),
 @*#if (ShellStarter) *@
-        new("izzy add block hero", "A hero block for the top of a page."),
+        new("izzy add block hero", "A hero section with a headline, two buttons and a screenshot."),
 @*#else *@
-        new("izzy login", "Log in free, and izzy adds app shells, 15 blocks and the CRM kit to this app."),
-        new("izzy add block hero", "After izzy login: a hero block for the top of a page."),
+        new("izzy login", "Log in free, and izzy adds app shells, blocks and the CRM kit to this app."),
+        new("izzy add block hero", "After izzy login: a hero section with a headline, two buttons and a screenshot."),
 @*#endif *@
     ];
 
