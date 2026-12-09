@@ -439,7 +439,7 @@
 
 /* The newsletter's form: the field and Subscribe on one row. */
 .site-newsletter-form { display: flex; flex-direction: column; gap: var(--ib-space-2); scroll-margin-block-start: 6rem; }
-.site-newsletter-row { display: flex; align-items: flex-start; gap: var(--ib-space-2); }
+.site-newsletter-row { display: flex; align-items: flex-end; gap: var(--ib-space-2); }
 .site-newsletter-note { margin: 0; font-size: 0.8125rem; color: var(--ib-color-muted); }
 .site-newsletter-page { max-inline-size: 36rem; }
 

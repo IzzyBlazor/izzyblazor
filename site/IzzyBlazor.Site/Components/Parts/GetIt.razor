@@ -8,7 +8,7 @@
         <Heading Level="2" Size="TextSize.Md" id="get-it">@Title</Heading>
         @if (Pro && Visitor is { HasPro: true })
         {
-            <Code Block>@Command</Code>
+            <Code Block Language="bash">@Command</Code>
             @if (StepNote is not null)
             {
                 <TextBlock Size="TextSize.Sm" Color="Color.Muted">@StepNote</TextBlock>
@@ -20,7 +20,7 @@
         }
         else if (Pro)
         {
-            <Code Block>@Command</Code>
+            <Code Block Language="bash">@Command</Code>
             <Alert Status="Status.Info" Title="Needs Pro">
                 <Stack Gap="3" Align="Align.Start">
                     <span>@(Visitor is null ? "" : "Your free account doesn’t include it. ")Pro adds tools to build faster and maintain with confidence. It goes on sale with the beta. Reserve the founding price of $299 a year, and we’ll email you when it does.</span>
@@ -30,7 +30,7 @@
         }
         else if (Account && SignedIn)
         {
-            <Code Block>@Command</Code>
+            <Code Block Language="bash">@Command</Code>
             @if (StepNote is not null)
             {
                 <TextBlock Size="TextSize.Sm" Color="Color.Muted">@StepNote</TextBlock>
@@ -48,15 +48,16 @@
                     <span aria-hidden="true">1</span>
                     <div>
                         <strong>Log in once on this machine</strong>
-                        <Code Block>izzy login</Code>
+                        <Code Block Language="bash">izzy login</Code>
                         <p>@LoginNote</p>
+                        @LoginAction
                     </div>
                 </li>
                 <li>
                     <span aria-hidden="true">2</span>
                     <div>
                         <strong>@Step</strong>
-                        <Code Block>@Command</Code>
+                        <Code Block Language="bash">@Command</Code>
                         @if (StepNote is not null)
                         {
                             <p>@StepNote</p>
@@ -68,7 +69,7 @@
         }
         else
         {
-            <Code Block>@Command</Code>
+            <Code Block Language="bash">@Command</Code>
             @ChildContent
         }
     </CardBody>
@@ -92,6 +93,9 @@
 
     /// <summary>The line under izzy login.</summary>
     [Parameter] public RenderFragment? LoginNote { get; set; }
+
+    /// <summary>What follows the line under izzy login, such as a button that makes an account.</summary>
+    [Parameter] public RenderFragment? LoginAction { get; set; }
 
     /// <summary>The line under step 2's command.</summary>
     [Parameter] public RenderFragment? StepNote { get; set; }

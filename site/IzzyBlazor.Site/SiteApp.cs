@@ -334,27 +334,27 @@ public static class SiteApp
         app.UseForwardedHeaders(forwarded);
         app.UseCanonicalHost();
 
-        // The site's error pages are HTML; /mcp answers its client as it is (a 429 stays a 429).
-        app.UseWhen(context => !context.Request.Path.StartsWithSegments(McpPath), site =>
+        // The site's error pages are HTML; /mcp answers its client with its own status codes (a 429 stays a
+        // 429). Both are on the app itself, not in a UseWhen branch: a branch's re-executed /not-found or /error
+        // matched no endpoint (a branch has no route table of its own), so they answered an empty 404 or 500.
+        if (!app.Environment.IsDevelopment())
         {
-            if (!app.Environment.IsDevelopment())
+            app.UseExceptionHandler("/error", createScopeForErrors: true);
+        }
+
+        app.UseStatusCodePagesWithReExecute("/not-found");
+        // A missing file (a dot in the last segment: scanners' /wp-login.php, /.env) gets a bare 404, not the
+        // not-found page, whose re-executed render no limiter sees; and /mcp keeps its own answers.
+        app.Use((context, next) =>
+        {
+            var path = context.Request.Path.Value ?? "";
+            if ((path[(path.LastIndexOf('/') + 1)..].Contains('.') || context.Request.Path.StartsWithSegments(McpPath))
+                && context.Features.Get<IStatusCodePagesFeature>() is { } pages)
             {
-                site.UseExceptionHandler("/error", createScopeForErrors: true);
+                pages.Enabled = false;
             }
 
-            site.UseStatusCodePagesWithReExecute("/not-found");
-            // A missing file (a dot in the last segment: scanners' /wp-login.php, /.env) gets a bare
-            // 404, not the not-found page, whose re-executed render no limiter sees.
-            site.Use((context, next) =>
-            {
-                var path = context.Request.Path.Value ?? "";
-                if (path[(path.LastIndexOf('/') + 1)..].Contains('.') && context.Features.Get<IStatusCodePagesFeature>() is { } pages)
-                {
-                    pages.Enabled = false;
-                }
-
-                return next(context);
-            });
+            return next(context);
         });
         app.UseAntiforgery();
         // Crawlers that ignore robots.txt, by a piece of their user agent: BlockedAgents, comma

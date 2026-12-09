@@ -28,7 +28,7 @@
                 <input type="hidden" name="back" value="@Back" />
                 @* Left empty by people, filled by bots: a post with it gets a person's answer and nothing is sent. *@
                 <div class="ib-visually-hidden" aria-hidden="true"><label>Leave this field empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
-                <TextField @bind-Value="_model.Email" name="email" Label="Email address" HideLabel Type="TextFieldType.Email" AutoComplete="email"
+                <TextField @bind-Value="_model.Email" name="email" Label="Email address" Type="TextFieldType.Email" AutoComplete="email"
                            Placeholder="you@example.com" Grow />
                 <Button Submit>Subscribe</Button>
             </form>

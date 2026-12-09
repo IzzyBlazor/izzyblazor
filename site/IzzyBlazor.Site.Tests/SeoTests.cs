@@ -113,7 +113,9 @@ public partial class SeoTests(SiteFixture site) : IClassFixture<SiteFixture>
         {
             var missing = await site.Client.GetAsync(path);
             Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
-            Assert.DoesNotContain("rel=\"canonical\"", await missing.Content.ReadAsStringAsync());
+            var body = await missing.Content.ReadAsStringAsync();
+            Assert.Contains("<title>Not found", body);
+            Assert.DoesNotContain("rel=\"canonical\"", body);
         }
     }
 

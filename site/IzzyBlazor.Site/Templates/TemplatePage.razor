@@ -56,8 +56,10 @@
             {
                 <GetIt Title="Get it" Account Step="Create the app" Command="@Command">
                     <LoginNote>This opens your browser so you can approve the login. If you don’t have a free account yet, you can create one there in one step.</LoginNote>
-                    <ChildContent>
+                    <LoginAction>
                         <Row><Button Href="@AccountService.SignIn" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm">Create free account</Button></Row>
+                    </LoginAction>
+                    <ChildContent>
                         <TextBlock Size="TextSize.Sm" Color="Color.Muted">izzy generates it on your own machine without a connection. The code belongs to you, and nothing checks a license when it runs.</TextBlock>
                     </ChildContent>
                     <SignedInContent>
@@ -69,9 +71,9 @@
             {
                 <GetIt Title="Get it" Command="@($"dotnet new {TemplateExport.ShortName(_template.Manifest)} -n MyApp")">
                     <TextBlock Size="TextSize.Sm" Color="Color.Muted">
-                        No account needed. <Anchor Href="docs/get-started/create-app">Install the template</Anchor> first if you haven’t.
-                        Or, with izzy: <code>@Command</code>
+                        No account needed. <Anchor Href="docs/get-started/create-app">Install the template</Anchor> first if you haven’t. Or, with izzy:
                     </TextBlock>
+                    <Code Block Language="bash">@Command</Code>
                 </GetIt>
             }
         </div>

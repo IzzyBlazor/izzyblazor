@@ -23,21 +23,21 @@
             No email sender is set up, so the confirmation link is shown here instead of emailed.
         </Alert>
         <Button Href="@emailConfirmationLink" FullWidth>Confirm your account</Button>
-        <TextBlock Size="TextSize.Sm" Color="Color.Muted">
+        <AccountFoot>
             To send real email, see <Anchor Href="https://aka.ms/aspaccountconf" External>Microsoft's guide to account confirmation</Anchor>.
-        </TextBlock>
+        </AccountFoot>
     }
     else
     {
         <Button Href="Account/Login" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" FullWidth>Back to log in</Button>
 @*#if (Passwords) *@
-        <TextBlock Size="TextSize.Sm" Color="Color.Muted">
+        <AccountFoot>
             Didn't get it? <Anchor Href="Account/ResendEmailConfirmation">Resend it</Anchor>
-        </TextBlock>
+        </AccountFoot>
 @*#else *@
-        <TextBlock Size="TextSize.Sm" Color="Color.Muted">
+        <AccountFoot>
             Didn't get it? Log in by email: that confirms your address too.
-        </TextBlock>
+        </AccountFoot>
 @*#endif *@
     }
 </AccountPanel>

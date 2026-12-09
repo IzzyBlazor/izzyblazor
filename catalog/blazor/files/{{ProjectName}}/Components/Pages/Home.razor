@@ -161,9 +161,9 @@
     </Column>
 </Container>
 
-@* The artwork: the knob at the card's end, clipped by the card, and the wordmark's size. *@
+@* The artwork: the knob at the opening's end, clipped by the opening (it never reaches the details under it), and the wordmark's size. *@
 <style>
-    .welcome-opening { position: relative; }
+    .welcome-opening { position: relative; overflow: hidden; }
     .welcome-opening > * { position: relative; }
     /* On phones the knob is small enough to clear the heading in every preset's font. */
     .welcome-knob { position: absolute; inline-size: 112px; block-size: 112px; inset-block-start: -44px; inset-inline-end: -44px; }
