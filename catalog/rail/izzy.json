@@ -14,9 +14,9 @@
     "fixed": { "Starter": "Collapsible sidebar app", "Nav": "Sidebar", "Empty": "false" }
   },
   "computed": { "HeaderTitle": "true" },
-  // The account menu's items are only there with accounts.
+  // The account menu's items are only there with a login.
   "exclude": [
-    { "if": "!IndividualLocalAuth", "paths": ["{{ProjectName}}/Components/Layout/AccountMenuItems.razor"] }
+    { "if": "!HasSignIn", "paths": ["{{ProjectName}}/Components/Layout/AccountMenuItems.razor"] }
   ],
   "screens": [
     {"file": "home", "caption": "Sidebar open", "alt": "The home page with the full-height sidebar open"},
