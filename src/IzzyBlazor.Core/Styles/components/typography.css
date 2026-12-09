@@ -209,7 +209,7 @@
   }
 
   /* The label and copy button float over the code: a long first line scrolls under them, so they
-     sit on the block's own color, with a short fade where the text meets them. */
+     sit on the block's own color, with a fade where the text meets them. */
   .ib-code-bar {
     position: absolute;
     /* Out to the block's edges (its padding in the same place as before), so no text shows
@@ -224,7 +224,21 @@
     border-start-end-radius: calc(var(--ib-radius-lg) - 1px);
     border-end-start-radius: var(--ib-radius-md);
     background-color: var(--ib-code-fill);
-    box-shadow: calc(-1 * var(--ib-space-3)) 0 var(--ib-space-2) calc(-1 * var(--ib-space-1)) var(--ib-code-fill);
+  }
+
+  /* The fade: wide enough that a cut line reads as running on, not as touching the label (phones). */
+  .ib-code-bar:not(.ib-code-head)::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 100%;
+    width: 2.5rem;
+    background: linear-gradient(to left, var(--ib-code-fill), transparent);
+    pointer-events: none;
+  }
+
+  [dir="rtl"] .ib-code-bar:not(.ib-code-head)::before {
+    background: linear-gradient(to right, var(--ib-code-fill), transparent);
   }
 
   .ib-code-language {
@@ -256,6 +270,17 @@
   /* With no language label the bar is the copy button alone, so the code keeps the rest of the line. */
   .ib-code-block:has(> .ib-code-bar:not(.ib-code-head)):not(:has(> .ib-code-bar > .ib-code-language)) .ib-code-pre {
     padding-inline-end: 3.5rem;
+  }
+
+  /* Phones: the language label gives way to the code; the copy button stays. */
+  @media (width < 40rem) {
+    .ib-code-bar:not(.ib-code-head) > .ib-code-language {
+      display: none;
+    }
+
+    .ib-code-block:has(> .ib-code-bar:not(.ib-code-head)) .ib-code-pre {
+      padding-inline-end: 3.5rem;
+    }
   }
 
   /* Title: the bar becomes a header row above the code (it no longer floats over it). */

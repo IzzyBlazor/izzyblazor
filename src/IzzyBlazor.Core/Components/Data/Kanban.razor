@@ -1280,7 +1280,8 @@
             @if (RendererInfo.IsInteractive)
             {
                 <div class="ib-field ib-field-sm ib-kanban-search" role="search">
-                    <div class="ib-field-control">
+                    <div class="ib-field-control ib-has-start">
+                        <Icon Purpose="IconPurpose.Search" Class="ib-field-icon ib-field-icon-start" />
                         <input type="search" class="ib-field-input" aria-label="@label" placeholder="@label" value="@(_typed ?? Query(SearchKey))" autocomplete="off" @oninput="OnSearch" />
                     </div>
                 </div>
@@ -1300,7 +1301,8 @@
                             <input type="hidden" name="@name" value="@(pair.Length > 1 ? Uri.UnescapeDataString(pair[1].Replace('+', ' ')) : "")" />
                         }
                     }
-                    <div class="ib-field-control">
+                    <div class="ib-field-control ib-has-start">
+                        <Icon Purpose="IconPurpose.Search" Class="ib-field-icon ib-field-icon-start" />
                         <input type="search" class="ib-field-input" aria-label="@label" placeholder="@label" value="@Query(SearchKey)" autocomplete="off" name="@SearchKey" />
                     </div>
                 </form>

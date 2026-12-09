@@ -2551,7 +2551,8 @@
     {
         <div class="ib-toolbar-item ib-grid-search" style="width:14rem">
             <div class="ib-field ib-field-sm">
-                <div class="ib-field-control">
+                <div class="ib-field-control ib-has-start">
+                    <Icon Purpose="IconPurpose.Search" Class="ib-field-icon ib-field-icon-start" />
                     @if (UseState)
                     {
                         <input type="search" class="ib-field-input" aria-label="@(SearchLabel ?? TextDefaults.Search)" placeholder="@(SearchLabel ?? TextDefaults.Search)" value="@_searchShown" autocomplete="off" data-ib-bound-search @oninput="OnSearchAsync" />
