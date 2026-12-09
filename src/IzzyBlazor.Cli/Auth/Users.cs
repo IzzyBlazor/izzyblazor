@@ -16,6 +16,13 @@ namespace IzzyBlazor.Cli;
 /// </summary>
 static class AppUsers
 {
+    /// <summary>
+    /// Whether the app's layout shows a page's breadcrumbs in its header (the admin kit's and the CRM kit's
+    /// Components/Layout/PageCrumbs.razor): the admin pages then put theirs there, as the kit's own pages do,
+    /// rather than above their titles.
+    /// </summary>
+    public static bool HeaderCrumbs(ProjectInfo project) => project.ReadFile(project.Host + "Components/Layout/PageCrumbs.razor") is not null;
+
     /// <summary>The policy the page asks for.</summary>
     public const string Policy = "ManageUsers";
 
@@ -283,7 +290,8 @@ static class AppUsers
             ["Email"] = overlay.ReadFile(project.Host + "Email/EmailSender.cs") is not null ? "true" : "false",
             ["Passwords"] = auth.EmailLogin ? "false" : "true",
         };
-        var generated = Generator.Generate(item, itemSettings, project with { Tokens = tokens });
+        var facts = new Dictionary<string, object>(project.Facts) { ["HeaderCrumbs"] = HeaderCrumbs(overlay) };
+        var generated = Generator.Generate(item, itemSettings, project with { Tokens = tokens, Facts = facts });
 
         // The item's files the app has are its own now: kept, so a second run only names Admins and adds roles.
         foreach (var kept in generated.Conflicts) notes.Add($"{kept} is there already, with your changes: izzy kept it.");

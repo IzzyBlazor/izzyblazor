@@ -154,7 +154,7 @@ static class AppAuditLog
             ["UserType"] = userType,
             ["UserNamespace"] = userType == "IdentityUser" ? "Microsoft.AspNetCore.Identity" : AppUsers.Namespace(project, userType) ?? project.RootNamespace + ".Data",
         };
-        var facts = new Dictionary<string, object>(project.Facts) { ["Individual"] = auth.Individual, ["HasClient"] = project.Client is { Length: > 0 } };
+        var facts = new Dictionary<string, object>(project.Facts) { ["Individual"] = auth.Individual, ["HasClient"] = project.Client is { Length: > 0 }, ["HeaderCrumbs"] = AppUsers.HeaderCrumbs(overlay) };
         var generated = Generator.Generate(item, new Dictionary<string, string>(), project with { Tokens = tokens, Facts = facts });
 
         foreach (var kept in generated.Conflicts) notes.Add($"{kept} is there already, with your changes: izzy kept it.");
