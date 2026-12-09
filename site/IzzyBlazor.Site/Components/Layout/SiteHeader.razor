@@ -5,7 +5,7 @@
    search, the examples' mode (docs pages), GitHub, the scheme switch and Log in. The version is in the docs
    sidebar (VersionMenu).
    Below Lg the areas leave the row: on docs pages they go to the top of the sidebar (its drawer below Md), on
-   the others to the menu button's panel, which ends with Log in and GitHub. Search is a field from Xl and an
+   the others to the menu button's panel, which ends with Log in and GitHub (GitHub alone on docs pages' phones). Search is a field from Xl and an
    icon button below. *@
 
 <AppHeader ContentWidth="ContentWidth">
@@ -34,11 +34,8 @@
         <NavItem Href="pricing">Pricing</NavItem>
         @if (Sidebar)
         {
-            @* The drawer's top, on phones: the header has no room for GitHub there. *@
-            <SiteNavHeader>
-                <Box Grow />
-                <GitHubLink HiddenFrom="Breakpoint.Md" />
-            </SiteNavHeader>
+            @* On phones the header has no room for GitHub: it ends the site's links in the drawer (from Md it's in the header). *@
+            <NavItem Href="https://github.com/IzzyBlazor/izzyblazor" HiddenFrom="Breakpoint.Md">GitHub</NavItem>
         }
         else
         {
