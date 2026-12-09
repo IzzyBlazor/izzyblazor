@@ -805,6 +805,8 @@ static partial class Crud
             // In an app whose pages are static unless they say otherwise, a page in the .Client project says so.
             ["ClientRenderMode"] = !appWide && (http || render == "server"),
             ["HasLayout"] = pageLayout is not null,
+            // The layout shows a page's breadcrumbs in its header (the admin and CRM kits' PageCrumbs): the pages put theirs there.
+            ["HeaderCrumbs"] = AppUsers.HeaderCrumbs(project),
             ["HasHttpClient"] = Regex.IsMatch(clientProgram, @"new\s+HttpClient\b|<\s*HttpClient\s*>"),
             // A run with the other store replaces its registration rather than adding a second.
             ["HasStoreRegistration"] = registration.IsMatch(program),
