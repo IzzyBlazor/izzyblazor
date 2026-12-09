@@ -39,8 +39,9 @@
         <div class="ex-tools">
             @if (_example.Modes.Count == 1)
             {
-                @* Shown in its one mode whatever the page's (an example of Interactive-only behavior). *@
-                <TextBlock Size="TextSize.Sm" Color="Color.Muted" Class="ex-fixed-mode">Always @ModeChip.Name(_example.Modes[0])</TextBlock>
+                @* Shown in its one mode whatever the page's (an example of Interactive-only behavior): the badge
+                   the parameter tables use (ModeChips), so the two read as one thing. *@
+                <Badge Size="BadgeSize.Sm" Variant="BadgeVariant.Outline" Class="site-modes ex-fixed-mode">@ModeChip.Name(_example.Modes[0]) only</Badge>
             }
             else
             {

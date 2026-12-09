@@ -3,7 +3,7 @@
 
 @* The header every page shares (design board, page A · Access, HF): the brand, the five areas after it, then
    search, the examples' mode (docs pages), GitHub, the scheme switch and Log in. The version is in the docs
-   sidebar (VersionMenu) and on home's hero.
+   sidebar (VersionMenu).
    Below Lg the areas leave the row: on docs pages they go to the top of the sidebar (its drawer below Md), on
    the others to the menu button's panel, which ends with Log in and GitHub. Search is a field from Xl and an
    icon button below. *@
@@ -99,8 +99,8 @@
     /// <summary>Lines the header's content up with the page's centered columns.</summary>
     [Parameter] public Length? ContentWidth { get; set; }
 
-    // Docs is current on the articles (docs/...), Components on docs/components/..., Blocks on
-    // blocks/...; each has its own sidebar (DocsNav). Null elsewhere, so each link matches its own path.
+    // Docs is current on the articles (docs/...), Components on docs/components/..., Templates on
+    // templates/...; each has its own sidebar (DocsNav). Null elsewhere, so each link matches its own path.
     private DocsArea Area => DocsNav.AreaOf(Navigation);
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }

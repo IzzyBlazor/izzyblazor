@@ -1,7 +1,7 @@
 @inject NavigationManager Nav
 
 @* The newsletter's form (design board, page A · Access: L7 and the footer): one email field and Subscribe. The
-   landing page has it in a band, every other page in the footer (SiteFooter).
+   footer has it on every page (SiteFooter), and /newsletter on its own (NewsletterPage).
    A plain form that posts to /newsletter/subscribe (SiteApp), with no antiforgery token: a token on every page would set
    a cookie on every first visit and take those pages out of FirstVisitCache. The post subscribes through the
    account service and comes back to the page it was sent from with the answer in ?answer= and the address in a
@@ -43,7 +43,8 @@
     /// <summary>The cookie that carries the posted address back to the page for two minutes (SiteApp sets it).</summary>
     public const string AddressCookie = "ib-news";
 
-    /// <summary>Which form this is, kept with the address: <c>home</c> (the band), <c>footer</c> or <c>page</c>.</summary>
+    /// <summary>Which form this is, kept with the address: <c>footer</c> or <c>page</c> (<c>home</c> on older
+    /// subscriptions, from the landing page's old band).</summary>
     [Parameter, EditorRequired] public string Source { get; set; } = "footer";
 
     [CascadingParameter] private HttpContext? Http { get; set; }
