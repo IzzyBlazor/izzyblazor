@@ -16,7 +16,7 @@
                     <Alert Status="Status.Danger">We couldn't add you to the list. Please try again.</Alert>
                 }
                 <TextField @bind-Value="Model!.Email" Type="TextFieldType.Email" AutoComplete="email" Placeholder="you@example.com" Size="ControlSize.Lg" />
-                <Button Submit Size="ControlSize.Lg">@Action</Button>
+                <Button Submit Size="ControlSize.Lg" FullWidth>@Action</Button>
                 <TextBlock Size="TextSize.Sm" Color="Color.Muted">@Fine <TextBlock As="span" Color="Color.OnSurface" Wrap="TextWrap.NoWrap"><Anchor Href="#" InheritColor>Privacy policy</Anchor></TextBlock></TextBlock>
             </Form>
         </Grid>

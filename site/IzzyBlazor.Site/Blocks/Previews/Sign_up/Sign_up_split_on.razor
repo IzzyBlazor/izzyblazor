@@ -17,7 +17,7 @@
                 }
                 <TextField @bind-Value="Model!.Email" Type="TextFieldType.Email" AutoComplete="email" Placeholder="you@example.com" Size="ControlSize.Lg" />
                 <Checkbox @bind-Value="Model!.Consent" id="signup-consent" />
-                <Button Submit Size="ControlSize.Lg" DisabledUntil="signup-consent">@Action</Button>
+                <Button Submit Size="ControlSize.Lg" FullWidth DisabledUntil="signup-consent">@Action</Button>
                 <TextBlock Size="TextSize.Sm" Color="Color.Muted">@Fine <TextBlock As="span" Color="Color.OnSurface" Wrap="TextWrap.NoWrap"><Anchor Href="#" InheritColor>Privacy policy</Anchor></TextBlock></TextBlock>
             </Form>
         </Grid>
