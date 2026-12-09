@@ -11,7 +11,7 @@
         <Card Variant="CardVariant.Outline">
             <Grid Template="@(new Responsive<string> { Base = "1fr", Md = "1fr 1fr" })" Gap="new() { Base = 6, Md = 10 }" Align="Align.Center">
                 <SectionHeader Title="@Title" TitleId="signup-title" Description="@Lead" Align="TextAlign.Start" Size="ControlSize.Sm" />
-                <Form Model="Model" FormName="signup-form" Honeypot OnValidSubmit="Join" OnSpam="Done">
+                <Form Model="Model" FormName="signup-form" Honeypot OnValidSubmit="Join" OnSpam="Done" RequiredMark="RequiredMark.Optional">
                     @if (_failed)
                     {
                         <Alert Status="Status.Danger">We couldn't add you to the list. Please try again.</Alert>

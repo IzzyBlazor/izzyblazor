@@ -10,7 +10,7 @@
     <Container Size="ContainerSize.Sm" Align="ContainerAlign.Center" Gutters="false">
         <Column Gap="6" Align="Align.Center">
             <SectionHeader Title="@Title" TitleId="signup-title" Description="@Lead" AlignSelf="Align.Stretch" />
-            <Form Model="Model" FormName="signup-form" Honeypot OnValidSubmit="Join" OnSpam="Done" AlignSelf="Align.Stretch">
+            <Form Model="Model" FormName="signup-form" Honeypot OnValidSubmit="Join" OnSpam="Done" AlignSelf="Align.Stretch" RequiredMark="RequiredMark.Optional">
                 @if (_failed)
                 {
                     <Alert Status="Status.Danger">We couldn't add you to the list. Please try again.</Alert>

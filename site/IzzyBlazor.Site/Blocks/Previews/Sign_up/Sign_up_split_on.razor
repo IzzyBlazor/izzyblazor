@@ -10,7 +10,7 @@
     <Container Size="ContainerSize.Lg" Align="ContainerAlign.Center" Gutters="false">
         <Grid Template="@(new Responsive<string> { Base = "1fr", Md = "1fr 1fr" })" Gap="new() { Base = 8, Md = 14 }" Align="Align.Center">
             <SectionHeader Title="@Title" TitleId="signup-title" Description="@Lead" Align="TextAlign.Start" />
-            <Form Model="Model" FormName="signup-form" Honeypot OnValidSubmit="Join" OnSpam="Done">
+            <Form Model="Model" FormName="signup-form" Honeypot OnValidSubmit="Join" OnSpam="Done" RequiredMark="RequiredMark.Optional">
                 @if (_failed)
                 {
                     <Alert Status="Status.Danger">We couldn't add you to the list. Please try again.</Alert>
