@@ -48,6 +48,20 @@
                 @ChildContent
             </CascadingValue>
         </CascadingValue>
+        @if (SheetOnPhones)
+        {
+            @* Shown only where the menu is a bottom sheet (phones, overlay.css): the way out at its foot.
+               A hide button with JavaScript off; the script closes the menu after any item. *@
+            <button type="button"
+                    class="ib-menu-item ib-menu-cancel"
+                    role="@(RendererInfo.IsInteractive ? "menuitem" : null)"
+                    data-ib-role="@(RendererInfo.IsInteractive ? null : "menuitem")"
+                    popovertarget="@ElementId"
+                    popovertargetaction="hide">
+                <Icon Purpose="IconPurpose.Close" />
+                <span class="ib-menu-label">@TextDefaults.Cancel</span>
+            </button>
+        }
     </div>
     @if (ContextTarget is not null)
     {
@@ -95,6 +109,9 @@
     /// <summary>The panel is drawn on the page, with no trigger: <see cref="Menu.Inline"/>.</summary>
     private protected virtual bool InlinePanel => false;
 
+    /// <summary>On a phone the panel is a bottom sheet with a Cancel at its foot (overlay.css).</summary>
+    private protected virtual bool SheetOnPhones => true;
+
     /// <summary>Where the panel opens from the button.</summary>
     private protected virtual Placement PanelPlacement => Placement.BottomStart;
 
@@ -116,6 +133,7 @@
     {
         classes.Add("ib-pop");
         classes.Add("ib-menu");
+        classes.Add("ib-menu-sheet", SheetOnPhones && !InlinePanel);
         if (InlinePanel)
         {
             classes.Add("ib-pop-inline");

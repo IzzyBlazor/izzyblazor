@@ -54,7 +54,7 @@ public class ListViewItemActionsTests : BunitContext
     {
         var cut = RenderList(p => p.Add(l => l.ItemMenu, DeleteMenu()));
 
-        var triggers = cut.FindAll("li button[popovertarget]");
+        var triggers = cut.FindAll("li button[popovertarget]:not(.ib-menu-cancel)");
         Assert.Equal(new[] { "Actions for Ada", "Actions for Brian", "Actions for Cleo" }, triggers.Select(t => t.GetAttribute("aria-label")));
         var panel = cut.Find($"#{triggers[0].GetAttribute("popovertarget")}");
         var delete = panel.QuerySelector("button[type=submit]")!;

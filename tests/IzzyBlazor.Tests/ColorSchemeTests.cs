@@ -33,7 +33,7 @@ public class ColorSchemeRenderTests : BunitContext
         Assert.NotNull(trigger.QuerySelector(".ib-scheme-if-light"));
         Assert.NotNull(trigger.QuerySelector(".ib-scheme-if-dark"));
 
-        var items = cut.FindAll("[popover] button.ib-menu-item");
+        var items = cut.FindAll("[popover] button.ib-menu-item:not(.ib-menu-cancel)");
         Assert.Equal(["system", "light", "dark"], items.Select(a => a.GetAttribute("data-ib-scheme")));
         Assert.Equal(["System", "Light", "Dark"], items.Select(a => a.QuerySelector(".ib-menu-label")!.TextContent));
 
@@ -47,10 +47,10 @@ public class ColorSchemeRenderTests : BunitContext
     public void Menu_checks_the_saved_choice_and_a_bound_value_wins()
     {
         UseCookie("ib-scheme=dark");
-        var saved = Render<ColorSchemeSwitch>().FindAll("button.ib-menu-item");
+        var saved = Render<ColorSchemeSwitch>().FindAll("button.ib-menu-item:not(.ib-menu-cancel)");
         Assert.Equal(["false", "false", "true"], saved.Select(a => a.GetAttribute("aria-checked")));
 
-        var bound = Render<ColorSchemeSwitch>(p => p.Add(s => s.Value, ColorScheme.Light)).FindAll("button.ib-menu-item");
+        var bound = Render<ColorSchemeSwitch>(p => p.Add(s => s.Value, ColorScheme.Light)).FindAll("button.ib-menu-item:not(.ib-menu-cancel)");
         Assert.Equal(["false", "true", "false"], bound.Select(a => a.GetAttribute("aria-checked")));
     }
 

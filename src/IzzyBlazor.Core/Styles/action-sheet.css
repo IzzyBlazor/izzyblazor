@@ -19,11 +19,11 @@
 
   .ib-action-sheet-list:last-child { padding-block-end: var(--ib-space-3); }
 
-  /* 48px rows and 20px icons: a menu's rows are sized for a pointer. */
+  /* 52px rows and 20px icons, as a menu's on a phone (overlay.css): a menu's rows are sized for a pointer. */
   .ib-action-sheet-item {
     --ib-icon-size: var(--ib-control-icon-md);
     gap: var(--ib-space-3);
-    min-height: 3rem;
+    min-height: 3.25rem;
     padding-inline: var(--ib-space-4);
     border-radius: var(--ib-radius-md);
     font-size: var(--ib-text-md);

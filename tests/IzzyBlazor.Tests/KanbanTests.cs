@@ -178,7 +178,7 @@ public class KanbanTests : BunitContext
             .QuerySelectorAll(".ib-kanban-card-text").Select(c => c.TextContent).ToArray();
 
         // To do is first, so only Move right is offered.
-        var first = cut.FindAll(".ib-kanban-column")[0].QuerySelectorAll(".ib-kanban-header [role=menuitem]");
+        var first = cut.FindAll(".ib-kanban-column")[0].QuerySelectorAll(".ib-kanban-header [role=menuitem]:not(.ib-menu-cancel)");
         Assert.Equal(new[] { "Move left", "Move right" }, first.Select(i => i.TextContent.Trim()));
         Assert.True(first[0].HasAttribute("disabled") || first[0].GetAttribute("aria-disabled") == "true");
 

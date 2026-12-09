@@ -15,7 +15,8 @@
     sheet closes after OnClick. Put the sheet inside the form its items post, as with a Menu.
 
     The sheet is centered and 40rem wide at most, the full width on phones. Cancel (CancelText),
-    after a rule, closes it, as do Escape and a tap outside.
+    after a rule, closes it, as do Escape and a tap outside, and a titled sheet has a close button
+    beside its title.
 
     Accessibility:
     - It's a native modal `dialog` named by `Title` (an `h2`); without a Title, pass an
@@ -27,7 +28,7 @@
 *@
 
 <link rel="stylesheet" href="@Assets["_content/IzzyBlazor.Core/action-sheet.css"]" />
-<Dialog Id="@SheetId" Title="@Title" Placement="DialogPlacement.Bottom" Size="Size" ShowCloseButton="false" InsideForm
+<Dialog Id="@SheetId" Title="@Title" Placement="DialogPlacement.Bottom" Size="Size" ShowCloseButton="@(Title is not null)" InsideForm
         ContentPadding="0" CloseOnBackdrop="CloseOnBackdrop" QueryKey="@QueryKey" Open="_open" OpenChanged="DialogOpenChanged"
         Class="@BuildClass()" Style="@Style" @attributes="AdditionalAttributes">
     @if (Description is not null)

@@ -22,13 +22,14 @@ public class ActionSheetRenderTests : BunitContext
                 .Add(x => x.OnClick, EventCallback.Factory.Create<MouseEventArgs>(this, () => chosen = "share"))
                 .AddChildContent("Share")));
 
-        // A bottom sheet named by its title, Cancel in place of the close button.
+        // A bottom sheet named by its title, with a close button beside it and Cancel last.
         var dialog = cut.Find("dialog.ib-dialog-bottom");
         Assert.Equal("photo-title", dialog.GetAttribute("aria-labelledby"));
-        Assert.Empty(cut.FindAll(".ib-dialog-close"));
-        Assert.Equal(["Share", "Cancel"], cut.FindAll("dialog button").Select(b => b.TextContent.Trim()));
+        Assert.Single(cut.FindAll(".ib-dialog-close"));
+        var rows = cut.FindAll("dialog button.ib-action-sheet-item");
+        Assert.Equal(["Share", "Cancel"], rows.Select(b => b.TextContent.Trim()));
 
-        cut.FindAll("dialog button")[0].Click();
+        rows[0].Click();
 
         Assert.Equal("share", chosen);
         Assert.False(reported);

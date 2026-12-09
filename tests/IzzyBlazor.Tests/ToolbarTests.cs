@@ -28,7 +28,7 @@ public class ToolbarTests : BunitContext
         // A link stays a link; an icon button's label is its text. Publish (Never) isn't in the
         // menu, and Print (Always) is.
         Assert.Equal("/help", panel.QuerySelectorAll("a").Single(a => a.TextContent.Trim() == "Help").GetAttribute("href"));
-        var texts = panel.QuerySelectorAll(".ib-menu-label").Select(l => l.TextContent.Trim()).ToList();
+        var texts = panel.QuerySelectorAll(".ib-menu-item:not(.ib-menu-cancel) .ib-menu-label").Select(l => l.TextContent.Trim()).ToList();
         Assert.Equal(["Undo", "Redo", "Archive", "Help", "Export", "CSV", "Print"], texts);
 
         // A ToolbarButtonGroup is a labeled group; a ToolbarMenu is a submenu with its items.

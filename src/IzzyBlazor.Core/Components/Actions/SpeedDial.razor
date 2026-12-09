@@ -86,6 +86,9 @@
     private bool AtStart => Placement == FloatPlacement.BottomStart;
 
     /// <inheritdoc />
+    /// <inheritdoc />
+    private protected override bool SheetOnPhones => false;
+
     private protected override Placement PanelPlacement => Direction switch
     {
         SpeedDialDirection.Down => AtStart ? IzzyBlazor.Placement.BottomStart : IzzyBlazor.Placement.BottomEnd,

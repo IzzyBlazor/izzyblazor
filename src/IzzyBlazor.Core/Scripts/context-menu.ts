@@ -1,3 +1,5 @@
+import { isSheet } from "./sheet";
+
 /**
  * Opens a menu at the pointer: by right-click, the menu key, or a long press on touch. A row's or
  * item's own menu (the one its ⋮ button opens, so it acts on that row), or a Menu's ContextFor
@@ -27,6 +29,11 @@ export function openMenuAt(trigger: HTMLElement, x: number, y: number): void {
 export function openPanelAt(panel: HTMLElement, anchor: Element, x: number, y: number): void {
   if (typeof panel.showPopover !== "function") return;
   if (panel.matches(":popover-open")) panel.hidePopover();
+  // On a phone the menu is a bottom sheet, wherever the finger was.
+  if (isSheet(panel)) {
+    panel.showPopover();
+    return;
+  }
   // Not placed by its button, which is what the script does where the browser can't anchor it.
   panel.dataset.ibAtPointer = "";
   panel.showPopover();

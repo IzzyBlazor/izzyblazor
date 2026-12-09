@@ -67,7 +67,7 @@ public class OverlayRenderTests : BunitContext
         Assert.Null(panel.GetAttribute("role"));
         Assert.Equal("menu", panel.GetAttribute("data-ib-role"));
         Assert.Equal("actions-trigger", panel.GetAttribute("aria-labelledby"));
-        Assert.Equal("ib-pop ib-menu ib-place-bottom-end", panel.ClassName);
+        Assert.Equal("ib-pop ib-menu ib-menu-sheet ib-place-bottom-end", panel.ClassName);
         Assert.StartsWith("position-anchor:--actions", panel.GetAttribute("style"));
     }
 
