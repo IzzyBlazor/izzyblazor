@@ -40,7 +40,7 @@ public sealed class AgentTests : IDisposable
         var preview = await client.CallToolAsync("add_item", new Dictionary<string, object?>(hero) { ["dryRun"] = true });
         var home = Path.Combine(app, "Components", "Pages", "Home.razor");
         Assert.Contains("+++ b/Components/Pages/Home.razor", Text(preview));
-        Assert.Contains("<Heading Level=\"1\" id=\"hero-title\"", Text(preview));
+        Assert.Contains("<Heading Level=\"2\" id=\"hero-title\"", Text(preview));
         Assert.DoesNotContain("hero-title", File.ReadAllText(home));
 
         Assert.Contains("Changed Components/Pages/Home.razor", Text(await client.CallToolAsync("add_item", hero)));

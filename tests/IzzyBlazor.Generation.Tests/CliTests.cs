@@ -79,7 +79,7 @@ public sealed class CliTests : IDisposable
         Assert.Equal("Split", (string)items[1]!["settings"]!["Layout"]!);
     }
 
-    // An editor's cursor: --at puts the hero on that line, and the page it names is the one checked for an h1.
+    // An editor's cursor: --at puts the hero on that line, and the page it names is the one checked for an h1 (as a level-1 hero).
     [AccountFact]
     public void At_a_line_the_hero_goes_there_instead_of_Home()
     {
@@ -87,7 +87,7 @@ public sealed class CliTests : IDisposable
         var app = Path.Combine(_work, "Acme");
         var home = File.ReadAllText(Path.Combine(app, "Components", "Pages", "Home.razor"));
 
-        var added = Izzy(app, "add", "block", "hero", "--at", "Components/Pages/Counter.razor:3");
+        var added = Izzy(app, "add", "block", "hero", "--heading-level", "1", "--at", "Components/Pages/Counter.razor:3");
         Assert.Equal(0, added.Exit);
         Assert.StartsWith("@* Hero, from izzy add block hero.", File.ReadAllLines(Path.Combine(app, "Components", "Pages", "Counter.razor"))[3]);
         Assert.Equal(home, File.ReadAllText(Path.Combine(app, "Components", "Pages", "Home.razor")));

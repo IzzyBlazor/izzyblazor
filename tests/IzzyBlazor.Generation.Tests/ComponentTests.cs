@@ -137,7 +137,7 @@ public sealed class ComponentTests : IDisposable
 
         // Home has an Orders list of its own, and Table's example an Orders class.
         const string home = "Components/Pages/Home.razor";
-        var result = Izzy("add", "component", "Table", "--at", $"{home}:{Line(home, "<Column")}");
+        var result = Izzy("add", "component", "Table", "--at", $"{home}:{Line(home, "<Container")}");
         Assert.True(result.Exit == 0 && result.Error.Length == 0, result.Error);
         var text = File.ReadAllText(Path.Combine(_work, home));
         Assert.Contains("@using Orders2 = Acme.Components.Pages.Orders", text);
