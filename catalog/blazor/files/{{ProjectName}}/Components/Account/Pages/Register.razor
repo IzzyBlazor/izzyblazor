@@ -112,12 +112,12 @@
     private sealed class InputModel
     {
         [Required(ErrorMessage = "Enter your email address.")]
-        [EmailAddress(ErrorMessage = "Enter a valid email address.")]
+        [EmailAddress(ErrorMessage = "Enter an email address, like name@example.com.")]
         [Display(Name = "Email address")]
         public string Email { get; set; } = "";
 
-        [Required(ErrorMessage = "Enter a password.")]
-        [StringLength(100, ErrorMessage = "Enter a password of 100 characters or fewer.")]
+        [Required(ErrorMessage = "Create a password.")]
+        [StringLength(100, ErrorMessage = "Use 100 characters or fewer.")]
         [IdentityPassword]
         [DataType(DataType.Password)]
         [Display(Name = "Password")]

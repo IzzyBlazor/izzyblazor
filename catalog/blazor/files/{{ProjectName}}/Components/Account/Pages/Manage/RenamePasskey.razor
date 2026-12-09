@@ -81,7 +81,7 @@
     private sealed class InputModel
     {
         [Required(ErrorMessage = "Enter a name for the passkey.")]
-        [StringLength(200, ErrorMessage = "Enter a name of {1} characters or fewer.")]
+        [StringLength(200, ErrorMessage = "Use {1} characters or fewer.")]
         public string Name { get; set; } = "";
     }
 }

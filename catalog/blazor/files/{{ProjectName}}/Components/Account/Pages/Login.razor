@@ -119,8 +119,8 @@
     private sealed class InputModel
     {
         [Required(ErrorMessage = "Enter your email address.")]
-        [EmailAddress(ErrorMessage = "Enter a valid email address.")]
-        [StringLength(256, ErrorMessage = "Enter an email address of 256 characters or fewer.")]
+        [EmailAddress(ErrorMessage = "Enter an email address, like name@example.com.")]
+        [StringLength(256, ErrorMessage = "Use 256 characters or fewer.")]
         public string Email { get; set; } = "";
 
         [Required(ErrorMessage = "Enter your password.")]

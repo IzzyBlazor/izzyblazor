@@ -66,7 +66,7 @@
         [Required(ErrorMessage = "Enter your name."), StringLength(80)]
         public string? Name { get; set; }
 
-        [Required(ErrorMessage = "Enter your email."), EmailAddress(ErrorMessage = "Enter a valid email address.")]
+        [Required(ErrorMessage = "Enter your email."), EmailAddress(ErrorMessage = "Enter an email address, like name@example.com.")]
         public string? Email { get; set; }
 
         [StringLength(80)]

@@ -123,7 +123,7 @@
     private sealed class InputModel
     {
         [Required(ErrorMessage = "Enter the new email address.")]
-        [EmailAddress(ErrorMessage = "Enter a valid email address.")]
+        [EmailAddress(ErrorMessage = "Enter an email address, like name@example.com.")]
         [Display(Name = "New email")]
         public string? NewEmail { get; set; }
     }
