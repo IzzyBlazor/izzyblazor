@@ -18,7 +18,9 @@
     "fixed": {
       "Interactivity": "None", "AllInteractive": "false", "Auth": "Individual", "UseLocalDB": "false", "Database": "Sqlite",
       "Empty": "false", "Nav": "Sidebar", "UseProgramMain": "false", "NoHttps": "false",
-      "Registration": "false", "Passwords": "true", "Preset": "Compact"
+      "Registration": "false", "Passwords": "true", "Preset": "Compact",
+      // The kit draws its own shell (MainLayout), so the starter's shell style and content width don't apply.
+      "Shell": "Tinted", "ContentWidth": "Auto"
     }
   },
   "exclude": [
