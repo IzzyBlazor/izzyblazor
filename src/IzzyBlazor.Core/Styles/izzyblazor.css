@@ -37,4 +37,5 @@
 @import "./components/display.css";
 @import "./components/theming.css";
 @import "./components/snap.css";
+@import "./components/touch.css";
 @import "./_generated/style-props.css";

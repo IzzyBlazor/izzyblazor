@@ -33,7 +33,16 @@
         </Table>
 
         <Heading Level="2">On touch screens</Heading>
+        <TextBlock>
+            On a phone, a tablet or any touch screen, everything the user taps is at least 44 by 44 pixels, at every
+            density. Buttons, fields, tabs, menu rows and grid rows are drawn at least 44 pixels tall. Small controls,
+            such as a toolbar's icon buttons, a grid header's sort and filter buttons and a field's clear button, keep
+            their look and accept taps across 44 pixels around them. Checkbox, radio and switch rows are padded to 44 pixels tall.
+            The pointer decides this, not the screen width. A narrow desktop window keeps its density, and a tablet gets the
+            larger targets.
+        </TextBlock>
         <List Gap="2">
+            <ListItem>A NumberField's stacked step buttons sit side by side, each as tall as the field.</ListItem>
             <ListItem>Fields use 16-pixel text on touch screens, so iOS doesn't zoom the page when a field gets focus.</ListItem>
             <ListItem>Date fields open the phone's native date picker. A date field that needs IzzyBlazor's calendar shows its calendar button instead.</ListItem>
             <ListItem>File uploads hide the "or drag it here" text.</ListItem>

@@ -7,6 +7,13 @@
  * data-ib-color-scheme="light" or data-ib-color-scheme="dark" on <html>.
  */
 @layer izzy.tokens {
+  /* The touch floor's 44px (below), over the default whatever their order. */
+  @media (pointer: coarse) {
+    :root:root {
+      --ib-touch-target: 2.75rem;
+    }
+  }
+
   :root {
     color-scheme: light dark;
 
@@ -31,11 +38,15 @@
 
     /* Radius: sm for small parts (chips, checkboxes), md for controls, lg for cards and dialogs,
        xl for large panels. data-ib-radius="sm|lg" shifts the whole scale (themes.css). */
+    /* The touch floor (touch.css): 0 for a mouse, 44px on a coarse pointer (a phone, a tablet), where
+       medium and large controls are at least that tall at every density and smaller ones grow an
+       invisible hit area. The pointer decides it, not the width. */
+    --ib-touch-target: 0px;
     /* Density: control heights (buttons, fields, tabs, pages, nav items, menu rows) at each
        ControlSize, table cell padding and card padding. Presets change these; keep them whole pixels. */
     --ib-control-h-sm: 2rem;
-    --ib-control-h-md: 2.25rem;
-    --ib-control-h-lg: 2.75rem;
+    --ib-control-h-md: max(2.25rem, var(--ib-touch-target));
+    --ib-control-h-lg: max(2.75rem, var(--ib-touch-target));
     /* Text in small controls: 13px, between xs and sm. 12px reads cramped in a 32px control;
        medium and large controls use --ib-text-sm and --ib-text-md. */
     --ib-control-font-sm: 0.8125rem;

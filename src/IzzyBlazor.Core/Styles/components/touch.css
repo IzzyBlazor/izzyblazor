@@ -1,0 +1,89 @@
+/*
+ * The touch floor. On a coarse pointer (a phone, a tablet, a touch kiosk) everything you tap is at
+ * least 44 × 44 CSS px, at every density. Medium and large controls are drawn that tall (the
+ * control-height tokens take max() with --ib-touch-target, tokens.css). Small ones keep their look,
+ * and an invisible ::before grows what a finger can hit. Field text is at least 16px (form.css).
+ * The pointer decides this, not the width: a narrow desktop window keeps its density, and an iPad
+ * gets the floor. Nothing shrinks for a fine pointer.
+ */
+@layer izzy.components {
+  @media (pointer: coarse) {
+    /* Fields and tabs at the small size are drawn 44px tall too: a field's box is what you tap,
+       and a tab strip scrolls, which would clip a hit area grown past it. */
+    .ib-field-sm {
+      --ib-field-h: max(var(--ib-control-h-sm), var(--ib-touch-target));
+    }
+
+    .ib-tabs-sm {
+      --ib-tab-h: max(var(--ib-control-h-sm), var(--ib-touch-target));
+    }
+
+    /* Rows you tap: menu items, list rows and grid rows. */
+    .ib-menu-item {
+      min-height: max(var(--ib-control-h-sm), var(--ib-touch-target));
+    }
+
+    .ib-listview-row {
+      min-height: var(--ib-touch-target);
+    }
+
+    .ib-table-grid > tbody > tr > td {
+      height: var(--ib-touch-target);
+    }
+
+    /* A small target (a toolbar's button, a row's ⋯, a grid header's sort and filter buttons)
+       keeps its look: an invisible ::before centered on it is at least 44 × 44. :where() so a
+       button placed absolutely or fixed keeps its own position. */
+    :where(.ib-btn, .ib-table-sort, .ib-table-filter-button, .ib-disclosure-trigger, .ib-chips > .ib-check) {
+      position: relative;
+    }
+
+    :is(.ib-btn, .ib-table-sort, .ib-table-filter-button, .ib-disclosure-trigger, .ib-chips > .ib-check)::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--ib-touch-target));
+      height: max(100%, var(--ib-touch-target));
+      translate: -50% -50%;
+    }
+
+    /* A field's clear button: 44px around it, not 24 (form.css). */
+    .ib-field-clear > button::after {
+      inset: min(0px, (100% - var(--ib-touch-target)) / 2);
+    }
+
+    /* A number field's stacked chevrons are 20px halves: side by side instead, each filling the
+       field's height inside its border, as split steppers are drawn. */
+    .ib-field-steppers:not(.ib-field-steppers-split) {
+      --ib-step-inset: 1px;
+      flex-direction: row;
+      width: calc(var(--ib-field-h) * 2 - 2px);
+    }
+
+    .ib-has-steppers:has(> [data-ib-steppers]:not([hidden])) {
+      --ib-clear-end: calc(var(--ib-field-h) * 2);
+    }
+
+    .ib-has-steppers:has(> [data-ib-steppers]:not([hidden])) .ib-field-input {
+      padding-inline-end: calc(var(--ib-field-h) * 2 + var(--ib-space-2));
+    }
+
+    /* Pages in a pager stand side by side: each drawn 44 wide, so their areas don't overlap. */
+    .ib-pagination-item {
+      min-width: var(--ib-touch-target);
+    }
+
+    /* A checkbox, radio or switch row: the label is what you tap, padded to 44px tall around its
+       first line, so rows in a group stand 44px apart; the box stays its size. Chips are drawn
+       taps already, made 44 wide. */
+    .ib-check:not(.ib-chips > .ib-check) {
+      padding-block: max(0px, (var(--ib-touch-target) - 1lh) / 2);
+    }
+
+    .ib-chips > .ib-check {
+      min-width: var(--ib-touch-target);
+      justify-content: center;
+    }
+  }
+}
