@@ -20,7 +20,7 @@
 
 <AccountPanel Title="Finish registering" Description="@($"You've logged in with {ProviderDisplayName}. Choose the email to use here.")">
     <StatusMessage Message="@message" />
-    <Form Model="Input" OnValidSubmit="OnValidSubmitAsync" FormName="confirmation">
+    <Form Model="Input" OnValidSubmit="OnValidSubmitAsync" FormName="confirmation" RequiredMark="RequiredMark.Optional">
         <TextField @bind-Value="Input.Email" AutoComplete="email" />
         <Button Submit FullWidth>Register</Button>
     </Form>
@@ -208,8 +208,8 @@
 
     private sealed class InputModel
     {
-        [Required]
-        [EmailAddress]
+        [Required(ErrorMessage = "Enter your email address.")]
+        [EmailAddress(ErrorMessage = "Enter a valid email address.")]
         public string Email { get; set; } = "";
     }
 }

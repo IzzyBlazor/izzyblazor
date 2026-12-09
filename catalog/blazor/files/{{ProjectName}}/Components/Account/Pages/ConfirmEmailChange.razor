@@ -48,7 +48,7 @@ else
         if (UserId is null || Email is null || Code is null)
         {
             RedirectManager.RedirectToWithStatus(
-                "Account/Login", "Error: Invalid email change confirmation link.", HttpContext);
+                "Account/Login", "Error: That link has expired or isn't right. Change your email again to get a new one.", HttpContext);
             return;
         }
 

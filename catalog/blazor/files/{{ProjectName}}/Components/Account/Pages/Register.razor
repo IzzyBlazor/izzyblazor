@@ -20,7 +20,7 @@
 
 <AccountPanel Title="Create an account" Description="Use your email and a password.">
     <StatusMessage Message="@Message" />
-    <Form Model="Input" OnValidSubmit="RegisterUser" FormName="register">
+    <Form Model="Input" OnValidSubmit="RegisterUser" FormName="register" RequiredMark="RequiredMark.Optional">
         <TextField @bind-Value="Input.Email" Label="Email address" AutoComplete="username" />
         <PasswordField @bind-Value="Input.Password" AutoComplete="new-password" Hint="@IdentityPasswordAttribute.Hint(IdentityOptionsAccessor.Value.Password)" />
         <PasswordField @bind-Value="Input.ConfirmPassword" AutoComplete="new-password" />
@@ -111,22 +111,22 @@
 
     private sealed class InputModel
     {
-        [Required]
-        [EmailAddress]
-        [Display(Name = "Email")]
+        [Required(ErrorMessage = "Enter your email address.")]
+        [EmailAddress(ErrorMessage = "Enter a valid email address.")]
+        [Display(Name = "Email address")]
         public string Email { get; set; } = "";
 
-        [Required]
-        [StringLength(100)]
+        [Required(ErrorMessage = "Enter a password.")]
+        [StringLength(100, ErrorMessage = "Enter a password of 100 characters or fewer.")]
         [IdentityPassword]
         [DataType(DataType.Password)]
         [Display(Name = "Password")]
         public string Password { get; set; } = "";
 
-        [Required]
+        [Required(ErrorMessage = "Enter the password again.")]
         [DataType(DataType.Password)]
         [Display(Name = "Confirm password")]
-        [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
+        [Compare("Password", ErrorMessage = "The passwords don't match.")]
         public string ConfirmPassword { get; set; } = "";
     }
 }

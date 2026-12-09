@@ -13,7 +13,7 @@
 
 <AccountPanel Title="Use a recovery code" Description="Enter one of your saved recovery codes.">
     <StatusMessage Message="@message" />
-    <Form Model="Input" FormName="login-with-recovery-code" OnValidSubmit="OnValidSubmitAsync">
+    <Form Model="Input" FormName="login-with-recovery-code" OnValidSubmit="OnValidSubmitAsync" RequiredMark="RequiredMark.Optional">
         <TextField @bind-Value="Input.RecoveryCode" Label="Recovery code" AutoComplete="off" />
         <Button Submit FullWidth>Log in</Button>
     </Form>
@@ -60,15 +60,15 @@
         else
         {
             Logger.LogWarning("Invalid recovery code entered for user with ID '{UserId}' ", userId);
-            message = "Error: Invalid recovery code entered.";
+            message = "Error: That recovery code didn't work. Check it and try again; each code works once.";
         }
     }
 
     private sealed class InputModel
     {
-        [Required]
+        [Required(ErrorMessage = "Enter a recovery code.")]
         [DataType(DataType.Text)]
-        [Display(Name = "Recovery Code")]
+        [Display(Name = "Recovery code")]
         public string RecoveryCode { get; set; } = "";
     }
 }

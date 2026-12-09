@@ -31,7 +31,7 @@
             <TextBlock Size="TextSize.Sm" Color="Color.Muted">Code: <Code>@shown.Code</Code></TextBlock>
         }
         @* The code, for mail read on another device: it logs in this browser, where the link was asked for. *@
-        <Form Model="Entered" FormName="code" OnSubmit="EnterCode">
+        <Form Model="Entered" FormName="code" OnSubmit="EnterCode" RequiredMark="RequiredMark.Optional">
             <input type="hidden" name="CodeAddress" value="@sentTo" />
             <PinField @bind-Value="Entered.Code" Label="Code from the email" Length="SignInLinks.CodeLength" AutoComplete="one-time-code" />
             <Button Submit FullWidth>Log in</Button>
@@ -52,7 +52,7 @@ else
     <AccountPanel Title="Welcome back" Description="Log in with a link we email you.">
         <StatusMessage Message="@errorMessage" />
         <Column Gap="3">
-            <Form EditContext="editContext" OnSubmit="LoginUser" FormName="login">
+            <Form EditContext="editContext" OnSubmit="LoginUser" FormName="login" RequiredMark="RequiredMark.Optional">
                 <TextField @bind-Value="Input.Email" Label="Email address" Type="TextFieldType.Email" AutoComplete="username webauthn" />
                 <Button Submit FullWidth>Email me a login link</Button>
                 @* The passkey button stays in the form: Microsoft's passkey-submit element posts it. *@
@@ -211,9 +211,9 @@ else
 
     private sealed class InputModel
     {
-        [Required]
-        [EmailAddress]
-        [StringLength(256)]
+        [Required(ErrorMessage = "Enter your email address.")]
+        [EmailAddress(ErrorMessage = "Enter a valid email address.")]
+        [StringLength(256, ErrorMessage = "Enter an email address of 256 characters or fewer.")]
         [Display(Name = "Email address")]
         public string Email { get; set; } = "";
 

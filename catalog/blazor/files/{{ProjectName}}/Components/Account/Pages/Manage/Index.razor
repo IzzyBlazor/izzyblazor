@@ -91,11 +91,11 @@
 
     private sealed class InputModel
     {
-        [StringLength(100)]
+        [StringLength(100, ErrorMessage = "Enter a name of 100 characters or fewer.")]
         public string? Name { get; set; }
 
         // A cleared field posts "", which [Phone] rejects: blank means no phone number.
-        [Phone]
+        [Phone(ErrorMessage = "Enter a valid phone number.")]
         [Display(Name = "Phone number")]
         public string? PhoneNumber { get => phoneNumber; set => phoneNumber = string.IsNullOrWhiteSpace(value) ? null : value; }
 
