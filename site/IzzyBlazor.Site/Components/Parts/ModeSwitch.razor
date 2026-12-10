@@ -2,11 +2,11 @@
 
 @*
     The site's Static · Interactive choice: how every page's examples run. It's a site preference,
-    so it sits in the docs header beside the color-scheme switch, as a menu whose button shows the
-    current mode's icon; on phones it's a segmented pair of links at the top of the drawer. Both are links
-    that load the page again in that mode, the current one marked; site.js keeps the place on the
-    page. Every example renders in the page's mode (ExampleViewer) and says which at the end of its
-    row.
+    so it sits in the docs header beside the color-scheme switch (from 768px), as a menu whose button
+    shows the current mode's icon, and in each example's toolbar, as a small menu on the mode's name,
+    on phones too (design NV6: it sets how the page's examples run, so it sits with them, not in the
+    drawer). The items are links that load the page again in that mode, the current one marked;
+    site.js keeps the place on the page. Every example renders in the page's mode (ExampleViewer).
 
     A third mode, no script (?mode=noscript: neither Blazor's nor IzzyBlazor's script), isn't
     offered: it's how every page looks before its scripts run, kept for checking the fallback, and
@@ -21,26 +21,21 @@
 *@
 
 <div class="@($"site-modeswitch site-modeswitch-{Placement}")">
-    @if (Placement == "drawer")
-    {
-        @* The nav is named "Examples run" too, so the visible label isn't read twice. *@
-        <span class="site-modeswitch-label" aria-hidden="true">Examples run</span>
-        <TabNav Label="Examples run" Variant="TabsVariant.Segmented" Size="ControlSize.Sm" FullWidth Class="site-modeswitch-options">
-            @foreach (var mode in Choices)
+    <Menu Placement="IzzyBlazor.Placement.BottomEnd" PanelWidth="Length.Rem(21)">
+        <Trigger>
+            @if (Placement == "example")
             {
-                <TabLink Href="@Href(mode)" Label="@ModeChip.Name(mode)" Current="@(mode == _mode)"
-                         data-mode="@mode" data-enhance-nav="@EnhanceNav(mode)" />
+                @* The mode the example runs in, as the toolbar showed it, now the button: "Examples: Static". *@
+                <Button Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" EndIcon="Lucide.ChevronDown"
+                        aria-label="@($"Examples: {ModeChip.Name(Showing ?? _mode)}")" Class="site-modeswitch-button" @attributes="context">@ModeChip.Name(Showing ?? _mode)</Button>
             }
-        </TabNav>
-    }
-    else
-    {
-        <Menu Placement="IzzyBlazor.Placement.BottomEnd" PanelWidth="Length.Rem(21)">
-            <Trigger>
+            else
+            {
                 @* The mode's icon alone, as the buttons beside it: the name, which is the tooltip too, says "Examples: Static". *@
                 <IconButton Icon="@Icon(_mode)" Label="@($"Examples: {ModeChip.Name(_mode)}")" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" @attributes="context" />
-            </Trigger>
-            <ChildContent>
+            }
+        </Trigger>
+        <ChildContent>
                 <MenuRadioGroup Label="Examples run" Value="@_mode">
                     @foreach (var mode in Choices)
                     {
@@ -52,9 +47,8 @@
                         </MenuItem>
                     }
                 </MenuRadioGroup>
-            </ChildContent>
-        </Menu>
-    }
+        </ChildContent>
+    </Menu>
 </div>
 
 @code {
@@ -67,8 +61,11 @@
     /// <summary>The cookie that remembers the mode.</summary>
     public const string Cookie = "site-mode";
 
-    /// <summary>Where it sits: <c>header</c> (a menu) or <c>drawer</c> (the phone drawer's pair of links).</summary>
+    /// <summary>Where it sits: <c>header</c> (an icon button) or <c>example</c> (an example's toolbar: the mode's name).</summary>
     [Parameter] public string Placement { get; set; } = "header";
+
+    /// <summary>In an example's toolbar: the mode the example runs in, when it isn't the page's.</summary>
+    [Parameter] public string? Showing { get; set; }
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 

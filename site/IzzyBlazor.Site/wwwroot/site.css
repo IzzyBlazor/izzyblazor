@@ -754,7 +754,9 @@ a.site-member-name:hover code { color: var(--ib-color-primary-text); }
    curve: the box paints the background itself. */
 .ex-theme { background: none; }
 /* The home hero's window: an example, so the library's surface, inside the dark band. */
-.ex-fixed-mode, .ex-mode { margin: 0; white-space: nowrap; }
+.ex-fixed-mode { margin: 0; white-space: nowrap; }
+/* The example's mode, a menu on its name: muted, as the label it was. */
+.ex-tools .site-modeswitch-button { color: var(--ib-color-muted); font-weight: var(--ib-weight-normal); }
 .ex-needs-live { display: flex; align-items: center; justify-content: center; padding: var(--ib-space-6); }
 .ex-below { grid-row: 3; grid-column: 1 / -1; padding-block-start: var(--ib-space-2); }
 /* The note's lines line up after the mode's name, not under it. */
@@ -825,9 +827,6 @@ html:has(.frame-no-scrollbar) { scrollbar-width: none; }
  * The examples' mode (ModeSwitch): a menu in the docs header from 768px, and a label over a
  * full-width pair of links at the top of the drawer below that.
  */
-.site-modeswitch-drawer { display: flex; flex-direction: column; gap: var(--ib-space-2); margin-block-end: var(--ib-space-4); }
-.site-modeswitch-label { font-size: 0.8125rem; font-weight: 600; color: var(--ib-color-muted); }
-@media (width >= 768px) { .site-modeswitch-drawer { display: none; } }
 @media (width < 768px) { .site-modeswitch-header { display: none; } }
 
 /* The docs home: concepts, and the library by category. */

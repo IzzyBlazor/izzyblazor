@@ -45,8 +45,8 @@
             }
             else
             {
-                @* How this preview runs: the mode picked in the header. *@
-                <TextBlock Size="TextSize.Sm" Color="Color.Muted" Class="ex-mode">@ModeChip.Name(_mode)</TextBlock>
+                @* How this preview runs, and the switch for every example on the page. *@
+                <ModeSwitch Placement="example" Showing="@_mode" />
             }
             @if ((WidthSwitch || _example.WidthSwitch) && !_example.Phone)
             {
