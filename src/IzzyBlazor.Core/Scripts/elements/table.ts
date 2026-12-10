@@ -35,6 +35,10 @@ import { setupLoadOnScroll, setupSelectAll, setupSelection } from "../data-view"
  *   placeholder, ahead of the response to its link.
  * - A page of rows holds its height (data-ib-hold, the page size): the tallest it's been, so filters
  *   that leave fewer rows don't pull up what's below. Changing the page size or the page starts again.
+ * - A DataGrid's filter sheet (ToolbarCollapseBelow): while it's open it has each toolbar filter's panel,
+ *   moved in from its popover and back as it closes, so one panel says what each filter is. Show results
+ *   (or Enter) applies what changed, its sort too; closed any other way, a static page's changes are
+ *   dropped, as a panel's are.
  */
 const PAUSE = 350;
 
@@ -95,6 +99,9 @@ class Table extends IzzyElement {
   // Kept for the same reason: setup runs again after the response that made the table shorter.
   #tallest = 0;
   #heldFor = "";
+  // The filter sheet's borrowed panels, each with the mark where it goes back.
+  #moved: { body: HTMLElement; mark: Comment }[] = [];
+  #sheetApplying = false;
 
   // Again after each response, closing too, as enhanced navigation puts the server's style back.
   #placeUnderCell(): void {
@@ -113,6 +120,7 @@ class Table extends IzzyElement {
     setupLoadOnScroll(this, ":scope > .ib-table-scroll > table > tbody > tr:last-child", ":scope > .ib-table-scroll > .ib-data-more [data-ib-load-next]", signal);
     this.#setupScrollStop(signal);
     this.#setupBoundPanels(signal);
+    this.#setupFilterSheet(signal);
     // A FilterBuilder in a panel is done with the panel.
     const closeApplied = (event: Event) => (event.target as Element).closest<HTMLElement>("[popover]:popover-open")?.hidePopover();
     this.addEventListener("ibfilterapplied", closeApplied, { signal });
@@ -164,7 +172,9 @@ class Table extends IzzyElement {
           const to = new URL(stale.href);
           const now = new URLSearchParams(location.search);
           // A list's own key says it has nothing ticked.
-          for (const key of new Set([...this.#filters(), ...this.querySelectorAll<HTMLElement>("ib-filter-list[data-ib-none]")].map((c) => (c as HTMLInputElement).name ?? c.dataset.ibNone!))) {
+          // The filter sheet's sort is the link's to say.
+          const carried = this.#filters().filter((c) => !c.closest(".ib-grid-sheet-sort"));
+          for (const key of new Set([...carried, ...this.querySelectorAll<HTMLElement>("ib-filter-list[data-ib-none]")].map((c) => (c as HTMLInputElement).name ?? c.dataset.ibNone!))) {
             to.searchParams.delete(key);
             for (const value of now.getAll(key)) to.searchParams.append(key, value);
           }
@@ -239,6 +249,71 @@ class Table extends IzzyElement {
       },
       { signal }
     );
+  }
+
+  #setupFilterSheet(signal: AbortSignal): void {
+    const sheetOf = () => this.querySelector<HTMLDialogElement>(":scope dialog.ib-grid-filter-sheet");
+    if (!sheetOf()) return;
+    const moveIn = () => {
+      const box = sheetOf()?.querySelector(".ib-grid-sheet-fields");
+      if (!box || this.#moved.length) return;
+      for (const body of this.querySelectorAll<HTMLElement>(".ib-grid-filter-tool .ib-grid-filter-body")) {
+        if (body.closest("ib-table") !== this) continue;
+        const mark = document.createComment("");
+        body.before(mark);
+        box.append(body);
+        this.#moved.push({ body, mark });
+      }
+    };
+    // Where it was drawn; one whose popover a render has replaced since is gone with it.
+    const moveBack = () => {
+      for (const { body, mark } of this.#moved.splice(0)) {
+        if (mark.isConnected) mark.replaceWith(body);
+        else body.remove();
+      }
+    };
+    // What a static page's sheet changed and didn't apply goes back to what the server drew.
+    const drop = (sheet: HTMLDialogElement) => {
+      if (this.hasAttribute("data-ib-interactive")) return;
+      const controls = [...sheet.querySelectorAll<HTMLInputElement | HTMLSelectElement>(".ib-table-filter-panel [data-ib-filter]")];
+      if (!controls.some((control) => this.#changed.has(control.name))) return;
+      for (const control of controls) {
+        this.#changed.delete(control.name);
+        this.#typing.forget(control);
+        asDrawn(control);
+      }
+      for (const list of sheet.querySelectorAll("ib-filter-list")) list.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    // On the button's click, before its command opens the sheet; on its opening too, for an opening of another kind.
+    this.addEventListener("click", (event) => {
+      const target = event.target as Element;
+      if (target.closest?.(".ib-grid-filters-button")) moveIn();
+      if (target.closest?.(".ib-grid-sheet-apply")) this.#sheetApplying = true;
+    }, { signal });
+    // Toggle and close don't bubble: caught on the way down.
+    this.addEventListener("toggle", (event) => {
+      if (event.target === sheetOf() && (event as ToggleEvent).newState === "open") moveIn();
+    }, { capture: true, signal });
+    this.addEventListener("close", (event) => {
+      const sheet = event.target;
+      if (!(sheet instanceof HTMLDialogElement) || sheet !== sheetOf()) return;
+      const applying = this.#sheetApplying;
+      this.#sheetApplying = false;
+      if (!applying) drop(sheet);
+      moveBack();
+      if (applying) {
+        clearTimeout(this.#timer);
+        this.#apply(false);
+      }
+    }, { capture: true, signal });
+    // Wider than the sheet's width while it's open: the toolbar has its filters again.
+    window.addEventListener("resize", () => {
+      const sheet = sheetOf();
+      if (sheet?.open && !this.querySelector<HTMLElement>(".ib-grid-filters-button")?.checkVisibility()) sheet.close();
+    }, { signal });
+    signal.addEventListener("abort", moveBack);
+    // Set up again with it open (a response arrived): it has them still.
+    if (sheetOf()?.open) moveIn();
   }
 
   #setupHold(signal: AbortSignal): void {
@@ -381,6 +456,12 @@ class Table extends IzzyElement {
         if (event.key !== "Enter" || !inPanel || target instanceof HTMLSelectElement || target instanceof HTMLButtonElement || event.isComposing || this.#typing.composing) return;
         event.preventDefault(); // Not the GET form's full reload.
         clearTimeout(this.#timer);
+        const sheet = (target as Element).closest<HTMLDialogElement>("dialog.ib-grid-filter-sheet[open]");
+        if (sheet) {
+          this.#sheetApplying = true;
+          sheet.close();
+          return;
+        }
         // Closing first: it moves focus, whose change would otherwise mark this as still waiting, and it
         // would be dropped as the panel closes.
         this.#closePanel(target);
@@ -445,7 +526,7 @@ class Table extends IzzyElement {
         const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
         if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
         const table = link.closest("ib-table");
-        const tag = table === this && !!link.closest(".ib-table-filter-tags, [data-ib-filter-clear]");
+        const tag = table === this && !!link.closest(".ib-table-filter-tags, .ib-grid-filter-chips, [data-ib-filter-clear]");
         if (table && !tag) return;
         clearTimeout(this.#timer);
         this.#typing.undoTicks();

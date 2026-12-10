@@ -16,7 +16,7 @@
     // The grid, drawn by DataGrid and TreeList.
     internal RenderFragment Grid => __builder =>
     {
-        <ib-table @attributes="AdditionalAttributes" class="@_class" style="@_style" data-ib-stays-static="@(WillBeInteractive ? null : "")" data-ib-hold="@HeldFor" data-ib-page-key="@(NeedsFilterForm && !UseState ? PageKey : null)" data-ib-cursor-key="@(NeedsFilterForm && !UseState && CursorPaging ? CursorKey : null)" data-ib-load-on-scroll="@(ActivePaging == DataPaging.LoadOnScroll ? "" : null)" data-ib-interactive="@(RendererInfo.IsInteractive ? "" : null)" data-ib-select-click="@(SelectOnClick ? (MultiSelect ? "multiple" : "single") : null)" data-ib-cascade="@CascadeMode" data-ib-tree-drag="@TreeDragKey" data-ib-grid-id="@(_partLinks.Any(l => l.HasParts) ? ((IDataGridToolbar)this).PartsId : null)" data-ib-sheet-tools="@SheetToolsBelow" data-ib-actions-below="@ActionsHideBelow">
+        <ib-table @attributes="AdditionalAttributes" class="@_class" style="@_style" data-ib-stays-static="@(WillBeInteractive ? null : "")" data-ib-hold="@HeldFor" data-ib-page-key="@(NeedsFilterForm && !UseState ? PageKey : null)" data-ib-cursor-key="@(NeedsFilterForm && !UseState && CursorPaging ? CursorKey : null)" data-ib-load-on-scroll="@(ActivePaging == DataPaging.LoadOnScroll ? "" : null)" data-ib-interactive="@(RendererInfo.IsInteractive ? "" : null)" data-ib-select-click="@(SelectOnClick ? (MultiSelect ? "multiple" : "single") : null)" data-ib-cascade="@CascadeMode" data-ib-tree-drag="@TreeDragKey" data-ib-grid-id="@(_partLinks.Any(l => l.HasParts) ? ((IDataGridToolbar)this).PartsId : null)" data-ib-sheet-tools="@SheetToolsBelow" data-ib-toolbar-collapse="@ToolbarCollapse" data-ib-actions-below="@ActionsHideBelow">
             <ib-grid hidden></ib-grid>
             @if (CanEdit || CanDelete)
             {
@@ -1312,27 +1312,151 @@
                     <Button StartIcon="IconSet.Current.Get(IconPurpose.Filter)" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" data-active="@(current.IsFilter ? "" : null)" @attributes="context">@text</Button>
                 </Trigger>
                 <ChildContent>
-                    @FilterPanelBody(column, current)
+                    @* One box, which the filter sheet (ToolbarCollapseBelow) borrows while it's open, under the column's name. *@
+                    <div class="ib-grid-filter-body" data-ib-sheet-label="@column.FullName">
+                        @FilterPanelBody(column, current)
+                    </div>
                 </ChildContent>
             </Popover>
         </div>
+        @if (SheetColumns is [var first, ..] && first == column)
+        {
+            @FiltersButton
+        }
     };
 
-    // The columns whose filter a DataGridFilter in ToolbarContent has, read once for each ToolbarContent.
-    private RenderFragment? _toolbarFiltersOf;
-    private HashSet<string> _toolbarFilters = [];
+    /// <summary>
+    /// Below this width, such as <c>Breakpoint.Sm</c> on a phone, the toolbar's <see cref="DataGridFilter"/>
+    /// buttons are one "Filters" button, which says how many are set ("Filters · 2") and opens a bottom sheet:
+    /// the grid's sorts first, then those filters, with Clear and "Show results". Under the toolbar each filter
+    /// that's set is a chip, then "Clear all" and the count, and the headers' sort and filter icons hide:
+    /// sorting and filtering go through the sheet. Off by default; it needs a <c>DataGridFilter</c> in
+    /// <c>ToolbarContent</c>.
+    /// </summary>
+    [Parameter, ModeSupport(NoScript = ModeLevel.Partial, NoScriptNotes = "With JavaScript off the toolbar keeps its filter buttons, and the headers their icons, at every width.")]
+    public Breakpoint? ToolbarCollapseBelow { get; set; }
 
-    /// <inheritdoc />
-    internal override bool FilteredInToolbar(ColumnBase<TItem> column)
+    // The columns the sheet has: the toolbar's filters, with ToolbarCollapseBelow.
+    private List<ColumnBase<TItem>> SheetColumns => ToolbarCollapseBelow is null || !HasOwnToolbar ? []
+        : ToolbarFilters.Select(ColumnByKey).OfType<ColumnBase<TItem>>().Where(c => c.CanFilter).ToList();
+
+    private string? ToolbarCollapse => ToolbarCollapseBelow is { } below && SheetColumns.Count > 0 ? below.Name() : null;
+
+    private string? _filterSheetId;
+
+    private string FilterSheetId => _filterSheetId ??= IdGenerator.Next("ib-grid-filters");
+
+    // Below the width, in the first DataGridFilter's place.
+    private RenderFragment FiltersButton => __builder =>
     {
-        if (!ReferenceEquals(_toolbarFiltersOf, ToolbarContent))
+        var set = SheetColumns.Count(c => FilterOf(c).IsFilter);
+        <button type="button" class="@($"ib-btn {(set > 0 ? "ib-btn-primary" : "ib-btn-neutral")} ib-btn-outline ib-btn-sm ib-grid-filters-button")"
+                commandfor="@FilterSheetId" command="show-modal" aria-haspopup="dialog">
+            <Icon Purpose="IconPurpose.Filter" />
+            <span class="ib-btn-label">@TextDefaults.Filters@if (set > 0)
+            {<span class="ib-filter-count"> · @set</span>}</span>
+        </button>
+    };
+
+    // The sheet the Filters button opens. The script moves each filter's panel into it while it's open, and back
+    // when it closes: one panel for each filter, so the toolbar, the sheet and the address always agree. Its sort
+    // and Show results are the script's, as the button needs it to show.
+    private RenderFragment FilterSheet => __builder =>
+    {
+        var columns = SheetColumns;
+        var any = columns.Any(c => FilterOf(c).IsFilter);
+        <link rel="stylesheet" href="@Assets["_content/IzzyBlazor.Core/filter-sheet.css"]" />
+        <Dialog Id="@FilterSheetId" Title="@TextDefaults.Filters" Placement="DialogPlacement.Bottom" QueryKey="@null" Class="ib-grid-filter-sheet">
+            @if (SortChoicesFor() is { } sort)
+            {
+                var sortId = $"{FilterSheetId}-sort";
+                @* A panel, so its change waits for Show results as the filters' do. *@
+                <div class="ib-table-filter-panel ib-grid-sheet-sort">
+                    <label class="ib-field-label" for="@sortId">@TextDefaults.Sort</label>
+                    <div class="ib-field">
+                        <div class="ib-field-control ib-has-end">
+                            <select id="@sortId" name="@sort.Key" class="ib-field-input ib-field-select" value="@(sort.Current ?? sort.Options[0].Value)" data-ib-filter>
+                                @foreach (var (value, text) in sort.Options)
+                                {
+                                    <option value="@value">@text</option>
+                                }
+                            </select>
+                            <Icon Purpose="IconPurpose.ChevronDown" Class="ib-field-icon ib-field-icon-end" />
+                        </div>
+                    </div>
+                </div>
+            }
+            <div class="ib-grid-sheet-fields"></div>
+            <DialogFooter StackBelow="Breakpoint.Sm" Class="ib-filter-panel-foot">
+                @if (any)
+                {
+                    if (UseState)
+                    {
+                        <button type="button" class="ib-btn ib-btn-neutral ib-btn-outline" @onclick="() => ClearFiltersOfAsync(columns)">@TextDefaults.Clear</button>
+                    }
+                    else
+                    {
+                        <a href="@ClearFiltersHrefOf(columns)" class="ib-btn ib-btn-neutral ib-btn-outline" data-ib-filter-clear>@TextDefaults.Clear</a>
+                    }
+                }
+                <button type="button" class="ib-btn ib-btn-primary ib-btn-solid ib-grid-sheet-apply" commandfor="@FilterSheetId" command="close">@TextDefaults.ShowResults</button>
+            </DialogFooter>
+        </Dialog>
+    };
+
+    // Below the width, what the sheet has set, in sight under the toolbar: each removed by its ×.
+    private RenderFragment FilterSheetChips => __builder =>
+    {
+        var columns = SheetColumns.Where(c => FilterOf(c).IsFilter).ToList();
+        if (columns.Count == 0)
         {
-            _toolbarFiltersOf = ToolbarContent;
-            _toolbarFilters = DataGridToolbarItem.FilterColumns(ToolbarContent);
+            return;
         }
 
-        return column.Key is { } key && _toolbarFilters.Contains(key);
+        <div class="ib-grid-filter-chips">
+            @foreach (var column in columns)
+            {
+                var shown = $"{column.FullName}: {FilterShown(column, FilterOf(column))}";
+                <Tag Label="@shown" Pill
+                     RemoveHref="@(UseState ? null : ClearFiltersHrefOf([column]))"
+                     OnRemove="@(UseState ? EventCallback.Factory.Create(this, () => ClearFiltersOfAsync([column])) : default)" />
+            }
+            @if (UseState)
+            {
+                <button type="button" class="ib-btn ib-btn-primary ib-btn-link ib-filter-clear-all" @onclick="() => ClearFiltersOfAsync(SheetColumns)">@TextDefaults.ClearAll</button>
+            }
+            else
+            {
+                <Anchor Href="@ClearFiltersHrefOf(SheetColumns)" Class="ib-filter-clear-all" data-ib-filter-clear>@TextDefaults.ClearAll</Anchor>
+            }
+            @if (_total is { } count)
+            {
+                <span class="ib-filter-result-count">@(count == 1 ? TextDefaults.ResultCountOne : string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ResultCount, count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)))</span>
+            }
+        </div>
+    };
+
+    // The columns whose filter a DataGridFilter in ToolbarContent has, read once for each ToolbarContent, in the order they're written.
+    private RenderFragment? _toolbarFiltersOf;
+    private List<string> _toolbarFilters = [];
+
+    private List<string> ToolbarFilters
+    {
+        get
+        {
+            if (!ReferenceEquals(_toolbarFiltersOf, ToolbarContent))
+            {
+                _toolbarFiltersOf = ToolbarContent;
+                _toolbarFilters = DataGridToolbarItem.FilterColumns(ToolbarContent);
+            }
+
+            return _toolbarFilters;
+        }
     }
+
+    /// <inheritdoc />
+    internal override bool FilteredInToolbar(ColumnBase<TItem> column) =>
+        column.Key is { } key && ToolbarFilters.Contains(key, StringComparer.OrdinalIgnoreCase);
 
     RenderFragment IDataGridToolbar.FilterBuilderBar(bool showText) => __builder =>
     {
@@ -2866,7 +2990,15 @@
                 {
                     @PickerDialog
                 }
+                @if (ToolbarCollapse is not null)
+                {
+                    @FilterSheet
+                }
             </div>
+            @if (ToolbarCollapse is not null)
+            {
+                @FilterSheetChips
+            }
         }
 
         if (ShowsGroupBar)

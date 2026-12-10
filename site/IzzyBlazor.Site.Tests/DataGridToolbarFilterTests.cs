@@ -3,7 +3,7 @@ using Microsoft.Playwright;
 
 namespace IzzyBlazor.Site.Tests;
 
-/// <summary>DataGridFilter, in Chromium on a static page: the toolbar's Status filter sets the column's filter.</summary>
+/// <summary>DataGridFilter, in Chromium on a static page: the toolbar's Status filter sets the column's filter, and on a phone the sheet (ToolbarCollapseBelow) does.</summary>
 public sealed class DataGridToolbarFilterTests(SiteFixture site) : IClassFixture<SiteFixture>
 {
     [Fact]
@@ -25,6 +25,31 @@ public sealed class DataGridToolbarFilterTests(SiteFixture site) : IClassFixture
 
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Status: Paid" })).ToBeVisibleAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("status=Paid", RegexOptions.IgnoreCase));
+        foreach (var status in new[] { "Pending", "Refunded", "Failed" })
+            await Assertions.Expect(grid.GetByRole(AriaRole.Cell, new() { Name = status, Exact = true })).ToHaveCountAsync(0);
+    }
+
+    [Fact]
+    public async Task On_a_phone_the_filter_sheet_sorts_and_filters()
+    {
+        await using var browser = await TestBrowser.OpenAsync();
+        var page = await browser.NewPageAsync();
+        await page.SetViewportSizeAsync(375, 800);
+        await page.GotoAsync(new Uri(site.Client.BaseAddress!, "frame/data-grid-filter-sheet?mode=static").ToString());
+        var grid = page.GetByRole(AriaRole.Grid, new() { Name = "Recent orders" });
+
+        // The toolbar's filters are one button, whose sheet has the sort and each filter's panel.
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Status", Exact = true })).ToBeHiddenAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Filters", Exact = true }).ClickAsync();
+        var sheet = page.GetByRole(AriaRole.Dialog, new() { Name = "Filters" });
+        await sheet.GetByLabel("Sort").SelectOptionAsync("-total");
+        await sheet.GetByRole(AriaRole.Checkbox, new() { Name = "(Select all)" }).UncheckAsync();
+        await sheet.GetByRole(AriaRole.Checkbox, new() { Name = "Paid", Exact = true }).CheckAsync();
+        await sheet.GetByRole(AriaRole.Button, new() { Name = "Show results" }).ClickAsync();
+
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex("sheet-sort=-total", RegexOptions.IgnoreCase));
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Filters · 1" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator(".ib-grid-filter-chips")).ToContainTextAsync("Status: Paid");
         foreach (var status in new[] { "Pending", "Refunded", "Failed" })
             await Assertions.Expect(grid.GetByRole(AriaRole.Cell, new() { Name = status, Exact = true })).ToHaveCountAsync(0);
     }

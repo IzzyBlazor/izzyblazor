@@ -2131,6 +2131,24 @@
     private static ColumnFilterValue EqualsFilter(ColumnBase<TItem> column, string value) =>
         new(column.FilterKind == ColumnFilterKind.Choice ? FilterOperator.In : FilterOperator.Equals, [value]);
 
+    /// <summary>The address without these columns' filters, back to the first page.</summary>
+    private protected string ClearFiltersHrefOf(IEnumerable<ColumnBase<TItem>> columns) => LinkWith(
+        columns.SelectMany(FilterQueryKeys).Append(PageKey).Append(CursorKey).Distinct().ToDictionary(k => k, _ => (object?)null));
+
+    /// <summary>Clears these columns' bound filters, at once.</summary>
+    private protected async Task ClearFiltersOfAsync(IEnumerable<ColumnBase<TItem>> columns)
+    {
+        _filterDelay?.Cancel();
+        var next = new Dictionary<string, ColumnFilterValue>(StateFilters(), StringComparer.OrdinalIgnoreCase);
+        foreach (var column in columns)
+        {
+            next.Remove(column.Key!);
+        }
+
+        _stateFilters = next;
+        await ReportFilterAsync();
+    }
+
     private async Task ClearFiltersAsync()
     {
         _filterDelay?.Cancel();

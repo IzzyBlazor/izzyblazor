@@ -656,4 +656,175 @@
       display: none;
     }
   }
+
+  /*
+   * A DataGrid's ToolbarCollapseBelow. Below the width (the blocks that follow) its DataGridFilter buttons
+   * give way to one Filters button, which opens the sheet, and what's set shows as chips under the toolbar;
+   * the headers' sort and filter icons hide. Only with script (:defined): the script moves each filter's
+   * panel into the sheet, so without it the toolbar keeps its buttons at every width.
+   */
+  .ib-grid-filters-button,
+  .ib-grid-filter-chips {
+    display: none;
+  }
+
+  .ib-grid-filter-chips {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ib-space-2);
+    margin-block: var(--ib-space-2);
+    font-size: var(--ib-text-sm);
+  }
+
+  .ib-grid-filter-chips .ib-filter-result-count {
+    margin-inline-start: auto;
+    color: var(--ib-color-muted);
+  }
+
+  @media (width < 40rem) {
+    ib-table:defined[data-ib-toolbar-collapse="sm"] :is(.ib-grid-filter-tool, .ib-toolbar-unit:has(.ib-grid-filter-tool):not(:has(.ib-grid-filters-button))) {
+      display: none;
+    }
+
+    ib-table:defined[data-ib-toolbar-collapse="sm"] .ib-grid-filters-button {
+      display: inline-flex;
+    }
+
+    ib-table:defined[data-ib-toolbar-collapse="sm"] .ib-grid-filter-chips {
+      display: flex;
+    }
+
+    ib-table:defined[data-ib-toolbar-collapse="sm"] :is(.ib-table-sort-icon, .ib-table-sort-order, .ib-table-filter-button) {
+      display: none;
+    }
+  }
+
+  @media (width < 48rem) {
+    ib-table:defined[data-ib-toolbar-collapse="md"] :is(.ib-grid-filter-tool, .ib-toolbar-unit:has(.ib-grid-filter-tool):not(:has(.ib-grid-filters-button))) {
+      display: none;
+    }
+
+    ib-table:defined[data-ib-toolbar-collapse="md"] .ib-grid-filters-button {
+      display: inline-flex;
+    }
+
+    ib-table:defined[data-ib-toolbar-collapse="md"] .ib-grid-filter-chips {
+      display: flex;
+    }
+
+    ib-table:defined[data-ib-toolbar-collapse="md"] :is(.ib-table-sort-icon, .ib-table-sort-order, .ib-table-filter-button) {
+      display: none;
+    }
+  }
+
+  @media (width < 64rem) {
+    ib-table:defined[data-ib-toolbar-collapse="lg"] :is(.ib-grid-filter-tool, .ib-toolbar-unit:has(.ib-grid-filter-tool):not(:has(.ib-grid-filters-button))) {
+      display: none;
+    }
+
+    ib-table:defined[data-ib-toolbar-collapse="lg"] .ib-grid-filters-button {
+      display: inline-flex;
+    }
+
+    ib-table:defined[data-ib-toolbar-collapse="lg"] .ib-grid-filter-chips {
+      display: flex;
+    }
+
+    ib-table:defined[data-ib-toolbar-collapse="lg"] :is(.ib-table-sort-icon, .ib-table-sort-order, .ib-table-filter-button) {
+      display: none;
+    }
+  }
+
+  @media (width < 80rem) {
+    ib-table:defined[data-ib-toolbar-collapse="xl"] :is(.ib-grid-filter-tool, .ib-toolbar-unit:has(.ib-grid-filter-tool):not(:has(.ib-grid-filters-button))) {
+      display: none;
+    }
+
+    ib-table:defined[data-ib-toolbar-collapse="xl"] .ib-grid-filters-button {
+      display: inline-flex;
+    }
+
+    ib-table:defined[data-ib-toolbar-collapse="xl"] .ib-grid-filter-chips {
+      display: flex;
+    }
+
+    ib-table:defined[data-ib-toolbar-collapse="xl"] :is(.ib-table-sort-icon, .ib-table-sort-order, .ib-table-filter-button) {
+      display: none;
+    }
+  }
+
+  @media (width < 96rem) {
+    ib-table:defined[data-ib-toolbar-collapse="xxl"] :is(.ib-grid-filter-tool, .ib-toolbar-unit:has(.ib-grid-filter-tool):not(:has(.ib-grid-filters-button))) {
+      display: none;
+    }
+
+    ib-table:defined[data-ib-toolbar-collapse="xxl"] .ib-grid-filters-button {
+      display: inline-flex;
+    }
+
+    ib-table:defined[data-ib-toolbar-collapse="xxl"] .ib-grid-filter-chips {
+      display: flex;
+    }
+
+    ib-table:defined[data-ib-toolbar-collapse="xxl"] :is(.ib-table-sort-icon, .ib-table-sort-order, .ib-table-filter-button) {
+      display: none;
+    }
+  }
+
+  /*
+   * The sheet: the sort, then each filter's panel under the column's name, at the large size. The panels'
+   * own Clear and Apply give way to the sheet's footer, and their "Filter Status" label to the name.
+   */
+  .ib-grid-filter-sheet > .ib-dialog-body,
+  .ib-grid-sheet-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ib-space-5);
+  }
+
+  .ib-grid-sheet-fields:empty {
+    display: none;
+  }
+
+  .ib-grid-filter-sheet :is(.ib-table-filter-panel, .ib-field) {
+    --ib-field-h: var(--ib-control-h-lg);
+    --ib-field-px: var(--ib-space-4);
+    --ib-field-font: var(--ib-text-md);
+    --ib-field-label-font: var(--ib-text-md);
+    --ib-icon-size: var(--ib-control-icon-lg);
+  }
+
+  .ib-grid-filter-sheet .ib-table-filter-panel {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    padding: 0;
+  }
+
+  /* The name for sight; the panel's own label ("Filter Status") still names its group and fields. */
+  .ib-grid-filter-sheet .ib-grid-filter-body::before {
+    content: attr(data-ib-sheet-label) / "";
+  }
+
+  .ib-grid-filter-sheet .ib-grid-filter-body::before,
+  .ib-grid-filter-sheet .ib-grid-sheet-sort > .ib-field-label {
+    display: block;
+    margin-bottom: var(--ib-space-2);
+    color: var(--ib-color-on-surface);
+    font-size: var(--ib-text-md);
+    font-weight: var(--ib-weight-medium);
+  }
+
+  .ib-grid-filter-sheet .ib-table-filter-panel-actions {
+    display: none;
+  }
+
+  .ib-grid-filter-sheet .ib-table-filter-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }

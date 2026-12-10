@@ -1,0 +1,20 @@
+@using Rows = IzzyBlazor.Site.Examples.Table.Orders
+@inject NavigationManager Navigation
+@* An order list people filter on a phone too: there the toolbar's two filters are one Filters button, whose
+   sheet has the sort first, and what's set shows as chips under the search. *@
+<DataGrid Items="Rows.All" PageSize="5" Caption="Recent orders" Searchable QueryPrefix="sheet-"
+          ItemKey="o => o.Number.ToString()" RowLabel="@(o => $"Order {o.Number}")"
+          RowHref="@(o => Navigation.GetUriWithQueryParameter("order", o.Number))"
+          SmallScreen="DataGridSmallScreen.HideColumns" ToolbarCollapseBelow="Breakpoint.Sm">
+    <ToolbarContent>
+        <DataGridSearch />
+        <DataGridFilter Column="Status" />
+        <DataGridFilter Column="Date" />
+    </ToolbarContent>
+    <Columns>
+        <PropertyColumn Property="o => o.Customer" Sortable Description="@(o => $"Order {o.Number} · {o.Total:C}")" MinWidth="10.Rem" />
+        <PropertyColumn Property="o => o.Date" Format="MMM d" Sortable Filterable Width="7.Rem" />
+        <PropertyColumn Property="o => o.Total" Format="C" Sortable Width="8.Rem" />
+        <PropertyColumn Property="o => o.Status" Filterable Width="8.Rem" Priority="1" />
+    </Columns>
+</DataGrid>

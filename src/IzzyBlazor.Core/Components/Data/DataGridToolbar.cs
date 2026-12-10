@@ -268,10 +268,10 @@ public abstract class DataGridToolbarItem : ComponentBase, IToolbarItem, IDispos
         return placed;
     }
 
-    /// <summary>The columns whose filter a <see cref="DataGridFilter"/> in <paramref name="content"/> has, by its <c>Column</c>.</summary>
-    internal static HashSet<string> FilterColumns(RenderFragment? content)
+    /// <summary>The columns whose filter a <see cref="DataGridFilter"/> in <paramref name="content"/> has, by its <c>Column</c>, in the order they're written.</summary>
+    internal static List<string> FilterColumns(RenderFragment? content)
     {
-        var columns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var columns = new List<string>();
         if (content is null)
         {
             return columns;
@@ -292,7 +292,7 @@ public abstract class DataGridToolbarItem : ComponentBase, IToolbarItem, IDispos
             // Its parameters are the attribute frames that follow it.
             for (var a = i + 1; a < frames.Count && frames.Array[a].FrameType == RenderTreeFrameType.Attribute; a++)
             {
-                if (frames.Array[a].AttributeName == nameof(DataGridFilter.Column) && frames.Array[a].AttributeValue is string column)
+                if (frames.Array[a].AttributeName == nameof(DataGridFilter.Column) && frames.Array[a].AttributeValue is string column && !columns.Contains(column, StringComparer.OrdinalIgnoreCase))
                 {
                     columns.Add(column);
                 }
