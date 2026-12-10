@@ -3,8 +3,9 @@
 @implements IDisposable
 @using Microsoft.AspNetCore.Components.Routing
 @inject NavigationManager Navigation
+@inject IServiceProvider Services
 @attribute [ModeSupport(NoScript = ModeLevel.Partial, NoScriptNotes = "With JavaScript off, filters apply when you press Apply, not as you type, and empty fields stay in the address (?q=&status=), as with any GET form. With CollapseBelow, the phone sheet opens without its fields.")]
-@attribute [ImportantParameters(nameof(Live), nameof(CollapseBelow))]
+@attribute [ImportantParameters(nameof(Live), nameof(CollapseBelow), nameof(For))]
 
 @*
     A search-and-filter bar that puts its values in the URL, for a table or any list. The page
@@ -33,6 +34,9 @@
       and Escape, Close or a tap outside closes it. On a wide screen the sheet isn't a dialog.
     - A filter that's set is drawn in the primary color, and so is the Filters button while any
       of its filters is set; the value itself says what's set, so color isn't the only cue.
+    - Below CollapseBelow, each filter that's set is a chip under the row ("Status: Paid") whose
+      remove link is named "Remove Status: Paid", then a "Clear all" link and the count. The sort
+      in the sheet is a select labeled "Sort".
     See also: Table, Pagination, TextField, Select.
 *@
 
@@ -68,6 +72,13 @@
                back as rendered by then. *@
             <div class="ib-filter-more-fields">
                 <CascadingValue Value="_context" IsFixed="true">
+                    @if (GridSort is { } sort)
+                    {
+                        @* The grid's sorts, first in the sheet; on a wide screen its headers sort. *@
+                        <div class="ib-filter-grid-sort">
+                            <FilterSort Name="@sort.Key" Items="sort.Options.Select(o => o.Value)" ItemText="v => sort.Options.First(o => o.Value == v).Text" Default="@sort.Current" />
+                        </div>
+                    }
                     @ChildContent
                 </CascadingValue>
                 @Buttons("ib-filter-buttons", "ib-btn ib-btn-neutral ib-btn-outline ib-filter-apply", "ib-btn ib-btn-neutral ib-btn-ghost ib-filter-clear")
@@ -75,11 +86,8 @@
             <button type="button" class="@($"ib-btn {(PanelCount > 0 ? "ib-btn-primary" : "ib-btn-neutral")} ib-btn-outline ib-filter-more-button")"
                     commandfor="@PanelId" command="show-modal" aria-haspopup="dialog">
                 <Icon Purpose="IconPurpose.Filter" />
-                <span class="ib-btn-label">@(FiltersText ?? TextDefaults.Filters)</span>
-                @if (PanelCount > 0)
-                {
-                    <Badge Accent="Accent.Primary" Variant="BadgeVariant.Solid" Pill Size="BadgeSize.Sm" Class="ib-filter-count">@PanelCount</Badge>
-                }
+                <span class="ib-btn-label">@(FiltersText ?? TextDefaults.Filters)@if (PanelCount > 0)
+                {<span class="ib-filter-count"> · @PanelCount</span>}</span>
             </button>
             <Dialog Id="@PanelId" Title="@(FiltersText ?? TextDefaults.Filters)" Placement="DialogPlacement.Bottom" InsideForm QueryKey="@null" Class="ib-filter-more">
                 <DialogFooter StackBelow="Breakpoint.Sm" Class="ib-filter-panel-foot">
@@ -87,11 +95,26 @@
                     {
                         <a href="@ClearHref" class="ib-btn ib-btn-neutral ib-btn-outline ib-filter-clear">@(ClearText ?? TextDefaults.Clear)</a>
                     }
-                    <button type="submit" class="ib-btn ib-btn-primary ib-btn-solid">@(ApplyText ?? TextDefaults.Apply)</button>
+                    <button type="submit" class="ib-btn ib-btn-primary ib-btn-solid">@(ApplyText ?? TextDefaults.ShowResults)</button>
                 </DialogFooter>
             </Dialog>
         }
     </form>
+    @if (CollapseBelow is not null && ShowChips && Chips() is { Count: > 0 } chips)
+    {
+        @* What's set in the sheet, in sight under the row on a narrow screen: each removed by its link. *@
+        <div class="ib-filter-chips">
+            @foreach (var (text, href) in chips)
+            {
+                <Tag Label="@text" RemoveHref="@href" Pill />
+            }
+            <Anchor Href="@ClearChipsHref" Class="ib-filter-clear-all">@TextDefaults.ClearAll</Anchor>
+            @if ((ResultCount ?? Grid?.Total) is { } count)
+            {
+                <span class="ib-filter-result-count">@(count == 1 ? TextDefaults.ResultCountOne : string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ResultCount, count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)))</span>
+            }
+        </div>
+    }
 </ib-filter-form>
 
 @code {
@@ -123,6 +146,53 @@
     /// <summary>The text of the button that opens the sheet (<see cref="CollapseBelow"/>), and the sheet's title. Defaults to "Filters".</summary>
     [Parameter] public string? FiltersText { get; set; }
 
+    /// <summary>
+    /// The <c>id</c> of the DataGrid these filters are for. With <see cref="CollapseBelow"/>, its sheet
+    /// has the grid's sorts first, the count under the chips is the grid's, and below the width the
+    /// grid's headers hide their sort and filter icons: sorting and filtering go through the sheet.
+    /// </summary>
+    [Parameter] public string? For { get; set; }
+
+    /// <summary>How many results the filters leave, shown after the chips ("12 results"). Defaults to the count of the grid named by <see cref="For"/>, when it knows it.</summary>
+    [Parameter] public int? ResultCount { get; set; }
+
+    /// <summary>
+    /// With <see cref="CollapseBelow"/>, below the width each filter that's set in the sheet is a chip
+    /// under the row ("Status: Paid") with a remove link, then "Clear all" and the count. Defaults to true.
+    /// </summary>
+    [Parameter] public bool ShowChips { get; set; } = true;
+
+    private PartLink? _link;
+    private Action? _redraw;
+    private Breakpoint? _placedBelow;
+
+    private IDataGridToolbar? Grid => _link?.Target as IDataGridToolbar;
+
+    private GridSortChoices? GridSort => CollapseBelow is not null ? Grid?.SortChoices : null;
+
+    // A filter in the sheet: not a search (in the row) or a sort.
+    private bool InPanel(string key) => IsField(key) && !_context.SortNames.Contains(key) && !_context.Searches.Any(s => string.Equals(s.Name, key, StringComparison.OrdinalIgnoreCase));
+
+    private List<(string Text, string Href)> Chips()
+    {
+        var query = Query;
+        string? ValueOf(string key) => query.TryGetValue(key, out var value) ? value.ToString() : null;
+        var chips = new List<(string, string)>();
+        foreach (var field in _context.Fields)
+        {
+            if (field.Chip(ValueOf) is { Length: > 0 } text)
+            {
+                chips.Add((text, Navigation.GetUriWithQueryParameters(field.QueryKeys.Concat(query.Keys.Where(IsPage)).ToDictionary(k => k, _ => (object?)null))));
+            }
+        }
+
+        return chips;
+    }
+
+    // Every filter in the sheet, not the search or the sort.
+    private string ClearChipsHref => Navigation.GetUriWithQueryParameters(
+        Query.Keys.Where(k => InPanel(k) || IsPage(k)).ToDictionary(k => k, _ => (object?)null));
+
     private readonly FilterFormContext _context = new();
     private string? _panelId;
 
@@ -131,7 +201,7 @@
     // The filters set in the sheet: every field but the searches, which stay in the row.
     // A range's two ends count once.
     private int PanelCount => Query
-        .Where(q => IsField(q.Key) && !_context.Searches.Any(s => string.Equals(s.Name, q.Key, StringComparison.OrdinalIgnoreCase)) && q.Value.Any(v => !string.IsNullOrEmpty(v)))
+        .Where(q => InPanel(q.Key) && q.Value.Any(v => !string.IsNullOrEmpty(v)))
         .Select(q => _context.Owner(q.Key))
         .Distinct(StringComparer.OrdinalIgnoreCase)
         .Count();
@@ -152,10 +222,13 @@
     // GET replaces the query string with the form's fields, so the action is just the path.
     private string ActionPath => new Uri(Navigation.Uri).AbsolutePath;
 
-    private bool HasValues => Query.Any(q => IsField(q.Key) && q.Value.Any(v => !string.IsNullOrEmpty(v)));
+    // A sort isn't a filter: Clear leaves it.
+    private bool IsFilter(string key) => IsField(key) && !_context.SortNames.Contains(key);
+
+    private bool HasValues => Query.Any(q => IsFilter(q.Key) && q.Value.Any(v => !string.IsNullOrEmpty(v)));
 
     private string ClearHref => Navigation.GetUriWithQueryParameters(
-        Query.Keys.Where(k => IsField(k) || IsPage(k)).ToDictionary(k => k, _ => (object?)null));
+        Query.Keys.Where(k => IsFilter(k) || IsPage(k)).ToDictionary(k => k, _ => (object?)null));
 
     /// <inheritdoc />
     protected override void OnInitialized()
@@ -169,6 +242,29 @@
     {
         _context.Collapses = CollapseBelow is not null;
         (_class, _style) = BuildRootAttributes();
+        Link();
+    }
+
+    // The grid For names: this draws again when it does (its sorts and count), and it hears the width
+    // below which this sorts and filters for it.
+    private void Link()
+    {
+        var link = For is { Length: > 0 } ? PartLinks.For(Services, typeof(IDataGridToolbar), ForTarget.Id(For, nameof(FilterForm)), nameof(FilterForm)) : null;
+        if (ReferenceEquals(link, _link) && _placedBelow == CollapseBelow)
+        {
+            return;
+        }
+
+        Unlink();
+        _link = link;
+        _placedBelow = CollapseBelow;
+        link?.Place(typeof(FilterForm), _redraw ??= StateHasChanged, CollapseBelow);
+    }
+
+    private void Unlink()
+    {
+        _link?.Unplace(typeof(FilterForm), _redraw!);
+        _link = null;
     }
 
     /// <inheritdoc />
@@ -199,5 +295,9 @@
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => _ = InvokeAsync(StateHasChanged);
 
     /// <inheritdoc />
-    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        Unlink();
+    }
 }

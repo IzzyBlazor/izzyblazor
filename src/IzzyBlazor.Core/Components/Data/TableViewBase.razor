@@ -653,6 +653,32 @@
     /// <summary>The column with this key (its <c>SortKey</c>, or its property's path), as the address names it.</summary>
     private protected ColumnBase<TItem>? ColumnByKey(string key) => _columns.FirstOrDefault(c => string.Equals(c.Key, key, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>
+    /// Each sortable column both ways, for a FilterForm's sheet: "Name, ascending" is <c>name</c> and
+    /// "Name, descending" <c>-name</c>, under the sort's query key; the one in effect is the address's
+    /// first sort, or InitialSort's. Null when the sort is kept in the component (bound), not the address.
+    /// </summary>
+    internal GridSortChoices? SortChoicesFor()
+    {
+        if (Bound || !_columns.Any(c => c.CanSort && c.Key is not null))
+        {
+            return null;
+        }
+
+        var culture = System.Globalization.CultureInfo.CurrentCulture;
+        var options = _columns.Where(c => c.CanSort && c.Key is not null)
+            .SelectMany(c => new[]
+            {
+                (c.Key!, string.Format(culture, TextDefaults.SortedAscending, c.FullName)),
+                ("-" + c.Key, string.Format(culture, TextDefaults.SortedDescending, c.FullName)),
+            })
+            .ToList();
+        var raw = ReadQuery().Sort is { Length: > 0 } sort && sort != "-" ? sort : InitialSort;
+        var first = raw?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
+        var current = options.FirstOrDefault(o => string.Equals(o.Item1, first, StringComparison.OrdinalIgnoreCase)).Item1;
+        return new GridSortChoices(SortQueryKey, options, current);
+    }
+
     /// <summary>The keys of the columns, for a message naming a wrong one.</summary>
     private protected IEnumerable<string> ColumnKeys => _columns.Where(c => c.Key is not null).Select(c => c.Key!);
 

@@ -30,6 +30,28 @@ public class OutsidePartsTests : BunitContext
     }
 
     [Fact]
+    public void A_filter_form_for_a_grid_sorts_it_in_its_sheet_and_counts_its_rows()
+    {
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/people?team=Design");
+        var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "filter-form-for"));
+
+        // The grid's sorts are first among the sheet's fields, under its sort key, with InitialSort chosen;
+        // they're the form's own field now, not a value it carries over.
+        var sort = cut.Find(".ib-filter-more-fields > .ib-filter-grid-sort select[name=sort]");
+        Assert.Equal(["Name, ascending", "Name, descending", "Started, ascending", "Started, descending"], sort.QuerySelectorAll("option").Select(o => o.TextContent));
+        Assert.Equal("-start", sort.GetAttribute("value"));
+        Assert.Empty(cut.FindAll("input[type=hidden][name=sort]"));
+
+        // The chip for the team, then Clear all (which keeps the search and sort) and the grid's count.
+        Assert.Equal("Team: Design", cut.Find(".ib-filter-chips .ib-tag-label").TextContent);
+        Assert.Equal("http://localhost/people", cut.Find("a.ib-filter-clear-all").GetAttribute("href"));
+        Assert.Equal("2 results", cut.Find(".ib-filter-result-count").TextContent);
+
+        // Below the form's width the grid's headers leave sorting and filtering to the sheet.
+        Assert.Equal("sm", cut.Find("ib-table").GetAttribute("data-ib-sheet-tools"));
+    }
+
+    [Fact]
     public void Parts_that_name_a_scheduler_by_For_draw_its_navigation_and_it_draws_no_toolbar_of_its_own()
     {
         var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "scheduler-for"));

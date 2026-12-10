@@ -278,8 +278,15 @@ public class DataRenderTests : BunitContext
         Assert.Equal(sheet.Id, cut.Find("button.ib-filter-more-button").GetAttribute("commandfor"));
 
         // The count is of the panel's filters: the search shows its own, and a range's two ends are one.
-        Assert.Equal("4", cut.Find(".ib-filter-count").TextContent.Trim());
+        Assert.Equal("· 4", cut.Find(".ib-filter-count").TextContent.Trim());
         Assert.Equal(["100", "500"], panel.QuerySelectorAll(".ib-filter-numberrange input").Select(i => i.GetAttribute("value")));
+
+        // Each of them is a chip under the row whose link removes it, and Clear all keeps the search.
+        var chips = cut.FindAll(".ib-filter-chips .ib-tag");
+        Assert.Equal(["Status: Paid", "Large orders", "Total: 100 to 500"], chips.Select(c => c.QuerySelector(".ib-tag-label")!.TextContent).Where(t => !t.StartsWith("Placed: ", StringComparison.Ordinal)));
+        Assert.Equal("Remove Status: Paid", chips[0].QuerySelector(".ib-tag-remove")!.GetAttribute("aria-label"));
+        Assert.Equal("http://localhost/orders?q=ada&status=Paid&large=true&total-from=100&total-to=500", chips[2].QuerySelector(".ib-tag-remove")!.GetAttribute("href"));
+        Assert.Equal("http://localhost/orders?q=ada", cut.Find("a.ib-filter-clear-all").GetAttribute("href"));
     }
 
     [Fact]

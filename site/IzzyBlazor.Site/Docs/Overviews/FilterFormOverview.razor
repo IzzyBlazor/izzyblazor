@@ -69,14 +69,35 @@
 <TextBlock>The form removes a table's page number with or without a <Code>QueryPrefix</Code>, such as <Code>books-page</Code>.</TextBlock>
 
 <Heading Level="2">On a phone</Heading>
-<TextBlock>A row of filters takes most of a phone's screen once it wraps. To keep the search in the row and put the other fields in a bottom sheet, set <Code>CollapseBelow="Breakpoint.Sm"</Code>. A Filters button opens the sheet and shows how many of its filters are set.</TextBlock>
+<TextBlock>A row of filters takes most of a phone's screen once it wraps. To keep the search in the row and put the other fields in a bottom sheet, set <Code>CollapseBelow="Breakpoint.Sm"</Code>. A Filters button opens the sheet and shows how many of its filters are set, as in "Filters · 2".</TextBlock>
 <ExampleViewer Example="filter-form-collapse" />
 <List>
-    <ListItem>In the sheet, each field shows its <Code>Label</Code> above it at the large size, and filters wait for Apply.</ListItem>
-    <ListItem>Apply and Clear stack at the full width on a phone. To say what Apply shows, such as "Show 9 orders", set <Code>ApplyText</Code>.</ListItem>
+    <ListItem>In the sheet, each field shows its <Code>Label</Code> above it at the large size, and filters wait for Show results.</ListItem>
+    <ListItem>Each filter that's set shows as a chip under the search, such as "Status: Paid", with a link that removes it. Clear all removes them all and keeps the search and the sort. To leave the chips out, set <Code>ShowChips="false"</Code>.</ListItem>
+    <ListItem>To show how many results the filters leave after the chips, such as "12 results", set <Code>ResultCount</Code>.</ListItem>
+    <ListItem>Show results and Clear stack at the full width on a phone. To say what the button shows, such as "Show 9 orders", set <Code>ApplyText</Code>.</ListItem>
     <ListItem>The sheet is a modal dialog. It needs JavaScript: without it, the sheet opens without its fields.</ListItem>
     <ListItem>Above the width, the fields are in the row as usual, with the search first.</ListItem>
     <ListItem>To rename the button and the sheet's title, set <Code>FiltersText</Code>.</ListItem>
+</List>
+
+<Heading Level="2">Sorting</Heading>
+<TextBlock>A list without column headers sorts from the filter form. Add a <Code>FilterSort</Code> with the sorts in <Code>Items</Code>, such as <Code>-placed</Code> for newest first, and their names in <Code>ItemText</Code>. The URL stores <Code>?sort=</Code>, and the page reads it and sorts its own items.</TextBlock>
+<List>
+    <ListItem>Its label shows before it, and defaults to "Sort".</ListItem>
+    <ListItem>With no sort in the URL, the first of <Code>Items</Code> is chosen. To choose another, set <Code>Default</Code> to the sort the page uses then.</ListItem>
+    <ListItem>A sort isn't a filter: Clear leaves it, and the Filters button doesn't count it.</ListItem>
+    <ListItem>In a form that collapses, write it first: it's first in the sheet.</ListItem>
+</List>
+
+<Heading Level="2">With a DataGrid on a phone</Heading>
+<TextBlock>A grid's header icons are small targets on a phone. To sort and filter a <Anchor Href="docs/components/data-grid">DataGrid</Anchor> from the sheet, give the grid an <Code>id</Code> and set the form's <Code>For</Code> to it.</TextBlock>
+<ExampleViewer Example="filter-form-grid" />
+<List>
+    <ListItem>The sheet lists each of the grid's sortable columns both ways first, such as "Total, descending", and writes the grid's sort to the URL.</ListItem>
+    <ListItem>The count after the chips is the grid's, unless you set <Code>ResultCount</Code>.</ListItem>
+    <ListItem>Below the form's <Code>CollapseBelow</Code>, the grid's headers hide their sort and filter icons. Above it, the headers sort as usual and the sheet's sort isn't shown.</ListItem>
+    <ListItem>A grid that keeps its sort in C# (bound to <Code>PageChanged</Code> and the like) has no sort in the sheet.</ListItem>
 </List>
 
 <Heading Level="2">Filters that are set</Heading>
@@ -102,7 +123,7 @@
 <DocTable Caption="Sizes, labels and localization" Titles="@(["Parameter", "Sets", "Default"])" Rows="@(
 [
     ["`Label`", "The search landmark's name", "\"Filters\""],
-    ["`ApplyText`", "The Apply button's text", "\"Apply\""],
+    ["`ApplyText`", "The Apply button's text, and that of the sheet's button", "\"Apply\", and \"Show results\" in the sheet"],
     ["`ClearText`", "The Clear link's text", "\"Clear\""],
     ["`FiltersText`", "The text of the button that opens the sheet, and the sheet's title", "\"Filters\""],
 ])" />
@@ -118,6 +139,7 @@
             <tr><td><Code>FilterDate</Code></td><td>Required; shown before the date.</td></tr>
             <tr><td><Code>FilterDateRange</Code></td><td>Required; shown before the dates, and names the group.</td></tr>
             <tr><td><Code>FilterNumberRange</Code></td><td>Required; shown before the boxes, and with Min and Max names each one.</td></tr>
+            <tr><td><Code>FilterSort</Code></td><td>Optional; shown before the select. Defaults to "Sort".</td></tr>
         </tbody>
     </table>
 </Prose>

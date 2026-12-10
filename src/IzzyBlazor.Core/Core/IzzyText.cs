@@ -856,6 +856,33 @@ public class IzzyText
     /// <summary>FilterForm's clear link, and a header filter's.</summary>
     public virtual string Clear { get; set; } = "Clear";
 
+    /// <summary>FilterForm's link under its chips, on a narrow screen, that removes every filter they show.</summary>
+    public virtual string ClearAll { get; set; } = "Clear all";
+
+    /// <summary>The submit button of FilterForm's sheet (CollapseBelow).</summary>
+    public virtual string ShowResults { get; set; } = "Show results";
+
+    /// <summary>FilterSort's label, and that of the sort in a FilterForm's sheet.</summary>
+    public virtual string Sort { get; set; } = "Sort";
+
+    /// <summary>FilterForm's count under its chips: "12 results". {0} is the count.</summary>
+    public virtual string ResultCount { get; set; } = "{0} results";
+
+    /// <summary>FilterForm's count under its chips, for one: "1 result".</summary>
+    public virtual string ResultCountOne { get; set; } = "1 result";
+
+    /// <summary>A chip under a FilterForm for a filter that's set: "Status: Paid". {0} is the filter's label, {1} its value.</summary>
+    public virtual string FilterChip { get; set; } = "{0}: {1}";
+
+    /// <summary>A range filter's chip value with both ends: "10 to 50". {0} and {1} are the ends.</summary>
+    public virtual string FilterChipRange { get; set; } = "{0} to {1}";
+
+    /// <summary>A range filter's chip value with only its lowest end: "from 10".</summary>
+    public virtual string FilterChipFrom { get; set; } = "from {0}";
+
+    /// <summary>A range filter's chip value with only its highest end: "up to 50".</summary>
+    public virtual string FilterChipTo { get; set; } = "up to {0}";
+
     // Data and feedback
 
     /// <summary>A DataGrid header menu's item that groups by the column.</summary>

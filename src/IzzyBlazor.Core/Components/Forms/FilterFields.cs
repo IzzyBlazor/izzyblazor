@@ -39,8 +39,33 @@ internal sealed class FilterFormContext
         }
     }
 
-    public void Register(string name, string? owner = null)
+    /// <summary>The form's fields, for the chips of the filters that are set.</summary>
+    public List<FilterFieldBase> Fields { get; } = [];
+
+    /// <summary>The names of the sorts (FilterSort): fields, but not filters, so not counted, chipped or cleared.</summary>
+    public HashSet<string> SortNames { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public void Add(FilterFieldBase field)
     {
+        Fields.Add(field);
+        Changed?.Invoke();
+    }
+
+    public void Remove(FilterFieldBase field)
+    {
+        if (Fields.Remove(field))
+        {
+            Changed?.Invoke();
+        }
+    }
+
+    public void Register(string name, string? owner = null, bool sort = false)
+    {
+        if (sort)
+        {
+            SortNames.Add(name);
+        }
+
         if (owner is not null)
         {
             _owners[name] = owner;
@@ -101,6 +126,118 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
     /// <summary>The query keys the field writes: its <see cref="Name"/>, or a range's two.</summary>
     private protected virtual IEnumerable<string> Keys => [Name];
 
+    /// <summary>The query keys the field writes, for the link that removes its filter.</summary>
+    internal IEnumerable<string> QueryKeys => Keys;
+
+    /// <summary>A sort, not a filter: <see cref="FilterSort"/>.</summary>
+    private protected virtual bool IsSort => false;
+
+    /// <summary>
+    /// The text of the chip a collapsed <see cref="FilterForm"/> shows for this filter when it's set,
+    /// such as "Status: Paid", from the address's values (<paramref name="valueOf"/>); null when it isn't set
+    /// or has no chip (a search, which stays in sight, and a sort).
+    /// </summary>
+    internal virtual string? Chip(Func<string, string?> valueOf) => null;
+
+    /// <summary>"{Label}: {value}".</summary>
+    private protected string ChipOf(string value) =>
+        string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.FilterChip, Label, value);
+
+    /// <summary>A range's chip: both ends, or the one that's set; null with neither.</summary>
+    private protected string? RangeChip(string? from, string? to)
+    {
+        var culture = System.Globalization.CultureInfo.CurrentCulture;
+        var said = (string.IsNullOrEmpty(from), string.IsNullOrEmpty(to)) switch
+        {
+            (false, false) => string.Format(culture, TextDefaults.FilterChipRange, from, to),
+            (false, true) => string.Format(culture, TextDefaults.FilterChipFrom, from),
+            (true, false) => string.Format(culture, TextDefaults.FilterChipTo, to),
+            _ => null,
+        };
+        return said is null ? null : ChipOf(said);
+    }
+
+    /// <summary>A day in the address (<c>2026-10-27</c>, or with a time) as the culture writes it, or the text as it is.</summary>
+    private protected static string? DayText(string? text)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            return text;
+        }
+
+        var culture = System.Globalization.CultureInfo.CurrentCulture;
+        if (DateOnly.TryParseExact(text, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var day))
+        {
+            return day.ToString("d", CalendarGrid.Gregorian(culture));
+        }
+
+        return DateTime.TryParseExact(text, ["yyyy-MM-dd'T'HH:mm", "yyyy-MM-dd'T'HH:mm:ss"], System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var time)
+            ? time.ToString("g", CalendarGrid.Gregorian(culture))
+            : text;
+    }
+
+    /// <summary>
+    /// A select: its label before it (<paramref name="showLabel"/>, as an add-on) or hidden, an optional
+    /// first option meaning none, then the options, with <paramref name="value"/> chosen.
+    /// </summary>
+    private protected void DrawSelect(RenderTreeBuilder builder, string kind, bool showLabel, string label, string? noneText, IEnumerable<(string Value, string Text)> options, string? value)
+    {
+        builder.OpenElement(0, "div");
+        builder.AddAttribute(1, "class", FieldClass(kind));
+        if (showLabel)
+        {
+            // Shown before the select, as an add-on, as a date's label is.
+            builder.OpenElement(2, "div");
+            builder.AddAttribute(3, "class", "ib-field-group");
+            builder.OpenElement(4, "label");
+            builder.AddAttribute(5, "class", "ib-field-addon ib-field-addon-start");
+            builder.AddAttribute(6, "for", ControlId);
+            builder.AddContent(7, label);
+            builder.CloseElement();
+        }
+        else
+        {
+            builder.AddContent(8, HiddenLabel(label));
+        }
+
+        builder.OpenElement(10, "div");
+        builder.AddAttribute(11, "class", "ib-field-control ib-has-end");
+        builder.OpenElement(12, "select");
+        builder.AddMultipleAttributes(13, AdditionalAttributes);
+        builder.AddAttribute(14, "id", ControlId);
+        builder.AddAttribute(15, "name", Name);
+        builder.AddAttribute(16, "class", "ib-field-input ib-field-select");
+        builder.AddAttribute(17, "value", value ?? "");
+        if (noneText is not null)
+        {
+            builder.OpenElement(18, "option");
+            builder.AddAttribute(19, "value", "");
+            builder.AddContent(20, noneText);
+            builder.CloseElement();
+        }
+
+        foreach (var (optionValue, text) in options)
+        {
+            builder.OpenElement(30, "option");
+            builder.AddAttribute(31, "value", optionValue);
+            builder.AddContent(33, text);
+            builder.CloseElement();
+        }
+
+        builder.CloseElement();
+        builder.OpenComponent<Icon>(40);
+        builder.AddComponentParameter(41, nameof(Icon.Purpose), IconPurpose.ChevronDown);
+        builder.AddComponentParameter(42, nameof(Icon.Class), "ib-field-icon ib-field-icon-end");
+        builder.CloseComponent();
+        builder.CloseElement();
+        if (showLabel)
+        {
+            builder.CloseElement();
+        }
+
+        builder.CloseElement();
+    }
+
     /// <summary>Another key's value in the URL, or null.</summary>
     private protected string? ValueOf(string key) => _query.TryGetValue(key, out var value) ? value.ToString() : null;
 
@@ -128,9 +265,10 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
 
         foreach (var key in Keys)
         {
-            Form?.Register(key, key == Name ? null : Name);
+            Form?.Register(key, key == Name ? null : Name, IsSort);
         }
 
+        Form?.Add(this);
         Navigation.LocationChanged += OnLocationChanged;
     }
 
@@ -177,6 +315,7 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
     public void Dispose()
     {
         Navigation.LocationChanged -= OnLocationChanged;
+        Form?.Remove(this);
         OnDispose();
     }
 
@@ -298,59 +437,44 @@ public sealed class FilterSelect : FilterFieldBase
     }
 
     /// <inheritdoc />
-    protected override void BuildRenderTree(RenderTreeBuilder builder)
-    {
-        builder.OpenElement(0, "div");
-        builder.AddAttribute(1, "class", FieldClass("select"));
-        if (ShowLabel)
-        {
-            // Shown before the select, as an add-on, as a date's label is.
-            builder.OpenElement(2, "div");
-            builder.AddAttribute(3, "class", "ib-field-group");
-            builder.OpenElement(4, "label");
-            builder.AddAttribute(5, "class", "ib-field-addon ib-field-addon-start");
-            builder.AddAttribute(6, "for", ControlId);
-            builder.AddContent(7, Label);
-            builder.CloseElement();
-        }
-        else
-        {
-            builder.AddContent(8, HiddenLabel(Label!));
-        }
+    protected override void BuildRenderTree(RenderTreeBuilder builder) =>
+        DrawSelect(builder, "select", ShowLabel, Label!, AllText ?? (ShowLabel ? TextDefaults.FilterAll : $"{Label}: All"), Options(), CurrentValue);
 
-        builder.OpenElement(10, "div");
-        builder.AddAttribute(11, "class", "ib-field-control ib-has-end");
-        builder.OpenElement(12, "select");
-        builder.AddMultipleAttributes(13, AdditionalAttributes);
-        builder.AddAttribute(14, "id", ControlId);
-        builder.AddAttribute(15, "name", Name);
-        builder.AddAttribute(16, "class", "ib-field-input ib-field-select");
-        builder.AddAttribute(17, "value", CurrentValue ?? "");
-        builder.OpenElement(18, "option");
-        builder.AddAttribute(19, "value", "");
-        builder.AddContent(20, AllText ?? (ShowLabel ? TextDefaults.FilterAll : $"{Label}: All"));
-        builder.CloseElement();
-        foreach (var (value, text) in Options())
-        {
-            builder.OpenElement(30, "option");
-            builder.AddAttribute(31, "value", value);
-            builder.AddContent(33, text);
-            builder.CloseElement();
-        }
+    internal override string? Chip(Func<string, string?> valueOf) =>
+        valueOf(Name) is { Length: > 0 } value ? ChipOf(Options().FirstOrDefault(o => string.Equals(o.Value, value, StringComparison.OrdinalIgnoreCase)).Text ?? value) : null;
+}
 
-        builder.CloseElement();
-        builder.OpenComponent<Icon>(40);
-        builder.AddComponentParameter(41, nameof(Icon.Purpose), IconPurpose.ChevronDown);
-        builder.AddComponentParameter(42, nameof(Icon.Class), "ib-field-icon ib-field-icon-end");
-        builder.CloseComponent();
-        builder.CloseElement();
-        if (ShowLabel)
-        {
-            builder.CloseElement();
-        }
+/// <summary>
+/// The order of a list for a <see cref="FilterForm"/>, such as newest first: a select whose value is
+/// <c>?sort=</c> by default, from <see cref="Items"/> (such as <c>name</c> and <c>-placed</c>) and
+/// <see cref="ItemText"/>. The page reads it with <c>[SupplyParameterFromQuery]</c> and sorts its own
+/// items. Its label shows before it. A sort isn't a filter: Clear leaves it, and it isn't counted. In a
+/// form that collapses, put it first: on a narrow screen it's first in the sheet. A form linked to a
+/// DataGrid (<see cref="FilterForm.For"/>) has the grid's sorts in its sheet without one.
+/// </summary>
+[ImportantParameters(nameof(Items), nameof(ItemText), nameof(Default))]
+public sealed class FilterSort : FilterFieldBase
+{
+    /// <summary>Creates the field with the name <c>sort</c>.</summary>
+    public FilterSort() => Name = "sort";
 
-        builder.CloseElement();
-    }
+    /// <summary>The sorts to choose from, as the address writes them, such as <c>name</c> and <c>-placed</c>.</summary>
+    [Parameter, EditorRequired] public IEnumerable<string> Items { get; set; } = [];
+
+    /// <summary>The text for each sort, such as "Newest first" for <c>-placed</c>. Defaults to the value.</summary>
+    [Parameter] public Func<string, string>? ItemText { get; set; }
+
+    /// <summary>The sort the page uses when the address has none, chosen then. Defaults to the first of <see cref="Items"/>.</summary>
+    [Parameter] public string? Default { get; set; }
+
+    private protected override bool IsSort => true;
+
+    private protected override bool ShowsSet => false;
+
+    /// <inheritdoc />
+    protected override void BuildRenderTree(RenderTreeBuilder builder) =>
+        DrawSelect(builder, "select ib-filter-sort", true, Label ?? TextDefaults.Sort, null,
+            Items.Distinct(StringComparer.OrdinalIgnoreCase).Select(v => (v, ItemText?.Invoke(v) ?? v)), string.IsNullOrEmpty(CurrentValue) ? Default ?? Items.FirstOrDefault() : CurrentValue);
 }
 
 /// <summary>A checkbox for a <see cref="FilterForm"/>: when checked the URL has <c>name=true</c>.</summary>
@@ -360,6 +484,9 @@ public sealed class FilterCheckbox : FilterFieldBase
     private protected override bool RequiresLabel => true;
 
     private protected override bool ShowsSet => false;
+
+    internal override string? Chip(Func<string, string?> valueOf) =>
+        string.Equals(valueOf(Name), "true", StringComparison.OrdinalIgnoreCase) ? Label : null;
 
     /// <inheritdoc />
     protected override void BuildRenderTree(RenderTreeBuilder builder)
@@ -407,6 +534,9 @@ public sealed class FilterDate : FilterFieldBase
     [Parameter] public DateOnly? Max { get; set; }
 
     private protected override bool RequiresLabel => true;
+
+    internal override string? Chip(Func<string, string?> valueOf) =>
+        valueOf(Name) is { Length: > 0 } value ? ChipOf(DayText(value)!) : null;
 
     private string? Limit(DateOnly? date, string time) =>
         date?.ToString(Type == DateFieldType.Date ? "yyyy-MM-dd" : $"yyyy-MM-dd'T'{time}", System.Globalization.CultureInfo.InvariantCulture);
@@ -482,6 +612,11 @@ public sealed class FilterCombobox<[System.Diagnostics.CodeAnalysis.DynamicallyA
     private protected override void OnRead() =>
         _value = BindConverter.TryConvertTo<TValue>(CurrentValue, System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : default;
 
+    internal override string? Chip(Func<string, string?> valueOf) =>
+        valueOf(Name) is { Length: > 0 } text
+            ? ChipOf(BindConverter.TryConvertTo<TValue>(text, System.Globalization.CultureInfo.InvariantCulture, out var value) && value is not null && ItemText is { } name ? name(value) : text)
+            : null;
+
     /// <inheritdoc />
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
@@ -540,6 +675,8 @@ public sealed class FilterDateRange : FilterFieldBase
 
     private protected override IEnumerable<string> Keys => [FromKey, ToKey];
 
+    internal override string? Chip(Func<string, string?> valueOf) => RangeChip(DayText(valueOf(FromKey)), DayText(valueOf(ToKey)));
+
     private protected override void OnRead()
     {
         var (from, to) = (Day(ValueOf(FromKey)), Day(ValueOf(ToKey)));
@@ -588,6 +725,8 @@ public sealed class FilterNumberRange : FilterFieldBase
     private protected override bool RequiresLabel => true;
 
     private protected override IEnumerable<string> Keys => [FromKey, ToKey];
+
+    internal override string? Chip(Func<string, string?> valueOf) => RangeChip(valueOf(FromKey), valueOf(ToKey));
 
     /// <inheritdoc />
     protected override void BuildRenderTree(RenderTreeBuilder builder)

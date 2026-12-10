@@ -1596,13 +1596,15 @@
     },
 
     {
-      "id": "filter-form", "icon": "Funnel", "name": "FilterForm", "category": "Data", "summary": "Puts a search and filters in the URL for the page to read.", "keywords": ["search bar", "filters"], "parts": ["FilterSearch", "FilterSelect", "FilterCombobox", "FilterDate", "FilterDateRange", "FilterNumberRange", "FilterCheckbox"],
+      "id": "filter-form", "icon": "Funnel", "name": "FilterForm", "category": "Data", "summary": "Puts a search and filters in the URL for the page to read.", "keywords": ["search bar", "filters"], "parts": ["FilterSearch", "FilterSelect", "FilterCombobox", "FilterDate", "FilterDateRange", "FilterNumberRange", "FilterCheckbox", "FilterSort"],
       "features": [
         { "feature": "Filters in the URL, applied with Apply or Enter; Clear removes them" },
         { "feature": "Keeps the rest of the URL and goes back to page 1" },
         { "feature": "Applies as the user types and on each change, without a full reload", "noscript": "none", "static": "full", "interactive": "full" },
         { "feature": "Searchable record pickers, date ranges with presets, and number ranges" },
-        { "feature": "Folds the filters into a panel on a phone, with a count of those set" }
+        { "feature": "Folds the filters and the sort into a sheet on a phone, with a count of those set" },
+        { "feature": "Shows each filter that's set as a chip on a phone, with Clear all and the result count" },
+        { "feature": "Sorts a DataGrid from its sheet on a phone, in place of the grid's header icons" }
       ],
       "examples": [
         { "id": "filter-form-usage", "title": "Search, select and checkbox", "lead": "A filter form puts a search and filters in the URL. Add a `FilterSearch`, `FilterSelect` or `FilterCheckbox` for each one. The page reads them from the URL with `[SupplyParameterFromQuery]` and filters its own data.",
@@ -1640,7 +1642,13 @@
         { "id": "filter-form-collapse", "title": "On a phone", "height": 460, "page": true, "phone": true,
           "notes": {
             "noscript": "The sheet opens without its fields, which need JavaScript. The search applies on Enter.",
-            "static": "In the sheet, filters wait for Apply, which closes it. The search still applies as the user types."
+            "static": "In the sheet, filters wait for Show results, which closes it. The search still applies as the user types."
+          } },
+        { "id": "filter-form-grid", "title": "With a DataGrid on a phone", "height": 600, "page": true, "phone": true,
+          "notes": {
+            "noscript": "The sheet opens without its fields, which need JavaScript. A chip's remove link and Clear all work as links.",
+            "static": "Show results applies the sort and filters without a full reload, and the grid follows the URL.",
+            "interactive": "Show results applies the sort and filters through Blazor's navigation, and the grid follows the URL."
           } },
         { "id": "filter-form-books", "title": "With a table",
           "notes": {

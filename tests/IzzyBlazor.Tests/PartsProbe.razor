@@ -69,6 +69,18 @@
             </Columns>
         </DataGrid>
         break;
+    case "filter-form-for":
+        <FilterForm For="people" CollapseBelow="Breakpoint.Sm">
+            <FilterSearch />
+            <FilterSelect Name="team" Label="Team" Items="Teams" />
+        </FilterForm>
+        <DataGrid id="people" Items="Rows" InitialSort="-start" PageSize="10">
+            <Columns>
+                <PropertyColumn Property="r => r.Name" Sortable />
+                <PropertyColumn Property="r => r.Start" Title="Started" Sortable />
+            </Columns>
+        </DataGrid>
+        break;
     case "scheduler-for":
         <div class="page-bar">
             <SchedulerToday For="bookings" />
@@ -90,6 +102,8 @@
     {
         public string Name { get; set; } = "";
     }
+
+    private static readonly string[] Teams = ["Design", "Sales"];
 
     private static readonly Customer[] Customers = [new() { Name = "Ada" }];
 

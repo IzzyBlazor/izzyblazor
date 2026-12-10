@@ -1,0 +1,38 @@
+@using IzzyBlazor.Site.Examples.Table
+@using Rows = IzzyBlazor.Site.Examples.Table.Orders
+@inject NavigationManager Navigation
+@* Orders on a phone: the search stays in sight, and Filters opens the sort and the filters in one
+   sheet. What's set shows as chips under the search, with the grid's count. *@
+<Stack Gap="3" Padding="4">
+    <Heading Level="1" Size="TextSize.Xl">Orders</Heading>
+    <FilterForm For="orders" Label="Filter orders" CollapseBelow="Breakpoint.Sm">
+        <FilterSearch Name="customer" Label="Customer" Placeholder="Search customers" />
+        <FilterSelect Name="status" Label="Status" EnumType="typeof(OrderStatus)" ShowLabel />
+        <FilterNumberRange Name="total" Label="Total (USD)" />
+    </FilterForm>
+    <DataGrid id="orders" Items="Found" PageSize="10" Caption="Orders" InitialSort="-Date"
+              ItemKey="o => o.Number.ToString()" RowLabel="@(o => $"Order {o.Number}")"
+              RowHref="@(o => Navigation.GetUriWithQueryParameter("order", o.Number))"
+              SmallScreen="DataGridSmallScreen.HideColumns">
+        <Columns>
+            <PropertyColumn Property="o => o.Customer" Description="@(o => $"{o.Date:MMM d} · {o.Total:C}")" Sortable MinWidth="10.Rem" />
+            <PropertyColumn Property="o => o.Date" Format="MMM d" Sortable Width="7.Rem" />
+            <PropertyColumn Property="o => o.Total" Format="C" Sortable Width="8.Rem" />
+            <TemplateColumn Title="Status" Width="7.Rem" Priority="1" Context="order">
+                <Badge Status="Rows.StatusOf(order.Status)" Dot>@order.Status</Badge>
+            </TemplateColumn>
+        </Columns>
+    </DataGrid>
+</Stack>
+
+@code {
+    [SupplyParameterFromQuery(Name = "customer")] private string? Customer { get; set; }
+    [SupplyParameterFromQuery(Name = "status")] private string? Status { get; set; }
+    [SupplyParameterFromQuery(Name = "total-from")] private decimal? From { get; set; }
+    [SupplyParameterFromQuery(Name = "total-to")] private decimal? To { get; set; }
+
+    private IEnumerable<Order> Found => Rows.All
+        .Where(o => string.IsNullOrWhiteSpace(Customer) || o.Customer.Contains(Customer, StringComparison.OrdinalIgnoreCase))
+        .Where(o => string.IsNullOrEmpty(Status) || o.Status.ToString() == Status)
+        .Where(o => (From is null || o.Total >= From) && (To is null || o.Total <= To));
+}

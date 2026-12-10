@@ -55,7 +55,19 @@ internal interface IDataGridToolbar
 
     /// <summary>An id for the grid's element, which its parts outside it carry so its script finds them.</summary>
     string PartsId { get; }
+
+    /// <summary>
+    /// The sorts a linked FilterForm's sheet offers: each sortable column both ways, under the grid's
+    /// sort key. Null when the grid keeps its sort in the component, not the address.
+    /// </summary>
+    GridSortChoices? SortChoices { get; }
+
+    /// <summary>How many rows the grid's filters leave, when it knows.</summary>
+    int? Total { get; }
 }
+
+/// <summary>A grid's sorts for a FilterForm: its sort's query key, each choice's value and text, and the one in effect.</summary>
+internal sealed record GridSortChoices(string Key, IReadOnlyList<(string Value, string Text)> Options, string? Current);
 
 /// <summary>
 /// One of a <c>DataGrid</c>'s own tools, written in its <c>ToolbarContent</c> to put it among your

@@ -17,7 +17,40 @@
     display: contents;
   }
 
+  /*
+   * Below the width: the grid's sorts (For) are first in the sheet, and each filter that's set is a
+   * chip under the row, then Clear all and the count. On a wide screen the fields say what's set and
+   * the grid's headers sort, so neither shows.
+   */
+  .ib-filter-grid-sort,
+  .ib-filter-chips {
+    display: none;
+  }
+
   @media (width < 40rem) {
+    .ib-filter-collapse-sm .ib-filter-grid-sort {
+      display: contents;
+    }
+
+    .ib-filter-collapse-sm .ib-filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--ib-space-2);
+      margin-top: var(--ib-space-2);
+      font-size: var(--ib-text-sm);
+    }
+
+    .ib-filter-collapse-sm .ib-filter-result-count {
+      margin-inline-start: auto;
+      color: var(--ib-color-muted);
+    }
+
+    /* The grid this form is For sorts and filters through the sheet here. */
+    ib-table[data-ib-sheet-tools="sm"] :is(.ib-table-sort-icon, .ib-table-sort-order, .ib-table-filter-button) {
+      display: none;
+    }
+
     .ib-filter-collapse-sm .ib-filter-row {
       flex-wrap: nowrap;
       gap: var(--ib-space-2);
@@ -121,6 +154,29 @@
   }
 
   @media (width < 48rem) {
+    .ib-filter-collapse-md .ib-filter-grid-sort {
+      display: contents;
+    }
+
+    .ib-filter-collapse-md .ib-filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--ib-space-2);
+      margin-top: var(--ib-space-2);
+      font-size: var(--ib-text-sm);
+    }
+
+    .ib-filter-collapse-md .ib-filter-result-count {
+      margin-inline-start: auto;
+      color: var(--ib-color-muted);
+    }
+
+    /* The grid this form is For sorts and filters through the sheet here. */
+    ib-table[data-ib-sheet-tools="md"] :is(.ib-table-sort-icon, .ib-table-sort-order, .ib-table-filter-button) {
+      display: none;
+    }
+
     .ib-filter-collapse-md .ib-filter-row {
       flex-wrap: nowrap;
       gap: var(--ib-space-2);
@@ -224,6 +280,29 @@
   }
 
   @media (width < 64rem) {
+    .ib-filter-collapse-lg .ib-filter-grid-sort {
+      display: contents;
+    }
+
+    .ib-filter-collapse-lg .ib-filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--ib-space-2);
+      margin-top: var(--ib-space-2);
+      font-size: var(--ib-text-sm);
+    }
+
+    .ib-filter-collapse-lg .ib-filter-result-count {
+      margin-inline-start: auto;
+      color: var(--ib-color-muted);
+    }
+
+    /* The grid this form is For sorts and filters through the sheet here. */
+    ib-table[data-ib-sheet-tools="lg"] :is(.ib-table-sort-icon, .ib-table-sort-order, .ib-table-filter-button) {
+      display: none;
+    }
+
     .ib-filter-collapse-lg .ib-filter-row {
       flex-wrap: nowrap;
       gap: var(--ib-space-2);
@@ -327,6 +406,29 @@
   }
 
   @media (width < 80rem) {
+    .ib-filter-collapse-xl .ib-filter-grid-sort {
+      display: contents;
+    }
+
+    .ib-filter-collapse-xl .ib-filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--ib-space-2);
+      margin-top: var(--ib-space-2);
+      font-size: var(--ib-text-sm);
+    }
+
+    .ib-filter-collapse-xl .ib-filter-result-count {
+      margin-inline-start: auto;
+      color: var(--ib-color-muted);
+    }
+
+    /* The grid this form is For sorts and filters through the sheet here. */
+    ib-table[data-ib-sheet-tools="xl"] :is(.ib-table-sort-icon, .ib-table-sort-order, .ib-table-filter-button) {
+      display: none;
+    }
+
     .ib-filter-collapse-xl .ib-filter-row {
       flex-wrap: nowrap;
       gap: var(--ib-space-2);
@@ -430,6 +532,29 @@
   }
 
   @media (width < 96rem) {
+    .ib-filter-collapse-xxl .ib-filter-grid-sort {
+      display: contents;
+    }
+
+    .ib-filter-collapse-xxl .ib-filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--ib-space-2);
+      margin-top: var(--ib-space-2);
+      font-size: var(--ib-text-sm);
+    }
+
+    .ib-filter-collapse-xxl .ib-filter-result-count {
+      margin-inline-start: auto;
+      color: var(--ib-color-muted);
+    }
+
+    /* The grid this form is For sorts and filters through the sheet here. */
+    ib-table[data-ib-sheet-tools="xxl"] :is(.ib-table-sort-icon, .ib-table-sort-order, .ib-table-filter-button) {
+      display: none;
+    }
+
     .ib-filter-collapse-xxl .ib-filter-row {
       flex-wrap: nowrap;
       gap: var(--ib-space-2);

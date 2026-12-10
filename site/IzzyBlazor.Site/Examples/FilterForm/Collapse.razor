@@ -1,8 +1,9 @@
-@* An orders page: on a phone the search stays, and the status, owner and dates are behind Filters. *@
+@* An orders page: on a phone the search stays, and the sort, status, owner and dates are behind Filters. *@
 <Stack Gap="4" Padding="4">
     <Heading Level="1" Size="TextSize.Xl">Orders</Heading>
     <FilterForm Label="Filter orders" CollapseBelow="Breakpoint.Sm">
         <FilterSearch Name="customer" Label="Customer" Placeholder="Search customers" />
+        <FilterSort Items="Sorts" ItemText="SortText" />
         <FilterSelect Name="status" Label="Status" Items="Statuses" ShowLabel />
         <FilterSelect Name="owner" Label="Owner" Items="Owners" ShowLabel />
         <FilterDateRange Name="placed" Label="Placed" />
@@ -34,7 +35,20 @@
         .Where(o => string.IsNullOrWhiteSpace(Customer) || o.Customer.Contains(Customer, StringComparison.OrdinalIgnoreCase))
         .Where(o => string.IsNullOrEmpty(Status) || o.Status == Status)
         .Where(o => string.IsNullOrEmpty(Owner) || o.Owner == Owner)
-        .Where(o => (From is null || o.Placed >= From) && (To is null || o.Placed <= To));
+        .Where(o => (From is null || o.Placed >= From) && (To is null || o.Placed <= To))
+        .OrderBy(o => Sort == "customer" ? o.Customer : "")
+        .ThenBy(o => Sort == "placed" ? o.Placed.DayNumber : -o.Placed.DayNumber);
+
+    [SupplyParameterFromQuery(Name = "sort")] private string? Sort { get; set; }
+
+    private static readonly string[] Sorts = ["-placed", "placed", "customer"];
+
+    private static string SortText(string sort) => sort switch
+    {
+        "placed" => "Oldest first",
+        "customer" => "Customer, A to Z",
+        _ => "Newest first",
+    };
 
     @* hide *@
     private static readonly string[] Statuses = ["Paid", "Pending", "Refunded"];

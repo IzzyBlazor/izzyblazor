@@ -123,9 +123,19 @@ internal sealed class PartLink
         }
     }
 
+    private readonly Dictionary<Type, object> _details = [];
+
+    /// <summary>What a part of this type told the component when it was placed (a FilterForm's CollapseBelow), or null.</summary>
+    public object? Detail(Type part) => _details.GetValueOrDefault(part);
+
     /// <summary>A part of <paramref name="part"/>'s type is placed outside: the component draws again without its own.</summary>
-    public void Place(Type part, Action redraw)
+    public void Place(Type part, Action redraw, object? detail = null)
     {
+        if (detail is not null)
+        {
+            _details[part] = detail;
+        }
+
         _parts.Add(redraw);
         _placed[part] = _placed.GetValueOrDefault(part) + 1;
         if (_placed[part] == 1)
@@ -147,6 +157,7 @@ internal sealed class PartLink
             else
             {
                 _placed.Remove(part);
+                _details.Remove(part);
                 _redrawOwner?.Invoke();
             }
         }
