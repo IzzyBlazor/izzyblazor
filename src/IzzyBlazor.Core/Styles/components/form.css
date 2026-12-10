@@ -899,6 +899,29 @@
       opacity: 1;
     }
 
+    /* A long list on a phone (8 options or more): a sheet across the screen's foot, as a menu is
+       (overlay.css), its rows 52px. A short one stays under the field. */
+    @media (width < 40rem) {
+      select.ib-field-select:has(option:nth-of-type(8))::picker(select) {
+        inset: auto 0 0;
+        position-area: none;
+        inline-size: 100%;
+        min-inline-size: 0;
+        max-block-size: 85dvh;
+        margin: 0;
+        padding: var(--ib-space-2) var(--ib-space-2) calc(var(--ib-space-2) + env(safe-area-inset-bottom));
+        border-width: 1px 0 0;
+        border-radius: var(--ib-radius-lg) var(--ib-radius-lg) 0 0;
+        font-size: var(--ib-text-md);
+      }
+
+      select.ib-field-select:has(option:nth-of-type(8)) option {
+        min-block-size: 3.25rem;
+        padding-inline: var(--ib-space-4);
+        border-radius: var(--ib-radius-md);
+      }
+    }
+
     /* As the scroll areas in base.css, which can't list a pseudo-element in their :is(). */
     :root:not(.ib-scrollbars-native, :has(> head > meta[name="ib-scrollbars"][content="native"])) select.ib-field-select::picker(select)::-webkit-scrollbar {
       width: 8px;
