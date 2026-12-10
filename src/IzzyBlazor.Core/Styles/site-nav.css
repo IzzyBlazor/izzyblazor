@@ -45,7 +45,7 @@
     background-color: var(--ib-color-backdrop);
     color: var(--ib-shell-sidebar-fg, var(--ib-color-on-surface));
     transition:
-      opacity var(--ib-duration-normal) var(--ib-ease),
+      background-color var(--ib-duration-normal) var(--ib-ease),
       overlay var(--ib-duration-normal) allow-discrete,
       display var(--ib-duration-normal) allow-discrete;
   }
@@ -135,10 +135,11 @@
     overscroll-behavior: contain;
   }
 
-  /* Slide and fade only where popovers exist: without the Popover API the drawer must stay visible. */
+  /* The sheet slides and only the dimmed page fades, as AppSidebar's drawer does; only where popovers
+     exist: without the Popover API the drawer must stay visible. */
   @supports selector(:popover-open) {
     .ib-site-nav-panel {
-      opacity: 0;
+      background-color: transparent;
     }
 
     .ib-site-nav-panel > .ib-site-nav-sheet {
@@ -146,7 +147,7 @@
     }
 
     .ib-site-nav-panel:popover-open {
-      opacity: 1;
+      background-color: var(--ib-color-backdrop);
     }
 
     .ib-site-nav-panel:popover-open > .ib-site-nav-sheet {
@@ -155,7 +156,7 @@
 
     @starting-style {
       .ib-site-nav-panel:popover-open {
-        opacity: 0;
+        background-color: transparent;
       }
 
       .ib-site-nav-panel:popover-open > .ib-site-nav-sheet {
