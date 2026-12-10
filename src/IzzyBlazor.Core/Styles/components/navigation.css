@@ -186,6 +186,12 @@
     cursor: not-allowed;
   }
 
+  /* Previous and Next's words: shown only where a pager stands alone as two buttons (a grid's
+     footer on a phone); elsewhere the arrows carry the same name, in aria-label. */
+  .ib-pagination-label {
+    display: none;
+  }
+
   .ib-pagination-gap {
     min-width: 1.5rem;
     color: var(--ib-color-subtle);

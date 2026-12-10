@@ -39,11 +39,12 @@ public abstract partial class GridViewBase<TItem>
 
     /// <summary>
     /// With <see cref="DataGridSmallScreen.HideColumns"/>, whether a button at the row's start opens the hidden
-    /// columns' values. Defaults to true. False leaves out the button and its column, so the columns that stay
-    /// get the room: for a grid whose rows each open a page that has those values. A row being edited still
-    /// shows its hidden columns' fields under it, and a <c>DetailTemplate</c> keeps its button.
+    /// columns' values. Defaults to true, or false with a <c>RowHref</c>: a row that opens its record has one
+    /// meaning for a tap, and the record page has those values. False leaves out the button and its column, so
+    /// the columns that stay get the room. A row being edited still shows its hidden columns' fields under it,
+    /// and a <c>DetailTemplate</c> keeps its button.
     /// </summary>
-    [Parameter] public bool ShowHiddenValues { get; set; } = true;
+    [Parameter] public bool? ShowHiddenValues { get; set; }
 
     // Below this a grid hides columns; wider, it scrolls, so a laptop's grid keeps every column and its actions.
     private const double PhoneRem = 40;
@@ -65,7 +66,7 @@ public abstract partial class GridViewBase<TItem>
     internal bool Hiding => HidesColumns && Shown.Skip(1).Any(c => FrozenOf(c) == ColumnFrozen.None);
 
     // Hidden columns' values in a row's detail that the row's button opens (ShowHiddenValues).
-    private bool ValuesInDetail => Hiding && ShowHiddenValues;
+    private bool ValuesInDetail => Hiding && (ShowHiddenValues ?? RowHref is null);
 
     // A detail button for each row: for a DetailTemplate, or for the values of hidden columns.
     private bool HasExpander => HasDetails || ValuesInDetail;
@@ -240,6 +241,15 @@ public abstract partial class GridViewBase<TItem>
                 : "";
             css.Append(CultureInfo.InvariantCulture,
                 $"@container (width < {Rems(Phone(plan.Widths[level - 1]))}){{{fold}{Grow(level)}{t}>colgroup>.ib-h{level}{{width:0!important}}{t}>*>tr>.ib-h{level}{{{GoneCell}}}{t}>*>tr>.ib-h{level}>*{{display:none}}{t}{{{width}:{Rems(plan.Widths[level])}!important}}}}");
+        }
+
+        // Every column but the first hidden: one column needs no header row (a phone list), so it goes from
+        // sight, kept for screen readers. Not with select-all or a filter row in it.
+        var last = plan.Widths.Length - 1;
+        if (last > 0 && last == Shown.Count - 1 && !SelectColumn && !ShowsFilterRow)
+        {
+            css.Append(CultureInfo.InvariantCulture,
+                $"@container (width < {Rems(Phone(plan.Widths[last - 1]))}){{{t}>thead>tr>*{{height:0;padding-block:0!important;border-block-width:0!important;line-height:0}}{t}>thead>tr>*>*{{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}}}");
         }
 
         css.Append(CultureInfo.InvariantCulture, $"@container (width >= {Rems(Phone(plan.Widths[0]))}){{{none}}}");

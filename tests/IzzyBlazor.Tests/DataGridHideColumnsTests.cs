@@ -72,4 +72,16 @@ public class DataGridHideColumnsTests : BunitContext
         Assert.Contains("{width:24rem!important}", style);
         Assert.DoesNotContain("26.25rem", style);
     }
+
+    [Fact]
+    public void Rows_that_open_a_record_have_no_detail_button_and_one_column_has_no_header_row()
+    {
+        var cut = Grid("/orders", p => p.Add(x => x.RowHref, o => $"/orders/{o.Id}"));
+
+        Assert.Empty(cut.FindAll(".ib-grid-expand"));
+        Assert.Equal(2, cut.FindAll("a.ib-table-row-link").Count);
+        // With every column but Id hidden (below Id and Customer's 16rem), the header row goes from sight,
+        // kept for screen readers.
+        Assert.Matches(@"@container \(width < 16rem\)\{[^@]*>thead>tr>\*>\*\{position:absolute", cut.Find("style").TextContent);
+    }
 }

@@ -1219,6 +1219,11 @@
             throw new InvalidOperationException($"With {nameof(Virtualize)}, every row is one line high, so the column \"{column.HeaderText}\" can't wrap: leave out its Wrap.");
         }
 
+        if (Virtualize && column.Description is not null)
+        {
+            throw new InvalidOperationException($"With {nameof(Virtualize)}, every row is one line high, so the column \"{column.HeaderText}\" can't have a second line: leave out its Description.");
+        }
+
         return !Virtualize && (column.Wrap ?? WrapCells) ? null : "ib-cell-clip";
     }
 

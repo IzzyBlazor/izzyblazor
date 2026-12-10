@@ -208,7 +208,7 @@
         var classes = $"ib-btn ib-btn-neutral ib-btn-ghost ib-pagination-item ib-btn-icon-only {extra}";
         if (UseState)
         {
-            <button type="button" class="@classes" aria-disabled="@(target.Enabled ? null : "true")" aria-label="@label" @onclick="() => target.Enabled ? OnCursorClickAsync(target) : Task.CompletedTask"><Icon Purpose="icon" /></button>
+            <button type="button" class="@classes" aria-disabled="@(target.Enabled ? null : "true")" aria-label="@label" @onclick="() => target.Enabled ? OnCursorClickAsync(target) : Task.CompletedTask"><Icon Purpose="icon" /><span class="ib-pagination-label" aria-hidden="true">@label</span></button>
         }
         else
         {
@@ -216,7 +216,7 @@
                but still focused (tabindex -1 keeps it focusable, out of the Tab order). *@
             <a href="@(target.Enabled ? CursorHref(target) : null)" class="@classes" aria-label="@label" aria-disabled="@(target.Enabled ? null : "true")"
                role="@(target.Enabled ? null : "link")" tabindex="@(target.Enabled ? null : "-1")"
-               rel="@(target.Enabled && extra == "ib-pagination-next" ? "next" : target.Enabled && extra == "ib-pagination-prev" ? "prev" : null)"><Icon Purpose="icon" /></a>
+               rel="@(target.Enabled && extra == "ib-pagination-next" ? "next" : target.Enabled && extra == "ib-pagination-prev" ? "prev" : null)"><Icon Purpose="icon" /><span class="ib-pagination-label" aria-hidden="true">@label</span></a>
         }
     };
 }

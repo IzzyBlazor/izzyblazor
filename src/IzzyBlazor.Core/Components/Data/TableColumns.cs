@@ -98,6 +98,15 @@ public abstract class ColumnBase<TItem> : ComponentBase, IDisposable
     /// </summary>
     [Parameter] public Func<TItem, int>? ColSpan { get; set; }
 
+    /// <summary>
+    /// A second line under the cell's value, smaller and muted: the one detail that tells rows apart,
+    /// such as a contact's email under the name. Mostly for the first column, which names the row and
+    /// stays when a grid hides columns on a phone. Both lines stay on one line each, ending in an
+    /// ellipsis. Null or empty for a row leaves the value alone. Not with a grid's <c>Virtualize</c>,
+    /// whose rows are one line high.
+    /// </summary>
+    [Parameter] public Func<TItem, string?>? Description { get; set; }
+
     /// <summary>The column width, such as <c>Length.Rem(8)</c>. In a grid, a fixed length: not a percent or a keyword.</summary>
     [Parameter] public Length? Width { get; set; }
 
