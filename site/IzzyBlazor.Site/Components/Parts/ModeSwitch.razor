@@ -25,18 +25,18 @@
         <Trigger>
             @if (Placement == "example")
             {
-                @* The mode the example runs in, as the toolbar showed it, now the button: "Examples: Static". *@
+                @* The mode the example runs in, as the toolbar showed it, now the button: "Render mode for examples: Static". *@
                 <Button Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" EndIcon="Lucide.ChevronDown"
-                        aria-label="@($"Examples: {ModeChip.Name(Showing ?? _mode)}")" Class="site-modeswitch-button" @attributes="context">@ModeChip.Name(Showing ?? _mode)</Button>
+                        aria-label="@($"Render mode for examples: {ModeChip.Name(Showing ?? _mode)}")" Class="site-modeswitch-button" @attributes="context">@ModeChip.Name(Showing ?? _mode)</Button>
             }
             else
             {
-                @* The mode's icon alone, as the buttons beside it: the name, which is the tooltip too, says "Examples: Static". *@
-                <IconButton Icon="@Icon(_mode)" Label="@($"Examples: {ModeChip.Name(_mode)}")" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" @attributes="context" />
+                @* The mode's icon alone, as the buttons beside it: the name, which is the tooltip too, says "Render mode for examples: Static". *@
+                <IconButton Icon="@Icon(_mode)" Label="@($"Render mode for examples: {ModeChip.Name(_mode)}")" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" @attributes="context" />
             }
         </Trigger>
         <ChildContent>
-                <MenuRadioGroup Label="Examples run" Value="@_mode">
+                <MenuRadioGroup Label="Render mode for examples" Value="@_mode">
                     @foreach (var mode in Choices)
                     {
                         <MenuItem Value="@mode" Href="@Href(mode)" data-mode="@mode" data-enhance-nav="@EnhanceNav(mode)">
