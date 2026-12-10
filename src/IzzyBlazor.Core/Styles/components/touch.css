@@ -31,14 +31,14 @@
       height: var(--ib-touch-target);
     }
 
-    /* A small target (a toolbar's button, a row's ⋯, a grid header's sort and filter buttons)
-       keeps its look: an invisible ::before centered on it is at least 44 × 44. :where() so a
+    /* A small target (a toolbar's button, a row's ⋯, a grid header's sort and filter buttons, a
+       breadcrumb's link) keeps its look: an invisible ::before centered on it is at least 44 × 44. :where() so a
        button placed absolutely or fixed keeps its own position. */
-    :where(.ib-btn, .ib-table-sort, .ib-table-filter-button, .ib-disclosure-trigger, .ib-chips > .ib-check) {
+    :where(.ib-btn, .ib-table-sort, .ib-table-filter-button, .ib-disclosure-trigger, .ib-breadcrumb-link, .ib-chips > .ib-check) {
       position: relative;
     }
 
-    :is(.ib-btn, .ib-table-sort, .ib-table-filter-button, .ib-disclosure-trigger, .ib-chips > .ib-check)::before {
+    :is(.ib-btn, .ib-table-sort, .ib-table-filter-button, .ib-disclosure-trigger, .ib-breadcrumb-link, .ib-chips > .ib-check)::before {
       content: "";
       position: absolute;
       top: 50%;
