@@ -139,8 +139,8 @@ public sealed class DateRangeFieldTests(SiteFixture site) : IClassFixture<SiteFi
 
         await field.GetByRole(AriaRole.Button, new() { Name = "Last 7 days" }).ClickAsync();
 
-        await Assertions.Expect(field.GetByLabel("Start")).ToHaveValueAsync("2027-03-09");
-        await Assertions.Expect(field.GetByLabel("End")).ToHaveValueAsync("2027-03-15");
+        await Assertions.Expect(field.GetByLabel("Start", new() { Exact = true })).ToHaveValueAsync("2027-03-09");
+        await Assertions.Expect(field.GetByLabel("End", new() { Exact = true })).ToHaveValueAsync("2027-03-15");
         await Assertions.Expect(field.Locator("[popover]").First).ToBeHiddenAsync();
 
         await field.Locator(".ib-date-toggle").ClickAsync();
