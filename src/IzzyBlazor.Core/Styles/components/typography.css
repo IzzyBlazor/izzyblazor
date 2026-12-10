@@ -478,6 +478,19 @@
     gap: var(--ib-space-2);
   }
 
+  /* On phones, a list whose actions include a text button ("Change", "Add an authenticator app") puts
+     every item's actions on their own line under its text, so no list mixes the two. Icon buttons,
+     badges and switches stay beside the text. */
+  @media (width < 40rem) {
+    .ib-list:has(> .ib-list-item-row > .ib-list-actions .ib-btn:not(.ib-btn-icon-only),
+                 > .ib-list-item-row > .ib-list-body > .ib-list-actions .ib-btn:not(.ib-btn-icon-only)) {
+      & > .ib-list-item-row > .ib-list-actions,
+      & > .ib-list-item-row > .ib-list-body > .ib-list-actions {
+        flex-basis: 100%;
+      }
+    }
+  }
+
   /* The line sits in the middle of the gap: the gap above it, the same again below. The gap is
      read on the list (--ib-gap-now doesn't inherit) into a property its items inherit. */
   .ib-list-dividers {
