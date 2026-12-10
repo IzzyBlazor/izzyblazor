@@ -1216,6 +1216,13 @@
     width: var(--ib-datagrid-menu);
   }
 
+  /* ActionColumn HideBelow: below the width the column, its header and its cells leave the table. */
+  @media (width < 40rem) { ib-table[data-ib-actions-below="sm"] :is(.ib-datagrid-menu-col, .ib-grid-menu-cell) { display: none; } }
+  @media (width < 48rem) { ib-table[data-ib-actions-below="md"] :is(.ib-datagrid-menu-col, .ib-grid-menu-cell) { display: none; } }
+  @media (width < 64rem) { ib-table[data-ib-actions-below="lg"] :is(.ib-datagrid-menu-col, .ib-grid-menu-cell) { display: none; } }
+  @media (width < 80rem) { ib-table[data-ib-actions-below="xl"] :is(.ib-datagrid-menu-col, .ib-grid-menu-cell) { display: none; } }
+  @media (width < 96rem) { ib-table[data-ib-actions-below="xxl"] :is(.ib-datagrid-menu-col, .ib-grid-menu-cell) { display: none; } }
+
   .ib-datagrid .ib-table-grid .ib-grid-menu-cell {
     padding-inline: 0;
     text-align: center;

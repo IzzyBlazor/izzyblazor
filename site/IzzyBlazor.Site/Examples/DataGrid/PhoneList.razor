@@ -1,7 +1,8 @@
 @using Rows = IzzyBlazor.Site.Examples.Table.Orders
 @inject NavigationManager Navigation
-@* Each row opens its order, so on a phone it's one tap with one meaning: no expand button. The
-   customer leads with the order under it, and the status stays at the end. *@
+@* Each row opens its order, so on a phone it's one tap with one meaning: no expand button, and
+   Edit, which the order's page has too, leaves the row. The customer leads with the order under it,
+   and the status stays at the end. *@
 <DataGrid Items="Rows.All" PageSize="5" Caption="Recent orders" QueryPrefix="list-"
           ItemKey="o => o.Number.ToString()" RowLabel="@(o => $"Order {o.Number}")"
           RowHref="@(o => Navigation.GetUriWithQueryParameter("order", o.Number))"
@@ -13,5 +14,8 @@
         <TemplateColumn Title="Status" Width="7.Rem" Priority="1" Context="order">
             <Badge Status="Rows.StatusOf(order.Status)" Dot>@order.Status</Badge>
         </TemplateColumn>
+        <ActionColumn Context="order" HideBelow="Breakpoint.Sm">
+            <RowAction Icon="Lucide.Pencil" Label="Edit" Href="@Navigation.GetUriWithQueryParameter("edit", order.Number)" />
+        </ActionColumn>
     </Columns>
 </DataGrid>

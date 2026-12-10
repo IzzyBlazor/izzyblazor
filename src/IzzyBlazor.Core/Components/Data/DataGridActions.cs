@@ -57,7 +57,7 @@ public enum RowActionOverflow
 /// &lt;/ActionColumn&gt;
 /// </code>
 /// </example>
-[ImportantParameters(nameof(Overflow))]
+[ImportantParameters(nameof(Overflow), nameof(HideBelow))]
 public sealed class ActionColumn<TItem> : ComponentBase
 {
     /// <summary>The row's actions: <see cref="EditAction"/>, <see cref="DeleteAction"/> and <see cref="RowAction"/>. <c>context</c> is the row.</summary>
@@ -69,6 +69,13 @@ public sealed class ActionColumn<TItem> : ComponentBase
     /// once the grid hides columns to fit (<c>DataGridSmallScreen.HideColumns</c>).
     /// </summary>
     [Parameter] public RowActionOverflow Overflow { get; set; }
+
+    /// <summary>
+    /// Below this width, such as <c>Breakpoint.Sm</c> on a phone, the column and its actions leave the grid:
+    /// for rows that open their record (<c>RowHref</c>), whose page has the same actions, so a tap on a phone
+    /// has one meaning. Not while a row is being edited in place. Off by default.
+    /// </summary>
+    [Parameter] public Breakpoint? HideBelow { get; set; }
 
     [CascadingParameter] internal TableViewBase<TItem>? Table { get; set; }
 

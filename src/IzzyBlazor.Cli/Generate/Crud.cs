@@ -1025,7 +1025,10 @@ static partial class Crud
             ["HeaderFiltersNote"] = headerFilters.Count > 0 ? ", and its columns' own filters" : "",
             ["HeaderFiltersPages"] = headerFilters.Count > 0 ? "" : " (if you make them Filterable)",
             // On a phone, two filters or more go behind the bar's Filters button, and the search stays.
-            ["CollapseAttr"] = barFilters.Count >= 2 ? " CollapseBelow=\"Breakpoint.Sm\"" : "",
+            // linked to the grid, whose sorts go in the sheet: the pages' list counts its own matches; the grid
+            // page's grid counts them.
+            ["CollapseAttr"] = barFilters.Count >= 2 ? " CollapseBelow=\"Breakpoint.Sm\" For=\"list\" ResultCount=\"_found\"" : "",
+            ["GridCollapseAttr"] = barFilters.Count >= 2 ? $" CollapseBelow=\"Breakpoint.Sm\" For=\"{Kebab(name)}\"" : "",
             // The grid's toolbar search (Grid, with the filters in the headers), off with --search none.
             ["SearchableAttr"] = search.Count > 0 && !style.Bar ? " Searchable" : "",
             ["Filtered"] = string.Join(" || ", new[] { search.Count > 0 ? "!string.IsNullOrWhiteSpace(Search)" : null,

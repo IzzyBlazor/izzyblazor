@@ -16,7 +16,7 @@
     // The grid, drawn by DataGrid and TreeList.
     internal RenderFragment Grid => __builder =>
     {
-        <ib-table @attributes="AdditionalAttributes" class="@_class" style="@_style" data-ib-stays-static="@(WillBeInteractive ? null : "")" data-ib-hold="@HeldFor" data-ib-page-key="@(NeedsFilterForm && !UseState ? PageKey : null)" data-ib-cursor-key="@(NeedsFilterForm && !UseState && CursorPaging ? CursorKey : null)" data-ib-load-on-scroll="@(ActivePaging == DataPaging.LoadOnScroll ? "" : null)" data-ib-interactive="@(RendererInfo.IsInteractive ? "" : null)" data-ib-select-click="@(SelectOnClick ? (MultiSelect ? "multiple" : "single") : null)" data-ib-cascade="@CascadeMode" data-ib-tree-drag="@TreeDragKey" data-ib-grid-id="@(_partLinks.Any(l => l.HasParts) ? ((IDataGridToolbar)this).PartsId : null)" data-ib-sheet-tools="@SheetToolsBelow">
+        <ib-table @attributes="AdditionalAttributes" class="@_class" style="@_style" data-ib-stays-static="@(WillBeInteractive ? null : "")" data-ib-hold="@HeldFor" data-ib-page-key="@(NeedsFilterForm && !UseState ? PageKey : null)" data-ib-cursor-key="@(NeedsFilterForm && !UseState && CursorPaging ? CursorKey : null)" data-ib-load-on-scroll="@(ActivePaging == DataPaging.LoadOnScroll ? "" : null)" data-ib-interactive="@(RendererInfo.IsInteractive ? "" : null)" data-ib-select-click="@(SelectOnClick ? (MultiSelect ? "multiple" : "single") : null)" data-ib-cascade="@CascadeMode" data-ib-tree-drag="@TreeDragKey" data-ib-grid-id="@(_partLinks.Any(l => l.HasParts) ? ((IDataGridToolbar)this).PartsId : null)" data-ib-sheet-tools="@SheetToolsBelow" data-ib-actions-below="@ActionsHideBelow">
             <ib-grid hidden></ib-grid>
             @if (CanEdit || CanDelete)
             {
@@ -836,6 +836,10 @@
     private RenderFragment ActionsOf(TItem item) => ActionColumn?.ChildContent is { } written ? written(item) : AutoActions;
 
     private RowActionOverflow ActionOverflow => ActionColumn?.Overflow ?? RowActionOverflow.Auto;
+
+    // Below which width the action column leaves (ActionColumn.HideBelow): not while a row is edited in
+    // place, whose Save and Cancel are in it, nor with a TreeList's button for hidden values beside them.
+    private string? ActionsHideBelow => ActionColumn?.HideBelow is { } below && HasActionCell && RowEditKey is null && !TrailExpander ? below.Name() : null;
 
     private RenderFragment AutoActions => builder =>
     {
