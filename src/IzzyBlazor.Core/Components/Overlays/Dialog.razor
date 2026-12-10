@@ -3,7 +3,7 @@
 @implements IDisposable
 @inject NavigationManager Navigation
 @attribute [ModeSupport(NoScript = ModeLevel.Partial, NoScriptNotes = "With JavaScript off, a dialog opened from the server isn't modal: focus can leave it, and Escape or a click outside closes it only in browsers with closedby (not Safari). Written inside a Toolbar, it centers on the toolbar rather than the window.")]
-@attribute [ImportantParameters(nameof(Title), nameof(Id), nameof(Size), nameof(Placement), nameof(Open))]
+@attribute [ImportantParameters(nameof(Title), nameof(Id), nameof(Size), nameof(Placement), nameof(FullscreenBelow), nameof(Open))]
 
 @*
     A modal built on the native <dialog>: the browser traps focus, makes the page behind it
@@ -188,6 +188,14 @@
     /// </summary>
     [Parameter] public DialogPlacement Placement { get; set; } = DialogPlacement.Center;
 
+    /// <summary>
+    /// Below this width, such as <c>Breakpoint.Sm</c> on a phone, the dialog fills the screen: square
+    /// edges, its header with the title and Close at the top, the body scrolling under it and the
+    /// footer at the bottom. For form dialogs (add, edit); leave confirmations centered. Only a
+    /// centered dialog. Off by default.
+    /// </summary>
+    [Parameter] public Breakpoint? FullscreenBelow { get; set; }
+
     /// <summary>Closes when the backdrop is clicked. Defaults to true. Escape always closes it.</summary>
     [Parameter] public bool CloseOnBackdrop { get; set; } = true;
 
@@ -239,6 +247,10 @@
         classes.Add($"ib-dialog-{Size.Name()}");
         classes.Add($"ib-dialog-{Placement.Name()}");
         classes.Add("ib-dialog-inline", Inline);
+        if (FullscreenBelow is { } below && !Inline)
+        {
+            classes.Add($"ib-dialog-full-below-{below.Name()}");
+        }
         base.BuildAttributes(classes, styles);
     }
 
@@ -266,6 +278,11 @@
         if (Inline && Placement != DialogPlacement.Center)
         {
             throw new InvalidOperationException($"An Inline {GetType().Name} draws a centered dialog: leave Placement at Center.");
+        }
+
+        if (FullscreenBelow is not null && Placement != DialogPlacement.Center)
+        {
+            throw new InvalidOperationException($"FullscreenBelow fills the screen with a centered {GetType().Name}: a drawer or sheet is already at an edge. Leave Placement at Center.");
         }
 
         if (!Inline && (!Margin.IsEmpty || !MarginX.IsEmpty || !MarginY.IsEmpty || !MarginTop.IsEmpty || !MarginBottom.IsEmpty

@@ -948,7 +948,7 @@
     {
         var isNew = key == NewKey;
         var item = isNew ? default : Find(key);
-        <Dialog Open="true" OpenChanged="OnDialogChanged" QueryKey="@EditKey" Title="@(isNew ? TextDefaults.KanbanNewTitle : TextDefaults.KanbanEditTitle)" Size="DialogSize.Md" CloseOnBackdrop="false">
+        <Dialog Open="true" OpenChanged="OnDialogChanged" QueryKey="@EditKey" Title="@(isNew ? TextDefaults.KanbanNewTitle : TextDefaults.KanbanEditTitle)" Size="DialogSize.Md" FullscreenBelow="Breakpoint.Sm" CloseOnBackdrop="false">
             @if (!isNew && item is null)
             {
                 <Alert Status="Status.Warning">@TextDefaults.KanbanGone</Alert>
@@ -1018,7 +1018,7 @@
             _model.Lane = NewLane();
         }
 
-        <Dialog Open="true" OpenChanged="OnDialogChanged" QueryKey="@EditKey" Title="@(isNew ? TextDefaults.KanbanNewTitle : TextDefaults.KanbanEditTitle)" Size="DialogSize.Md" CloseOnBackdrop="false">
+        <Dialog Open="true" OpenChanged="OnDialogChanged" QueryKey="@EditKey" Title="@(isNew ? TextDefaults.KanbanNewTitle : TextDefaults.KanbanEditTitle)" Size="DialogSize.Md" FullscreenBelow="Breakpoint.Sm" CloseOnBackdrop="false">
             @if (_model is null || _context is null)
             {
                 <Alert Status="Status.Warning">@TextDefaults.KanbanGone</Alert>

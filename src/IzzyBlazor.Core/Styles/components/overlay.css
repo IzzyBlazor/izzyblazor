@@ -1029,4 +1029,33 @@
   .ib-dialog:not(.ib-dialog-start, .ib-dialog-end, .ib-dialog-bottom, .ib-dialog-full) > .ib-dialog-footer {
     border-radius: 0 0 calc(var(--ib-radius-lg) - 1px) calc(var(--ib-radius-lg) - 1px);
   }
+
+  /* FullscreenBelow: under the width a centered dialog fills the screen (100% of the viewport, which
+     follows the browser's bars as dvh does), its header at the top and its footer at the bottom, clear
+     of the notch and the home bar. After the footer's rounded corners, which it squares. */
+  @media (width < 40rem) {
+    .ib-dialog.ib-dialog-full-below-sm { width: 100%; height: 100%; max-height: none; padding-top: env(safe-area-inset-top); border: 0; border-radius: 0; }
+    .ib-dialog.ib-dialog-full-below-sm:not(:has(> .ib-dialog-footer)) { padding-bottom: env(safe-area-inset-bottom); }
+    .ib-dialog.ib-dialog-full-below-sm > .ib-dialog-footer { padding-bottom: max(var(--ib-space-4), env(safe-area-inset-bottom)); border-radius: 0; }
+  }
+  @media (width < 48rem) {
+    .ib-dialog.ib-dialog-full-below-md { width: 100%; height: 100%; max-height: none; padding-top: env(safe-area-inset-top); border: 0; border-radius: 0; }
+    .ib-dialog.ib-dialog-full-below-md:not(:has(> .ib-dialog-footer)) { padding-bottom: env(safe-area-inset-bottom); }
+    .ib-dialog.ib-dialog-full-below-md > .ib-dialog-footer { padding-bottom: max(var(--ib-space-4), env(safe-area-inset-bottom)); border-radius: 0; }
+  }
+  @media (width < 64rem) {
+    .ib-dialog.ib-dialog-full-below-lg { width: 100%; height: 100%; max-height: none; padding-top: env(safe-area-inset-top); border: 0; border-radius: 0; }
+    .ib-dialog.ib-dialog-full-below-lg:not(:has(> .ib-dialog-footer)) { padding-bottom: env(safe-area-inset-bottom); }
+    .ib-dialog.ib-dialog-full-below-lg > .ib-dialog-footer { padding-bottom: max(var(--ib-space-4), env(safe-area-inset-bottom)); border-radius: 0; }
+  }
+  @media (width < 80rem) {
+    .ib-dialog.ib-dialog-full-below-xl { width: 100%; height: 100%; max-height: none; padding-top: env(safe-area-inset-top); border: 0; border-radius: 0; }
+    .ib-dialog.ib-dialog-full-below-xl:not(:has(> .ib-dialog-footer)) { padding-bottom: env(safe-area-inset-bottom); }
+    .ib-dialog.ib-dialog-full-below-xl > .ib-dialog-footer { padding-bottom: max(var(--ib-space-4), env(safe-area-inset-bottom)); border-radius: 0; }
+  }
+  @media (width < 96rem) {
+    .ib-dialog.ib-dialog-full-below-xxl { width: 100%; height: 100%; max-height: none; padding-top: env(safe-area-inset-top); border: 0; border-radius: 0; }
+    .ib-dialog.ib-dialog-full-below-xxl:not(:has(> .ib-dialog-footer)) { padding-bottom: env(safe-area-inset-bottom); }
+    .ib-dialog.ib-dialog-full-below-xxl > .ib-dialog-footer { padding-bottom: max(var(--ib-space-4), env(safe-area-inset-bottom)); border-radius: 0; }
+  }
 }

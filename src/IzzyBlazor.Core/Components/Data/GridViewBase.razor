@@ -792,7 +792,7 @@
                 {
                     <Alert Status="Status.Warning">@TextDefaults.EditRowGone</Alert>
                 }
-                <DialogFooter>
+                <DialogFooter StackBelow="Breakpoint.Sm">
                     @EditCancel
                     @if (found)
                     {
@@ -817,7 +817,7 @@
         var found = isNew || (item is not null && CanEditRow(item));
         var label = EditDialogTitle?.Invoke(item)
             ?? (isNew ? TextDefaults.Add : item is null ? TextDefaults.Edit : string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.EditItem, LabelOf(item)));
-        <Dialog Open="true" OpenChanged="OnEditDialogChangedAsync" QueryKey="@(isNew ? AddQueryKey : EditQueryKey)" Title="@label" Size="EditDialogShownSize" CloseOnBackdrop="false" data-ib-edit-for="@(isNew ? "" : key)" data-ib-return="@EditReturn">
+        <Dialog Open="true" OpenChanged="OnEditDialogChangedAsync" QueryKey="@(isNew ? AddQueryKey : EditQueryKey)" Title="@label" Size="EditDialogShownSize" FullscreenBelow="Breakpoint.Sm" CloseOnBackdrop="false" data-ib-edit-for="@(isNew ? "" : key)" data-ib-return="@EditReturn">
             @if (found)
             {
                 @EditDialogForm!.Invoke(new DataGridEditFormContext<TItem>(item, isNew, EditCancel, () => EndEditAsync(saved: true)))
@@ -1059,7 +1059,7 @@
         SyncEdit(key, posted);
         var missing = _editModel is null && !IsLoading && !_finding;
         var title = EditDialogTitle is { } titled && _editModel is not null ? titled(_editIsNew ? default : _editItem) : _editIsNew ? TextDefaults.Add : _editItem is { } item ? string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.EditItem, LabelOf(item)) : TextDefaults.Edit;
-        <Dialog Open="true" OpenChanged="OnEditDialogChangedAsync" QueryKey="@(key == NewRowKey ? AddQueryKey : EditQueryKey)" Title="@title" Size="EditDialogShownSize" CloseOnBackdrop="false" data-ib-edit-for="@(key == NewRowKey ? "" : key)" data-ib-return="@EditReturn">
+        <Dialog Open="true" OpenChanged="OnEditDialogChangedAsync" QueryKey="@(key == NewRowKey ? AddQueryKey : EditQueryKey)" Title="@title" Size="EditDialogShownSize" FullscreenBelow="Breakpoint.Sm" CloseOnBackdrop="false" data-ib-edit-for="@(key == NewRowKey ? "" : key)" data-ib-return="@EditReturn">
             <Form Columns="EditColumns" Layout="EditLayout" EditContext="_editContext" FormName="@(RendererInfo.IsInteractive ? null : DataGridEditBinding<TItem>.FormName)" OnValidSubmit="SaveEditAsync">
                 @* The dialog's body (DialogBody's class): a long form scrolls here, above the footer. A grid of the form's columns itself. *@
                 <div class="ib-dialog-content ib-form-grid ib-form-grid-@Math.Clamp(EditColumns, 1, 4)" style="gap: var(--ib-space-5)">

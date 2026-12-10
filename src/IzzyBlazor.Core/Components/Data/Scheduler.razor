@@ -1418,7 +1418,7 @@
             (start, end) = item is null ? (default, default) : (_start!(item), _end!(item));
         }
 
-        <Dialog Open="true" OpenChanged="OnDialogChanged" QueryKey="@EditKey" Title="@(isNew ? TextDefaults.SchedulerNew : TextDefaults.SchedulerEdit)" Size="DialogSize.Md" CloseOnBackdrop="false">
+        <Dialog Open="true" OpenChanged="OnDialogChanged" QueryKey="@EditKey" Title="@(isNew ? TextDefaults.SchedulerNew : TextDefaults.SchedulerEdit)" Size="DialogSize.Md" FullscreenBelow="Breakpoint.Sm" CloseOnBackdrop="false">
             @if (!isNew && item is null)
             {
                 if (!_loading)
@@ -1495,7 +1495,7 @@
         SyncEdit(key, posted);
         var isNew = key == NewKey;
         var name = SchedulerEditBinding.Prefix;
-        <Dialog Open="true" OpenChanged="OnDialogChanged" QueryKey="@EditKey" Title="@(isNew ? TextDefaults.SchedulerNew : TextDefaults.SchedulerEdit)" Size="DialogSize.Md" CloseOnBackdrop="false">
+        <Dialog Open="true" OpenChanged="OnDialogChanged" QueryKey="@EditKey" Title="@(isNew ? TextDefaults.SchedulerNew : TextDefaults.SchedulerEdit)" Size="DialogSize.Md" FullscreenBelow="Breakpoint.Sm" CloseOnBackdrop="false">
             @if (_model is null || _context is null)
             {
                 @* Not "gone" while the appointments are still coming. *@

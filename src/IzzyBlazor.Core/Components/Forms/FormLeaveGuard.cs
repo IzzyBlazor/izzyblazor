@@ -97,17 +97,18 @@ internal sealed class FormLeaveGuard : ComponentBase, IDisposable
             content.CloseElement();
 
             content.OpenComponent<DialogFooter>(24);
-            content.AddAttribute(25, nameof(DialogFooter.ChildContent), (RenderFragment)(footer =>
+            content.AddComponentParameter(25, nameof(DialogFooter.StackBelow), (Breakpoint?)Breakpoint.Sm);
+            content.AddAttribute(26, nameof(DialogFooter.ChildContent), (RenderFragment)(footer =>
             {
-                footer.OpenComponent<DialogClose>(26);
-                footer.AddAttribute(27, "autofocus", true);
-                footer.AddAttribute(28, nameof(DialogClose.ChildContent), (RenderFragment)(b => b.AddContent(29, Text.Stay)));
+                footer.OpenComponent<DialogClose>(27);
+                footer.AddAttribute(28, "autofocus", true);
+                footer.AddAttribute(29, nameof(DialogClose.ChildContent), (RenderFragment)(b => b.AddContent(30, Text.Stay)));
                 footer.CloseComponent();
 
-                footer.OpenComponent<Button>(30);
-                footer.AddComponentParameter(31, nameof(Button.Accent), Accent.Danger);
-                footer.AddAttribute(32, "data-ib-leave", true);
-                footer.AddAttribute(33, nameof(Button.ChildContent), (RenderFragment)(b => b.AddContent(34, Text.Leave)));
+                footer.OpenComponent<Button>(31);
+                footer.AddComponentParameter(32, nameof(Button.Accent), Accent.Danger);
+                footer.AddAttribute(33, "data-ib-leave", true);
+                footer.AddAttribute(34, nameof(Button.ChildContent), (RenderFragment)(b => b.AddContent(35, Text.Leave)));
                 footer.CloseComponent();
             }));
             content.CloseComponent();

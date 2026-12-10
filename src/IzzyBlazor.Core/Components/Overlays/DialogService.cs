@@ -37,6 +37,12 @@ public sealed class DialogOptions
     /// <summary>Center (the default), or a drawer or sheet at an edge.</summary>
     public DialogPlacement Placement { get; init; } = DialogPlacement.Center;
 
+    /// <summary>
+    /// Below this width, such as <c>Breakpoint.Sm</c> on a phone, a centered dialog fills the screen.
+    /// For form dialogs; see <see cref="Dialog.FullscreenBelow"/>.
+    /// </summary>
+    public Breakpoint? FullscreenBelow { get; init; }
+
     /// <summary>Clicking the backdrop cancels it. Defaults to true.</summary>
     public bool CloseOnBackdrop { get; init; } = true;
 
