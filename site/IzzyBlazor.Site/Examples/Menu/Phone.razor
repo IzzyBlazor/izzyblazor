@@ -1,0 +1,30 @@
+@inject NavigationManager Navigation
+
+@* A project's ⋯ menu. On a phone it opens across the screen's foot: Delete last in red, Cancel at the
+   end, and Back closes it. Each item is a link that stays on this page. *@
+<Stack Gap="4" Padding="4">
+    <Card>
+        <Row Gap="3" Align="Align.Center">
+            <Stack Gap="0" Grow>
+                <TextBlock Weight="FontWeight.Medium" Truncate>Website redesign</TextBlock>
+                <TextBlock Size="TextSize.Sm" Color="Color.Muted" Truncate>Updated 2 hours ago</TextBlock>
+            </Stack>
+            <Menu Label="Project" StartIcon="Lucide.Folder">
+                <MenuItem Href="@To("renamed")" Icon="Lucide.Pencil">Rename</MenuItem>
+                <MenuItem Href="@To("duplicated")" Icon="Lucide.Copy">Duplicate</MenuItem>
+                <MenuItem Href="@To("shared")" Icon="Lucide.Share2">Share</MenuItem>
+                <MenuItem Href="@To("deleted")" Icon="Lucide.Trash" Accent="Accent.Danger">Delete</MenuItem>
+            </Menu>
+        </Row>
+    </Card>
+    @if (Done is not null)
+    {
+        <Alert Status="Status.Info">Project @Done.</Alert>
+    }
+</Stack>
+
+@code {
+    [SupplyParameterFromQuery(Name = "done")] private string? Done { get; set; }
+
+    private string To(string what) => Navigation.GetUriWithQueryParameter("done", what);
+}

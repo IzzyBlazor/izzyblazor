@@ -21,6 +21,10 @@
 <ExampleViewer Example="select-groups" />
 <TextBlock>The groups show in the order they first appear, with options that have no group first. They're the browser's own option groups, so they show with JavaScript off too.</TextBlock>
 
+<Heading Level="2">On a phone</Heading>
+<TextBlock>Where the browser draws the themed picker (Chrome), a Select with 8 options or more opens its list as a sheet below 640px, with 52px rows. Other phones show their own picker, which is already a sheet.</TextBlock>
+<ExampleViewer Example="select-phone" />
+
 <Heading Level="2">Required, with a placeholder</Heading>
 <TextBlock>A select can start with nothing chosen and require a choice. Bind a nullable property with <Code>[Required]</Code>, and set a <Code>Placeholder</Code>. Nothing is chosen until the user chooses an option, and the placeholder can't be chosen again.</TextBlock>
 <ExampleViewer Example="select-required" />

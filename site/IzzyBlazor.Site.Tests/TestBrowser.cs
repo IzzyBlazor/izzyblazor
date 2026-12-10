@@ -60,13 +60,14 @@ internal sealed class TestBrowser : IAsyncDisposable
     /// <summary>
     /// On a <c>?mode=interactive</c> page, waits for each example's circuit (ExampleHost's
     /// <c>data-ib-live</c>). Until then the page is its prerender: what a test types is drawn over
-    /// when the circuit starts, and a submit posts as a static form.
+    /// when the circuit starts, and a submit posts as a static form. An example in a frame of its own
+    /// (one at a phone's width) has its circuit there, so it's left out.
     /// </summary>
     public static async Task WaitForLiveAsync(IPage page)
     {
         if (!page.Url.Contains("mode=interactive", StringComparison.Ordinal)) return;
         await page.WaitForFunctionAsync(
-            "() => [...document.querySelectorAll('[data-ex] .ex-stage')].every(stage => stage.querySelector('[data-ib-live]'))",
+            "() => [...document.querySelectorAll('[data-ex] .ex-stage')].every(stage => stage.querySelector('iframe, [data-ib-live]'))",
             null, new() { PollingInterval = 100 });
     }
 

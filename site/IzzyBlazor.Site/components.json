@@ -1660,6 +1660,7 @@
             "noscript": "A browser without the customizable select shows each option's text run together (\"Pro$12 a month\"). With IzzyBlazor's script, ItemText shows in its place."
           } },
         { "id": "select-groups", "title": "Groups", "lead": "To list the options under headings, set `ItemGroup`. The groups show in the order they first appear." },
+        { "id": "select-phone", "title": "On a phone", "height": 560, "page": true, "phone": true },
         { "id": "select-required", "title": "Required, with a placeholder",
           "notes": {
             "noscript": "The browser stops the post until a plan is chosen, with its default message.",
@@ -1831,6 +1832,7 @@
             "static": "Rename posts without a full reload. When the server finds an error, the dialog opens again at the field.",
             "interactive": "The field is checked when it changes, and Rename runs C# and closes the dialog."
           } },
+        { "id": "dialog-phone", "title": "A form dialog on a phone", "height": 600, "page": true, "phone": true },
         { "id": "dialog-parts", "title": "Header, body and footer", "after": ["Put the `DialogFooter` anywhere in the dialog, or in its form. The dialog renders it under the body.", "To stack the footer's buttons at the full width on a phone, main action on top, set `StackBelow=\"Breakpoint.Sm\"`."] },
         { "id": "dialog-placement", "title": "Size and placement" },
         { "id": "dialog-inline", "title": "Shown on the page", "lead": "To show a dialog open, as a theme preview or a help article does, set `Inline`. It sits in the page with no backdrop, isn't modal, and its close button does nothing." },
@@ -1851,7 +1853,8 @@
             "noscript": "The buttons revoke without asking: the form posts as soon as one is pressed.",
             "static": "Confirming posts the form with the pressed button's revoke value.",
             "interactive": "Confirming runs the pressed button's OnClick in C#, and nothing is posted."
-          } }
+          } },
+        { "id": "confirm-dialog-phone", "title": "On a phone", "lead": "Below 640px the buttons stack full width, the action on top, where the thumb reaches it.", "height": 460, "page": true, "phone": true }
       ]
     },
 
@@ -1944,6 +1947,7 @@
             "noscript": "A click opens a submenu. Opening one on hover or with the arrow keys needs IzzyBlazor's script.",
             "static": "Hover and the right arrow open a submenu and the left arrow closes it, as on interactive pages."
           } },
+        { "id": "menu-phone", "title": "On a phone", "height": 460, "page": true, "phone": true },
         { "id": "menu-inline", "title": "Shown on the page", "lead": "To show a menu open, as a theme preview or a help article does, set `Inline`. It has no button, and its items are plain links and buttons, with no menu keys. `Label` names it." }
       ]
     },

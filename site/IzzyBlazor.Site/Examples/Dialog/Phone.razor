@@ -1,0 +1,55 @@
+@using System.ComponentModel.DataAnnotations
+
+@* A form too long for a small box: on a phone the dialog fills the screen, the title and Close at the
+   top and the buttons at the bottom. Wider, it's an ordinary dialog. *@
+<Stack Gap="4" Padding="4">
+    <Row Gap="3" Align="Align.Center">
+        <DialogTrigger For="new-contact" StartIcon="Lucide.Plus">New contact</DialogTrigger>
+        @if (_saved is not null)
+        {
+            <TextBlock As="span" Size="TextSize.Sm" Color="Color.Muted">Added @_saved</TextBlock>
+        }
+    </Row>
+</Stack>
+
+<Dialog Id="new-contact" Title="New contact" FullscreenBelow="Breakpoint.Sm" @bind-Open="_open">
+    <Form Model="Model" FormName="dialog-phone" OnValidSubmit="Save" OnInvalidSubmit="() => _open = true">
+        <TextField @bind-Value="Model!.Name" autofocus />
+        <TextField @bind-Value="Model!.Email" Type="TextFieldType.Email" />
+        <TextField @bind-Value="Model!.Phone" Type="TextFieldType.Tel" />
+        <TextField @bind-Value="Model!.Company" />
+        <FormActions>
+            <DialogClose>Cancel</DialogClose>
+            <Button Submit>Add contact</Button>
+        </FormActions>
+    </Form>
+</Dialog>
+
+@code {
+    [SupplyParameterFromForm(FormName = "dialog-phone")]
+    private Contact? Model { get; set; }
+
+    private bool _open;
+    private string? _saved;
+
+    protected override void OnInitialized() => Model ??= new();
+
+    private void Save()
+    {
+        _saved = Model!.Name;
+        _open = false;
+    }
+
+    public sealed class Contact
+    {
+        [Required(ErrorMessage = "Enter a name")]
+        public string? Name { get; set; }
+
+        [Required(ErrorMessage = "Enter an email address, like name@example.com."), EmailAddress(ErrorMessage = "Enter an email address, like name@example.com.")]
+        public string? Email { get; set; }
+
+        public string? Phone { get; set; }
+
+        public string? Company { get; set; }
+    }
+}

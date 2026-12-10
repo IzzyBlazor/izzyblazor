@@ -1,0 +1,25 @@
+@* Twelve time zones: on a phone, where the browser draws the themed picker (Chrome), the list opens
+   across the screen's foot. Other phones show their own picker, already a sheet. *@
+<Stack Gap="4" Padding="4">
+    <Form Model="Model" FormName="select-phone">
+        <Select @bind-Value="Model!.TimeZone" Label="Time zone" Items="Zones" Placeholder="Choose a time zone" />
+    </Form>
+</Stack>
+
+@code {
+    [SupplyParameterFromForm(FormName = "select-phone")]
+    private Settings? Model { get; set; }
+
+    private static readonly string[] Zones =
+    [
+        "Honolulu", "Anchorage", "Los Angeles", "Denver", "Chicago", "New York",
+        "São Paulo", "London", "Berlin", "Dubai", "Singapore", "Tokyo",
+    ];
+
+    protected override void OnInitialized() => Model ??= new();
+
+    public sealed class Settings
+    {
+        public string? TimeZone { get; set; }
+    }
+}
