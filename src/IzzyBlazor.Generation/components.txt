@@ -144,6 +144,7 @@ FilterForm
 FilterNumberRange
 FilterSearch
 FilterSelect
+FilterSort
 FloatingButton
 Form
 FormActions
