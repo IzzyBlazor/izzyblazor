@@ -11,7 +11,7 @@
     row it's a nav item that shows and hides a panel of its links, each with its icon, badge and
     Description, and a footer with the Description and a link to Href. Below the SiteNav's breakpoint,
     in the menu drawer or at the top of an AppShell's sidebar, it's a heading (a link to Href) over its
-    links, indented, always shown. Write NavItems in it.
+    links, always shown, as a NavLabel over its group in a sidebar. Write NavItems in it.
 
     Accessibility:
     - In the row it's a disclosure (the ARIA Authoring Practices' disclosure navigation menu), not a
@@ -53,7 +53,7 @@
 }
 else
 {
-    @* A heading as NavLabel draws one, then the links in a list of their own, indented. *@
+    @* A heading as NavLabel draws one, then the links in a list of their own, flush with it, as a sidebar's groups are. *@
     <li @attributes="AdditionalAttributes" class="@($"ib-nav-heading {VisibilityClasses} {Class}".Trim())" style="@Style">@if (Href is not null)
     {
         <a href="@Href" aria-current="@(_exact ? "page" : null)">@Label</a>
@@ -63,7 +63,7 @@ else
         @Label
     }</li>
     <li class="@LiClass">
-        <ul class="ib-nav ib-nav-vertical ib-nav-sub ib-site-nav-menu-links">
+        <ul class="ib-nav ib-nav-vertical ib-site-nav-menu-links">
             @ChildContent
         </ul>
     </li>

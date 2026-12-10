@@ -127,7 +127,7 @@ public class SiteFeedbackTests : BunitContext
 
         // The panel: a heading link to the group's page over its links, with no menu and no description.
         Assert.Equal("Products", cut.Find(".ib-site-nav-panel .ib-nav-heading > a[href='/products']").TextContent);
-        Assert.Single(cut.FindAll(".ib-site-nav-panel .ib-nav-sub a.ib-nav-item[href='/invoicing']"));
+        Assert.Single(cut.FindAll(".ib-site-nav-panel .ib-site-nav-menu-links a.ib-nav-item[href='/invoicing']"));
         Assert.Empty(cut.FindAll(".ib-site-nav-panel .ib-nav-description"));
     }
 }

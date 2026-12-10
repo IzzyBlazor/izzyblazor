@@ -454,7 +454,7 @@
     outline-offset: 2px;
   }
 
-  /* In the panel and the sidebar: the links under the heading, starting where its text does. */
+  /* In the drawer and the sidebar: the links under the heading, flush with it, as a NavLabel's group. */
   .ib-site-nav-menu-links {
     margin-top: 0;
   }
