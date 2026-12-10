@@ -313,9 +313,9 @@ uses to open an app's connection:
   (https://opensource.org/license/postgresql), copied below.
 - Microsoft.Data.SqlClient 7.1.2 (https://github.com/dotnet/SqlClient), Copyright (c) Microsoft Corporation,
   under the MIT License, as the Roslyn section above has it.
-- Microsoft.Data.Sqlite.Core 10.0.15 (https://github.com/dotnet/efcore), Copyright (c) .NET Foundation and
+- Microsoft.Data.Sqlite.Core 10.0.16 (https://github.com/dotnet/efcore), Copyright (c) .NET Foundation and
   Contributors, under the MIT License, as above.
-- ef.dll from Microsoft.EntityFrameworkCore.Tools 10.0.15 (https://github.com/dotnet/efcore), Copyright (c) .NET
+- ef.dll from Microsoft.EntityFrameworkCore.Tools 10.0.16 (https://github.com/dotnet/efcore), Copyright (c) .NET
   Foundation and Contributors, under the MIT License, as above: `izzy database update` runs it in the app's runtime
   to apply the app's migrations.
 - SQLitePCLRaw 2.1 (https://github.com/ericsink/SQLitePCL.raw), Copyright 2014-2026 SourceGear, LLC, under the

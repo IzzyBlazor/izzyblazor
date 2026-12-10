@@ -50,7 +50,7 @@ public sealed class AuthTests : IDisposable
         Assert.Equal("set", (string)json["secrets"]!["action"]!);
         Assert.EndsWith("/signin-google", (string)json["redirectUris"]![0]!);
         Assert.Contains("    .AddGoogle(options =>", Read("Program.cs"));
-        Assert.Contains("Include=\"Microsoft.AspNetCore.Authentication.Google\" Version=\"10.0.15\"", Read("Shop.csproj"));
+        Assert.Contains("Include=\"Microsoft.AspNetCore.Authentication.Google\" Version=\"10.0.16\"", Read("Shop.csproj"));
         var settings = Read("appsettings.json");
         Assert.Contains("\"ClientId\": \"1234.apps.googleusercontent.com\"", settings);
         Assert.DoesNotContain(secret, settings);

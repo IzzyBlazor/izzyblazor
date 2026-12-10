@@ -20,8 +20,8 @@
 
   <!-- No server framework: this assembly also runs in the browser (WebAssembly). -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.Authorization" Version="10.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Authorization" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>

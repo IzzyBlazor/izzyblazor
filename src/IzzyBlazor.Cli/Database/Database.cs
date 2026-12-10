@@ -933,7 +933,7 @@ static partial class Database
         Regex.Match(csproj, @"<TargetFrameworks?>\s*net(?<m>\d+)\.") is { Success: true } m ? int.Parse(m.Groups["m"].Value, System.Globalization.CultureInfo.InvariantCulture) : 10;
 
     // EF Core's provider versions for an app with no EF Core package yet, by .NET's major version.
-    static string MicrosoftVersion(int major) => major switch { 10 => "10.0.15", 11 => "11.0.0", _ => $"{major}.0.0" };
+    static string MicrosoftVersion(int major) => major switch { 10 => "10.0.16", 11 => "11.0.0", _ => $"{major}.0.0" };
 
     // Npgsql's provider follows EF Core's major version with versions of its own.
     /// <summary>Npgsql's EF Core provider for an app on this EF Core (or ASP.NET Core) version.</summary>

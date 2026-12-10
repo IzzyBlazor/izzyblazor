@@ -610,7 +610,7 @@ static partial class Auth
         foreach (Match m in Regex.Matches(csproj, @"<PackageReference\b[^>]*\bInclude=""(?<id>Microsoft\.(AspNetCore|EntityFrameworkCore)[\w.]*)""[^>]*\bVersion=""(?<v>\d+\.\d+\.\d+)""", RegexOptions.IgnoreCase))
             if (!m.Groups["id"].Value.StartsWith("Microsoft.AspNetCore.Authentication.", StringComparison.OrdinalIgnoreCase)) return m.Groups["v"].Value;
         var major = Regex.Match(csproj, @"<TargetFrameworks?>\s*net(?<m>\d+)\.") is { Success: true } t ? t.Groups["m"].Value : "10";
-        return major == "10" ? "10.0.15" : $"{major}.0.0";
+        return major == "10" ? "10.0.16" : $"{major}.0.0";
     }
 
     // AspNet.Security.OAuth.GitHub follows ASP.NET Core's major version with versions of its own.

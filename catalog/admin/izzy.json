@@ -73,7 +73,7 @@
     },
     {
       "file": ".config/dotnet-tools.json", "anchor": "\"tools\": {", "position": "after", "unless": "\"dotnet-ef\"",
-      "text": "    \"dotnet-ef\": {\n      \"version\": \"10.0.15\",\n      \"commands\": [\n        \"dotnet-ef\"\n      ],\n      \"rollForward\": false\n    },\n"
+      "text": "    \"dotnet-ef\": {\n      \"version\": \"10.0.16\",\n      \"commands\": [\n        \"dotnet-ef\"\n      ],\n      \"rollForward\": false\n    },\n"
     }
   ],
   // The commands that make the admin pages, in the order they say: the audit log first, so the Roles and Users

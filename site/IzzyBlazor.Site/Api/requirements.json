@@ -18,6 +18,15 @@
         {"id": "Microsoft.AspNetCore.Components.Web", "version": "10.0.0", "reason": "IzzyBlazor.Core is built against Blazor 10.0.0, so an app can't reference an older one."},
         {"id": "Microsoft.AspNetCore.Components.Authorization", "version": "10.0.0", "reason": "NavItem's and NavGroup's Policy reads who is logged in through Blazor's authorization, built against 10.0.0."}
       ]
+    },
+    {
+      "version": "0.1.0-alpha.37",
+      "framework": "net10.0",
+      "reason": "IzzyBlazor's packages are built for .NET 10 (net10.0) only.",
+      "packages": [
+        {"id": "Microsoft.AspNetCore.Components.Web", "version": "10.0.16", "reason": "IzzyBlazor.Core is built against Blazor 10.0.16, which fixes CVE-2026-136568, so an app can't reference an older one."},
+        {"id": "Microsoft.AspNetCore.Components.Authorization", "version": "10.0.16", "reason": "NavItem's and NavGroup's Policy reads who is logged in through Blazor's authorization, built against 10.0.16."}
+      ]
     }
   ]
 }

@@ -85,7 +85,7 @@ public sealed class DatabaseTests : IDisposable
         // To SQL Server: its call and package, its Identity migration, and the old password out of the way.
         Assert.Equal(0, Izzy(null, "database", "set", "--provider", "sqlserver", "--host", "localhost", "--name", "Shop", "--auth", "windows").Exit);
         Assert.Contains("options.UseSqlServer(connectionString)", File.ReadAllText(Path.Combine(_work, "Program.cs")));
-        Assert.Contains("Include=\"Microsoft.EntityFrameworkCore.SqlServer\" Version=\"10.0.15\"", File.ReadAllText(Path.Combine(_work, "Shop.csproj")));
+        Assert.Contains("Include=\"Microsoft.EntityFrameworkCore.SqlServer\" Version=\"10.0.16\"", File.ReadAllText(Path.Combine(_work, "Shop.csproj")));
         Assert.Contains("SqlServerModelBuilderExtensions", File.ReadAllText(Path.Combine(_work, "Data", "Migrations", "ApplicationDbContextModelSnapshot.cs")));
         Assert.Null(JsonNode.Parse(File.ReadAllText(secrets))!["ConnectionStrings:DefaultConnection"]);
     }
