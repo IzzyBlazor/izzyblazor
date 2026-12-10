@@ -155,6 +155,11 @@
     box-shadow: var(--ib-shadow-lg);
   }
 
+  /* With its label (a page's main action), 48px tall at every density. */
+  .ib-btn-float:not(.ib-btn-icon-only) {
+    --ib-btn-h: max(3rem, var(--ib-touch-target));
+  }
+
   .ib-btn-round {
     border-radius: var(--ib-radius-full);
   }

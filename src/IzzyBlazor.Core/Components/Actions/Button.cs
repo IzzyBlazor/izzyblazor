@@ -105,9 +105,10 @@ public class Button : ButtonBase, IDisposable
     /// Below this width it's a floating button at the screen's bottom corner instead, with its
     /// <see cref="ButtonBase.StartIcon"/> and <see cref="FloatLabel"/>: <c>Breakpoint.Sm</c> on a phone. For a
     /// page's main action, in a <see cref="PageHeader"/>'s <see cref="PageHeaderActions"/> or, as a
-    /// <see cref="ToolbarButton"/>, in a <see cref="Toolbar"/>. With more than one floating at the same width,
-    /// they share a speed dial, named by the actions' or the toolbar's <c>FloatLabel</c>; a header's last button, its
-    /// main action, is the dial's first, nearest the thumb. Off by default.
+    /// <see cref="ToolbarButton"/>, in a <see cref="Toolbar"/>. In a header it floats with its label, and the
+    /// header's other buttons move into its More menu there; with more than one floating, the last, the main
+    /// action, floats. In a toolbar, more than one share a speed dial, named by the toolbar's <c>FloatLabel</c>.
+    /// Off by default.
     /// </summary>
     [Parameter] public Breakpoint? FloatBelow { get; set; }
 
@@ -117,8 +118,31 @@ public class Button : ButtonBase, IDisposable
     /// </summary>
     [Parameter] public string? FloatLabel { get; set; }
 
-    /// <summary>The <see cref="PageHeader"/> whose actions it's in, which draws its floating button.</summary>
+    /// <summary>
+    /// When it moves into the "…" menu, in a <see cref="Toolbar"/> (as a <see cref="ToolbarButton"/>) or in a
+    /// <see cref="PageHeader"/>'s <see cref="PageHeaderActions"/>, whose More menu takes buttons on a phone:
+    /// <see cref="ToolbarOverflow.Never"/> to keep it out, <see cref="ToolbarOverflow.Always"/> for what only
+    /// the menu needs. Defaults to <see cref="ToolbarOverflow.Auto"/>: in a header, on a phone, a danger button and
+    /// any but the last two move, and every one but a floating main action when it floats.
+    /// </summary>
+    [Parameter] public Responsive<ToolbarOverflow> Overflow { get; set; }
+
+    /// <summary>The <see cref="PageHeader"/> whose actions it's in, which draws its floating button and More menu.</summary>
     [CascadingParameter] internal PageFloats? PageFloats { get; set; }
+
+    /// <summary>
+    /// What its copy in a header's More menu does, or null when it has no plain-text name to show there, or
+    /// its own VisibleFrom or HiddenFrom already says where it shows.
+    /// </summary>
+    private HeaderAction? HeaderCopy() => (FloatLabel ?? LabelText) is not { } label || VisibleFrom is not null || HiddenFrom is not null ? null
+        : new HeaderAction(label, StartIcon)
+        {
+            Href = Href, Submit = Submit, Name = Name, Value = Value, FormAction = FormAction, Form = Form,
+            Disabled = Disabled || Loading, OnClick = OnClick, Danger = Accent == Accent.Danger,
+            Overflow = ToolbarOverflows.Never(Overflow) ? ToolbarOverflow.Never
+                : ToolbarOverflows.Always(Overflow) ? ToolbarOverflow.Always : ToolbarOverflow.Auto,
+            Attributes = ExtraAttributes?.ToDictionary(a => a.Key, a => a.Value),
+        };
 
     /// <summary>What it does while it floats (<see cref="FloatBelow"/>), or null.</summary>
     private protected ToolbarFloat? FloatAction(string owner) => FloatBelow is null ? null
@@ -142,33 +166,55 @@ public class Button : ButtonBase, IDisposable
             return;
         }
 
-        if (FloatBelow is { } below)
+        if (FloatBelow is not null && PageFloats is null)
         {
-            if (PageFloats is null)
-            {
-                throw new InvalidOperationException($"{nameof(FloatBelow)} works on a Button in a PageHeader's PageHeaderActions, or on a ToolbarButton in a Toolbar.");
-            }
+            throw new InvalidOperationException($"{nameof(FloatBelow)} works on a Button in a PageHeader's PageHeaderActions, or on a ToolbarButton in a Toolbar.");
+        }
 
-            PageFloats.Set(this, below, FloatAction(nameof(Button))!);
-        }
-        else
+        if (PageFloats is null)
         {
-            PageFloats?.Remove(this);
+            return;
         }
+
+        if (!_listening)
+        {
+            // Where it goes (the bar, the More menu, the corner) depends on the header's other buttons.
+            PageFloats.Changed += Replace;
+            _listening = true;
+        }
+
+        PageFloats.Set(this, FloatBelow, FloatAction(nameof(Button)), HeaderCopy());
     }
+
+    private bool _listening;
+
+    private void Replace() => StateHasChanged();
 
     /// <inheritdoc />
     private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         base.BuildAttributes(classes, styles);
-        // Below that width its floating button stands in for it.
-        if (FloatsInHeader)
+        // Below that width its floating button, or its copy in the header's More menu, stands in for it.
+        if (PageFloats is not null && this is not IToolbarItem)
         {
-            classes.Add($"ib-visible-from-{FloatBelow!.Value.Name()}");
+            var (moreBelow, moreOnly) = PageFloats.PlaceOf(this);
+            if ((FloatsInHeader ? FloatBelow : moreBelow) is { } below)
+            {
+                classes.Add($"ib-visible-from-{below.Name()}");
+            }
+
+            classes.Add("ib-page-header-more-only", moreOnly);
         }
     }
 
-    void IDisposable.Dispose() => PageFloats?.Remove(this);
+    void IDisposable.Dispose()
+    {
+        if (PageFloats is not null)
+        {
+            PageFloats.Changed -= Replace;
+            PageFloats.Remove(this);
+        }
+    }
 
     /// <summary>
     /// Attributes a derived button adds, such as <see cref="DialogTrigger"/>'s <c>commandfor</c>.

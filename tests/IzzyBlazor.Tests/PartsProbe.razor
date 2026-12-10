@@ -35,9 +35,20 @@
         break;
     case "header-float":
         <PageHeader Title="Olivia Chen">
-            <PageHeaderActions FloatLabel="Add">
+            <PageHeaderActions>
                 <Button Href="/activities/new" StartIcon="Lucide.CalendarPlus" FloatBelow="Breakpoint.Sm">Log activity</Button>
                 <Button Href="/deals/new" StartIcon="Lucide.Plus" FloatBelow="Breakpoint.Sm">New deal</Button>
+            </PageHeaderActions>
+        </PageHeader>
+        break;
+    case "header-more":
+        <PageHeader Title="INV-1042">
+            <PageHeaderActions>
+                <Button Href="/invoices/1042/delete" Accent="Accent.Danger">Delete</Button>
+                <Button Href="/invoices/1042/copy">Duplicate</Button>
+                <Button Href="/invoices/1042.pdf">Download PDF</Button>
+                <Button Href="/invoices/1042/edit">Edit</Button>
+                <Button Href="/invoices/1042/history" Overflow="ToolbarOverflow.Always">History</Button>
             </PageHeaderActions>
         </PageHeader>
         break;

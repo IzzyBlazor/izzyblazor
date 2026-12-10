@@ -140,6 +140,11 @@
     gap: var(--ib-space-2);
   }
 
+  /* A button only ever in the header's More menu (Button Overflow Always): its copy there stands in. */
+  .ib-page-header-actions > .ib-btn.ib-page-header-more-only {
+    display: none;
+  }
+
   /* Its buttons that float below a width: fixed at the screen's corner, so their box is out of the
      row, and so is the actions' box while every button in it has left for the corner. */
   .ib-page-header-floats {

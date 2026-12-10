@@ -42,16 +42,17 @@ public class OutsidePartsTests : BunitContext
     }
 
     [Fact]
-    public void A_page_headers_buttons_that_float_share_a_speed_dial_and_leave_the_header_on_a_phone()
+    public void A_page_headers_main_action_floats_with_its_label_and_the_other_moves_into_more_on_a_phone()
     {
         var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "header-float"));
 
-        // From Sm up, the header's own buttons; below it, one speed dial with the same links.
-        Assert.All(cut.FindAll(".ib-page-header-actions a.ib-btn"), b => Assert.Contains("ib-visible-from-sm", b.ClassName));
-        Assert.Equal("Add", cut.FindComponent<SpeedDial>().Instance.Label);
-        var actions = cut.FindComponents<SpeedDialAction>().Select(a => (a.Instance.Label, a.Instance.Href)).ToList();
-        // The header's last button, its main action, is the dial's first.
-        Assert.Equal([("New deal", "/deals/new"), ("Log activity", "/activities/new")], actions);
+        // From Sm up, the header's own buttons; below it, the last (the main action) floats, the other is in More.
+        Assert.All(cut.FindAll(".ib-page-header-actions > a.ib-btn"), b => Assert.Contains("ib-visible-from-sm", b.ClassName));
+        Assert.Empty(cut.FindComponents<SpeedDial>());
+        var floating = cut.FindComponent<FloatingButton>().Instance;
+        Assert.Equal(("New deal", "/deals/new", true), (floating.Label, floating.Href, floating.ShowLabel));
+        var more = cut.FindAll(".ib-page-header-actions [popover] .ib-menu-item:not(.ib-menu-cancel)");
+        Assert.Equal([("Log activity", "/activities/new")], more.Select(i => (i.TextContent.Trim(), i.GetAttribute("href"))));
     }
 
     [Fact]
@@ -70,15 +71,37 @@ public class OutsidePartsTests : BunitContext
     }
 
     [Fact]
-    public void Add_and_a_button_floating_in_one_page_header_share_a_speed_dial()
+    public void Add_and_a_button_floating_in_one_page_header_float_the_add_and_put_the_button_in_more()
     {
         var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "grid-add-and-button-in-header"));
 
-        // One floating button, not two on each other; the header's last action is the dial's first.
-        Assert.Empty(cut.FindAll("a.ib-btn-float"));
-        var actions = cut.FindAll(".ib-page-header-floats .ib-sd-action");
-        Assert.Equal(["Add customer", "Import customers"], actions.Select(a => a.TextContent.Trim()));
-        Assert.Contains("add=1", actions[0].GetAttribute("href"));
+        // One floating button, not two on each other: the header's last action, with its label. The
+        // other moves into the header's More menu on a phone.
+        Assert.Empty(cut.FindAll(".ib-sd-action"));
+        var floating = cut.Find(".ib-page-header-floats a.ib-btn-float");
+        Assert.Equal("Add customer", floating.TextContent.Trim());
+        Assert.Contains("add=1", floating.GetAttribute("href"));
+        var more = cut.FindAll(".ib-page-header-actions [popover] .ib-menu-item:not(.ib-menu-cancel)");
+        Assert.Equal(["Import customers"], more.Select(a => a.TextContent.Trim()));
+    }
+
+    [Fact]
+    public void On_a_phone_a_header_keeps_its_last_two_buttons_and_moves_the_rest_and_delete_into_more()
+    {
+        var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "header-more"));
+
+        // Hidden below Sm: Delete (danger) and Duplicate; History is only ever in the menu.
+        var bar = cut.FindAll(".ib-page-header-actions > a.ib-btn");
+        Assert.Equal(["Delete", "Duplicate", "Download PDF", "Edit", "History"], bar.Select(b => b.TextContent.Trim()));
+        Assert.Equal([true, true, false, false], bar.Take(4).Select(b => b.ClassList.Contains("ib-visible-from-sm")));
+        Assert.Contains("ib-page-header-more-only", bar[4].ClassList);
+
+        // The menu holds their copies, the phone-only ones hidden from Sm up; it shows at every width for History.
+        var more = cut.FindAll(".ib-page-header-actions [popover] .ib-menu-item:not(.ib-menu-cancel)");
+        Assert.Equal(["Delete", "Duplicate", "History"], more.Select(i => i.TextContent.Trim()));
+        Assert.Equal([true, true, false], more.Select(i => i.ClassList.Contains("ib-hidden-from-sm")));
+        Assert.Contains("ib-menu-item-danger", more[0].ClassList);
+        Assert.Equal("/invoices/1042/delete", more[0].GetAttribute("href"));
     }
 
     [Fact]

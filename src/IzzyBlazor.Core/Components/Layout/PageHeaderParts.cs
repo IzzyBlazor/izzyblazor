@@ -36,42 +36,83 @@ public sealed class PageHeaderActions : ComponentPart
 {
     internal override Type HostType => typeof(PageHeader);
 
-    /// <summary>
-    /// The speed dial's name when more than one of its buttons floats on a small screen
-    /// (<see cref="Button.FloatBelow"/>), such as "Create". Defaults to "Actions".
-    /// </summary>
-    [Parameter] public string? FloatLabel { get; set; }
+    /// <summary>The More (⋯) button's name, for the menu that takes buttons on a phone. Defaults to "More actions".</summary>
+    [Parameter] public string? MoreLabel { get; set; }
+}
+
+/// <summary>What a <see cref="PageHeader"/>'s button does, for its copy in the header's More menu.</summary>
+internal sealed record HeaderAction(string Label, IconData? Icon)
+{
+    public string? Href { get; init; }
+    public bool Submit { get; init; }
+    public string? Name { get; init; }
+    public string? Value { get; init; }
+    public string? FormAction { get; init; }
+    public string? Form { get; init; }
+    public bool Disabled { get; init; }
+    public bool Danger { get; init; }
+    public ToolbarOverflow Overflow { get; init; }
+    public EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnClick { get; init; }
+    public IReadOnlyDictionary<string, object>? Attributes { get; init; }
+
+    // Attributes compare by their entries, so the same button rendered again is no change.
+    public bool Equals(HeaderAction? other) => other is not null && Label == other.Label && Icon == other.Icon
+        && Href == other.Href && Submit == other.Submit && Name == other.Name && Value == other.Value
+        && FormAction == other.FormAction && Form == other.Form && Disabled == other.Disabled && Danger == other.Danger
+        && Overflow == other.Overflow && OnClick.Equals(other.OnClick)
+        && (Attributes ?? Empty).OrderBy(a => a.Key).SequenceEqual((other.Attributes ?? Empty).OrderBy(a => a.Key));
+
+    public override int GetHashCode() => HashCode.Combine(Label, Href, Submit, Name, Value);
+
+    private static readonly IReadOnlyDictionary<string, object> Empty = new Dictionary<string, object>();
 }
 
 /// <summary>
-/// The buttons of a <see cref="PageHeader"/>'s actions that float below a width (<see cref="Button.FloatBelow"/>,
-/// or a grid's <see cref="DataGridAdd"/>), so several share one speed dial.
+/// The buttons of a <see cref="PageHeader"/>'s actions, in order, and where each goes. Below a width a
+/// button can float (<see cref="Button.FloatBelow"/>, or a grid's <see cref="DataGridAdd"/>): the last of
+/// those, the main action, floats with its label, and the rest go into the header's More menu. On a phone
+/// (below <see cref="Breakpoint.Sm"/>) the More menu also takes a danger button and any but the last two,
+/// or every button when the main action floats. <see cref="Button.Overflow"/> overrides it.
 /// </summary>
 internal sealed class PageFloats
 {
-    private readonly List<(object Owner, Breakpoint Below, ToolbarFloat Float)> _items = [];
+    private readonly List<Entry> _items = [];
+    private Dictionary<object, (Breakpoint? Below, bool Only)>? _places;
 
-    /// <summary>Raised when a button starts or stops floating, or what it does changes.</summary>
+    private sealed record Entry(object Owner, Breakpoint? Below, ToolbarFloat? Float, HeaderAction? Copy);
+
+    /// <summary>Raised when a button comes, goes, or changes what it does.</summary>
     public event Action? Changed;
 
-    public IEnumerable<(Breakpoint Below, ToolbarFloat Float)> Items => _items.Select(i => (i.Below, i.Float));
+    /// <summary>The floating buttons: at each width, the last that floats there, the main action.</summary>
+    public IEnumerable<(Breakpoint Below, ToolbarFloat Float)> Items =>
+        _items.Where(i => i.Below is not null && i.Float is not null).GroupBy(i => i.Below!.Value).Select(g => (g.Key, g.Last().Float!));
 
-    public void Set(object owner, Breakpoint below, ToolbarFloat action)
+    /// <summary>The More menu's items, in the header's order: what each does, and below which width (null: every width).</summary>
+    public IEnumerable<(HeaderAction Copy, Breakpoint? Below)> More =>
+        _items.Where(i => i.Copy is not null && Places.ContainsKey(i.Owner)).Select(i => (i.Copy!, Places[i.Owner].Only ? (Breakpoint?)null : Places[i.Owner].Below));
+
+    /// <summary>Below which width a button is in the More menu instead, and whether it's only ever there.</summary>
+    public (Breakpoint? Below, bool Only) PlaceOf(object owner) => Places.TryGetValue(owner, out var place) ? place : (null, false);
+
+    public void Set(object owner, Breakpoint? below, ToolbarFloat? action, HeaderAction? copy)
     {
+        var entry = new Entry(owner, below, action, copy);
         var at = _items.FindIndex(i => ReferenceEquals(i.Owner, owner));
         if (at < 0)
         {
-            _items.Add((owner, below, action));
+            _items.Add(entry);
         }
-        else if (_items[at].Below == below && _items[at].Float == action)
+        else if (_items[at] == entry)
         {
             return;
         }
         else
         {
-            _items[at] = (owner, below, action);
+            _items[at] = entry;
         }
 
+        _places = null;
         Changed?.Invoke();
     }
 
@@ -79,13 +120,86 @@ internal sealed class PageFloats
     {
         if (_items.RemoveAll(i => ReferenceEquals(i.Owner, owner)) > 0)
         {
+            _places = null;
             Changed?.Invoke();
         }
+    }
+
+    private Dictionary<object, (Breakpoint? Below, bool Only)> Places => _places ??= Place();
+
+    private Dictionary<object, (Breakpoint? Below, bool Only)> Place()
+    {
+        var places = new Dictionary<object, (Breakpoint?, bool)>(ReferenceEqualityComparer.Instance);
+        // Only a button with a name to show in the menu can move there.
+        var movable = _items.Where(i => i.Copy is not null).ToList();
+        var mains = _items.Where(i => i.Below is not null).GroupBy(i => i.Below).Select(g => g.Last().Owner).ToHashSet(ReferenceEqualityComparer.Instance);
+        var floats = mains.Count > 0;
+        var stay = new List<Entry>();
+        foreach (var item in movable)
+        {
+            switch (item.Copy!.Overflow)
+            {
+                case ToolbarOverflow.Always:
+                    places[item.Owner] = (null, true);
+                    break;
+                case ToolbarOverflow.Never:
+                    break;
+                default:
+                    if (mains.Contains(item.Owner))
+                    {
+                        break;
+                    }
+
+                    if (item.Below is { } below)
+                    {
+                        // Floats at that width, but another is the main action: it's in the menu there.
+                        places[item.Owner] = (below, false);
+                    }
+                    else if (item.Copy.Danger || floats)
+                    {
+                        places[item.Owner] = (Breakpoint.Sm, false);
+                    }
+                    else
+                    {
+                        stay.Add(item);
+                    }
+
+                    break;
+            }
+        }
+
+        // On a phone, the last two stay beside the menu.
+        foreach (var item in stay.Take(Math.Max(0, stay.Count - 2)))
+        {
+            places[item.Owner] = (Breakpoint.Sm, false);
+        }
+
+        return places;
     }
 }
 
 /// <summary>Draws a <see cref="PageHeader"/>'s floating buttons, and again as its actions' buttons change.</summary>
 internal sealed class PageHeaderFloats : ComponentBase, IDisposable
+{
+    [Parameter, EditorRequired] public PageFloats Floats { get; set; } = null!;
+
+    /// <inheritdoc />
+    protected override void OnInitialized() => Floats.Changed += StateHasChanged;
+
+    /// <inheritdoc />
+    protected override void BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder builder) =>
+        // One at a width: the main action, with its label.
+        FloatActions.Render(builder, "ib-page-header-floats", "", Floats.Items, showLabel: true);
+
+    /// <inheritdoc />
+    public void Dispose() => Floats.Changed -= StateHasChanged;
+}
+
+/// <summary>
+/// A <see cref="PageHeader"/>'s More menu (⋯): copies of the buttons that move into it on a phone, or
+/// that are only ever there (<see cref="Button.Overflow"/>). Drawn again as the buttons change.
+/// </summary>
+internal sealed class PageHeaderMore : ComponentBase, IDisposable
 {
     [Parameter, EditorRequired] public PageFloats Floats { get; set; } = null!;
 
@@ -95,9 +209,62 @@ internal sealed class PageHeaderFloats : ComponentBase, IDisposable
     protected override void OnInitialized() => Floats.Changed += StateHasChanged;
 
     /// <inheritdoc />
-    protected override void BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder builder) =>
-        // A header's main action is its last button; in a speed dial it's the first, nearest the thumb.
-        FloatActions.Render(builder, "ib-page-header-floats", Label, Floats.Items.Reverse());
+    protected override void BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder builder)
+    {
+        var items = Floats.More.ToList();
+        if (items.Count == 0)
+        {
+            return;
+        }
+
+        // Shown as wide as its widest item needs: every width with one that's only ever there.
+        Breakpoint? hiddenFrom = items.Any(i => i.Below is null) ? null : items.Max(i => i.Below);
+        builder.OpenComponent<Menu>(0);
+        builder.AddComponentParameter(1, nameof(Menu.Placement), Placement.BottomEnd);
+        builder.AddComponentParameter(2, nameof(Menu.HiddenFrom), hiddenFrom);
+        builder.AddComponentParameter(3, nameof(Menu.Trigger), (RenderFragment<IReadOnlyDictionary<string, object>>)(wiring => t =>
+        {
+            t.OpenComponent<IconButton>(0);
+            t.AddComponentParameter(1, nameof(IconButton.Icon), Lucide.Ellipsis);
+            t.AddComponentParameter(2, nameof(IconButton.Label), Label);
+            t.AddComponentParameter(3, nameof(IconButton.Variant), ButtonVariant.Outline);
+            t.AddComponentParameter(5, nameof(IconButton.Accent), Accent.Neutral);
+            t.AddMultipleAttributes(4, wiring);
+            t.CloseComponent();
+        }));
+        builder.AddComponentParameter(4, nameof(Menu.ChildContent), (RenderFragment)(m =>
+        {
+            foreach (var (a, below) in items)
+            {
+                m.OpenComponent<MenuItem>(0);
+                m.SetKey(a);
+                m.AddComponentParameter(1, nameof(MenuItem.Icon), a.Icon);
+                m.AddComponentParameter(2, nameof(MenuItem.Href), a.Href);
+                m.AddComponentParameter(3, nameof(MenuItem.Submit), a.Submit);
+                m.AddComponentParameter(4, nameof(MenuItem.Name), a.Name);
+                m.AddComponentParameter(5, nameof(MenuItem.Value), a.Value);
+                m.AddComponentParameter(6, nameof(MenuItem.FormAction), a.FormAction);
+                m.AddComponentParameter(7, nameof(MenuItem.Form), a.Form);
+                m.AddComponentParameter(8, nameof(MenuItem.Disabled), a.Disabled);
+                m.AddComponentParameter(9, nameof(MenuItem.Accent), a.Danger ? Accent.Danger : Accent.Neutral);
+                // Only in the menu where its button isn't shown.
+                m.AddComponentParameter(10, nameof(MenuItem.HiddenFrom), below);
+                if (a.OnClick.HasDelegate)
+                {
+                    m.AddComponentParameter(11, nameof(MenuItem.OnClick), a.OnClick);
+                }
+
+                if (a.Attributes is not null)
+                {
+                    m.AddMultipleAttributes(12, a.Attributes);
+                }
+
+                m.AddComponentParameter(13, nameof(MenuItem.ChildContent), (RenderFragment)(c => c.AddContent(0, a.Label)));
+                m.CloseComponent();
+            }
+        }));
+        builder.CloseComponent();
+    }
 
     /// <inheritdoc />
     public void Dispose() => Floats.Changed -= StateHasChanged;

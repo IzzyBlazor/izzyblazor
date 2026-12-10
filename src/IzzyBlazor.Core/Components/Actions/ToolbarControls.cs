@@ -37,12 +37,6 @@ public sealed class ToolbarButton : Button, IToolbarItem, IDisposable
     /// </summary>
     [Parameter] public int Priority { get; set; }
 
-    /// <summary>
-    /// When it moves into the "…" menu: <see cref="ToolbarOverflow.Never"/> for the main action,
-    /// <see cref="ToolbarOverflow.Always"/> for what only the menu needs. Defaults to <see cref="ToolbarOverflow.Auto"/>.
-    /// </summary>
-    [Parameter] public Responsive<ToolbarOverflow> Overflow { get; set; }
-
     bool IToolbarItem.Separator => false;
 
     RenderFragment IToolbarItem.Bar => builder => base.BuildRenderTree(builder);

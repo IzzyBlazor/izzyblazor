@@ -969,8 +969,9 @@
         }
         else if (showText)
         {
-            @* The grid's main action, so it reads as one: solid, in the primary accent. *@
-            <Button StartIcon="plus" Href="@AddRootHref" Variant="ButtonVariant.Solid" Accent="Accent.Primary" data-ib-edit="@AddQueryKey" data-ib-edit-row="@(InRow ? "" : null)">@(AddText ?? TextDefaults.Add)</Button>
+            @* The grid's main action, so it reads as one: solid, in the primary accent. Never in a page header's
+               More menu: in one, DataGridAdd floats it. *@
+            <Button StartIcon="plus" Href="@AddRootHref" Variant="ButtonVariant.Solid" Accent="Accent.Primary" Overflow="ToolbarOverflow.Never" data-ib-edit="@AddQueryKey" data-ib-edit-row="@(InRow ? "" : null)">@(AddText ?? TextDefaults.Add)</Button>
         }
         else
         {

@@ -6,7 +6,10 @@
 @*
     The top of a page: its title (with a status badge beside it, if set), a muted line on what
     it's for, and actions at the end, which wrap under the text on narrow screens. The title is the page's h1 unless set.
-    A main action can float at the screen's corner on a phone (Button FloatBelow in PageHeaderActions).
+    A main action can float at the screen's corner on a phone (Button FloatBelow in PageHeaderActions),
+    with its label. On a phone the header keeps its last two buttons and moves the rest, and any
+    danger button (Delete), into a More (⋯) menu; with a floating action, every other button moves.
+    Button Overflow changes that for one button: Never keeps it, Always puts it only in the menu.
     A record's page can show its avatar or icon before the title (PageHeaderMedia).
 
     Accessibility:
@@ -48,9 +51,13 @@
     </div>
     @if (_scope.Shown<PageHeaderActions>() is { } actions)
     {
-        <div class="ib-page-header-actions"><CascadingValue Value="_floats" IsFixed="true">@_scope.Outlet(actions)</CascadingValue></div>
-        @* Its buttons that float below a width (Button FloatBelow): out of the row, at the screen's corner. *@
-        @Floats(((PageHeaderActions)actions).FloatLabel ?? TextDefaults.FloatingActions)
+        <div class="ib-page-header-actions">
+            <CascadingValue Value="_floats" IsFixed="true">@_scope.Outlet(actions)</CascadingValue>
+            @* The buttons that move into More on a phone, or are only ever there (Button Overflow). *@
+            @More(((PageHeaderActions)actions).MoreLabel ?? TextDefaults.MoreActions)
+        </div>
+        @* Its main action, when it floats below a width (Button FloatBelow): out of the row, at the screen's corner. *@
+        @Floats
     }
 </div>
 
@@ -111,11 +118,18 @@
     private string? _class;
     private string? _style;
 
-    private RenderFragment Floats(string label) => builder =>
+    private RenderFragment More(string label) => builder =>
+    {
+        builder.OpenComponent<PageHeaderMore>(0);
+        builder.AddComponentParameter(1, nameof(PageHeaderMore.Floats), _floats);
+        builder.AddComponentParameter(2, nameof(PageHeaderMore.Label), label);
+        builder.CloseComponent();
+    };
+
+    private RenderFragment Floats => builder =>
     {
         builder.OpenComponent<PageHeaderFloats>(0);
         builder.AddComponentParameter(1, nameof(PageHeaderFloats.Floats), _floats);
-        builder.AddComponentParameter(2, nameof(PageHeaderFloats.Label), label);
         builder.CloseComponent();
     };
 

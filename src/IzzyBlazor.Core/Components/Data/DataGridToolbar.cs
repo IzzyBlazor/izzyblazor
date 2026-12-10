@@ -479,8 +479,8 @@ public sealed class DataGridAdd : DataGridToolbarItem
     /// <summary>The <see cref="PageHeader"/> whose actions it's in, which draws its floating button with its other buttons'.</summary>
     [CascadingParameter] internal PageFloats? PageFloats { get; set; }
 
-    // In a PageHeader's actions the header floats it, so with another button floating there they share a
-    // speed dial and never sit on each other.
+    // In a PageHeader's actions the header floats it; with another button floating there, the last of them
+    // floats, so they never sit on each other.
     private protected override void Outside(bool shown)
     {
         if (PageFloats is null)
@@ -490,7 +490,7 @@ public sealed class DataGridAdd : DataGridToolbarItem
 
         if (shown && FloatBelow is { } below && Grid.AddFloat is { } a)
         {
-            PageFloats.Set(this, below, a with { GridPart = Grid.PartsId });
+            PageFloats.Set(this, below, a with { GridPart = Grid.PartsId }, null);
         }
         else
         {

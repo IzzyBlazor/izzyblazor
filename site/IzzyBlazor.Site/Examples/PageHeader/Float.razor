@@ -1,15 +1,14 @@
 @inject NavigationManager Navigation
 
-@* A contact's page. On a phone its two actions leave the header and share a speed dial at the
-   screen's corner, named by the actions' FloatLabel. Each is a link that stays on this page. *@
+@* A contact's page. On a phone New deal floats at the screen's corner with its label, and Log
+   activity moves into the header's More menu. Each is a link that stays on this page. *@
 <Stack Gap="4" Padding="4">
     <PageHeader Title="Olivia Chen" Description="Acme Co. · Customer">
         <PageHeaderMedia>
             <Avatar Name="Olivia Chen" Size="AvatarSize.Lg" Decorative />
         </PageHeaderMedia>
-        <PageHeaderActions FloatLabel="Add">
-            <Button Href="@To("activity")" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" StartIcon="Lucide.CalendarPlus"
-                    FloatBelow="Breakpoint.Sm">Log activity</Button>
+        <PageHeaderActions>
+            <Button Href="@To("activity")" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" StartIcon="Lucide.CalendarPlus">Log activity</Button>
             <Button Href="@To("deal")" StartIcon="Lucide.Plus" FloatBelow="Breakpoint.Sm">New deal</Button>
         </PageHeaderActions>
     </PageHeader>

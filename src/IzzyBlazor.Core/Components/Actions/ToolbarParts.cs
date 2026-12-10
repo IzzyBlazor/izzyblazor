@@ -31,6 +31,9 @@ internal static class ToolbarOverflows
     /// <summary>Whether it stays in the bar at every width.</summary>
     public static bool Never(Responsive<ToolbarOverflow> overflow) => Values(overflow).All(v => v.Value == ToolbarOverflow.Never);
 
+    /// <summary>Always in the menu, at every width.</summary>
+    public static bool Always(Responsive<ToolbarOverflow> overflow) => Values(overflow).All(v => v.Value == ToolbarOverflow.Always);
+
     /// <summary>
     /// The width below which it's always in the menu: its base value is <see cref="ToolbarOverflow.Always"/> and a
     /// breakpoint's isn't. Null otherwise. Lets the stylesheet place it before the script measures.
@@ -471,7 +474,7 @@ internal sealed class ToolbarFloats : ComponentBase
 /// </summary>
 internal static class FloatActions
 {
-    public static void Render(RenderTreeBuilder builder, string cssClass, string label, IEnumerable<(Breakpoint Below, ToolbarFloat Float)> floats)
+    public static void Render(RenderTreeBuilder builder, string cssClass, string label, IEnumerable<(Breakpoint Below, ToolbarFloat Float)> floats, bool showLabel = false)
     {
         var groups = floats.GroupBy(f => f.Below).ToList();
         if (groups.Count == 0)
@@ -506,6 +509,7 @@ internal static class FloatActions
                 builder.AddComponentParameter(8, nameof(FloatingButton.Form), a.Form);
                 builder.AddComponentParameter(9, nameof(FloatingButton.Disabled), a.Disabled);
                 builder.AddComponentParameter(10, nameof(FloatingButton.HiddenFrom), group.Key);
+                builder.AddComponentParameter(13, nameof(FloatingButton.ShowLabel), showLabel);
                 if (a.OnClick.HasDelegate)
                 {
                     builder.AddComponentParameter(11, nameof(FloatingButton.OnClick), a.OnClick);
