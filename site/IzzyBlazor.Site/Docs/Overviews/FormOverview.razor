@@ -49,7 +49,7 @@
 <TextBlock>Two columns start at 32rem, three at 48rem and four at 64rem. <Code>FormActions</Code>, <Code>FormErrors</Code> and anything else that isn't a field fill the whole row.</TextBlock>
 
 <Heading Level="2">Buttons on a phone</Heading>
-<TextBlock>Stacked buttons fill a phone's width, so each is easy to tap, with the main action on top. To stack a form's buttons below a width, set <Code>StackBelow</Code> on <Code>FormActions</Code>, such as <Code>Breakpoint.Sm</Code> for phones. A <Code>DialogFooter</Code> has it too.</TextBlock>
+<TextBlock>On a phone, a form's buttons stack at the full width, so each is easy to tap, with the main action on top. To stack them below a wider breakpoint, set <Code>StackBelow</Code> on <Code>FormActions</Code>; <Code>null</Code> keeps them in a row. A <Code>DialogFooter</Code> you write yourself stacks only when you set its <Code>StackBelow</Code>.</TextBlock>
 <Code Block Language="razor">@StackedActions</Code>
 <TextBlock>Write the buttons as on a wide screen: in a row packed at the end, the main action last; with <Code>Justify="Justify.Start"</Code>, first. Either way it stacks on top, and the order screen readers and the keyboard follow stays the written one.</TextBlock>
 
@@ -117,7 +117,7 @@
         """;
 
     private const string StackedActions = """
-        <FormActions StackBelow="Breakpoint.Sm">
+        <FormActions>
             <Button Href="/customers" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Cancel</Button>
             <Button Submit>Save customer</Button>
         </FormActions>

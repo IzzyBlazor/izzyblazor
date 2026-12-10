@@ -5,18 +5,31 @@
 @layout {{RootNamespace}}.Components.Layout.MainLayout
 @*#endif *@
 
+@inject NavigationManager NavigationManager
+
 @* The settings page: the Wide column (64rem) from the main area's edge, the page header, then the
    sections as tabs, whose line runs the full width and sets the nav apart from the page. The
-   section draws in the Medium column (48rem) under it. On phones the tabs are a dropdown naming
-   the section you're in. *@
+   section draws in the Medium column (48rem) under it. On phones, /Account/Manage is a list of the
+   sections, each its own page (Profile's is /Account/Manage/Profile) with a link back to the list
+   above its title. *@
 <Container Size="ContainerSize.Lg" Align="ContainerAlign.Start" Gutters="false">
-    <Column Gap="6">
-        <PageHeader Title="Manage your account" />
-        <ManageNavMenu />
-        <Container Size="ContainerSize.Md" Align="ContainerAlign.Start" Gutters="false" MarginTop="2">
+    <Column Gap="new() { Base = 4, Md = 6 }">
+        <PageHeader Title="Manage your account" VisibleFrom="@(index ? null : Breakpoint.Md)" />
+        <ManageNavMenu Index="index" />
+        <Container Size="ContainerSize.Md" Align="ContainerAlign.Start" Gutters="false" MarginTop="new() { Base = 0, Md = 2 }"
+                   VisibleFrom="@(index ? Breakpoint.Md : null)">
             <Column Gap="6">
                 @Body
             </Column>
         </Container>
     </Column>
 </Container>
+
+@code {
+    // The list of sections, which phones show in place of Profile.
+    private bool index;
+
+    protected override void OnParametersSet() =>
+        index = NavigationManager.ToBaseRelativePath(NavigationManager.Uri).Split('?', '#')[0].TrimEnd('/')
+            .Equals("Account/Manage", StringComparison.OrdinalIgnoreCase);
+}

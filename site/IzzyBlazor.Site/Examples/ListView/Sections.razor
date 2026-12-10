@@ -1,0 +1,18 @@
+@* A phone's account settings: each section opens its own page. *@
+<ListView Items="_sections" ItemKey="s => s.Title" ItemText="s => s.Title" ItemDescription="s => s.Summary" ItemIcon="s => s.Icon"
+          ItemHref="@(_ => "#")" Label="Account settings" Wrap="false" Chevrons Bordered Grow />
+
+@code {
+    private readonly Section[] _sections =
+    [
+        new("Profile", "Name and phone number", Lucide.User),
+        new("Email", "olivia@acme.example", Lucide.Mail),
+        new("Password", "Change your password", Lucide.LockKeyhole),
+        new("Two-factor authentication", "Off", Lucide.ShieldCheck),
+        new("Passkeys", "1 passkey", Lucide.KeyRound),
+        new("Personal data", "Download or delete", Lucide.Database),
+    ];
+    @* hide *@
+    private sealed record Section(string Title, string Summary, IconData Icon);
+    @* /hide *@
+}

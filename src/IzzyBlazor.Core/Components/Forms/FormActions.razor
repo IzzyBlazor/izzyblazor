@@ -30,10 +30,10 @@ else
     [Parameter] public Responsive<Justify> Justify { get; set; }
 
     /// <summary>
-    /// Below this width, such as <c>Breakpoint.Sm</c> on a phone, the buttons stack at the full
-    /// width, the main action on top: the last one, or the first when <see cref="Justify"/> is Start. Off by default.
+    /// Below this width the buttons stack at the full width, the main action on top: the last one, or the
+    /// first when <see cref="Justify"/> is Start. Defaults to <c>Breakpoint.Sm</c>, phones; null keeps them in a row.
     /// </summary>
-    [Parameter] public Breakpoint? StackBelow { get; set; }
+    [Parameter] public Breakpoint? StackBelow { get; set; } = Breakpoint.Sm;
 
     [CascadingParameter] private PartScope? Scope { get; set; }
 

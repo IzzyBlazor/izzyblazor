@@ -2,35 +2,45 @@
 @using {{RootNamespace}}.Data
 
 @inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
 @inject NavigationManager NavigationManager
 
-@* The sections as tabs under the page header from Md up; on phones a dropdown whose button
-   names the section you're in. A section's own steps (set up, reset, rename, delete) keep it
-   current. *@
+@* The sections as tabs under the page header from Md up. On phones, the list of sections on
+   /Account/Manage, each with what it holds now; on a section's page, a link back to the list. A
+   section's own steps (set up, reset, rename, delete) keep it current. *@
 <TabNav Label="Account settings" VisibleFrom="Breakpoint.Md">
     @foreach (var section in sections)
     {
         <TabLink Href="@section.Href" Label="@section.Title" Current="@(section == current)" />
     }
 </TabNav>
-<Popover HiddenFrom="Breakpoint.Md" Width="Length.Full" PanelWidth="Length.Full">
-    <Trigger Context="trigger">
-        <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Lg" EndIcon="Lucide.ChevronDown" @attributes="trigger">
-            <TextBlock As="span" Align="TextAlign.Start" Truncate Grow>@current.Title</TextBlock>
-        </Button>
-    </Trigger>
-    <ChildContent>
-        <NavMenu aria-label="Account settings">
-            @foreach (var section in sections)
-            {
-                <NavItem Href="@section.Href" Current="@(section == current)">@section.Title</NavItem>
-            }
-        </NavMenu>
-    </ChildContent>
-</Popover>
+@if (Index)
+{
+    <ListView Items="sections" ItemKey="s => s.Title" ItemText="s => s.Title" ItemDescription="s => s.Summary" ItemIcon="s => s.Icon"
+              ItemHref="s => s.PhoneHref" Label="Account settings" Wrap="false" Chevrons Bordered HiddenFrom="Breakpoint.Md" />
+}
+else
+{
+    <Breadcrumb HiddenFrom="Breakpoint.Md">
+        <BreadcrumbItem Href="Account/Manage">Manage account</BreadcrumbItem>
+        <BreadcrumbItem>@current.Title</BreadcrumbItem>
+    </Breadcrumb>
+}
 
 @code {
-    private sealed record Section(string Title, string Href, params string[] Pages);
+    /// <summary>Whether the page is /Account/Manage, which phones show as the list of sections.</summary>
+    [Parameter] public bool Index { get; set; }
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    // A section: its title, its tab's page, the pages that keep it current, its icon and, on the phone
+    // list, what it holds now. Profile's tab is /Account/Manage; on a phone that's the list, so its row
+    // opens /Account/Manage/Profile.
+    private sealed record Section(string Title, string Href, string[] Pages, IconData Icon, string Summary = "")
+    {
+        public string PhoneHref => Href == "Account/Manage" ? "Account/Manage/Profile" : Href;
+    }
 
     private Section[] sections = [];
     private Section current = null!;
@@ -38,20 +48,26 @@
     protected override async Task OnInitializedAsync()
     {
         var hasExternalLogins = (await SignInManager.GetExternalAuthenticationSchemesAsync()).Any();
+        // The summaries only on the list: the other pages don't show them.
+        var user = Index ? await UserManager.GetUserAsync(HttpContext.User) : null;
         sections =
         [
-            new("Profile", "Account/Manage", ""),
-            new("Email", "Account/Manage/Email", "Email"),
+            new("Profile", "Account/Manage", ["", "Profile"], Lucide.User, "Name and phone number"),
+            new("Email", "Account/Manage/Email", ["Email"], Lucide.Mail, user is null ? "" : await UserManager.GetEmailAsync(user) ?? ""),
 @*#if (Passwords) *@
-            new("Password", "Account/Manage/ChangePassword", "ChangePassword", "SetPassword"),
+            new("Password", "Account/Manage/ChangePassword", ["ChangePassword", "SetPassword"], Lucide.LockKeyhole,
+                user is null ? "" : await UserManager.HasPasswordAsync(user) ? "Change your password" : "Not set"),
 @*#endif *@
-            .. hasExternalLogins ? [new Section("External logins", "Account/Manage/ExternalLogins", "ExternalLogins")] : Array.Empty<Section>(),
+            .. hasExternalLogins
+                ? [new Section("External logins", "Account/Manage/ExternalLogins", ["ExternalLogins"], Lucide.Link, user is null ? "" : await LoginsAsync(user))]
+                : Array.Empty<Section>(),
 @*#if (LinkedTwoFactor) *@
             new("Two-factor authentication", "Account/Manage/TwoFactorAuthentication",
-                "TwoFactorAuthentication", "EnableAuthenticator", "ResetAuthenticator", "Disable2fa", "GenerateRecoveryCodes"),
+                ["TwoFactorAuthentication", "EnableAuthenticator", "ResetAuthenticator", "Disable2fa", "GenerateRecoveryCodes"], Lucide.ShieldCheck,
+                user is null ? "" : await UserManager.GetTwoFactorEnabledAsync(user) ? "On" : "Off"),
 @*#endif *@
-            new("Passkeys", "Account/Manage/Passkeys", "Passkeys", "RenamePasskey"),
-            new("Personal data", "Account/Manage/PersonalData", "PersonalData", "DeletePersonalData"),
+            new("Passkeys", "Account/Manage/Passkeys", ["Passkeys", "RenamePasskey"], Lucide.KeyRound, user is null ? "" : await PasskeysAsync(user)),
+            new("Personal data", "Account/Manage/PersonalData", ["PersonalData", "DeletePersonalData"], Lucide.Database, "Download or delete"),
         ];
         var page = NavigationManager.ToBaseRelativePath(NavigationManager.Uri).Split('?', '#')[0].TrimEnd('/');
         // A page, or one with a key after it (RenamePasskey/{Id}).
@@ -60,4 +76,17 @@
                 : page.Equals("Account/Manage/" + p, StringComparison.OrdinalIgnoreCase) || page.StartsWith("Account/Manage/" + p + "/", StringComparison.OrdinalIgnoreCase)))
             ?? sections[0];
     }
+
+    private async Task<string> LoginsAsync(ApplicationUser user)
+    {
+        var logins = await UserManager.GetLoginsAsync(user);
+        return logins.Count == 0 ? "None" : string.Join(", ", logins.Select(l => l.ProviderDisplayName ?? l.LoginProvider));
+    }
+
+    private async Task<string> PasskeysAsync(ApplicationUser user) => (await UserManager.GetPasskeysAsync(user)).Count switch
+    {
+        0 => "None",
+        1 => "1 passkey",
+        var count => $"{count} passkeys",
+    };
 }

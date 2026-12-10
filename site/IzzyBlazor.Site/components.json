@@ -3402,6 +3402,7 @@
         {"id": "list-view-unread", "title": "Unread items", "lead": "To mark the items someone hasn't opened yet, such as notifications or messages, set `ItemUnread`. Each unread item has a bold title and a faint tint, and screen readers hear \"Unread:\" before its name."},
         {"id": "list-view-media", "title": "Avatars and pictures", "lead": "To start each item with an avatar, a logo or a thumbnail in place of an icon, set `ItemMedia`. `ItemText` and `ItemDescription` still set the text beside it."},
         {"id": "list-view-one-line", "title": "One line each", "phone": true, "lead": "On a phone, a list of records reads best with each item's text and description on one line. Set `Wrap` to false, and long text ends in an ellipsis; the item's page has the rest."},
+        {"id": "list-view-sections", "title": "Items that open pages", "phone": true, "lead": "On a phone, a settings page lists its sections, and each opens a page of its own. Set `Chevrons`, and each item with an `ItemHref` ends in a chevron."},
         {"id": "list-view-cards", "title": "Cards in columns", "lead": "To show the items as cards, such as a product gallery, set `Columns`. That many cards fit across from 640px up, and one on phones. With `ItemHref`, each card is a link, and the controls inside it still work."}
       ],
       "topics": [

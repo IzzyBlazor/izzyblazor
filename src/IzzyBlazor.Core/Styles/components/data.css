@@ -2735,6 +2735,21 @@
     margin-inline-start: auto;
   }
 
+  /* Chevrons: a link item's chevron, at its end after any trail, mirrored right to left. */
+  .ib-listview-chevron {
+    flex: none;
+    margin-inline-start: auto;
+    color: var(--ib-color-subtle);
+  }
+
+  .ib-listview-trail + .ib-listview-chevron {
+    margin-inline-start: 0;
+  }
+
+  .ib-listview-chevron:dir(rtl) {
+    scale: -1 1;
+  }
+
   /* The ⋯ button pulled into the padding, so its dots end where the text would (as the handle's
      start where it would). */
   .ib-listview-trail > .ib-pop-root:has(> .ib-listview-menu) {

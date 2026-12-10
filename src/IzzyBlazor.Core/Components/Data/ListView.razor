@@ -14,7 +14,7 @@
 
     With no template, ItemText, ItemDescription and ItemIcon draw a row of an icon, the text and
     a muted second line; ItemMedia puts an avatar or a picture in the icon's place. ItemHref makes each item a link (the whole item is clickable; links and
-    buttons inside it still work on their own), and ItemCurrent marks the one the page is
+    buttons inside it still work on their own; Chevrons ends each with a chevron), and ItemCurrent marks the one the page is
     showing. OnItemClick does the same with a button, on interactive pages.
 
     ItemActions puts content at each item's end (icon buttons, a switch, a badge), and ItemMenu
@@ -296,6 +296,12 @@
 
     /// <summary>A rounded border around the list. Defaults to false.</summary>
     [Parameter] public bool Bordered { get; set; }
+
+    /// <summary>
+    /// A chevron at the end of each item that links (<see cref="ItemHref"/>), for a list whose items open
+    /// pages of their own, such as the sections of a settings page on a phone. Defaults to false.
+    /// </summary>
+    [Parameter] public bool Chevrons { get; set; }
 
     /// <summary>
     /// Where an item's icon, text and end content sit against each other. Centered by default, which
@@ -671,6 +677,10 @@
                             @MenuButton(item, key, row, moves, own)
                         }
                     </div>
+                }
+                @if (Chevrons && href is not null)
+                {
+                    <Icon Purpose="IconPurpose.ChevronRight" Class="ib-listview-chevron" />
                 }
                 @if (Posts)
                 {
