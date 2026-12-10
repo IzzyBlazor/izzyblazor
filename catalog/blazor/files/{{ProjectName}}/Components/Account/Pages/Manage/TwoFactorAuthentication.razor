@@ -41,12 +41,21 @@ else
     }
     <Column Gap="5">
         <List Plain Dividers Gap="5">
-            <ListItem Icon="Lucide.Smartphone" Description="@(hasAuthenticator ? "Set up. Codes come from your app." : "Not set up yet.")">
+            @* Three states: no app yet; on; or off with the app's key kept (Turn off keeps it), where setting the
+               app up again is what turns it back on. *@
+            <ListItem Icon="Lucide.Smartphone" Description="@(!hasAuthenticator ? "Not set up yet." : is2faEnabled ? "Codes come from your authenticator app." : "Set up, but not in use. Log in asks only for your password.")">
                 Authenticator app
                 <ListItemActions>
                     @if (hasAuthenticator)
                     {
-                        <Button Href="Account/Manage/EnableAuthenticator" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Set up again</Button>
+                        @if (is2faEnabled)
+                        {
+                            <Button Href="Account/Manage/EnableAuthenticator" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Set up again</Button>
+                        }
+                        else
+                        {
+                            <Button Href="Account/Manage/EnableAuthenticator" Size="ControlSize.Sm">Turn on</Button>
+                        }
                         <Button Href="Account/Manage/ResetAuthenticator" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Reset key</Button>
                     }
                     else
