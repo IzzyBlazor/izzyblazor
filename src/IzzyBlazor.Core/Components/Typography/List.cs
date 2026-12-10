@@ -162,6 +162,14 @@ public class ListItem : IzzyComponentBase
             builder.CloseComponent();
         }
 
+        // Beside an icon, the text and the actions share a box, so actions that wrap start under the text.
+        var body = ResolvedIcon is not null && actions is not null;
+        if (body)
+        {
+            builder.OpenElement(20, "div");
+            builder.AddAttribute(21, "class", "ib-list-body");
+        }
+
         var wrap = row || ResolvedIcon is not null;
         if (wrap)
         {
@@ -192,6 +200,11 @@ public class ListItem : IzzyComponentBase
             builder.OpenElement(17, "div");
             builder.AddAttribute(18, "class", "ib-list-actions");
             builder.AddContent(19, _scope.Outlet(actions));
+            builder.CloseElement();
+        }
+
+        if (body)
+        {
             builder.CloseElement();
         }
 
