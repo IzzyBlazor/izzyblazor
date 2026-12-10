@@ -166,8 +166,10 @@
   }
 
   /* Link text lines up with the header's content edge (16px): 4px here plus the item's 12px. */
+  /* The rows sit 12px from the drawer's edge, as in a sidebar's drawer, so their text starts 24px in. */
   .ib-site-nav-body {
-    padding: var(--ib-space-2) max(var(--ib-space-1), calc(env(safe-area-inset-right, 0px) - var(--ib-space-3))) var(--ib-space-4) max(var(--ib-space-1), calc(env(safe-area-inset-left, 0px) - var(--ib-space-3)));
+    --ib-nav-bleed: var(--ib-space-3);
+    padding: var(--ib-space-2) max(var(--ib-space-3), env(safe-area-inset-right, 0px)) var(--ib-space-4) max(var(--ib-space-3), env(safe-area-inset-left, 0px));
   }
 
   /* Phone-sized rows: 44px targets and 16px text, as in the sidebar drawer. */
@@ -201,19 +203,21 @@
     gap: var(--ib-space-2);
   }
 
-  /* System, Light and Dark across the drawer, each a third. */
-  .ib-site-nav-scheme > .ib-scheme-switch {
-    width: 100%;
+  /* The header's scheme switch at the end of the top row (before Close in an end drawer). */
+  .ib-site-nav-scheme {
+    display: flex;
+    flex: none;
+    align-items: center;
+    margin-inline-start: auto;
   }
 
-  .ib-site-nav-scheme > .ib-scheme-switch > .ib-segment {
-    flex: 1;
+  .ib-site-nav-end > .ib-site-nav-panel .ib-site-nav-top:has(> .ib-site-nav-scheme) .ib-site-nav-close {
+    margin-inline-start: 0;
   }
 
-  /* The switch needs script (it's hidden without): so does its row, and a foot with nothing else. */
+  /* The switch needs script (it's hidden without). */
   @media (scripting: none) {
-    .ib-site-nav-scheme,
-    .ib-site-nav-foot:not(:has(> .ib-site-nav-foot-content)) {
+    .ib-site-nav-scheme {
       display: none;
     }
   }
@@ -231,7 +235,7 @@
       display: none;
     }
 
-    /* The header's ColorSchemeSwitch is at the drawer's foot here (not with a sidebar: its drawer has it). */
+    /* The header's ColorSchemeSwitch is in the drawer's top row here (not with a sidebar: its drawer has it). */
     .ib-shell:not(:has(> .ib-shell-sidebar)) > .ib-shell-header:has(.ib-site-nav-bp-sm) .ib-scheme-switch-header {
       display: none;
     }
@@ -262,7 +266,7 @@
       display: none;
     }
 
-    /* The header's ColorSchemeSwitch is at the drawer's foot here (not with a sidebar: its drawer has it). */
+    /* The header's ColorSchemeSwitch is in the drawer's top row here (not with a sidebar: its drawer has it). */
     .ib-shell:not(:has(> .ib-shell-sidebar)) > .ib-shell-header:has(.ib-site-nav-bp-md) .ib-scheme-switch-header {
       display: none;
     }
@@ -293,7 +297,7 @@
       display: none;
     }
 
-    /* The header's ColorSchemeSwitch is at the drawer's foot here (not with a sidebar: its drawer has it). */
+    /* The header's ColorSchemeSwitch is in the drawer's top row here (not with a sidebar: its drawer has it). */
     .ib-shell:not(:has(> .ib-shell-sidebar)) > .ib-shell-header:has(.ib-site-nav-bp-lg) .ib-scheme-switch-header {
       display: none;
     }
@@ -324,7 +328,7 @@
       display: none;
     }
 
-    /* The header's ColorSchemeSwitch is at the drawer's foot here (not with a sidebar: its drawer has it). */
+    /* The header's ColorSchemeSwitch is in the drawer's top row here (not with a sidebar: its drawer has it). */
     .ib-shell:not(:has(> .ib-shell-sidebar)) > .ib-shell-header:has(.ib-site-nav-bp-xl) .ib-scheme-switch-header {
       display: none;
     }
@@ -454,9 +458,36 @@
     outline-offset: 2px;
   }
 
-  /* In the drawer and the sidebar: the links under the heading, flush with it, as a NavLabel's group. */
-  .ib-site-nav-menu-links {
-    margin-top: 0;
+  /* In a drawer: a group on a page under its Href shows the section, as a NavGroup holding the current page. */
+  .ib-nav-vertical .ib-site-nav-menu-section {
+    color: var(--ib-color-primary-text);
+    font-weight: var(--ib-weight-semibold);
+  }
+
+  /* Its last line, the link to Href ("All tools"), as the row panel's foot has it: text and a
+     chevron, not one of its links (which all have icons). */
+  .ib-site-nav-menu-all {
+    --ib-icon-size: var(--ib-control-icon-sm);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ib-space-1);
+    min-height: var(--ib-control-h-md);
+    padding-inline: var(--ib-space-3);
+    border-radius: var(--ib-radius-sm);
+    color: var(--ib-color-on-surface);
+    font-size: var(--ib-text-sm);
+    font-weight: var(--ib-weight-medium);
+    text-decoration: none;
+  }
+
+  .ib-site-nav-menu-all:is(:hover, [aria-current="page"]) {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  .ib-site-nav-menu-all:focus-visible {
+    outline: 2px solid var(--ib-color-focus, var(--ib-color-primary));
+    outline-offset: -2px;
   }
 
   @media (prefers-reduced-motion: reduce) {

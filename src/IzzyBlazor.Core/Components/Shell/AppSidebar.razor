@@ -25,8 +25,10 @@
     (pinned at the bottom), the parts written among the content. The chevron sits in the footer
     row by default, or the header row. In the drawer, the header row is the top bar, with the
     close button in it; with no SidebarHeader the shell's AppBrand is there. A ColorSchemeSwitch
-    in the AppHeader shows above the footer in the drawer (System, Light and Dark), and leaves the
-    header there.
+    in the AppHeader ends that row in the drawer (its icon button and menu), and leaves the header
+    there. A SiteNav in the header puts its links in the drawer: on a panel of their own, behind a
+    Main menu row at the top of the sidebar's content (MainMenuLabel), or as the drawer when the
+    sidebar has no content of its own.
 
     Accessibility:
     - It renders a `nav` landmark named "Main" (`Label`). A closed drawer is hidden from keyboard
@@ -36,6 +38,8 @@
     - With JavaScript, opening moves focus into the drawer, to its close button ("Close menu",
       `CloseLabel`) when it has one, and makes the rest of the shell `inert`.
     - Escape, the close button or the backdrop closes it and puts focus back on the menu button.
+    - The Main menu row is a link to the site links' panel; with JavaScript, following it moves focus
+      to the panel's first link.
     - With JavaScript off the drawer still opens and closes, but focus doesn't move and Escape does
       nothing; the menu and close buttons are plain links, with no `aria-expanded`, which nothing
       could keep in step.
@@ -58,6 +62,7 @@
                 @* First, so on phones (where it's drawn first, where the menu button was) Tab reaches it first too. *@
                 @CloseControl
                 <div class="ib-shell-sidebar-slot">@_scope.Outlet(header)</div>
+                @SchemeControl
                 @if (ChevronAt(VerticalPosition.Top))
                 {
                     @CollapseControl
@@ -71,6 +76,20 @@
             <div class="ib-shell-sidebar-head ib-shell-sidebar-head-auto">
                 @CloseControl
                 <div class="ib-shell-sidebar-slot">@brand.Copy</div>
+                @SchemeControl
+            </div>
+            @if (ChevronAt(VerticalPosition.Top))
+            {
+                @CollapseControl
+            }
+        }
+        else if (Scheme?.Switch is not null)
+        {
+            @* No brand either: the close button and the scheme switch, in the drawer only. *@
+            <div class="ib-shell-sidebar-head ib-shell-sidebar-head-auto">
+                @CloseControl
+                <div class="ib-shell-sidebar-slot"></div>
+                @SchemeControl
             </div>
             @if (ChevronAt(VerticalPosition.Top))
             {
@@ -85,25 +104,33 @@
                 @CollapseControl
             }
         }
-        <div class="ib-shell-sidebar-body">
-            @if (HeaderLinks?.Links is { } links)
-            {
-                @* A SiteNav's links, shown here below its breakpoint (see SiteNav), under its SiteNavHeader.
-                   A SiteNavFooter among them isn't shown (the sidebar has its own SidebarFooter). *@
-                @if (_headerLinkParts.Shown<SiteNavHeader>() is { } linksHeader)
-                {
-                    <div class="@($"ib-shell-sidebar-links-head ib-shell-sidebar-links-bp-{HeaderLinks.Breakpoint.Name()}")">@_headerLinkParts.Outlet(linksHeader)</div>
-                }
-                <ul class="@($"ib-nav ib-nav-vertical ib-shell-sidebar-links ib-shell-sidebar-links-bp-{HeaderLinks.Breakpoint.Name()}")">
-                    <CascadingValue Value="_headerLinkParts" IsFixed="true"><CascadingValue Value="_headerLinkList" IsFixed="true">@links</CascadingValue></CascadingValue>
-                </ul>
-            }
-            <CascadingValue Value="_scope" IsFixed="true">@ChildContent</CascadingValue>
-        </div>
-        @if (Scheme?.Switch is { } scheme)
+        @if (HeaderLinks?.Links is { } links && ChildContent is not null)
         {
-            @* The header's ColorSchemeSwitch, in the drawer only: the header hides its own there. *@
-            <div class="ib-shell-sidebar-scheme">@scheme.DrawerCopy</div>
+            @* A SiteNav's links below its breakpoint (see SiteNav) on a panel of their own: the drawer opens on
+               the sidebar's content, and the Main menu row at its top swaps them in. No script: the row links
+               to the panel and CSS :target shows it; the next opening (a link to the sidebar) is back on the
+               sidebar. A SiteNavFooter among them isn't shown (the sidebar has its own SidebarFooter). *@
+            <div class="ib-shell-sidebar-body">
+                <a class="@($"ib-nav-item ib-shell-sidebar-to-main ib-shell-sidebar-links-bp-{HeaderLinks.Breakpoint.Name()}")" href="@MainHref" aria-controls="@MainId" data-ib-shell-main>
+                    <Icon Purpose="IconPurpose.ChevronLeft" />
+                    <span class="ib-nav-text">@(MainMenuLabel ?? TextDefaults.MainMenu)</span>
+                </a>
+                <CascadingValue Value="_scope" IsFixed="true">@ChildContent</CascadingValue>
+            </div>
+            <div id="@MainId" class="@($"ib-shell-sidebar-main ib-shell-sidebar-links-bp-{HeaderLinks.Breakpoint.Name()}")" tabindex="-1">
+                @HeaderLinkList(links)
+            </div>
+        }
+        else
+        {
+            <div class="ib-shell-sidebar-body">
+                @if (HeaderLinks?.Links is { } siteLinks)
+                {
+                    @* A sidebar with nothing of its own: the SiteNav's links are its drawer. *@
+                    @HeaderLinkList(siteLinks)
+                }
+                <CascadingValue Value="_scope" IsFixed="true">@ChildContent</CascadingValue>
+            </div>
         }
         @if (_scope.Shown<SidebarFooter>() is { } footer)
         {
@@ -194,6 +221,12 @@
     /// </summary>
     [Parameter] public VerticalPosition CollapseButtonPosition { get; set; } = VerticalPosition.Bottom;
 
+    /// <summary>
+    /// The row at the top of the drawer that shows the header's site links (a SiteNav's), when the
+    /// sidebar has content of its own. Defaults to "Main menu".
+    /// </summary>
+    [Parameter] public string? MainMenuLabel { get; set; }
+
     /// <summary>The drawer's close button name. Defaults to "Close menu".</summary>
     [Parameter] public string? CloseLabel { get; set; }
 
@@ -247,6 +280,33 @@
                 <Icon Purpose="IconPurpose.Close" />
             </a>
         </div>
+    };
+
+    // The header's ColorSchemeSwitch, at the end of the drawer's top row only: the header hides its own there.
+    private RenderFragment SchemeControl => __builder =>
+    {
+        @if (Scheme?.Switch is { } scheme)
+        {
+            <div class="ib-shell-sidebar-scheme">@scheme.DrawerCopy</div>
+        }
+    };
+
+    // The site links' panel, which the Main menu row targets: {Id}-main.
+    private string MainId => $"{Id}-main";
+
+    private string MainHref => PageLinks.ToFragment(Navigation, MainId);
+
+    // A SiteNav's links, under its SiteNavHeader, shown below the SiteNav's breakpoint only.
+    private RenderFragment HeaderLinkList(RenderFragment links) => __builder =>
+    {
+        var bp = HeaderLinks!.Breakpoint.Name();
+        @if (_headerLinkParts.Shown<SiteNavHeader>() is { } linksHeader)
+        {
+            <div class="@($"ib-shell-sidebar-links-head ib-shell-sidebar-links-bp-{bp}")">@_headerLinkParts.Outlet(linksHeader)</div>
+        }
+        <ul class="@($"ib-nav ib-nav-vertical ib-shell-sidebar-links ib-shell-sidebar-links-bp-{bp}")">
+            <CascadingValue Value="_headerLinkParts" IsFixed="true"><CascadingValue Value="_headerLinkList" IsFixed="true">@links</CascadingValue></CascadingValue>
+        </ul>
     };
 
     private bool ChevronAt(VerticalPosition position) => Collapsible && CollapseButtonPosition == position;

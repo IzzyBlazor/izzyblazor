@@ -72,6 +72,21 @@
     color: var(--ib-color-primary-text);
   }
 
+  /* In a vertical list one row is filled, the page you're on. A link to the section you're in
+     (aria-current="true") and a group holding the current page are in the current color,
+     semibold, with no fill. A header row keeps its pill. */
+  .ib-nav-vertical .ib-nav-item-active[aria-current="true"],
+  .ib-nav-vertical .ib-nav-group:has(.ib-nav-sub [aria-current]) > .ib-nav-item {
+    background-color: transparent;
+    color: var(--ib-color-primary-text);
+    font-weight: var(--ib-weight-semibold);
+  }
+
+  .ib-nav-vertical .ib-nav-item-active[aria-current="true"]:hover,
+  .ib-nav-vertical .ib-nav-group:has(.ib-nav-sub [aria-current]) > .ib-nav-item:hover {
+    background-color: var(--ib-state-hover, color-mix(in oklab, var(--ib-color-on-surface) 6%, transparent));
+  }
+
   /* Shown, not a link (a page still to come): its text dims, its badge stays readable. */
   .ib-nav-item-disabled,
   .ib-nav-item-disabled:hover {
@@ -122,10 +137,11 @@
   }
 
   /* More space above than below, so a heading sits with the items it labels, and in the text color,
-     so it ranks above them rather than below. */
+     so it ranks above them rather than below. Text only. */
   .ib-nav-heading {
-    margin-top: var(--ib-space-6);
-    padding: var(--ib-space-1) var(--ib-space-3) var(--ib-space-2);
+    position: relative;
+    margin-top: var(--ib-space-2);
+    padding: calc(var(--ib-space-2) + 1px + var(--ib-space-1)) var(--ib-space-3) var(--ib-space-2);
     font-size: var(--ib-text-xs);
     font-weight: var(--ib-weight-semibold);
     letter-spacing: var(--ib-tracking-wider);
@@ -133,13 +149,24 @@
     color: var(--ib-color-on-surface);
   }
 
-  .ib-nav-heading:first-child {
-    margin-top: 0;
+  /* A heading after other items starts a group: a line above it, across the list's container
+     (--ib-nav-bleed is the padding a drawer or sidebar puts around its lists), 8px from each side. */
+  .ib-nav-heading::before {
+    content: "";
+    position: absolute;
+    inset-inline: calc(var(--ib-nav-bleed, 0px) * -1);
+    inset-block-start: 0;
+    height: 1px;
+    background-color: var(--ib-shell-divider, var(--ib-color-border));
   }
 
-  .ib-nav-heading > .ib-icon,
-  .ib-nav-heading > a > .ib-icon {
-    margin-inline-end: var(--ib-space-2);
+  .ib-nav-heading:first-child {
+    margin-top: 0;
+    padding-top: var(--ib-space-1);
+  }
+
+  .ib-nav-heading:first-child::before {
+    content: none;
   }
 
   /* A heading with Href links to its group's page: it keeps the heading's look, underlined on
@@ -163,13 +190,19 @@
 
   /* A divider already separates the groups. */
   .ib-nav-divider + .ib-nav-heading {
-    margin-top: var(--ib-space-2);
+    margin-top: 0;
+    padding-top: var(--ib-space-1);
   }
 
+  .ib-nav-divider + .ib-nav-heading::before {
+    content: none;
+  }
+
+  /* Across the list's container, as the line above a heading, 8px from each side. */
   .ib-nav-divider {
     height: 1px;
-    margin: var(--ib-space-2) var(--ib-space-3);
-    background-color: var(--ib-color-border);
+    margin: var(--ib-space-2) calc(var(--ib-nav-bleed, 0px) * -1);
+    background-color: var(--ib-shell-divider, var(--ib-color-border));
   }
 
   .ib-nav-horizontal .ib-nav-divider {
@@ -217,6 +250,117 @@
     inset-block-end: 0;
     height: 1px;
     background-color: var(--ib-shell-divider, var(--ib-color-border));
+  }
+
+  /* With content of its own, the sidebar's drawer opens on it, under a Main menu row that swaps in
+     the site's links: by :target with no script, by [data-main-menu] with it. */
+  .ib-shell-sidebar-main {
+    display: none;
+  }
+
+  .ib-shell-sidebar-to-main {
+    position: relative;
+    flex: none;
+    margin-block-end: var(--ib-space-2);
+  }
+
+  .ib-shell-sidebar-to-main::after {
+    content: "";
+    position: absolute;
+    inset-inline: calc(var(--ib-nav-bleed, 0px) * -1);
+    inset-block-end: calc(var(--ib-space-2) * -1 - 1px);
+    height: 1px;
+    background-color: var(--ib-shell-divider, var(--ib-color-border));
+  }
+
+  /* On its own panel the site's links need no line under them. */
+  .ib-shell-sidebar-main > .ib-shell-sidebar-links {
+    margin-block-end: 0;
+    padding-block-end: 0;
+  }
+
+  .ib-shell-sidebar-main > .ib-shell-sidebar-links::after {
+    content: none;
+  }
+
+  @media (width < 640px) {
+    .ib-shell-sidebar:is(:has(> .ib-shell-sidebar-inner > .ib-shell-sidebar-main:target), [data-main-menu]) > .ib-shell-sidebar-inner > .ib-shell-sidebar-main.ib-shell-sidebar-links-bp-sm {
+      --ib-nav-bleed: var(--ib-sb-pad-x);
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      gap: var(--ib-space-2);
+      min-height: 0;
+      margin-inline: calc(var(--ib-sb-pad-x) * -1);
+      padding-inline: var(--ib-sb-pad-x);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      outline: none;
+    }
+
+    .ib-shell-sidebar:is(:has(> .ib-shell-sidebar-inner > .ib-shell-sidebar-main:target), [data-main-menu]) > .ib-shell-sidebar-inner > .ib-shell-sidebar-body:has(~ .ib-shell-sidebar-main.ib-shell-sidebar-links-bp-sm) {
+      display: none;
+    }
+  }
+
+  @media (width < 768px) {
+    .ib-shell-sidebar:is(:has(> .ib-shell-sidebar-inner > .ib-shell-sidebar-main:target), [data-main-menu]) > .ib-shell-sidebar-inner > .ib-shell-sidebar-main.ib-shell-sidebar-links-bp-md {
+      --ib-nav-bleed: var(--ib-sb-pad-x);
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      gap: var(--ib-space-2);
+      min-height: 0;
+      margin-inline: calc(var(--ib-sb-pad-x) * -1);
+      padding-inline: var(--ib-sb-pad-x);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      outline: none;
+    }
+
+    .ib-shell-sidebar:is(:has(> .ib-shell-sidebar-inner > .ib-shell-sidebar-main:target), [data-main-menu]) > .ib-shell-sidebar-inner > .ib-shell-sidebar-body:has(~ .ib-shell-sidebar-main.ib-shell-sidebar-links-bp-md) {
+      display: none;
+    }
+  }
+
+  @media (width < 1024px) {
+    .ib-shell-sidebar:is(:has(> .ib-shell-sidebar-inner > .ib-shell-sidebar-main:target), [data-main-menu]) > .ib-shell-sidebar-inner > .ib-shell-sidebar-main.ib-shell-sidebar-links-bp-lg {
+      --ib-nav-bleed: var(--ib-sb-pad-x);
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      gap: var(--ib-space-2);
+      min-height: 0;
+      margin-inline: calc(var(--ib-sb-pad-x) * -1);
+      padding-inline: var(--ib-sb-pad-x);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      outline: none;
+    }
+
+    .ib-shell-sidebar:is(:has(> .ib-shell-sidebar-inner > .ib-shell-sidebar-main:target), [data-main-menu]) > .ib-shell-sidebar-inner > .ib-shell-sidebar-body:has(~ .ib-shell-sidebar-main.ib-shell-sidebar-links-bp-lg) {
+      display: none;
+    }
+  }
+
+  @media (width < 1280px) {
+    .ib-shell-sidebar:is(:has(> .ib-shell-sidebar-inner > .ib-shell-sidebar-main:target), [data-main-menu]) > .ib-shell-sidebar-inner > .ib-shell-sidebar-main.ib-shell-sidebar-links-bp-xl {
+      --ib-nav-bleed: var(--ib-sb-pad-x);
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      gap: var(--ib-space-2);
+      min-height: 0;
+      margin-inline: calc(var(--ib-sb-pad-x) * -1);
+      padding-inline: var(--ib-sb-pad-x);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      outline: none;
+    }
+
+    .ib-shell-sidebar:is(:has(> .ib-shell-sidebar-inner > .ib-shell-sidebar-main:target), [data-main-menu]) > .ib-shell-sidebar-inner > .ib-shell-sidebar-body:has(~ .ib-shell-sidebar-main.ib-shell-sidebar-links-bp-xl) {
+      display: none;
+    }
   }
 
   @media (width >= 640px) {

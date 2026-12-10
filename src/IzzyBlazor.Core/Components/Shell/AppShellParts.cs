@@ -71,8 +71,8 @@ internal sealed class ShellBrand
 
 /// <summary>
 /// Carries the <see cref="ColorSchemeSwitch"/> in the shell's <see cref="AppHeader"/> to the shell's
-/// drawer (an <see cref="AppSidebar"/>, or a <see cref="SiteNav"/>'s), which shows it at its foot as
-/// System, Light and Dark below the drawer's breakpoint, where the header's copy is hidden.
+/// drawer (an <see cref="AppSidebar"/>, or a <see cref="SiteNav"/>'s), which ends its top row with the
+/// same button and menu below the drawer's breakpoint, where the header's copy is hidden.
 /// </summary>
 internal sealed class ShellScheme
 {

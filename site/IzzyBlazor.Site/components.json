@@ -252,8 +252,8 @@
             } },
         { "id": "app-sidebar-site-links", "title": "Guide", "height": 580, "page": true,
             "notes": {
-              "noscript": "At phone width the menu button and its close button are links, so the drawer opens and closes, but focus doesn't move and Escape does nothing. The color scheme switch needs the script, so it isn't shown.",
-              "static": "The drawer opens without changing the URL, focus moves into it, and Escape closes it. Below 768px the color scheme switch is at the drawer's foot."
+              "noscript": "At phone width the menu button, its close button and the Main menu row are links, so the drawer opens, shows the site's links and closes, but focus doesn't move and Escape does nothing. The color scheme switch needs the script, so it isn't shown.",
+              "static": "The drawer opens without changing the URL, focus moves into it, and Escape closes it. Main menu shows the site's links and moves focus to the first. Below 768px the color scheme switch ends the drawer's top row."
             } },
         { "id": "app-sidebar-icon-rail", "title": "Icon rail", "height": 520, "page": true,
             "notes": {
@@ -292,7 +292,7 @@
         { "id": "site-nav-content-site", "title": "Content site", "height": 860, "page": true,
             "notes": {
               "noscript": "At phone width the menu button opens the links in a drawer (a native popover), and focus stays on the button. The color scheme switch needs the script, so it isn't shown.",
-              "static": "Opening the drawer moves focus to its close button and keeps it there; following a link closes it. Below 768px the color scheme switch is at the drawer's foot."
+              "static": "Opening the drawer moves focus to its close button and keeps it there; following a link closes it. Below 768px the color scheme switch ends the drawer's top row."
             } }
       ]
     },

@@ -60,7 +60,8 @@
            reaching the page underneath. *@
         <button type="button" class="ib-site-nav-scrim" popovertarget="@PanelId" popovertargetaction="hide" tabindex="-1" aria-hidden="true"></button>
         <div class="ib-site-nav-sheet">
-            @* The top bar: the close button where the menu button was, then the shell's brand. *@
+            @* The top bar: the close button where the menu button was, the shell's brand, and at its end the
+               header's ColorSchemeSwitch (the header hides its own below the breakpoint). *@
             <div class="ib-site-nav-top">
                 <button type="button" class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-icon-only ib-site-nav-close"
                         popovertarget="@PanelId" popovertargetaction="hide"
@@ -70,6 +71,10 @@
                 @if (Brand?.Brand is { } brand)
                 {
                     <div class="ib-site-nav-brand">@brand.Copy</div>
+                }
+                @if (Scheme?.Switch is { } scheme)
+                {
+                    <div class="ib-site-nav-scheme">@scheme.DrawerCopy</div>
                 }
             </div>
             <div class="ib-site-nav-scroll">
@@ -84,18 +89,10 @@
                 </nav>
             </div>
             @{ var footer = _scope.Shown<SiteNavFooter>(); }
-            @if (Scheme?.Switch is not null || footer is not null)
+            @if (footer is not null)
             {
                 <div class="ib-site-nav-foot">
-                    @if (Scheme?.Switch is { } scheme)
-                    {
-                        @* The header's ColorSchemeSwitch: the header hides its own below the breakpoint. *@
-                        <div class="ib-site-nav-scheme">@scheme.DrawerCopy</div>
-                    }
-                    @if (footer is not null)
-                    {
-                        <div class="ib-site-nav-foot-content">@_scope.Outlet(footer)</div>
-                    }
+                    <div class="ib-site-nav-foot-content">@_scope.Outlet(footer)</div>
                 </div>
             }
         </div>

@@ -40,11 +40,13 @@
         }
         else
         {
+            @* "All components" is a loose link: a line before the first group, as before each of the others. *@
+            <NavDivider />
             @foreach (var category in Registry.Categories)
             {
                 @* Each heading links to the components page showing its group alone. *@
                 var anchor = Registry.CategoryAnchor(category);
-                <NavLabel Icon="@Pictogram.Lookup(Registry.CategoryIcon(category))" Href="@($"docs/components?group={anchor}")" Current="@(_group == anchor)">@category</NavLabel>
+                <NavLabel Href="@($"docs/components?group={anchor}")" Current="@(_group == anchor)">@category</NavLabel>
                 @* A preview isn't listed, but on its own pages it needs its topics. *@
                 @foreach (var component in Registry.InCategory(category).Concat(_current is { Preview: true } && _current.Category == category ? [_current] : []))
                 {

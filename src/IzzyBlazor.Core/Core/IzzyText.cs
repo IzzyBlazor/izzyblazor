@@ -1412,6 +1412,9 @@ public class IzzyText
     /// <summary>The sidebar drawer's close button.</summary>
     public virtual string CloseMenu { get; set; } = "Close menu";
 
+    /// <summary>The row at the top of a sidebar's drawer that shows the site's links (the header's SiteNav).</summary>
+    public virtual string MainMenu { get; set; } = "Main menu";
+
     /// <summary>The button that collapses the sidebar to icons.</summary>
     public virtual string CollapseSidebar { get; set; } = "Collapse sidebar";
 

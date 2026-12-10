@@ -1,16 +1,17 @@
 @inject NavigationManager Navigation
 
-@* A guide with site links in the header and chapters in the sidebar. On phones the drawer shows
-   the header's links at its top, so there is one menu, and the header's scheme switch at its foot. *@
+@* A guide with site links in the header and chapters in the sidebar. On phones there is one menu: the
+   drawer opens on the chapters, Main menu shows the header's links, and the header's scheme switch
+   ends the drawer's top row. *@
 <AppShell>
     <AppHeader>
         <SidebarToggle />
         <AppBrand Href="@To(null)" Icon="Lucide.Zap" Label="Acme" />
         <Box Grow />
         <SiteNav>
-            <NavItem Href="@Site(null)">Guide</NavItem>
-            <NavItem Href='@Site("blog")'>Blog</NavItem>
-            <NavItem Href='@Site("videos")'>Videos</NavItem>
+            <NavItem Href="@Site(null)" Icon="Lucide.Map">Guide</NavItem>
+            <NavItem Href='@Site("blog")' Icon="Lucide.Newspaper">Blog</NavItem>
+            <NavItem Href='@Site("videos")' Icon="Lucide.Video">Videos</NavItem>
         </SiteNav>
         <ColorSchemeSwitch />
     </AppHeader>

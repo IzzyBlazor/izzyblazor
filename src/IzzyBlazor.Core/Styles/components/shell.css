@@ -220,7 +220,9 @@
     height: calc(100dvh - var(--ib-shell-banner-top));
   }
 
+  /* Lines between nav groups run across the sidebar, past its padding. */
   .ib-shell-sidebar-body {
+    --ib-nav-bleed: var(--ib-sb-pad-x);
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
@@ -608,7 +610,7 @@
       inset-inline-end: 0;
     }
 
-    .ib-shell-sidebar-bp-sm:target,
+    .ib-shell-sidebar-bp-sm:is(:target, :has(.ib-shell-sidebar-main:target)),
     .ib-shell[data-sidebar-open] > .ib-shell-sidebar-bp-sm {
       translate: 0 0;
       visibility: visible;
@@ -660,20 +662,20 @@
       font-size: var(--ib-text-md);
     }
 
-    html:has(.ib-shell > .ib-shell-sidebar-bp-sm:target),
+    html:has(.ib-shell > .ib-shell-sidebar-bp-sm:is(:target, :has(.ib-shell-sidebar-main:target))),
     html:has(.ib-shell[data-sidebar-open] > .ib-shell-sidebar-bp-sm) {
       overflow: hidden;
     }
 
     /* The locked page has no scrollbar: it's padded by the scrollbar's width instead
        (scrollbar.ts), so nothing shifts and the overlay reaches the edge. */
-    html[data-ib-scrollbar]:has(.ib-shell-scroll-page):has(.ib-shell > .ib-shell-sidebar-bp-sm:target),
+    html[data-ib-scrollbar]:has(.ib-shell-scroll-page):has(.ib-shell > .ib-shell-sidebar-bp-sm:is(:target, :has(.ib-shell-sidebar-main:target))),
     html[data-ib-scrollbar]:has(.ib-shell-scroll-page):has(.ib-shell[data-sidebar-open] > .ib-shell-sidebar-bp-sm) {
       scrollbar-gutter: auto;
       padding-inline-end: var(--ib-scrollbar-w);
     }
 
-    .ib-shell:has(> .ib-shell-sidebar-bp-sm:target) > .ib-shell-backdrop:not(.ib-shell-aside-backdrop),
+    .ib-shell:has(> .ib-shell-sidebar-bp-sm:is(:target, :has(.ib-shell-sidebar-main:target))) > .ib-shell-backdrop:not(.ib-shell-aside-backdrop),
     .ib-shell[data-sidebar-open]:has(> .ib-shell-sidebar-bp-sm) > .ib-shell-backdrop:not(.ib-shell-aside-backdrop) {
       display: block;
     }
@@ -714,7 +716,7 @@
       inset-inline-end: 0;
     }
 
-    .ib-shell-sidebar-bp-md:target,
+    .ib-shell-sidebar-bp-md:is(:target, :has(.ib-shell-sidebar-main:target)),
     .ib-shell[data-sidebar-open] > .ib-shell-sidebar-bp-md {
       translate: 0 0;
       visibility: visible;
@@ -766,20 +768,20 @@
       font-size: var(--ib-text-md);
     }
 
-    html:has(.ib-shell > .ib-shell-sidebar-bp-md:target),
+    html:has(.ib-shell > .ib-shell-sidebar-bp-md:is(:target, :has(.ib-shell-sidebar-main:target))),
     html:has(.ib-shell[data-sidebar-open] > .ib-shell-sidebar-bp-md) {
       overflow: hidden;
     }
 
     /* The locked page has no scrollbar: it's padded by the scrollbar's width instead
        (scrollbar.ts), so nothing shifts and the overlay reaches the edge. */
-    html[data-ib-scrollbar]:has(.ib-shell-scroll-page):has(.ib-shell > .ib-shell-sidebar-bp-md:target),
+    html[data-ib-scrollbar]:has(.ib-shell-scroll-page):has(.ib-shell > .ib-shell-sidebar-bp-md:is(:target, :has(.ib-shell-sidebar-main:target))),
     html[data-ib-scrollbar]:has(.ib-shell-scroll-page):has(.ib-shell[data-sidebar-open] > .ib-shell-sidebar-bp-md) {
       scrollbar-gutter: auto;
       padding-inline-end: var(--ib-scrollbar-w);
     }
 
-    .ib-shell:has(> .ib-shell-sidebar-bp-md:target) > .ib-shell-backdrop:not(.ib-shell-aside-backdrop),
+    .ib-shell:has(> .ib-shell-sidebar-bp-md:is(:target, :has(.ib-shell-sidebar-main:target))) > .ib-shell-backdrop:not(.ib-shell-aside-backdrop),
     .ib-shell[data-sidebar-open]:has(> .ib-shell-sidebar-bp-md) > .ib-shell-backdrop:not(.ib-shell-aside-backdrop) {
       display: block;
     }
@@ -818,7 +820,7 @@
       inset-inline-end: 0;
     }
 
-    .ib-shell-sidebar-bp-lg:target,
+    .ib-shell-sidebar-bp-lg:is(:target, :has(.ib-shell-sidebar-main:target)),
     .ib-shell[data-sidebar-open] > .ib-shell-sidebar-bp-lg {
       translate: 0 0;
       visibility: visible;
@@ -870,20 +872,20 @@
       font-size: var(--ib-text-md);
     }
 
-    html:has(.ib-shell > .ib-shell-sidebar-bp-lg:target),
+    html:has(.ib-shell > .ib-shell-sidebar-bp-lg:is(:target, :has(.ib-shell-sidebar-main:target))),
     html:has(.ib-shell[data-sidebar-open] > .ib-shell-sidebar-bp-lg) {
       overflow: hidden;
     }
 
     /* The locked page has no scrollbar: it's padded by the scrollbar's width instead
        (scrollbar.ts), so nothing shifts and the overlay reaches the edge. */
-    html[data-ib-scrollbar]:has(.ib-shell-scroll-page):has(.ib-shell > .ib-shell-sidebar-bp-lg:target),
+    html[data-ib-scrollbar]:has(.ib-shell-scroll-page):has(.ib-shell > .ib-shell-sidebar-bp-lg:is(:target, :has(.ib-shell-sidebar-main:target))),
     html[data-ib-scrollbar]:has(.ib-shell-scroll-page):has(.ib-shell[data-sidebar-open] > .ib-shell-sidebar-bp-lg) {
       scrollbar-gutter: auto;
       padding-inline-end: var(--ib-scrollbar-w);
     }
 
-    .ib-shell:has(> .ib-shell-sidebar-bp-lg:target) > .ib-shell-backdrop:not(.ib-shell-aside-backdrop),
+    .ib-shell:has(> .ib-shell-sidebar-bp-lg:is(:target, :has(.ib-shell-sidebar-main:target))) > .ib-shell-backdrop:not(.ib-shell-aside-backdrop),
     .ib-shell[data-sidebar-open]:has(> .ib-shell-sidebar-bp-lg) > .ib-shell-backdrop:not(.ib-shell-aside-backdrop) {
       display: block;
     }
@@ -922,7 +924,7 @@
       inset-inline-end: 0;
     }
 
-    .ib-shell-sidebar-bp-xl:target,
+    .ib-shell-sidebar-bp-xl:is(:target, :has(.ib-shell-sidebar-main:target)),
     .ib-shell[data-sidebar-open] > .ib-shell-sidebar-bp-xl {
       translate: 0 0;
       visibility: visible;
@@ -974,20 +976,20 @@
       font-size: var(--ib-text-md);
     }
 
-    html:has(.ib-shell > .ib-shell-sidebar-bp-xl:target),
+    html:has(.ib-shell > .ib-shell-sidebar-bp-xl:is(:target, :has(.ib-shell-sidebar-main:target))),
     html:has(.ib-shell[data-sidebar-open] > .ib-shell-sidebar-bp-xl) {
       overflow: hidden;
     }
 
     /* The locked page has no scrollbar: it's padded by the scrollbar's width instead
        (scrollbar.ts), so nothing shifts and the overlay reaches the edge. */
-    html[data-ib-scrollbar]:has(.ib-shell-scroll-page):has(.ib-shell > .ib-shell-sidebar-bp-xl:target),
+    html[data-ib-scrollbar]:has(.ib-shell-scroll-page):has(.ib-shell > .ib-shell-sidebar-bp-xl:is(:target, :has(.ib-shell-sidebar-main:target))),
     html[data-ib-scrollbar]:has(.ib-shell-scroll-page):has(.ib-shell[data-sidebar-open] > .ib-shell-sidebar-bp-xl) {
       scrollbar-gutter: auto;
       padding-inline-end: var(--ib-scrollbar-w);
     }
 
-    .ib-shell:has(> .ib-shell-sidebar-bp-xl:target) > .ib-shell-backdrop:not(.ib-shell-aside-backdrop),
+    .ib-shell:has(> .ib-shell-sidebar-bp-xl:is(:target, :has(.ib-shell-sidebar-main:target))) > .ib-shell-backdrop:not(.ib-shell-aside-backdrop),
     .ib-shell[data-sidebar-open]:has(> .ib-shell-sidebar-bp-xl) > .ib-shell-backdrop:not(.ib-shell-aside-backdrop) {
       display: block;
     }
@@ -2260,10 +2262,9 @@
 }
 
 /*
- * The drawer's own rows, below the sidebar's breakpoint only: the top row with the shell's brand
- * (when there's no SidebarHeader), and the header's ColorSchemeSwitch above the footer, as System,
- * Light and Dark across the drawer. The header's switch is hidden there; above the breakpoint the
- * header keeps it and the drawer's rows are hidden.
+ * The drawer's own parts, below the sidebar's breakpoint only: the top row with the shell's brand
+ * (when there's no SidebarHeader), and the header's ColorSchemeSwitch at that row's end. The
+ * header's switch is hidden there; above the breakpoint the header keeps it and these are hidden.
  */
 @layer izzy.components {
   .ib-shell-sidebar-head-auto,
@@ -2280,24 +2281,13 @@
 
   .ib-shell-sidebar-scheme {
     flex: none;
-  }
-
-  .ib-shell-sidebar-scheme > .ib-scheme-switch {
-    width: 100%;
-  }
-
-  .ib-shell-sidebar-scheme > .ib-scheme-switch > .ib-segment {
-    flex: 1;
+    align-items: center;
   }
 
   @media (width < 640px) {
     .ib-shell-sidebar-bp-sm .ib-shell-sidebar-head-auto,
     .ib-shell-sidebar-bp-sm .ib-shell-sidebar-scheme {
       display: flex;
-    }
-
-    .ib-shell-sidebar-bp-sm .ib-shell-sidebar-body:has(~ .ib-shell-sidebar-scheme) {
-      --ib-sb-line-bottom: var(--ib-shell-divider, var(--ib-color-border));
     }
 
     .ib-shell:has(> .ib-shell-sidebar-bp-sm) > .ib-shell-header .ib-scheme-switch-header {
@@ -2311,10 +2301,6 @@
       display: flex;
     }
 
-    .ib-shell-sidebar-bp-md .ib-shell-sidebar-body:has(~ .ib-shell-sidebar-scheme) {
-      --ib-sb-line-bottom: var(--ib-shell-divider, var(--ib-color-border));
-    }
-
     .ib-shell:has(> .ib-shell-sidebar-bp-md) > .ib-shell-header .ib-scheme-switch-header {
       display: none;
     }
@@ -2326,10 +2312,6 @@
       display: flex;
     }
 
-    .ib-shell-sidebar-bp-lg .ib-shell-sidebar-body:has(~ .ib-shell-sidebar-scheme) {
-      --ib-sb-line-bottom: var(--ib-shell-divider, var(--ib-color-border));
-    }
-
     .ib-shell:has(> .ib-shell-sidebar-bp-lg) > .ib-shell-header .ib-scheme-switch-header {
       display: none;
     }
@@ -2339,10 +2321,6 @@
     .ib-shell-sidebar-bp-xl .ib-shell-sidebar-head-auto,
     .ib-shell-sidebar-bp-xl .ib-shell-sidebar-scheme {
       display: flex;
-    }
-
-    .ib-shell-sidebar-bp-xl .ib-shell-sidebar-body:has(~ .ib-shell-sidebar-scheme) {
-      --ib-sb-line-bottom: var(--ib-shell-divider, var(--ib-color-border));
     }
 
     .ib-shell:has(> .ib-shell-sidebar-bp-xl) > .ib-shell-header .ib-scheme-switch-header {

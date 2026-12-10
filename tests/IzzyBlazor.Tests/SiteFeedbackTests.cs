@@ -125,9 +125,14 @@ public class SiteFeedbackTests : BunitContext
         Assert.Equal("Send invoices.", cut.Find($"#{link.GetAttribute("aria-describedby")}").TextContent);
         Assert.Equal("All products", panel.QuerySelector("a[href='/products']")!.TextContent.Trim());
 
-        // The panel: a heading link to the group's page over its links, with no menu and no description.
-        Assert.Equal("Products", cut.Find(".ib-site-nav-panel .ib-nav-heading > a[href='/products']").TextContent);
-        Assert.Single(cut.FindAll(".ib-site-nav-panel .ib-site-nav-menu-links a.ib-nav-item[href='/invoicing']"));
+        // The drawer: an expanding group in the header's place, closed off its pages, its links under it
+        // and the link to the group's page last, with no description.
+        var group = cut.Find(".ib-site-nav-panel .ib-nav-group > .ib-disclosure-trigger");
+        Assert.Equal("Products", group.TextContent.Trim());
+        Assert.Equal("false", group.GetAttribute("aria-expanded"));
+        var links = cut.Find($"#{group.GetAttribute("aria-controls")}");
+        Assert.Single(links.QuerySelectorAll(".ib-nav-sub a.ib-nav-item[href='/invoicing']"));
+        Assert.Equal("All products", links.QuerySelector("a.ib-site-nav-menu-all[href='/products']")!.TextContent.Trim());
         Assert.Empty(cut.FindAll(".ib-site-nav-panel .ib-nav-description"));
     }
 }

@@ -109,6 +109,14 @@ class Shell extends IzzyElement {
           return;
         }
 
+        // The Main menu row at the top of the drawer swaps in the site's links, without touching the URL.
+        const toMain = target.closest<HTMLElement>("[data-ib-shell-main]");
+        if (toMain) {
+          event.preventDefault();
+          this.showMain();
+          return;
+        }
+
         const closer = target.closest<HTMLElement>("[data-ib-shell-close], .ib-shell-backdrop");
         if (closer) {
           event.preventDefault();
@@ -224,7 +232,16 @@ class Shell extends IzzyElement {
   }
 
   private hashOpen(): boolean {
-    return !!this.sidebarId && location.hash === `#${this.sidebarId}`;
+    return !!this.sidebarId && (location.hash === `#${this.sidebarId}` || location.hash === `#${this.sidebarId}-main`);
+  }
+
+  /** The site's links in place of the sidebar's content, focus on the first of them. */
+  private showMain(): void {
+    const sidebar = this.sidebar;
+    if (!sidebar) return;
+    sidebar.setAttribute("data-main-menu", "");
+    const panel = sidebar.querySelector<HTMLElement>(".ib-shell-sidebar-main");
+    (panel?.querySelector<HTMLElement>("a[href], button") ?? panel)?.focus();
   }
 
   /** The aside drawer is open: by the script, or by a link to it before the script ran. */
@@ -351,6 +368,8 @@ class Shell extends IzzyElement {
   close(restoreFocus = true): void {
     this.syncRoles();
     this.removeAttribute("data-sidebar-open");
+    // The next opening is on the sidebar's own content again.
+    this.sidebar?.removeAttribute("data-main-menu");
     this.setInert(false);
     this.toggles.forEach((t) => t.setAttribute("aria-expanded", "false"));
     if (this.hashOpen()) {

@@ -7,7 +7,7 @@
 <TextBlock>A nav menu is a list of links that marks the link to the current page. It suits a sidebar or a row of section links. The server works out the current page from the URL, so the menu works the same on <Anchor Href="docs/common/render-modes">static and interactive pages</Anchor>, and with JavaScript off.</TextBlock>
 
 <Heading Level="2">Organizing a sidebar</Heading>
-<TextBlock>A sidebar's links can be organized into sections. To name a section, add a <Code>NavLabel</Code>; for a line between sections, add a <Code>NavDivider</Code>. To fold some links away, put them in a <Code>NavGroup</Code>.</TextBlock>
+<TextBlock>A sidebar's links can be organized into sections. To name a section, add a <Code>NavLabel</Code>: after other links, a line runs above it. For a line alone, add a <Code>NavDivider</Code>. To fold some links away, put them in a <Code>NavGroup</Code>.</TextBlock>
 <ExampleViewer Example="nav-menu-usage" />
 <TextBlock>A group opens and closes with IzzyBlazor's script; with JavaScript off, every group shows open. To start a group open, set <Code>Open</Code>; to open it on the pages at or below a path, such as <Code>/projects</Code>, set <Code>ActivePrefix</Code>. With IzzyBlazor's script, a group that contains the current page also opens itself.</TextBlock>
 

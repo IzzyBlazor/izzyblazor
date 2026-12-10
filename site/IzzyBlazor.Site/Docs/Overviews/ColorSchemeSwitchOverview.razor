@@ -21,7 +21,7 @@
 <TextBlock>These switches share the user's choice with this site's own switch, so choosing one here changes this site's scheme too. <Code>Toggle</Code> has no way back to System, so use it where following the device isn't needed.</TextBlock>
 
 <Heading Level="2">On phones</Heading>
-<TextBlock>A switch in an <Anchor Href="docs/components/app-shell">AppShell</Anchor>'s header moves into the menu on phones. Below the breakpoint of the shell's <Anchor Href="docs/components/app-sidebar#ex-app-sidebar-site-links">AppSidebar</Anchor> or <Anchor Href="docs/components/site-nav">SiteNav</Anchor>, the header hides it and the drawer shows System, Light and Dark side by side at its foot. The header keeps its room for search, notifications and the account. A bound <Code>Value</Code> follows a choice made in either place.</TextBlock>
+<TextBlock>A switch in an <Anchor Href="docs/components/app-shell">AppShell</Anchor>'s header moves into the menu on phones. Below the breakpoint of the shell's <Anchor Href="docs/components/app-sidebar#ex-app-sidebar-site-links">AppSidebar</Anchor> or <Anchor Href="docs/components/site-nav">SiteNav</Anchor>, the header hides it and the drawer's top row ends with the same button and menu. The header keeps its room for search, notifications and the account. A bound <Code>Value</Code> follows a choice made in either place.</TextBlock>
 
 <Heading Level="2">Where the choice is kept</Heading>
 <TextBlock>The choice is saved in the <Code>ib-scheme</Code> cookie. IzzyTheme reads it on the server, so every later page arrives in that scheme with no flash. <Code>AddIzzyBlazor()</Code> lets the server read it.</TextBlock>

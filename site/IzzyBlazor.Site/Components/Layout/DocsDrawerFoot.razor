@@ -1,0 +1,12 @@
+@* The docs drawer's foot (below Md): Log in, as SiteNav's drawer ends on the other pages. Logged in,
+   nothing: the account button stays in the phone header. From Md the header has Log in itself. *@
+@if (AccountService.SignedIn(HttpContext?.Request) is null)
+{
+    <SidebarFooter>
+        <Button Href="@AccountService.SignIn" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Lg" FullWidth>Log in</Button>
+    </SidebarFooter>
+}
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+}

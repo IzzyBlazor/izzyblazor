@@ -10,8 +10,9 @@
     A group of a SiteNav's links under one name, such as a site's products or tools. In the header's
     row it's a nav item that shows and hides a panel of its links, each with its icon, badge and
     Description, and a footer with the Description and a link to Href. Below the SiteNav's breakpoint,
-    in the menu drawer or at the top of an AppShell's sidebar, it's a heading (a link to Href) over its
-    links, always shown, as a NavLabel over its group in a sidebar. Write NavItems in it.
+    in the menu drawer or an AppShell sidebar's Main menu, it's an expanding group in the header's
+    place, as a NavGroup: its links indented under it (with "All ..." to Href last), closed unless it
+    holds the current page. Write NavItems in it.
 
     Accessibility:
     - In the row it's a disclosure (the ARIA Authoring Practices' disclosure navigation menu), not a
@@ -19,7 +20,8 @@
       Tab moves through the links in the page's order, and Escape or a click outside closes it, with no
       script. The links keep their link role, so they're in a screen reader's list of links.
     - The link to the current page has `aria-current`. A link's Description is its description.
-    - In the drawer, a heading link followed by a list of links: nothing to open, so nothing is hidden.
+    - In the drawer, a disclosure button (`aria-expanded`) over its list of links, as NavGroup. With
+      JavaScript off the group shows open.
     See also: SiteNav, NavItem, NavGroup.
 *@
 
@@ -53,19 +55,23 @@
 }
 else
 {
-    @* A heading as NavLabel draws one, then the links in a list of their own, flush with it, as a sidebar's groups are. *@
-    <li @attributes="AdditionalAttributes" class="@($"ib-nav-heading {VisibilityClasses} {Class}".Trim())" style="@Style">@if (Href is not null)
-    {
-        <a href="@Href" aria-current="@(_exact ? "page" : null)">@Label</a>
-    }
-    else
-    {
-        @Label
-    }</li>
-    <li class="@LiClass">
-        <ul class="ib-nav ib-nav-vertical ib-site-nav-menu-links">
-            @ChildContent
-        </ul>
+    @* As a NavGroup draws one: its links are a level of their own, so the group's end shows. *@
+    <li @attributes="AdditionalAttributes" class="@($"{LiClass} ib-nav-group {Class}".Trim())" style="@Style">
+        <button type="button" class="@(_active ? "ib-disclosure-trigger ib-nav-item ib-site-nav-menu-section" : "ib-disclosure-trigger ib-nav-item")" aria-expanded="@(_active ? "true" : "false")" aria-controls="@($"{PanelId}-links")">
+            <span class="ib-nav-text">@Label</span>
+            <Icon Purpose="IconPurpose.ChevronRight" Class="ib-nav-chevron" />
+        </button>
+        <div id="@($"{PanelId}-links")" hidden="@(_active ? null : "until-found")">
+            <ul class="ib-nav ib-nav-vertical ib-nav-sub">
+                @ChildContent
+                @if (Href is not null)
+                {
+                    <li class="ib-nav-li">
+                        <a class="ib-site-nav-menu-all" href="@Href" aria-current="@(_exact ? "page" : null)">@(HrefLabel ?? Label)<Icon Purpose="IconPurpose.ChevronRight" /></a>
+                    </li>
+                }
+            </ul>
+        </div>
     </li>
 }
 
@@ -94,7 +100,7 @@ else
     /// <summary>The links: <see cref="NavItem"/>s.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
-    /// <summary>The panel's id. Generated when not set.</summary>
+    /// <summary>The row panel's id; in a drawer the group's list is <c>{Id}-links</c>. Generated when not set.</summary>
     [Parameter] public string? Id { get; set; }
 
     [CascadingParameter] private SiteNavRow? Row { get; set; }

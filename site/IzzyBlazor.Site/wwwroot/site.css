@@ -13,6 +13,9 @@
   :root:has(.site-shell-docs) { overflow-y: scroll; }
 }
 
+/* The docs drawer's foot (Log in) is the drawer's only: from Md the header has Log in. */
+@media (width >= 768px) { .site-shell-docs .ib-shell-sidebar-foot { display: none; } }
+
 /* The home page's band ("Why SSR first"): gray in light mode; in dark mode a shade above the hero's
    Ink, with a hairline, so the two read as separate bands. */
 :root.site .site-band {
