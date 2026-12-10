@@ -20,6 +20,11 @@
     moves the check, and tells other tabs. With JavaScript off the switch is hidden, and the page
     follows the device or a choice saved earlier.
 
+    In an AppHeader whose shell has a drawer (an AppSidebar, or a SiteNav's menu), the switch moves
+    there below the drawer's breakpoint: the header's is hidden and the drawer's foot shows System,
+    Light and Dark side by side (Segmented), bound to the same Value. A phone's header keeps its
+    room, and the choice is one tap once the menu is open.
+
     Accessibility:
     - The menu button is named "Color scheme" (`Label`). Its items are radio menu items with
       `aria-checked` and the menu's arrow keys.
@@ -121,6 +126,32 @@
     /// <summary>The button's or group's accessible name. Defaults to "Color scheme".</summary>
     [Parameter] public string? Label { get; set; }
 
+    // In an AppHeader: the shell's drawer shows this switch at its foot on small screens.
+    [CascadingParameter] private ShellHeaderScope? Header { get; set; }
+
+    private bool InHeader => Header?.Scheme is not null;
+
+    /// <summary>
+    /// The drawer's copy: System, Light and Dark side by side, bound as this one is. Not in a header
+    /// itself, so it doesn't hand itself over in turn.
+    /// </summary>
+    internal RenderFragment DrawerCopy => builder =>
+    {
+        builder.OpenComponent<CascadingValue<ShellHeaderScope>>(0);
+        builder.AddComponentParameter(1, "Value", ShellHeaderScope.None);
+        builder.AddComponentParameter(2, "IsFixed", true);
+        builder.AddComponentParameter(3, "ChildContent", (RenderFragment)(inner =>
+        {
+            inner.OpenComponent<ColorSchemeSwitch>(0);
+            inner.AddComponentParameter(1, nameof(Variant), ColorSchemeSwitchVariant.Segmented);
+            inner.AddComponentParameter(2, nameof(Value), Value);
+            inner.AddComponentParameter(3, nameof(ValueChanged), ValueChanged);
+            inner.AddComponentParameter(4, nameof(Label), Label);
+            inner.CloseComponent();
+        }));
+        builder.CloseComponent();
+    };
+
     private const string StateKey = "ib-scheme";
 
     private string? _class;
@@ -183,6 +214,7 @@
     {
         _current = Value ?? _remembered ?? ColorScheme.Auto;
         (_class, _style) = BuildRootAttributes();
+        Header?.Scheme?.Set(this);
     }
 
     /// <inheritdoc />
@@ -192,6 +224,8 @@
         base.BuildAttributes(classes, styles);
 
         classes.Add($"ib-scheme-switch-{Variant.ToString().ToLowerInvariant()}");
+        // Hidden below the shell's drawer's breakpoint, where the drawer shows it.
+        classes.Add("ib-scheme-switch-header", InHeader);
         if (Variant == ColorSchemeSwitchVariant.Segmented)
         {
             classes.Add("ib-segmented");
@@ -216,5 +250,9 @@
     }
 
     /// <inheritdoc />
-    public void Dispose() => _persisting?.Dispose();
+    public void Dispose()
+    {
+        _persisting?.Dispose();
+        Header?.Scheme?.Clear(this);
+    }
 }

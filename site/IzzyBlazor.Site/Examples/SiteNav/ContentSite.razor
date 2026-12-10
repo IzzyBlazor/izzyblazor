@@ -1,8 +1,8 @@
 @inject NavigationManager Navigation
 
 @* A content site with no sidebar. SiteNav is a row of links in the header from 768px up; below it
-   a menu button opens the same links in a panel under the header, with SiteNavFooter's button
-   at the bottom. *@
+   a menu button opens the same links in a drawer, with the header's scheme switch and
+   SiteNavFooter's button at its foot. *@
 <AppShell Variant="ShellVariant.Flat" ContentWidth="Length.Rem(72)">
     <AppHeader>
         <AppBrand Href="@To(null)" Icon="Lucide.Zap" Label="Acme Labs" />
@@ -16,6 +16,7 @@
             </SiteNavFooter>
         </SiteNav>
         <IconButton Icon="Brands.GitHub" Label="GitHub" Href="#" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" />
+        <ColorSchemeSwitch />
     </AppHeader>
 
     <AppMain>

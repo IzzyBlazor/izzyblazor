@@ -1,0 +1,29 @@
+@* A shell whose header has a color scheme switch, with an AppSidebar or a SiteNav as its drawer. *@
+<AppShell>
+    <AppHeader>
+        @if (Sidebar)
+        {
+            <SidebarToggle />
+        }
+        <AppBrand Href="/" Label="Acme" />
+        @if (!Sidebar)
+        {
+            <SiteNav Id="site-nav">
+                <NavItem Href="/articles">Articles</NavItem>
+            </SiteNav>
+        }
+        <ColorSchemeSwitch Label="Theme" />
+    </AppHeader>
+    @if (Sidebar)
+    {
+        <AppSidebar>
+            <NavMenu><NavItem Href="/rules">Rules</NavItem></NavMenu>
+            <SidebarFooter>Account</SidebarFooter>
+        </AppSidebar>
+    }
+    <AppMain>Content</AppMain>
+</AppShell>
+
+@code {
+    [Parameter] public bool Sidebar { get; set; }
+}

@@ -70,6 +70,54 @@ internal sealed class ShellBrand
 }
 
 /// <summary>
+/// Carries the <see cref="ColorSchemeSwitch"/> in the shell's <see cref="AppHeader"/> to the shell's
+/// drawer (an <see cref="AppSidebar"/>, or a <see cref="SiteNav"/>'s), which shows it at its foot as
+/// System, Light and Dark below the drawer's breakpoint, where the header's copy is hidden.
+/// </summary>
+internal sealed class ShellScheme
+{
+    private ColorScheme? _value;
+
+    /// <summary>The first switch in the header, or null.</summary>
+    public ColorSchemeSwitch? Switch { get; private set; }
+
+    /// <summary>Raised when the switch, or its bound value, changes, so the drawer renders it.</summary>
+    public event Action? Changed;
+
+    internal void Set(ColorSchemeSwitch scheme)
+    {
+        // The switch calls this on every render: only a new switch, or a new bound value, is news.
+        if (Switch is not null && (Switch != scheme || _value == scheme.Value))
+        {
+            return;
+        }
+
+        Switch = scheme;
+        _value = scheme.Value;
+        Changed?.Invoke();
+    }
+
+    internal void Clear(ColorSchemeSwitch scheme)
+    {
+        if (Switch == scheme)
+        {
+            Switch = null;
+            Changed?.Invoke();
+        }
+    }
+}
+
+/// <summary>
+/// Cascaded by <see cref="AppHeader"/> to what's in it, so a <see cref="ColorSchemeSwitch"/> there
+/// hands itself to the shell's drawer. <see cref="None"/> covers the drawer's own copy.
+/// </summary>
+internal sealed record ShellHeaderScope(ShellScheme? Scheme)
+{
+    /// <summary>Not in a header: the drawer's copy of the switch, which mustn't hand itself over.</summary>
+    public static readonly ShellHeaderScope None = new((ShellScheme?)null);
+}
+
+/// <summary>
 /// Where an <see cref="AppAside"/> written in a page goes: <see cref="AppMain"/> cascades it to the
 /// page and renders its outlet just after the main area, so the page's aside takes the shell's
 /// aside column.
@@ -154,6 +202,10 @@ public class AppHeader : AppShellPart
     /// <inheritdoc />
     protected override string Area => "header";
 
+    [CascadingParameter] private ShellScheme? Scheme { get; set; }
+
+    private ShellHeaderScope? _scope;
+
     /// <inheritdoc />
     private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
@@ -166,11 +218,21 @@ public class AppHeader : AppShellPart
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
         var (cssClass, style) = BuildRootAttributes();
+        if (_scope?.Scheme != Scheme)
+        {
+            _scope = new ShellHeaderScope(Scheme);
+        }
+
         builder.OpenElement(0, "header");
         builder.AddMultipleAttributes(1, AdditionalAttributes);
         builder.AddAttribute(2, "class", cssClass);
         builder.AddAttribute(3, "style", style);
-        builder.AddContent(4, ChildContent);
+        // A ColorSchemeSwitch here hands itself to the shell's drawer.
+        builder.OpenComponent<CascadingValue<ShellHeaderScope>>(4);
+        builder.AddComponentParameter(5, "Value", _scope);
+        builder.AddComponentParameter(6, "IsFixed", true);
+        builder.AddComponentParameter(7, "ChildContent", ChildContent);
+        builder.CloseComponent();
         builder.CloseElement();
     }
 }

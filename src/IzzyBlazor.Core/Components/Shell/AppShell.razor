@@ -45,7 +45,9 @@
         <CascadingValue Value="_headerLinks" IsFixed="true">
             <CascadingValue Value="_outline" IsFixed="true">
                 <CascadingValue Value="_brand" IsFixed="true">
-                    @ChildContent
+                    <CascadingValue Value="_scheme" IsFixed="true">
+                        @ChildContent
+                    </CascadingValue>
                 </CascadingValue>
             </CascadingValue>
         </CascadingValue>
@@ -90,6 +92,7 @@
     private readonly ShellHeaderLinks _headerLinks = new();
     private readonly PageOutline _outline = new();
     private readonly ShellBrand _brand = new();
+    private readonly ShellScheme _scheme = new();
     private string? _class;
     private string? _style;
 

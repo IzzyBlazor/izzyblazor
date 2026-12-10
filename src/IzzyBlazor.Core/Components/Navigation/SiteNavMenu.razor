@@ -10,7 +10,7 @@
     A group of a SiteNav's links under one name, such as a site's products or tools. In the header's
     row it's a nav item that shows and hides a panel of its links, each with its icon, badge and
     Description, and a footer with the Description and a link to Href. Below the SiteNav's breakpoint,
-    in the menu panel or at the top of an AppShell's sidebar, it's a heading (a link to Href) over its
+    in the menu drawer or at the top of an AppShell's sidebar, it's a heading (a link to Href) over its
     links, indented, always shown. Write NavItems in it.
 
     Accessibility:
@@ -19,7 +19,7 @@
       Tab moves through the links in the page's order, and Escape or a click outside closes it, with no
       script. The links keep their link role, so they're in a screen reader's list of links.
     - The link to the current page has `aria-current`. A link's Description is its description.
-    - In the panel, a heading link followed by a list of links: nothing to open, so nothing is hidden.
+    - In the drawer, a heading link followed by a list of links: nothing to open, so nothing is hidden.
     See also: SiteNav, NavItem, NavGroup.
 *@
 
@@ -70,11 +70,11 @@ else
 }
 
 @code {
-    /// <summary>The group's name: the row's nav item, and the heading over its links in the panel.</summary>
+    /// <summary>The group's name: the row's nav item, and the heading over its links in the drawer.</summary>
     [Parameter, EditorRequired] public string Label { get; set; } = "";
 
     /// <summary>
-    /// The page with all of the group's items, such as <c>/tools</c>: the heading links to it in the panel,
+    /// The page with all of the group's items, such as <c>/tools</c>: the heading links to it in the drawer,
     /// the row's panel ends with a link to it, and the nav item is marked on pages under it.
     /// </summary>
     [Parameter] public string? Href { get; set; }

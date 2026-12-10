@@ -140,19 +140,6 @@ public enum Orientation
     Horizontal,
 }
 
-/// <summary>How an <see cref="AppSidebar"/> opens below its breakpoint.</summary>
-public enum SidebarSmallScreen
-{
-    /// <summary>A drawer that slides in from the side over the page (the default), full width on phones.</summary>
-    Drawer,
-
-    /// <summary>
-    /// A panel under the header, full width and as tall as its content: the header stays in view and
-    /// the menu button turns into the close button, as SiteNav's menu does.
-    /// </summary>
-    Panel,
-}
-
 /// <summary>What an <see cref="AppAside"/> does below its breakpoint.</summary>
 public enum AsideSmallScreen
 {
@@ -182,14 +169,14 @@ public enum SidebarPosition
     End,
 }
 
-/// <summary>Where <see cref="SiteNav"/>'s menu button sits in the header on small screens.</summary>
+/// <summary>Where <see cref="SiteNav"/>'s menu button sits in the header on small screens; its drawer opens from that side.</summary>
 public enum MenuButtonPosition
 {
-    /// <summary>At the end of the header, after everything else, where content sites put it.</summary>
-    End,
-
-    /// <summary>At the start of the header, before the brand, where apps put a sidebar's menu button.</summary>
+    /// <summary>At the start of the header, before the brand, as an app's sidebar menu button is (the default).</summary>
     Start,
+
+    /// <summary>At the end of the header, after everything else; the drawer opens from the end side.</summary>
+    End,
 
     /// <summary>Where the links are in the header's content.</summary>
     InPlace,

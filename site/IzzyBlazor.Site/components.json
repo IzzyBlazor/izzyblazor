@@ -250,10 +250,10 @@
               "noscript": "At phone width the menu button is a link to the sidebar, which opens as a drawer with CSS. Its close button or a tap beside it closes the drawer. Escape doesn't close it, and focus doesn't move.",
               "static": "At phone width the drawer opens without changing the URL, and focus moves into it. Its close button, Escape or a tap beside it closes the drawer and returns focus to the menu button. Following a link closes it too."
             } },
-        { "id": "app-sidebar-panel", "title": "Guide", "height": 580, "page": true,
+        { "id": "app-sidebar-site-links", "title": "Guide", "height": 580, "page": true,
             "notes": {
-              "noscript": "At phone width the menu button and its close button are links, so the panel opens and closes, but focus doesn't move and Escape does nothing.",
-              "static": "The panel opens without changing the URL, focus moves into it, and Escape closes it."
+              "noscript": "At phone width the menu button and its close button are links, so the drawer opens and closes, but focus doesn't move and Escape does nothing. The color scheme switch needs the script, so it isn't shown.",
+              "static": "The drawer opens without changing the URL, focus moves into it, and Escape closes it. Below 768px the color scheme switch is at the drawer's foot."
             } },
         { "id": "app-sidebar-icon-rail", "title": "Icon rail", "height": 520, "page": true,
             "notes": {
@@ -281,8 +281,8 @@
       "examples": [
         { "id": "site-nav-usage", "title": "Links in the header", "height": 400, "page": true,
           "notes": {
-            "noscript": "At phone width the menu button opens the links in a native popover, and focus stays on the button.",
-            "static": "Opening the panel moves focus to the first link, and following a link closes the panel."
+            "noscript": "At phone width the menu button opens the links in a drawer (a native popover), and focus stays on the button.",
+            "static": "Opening the drawer moves focus to its close button and keeps it there; following a link, Escape or the close button closes it and returns focus to the menu button."
           } },
         { "id": "site-nav-dropdown", "title": "A dropdown of links", "height": 520, "page": true,
           "notes": {
@@ -291,8 +291,8 @@
           } },
         { "id": "site-nav-content-site", "title": "Content site", "height": 860, "page": true,
             "notes": {
-              "noscript": "At phone width the menu button opens the links in a native popover, and focus stays on the button.",
-              "static": "Opening the panel moves focus to the first link, and following a link closes the panel."
+              "noscript": "At phone width the menu button opens the links in a drawer (a native popover), and focus stays on the button. The color scheme switch needs the script, so it isn't shown.",
+              "static": "Opening the drawer moves focus to its close button and keeps it there; following a link closes it. Below 768px the color scheme switch is at the drawer's foot."
             } }
       ]
     },

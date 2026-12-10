@@ -1,8 +1,7 @@
 @inject NavigationManager Navigation
 
-@* A guide with site links in the header and chapters in the sidebar. On phones the sidebar opens
-   as a panel under the header (SmallScreen.Panel) with the header's links at its top, so there is
-   one menu, and the menu button turns into its close button. *@
+@* A guide with site links in the header and chapters in the sidebar. On phones the drawer shows
+   the header's links at its top, so there is one menu, and the header's scheme switch at its foot. *@
 <AppShell>
     <AppHeader>
         <SidebarToggle />
@@ -13,9 +12,10 @@
             <NavItem Href='@Site("blog")'>Blog</NavItem>
             <NavItem Href='@Site("videos")'>Videos</NavItem>
         </SiteNav>
+        <ColorSchemeSwitch />
     </AppHeader>
 
-    <AppSidebar SmallScreen="SidebarSmallScreen.Panel" Label="Guide">
+    <AppSidebar Label="Guide">
         <NavMenu>
             <NavLabel>Basics</NavLabel>
             <NavItem Href="@To(null)" Icon="Lucide.BookOpen">Writing your first rule</NavItem>

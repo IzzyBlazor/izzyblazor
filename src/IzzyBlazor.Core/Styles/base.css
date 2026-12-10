@@ -34,7 +34,7 @@
         .ib-pick-list-list,
         .ib-split-pane,
         .ib-tile-body,
-        .ib-site-nav-sheet,
+        .ib-site-nav-scroll,
         .ib-scroll
       ),
       :root:is(.ib-scrollbars, :has(> head > meta[name="ib-scrollbars"][content="themed"]))
@@ -66,7 +66,7 @@
         .ib-pick-list-list,
         .ib-split-pane,
         .ib-tile-body,
-        .ib-site-nav-sheet,
+        .ib-site-nav-scroll,
         .ib-scroll
       ),
       :root:is(.ib-scrollbars, :has(> head > meta[name="ib-scrollbars"][content="themed"]))
@@ -92,7 +92,7 @@
         .ib-pick-list-list,
         .ib-split-pane,
         .ib-tile-body,
-        .ib-site-nav-sheet,
+        .ib-site-nav-scroll,
         .ib-scroll
       ),
       :root:is(.ib-scrollbars, :has(> head > meta[name="ib-scrollbars"][content="themed"]))
@@ -120,7 +120,7 @@
         .ib-pick-list-list,
         .ib-split-pane,
         .ib-tile-body,
-        .ib-site-nav-sheet,
+        .ib-site-nav-scroll,
         .ib-scroll
       ),
       :root:is(.ib-scrollbars, :has(> head > meta[name="ib-scrollbars"][content="themed"]))
@@ -145,7 +145,7 @@
         .ib-pick-list-list,
         .ib-split-pane,
         .ib-tile-body,
-        .ib-site-nav-sheet,
+        .ib-site-nav-scroll,
         .ib-scroll
       ),
       :root:is(.ib-scrollbars, :has(> head > meta[name="ib-scrollbars"][content="themed"]))
@@ -166,7 +166,7 @@
         .ib-pick-list-list,
         .ib-split-pane,
         .ib-tile-body,
-        .ib-site-nav-sheet,
+        .ib-site-nav-scroll,
         .ib-scroll
       ),
       :root:is(.ib-scrollbars, :has(> head > meta[name="ib-scrollbars"][content="themed"]))
@@ -190,7 +190,7 @@
         .ib-pick-list-list,
         .ib-split-pane,
         .ib-tile-body,
-        .ib-site-nav-sheet,
+        .ib-site-nav-scroll,
         .ib-scroll
       ),
       :root:is(.ib-scrollbars, :has(> head > meta[name="ib-scrollbars"][content="themed"]))

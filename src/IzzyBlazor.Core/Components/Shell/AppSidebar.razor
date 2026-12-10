@@ -1,6 +1,6 @@
 @namespace IzzyBlazor
 @inherits AppShellPart
-@attribute [ImportantParameters(nameof(Collapsible), nameof(SmallScreen), nameof(Position), nameof(Width), nameof(FullHeight), nameof(Breakpoint))]
+@attribute [ImportantParameters(nameof(Collapsible), nameof(Position), nameof(Width), nameof(FullHeight), nameof(Breakpoint))]
 @implements IDisposable
 @using Microsoft.Extensions.DependencyInjection
 @inject IServiceProvider Services
@@ -24,7 +24,9 @@
     Layout inside: SidebarHeader (pinned at the top), the content (scrolls), SidebarFooter
     (pinned at the bottom), the parts written among the content. The chevron sits in the footer
     row by default, or the header row. In the drawer, the header row is the top bar, with the
-    close button in it.
+    close button in it; with no SidebarHeader the shell's AppBrand is there. A ColorSchemeSwitch
+    in the AppHeader shows above the footer in the drawer (System, Light and Dark), and leaves the
+    header there.
 
     Accessibility:
     - It renders a `nav` landmark named "Main" (`Label`). A closed drawer is hidden from keyboard
@@ -32,8 +34,7 @@
     - `SidebarToggle` is a link named "Open menu" (its `Label`) to the sidebar; with JavaScript
       it's a button (`role="button"`) that also takes Space and keeps `aria-expanded` in step.
     - With JavaScript, opening moves focus into the drawer, to its close button ("Close menu",
-      `CloseLabel`) when it has one, and makes the rest of the shell `inert` (a `Panel` sidebar
-      leaves the header usable).
+      `CloseLabel`) when it has one, and makes the rest of the shell `inert`.
     - Escape, the close button or the backdrop closes it and puts focus back on the menu button.
     - With JavaScript off the drawer still opens and closes, but focus doesn't move and Escape does
       nothing; the menu and close buttons are plain links, with no `aria-expanded`, which nothing
@@ -63,7 +64,7 @@
                 }
             </div>
         }
-        else if (SmallScreen == SidebarSmallScreen.Drawer && Brand?.Brand is { } brand)
+        else if (Brand?.Brand is { } brand)
         {
             @* No SidebarHeader: the drawer's top row shows the shell's brand, as the header does, so it
                never opens on an empty bar. Shown in the drawer only (the header has the brand above it). *@
@@ -99,6 +100,11 @@
             }
             <CascadingValue Value="_scope" IsFixed="true">@ChildContent</CascadingValue>
         </div>
+        @if (Scheme?.Switch is { } scheme)
+        {
+            @* The header's ColorSchemeSwitch, in the drawer only: the header hides its own there. *@
+            <div class="ib-shell-sidebar-scheme">@scheme.DrawerCopy</div>
+        }
         @if (_scope.Shown<SidebarFooter>() is { } footer)
         {
             <div class="ib-shell-sidebar-foot">
@@ -127,18 +133,9 @@
     /// Below <see cref="Breakpoint"/>, the side the drawer slides in from, and the side of the
     /// header its menu button moves to. Defaults to <see cref="Position"/>. Set
     /// <see cref="SidebarPosition.End"/> to keep a sidebar on the left on wide screens but open it
-    /// from the right on phones, with the menu button on the right, where content sites put it.
+    /// from the right on phones, with the menu button on the right.
     /// </summary>
     [Parameter] public SidebarPosition? DrawerPosition { get; set; }
-
-    /// <summary>
-    /// How it opens below <see cref="Breakpoint"/>: <see cref="SidebarSmallScreen.Drawer"/> (the
-    /// default) slides in from the side over the page, for long navigation such as docs or an app;
-    /// <see cref="SidebarSmallScreen.Panel"/> opens under the header, full width, with the header
-    /// still in view and <see cref="SidebarToggle"/> turned into its close button, as SiteNav does.
-    /// Both work with JavaScript off.
-    /// </summary>
-    [Parameter] public SidebarSmallScreen SmallScreen { get; set; } = SidebarSmallScreen.Drawer;
 
     /// <summary>Runs the full height of the window, with the header and footer beside it instead of above and below.</summary>
     [Parameter] public bool FullHeight { get; set; }
@@ -220,6 +217,10 @@
     [CascadingParameter] private ShellHeaderLinks? HeaderLinks { get; set; }
 
     [CascadingParameter] private ShellBrand? Brand { get; set; }
+
+    [CascadingParameter] private ShellScheme? Scheme { get; set; }
+
+    private ShellScheme? _schemeSubscribed;
 
     private ShellBrand? _brandSubscribed;
 
@@ -343,7 +344,6 @@
         classes.Add("ib-shell-sidebar-end", Position == SidebarPosition.End);
         classes.Add("ib-shell-drawer-end", (DrawerPosition ?? Position) == SidebarPosition.End);
         classes.Add("ib-shell-sidebar-full", FullHeight);
-        classes.Add("ib-shell-sidebar-panel", SmallScreen == SidebarSmallScreen.Panel);
         classes.Add("ib-shell-sidebar-collapsible", Collapsible);
         styles.AddVar("sidebar-w", StyleValues.Length(Width));
         if (Collapsible)
@@ -383,6 +383,20 @@
             }
         }
 
+        if (!ReferenceEquals(_schemeSubscribed, Scheme))
+        {
+            if (_schemeSubscribed is not null)
+            {
+                _schemeSubscribed.Changed -= OnHeaderLinksChanged;
+            }
+
+            _schemeSubscribed = Scheme;
+            if (_schemeSubscribed is not null)
+            {
+                _schemeSubscribed.Changed += OnHeaderLinksChanged;
+            }
+        }
+
         if (!ReferenceEquals(_subscribed, HeaderLinks))
         {
             if (_subscribed is not null)
@@ -417,6 +431,11 @@
         if (_brandSubscribed is not null)
         {
             _brandSubscribed.Changed -= OnHeaderLinksChanged;
+        }
+
+        if (_schemeSubscribed is not null)
+        {
+            _schemeSubscribed.Changed -= OnHeaderLinksChanged;
         }
     }
 }

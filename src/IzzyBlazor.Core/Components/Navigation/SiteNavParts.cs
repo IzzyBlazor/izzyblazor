@@ -1,8 +1,9 @@
 namespace IzzyBlazor;
 
 /// <summary>
-/// Content under the links in a <see cref="SiteNav"/>'s panel, shown below its breakpoint only:
-/// social links, a color scheme switch, a call to action. Write it directly in the SiteNav.
+/// Content at the foot of a <see cref="SiteNav"/>'s drawer, under the links, shown below its breakpoint
+/// only: Log in and Register, social links, a call to action. (The header's
+/// <see cref="ColorSchemeSwitch"/> is there already, above it.) Write it directly in the SiteNav.
 /// </summary>
 /// <example>
 /// <code>
@@ -17,7 +18,7 @@ public sealed class SiteNavFooter : ComponentPart
 }
 
 /// <summary>
-/// Content above the links in a <see cref="SiteNav"/>'s panel, shown below its breakpoint only: what
+/// Content above the links in a <see cref="SiteNav"/>'s drawer, shown below its breakpoint only: what
 /// the header keeps for wide screens, such as a version tag or social links. In an
 /// <see cref="AppShell"/> with a sidebar, it shows at the top of the sidebar instead, above the links.
 /// Write it directly in the SiteNav.
@@ -34,7 +35,7 @@ public sealed class SiteNavHeader : ComponentPart
     internal override Type HostType => typeof(SiteNav);
 }
 
-/// <summary>Cascaded to a <see cref="SiteNav"/>'s row of links (not its panel, nor the sidebar's copy), where a <see cref="SiteNavMenu"/> is a dropdown.</summary>
+/// <summary>Cascaded to a <see cref="SiteNav"/>'s row of links (not its drawer, nor the sidebar's copy), where a <see cref="SiteNavMenu"/> is a dropdown.</summary>
 internal sealed class SiteNavRow
 {
     public static readonly SiteNavRow Instance = new();

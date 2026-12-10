@@ -1,23 +1,24 @@
 @namespace IzzyBlazor
 @inherits LayoutItemBase
 @implements IDisposable
-@attribute [ModeSupport(NoScript = ModeLevel.Partial, NoScriptNotes = "With JavaScript off, the panel opens and closes, but focus doesn't move into it.")]
+@attribute [ModeSupport(NoScript = ModeLevel.Partial, NoScriptNotes = "With JavaScript off, the drawer opens and closes, but focus doesn't move into it and the page behind isn't inert.")]
 @attribute [ImportantParameters(nameof(Breakpoint), nameof(MenuButtonPosition))]
 
 @*
     A site's links in an AppHeader: a row of links on wide screens and, below Breakpoint, a menu
-    button that opens the same links in a panel just under the header. The same button closes it
-    (its icon turns into a close icon), so the header, with the site's name, stays in view. For
+    button that opens the same links in a drawer: full height from the button's side, over the
+    dimmed page, with a close button and the shell's AppBrand in its top bar, its own scroll, and
+    a foot with the header's ColorSchemeSwitch (System, Light and Dark) and any SiteNavFooter. For
     sites with no sidebar; an app with a sidebar puts its links there and uses SidebarToggle.
 
-    The items render twice, once in the row and once in the panel; only one of them shows at a time.
-    The panel is a native popover opened by its button, so it works with JavaScript off (light
-    dismiss and Escape come from the browser). It sits under the header through CSS anchor
-    positioning, or under the shell's header height where that isn't supported. With script,
-    <ib-site-nav> also closes it when a link is followed (enhanced navigation keeps the page) or
-    the screen grows past the breakpoint, and moves focus to the first link when it opens.
+    The items render twice, once in the row and once in the drawer; only one of them shows at a
+    time. The drawer is a native popover opened by its button, so it works with JavaScript off
+    (Escape, the close button and a tap on the dimmed page close it). With script, <ib-site-nav>
+    also moves focus to the close button when it opens, keeps focus and screen readers in it
+    (the rest of the page is inert), closes it when a link is followed (enhanced navigation keeps
+    the page) or the screen grows past the breakpoint, and puts focus back on the menu button.
 
-    Inside an AppShell with an AppSidebar, the menu button and panel stay hidden: below the
+    Inside an AppShell with an AppSidebar, the menu button and drawer stay hidden: below the
     breakpoint the links show at the top of the sidebar (its drawer on phones), so there is one menu.
 
     Accessibility:
@@ -26,9 +27,14 @@
     - The links render more than once, but only one copy shows at a time, so screen readers meet
       them once.
     - The menu button is a native `button` named "Menu" (`MenuLabel`) that opens a native popover:
-      the browser reports whether it's open, and Escape or a tap outside closes it, with no script.
-    - With JavaScript, opening moves focus to the first link, and following a link closes the panel.
-    - The panel doesn't trap focus: Tab can move past its last link to the rest of the page.
+      the browser reports whether it's open. The close button is named "Close menu" (`CloseLabel`).
+    - With JavaScript, opening moves focus to the close button and makes the rest of the page
+      `inert`; closing puts focus back on the menu button.
+    - With JavaScript off the drawer opens and closes, but focus doesn't move into it.
+
+    Keyboard:
+    In the open drawer
+    - Escape | Close it and go back to the menu button
     See also: NavMenu, AppSidebar, AppShell, Menu.
 *@
 
@@ -39,7 +45,7 @@
 <CascadingValue Value="_links" IsFixed="true">
     <nav class="ib-site-nav-bar" aria-label="@NavLabel">
         <ul class="ib-nav ib-nav-horizontal">
-            @* The row's copy: its parts are the panel's, so they're discarded here. *@
+            @* The row's copy: its parts are the drawer's, so they're discarded here. *@
             <CascadingValue Value="PartScope.Discard" IsFixed="true"><CascadingValue Value="SiteNavRow.Instance" IsFixed="true">@ChildContent</CascadingValue></CascadingValue>
         </ul>
     </nav>
@@ -47,26 +53,50 @@
             class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-icon-only ib-site-nav-toggle"
             popovertarget="@PanelId"
             aria-label="@(MenuLabel ?? TextDefaults.Menu)">
-        <Icon Purpose="IconPurpose.Menu" Class="ib-site-nav-open-icon" />
-        <Icon Purpose="IconPurpose.Close" Class="ib-site-nav-close-icon" />
+        <Icon Purpose="IconPurpose.Menu" />
     </button>
     <div id="@PanelId" popover class="ib-site-nav-panel">
-        @* The dimmed area below the sheet: a tap there closes the panel (with no script too) instead of
+        @* The dimmed page beside the drawer: a tap there closes it (with no script too) instead of
            reaching the page underneath. *@
         <button type="button" class="ib-site-nav-scrim" popovertarget="@PanelId" popovertargetaction="hide" tabindex="-1" aria-hidden="true"></button>
         <div class="ib-site-nav-sheet">
-            @if (_scope.Shown<SiteNavHeader>() is { } header)
+            @* The top bar: the close button where the menu button was, then the shell's brand. *@
+            <div class="ib-site-nav-top">
+                <button type="button" class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-icon-only ib-site-nav-close"
+                        popovertarget="@PanelId" popovertargetaction="hide"
+                        aria-label="@(CloseLabel ?? TextDefaults.CloseMenu)">
+                    <Icon Purpose="IconPurpose.Close" />
+                </button>
+                @if (Brand?.Brand is { } brand)
+                {
+                    <div class="ib-site-nav-brand">@brand.Copy</div>
+                }
+            </div>
+            <div class="ib-site-nav-scroll">
+                @if (_scope.Shown<SiteNavHeader>() is { } header)
+                {
+                    <div class="ib-site-nav-head">@_scope.Outlet(header)</div>
+                }
+                <nav class="ib-site-nav-body" aria-label="@NavLabel">
+                    <ul class="ib-nav ib-nav-vertical">
+                        <CascadingValue Value="_scope" IsFixed="true">@ChildContent</CascadingValue>
+                    </ul>
+                </nav>
+            </div>
+            @{ var footer = _scope.Shown<SiteNavFooter>(); }
+            @if (Scheme?.Switch is not null || footer is not null)
             {
-                <div class="ib-site-nav-head">@_scope.Outlet(header)</div>
-            }
-            <nav class="ib-site-nav-body" aria-label="@NavLabel">
-                <ul class="ib-nav ib-nav-vertical">
-                    <CascadingValue Value="_scope" IsFixed="true">@ChildContent</CascadingValue>
-                </ul>
-            </nav>
-            @if (_scope.Shown<SiteNavFooter>() is { } footer)
-            {
-                <div class="ib-site-nav-foot">@_scope.Outlet(footer)</div>
+                <div class="ib-site-nav-foot">
+                    @if (Scheme?.Switch is { } scheme)
+                    {
+                        @* The header's ColorSchemeSwitch: the header hides its own below the breakpoint. *@
+                        <div class="ib-site-nav-scheme">@scheme.DrawerCopy</div>
+                    }
+                    @if (footer is not null)
+                    {
+                        <div class="ib-site-nav-foot-content">@_scope.Outlet(footer)</div>
+                    }
+                </div>
             }
         </div>
     </div>
@@ -83,24 +113,28 @@
     /// <summary>The navigation landmark's name for screen readers. Defaults to "Site", so it differs from the sidebar's "Main".</summary>
     [Parameter] public string? Label { get; set; }
 
-    /// <summary>The menu button's name. Defaults to "Menu"; screen readers also hear whether the panel is open.</summary>
+    /// <summary>The menu button's name. Defaults to "Menu"; screen readers also hear whether the drawer is open.</summary>
     [Parameter] public string? MenuLabel { get; set; }
 
+    /// <summary>The drawer's close button name. Defaults to "Close menu".</summary>
+    [Parameter] public string? CloseLabel { get; set; }
+
     /// <summary>
-    /// Where the menu button sits in the header on small screens: <see cref="MenuButtonPosition.End"/>
-    /// (the default), after everything else; <see cref="MenuButtonPosition.Start"/>, before the brand,
-    /// to match pages whose header starts with a <see cref="SidebarToggle"/>; or
-    /// <see cref="MenuButtonPosition.InPlace"/>, where the links are. Start and End move it visually
-    /// (CSS order), so Tab still reaches it where the SiteNav is written.
+    /// Where the menu button sits in the header on small screens, and the side the drawer opens from:
+    /// <see cref="MenuButtonPosition.Start"/> (the default), before the brand, as an app's menu button
+    /// is; <see cref="MenuButtonPosition.End"/>, after everything else, with the drawer from the end
+    /// side; or <see cref="MenuButtonPosition.InPlace"/>, where the links are (the drawer from the
+    /// start side). Start and End move it visually (CSS order), so Tab still reaches it where the
+    /// SiteNav is written.
     /// </summary>
-    [Parameter] public MenuButtonPosition MenuButtonPosition { get; set; } = MenuButtonPosition.End;
+    [Parameter] public MenuButtonPosition MenuButtonPosition { get; set; } = MenuButtonPosition.Start;
 
     private PartScope _scope = null!;
     private readonly NavLinks _links = new();
 
     [CascadingParameter] private PartScope? OuterScope { get; set; }
 
-    /// <summary>The panel's id. Generated when not set.</summary>
+    /// <summary>The drawer's id. Generated when not set.</summary>
     [Parameter] public string? Id { get; set; }
 
     private string NavLabel => Label ?? TextDefaults.SiteNavigation;
@@ -121,8 +155,27 @@
 
     [CascadingParameter] private ShellHeaderLinks? ShellLinks { get; set; }
 
+    [CascadingParameter] private ShellBrand? Brand { get; set; }
+
+    [CascadingParameter] private ShellScheme? Scheme { get; set; }
+
+    private void OnShellChanged() => _ = InvokeAsync(StateHasChanged);
+
     /// <inheritdoc />
-    protected override void OnInitialized() => _scope = new PartScope(this, OuterScope, StateHasChanged);
+    protected override void OnInitialized()
+    {
+        _scope = new PartScope(this, OuterScope, StateHasChanged);
+        // The brand and the scheme switch may come after the SiteNav in the header.
+        if (Brand is not null)
+        {
+            Brand.Changed += OnShellChanged;
+        }
+
+        if (Scheme is not null)
+        {
+            Scheme.Changed += OnShellChanged;
+        }
+    }
 
     /// <inheritdoc />
     protected override void OnParametersSet()
@@ -137,5 +190,17 @@
     }
 
     /// <inheritdoc />
-    public void Dispose() => ShellLinks?.Set(null, Breakpoint);
+    public void Dispose()
+    {
+        ShellLinks?.Set(null, Breakpoint);
+        if (Brand is not null)
+        {
+            Brand.Changed -= OnShellChanged;
+        }
+
+        if (Scheme is not null)
+        {
+            Scheme.Changed -= OnShellChanged;
+        }
+    }
 }

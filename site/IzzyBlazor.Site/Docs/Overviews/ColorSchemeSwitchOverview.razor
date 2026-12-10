@@ -1,5 +1,5 @@
 @* ColorSchemeSwitch's Overview, written by hand after IzzyTheme's: the three looks (previewed in
-   each mode), where the choice is kept, following it from C# (Interactive) and its own words. The Light
+   each mode), the move into the drawer on phones, where the choice is kept, following it from C# (Interactive) and its own words. The Light
    and dark article has the rest. Accessibility and See also come from the doc comment. *@
 
 <TextBlock>A color scheme switch is a control for choosing System, Light or Dark for the whole app. Put it in the header, once.</TextBlock>
@@ -19,6 +19,9 @@
 </Prose>
 <ExampleViewer Example="color-scheme-switch-usage" />
 <TextBlock>These switches share the user's choice with this site's own switch, so choosing one here changes this site's scheme too. <Code>Toggle</Code> has no way back to System, so use it where following the device isn't needed.</TextBlock>
+
+<Heading Level="2">On phones</Heading>
+<TextBlock>A switch in an <Anchor Href="docs/components/app-shell">AppShell</Anchor>'s header moves into the menu on phones. Below the breakpoint of the shell's <Anchor Href="docs/components/app-sidebar#ex-app-sidebar-site-links">AppSidebar</Anchor> or <Anchor Href="docs/components/site-nav">SiteNav</Anchor>, the header hides it and the drawer shows System, Light and Dark side by side at its foot. The header keeps its room for search, notifications and the account. A bound <Code>Value</Code> follows a choice made in either place.</TextBlock>
 
 <Heading Level="2">Where the choice is kept</Heading>
 <TextBlock>The choice is saved in the <Code>ib-scheme</Code> cookie. IzzyTheme reads it on the server, so every later page arrives in that scheme with no flash. <Code>AddIzzyBlazor()</Code> lets the server read it.</TextBlock>

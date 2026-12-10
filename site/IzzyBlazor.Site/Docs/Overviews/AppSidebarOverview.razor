@@ -1,7 +1,7 @@
 @inject ApiMetadata Api
 
 @* AppSidebar's Overview, written by hand after AppShell's: the drawer on phones, what's pinned at
-   the top and bottom, a panel under the header, the icon rail (and from C#) and a full-height
+   the top and bottom, site links and the scheme switch in the drawer, the icon rail (and from C#) and a full-height
    sidebar, each a page of its own in a frame with a phone width. Parts, Accessibility and See also
    come from the metadata and the doc comments. *@
 
@@ -20,10 +20,9 @@
 <Code Block Language="razor">@Account</Code>
 <TextBlock>In the drawer, the header shares the top row with the close button. With no <Code>SidebarHeader</Code>, the drawer's top row shows the shell's <Code>AppBrand</Code>. Links placed directly in the sidebar are its body, so use <Code>SidebarBody</Code> only for spacing, such as a <Code>Gap</Code> between two lists.</TextBlock>
 
-<Heading Level="2">A panel under the header</Heading>
-<TextBlock>On phones, the sidebar can open as a full-width panel under the header instead of a drawer. The header stays in view, and the menu button becomes the panel's close button. Set <Code>SmallScreen="SidebarSmallScreen.Panel"</Code> to turn it on.</TextBlock>
-<ExampleViewer Example="app-sidebar-panel" WidthSwitch />
-<TextBlock>A <Anchor Href="docs/components/site-nav">SiteNav</Anchor> in the header puts its links at the top of the panel or drawer on phones, so a phone has one menu rather than two.</TextBlock>
+<Heading Level="2">Site links and the color scheme in the drawer</Heading>
+<TextBlock>A phone has one menu, so the header's extras move into the drawer below the sidebar's breakpoint. A <Anchor Href="docs/components/site-nav">SiteNav</Anchor> in the header puts its links at the drawer's top. A <Anchor Href="docs/components/color-scheme-switch">ColorSchemeSwitch</Anchor> in the header moves to the drawer's foot, above the <Code>SidebarFooter</Code>, as System, Light and Dark side by side, and leaves the header room for the actions people use most.</TextBlock>
+<ExampleViewer Example="app-sidebar-site-links" WidthSwitch />
 
 <Heading Level="2">An icon rail</Heading>
 <TextBlock>An icon rail is the sidebar shrunk to its icons on wide screens, which leaves more room for the page. The menu button collapses and expands it, and each link's text shows as a tooltip. A <Code>SidebarAccount</Code> shrinks to its avatar. Set <Code>Collapsible</Code> to turn it on.</TextBlock>
@@ -51,7 +50,7 @@
     ["`CloseLabel`", "The drawer's close button", "\"Close menu\""],
     ["`CollapseLabel`", "The collapse control", "\"Collapse sidebar\""],
 ])" />
-<TextBlock><Code>SidebarToggle</Code> has its own <Code>Label</Code> ("Open menu"), <Code>CloseLabel</Code> and <Code>CollapseLabel</Code>.</TextBlock>
+<TextBlock><Code>SidebarToggle</Code> has its own <Code>Label</Code> ("Open menu") and <Code>CollapseLabel</Code>.</TextBlock>
 
 @if (OverviewParts.Of(Component, Api).Count > 0)
 {

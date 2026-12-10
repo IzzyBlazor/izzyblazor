@@ -8,28 +8,28 @@
 <TextBlock>A site nav is a row of links in an <Anchor Href="docs/components/app-shell">AppShell</Anchor>'s header. It suits a site with no sidebar. Its links are <Code>NavItem</Code>s, marked current on the server as in a <Anchor Href="docs/components/nav-menu">NavMenu</Anchor>.</TextBlock>
 
 <Heading Level="2">Links that fold into a menu</Heading>
-<TextBlock>On narrow screens, the links fold into a menu button that opens them in a panel under the header. The same button closes the panel, so the header with the site's name stays in view. The links fold below 768px by default; to change that width, set <Code>Breakpoint</Code>.</TextBlock>
+<TextBlock>On narrow screens, the links fold into a menu button that opens them in a drawer from the side, as an app's sidebar does. The drawer's top bar has a close button and the shell's <Code>AppBrand</Code>. The links fold below 768px by default; to change that width, set <Code>Breakpoint</Code>.</TextBlock>
 <ExampleViewer Example="site-nav-usage" WidthSwitch />
-<TextBlock>The panel is a native popover, so it opens and closes with <Anchor Href="docs/common/render-modes">JavaScript off</Anchor>, and Escape or a tap outside closes it. With IzzyBlazor's script, opening the panel moves focus to the first link, and following a link closes it.</TextBlock>
+<TextBlock>The drawer is a native popover, so it opens and closes with <Anchor Href="docs/common/render-modes">JavaScript off</Anchor>, and Escape, its close button or a tap on the dimmed page closes it. With IzzyBlazor's script, opening the drawer moves focus to its close button and keeps focus in the drawer, and following a link closes it.</TextBlock>
 
 <Heading Level="2">A dropdown of links</Heading>
-<TextBlock>A group of links, such as a site's products, can open from one item in the row. Put their <Code>NavItem</Code>s in a <Code>SiteNavMenu</Code>, give each a <Code>Description</Code>, and set <Code>Href</Code> to the page that lists them all. In the row it's a button that shows a panel of the links, each with its line, and a link to that page. On phones, it's a heading over its links in the panel, with nothing to open.</TextBlock>
+<TextBlock>A group of links, such as a site's products, can open from one item in the row. Put their <Code>NavItem</Code>s in a <Code>SiteNavMenu</Code>, give each a <Code>Description</Code>, and set <Code>Href</Code> to the page that lists them all. In the row it's a button that shows a panel of the links, each with its line, and a link to that page. On phones, it's a heading over its links in the drawer, with nothing to open.</TextBlock>
 <ExampleViewer Example="site-nav-dropdown" WidthSwitch />
 <TextBlock>The links stay links, not menu items, as the ARIA Authoring Practices advise for a site's navigation: Tab moves through them and screen readers list them with the page's other links. The panel opens with JavaScript off too, and Escape or a click outside closes it. The item looks current on every page under <Code>Href</Code> and on its links' pages.</TextBlock>
 
 <Heading Level="2">Under the links</Heading>
-<TextBlock>The panel can have content under the links, such as a call-to-action button. Add a <Code>SiteNavFooter</Code>. It shows only on phones, in the panel.</TextBlock>
+<TextBlock>The drawer can have content at its foot, such as Log in or a call-to-action button. Add a <Code>SiteNavFooter</Code>. It shows only on phones, in the drawer. A <Anchor Href="docs/components/color-scheme-switch">ColorSchemeSwitch</Anchor> in the header moves to the drawer's foot on phones, above the footer, as System, Light and Dark side by side.</TextBlock>
 <Code Block Language="razor">@Footer</Code>
 <TextBlock>On wide screens the footer isn't shown, so put anything the user needs there somewhere else on the page as well.</TextBlock>
 <ExampleViewer Example="site-nav-content-site" WidthSwitch />
 
 <Heading Level="2">With a sidebar</Heading>
-<TextBlock>A site nav can sit in the header of a shell with an <Anchor Href="docs/components/app-sidebar">AppSidebar</Anchor>, for links to the rest of the site beside the app's own. On phones, its menu button stays hidden, and the links show at the top of the sidebar's drawer or panel instead, so there's one menu.</TextBlock>
+<TextBlock>A site nav can sit in the header of a shell with an <Anchor Href="docs/components/app-sidebar">AppSidebar</Anchor>, for links to the rest of the site beside the app's own. On phones, its menu button stays hidden, and the links show at the top of the sidebar's drawer instead, so there's one menu.</TextBlock>
 <Code Block Language="razor">@WithSidebar</Code>
-<TextBlock>The <Anchor Href="docs/components/app-sidebar#ex-app-sidebar-panel">guide</Anchor> on the AppSidebar page has site links over a sidebar of chapters.</TextBlock>
+<TextBlock>The <Anchor Href="docs/components/app-sidebar#ex-app-sidebar-site-links">guide</Anchor> on the AppSidebar page has site links over a sidebar of chapters.</TextBlock>
 
 <Heading Level="2">Where the menu button goes</Heading>
-<TextBlock>On phones, the menu button sits at the end of the header, where users look for it, whatever comes after the links. To put it before the brand, such as on pages whose header starts with a <Code>SidebarToggle</Code>, set <Code>MenuButtonPosition</Code> to <Code>Start</Code>. To leave it where the links are, set <Code>InPlace</Code>.</TextBlock>
+<TextBlock>On phones, the menu button sits at the start of the header, before the brand, where an app's menu button is, and the drawer opens from that side. To put it at the end of the header, with the drawer opening from the end side, set <Code>MenuButtonPosition</Code> to <Code>End</Code>. To leave it where the links are, set <Code>InPlace</Code>.</TextBlock>
 
 <Heading Level="2">Labels and localization</Heading>
 <TextBlock>The landmark and the menu button have names for screen readers. The landmark's default differs from a sidebar's "Main". To set them for the whole app, see <Anchor Href="docs/common/text">Text and other languages</Anchor>.</TextBlock>
@@ -37,6 +37,7 @@
 [
     ["`Label`", "The navigation landmark's name", "\"Site\""],
     ["`MenuLabel`", "The menu button's name", "\"Menu\""],
+    ["`CloseLabel`", "The drawer's close button's name", "\"Close menu\""],
 ])" />
 
 @if (OverviewParts.Of(Component, Api).Count > 0)
@@ -48,10 +49,14 @@
 <Heading Level="2">Mode support</Heading>
 <ModeSupportTable Component="Component" ApiComponent="ApiComponent" />
 
-@if (ApiComponent.Accessibility is not null)
+@if (ApiComponent.Accessibility is not null || ApiComponent.Keyboard is { Count: > 0 })
 {
     <Heading Level="2">Accessibility</Heading>
-    <DocHtml Html="@ApiComponent.Accessibility" Context="@(Context with { Overview = true })" Size="ProseSize.Md" />
+    @if (ApiComponent.Accessibility is not null)
+    {
+        <DocHtml Html="@ApiComponent.Accessibility" Context="@(Context with { Overview = true })" Size="ProseSize.Md" />
+    }
+    @KeyboardTable.Section(ApiComponent)
 }
 
 <Heading Level="2">Parameters</Heading>

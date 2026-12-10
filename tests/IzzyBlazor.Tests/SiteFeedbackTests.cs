@@ -48,7 +48,7 @@ public class SiteFeedbackTests : BunitContext
     }
 
     [Fact]
-    public void SiteNav_renders_a_row_and_a_panel_toggled_by_a_native_popover_button()
+    public void SiteNav_renders_a_row_and_a_drawer_toggled_by_native_popover_buttons()
     {
         var cut = Render<SiteNav>(p => p
             .Add(n => n.Label, "Site")
@@ -67,28 +67,34 @@ public class SiteFeedbackTests : BunitContext
 
         var root = cut.Find("ib-site-nav");
         Assert.Contains("ib-site-nav-bp-sm", root.ClassName);
-        Assert.Contains("ib-site-nav-end", root.ClassName);
-        Assert.DoesNotContain("ib-site-nav-start", root.ClassName);
+        // The menu button at the start (the drawer opens from that side), as an app's sidebar button is.
+        Assert.Contains("ib-site-nav-start", root.ClassName);
+        Assert.DoesNotContain("ib-site-nav-end", root.ClassName);
 
-        // The same links twice: the row and the panel, each its own labeled nav.
+        // The same links twice: the row and the drawer, each its own labeled nav.
         var navs = cut.FindAll("nav");
         Assert.Equal(2, navs.Count);
         Assert.All(navs, n => Assert.Equal("Site", n.GetAttribute("aria-label")));
         Assert.Equal(2, cut.FindAll("a[href='/articles']").Count);
 
-        // The button opens and closes the panel with no script; the footer is drawn once, in the panel.
+        // The button opens the drawer and its close button closes it, with no script; the footer is
+        // drawn once, in the drawer.
         var panel = cut.Find(".ib-site-nav-panel");
         Assert.Equal("site-nav", panel.Id);
         Assert.True(panel.HasAttribute("popover"));
         Assert.Equal("site-nav", cut.Find(".ib-site-nav-toggle").GetAttribute("popovertarget"));
         Assert.Equal("Menu", cut.Find(".ib-site-nav-toggle").GetAttribute("aria-label"));
         Assert.Null(cut.Find(".ib-site-nav-toggle").GetAttribute("popovertargetaction"));
+        var close = cut.Find(".ib-site-nav-panel .ib-site-nav-close");
+        Assert.Equal("site-nav", close.GetAttribute("popovertarget"));
+        Assert.Equal("hide", close.GetAttribute("popovertargetaction"));
+        Assert.Equal("Close menu", close.GetAttribute("aria-label"));
         Assert.Equal("Footer", cut.Find(".ib-site-nav-panel .ib-site-nav-foot").TextContent);
         Assert.Single(cut.FindAll(".ib-site-nav-foot"));
     }
 
     [Fact]
-    public void SiteNavMenu_is_a_dropdown_in_the_row_and_a_heading_over_its_links_in_the_panel()
+    public void SiteNavMenu_is_a_dropdown_in_the_row_and_a_heading_over_its_links_in_the_drawer()
     {
         var cut = Render<SiteNav>(p => p
             .Add(n => n.ChildContent, (RenderFragment)(b =>
