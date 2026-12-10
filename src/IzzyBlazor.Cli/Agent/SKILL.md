@@ -35,7 +35,7 @@ The catalog has starters, app kits, pages and blocks (hero, pricing, FAQ, contac
 4. `add_crud` makes a page that lists, adds, edits and deletes a model class's records.
    `add_page` makes a new blank page with its route and nav link, or with `component` a component with no route.
 5. `init_app` sets IzzyBlazor up in an app that doesn't have it. `new_app` makes a new app.
-6. `add_item` with `kind: "component"` and `at` puts a component's usage example from the docs on a page, with its sample data and code. `show_item` with `kind: "component"` gives a component's options.
+6. `show_item` with `kind: "component"` gives a component's options.
 
 If a tool answers that the user must run `izzy login`, tell them: it is a free account and takes a minute. If an item is Pro, say so and build it from components instead. Files that exist with other content are never replaced unless you pass `overwrite`, so ask first.
 

@@ -1,49 +1,30 @@
 @page "/tools/cli/components"
 
-@* izzy add component <Name>: an example from the docs on a page, the tag alone, listing and describing
-   components, and inspect and set for an editor. *@
+@* izzy add component <Name>: the tag alone on a page, listing and describing components, and inspect and set
+   for an editor. *@
 
 <ArticlePage Section="tools" Slug="components">
     <Lead>
-        <Code>izzy add component</Code> puts a component's example from these docs on a page in your app, with the
-        sample data and code it needs. izzy also lists every component and its options, in the terminal or as JSON.
+        <Code>izzy add component</Code> puts a component's tag on a page in your app, at a line or at the cursor.
+        izzy also lists every component and its options, in the terminal or as JSON.
     </Lead>
     <ChildContent>
-        <Heading Level="2">Add a component's example</Heading>
+        <Heading Level="2">Add a component's tag</Heading>
         <TextBlock>
             Run <Code>izzy add component</Code> in your app's folder with the component's name, and set <Code>--at</Code>
-            to the file and line where it goes:
+            to the file and line where it goes. The tag gets a line of its own, with its required options left empty:
         </TextBlock>
-        <Code Block Language="bash">izzy add component Select --at Components/Pages/Signup.razor:12</Code>
+        <Code Block Language="bash">izzy add component QrCode --at Components/Pages/Ticket.razor:20</Code>
         <TextBlock>
-            izzy adds the component's usage example, the first one on its docs page. The example's markup goes at the
-            line. Its <Code>@@using</Code> lines go at the top of the page, and its fields, methods and classes go into
-            the page's <Code>@@code</Code> block.
+            Add a column after the line to put the tag inside the line, at that column:
+            <Code>Components/Pages/Ticket.razor:20:9</Code>. A line inside the page's <Code>@@code</Code> block, or
+            inside another tag's attributes, is refused: markup can't go there.
         </TextBlock>
         <TextBlock>
-            When the page already has a name the example uses, such as <Code>Model</Code> or a form's name, the
-            example's gets a number: <Code>Model2</Code>. When both override the same method, such as
-            <Code>OnInitialized</Code>, izzy adds the example's as a method of its own and tells you to call it.
+            For a component with a type parameter that Blazor can't infer, set <Code>--type</Code> to write it on
+            the tag:
         </TextBlock>
-
-        <Heading Level="2">Choose another example</Heading>
-        <TextBlock>
-            To add another of the component's examples, set <Code>--example</Code> to its name. To list the names, run
-            <Code>izzy show component</Code>:
-        </TextBlock>
-        <Code Block Language="bash">izzy show component DataGrid
-izzy add component DataGrid --example editing --at Components/Pages/Orders.razor:8</Code>
-        <TextBlock>
-            An example that keeps its sample data in a file of its own, as the grid's orders are, gets that file beside
-            your page.
-        </TextBlock>
-
-        <Heading Level="2">Add the tag alone</Heading>
-        <TextBlock>
-            To add only the component's tag, with its required options left empty, set <Code>--tag</Code>. Add a column
-            after the line to put it inside the line:
-        </TextBlock>
-        <Code Block Language="bash">izzy add component QrCode --tag --at Components/Pages/Ticket.razor:20:9</Code>
+        <Code Block Language="bash">izzy add component DataGrid --type TItem=Order --at Components/Pages/Orders.razor:8</Code>
 
         <Heading Level="2">List and describe components</Heading>
         <TextBlock>
@@ -85,7 +66,7 @@ izzy add component DataGrid --example editing --at Components/Pages/Orders.razor
     private static readonly Row[] Commands =
     [
         new("izzy show component --all --json", "Every component and part with its options as a JSON Schema.", "Nothing"),
-        new("izzy add component <Name> --tag --at <file>:<line>:<col>", "The edit that inserts the tag at the cursor.", "Nothing"),
+        new("izzy add component <Name> --at <file>:<line>:<col>", "The edit that inserts the tag at the cursor.", "Nothing"),
         new("izzy inspect <file>:<line>:<col>", "The component at the cursor and what each of its attributes sets.", "A free account"),
         new("izzy set <file>:<line>:<col> --<option> <value>", "The edit that sets an option, or removes it with --unset.", "A free account"),
     ];

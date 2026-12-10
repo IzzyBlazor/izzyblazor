@@ -77,9 +77,6 @@ sealed class Components
         _byName.TryGetValue(name, out var found) ? found
             : throw new UsageException($"No component named \"{name}\". izzy list component shows them.");
 
-    /// <summary>An example's source and the files beside it; null when the data has none by that id.</summary>
-    public JsonObject? Example(string id) => _file["examples"]![id]?.AsObject();
-
     /// <summary>A row of <c>izzy list --json</c>, in the shape a catalog item has.</summary>
     public static JsonObject ListEntry(JsonObject c) => new()
     {

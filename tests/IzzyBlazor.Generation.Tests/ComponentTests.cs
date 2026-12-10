@@ -4,9 +4,8 @@ using IzzyBlazor.Generation;
 namespace IzzyBlazor.Generation.Tests;
 
 /// <summary>
-/// izzy add component: the docs' usage example of every component, put on a page that already has a form,
-/// directives and a @code block of its own, in an app that then builds. The examples are the docs', so this
-/// is what keeps a new one from being written in a way that can't be moved to another page.
+/// izzy add component (the tag at the cursor), izzy show component, the tokens and the app's own settings, and
+/// inspect and set: what izzy reads from an app's own IzzyBlazor package and changes on its pages.
 /// </summary>
 [Collection(ProjectBuild.Collection)]
 public sealed class ComponentTests : IDisposable
@@ -24,135 +23,6 @@ public sealed class ComponentTests : IDisposable
         return (exit, output.ToString(), error.ToString());
     }
 
-    [Fact]
-    public async Task Every_usage_example_goes_onto_a_page_with_a_form_and_the_app_builds()
-    {
-        ChangesetWriter.Apply(Generator.Generate(ProjectBuild.Item("blazor"), ProjectBuild.StarterSettings(), ProjectInfo.ForNewProject("Acme")), _work);
-        var pages = Path.Combine(_work, "Components", "Pages");
-        var contact = File.ReadAllLines(Path.Combine(pages, "Contact.razor"));
-        var line = Array.FindIndex(contact, l => l.StartsWith("<Container", StringComparison.Ordinal)) + 1;
-
-        var added = new List<string>();
-        foreach (var name in JsonNode.Parse(Izzy("list", "component", "--json").Out)!.AsArray().Select(c => (string)c!["name"]!))
-        {
-            // A copy of the Contact page for each: its form has a Model, a Send and an OnInitialized already.
-            var page = $"Components/Pages/With{name}.razor";
-            File.WriteAllLines(Path.Combine(_work, page), contact.Select((l, i) => i == 0 ? $"@page \"/with-{name}\"" : l));
-            var result = Izzy("add", "component", name, "--at", $"{page}:{line}");
-            if (result.Exit == 0)
-            {
-                added.Add(name);
-                continue;
-            }
-            Assert.Contains("has no usage example", result.Error);
-            File.Delete(Path.Combine(_work, page));
-        }
-        Assert.True(added.Count >= 160, $"Only {added.Count} components have a usage example to add.");
-
-        // Button's example is a form too: its Model takes a number, and its form another name.
-        var button = File.ReadAllText(Path.Combine(pages, "WithButton.razor"));
-        Assert.Contains("<Form Model=\"Model2\" FormName=\"contact-email\"", button);
-        Assert.Contains("<Button Submit>Save</Button>", button);
-        Assert.Contains("private void OnInitialized2() => Model2 ??= new();", button);
-
-        // A new page and a new component are in the build too: izzy add page and izzy add razor, logged out.
-        var page2 = Izzy(ItemTier.Free, "add", "page", "--name", "MonthlyReports", "--nav");
-        Assert.True(page2.Exit == 0, page2.Error);
-        var reports = File.ReadAllText(Path.Combine(pages, "MonthlyReports.razor"));
-        Assert.StartsWith("@page \"/monthly-reports\"\n\n<AppTitle>Monthly reports</AppTitle>", reports.ReplaceLineEndings("\n"));
-        Assert.Contains("<NavItem Href=\"monthly-reports\"", File.ReadAllText(Path.Combine(_work, "Components", "Layout", "MainLayout.razor")));
-        // The file, and the route under another name, are refused with the file named.
-        Assert.Contains("Components/Pages/MonthlyReports.razor is already there", Izzy(ItemTier.Free, "add", "page", "--name", "MonthlyReports").Error);
-        Assert.Contains("/monthly-reports is already the route of Components/Pages/MonthlyReports.razor", Izzy(ItemTier.Free, "add", "page", "--name", "Reports", "--route", "/monthly-reports").Error);
-        // The @rendermode's own name is read as the mode (the VS Code extension sends it).
-        var live = Izzy(ItemTier.Free, "add", "page", "--name", "LiveOrders", "--mode", "InteractiveServer");
-        Assert.True(live.Exit == 0, live.Error);
-        Assert.Contains("@rendermode InteractiveServer", File.ReadAllText(Path.Combine(pages, "LiveOrders.razor")));
-        // Markup moves and the app still builds: a wrapper put on and taken off leaves the page as it was, and
-        // part of a page becomes a component that takes what it read from the page's @code as a parameter.
-        const string weather = "Components/Pages/Weather.razor", counter = "Components/Pages/Counter.razor";
-        string At(string page, string tag) => $"{page}:{Array.FindIndex(File.ReadAllLines(Path.Combine(_work, page)), l => l.TrimStart().StartsWith(tag, StringComparison.Ordinal)) + 1}:{File.ReadAllLines(Path.Combine(_work, page)).First(l => l.TrimStart().StartsWith(tag, StringComparison.Ordinal)).IndexOf('<') + 2}";
-        var before = File.ReadAllText(Path.Combine(_work, weather));
-        Assert.Equal(4, Izzy(ItemTier.Free, "wrap", At(weather, "<PageHeader"), "--with", "Stack").Exit);
-        var wrapped = Izzy(ItemTier.Account, "wrap", At(weather, "<PageHeader"), "--with", "stack", "--gap", "2");
-        Assert.True(wrapped.Exit == 0, wrapped.Error);
-        Assert.Contains("        <Stack Gap=\"2\">\n            <PageHeader Title=\"Weather\"", File.ReadAllText(Path.Combine(_work, weather)).ReplaceLineEndings("\n"));
-        Assert.Contains("\"component\": \"Row\"", Izzy("wrap", $"{At(weather, "<PropertyColumn")}-{At(weather, "<PropertyColumn Property=\"f => f.Summary\"")[(weather.Length + 1)..]}", "--suggest", "--json").Out);
-        Assert.Equal(0, Izzy("unwrap", At(weather, "<Stack")).Exit);
-        Assert.Equal(before, File.ReadAllText(Path.Combine(_work, weather)));
-        Assert.Contains("<DataGrid> holds <Columns>", Izzy("unwrap", At(weather, "<DataGrid")).Error);
-        var extracted = Izzy("extract", At(counter, "<PageHeader"), "--name", "CounterHeader", "--folder", "Components/Shared");
-        Assert.True(extracted.Exit == 0 && extracted.Error.Length == 0, extracted.Error);
-        Assert.Contains("<CounterHeader Mode=\"@Mode\" />", File.ReadAllText(Path.Combine(_work, counter)));
-        Assert.Contains("[Parameter] public (string Text, Status Status, string Note) Mode { get; set; }", File.ReadAllText(Path.Combine(_work, "Components", "Shared", "CounterHeader.razor")));
-        // What can't be passed as a value is said, not guessed.
-        Assert.Contains("IncrementCount() is a method of", Izzy("extract", At(counter, "<Row"), "--name", "CounterActions", "--dry-run").Error);
-        // Each check has what to do as a sentence, and beside it the command or the address for an editor's button.
-        var doctor = Izzy(ItemTier.Free, "doctor", "--json").Out;
-        Assert.Contains("\"id\": \"sdk\"", doctor);
-        Assert.Contains("\"command\":", doctor);
-
-        // A component in a new folder brings its @using, once.
-        Assert.Equal(0, Izzy(ItemTier.Free, "add", "razor", "--name", "ReportSummary", "--folder", "Components/Shared").Exit);
-        Assert.Equal(0, Izzy(ItemTier.Free, "add", "razor", "--name", "ReportTotals", "--folder", "Components/Shared").Exit);
-        Assert.Single(File.ReadAllLines(Path.Combine(_work, "Components", "_Imports.razor")), l => l.Trim() == "@using Acme.Components.Shared");
-        // A folder whose _Imports.razor names its namespace: the @using is that one, not the folder's path.
-        Directory.CreateDirectory(Path.Combine(_work, "Components", "Widgets"));
-        File.WriteAllText(Path.Combine(_work, "Components", "Widgets", "_Imports.razor"), "@namespace Acme.UI\n");
-        Assert.Contains("Gauge is an IzzyBlazor component's name", Izzy(ItemTier.Free, "add", "razor", "--name", "Gauge", "--folder", "Components/Widgets/Meters").Error);
-        Assert.Equal(0, Izzy(ItemTier.Free, "add", "razor", "--name", "FuelMeter", "--folder", "Components/Widgets/Meters").Exit);
-        Assert.Contains("@using Acme.UI.Meters", File.ReadAllText(Path.Combine(_work, "Components", "_Imports.razor")));
-        // A folder's name is written as Razor writes it in a namespace.
-        Assert.Equal(0, Izzy(ItemTier.Free, "add", "razor", "--name", "AreaNote", "--folder", "Components/my-area").Exit);
-        Assert.Contains("@using Acme.Components.my_area", File.ReadAllText(Path.Combine(_work, "Components", "_Imports.razor")));
-        // Its parameters, a type parameter, its content, a code-behind class and scoped CSS: used on a page, it builds.
-        var list = Izzy(ItemTier.Free, "add", "razor", "--name", "OrderList", "--folder", "Components/Shared", "--parameter", "Title:string",
-            "--parameter", "Items:List<TItem>", "--typeparam", "TItem", "--child-content", "--code-behind", "--css");
-        Assert.True(list.Exit == 0, list.Error);
-        Assert.Contains("[Parameter] public List<TItem>? Items { get; set; }", File.ReadAllText(Path.Combine(_work, "Components", "Shared", "OrderList.razor.cs")));
-        Assert.True(File.Exists(Path.Combine(_work, "Components", "Shared", "OrderList.razor.css")));
-        File.AppendAllText(Path.Combine(pages, "MonthlyReports.razor"), "<ReportSummary />\n<OrderList Title=\"Recent\" Items=\"new List<int> { 1 }\">Orders</OrderList>\n");
-
-        ProjectBuild.PointAtRepo(_work);
-        await ProjectBuild.BuildAsync(_work, "Acme with every usage example");
-    }
-
-    // An example's sample-data file goes in the namespace of the project the page is in: the .Client one's here.
-    [Fact]
-    public void An_example_on_a_Client_page_puts_its_file_in_the_Client_namespace()
-    {
-        ChangesetWriter.Apply(Generator.Generate(ProjectBuild.Item("blazor"), ProjectBuild.StarterSettings("Interactivity=Auto"), ProjectInfo.ForNewProject("Acme")), _work);
-        var result = Izzy("add", "component", "Table", "--at", "Acme.Client/Pages/Counter.razor:3");
-        Assert.True(result.Exit == 0, result.Error);
-        Assert.Contains("namespace Acme.Client.Pages;", File.ReadAllText(Path.Combine(_work, "Acme.Client", "Pages", "Orders.cs")));
-    }
-
-    // The page's names stay the page's: a type that one of its members hides is reached by a @using name, and a
-    // second copy of an example gets a local of its own.
-    [Fact]
-    public void An_example_keeps_clear_of_the_names_a_page_has()
-    {
-        ChangesetWriter.Apply(Generator.Generate(ProjectBuild.Item("blazor"), ProjectBuild.StarterSettings(), ProjectInfo.ForNewProject("Acme")), _work);
-        int Line(string page, string start) => Array.FindIndex(File.ReadAllLines(Path.Combine(_work, page)), l => l.StartsWith(start, StringComparison.Ordinal)) + 1;
-
-        // Home has an Orders list of its own, and Table's example an Orders class.
-        const string home = "Components/Pages/Home.razor";
-        var result = Izzy("add", "component", "Table", "--at", $"{home}:{Line(home, "<Container")}");
-        Assert.True(result.Exit == 0 && result.Error.Length == 0, result.Error);
-        var text = File.ReadAllText(Path.Combine(_work, home));
-        Assert.Contains("@using Orders2 = Acme.Components.Pages.Orders", text);
-        Assert.Contains("<Table Items=\"Orders2.All\"", text);
-        Assert.Contains("<Chart Items=\"Orders\"", text);
-
-        const string weather = "Components/Pages/Weather.razor";
-        for (var copy = 0; copy < 2; copy++)
-            Assert.Equal(0, Izzy("add", "component", "Diff", "--example", "computed", "--at", $"{weather}:{Line(weather, "<Container")}").Exit);
-        text = File.ReadAllText(Path.Combine(_work, weather));
-        Assert.Contains("var lines = TextDiff.Compare(Before, After);", text);
-        Assert.Contains("var lines2 = TextDiff.Compare(Before2, After2);", text);
-        Assert.Contains("<Diff Lines=\"lines2\" />", text);
-    }
-
     // The IDE places a tag at the cursor, which is often in the page's C# or a tag's attributes: refused there, with
     // where it can go. A type Blazor can't infer is written on the tag.
     [Fact]
@@ -162,13 +32,13 @@ public sealed class ComponentTests : IDisposable
         const string weather = "Components/Pages/Weather.razor";
         var lines = File.ReadAllLines(Path.Combine(_work, weather));
         var code = Array.FindIndex(lines, l => l.StartsWith("@code", StringComparison.Ordinal)) + 1;
-        var inCode = Izzy("add", "component", "Button", "--tag", "--at", $"{weather}:{code + 1}");
+        var inCode = Izzy("add", "component", "Button", "--at", $"{weather}:{code + 1}");
         Assert.Equal(1, inCode.Exit);
         Assert.Contains($"{weather}:{code + 1} is inside the page's @code block", inCode.Error);
         var grid = Array.FindIndex(lines, l => l.TrimStart().StartsWith("<DataGrid", StringComparison.Ordinal)) + 1;
-        Assert.Contains("is inside the <DataGrid> tag's attributes", Izzy("add", "component", "Button", "--example", "usage", "--at", $"{weather}:{grid + 1}").Error);
+        Assert.Contains("is inside the <DataGrid> tag's attributes", Izzy("add", "component", "Button", "--at", $"{weather}:{grid + 1}").Error);
 
-        var typed = Izzy("add", "component", "ChartLineSeries", "--tag", "--type", "TItem=WeatherForecast", "--at", $"{weather}:{code}");
+        var typed = Izzy("add", "component", "ChartLineSeries", "--type", "TItem=WeatherForecast", "--at", $"{weather}:{code}");
         Assert.True(typed.Exit == 0, typed.Error);
         Assert.Contains("<ChartLineSeries TItem=\"WeatherForecast\"", File.ReadAllText(Path.Combine(_work, weather)));
     }

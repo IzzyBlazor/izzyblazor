@@ -1640,24 +1640,21 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         return 0;
     }
 
-    // izzy add component Select --at Components/Pages/Home.razor:12: the docs' usage example, in three parts
-    // (ExampleInsert), or with --tag the tag alone. With --stdin the page's text is read from standard input
-    // (an editor's buffer, perhaps unsaved) and nothing is written: the changes are the answer.
+    // izzy add component QrCode --at Components/Pages/Ticket.razor:20:9: the component's tag, its required
+    // options left empty. At a column it goes into the line; at a line it takes a line of its own. With --stdin
+    // the page's text is read from standard input (an editor's buffer, perhaps unsaved) and nothing is written:
+    // the changes are the answer.
     int AddComponent(Args args)
     {
-        const string usage = "izzy add component <Name> [--example <name> | --tag [--type <TParam>=<Type> ...]] --at <file>:<line>[:<col>]";
+        const string usage = "izzy add component <Name> [--type <TParam>=<Type> ...] --at <file>:<line>[:<col>]";
         Words(args, 3, usage);
         var component = Library.Find(args.Words[2]);
         var name = (string)component["name"]!;
-        var tag = args.Switch("tag");
-        var wanted = args.Take("example");
-        if (tag && wanted is not null) throw new UsageException("--tag adds the tag alone and --example an example: give one of them.");
         // --type TItem=Deal: a type argument Blazor can't infer, written on the tag (TItem="Deal").
         var typeParameters = (component["typeParameters"]?.AsArray() ?? []).Select(t => (string)t!).ToList();
         var types = new List<(string Name, string Type)>();
         while (args.Take("type") is { } given)
         {
-            if (!tag) throw new UsageException("--type goes with --tag: an example brings its own data, and Blazor infers its types from it.");
             var equals = given.IndexOf('=');
             var parameter = equals > 0 ? given[..equals].Trim() : "";
             var type = equals > 0 ? given[(equals + 1)..].Trim() : "";
@@ -1679,34 +1676,16 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (stdin && !flags.Json) throw new UsageException("--stdin answers with the changes as data: add --json.");
         if (flags.Overwrite) throw new UsageException("izzy add component adds to a page and never replaces a file: leave --overwrite out.");
 
-        JsonNode? listed = null;
-        string text;
-        if (tag)
-        {
-            var required = Library.Parameters(component).Where(p => (bool?)p["required"] == true).Select(p => $" {(string)p["name"]!}=\"\"");
-            var content = (component["slots"]?.AsArray() ?? []).Any(s => (string)s!["name"]! == "ChildContent");
-            var typed = types.Select(t => $" {t.Name}=\"{t.Type}\"");
-            text = $"<{name}{string.Concat(typed)}{string.Concat(required)}{(content ? $"></{name}>" : " />")}";
-        }
-        else
-        {
-            var examples = component["examples"]?.AsArray() ?? [];
-            listed = examples.FirstOrDefault(e => ((string)e!["name"]!).Equals(wanted ?? "usage", StringComparison.OrdinalIgnoreCase) || ((string)e["id"]!).Equals(wanted, StringComparison.OrdinalIgnoreCase));
-            if (listed is null)
-                throw new UsageException(wanted is null
-                    ? $"{name} has no usage example. izzy show component {name} lists its examples, and --tag adds the tag alone."
-                    : $"{name} has no example named \"{wanted}\". izzy show component {name} lists them.");
-            text = (string)Library.Example((string)listed["id"]!)!["source"]!;
-        }
+        var required = Library.Parameters(component).Where(p => (bool?)p["required"] == true).Select(p => $" {(string)p["name"]!}=\"\"");
+        var content = (component["slots"]?.AsArray() ?? []).Any(s => (string)s!["name"]! == "ChildContent");
+        var typed = types.Select(t => $" {t.Name}=\"{t.Type}\"");
+        var text = $"<{name}{string.Concat(typed)}{string.Concat(required)}{(content ? $"></{name}>" : " />")}";
         if (at is null)
         {
             if (flags.Json || stdin) throw new UsageException("--json and --stdin give a page's changes: say where with --at <file>:<line>.");
             // Nowhere to put it: shown, as a block with no page is.
-            _data.Write(text.Replace("__PageNamespace__", "MyApp.Components.Pages", StringComparison.Ordinal).TrimEnd('\n') + "\n");
+            _data.Write(text + "\n");
             error.WriteLine($"{name} isn't placed on a page: add this where it goes, or place it with --at <file>:<line>.");
-            var files = listed is null ? [] : (Library.Example((string)listed["id"]!)!["files"]?.AsArray() ?? []).Select(f => (string)f!["name"]!).ToList();
-            if (files.Count > 0)
-                error.WriteLine($"It uses {string.Join(" and ", files)}, which --at writes beside the page; MyApp.Components.Pages stands for the page's namespace.");
             return 0;
         }
 
@@ -1716,80 +1695,36 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             throw new UsageException($"{Path.GetFileName(host)} doesn't reference IzzyBlazor. Run izzy init first.");
         var (path, line, column) = Position(at, project);
         RazorFile(path);
-        if (column is not null && !tag) throw new UsageException("A column places a tag: add --tag, or give the line alone for the example.");
         var page = stdin ? ReadStdin() : project.ReadFile(path) ?? throw new UsageException($"{path} isn't in the project. Give its path from the project's folder, such as Components/Pages/Home.razor.");
         var inserts = new List<TextInsert>();
-        var creates = new List<FileCreate>();
         var warnings = new List<string>();
         // Markup goes where markup can: not in the page's C#, nor in a tag's attributes.
         void Markup(int offset)
         {
             if (RazorPage.NoMarkupAt(page, path, offset, column is { } c ? $"{line}:{c}" : $"{line}") is { } refusal) throw new UsageException(refusal);
         }
-        if (tag)
+        if (column is { } col)
         {
-            // At a column the tag goes into the line as it is; at a line it takes a line of its own.
-            if (column is { } col)
-            {
-                var start = RazorPage.Offset(page, path, line, 1);
-                var length = RazorPage.Offset(page, path, line, int.MaxValue / 2) - start;
-                if (col > length + 1)
-                    throw new UsageException($"{path}:{line} has {length} characters, so column {col} is past its end. Give a column from 1 to {length + 1}, or the line alone for a line of its own.");
-                var offset = RazorPage.Offset(page, path, line, col);
-                Markup(offset);
-                inserts.Add(new TextInsert(path, offset, text, Inserts.Hash(page)));
-            }
-            else
-            {
-                var (offset, body) = Inserts.AtLine(page, path, line, text);
-                Markup(offset);
-                inserts.Add(new TextInsert(path, offset, body, Inserts.Hash(page)));
-            }
-            // A type Blazor may not infer: said, so the person writes it (or runs again with --type).
-            var untyped = typeParameters.Where(t => types.All(g => g.Name != t)).ToList();
-            if (untyped.Count > 0)
-                warnings.Add($"{name} has the type parameter{(untyped.Count == 1 ? "" : "s")} {string.Join(" and ", untyped)}. When Blazor can't infer {(untyped.Count == 1 ? "it" : "them")} from the tag's parameters, write {(untyped.Count == 1 ? "it" : "them")} on the tag ({untyped[0]}=\"Deal\"), or add it with --type {untyped[0]}=<type>.");
+            var start = RazorPage.Offset(page, path, line, 1);
+            var length = RazorPage.Offset(page, path, line, int.MaxValue / 2) - start;
+            if (col > length + 1)
+                throw new UsageException($"{path}:{line} has {length} characters, so column {col} is past its end. Give a column from 1 to {length + 1}, or the line alone for a line of its own.");
+            var offset = RazorPage.Offset(page, path, line, col);
+            Markup(offset);
+            inserts.Add(new TextInsert(path, offset, text, Inserts.Hash(page)));
         }
         else
         {
-            var imports = Imports(project, path);
-            var (offset, _) = Inserts.AtLine(page, path, line, "");
+            var (offset, body) = Inserts.AtLine(page, path, line, text);
             Markup(offset);
-            var where = Path.GetDirectoryName(path)!.Replace('\\', '/');
-            // The page's namespace: its files' own, where the example's sample-data files go too. It's the
-            // namespace of the project the page is in, then the folders inside that project, as Razor names them.
-            var (root, inside) = project.Client is { } client && path.StartsWith(client, StringComparison.Ordinal) ? (project.ClientNamespace ?? project.RootNamespace, where[Math.Min(client.Length, where.Length)..])
-                : project.Host.Length > 0 && path.StartsWith(project.Host, StringComparison.Ordinal) ? (project.RootNamespace, where[Math.Min(project.Host.Length, where.Length)..])
-                : (project.RootNamespace, where);
-            var space = string.Join('.', new[] { root }.Concat(inside.Split('/', StringSplitOptions.RemoveEmptyEntries).Select(NamespacePart)));
-            var codeBehind = project.ReadFile(path + ".cs");
-            var taken = ExampleInsert.Names(page, imports, codeBehind);
-            var files = Library.Example((string)listed!["id"]!)!["files"]?.AsArray() ?? [];
-            // A member of the page with a type's name hides the type inside the page (a Home with an Orders list,
-            // and the example's Orders class): there the example reaches the type by a @using name of its own.
-            var hidden = files.SelectMany(file => Regex.Matches((string)file!["source"]!, @"\b(?:class|struct|enum|interface|record)\s+(?!class\b|struct\b)(\w+)").Select(m => m.Groups[1].Value))
-                .Where(taken.Contains).Distinct().ToDictionary(type => type, type => $"{space}.{type}", StringComparer.Ordinal);
-            (inserts, warnings) = ExampleInsert.Place(page, path, offset, text.Replace("__PageNamespace__", space, StringComparison.Ordinal), imports, Library, codeBehind, hidden);
-            foreach (var file in files)
-            {
-                // A model the example keeps in a file of its own goes beside the page, in the page's namespace.
-                var target = (where.Length > 0 ? where + "/" : "") + (string)file!["name"]!;
-                var written = Regex.Replace((string)file["source"]!, @"^namespace [\w.]+;", $"namespace {space};", RegexOptions.Multiline);
-                var existing = project.ReadFile(target);
-                if (existing is null) creates.Add(new FileCreate(target, written, null));
-                else if (existing.ReplaceLineEndings("\n") != written) warnings.Add($"{target} exists with other content, so the example's {(string)file["name"]!} wasn't written: it holds the types the example uses.");
-            }
-            if ((bool?)listed["interactiveOnly"] == true && !page.Contains("@rendermode", StringComparison.Ordinal)
-                && project.ReadFile(project.Host + "Components/App.razor")?.Contains("@rendermode", StringComparison.Ordinal) != true)
-            {
-                var circuits = Regex.IsMatch(project.ReadFile(project.Host + "Program.cs") ?? "", @"\bAddInteractiveServerComponents\b");
-                var routed = Regex.IsMatch(page, @"^\s*@page\b", RegexOptions.Multiline);
-                warnings.Add($"This example needs an interactive page, and {path} has no @rendermode: add @rendermode InteractiveServer {(routed ? "below its @page line" : "to the page that uses it")}"
-                    + (circuits ? "." : $", and interactive server components to {project.Host}Program.cs (AddInteractiveServerComponents, AddInteractiveServerRenderMode)."));
-            }
+            inserts.Add(new TextInsert(path, offset, body, Inserts.Hash(page)));
         }
+        // A type Blazor may not infer: said, so the person writes it (or runs again with --type).
+        var untyped = typeParameters.Where(t => types.All(g => g.Name != t)).ToList();
+        if (untyped.Count > 0)
+            warnings.Add($"{name} has the type parameter{(untyped.Count == 1 ? "" : "s")} {string.Join(" and ", untyped)}. When Blazor can't infer {(untyped.Count == 1 ? "it" : "them")} from the tag's parameters, write {(untyped.Count == 1 ? "it" : "them")} on the tag ({untyped[0]}=\"Deal\"), or add it with --type {untyped[0]}=<type>.");
 
-        var changes = new Changeset { Creates = creates, Inserts = inserts, Packages = [], Conflicts = [], Warnings = warnings };
+        var changes = new Changeset { Creates = [], Inserts = inserts, Packages = [], Conflicts = [], Warnings = warnings };
         Expect(changes);
         var write = !flags.DryRun && !stdin;
         if (flags.Diff && !stdin && !flags.Json) _data.Write(MaskedDiff(changes, project));

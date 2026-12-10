@@ -754,10 +754,6 @@ a.site-member-name:hover code { color: var(--ib-color-primary-text); }
 .ex-fixed-mode, .ex-mode { margin: 0; white-space: nowrap; }
 .ex-needs-live { display: flex; align-items: center; justify-content: center; padding: var(--ib-space-6); }
 .ex-below { grid-row: 3; grid-column: 1 / -1; padding-block-start: var(--ib-space-2); }
-/* The command for the usage example: its line, then the command. */
-.ex-below { display: flex; flex-direction: column; gap: var(--ib-space-3); min-width: 0; }
-.ex-cli { display: flex; flex-direction: column; gap: var(--ib-space-1); min-width: 0; }
-.ex-cli > .ib-text { margin: 0; }
 /* The note's lines line up after the mode's name, not under it. */
 .ex-note { display: flex; align-items: baseline; gap: var(--ib-space-2); margin: 0; text-wrap: pretty; }
 /* The mode's name, a badge as the mode chips are, so the note reads as about it. */

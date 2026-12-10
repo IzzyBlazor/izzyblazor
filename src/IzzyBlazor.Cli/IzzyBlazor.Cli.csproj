@@ -17,7 +17,7 @@
     <!-- Roslyn's messages in English only: the tool doesn't show them, and the rest are megabytes. -->
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <RepoRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..'))</RepoRoot>
-    <!-- The components izzy knows (list, describe, add component): made by DocsGen at build time. -->
+    <!-- The components izzy knows (list and show): made by DocsGen at build time. -->
     <ComponentsFile>$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)$(Configuration)/components.json</ComponentsFile>
     <DocsGenHost>$(DOTNET_HOST_PATH)</DocsGenHost>
     <DocsGenHost Condition="'$(DocsGenHost)' == ''">dotnet</DocsGenHost>
@@ -91,7 +91,7 @@
     <MSBuild Projects="$(RepoRoot)site/IzzyBlazor.DocsGen/IzzyBlazor.DocsGen.csproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration)" RemoveProperties="RuntimeIdentifier;SelfContained">
       <Output TaskParameter="TargetOutputs" ItemName="DocsGenAssembly" />
     </MSBuild>
-    <Exec Command="&quot;$(DocsGenHost)&quot; &quot;@(DocsGenAssembly)&quot; --out &quot;$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)$(Configuration)/izzyblazor.api.json&quot; --source &quot;$(RepoRoot)src&quot; --cli-out &quot;$(ComponentsFile)&quot; --registry &quot;$(RepoRoot)site/IzzyBlazor.Site/components.json&quot; --examples &quot;$(RepoRoot)site/IzzyBlazor.Site/Examples&quot; --tokens &quot;$(RepoRoot)site/IzzyBlazor.Site/tokens.json&quot;" />
+    <Exec Command="&quot;$(DocsGenHost)&quot; &quot;@(DocsGenAssembly)&quot; --out &quot;$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)$(Configuration)/izzyblazor.api.json&quot; --source &quot;$(RepoRoot)src&quot; --cli-out &quot;$(ComponentsFile)&quot; --registry &quot;$(RepoRoot)site/IzzyBlazor.Site/components.json&quot; --tokens &quot;$(RepoRoot)site/IzzyBlazor.Site/tokens.json&quot;" />
   </Target>
 
   <!-- The library's copy, beside the tool's dll and beside whatever references it (the tests). -->

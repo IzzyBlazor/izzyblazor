@@ -47,7 +47,7 @@ public static class Articles
             new("pages", "Pages and components", "FilePlus",
                 "Add a new page with its route and nav link, or a component with no route, to your app.") { Tool = "cli" },
             new("components", "Components", "Component",
-                "Add a component's example to a page, and list every component's options.") { Tool = "cli" },
+                "Put a component's tag on a page, and list every component's options.") { Tool = "cli" },
             new("markup", "Wrap, unwrap and extract", "Group",
                 "Put a component around markup you have, take one away, or move part of a page to its own component.") { Tool = "cli" },
             new("crud-datagrid", "CRUD DataGrid", "Table2",
