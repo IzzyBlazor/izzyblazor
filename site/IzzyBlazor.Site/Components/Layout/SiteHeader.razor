@@ -5,7 +5,7 @@
    search, the examples' mode (docs pages), GitHub, the scheme switch and Log in. The version is in the docs
    sidebar (VersionMenu).
    Below Lg the areas leave the row: on docs pages they go to the top of the sidebar (its drawer below Md), on
-   the others to the menu button's drawer, which ends with Log in and GitHub (GitHub alone on docs pages' phones). Search is a field from Xl and an
+   the others to the menu button's drawer, which ends with Log in. Below that breakpoint GitHub is the drawer's last link. Search is a field from Xl and an
    icon button below. *@
 
 <AppHeader ContentWidth="ContentWidth">
@@ -32,19 +32,12 @@
             }
         </SiteNavMenu>
         <NavItem Href="pricing">Pricing</NavItem>
-        @if (Sidebar)
-        {
-            @* On phones the header has no room for GitHub: it ends the site's links in the drawer (from Md it's in the header). *@
-            <NavItem Href="https://github.com/IzzyBlazor/izzyblazor" HiddenFrom="Breakpoint.Md">GitHub</NavItem>
-        }
-        else
+        @* Below the menu's breakpoint GitHub is the drawer's last link (text, as the others); from there up it's the header's icon. *@
+        <NavItem Href="https://github.com/IzzyBlazor/izzyblazor" HiddenFrom="MenuBreakpoint">GitHub</NavItem>
+        @if (!Sidebar && Account is null)
         {
             <SiteNavFooter>
-                @if (Account is null)
-                {
-                    <Button Href="@AccountService.SignIn" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Lg" FullWidth>Log in</Button>
-                }
-                <Anchor Href="https://github.com/IzzyBlazor/izzyblazor" Underline="AnchorUnderline.None" HideExternalIcon Class="site-header-github">GitHub</Anchor>
+                <Button Href="@AccountService.SignIn" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Lg" FullWidth>Log in</Button>
             </SiteNavFooter>
         }
     </SiteNav>
@@ -56,7 +49,7 @@
         {
             <ModeSwitch />
         }
-        <GitHubLink VisibleFrom="@(Sidebar ? Breakpoint.Md : Breakpoint.Lg)" />
+        <GitHubLink VisibleFrom="MenuBreakpoint" />
         <ColorSchemeSwitch />
         @if (Account is { } account)
         {
@@ -104,4 +97,7 @@
 
     // Who the account service's cookie says is logged in. Null on an interactive render, which has no request.
     private SignedInAccount? Account => AccountService.SignedIn(HttpContext?.Request);
+
+    // Where the site's links move into a drawer: the docs sidebar's (Md) or SiteNav's own (Lg).
+    private Breakpoint MenuBreakpoint => Sidebar ? Breakpoint.Md : Breakpoint.Lg;
 }

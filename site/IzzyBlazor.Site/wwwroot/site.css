@@ -985,9 +985,6 @@ html:has(> body > .frame) body { margin: 0; }
 .site-header-tools { display: flex; align-items: center; gap: 2px; min-width: 0; }
 .site-header-tools > [data-site-search-open] { margin-inline-end: var(--ib-space-1); }
 @media (width >= 1024px) { .site-header-tools > .site-header-signin { margin-inline-start: var(--ib-space-2); } }
-/* GitHub, last in the menu panel, on a row of its own under Log in. */
-.site-header-github { flex-basis: 100%; padding-block-start: var(--ib-space-2); font-size: var(--ib-text-sm); font-weight: 500; color: var(--ib-color-on-surface); }
-
 /* The version, at the top of the docs sidebar: the version and "Latest" at the start of
    the button, the chevron at its end; in the menu, "Latest" muted at the end of its item. */
 .site-version-trigger { justify-content: space-between; margin-block-end: var(--ib-space-3); }
