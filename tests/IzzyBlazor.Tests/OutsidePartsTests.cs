@@ -52,6 +52,24 @@ public class OutsidePartsTests : BunitContext
     }
 
     [Fact]
+    public void A_filter_select_named_for_a_tables_column_filters_by_it()
+    {
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/crew?f-team=Design");
+        var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "filter-form-column"));
+
+        // It posts under the column's own key, with the column's choices and title, and shows what's set.
+        var select = cut.Find(".ib-filter-form select");
+        Assert.Equal("f-team", select.GetAttribute("name"));
+        Assert.Equal(["All teams", "Design", "Sales"], select.QuerySelectorAll("option").Select(o => o.TextContent));
+        Assert.Equal("Design", select.GetAttribute("value"));
+        Assert.Equal("Team", cut.Find(".ib-filter-form label").TextContent);
+
+        // The table filters by it, though the column has no filter of its own in its header.
+        Assert.Equal(["Ada", "Linus"], cut.FindAll("ib-table tbody tr td:first-child").Select(c => c.TextContent.Trim()));
+        Assert.Empty(cut.FindAll("ib-table thead .ib-table-filter-button"));
+    }
+
+    [Fact]
     public void Parts_that_name_a_scheduler_by_For_draw_its_navigation_and_it_draws_no_toolbar_of_its_own()
     {
         var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "scheduler-for"));

@@ -2651,6 +2651,12 @@
 
     private bool PlacedOutside(Type part) => _partLinks.Any(l => l.IsPlaced(part));
 
+    /// <inheritdoc />
+    private protected override void ClaimFilterLink()
+    {
+        // Claimed with the rest of its parts (ClaimParts).
+    }
+
     // Its tile's or card's link, and its id's, unless another grid has it.
     private void ClaimParts()
     {
@@ -2666,9 +2672,11 @@
             asked.Add(host);
         }
 
-        if (PartLinks.IdOf(AdditionalAttributes) is { } id && PartLinks.From(Services)?.Of(typeof(IDataGridToolbar), id) is { } named)
+        if (PartLinks.IdOf(AdditionalAttributes) is { } id && PartLinks.From(Services) is { } links)
         {
-            asked.Add(named);
+            asked.Add(links.Of(typeof(IDataGridToolbar), id));
+            // A FilterForm For its id: its filter controls, among its other parts.
+            asked.Add(links.Of(typeof(IFilterTarget), id));
         }
 
         // Links it had or waited on and no longer asks for (its id changed).

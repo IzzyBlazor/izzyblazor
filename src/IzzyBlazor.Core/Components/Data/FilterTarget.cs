@@ -1,0 +1,44 @@
+namespace IzzyBlazor;
+
+/// <summary>
+/// What a Table, DataGrid or TreeList tells the filter controls above it (a <see cref="FilterForm"/>
+/// whose <c>For</c> names it): which column a control's <c>Name</c> means, what the column accepts,
+/// and the condition on it now. The controls share the column's condition, never its header's parts:
+/// each draws what suits it and writes the column's own keys in the address.
+/// </summary>
+internal interface IFilterTarget
+{
+    /// <summary>The column a control's name means, by its key, when it understands a filter; null otherwise.</summary>
+    FilterColumnInfo? FilterColumn(string name);
+
+    /// <summary>Whether its columns are in, so <see cref="FilterColumn"/> can answer.</summary>
+    bool FilterColumnsReady { get; }
+}
+
+/// <summary>
+/// A column as a filter control sees it.
+/// </summary>
+/// <param name="QueryKey">Its first key in the address, such as <c>f-status</c>: the value's.</param>
+/// <param name="QueryKeys">Every key its filter uses (<c>-op</c>, <c>-to</c> and the like), to register, clear and carry.</param>
+/// <param name="Kind">The kind of value it filters.</param>
+/// <param name="Operators">The operators it allows, its default first.</param>
+/// <param name="Choices">Its values to choose from, for an enum or a boolean; empty otherwise.</param>
+/// <param name="Title">Its title, which names the control.</param>
+/// <param name="Current">Its condition now (empty when it has none).</param>
+/// <param name="Summary">What the condition says, such as "Lead, Customer"; null when there's none.</param>
+internal sealed record FilterColumnInfo(
+    string QueryKey,
+    IReadOnlyList<string> QueryKeys,
+    ColumnFilterKind Kind,
+    IReadOnlyList<FilterOperator> Operators,
+    IReadOnlyList<(string Value, string Text)> Choices,
+    string Title,
+    ColumnFilterValue Current,
+    string? Summary)
+{
+    /// <summary>The operator the address means when it names none.</summary>
+    public FilterOperator DefaultOperator => Operators.Count > 0 ? Operators[0] : FilterOperator.Equals;
+
+    /// <summary>The key a non-default operator goes in.</summary>
+    public string OperatorKey => $"{QueryKey}-op";
+}

@@ -193,7 +193,8 @@ public class TableDataTests : BunitContext
         var fields = seen!.Fields!;
         Assert.Equal(new[] { "name", "qty", "who" }, fields.Select(f => f.Key));
         Assert.Equal(("Name", true, true, true), (fields[0].Caption, fields[0].Sortable, fields[0].Filterable, fields[0].Searchable));
-        Assert.Equal((true, false), (fields[1].Sortable, fields[1].Filterable));
+        // Not Filterable: no funnel in its header, but a filter control above the table can still filter it.
+        Assert.Equal((true, true), (fields[1].Sortable, fields[1].Filterable));
         Assert.Equal(typeof(string), fields[2].Type);
 
         // The template column sorts by SortBy (Qty) and filters by FilterBy (Name).

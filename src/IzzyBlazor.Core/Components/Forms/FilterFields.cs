@@ -19,6 +19,15 @@ internal sealed class FilterFormContext
 
     public Action? Changed { get; set; }
 
+    /// <summary>The Table, DataGrid or TreeList the form is for, once it has drawn: a field whose name is one of its columns sets that column's filter.</summary>
+    public Func<IFilterTarget?>? Target { get; set; }
+
+    /// <summary>Whether the form names a view (<c>For</c>) that hasn't drawn yet: its fields can't tell their columns until it has.</summary>
+    public bool Waiting => Linked && Target?.Invoke() is not { FilterColumnsReady: true };
+
+    /// <summary>Whether the form names a view (<c>For</c>).</summary>
+    public bool Linked { get; set; }
+
     /// <summary>Whether the form folds its fields into a panel below a width; the searches stay in its row.</summary>
     public bool Collapses { get; set; }
 
@@ -86,14 +95,19 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
 {
     private string? _id;
 
-    /// <summary>The query-string name, such as <c>status</c>.</summary>
+    /// <summary>
+    /// The query-string name, such as <c>status</c>, which the page reads. In a form for a Table,
+    /// DataGrid or TreeList (<see cref="FilterForm.For"/>), a name that's one of its columns' keys
+    /// sets that column's filter instead: the view filters its own rows, and the field takes its
+    /// label and choices from the column.
+    /// </summary>
     [Parameter] public string Name { get; set; } = "";
 
     /// <summary>
     /// The field's name for screen readers, shown beside a <see cref="FilterCheckbox"/> and before a
     /// <see cref="FilterDate"/>. Filter bars are compact, so a search box's and a select's isn't shown. Required on
-    /// <see cref="FilterSelect"/>, <see cref="FilterDate"/> and <see cref="FilterCheckbox"/>; <see cref="FilterSearch"/>'s
-    /// defaults to "Search".
+    /// <see cref="FilterSelect"/>, <see cref="FilterDate"/> and <see cref="FilterCheckbox"/>, unless the field sets a
+    /// column's filter, whose title it defaults to; <see cref="FilterSearch"/>'s defaults to "Search".
     /// </summary>
     [Parameter] public string? Label { get; set; }
 
@@ -121,10 +135,43 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
     /// <summary>The value in the URL, or null.</summary>
     protected string? CurrentValue { get; private set; }
 
+    /// <summary>
+    /// The column its name means, when its form is for a Table, DataGrid or TreeList that has one:
+    /// then it sets the column's filter, under the column's keys, and takes its label and choices
+    /// from it. Null for a value the page reads itself.
+    /// </summary>
+    private protected FilterColumnInfo? Column { get; private set; }
+
+    /// <summary>The name its value posts under: the column's key (<c>f-status</c>), or its <see cref="Name"/>.</summary>
+    private protected string PostName => Column?.QueryKey ?? Name;
+
+    /// <summary>Its label: <see cref="Label"/>, or its column's title.</summary>
+    private protected string? LabelText => Label ?? Column?.Title;
+
+    /// <summary>
+    /// The operator its value means on its column: equals for one value, which a list of choices
+    /// takes as its own. Null for a page's value.
+    /// </summary>
+    private protected virtual FilterOperator? Operator => Column is null ? null : FilterOperator.Equals;
+
+    /// <summary>The operator's word for the address, where the column's default is another; null otherwise.</summary>
+    private protected string? OperatorWord =>
+        Column is { Kind: not ColumnFilterKind.Choice } column && Operator is { } op && op != column.DefaultOperator ? ColumnFilter.WordOf(op) : null;
+
+    /// <summary>Throws when its column doesn't allow its operator: it would match nothing.</summary>
+    private protected void CheckOperator()
+    {
+        if (Column is { Kind: not ColumnFilterKind.Choice } column && Operator is { } op && !column.Operators.Contains(op))
+        {
+            throw new InvalidOperationException(
+                $"{GetType().Name} \"{Name}\" filters by {op}, which the \"{column.Title}\" column doesn't allow ({string.Join(", ", column.Operators)}). Add it to the column's FilterOperators, or use another filter control.");
+        }
+    }
+
     private Dictionary<string, Microsoft.Extensions.Primitives.StringValues> _query = [];
 
-    /// <summary>The query keys the field writes: its <see cref="Name"/>, or a range's two.</summary>
-    private protected virtual IEnumerable<string> Keys => [Name];
+    /// <summary>The query keys the field writes: its <see cref="Name"/>, a range's two, or its column's.</summary>
+    private protected virtual IEnumerable<string> Keys => Column?.QueryKeys ?? [Name];
 
     /// <summary>The query keys the field writes, for the link that removes its filter.</summary>
     internal IEnumerable<string> QueryKeys => Keys;
@@ -141,7 +188,7 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
 
     /// <summary>"{Label}: {value}".</summary>
     private protected string ChipOf(string value) =>
-        string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.FilterChip, Label, value);
+        string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.FilterChip, LabelText, value);
 
     /// <summary>A range's chip: both ends, or the one that's set; null with neither.</summary>
     private protected string? RangeChip(string? from, string? to)
@@ -205,7 +252,7 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
         builder.OpenElement(12, "select");
         builder.AddMultipleAttributes(13, AdditionalAttributes);
         builder.AddAttribute(14, "id", ControlId);
-        builder.AddAttribute(15, "name", Name);
+        builder.AddAttribute(15, "name", PostName);
         builder.AddAttribute(16, "class", "ib-field-input ib-field-select");
         builder.AddAttribute(17, "value", value ?? "");
         if (noneText is not null)
@@ -225,6 +272,16 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
         }
 
         builder.CloseElement();
+        if (OperatorWord is { } word)
+        {
+            // The operator its value means, where the column's default is another.
+            builder.OpenElement(35, "input");
+            builder.AddAttribute(36, "type", "hidden");
+            builder.AddAttribute(37, "name", Column!.OperatorKey);
+            builder.AddAttribute(38, "value", word);
+            builder.CloseElement();
+        }
+
         builder.OpenComponent<Icon>(40);
         builder.AddComponentParameter(41, nameof(Icon.Purpose), IconPurpose.ChevronDown);
         builder.AddComponentParameter(42, nameof(Icon.Class), "ib-field-icon ib-field-icon-end");
@@ -263,11 +320,6 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
             throw new InvalidOperationException($"{GetType().Name} needs a {nameof(Name)}.");
         }
 
-        foreach (var key in Keys)
-        {
-            Form?.Register(key, key == Name ? null : Name, IsSort);
-        }
-
         Form?.Add(this);
         Navigation.LocationChanged += OnLocationChanged;
     }
@@ -275,25 +327,42 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        if (RequiresLabel && string.IsNullOrWhiteSpace(Label))
+        Read();
+        CheckOperator();
+        if (RequiresLabel && string.IsNullOrWhiteSpace(LabelText) && Form is not { Waiting: true })
         {
             throw new InvalidOperationException($"{GetType().Name} needs a {nameof(Label)}: it names the field for screen readers.");
         }
-
-        Read();
     }
 
     private protected void Read()
     {
         _query = QueryString.Of(Navigation.Uri);
-        CurrentValue = ValueOf(Name);
+        Column = Form?.Target?.Invoke()?.FilterColumn(Name);
+        CurrentValue = ValueOf(PostName);
         OnRead();
+        // Its keys, which the form treats as its own: a column's once its view has drawn.
+        foreach (var key in Keys)
+        {
+            Form?.Register(key, key == PostName ? null : PostName, IsSort);
+        }
     }
 
     /// <summary>After the URL is read: a field that holds a typed value parses it here.</summary>
     private protected virtual void OnRead()
     {
     }
+
+    /// <summary>Reads again and draws, when the view its form is for has drawn.</summary>
+    internal void Refresh() => _ = InvokeAsync(() =>
+    {
+        var before = Column;
+        Read();
+        if (before != Column)
+        {
+            StateHasChanged();
+        }
+    });
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => _ = InvokeAsync(() =>
     {
@@ -391,7 +460,9 @@ public sealed class FilterSearch : FilterFieldBase
 
 /// <summary>
 /// A select for a <see cref="FilterForm"/>, with an "all" option first. Options come from
-/// <see cref="Items"/> or an enum (<see cref="EnumType"/>, using [Display(Name)]).
+/// <see cref="Items"/> or an enum (<see cref="EnumType"/>, using [Display(Name)]). For a column's
+/// filter, its options default to the column's enum or boolean values, and it keeps the rows that
+/// equal the chosen one.
 /// </summary>
 [ImportantParameters(nameof(Name), nameof(Label), nameof(Items), nameof(EnumType), nameof(AllText))]
 public sealed class FilterSelect : FilterFieldBase
@@ -422,6 +493,15 @@ public sealed class FilterSelect : FilterFieldBase
 
     private IEnumerable<(string Value, string Text)> AllOptions()
     {
+        // A column's own choices (an enum's, a boolean's) unless the page gives its own.
+        if (Column is { } column && Items is null && EnumType is null)
+        {
+            foreach (var (value, text) in column.Choices)
+            {
+                yield return (value, ItemText?.Invoke(value) ?? text);
+            }
+        }
+
         if (EnumType is { IsEnum: true } type)
         {
             foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.Static))
@@ -438,10 +518,10 @@ public sealed class FilterSelect : FilterFieldBase
 
     /// <inheritdoc />
     protected override void BuildRenderTree(RenderTreeBuilder builder) =>
-        DrawSelect(builder, "select", ShowLabel, Label!, AllText ?? (ShowLabel ? TextDefaults.FilterAll : $"{Label}: All"), Options(), CurrentValue);
+        DrawSelect(builder, "select", ShowLabel, LabelText!, AllText ?? (ShowLabel ? TextDefaults.FilterAll : $"{LabelText}: All"), Options(), CurrentValue);
 
     internal override string? Chip(Func<string, string?> valueOf) =>
-        valueOf(Name) is { Length: > 0 } value ? ChipOf(Options().FirstOrDefault(o => string.Equals(o.Value, value, StringComparison.OrdinalIgnoreCase)).Text ?? value) : null;
+        valueOf(PostName) is { Length: > 0 } value ? ChipOf(Options().FirstOrDefault(o => string.Equals(o.Value, value, StringComparison.OrdinalIgnoreCase)).Text ?? value) : null;
 }
 
 /// <summary>

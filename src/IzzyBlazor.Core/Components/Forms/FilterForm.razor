@@ -147,9 +147,12 @@
     [Parameter] public string? FiltersText { get; set; }
 
     /// <summary>
-    /// The <c>id</c> of the DataGrid these filters are for. With <see cref="CollapseBelow"/>, its sheet
-    /// has the grid's sorts first, the count under the chips is the grid's, and below the width the
-    /// grid's headers hide their sort and filter icons: sorting and filtering go through the sheet.
+    /// The <c>id</c> of the Table, DataGrid or TreeList these filters are for. A field whose
+    /// <c>Name</c> is one of its columns' keys sets that column's filter, which the view applies
+    /// itself; any other field is a value the page reads. For a DataGrid with
+    /// <see cref="CollapseBelow"/>, its sheet has the grid's sorts first, the count under the chips is
+    /// the grid's, and below the width the grid's headers hide their sort and filter icons: sorting
+    /// and filtering go through the sheet.
     /// </summary>
     [Parameter] public string? For { get; set; }
 
@@ -167,6 +170,9 @@
     private Breakpoint? _placedBelow;
 
     private IDataGridToolbar? Grid => _link?.Target as IDataGridToolbar;
+
+    // The Table, DataGrid or TreeList For names, once it has drawn: its columns' filters.
+    private IFilterTarget? Target => _link?.Target as IFilterTarget;
 
     private GridSortChoices? GridSort => CollapseBelow is not null ? Grid?.SortChoices : null;
 
@@ -234,6 +240,7 @@
     protected override void OnInitialized()
     {
         _context.Changed = StateHasChanged;
+        _context.Target = () => Target;
         Navigation.LocationChanged += OnLocationChanged;
     }
 
@@ -241,6 +248,7 @@
     protected override void OnParametersSet()
     {
         _context.Collapses = CollapseBelow is not null;
+        _context.Linked = For is { Length: > 0 };
         (_class, _style) = BuildRootAttributes();
         Link();
     }
@@ -249,7 +257,7 @@
     // below which this sorts and filters for it.
     private void Link()
     {
-        var link = For is { Length: > 0 } ? PartLinks.For(Services, typeof(IDataGridToolbar), ForTarget.Id(For, nameof(FilterForm)), nameof(FilterForm)) : null;
+        var link = For is { Length: > 0 } ? PartLinks.For(Services, typeof(IFilterTarget), ForTarget.Id(For, nameof(FilterForm)), nameof(FilterForm)) : null;
         if (ReferenceEquals(link, _link) && _placedBelow == CollapseBelow)
         {
             return;
@@ -258,7 +266,18 @@
         Unlink();
         _link = link;
         _placedBelow = CollapseBelow;
-        link?.Place(typeof(FilterForm), _redraw ??= StateHasChanged, CollapseBelow);
+        link?.Place(typeof(FilterForm), _redraw ??= Redraw, CollapseBelow);
+    }
+
+    // The view drew: this draws again, and so does each field, which may now find its column (one
+    // whose parameters are only text wouldn't draw again with the form).
+    private void Redraw()
+    {
+        StateHasChanged();
+        foreach (var field in _context.Fields.ToList())
+        {
+            field.Refresh();
+        }
     }
 
     private void Unlink()

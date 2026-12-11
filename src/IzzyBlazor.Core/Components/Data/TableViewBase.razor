@@ -1,6 +1,7 @@
 @namespace IzzyBlazor
 @typeparam TItem
 @inherits DataViewBase<TItem>
+@implements IFilterTarget
 @using Microsoft.AspNetCore.Components.Routing
 @using Microsoft.AspNetCore.Components.Web.Virtualization
 @using Microsoft.Extensions.DependencyInjection
@@ -222,6 +223,7 @@
                 @Columns
                 @ColumnsReadyNotifier
             </CascadingValue>
+            FilterLinkDrew();
             @AboveGrid
             @SelectionBar
             @ErrorStatus
@@ -706,7 +708,7 @@
         CheckFilterKeys();
         var query = QueryString.Of(Navigation.Uri);
         var filters = new Dictionary<string, ColumnFilterValue>(StringComparer.OrdinalIgnoreCase);
-        foreach (var column in _columns.Where(c => c.CanFilter))
+        foreach (var column in _columns.Where(c => c.FiltersBy))
         {
             if (ColumnFilter.Read(column, FilterQueryKey(column), query) is { } value)
             {
@@ -722,7 +724,7 @@
     private void CheckFilterKeys()
     {
         var taken = new Dictionary<string, ColumnBase<TItem>>(StringComparer.OrdinalIgnoreCase);
-        foreach (var column in _columns.Where(c => c.CanFilter))
+        foreach (var column in _columns.Where(c => c.FiltersBy))
         {
             foreach (var key in FilterQueryKeys(column))
             {
@@ -761,14 +763,14 @@
     private List<ColumnBase<TItem>> FilteredColumns()
     {
         var filters = CurrentFilters();
-        return _columns.Where(c => c.CanFilter && filters.GetValueOrDefault(c.Key!) is { IsFilter: true }).ToList();
+        return _columns.Where(c => c.FiltersBy && filters.GetValueOrDefault(c.Key!) is { IsFilter: true }).ToList();
     }
 
     // The first column whose list has nothing ticked, which is why there are no rows.
     private ColumnBase<TItem>? NoneTicked()
     {
         var filters = CurrentFilters();
-        return _columns.FirstOrDefault(c => c.CanFilter && filters.GetValueOrDefault(c.Key!) is { None: true });
+        return _columns.FirstOrDefault(c => c.FiltersBy && filters.GetValueOrDefault(c.Key!) is { None: true });
     }
 
     private IReadOnlyDictionary<string, ColumnFilterValue> StateFilters()
@@ -790,7 +792,7 @@
         var extra = new List<IzzyBlazor.Filter>();
         foreach (var condition in Conditions(filter))
         {
-            var column = condition is FieldFilter f ? _columns.FirstOrDefault(c => c.CanFilter && string.Equals(c.Key, f.Field, StringComparison.OrdinalIgnoreCase)) : null;
+            var column = condition is FieldFilter f ? _columns.FirstOrDefault(c => c.FiltersBy && string.Equals(c.Key, f.Field, StringComparison.OrdinalIgnoreCase)) : null;
             if (column is not null && !columns.ContainsKey(column.Key!) && ColumnFilter.StateOf(column, (FieldFilter)condition) is { } state)
             {
                 columns[column.Key!] = state;
@@ -818,7 +820,7 @@
     {
         var filters = CurrentFilters();
         var conditions = _columns
-            .Where(c => c != except && c.CanFilter && filters.ContainsKey(c.Key!))
+            .Where(c => c != except && c.FiltersBy && filters.ContainsKey(c.Key!))
             .Select(c => ColumnFilter.Condition(c, filters[c.Key!]))
             .OfType<IzzyBlazor.Filter>()
             .Concat(UseState ? _stateExtra : AddressFilter().Filter is { } address ? [address] : [])
@@ -859,8 +861,9 @@
     private static string Signature(IReadOnlyDictionary<string, ColumnFilterValue> filters) =>
         string.Join('&', filters.Where(f => f.Value.IsFilter).OrderBy(f => f.Key, StringComparer.Ordinal).Select(f => $"{f.Key}={f.Value.Signature}"));
 
-    // The rest of the URL, carried through the filters' GET form: everything but this table's
-    // filters and page (a new filter starts at page 1).
+    // The rest of the URL, carried through the filters' GET form: everything but the filters its own
+    // fields post (the headers') and the page (a new filter starts at page 1). A filter set from a
+    // control above the table on a column with no header filter is carried as it is.
     private IEnumerable<(string Key, string Value)> KeptQuery()
     {
         var own = _columns.Where(c => c.CanFilter).SelectMany(FilterQueryKeys).Concat(ExtraFilterKeys).Concat(LinkClears).Append(PageKey).Append(CursorKey).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -882,7 +885,7 @@
     internal virtual Task ClearSearchAsync() => Task.CompletedTask;
 
     private string ClearFiltersHref => LinkWith(
-        _columns.Where(c => c.CanFilter).SelectMany(FilterQueryKeys).Concat(ReadsFilterText ? [FilterTextKey] : []).Append(PageKey).Append(CursorKey).Distinct().ToDictionary(k => k, _ => (object?)null));
+        _columns.Where(c => c.FiltersBy).SelectMany(FilterQueryKeys).Concat(ReadsFilterText ? [FilterTextKey] : []).Append(PageKey).Append(CursorKey).Distinct().ToDictionary(k => k, _ => (object?)null));
 
     /// <summary>The address's key for a whole filter as text, which a FilterBuilder writes. It's anded with the columns' own.</summary>
     internal string FilterTextKey => $"{QueryPrefix}filter";
@@ -2351,6 +2354,7 @@
     protected override async Task OnParametersSetAsync()
     {
         (_class, _style) = BuildRootAttributes();
+        ClaimFilterLink();
 
         if (Paging == DataPaging.LoadMore)
         {
@@ -2792,10 +2796,65 @@
     /// <inheritdoc />
     internal override ValueTask FocusAfterRetryAsync() => _scrollRef.FocusAsync();
 
+    // ---- Filter controls above it: a FilterForm whose For is its id (IFilterTarget). ----
+
+    private PartLink? _filterAsked;
+    private PartLink? _filterLink;
+    private Action? _filterRedraw;
+    private Action? _filterRetry;
+
+    /// <summary>
+    /// Takes the link a <c>FilterForm For</c> finds it by, its id's, unless another view has it. A
+    /// DataGrid takes it among its other parts' links instead.
+    /// </summary>
+    private protected virtual void ClaimFilterLink()
+    {
+        var asked = PartLinks.IdOf(AdditionalAttributes) is { } id ? PartLinks.From(Services)?.Of(typeof(IFilterTarget), id) : null;
+        if (_filterAsked is not null && !ReferenceEquals(asked, _filterAsked))
+        {
+            _filterAsked.Release(this);
+        }
+
+        _filterAsked = asked;
+        _filterRedraw ??= StateHasChanged;
+        _filterRetry ??= () =>
+        {
+            ClaimFilterLink();
+            StateHasChanged();
+        };
+        _filterLink = asked is not null && asked.Claim(this, _filterRedraw, _filterRetry) ? asked : null;
+    }
+
+    // Its filter controls draw what it has now, once its columns are in.
+    private void FilterLinkDrew()
+    {
+        if (_columnsReady)
+        {
+            _filterLink?.Drew();
+        }
+    }
+
+    bool IFilterTarget.FilterColumnsReady => _columnsReady;
+
+    FilterColumnInfo? IFilterTarget.FilterColumn(string name)
+    {
+        if (!_columnsReady || ColumnByKey(name) is not { FiltersBy: true } column)
+        {
+            return null;
+        }
+
+        var key = FilterQueryKey(column);
+        var current = CurrentFilters().GetValueOrDefault(column.Key!) ?? ColumnFilter.Empty(column);
+        return new(key, [.. ColumnFilter.KeysOf(column, key)], column.FilterKind, ColumnFilter.AddressOperators(column),
+            column.FilterKind == ColumnFilterKind.Choice ? column.FilterChoices(TextDefaults) : [],
+            column.HeaderText, current, current.IsFilter ? FilterSummary(column, current) : null);
+    }
+
     /// <inheritdoc />
     public override void Dispose()
     {
         base.Dispose();
+        _filterAsked?.Release(this);
         _filterDelay?.Cancel();
         foreach (var list in _valueLists.Values)
         {

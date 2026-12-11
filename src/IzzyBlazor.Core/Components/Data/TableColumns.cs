@@ -28,7 +28,8 @@ public abstract class ColumnBase<TItem> : ComponentBase, IDisposable
     /// anywhere, ignoring case), Min and Max boxes for numbers (keeping the values between them;
     /// either may be empty), a date input for dates (matching the day), a list of checkboxes for enums
     /// and booleans. In a DataGrid, text, numbers and dates choose an operator above the value. A
-    /// <see cref="TemplateColumn{TItem}"/> filters by its <c>FilterBy</c> text.
+    /// <see cref="TemplateColumn{TItem}"/> filters by its <c>FilterBy</c> text. Without it, a filter
+    /// control above the table (a <c>FilterForm</c> for it) can still filter the column.
     /// </summary>
     [Parameter] public bool Filterable { get; set; }
 
@@ -375,7 +376,15 @@ public abstract class ColumnBase<TItem> : ComponentBase, IDisposable
 
     internal bool CanSort => Sortable && Key is not null && HasSortExpression;
 
-    internal bool CanFilter => Filterable && Key is not null && FilterKind != ColumnFilterKind.None;
+    /// <summary>
+    /// Whether it understands a filter condition, from a filter control above the table, its header,
+    /// or code: it has a key and a kind of value to filter. <c>Filterable</c> only adds the header's
+    /// funnel (<see cref="CanFilter"/>).
+    /// </summary>
+    internal bool FiltersBy => Key is not null && FilterKind != ColumnFilterKind.None;
+
+    /// <summary>Whether its header has a filter: <c>Filterable</c>, and it understands one.</summary>
+    internal bool CanFilter => Filterable && FiltersBy;
 
     /// <summary>Whether the column's filter lists values that are looked up, as an enum's aren't.</summary>
     internal bool HasValueList => FilterValues is not null || FilterList;
@@ -779,7 +788,7 @@ public class PropertyColumn<TItem, [DynamicallyAccessedMembers(DynamicallyAccess
         Caption = FullName,
         Format = Format,
         Sortable = CanSort,
-        Filterable = CanFilter || (GroupBy is null && Table?.GroupsBy(this) == true),
+        Filterable = FiltersBy || (GroupBy is null && Table?.GroupsBy(this) == true),
         Searchable = FilterKind == ColumnFilterKind.Text,
         Groupable = GroupBy is null && CanGroup,
         Aggregatable = HasAggregate || RollUp is not null,
@@ -1034,7 +1043,7 @@ public class TemplateColumn<TItem> : ColumnBase<TItem>
         SortValue = FilterBy is null ? null : SortBy,
         Caption = FullName,
         Sortable = CanSort,
-        Filterable = CanFilter,
+        Filterable = FiltersBy,
         Searchable = FilterBy is not null,
         Operators = ColumnFilter.FieldOperators(this),
         Case = Table?.FilterCase ?? FilterCase.IgnoreCase,

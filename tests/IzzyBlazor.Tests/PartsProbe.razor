@@ -81,6 +81,17 @@
             </Columns>
         </DataGrid>
         break;
+    case "filter-form-column":
+        <FilterForm For="crew">
+            <FilterSelect Name="team" AllText="All teams" />
+        </FilterForm>
+        <Table id="crew" Items="Crew">
+            <Columns>
+                <PropertyColumn Property="r => r.Name" />
+                <PropertyColumn Property="r => r.Team" />
+            </Columns>
+        </Table>
+        break;
     case "scheduler-for":
         <div class="page-bar">
             <SchedulerToday For="bookings" />
@@ -97,6 +108,12 @@
     [Parameter] public int Version { get; set; }
 
     public sealed record Row(string Name, DateTime Start);
+
+    public enum Team { Design, Sales }
+
+    public sealed record Member(string Name, Team Team);
+
+    private static readonly Member[] Crew = [new("Ada", Team.Design), new("Grace", Team.Sales), new("Linus", Team.Design)];
 
     public sealed class Customer
     {

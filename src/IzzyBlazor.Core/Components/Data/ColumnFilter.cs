@@ -299,6 +299,22 @@ internal static class ColumnFilter
             : null;
     }
 
+    /// <summary>
+    /// The operators the address may name for a column, its default first: what its panel offers, and
+    /// in a Table, whose panel offers one, the rest a DataGrid's would, so a filter control above it
+    /// can ask for equals. <c>FilterOperators</c> still limits them.
+    /// </summary>
+    public static IReadOnlyList<FilterOperator> AddressOperators<TItem>(ColumnBase<TItem> column)
+    {
+        var offered = OperatorsOf(column);
+        if (column.FilterKind == ColumnFilterKind.Choice || column.FilterOperators is not null || offered.Count == 0)
+        {
+            return offered;
+        }
+
+        return [offered[0], .. PanelOperators(column.FilterKind, column.ValueType).Where(op => op != offered[0])];
+    }
+
     /// <summary>The operator a column's filter uses when the address names none.</summary>
     public static FilterOperator DefaultOperator<TItem>(ColumnBase<TItem> column) => OperatorsOf(column).FirstOrDefault();
 
@@ -332,7 +348,7 @@ internal static class ColumnFilter
             return list.IsFilter ? list : null;
         }
 
-        var ops = OperatorsOf(column);
+        var ops = AddressOperators(column);
         var fallback = ops.FirstOrDefault();
         var op = OperatorOf(query.GetValueOrDefault($"{key}-op").FirstOrDefault()) is { } named && ops.Contains(named) ? named : fallback;
         var values = query.GetValueOrDefault(key).Where(v => !string.IsNullOrWhiteSpace(v)).ToList();
