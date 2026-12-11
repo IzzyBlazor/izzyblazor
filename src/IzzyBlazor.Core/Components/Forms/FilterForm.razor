@@ -177,7 +177,7 @@
     private GridSortChoices? GridSort => CollapseBelow is not null ? Grid?.SortChoices : null;
 
     // A filter in the sheet: not a search (in the row) or a sort.
-    private bool InPanel(string key) => IsField(key) && !_context.SortNames.Contains(key) && !_context.Searches.Any(s => string.Equals(s.Name, key, StringComparison.OrdinalIgnoreCase));
+    private bool InPanel(string key) => IsField(key) && !_context.SortNames.Contains(key) && !_context.Searches.Any(s => string.Equals(s.QueryName, key, StringComparison.OrdinalIgnoreCase));
 
     private List<(string Text, string Href)> Chips()
     {

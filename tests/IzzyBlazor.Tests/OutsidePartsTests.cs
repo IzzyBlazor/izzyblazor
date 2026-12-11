@@ -62,11 +62,23 @@ public class OutsidePartsTests : BunitContext
         Assert.Equal("f-team", select.GetAttribute("name"));
         Assert.Equal(["All teams", "Design", "Sales"], select.QuerySelectorAll("option").Select(o => o.TextContent));
         Assert.Equal("Design", select.GetAttribute("value"));
-        Assert.Equal("Team", cut.Find(".ib-filter-form label").TextContent);
+        Assert.Equal("Team", cut.Find(".ib-filter-select label").TextContent);
 
         // The table filters by it, though the column has no filter of its own in its header.
         Assert.Equal(["Ada", "Linus"], cut.FindAll("ib-table tbody tr td:first-child").Select(c => c.TextContent.Trim()));
         Assert.Empty(cut.FindAll("ib-table thead .ib-table-filter-button"));
+    }
+
+    [Fact]
+    public void A_filter_search_with_no_name_searches_a_tables_text_columns()
+    {
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/crew?search=ada");
+        var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "filter-form-column"));
+
+        // The table's own search, under its key; Grace's note names Ada, but the note isn't searched.
+        var box = cut.Find(".ib-filter-form input[type=search]");
+        Assert.Equal(("search", "ada"), (box.GetAttribute("name"), box.GetAttribute("value")));
+        Assert.Equal(["Ada"], cut.FindAll("ib-table tbody tr td:first-child").Select(c => c.TextContent.Trim()));
     }
 
     [Fact]

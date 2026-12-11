@@ -618,7 +618,7 @@
 
     // Sort and filters live in the component too (not the URL) on interactive pages that bind them.
     /// <inheritdoc />
-    internal override bool ExtraBound => SortChanged.HasDelegate || FilterChanged.HasDelegate;
+    internal override bool ExtraBound => SortChanged.HasDelegate || FilterChanged.HasDelegate || SearchChanged.HasDelegate;
 
     /// <inheritdoc />
     internal override string? SortParameter => Sort;
@@ -690,7 +690,52 @@
     internal virtual bool NeedsFilterForm => HasFilters;
 
     /// <summary>The URL keys of the view's own fields in that form, beyond the columns'.</summary>
-    internal virtual IEnumerable<string> ExtraFilterKeys => [];
+    internal virtual IEnumerable<string> ExtraFilterKeys => SearchOn ? [SearchKey] : [];
+
+    /// <summary>
+    /// The words searched for, across the text columns (a column's <c>Searchable</c> leaves one out).
+    /// They go in the address (<c>?search=</c>) and reach an <c>ItemsProvider</c> as the request's
+    /// <c>Search</c>. A <c>FilterSearch</c> with no <c>Name</c> in a <c>FilterForm</c> for this view
+    /// is its box; a DataGrid's <c>Searchable</c> draws one in its toolbar. Binding it
+    /// (<c>@bind-Search</c>) on an interactive page keeps them, with sort and page, in the component.
+    /// </summary>
+    [Parameter] public string? Search { get; set; }
+
+    /// <summary>Raised when the search changes, on interactive pages (typing waits for a pause).</summary>
+    [Parameter, ModeSupport(NoScript = ModeLevel.None, Static = ModeLevel.None)]
+    public EventCallback<string?> SearchChanged { get; set; }
+
+    /// <summary>The search box's name and placeholder. Defaults to "Search".</summary>
+    [Parameter] public string? SearchLabel { get; set; }
+
+    internal string SearchKey => $"{QueryPrefix}search";
+
+    private protected string? _stateSearch;
+    private protected string? _lastSearchParam;
+    private protected string? _reportedSearch;
+    // What the box is drawn with: not what's being typed, or a slow render would overwrite the keys
+    // pressed since. It changes only when C# sets something else.
+    private protected string? _searchShown;
+    private bool _searchReady;
+    private protected CancellationTokenSource? _searchDelay;
+
+    // The words searched for: the component's when bound, else the address's.
+    private protected string? CurrentSearch =>
+        UseState ? _stateSearch?.Trim()
+        : !SearchOn ? null
+        : QueryString.Of(Navigation.Uri).TryGetValue(SearchKey, out var words) ? (string.IsNullOrWhiteSpace(words.ToString()) ? null : words.ToString().Trim())
+        : null;
+
+    /// <summary>
+    /// Whether it searches: a <c>FilterForm</c> is for it (its search box has no name), or its search
+    /// is set or bound. A DataGrid's <c>Searchable</c> too.
+    /// </summary>
+    private protected virtual bool SearchOn => HasFilterForm || Search is not null || SearchChanged.HasDelegate;
+
+    /// <summary>Whether a <c>FilterForm</c> is for it (<c>For</c> its id).</summary>
+    private protected virtual bool HasFilterForm => _filterLink?.IsPlaced(typeof(FilterForm)) == true;
+
+    string IFilterTarget.SearchKey => SearchKey;
 
     internal string FilterFormId => _filterFormId ??= IdGenerator.Next("ib-table-filters");
 
@@ -833,7 +878,7 @@
     internal override string FilterSignature()
     {
         // First, as it's what splits a new Filter into what's read next.
-        var filters = Signature(CurrentFilters());
+        var filters = $"{Signature(CurrentFilters())}|{CurrentSearch}";
         return UseState && _stateExtra.Count > 0 ? $"{FilterCase}|{filters}|{string.Join("|", _stateExtra)}"
             : !UseState && AddressFilter().Filter is { } address ? $"{FilterCase}|{filters}|{address}"
             : $"{FilterCase}|{filters}";
@@ -876,13 +921,43 @@
     internal bool NoData => !IsLoading && _items.Count == 0 && EmptySearch is null && !(HasFilters && ActiveFilterCount > 0) && NoneTicked() is null;
 
     /// <summary>A grid's search when it matches no rows; null when there's none (a Table has none).</summary>
-    internal virtual string? EmptySearch => null;
+    internal string? EmptySearch => CurrentSearch;
 
     /// <summary>The address without the search, back to the first page.</summary>
-    internal virtual string ClearSearchHref => "";
+    internal string ClearSearchHref => LinkWith(new() { [SearchKey] = null, [PageKey] = null, [CursorKey] = null });
 
     /// <summary>Clears a bound search.</summary>
-    internal virtual Task ClearSearchAsync() => Task.CompletedTask;
+    internal async Task ClearSearchAsync()
+    {
+        _stateSearch = _searchShown = _reportedSearch = null;
+        var (pageWas, cursorWas) = (_statePage, _stateCursor);
+        (_statePage, _stateCursor) = (1, null);
+        await SearchChanged.InvokeAsync(null);
+        await ReportFirstPageAsync(pageWas, cursorWas);
+        await ReloadIfStaleAsync();
+    }
+
+    private protected async Task OnSearchAsync(ChangeEventArgs e)
+    {
+        _stateSearch = string.IsNullOrWhiteSpace(e.Value?.ToString()) ? null : e.Value!.ToString();
+        _reportedSearch = _stateSearch;
+        _searchDelay?.Cancel();
+        var delay = _searchDelay = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(FilterDelay, delay.Token);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        var (pageWas, cursorWas) = (_statePage, _stateCursor);
+        (_statePage, _stateCursor) = (1, null);
+        await SearchChanged.InvokeAsync(_stateSearch);
+        await ReportFirstPageAsync(pageWas, cursorWas);
+        await ReloadIfStaleAsync();
+    }
 
     private string ClearFiltersHref => LinkWith(
         _columns.Where(c => c.FiltersBy).SelectMany(FilterQueryKeys).Concat(ReadsFilterText ? [FilterTextKey] : []).Append(PageKey).Append(CursorKey).Distinct().ToDictionary(k => k, _ => (object?)null));
@@ -1496,7 +1571,7 @@
         : ValueListOf(column).Rows.FirstOrDefault(r => ValueComparer.Equals(r.Value, value))?.Text ?? value;
 
     /// <summary>The words a DataGrid's search holds, for narrowing a list.</summary>
-    internal virtual string? ValuesGridSearch => null;
+    internal string? ValuesGridSearch => CurrentSearch;
 
     // A list of looked-up values, drawn here as C# holds them: rows, Select all and the search all come
     // from the server, so the script leaves them alone (data-ib-list-remote). Static pages and no
@@ -2355,6 +2430,24 @@
     {
         (_class, _style) = BuildRootAttributes();
         ClaimFilterLink();
+        // The search, bound: it starts from the address, as sort and page do, and then follows the parent.
+        // it starts from the address, as sort and page do, and then follows the parent.
+        if (!_searchReady)
+        {
+            _searchReady = true;
+            _lastSearchParam = Search;
+            _stateSearch = Search ?? (QueryString.Of(Navigation.Uri).TryGetValue(SearchKey, out var words) ? words.ToString() : null);
+            _searchShown = _stateSearch;
+        }
+        else if (Search != _lastSearchParam)
+        {
+            _lastSearchParam = Search;
+            // Not the echo of what was just typed, which may have moved on since.
+            if (Search != _reportedSearch)
+            {
+                _stateSearch = _searchShown = Search;
+            }
+        }
 
         if (Paging == DataPaging.LoadMore)
         {
@@ -2764,6 +2857,7 @@
         {
             Sort = sort,
             Filter = CurrentFilter(),
+            Search = CurrentSearch,
             Fields = _columns.Select(c => c.ToField(TextDefaults)).Concat(_columns.Select(c => c.GroupByField)).OfType<DataField<TItem>>().ToList(),
         };
     }
@@ -2816,7 +2910,8 @@
         }
 
         _filterAsked = asked;
-        _filterRedraw ??= StateHasChanged;
+        // A form for it that draws after it: its search may be new, so it loads again if so.
+        _filterRedraw ??= () => _ = InvokeAsync(ReloadIfStaleAsync);
         _filterRetry ??= () =>
         {
             ClaimFilterLink();

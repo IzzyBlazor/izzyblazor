@@ -13,6 +13,9 @@ internal interface IFilterTarget
 
     /// <summary>Whether its columns are in, so <see cref="FilterColumn"/> can answer.</summary>
     bool FilterColumnsReady { get; }
+
+    /// <summary>The key of its search across columns (<c>search</c>), for a search box with no name.</summary>
+    string SearchKey { get; }
 }
 
 /// <summary>

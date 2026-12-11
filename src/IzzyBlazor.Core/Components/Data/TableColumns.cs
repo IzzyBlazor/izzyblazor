@@ -34,6 +34,13 @@ public abstract class ColumnBase<TItem> : ComponentBase, IDisposable
     [Parameter] public bool Filterable { get; set; }
 
     /// <summary>
+    /// Whether the view's search across columns looks in this column, whether or not it's showing.
+    /// Defaults to true; false leaves it out, such as a long note or an id. Only text is searched,
+    /// and a <see cref="TemplateColumn{TItem}"/>'s <c>FilterBy</c> text.
+    /// </summary>
+    [Parameter] public bool Searchable { get; set; } = true;
+
+    /// <summary>
     /// The operators this column's filter offers, the first being the default, such as
     /// <c>[FilterOperator.GreaterThanOrEqual, FilterOperator.Between]</c>; a condition with any other
     /// matches nothing, whoever writes it. With more than one, a Table's column chooses in a Select
@@ -789,7 +796,7 @@ public class PropertyColumn<TItem, [DynamicallyAccessedMembers(DynamicallyAccess
         Format = Format,
         Sortable = CanSort,
         Filterable = FiltersBy || (GroupBy is null && Table?.GroupsBy(this) == true),
-        Searchable = FilterKind == ColumnFilterKind.Text,
+        Searchable = Searchable && FilterKind == ColumnFilterKind.Text,
         Groupable = GroupBy is null && CanGroup,
         Aggregatable = HasAggregate || RollUp is not null,
         AggregateBy = AggregateBy,
@@ -1044,7 +1051,7 @@ public class TemplateColumn<TItem> : ColumnBase<TItem>
         Caption = FullName,
         Sortable = CanSort,
         Filterable = FiltersBy,
-        Searchable = FilterBy is not null,
+        Searchable = Searchable && FilterBy is not null,
         Operators = ColumnFilter.FieldOperators(this),
         Case = Table?.FilterCase ?? FilterCase.IgnoreCase,
         Filter = Filter,

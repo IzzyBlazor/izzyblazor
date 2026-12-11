@@ -131,7 +131,7 @@ public class DynamicColumn<TItem> : ColumnBase<TItem>
         Format = Format,
         Sortable = CanSort,
         Filterable = FiltersBy || (GroupBy is null && Table?.GroupsBy(this) == true),
-        Searchable = FilterKind == ColumnFilterKind.Text,
+        Searchable = Searchable && FilterKind == ColumnFilterKind.Text,
         Groupable = GroupBy is null && CanGroup,
         Aggregatable = HasAggregate || RollUp is not null,
         AggregateBy = AggregateBy,

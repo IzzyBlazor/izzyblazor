@@ -83,12 +83,14 @@
         break;
     case "filter-form-column":
         <FilterForm For="crew">
+            <FilterSearch />
             <FilterSelect Name="team" AllText="All teams" />
         </FilterForm>
         <Table id="crew" Items="Crew">
             <Columns>
                 <PropertyColumn Property="r => r.Name" />
                 <PropertyColumn Property="r => r.Team" />
+                <PropertyColumn Property="r => r.Note" Searchable="false" />
             </Columns>
         </Table>
         break;
@@ -111,9 +113,9 @@
 
     public enum Team { Design, Sales }
 
-    public sealed record Member(string Name, Team Team);
+    public sealed record Member(string Name, Team Team, string Note = "");
 
-    private static readonly Member[] Crew = [new("Ada", Team.Design), new("Grace", Team.Sales), new("Linus", Team.Design)];
+    private static readonly Member[] Crew = [new("Ada", Team.Design), new("Grace", Team.Sales, "Ada's mentor"), new("Linus", Team.Design)];
 
     public sealed class Customer
     {

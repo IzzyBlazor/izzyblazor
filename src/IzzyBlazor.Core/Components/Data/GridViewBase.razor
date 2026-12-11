@@ -1234,33 +1234,6 @@
     /// <inheritdoc />
     internal override bool SelectsInRow => SelectOnClick && Selectable && !MultiSelect;
 
-    /// <summary>The words searched for. Binding it (<c>@bind-Search</c>) on an interactive page keeps them, with sort and page, in the component.</summary>
-    [Parameter] public string? Search { get; set; }
-
-    /// <summary>Raised when the search changes, on interactive pages (typing waits for a pause).</summary>
-    [Parameter, ModeSupport(NoScript = ModeLevel.None, Static = ModeLevel.None)]
-    public EventCallback<string?> SearchChanged { get; set; }
-
-    /// <summary>The search box's name and placeholder. Defaults to "Search".</summary>
-    [Parameter] public string? SearchLabel { get; set; }
-
-    private string SearchKey => $"{QueryPrefix}search";
-
-    private string? _stateSearch;
-    private string? _lastSearchParam;
-    private string? _reportedSearch;
-    // What the box is drawn with: not what's being typed, or a slow render would overwrite the keys
-    // pressed since. It changes only when C# sets something else.
-    private string? _searchShown;
-    private bool _searchReady;
-    private CancellationTokenSource? _searchDelay;
-
-    // The words searched for: the component's when bound, else the address's.
-    private string? CurrentSearch =>
-        UseState ? _stateSearch?.Trim()
-        : !Searchable ? null
-        : QueryString.Of(Navigation.Uri).TryGetValue(SearchKey, out var words) ? (string.IsNullOrWhiteSpace(words.ToString()) ? null : words.ToString().Trim())
-        : null;
 
     /// <summary>
     /// Adds a row of filters under the titles: a field for each column, then its filter button, which opens
@@ -1504,60 +1477,21 @@
     /// <inheritdoc />
     internal override bool ShowsFilterRow => FilterRow;
 
-    /// <inheritdoc />
-    internal override string? ValuesGridSearch => CurrentSearch;
 
     /// <inheritdoc />
-    internal override bool ExtraBound => base.ExtraBound || SearchChanged.HasDelegate || EditKeyChanged.HasDelegate || GroupBound || DetailBound;
+    internal override bool ExtraBound => base.ExtraBound || EditKeyChanged.HasDelegate || GroupBound || DetailBound;
 
     /// <inheritdoc />
     internal override bool NeedsFilterForm => base.NeedsFilterForm || Searchable;
 
-    /// <inheritdoc />
-    internal override IEnumerable<string> ExtraFilterKeys => Searchable ? [SearchKey] : [];
 
     /// <inheritdoc />
-    internal override string FilterSignature() => $"{base.FilterSignature()}|{CurrentSearch}|{GroupSignature}";
+    internal override string FilterSignature() => $"{base.FilterSignature()}|{GroupSignature}";
 
-    /// <inheritdoc />
-    internal override DataRequest<TItem> Shape(DataRequest<TItem> request, string? sortRaw) =>
-        base.Shape(request, sortRaw) with { Search = CurrentSearch };
 
-    internal override string? EmptySearch => CurrentSearch;
 
-    internal override string ClearSearchHref => LinkWith(new() { [SearchKey] = null, [PageKey] = null, [CursorKey] = null });
 
-    internal override async Task ClearSearchAsync()
-    {
-        _stateSearch = _searchShown = _reportedSearch = null;
-        var (pageWas, cursorWas) = (_statePage, _stateCursor);
-        (_statePage, _stateCursor) = (1, null);
-        await SearchChanged.InvokeAsync(null);
-        await ReportFirstPageAsync(pageWas, cursorWas);
-        await ReloadIfStaleAsync();
-    }
 
-    private async Task OnSearchAsync(ChangeEventArgs e)
-    {
-        _stateSearch = string.IsNullOrWhiteSpace(e.Value?.ToString()) ? null : e.Value!.ToString();
-        _reportedSearch = _stateSearch;
-        _searchDelay?.Cancel();
-        var delay = _searchDelay = new CancellationTokenSource();
-        try
-        {
-            await Task.Delay(FilterDelay, delay.Token);
-        }
-        catch (TaskCanceledException)
-        {
-            return;
-        }
-
-        var (pageWas, cursorWas) = (_statePage, _stateCursor);
-        (_statePage, _stateCursor) = (1, null);
-        await SearchChanged.InvokeAsync(_stateSearch);
-        await ReportFirstPageAsync(pageWas, cursorWas);
-        await ReloadIfStaleAsync();
-    }
 
     // A static page can only keep a change by having it saved and asking for the page again.
     private bool CanSave => WillBeInteractive || LayoutKey is not null || LayoutSaveUrl is not null;
@@ -2104,23 +2038,6 @@
         CheckReorder();
         _shown = null;
         ForgetEndedEdit();
-        // Bound, it starts from the address, as sort and page do, and then follows the parent.
-        if (!_searchReady)
-        {
-            _searchReady = true;
-            _lastSearchParam = Search;
-            _stateSearch = Search ?? (QueryString.Of(Navigation.Uri).TryGetValue(SearchKey, out var words) ? words.ToString() : null);
-            _searchShown = _stateSearch;
-        }
-        else if (Search != _lastSearchParam)
-        {
-            _lastSearchParam = Search;
-            // Not the echo of what was just typed, which may have moved on since.
-            if (Search != _reportedSearch)
-            {
-                _stateSearch = _searchShown = Search;
-            }
-        }
 
         if ((ResizableColumns || ReorderableColumns || ColumnPicker) && !CanSave && !_warned)
         {
@@ -2507,6 +2424,12 @@
     }
 
     private bool HasSearchTool => Searchable;
+
+    /// <inheritdoc />
+    private protected override bool SearchOn => base.SearchOn || Searchable;
+
+    /// <inheritdoc />
+    private protected override bool HasFilterForm => PlacedOutside(typeof(FilterForm));
 
     private readonly List<DataGridExportFormat> _exportFormats = [];
 

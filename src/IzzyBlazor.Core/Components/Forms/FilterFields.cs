@@ -143,7 +143,7 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
     private protected FilterColumnInfo? Column { get; private set; }
 
     /// <summary>The name its value posts under: the column's key (<c>f-status</c>), or its <see cref="Name"/>.</summary>
-    private protected string PostName => Column?.QueryKey ?? Name;
+    private protected virtual string PostName => Column?.QueryKey ?? Name;
 
     /// <summary>Its label: <see cref="Label"/>, or its column's title.</summary>
     private protected string? LabelText => Label ?? Column?.Title;
@@ -171,10 +171,16 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
     private Dictionary<string, Microsoft.Extensions.Primitives.StringValues> _query = [];
 
     /// <summary>The query keys the field writes: its <see cref="Name"/>, a range's two, or its column's.</summary>
-    private protected virtual IEnumerable<string> Keys => Column?.QueryKeys ?? [Name];
+    private protected virtual IEnumerable<string> Keys => Column?.QueryKeys ?? [PostName];
+
+    /// <summary>The name its value posts under, for the form.</summary>
+    internal string QueryName => PostName;
 
     /// <summary>The query keys the field writes, for the link that removes its filter.</summary>
     internal IEnumerable<string> QueryKeys => Keys;
+
+    /// <summary>Whether it needs a <see cref="Name"/>: a search box without one is its view's search.</summary>
+    private protected virtual bool NeedsName => true;
 
     /// <summary>A sort, not a filter: <see cref="FilterSort"/>.</summary>
     private protected virtual bool IsSort => false;
@@ -315,7 +321,7 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
     /// <inheritdoc />
     protected override void OnInitialized()
     {
-        if (string.IsNullOrWhiteSpace(Name))
+        if (NeedsName && string.IsNullOrWhiteSpace(Name))
         {
             throw new InvalidOperationException($"{GetType().Name} needs a {nameof(Name)}.");
         }
@@ -338,7 +344,8 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
     private protected void Read()
     {
         _query = QueryString.Of(Navigation.Uri);
-        Column = Form?.Target?.Invoke()?.FilterColumn(Name);
+        Column = Name.Length > 0 ? Form?.Target?.Invoke()?.FilterColumn(Name) : null;
+        OnResolve();
         CurrentValue = ValueOf(PostName);
         OnRead();
         // Its keys, which the form treats as its own: a column's once its view has drawn.
@@ -346,6 +353,11 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
         {
             Form?.Register(key, key == PostName ? null : PostName, IsSort);
         }
+    }
+
+    /// <summary>Once its column is known, before its value is read: a search finds its view's key here.</summary>
+    private protected virtual void OnResolve()
+    {
     }
 
     /// <summary>After the URL is read: a field that holds a typed value parses it here.</summary>
@@ -356,9 +368,9 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
     /// <summary>Reads again and draws, when the view its form is for has drawn.</summary>
     internal void Refresh() => _ = InvokeAsync(() =>
     {
-        var before = Column;
+        var before = (Column, PostName);
         Read();
-        if (before != Column)
+        if (before != (Column, PostName))
         {
             StateHasChanged();
         }
@@ -393,17 +405,32 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
     }
 }
 
-/// <summary>A search box for a <see cref="FilterForm"/>. Its value is <c>?q=</c> by default.</summary>
+/// <summary>
+/// A search box for a <see cref="FilterForm"/>. With no <c>Name</c>, in a form for a Table, DataGrid or
+/// TreeList (<see cref="FilterForm.For"/>), it's the view's search across its text columns
+/// (<c>?search=</c>); in any other form its value is <c>?q=</c>, which the page reads. With a
+/// <c>Name</c> that's a column's key, it keeps the rows whose column contains the words.
+/// </summary>
 [ImportantParameters(nameof(Placeholder), nameof(Name))]
 public sealed class FilterSearch : FilterFieldBase
 {
-    /// <summary>Creates the field with the name <c>q</c>.</summary>
-    public FilterSearch() => Name = "q";
+    private string? _searchKey;
 
     /// <summary>Hint text inside the box. Defaults to "Search".</summary>
     [Parameter] public string? Placeholder { get; set; }
 
     private protected override bool ShowsSet => false;
+
+    private protected override bool NeedsName => false;
+
+    // Contains, a text column's own.
+    private protected override FilterOperator? Operator => Column is null ? null : FilterOperator.Contains;
+
+    private protected override string PostName => Column?.QueryKey ?? (Name.Length > 0 ? Name : _searchKey ?? "q");
+
+    // With no name, its view's search once the view has drawn.
+    private protected override void OnResolve() =>
+        _searchKey = Name.Length == 0 && Form?.Target?.Invoke() is { FilterColumnsReady: true } view ? view.SearchKey : null;
 
     /// <summary>The search, drawn by a form that collapses: it stays in the form's row, out of the panel.</summary>
     internal RenderFragment Hoisted => builder =>
@@ -447,7 +474,7 @@ public sealed class FilterSearch : FilterFieldBase
         builder.AddMultipleAttributes(21, AdditionalAttributes);
         builder.AddAttribute(22, "type", "search");
         builder.AddAttribute(23, "id", ControlId);
-        builder.AddAttribute(24, "name", Name);
+        builder.AddAttribute(24, "name", PostName);
         builder.AddAttribute(25, "value", CurrentValue);
         builder.AddAttribute(26, "placeholder", Placeholder ?? Label ?? TextDefaults.Search);
         builder.AddAttribute(27, "autocomplete", "off");
