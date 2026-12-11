@@ -4,8 +4,8 @@
     <FilterForm Label="Filter orders" CollapseBelow="Breakpoint.Sm">
         <FilterSearch Name="customer" Label="Customer" Placeholder="Search customers" />
         <FilterSort Items="Sorts" ItemText="SortText" />
-        <FilterSelect Name="status" Label="Status" Items="Statuses" ShowLabel />
-        <FilterSelect Name="owner" Label="Owner" Items="Owners" ShowLabel />
+        <FilterSelect Name="status" Label="Status" Items="Statuses" />
+        <FilterSelect Name="owner" Label="Owner" Items="Owners" />
         <FilterDateRange Name="placed" Label="Placed" />
     </FilterForm>
     <TextBlock Size="TextSize.Sm" Color="Color.Muted" aria-live="polite">@Found.Count() of @All.Length orders</TextBlock>

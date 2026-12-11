@@ -20,6 +20,8 @@ import { TypingGuard, changedFromServer, isPageKey, navigateTo } from "../filter
  */
 class FilterForm extends IzzyElement {
   #timer = 0;
+  /** The last key pressed on a choice's radio, so arrows only move the choice, as in a select's open list. */
+  #arrowed = false;
   #typing = new TypingGuard();
 
   private get form(): HTMLFormElement | null {
@@ -92,6 +94,18 @@ class FilterForm extends IzzyElement {
         // change a hidden input and have already written both dates.
         const target = event.target as HTMLElement;
         if (!this.live || typedIn(target) || this.waits(target)) return;
+        // A choice's radio: a click applies it and closes the list; an arrow key only moves the choice,
+        // which applies on Enter or Space, or when the list closes.
+        const panel = target.matches("input[type=radio]") ? target.closest<HTMLElement>("[popover]") : null;
+        if (panel) {
+          if (this.#arrowed) {
+            panel.dataset.ibPending = "";
+            return;
+          }
+          panel.hidePopover();
+          this.apply(false);
+          return;
+        }
         if (target.matches("select, input[type=checkbox], input[type=radio]")) this.apply(false);
         else if (target instanceof HTMLInputElement && (target.hasAttribute("data-ib-range-value") || (!!target.name && target.type !== "hidden"))) {
           clearTimeout(this.#timer);
@@ -131,6 +145,22 @@ class FilterForm extends IzzyElement {
       },
       { signal }
     );
+
+    this.addEventListener(
+      "keydown",
+      (event) => {
+        const target = event.target as HTMLElement;
+        if (!this.field(target) || !target.matches("input[type=radio]")) return;
+        this.#arrowed = event.key.startsWith("Arrow");
+        const panel = target.closest<HTMLElement>("[popover][data-ib-pending]");
+        if (panel && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          panel.hidePopover();
+        }
+      },
+      { signal }
+    );
+    this.addEventListener("pointerdown", () => (this.#arrowed = false), { signal, capture: true });
 
     this.addEventListener("focusout", (event) => this.field(event.target) && this.#typing.forget(event.target as HTMLInputElement), { signal });
 
@@ -174,6 +204,11 @@ class FilterForm extends IzzyElement {
     const toggled = (event: Event) => {
       const sheet = event.target;
       if (sheet instanceof HTMLDialogElement && sheet.matches(".ib-filter-more")) sheet.open ? moveIn() : moveBack();
+      // A choice moved by arrow keys applies when its list closes.
+      if (sheet instanceof HTMLElement && sheet.hasAttribute("data-ib-pending") && !sheet.matches(":popover-open")) {
+        delete sheet.dataset.ibPending;
+        if (this.live && !this.waits(sheet)) this.apply(false);
+      }
     };
     this.addEventListener("toggle", toggled, { signal, capture: true });
     this.addEventListener("close", toggled, { signal, capture: true });

@@ -17,6 +17,36 @@
     display: contents;
   }
 
+  /* A choice in the sheet: its name, and its list open under it, in place of its button. */
+  dialog.ib-filter-more .ib-filter-choice-label {
+    display: block;
+  }
+
+  dialog.ib-filter-more .ib-filter-choice .ib-filter-trigger {
+    display: none;
+  }
+
+  dialog.ib-filter-more .ib-filter-choice .ib-filter-panel {
+    position: static;
+    display: block;
+    inset: auto;
+    margin: var(--ib-space-2) 0 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: none;
+    min-width: 0;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    opacity: 1;
+    transition: none;
+  }
+
+  dialog.ib-filter-more .ib-filter-choices {
+    max-height: none;
+  }
+
   /*
    * Below the width: the grid's sorts (For) are first in the sheet, and each filter that's set is a
    * chip under the row, then Clear all and the count. On a wide screen the fields say what's set and

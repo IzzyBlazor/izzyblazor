@@ -57,12 +57,12 @@ public class OutsidePartsTests : BunitContext
         Services.GetRequiredService<NavigationManager>().NavigateTo("/crew?f-team=Design");
         var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "filter-form-column"));
 
-        // It posts under the column's own key, with the column's choices and title, and shows what's set.
-        var select = cut.Find(".ib-filter-form select");
-        Assert.Equal("f-team", select.GetAttribute("name"));
-        Assert.Equal(["All teams", "Design", "Sales"], select.QuerySelectorAll("option").Select(o => o.TextContent));
-        Assert.Equal("Design", select.GetAttribute("value"));
-        Assert.Equal("Team", cut.Find(".ib-filter-select label").TextContent);
+        // It posts under the column's own key, with the column's choices and title, and says what's set.
+        var choices = cut.FindAll(".ib-filter-form .ib-filter-select input[type=radio]");
+        Assert.All(choices, c => Assert.Equal("f-team", c.GetAttribute("name")));
+        Assert.Equal(["All teams", "Design", "Sales"], cut.FindAll(".ib-filter-select .ib-filter-option").Select(o => o.TextContent.Trim()));
+        Assert.Equal(["Design"], choices.Where(c => c.HasAttribute("checked")).Select(c => c.GetAttribute("value")));
+        Assert.Equal("Team: Design", cut.Find(".ib-filter-select .ib-filter-trigger").TextContent.Trim());
 
         // The table filters by it, though the column has no filter of its own in its header.
         Assert.Equal(["Ada", "Linus"], cut.FindAll("ib-table tbody tr td:first-child").Select(c => c.TextContent.Trim()));
@@ -78,10 +78,10 @@ public class OutsidePartsTests : BunitContext
         // Beside the page's own button in the one toolbar, posting with a form of its own outside the
         // toolbar (a grid can be in a form of the page's), under the column's key.
         var toolbar = cut.Find(".ib-grid-toolbar ib-toolbar");
-        var select = toolbar.QuerySelector(".ib-filter-select select")!;
-        Assert.NotNull(toolbar.QuerySelector("button"));
-        Assert.Equal("f-team", select.GetAttribute("name"));
-        Assert.Equal(cut.Find("ib-filter-form > form").Id, select.GetAttribute("form"));
+        var choice = toolbar.QuerySelector(".ib-filter-select input[type=radio][value=Design]")!;
+        Assert.NotNull(toolbar.QuerySelector(".ib-toolbar-unit > button"));
+        Assert.Equal("f-team", choice.GetAttribute("name"));
+        Assert.Equal(cut.Find("ib-filter-form > form").Id, choice.GetAttribute("form"));
         Assert.Equal(["Ada", "Linus"], cut.FindAll("ib-table tbody tr td:first-child").Select(c => c.TextContent.Trim()));
     }
 
@@ -91,10 +91,10 @@ public class OutsidePartsTests : BunitContext
         Services.GetRequiredService<NavigationManager>().NavigateTo("/crew?f-name=Ada&f-name=Linus&f-name-op=in");
         var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "filter-form-multi"));
 
-        // Named for the column with how many are ticked; each tick posts the column's key, with "in".
-        Assert.Equal("Name · 2", cut.Find(".ib-filter-multiselect-button").TextContent.Trim());
-        Assert.Equal(["Ada", "Linus"], cut.FindAll(".ib-filter-multiselect-list input[name=f-name]:checked").Select(i => i.GetAttribute("value")));
-        Assert.Equal("in", cut.Find(".ib-filter-multiselect-list input[name=f-name-op]").GetAttribute("value"));
+        // Named for the column with what's ticked; each tick posts the column's key, with "in".
+        Assert.Equal("Name: Ada, Linus", cut.Find(".ib-filter-multiselect .ib-filter-trigger").TextContent.Trim());
+        Assert.Equal(["Ada", "Linus"], cut.FindAll(".ib-filter-multiselect input[name=f-name]:checked").Select(i => i.GetAttribute("value")));
+        Assert.Equal("in", cut.Find(".ib-filter-multiselect input[name=f-name-op]").GetAttribute("value"));
         Assert.Equal(["Ada", "Linus"], cut.FindAll("ib-table tbody tr td:first-child").Select(c => c.TextContent.Trim()));
     }
 

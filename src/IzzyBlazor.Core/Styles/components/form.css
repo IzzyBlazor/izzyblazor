@@ -2533,27 +2533,40 @@
     max-width: 24rem;
   }
 
-  .ib-filter-select {
-    flex: 1 1 8rem;
-    max-width: 12rem;
-  }
-
-  /* FilterMultiSelect: its button keeps its width; its list stacks, one value a line. */
-  .ib-filter-multiselect {
+  /*
+   * The choices (FilterSelect, FilterMultiSelect): a button as wide as what it says, up to a limit
+   * past which it ends in an ellipsis, that opens its list of radios or checkboxes, one a line. Its
+   * name over it shows only in a sheet, where the list shows open under it.
+   */
+  .ib-filter-choice {
     flex: none;
+    min-width: 0;
   }
 
-  .ib-filter-multiselect-list {
+  .ib-filter-choice-label {
+    display: none;
+  }
+
+  .ib-filter-trigger-text {
+    max-width: 16rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ib-filter-choices {
     display: flex;
     flex-direction: column;
     gap: var(--ib-space-2);
     min-width: 10rem;
+    max-height: 20rem;
+    overflow-y: auto;
   }
 
-  /* With its label shown before it (ShowLabel), the room for the name too. */
-  .ib-filter-select:has(> .ib-field-group) {
-    flex-basis: 11rem;
-    max-width: 16rem;
+  .ib-filter-panel-apply {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--ib-space-3);
   }
 
   .ib-filter-combobox {
@@ -2632,17 +2645,17 @@
 
   /* Phones: the search, selects and dates each take the row, so they stack at one width. */
   @media (width < 640px) {
-    .ib-filter-row > :is(.ib-filter-search, .ib-filter-select, .ib-filter-multiselect, .ib-filter-date, .ib-filter-combobox, .ib-filter-daterange, .ib-filter-numberrange) {
+    .ib-filter-row > :is(.ib-filter-search, .ib-filter-choice, .ib-filter-date, .ib-filter-combobox, .ib-filter-daterange, .ib-filter-numberrange) {
       flex: 1 1 100%;
       max-width: none;
     }
 
-    /* A multi-select's button takes the row too, its chevron at the end, as a select's is. */
-    .ib-filter-row > .ib-filter-multiselect :is(.ib-pop-root, .ib-filter-multiselect-button) {
+    /* A choice's button takes the row too, its chevron at the end. */
+    .ib-filter-row > .ib-filter-choice :is(.ib-pop-root, .ib-filter-trigger) {
       inline-size: 100%;
     }
 
-    .ib-filter-row > .ib-filter-multiselect .ib-filter-multiselect-button {
+    .ib-filter-row > .ib-filter-choice .ib-filter-trigger {
       justify-content: space-between;
     }
   }
@@ -2661,7 +2674,7 @@
 
   /* With script, live filters apply themselves: no Apply button, from the first paint. */
   @media (scripting: enabled) {
-    ib-filter-form[data-live]:not([data-ib-failed]) :is(.ib-filter-apply, .ib-filter-detached) {
+    ib-filter-form[data-live]:not([data-ib-failed]) :is(.ib-filter-apply, .ib-filter-detached, .ib-filter-panel-apply) {
       display: none;
     }
   }

@@ -272,7 +272,7 @@ public class DataRenderTests : BunitContext
         Assert.Equal("ada", cut.Find("form > .ib-filter-search input").GetAttribute("value"));
         var panel = cut.Find("form > .ib-filter-more-fields");
         Assert.Empty(panel.QuerySelectorAll("input[type=search]"));
-        Assert.Equal(6, panel.QuerySelectorAll("select, input[type=checkbox], input[type=date]").Length);
+        Assert.True(panel.QuerySelector(".ib-filter-select input[type=radio][value=Paid]")!.HasAttribute("checked"));
         var sheet = cut.Find("form dialog.ib-filter-more");
         Assert.Empty(sheet.QuerySelectorAll("input:not([type=hidden]), select"));
         Assert.Equal(sheet.Id, cut.Find("button.ib-filter-more-button").GetAttribute("commandfor"));
@@ -297,7 +297,7 @@ public class DataRenderTests : BunitContext
 
         Assert.Equal("ada", cut.Find("input[type=search]").GetAttribute("value"));
         Assert.Equal("Search", cut.Find("label.ib-visually-hidden").TextContent);
-        Assert.Equal("Status: All", cut.Find("select option").TextContent);
+        Assert.Equal("Status: Paid", cut.Find(".ib-filter-select .ib-filter-trigger").TextContent.Trim());
         Assert.True(cut.Find("input[type=checkbox]").HasAttribute("checked"));
         var from = cut.Find("input[type=date]");
         Assert.Equal("2026-10-01", from.GetAttribute("value"));

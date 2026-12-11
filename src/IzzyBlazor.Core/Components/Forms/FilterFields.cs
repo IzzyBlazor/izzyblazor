@@ -405,6 +405,101 @@ public abstract class FilterFieldBase : ComponentBase, IToolbarItem, IDisposable
         builder.CloseElement();
     }
 
+    /// <summary>
+    /// The button look every choice shares: a button that reads the label, or once set "Label: what's set"
+    /// in the primary color, which opens <paramref name="panel"/> (no heading: the button names it). In
+    /// a form's sheet the panel shows open under the label instead. Without script the panel has an
+    /// Apply button, as nothing applies on its own.
+    /// </summary>
+    private protected void DrawButton(RenderTreeBuilder builder, string kind, string? summary, RenderFragment panel)
+    {
+        var label = LabelText!;
+        var set = summary is not null;
+        builder.OpenElement(0, "div");
+        builder.AddAttribute(1, "class", FieldClass(kind) + " ib-filter-choice");
+        // Its name in the sheet, where the panel shows open under it.
+        builder.OpenElement(2, "div");
+        builder.AddAttribute(3, "class", "ib-field-label ib-filter-label ib-filter-choice-label");
+        builder.AddAttribute(4, "aria-hidden", "true");
+        builder.AddContent(5, label);
+        builder.CloseElement();
+        builder.OpenComponent<Popover>(10);
+        builder.AddComponentParameter(11, nameof(Popover.Placement), Placement.BottomStart);
+        builder.AddComponentParameter(12, nameof(Popover.Class), "ib-filter-panel");
+        builder.AddComponentParameter(13, nameof(Popover.Trigger), (RenderFragment<IReadOnlyDictionary<string, object>>)(attributes => b =>
+        {
+            b.OpenComponent<Button>(0);
+            b.AddComponentParameter(1, nameof(Button.Accent), set ? Accent.Primary : Accent.Neutral);
+            b.AddComponentParameter(2, nameof(Button.Variant), ButtonVariant.Outline);
+            b.AddComponentParameter(3, nameof(Button.Size), SizeShown);
+            b.AddComponentParameter(4, nameof(Button.EndIcon), Lucide.ChevronDown);
+            b.AddComponentParameter(5, nameof(Button.Class), "ib-filter-trigger");
+            b.AddMultipleAttributes(6, attributes);
+            // Its name says the filter and what it's set to.
+            b.AddComponentParameter(7, nameof(Button.ChildContent), (RenderFragment)(c =>
+            {
+                c.OpenElement(0, "span");
+                c.AddAttribute(1, "class", "ib-filter-trigger-text");
+                c.AddContent(2, set ? ChipOf(summary!) : label);
+                c.CloseElement();
+            }));
+            b.CloseComponent();
+        }));
+        builder.AddComponentParameter(14, nameof(Popover.ChildContent), (RenderFragment)(b =>
+        {
+            b.AddContent(0, panel);
+            b.OpenElement(1, "div");
+            b.AddAttribute(2, "class", "ib-filter-panel-apply");
+            b.OpenElement(3, "button");
+            b.AddAttribute(4, "type", "submit");
+            if (Form?.FormId is { } form)
+            {
+                b.AddAttribute(5, "form", form);
+            }
+
+            b.AddAttribute(6, "class", "ib-btn ib-btn-primary ib-btn-solid ib-btn-sm ib-filter-apply");
+            b.AddContent(7, TextDefaults.Apply);
+            b.CloseElement();
+            b.CloseElement();
+        }));
+        builder.CloseComponent();
+        builder.CloseElement();
+    }
+
+    /// <summary>
+    /// The choices in a panel: radios (one) or checkboxes (several), a group named for the filter, each
+    /// posting its value under <see cref="PostName"/>.
+    /// </summary>
+    private protected void DrawChoices(RenderTreeBuilder builder, bool several, IEnumerable<(string Value, string Text)> options, Func<string, bool> chosen)
+    {
+        builder.OpenElement(0, "div");
+        builder.AddAttribute(1, "class", "ib-filter-choices");
+        builder.AddAttribute(2, "role", several ? "group" : "radiogroup");
+        builder.AddAttribute(3, "aria-label", LabelText);
+        foreach (var (value, text) in options)
+        {
+            builder.OpenElement(10, "label");
+            builder.SetKey(value);
+            builder.AddAttribute(11, "class", "ib-check ib-filter-option");
+            builder.OpenElement(12, "input");
+            builder.AddMultipleAttributes(13, InputAttributes);
+            builder.AddAttribute(14, "type", several ? "checkbox" : "radio");
+            builder.AddAttribute(15, "name", PostName);
+            builder.AddAttribute(16, "value", value);
+            builder.AddAttribute(17, "class", "ib-check-input");
+            builder.AddAttribute(18, "checked", chosen(value));
+            builder.CloseElement();
+            builder.OpenElement(19, "span");
+            builder.AddAttribute(20, "class", "ib-check-label");
+            builder.AddContent(21, text);
+            builder.CloseElement();
+            builder.CloseElement();
+        }
+
+        builder.AddContent(30, OperatorInput);
+        builder.CloseElement();
+    }
+
     /// <summary>Another key's value in the URL, or null.</summary>
     private protected string? ValueOf(string key) => _query.TryGetValue(key, out var value) ? value.ToString() : null;
 
@@ -612,10 +707,12 @@ public sealed class FilterSearch : FilterFieldBase
 }
 
 /// <summary>
-/// A select for a <see cref="FilterForm"/>, with an "all" option first. Options come from
-/// <see cref="Items"/> or an enum (<see cref="EnumType"/>, using [Display(Name)]). For a column's
-/// filter, its options default to the column's enum or boolean values, and it keeps the rows that
-/// equal the chosen one.
+/// One value of a filter for a <see cref="FilterForm"/>, such as an owner: a button that reads its
+/// <c>Label</c>, or once set "Owner: Me", and opens the choices, with "All" first for none. Options come
+/// from <see cref="Items"/> or an enum (<see cref="EnumType"/>, using [Display(Name)]); for a column's
+/// filter they default to the column's enum or boolean values, and it keeps the rows that equal the
+/// chosen one. With script a click applies the choice and closes the list; arrow keys move the choice,
+/// and Enter or closing the list applies it.
 /// </summary>
 [ImportantParameters(nameof(Name), nameof(Label), nameof(Items), nameof(EnumType), nameof(AllText))]
 public sealed class FilterSelect : FilterFieldBase
@@ -629,38 +726,36 @@ public sealed class FilterSelect : FilterFieldBase
     /// <summary>Display text for a value, when it differs from the value.</summary>
     [Parameter] public Func<string, string>? ItemText { get; set; }
 
-    /// <summary>The first option, meaning no filter. Defaults to "{Label}: All", or "All" with <see cref="ShowLabel"/>.</summary>
+    /// <summary>The first choice, meaning no filter. Defaults to "All".</summary>
     [Parameter] public string? AllText { get; set; }
-
-    /// <summary>
-    /// Shows the <c>Label</c> before the select, as <see cref="FilterDate"/> does, rather than only
-    /// naming it for screen readers. Off by default: the first option says what the select is for.
-    /// </summary>
-    [Parameter] public bool ShowLabel { get; set; }
 
     private protected override bool RequiresLabel => true;
 
+    private protected override bool ShowsSet => false;
+
     // Each value once: a repeated value would only confuse (and Items plus EnumType can overlap).
     private IEnumerable<(string Value, string Text)> Options() =>
-        AllOptions().DistinctBy(o => o.Value, StringComparer.OrdinalIgnoreCase);
+        FilterOptions.Of(Column, Items, EnumType, ItemText).DistinctBy(o => o.Value, StringComparer.OrdinalIgnoreCase);
 
-    private IEnumerable<(string Value, string Text)> AllOptions() => FilterOptions.Of(Column, Items, EnumType, ItemText);
+    private string? Shown => CurrentValue is { Length: > 0 } value
+        ? Options().FirstOrDefault(o => string.Equals(o.Value, value, StringComparison.OrdinalIgnoreCase)).Text ?? value
+        : null;
 
     /// <inheritdoc />
     private protected override void Draw(RenderTreeBuilder builder) =>
-        DrawSelect(builder, "select", ShowLabel, LabelText!, AllText ?? (ShowLabel ? TextDefaults.FilterAll : $"{LabelText}: All"), Options(), CurrentValue);
+        DrawButton(builder, "select", Shown, b => DrawChoices(b, false, Options().Prepend(("", AllText ?? TextDefaults.FilterAll)),
+            v => string.Equals(v, CurrentValue ?? "", StringComparison.OrdinalIgnoreCase)));
 
-    internal override string? Chip(Func<string, string?> valueOf) =>
-        valueOf(PostName) is { Length: > 0 } value ? ChipOf(Options().FirstOrDefault(o => string.Equals(o.Value, value, StringComparison.OrdinalIgnoreCase)).Text ?? value) : null;
+    internal override string? Chip(Func<string, string?> valueOf) => Shown is { } shown ? ChipOf(shown) : null;
 }
 
 /// <summary>
-/// Several values of one filter for a <see cref="FilterForm"/>, such as two statuses: a button named
-/// for the filter, with how many are chosen ("Status · 2"), that opens a list of checkboxes. A row
-/// matches any value chosen. The address repeats the name for each (<c>?status=Lead&amp;status=Customer</c>),
-/// which the page reads as a <c>string[]</c>; for a column's filter, the view filters by it. Options
-/// come from <see cref="Items"/>, an enum (<see cref="EnumType"/>), or the column's own values.
-/// With script, each tick applies at once.
+/// Several values of one filter for a <see cref="FilterForm"/>, such as two statuses: it looks as a
+/// <see cref="FilterSelect"/> does, and reads "Status: Lead, Customer", or "Status: 3 selected" with
+/// more, and its choices are checkboxes. A row matches any value chosen. The address repeats the name
+/// for each (<c>?status=Lead&amp;status=Customer</c>), which the page reads as a <c>string[]</c>; for a
+/// column's filter, the view filters by it. Options come from <see cref="Items"/>, an enum
+/// (<see cref="EnumType"/>), or the column's own values. With script each tick applies at once.
 /// </summary>
 [ImportantParameters(nameof(Name), nameof(Label), nameof(Items), nameof(EnumType))]
 public sealed class FilterMultiSelect : FilterFieldBase
@@ -689,68 +784,26 @@ public sealed class FilterMultiSelect : FilterFieldBase
     private protected override void OnRead() =>
         _chosen = new(ValuesOf(PostName).OfType<string>().Where(v => v.Length > 0), StringComparer.OrdinalIgnoreCase);
 
-    internal override string? Chip(Func<string, string?> valueOf)
+    // One or two by name; more by how many.
+    private string? Shown
     {
-        var texts = Options().Where(o => _chosen.Contains(o.Value)).Select(o => o.Text).ToList();
-        return texts.Count == 0 ? null : ChipOf(string.Join(", ", texts));
+        get
+        {
+            var texts = Options().Where(o => _chosen.Contains(o.Value)).Select(o => o.Text).ToList();
+            return texts.Count switch
+            {
+                0 => null,
+                <= 2 => string.Join(", ", texts),
+                _ => string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.FilterSelected, texts.Count),
+            };
+        }
     }
+
+    internal override string? Chip(Func<string, string?> valueOf) => Shown is { } shown ? ChipOf(shown) : null;
 
     /// <inheritdoc />
-    private protected override void Draw(RenderTreeBuilder builder)
-    {
-        var label = LabelText!;
-        var set = _chosen.Count > 0;
-        var text = set ? $"{label} · {_chosen.Count}" : label;
-        builder.OpenElement(0, "div");
-        builder.AddAttribute(1, "class", FieldClass("multiselect"));
-        builder.OpenComponent<Popover>(2);
-        builder.AddComponentParameter(4, nameof(Popover.Trigger), (RenderFragment<IReadOnlyDictionary<string, object>>)(attributes => b =>
-        {
-            b.OpenComponent<Button>(0);
-            b.AddComponentParameter(1, nameof(Button.Accent), set ? Accent.Primary : Accent.Neutral);
-            b.AddComponentParameter(2, nameof(Button.Variant), ButtonVariant.Outline);
-            b.AddComponentParameter(3, nameof(Button.Size), SizeShown);
-            b.AddComponentParameter(4, nameof(Button.EndIcon), Lucide.ChevronDown);
-            b.AddComponentParameter(5, nameof(Button.Class), "ib-filter-multiselect-button");
-            b.AddMultipleAttributes(6, attributes);
-            b.AddComponentParameter(7, nameof(Button.ChildContent), (RenderFragment)(c => c.AddContent(0, text)));
-            b.CloseComponent();
-        }));
-        builder.AddComponentParameter(5, nameof(Popover.ChildContent), (RenderFragment)(b =>
-        {
-            b.OpenElement(0, "div");
-            b.AddAttribute(1, "class", "ib-filter-multiselect-list");
-            // No heading: the button that opens it says the same. The popover is named by that button,
-            // and the checkboxes are a group named for the filter.
-            b.AddAttribute(3, "role", "group");
-            b.AddAttribute(4, "aria-label", label);
-            foreach (var (value, optionText) in Options())
-            {
-                b.OpenElement(10, "label");
-                b.SetKey(value);
-                b.AddAttribute(11, "class", "ib-check");
-                b.OpenElement(12, "input");
-                b.AddMultipleAttributes(13, InputAttributes);
-                b.AddAttribute(14, "type", "checkbox");
-                b.AddAttribute(15, "name", PostName);
-                b.AddAttribute(16, "value", value);
-                b.AddAttribute(17, "class", "ib-check-input");
-                b.AddAttribute(18, "checked", _chosen.Contains(value));
-                b.CloseElement();
-                b.OpenElement(19, "span");
-                b.AddAttribute(20, "class", "ib-check-label");
-                b.AddContent(21, optionText);
-                b.CloseElement();
-                b.CloseElement();
-            }
-
-            b.AddContent(30, OperatorInput);
-
-            b.CloseElement();
-        }));
-        builder.CloseComponent();
-        builder.CloseElement();
-    }
+    private protected override void Draw(RenderTreeBuilder builder) =>
+        DrawButton(builder, "multiselect", Shown, b => DrawChoices(b, true, Options(), _chosen.Contains));
 }
 
 /// <summary>

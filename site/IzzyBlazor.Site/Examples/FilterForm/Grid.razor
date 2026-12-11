@@ -7,7 +7,7 @@
     <Heading Level="1" Size="TextSize.Xl">Orders</Heading>
     <FilterForm For="orders" Label="Filter orders" CollapseBelow="Breakpoint.Sm">
         <FilterSearch Name="customer" Label="Customer" Placeholder="Search customers" />
-        <FilterSelect Name="status" Label="Status" EnumType="typeof(OrderStatus)" ShowLabel />
+        <FilterSelect Name="status" Label="Status" EnumType="typeof(OrderStatus)" />
         <FilterNumberRange Name="total" Label="Total (USD)" />
     </FilterForm>
     <DataGrid id="orders" Items="Found" PageSize="10" Caption="Orders" InitialSort="-Date"
