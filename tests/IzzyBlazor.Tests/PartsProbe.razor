@@ -94,6 +94,16 @@
             </Columns>
         </Table>
         break;
+    case "filter-form-multi":
+        <FilterForm For="crew">
+            <FilterMultiSelect Name="name" Items="@(["Ada", "Grace", "Linus"])" />
+        </FilterForm>
+        <Table id="crew" Items="Crew">
+            <Columns>
+                <PropertyColumn Property="r => r.Name" />
+            </Columns>
+        </Table>
+        break;
     case "scheduler-for":
         <div class="page-bar">
             <SchedulerToday For="bookings" />

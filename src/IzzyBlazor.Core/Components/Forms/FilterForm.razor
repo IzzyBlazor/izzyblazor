@@ -207,7 +207,7 @@
     // The filters set in the sheet: every field but the searches, which stay in the row.
     // A range's two ends count once.
     private int PanelCount => Query
-        .Where(q => InPanel(q.Key) && q.Value.Any(v => !string.IsNullOrEmpty(v)))
+        .Where(q => InPanel(q.Key) && !_context.OperatorKeys.Contains(q.Key) && q.Value.Any(v => !string.IsNullOrEmpty(v)))
         .Select(q => _context.Owner(q.Key))
         .Distinct(StringComparer.OrdinalIgnoreCase)
         .Count();
@@ -231,7 +231,8 @@
     // A sort isn't a filter: Clear leaves it.
     private bool IsFilter(string key) => IsField(key) && !_context.SortNames.Contains(key);
 
-    private bool HasValues => Query.Any(q => IsFilter(q.Key) && q.Value.Any(v => !string.IsNullOrEmpty(v)));
+    // A value set: not an operator, which only says what a value means.
+    private bool HasValues => Query.Any(q => IsFilter(q.Key) && !_context.OperatorKeys.Contains(q.Key) && q.Value.Any(v => !string.IsNullOrEmpty(v)));
 
     private string ClearHref => Navigation.GetUriWithQueryParameters(
         Query.Keys.Where(k => IsFilter(k) || IsPage(k)).ToDictionary(k => k, _ => (object?)null));

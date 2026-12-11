@@ -2538,6 +2538,18 @@
     max-width: 12rem;
   }
 
+  /* FilterMultiSelect: its button keeps its width; its list stacks, one value a line. */
+  .ib-filter-multiselect {
+    flex: none;
+  }
+
+  .ib-filter-multiselect-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ib-space-2);
+    min-width: 10rem;
+  }
+
   /* With its label shown before it (ShowLabel), the room for the name too. */
   .ib-filter-select:has(> .ib-field-group) {
     flex-basis: 11rem;
@@ -2620,9 +2632,18 @@
 
   /* Phones: the search, selects and dates each take the row, so they stack at one width. */
   @media (width < 640px) {
-    .ib-filter-row > :is(.ib-filter-search, .ib-filter-select, .ib-filter-date, .ib-filter-combobox, .ib-filter-daterange, .ib-filter-numberrange) {
+    .ib-filter-row > :is(.ib-filter-search, .ib-filter-select, .ib-filter-multiselect, .ib-filter-date, .ib-filter-combobox, .ib-filter-daterange, .ib-filter-numberrange) {
       flex: 1 1 100%;
       max-width: none;
+    }
+
+    /* A multi-select's button takes the row too, its chevron at the end, as a select's is. */
+    .ib-filter-row > .ib-filter-multiselect :is(.ib-pop-root, .ib-filter-multiselect-button) {
+      inline-size: 100%;
+    }
+
+    .ib-filter-row > .ib-filter-multiselect .ib-filter-multiselect-button {
+      justify-content: space-between;
     }
   }
 

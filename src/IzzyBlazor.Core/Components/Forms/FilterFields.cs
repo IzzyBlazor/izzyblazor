@@ -51,6 +51,9 @@ internal sealed class FilterFormContext
     /// <summary>The form's fields, for the chips of the filters that are set.</summary>
     public List<FilterFieldBase> Fields { get; } = [];
 
+    /// <summary>Columns' operator keys (<c>f-owner-op</c>): what a value means, not a value, so not counted as a filter set.</summary>
+    public HashSet<string> OperatorKeys { get; } = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>The names of the sorts (FilterSort): fields, but not filters, so not counted, chipped or cleared.</summary>
     public HashSet<string> SortNames { get; } = new(StringComparer.OrdinalIgnoreCase);
 
@@ -157,6 +160,21 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
     /// <summary>The operator's word for the address, where the column's default is another; null otherwise.</summary>
     private protected string? OperatorWord =>
         Column is { Kind: not ColumnFilterKind.Choice } column && Operator is { } op && op != column.DefaultOperator ? ColumnFilter.WordOf(op) : null;
+
+    /// <summary>The operator its value means, as a hidden field, where the column's default is another; nothing otherwise.</summary>
+    private protected RenderFragment OperatorInput => builder =>
+    {
+        if (OperatorWord is { } word)
+        {
+            builder.OpenElement(0, "input");
+            builder.AddAttribute(1, "type", "hidden");
+            builder.AddAttribute(2, "name", Column!.OperatorKey);
+            builder.AddAttribute(3, "value", word);
+            // Not a value carried over: the script sends it with its column's value, and only then.
+            builder.AddAttribute(4, "data-ib-op-for", Column.QueryKey);
+            builder.CloseElement();
+        }
+    };
 
     /// <summary>Throws when its column doesn't allow its operator: it would match nothing.</summary>
     private protected void CheckOperator()
@@ -278,15 +296,7 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
         }
 
         builder.CloseElement();
-        if (OperatorWord is { } word)
-        {
-            // The operator its value means, where the column's default is another.
-            builder.OpenElement(35, "input");
-            builder.AddAttribute(36, "type", "hidden");
-            builder.AddAttribute(37, "name", Column!.OperatorKey);
-            builder.AddAttribute(38, "value", word);
-            builder.CloseElement();
-        }
+        builder.AddContent(35, OperatorInput);
 
         builder.OpenComponent<Icon>(40);
         builder.AddComponentParameter(41, nameof(Icon.Purpose), IconPurpose.ChevronDown);
@@ -303,6 +313,9 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
 
     /// <summary>Another key's value in the URL, or null.</summary>
     private protected string? ValueOf(string key) => _query.TryGetValue(key, out var value) ? value.ToString() : null;
+
+    /// <summary>Every value of a key in the URL, for one repeated.</summary>
+    private protected IEnumerable<string?> ValuesOf(string key) => _query.TryGetValue(key, out var value) ? value : [];
 
     /// <summary>The wrapper's classes.</summary>
     protected string FieldClass(string kind) => Size switch
@@ -352,6 +365,11 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
         foreach (var key in Keys)
         {
             Form?.Register(key, key == PostName ? null : PostName, IsSort);
+        }
+
+        if (Column is { } column)
+        {
+            Form?.OperatorKeys.Add(column.OperatorKey);
         }
     }
 
@@ -518,30 +536,7 @@ public sealed class FilterSelect : FilterFieldBase
     private IEnumerable<(string Value, string Text)> Options() =>
         AllOptions().DistinctBy(o => o.Value, StringComparer.OrdinalIgnoreCase);
 
-    private IEnumerable<(string Value, string Text)> AllOptions()
-    {
-        // A column's own choices (an enum's, a boolean's) unless the page gives its own.
-        if (Column is { } column && Items is null && EnumType is null)
-        {
-            foreach (var (value, text) in column.Choices)
-            {
-                yield return (value, ItemText?.Invoke(value) ?? text);
-            }
-        }
-
-        if (EnumType is { IsEnum: true } type)
-        {
-            foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.Static))
-            {
-                yield return (field.Name, ItemText?.Invoke(field.Name) ?? field.GetCustomAttribute<DisplayAttribute>()?.GetName() ?? field.Name);
-            }
-        }
-
-        foreach (var value in Items ?? [])
-        {
-            yield return (value, ItemText?.Invoke(value) ?? value);
-        }
-    }
+    private IEnumerable<(string Value, string Text)> AllOptions() => FilterOptions.Of(Column, Items, EnumType, ItemText);
 
     /// <inheritdoc />
     protected override void BuildRenderTree(RenderTreeBuilder builder) =>
@@ -549,6 +544,103 @@ public sealed class FilterSelect : FilterFieldBase
 
     internal override string? Chip(Func<string, string?> valueOf) =>
         valueOf(PostName) is { Length: > 0 } value ? ChipOf(Options().FirstOrDefault(o => string.Equals(o.Value, value, StringComparison.OrdinalIgnoreCase)).Text ?? value) : null;
+}
+
+/// <summary>
+/// Several values of one filter for a <see cref="FilterForm"/>, such as two statuses: a button named
+/// for the filter, with how many are chosen ("Status · 2"), that opens a list of checkboxes. A row
+/// matches any value chosen. The address repeats the name for each (<c>?status=Lead&amp;status=Customer</c>),
+/// which the page reads as a <c>string[]</c>; for a column's filter, the view filters by it. Options
+/// come from <see cref="Items"/>, an enum (<see cref="EnumType"/>), or the column's own values.
+/// With script, what's ticked applies when the list closes, not at each tick.
+/// </summary>
+[ImportantParameters(nameof(Name), nameof(Label), nameof(Items), nameof(EnumType))]
+public sealed class FilterMultiSelect : FilterFieldBase
+{
+    private HashSet<string> _chosen = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The values to choose from.</summary>
+    [Parameter] public IEnumerable<string>? Items { get; set; }
+
+    /// <summary>An enum whose names are the values.</summary>
+    [Parameter] public Type? EnumType { get; set; }
+
+    /// <summary>Display text for a value, when it differs from the value.</summary>
+    [Parameter] public Func<string, string>? ItemText { get; set; }
+
+    private protected override bool RequiresLabel => true;
+
+    private protected override bool ShowsSet => false;
+
+    // Any of them: a list of choices takes it as its own.
+    private protected override FilterOperator? Operator => Column is null ? null : FilterOperator.In;
+
+    private IEnumerable<(string Value, string Text)> Options() =>
+        FilterOptions.Of(Column, Items, EnumType, ItemText).DistinctBy(o => o.Value, StringComparer.OrdinalIgnoreCase);
+
+    private protected override void OnRead() =>
+        _chosen = new(ValuesOf(PostName).OfType<string>().Where(v => v.Length > 0), StringComparer.OrdinalIgnoreCase);
+
+    internal override string? Chip(Func<string, string?> valueOf)
+    {
+        var texts = Options().Where(o => _chosen.Contains(o.Value)).Select(o => o.Text).ToList();
+        return texts.Count == 0 ? null : ChipOf(string.Join(", ", texts));
+    }
+
+    /// <inheritdoc />
+    protected override void BuildRenderTree(RenderTreeBuilder builder)
+    {
+        var label = LabelText!;
+        var set = _chosen.Count > 0;
+        var text = set ? $"{label} · {_chosen.Count}" : label;
+        builder.OpenElement(0, "div");
+        builder.AddAttribute(1, "class", FieldClass("multiselect"));
+        builder.OpenComponent<Popover>(2);
+        builder.AddComponentParameter(3, nameof(Popover.Title), label);
+        builder.AddComponentParameter(4, nameof(Popover.Trigger), (RenderFragment<IReadOnlyDictionary<string, object>>)(attributes => b =>
+        {
+            b.OpenComponent<Button>(0);
+            b.AddComponentParameter(1, nameof(Button.Accent), set ? Accent.Primary : Accent.Neutral);
+            b.AddComponentParameter(2, nameof(Button.Variant), ButtonVariant.Outline);
+            b.AddComponentParameter(3, nameof(Button.Size), Size);
+            b.AddComponentParameter(4, nameof(Button.EndIcon), Lucide.ChevronDown);
+            b.AddComponentParameter(5, nameof(Button.Class), "ib-filter-multiselect-button");
+            b.AddMultipleAttributes(6, attributes);
+            b.AddComponentParameter(7, nameof(Button.ChildContent), (RenderFragment)(c => c.AddContent(0, text)));
+            b.CloseComponent();
+        }));
+        builder.AddComponentParameter(5, nameof(Popover.ChildContent), (RenderFragment)(b =>
+        {
+            b.OpenElement(0, "div");
+            b.AddAttribute(1, "class", "ib-filter-multiselect-list");
+            b.AddAttribute(2, "data-ib-apply-on-close", "");
+            foreach (var (value, optionText) in Options())
+            {
+                b.OpenElement(10, "label");
+                b.SetKey(value);
+                b.AddAttribute(11, "class", "ib-check");
+                b.OpenElement(12, "input");
+                b.AddMultipleAttributes(13, AdditionalAttributes);
+                b.AddAttribute(14, "type", "checkbox");
+                b.AddAttribute(15, "name", PostName);
+                b.AddAttribute(16, "value", value);
+                b.AddAttribute(17, "class", "ib-check-input");
+                b.AddAttribute(18, "checked", _chosen.Contains(value));
+                b.CloseElement();
+                b.OpenElement(19, "span");
+                b.AddAttribute(20, "class", "ib-check-label");
+                b.AddContent(21, optionText);
+                b.CloseElement();
+                b.CloseElement();
+            }
+
+            b.AddContent(30, OperatorInput);
+
+            b.CloseElement();
+        }));
+        builder.CloseComponent();
+        builder.CloseElement();
+    }
 }
 
 /// <summary>
@@ -593,7 +685,7 @@ public sealed class FilterCheckbox : FilterFieldBase
     private protected override bool ShowsSet => false;
 
     internal override string? Chip(Func<string, string?> valueOf) =>
-        string.Equals(valueOf(Name), "true", StringComparison.OrdinalIgnoreCase) ? Label : null;
+        string.Equals(valueOf(PostName), "true", StringComparison.OrdinalIgnoreCase) ? LabelText : null;
 
     /// <inheritdoc />
     protected override void BuildRenderTree(RenderTreeBuilder builder)
@@ -607,14 +699,14 @@ public sealed class FilterCheckbox : FilterFieldBase
         builder.AddMultipleAttributes(6, AdditionalAttributes);
         builder.AddAttribute(7, "type", "checkbox");
         builder.AddAttribute(8, "id", ControlId);
-        builder.AddAttribute(9, "name", Name);
+        builder.AddAttribute(9, "name", PostName);
         builder.AddAttribute(10, "value", "true");
         builder.AddAttribute(11, "class", "ib-check-input");
         builder.AddAttribute(12, "checked", string.Equals(CurrentValue, "true", StringComparison.OrdinalIgnoreCase));
         builder.CloseElement();
         builder.OpenElement(13, "span");
         builder.AddAttribute(14, "class", "ib-check-label");
-        builder.AddContent(15, Label);
+        builder.AddContent(15, LabelText);
         builder.CloseElement();
         builder.CloseElement();
         builder.CloseElement();
@@ -643,7 +735,7 @@ public sealed class FilterDate : FilterFieldBase
     private protected override bool RequiresLabel => true;
 
     internal override string? Chip(Func<string, string?> valueOf) =>
-        valueOf(Name) is { Length: > 0 } value ? ChipOf(DayText(value)!) : null;
+        valueOf(PostName) is { Length: > 0 } value ? ChipOf(DayText(value)!) : null;
 
     private string? Limit(DateOnly? date, string time) =>
         date?.ToString(Type == DateFieldType.Date ? "yyyy-MM-dd" : $"yyyy-MM-dd'T'{time}", System.Globalization.CultureInfo.InvariantCulture);
@@ -659,7 +751,7 @@ public sealed class FilterDate : FilterFieldBase
         builder.OpenElement(4, "label");
         builder.AddAttribute(5, "class", "ib-field-addon ib-field-addon-start");
         builder.AddAttribute(6, "for", ControlId);
-        builder.AddContent(7, Label);
+        builder.AddContent(7, LabelText);
         builder.CloseElement();
         builder.OpenElement(10, "div");
         builder.AddAttribute(11, "class", "ib-field-control");
@@ -667,7 +759,7 @@ public sealed class FilterDate : FilterFieldBase
         builder.AddMultipleAttributes(13, AdditionalAttributes);
         builder.AddAttribute(14, "type", Type == DateFieldType.Date ? "date" : "datetime-local");
         builder.AddAttribute(15, "id", ControlId);
-        builder.AddAttribute(16, "name", Name);
+        builder.AddAttribute(16, "name", PostName);
         builder.AddAttribute(17, "value", CurrentValue);
         builder.AddAttribute(18, "min", Limit(Min, "00:00"));
         builder.AddAttribute(19, "max", Limit(Max, "23:59"));
@@ -720,7 +812,7 @@ public sealed class FilterCombobox<[System.Diagnostics.CodeAnalysis.DynamicallyA
         _value = BindConverter.TryConvertTo<TValue>(CurrentValue, System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : default;
 
     internal override string? Chip(Func<string, string?> valueOf) =>
-        valueOf(Name) is { Length: > 0 } text
+        valueOf(PostName) is { Length: > 0 } text
             ? ChipOf(BindConverter.TryConvertTo<TValue>(text, System.Globalization.CultureInfo.InvariantCulture, out var value) && value is not null && ItemText is { } name ? name(value) : text)
             : null;
 
@@ -731,7 +823,7 @@ public sealed class FilterCombobox<[System.Diagnostics.CodeAnalysis.DynamicallyA
         builder.AddComponentParameter(1, nameof(Combobox<TValue>.Value), _value);
         builder.AddComponentParameter(2, nameof(Combobox<TValue>.ValueChanged), EventCallback.Factory.Create<TValue>(this, value => _value = value));
         builder.AddComponentParameter(3, nameof(Combobox<TValue>.ValueExpression), (System.Linq.Expressions.Expression<Func<TValue?>>)(() => _value));
-        builder.AddComponentParameter(4, nameof(Combobox<TValue>.Label), Label);
+        builder.AddComponentParameter(4, nameof(Combobox<TValue>.Label), LabelText);
         builder.AddComponentParameter(5, nameof(Combobox<TValue>.HideLabel), true);
         builder.AddComponentParameter(6, nameof(Combobox<TValue>.Class), "ib-filter-field ib-filter-combobox" + SetClass);
         builder.AddComponentParameter(7, nameof(Combobox<TValue>.Size), Size);
@@ -739,11 +831,12 @@ public sealed class FilterCombobox<[System.Diagnostics.CodeAnalysis.DynamicallyA
         builder.AddComponentParameter(9, nameof(Combobox<TValue>.Search), Search);
         builder.AddComponentParameter(10, nameof(Combobox<TValue>.ItemText), ItemText);
         builder.AddComponentParameter(11, nameof(Combobox<TValue>.ItemTemplate), ItemTemplate);
-        builder.AddComponentParameter(12, nameof(Combobox<TValue>.Placeholder), AllText ?? $"{Label}: All");
+        builder.AddComponentParameter(12, nameof(Combobox<TValue>.Placeholder), AllText ?? $"{LabelText}: All");
         builder.AddComponentParameter(13, nameof(Combobox<TValue>.Clearable), true);
         builder.AddMultipleAttributes(14, AdditionalAttributes);
-        builder.AddAttribute(15, "name", Name);
+        builder.AddAttribute(15, "name", PostName);
         builder.CloseComponent();
+        builder.AddContent(16, OperatorInput);
     }
 }
 
@@ -772,15 +865,18 @@ public sealed class FilterDateRange : FilterFieldBase
     /// <summary>The latest day either end can be.</summary>
     [Parameter] public DateOnly? Max { get; set; }
 
-    /// <summary>The query key of the first day: <c>{Name}-from</c>.</summary>
-    public string FromKey => $"{Name}-from";
+    /// <summary>The query key of the first day: <c>{Name}-from</c>, or a column's own.</summary>
+    public string FromKey => Column?.QueryKey ?? $"{Name}-from";
 
-    /// <summary>The query key of the last day: <c>{Name}-to</c>.</summary>
-    public string ToKey => $"{Name}-to";
+    /// <summary>The query key of the last day: <c>{Name}-to</c>, or a column's own.</summary>
+    public string ToKey => Column is { } column ? $"{column.QueryKey}-to" : $"{Name}-to";
 
     private protected override bool RequiresLabel => true;
 
-    private protected override IEnumerable<string> Keys => [FromKey, ToKey];
+    private protected override IEnumerable<string> Keys => Column?.QueryKeys ?? [FromKey, ToKey];
+
+    // Between, a range's own; either end may be empty.
+    private protected override FilterOperator? Operator => Column is null ? null : FilterOperator.Between;
 
     internal override string? Chip(Func<string, string?> valueOf) => RangeChip(DayText(valueOf(FromKey)), DayText(valueOf(ToKey)));
 
@@ -800,7 +896,7 @@ public sealed class FilterDateRange : FilterFieldBase
         builder.AddComponentParameter(1, nameof(DateRangeField.Value), _range);
         builder.AddComponentParameter(2, nameof(DateRangeField.ValueChanged), EventCallback.Factory.Create<DateRange?>(this, range => _range = range));
         builder.AddComponentParameter(3, nameof(DateRangeField.ValueExpression), (System.Linq.Expressions.Expression<Func<DateRange?>>)(() => _range));
-        builder.AddComponentParameter(4, nameof(DateRangeField.Label), Label);
+        builder.AddComponentParameter(4, nameof(DateRangeField.Label), LabelText);
         builder.AddComponentParameter(5, nameof(DateRangeField.Class), "ib-filter-field ib-filter-daterange" + SetClass);
         builder.AddComponentParameter(6, nameof(DateRangeField.Size), Size);
         builder.AddComponentParameter(7, nameof(DateRangeField.Presets), Presets ?? DateRangePreset.Common(DateOnly.FromDateTime(DateTime.Now), TextDefaults));
@@ -811,6 +907,7 @@ public sealed class FilterDateRange : FilterFieldBase
         builder.AddComponentParameter(12, nameof(FilterDateRangeInput.ToKey), ToKey);
         builder.AddMultipleAttributes(13, AdditionalAttributes);
         builder.CloseComponent();
+        builder.AddContent(14, OperatorInput);
     }
 }
 
@@ -823,15 +920,18 @@ public sealed class FilterDateRange : FilterFieldBase
 [ImportantParameters(nameof(Name), nameof(Label))]
 public sealed class FilterNumberRange : FilterFieldBase
 {
-    /// <summary>The query key of the lowest value: <c>{Name}-from</c>.</summary>
-    public string FromKey => $"{Name}-from";
+    /// <summary>The query key of the lowest value: <c>{Name}-from</c>, or a column's own.</summary>
+    public string FromKey => Column?.QueryKey ?? $"{Name}-from";
 
-    /// <summary>The query key of the highest value: <c>{Name}-to</c>.</summary>
-    public string ToKey => $"{Name}-to";
+    /// <summary>The query key of the highest value: <c>{Name}-to</c>, or a column's own.</summary>
+    public string ToKey => Column is { } column ? $"{column.QueryKey}-to" : $"{Name}-to";
 
     private protected override bool RequiresLabel => true;
 
-    private protected override IEnumerable<string> Keys => [FromKey, ToKey];
+    private protected override IEnumerable<string> Keys => Column?.QueryKeys ?? [FromKey, ToKey];
+
+    // Between, a range's own; either end may be empty.
+    private protected override FilterOperator? Operator => Column is null ? null : FilterOperator.Between;
 
     internal override string? Chip(Func<string, string?> valueOf) => RangeChip(valueOf(FromKey), valueOf(ToKey));
 
@@ -845,10 +945,11 @@ public sealed class FilterNumberRange : FilterFieldBase
         builder.OpenElement(4, "label");
         builder.AddAttribute(5, "class", "ib-field-addon ib-field-addon-start");
         builder.AddAttribute(6, "for", ControlId);
-        builder.AddContent(7, Label);
+        builder.AddContent(7, LabelText);
         builder.CloseElement();
         Box(builder, 10, ControlId, FromKey, TextDefaults.FilterMin);
         Box(builder, 30, ControlId + "-to", ToKey, TextDefaults.FilterMax);
+        builder.AddContent(50, OperatorInput);
         builder.CloseElement();
         builder.CloseElement();
     }
@@ -868,10 +969,38 @@ public sealed class FilterNumberRange : FilterFieldBase
         builder.AddAttribute(seq + 8, "name", key);
         builder.AddAttribute(seq + 9, "value", ValueOf(key));
         builder.AddAttribute(seq + 10, "placeholder", end);
-        builder.AddAttribute(seq + 11, "aria-label", $"{Label}, {end}");
+        builder.AddAttribute(seq + 11, "aria-label", $"{LabelText}, {end}");
         builder.AddAttribute(seq + 12, "class", "ib-field-input");
         builder.CloseElement();
         builder.CloseElement();
+    }
+}
+
+/// <summary>A select's or a multi-select's options: a column's own (an enum's, a boolean's) unless the page gives its own, an enum's, then the items.</summary>
+internal static class FilterOptions
+{
+    public static IEnumerable<(string Value, string Text)> Of(FilterColumnInfo? column, IEnumerable<string>? items, Type? enumType, Func<string, string>? itemText)
+    {
+        if (column is not null && items is null && enumType is null)
+        {
+            foreach (var (value, text) in column.Choices)
+            {
+                yield return (value, itemText?.Invoke(value) ?? text);
+            }
+        }
+
+        if (enumType is { IsEnum: true } type)
+        {
+            foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.Static))
+            {
+                yield return (field.Name, itemText?.Invoke(field.Name) ?? field.GetCustomAttribute<DisplayAttribute>()?.GetName() ?? field.Name);
+            }
+        }
+
+        foreach (var value in items ?? [])
+        {
+            yield return (value, itemText?.Invoke(value) ?? value);
+        }
     }
 }
 

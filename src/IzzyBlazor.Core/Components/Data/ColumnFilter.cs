@@ -300,9 +300,9 @@ internal static class ColumnFilter
     }
 
     /// <summary>
-    /// The operators the address may name for a column, its default first: what its panel offers, and
-    /// in a Table, whose panel offers one, the rest a DataGrid's would, so a filter control above it
-    /// can ask for equals. <c>FilterOperators</c> still limits them.
+    /// The operators the address may name for a column, its default first: what its panel offers, the
+    /// rest a DataGrid's would (a Table's panel offers one), and in, so a filter control above it can
+    /// ask for equals or several values. <c>FilterOperators</c> still limits them.
     /// </summary>
     public static IReadOnlyList<FilterOperator> AddressOperators<TItem>(ColumnBase<TItem> column)
     {
@@ -312,7 +312,8 @@ internal static class ColumnFilter
             return offered;
         }
 
-        return [offered[0], .. PanelOperators(column.FilterKind, column.ValueType).Where(op => op != offered[0])];
+        // Any of several values too, for a filter control that picks more than one.
+        return [offered[0], .. PanelOperators(column.FilterKind, column.ValueType).Append(FilterOperator.In).Where(op => op != offered[0]).Distinct()];
     }
 
     /// <summary>The operator a column's filter uses when the address names none.</summary>

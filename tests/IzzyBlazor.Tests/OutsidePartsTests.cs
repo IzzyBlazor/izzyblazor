@@ -70,6 +70,19 @@ public class OutsidePartsTests : BunitContext
     }
 
     [Fact]
+    public void A_filter_multi_select_for_a_text_column_keeps_the_rows_with_any_value_ticked()
+    {
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/crew?f-name=Ada&f-name=Linus&f-name-op=in");
+        var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "filter-form-multi"));
+
+        // Named for the column with how many are ticked; each tick posts the column's key, with "in".
+        Assert.Equal("Name · 2", cut.Find(".ib-filter-multiselect-button").TextContent.Trim());
+        Assert.Equal(["Ada", "Linus"], cut.FindAll(".ib-filter-multiselect-list input[name=f-name]:checked").Select(i => i.GetAttribute("value")));
+        Assert.Equal("in", cut.Find(".ib-filter-multiselect-list input[name=f-name-op]").GetAttribute("value"));
+        Assert.Equal(["Ada", "Linus"], cut.FindAll("ib-table tbody tr td:first-child").Select(c => c.TextContent.Trim()));
+    }
+
+    [Fact]
     public void A_filter_search_with_no_name_searches_a_tables_text_columns()
     {
         Services.GetRequiredService<NavigationManager>().NavigateTo("/crew?search=ada");

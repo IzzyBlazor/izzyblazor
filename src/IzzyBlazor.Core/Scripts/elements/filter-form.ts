@@ -80,6 +80,12 @@ class FilterForm extends IzzyElement {
         // change a hidden input and have already written both dates.
         const target = event.target as HTMLElement;
         if (!this.live || typedIn(target) || this.waits(target)) return;
+        // A multi-select's ticks apply together, when its list closes.
+        const list = target.closest<HTMLElement>("[data-ib-apply-on-close]");
+        if (list) {
+          list.dataset.ibChanged = "";
+          return;
+        }
         if (target.matches("select, input[type=checkbox], input[type=radio]")) this.apply(false);
         else if (target instanceof HTMLInputElement && (target.hasAttribute("data-ib-range-value") || (!!target.name && target.type !== "hidden"))) {
           clearTimeout(this.#timer);
@@ -145,6 +151,12 @@ class FilterForm extends IzzyElement {
     const toggled = (event: Event) => {
       const sheet = event.target;
       if (sheet instanceof HTMLDialogElement && sheet.matches(".ib-filter-more")) sheet.open ? moveIn() : moveBack();
+      // A multi-select's list closing applies what was ticked in it, if anything was.
+      const list = sheet instanceof HTMLElement && !sheet.matches(":popover-open") ? sheet.querySelector<HTMLElement>("[data-ib-apply-on-close][data-ib-changed]") : null;
+      if (list && this.live && !this.waits(list)) {
+        delete list.dataset.ibChanged;
+        this.apply(false);
+      }
     };
     this.addEventListener("toggle", toggled, { signal, capture: true });
     this.addEventListener("close", toggled, { signal, capture: true });
@@ -203,19 +215,24 @@ class FilterForm extends IzzyElement {
     } catch {
       data = new FormData(form);
     }
+    // A column's operator (data-ib-op-for) is a field too, sent only with a value for its column.
+    const ops = [...form.querySelectorAll<HTMLInputElement>("input[type=hidden][data-ib-op-for]")];
     const carried = new Set(
-      [...form.querySelectorAll<HTMLInputElement>("input[type=hidden][name]")].map((input) => input.name)
+      [...form.querySelectorAll<HTMLInputElement>("input[type=hidden][name]:not([data-ib-op-for])")].map((input) => input.name)
     );
     const names = new Set(
       [...form.elements]
         .filter((el): el is HTMLInputElement => "name" in el && !!(el as HTMLInputElement).name && (el as HTMLInputElement).type !== "hidden")
         .map((el) => el.name)
+        .concat(ops.map((op) => op.name))
     );
+    const valued = (key: string) => [...data].some(([k, v]) => (k === key || k === `${key}-to`) && typeof v === "string" && v !== "");
+    const unsent = new Set(ops.filter((op) => !valued(op.dataset.ibOpFor!)).map((op) => op.name));
 
     const url = new URL(location.href);
     for (const name of names) url.searchParams.delete(name);
     for (const [key, value] of data) {
-      if (carried.has(key) && !names.has(key)) continue;
+      if ((carried.has(key) && !names.has(key)) || unsent.has(key)) continue;
       if (typeof value === "string" && value !== "") url.searchParams.append(key, value);
     }
     for (const key of [...url.searchParams.keys()]) {
