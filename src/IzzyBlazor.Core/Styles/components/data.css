@@ -1575,11 +1575,11 @@
 
   /* The search box gives way on a phone, rather than running under the tools at the end. */
   .ib-grid-toolbar .ib-toolbar-start,
-  .ib-grid-toolbar .ib-toolbar-end:has(.ib-grid-search) {
+  .ib-grid-toolbar .ib-toolbar-end:has(:is(.ib-grid-search, .ib-filter-tool-search)) {
     min-width: 0;
   }
 
-  .ib-grid-toolbar .ib-toolbar-end:has(.ib-grid-search) {
+  .ib-grid-toolbar .ib-toolbar-end:has(:is(.ib-grid-search, .ib-filter-tool-search)) {
     flex: 0 1 auto;
   }
 
@@ -1595,7 +1595,7 @@
 
   /* On a phone the grid's search fills the row up to its "…" (not while the toolbar measures). */
   @media (width < 40rem) {
-    .ib-grid-toolbar .ib-toolbar:not([data-ib-measuring]) .ib-toolbar-unit:has(> .ib-grid-search) {
+    .ib-grid-toolbar .ib-toolbar:not([data-ib-measuring]) .ib-toolbar-unit:has(> :is(.ib-grid-search, .ib-filter-tool-search)) {
       flex-grow: 1;
     }
   }
@@ -1610,14 +1610,15 @@
     .ib-datagrid:has(.ib-grid-toolbar .ib-toolbar-unit[data-ib-float="md"]) { padding-block-end: 5rem; }
   }
 
-  /* The grid's search, by its own class: a filter's or the Columns button's panel has a search box too. */
-  .ib-grid-toolbar .ib-toolbar-unit:has(> .ib-grid-search) {
+  /* The grid's search, or a FilterSearch among its items, by their own classes: a filter's or the Columns
+     button's panel has a search box too. */
+  .ib-grid-toolbar .ib-toolbar-unit:has(> :is(.ib-grid-search, .ib-filter-tool-search)) {
     flex: 0 1 14rem;
     width: auto !important;
     min-width: 6rem;
   }
 
-  .ib-grid-toolbar .ib-toolbar-unit:has(> .ib-grid-search) > * {
+  .ib-grid-toolbar .ib-toolbar-unit:has(> :is(.ib-grid-search, .ib-filter-tool-search)) > * {
     flex: 1;
     min-width: 0;
   }
