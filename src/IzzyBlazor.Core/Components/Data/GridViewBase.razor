@@ -1370,17 +1370,31 @@
             @if (SortChoicesFor() is { } sort)
             {
                 var sortId = $"{FilterSheetId}-sort";
-                @* A panel, so its change waits for Show results as the filters' do. *@
+                @* A panel, so its change waits for Show results as the filters' do. Bound, it sorts on change, as the
+                   bound filters beside it filter. *@
                 <div class="ib-table-filter-panel ib-grid-sheet-sort">
                     <label class="ib-field-label" for="@sortId">@TextDefaults.Sort</label>
                     <div class="ib-field">
                         <div class="ib-field-control ib-has-end">
-                            <select id="@sortId" name="@sort.Key" class="ib-field-input ib-field-select" value="@(sort.Current ?? sort.Options[0].Value)" data-ib-filter>
-                                @foreach (var (value, text) in sort.Options)
-                                {
-                                    <option value="@value">@text</option>
-                                }
-                            </select>
+                            @if (UseState)
+                            {
+                                <select id="@sortId" class="ib-field-input ib-field-select" value="@(sort.Current ?? sort.Options[0].Value)"
+                                        @onchange="e => SortByAsync(e.Value as string)">
+                                    @foreach (var (value, text) in sort.Options)
+                                    {
+                                        <option value="@value">@text</option>
+                                    }
+                                </select>
+                            }
+                            else
+                            {
+                                <select id="@sortId" name="@sort.Key" class="ib-field-input ib-field-select" value="@(sort.Current ?? sort.Options[0].Value)" data-ib-filter>
+                                    @foreach (var (value, text) in sort.Options)
+                                    {
+                                        <option value="@value">@text</option>
+                                    }
+                                </select>
+                            }
                             <Icon Purpose="IconPurpose.ChevronDown" Class="ib-field-icon ib-field-icon-end" />
                         </div>
                     </div>
@@ -2669,7 +2683,8 @@
         _partLinks.AddRange(asked.Where(link => link.Claim(this, _partsRedraw, _partsRetry)));
     }
 
-    GridSortChoices? IDataGridToolbar.SortChoices => SortChoicesFor();
+    // A FilterForm's sheet posts to the address, which a bound grid doesn't read.
+    GridSortChoices? IDataGridToolbar.SortChoices => UseState ? null : SortChoicesFor();
 
     int? IDataGridToolbar.Total => _total;
 

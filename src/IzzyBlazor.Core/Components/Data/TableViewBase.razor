@@ -656,11 +656,11 @@
     /// <summary>
     /// Each sortable column both ways, for a FilterForm's sheet: "Name, ascending" is <c>name</c> and
     /// "Name, descending" <c>-name</c>, under the sort's query key; the one in effect is the address's
-    /// first sort, or InitialSort's. Null when the sort is kept in the component (bound), not the address.
+    /// first sort, or InitialSort's; kept in the component (bound, interactive), the sort the rows show.
     /// </summary>
     internal GridSortChoices? SortChoicesFor()
     {
-        if (Bound || !_columns.Any(c => c.CanSort && c.Key is not null))
+        if (!_columns.Any(c => c.CanSort && c.Key is not null))
         {
             return null;
         }
@@ -673,8 +673,10 @@
                 ("-" + c.Key, string.Format(culture, TextDefaults.SortedDescending, c.FullName)),
             })
             .ToList();
-        var raw = ReadQuery().Sort is { Length: > 0 } sort && sort != "-" ? sort : InitialSort;
-        var first = raw?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
+        var raw = UseState ? null : ReadQuery().Sort is { Length: > 0 } sort && sort != "-" ? sort : InitialSort;
+        var first = UseState
+            ? _sorts.Select(s => s.Descending ? "-" + s.Key : s.Key).FirstOrDefault()
+            : raw?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
         var current = options.FirstOrDefault(o => string.Equals(o.Item1, first, StringComparison.OrdinalIgnoreCase)).Item1;
         return new GridSortChoices(SortQueryKey, options, current);
     }
@@ -2508,9 +2510,12 @@
             [CursorKey] = null,
         });
 
-    internal async Task SortToAsync(ColumnBase<TItem> column, bool? descending, bool add = false)
+    internal Task SortToAsync(ColumnBase<TItem> column, bool? descending, bool add = false) =>
+        SortByAsync(SortTo(column, descending, add));
+
+    /// <summary>Sorts a bound grid by this sort (<c>name</c>, <c>-name</c>), from its first page: the Filters sheet's Sort.</summary>
+    internal async Task SortByAsync(string? next)
     {
-        var next = SortTo(column, descending, add);
         var (pageWas, cursorWas) = (_statePage, _stateCursor);
         (_stateSort, _statePage, _stateCursor) = (next, 1, null);
         await SortChanged.InvokeAsync(next);
