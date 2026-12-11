@@ -193,7 +193,7 @@ public class SplitButtonTests : BunitContext
             ["data-x"] = "y",
         });
 
-        using var services = new ServiceCollection().BuildServiceProvider();
+        using var services = BareServices();
         await using var renderer = new FrameRenderer<SplitButton>(services);
         await renderer.MountAsync(Parameters(false, false));
         foreach (var (disabled, loading) in new[] { (true, false), (false, false), (false, true), (false, false) })
@@ -207,7 +207,7 @@ public class SplitButtonTests : BunitContext
 
     private async Task AscendsAsync<TComponent>(params Dictionary<string, object?>[] states)
     {
-        using var services = new ServiceCollection().BuildServiceProvider();
+        using var services = BareServices();
         await using var renderer = new FrameRenderer<TComponent>(services);
         await renderer.MountAsync(ParameterView.FromDictionary(states[0]));
         foreach (var state in states.Skip(1))
@@ -298,5 +298,17 @@ public class SplitButtonTests : BunitContext
 
         // With no collapsing, the same.
         Assert.Equal(Item(small, "Save").Width, Item(small, "Save").CollapsedWidth);
+    }
+
+    // A menu draws its phone's action sheet, a Dialog, which reads the address.
+    private static ServiceProvider BareServices() => new ServiceCollection().AddSingleton<NavigationManager>(new Nav()).BuildServiceProvider();
+
+    private sealed class Nav : NavigationManager
+    {
+        public Nav() => Initialize("https://x/", "https://x/");
+
+        protected override void NavigateToCore(string uri, NavigationOptions options)
+        {
+        }
     }
 }

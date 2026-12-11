@@ -2,6 +2,7 @@ import { IzzyElement, defineElement } from "../izzy-element";
 import { track } from "../position";
 import { emitToggle, isBehind } from "../toggle";
 import { isSheet } from "../sheet-query";
+import { setupMenuSheet } from "../menu-sheet";
 
 /**
  * <ib-popover> wraps a Menu or Popover: the trigger button and its [popover] panel.
@@ -118,6 +119,8 @@ class PopoverRoot extends IzzyElement {
     if (!panel || typeof panel.showPopover !== "function") return;
 
     applyMenuRoles(this);
+    // On a phone a menu opens as its action sheet.
+    if (panel.classList.contains("ib-menu-sheet")) setupMenuSheet(panel, signal);
 
     panel.addEventListener(
       "beforetoggle",

@@ -1,7 +1,7 @@
 @inject NavigationManager Navigation
 
-@* A project's ⋯ menu. On a phone it opens across the screen's foot: Delete last in red, Cancel at the
-   end. Each item is a link that stays on this page. *@
+@* A project's menu. On a phone it opens as an action sheet headed by the project: Delete last in red,
+   Cancel at the end. Each item is a link that stays on this page. *@
 <Stack Gap="4" Padding="4">
     <Card>
         <Row Gap="3" Align="Align.Center">
@@ -9,7 +9,7 @@
                 <TextBlock Weight="FontWeight.Medium" Truncate>Website redesign</TextBlock>
                 <TextBlock Size="TextSize.Sm" Color="Color.Muted" Truncate>Updated 2 hours ago</TextBlock>
             </Stack>
-            <Menu Label="Project" StartIcon="Lucide.Folder">
+            <Menu Label="Project" StartIcon="Lucide.Folder" Title="Website redesign" Description="Updated 2 hours ago">
                 <MenuItem Href="@To("renamed")" Icon="Lucide.Pencil">Rename</MenuItem>
                 <MenuItem Href="@To("duplicated")" Icon="Lucide.Copy">Duplicate</MenuItem>
                 <MenuItem Href="@To("shared")" Icon="Lucide.Share2">Share</MenuItem>

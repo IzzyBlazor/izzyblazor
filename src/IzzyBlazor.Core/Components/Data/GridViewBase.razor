@@ -2350,6 +2350,19 @@
     // With frozen End columns its column stays in view with them, or its button would be out of reach.
     private string MenuCellClass => Shown.Any(c => FrozenOf(c) == ColumnFrozen.End) ? "ib-grid-menu-cell ib-frozen ib-frozen-end" : "ib-grid-menu-cell";
 
+    /// <summary>
+    /// A line about a row under its name, where a phone shows the row's ⋯ actions as a sheet, such as
+    /// <c>x =&gt; $"{x.Email} · {x.Status}"</c>. Defaults to the first column's <c>Description</c>.
+    /// </summary>
+    [Parameter] public Func<TItem, string?>? RowDescription { get; set; }
+
+    // The row's sheet is headed by its name, if it has one.
+    private string? RowSheetTitle(TItem item) => RowLabel is null && ItemKey is null ? null : LabelOf(item);
+
+    private string? RowSheetDescription(TItem item) => RowDescription is { } describe
+        ? describe(item)
+        : Shown.FirstOrDefault(c => c.Description is not null)?.Description!(item);
+
     // Named for its row, if the row has a name: its string form may be a whole record.
     private string RowMenuLabel(TItem item) => RowLabel is null && ItemKey is null
         ? TextDefaults.RowActions
@@ -2391,27 +2404,13 @@
                 @if (count.Menu || count.Auto > 0)
                 {
                     @* With only buttons that fold, the ⋯ shows once they're in it. *@
-                    <Menu>
+                    @* On a phone the menu opens as an action sheet headed by the record it acts on (MP6). *@
+                    <Menu Title="@RowSheetTitle(item)" Description="@RowSheetDescription(item)">
                         <Trigger Context="wire">
                             <IconButton Icon="IconSet.Current.Get(IconPurpose.MoreHorizontal)" Label="@RowMenuLabel(item)" Class="@(count.Menu ? null : "ib-fold-off")"
                                         Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-row-menu @attributes="wire" />
                         </Trigger>
-                        <ChildContent>
-                            @* Where the menu is a phone's sheet, it opens with the record it acts on (MP6): its name, then
-                               the first column's second line. The trigger already names it for screen readers. *@
-                            @if (RowLabel is not null || ItemKey is not null)
-                            {
-                                var about = Shown.FirstOrDefault(c => c.Description is not null)?.Description!(item);
-                                <div class="ib-menu-sheet-head" aria-hidden="true">
-                                    <span class="ib-menu-sheet-title">@LabelOf(item)</span>
-                                    @if (!string.IsNullOrEmpty(about))
-                                    {
-                                        <span class="ib-menu-sheet-text">@about</span>
-                                    }
-                                </div>
-                            }
-                            <CascadingValue TValue="RowActionScope" Value="ScopeOf(item, true)">@ActionsOf(item)</CascadingValue>
-                        </ChildContent>
+                        <ChildContent><CascadingValue TValue="RowActionScope" Value="ScopeOf(item, true)">@ActionsOf(item)</CascadingValue></ChildContent>
                     </Menu>
                 }
                 }

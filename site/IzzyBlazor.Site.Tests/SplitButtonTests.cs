@@ -232,12 +232,12 @@ public sealed class SplitButtonTests(SiteFixture site) : IClassFixture<SiteFixtu
 
     [Theory]
     [InlineData("static")]
-    public async Task In_the_toolbars_menu_it_is_a_submenu_with_the_main_action_first(string mode)
+    public async Task On_a_phone_the_toolbars_sheet_opens_it_as_a_submenu_with_the_main_action_first(string mode)
     {
         var browser = await TestBrowser.OpenAsync();
         await using (browser)
         {
-            // Narrow enough for Save to move.
+            // Narrow enough for Save to move into the "…" menu, which on a phone opens as an action sheet.
             var page = await OpenAsync(browser, "docs/components/toolbar/actions", mode, width: 380);
             const string ex = "toolbar-split-button";
             await ReadyAsync(page, ex, mode);
@@ -248,48 +248,19 @@ public sealed class SplitButtonTests(SiteFixture site) : IClassFixture<SiteFixtu
             await Assertions.Expect(page.Locator("#toolbar-save")).ToBeHiddenAsync();
             var more = bar.Locator(".ib-toolbar-more [popovertarget]").First;
 
-            async Task ToSubmenu()
-            {
-                await more.FocusAsync();
-                await page.Keyboard.PressAsync("Enter");
-                await page.WaitForFunctionAsync("() => document.activeElement.closest('[popover]')");
-                await MoveToAsync(page, "More save options");
-                await page.Keyboard.PressAsync("ArrowRight");
-                await AssertFocusAsync(page, "Save");
-            }
+            var sheet = bar.Locator("dialog[data-ib-menu-sheet][open]");
+            var sub = page.Locator("[popover]:popover-open .ib-menu-item");
 
-            for (var i = 0; i < 3; i++)
-            {
-                await ToSubmenu();
-
-                // The main action, then the items, wrapping; Left comes back to the submenu's item.
-                await page.Keyboard.PressAsync("ArrowDown");
-                await AssertFocusAsync(page, "Save as draft");
-                await page.Keyboard.PressAsync("ArrowDown");
-                await AssertFocusAsync(page, "Open drafts");
-                await page.Keyboard.PressAsync("ArrowDown");
-                await AssertFocusAsync(page, "Save");
-                await page.Keyboard.PressAsync("ArrowLeft");
-                await AssertFocusAsync(page, "More save options");
-
-                await page.Keyboard.PressAsync("Escape");
-                await page.WaitForFunctionAsync("() => !document.querySelector('[data-ex=\"toolbar-split-button\"] ib-toolbar .ib-toolbar-more [popover]').matches(':popover-open')");
-
-                // Choosing the main action and an item each runs it, and closes the whole menu.
-                await ToSubmenu();
-                await page.Keyboard.PressAsync("Enter");
-                await AssertTextAsync(page, ex, "Posted: save");
-                await page.WaitForFunctionAsync("() => !document.querySelector('[data-ex=\"toolbar-split-button\"] ib-toolbar .ib-toolbar-more [popover]').matches(':popover-open')");
-                await page.WaitForFunctionAsync("() => document.querySelector('[data-ex=\"toolbar-split-button\"] ib-toolbar').hasAttribute('data-ib-measured')");
-                await ReadyAsync(page, ex, mode);
-
-                await ToSubmenu();
-                await page.Keyboard.PressAsync("ArrowDown");
-                await page.Keyboard.PressAsync("Enter");
-                await AssertTextAsync(page, ex, "Posted: draft");
-                await page.WaitForFunctionAsync("() => document.querySelector('[data-ex=\"toolbar-split-button\"] ib-toolbar').hasAttribute('data-ib-measured')");
-                await ReadyAsync(page, ex, mode);
-            }
+            // Save's submenu opens over the sheet: the main action, then the items. Choosing one runs it
+            // and closes the sheet.
+            await more.ClickAsync();
+            await sheet.GetByText("More save options").ClickAsync();
+            await Assertions.Expect(sub).ToHaveTextAsync(["Save", "Save as draft", "Open drafts"]);
+            await sub.First.ClickAsync();
+            await AssertTextAsync(page, ex, "Posted: save");
+            await Assertions.Expect(sheet).ToHaveCountAsync(0);
+            await page.WaitForFunctionAsync("() => document.querySelector('[data-ex=\"toolbar-split-button\"] ib-toolbar').hasAttribute('data-ib-measured')");
+            await ReadyAsync(page, ex, mode);
 
             // Export has Overflow="Always": a submenu whose first item is the same link, with download.
             await more.ClickAsync();

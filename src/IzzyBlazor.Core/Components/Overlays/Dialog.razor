@@ -104,7 +104,7 @@
             id="@ElementId"
             class="@_class"
             style="@_style"
-            aria-labelledby="@(Title is not null || ShownHeader is not null ? TitleId : null)"
+            aria-labelledby="@(Title is not null || ShownHeader is not null ? TitleId : AdditionalAttributes?.GetValueOrDefault("aria-labelledby"))"
             closedby="@(CloseOnBackdrop ? "any" : "closerequest")"
             open="@(IsOpen && !IsInteractive)"
             @onibtoggle="HandleToggle">

@@ -981,6 +981,8 @@ static partial class Crud
             ["TitleField"] = title?.Name ?? info.Key.Name,
             // A record's name in an interpolated string over x: its title field, or "Reading 3" when it has none.
             ["RowName"] = RowName(info, singular),
+            // The line under the row's name in its ⋯ action sheet on a phone (MP6): the subtitle and the status.
+            ["RowDescriptionAttr"] = RowDescriptionAttr(subtitle, status),
             ["TitleSortField"] = (last ?? title ?? info.Key).Name,
             // A string key goes in a URL escaped (INV/001); a number or Guid as it is.
             // The grid's column layout cookie: the pages' name in kebab case. The export's file name is the model's,
@@ -1749,6 +1751,23 @@ static partial class Crud
                 _ => f.Kind == FieldKind.Date ? "DateTime.UtcNow.Date" : "DateTime.UtcNow",
             })}").ToList();
         return dates.Count == 0 ? "()" : $" {{ {string.Join(", ", dates)} }}";
+    }
+
+    // The grid's RowDescription: the subtitle and the status, as the row shows them.
+    static string RowDescriptionAttr(ModelField? subtitle, ModelField? status)
+    {
+        var parts = new List<string>();
+        if (subtitle is not null)
+        {
+            parts.Add($"{{x.{subtitle.Name}}}");
+        }
+
+        if (status is not null)
+        {
+            parts.Add($"{{Label(x.{status.Name})}}");
+        }
+
+        return parts.Count == 0 ? "" : $" RowDescription=\"@(x => $\"{string.Join(" · ", parts)}\")\"";
     }
 
     // nameTwin: the field that is the whole name column (a title with no last name beside it), whose hidden copy

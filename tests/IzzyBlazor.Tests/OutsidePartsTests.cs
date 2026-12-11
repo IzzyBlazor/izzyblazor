@@ -160,7 +160,7 @@ public class OutsidePartsTests : BunitContext
         Assert.Empty(cut.FindComponents<SpeedDial>());
         var floating = cut.FindComponent<FloatingButton>().Instance;
         Assert.Equal(("New deal", "/deals/new", true), (floating.Label, floating.Href, floating.ShowLabel));
-        var more = cut.FindAll(".ib-page-header-actions [popover] .ib-menu-item:not(.ib-menu-cancel)");
+        var more = cut.FindAll(".ib-page-header-actions [popover] .ib-menu-item");
         Assert.Equal([("Log activity", "/activities/new")], more.Select(i => (i.TextContent.Trim(), i.GetAttribute("href"))));
     }
 
@@ -190,7 +190,7 @@ public class OutsidePartsTests : BunitContext
         var floating = cut.Find(".ib-page-header-floats a.ib-btn-float");
         Assert.Equal("Add customer", floating.TextContent.Trim());
         Assert.Contains("add=1", floating.GetAttribute("href"));
-        var more = cut.FindAll(".ib-page-header-actions [popover] .ib-menu-item:not(.ib-menu-cancel)");
+        var more = cut.FindAll(".ib-page-header-actions [popover] .ib-menu-item");
         Assert.Equal(["Import customers"], more.Select(a => a.TextContent.Trim()));
     }
 
@@ -202,7 +202,7 @@ public class OutsidePartsTests : BunitContext
         // Edit stays; Delete is hidden below Sm, and its copy in More opens its confirm dialog.
         Assert.DoesNotContain("ib-visible-from-sm", cut.Find(".ib-page-header-actions > a.ib-btn").ClassName);
         Assert.Contains("ib-visible-from-sm", cut.Find("button#delete").ClassName);
-        var more = cut.FindAll(".ib-page-header-actions [popover] .ib-menu-item:not(.ib-menu-cancel)");
+        var more = cut.FindAll(".ib-page-header-actions [popover] .ib-menu-item");
         Assert.Equal(["Delete"], more.Select(i => i.TextContent.Trim()));
         Assert.Contains("ib-menu-item-danger", more[0].ClassList);
         Assert.Equal("delete-dialog", more[0].GetAttribute("commandfor"));
@@ -223,7 +223,7 @@ public class OutsidePartsTests : BunitContext
         Assert.Contains("ib-page-header-more-only", bar[4].ClassList);
 
         // The menu holds their copies, the phone-only ones hidden from Sm up; it shows at every width for History.
-        var more = cut.FindAll(".ib-page-header-actions [popover] .ib-menu-item:not(.ib-menu-cancel)");
+        var more = cut.FindAll(".ib-page-header-actions [popover] .ib-menu-item");
         Assert.Equal(["Delete", "Duplicate", "History"], more.Select(i => i.TextContent.Trim()));
         Assert.Equal([true, true, false], more.Select(i => i.ClassList.Contains("ib-hidden-from-sm")));
         Assert.Contains("ib-menu-item-danger", more[0].ClassList);

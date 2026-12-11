@@ -1,4 +1,4 @@
-/** Whether a menu shows as a bottom sheet now (overlay.css, .ib-menu-sheet below 40rem). */
+/** Whether a menu opens as its action sheet now (MenuBase, .ib-menu-sheet below 40rem). */
 
 const PHONE = matchMedia("(width < 40rem)");
 

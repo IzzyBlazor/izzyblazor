@@ -48,21 +48,14 @@
                 @ChildContent
             </CascadingValue>
         </CascadingValue>
-        @if (SheetOnPhones)
-        {
-            @* Shown only where the menu is a bottom sheet (phones, overlay.css): the way out at its foot.
-               A hide button with JavaScript off; the script closes the menu after any item. *@
-            <button type="button"
-                    class="ib-menu-item ib-menu-cancel"
-                    role="@(RendererInfo.IsInteractive ? "menuitem" : null)"
-                    data-ib-role="@(RendererInfo.IsInteractive ? null : "menuitem")"
-                    popovertarget="@ElementId"
-                    popovertargetaction="hide">
-                <Icon Purpose="IconPurpose.Close" />
-                <span class="ib-menu-label">@TextDefaults.Cancel</span>
-            </button>
-        }
     </div>
+    @if (SheetOnPhones)
+    {
+        @* On a phone the menu is an action sheet: the same items, written once, moved into it while it's open
+           (popover.ts), as a grid's filters move into its Filters sheet. Title and Description head it. *@
+        <ActionSheet Id="@SheetId" Title="@Title" Description="@Description" QueryKey="@null" data-ib-menu-sheet data-ib-user-controlled
+                     aria-labelledby="@(Title is null && HasTrigger ? TriggerId : null)" aria-label="@(Title is null && !HasTrigger ? MenuName : null)" />
+    }
     @if (ContextTarget is not null)
     {
         <ib-context-menu data-for="@ContextTarget"
@@ -79,6 +72,15 @@
     /// Never wider than the screen.
     /// </summary>
     [Parameter] public Length? PanelWidth { get; set; }
+
+    /// <summary>
+    /// What the menu acts on, such as a row's record ("SO-1005"): the title of the action sheet it opens as
+    /// on a phone. A dropdown leaves it out; its button already says it.
+    /// </summary>
+    [Parameter] public string? Title { get; set; }
+
+    /// <summary>A line under <see cref="Title"/> in the phone's action sheet, such as the record's email and status.</summary>
+    [Parameter] public string? Description { get; set; }
 
     /// <summary>The <see cref="MenuItem"/>s, <see cref="MenuGroup"/>s and <see cref="MenuDivider"/>s.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
@@ -109,8 +111,10 @@
     /// <summary>The panel is drawn on the page, with no trigger: <see cref="Menu.Inline"/>.</summary>
     private protected virtual bool InlinePanel => false;
 
-    /// <summary>On a phone the panel is a bottom sheet with a Cancel at its foot (overlay.css).</summary>
-    private protected virtual bool SheetOnPhones => true;
+    /// <summary>On a phone the items open in an <see cref="ActionSheet"/> instead of the panel.</summary>
+    private protected virtual bool SheetOnPhones => !InlinePanel;
+
+    private string SheetId => $"{ElementId}-sheet";
 
     /// <summary>Where the panel opens from the button.</summary>
     private protected virtual Placement PanelPlacement => Placement.BottomStart;
@@ -133,7 +137,7 @@
     {
         classes.Add("ib-pop");
         classes.Add("ib-menu");
-        classes.Add("ib-menu-sheet", SheetOnPhones && !InlinePanel);
+        classes.Add("ib-menu-sheet", SheetOnPhones);
         if (InlinePanel)
         {
             classes.Add("ib-pop-inline");
