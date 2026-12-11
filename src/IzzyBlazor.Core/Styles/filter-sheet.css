@@ -137,23 +137,6 @@
       white-space: normal;
     }
 
-    /* A date, a date range, a number range and a select's shown name: the name above, as a label. */
-    .ib-filter-collapse-sm .ib-filter-more .ib-filter-more-fields > .ib-filter-daterange > legend.ib-field-label {
-      float: none;
-      display: block;
-      min-height: 0;
-      margin: 0 0 var(--ib-space-1);
-      padding: 0;
-      border: 0;
-      background: none;
-      color: var(--ib-color-on-surface);
-      font-size: var(--ib-field-label-font);
-      font-weight: var(--ib-weight-medium);
-    }
-
-    .ib-filter-collapse-sm .ib-filter-more .ib-filter-more-fields > .ib-filter-daterange > .ib-date-range-box {
-      border-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
-    }
 
     .ib-filter-collapse-sm .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) > .ib-field-group {
       display: grid;
@@ -268,23 +251,6 @@
       white-space: normal;
     }
 
-    /* A date, a date range, a number range and a select's shown name: the name above, as a label. */
-    .ib-filter-collapse-md .ib-filter-more .ib-filter-more-fields > .ib-filter-daterange > legend.ib-field-label {
-      float: none;
-      display: block;
-      min-height: 0;
-      margin: 0 0 var(--ib-space-1);
-      padding: 0;
-      border: 0;
-      background: none;
-      color: var(--ib-color-on-surface);
-      font-size: var(--ib-field-label-font);
-      font-weight: var(--ib-weight-medium);
-    }
-
-    .ib-filter-collapse-md .ib-filter-more .ib-filter-more-fields > .ib-filter-daterange > .ib-date-range-box {
-      border-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
-    }
 
     .ib-filter-collapse-md .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) > .ib-field-group {
       display: grid;
@@ -399,23 +365,6 @@
       white-space: normal;
     }
 
-    /* A date, a date range, a number range and a select's shown name: the name above, as a label. */
-    .ib-filter-collapse-lg .ib-filter-more .ib-filter-more-fields > .ib-filter-daterange > legend.ib-field-label {
-      float: none;
-      display: block;
-      min-height: 0;
-      margin: 0 0 var(--ib-space-1);
-      padding: 0;
-      border: 0;
-      background: none;
-      color: var(--ib-color-on-surface);
-      font-size: var(--ib-field-label-font);
-      font-weight: var(--ib-weight-medium);
-    }
-
-    .ib-filter-collapse-lg .ib-filter-more .ib-filter-more-fields > .ib-filter-daterange > .ib-date-range-box {
-      border-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
-    }
 
     .ib-filter-collapse-lg .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) > .ib-field-group {
       display: grid;
@@ -530,23 +479,6 @@
       white-space: normal;
     }
 
-    /* A date, a date range, a number range and a select's shown name: the name above, as a label. */
-    .ib-filter-collapse-xl .ib-filter-more .ib-filter-more-fields > .ib-filter-daterange > legend.ib-field-label {
-      float: none;
-      display: block;
-      min-height: 0;
-      margin: 0 0 var(--ib-space-1);
-      padding: 0;
-      border: 0;
-      background: none;
-      color: var(--ib-color-on-surface);
-      font-size: var(--ib-field-label-font);
-      font-weight: var(--ib-weight-medium);
-    }
-
-    .ib-filter-collapse-xl .ib-filter-more .ib-filter-more-fields > .ib-filter-daterange > .ib-date-range-box {
-      border-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
-    }
 
     .ib-filter-collapse-xl .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) > .ib-field-group {
       display: grid;
@@ -661,23 +593,6 @@
       white-space: normal;
     }
 
-    /* A date, a date range, a number range and a select's shown name: the name above, as a label. */
-    .ib-filter-collapse-xxl .ib-filter-more .ib-filter-more-fields > .ib-filter-daterange > legend.ib-field-label {
-      float: none;
-      display: block;
-      min-height: 0;
-      margin: 0 0 var(--ib-space-1);
-      padding: 0;
-      border: 0;
-      background: none;
-      color: var(--ib-color-on-surface);
-      font-size: var(--ib-field-label-font);
-      font-weight: var(--ib-weight-medium);
-    }
-
-    .ib-filter-collapse-xxl .ib-filter-more .ib-filter-more-fields > .ib-filter-daterange > .ib-date-range-box {
-      border-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
-    }
 
     .ib-filter-collapse-xxl .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) > .ib-field-group {
       display: grid;

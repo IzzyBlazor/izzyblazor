@@ -86,6 +86,18 @@ public class OutsidePartsTests : BunitContext
     }
 
     [Fact]
+    public void A_filter_date_range_keeps_a_period_in_the_address_and_the_view_counts_it_from_today()
+    {
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/crew?f-seen=last-30-days");
+        var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "filter-form-period"));
+
+        // The period is chosen and named on the button; the table keeps the rows seen in the last 30 days.
+        Assert.Equal("Seen: Last 30 days", cut.Find(".ib-filter-daterange .ib-filter-trigger").TextContent.Trim());
+        Assert.True(cut.Find(".ib-filter-daterange input[type=radio][value=last-30-days]").HasAttribute("checked"));
+        Assert.Equal(["Ada", "Grace"], cut.FindAll("ib-table tbody tr td:first-child").Select(c => c.TextContent.Trim()));
+    }
+
+    [Fact]
     public void A_filter_multi_select_for_a_text_column_keeps_the_rows_with_any_value_ticked()
     {
         Services.GetRequiredService<NavigationManager>().NavigateTo("/crew?f-name=Ada&f-name=Linus&f-name-op=in");

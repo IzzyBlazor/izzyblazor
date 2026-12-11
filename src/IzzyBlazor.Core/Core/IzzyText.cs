@@ -670,6 +670,24 @@ public class IzzyText
     /// <summary>A preset range from <see cref="DateRangePreset.Common"/>.</summary>
     public virtual string PresetThisYear { get; set; } = "This year";
 
+    /// <summary>A <see cref="DatePeriod"/>: yesterday.</summary>
+    public virtual string PresetYesterday { get; set; } = "Yesterday";
+
+    /// <summary>A <see cref="DatePeriod"/>: the last 90 days.</summary>
+    public virtual string PresetLast90Days { get; set; } = "Last 90 days";
+
+    /// <summary>A <see cref="DatePeriod"/>: the last 12 months.</summary>
+    public virtual string PresetLast12Months { get; set; } = "Last 12 months";
+
+    /// <summary>A <see cref="DatePeriod"/>: last year.</summary>
+    public virtual string PresetLastYear { get; set; } = "Last year";
+
+    /// <summary>A <see cref="FilterDateRange"/>'s first choice, meaning no filter.</summary>
+    public virtual string FilterAnyTime { get; set; } = "Any time";
+
+    /// <summary>A <see cref="FilterDateRange"/>'s choice that shows the first and last days to type or pick.</summary>
+    public virtual string FilterCustomRange { get; set; } = "Custom range";
+
     /// <summary>A time field's button that opens its list.</summary>
     public virtual string TimeChoose { get; set; } = "Choose time";
 

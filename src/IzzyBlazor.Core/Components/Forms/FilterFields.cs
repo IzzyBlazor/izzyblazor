@@ -470,7 +470,7 @@ public abstract class FilterFieldBase : ComponentBase, IToolbarItem, IDisposable
     /// The choices in a panel: radios (one) or checkboxes (several), a group named for the filter, each
     /// posting its value under <see cref="PostName"/>.
     /// </summary>
-    private protected void DrawChoices(RenderTreeBuilder builder, bool several, IEnumerable<(string Value, string Text)> options, Func<string, bool> chosen)
+    private protected void DrawChoices(RenderTreeBuilder builder, bool several, IEnumerable<(string Value, string Text)> options, Func<string, bool> chosen, RenderFragment? after = null)
     {
         builder.OpenElement(0, "div");
         builder.AddAttribute(1, "class", "ib-filter-choices");
@@ -496,6 +496,7 @@ public abstract class FilterFieldBase : ComponentBase, IToolbarItem, IDisposable
             builder.CloseElement();
         }
 
+        builder.AddContent(29, after);
         builder.AddContent(30, OperatorInput);
         builder.CloseElement();
     }
@@ -1004,73 +1005,159 @@ public sealed class FilterCombobox<[System.Diagnostics.CodeAnalysis.DynamicallyA
 }
 
 /// <summary>
-/// A date range for a <see cref="FilterForm"/>: a <see cref="DateRangeField"/> whose days are
-/// <c>?{Name}-from=</c> and <c>?{Name}-to=</c> (<c>2026-11-01</c>), either left out for no limit, with
-/// ranges to choose in one click beside its months. The page reads each as a <c>DateOnly?</c> and
-/// filters from the first day to the end of the last.
+/// A span of days for a <see cref="FilterForm"/>, such as when a contact was last active: a button that
+/// reads "Last activity: Last 7 days" once set, opening "Any time", periods that move with today
+/// (<see cref="Periods"/>) and "Custom range", which shows a first and a last day, either left empty
+/// for no limit. A period stays a period in the address (<c>?{Name}=last-7-days</c>), so a saved link
+/// keeps meaning the last 7 days; a custom range is <c>?{Name}=2026-11-01&amp;{Name}-to=2026-11-30</c>.
+/// The page reads both with <see cref="DateFilter.Read(string?, string?, DateOnly)"/>; for a column's
+/// filter, the view does, and keeps the rows from the first day to the end of the last.
 /// </summary>
-[ImportantParameters(nameof(Name), nameof(Label), nameof(Presets), nameof(Min), nameof(Max))]
-[ModeSupport(NoScript = ModeLevel.Partial, NoScriptNotes = "With JavaScript off, it's two of the browser's own date inputs, with no presets, and it applies when you press Apply.")]
+[ImportantParameters(nameof(Name), nameof(Label), nameof(Periods), nameof(CustomRange))]
+[ModeSupport(NoScriptNotes = "With JavaScript off, the custom range's days show at all times under the periods, and the choice applies with Apply.")]
 public sealed class FilterDateRange : FilterFieldBase
 {
-    private DateRange? _range;
+    private string? _from;
+    private string? _to;
+    private DatePeriod? _period;
 
     /// <summary>
-    /// Ranges to choose in one click. Defaults to <see cref="DateRangePreset.Common"/> from the server's
-    /// today: today, the last 7 and 30 days, this and last month, and this year. Pass them from today in
-    /// the person's zone where it differs, or an empty list for none.
+    /// The periods to choose from, in order. Defaults to <see cref="DateFilter.Common"/>: today,
+    /// yesterday, the last 7, 30 and 90 days, this and last month, and this year. An empty list leaves
+    /// only the custom range.
     /// </summary>
-    [Parameter] public IReadOnlyList<DateRangePreset>? Presets { get; set; }
+    [Parameter] public IReadOnlyList<DatePeriod>? Periods { get; set; }
 
-    /// <summary>The earliest day either end can be.</summary>
+    /// <summary>Offers "Custom range", a first and a last day. Defaults to true.</summary>
+    [Parameter] public bool CustomRange { get; set; } = true;
+
+    /// <summary>The earliest day a custom range can start.</summary>
     [Parameter] public DateOnly? Min { get; set; }
 
-    /// <summary>The latest day either end can be.</summary>
+    /// <summary>The latest day a custom range can end.</summary>
     [Parameter] public DateOnly? Max { get; set; }
 
-    /// <summary>The query key of the first day: <c>{Name}-from</c>, or a column's own.</summary>
-    public string FromKey => Column?.QueryKey ?? $"{Name}-from";
+    /// <summary>The query key of the period or the first day: its <c>Name</c>, or a column's own.</summary>
+    public string FromKey => Column?.QueryKey ?? Name;
 
-    /// <summary>The query key of the last day: <c>{Name}-to</c>, or a column's own.</summary>
-    public string ToKey => Column is { } column ? $"{column.QueryKey}-to" : $"{Name}-to";
+    /// <summary>The query key of a custom range's last day: <c>{Name}-to</c>, or a column's own.</summary>
+    public string ToKey => $"{FromKey}-to";
 
     private protected override bool RequiresLabel => true;
 
+    private protected override bool ShowsSet => false;
+
     private protected override IEnumerable<string> Keys => Column?.QueryKeys ?? [FromKey, ToKey];
 
-    // Between, a range's own; either end may be empty.
+    // Between, a range's own; either end may be empty. A period is read as its days.
     private protected override FilterOperator? Operator => Column is null ? null : FilterOperator.Between;
-
-    internal override string? Chip(Func<string, string?> valueOf) => RangeChip(DayText(valueOf(FromKey)), DayText(valueOf(ToKey)));
 
     private protected override void OnRead()
     {
-        var (from, to) = (Day(ValueOf(FromKey)), Day(ValueOf(ToKey)));
-        _range = from is null && to is null ? null : new DateRange(from, to);
+        // The first value that says something: without script a form posts the empty choices too.
+        _from = ValuesOf(FromKey).FirstOrDefault(v => !string.IsNullOrEmpty(v));
+        _to = ValueOf(ToKey) is { Length: > 0 } to ? to : null;
+        _period = DateFilter.PeriodOf(_from);
     }
 
-    private static DateOnly? Day(string? text) =>
-        DateOnly.TryParseExact(text, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var day) ? day : null;
+    private bool Custom => _period is null && (_from is not null || _to is not null);
+
+    // What's set: the period's name, or the custom range's days.
+    private string? Shown
+    {
+        get
+        {
+            if (_period is { } period)
+            {
+                return DateFilter.NameOf(period, TextDefaults);
+            }
+
+            var culture = System.Globalization.CultureInfo.CurrentCulture;
+            var (from, to) = (ShortDay(_from), ShortDay(_to));
+            return (string.IsNullOrEmpty(from), string.IsNullOrEmpty(to)) switch
+            {
+                (false, false) => string.Format(culture, TextDefaults.FilterChipRange, from, to),
+                (false, true) => string.Format(culture, TextDefaults.FilterChipFrom, from),
+                (true, false) => string.Format(culture, TextDefaults.FilterChipTo, to),
+                _ => null,
+            };
+        }
+    }
+
+    // A day as the button says it: its month and day ("Dec 6"), with the year when it isn't this one.
+    private static string? ShortDay(string? text)
+    {
+        if (!DateOnly.TryParseExact(text, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var day))
+        {
+            return text;
+        }
+
+        var format = CalendarGrid.Gregorian(System.Globalization.CultureInfo.CurrentCulture);
+        var pattern = format.DateTimeFormat.MonthDayPattern.Replace("MMMM", "MMM", StringComparison.Ordinal);
+        return day.Year == DateTime.Now.Year ? day.ToString(pattern, format) : day.ToString("d", format);
+    }
+
+    internal override string? Chip(Func<string, string?> valueOf) => Shown is { } shown ? ChipOf(shown) : null;
 
     /// <inheritdoc />
-    private protected override void Draw(RenderTreeBuilder builder)
+    private protected override void Draw(RenderTreeBuilder builder) => DrawButton(builder, "daterange", Shown, b =>
     {
-        builder.OpenComponent<FilterDateRangeInput>(0);
-        builder.AddComponentParameter(1, nameof(DateRangeField.Value), _range);
-        builder.AddComponentParameter(2, nameof(DateRangeField.ValueChanged), EventCallback.Factory.Create<DateRange?>(this, range => _range = range));
-        builder.AddComponentParameter(3, nameof(DateRangeField.ValueExpression), (System.Linq.Expressions.Expression<Func<DateRange?>>)(() => _range));
-        builder.AddComponentParameter(4, nameof(DateRangeField.Label), LabelText);
-        builder.AddComponentParameter(5, nameof(DateRangeField.Class), "ib-filter-field ib-filter-daterange" + SetClass);
-        builder.AddComponentParameter(6, nameof(DateRangeField.Size), SizeShown);
-        builder.AddComponentParameter(7, nameof(DateRangeField.Presets), Presets ?? DateRangePreset.Common(DateOnly.FromDateTime(DateTime.Now), TextDefaults));
-        builder.AddComponentParameter(8, nameof(DateRangeField.Min), Min);
-        builder.AddComponentParameter(9, nameof(DateRangeField.Max), Max);
-        builder.AddComponentParameter(10, nameof(DateRangeField.Clearable), true);
-        builder.AddComponentParameter(11, nameof(FilterDateRangeInput.FromKey), FromKey);
-        builder.AddComponentParameter(12, nameof(FilterDateRangeInput.ToKey), ToKey);
-        builder.AddMultipleAttributes(13, InputAttributes);
-        builder.CloseComponent();
-        builder.AddContent(14, OperatorInput);
+        b.OpenElement(0, "div");
+        b.AddAttribute(1, "class", "ib-filter-period");
+        var periods = (Periods ?? DateFilter.Common).Select(p => (DateFilter.Token(p), DateFilter.NameOf(p, TextDefaults)));
+        var options = periods.Prepend(("", TextDefaults.FilterAnyTime));
+        b.AddContent(2, c => DrawChoices(c, false, options, v => v.Length == 0 ? _from is null && _to is null : _period is { } p && DateFilter.Token(p) == v, CustomRange ? DrawCustom : null));
+        b.CloseElement();
+    });
+
+    // The last choice: a custom range, whose days show under it once it's chosen.
+    private void DrawCustom(RenderTreeBuilder builder)
+    {
+        builder.OpenElement(0, "label");
+        builder.AddAttribute(1, "class", "ib-check ib-filter-option");
+        builder.OpenElement(2, "input");
+        builder.AddMultipleAttributes(3, InputAttributes);
+        builder.AddAttribute(4, "type", "radio");
+        builder.AddAttribute(5, "name", FromKey);
+        builder.AddAttribute(6, "value", "");
+        builder.AddAttribute(7, "class", "ib-check-input");
+        builder.AddAttribute(8, "checked", Custom);
+        builder.AddAttribute(9, "data-ib-custom", "");
+        builder.CloseElement();
+        builder.OpenElement(10, "span");
+        builder.AddAttribute(11, "class", "ib-check-label");
+        builder.AddContent(12, TextDefaults.FilterCustomRange);
+        builder.CloseElement();
+        builder.CloseElement();
+
+        builder.OpenElement(20, "div");
+        builder.AddAttribute(21, "class", "ib-filter-dates");
+        DrawDay(builder, 30, "from", TextDefaults.FilterFrom, FromKey, Custom ? _from : null);
+        DrawDay(builder, 40, "to", TextDefaults.FilterTo, ToKey, Custom ? _to : null);
+        builder.CloseElement();
+    }
+
+    private void DrawDay(RenderTreeBuilder builder, int seq, string end, string label, string name, string? value)
+    {
+        var id = $"{ControlId}-{end}";
+        builder.OpenElement(seq, "div");
+        builder.AddAttribute(seq + 1, "class", "ib-field ib-field-sm");
+        builder.OpenElement(seq + 2, "label");
+        builder.AddAttribute(seq + 3, "class", "ib-field-label");
+        builder.AddAttribute(seq + 4, "for", id);
+        builder.AddContent(seq + 5, label);
+        builder.CloseElement();
+        builder.OpenElement(seq + 6, "input");
+        builder.AddMultipleAttributes(seq + 7, InputAttributes);
+        builder.AddAttribute(seq + 8, "type", "date");
+        builder.AddAttribute(seq + 9, "id", id);
+        builder.AddAttribute(seq + 10, "name", name);
+        builder.AddAttribute(seq + 11, "class", "ib-field-input");
+        builder.AddAttribute(seq + 12, "value", value);
+        builder.AddAttribute(seq + 13, "min", Min?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+        builder.AddAttribute(seq + 14, "max", Max?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+        builder.CloseElement();
+        builder.CloseElement();
     }
 }
 
@@ -1167,12 +1254,3 @@ internal static class FilterOptions
     }
 }
 
-/// <summary>A <see cref="FilterDateRange"/>'s field: its inputs post as the filter's two query keys.</summary>
-internal sealed class FilterDateRangeInput : DateRangeField
-{
-    [Parameter] public string FromKey { get; set; } = "";
-
-    [Parameter] public string ToKey { get; set; } = "";
-
-    private protected override string? PartName(string part) => part == "Start" ? FromKey : ToKey;
-}

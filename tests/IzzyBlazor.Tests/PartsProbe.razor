@@ -106,6 +106,17 @@
             </Columns>
         </DataGrid>
         break;
+    case "filter-form-period":
+        <FilterForm For="crew">
+            <FilterDateRange Name="seen" />
+        </FilterForm>
+        <Table id="crew" Items="Crew">
+            <Columns>
+                <PropertyColumn Property="r => r.Name" />
+                <PropertyColumn Property="r => r.Seen" />
+            </Columns>
+        </Table>
+        break;
     case "filter-form-multi":
         <FilterForm For="crew">
             <FilterMultiSelect Name="name" Items="@(["Ada", "Grace", "Linus"])" />
@@ -135,9 +146,15 @@
 
     public enum Team { Design, Sales }
 
-    public sealed record Member(string Name, Team Team, string Note = "");
+    public sealed record Member(string Name, Team Team, string Note = "", DateOnly? Seen = null);
 
-    private static readonly Member[] Crew = [new("Ada", Team.Design), new("Grace", Team.Sales, "Ada's mentor"), new("Linus", Team.Design)];
+    // Seen today, 10 days ago and 40 days ago, for the periods that count from today.
+    private static readonly Member[] Crew =
+    [
+        new("Ada", Team.Design, Seen: DateOnly.FromDateTime(DateTime.Now)),
+        new("Grace", Team.Sales, "Ada's mentor", DateOnly.FromDateTime(DateTime.Now).AddDays(-10)),
+        new("Linus", Team.Design, Seen: DateOnly.FromDateTime(DateTime.Now).AddDays(-40)),
+    ];
 
     public sealed class Customer
     {

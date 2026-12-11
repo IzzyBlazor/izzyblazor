@@ -362,6 +362,13 @@ internal static class ColumnFilter
             values.RemoveRange(1, values.Count - 1);
         }
 
+        // A period (FilterDateRange's "last-7-days") is its days as of today, whatever the operator says.
+        if (column.FilterKind == ColumnFilterKind.Date && values.Count == 1 && DateFilter.PeriodOf(values[0]) is { } period)
+        {
+            var days = DateFilter.RangeOf(period, DateOnly.FromDateTime(DateTime.Now));
+            return new ColumnFilterValue(FilterOperator.Between, [days.Start!.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)], days.End!.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+        }
+
         var value = TakesNoValue(op)
             ? new ColumnFilterValue(op, [])
             : new ColumnFilterValue(op, values, op == FilterOperator.Between ? query.GetValueOrDefault($"{key}-to").FirstOrDefault() : null);

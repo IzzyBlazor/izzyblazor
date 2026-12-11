@@ -2575,47 +2575,28 @@
     min-width: 0;
   }
 
-  /* FilterDateRange: its name before the dates, as FilterDate's. A legend that floats isn't drawn in
-     the fieldset's border, and the dates' box (a grid) sits beside it. The dates' own captions are
-     for screen readers. */
-  .ib-field.ib-filter-daterange {
-    display: block;
-    min-width: 0;
-  }
-
-  .ib-filter-daterange > legend.ib-field-label {
-    float: inline-start;
+  /* FilterDateRange: a choice whose last, Custom range, shows its two days under it once chosen
+     (without script, at all times, as nothing can show them). */
+  .ib-filter-dates {
     display: flex;
-    flex: none;
-    align-items: center;
-    min-height: var(--ib-field-h);
-    margin: 0;
-    margin-inline-end: -1px;
-    padding: 0 var(--ib-field-px);
-    border: 1px solid var(--ib-field-border);
-    border-start-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
-    border-end-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
-    background-color: var(--ib-color-fill);
-    color: var(--ib-color-subtle);
-    font-size: var(--ib-field-font);
-    font-weight: inherit;
-    white-space: nowrap;
+    gap: var(--ib-space-2);
+    padding-inline-start: var(--ib-space-6);
   }
 
-  .ib-filter-daterange > .ib-date-range-captions {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
+  .ib-filter-dates > .ib-field {
+    flex: 1 1 0;
+    min-width: 8.5rem;
   }
 
-  .ib-filter-daterange > .ib-date-range-box {
-    min-width: 0;
-    border-start-start-radius: 0;
-    border-end-start-radius: 0;
+  /* Its periods are few, and its days open under them: the list never scrolls. */
+  .ib-filter-period > .ib-filter-choices {
+    max-height: none;
+  }
+
+  @media (scripting: enabled) {
+    .ib-filter-choices:not(:has(input[data-ib-custom]:checked)) > .ib-filter-dates {
+      display: none;
+    }
   }
 
   /* FilterNumberRange: its name, then the lowest and highest boxes joined at one seam. */
@@ -2645,7 +2626,7 @@
 
   /* Phones: the search, selects and dates each take the row, so they stack at one width. */
   @media (width < 640px) {
-    .ib-filter-row > :is(.ib-filter-search, .ib-filter-choice, .ib-filter-date, .ib-filter-combobox, .ib-filter-daterange, .ib-filter-numberrange) {
+    .ib-filter-row > :is(.ib-filter-search, .ib-filter-choice, .ib-filter-date, .ib-filter-combobox, .ib-filter-numberrange) {
       flex: 1 1 100%;
       max-width: none;
     }

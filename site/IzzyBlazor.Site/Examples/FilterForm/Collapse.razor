@@ -28,8 +28,13 @@
     [SupplyParameterFromQuery(Name = "customer")] private string? Customer { get; set; }
     [SupplyParameterFromQuery(Name = "status")] private string? Status { get; set; }
     [SupplyParameterFromQuery(Name = "owner")] private string? Owner { get; set; }
-    [SupplyParameterFromQuery(Name = "placed-from")] private DateOnly? From { get; set; }
-    [SupplyParameterFromQuery(Name = "placed-to")] private DateOnly? To { get; set; }
+    [SupplyParameterFromQuery(Name = "placed")] private string[]? Placed { get; set; }
+    [SupplyParameterFromQuery(Name = "placed-to")] private string? PlacedTo { get; set; }
+
+    // A period (last-7-days) as its days from today, or the days of a custom range.
+    private (DateOnly? From, DateOnly? To) Days => DateFilter.Read(Placed, PlacedTo, DateOnly.FromDateTime(DateTime.Today)) ?? default;
+    private DateOnly? From => Days.From;
+    private DateOnly? To => Days.To;
 
     private IEnumerable<Order> Found => All
         .Where(o => string.IsNullOrWhiteSpace(Customer) || o.Customer.Contains(Customer, StringComparison.OrdinalIgnoreCase))

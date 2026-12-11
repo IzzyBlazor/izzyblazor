@@ -1,4 +1,4 @@
-@* The order date as a range: presets beside the months, the days in the URL as placed-from and placed-to. *@
+@* The order date as a period (placed=last-7-days) or a custom range (placed and placed-to). *@
 <Stack Gap="4" MaxWidth="34.Rem" Grow>
     <FilterForm Label="Filter orders">
         <FilterDateRange Name="placed" Label="Placed" />
@@ -15,8 +15,13 @@
 </Stack>
 
 @code {
-    [SupplyParameterFromQuery(Name = "placed-from")] private DateOnly? From { get; set; }
-    [SupplyParameterFromQuery(Name = "placed-to")] private DateOnly? To { get; set; }
+    [SupplyParameterFromQuery(Name = "placed")] private string[]? Placed { get; set; }
+    [SupplyParameterFromQuery(Name = "placed-to")] private string? PlacedTo { get; set; }
+
+    // A period (last-7-days) as its days from today, or the days of a custom range.
+    private (DateOnly? From, DateOnly? To) Days => DateFilter.Read(Placed, PlacedTo, DateOnly.FromDateTime(DateTime.Today)) ?? default;
+    private DateOnly? From => Days.From;
+    private DateOnly? To => Days.To;
 
     // Both days are included.
     private IEnumerable<Order> Found => All.Where(o => (From is null || o.Placed >= From) && (To is null || o.Placed <= To));

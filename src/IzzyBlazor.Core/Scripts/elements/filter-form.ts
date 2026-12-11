@@ -94,6 +94,17 @@ class FilterForm extends IzzyElement {
         // change a hidden input and have already written both dates.
         const target = event.target as HTMLElement;
         if (!this.live || typedIn(target) || this.waits(target)) return;
+        // A date range's choice: a period empties the custom days, so only the period posts; Custom
+        // range shows them, and its days apply as they're set.
+        const period = target.matches("input[type=radio]") ? target.closest<HTMLElement>(".ib-filter-period") : null;
+        if (period) {
+          const days = [...period.querySelectorAll<HTMLInputElement>(".ib-filter-dates input")];
+          if (target.hasAttribute("data-ib-custom")) {
+            days[0]?.focus();
+            return;
+          }
+          for (const day of days) day.value = "";
+        }
         // A choice's radio: a click applies it and closes the list; an arrow key only moves the choice,
         // which applies on Enter or Space, or when the list closes.
         const panel = target.matches("input[type=radio]") ? target.closest<HTMLElement>("[popover]") : null;

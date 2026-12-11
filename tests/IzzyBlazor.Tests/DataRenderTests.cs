@@ -264,7 +264,7 @@ public class DataRenderTests : BunitContext
     [Fact]
     public void A_collapsing_filter_form_keeps_the_search_in_its_row_and_counts_the_panels_filters()
     {
-        GoTo("/orders?q=ada&status=Paid&large=true&placed-from=2026-11-01&placed-to=2026-11-30&total-from=100&total-to=500");
+        GoTo("/orders?q=ada&status=Paid&large=true&placed=2026-11-01&placed-to=2026-11-30&total-from=100&total-to=500");
         var cut = Render<FilterForm>(p => p.Add(f => f.CollapseBelow, Breakpoint.Sm).Add(f => f.ChildContent, FilterFields));
 
         // The search is the row's, with its value; the other fields are rendered in the row too, outside the
@@ -292,7 +292,7 @@ public class DataRenderTests : BunitContext
     [Fact]
     public void Filter_fields_read_their_values_from_the_url()
     {
-        GoTo("/orders?q=ada&status=Paid&large=true&from=2026-10-01&customer=2&placed-from=2026-11-01");
+        GoTo("/orders?q=ada&status=Paid&large=true&from=2026-10-01&customer=2&placed=2026-11-01");
         var cut = Render<FilterForm>(p => p.Add(f => f.ChildContent, FilterFields));
 
         Assert.Equal("ada", cut.Find("input[type=search]").GetAttribute("value"));
@@ -316,6 +316,6 @@ public class DataRenderTests : BunitContext
 
         // A range's days post as {Name}-from and {Name}-to, either one alone.
         var days = cut.FindAll(".ib-filter-daterange input[type=date]").Select(i => $"{i.GetAttribute("name")}={i.GetAttribute("value")}");
-        Assert.Equal(new[] { "placed-from=2026-11-01", "placed-to=" }, days);
+        Assert.Equal(new[] { "placed=2026-11-01", "placed-to=" }, days);
     }
 }
