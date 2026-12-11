@@ -1,4 +1,4 @@
-import { isSheet } from "./sheet";
+import { isSheet } from "./sheet-query";
 
 /**
  * Opens a menu at the pointer: by right-click, the menu key, or a long press on touch. A row's or

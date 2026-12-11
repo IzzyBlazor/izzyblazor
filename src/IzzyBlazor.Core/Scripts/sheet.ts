@@ -11,16 +11,14 @@
  * capture listeners on the window run first.
  */
 
-const PHONE = matchMedia("(width < 40rem)");
+import { isSheet } from "./sheet-query";
+
+export { isSheet };
 
 let open: HTMLElement | null = null;
 let leaving: HTMLElement | null = null;
 let swallow = false;
 
-/** The panel shows as a bottom sheet now. */
-export function isSheet(panel: HTMLElement): boolean {
-  return PHONE.matches && panel.classList.contains("ib-menu-sheet");
-}
 
 export function sheetOpened(panel: HTMLElement): void {
   if (!isSheet(panel) || open) return;

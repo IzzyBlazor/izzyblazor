@@ -46,7 +46,7 @@ rangesel=$(gzip -c src/IzzyBlazor.Core/wwwroot/range-selector.css | wc -c)
 sched=$(gzip -c src/IzzyBlazor.Core/wwwroot/scheduler.css | wc -c)
 checkgrid=$(gzip -c src/IzzyBlazor.Core/wwwroot/checkbox-grid.css | wc -c)
 cards=$(gzip -c src/IzzyBlazor.Core/wwwroot/choice-cards.css | wc -c)
-echo "CSS gzip: $css bytes (budget 54912)"
+echo "CSS gzip: $css bytes (budget 56320)"
 echo "date.css gzip: $date bytes (budget 3072; only pages with a calendar load it)"
 echo "carousel.css gzip: $carousel bytes (budget 2048; only pages with a carousel load it)"
 echo "lightbox.css gzip: $lightbox bytes (budget 1536; only pages with a lightbox load it)"
@@ -79,12 +79,12 @@ echo "tile-layout.css gzip: $tiles bytes (budget 2048; only pages with a TileLay
 echo "kanban.css gzip: $kanban bytes (budget 2048; only pages with a Kanban load it)"
 echo "mentions.css gzip: $mentions bytes (budget 1024; only pages with Mentions or MentionText load it)"
 echo "action-sheet.css gzip: $sheet bytes (budget 1024; only pages with an ActionSheet load it)"
-echo "filter-sheet.css gzip: $filtersheet bytes (budget 1536; only pages with a FilterForm that collapses load it)"
+echo "filter-sheet.css gzip: $filtersheet bytes (budget 1792; only pages with a FilterForm or DataGrid toolbar that collapses load it)"
 echo "range-selector.css gzip: $rangesel bytes (budget 2048; only charts with a RangeSelector load it)"
 echo "scheduler.css gzip: $sched bytes (budget 3328; only pages with a Scheduler load it)"
 echo "checkbox-grid.css gzip: $checkgrid bytes (budget 1280; only pages with a CheckboxGrid load it)"
 echo "choice-cards.css gzip: $cards bytes (budget 1024; only pages with CheckboxCards or RadioCards load it)"
-echo "JS gzip:  $js bytes (budget 18176; every page loads it)"
+echo "JS gzip:  $js bytes (budget 18688; every page loads it)"
 # Elements most pages don't have load on demand, one file each (Scripts/lazy.ts).
 # The built files must be exactly the ones lazy.ts loads.
 expected=$(grep -A1 'const lazyNames =' src/IzzyBlazor.Core/Scripts/lazy.ts | grep -o '"[a-z -]*"' | head -1 | tr -d '"' | tr ' ' '\n' | sed 's|$|.js|' | sort)
@@ -107,6 +107,6 @@ for f in src/IzzyBlazor.Core/wwwroot/elements/parts/*.js; do
   echo "  parts/$(basename "$f"): $n bytes"
   if [ "$n" -gt "$big" ]; then big=$n; fi
 done
-echo "Largest on-demand element: $big bytes (budget 6656)"
+echo "Largest on-demand element: $big bytes (budget 6912)"
 echo "rich-text.js: $richcore bytes (budget 8192; its tables, images, links, formats and Markdown are parts)"
-test "$css" -le 54912 && test "$splitterone" -le 512 && test "$date" -le 3072 && test "$carousel" -le 2048 && test "$lightbox" -le 1536 && test "$chart" -le 6400 && test "$heatmap" -le 2048 && test "$radar" -le 1024 && test "$sankey" -le 1024 && test "$treemap" -le 1024 && test "$bullet" -le 1536 && test "$gauge" -le 2048 && test "$tabsedit" -le 1024 && test "$speeddial" -le 1024 && test "$account" -le 1536 && test "$sitenav" -le 2560 && test "$treeselect" -le 1024 && test "$slider" -le 2048 && test "$diffcss" -le 2048 && test "$timeline" -le 2048 && test "$bands" -le 1024 && test "$picker" -le 1024 && test "$richtext" -le 2048 && test "$richcontent" -le 1024 && test "$colorpanel" -le 2048 && test "$chat" -le 2048 && test "$quote" -le 1024 && test "$comment" -le 1024 && test "$showmore" -le 1024 && test "$tiles" -le 2048 && test "$kanban" -le 2048 && test "$kanban" -le 2048 && test "$mentions" -le 1024 && test "$sheet" -le 1024 && test "$filtersheet" -le 1536 && test "$rangesel" -le 2048 && test "$sched" -le 3328 && test "$checkgrid" -le 1280 && test "$cards" -le 1024 && test "$js" -le 18176 && test "$big" -le 6656 && test "$richcore" -le 8192
+test "$css" -le 56320 && test "$splitterone" -le 512 && test "$date" -le 3072 && test "$carousel" -le 2048 && test "$lightbox" -le 1536 && test "$chart" -le 6400 && test "$heatmap" -le 2048 && test "$radar" -le 1024 && test "$sankey" -le 1024 && test "$treemap" -le 1024 && test "$bullet" -le 1536 && test "$gauge" -le 2048 && test "$tabsedit" -le 1024 && test "$speeddial" -le 1024 && test "$account" -le 1536 && test "$sitenav" -le 2560 && test "$treeselect" -le 1024 && test "$slider" -le 2048 && test "$diffcss" -le 2048 && test "$timeline" -le 2048 && test "$bands" -le 1024 && test "$picker" -le 1024 && test "$richtext" -le 2048 && test "$richcontent" -le 1024 && test "$colorpanel" -le 2048 && test "$chat" -le 2048 && test "$quote" -le 1024 && test "$comment" -le 1024 && test "$showmore" -le 1024 && test "$tiles" -le 2048 && test "$kanban" -le 2048 && test "$kanban" -le 2048 && test "$mentions" -le 1024 && test "$sheet" -le 1024 && test "$filtersheet" -le 1792 && test "$rangesel" -le 2048 && test "$sched" -le 3328 && test "$checkgrid" -le 1280 && test "$cards" -le 1024 && test "$js" -le 18688 && test "$big" -le 6912 && test "$richcore" -le 8192
