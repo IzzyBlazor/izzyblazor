@@ -19,8 +19,8 @@
         <PropertyColumn Property="o => o.Status" Width="8.Rem" />
         <PropertyColumn Property="o => o.Total" Format="C" Width="8.Rem" Priority="1" />
         <ActionColumn Context="order">
-            <RowAction Icon="Lucide.Eye" Label="@($"View {order.Number}")" Href="@Navigation.GetUriWithQueryParameter("order", order.Number)" />
-            <RowAction Icon="Lucide.Copy" Label="@($"Duplicate {order.Number}")" Href="@Navigation.GetUriWithQueryParameter("from", order.Number)" />
+            <MenuItem Icon="Lucide.Eye" Href="@Navigation.GetUriWithQueryParameter("order", order.Number)">View @order.Number</MenuItem>
+            <MenuItem Icon="Lucide.Copy" Href="@Navigation.GetUriWithQueryParameter("from", order.Number)">Duplicate @order.Number</MenuItem>
         </ActionColumn>
     </Columns>
 </DataGrid>

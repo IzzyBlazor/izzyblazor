@@ -56,7 +56,7 @@ internal interface IToolbarItem
 /// The items of one <see cref="Toolbar"/>, in the order they joined (page order, unless a component
 /// of the app's adds one later), and the parts that draw them: an outlet per position and the "…" menu.
 /// </summary>
-/// <summary>A toolbar item's floating action (<c>FloatBelow</c>): a FloatingButton's, or a SpeedDialAction's.</summary>
+/// <summary>A toolbar item's floating action (<c>FloatBelow</c>): a FloatingButton's, or a SpeedDial's MenuItem.</summary>
 internal sealed record ToolbarFloat(IconData Icon, string Label)
 {
     public string? Href { get; init; }

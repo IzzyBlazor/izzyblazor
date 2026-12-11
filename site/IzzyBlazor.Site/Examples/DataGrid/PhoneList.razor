@@ -15,7 +15,7 @@
             <Badge Status="Rows.StatusOf(order.Status)" Dot>@order.Status</Badge>
         </TemplateColumn>
         <ActionColumn Context="order" HideBelow="Breakpoint.Sm">
-            <RowAction Icon="Lucide.Pencil" Label="Edit" Href="@Navigation.GetUriWithQueryParameter("edit", order.Number)" />
+            <MenuItem Icon="Lucide.Pencil" Href="@Navigation.GetUriWithQueryParameter("edit", order.Number)">Edit</MenuItem>
         </ActionColumn>
     </Columns>
 </DataGrid>

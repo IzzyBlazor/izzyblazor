@@ -592,7 +592,7 @@
     },
 
     {
-      "id": "speed-dial", "icon": "Plus", "name": "SpeedDial", "category": "Buttons", "summary": "Gathers a page's create actions behind one button in a corner.", "keywords": ["speed dial", "fab menu", "floating action menu", "floating button menu"], "parts": ["SpeedDialAction"],
+      "id": "speed-dial", "icon": "Plus", "name": "SpeedDial", "category": "Buttons", "summary": "Gathers a page's create actions behind one button in a corner.", "keywords": ["speed dial", "fab menu", "floating action menu", "floating button menu"],
       "features": [
         { "feature": "Opens and closes with JavaScript off" },
         { "feature": "Actions are links, form posts or C#" },
@@ -600,7 +600,7 @@
         { "feature": "Arrow keys between the actions", "noscript": "none", "static": "full", "interactive": "full" }
       ],
       "examples": [
-        { "id": "speed-dial-usage", "title": "Things to create", "height": 400, "page": true, "lead": "Set `Label` to name the button, and give each `SpeedDialAction` an `Icon` and a `Label`, shown beside it. An action is a link (`Href`), a form post (`Submit`) or C# (`OnClick`). The button spins into a close button while the actions show; `SpinIcon=\"false\"` swaps the icons without turning." },
+        { "id": "speed-dial-usage", "title": "Things to create", "height": 400, "page": true, "lead": "Set `Label` to name the button, and give each action a `MenuItem` with an `Icon` and its text, shown beside it. An action is a link (`Href`), a form post (`Submit`) or C# (`OnClick`). The button spins into a close button while the actions show; `SpinIcon=\"false\"` swaps the icons without turning." },
         { "id": "speed-dial-hover", "title": "Icons that open on hover", "height": 360, "page": true, "lead": "To show only the icons, with the labels as tooltips, set `ShowLabels=\"false\"`. To open as the pointer comes over the button, set `OpenOn=\"SpeedDialTrigger.Hover\"`; a click or tap still opens it. `Direction` opens the actions down, or toward the start or end, `Icon` and `OpenIcon` change the button's icons, and `Round` makes it round, as here.",
           "notes": {
             "noscript": "Hover needs IzzyBlazor's script: a click opens the actions."
@@ -1880,7 +1880,7 @@
     },
 
     {
-      "id": "action-sheet", "icon": "PanelBottom", "name": "ActionSheet", "category": "Overlays", "summary": "Offers a few actions in a sheet from the bottom.", "keywords": ["action sheet", "bottom sheet", "actions", "mobile menu"], "parts": ["ActionSheetItem"],
+      "id": "action-sheet", "icon": "PanelBottom", "name": "ActionSheet", "category": "Overlays", "summary": "Offers a few actions in a sheet from the bottom.", "keywords": ["action sheet", "bottom sheet", "actions", "mobile menu"],
       "features": [
         { "feature": "Opens from a trigger or a ?dialog= link" },
         { "feature": "Items as links and form posts" },
@@ -1888,7 +1888,7 @@
         { "feature": "Focus moves in when opened and back when closed", "noscript": "partial", "static": "full", "interactive": "full" }
       ],
       "examples": [
-        { "id": "action-sheet-usage", "title": "A photo's actions", "lead": "Open the sheet with a `DialogTrigger`, give it a `Title` that names what the actions act on, and write an `ActionSheetItem` per action. Mark a destructive one with `Accent.Danger`. To post the choice, put the sheet inside the form and give each item `Submit`, `Name` and `Value`.",
+        { "id": "action-sheet-usage", "title": "A photo's actions", "lead": "Open the sheet with a `DialogTrigger`, give it a `Title` that names what the actions act on, and write a `MenuItem` per action, as in a `Menu`. Mark a destructive one with `Accent.Danger`. To post the choice, put the sheet inside the form and give each item `Submit`, `Name` and `Value`.",
           "notes": {
             "noscript": "An item posts the form, and the page reloads with the sheet closed.",
             "static": "An item posts without a full reload, and the sheet closes.",
@@ -3168,7 +3168,7 @@
     },
 
     {
-      "id": "data-grid", "icon": "Table2", "name": "DataGrid", "category": "Data", "parts": ["ActionColumn", "RowAction", "RowActionDivider", "EditAction", "DeleteAction", "EditField", "DataGridAdd", "DataGridSearch", "DataGridExport", "DataGridExportFormat", "DataGridFilter", "DataGridFilterBuilder", "DataGridColumnPicker"], "summary": "Displays records to search, filter, edit and export.", "keywords": ["data grid", "datagrid", "grid", "dynamic columns", "DataTable", "dictionary", "ExpandoObject", "column bands", "column groups", "grouped headers", "multi-column headers", "stacked headers"],
+      "id": "data-grid", "icon": "Table2", "name": "DataGrid", "category": "Data", "parts": ["ActionColumn", "EditAction", "DeleteAction", "EditField", "DataGridAdd", "DataGridSearch", "DataGridExport", "DataGridExportFormat", "DataGridFilter", "DataGridFilterBuilder", "DataGridColumnPicker"], "summary": "Displays records to search, filter, edit and export.", "keywords": ["data grid", "datagrid", "grid", "dynamic columns", "DataTable", "dictionary", "ExpandoObject", "column bands", "column groups", "grouped headers", "multi-column headers", "stacked headers"],
       "features": [
         { "feature": "Sort, filter and page through the URL" },
         { "feature": "Column widths and sideways scrolling, set by the server" },
@@ -3221,14 +3221,14 @@
           ]
         },
         {
-          "id": "row-actions", "title": "Row actions", "summary": "Each row's actions sit at its end or in a ⋯ menu, and cells can contain your own buttons, links and fields.", "members": ["ActionColumn", "RowAction", "RowActionDivider", "RowLabel", "RowHref"],
+          "id": "row-actions", "title": "Row actions", "summary": "Each row's actions sit at its end or in a ⋯ menu, and cells can contain your own buttons, links and fields.", "members": ["ActionColumn", "RowLabel", "RowHref"],
           "examples": [
-            { "id": "data-grid-row-menu", "title": "Row menus", "lead": "A row menu is a ⋯ button on each row that opens the row's actions. Add an `ActionColumn` of `RowAction`s and set its `Overflow` to `RowActionOverflow.Always`.", "after": ["A `RowActionDivider` adds a line between groups of actions, and `Accent=\"Accent.Danger\"` makes a destructive one red, as the grid's own Delete is. Give the divider the same `Visible` as the actions after it.", "With IzzyBlazor's script, a right-click or a long press opens the same menu. The menu acts on the row it was opened from, whatever is selected.", "On a phone the menu opens as an action sheet headed by the row's `RowLabel`. `RowDescription` adds a line under it, such as `x => $\"{x.Email} · {x.Status}\"`; by default it's the first column's `Description`.", "Right-clicking a link still opens the browser's own menu."] },
+            { "id": "data-grid-row-menu", "title": "Row menus", "lead": "A row menu is a ⋯ button on each row that opens the row's actions. Add an `ActionColumn` of `MenuItem`s and set its `Overflow` to `RowActionOverflow.Always`.", "after": ["A `MenuDivider` adds a line between groups of actions, and `Accent=\"Accent.Danger\"` makes a destructive one red, as the grid's own Delete is. Put the divider in the same `@if` as the actions after it.", "With IzzyBlazor's script, a right-click or a long press opens the same menu. The menu acts on the row it was opened from, whatever is selected.", "On a phone the menu opens as an action sheet headed by the row's `RowLabel`. `RowDescription` adds a line under it, such as `x => $\"{x.Email} · {x.Status}\"`; by default it's the first column's `Description`.", "Right-clicking a link still opens the browser's own menu."] },
             { "id": "data-grid-cells", "title": "Controls in cells", "lead": "To put buttons, links or fields in cells, use a `TemplateColumn`. The keys that reach them are in the Keyboard table." }
           ]
         },
         {
-          "id": "editing", "title": "Editing", "summary": "Users add, edit and delete rows in a dialog, in the row itself, or one cell at a time.", "members": ["EditMode", "FindItem", "NewItem", "ItemEditable", "ItemDeletable", "RowActions", "EditKey", "EditCopy", "OnSave", "OnDelete", "ActionColumn", "RowAction", "EditAction", "DeleteAction", "EditDialog", "EditField", "EditColumns", "EditLayout", "EditDialogSize", "EditDialogTitle", "EditDialogForm", "DataGridAdd", "Column.Editable", "Column.EditTemplate"],
+          "id": "editing", "title": "Editing", "summary": "Users add, edit and delete rows in a dialog, in the row itself, or one cell at a time.", "members": ["EditMode", "FindItem", "NewItem", "ItemEditable", "ItemDeletable", "RowActions", "EditKey", "EditCopy", "OnSave", "OnDelete", "ActionColumn", "EditAction", "DeleteAction", "EditDialog", "EditField", "EditColumns", "EditLayout", "EditDialogSize", "EditDialogTitle", "EditDialogForm", "DataGridAdd", "Column.Editable", "Column.EditTemplate"],
           "intro": [
             "Choose a mode by what there is to edit. `DataGridEditMode.Dialog` has room for many fields, including ones the table doesn't show, and works with rows that load as they're needed. `DataGridEditMode.Row` keeps the row in place, for a few short fields.",
             "`DataGridEditMode.Cell` is the quickest way to change one value at a time, on interactive pages. Dialog and Row also work on static pages and with JavaScript off.",

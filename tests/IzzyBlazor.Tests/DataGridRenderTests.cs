@@ -283,10 +283,12 @@ public class DataGridRenderTests : BunitContext
     {
         RenderFragment<Row> menu = row => builder =>
         {
-            builder.OpenComponent<RowAction>(0);
-            builder.AddComponentParameter(1, nameof(RowAction.Label), "Item");
-            builder.AddComponentParameter(2, nameof(RowAction.Visible), row.Name == "b");
-            builder.CloseComponent();
+            if (row.Name == "b")
+            {
+                builder.OpenComponent<MenuItem>(0);
+                builder.AddComponentParameter(1, nameof(MenuItem.ChildContent), (RenderFragment)(b => b.AddContent(0, "Item")));
+                builder.CloseComponent();
+            }
         };
         RenderFragment columns = builder =>
         {

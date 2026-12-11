@@ -4,7 +4,10 @@
 @attribute [ImportantParameters(nameof(Icon), nameof(Href), nameof(Submit), nameof(Name), nameof(Value), nameof(Checked), nameof(Shortcut), nameof(Accent))]
 
 @*
-    One entry in a Menu. Three kinds, so items act on static pages too:
+    One action, written once wherever a list of actions goes: an entry in a Menu or a ContextMenu, a
+    row of an ActionSheet, one of a SpeedDial's round actions (Icon required; its text beside it or
+    as its tooltip), or a row's action in a DataGrid's ActionColumn (an icon button with its text as
+    the name and tooltip, or an item in the row's ⋯ menu). Three kinds, so items act on static pages too:
       - `Href`: a link.
       - `Submit`: posts the surrounding form (or Form="id"), optionally to FormAction.
       - OnClick: runs C# on interactive pages; the item closes the menu natively.
@@ -19,52 +22,13 @@
     (links). Interactive pages always have the script, so they render the roles directly.
 *@
 
-@if (ResolvedHref is { } href)
+@if (RowScope is { Placed: false } scope)
 {
-    @* The shortcut's description first, so an app's own aria-describedby or aria-keyshortcuts wins. *@
-    <a aria-labelledby="@NameId" aria-describedby="@DescribedBy"
-       aria-keyshortcuts="@KeyShortcuts"
-       @attributes="AdditionalAttributes"
-       role="@(Live && !Inline ? Role : null)"
-       data-ib-role="@(Live || Inline ? null : Role)"
-       aria-checked="@(Live && !Inline ? AriaChecked : null)"
-       data-ib-checked="@(Live || Inline ? null : AriaChecked)"
-       aria-current="@((!Live || Inline) && IsCheckable && IsChecked ? "true" : null)"
-       class="@_class"
-       style="@_style"
-       href="@(Disabled ? null : href)"
-       data-ib-keep-open="@(KeepOpen ? "" : null)"
-       aria-disabled="@(Disabled ? "true" : null)">
-        @Content
-    </a>
+    @scope.Place(null, scope.InMenu ? Item : RowButton)
 }
 else
 {
-    var submit = Submit || RadioGroup?.Name is not null;
-    var closes = !submit && Menu is { Inline: false } && !KeepOpen;
-    <button aria-labelledby="@NameId" aria-describedby="@DescribedBy"
-            aria-keyshortcuts="@KeyShortcuts"
-            @attributes="AdditionalAttributes"
-            type="@(submit ? "submit" : "button")"
-            role="@(Live && !Inline ? Role : null)"
-            data-ib-role="@(Live || Inline ? null : Role)"
-            aria-checked="@(Live && !Inline ? AriaChecked : null)"
-            data-ib-checked="@(Live || Inline ? null : AriaChecked)"
-            aria-pressed="@((!Live || Inline) && IsCheckable ? AriaChecked : null)"
-            class="@_class"
-            style="@_style"
-            disabled="@Disabled"
-            name="@(RadioGroup?.Name ?? Name)"
-            value="@Value"
-            formaction="@FormAction"
-            form="@Form"
-            popovertarget="@(closes ? Menu!.Id : null)"
-            popovertargetaction="@(closes ? "hide" : null)"
-            data-ib-keep-open="@(KeepOpen ? "" : null)"
-            data-ib-print="@PrintButtons.Attribute(Print, submit, nameof(MenuItem))"
-            @onclick="HandleClick">
-        @Content
-    </button>
+    @Item
 }
 
 @code {
@@ -149,6 +113,75 @@ else
 
     [CascadingParameter] private MenuContext? Menu { get; set; }
 
+    // In a grid's ActionColumn: a button in the row, or an item in its menu, by where it shows.
+    [CascadingParameter] private RowActionScope? RowScope { get; set; }
+
+    // In a SpeedDial: one of its round actions, its text beside it or as its tooltip.
+    [CascadingParameter] private SpeedDial? Dial { get; set; }
+
+    // In an ActionSheet: a row of the sheet, which closes once it's chosen.
+    [CascadingParameter] private ActionSheet? Sheet { get; set; }
+
+    private RenderFragment Item => __builder =>
+    {
+        @if (ResolvedHref is { } href)
+        {
+            @* The shortcut's description first, so an app's own aria-describedby or aria-keyshortcuts wins. *@
+            <a aria-labelledby="@NameId" aria-describedby="@DescribedBy"
+               aria-keyshortcuts="@KeyShortcuts" title="@DialTitle"
+               @attributes="AdditionalAttributes"
+               role="@(Live && !Inline ? Role : null)"
+               data-ib-role="@(Live || Inline ? null : Role)"
+               aria-checked="@(Live && !Inline ? AriaChecked : null)"
+               data-ib-checked="@(Live || Inline ? null : AriaChecked)"
+               aria-current="@((!Live || Inline) && IsCheckable && IsChecked ? "true" : null)"
+               class="@_class"
+               style="@_style"
+               href="@(Disabled ? null : href)"
+               data-ib-keep-open="@(KeepOpen ? "" : null)"
+               aria-disabled="@(Disabled ? "true" : null)">
+                @Content
+            </a>
+        }
+        else
+        {
+            var submit = Submit || RadioGroup?.Name is not null;
+            var closes = !submit && Menu is { Inline: false } && !KeepOpen;
+            <button aria-labelledby="@NameId" aria-describedby="@DescribedBy"
+                    aria-keyshortcuts="@KeyShortcuts" title="@DialTitle"
+                    @attributes="AdditionalAttributes"
+                    type="@(submit ? "submit" : "button")"
+                    role="@(Live && !Inline ? Role : null)"
+                    data-ib-role="@(Live || Inline ? null : Role)"
+                    aria-checked="@(Live && !Inline ? AriaChecked : null)"
+                    data-ib-checked="@(Live || Inline ? null : AriaChecked)"
+                    aria-pressed="@((!Live || Inline) && IsCheckable ? AriaChecked : null)"
+                    class="@_class"
+                    style="@_style"
+                    disabled="@Disabled"
+                    name="@(RadioGroup?.Name ?? Name)"
+                    value="@Value"
+                    formaction="@FormAction"
+                    form="@Form"
+                    popovertarget="@(closes ? Menu!.Id : null)"
+                    popovertargetaction="@(closes ? "hide" : null)"
+                    data-ib-keep-open="@(KeepOpen ? "" : null)"
+                    data-ib-print="@PrintButtons.Attribute(Print, submit, nameof(MenuItem))"
+                    @onclick="HandleClick">
+                @Content
+            </button>
+        }
+    };
+
+    // A row's button: the item's icon, its text the name and tooltip.
+    private RenderFragment RowButton => __builder =>
+    {
+        <IconButton Icon="@(Icon ?? throw new InvalidOperationException("A MenuItem shown as a row's button needs an Icon. Give it one, or set the ActionColumn's Overflow to Always."))"
+                    Label="@FragmentText.Of(ChildContent)" Variant="ButtonVariant.Ghost" Accent="@Accent" Size="ControlSize.Sm"
+                    Href="@Href" Disabled="@Disabled" Submit="@Submit" Name="@Name" Value="@Value" FormAction="@FormAction" Form="@Form"
+                    OnClick="@OnClick" @attributes="AdditionalAttributes" />
+    };
+
     [CascadingParameter] private MenuRadioGroup? RadioGroup { get; set; }
 
     private bool IsRadio => RadioGroup is not null;
@@ -185,7 +218,11 @@ else
             styles.AddVar("menu-item-color", ColorOverride.TextTint(custom));
         }
         classes.Add("ib-menu-item-checkable", IsCheckable);
+        classes.Add("ib-sd-action", Dial is not null);
     }
+
+    // A speed dial's icon-only action: its text as its tooltip.
+    private string? DialTitle => Dial?.IconsOnly == true ? FragmentText.Of(ChildContent) : null;
 
     /// <inheritdoc />
     protected override void OnParametersSet()
@@ -193,6 +230,11 @@ else
         if (Print && Href is not null)
         {
             throw new InvalidOperationException("MenuItem with Href is a link, so it can't Print. Leave out Href for a print item.");
+        }
+
+        if (Dial is not null && Icon is null)
+        {
+            throw new InvalidOperationException("A MenuItem in a SpeedDial needs an Icon: the action is drawn as one.");
         }
 
         (_class, _style) = BuildRootAttributes();
@@ -218,6 +260,11 @@ else
         if (OnClick.HasDelegate)
         {
             await OnClick.InvokeAsync(e);
+        }
+
+        if (Sheet is not null)
+        {
+            await Sheet.CloseAsync();
         }
     }
 

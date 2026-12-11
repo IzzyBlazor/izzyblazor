@@ -3,7 +3,6 @@ AccordionHeader
 AccordionItem
 ActionColumn
 ActionSheet
-ActionSheetItem
 AddChildAction
 Alert
 AlertActions
@@ -226,8 +225,6 @@ RelativeTime
 RichText
 RichTextEditor
 Row
-RowAction
-RowActionDivider
 SankeyChart
 SankeyNode
 Scheduler
@@ -256,7 +253,6 @@ Slider
 Spacer
 Sparkline
 SpeedDial
-SpeedDialAction
 Spinner
 SplitButton
 Splitter

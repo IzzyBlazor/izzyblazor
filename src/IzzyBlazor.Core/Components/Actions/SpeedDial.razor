@@ -11,13 +11,13 @@
     It's built on the Popover API, as Menu is: the button opens the actions with no script, and
     Escape or a click outside closes them. The labels show beside the actions (ShowLabels); with
     ShowLabels="false", or opening toward the start or end, the actions are icons and the labels
-    their tooltips. OpenOn="Hover" opens it as the pointer comes over the button, with script.
+    their tooltips. Each action is a MenuItem with an Icon. OpenOn="Hover" opens it as the pointer comes over the button, with script.
 
     Accessibility:
     - The button is named by `Label`, and says whether the actions show (`aria-expanded`).
     - With script, the actions are a `menu` of `menuitem`s named by the button; with JavaScript
       off, they're plain links and buttons.
-    - Each action is named by its `Label`, shown or as its tooltip.
+    - Each action is a MenuItem named by its text, shown or as its tooltip.
     - Opening it focuses the first action, nearest the button; Escape or a choice brings focus back.
 
     Keyboard:
@@ -147,7 +147,7 @@
             throw new InvalidOperationException("SpeedDial needs a Label: it names the button, such as \"Create\".");
         }
 
-        // The actions learn whether their labels show, for their tooltips.
+        // Its MenuItems learn they're its actions, and whether their labels show, for their tooltips.
         var actions = ChildContent;
         ChildContent = builder =>
         {

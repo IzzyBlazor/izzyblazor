@@ -8,10 +8,12 @@
         <PropertyColumn Property="o => o.Customer" />
         <PropertyColumn Property="o => o.Total" Format="C" Width="8.Rem" />
         <ActionColumn Context="order" Overflow="RowActionOverflow.Always">
-            <RowAction Label="@($"View {order.Number}")" Href="@Navigation.GetUriWithQueryParameter("order", order.Number)" />
-            <RowActionDivider Visible="order.Status != Table.OrderStatus.Paid" />
-            <RowAction Label="@($"Cancel {order.Number}")" Href="@Navigation.GetUriWithQueryParameter("cancel", order.Number)" Accent="Accent.Danger"
-                       Visible="order.Status != Table.OrderStatus.Paid" />
+            <MenuItem Href="@Navigation.GetUriWithQueryParameter("order", order.Number)">View @order.Number</MenuItem>
+            @if (order.Status != Table.OrderStatus.Paid)
+            {
+                <MenuDivider />
+                <MenuItem Href="@Navigation.GetUriWithQueryParameter("cancel", order.Number)" Accent="Accent.Danger">Cancel @order.Number</MenuItem>
+            }
         </ActionColumn>
     </Columns>
 </DataGrid>

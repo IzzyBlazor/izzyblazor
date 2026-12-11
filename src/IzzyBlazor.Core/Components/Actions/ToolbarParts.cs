@@ -547,20 +547,21 @@ internal static class FloatActions
                 {
                     foreach (var a in actions)
                     {
-                        d.OpenComponent<SpeedDialAction>(0);
+                        var text = a.Label;
+                        d.OpenComponent<MenuItem>(0);
                         d.SetKey(a);
-                        d.AddComponentParameter(1, nameof(SpeedDialAction.Icon), a.Icon);
-                        d.AddComponentParameter(2, nameof(SpeedDialAction.Label), a.Label);
-                        d.AddComponentParameter(3, nameof(SpeedDialAction.Href), a.Href);
-                        d.AddComponentParameter(4, nameof(SpeedDialAction.Submit), a.Submit);
-                        d.AddComponentParameter(5, nameof(SpeedDialAction.Name), a.Name);
-                        d.AddComponentParameter(6, nameof(SpeedDialAction.Value), a.Value);
-                        d.AddComponentParameter(7, nameof(SpeedDialAction.FormAction), a.FormAction);
-                        d.AddComponentParameter(8, nameof(SpeedDialAction.Form), a.Form);
-                        d.AddComponentParameter(9, nameof(SpeedDialAction.Disabled), a.Disabled);
+                        d.AddComponentParameter(1, nameof(MenuItem.Icon), (IconData?)a.Icon);
+                        d.AddComponentParameter(2, nameof(MenuItem.ChildContent), (RenderFragment)(t => t.AddContent(0, text)));
+                        d.AddComponentParameter(3, nameof(MenuItem.Href), a.Href);
+                        d.AddComponentParameter(4, nameof(MenuItem.Submit), a.Submit);
+                        d.AddComponentParameter(5, nameof(MenuItem.Name), a.Name);
+                        d.AddComponentParameter(6, nameof(MenuItem.Value), a.Value);
+                        d.AddComponentParameter(7, nameof(MenuItem.FormAction), a.FormAction);
+                        d.AddComponentParameter(8, nameof(MenuItem.Form), a.Form);
+                        d.AddComponentParameter(9, nameof(MenuItem.Disabled), a.Disabled);
                         if (a.OnClick.HasDelegate)
                         {
-                            d.AddComponentParameter(10, nameof(SpeedDialAction.OnClick), a.OnClick);
+                            d.AddComponentParameter(10, nameof(MenuItem.OnClick), a.OnClick);
                         }
 
                         d.CloseComponent();

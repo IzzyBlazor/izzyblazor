@@ -9,11 +9,12 @@
     Menu opens as one on a phone, with its own items, Title and Description. Its items are a menu's
     rows, made larger for a finger, with an optional icon each.
 
-    It opens as a Dialog does: a DialogTrigger, a ?dialog=id link, or @bind-Open. Its items take
-    MenuItem's parameters, so they act on static pages too: Href is a link, Submit posts the form
-    the sheet is in (or Form="id"), and OnClick runs C# on interactive pages. Choosing one closes
-    the sheet: a link or a post renders the page with it closed, and on an interactive page the
-    sheet closes after OnClick. Put the sheet inside the form its items post, as with a Menu.
+    It opens as a Dialog does: a DialogTrigger, a ?dialog=id link, or @bind-Open. Its items are a
+    Menu's: MenuItem, MenuGroup and MenuDivider, so they act on static pages too: Href is a link,
+    Submit posts the form the sheet is in (or Form="id"), and OnClick runs C# on interactive pages.
+    Choosing one closes the sheet: a link or a post renders the page with it closed, and on an
+    interactive page the sheet closes after OnClick. Put the sheet inside the form its items post,
+    as with a Menu.
 
     The sheet is centered and 40rem wide at most, the full width on phones. A rule sets the title and
     description apart from the items. Cancel (CancelText), after a rule, closes it, as do Escape and
@@ -41,15 +42,18 @@
         @* What the actions act on, set apart from them (MP6). *@
         <hr class="ib-action-sheet-rule ib-action-sheet-head-rule" />
     }
+    @* Its items are plain buttons and links in a dialog, as a Menu Inline's are: no menu roles. *@
     <CascadingValue Value="this" IsFixed="true">
-        <div class="ib-action-sheet-list">@ChildContent</div>
+        <CascadingValue Value="_items" IsFixed="true">
+            <div class="ib-action-sheet-list">@ChildContent</div>
+        </CascadingValue>
     </CascadingValue>
     @if (ShowCancel)
     {
         @* The native close command: the sheet sits in a form, so there's no close form to submit. *@
         <hr class="ib-action-sheet-rule" />
         <div class="ib-action-sheet-list">
-            <button type="button" class="ib-menu-item ib-action-sheet-item" commandfor="@SheetId" command="close">
+            <button type="button" class="ib-menu-item" commandfor="@SheetId" command="close">
                 <Icon Purpose="IconPurpose.Close" />
                 <span class="ib-menu-label">@(CancelText ?? TextDefaults.Cancel)</span>
             </button>
@@ -67,7 +71,7 @@
     /// <summary>A short line under the title, such as a file's size or a warning about what's undone.</summary>
     [Parameter] public string? Description { get; set; }
 
-    /// <summary>The <see cref="ActionSheetItem"/>s, in order. Cancel comes after them.</summary>
+    /// <summary>The <see cref="MenuItem"/>s, in order, with any <see cref="MenuGroup"/> or <see cref="MenuDivider"/>. Cancel comes after them.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>Whether it is open. Use <c>@bind-Open</c> to follow changes on interactive pages.</summary>
@@ -100,6 +104,10 @@
     private string? _generatedId;
 
     private string SheetId => Id ?? (_generatedId ??= IdGenerator.Next("ib-action-sheet"));
+
+    private MenuContext? _itemsContext;
+
+    private MenuContext _items => _itemsContext ??= new MenuContext(SheetId, Inline: true);
 
     private string BuildClass() => Class is null ? "ib-action-sheet" : $"ib-action-sheet {Class}";
 

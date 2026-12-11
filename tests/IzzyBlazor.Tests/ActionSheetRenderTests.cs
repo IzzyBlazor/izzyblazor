@@ -18,7 +18,7 @@ public class ActionSheetRenderTests : BunitContext
             .Add(s => s.Title, "IMG_2041.jpg")
             .Add(s => s.Open, true)
             .Add(s => s.OpenChanged, EventCallback.Factory.Create<bool>(this, v => reported = v))
-            .AddChildContent<ActionSheetItem>(i => i
+            .AddChildContent<MenuItem>(i => i
                 .Add(x => x.OnClick, EventCallback.Factory.Create<MouseEventArgs>(this, () => chosen = "share"))
                 .AddChildContent("Share")));
 
@@ -26,8 +26,10 @@ public class ActionSheetRenderTests : BunitContext
         var dialog = cut.Find("dialog.ib-dialog-bottom");
         Assert.Equal("photo-title", dialog.GetAttribute("aria-labelledby"));
         Assert.Single(cut.FindAll(".ib-dialog-close"));
-        var rows = cut.FindAll("dialog button.ib-action-sheet-item");
+        var rows = cut.FindAll("dialog .ib-action-sheet-list button.ib-menu-item");
         Assert.Equal(["Share", "Cancel"], rows.Select(b => b.TextContent.Trim()));
+        // A dialog's buttons, not a menu's items.
+        Assert.False(rows[0].HasAttribute("role"));
 
         rows[0].Click();
 

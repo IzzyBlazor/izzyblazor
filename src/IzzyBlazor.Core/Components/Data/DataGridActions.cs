@@ -52,7 +52,7 @@ public enum RowActionOverflow
 /// <code>
 /// &lt;ActionColumn Context="o"&gt;
 ///     &lt;EditAction /&gt;
-///     &lt;RowAction Icon="Lucide.Copy" Label="Duplicate" Href="@($"/orders/new?from={o.Id}")" /&gt;
+///     &lt;MenuItem Icon="Lucide.Copy" Href="@($"/orders/new?from={o.Id}")"&gt;Duplicate&lt;/MenuItem&gt;
 ///     &lt;DeleteAction /&gt;
 /// &lt;/ActionColumn&gt;
 /// </code>
@@ -60,7 +60,11 @@ public enum RowActionOverflow
 [ImportantParameters(nameof(Overflow), nameof(HideBelow))]
 public sealed class ActionColumn<TItem> : ComponentBase
 {
-    /// <summary>The row's actions: <see cref="EditAction"/>, <see cref="DeleteAction"/> and <see cref="RowAction"/>. <c>context</c> is the row.</summary>
+    /// <summary>
+    /// The row's actions: <see cref="EditAction"/>, <see cref="DeleteAction"/>, and <see cref="MenuItem"/>s of your
+    /// own, each an icon button with its text as the tooltip, or an item in the row's ⋯ menu; a
+    /// <see cref="MenuDivider"/> is a line in the menu only. <c>context</c> is the row.
+    /// </summary>
     [Parameter] public RenderFragment<TItem>? ChildContent { get; set; }
 
     /// <summary>
@@ -95,7 +99,40 @@ public sealed class ActionColumn<TItem> : ComponentBase
 }
 
 /// <summary>What a row's actions draw: as buttons, or in its menu.</summary>
-internal sealed record RowActionScope(bool InMenu, RowActionOverflow Overflow, bool Folds, Func<bool, string?, RenderFragment?> Edit, Func<bool, string?, RenderFragment?> Delete, Func<bool, RenderFragment?> AddUnder, Func<bool, RenderFragment?> Move);
+/// <remarks><see cref="Placed"/>: inside an action the grid draws, so its own menu items aren't placed again.</remarks>
+internal sealed record RowActionScope(bool InMenu, RowActionOverflow Overflow, bool Folds, Func<bool, string?, RenderFragment?> Edit, Func<bool, string?, RenderFragment?> Delete, Func<bool, RenderFragment?> AddUnder, Func<bool, RenderFragment?> Move)
+{
+    internal bool Placed { get; init; }
+
+    /// <summary>
+    /// Draws an action where it shows: a button in the row or an item in its menu, or both while columns
+    /// can fold (the grid's style shows the button while every column shows, the menu's item once one is hidden).
+    /// </summary>
+    internal RenderFragment Place(RowActionOverflow? overflow, RenderFragment draw) => builder =>
+    {
+        var placed = this with { Placed = true };
+        var shown = overflow ?? Overflow;
+        if (shown == RowActionOverflow.Auto && Folds)
+        {
+            builder.OpenElement(0, "span");
+            builder.AddAttribute(1, "class", InMenu ? "ib-fold-off" : "ib-fold-on");
+            Cascade(builder, 2, placed, draw);
+            builder.CloseElement();
+        }
+        else if ((shown == RowActionOverflow.Always) == InMenu)
+        {
+            Cascade(builder, 3, placed, draw);
+        }
+    };
+
+    private static void Cascade(RenderTreeBuilder builder, int sequence, RowActionScope scope, RenderFragment draw)
+    {
+        builder.OpenComponent<CascadingValue<RowActionScope>>(sequence);
+        builder.AddComponentParameter(sequence + 10, "Value", scope);
+        builder.AddComponentParameter(sequence + 11, "ChildContent", draw);
+        builder.CloseComponent();
+    }
+}
 
 /// <summary>An action in a <c>DataGrid</c>'s <see cref="ActionColumn{TItem}"/>: drawn once as a button or a menu item, by where it shows.</summary>
 public abstract class RowActionBase : ComponentBase
@@ -123,20 +160,7 @@ public abstract class RowActionBase : ComponentBase
             return;
         }
 
-        var overflow = Overflow ?? scope.Overflow;
-        if (overflow == RowActionOverflow.Auto && scope.Folds)
-        {
-            // Drawn in both places; the grid's style shows the button while every column shows,
-            // and the menu's item once one is hidden.
-            builder.OpenElement(0, "span");
-            builder.AddAttribute(1, "class", scope.InMenu ? "ib-fold-off" : "ib-fold-on");
-            Draw(builder, scope);
-            builder.CloseElement();
-        }
-        else if ((overflow == RowActionOverflow.Always) == scope.InMenu)
-        {
-            Draw(builder, scope);
-        }
+        builder.AddContent(0, scope.Place(Overflow, b => Draw(b, scope)));
     }
 
     // What a row's actions come to, read without drawing them, as a toolbar's items are.
@@ -153,8 +177,7 @@ public abstract class RowActionBase : ComponentBase
             ref var frame = ref frames.Array[i];
             // A divider is a line in the menu, not an action: it makes no button and no menu of its own.
             if (frame.FrameType != RenderTreeFrameType.Component
-                || !frame.ComponentType.IsAssignableTo(typeof(RowActionBase))
-                || frame.ComponentType == typeof(RowActionDivider))
+                || !(frame.ComponentType.IsAssignableTo(typeof(RowActionBase)) || frame.ComponentType == typeof(MenuItem)))
             {
                 continue;
             }
@@ -368,112 +391,5 @@ public sealed class EditField : ComponentBase
         }
 #pragma warning restore BL0006
         return keys;
-    }
-}
-
-/// <summary>
-/// A line between groups of a row's actions in its ⋯ menu, such as before Delete. Where the actions are buttons it
-/// draws nothing. Give it the same <c>Visible</c> as the actions after it, so a row without them has no line.
-/// </summary>
-/// <example>
-/// <code>
-/// &lt;ActionColumn Context="u" Overflow="RowActionOverflow.Always"&gt;
-///     &lt;RowAction Label="View" Href="@($"/admin/users/{u.Id}")" /&gt;
-///     &lt;RowActionDivider /&gt;
-///     &lt;RowAction Label="Delete" Accent="Accent.Danger"
-///                Href="@($"/admin/users/{u.Id}?dialog=delete-user")" /&gt;
-/// &lt;/ActionColumn&gt;
-/// </code>
-/// </example>
-[ImportantParameters]
-public sealed class RowActionDivider : RowActionBase
-{
-    private protected override void Draw(RenderTreeBuilder builder, RowActionScope scope)
-    {
-        if (scope.InMenu)
-        {
-            builder.OpenComponent<MenuDivider>(0);
-            builder.CloseComponent();
-        }
-    }
-}
-
-/// <summary>An action of your own on a row: an icon button with a tooltip, or an item in its menu.</summary>
-/// <example><code>&lt;RowAction Icon="Lucide.Copy" Label="@($"Duplicate {o.Id}")" Href="@($"/orders/new?from={o.Id}")" /&gt;</code></example>
-[ImportantParameters(nameof(Icon), nameof(Href), nameof(Accent))]
-public sealed class RowAction : RowActionBase
-{
-    /// <summary>Its icon.</summary>
-    [Parameter] public IconData? Icon { get; set; }
-
-    /// <summary>What it does: the button's name and tooltip, or the item's text. Say which row, if it isn't clear from a list of them.</summary>
-    [Parameter, EditorRequired] public string Label { get; set; } = "";
-
-    /// <summary>Makes it a link.</summary>
-    [Parameter] public string? Href { get; set; }
-
-    /// <summary>The form field name the button posts under, with <see cref="Value"/>, and <see cref="Form"/> as the table can't hold a form of its own.</summary>
-    [Parameter] public string? Name { get; set; }
-
-    /// <summary>The value the button posts.</summary>
-    [Parameter] public string? Value { get; set; }
-
-    /// <summary>The id of the form it submits. Setting it makes it a submit button.</summary>
-    [Parameter] public string? Form { get; set; }
-
-    /// <summary>Whether it can't be used.</summary>
-    [Parameter] public bool Disabled { get; set; }
-
-    /// <summary>
-    /// Its color. <see cref="Accent.Danger"/> marks a destructive action, red as the grid's own Delete is; put a
-    /// <see cref="RowActionDivider"/> before it in a menu.
-    /// </summary>
-    [Parameter] public Accent Accent { get; set; } = Accent.Neutral;
-
-    /// <summary>Runs when it's used, on interactive pages.</summary>
-    [Parameter, ModeSupport(NoScript = ModeLevel.None, Static = ModeLevel.None)]
-    public EventCallback OnClick { get; set; }
-
-    /// <summary>
-    /// Other attributes, put on the button or the menu item: the <c>Class</c> a <see cref="ConfirmDialog"/> is
-    /// for, say, with <c>data-confirm</c> naming the row. Not an <c>id</c>: an action can be drawn twice.
-    /// </summary>
-    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
-
-    private protected override void Draw(RenderTreeBuilder builder, RowActionScope scope)
-    {
-        if (scope.InMenu)
-        {
-            builder.OpenComponent<MenuItem>(0);
-            builder.AddComponentParameter(1, nameof(MenuItem.Icon), Icon);
-            builder.AddComponentParameter(2, nameof(MenuItem.ChildContent), (RenderFragment)(b => b.AddContent(0, Label)));
-            builder.AddComponentParameter(3, nameof(MenuItem.Accent), Accent);
-        }
-        else
-        {
-            builder.OpenComponent<IconButton>(0);
-            builder.AddComponentParameter(1, nameof(IconButton.Icon), Icon);
-            builder.AddComponentParameter(2, nameof(IconButton.Label), Label);
-            builder.AddComponentParameter(3, nameof(IconButton.Variant), ButtonVariant.Ghost);
-            builder.AddComponentParameter(4, nameof(IconButton.Accent), Accent);
-            builder.AddComponentParameter(5, nameof(IconButton.Size), ControlSize.Sm);
-        }
-
-        builder.AddComponentParameter(6, "Href", Href);
-        builder.AddComponentParameter(7, "Disabled", Disabled);
-        if (Href is null)
-        {
-            builder.AddComponentParameter(8, "Name", Name);
-            builder.AddComponentParameter(9, "Value", Value);
-            builder.AddComponentParameter(10, "Form", Form);
-            builder.AddComponentParameter(11, "Submit", Form is not null);
-            if (OnClick.HasDelegate)
-            {
-                builder.AddComponentParameter(12, "OnClick", OnClick);
-            }
-        }
-
-        builder.AddMultipleAttributes(13, AdditionalAttributes!);
-        builder.CloseComponent();
     }
 }
