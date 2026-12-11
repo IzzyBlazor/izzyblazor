@@ -15,9 +15,9 @@
     the sheet: a link or a post renders the page with it closed, and on an interactive page the
     sheet closes after OnClick. Put the sheet inside the form its items post, as with a Menu.
 
-    The sheet is centered and 40rem wide at most, the full width on phones. Cancel (CancelText),
-    after a rule, closes it, as do Escape and a tap outside, and a titled sheet has a close button
-    beside its title.
+    The sheet is centered and 40rem wide at most, the full width on phones. A rule sets the title and
+    description apart from the items. Cancel (CancelText), after a rule, closes it, as do Escape and
+    a tap outside, and a titled sheet has a close button beside its title.
 
     Accessibility:
     - It's a native modal `dialog` named by `Title` (an `h2`); without a Title, pass an
@@ -35,6 +35,11 @@
     @if (Description is not null)
     {
         <p class="ib-action-sheet-desc">@Description</p>
+    }
+    @if (Title is not null || Description is not null)
+    {
+        @* What the actions act on, set apart from them (MP6). *@
+        <hr class="ib-action-sheet-rule ib-action-sheet-head-rule" />
     }
     <CascadingValue Value="this" IsFixed="true">
         <div class="ib-action-sheet-list">@ChildContent</div>

@@ -35,6 +35,11 @@
     order: 1;
   }
 
+  /* Under the title and description: the actions start below it. */
+  .ib-action-sheet-rule.ib-action-sheet-head-rule {
+    margin-block: var(--ib-space-2) 0;
+  }
+
   /* Cancel set apart from the actions. */
   .ib-action-sheet-rule {
     margin: var(--ib-space-1) 0;
