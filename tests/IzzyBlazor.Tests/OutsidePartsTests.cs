@@ -195,6 +195,23 @@ public class OutsidePartsTests : BunitContext
     }
 
     [Fact]
+    public void On_a_phone_a_headers_confirm_delete_moves_into_more_and_its_item_opens_the_same_dialog()
+    {
+        var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "header-confirm"));
+
+        // Edit stays; Delete is hidden below Sm, and its copy in More opens its confirm dialog.
+        Assert.DoesNotContain("ib-visible-from-sm", cut.Find(".ib-page-header-actions > a.ib-btn").ClassName);
+        Assert.Contains("ib-visible-from-sm", cut.Find("button#delete").ClassName);
+        var more = cut.FindAll(".ib-page-header-actions [popover] .ib-menu-item:not(.ib-menu-cancel)");
+        Assert.Equal(["Delete"], more.Select(i => i.TextContent.Trim()));
+        Assert.Contains("ib-menu-item-danger", more[0].ClassList);
+        Assert.Equal("delete-dialog", more[0].GetAttribute("commandfor"));
+
+        // The dialog's own buttons aren't the header's: shown at every width, with no copies in More.
+        Assert.All(cut.FindAll("#delete-dialog .ib-btn"), b => Assert.DoesNotContain("ib-visible-from", b.ClassName));
+    }
+
+    [Fact]
     public void On_a_phone_a_header_keeps_its_last_two_buttons_and_moves_the_rest_and_delete_into_more()
     {
         var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "header-more"));

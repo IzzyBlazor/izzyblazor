@@ -1,5 +1,6 @@
 @namespace IzzyBlazor
 @inherits ButtonBase
+@implements IDisposable
 @attribute [ModeSupport]
 @attribute [ImportantParameters(nameof(Message), nameof(ConfirmText), nameof(Accent), nameof(Name), nameof(Value))]
 
@@ -45,6 +46,8 @@
         command="@(Loading ? null : "show-modal")">
     @{ RenderContent(__builder); }
 </button>
+@* Its dialog's buttons aren't the header's: they'd take a place in its More menu, and hide on a phone. *@
+<CascadingValue TValue="PageFloats" Value="null" IsFixed="true">
 <Dialog Id="@DialogId"
         Title="@Title"
         Size="DialogSize.Sm"
@@ -82,6 +85,7 @@
         }
     </DialogFooter>
 </Dialog>
+</CascadingValue>
 
 @code {
     private static int _ids;
@@ -150,8 +154,70 @@
 
     private string ResolvedConfirmText => ConfirmText ?? TextDefaults.Confirm;
 
+    /// <summary>
+    /// The <see cref="PageHeader"/> whose actions it's in. There, as a <see cref="Button"/> would, it takes a
+    /// place in the header's More menu (a danger one, on a phone), whose item opens the same dialog.
+    /// </summary>
+    [CascadingParameter] internal PageFloats? PageFloats { get; set; }
+
+    private bool _listening;
+
     /// <inheritdoc />
-    protected override void OnParametersSet() => (_class, _style) = BuildRootAttributes();
+    protected override void OnParametersSet()
+    {
+        if (PageFloats is not null)
+        {
+            if (!_listening)
+            {
+                PageFloats.Changed += Replace;
+                _listening = true;
+            }
+
+            PageFloats.Set(this, null, null, HeaderCopy());
+        }
+
+        (_class, _style) = BuildRootAttributes();
+    }
+
+    private void Replace()
+    {
+        (_class, _style) = BuildRootAttributes();
+        StateHasChanged();
+    }
+
+    // Its copy in the header's More menu: an item that opens the dialog. None without a plain-text name.
+    private HeaderAction? HeaderCopy() => LabelText is not { } label || VisibleFrom is not null || HiddenFrom is not null ? null
+        : new HeaderAction(label, StartIcon)
+        {
+            Disabled = Disabled || Loading,
+            Danger = Accent == Accent.Danger,
+            Attributes = new Dictionary<string, object> { ["commandfor"] = DialogId, ["command"] = "show-modal", ["aria-haspopup"] = "dialog" },
+        };
+
+    /// <inheritdoc />
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    {
+        base.BuildAttributes(classes, styles);
+        // Below that width its copy in the header's More menu stands in for it.
+        if (PageFloats?.PlaceOf(this) is { } place)
+        {
+            if (place.Below is { } below)
+            {
+                classes.Add($"ib-visible-from-{below.Name()}");
+            }
+
+            classes.Add("ib-page-header-more-only", place.Only);
+        }
+    }
+
+    void IDisposable.Dispose()
+    {
+        if (PageFloats is not null)
+        {
+            PageFloats.Changed -= Replace;
+            PageFloats.Remove(this);
+        }
+    }
 
     private async Task Confirm() => await OnConfirm.InvokeAsync();
 }

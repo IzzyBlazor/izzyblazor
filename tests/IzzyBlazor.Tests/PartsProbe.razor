@@ -52,6 +52,16 @@
             </PageHeaderActions>
         </PageHeader>
         break;
+    case "header-confirm":
+        <PageHeader Title="Northwind">
+            <PageHeaderActions>
+                <Button Href="/customers/3/edit" StartIcon="Lucide.Pencil">Edit</Button>
+                <form method="post">
+                    <ConfirmButton Id="delete" Title="Delete Northwind?" ConfirmText="Delete customer" Accent="Accent.Danger" StartIcon="Lucide.Trash">Delete</ConfirmButton>
+                </form>
+            </PageHeaderActions>
+        </PageHeader>
+        break;
     case "grid-add-in-header":
     case "grid-add-and-button-in-header":
         <PageHeader Title="Customers">

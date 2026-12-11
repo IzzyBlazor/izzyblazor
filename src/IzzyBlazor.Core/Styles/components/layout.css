@@ -79,7 +79,7 @@
     gap: var(--ib-space-4);
   }
 
-  .ib-page-header-sm { --ib-ph-title: var(--ib-text-xl); --ib-ph-text: var(--ib-text-sm); }
+  .ib-page-header-sm { --ib-ph-title: var(--ib-text-lg); --ib-ph-text: var(--ib-text-sm); }
   .ib-page-header-lg { --ib-ph-title: var(--ib-text-3xl); }
 
   /* A record's avatar or icon before the title, centered on the text. The text's basis gives up
