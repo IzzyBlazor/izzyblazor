@@ -2396,7 +2396,22 @@
                             <IconButton Icon="IconSet.Current.Get(IconPurpose.MoreHorizontal)" Label="@RowMenuLabel(item)" Class="@(count.Menu ? null : "ib-fold-off")"
                                         Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-row-menu @attributes="wire" />
                         </Trigger>
-                        <ChildContent><CascadingValue TValue="RowActionScope" Value="ScopeOf(item, true)">@ActionsOf(item)</CascadingValue></ChildContent>
+                        <ChildContent>
+                            @* Where the menu is a phone's sheet, it opens with the record it acts on (MP6): its name, then
+                               the first column's second line. The trigger already names it for screen readers. *@
+                            @if (RowLabel is not null || ItemKey is not null)
+                            {
+                                var about = Shown.FirstOrDefault(c => c.Description is not null)?.Description!(item);
+                                <div class="ib-menu-sheet-head" aria-hidden="true">
+                                    <span class="ib-menu-sheet-title">@LabelOf(item)</span>
+                                    @if (!string.IsNullOrEmpty(about))
+                                    {
+                                        <span class="ib-menu-sheet-text">@about</span>
+                                    }
+                                </div>
+                            }
+                            <CascadingValue TValue="RowActionScope" Value="ScopeOf(item, true)">@ActionsOf(item)</CascadingValue>
+                        </ChildContent>
                     </Menu>
                 }
                 }

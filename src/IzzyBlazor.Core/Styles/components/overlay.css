@@ -185,7 +185,8 @@
    * Two classes and a :not(), so it beats the anchored placement above.
    */
   /* Two classes: the menu item rules come after this. */
-  .ib-menu-item.ib-menu-cancel {
+  .ib-menu-item.ib-menu-cancel,
+  .ib-menu-sheet-head {
     display: none;
   }
 
@@ -230,6 +231,34 @@
 
     .ib-menu-sheet > .ib-menu-item-danger {
       order: 1;
+    }
+
+    /* A sheet can open with what it acts on, such as a grid row's record: its name, then a muted line,
+       above a rule. */
+    .ib-menu-sheet > .ib-menu-sheet-head {
+      display: flex;
+      flex: none;
+      flex-direction: column;
+      min-width: 0;
+      margin: 0 calc(var(--ib-space-2) * -1) var(--ib-space-1);
+      padding: var(--ib-space-1) var(--ib-space-6) var(--ib-space-3);
+      border-block-end: 1px solid var(--ib-color-border);
+      text-align: start;
+    }
+
+    .ib-menu-sheet-head > * {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ib-menu-sheet-title {
+      font-weight: var(--ib-weight-semibold);
+    }
+
+    .ib-menu-sheet-text {
+      color: var(--ib-color-muted);
+      font-size: var(--ib-text-sm);
     }
 
     .ib-menu-sheet > .ib-menu-item.ib-menu-cancel {
