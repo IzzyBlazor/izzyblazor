@@ -82,6 +82,30 @@
   /* A column that fills the tile, so content can fill it too (Grow), and scrolls when longer. */
   .ib-tile-flush > .ib-tile-body { padding: 0; }
 
+  /* A table, as in a flush Card: the tile is its frame, and its cells and pager keep the tile's side padding,
+     so they line up with the title. */
+  .ib-tile-flush > .ib-tile-body > .ib-table {
+    --ib-table-bg: var(--ib-color-surface);
+    margin-block-start: var(--ib-space-3);
+  }
+
+  .ib-tile-flush > .ib-tile-body > .ib-table > .ib-table-scroll {
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  .ib-tile-flush > .ib-tile-body > .ib-table > .ib-table-scroll:focus-visible { outline-offset: -2px; }
+
+  .ib-tile-flush > .ib-tile-body > .ib-table > :not(.ib-table-scroll) { padding-inline: var(--ib-space-4); }
+
+  .ib-tile-flush > .ib-tile-body > .ib-table > :last-child:not(.ib-table-scroll) { padding-block-end: var(--ib-space-3); }
+
+  .ib-tile-flush > .ib-tile-body > .ib-table :is(th, td):first-child { padding-inline-start: var(--ib-space-4); }
+
+  .ib-tile-flush > .ib-tile-body > .ib-table :is(th, td):last-child { padding-inline-end: var(--ib-space-4); }
+
   /* The body clips its own content at the tile's rounded corners (the tile itself doesn't while
      editing, so the pill handle can stand out over its edge). */
   .ib-tile-body {
