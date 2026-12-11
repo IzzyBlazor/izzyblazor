@@ -156,6 +156,18 @@
   @media (width < 640px) {
     .ib-page-header-actions:not(:has(> :not(.ib-visible-from-sm))) { display: none; }
     :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-sm) { padding-block-end: 5rem; }
+
+    /* Only the More menu left on a phone (every button floats or moved into it): it stays at the end
+       of the title's line, centered on it, rather than on a row of its own under the description. */
+    .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root.ib-hidden-from-sm):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-sm, .ib-page-header-more-only, .ib-pop-root))) {
+      flex-wrap: nowrap;
+
+      & > .ib-page-header-actions {
+        flex: none;
+        flex-wrap: nowrap;
+        height: calc(var(--ib-ph-title) * var(--ib-leading-tight));
+      }
+    }
   }
 
   @media (width < 768px) {
