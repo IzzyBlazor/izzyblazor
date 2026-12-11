@@ -72,7 +72,7 @@
     overflow: hidden;
   }
 
-  html[data-ib-scrollbar]:has(.ib-shell-scroll-page):has(.ib-lightbox-panel[open]) {
+  html[data-ib-scrollbar]:has(.ib-lightbox-panel[open]) {
     scrollbar-gutter: auto;
     padding-inline-end: var(--ib-scrollbar-w);
   }

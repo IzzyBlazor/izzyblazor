@@ -687,7 +687,7 @@
 
   /* The locked page has no scrollbar: it's padded by the scrollbar's width instead
      (scrollbar.ts), so nothing shifts and the overlay reaches the edge. */
-  html[data-ib-scrollbar]:has(.ib-shell-scroll-page):has(.ib-dialog:is([open], [data-ib-fading])) {
+  html[data-ib-scrollbar]:has(.ib-dialog:is([open], [data-ib-fading])) {
     scrollbar-gutter: auto;
     padding-inline-end: var(--ib-scrollbar-w);
   }

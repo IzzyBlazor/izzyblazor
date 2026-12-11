@@ -1,5 +1,5 @@
 /**
- * The width of the page's scrollbar while the page scrolls, for AppShell's page scroll.
+ * The width of the page's scrollbar while the page scrolls.
  *
  * Locking the page (an open dialog, drawer or panel) takes its scrollbar away, which would widen
  * the page and shift it sideways. While the page is locked, CSS pads it by `--ib-scrollbar-w`
