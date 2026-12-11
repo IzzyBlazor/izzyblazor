@@ -5,36 +5,55 @@
 
 <AppTitle>Weather</AppTitle>
 
-@* The data page: the Medium column (48rem) from the main area's edge, the page header, then the
-   grid at the column's width. While the forecast loads, it shows placeholder rows at the height the
-   rows will take, so nothing moves when they arrive. On a phone the columns that don't fit hide,
-   lowest priority first (Temp. F, which repeats Temp. C, then Summary), and each row's
-   button shows them under it.
+@* The data page: the Medium column (48rem) from the main area's edge, the page header, the filters,
+   then the grid at the column's width. While the forecast loads, it shows placeholder rows at the height
+   the rows will take, so nothing moves when they arrive. On a phone the columns that don't fit hide,
+   lowest priority first (Temp. F, which repeats Temp. C, then Summary), and each row's button shows
+   them under it; the filters and the sort are in one "Sort and filter" sheet, with what's set as chips.
    Sorting and filtering go through the address, so they work on a static page. *@
 <Container Size="ContainerSize.Md" Align="ContainerAlign.Start" Gutters="false">
     <Column Gap="new() { Base = 6, Md = 8 }">
         <PageHeader Title="Weather" Description="Five days of forecasts. Sort and filter through the address." />
-        <DataGrid Items="forecasts ?? []" Loading="forecasts is null" Caption="Forecast" Striped InitialSort="date" FilterPanel
-                  ItemKey="@(f => f.Date.ToString("O"))" RowLabel="@(f => f.Date.ToLongDateString())" SmallScreen="DataGridSmallScreen.HideColumns">
-            <Columns>
-                <PropertyColumn Property="f => f.Date" Title="Date" Format="d" Sortable Filterable />
-                <PropertyColumn Property="f => f.TemperatureC" Title="Temp. C" Align="CellAlign.End" Sortable Filterable Priority="2" />
-                <PropertyColumn Property="f => f.TemperatureF" Title="Temp. F" Align="CellAlign.End" Sortable Priority="0" />
-                <PropertyColumn Property="f => f.Summary" Title="Summary" Sortable Filterable Priority="1" />
-            </Columns>
-            <EmptyContent>
-                <EmptyState Size="ControlSize.Sm" Icon="Lucide.Funnel" Title="No matching days" Description="Change or clear the filters.">
-                    <EmptyStateActions>
-                        <Button Href="weather" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Clear filters</Button>
-                    </EmptyStateActions>
-                </EmptyState>
-            </EmptyContent>
-        </DataGrid>
+        <Stack Gap="3">
+            <FilterForm For="forecast" Label="Filter the forecast" CollapseBelow="Breakpoint.Sm" FiltersText="Sort and filter" ClearText="Clear filters">
+                <FilterNumberRange Name="temp" Label="Temp. C" />
+                <FilterSelect Name="summary" Label="Summary" Items="Summaries" AllText="All summaries" />
+            </FilterForm>
+            <DataGrid id="forecast" Items="Shown" Loading="forecasts is null" Caption="Forecast" Striped InitialSort="date"
+                      ItemKey="@(f => f.Date.ToString("O"))" RowLabel="@(f => f.Date.ToLongDateString())" SmallScreen="DataGridSmallScreen.HideColumns">
+                <Columns>
+                    <PropertyColumn Property="f => f.Date" Title="Date" Format="d" Sortable />
+                    <PropertyColumn Property="f => f.TemperatureC" Title="Temp. C" Align="CellAlign.End" Sortable Priority="2" />
+                    <PropertyColumn Property="f => f.TemperatureF" Title="Temp. F" Align="CellAlign.End" Sortable Priority="0" />
+                    <PropertyColumn Property="f => f.Summary" Title="Summary" Sortable Priority="1" />
+                </Columns>
+                <EmptyContent>
+                    <EmptyState Size="ControlSize.Sm" Icon="Lucide.Funnel" Title="No matching days" Description="Change or clear the filters.">
+                        <EmptyStateActions>
+                            <Button Href="weather" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Clear filters</Button>
+                        </EmptyStateActions>
+                    </EmptyState>
+                </EmptyContent>
+            </DataGrid>
+        </Stack>
     </Column>
 </Container>
 
 @code {
+    private const int Days = 5;
+    private static readonly string[] Summaries = ["Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"];
+
     private WeatherForecast[]? forecasts;
+
+    // The filters, from the address the form posts to.
+    [SupplyParameterFromQuery(Name = "temp-from")] private int? TempFrom { get; set; }
+    [SupplyParameterFromQuery(Name = "temp-to")] private int? TempTo { get; set; }
+    [SupplyParameterFromQuery(Name = "summary")] private string? Summary { get; set; }
+
+    // The days the filters leave.
+    private IEnumerable<WeatherForecast> Shown => (forecasts ?? [])
+        .Where(f => (TempFrom is null || f.TemperatureC >= TempFrom) && (TempTo is null || f.TemperatureC <= TempTo))
+        .Where(f => string.IsNullOrEmpty(Summary) || f.Summary == Summary);
 
     protected override async Task OnInitializedAsync()
     {
@@ -48,12 +67,11 @@
         var startDate = DateOnly.FromDateTime(DateTime.Now);
         // The same forecast all day, so sorting and filtering, which load the page again, show the same days.
         var random = new Random(startDate.DayNumber);
-        var summaries = new[] { "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching" };
-        forecasts = Enumerable.Range(1, 5).Select(index => new WeatherForecast
+        forecasts = Enumerable.Range(1, Days).Select(index => new WeatherForecast
         {
             Date = startDate.AddDays(index),
             TemperatureC = random.Next(-20, 55),
-            Summary = summaries[random.Next(summaries.Length)]
+            Summary = Summaries[random.Next(Summaries.Length)]
         }).ToArray();
     }
 
