@@ -165,8 +165,11 @@ public class IzzyText
     /// <summary>A DataGrid column picker's title.</summary>
     public virtual string ColumnPickerTitle { get; set; } = "Choose columns";
 
-    /// <summary>A DataGrid column picker's box that shows every column, or hides all but one.</summary>
-    public virtual string ColumnsShowAll { get; set; } = "Show all columns";
+    /// <summary>A DataGrid column picker's first row, whose box shows every column, or hides all but one.</summary>
+    public virtual string ColumnsAll { get; set; } = "All columns";
+
+    /// <summary>Under a column in the picker that's shown but hidden at this width to fit (DataGridSmallScreen.HideColumns).</summary>
+    public virtual string ColumnsWiderOnly { get; set; } = "Shown on wider screens";
 
     /// <summary>A DataGrid column picker's box that narrows the list by title.</summary>
     public virtual string ColumnsSearch { get; set; } = "Search columns";

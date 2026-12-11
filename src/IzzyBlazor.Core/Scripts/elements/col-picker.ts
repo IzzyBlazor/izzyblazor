@@ -45,8 +45,9 @@ class ColPicker extends IzzyElement {
     this.#redrawn();
 
     // Closed without Apply: back as it was. A popover says so with toggle, a dialog with close.
+    // Opened: which columns this width hides.
     const panel = this.#panel;
-    panel?.addEventListener("toggle", (event) => (event as ToggleEvent).newState === "closed" && this.#restore(), { signal });
+    panel?.addEventListener("toggle", (event) => ((event as ToggleEvent).newState === "closed" ? this.#restore() : this.#widths()), { signal });
     panel?.addEventListener("close", () => this.#restore(), { signal });
 
     // Capture: a handle menu's move is the picker's, before the grid's own listener takes it.
@@ -107,6 +108,18 @@ class ColPicker extends IzzyElement {
     const state = this.#kept;
     if (search && search.value !== state.query) search.value = state.query;
     this.#search();
+    this.#widths();
+  }
+
+  // A column that's on but hidden at this width to fit (DataGridSmallScreen.HideColumns): its header is
+  // there, at no width. Its row says it shows on wider screens.
+  #widths(): void {
+    const table = this.#grid?.closest("ib-table");
+    for (const note of this.querySelectorAll<HTMLElement>("[data-ib-picker-note]")) {
+      const key = note.closest<HTMLElement>("[data-ib-picker-item]")?.dataset.ibPickerItem;
+      const th = key ? table?.querySelector<HTMLElement>(`thead th[data-ib-col="${CSS.escape(key)}"]`) : null;
+      note.hidden = !th || th.getBoundingClientRect().width >= 1;
+    }
   }
 
   get #boxes(): HTMLInputElement[] {

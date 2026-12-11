@@ -2680,7 +2680,8 @@
 
     private RenderFragment PickerDialog => __builder =>
     {
-        <Dialog Id="@PickerDialogId" Title="@TextDefaults.ColumnPickerTitle" Size="DialogSize.Sm" QueryKey="@null" data-ib-user-controlled>@PickerPanel("-d")</Dialog>
+        @* On a phone, a sheet at the screen's foot, as the Filters sheet beside it is; wider, in the middle (column-picker.css). *@
+        <Dialog Id="@PickerDialogId" Title="@TextDefaults.ColumnPickerTitle" Placement="DialogPlacement.Bottom" QueryKey="@null" Class="ib-col-picker-sheet" data-ib-user-controlled>@PickerPanel("-d")</Dialog>
     };
 
     // The list of columns, in the bar's popover or the menu's dialog; scope keeps the two copies' ids apart.
@@ -2690,19 +2691,26 @@
         var hidden = pickable.Count(c => !Shown.Contains(c));
         @* With each copy (the bar's popover, the menu's dialog); the browser loads it once. *@
         <link rel="stylesheet" href="@Assets["_content/IzzyBlazor.Core/column-picker.css"]" />
+        var allId = $"{_pickerId ??= IdGenerator.Next("ib-pick")}{scope}-all";
         <ib-col-picker class="ib-col-picker-panel">
+            @* A search only for a list long enough to need one. *@
+            @if (pickable.Count > PickerSearchFrom)
+            {
+                <div class="ib-field ib-field-sm ib-col-picker-search">
+                    <div class="ib-field-control">
+                        <input type="search" class="ib-field-input" aria-label="@TextDefaults.ColumnsSearch" placeholder="@TextDefaults.ColumnsSearch" autocomplete="off" data-ib-picker-search />
+                    </div>
+                </div>
+            }
+            @* All columns: a row of its own, above the columns, so it doesn't read as part of the search. *@
             <div class="ib-col-picker-top">
                 @if (HasBands)
                 {
                     @* Named for what it does next: every band starts open. *@
                     <button type="button" class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-icon-only ib-btn-sm ib-col-picker-chevron" data-ib-open="" aria-label="@TextDefaults.ColumnsCollapseAll" data-ib-text-open="@TextDefaults.ColumnsExpandAll" data-ib-text-close="@TextDefaults.ColumnsCollapseAll" data-ib-picker-expand-all><Icon Name="Lucide.ChevronDown" /></button>
                 }
-                <input type="checkbox" class="ib-check-input" aria-label="@TextDefaults.ColumnsShowAll" checked="@(hidden == 0)" data-ib-mixed="@(hidden > 0 && hidden < pickable.Count ? "" : null)" data-ib-picker-all />
-                <div class="ib-field ib-field-sm">
-                    <div class="ib-field-control">
-                        <input type="search" class="ib-field-input" aria-label="@TextDefaults.ColumnsSearch" placeholder="@TextDefaults.SearchPlaceholder" autocomplete="off" data-ib-picker-search />
-                    </div>
-                </div>
+                <input type="checkbox" class="ib-check-input" id="@allId" checked="@(hidden == 0)" data-ib-mixed="@(hidden > 0 && hidden < pickable.Count ? "" : null)" data-ib-picker-all />
+                <label for="@allId">@TextDefaults.ColumnsAll</label>
             </div>
             <ul class="ib-col-picker-list ib-scroll" aria-label="@TextDefaults.ColumnPicker">
                 @PickerRows(pickable, 0, scope)
@@ -2712,11 +2720,12 @@
                drawing, and closing the picker drops them. *@
             <div class="ib-col-picker-foot">
                 <span data-ib-picker-hidden="@TextDefaults.ColumnsHidden">@(hidden > 0 ? string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ColumnsHidden, hidden, pickable.Count) : null)</span>
+                @* In the phone's sheet, Reset is outlined beside Apply, as the Filters sheet's Clear is. *@
                 @if (hidden > 0 || CurrentLayout is not null)
                 {
-                    <button type="button" class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-sm" data-ib-col-action="reset">@TextDefaults.ColumnsReset</button>
+                    <button type="button" class="@(scope == "" ? "ib-btn ib-btn-neutral ib-btn-ghost ib-btn-sm" : "ib-btn ib-btn-neutral ib-btn-outline")" data-ib-col-action="reset">@TextDefaults.ColumnsReset</button>
                 }
-                <button type="button" class="ib-btn ib-btn-primary ib-btn-solid ib-btn-sm" data-ib-picker-apply>@TextDefaults.Apply</button>
+                <button type="button" class="@(scope == "" ? "ib-btn ib-btn-primary ib-btn-solid ib-btn-sm" : "ib-btn ib-btn-primary ib-btn-solid")" data-ib-picker-apply>@TextDefaults.Apply</button>
             </div>
         </ib-col-picker>
     };
@@ -2769,6 +2778,12 @@
                             {
                                 <Icon Name="Lucide.Pin" Class="ib-col-picker-pin" />
                             }
+                            @* Shown by the script while the column is on but hidden at this width to fit, so a box
+                               that's ticked tells the truth about the screen. *@
+                            @if (SmallScreen == DataGridSmallScreen.HideColumns)
+                            {
+                                <span class="ib-col-picker-note" hidden data-ib-picker-note>@TextDefaults.ColumnsWiderOnly</span>
+                            }
                         </label>
                     </div>
                 </li>
@@ -2777,6 +2792,9 @@
     };
 
     private string? _pickerId;
+
+    // Past this many columns the picker has a search.
+    private const int PickerSearchFrom = 10;
 
     // A row's handle: dragged, or pressed for its moves (one pointer, and the keys). Rows that can't
     // move keep its room.

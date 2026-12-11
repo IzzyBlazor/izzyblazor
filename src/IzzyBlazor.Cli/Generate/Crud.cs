@@ -740,7 +740,7 @@ static partial class Crud
         var facts = new Dictionary<string, object>(project.Facts)
         {
             ["Aliases"] = aliases.Select(a => (IReadOnlyDictionary<string, object>)new Dictionary<string, object> { ["Name"] = a.Key, ["Type"] = a.Value }).ToList(),
-            ["Fields"] = HeaderFilters(Records(shown, status, columns, inName, TypeOf, pageRecords), headerFilters),
+            ["Fields"] = HeaderFilters(Records(shown, status, columns, inName, TypeOf, pageRecords, last is null ? title : null), headerFilters),
             // The details page's card: not the title's fields or the status, which the header shows.
             ["CardFields"] = Records(shown.Where(f => f != title && f != last && f != status).ToList(), status, columns, inName, TypeOf, pageRecords),
             ["HasCardFields"] = shown.Any(f => f != title && f != last && f != status),
@@ -1751,8 +1751,10 @@ static partial class Crud
         return dates.Count == 0 ? "()" : $" {{ {string.Join(", ", dates)} }}";
     }
 
+    // nameTwin: the field that is the whole name column (a title with no last name beside it), whose hidden copy
+    // for the edit dialog would be a second column of the same title in the column picker.
     static List<IReadOnlyDictionary<string, object>> Records(IEnumerable<ModelField> fields, ModelField? status, IReadOnlyCollection<ModelField> columns, IReadOnlyCollection<ModelField> inName, Func<ModelField, string> typeOf,
-        IReadOnlyDictionary<string, Dictionary<string, object>> references) =>
+        IReadOnlyDictionary<string, Dictionary<string, object>> references, ModelField? nameTwin = null) =>
         [.. fields.Select(f => (IReadOnlyDictionary<string, object>)Merge(references.GetValueOrDefault(f.Name), new Dictionary<string, object>
         {
             ["Name"] = f.Name,
@@ -1765,6 +1767,7 @@ static partial class Crud
             // Shown in the list as the record's name (first and last name, with the email under them): the grid's
             // own column for it is hidden, kept for its dialog and its column picker.
             ["InName"] = inName.Contains(f),
+            ["NameTwin"] = f == nameTwin,
             ["LabelLower"] = Lower(f.Label),
             ["Article"] = Article(Lower(f.Label)),
             ["Enter"] = Enter(Lower(f.Label)),

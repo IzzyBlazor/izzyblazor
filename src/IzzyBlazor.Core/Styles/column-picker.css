@@ -48,10 +48,15 @@
     gap: var(--ib-space-2);
   }
 
-  /* Its edge lines up with the handles' dots below, which sit inside their buttons. */
-  .ib-col-picker-top > .ib-field {
+  /* All columns: a row like the columns' own, its label taking the room. */
+  .ib-col-picker-top {
+    min-height: 1.75rem;
+  }
+
+  .ib-col-picker-top > label {
     flex: 1;
-    margin-inline-start: var(--ib-space-2);
+    font-weight: var(--ib-weight-medium);
+    cursor: pointer;
   }
 
   .ib-col-picker-list,
@@ -83,9 +88,17 @@
   .ib-col-picker-row > label {
     display: flex;
     flex: 1;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--ib-space-1);
+    gap: 0 var(--ib-space-1);
     cursor: pointer;
+  }
+
+  /* A column that's on but hidden at this width: said under its title. */
+  .ib-col-picker-note {
+    flex-basis: 100%;
+    color: var(--ib-color-muted);
+    font-size: var(--ib-text-xs);
   }
 
   .ib-col-picker-gap,
@@ -140,6 +153,54 @@
   /* The count takes the room, so Reset and Apply sit together at the end. */
   .ib-col-picker-foot > [data-ib-picker-hidden] {
     flex: 1;
+  }
+
+  /*
+   * From the toolbar's "…": on a phone, a sheet at the screen's foot, as the Filters sheet is. The
+   * list scrolls, so the footer stays in sight; the count has its own line and Reset and Apply share
+   * the width, as Clear and Show results do. Rows are a thumb's height. Wider, a dialog in the middle.
+   */
+  @media (width < 640px) {
+    .ib-col-picker-sheet .ib-col-picker-list {
+      max-height: 50dvh;
+    }
+
+    .ib-col-picker-sheet .ib-col-picker-foot {
+      flex-wrap: wrap;
+    }
+
+    .ib-col-picker-sheet .ib-col-picker-foot > [data-ib-picker-hidden] {
+      flex-basis: 100%;
+    }
+
+    .ib-col-picker-sheet .ib-col-picker-foot > [data-ib-picker-hidden]:empty {
+      display: none;
+    }
+
+    .ib-col-picker-sheet .ib-col-picker-foot > .ib-btn {
+      flex: 1;
+    }
+  }
+
+  @media (width < 640px) and (pointer: coarse) {
+    .ib-col-picker-sheet :is(.ib-col-picker-row, .ib-col-picker-top) {
+      min-height: var(--ib-touch-target);
+    }
+  }
+
+  @media (width >= 640px) {
+    .ib-dialog-bottom.ib-col-picker-sheet {
+      --ib-sheet-w: 24rem;
+      margin-block: auto;
+      border-radius: var(--ib-radius-lg);
+      translate: none;
+    }
+
+    @starting-style {
+      .ib-dialog-bottom.ib-col-picker-sheet[open] {
+        translate: none;
+      }
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
