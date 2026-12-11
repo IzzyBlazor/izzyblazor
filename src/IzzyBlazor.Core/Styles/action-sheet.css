@@ -10,6 +10,16 @@
     font-size: var(--ib-text-sm);
   }
 
+  /* Under a title, right under it, as one heading: no header padding between them, and up by the room
+     the title keeps to match the close button's height. */
+  .ib-action-sheet:has(.ib-action-sheet-desc) .ib-dialog-header {
+    padding-block-end: 0;
+  }
+
+  .ib-dialog-header + .ib-dialog-body > .ib-action-sheet-desc:first-child {
+    margin-block-start: calc(var(--ib-space-1) * -1);
+  }
+
   /* Rows inset by 0.5rem, their text in line with the title. */
   .ib-action-sheet-list {
     display: flex;
