@@ -2620,7 +2620,8 @@
     int? IDataGridToolbar.Total => _total;
 
     // A linked FilterForm that collapses below a width sorts and filters there: the header's icons hide below it.
-    private string? SheetToolsBelow => _partLinks.Select(l => l.Detail(typeof(FilterForm))).OfType<Breakpoint>().Select(b => b.Name()).FirstOrDefault();
+    private string? SheetToolsBelow => (HasOwnToolbar && HostsFilters ? ToolbarCollapseBelow?.Name() : null)
+        ?? _partLinks.Select(l => l.Detail(typeof(FilterForm))).OfType<Breakpoint>().Select(b => b.Name()).FirstOrDefault();
 
     bool IDataGridToolbar.HasExport => HasExportTool && !NoData;
 
@@ -2893,45 +2894,31 @@
             <span class="ib-visually-hidden" role="status" data-ib-col-say></span>
         }
 
-        // Its tools outside it draw what it has now.
+        // Its tools outside it draw what it has now, and so does the form around its toolbar.
         foreach (var link in _partLinks)
         {
             link.Drew();
         }
+
+        _filterHost?.Redraw?.Invoke();
 
         if (HasOwnToolbar)
         {
             var placed = DataGridToolbarItem.Placed(ToolbarContent);
             placed.UnionWith(new[] { typeof(DataGridSearch), typeof(DataGridFilterBuilder), typeof(DataGridExport), typeof(DataGridColumnPicker), typeof(DataGridAdd) }.Where(PlacedOutside));
             <div class="ib-grid-toolbar @(ToolbarContent is null && !OwnTool<DataGridSearch>(HasSearchTool) && !OwnTool<DataGridExport>(HasExportTool) && !OwnTool<DataGridFilterBuilder>(FilterBuilder) && !OwnTool<DataGridAdd>(CanAdd) ? "ib-grid-toolbar-picker-only" : null)">
-                @* Around the toolbar, not inside it: its items keep the order they join in, and a wrapper would delay these. *@
-                <CascadingValue TValue="IDataGridToolbar" Value="this">
-                    <Toolbar Label="@($"{Caption ?? TextDefaults.TableName}: {TextDefaults.GridToolbar}")">
-                        @if (!placed.Contains(typeof(DataGridSearch)))
-                        {
-                            <DataGridSearch />
-                        }
-                        @* What shapes the view at the start (search, filters, columns); what acts on the data at
-                           the end (export, then Add, the main action, last). *@
-                        @if (!placed.Contains(typeof(DataGridFilterBuilder)))
-                        {
-                            <DataGridFilterBuilder />
-                        }
-                        @if (!placed.Contains(typeof(DataGridColumnPicker)))
-                        {
-                            <DataGridColumnPicker />
-                        }
-                        @ToolbarContent
-                        @if (!placed.Contains(typeof(DataGridExport)))
-                        {
-                            <DataGridExport />
-                        }
-                        @if (!placed.Contains(typeof(DataGridAdd)))
-                        {
-                            <DataGridAdd />
-                        }
-                    </Toolbar>
-                </CascadingValue>
+                @if (HostsFilters)
+                {
+                    @* Filter controls among its items: a FilterForm around the toolbar holds their values,
+                       their sheet and chips, as it does a row of them above any list. *@
+                    <CascadingValue Value="FilterHost" IsFixed="true">
+                        <FilterForm CollapseBelow="ToolbarCollapseBelow">@OwnToolbar(placed)</FilterForm>
+                    </CascadingValue>
+                }
+                else
+                {
+                    @OwnToolbar(placed)
+                }
                 @if (HasPicker)
                 {
                     @PickerDialog
@@ -2952,6 +2939,66 @@
             @GroupBar
         }
     };
+
+    // The grid's toolbar: its tools and your items, in their places.
+    private RenderFragment OwnToolbar(HashSet<Type> placed) => __builder =>
+    {
+        @* Around the toolbar, not inside it: its items keep the order they join in, and a wrapper would delay these. *@
+        <CascadingValue TValue="IDataGridToolbar" Value="this">
+            <Toolbar Label="@($"{Caption ?? TextDefaults.TableName}: {TextDefaults.GridToolbar}")">
+                @if (!placed.Contains(typeof(DataGridSearch)))
+                {
+                    <DataGridSearch />
+                }
+                @* What shapes the view at the start (search, filters, columns); what acts on the data at
+                   the end (export, then Add, the main action, last). *@
+                @if (!placed.Contains(typeof(DataGridFilterBuilder)))
+                {
+                    <DataGridFilterBuilder />
+                }
+                @if (!placed.Contains(typeof(DataGridColumnPicker)))
+                {
+                    <DataGridColumnPicker />
+                }
+                @ToolbarContent
+                @if (!placed.Contains(typeof(DataGridExport)))
+                {
+                    <DataGridExport />
+                }
+                @if (!placed.Contains(typeof(DataGridAdd)))
+                {
+                    <DataGridAdd />
+                }
+            </Toolbar>
+        </CascadingValue>
+    };
+
+    // A FilterForm around the toolbar, for filter controls in ToolbarContent.
+    private FilterFormHost? _filterHost;
+
+    private FilterFormHost FilterHost => _filterHost ??= new FilterFormHost(this, this);
+
+    // Whether ToolbarContent has filter controls, read once for each ToolbarContent.
+    private RenderFragment? _hostsFiltersOf;
+    private bool _hostsFilters;
+
+    private bool HostsFilters
+    {
+        get
+        {
+            if (!ReferenceEquals(_hostsFiltersOf, ToolbarContent))
+            {
+                _hostsFiltersOf = ToolbarContent;
+                _hostsFilters = DataGridToolbarItem.HasFilterFields(ToolbarContent);
+                if (_hostsFilters && ToolbarFilters.Count > 0)
+                {
+                    throw new InvalidOperationException("This grid's ToolbarContent has both DataGridFilter and filter controls (FilterSelect, FilterSearch...): use the filter controls.");
+                }
+            }
+
+            return _hostsFilters;
+        }
+    }
 
     // What's grouped, as chips people can remove, and a header can be dropped among. A drop is the
     // script's: it goes to the address with _GROUP_ filled in, or into the input on a bound page.

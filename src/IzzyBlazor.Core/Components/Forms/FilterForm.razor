@@ -44,6 +44,11 @@
 {
     <link rel="stylesheet" href="@Assets["_content/IzzyBlazor.Core/filter-sheet.css"]" />
 }
+@if (Host is not null)
+{
+    @Hosted
+    return;
+}
 <ib-filter-form class="@_class" style="@_style" data-live="@(Live ? "" : null)" data-ib-interactive="@(RendererInfo.IsInteractive ? "" : null)">
     <form @attributes="AdditionalAttributes" method="get" action="@ActionPath" role="search" aria-label="@(Label ?? TextDefaults.Filters)" class="ib-filter-row">
         @foreach (var (key, value) in Kept())
@@ -100,20 +105,9 @@
             </Dialog>
         }
     </form>
-    @if (CollapseBelow is not null && ShowChips && Chips() is { Count: > 0 } chips)
+    @if (CollapseBelow is not null && ShowChips)
     {
-        @* What's set in the sheet, in sight under the row on a narrow screen: each removed by its link. *@
-        <div class="ib-filter-chips">
-            @foreach (var (text, href) in chips)
-            {
-                <Tag Label="@text" RemoveHref="@href" Pill />
-            }
-            <Anchor Href="@ClearChipsHref" Class="ib-filter-clear-all">@TextDefaults.ClearAll</Anchor>
-            @if ((ResultCount ?? Grid?.Total) is { } count)
-            {
-                <span class="ib-filter-result-count">@(count == 1 ? TextDefaults.ResultCountOne : string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ResultCount, count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)))</span>
-            }
-        </div>
+        @ChipRow
     }
 </ib-filter-form>
 
@@ -169,10 +163,96 @@
     private Action? _redraw;
     private Breakpoint? _placedBelow;
 
-    private IDataGridToolbar? Grid => _link?.Target as IDataGridToolbar;
+    /// <summary>
+    /// The DataGrid or TreeList whose toolbar this form's fields are in: it draws the form around its
+    /// toolbar, whose items are the fields, with the form's own element apart from them (the fields name
+    /// it), so a grid in a form of the page's nests no form.
+    /// </summary>
+    [CascadingParameter] internal FilterFormHost? Host { get; set; }
+
+    private IDataGridToolbar? Grid => Host?.Grid ?? _link?.Target as IDataGridToolbar;
 
     // The Table, DataGrid or TreeList For names, once it has drawn: its columns' filters.
-    private IFilterTarget? Target => _link?.Target as IFilterTarget;
+    private IFilterTarget? Target => Host?.Target ?? _link?.Target as IFilterTarget;
+
+    private string? _formId;
+
+    private string FormId => _formId ??= IdGenerator.Next("ib-filter-form");
+
+    // In a grid's toolbar: the form, empty but for what it carries over; the toolbar, whose fields post
+    // with it; and below the width, the sheet they move into and the chips of what's set.
+    private RenderFragment Hosted => __builder =>
+    {
+        <ib-filter-form class="@_class" style="@_style" data-live="" data-ib-detached data-ib-interactive="@(RendererInfo.IsInteractive ? "" : null)">
+            <CascadingValue Value="_context" IsFixed="true">
+                @ChildContent
+                @if (CollapseBelow is not null)
+                {
+                    <Dialog Id="@PanelId" Title="@(FiltersText ?? TextDefaults.Filters)" Placement="DialogPlacement.Bottom" QueryKey="@null" Class="ib-filter-more">
+                        @if (GridSort is { } sort)
+                        {
+                            <div class="ib-filter-grid-sort">
+                                <FilterSort Name="@sort.Key" Items="sort.Options.Select(o => o.Value)" ItemText="v => sort.Options.First(o => o.Value == v).Text" Default="@sort.Current" />
+                            </div>
+                        }
+                        @* The toolbar's fields, moved here by the script while the sheet is open. *@
+                        <div class="ib-filter-more-fields"></div>
+                        <DialogFooter StackBelow="Breakpoint.Sm" Class="ib-filter-panel-foot">
+                            @if (HasValues)
+                            {
+                                <a href="@ClearHref" class="ib-btn ib-btn-neutral ib-btn-outline ib-filter-clear">@(ClearText ?? TextDefaults.Clear)</a>
+                            }
+                            <button type="submit" form="@FormId" class="ib-btn ib-btn-primary ib-btn-solid">@(ApplyText ?? TextDefaults.ShowResults)</button>
+                        </DialogFooter>
+                    </Dialog>
+                }
+            </CascadingValue>
+            @* After the toolbar: without script nothing applies on its own, so its Apply shows there. *@
+            <form id="@FormId" method="get" action="@ActionPath" class="ib-filter-detached">
+                @foreach (var (key, value) in Kept())
+                {
+                    <input type="hidden" name="@key" value="@value" />
+                }
+                <button type="submit" class="ib-btn ib-btn-neutral ib-btn-outline ib-btn-sm ib-filter-apply">@(ApplyText ?? TextDefaults.Apply)</button>
+            </form>
+            @if (CollapseBelow is not null && ShowChips)
+            {
+                @ChipRow
+            }
+        </ib-filter-form>
+    };
+
+    // What's set in the sheet, in sight under the row on a narrow screen: each removed by its link.
+    private RenderFragment ChipRow => __builder =>
+    {
+        if (Chips() is not { Count: > 0 } chips)
+        {
+            return;
+        }
+
+        <div class="ib-filter-chips">
+            @foreach (var (text, href) in chips)
+            {
+                <Tag Label="@text" RemoveHref="@href" Pill />
+            }
+            <Anchor Href="@ClearChipsHref" Class="ib-filter-clear-all">@TextDefaults.ClearAll</Anchor>
+            @if ((ResultCount ?? Grid?.Total) is { } count)
+            {
+                <span class="ib-filter-result-count">@(count == 1 ? TextDefaults.ResultCountOne : string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ResultCount, count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)))</span>
+            }
+        </div>
+    };
+
+    // Below the width, in the toolbar: the first field in the sheet draws it after itself.
+    private RenderFragment SheetButton => __builder =>
+    {
+        <button type="button" class="@($"ib-btn {(PanelCount > 0 ? "ib-btn-primary" : "ib-btn-neutral")} ib-btn-outline ib-btn-sm ib-filter-more-button")"
+                commandfor="@PanelId" command="show-modal" aria-haspopup="dialog">
+            <Icon Purpose="IconPurpose.FilterSheet" />
+            <span class="ib-btn-label">@(FiltersText ?? TextDefaults.Filters)@if (PanelCount > 0)
+            {<span class="ib-filter-count"> · @PanelCount</span>}</span>
+        </button>
+    };
 
     private GridSortChoices? GridSort => CollapseBelow is not null ? Grid?.SortChoices : null;
 
@@ -249,7 +329,9 @@
     protected override void OnParametersSet()
     {
         _context.Collapses = CollapseBelow is not null;
-        _context.Linked = For is { Length: > 0 };
+        _context.Linked = For is { Length: > 0 } || Host is not null;
+        _context.FormId = Host is null ? null : FormId;
+        _context.SheetButton = Host is null ? null : SheetButton;
         (_class, _style) = BuildRootAttributes();
         Link();
     }
@@ -258,6 +340,12 @@
     // below which this sorts and filters for it.
     private void Link()
     {
+        if (Host is not null)
+        {
+            Host.Redraw = Redraw;
+            return;
+        }
+
         var link = For is { Length: > 0 } ? PartLinks.For(Services, typeof(IFilterTarget), ForTarget.Id(For, nameof(FilterForm)), nameof(FilterForm)) : null;
         if (ReferenceEquals(link, _link) && _placedBelow == CollapseBelow)
         {

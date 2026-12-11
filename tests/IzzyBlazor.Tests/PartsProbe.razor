@@ -94,6 +94,18 @@
             </Columns>
         </Table>
         break;
+    case "grid-toolbar-filters":
+        <DataGrid TItem="Member" Items="Crew">
+            <ToolbarContent>
+                <FilterSelect Name="team" AllText="All teams" />
+                <ToolbarButton>Invite</ToolbarButton>
+            </ToolbarContent>
+            <Columns>
+                <PropertyColumn Property="r => r.Name" />
+                <PropertyColumn Property="r => r.Team" />
+            </Columns>
+        </DataGrid>
+        break;
     case "filter-form-multi":
         <FilterForm For="crew">
             <FilterMultiSelect Name="name" Items="@(["Ada", "Grace", "Linus"])" />

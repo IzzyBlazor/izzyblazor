@@ -45,3 +45,17 @@ internal sealed record FilterColumnInfo(
     /// <summary>The key a non-default operator goes in.</summary>
     public string OperatorKey => $"{QueryKey}-op";
 }
+
+/// <summary>
+/// A DataGrid or TreeList that draws a <see cref="FilterForm"/> around its toolbar, for the filter
+/// controls in its <c>ToolbarContent</c>: the form filters it, and draws again when it does.
+/// </summary>
+internal sealed class FilterFormHost(IFilterTarget target, IDataGridToolbar grid)
+{
+    public IFilterTarget Target { get; } = target;
+
+    public IDataGridToolbar Grid { get; } = grid;
+
+    /// <summary>The form's redraw, which the grid calls when it draws (its columns, sorts and count).</summary>
+    public Action? Redraw { get; set; }
+}

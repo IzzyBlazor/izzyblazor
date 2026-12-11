@@ -70,6 +70,22 @@ public class OutsidePartsTests : BunitContext
     }
 
     [Fact]
+    public void Filter_controls_in_a_grids_toolbar_are_its_items_and_filter_its_columns()
+    {
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/crew?f-team=Design");
+        var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "grid-toolbar-filters"));
+
+        // Beside the page's own button in the one toolbar, posting with a form of its own outside the
+        // toolbar (a grid can be in a form of the page's), under the column's key.
+        var toolbar = cut.Find(".ib-grid-toolbar ib-toolbar");
+        var select = toolbar.QuerySelector(".ib-filter-select select")!;
+        Assert.NotNull(toolbar.QuerySelector("button"));
+        Assert.Equal("f-team", select.GetAttribute("name"));
+        Assert.Equal(cut.Find("ib-filter-form > form").Id, select.GetAttribute("form"));
+        Assert.Equal(["Ada", "Linus"], cut.FindAll("ib-table tbody tr td:first-child").Select(c => c.TextContent.Trim()));
+    }
+
+    [Fact]
     public void A_filter_multi_select_for_a_text_column_keeps_the_rows_with_any_value_ticked()
     {
         Services.GetRequiredService<NavigationManager>().NavigateTo("/crew?f-name=Ada&f-name=Linus&f-name-op=in");

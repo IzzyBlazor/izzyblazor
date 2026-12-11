@@ -71,6 +71,11 @@
       display: none;
     }
 
+    /* In a grid's toolbar: the fields that go in the sheet give way to the Filters button. */
+    .ib-filter-collapse-sm .ib-toolbar :is(.ib-filter-sheet-field, .ib-toolbar-unit:has(> .ib-filter-sheet-field):not(:has(.ib-filter-more-button))) {
+      display: none;
+    }
+
     .ib-filter-collapse-sm .ib-filter-more > .ib-dialog-body {
       display: flex;
       flex-direction: column;
@@ -194,6 +199,11 @@
     }
 
     .ib-filter-collapse-md .ib-filter-row > .ib-filter-more-fields {
+      display: none;
+    }
+
+    /* In a grid's toolbar: the fields that go in the sheet give way to the Filters button. */
+    .ib-filter-collapse-md .ib-toolbar :is(.ib-filter-sheet-field, .ib-toolbar-unit:has(> .ib-filter-sheet-field):not(:has(.ib-filter-more-button))) {
       display: none;
     }
 
@@ -323,6 +333,11 @@
       display: none;
     }
 
+    /* In a grid's toolbar: the fields that go in the sheet give way to the Filters button. */
+    .ib-filter-collapse-lg .ib-toolbar :is(.ib-filter-sheet-field, .ib-toolbar-unit:has(> .ib-filter-sheet-field):not(:has(.ib-filter-more-button))) {
+      display: none;
+    }
+
     .ib-filter-collapse-lg .ib-filter-more > .ib-dialog-body {
       display: flex;
       flex-direction: column;
@@ -449,6 +464,11 @@
       display: none;
     }
 
+    /* In a grid's toolbar: the fields that go in the sheet give way to the Filters button. */
+    .ib-filter-collapse-xl .ib-toolbar :is(.ib-filter-sheet-field, .ib-toolbar-unit:has(> .ib-filter-sheet-field):not(:has(.ib-filter-more-button))) {
+      display: none;
+    }
+
     .ib-filter-collapse-xl .ib-filter-more > .ib-dialog-body {
       display: flex;
       flex-direction: column;
@@ -572,6 +592,11 @@
     }
 
     .ib-filter-collapse-xxl .ib-filter-row > .ib-filter-more-fields {
+      display: none;
+    }
+
+    /* In a grid's toolbar: the fields that go in the sheet give way to the Filters button. */
+    .ib-filter-collapse-xxl .ib-toolbar :is(.ib-filter-sheet-field, .ib-toolbar-unit:has(> .ib-filter-sheet-field):not(:has(.ib-filter-more-button))) {
       display: none;
     }
 

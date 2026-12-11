@@ -14,13 +14,22 @@ import { TypingGuard, changedFromServer, isPageKey, navigateTo } from "../filter
  *
  * A form that collapses (CollapseBelow) has a sheet of fields (a modal dialog) on a narrow screen.
  * While it's open its fields wait for Apply, which closes it, as Clear does.
+ *
+ * In a grid's toolbar the form is apart from its fields (data-ib-detached): they name it with form=,
+ * as the grid may be in a form of the page's. Events are heard on this element, for that form's fields.
  */
 class FilterForm extends IzzyElement {
   #timer = 0;
   #typing = new TypingGuard();
 
   private get form(): HTMLFormElement | null {
-    return this.querySelector("form");
+    return this.querySelector(":scope > form");
+  }
+
+  /** The form's field an event is from, or null for another control (a toolbar's button, a grid's own). */
+  private field(target: EventTarget | null): HTMLElement | null {
+    const form = this.form;
+    return form && target instanceof HTMLElement && "form" in target && (target as HTMLInputElement).form === form ? target : null;
   }
 
   private get live(): boolean {
@@ -51,28 +60,31 @@ class FilterForm extends IzzyElement {
       { signal }
     );
 
-    form.addEventListener("compositionstart", () => (this.#typing.composing = true), { signal });
-    form.addEventListener(
+    this.addEventListener("compositionstart", (event) => this.field(event.target) && (this.#typing.composing = true), { signal });
+    this.addEventListener(
       "compositionend",
       (event) => {
+        if (!this.field(event.target)) return;
         this.#typing.composing = false;
         this.typed(event.target as HTMLInputElement);
       },
       { signal }
     );
 
-    form.addEventListener(
+    this.addEventListener(
       "input",
       (event) => {
+        if (!this.field(event.target)) return;
         if ((event as InputEvent).isComposing || this.#typing.composing) return;
         this.typed(event.target as HTMLInputElement);
       },
       { signal }
     );
 
-    form.addEventListener(
+    this.addEventListener(
       "change",
       (event) => {
+        if (!this.field(event.target)) return;
         // Text boxes apply as they're typed in. A select, checkbox or radio applies when it
         // changes; any other input of your own (a date, a number) after a pause, since typing a
         // date with the keyboard changes it once per part.
@@ -80,12 +92,6 @@ class FilterForm extends IzzyElement {
         // change a hidden input and have already written both dates.
         const target = event.target as HTMLElement;
         if (!this.live || typedIn(target) || this.waits(target)) return;
-        // A multi-select's ticks apply together, when its list closes.
-        const list = target.closest<HTMLElement>("[data-ib-apply-on-close]");
-        if (list) {
-          list.dataset.ibChanged = "";
-          return;
-        }
         if (target.matches("select, input[type=checkbox], input[type=radio]")) this.apply(false);
         else if (target instanceof HTMLInputElement && (target.hasAttribute("data-ib-range-value") || (!!target.name && target.type !== "hidden"))) {
           clearTimeout(this.#timer);
@@ -99,7 +105,7 @@ class FilterForm extends IzzyElement {
     // Clear goes once nothing is filtered, so focus would fall to the next control on the page:
     // send it to the first filter instead, before the link navigates (not after a tap, which
     // would open the on-screen keyboard).
-    form.addEventListener(
+    this.addEventListener(
       "click",
       (event) => {
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -109,7 +115,7 @@ class FilterForm extends IzzyElement {
         this.openPanel?.close();
         if ((event as PointerEvent).pointerType === "touch") return;
         const first =
-          [...form.querySelectorAll<HTMLElement>("input:not([type=hidden], :disabled), select:not(:disabled), textarea:not(:disabled)")].find(
+          [...form.elements].filter((el): el is HTMLElement => el.matches("input:not([type=hidden], :disabled), select:not(:disabled), textarea:not(:disabled)")).find(
             (el) => el.checkVisibility?.() ?? true
           ) ?? null;
         first?.focus({ preventScroll: true });
@@ -126,7 +132,7 @@ class FilterForm extends IzzyElement {
       { signal }
     );
 
-    form.addEventListener("focusout", (event) => this.#typing.forget(event.target as HTMLInputElement), { signal });
+    this.addEventListener("focusout", (event) => this.field(event.target) && this.#typing.forget(event.target as HTMLInputElement), { signal });
 
     // The fields are the row's, outside the sheet, so a wide screen has no dialog around them. While
     // the sheet is open they're in it: moved in on the button's click, before its command opens the
@@ -139,24 +145,35 @@ class FilterForm extends IzzyElement {
       const fields = this.querySelector<HTMLElement>(".ib-filter-more-fields");
       return sheet && more && fields ? { sheet, more, fields } : null;
     };
+    // In a toolbar each field is in a box of its own (.ib-filter-sheet-field): its contents move into the
+    // sheet's fields, and back into the box, which stays in the toolbar.
+    const moved = new Map<HTMLElement, Node[]>();
     const moveIn = () => {
       const p = parts();
-      if (p && !p.sheet.contains(p.fields)) p.sheet.querySelector(".ib-dialog-body")?.prepend(p.fields);
+      if (!p) return;
+      const boxes = [...this.querySelectorAll<HTMLElement>(".ib-filter-sheet-field")].filter((box) => !p.sheet.contains(box));
+      if (boxes.length) {
+        for (const box of boxes) {
+          if (moved.has(box)) continue;
+          const nodes = [...box.childNodes];
+          moved.set(box, nodes);
+          p.fields.append(...nodes);
+        }
+      } else if (!p.sheet.contains(p.fields)) p.sheet.querySelector(".ib-dialog-body")?.prepend(p.fields);
     };
     const moveBack = () => {
+      if (moved.size) {
+        for (const [box, nodes] of moved) box.append(...nodes);
+        moved.clear();
+        return;
+      }
       const p = parts();
-      if (p && p.sheet.contains(p.fields)) p.more.before(p.fields);
+      if (p && p.sheet.contains(p.fields) && !this.hasAttribute("data-ib-detached")) p.more.before(p.fields);
     };
     this.addEventListener("click", (event) => (event.target as Element).closest?.(".ib-filter-more-button") && moveIn(), { signal });
     const toggled = (event: Event) => {
       const sheet = event.target;
       if (sheet instanceof HTMLDialogElement && sheet.matches(".ib-filter-more")) sheet.open ? moveIn() : moveBack();
-      // A multi-select's list closing applies what was ticked in it, if anything was.
-      const list = sheet instanceof HTMLElement && !sheet.matches(":popover-open") ? sheet.querySelector<HTMLElement>("[data-ib-apply-on-close][data-ib-changed]") : null;
-      if (list && this.live && !this.waits(list)) {
-        delete list.dataset.ibChanged;
-        this.apply(false);
-      }
     };
     this.addEventListener("toggle", toggled, { signal, capture: true });
     this.addEventListener("close", toggled, { signal, capture: true });
@@ -205,6 +222,8 @@ class FilterForm extends IzzyElement {
     const form = this.form;
     if (!form || this.#typing.composing) return;
     this.#typing.restore();
+    // A sort in the sheet applies only from the sheet: the headers sort on a wide screen.
+    const fromSheet = !!this.openPanel;
     this.openPanel?.close();
 
     // The same values a native submit would send (disabled fields out, the submitter's
@@ -216,23 +235,26 @@ class FilterForm extends IzzyElement {
       data = new FormData(form);
     }
     // A column's operator (data-ib-op-for) is a field too, sent only with a value for its column.
-    const ops = [...form.querySelectorAll<HTMLInputElement>("input[type=hidden][data-ib-op-for]")];
-    const carried = new Set(
-      [...form.querySelectorAll<HTMLInputElement>("input[type=hidden][name]:not([data-ib-op-for])")].map((input) => input.name)
-    );
+    const hidden = [...form.elements].filter((el): el is HTMLInputElement => el instanceof HTMLInputElement && el.type === "hidden" && !!el.name);
+    const ops = hidden.filter((input) => input.hasAttribute("data-ib-op-for"));
+    const carried = new Set(hidden.filter((input) => !input.hasAttribute("data-ib-op-for")).map((input) => input.name));
     const names = new Set(
       [...form.elements]
         .filter((el): el is HTMLInputElement => "name" in el && !!(el as HTMLInputElement).name && (el as HTMLInputElement).type !== "hidden")
         .map((el) => el.name)
         .concat(ops.map((op) => op.name))
     );
+    const sheetOnly = new Set(
+      fromSheet ? [] : [...form.elements].filter((el) => el.hasAttribute("data-ib-sheet-only")).map((el) => (el as HTMLInputElement).name)
+    );
+    for (const name of sheetOnly) names.delete(name);
     const valued = (key: string) => [...data].some(([k, v]) => (k === key || k === `${key}-to`) && typeof v === "string" && v !== "");
     const unsent = new Set(ops.filter((op) => !valued(op.dataset.ibOpFor!)).map((op) => op.name));
 
     const url = new URL(location.href);
     for (const name of names) url.searchParams.delete(name);
     for (const [key, value] of data) {
-      if ((carried.has(key) && !names.has(key)) || unsent.has(key)) continue;
+      if ((carried.has(key) && !names.has(key)) || unsent.has(key) || sheetOnly.has(key)) continue;
       if (typeof value === "string" && value !== "") url.searchParams.append(key, value);
     }
     for (const key of [...url.searchParams.keys()]) {

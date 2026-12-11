@@ -2661,9 +2661,16 @@
 
   /* With script, live filters apply themselves: no Apply button, from the first paint. */
   @media (scripting: enabled) {
-    ib-filter-form[data-live]:not([data-ib-failed]) .ib-filter-apply {
+    ib-filter-form[data-live]:not([data-ib-failed]) :is(.ib-filter-apply, .ib-filter-detached) {
       display: none;
     }
+  }
+
+  /* A grid toolbar's filters (their form apart from them): without script, its Apply under the toolbar. */
+  .ib-filter-detached {
+    display: flex;
+    justify-content: flex-end;
+    margin-block-start: var(--ib-space-2);
   }
 
   /* A filter is set: the value in the accent, as the Filters button is with a count. */

@@ -28,6 +28,18 @@ internal sealed class FilterFormContext
     /// <summary>Whether the form names a view (<c>For</c>).</summary>
     public bool Linked { get; set; }
 
+    /// <summary>
+    /// The id of the form's <c>form</c> element when its fields aren't inside it: a toolbar's, as a grid's
+    /// toolbar may be in a form of the page's, and forms can't nest. The fields name it (<c>form=</c>).
+    /// </summary>
+    public string? FormId { get; set; }
+
+    /// <summary>The button that opens the sheet, which a toolbar's first field in it draws after itself.</summary>
+    public RenderFragment? SheetButton { get; set; }
+
+    /// <summary>The first of the toolbar's fields that go in the sheet, in the order they joined.</summary>
+    public FilterFieldBase? FirstInSheet() => Fields.FirstOrDefault(f => f.SheetItem);
+
     /// <summary>Whether the form folds its fields into a panel below a width; the searches stay in its row.</summary>
     public bool Collapses { get; set; }
 
@@ -94,9 +106,71 @@ internal sealed class FilterFormContext
 /// Shared plumbing for filter fields: each reads its value from the URL, re-reads it when the URL
 /// changes, and tells its <see cref="FilterForm"/> its name.
 /// </summary>
-public abstract class FilterFieldBase : ComponentBase, IDisposable
+public abstract class FilterFieldBase : ComponentBase, IToolbarItem, IDisposable
 {
     private string? _id;
+    private ToolbarSlot? _slot;
+    private bool _joined;
+
+    // In a toolbar (a DataGrid's or TreeList's ToolbarContent), it's one of the toolbar's items: the
+    // toolbar draws it, at the start, and it never moves into the "…" menu.
+    [CascadingParameter] private ToolbarContext? Toolbar { get; set; }
+
+    /// <summary>Whether it's one of a toolbar's items, which the toolbar draws.</summary>
+    private protected bool InToolbar => _joined;
+
+    /// <summary>Whether it's a toolbar's item that goes in its form's sheet below the form's width.</summary>
+    internal bool SheetItem => _joined && InSheet;
+
+    /// <summary>What it draws: in its form, or in a toolbar, the bar's copy.</summary>
+    private protected abstract void Draw(RenderTreeBuilder builder);
+
+    /// <summary>The estimated width in pixels at a 16px root in a toolbar, or null when unknown.</summary>
+    private protected virtual double? ToolbarWidth => null;
+
+    /// <summary>Whether it goes in its form's sheet below the form's width: not a search, which stays in the row.</summary>
+    private protected virtual bool InSheet => true;
+
+    /// <inheritdoc />
+    protected sealed override void BuildRenderTree(RenderTreeBuilder builder)
+    {
+        if (_joined)
+        {
+            _slot!.Rendered();
+        }
+        else
+        {
+            Draw(builder);
+        }
+    }
+
+    ToolbarPosition IToolbarItem.Position => ToolbarPosition.Start;
+
+    int IToolbarItem.Priority => 0;
+
+    Responsive<ToolbarOverflow> IToolbarItem.Overflow => ToolbarOverflow.Never;
+
+    bool IToolbarItem.Separator => false;
+
+    double? IToolbarItem.Width => ToolbarWidth;
+
+    RenderFragment? IToolbarItem.Menu => null;
+
+    // Its control in a toolbar item's box. In a form that collapses, the box goes in the sheet below the
+    // form's width (the script moves it there while the sheet is open), and the first such box has the
+    // button that opens the sheet after it.
+    RenderFragment IToolbarItem.Bar => builder =>
+    {
+        var sheet = InSheet && Form is { Collapses: true };
+        builder.OpenElement(0, "div");
+        builder.AddAttribute(1, "class", sheet ? "ib-toolbar-item ib-filter-tool ib-filter-sheet-field" : InSheet ? "ib-toolbar-item ib-filter-tool" : "ib-toolbar-item ib-filter-tool ib-filter-tool-search");
+        builder.AddContent(2, Draw);
+        builder.CloseElement();
+        if (sheet && Form!.FirstInSheet() == this)
+        {
+            builder.AddContent(3, Form.SheetButton);
+        }
+    };
 
     /// <summary>
     /// The query-string name, such as <c>status</c>, which the page reads. In a form for a Table,
@@ -117,11 +191,21 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
     /// <summary>Whether the field needs a <see cref="Label"/>: the query key is no name for people.</summary>
     private protected virtual bool RequiresLabel => false;
 
-    /// <summary>Control height and text size. Defaults to <see cref="ControlSize.Md"/>.</summary>
-    [Parameter] public ControlSize Size { get; set; } = ControlSize.Md;
+    /// <summary>Control height and text size. Defaults to <see cref="ControlSize.Md"/>, or in a toolbar its <see cref="ControlSize.Sm"/>.</summary>
+    [Parameter] public ControlSize? Size { get; set; }
+
+    /// <summary>The size it draws at: <see cref="Size"/>, or the default where it is.</summary>
+    private protected ControlSize SizeShown => Size ?? (_joined ? ControlSize.Sm : ControlSize.Md);
 
     /// <summary>Extra attributes for the control.</summary>
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    /// <summary>
+    /// The control's attributes: <see cref="AdditionalAttributes"/>, and the id of its form's <c>form</c>
+    /// when its fields aren't inside it (a toolbar's, which may be in a form of the page's).
+    /// </summary>
+    private protected IReadOnlyDictionary<string, object>? InputAttributes => Form?.FormId is not { } id ? AdditionalAttributes
+        : new Dictionary<string, object>(AdditionalAttributes ?? new Dictionary<string, object>()) { ["form"] = id };
 
     [Inject] private NavigationManager Navigation { get; set; } = default!;
 
@@ -172,6 +256,10 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
             builder.AddAttribute(3, "value", word);
             // Not a value carried over: the script sends it with its column's value, and only then.
             builder.AddAttribute(4, "data-ib-op-for", Column.QueryKey);
+            if (Form?.FormId is { } form)
+            {
+                builder.AddAttribute(5, "form", form);
+            }
             builder.CloseElement();
         }
     };
@@ -274,11 +362,17 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
         builder.OpenElement(10, "div");
         builder.AddAttribute(11, "class", "ib-field-control ib-has-end");
         builder.OpenElement(12, "select");
-        builder.AddMultipleAttributes(13, AdditionalAttributes);
+        builder.AddMultipleAttributes(13, InputAttributes);
         builder.AddAttribute(14, "id", ControlId);
         builder.AddAttribute(15, "name", PostName);
         builder.AddAttribute(16, "class", "ib-field-input ib-field-select");
         builder.AddAttribute(17, "value", value ?? "");
+        if (IsSort)
+        {
+            // Only from the sheet: applied from the row, the sort the headers set stays as it is.
+            builder.AddAttribute(17, "data-ib-sheet-only", "");
+        }
+
         if (noneText is not null)
         {
             builder.OpenElement(18, "option");
@@ -318,7 +412,7 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
     private protected IEnumerable<string?> ValuesOf(string key) => _query.TryGetValue(key, out var value) ? value : [];
 
     /// <summary>The wrapper's classes.</summary>
-    protected string FieldClass(string kind) => Size switch
+    protected string FieldClass(string kind) => SizeShown switch
     {
         ControlSize.Sm => $"ib-field ib-field-sm ib-filter-field ib-filter-{kind}{SetClass}",
         ControlSize.Lg => $"ib-field ib-field-lg ib-filter-field ib-filter-{kind}{SetClass}",
@@ -346,6 +440,12 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
+        _joined = Toolbar is not null && !ReferenceEquals(Toolbar, ToolbarContext.Outside);
+        if (_joined)
+        {
+            (_slot ??= new ToolbarSlot(this, GetType().Name)).Join(Toolbar);
+        }
+
         Read();
         CheckOperator();
         if (RequiresLabel && string.IsNullOrWhiteSpace(LabelText) && Form is not { Waiting: true })
@@ -415,6 +515,7 @@ public abstract class FilterFieldBase : ComponentBase, IDisposable
     {
         Navigation.LocationChanged -= OnLocationChanged;
         Form?.Remove(this);
+        _slot?.Dispose();
         OnDispose();
     }
 
@@ -455,7 +556,7 @@ public sealed class FilterSearch : FilterFieldBase
     {
         // The form draws before this field's own parameters are set: read the address now.
         Read();
-        Draw(builder);
+        DrawBox(builder);
     };
 
     /// <inheritdoc />
@@ -468,15 +569,22 @@ public sealed class FilterSearch : FilterFieldBase
     private protected override void OnDispose() => Form?.Remove(this);
 
     /// <inheritdoc />
-    protected override void BuildRenderTree(RenderTreeBuilder builder)
+    private protected override void Draw(RenderTreeBuilder builder)
     {
-        if (Form is not { Collapses: true })
+        // A form that collapses draws its searches in its row itself (Hoisted); a toolbar's is its own item.
+        if (Form is not { Collapses: true } || InToolbar)
         {
-            Draw(builder);
+            DrawBox(builder);
         }
     }
 
-    private void Draw(RenderTreeBuilder builder)
+    // Stays in the row: in a toolbar, it's never in the sheet.
+    private protected override bool InSheet => false;
+
+    // What it can shrink to (data.css), so the widths without script match the script's.
+    private protected override double? ToolbarWidth => 96;
+
+    private void DrawBox(RenderTreeBuilder builder)
     {
         builder.OpenElement(0, "div");
         builder.SetKey(this);
@@ -489,7 +597,7 @@ public sealed class FilterSearch : FilterFieldBase
         builder.AddComponentParameter(14, nameof(Icon.Class), "ib-field-icon ib-field-icon-start");
         builder.CloseComponent();
         builder.OpenElement(20, "input");
-        builder.AddMultipleAttributes(21, AdditionalAttributes);
+        builder.AddMultipleAttributes(21, InputAttributes);
         builder.AddAttribute(22, "type", "search");
         builder.AddAttribute(23, "id", ControlId);
         builder.AddAttribute(24, "name", PostName);
@@ -539,7 +647,7 @@ public sealed class FilterSelect : FilterFieldBase
     private IEnumerable<(string Value, string Text)> AllOptions() => FilterOptions.Of(Column, Items, EnumType, ItemText);
 
     /// <inheritdoc />
-    protected override void BuildRenderTree(RenderTreeBuilder builder) =>
+    private protected override void Draw(RenderTreeBuilder builder) =>
         DrawSelect(builder, "select", ShowLabel, LabelText!, AllText ?? (ShowLabel ? TextDefaults.FilterAll : $"{LabelText}: All"), Options(), CurrentValue);
 
     internal override string? Chip(Func<string, string?> valueOf) =>
@@ -552,7 +660,7 @@ public sealed class FilterSelect : FilterFieldBase
 /// matches any value chosen. The address repeats the name for each (<c>?status=Lead&amp;status=Customer</c>),
 /// which the page reads as a <c>string[]</c>; for a column's filter, the view filters by it. Options
 /// come from <see cref="Items"/>, an enum (<see cref="EnumType"/>), or the column's own values.
-/// With script, what's ticked applies when the list closes, not at each tick.
+/// With script, each tick applies at once.
 /// </summary>
 [ImportantParameters(nameof(Name), nameof(Label), nameof(Items), nameof(EnumType))]
 public sealed class FilterMultiSelect : FilterFieldBase
@@ -588,7 +696,7 @@ public sealed class FilterMultiSelect : FilterFieldBase
     }
 
     /// <inheritdoc />
-    protected override void BuildRenderTree(RenderTreeBuilder builder)
+    private protected override void Draw(RenderTreeBuilder builder)
     {
         var label = LabelText!;
         var set = _chosen.Count > 0;
@@ -596,13 +704,12 @@ public sealed class FilterMultiSelect : FilterFieldBase
         builder.OpenElement(0, "div");
         builder.AddAttribute(1, "class", FieldClass("multiselect"));
         builder.OpenComponent<Popover>(2);
-        builder.AddComponentParameter(3, nameof(Popover.Title), label);
         builder.AddComponentParameter(4, nameof(Popover.Trigger), (RenderFragment<IReadOnlyDictionary<string, object>>)(attributes => b =>
         {
             b.OpenComponent<Button>(0);
             b.AddComponentParameter(1, nameof(Button.Accent), set ? Accent.Primary : Accent.Neutral);
             b.AddComponentParameter(2, nameof(Button.Variant), ButtonVariant.Outline);
-            b.AddComponentParameter(3, nameof(Button.Size), Size);
+            b.AddComponentParameter(3, nameof(Button.Size), SizeShown);
             b.AddComponentParameter(4, nameof(Button.EndIcon), Lucide.ChevronDown);
             b.AddComponentParameter(5, nameof(Button.Class), "ib-filter-multiselect-button");
             b.AddMultipleAttributes(6, attributes);
@@ -613,14 +720,17 @@ public sealed class FilterMultiSelect : FilterFieldBase
         {
             b.OpenElement(0, "div");
             b.AddAttribute(1, "class", "ib-filter-multiselect-list");
-            b.AddAttribute(2, "data-ib-apply-on-close", "");
+            // No heading: the button that opens it says the same. The popover is named by that button,
+            // and the checkboxes are a group named for the filter.
+            b.AddAttribute(3, "role", "group");
+            b.AddAttribute(4, "aria-label", label);
             foreach (var (value, optionText) in Options())
             {
                 b.OpenElement(10, "label");
                 b.SetKey(value);
                 b.AddAttribute(11, "class", "ib-check");
                 b.OpenElement(12, "input");
-                b.AddMultipleAttributes(13, AdditionalAttributes);
+                b.AddMultipleAttributes(13, InputAttributes);
                 b.AddAttribute(14, "type", "checkbox");
                 b.AddAttribute(15, "name", PostName);
                 b.AddAttribute(16, "value", value);
@@ -671,7 +781,7 @@ public sealed class FilterSort : FilterFieldBase
     private protected override bool ShowsSet => false;
 
     /// <inheritdoc />
-    protected override void BuildRenderTree(RenderTreeBuilder builder) =>
+    private protected override void Draw(RenderTreeBuilder builder) =>
         DrawSelect(builder, "select ib-filter-sort", true, Label ?? TextDefaults.Sort, null,
             Items.Distinct(StringComparer.OrdinalIgnoreCase).Select(v => (v, ItemText?.Invoke(v) ?? v)), string.IsNullOrEmpty(CurrentValue) ? Default ?? Items.FirstOrDefault() : CurrentValue);
 }
@@ -688,7 +798,7 @@ public sealed class FilterCheckbox : FilterFieldBase
         string.Equals(valueOf(PostName), "true", StringComparison.OrdinalIgnoreCase) ? LabelText : null;
 
     /// <inheritdoc />
-    protected override void BuildRenderTree(RenderTreeBuilder builder)
+    private protected override void Draw(RenderTreeBuilder builder)
     {
         builder.OpenElement(0, "div");
         builder.AddAttribute(1, "class", FieldClass("checkbox"));
@@ -696,7 +806,7 @@ public sealed class FilterCheckbox : FilterFieldBase
         builder.AddAttribute(3, "class", "ib-check");
         builder.AddAttribute(4, "for", ControlId);
         builder.OpenElement(5, "input");
-        builder.AddMultipleAttributes(6, AdditionalAttributes);
+        builder.AddMultipleAttributes(6, InputAttributes);
         builder.AddAttribute(7, "type", "checkbox");
         builder.AddAttribute(8, "id", ControlId);
         builder.AddAttribute(9, "name", PostName);
@@ -741,7 +851,7 @@ public sealed class FilterDate : FilterFieldBase
         date?.ToString(Type == DateFieldType.Date ? "yyyy-MM-dd" : $"yyyy-MM-dd'T'{time}", System.Globalization.CultureInfo.InvariantCulture);
 
     /// <inheritdoc />
-    protected override void BuildRenderTree(RenderTreeBuilder builder)
+    private protected override void Draw(RenderTreeBuilder builder)
     {
         // A date input has no placeholder to say what it's for, so its label shows before it, as an add-on.
         builder.OpenElement(0, "div");
@@ -756,7 +866,7 @@ public sealed class FilterDate : FilterFieldBase
         builder.OpenElement(10, "div");
         builder.AddAttribute(11, "class", "ib-field-control");
         builder.OpenElement(12, "input");
-        builder.AddMultipleAttributes(13, AdditionalAttributes);
+        builder.AddMultipleAttributes(13, InputAttributes);
         builder.AddAttribute(14, "type", Type == DateFieldType.Date ? "date" : "datetime-local");
         builder.AddAttribute(15, "id", ControlId);
         builder.AddAttribute(16, "name", PostName);
@@ -817,7 +927,7 @@ public sealed class FilterCombobox<[System.Diagnostics.CodeAnalysis.DynamicallyA
             : null;
 
     /// <inheritdoc />
-    protected override void BuildRenderTree(RenderTreeBuilder builder)
+    private protected override void Draw(RenderTreeBuilder builder)
     {
         builder.OpenComponent<Combobox<TValue>>(0);
         builder.AddComponentParameter(1, nameof(Combobox<TValue>.Value), _value);
@@ -826,14 +936,14 @@ public sealed class FilterCombobox<[System.Diagnostics.CodeAnalysis.DynamicallyA
         builder.AddComponentParameter(4, nameof(Combobox<TValue>.Label), LabelText);
         builder.AddComponentParameter(5, nameof(Combobox<TValue>.HideLabel), true);
         builder.AddComponentParameter(6, nameof(Combobox<TValue>.Class), "ib-filter-field ib-filter-combobox" + SetClass);
-        builder.AddComponentParameter(7, nameof(Combobox<TValue>.Size), Size);
+        builder.AddComponentParameter(7, nameof(Combobox<TValue>.Size), SizeShown);
         builder.AddComponentParameter(8, nameof(Combobox<TValue>.Items), Items);
         builder.AddComponentParameter(9, nameof(Combobox<TValue>.Search), Search);
         builder.AddComponentParameter(10, nameof(Combobox<TValue>.ItemText), ItemText);
         builder.AddComponentParameter(11, nameof(Combobox<TValue>.ItemTemplate), ItemTemplate);
         builder.AddComponentParameter(12, nameof(Combobox<TValue>.Placeholder), AllText ?? $"{LabelText}: All");
         builder.AddComponentParameter(13, nameof(Combobox<TValue>.Clearable), true);
-        builder.AddMultipleAttributes(14, AdditionalAttributes);
+        builder.AddMultipleAttributes(14, InputAttributes);
         builder.AddAttribute(15, "name", PostName);
         builder.CloseComponent();
         builder.AddContent(16, OperatorInput);
@@ -890,7 +1000,7 @@ public sealed class FilterDateRange : FilterFieldBase
         DateOnly.TryParseExact(text, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var day) ? day : null;
 
     /// <inheritdoc />
-    protected override void BuildRenderTree(RenderTreeBuilder builder)
+    private protected override void Draw(RenderTreeBuilder builder)
     {
         builder.OpenComponent<FilterDateRangeInput>(0);
         builder.AddComponentParameter(1, nameof(DateRangeField.Value), _range);
@@ -898,14 +1008,14 @@ public sealed class FilterDateRange : FilterFieldBase
         builder.AddComponentParameter(3, nameof(DateRangeField.ValueExpression), (System.Linq.Expressions.Expression<Func<DateRange?>>)(() => _range));
         builder.AddComponentParameter(4, nameof(DateRangeField.Label), LabelText);
         builder.AddComponentParameter(5, nameof(DateRangeField.Class), "ib-filter-field ib-filter-daterange" + SetClass);
-        builder.AddComponentParameter(6, nameof(DateRangeField.Size), Size);
+        builder.AddComponentParameter(6, nameof(DateRangeField.Size), SizeShown);
         builder.AddComponentParameter(7, nameof(DateRangeField.Presets), Presets ?? DateRangePreset.Common(DateOnly.FromDateTime(DateTime.Now), TextDefaults));
         builder.AddComponentParameter(8, nameof(DateRangeField.Min), Min);
         builder.AddComponentParameter(9, nameof(DateRangeField.Max), Max);
         builder.AddComponentParameter(10, nameof(DateRangeField.Clearable), true);
         builder.AddComponentParameter(11, nameof(FilterDateRangeInput.FromKey), FromKey);
         builder.AddComponentParameter(12, nameof(FilterDateRangeInput.ToKey), ToKey);
-        builder.AddMultipleAttributes(13, AdditionalAttributes);
+        builder.AddMultipleAttributes(13, InputAttributes);
         builder.CloseComponent();
         builder.AddContent(14, OperatorInput);
     }
@@ -936,7 +1046,7 @@ public sealed class FilterNumberRange : FilterFieldBase
     internal override string? Chip(Func<string, string?> valueOf) => RangeChip(valueOf(FromKey), valueOf(ToKey));
 
     /// <inheritdoc />
-    protected override void BuildRenderTree(RenderTreeBuilder builder)
+    private protected override void Draw(RenderTreeBuilder builder)
     {
         builder.OpenElement(0, "div");
         builder.AddAttribute(1, "class", FieldClass("numberrange"));
@@ -961,7 +1071,7 @@ public sealed class FilterNumberRange : FilterFieldBase
         builder.OpenElement(seq, "div");
         builder.AddAttribute(seq + 1, "class", "ib-field-control");
         builder.OpenElement(seq + 2, "input");
-        builder.AddMultipleAttributes(seq + 3, AdditionalAttributes);
+        builder.AddMultipleAttributes(seq + 3, InputAttributes);
         builder.AddAttribute(seq + 4, "type", "text");
         builder.AddAttribute(seq + 5, "inputmode", "decimal");
         builder.AddAttribute(seq + 6, "autocomplete", "off");

@@ -302,6 +302,29 @@ public abstract class DataGridToolbarItem : ComponentBase, IToolbarItem, IDispos
         return columns;
     }
 
+    /// <summary>Whether <paramref name="content"/> has filter controls (<see cref="FilterFieldBase"/>) directly in it.</summary>
+    internal static bool HasFilterFields(RenderFragment? content)
+    {
+        if (content is null)
+        {
+            return false;
+        }
+
+#pragma warning disable BL0006
+        using var builder = new Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder();
+        content(builder);
+        var frames = builder.GetFrames();
+        for (var i = 0; i < frames.Count; i++)
+        {
+            if (frames.Array[i].FrameType == RenderTreeFrameType.Component && frames.Array[i].ComponentType.IsAssignableTo(typeof(FilterFieldBase)))
+            {
+                return true;
+            }
+        }
+#pragma warning restore BL0006
+        return false;
+    }
+
     /// <summary>Whether it's in a grid's <c>ToolbarContent</c>, not outside the grid.</summary>
     private protected bool InGrid => GridValue is not null;
 }
