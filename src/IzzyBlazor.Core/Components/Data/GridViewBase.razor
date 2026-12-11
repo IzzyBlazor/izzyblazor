@@ -2945,6 +2945,7 @@
     {
         @* Around the toolbar, not inside it: its items keep the order they join in, and a wrapper would delay these. *@
         <CascadingValue TValue="IDataGridToolbar" Value="this">
+            <CascadingValue Name="@ToolbarMore.OutlineName" Value="true" IsFixed="true">
             <Toolbar Label="@($"{Caption ?? TextDefaults.TableName}: {TextDefaults.GridToolbar}")">
                 @if (!placed.Contains(typeof(DataGridSearch)))
                 {
@@ -2970,6 +2971,7 @@
                     <DataGridAdd />
                 }
             </Toolbar>
+            </CascadingValue>
         </CascadingValue>
     };
 

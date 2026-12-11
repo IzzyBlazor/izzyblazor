@@ -377,6 +377,12 @@ internal sealed class ToolbarMore : ComponentBase
 
     [Parameter] public string? Nonce { get; set; }
 
+    /// <summary>The "…" outlined rather than the toolbar's variant.</summary>
+    [Parameter] public bool Outline { get; set; }
+
+    /// <summary>The cascading value's name a DataGrid outlines its toolbar's "…" with.</summary>
+    internal const string OutlineName = "IbToolbarMoreOutline";
+
     /// <inheritdoc />
     protected override void OnInitialized() => Context.OnMenuChanged += StateHasChanged;
 
@@ -420,6 +426,12 @@ internal sealed class ToolbarMore : ComponentBase
             t.OpenComponent<IconButton>(0);
             t.AddComponentParameter(1, nameof(IconButton.Icon), Lucide.Ellipsis);
             t.AddComponentParameter(2, nameof(IconButton.Label), MoreLabel);
+            if (Outline)
+            {
+                t.AddComponentParameter(4, nameof(IconButton.Variant), ButtonVariant.Outline);
+                t.AddComponentParameter(5, nameof(IconButton.Accent), Accent.Neutral);
+            }
+
             t.AddMultipleAttributes(3, attributes);
             t.CloseComponent();
         }));

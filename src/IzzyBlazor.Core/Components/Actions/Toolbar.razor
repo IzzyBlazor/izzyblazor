@@ -158,6 +158,9 @@
 
     [CascadingParameter] private PartScope? OuterScope { get; set; }
 
+    // A DataGrid's toolbar outlines its "…", as its Filters button and a page header's More are.
+    [CascadingParameter(Name = ToolbarMore.OutlineName)] private bool OutlineMore { get; set; }
+
     private ToolbarContext _context = null!;
     private PartScope _parts = null!;
     private ButtonGroup _defaults = null!;
@@ -223,6 +226,7 @@
         builder.AddComponentParameter(2, nameof(ToolbarMore.MoreLabel), MoreLabel ?? TextDefaults.MoreActions);
         builder.AddComponentParameter(3, nameof(ToolbarMore.Size), Size);
         builder.AddComponentParameter(4, nameof(ToolbarMore.Nonce), Nonce ?? Services.GetService<StyleNonce>()?.Value);
+        builder.AddComponentParameter(5, nameof(ToolbarMore.Outline), OutlineMore);
         builder.CloseComponent();
     };
 
