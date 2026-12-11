@@ -1596,7 +1596,7 @@
     },
 
     {
-      "id": "filter-form", "icon": "Funnel", "name": "FilterForm", "category": "Data", "summary": "Puts a search and filters in the URL for the page to read.", "keywords": ["search bar", "filters"], "parts": ["FilterSearch", "FilterSelect", "FilterCombobox", "FilterDate", "FilterDateRange", "FilterNumberRange", "FilterCheckbox", "FilterSort"],
+      "id": "filter-form", "icon": "Funnel", "name": "FilterForm", "category": "Data", "summary": "Puts a search and filters in the URL for the page to read.", "keywords": ["search bar", "filters"], "parts": ["FilterSearch", "FilterSelect", "FilterMultiSelect", "FilterCombobox", "FilterDate", "FilterDateRange", "FilterNumberRange", "FilterCheckbox", "FilterSort"],
       "features": [
         { "feature": "Filters in the URL, applied with Apply or Enter; Clear removes them" },
         { "feature": "Keeps the rest of the URL and goes back to page 1" },
