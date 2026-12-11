@@ -83,6 +83,9 @@ public class OutsidePartsTests : BunitContext
         Assert.Equal("f-team", choice.GetAttribute("name"));
         Assert.Equal(cut.Find("ib-filter-form > form").Id, choice.GetAttribute("form"));
         Assert.Equal(["Ada", "Linus"], cut.FindAll("ib-table tbody tr td:first-child").Select(c => c.TextContent.Trim()));
+
+        // A filter's set, so the toolbar has Clear filters, which goes back to every row.
+        Assert.Equal("http://localhost/crew", toolbar.QuerySelector(".ib-filter-clear-inline")!.GetAttribute("href"));
     }
 
     [Fact]

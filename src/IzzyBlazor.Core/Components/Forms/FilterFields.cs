@@ -37,6 +37,9 @@ internal sealed class FilterFormContext
     /// <summary>The button that opens the sheet, which a toolbar's first field in it draws after itself.</summary>
     public RenderFragment? SheetButton { get; set; }
 
+    /// <summary>"Clear filters", while one is set: a toolbar's last field draws it after itself.</summary>
+    public RenderFragment? ClearLink { get; set; }
+
     /// <summary>The first of the toolbar's fields that go in the sheet, in the order they joined.</summary>
     public FilterFieldBase? FirstInSheet() => Fields.FirstOrDefault(f => f.SheetItem);
 
@@ -169,6 +172,11 @@ public abstract class FilterFieldBase : ComponentBase, IToolbarItem, IDisposable
         if (sheet && Form!.FirstInSheet() == this)
         {
             builder.AddContent(3, Form.SheetButton);
+        }
+
+        if (Form?.ClearLink is { } clear && Form.Fields.LastOrDefault() == this)
+        {
+            builder.AddContent(4, clear);
         }
     };
 

@@ -2636,31 +2636,6 @@
     }
   }
 
-  /* FilterNumberRange: its name, then the lowest and highest boxes joined at one seam. */
-  .ib-filter-numberrange {
-    flex: 0 1 18rem;
-    min-width: 0;
-  }
-
-  /* The two boxes share the width, so they stay side by side under the name in a panel. */
-  .ib-filter-numberrange .ib-field-control {
-    flex: 1 1 0;
-  }
-
-  .ib-filter-numberrange .ib-field-control + .ib-field-control {
-    margin-inline-start: -1px;
-  }
-
-  .ib-filter-numberrange .ib-field-control:not(:last-child) .ib-field-input {
-    border-start-end-radius: 0;
-    border-end-end-radius: 0;
-  }
-
-  .ib-filter-numberrange .ib-field-control + .ib-field-control .ib-field-input {
-    border-start-start-radius: 0;
-    border-end-start-radius: 0;
-  }
-
   /* Phones: the search, selects and dates each take the row, so they stack at one width. */
   @media (width < 640px) {
     .ib-filter-row > :is(.ib-filter-search, .ib-filter-choice, .ib-filter-date, .ib-filter-combobox, .ib-filter-numberrange) {
