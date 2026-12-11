@@ -132,10 +132,14 @@
   }
 
   .ib-col-picker-foot {
-    justify-content: space-between;
     padding-block-start: var(--ib-space-2);
     border-block-start: 1px solid var(--ib-color-border);
     color: var(--ib-color-muted);
+  }
+
+  /* The count takes the room, so Reset and Apply sit together at the end. */
+  .ib-col-picker-foot > [data-ib-picker-hidden] {
+    flex: 1;
   }
 
   @media (prefers-reduced-motion: reduce) {

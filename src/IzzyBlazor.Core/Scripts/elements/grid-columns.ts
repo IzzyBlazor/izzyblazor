@@ -74,12 +74,10 @@ class GridColumns extends IzzyElement {
       if (this.#chips.length > 1) control!.setAttribute("aria-keyshortcuts", "Alt+ArrowLeft Alt+ArrowRight");
       else control!.removeAttribute("aria-keyshortcuts");
     }, { signal });
-    host.addEventListener("change", (event) => this.#onChange(event), { signal });
     // Its column picker placed outside it, such as in a tile's header (a .ib-part named by its id).
     // Always: an interactive page can add one after this runs.
     const outside = (event: Event) => !!host.dataset.ibGridId && event.target instanceof Element && !host.contains(event.target) && !!this.#mine(event.target);
     document.addEventListener("click", (event) => outside(event) && this.#onClick(event), { signal });
-    document.addEventListener("change", (event) => outside(event) && this.#onChange(event), { signal });
     table.addEventListener("pointerdown", (event) => this.#onPointerDown(event, signal), { signal });
     table.addEventListener("dblclick", (event) => this.#onDoubleClick(event), { signal });
     table.addEventListener("keydown", (event) => this.#onKey(event), { signal, capture: true });
@@ -272,30 +270,24 @@ class GridColumns extends IzzyElement {
     return keys;
   }
 
-  // The picker's names for what it moves: a column's key, or "band:3".
-  #item(name: string): HTMLTableCellElement | null {
-    return name.startsWith("band:") ? this.#bandHeader(name.slice(5)) : this.#header(name);
-  }
-
   /**
-   * For the column picker: moves a column or band (its name, as #item reads it) by a step, or to
-   * the place of another (a column or band beside it).
+   * For the column picker's Apply: the columns it shows or hides (by key), and, if rows moved, every
+   * column's key in its new order, hidden ones too. One save, and one drawing.
    */
-  movePicked(name: string, to: number | string): boolean {
-    const th = this.#item(name);
-    if (!th) return false;
-    if (typeof to === "number") return this.#move(th, to, false);
-    const target = to.startsWith("band:") ? this.#headers.find((h) => this.#path(h).includes(to.slice(5))) : this.#header(to);
-    const index = this.#blocks(th).blocks.findIndex((block) => target && block.includes(target));
-    return index >= 0 && this.#moveTo(th, index, false);
-  }
-
-  /** For the column picker: shows or hides these columns at once, keeping one shown. */
-  showPicked(keys: string[], on: boolean): void {
+  applyPicked(shown: Map<string, boolean>, order: string[] | null): void {
     const columns = this.#layout();
-    for (const k of keys) this.#entry(columns, k).h = !on;
-    const shown = this.#headers.map((h) => h.dataset.ibCol!).filter((k) => !keys.includes(k));
-    if (!on && shown.length === 0) this.#entry(columns, this.#headers[0]?.dataset.ibCol ?? keys[0]).h = false;
+    for (const [key, on] of shown) this.#entry(columns, key).h = !on;
+    if (order) {
+      // A column the picker doesn't list (not Pickable) keeps its place after the one before it.
+      const full = [...order];
+      const headers = this.#headers.map((h) => h.dataset.ibCol!);
+      headers.forEach((key, i) => {
+        if (full.includes(key)) return;
+        const prev = headers.slice(0, i).reverse().find((k) => full.includes(k));
+        full.splice(prev === undefined ? 0 : full.indexOf(prev) + 1, 0, key);
+      });
+      full.forEach((key, index) => (this.#entry(columns, key).p = index));
+    }
     void this.#save(columns, true, null);
   }
 
@@ -454,17 +446,6 @@ class GridColumns extends IzzyElement {
   #outside(selector: string): HTMLElement | null {
     const id = this.#host?.dataset.ibGridId;
     return id ? document.querySelector<HTMLElement>(`.ib-part[data-ib-grid="${CSS.escape(id)}"] ${selector}`) : null;
-  }
-
-  #onChange(event: Event): void {
-    const box = event.target as HTMLInputElement;
-    const key = box.dataset?.ibColShow;
-    if (!key || !this.#mine(box)) return;
-    if (!box.checked && this.#headers.length <= 1) {
-      box.checked = true;
-      return;
-    }
-    this.#setHidden(this.#layout(), key, !box.checked);
   }
 
   #onKey(event: KeyboardEvent): void {

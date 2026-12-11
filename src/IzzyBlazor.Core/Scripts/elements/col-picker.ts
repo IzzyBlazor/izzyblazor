@@ -5,32 +5,49 @@ import { IzzyElement, defineElement } from "../izzy-element";
  * in the grid's order: a checkbox, a handle and the title, a band's row holding its columns in a
  * list of their own. This element does what's the picker's own: the search, opening and closing
  * bands, the tri-state boxes, moving rows (Alt+arrows, Alt+Home and End, the handle's menu and
- * dragging it), and keeping all that, and focus, across the grid drawing each change. What changes
- * the grid goes to <ib-grid-columns> (showPicked, movePicked), which keeps the grid's rules (a
- * band's columns stay together) and saves the layout; a single column's box goes to it directly.
+ * dragging it), and keeping the search and closed bands across the grid drawing a change.
+ *
+ * Checks and moves wait for Apply, so a few of them cost one save and one drawing (on a static
+ * page, a request each): until then they're only in this list, which counts what's hidden, keeps
+ * one column shown and moves a row only among the rows beside it in its frozen zone, as the grid
+ * would. Apply puts the list back as the server drew it (Blazor patches what it drew, where it drew
+ * it), hands the changes to <ib-grid-columns> (applyPicked) and closes the picker. Closing it any
+ * other way drops them.
  */
 
 interface GridColumns extends Element {
-  movePicked(name: string, to: number | string): boolean;
-  showPicked(keys: string[], on: boolean): void;
+  applyPicked(shown: Map<string, boolean>, order: string[] | null): void;
+}
+
+// The list as the server drew it: each box's check, and each list's rows in order.
+interface Before {
+  checks: Map<HTMLInputElement, boolean>;
+  orders: Map<Element, Element[]>;
+  moved: boolean;
 }
 
 const DRAG_START = 6;
 const FAR = 1e9;
 
-// Kept across the grid drawing a change (which can replace this element, or move a row's name onto
-// another row's elements), for each grid by its layout key: the moved row whose handle gets focus
-// back, the search, and the bands closed.
+// Kept across the grid drawing a change (which can replace this element), for each grid by its
+// layout key: the search, and the bands closed.
 interface Kept {
-  refocus: string | null;
   query: string;
   closed: Set<string>;
 }
 const kept = new Map<string, Kept>();
 
 class ColPicker extends IzzyElement {
+  #before: Before | null = null;
+
   protected setup(signal: AbortSignal): void {
+    this.#before = null;
     this.#redrawn();
+
+    // Closed without Apply: back as it was. A popover says so with toggle, a dialog with close.
+    const panel = this.#panel;
+    panel?.addEventListener("toggle", (event) => (event as ToggleEvent).newState === "closed" && this.#restore(), { signal });
+    panel?.addEventListener("close", () => this.#restore(), { signal });
 
     // Capture: a handle menu's move is the picker's, before the grid's own listener takes it.
     this.addEventListener("click", (event) => this.#onClick(event), { signal, capture: true });
@@ -55,7 +72,7 @@ class ColPicker extends IzzyElement {
     // By the grid's layout key, or its id: two grids with neither would share what's typed in one picker.
     const key = this.#grid?.getAttribute("data-ib-layout-key") ?? this.#grid?.id ?? "";
     let state = kept.get(key);
-    if (!state) kept.set(key, (state = { refocus: null, query: "", closed: new Set() }));
+    if (!state) kept.set(key, (state = { query: "", closed: new Set() }));
     return state;
   }
 
@@ -70,11 +87,16 @@ class ColPicker extends IzzyElement {
     return el.closest<HTMLElement>("[data-ib-picker-item]")?.dataset.ibPickerItem ?? null;
   }
 
+  // The popover or dialog the picker is in.
+  get #panel(): HTMLElement | null {
+    return this.closest<HTMLElement>("[popover], dialog");
+  }
+
   #row(name: string): HTMLElement | null {
     return this.querySelector<HTMLElement>(`[data-ib-picker-item="${CSS.escape(name)}"]`);
   }
 
-  // After each drawing: the tri-state boxes, closed bands, the search, and focus on a moved row.
+  // After each drawing: the tri-state boxes, closed bands and the search.
   #redrawn(): void {
     for (const box of this.querySelectorAll<HTMLInputElement>("[data-ib-picker-all], [data-ib-picker-keys]")) box.indeterminate = box.hasAttribute("data-ib-mixed");
     for (const toggle of this.querySelectorAll<HTMLElement>("[data-ib-picker-toggle]")) {
@@ -85,24 +107,121 @@ class ColPicker extends IzzyElement {
     const state = this.#kept;
     if (search && search.value !== state.query) search.value = state.query;
     this.#search();
-    if (!state.refocus) return;
-    const handle = this.#row(state.refocus)?.querySelector<HTMLElement>(":scope > .ib-col-picker-row [data-ib-picker-handle]");
-    if (handle) {
-      state.refocus = null;
-      handle.focus();
+  }
+
+  get #boxes(): HTMLInputElement[] {
+    return [...this.querySelectorAll<HTMLInputElement>("[data-ib-col-show]")];
+  }
+
+  #handle(row: Element): HTMLElement | null {
+    return row.querySelector<HTMLElement>(":scope > .ib-col-picker-row [data-ib-picker-handle]");
+  }
+
+  // Before the first change since the server drew it: what to go back to. The box just clicked has
+  // changed already, so its check before was the other one.
+  #begin(changed: HTMLInputElement | null): Before {
+    if (this.#before) return this.#before;
+    const checks = new Map<HTMLInputElement, boolean>();
+    for (const box of this.querySelectorAll<HTMLInputElement>("input[type=checkbox]")) checks.set(box, box === changed ? !box.checked : box.checked);
+    const orders = new Map<Element, Element[]>();
+    for (const list of this.querySelectorAll(".ib-col-picker-list, .ib-col-picker-list ul")) orders.set(list, [...list.children]);
+    return (this.#before = { checks, orders, moved: false });
+  }
+
+  // Back as the server drew it.
+  #restore(): void {
+    const before = this.#before;
+    if (!before) return;
+    this.#before = null;
+    for (const [list, rows] of before.orders) list.append(...rows);
+    for (const [box, checked] of before.checks) box.checked = checked;
+    this.#tally();
+    this.#fixMenus();
+  }
+
+  // The boxes after a change: one column stays shown, its box can't be cleared, and each band's box
+  // and Show all say whether all, some or none of theirs are; with the count of hidden ones.
+  #tally(): void {
+    const boxes = this.#boxes;
+    if (boxes.length > 0 && !boxes.some((b) => b.checked)) boxes[0].checked = true;
+    const shown = boxes.filter((b) => b.checked).length;
+    for (const box of boxes) box.disabled = box.checked && shown === 1;
+    const sum = (box: HTMLInputElement, of: HTMLInputElement[]) => {
+      const on = of.filter((b) => b.checked).length;
+      box.checked = on === of.length;
+      box.toggleAttribute("data-ib-mixed", on > 0 && on < of.length);
+      box.indeterminate = box.hasAttribute("data-ib-mixed");
+    };
+    for (const band of this.querySelectorAll<HTMLInputElement>("[data-ib-picker-keys]")) {
+      const keys = new Set(JSON.parse(band.dataset.ibPickerKeys!) as string[]);
+      sum(band, boxes.filter((b) => keys.has(b.dataset.ibColShow!)));
+    }
+    const all = this.querySelector<HTMLInputElement>("[data-ib-picker-all]");
+    if (all) sum(all, boxes);
+    const count = this.querySelector<HTMLElement>("[data-ib-picker-hidden]");
+    const hidden = boxes.length - shown;
+    if (count) count.textContent = hidden > 0 ? count.dataset.ibPickerHidden!.replace("{0}", String(hidden)).replace("{1}", String(boxes.length)) : "";
+  }
+
+  // The rows a row moves among: those beside it with a handle, in its frozen zone.
+  #movers(row: Element): Element[] {
+    const zone = this.#handle(row)?.dataset.ibPickerHandle;
+    return [...row.parentElement!.children].filter((li) => this.#handle(li)?.dataset.ibPickerHandle === zone);
+  }
+
+  // Each handle's menu: no Move up or To top on the first row it moves among, nor down on the last.
+  #fixMenus(): void {
+    for (const handle of this.querySelectorAll<HTMLElement>("[data-ib-picker-handle]")) {
+      const row = handle.closest("li")!;
+      const movers = this.#movers(row);
+      const at = movers.indexOf(row);
+      for (const item of row.querySelectorAll<HTMLButtonElement>(":scope > .ib-col-picker-row [data-ib-col-action]")) {
+        const action = item.dataset.ibColAction;
+        item.disabled = action === "left" || action === "first" ? at === 0 : action === "right" || action === "last" ? at === movers.length - 1 : item.disabled;
+      }
     }
   }
 
-  // Moves a row: a step, an end, or to another row's place. Focus comes back to it if it moved.
+  // Moves a row in the list: a step, an end, or to another row's place. Focus stays on its handle.
   #move(name: string, to: number | string): void {
-    const state = this.#kept;
-    state.refocus = name;
-    if (!this.#grid?.movePicked(name, to)) state.refocus = null;
+    const row = this.#row(name);
+    if (!row || !this.#handle(row)) return;
+    const movers = this.#movers(row);
+    const from = movers.indexOf(row);
+    const target = typeof to === "number" ? Math.max(0, Math.min(movers.length - 1, from + to)) : movers.findIndex((li) => li === this.#row(to));
+    if (target < 0 || target === from) return;
+    this.#begin(null).moved = true;
+    const focused = row.contains(document.activeElement);
+    if (target > from) movers[target].after(row);
+    else movers[target].before(row);
+    this.#fixMenus();
+    if (focused) this.#handle(row)?.focus();
+  }
+
+  // The changes go to the grid, from the list as the server drew it.
+  #apply(): void {
+    const before = this.#before;
+    let shown: Map<string, boolean> | null = null;
+    let order: string[] | null = null;
+    if (before) {
+      shown = new Map();
+      for (const box of this.#boxes) if (before.checks.get(box) !== box.checked) shown.set(box.dataset.ibColShow!, box.checked);
+      if (before.moved) order = this.#boxes.map((box) => box.dataset.ibColShow!);
+      this.#restore();
+    }
+    const grid = this.#grid;
+    const panel = this.#panel;
+    if (panel?.matches("dialog")) (panel as HTMLDialogElement).close();
+    else if (panel?.matches(":popover-open")) panel.hidePopover();
+    if (grid && ((shown && shown.size > 0) || order)) grid.applyPicked(shown ?? new Map(), order);
   }
 
   #onClick(event: Event): void {
     const target = event.target as Element;
+    if (target.closest("[data-ib-picker-apply]")) return this.#apply();
     const action = target.closest<HTMLElement>("[data-ib-col-action]");
+    // Reset goes on to the grid, from the list as the server drew it.
+    if (action?.dataset.ibColAction === "reset") return this.#restore();
     const step = ({ left: -1, right: 1, first: -FAR, last: FAR } as Record<string, number>)[action?.dataset.ibColAction ?? ""];
     const name = action && this.#name(action);
     if (step !== undefined && name) {
@@ -139,11 +258,17 @@ class ColPicker extends IzzyElement {
 
   #onChange(event: Event): void {
     const box = event.target as HTMLInputElement;
-    let keys: string[] | null = null;
+    if (!box.matches("input[type=checkbox]") || box.matches("[data-ib-picker-search]")) return;
+    this.#begin(box);
+    let boxes: HTMLInputElement[] = [];
     // Show all acts on the rows a search leaves.
-    if (box.matches("[data-ib-picker-all]")) keys = [...this.querySelectorAll<HTMLInputElement>("[data-ib-col-show]")].filter((b) => !b.closest("li[hidden]")).map((b) => b.dataset.ibColShow!);
-    else if (box.dataset.ibPickerKeys) keys = JSON.parse(box.dataset.ibPickerKeys) as string[];
-    if (keys?.length) this.#grid?.showPicked(keys, box.checked);
+    if (box.matches("[data-ib-picker-all]")) boxes = this.#boxes.filter((b) => !b.closest("li[hidden]"));
+    else if (box.dataset.ibPickerKeys) {
+      const keys = new Set(JSON.parse(box.dataset.ibPickerKeys) as string[]);
+      boxes = this.#boxes.filter((b) => keys.has(b.dataset.ibColShow!));
+    }
+    for (const b of boxes) b.checked = box.checked;
+    this.#tally();
   }
 
   // By title: a band shows when its title matches (with all its columns) or any of its columns

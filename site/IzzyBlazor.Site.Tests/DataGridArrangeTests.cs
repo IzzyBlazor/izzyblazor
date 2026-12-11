@@ -72,10 +72,22 @@ public sealed class DataGridArrangeTests(SiteFixture site) : IClassFixture<SiteF
         var (browser, page, grid) = await OpenAsync(mode);
         await using (browser)
         {
-            await grid.Locator(".ib-col-picker button").First.ClickAsync();
+            var open = grid.Locator(".ib-col-picker button").First;
+            var apply = grid.Locator(".ib-col-picker [data-ib-picker-apply]");
+            await open.ClickAsync();
             await grid.GetByRole(AriaRole.Checkbox, new() { Name = "Status" }).UncheckAsync();
-            await Until(grid, ["Order", "Customer", "Date", "Total"]);
+            // Closing without Apply drops the change.
+            await page.Keyboard.PressAsync("Escape");
+            await open.ClickAsync();
+            Assert.True(await grid.GetByRole(AriaRole.Checkbox, new() { Name = "Status" }).IsCheckedAsync());
 
+            // Checks wait for Apply: one save for both.
+            await grid.GetByRole(AriaRole.Checkbox, new() { Name = "Status" }).UncheckAsync();
+            await grid.GetByRole(AriaRole.Checkbox, new() { Name = "Date" }).UncheckAsync();
+            await apply.ClickAsync();
+            await Until(grid, ["Order", "Customer", "Total"]);
+
+            await open.ClickAsync();
             var box = await grid.GetByRole(AriaRole.Checkbox, new() { Name = "Status" }).BoundingBoxAsync();
             Assert.Equal(16, box!.Width, 1);
             // Hiding a column leaves its row as it was: its handle's room stays, empty.
@@ -83,14 +95,14 @@ public sealed class DataGridArrangeTests(SiteFixture site) : IClassFixture<SiteF
             Assert.Equal(0, await row.Locator("[data-ib-picker-handle]").CountAsync());
             Assert.Equal(1, await row.Locator(".ib-col-picker-gap").CountAsync());
             var hiddenRow = await row.BoundingBoxAsync();
-            var shownRow = await grid.Locator(".ib-col-picker-pop .ib-col-picker-list li", new() { HasText = "Date" }).BoundingBoxAsync();
+            var shownRow = await grid.Locator(".ib-col-picker-pop .ib-col-picker-list li", new() { HasText = "Customer" }).BoundingBoxAsync();
             Assert.Equal(shownRow!.Width, hiddenRow!.Width, 0.5);
 
+            // Shown again, and one that starts hidden: the picker shows it, and it stays shown.
             await grid.GetByRole(AriaRole.Checkbox, new() { Name = "Status" }).CheckAsync();
-            await Until(grid, ["Order", "Customer", "Date", "Status", "Total"]);
-
-            // One that starts hidden: the picker shows it, and it stays shown.
+            await grid.GetByRole(AriaRole.Checkbox, new() { Name = "Date" }).CheckAsync();
             await grid.GetByRole(AriaRole.Checkbox, new() { Name = "Weekday" }).CheckAsync();
+            await apply.ClickAsync();
             await Until(grid, ["Order", "Customer", "Date", "Status", "Total", "Weekday"]);
             await page.ReloadAsync(new() { WaitUntil = WaitUntilState.NetworkIdle });
             await Until(grid, ["Order", "Customer", "Date", "Status", "Total", "Weekday"]);
@@ -99,6 +111,29 @@ public sealed class DataGridArrangeTests(SiteFixture site) : IClassFixture<SiteF
             await grid.Locator(".ib-col-picker [data-ib-col-action=reset]").ClickAsync();
             await page.WaitForFunctionAsync("() => !document.cookie.includes('ib-grid-arrange-example')");
             await Until(grid, ["Order", "Customer", "Date", "Status", "Total"]);
+        }
+    }
+
+    [Theory]
+    [InlineData("static")]
+    [InlineData("interactive")]
+    public async Task Moves_in_the_picker_wait_for_apply(string mode)
+    {
+        var (browser, page, grid) = await OpenAsync(mode);
+        await using (browser)
+        {
+            await grid.Locator(".ib-col-picker button").First.ClickAsync();
+            var pop = grid.Locator(".ib-col-picker-pop");
+            await pop.Locator("li[data-ib-picker-item='customer'] [data-ib-picker-handle]").FocusAsync();
+            await page.Keyboard.PressAsync("Alt+ArrowDown");
+            await page.Keyboard.PressAsync("Alt+ArrowDown");
+            // The list has moved, the grid not yet, and the picker is still open.
+            Assert.Equal(["date", "Status", "customer", "total", "date.dayofweek"], await pop.Locator("[data-ib-col-show]").EvaluateAllAsync<string[]>("bs => bs.map(b => b.dataset.ibColShow)"));
+            Assert.True(await pop.EvaluateAsync<bool>("p => p.matches(':popover-open')"));
+            await Until(grid, ["Order", "Customer", "Date", "Status", "Total"]);
+
+            await pop.Locator("[data-ib-picker-apply]").ClickAsync();
+            await Until(grid, ["Order", "Date", "Status", "Customer", "Total"]);
         }
     }
 
@@ -119,7 +154,7 @@ public sealed class DataGridArrangeTests(SiteFixture site) : IClassFixture<SiteF
             Assert.DoesNotContain("sort=", page.Url);
 
             // Released away from the header, nothing is left to eat the next real click.
-            var date = await grid.Locator("thead th", new() { HasText = "Date" }).BoundingBoxAsync();
+            var date = await grid.Locator("thead th", new() { HasText = "Customer" }).BoundingBoxAsync();
             await page.Mouse.MoveAsync(date!.X + 12, date.Y + date.Height / 2);
             await page.Mouse.DownAsync();
             await page.Mouse.MoveAsync(date.X + 12, date.Y + 120, new() { Steps = 3 });

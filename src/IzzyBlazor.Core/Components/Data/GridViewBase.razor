@@ -2712,14 +2712,17 @@
             <ul class="ib-col-picker-list ib-scroll" aria-label="@TextDefaults.ColumnPicker">
                 @PickerRows(pickable, 0, scope)
             </ul>
-            @* Only with something to say: what's hidden, or a layout to go back from. *@
-            @if (hidden > 0 || CurrentLayout is not null)
-            {
-                <div class="ib-col-picker-foot">
-                    <span>@(hidden > 0 ? string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ColumnsHidden, hidden, pickable.Count) : null)</span>
+            @* What's hidden (the script counts it again as boxes change), Reset when there's a layout to
+               go back from, and Apply: checks and moves wait for it, so they cost one save and one
+               drawing, and closing the picker drops them. *@
+            <div class="ib-col-picker-foot">
+                <span data-ib-picker-hidden="@TextDefaults.ColumnsHidden">@(hidden > 0 ? string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ColumnsHidden, hidden, pickable.Count) : null)</span>
+                @if (hidden > 0 || CurrentLayout is not null)
+                {
                     <button type="button" class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-sm" data-ib-col-action="reset">@TextDefaults.ColumnsReset</button>
-                </div>
-            }
+                }
+                <button type="button" class="ib-btn ib-btn-primary ib-btn-solid ib-btn-sm" data-ib-picker-apply>@TextDefaults.Apply</button>
+            </div>
         </ib-col-picker>
     };
 
@@ -2795,13 +2798,14 @@
             return;
         }
 
-        var zone = band is not null ? SiblingBlocks(band.Parent, FrozenOf(AllColumns.First(c => c.Band?.Chain.Contains(band) == true && Shown.Contains(c)))) : SiblingBlocks(column!.Band, FrozenOf(column));
+        var frozen = band is not null ? FrozenOf(AllColumns.First(c => c.Band?.Chain.Contains(band) == true && Shown.Contains(c))) : FrozenOf(column!);
+        var zone = SiblingBlocks(band is not null ? band.Parent : column!.Band, frozen);
         object self = (object?)band ?? column!;
         var attributes = band is not null ? new Dictionary<string, object> { ["data-ib-band"] = BandId(band) } : new Dictionary<string, object> { ["data-ib-col"] = KeyOf(column!) };
         var label = string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.MoveItem, name);
         <Menu Class="ib-col-menu" data-ib-user-controlled>
             <Trigger>
-                <button type="button" class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-icon-only ib-btn-sm ib-col-picker-handle" aria-label="@label" title="@label" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+Home Alt+End" data-ib-picker-handle @attributes="context">
+                <button type="button" class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-icon-only ib-btn-sm ib-col-picker-handle" aria-label="@label" title="@label" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+Home Alt+End" data-ib-picker-handle="@frozen" @attributes="context">
                     <Icon Name="Lucide.GripVertical" />
                 </button>
             </Trigger>
