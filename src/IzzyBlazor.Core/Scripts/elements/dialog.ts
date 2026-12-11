@@ -138,6 +138,9 @@ class DialogRoot extends IzzyElement {
         dialog.setAttribute("open", "");
       }
     } else if (!want && dialog.open) {
+      // One only the user opens (a grid's Columns from the "…" menu) stays open through renders
+      // and enhanced navigations that don't mention it, such as the one its own change just made.
+      if (dialog.hasAttribute("data-ib-user-controlled")) return;
       this.#syncTarget = false;
       dialog.close();
     }
@@ -146,13 +149,14 @@ class DialogRoot extends IzzyElement {
   /**
    * Enhanced navigation (Back or Forward to this page with the dialog open, say) patches the open
    * attribute away without closing the dialog: it stays modal, unseen, and the page behind it
-   * inert. Close it properly, which reports it closed and returns focus.
+   * inert. Close it properly, which reports it closed and returns focus; or, for one only the
+   * user opens, put the attribute back, so it stays open as it looks.
    */
   private settle(): void {
     const dialog = this.dialog;
     if (!dialog || dialog.open || !dialog.matches(":modal")) return;
     dialog.setAttribute("open", "");
-    dialog.close();
+    if (!dialog.hasAttribute("data-ib-user-controlled")) dialog.close();
   }
 
   // Reports the user's opens and closes. Not sync()'s: the server asked for those, and echoing

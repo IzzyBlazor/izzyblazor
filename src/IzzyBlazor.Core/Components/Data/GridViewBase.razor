@@ -2685,7 +2685,7 @@
 
     private RenderFragment PickerDialog => __builder =>
     {
-        <Dialog Id="@PickerDialogId" Title="@TextDefaults.ColumnPickerTitle" Size="DialogSize.Sm" QueryKey="@null">@PickerPanel("-d")</Dialog>
+        <Dialog Id="@PickerDialogId" Title="@TextDefaults.ColumnPickerTitle" Size="DialogSize.Sm" QueryKey="@null" data-ib-user-controlled>@PickerPanel("-d")</Dialog>
     };
 
     // The list of columns, in the bar's popover or the menu's dialog; scope keeps the two copies' ids apart.
