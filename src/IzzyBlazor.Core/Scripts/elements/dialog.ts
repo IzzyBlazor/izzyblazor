@@ -53,10 +53,26 @@ class DialogRoot extends IzzyElement {
       }
     }, { signal });
 
+    // In a frame, Safari scrolls the pages around it to show the field it focuses as a modal opens,
+    // which a sheet or drawer that slides in still has outside the frame: the whole page jumps.
+    // Their scroll is held from just before it opens until it's open.
+    let outer: (() => void) | null = null;
+    if (window !== window.top) {
+      dialog.addEventListener("beforetoggle", (event) => {
+        if ((event as ToggleEvent).newState === "open") outer = keepOuterScroll();
+      }, { signal });
+    }
+
     dialog.addEventListener("toggle", (event) => {
-      if ((event as ToggleEvent).newState !== "open" || !dialog.matches(":modal")) return;
+      if ((event as ToggleEvent).newState !== "open") return;
+      const release = outer;
+      outer = null;
+      const modal = dialog.matches(":modal");
       const picked = document.activeElement;
-      requestAnimationFrame(() => focusDialog(dialog, picked));
+      requestAnimationFrame(() => {
+        release?.();
+        if (modal) focusDialog(dialog, picked);
+      });
     }, { signal });
 
     if (this.hasAttribute("data-close-on-backdrop") && !("closedBy" in HTMLDialogElement.prototype)) {
@@ -195,6 +211,32 @@ defineElement("ib-dialog", DialogRoot);
  * dialog and start at its title. A field the browser chose (a form's first input), one with
  * `autofocus`, or focus that code moved since (the first invalid field after a post) is kept.
  */
+/**
+ * Holds the scroll of each page around this frame that the script can reach (same origin): a
+ * scroll there is put back in its scroll event, before it's painted. Returns the function that
+ * stops holding it.
+ */
+function keepOuterScroll(): () => void {
+  const stops: (() => void)[] = [];
+  for (let w: Window = window; w !== w.parent; ) {
+    w = w.parent;
+    try {
+      const page = w, x = page.scrollX, y = page.scrollY;
+      const back = () => {
+        if (page.scrollX !== x || page.scrollY !== y) page.scrollTo({ left: x, top: y, behavior: "instant" });
+      };
+      page.addEventListener("scroll", back);
+      stops.push(() => {
+        back();
+        page.removeEventListener("scroll", back);
+      });
+    } catch {
+      break;
+    }
+  }
+  return () => stops.forEach((stop) => stop());
+}
+
 function focusDialog(dialog: HTMLDialogElement, picked: Element | null): void {
   if (!dialog.matches(":modal") || document.activeElement !== picked) return;
   if (picked && picked !== dialog && picked !== document.body) {
