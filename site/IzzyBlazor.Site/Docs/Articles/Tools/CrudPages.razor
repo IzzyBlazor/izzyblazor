@@ -31,7 +31,7 @@
         <Image Src="img/templates/crud/pages-list.webp" DarkSrc="img/templates/crud/pages-list-dark.webp" Ratio="16 / 10.0"
                Alt="The customers list: a search box, a status filter and a count above a table of customers, each name a link, with a menu on each row" />
         <TextBlock>
-            The search and filters sit in a bar above the list, with the count beside them. Each record's name links to
+            The search and filters sit in the grid's toolbar. Each record's name links to
             its page, and each row's menu has View and Edit. New customer is in the page header, and on a phone it floats
             at the bottom corner. With two filters or more, a phone folds them behind a Filters button.
         </TextBlock>
@@ -84,10 +84,10 @@
         <Heading Level="2">Search and filters</Heading>
         <TextBlock>
             The search looks in the record's name first, then in the list's other text and email columns, up to three.
-            The bar's filters are the status (an enum named <Code>Status</Code>, else the list's first enum), the links
+            The toolbar's filters are the status (an enum named <Code>Status</Code>, else the list's first enum), the links
             the list shows (up to two) and the main date: the first required date that isn't an audit date such as
             <Code>CreatedAt</Code>. A status filter is a list of its values, and a link filter is a picker. A date filter
-            is a range with presets such as Last 7 days. The filters are in the page's URL, so a filtered list can be
+            is a list of periods such as Last 7 days. The filters are in the page's URL, so a filtered list can be
             bookmarked or shared.
         </TextBlock>
         <TextBlock>
@@ -95,7 +95,7 @@
             <Code>--filters</Code> sets the filters by field name, and a link filter is named by what it links to. It can
             also add a yes-or-no filter or a number range. To move the filters into the column headers, set
             <Code>--filter-style header</Code>. Every column that isn't text gets a filter there, and the search stays
-            in the bar. <Code>both</Code> keeps the bar and gives every other column
+            in the toolbar. <Code>both</Code> keeps the toolbar's filters and gives every other column
             a filter in its header.
         </TextBlock>
         <Code Block Language="bash">@Filters</Code>
@@ -169,7 +169,7 @@
     [
         new("--mode pages", "Creates the list, a page for each record and the form page. Without it, izzy creates one grid page that edits in a dialog: see CRUD DataGrid."),
         .. CrudDataGrid.Shared,
-        new("--filter-style <style>", "Sets where the filters go: bar (the default: above the list), header (in the column headers) or both."),
+        new("--filter-style <style>", "Sets where the filters go: bar (the default: in the grid's toolbar), header (in the column headers) or both."),
         new("--actions <list>", "Sets what users can do besides view the list: view, add, edit and delete, with commas. Delete needs view, as it's on the record's page. Defaults to all four."),
     ];
 }

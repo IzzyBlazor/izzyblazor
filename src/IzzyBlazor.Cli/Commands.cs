@@ -554,11 +554,11 @@ static class Commands
             all; --fields Order=OrderDate,Customer,Total chooses a model's columns (once a model), and --display
             Customer=CompanyName the column a linked model is shown by. --route, --name, --singular and --plural
             name their model too (--route Order=sales/orders). An address another page has is refused. The list searches the record's name and
-            its text by default; a bar filters its status, its links and its main date, and the headers every
+            its text by default; the grid's toolbar filters its status, its links and its main date, and the headers every
             column that isn't text: --search Name,Email (Pro)
             chooses the searched columns and --search none removes the search (free); --filters
-            Order=Status,Customer,OrderDate (Pro) chooses the filters, or none. --filter-style puts them in a bar
-            above the list (Pages' default), in the columns' headers (Grid's) or both. --icon Users
+            Order=Status,Customer,OrderDate (Pro) chooses the filters, or none. --filter-style puts them in the grid's
+            toolbar (Pages' default), in the columns' headers (Grid's) or both. --icon Users
             (Customer=Users with several) is the nav link's icon, Lucide.Rows3 by default. --store dapper (Pro)
             reads and writes the table in SQL with Dapper on --connection's database, and is the default for a
             model izzy database pull --store dapper wrote. A run again for a set of pages keeps what it was made

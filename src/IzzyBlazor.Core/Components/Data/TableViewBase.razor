@@ -377,7 +377,7 @@
                                                 @ClearAction(true, () => ClearSearchHref, ClearSearchAsync, TextDefaults.ClearSearch)
                                             </div>
                                         }
-                                        else if (HasFilters && ActiveFilterCount > 0)
+                                        else if (ActiveFilterCount > 0)
                                         {
                                             @TextDefaults.NoMatches
                                         }
@@ -389,7 +389,7 @@
                                         {
                                             @(EmptyText ?? TextDefaults.NoItems)
                                         }
-                                        @if (HasFilters && !FilterPanel && ActiveFilterCount > 0)
+                                        @if (!FilterPanel && ActiveFilterCount > 0)
                                         {
                                             @* The way back from no rows, wherever the filters that did it are. *@
                                             <div class="ib-table-empty-clear">
@@ -918,7 +918,7 @@
     }
 
     /// <summary>No rows at all: loaded, and not because of a search or filter.</summary>
-    internal bool NoData => !IsLoading && _items.Count == 0 && EmptySearch is null && !(HasFilters && ActiveFilterCount > 0) && NoneTicked() is null;
+    internal bool NoData => !IsLoading && _items.Count == 0 && EmptySearch is null && ActiveFilterCount == 0 && NoneTicked() is null;
 
     /// <summary>A grid's search when it matches no rows; null when there's none (a Table has none).</summary>
     internal string? EmptySearch => CurrentSearch;

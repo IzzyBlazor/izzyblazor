@@ -97,6 +97,7 @@
     case "grid-toolbar-filters":
         <DataGrid TItem="Member" Items="Crew">
             <ToolbarContent>
+                <FilterSearch />
                 <FilterSelect Name="team" AllText="All teams" />
                 <ToolbarButton>Invite</ToolbarButton>
             </ToolbarContent>
@@ -144,7 +145,7 @@
 
     public sealed record Row(string Name, DateTime Start);
 
-    public enum Team { Design, Sales }
+    public enum Team { Design, Sales, Support }
 
     public sealed record Member(string Name, Team Team, string Note = "", DateOnly? Seen = null);
 

@@ -687,9 +687,9 @@ static partial class Crud
             list = [.. list, .. added];
             columns = [.. shape.InName, .. list];
         }
-        // A link the bar doesn't filter still filters from the address (a record's View all: orders?customer=42).
-        var addressReferences = pages ? pageReferences.Where(r => !barFilters.Any(f => f.Field == r.Fk)).ToList() : [];
-        var listFiltered = barFilters.Count > 0 || addressReferences.Count > 0;
+        // A link filters from the address too (a record's View all: orders?customer=42), apart from the toolbar's filters.
+        var addressReferences = pages ? pageReferences : [];
+        var listFiltered = addressReferences.Count > 0;
         // The store's search is the model's, shared by every set of its pages: the rule over the whole model, and each
         // set's picks. A set without a search (none) leaves it, so a second set doesn't change the store.
         var modelSearch = DefaultSearch(Shape(whole, whole, links.References.Select(r => r.Fk.Name)));
@@ -746,18 +746,15 @@ static partial class Crud
             ["InputKey"] = keyInput ? Records([info.Key], status, columns, inName, TypeOf, pageRecords) : [],
             ["ListFields"] = HeaderFilters(Records(list, status, columns, inName, TypeOf, pageRecords), headerFilters),
             ["SearchFields"] = Records(storeSearch, modelStatus, columns, inName, TypeOf, referenceRecords),
-            // The list's bar: its filters, each drawn by its kind, and the links it filters only from the address.
+            // The filters in the grid's toolbar, each drawn by its kind and keyed to its column.
             ["BarFilters"] = FilterRecords(barFilters, Records(barFilters.Select(f => f.Field), status, columns, inName, TypeOf, referenceRecords)),
             ["HasFilters"] = barFilters.Count > 0,
-            // The Grid's bar above the list, unless its filters are in the headers and its search in the toolbar (Pages
-            // has its bar for a search or a filter, whatever the style).
+            // The list's columns for the toolbar's filters on what it doesn't show: a link's key, or a field picked.
+            ["HiddenFilters"] = Records(barFilters.Where(f => f.Kind == FilterKind.Record || !list.Contains(f.Field)).Select(f => f.Field), status, columns, inName, TypeOf, referenceRecords),
+            // The Grid's search and filters in its toolbar, unless its filters are in the headers and its search is the
+            // grid's own (Pages has them in its toolbar for a search or a filter, whatever the style).
             ["HasBar"] = style.Bar && (search.Count > 0 || barFilters.Count > 0),
             ["HasRecordFilters"] = barFilters.Any(f => f.Kind == FilterKind.Record),
-            // On a phone, two filters or more go behind the bar's Filters button, and the count goes under the bar.
-            ["BarCollapses"] = barFilters.Count >= 2,
-            ["HasYesNoFilters"] = barFilters.Any(f => f.Kind == FilterKind.YesNo),
-            // The bar's count leaves out the headers' filters, so it's left out with them; the grid's pager counts.
-            ["ShowCount"] = headerFilters.Count == 0,
             // Links filtered in their column's header: the names of the records found as people type.
             ["HeaderRecordFilters"] = headerFilters.Where(f => f.Kind == FilterKind.Record).Select(f => (IReadOnlyDictionary<string, object>)referenceRecords[f.Field.Name]).ToList(),
             ["AddressReferences"] = addressReferences.Select(r => (IReadOnlyDictionary<string, object>)referenceRecords[r.Fk.Name]).ToList(),
@@ -942,10 +939,8 @@ static partial class Crud
             ["NavPolicy"] = settings.GetValueOrDefault("ViewPolicy") is { Length: > 0 } viewPolicy && navPolicyLibrary is null ? $" Policy=\"{viewPolicy}\"" : "",
             // The API and the export are the model's, as the store is, whatever --name and --route the pages have.
             ["ApiRoute"] = Kebab(Plural(info.Name)),
-            // The grid's Export: in the bar styles the page adds the bar's search and filters to its address.
-            ["ExportHref"] = style.Bar && (search.Count > 0 || barFilters.Count > 0) ? "@ExportHref" : Kebab(Plural(info.Name)) + "/export.xlsx",
-            ["ExportSearch"] = search.Count > 0 ? "Search" : "(string?)null",
-            ["ExportFilter"] = listFiltered ? "_filter" : "((Filter?)null)",
+            // The grid's Export, to which the grid adds its search, filters, sort and columns.
+            ["ExportHref"] = Kebab(Plural(info.Name)) + "/export.xlsx",
             // Auto where the app has circuits too, so the page works before the browser has the app.
             ["RenderMode"] = render switch { "server" => "InteractiveServer", "webassembly" => "InteractiveWebAssembly", "auto" => "InteractiveAuto", _ => circuits ? "InteractiveAuto" : "InteractiveWebAssembly" },
             ["Layout"] = pageLayout ?? "",
@@ -1006,36 +1001,22 @@ static partial class Crud
             ["StatusLabel"] = modelStatus?.Label ?? "",
             ["StatusPlural"] = modelStatus is null ? "" : Lower(Plural(modelStatus.Label)),
             ["SearchPlaceholder"] = search.Count == 0 ? "" : "Search " + Join(search.Select(f => Lower(f.Label))),
-            ["NoMatchHint"] = search.Count + filters.Count == 0 ? "" : "Try another " + Join(search.Select(f => Lower(f.Label)).Take(1)
-                .Concat(filters.Take(1).Select(f => Lower(referenceRecords.TryGetValue(f.Field.Name, out var linked) ? (string)linked["Label"] : f.Field.Label)))) + ".",
             ["StoreClass"] = (dapper ? "Dapper" : context is null ? "Memory" : "Ef") + info.Name + "Store",
             ["StoreLifetime"] = context is null && !dapper ? "AddSingleton" : "AddScoped",
             ["Connection"] = dapperDatabase?.Name ?? "",
             ["DbFactory"] = dapperDatabase is { } db ? Database.DbFactory(db.Provider) : "",
             ["Context"] = context?.Name ?? "",
             ["Set"] = context?.SetName ?? "",
-            // The list's search and filter as the store's arguments (Search, _filter), and whether either is set.
-            ["ListArgs"] = (search.Count > 0 ? "Search" : "null") + (listFiltered ? ", _filter" : ""),
-            ["SearchArg"] = search.Count > 0 ? "Search" : "null",
-            // The Grid's request to the store: the bar's search and filters with the grid's own, else the toolbar's search.
-            ["FindRequest"] = style.Bar && listFiltered
-                ? "request with { Search = null, Filter = request.Filter is { } own && _filter is not null ? Filter.All(own, _filter) : request.Filter ?? _filter }"
-                : "request with { Search = null }",
-            ["FindSearch"] = !style.Bar ? "request.Search" : search.Count > 0 ? "Search" : "null",
-            ["HeaderFiltersNote"] = headerFilters.Count > 0 ? ", and its columns' own filters" : "",
-            ["HeaderFiltersPages"] = headerFilters.Count > 0 ? "" : " (if you make them Filterable)",
-            // On a phone, two filters or more go behind the bar's Filters button, and the search stays.
-            // linked to the grid, whose sorts go in the sheet: the pages' list counts its own matches; the grid
-            // page's grid counts them.
-            ["CollapseAttr"] = barFilters.Count >= 2 ? " CollapseBelow=\"Breakpoint.Sm\" For=\"list\" ResultCount=\"_found\"" : "",
-            ["GridCollapseAttr"] = barFilters.Count >= 2 ? $" CollapseBelow=\"Breakpoint.Sm\" For=\"{Kebab(name)}\"" : "",
-            // The grid's toolbar search (Grid, with the filters in the headers), off with --search none.
+            // The grid's search as the store's argument: the store's own search looks in more fields than the grid shows.
+            ["SearchArg"] = search.Count > 0 ? "request.Search" : "null",
+            ["FindRequest"] = "request with { Search = null }",
+            ["FindSearch"] = search.Count > 0 ? "request.Search" : "null",
+            // On a phone, two filters or more go behind the toolbar's Filters button, and the search stays.
+            ["ToolbarCollapseAttr"] = barFilters.Count >= 2 ? " ToolbarCollapseBelow=\"Breakpoint.Sm\"" : "",
+            // The grid's own toolbar search (Grid, with the filters in the headers), off with --search none.
             ["SearchableAttr"] = search.Count > 0 && !style.Bar ? " Searchable" : "",
-            ["Filtered"] = string.Join(" || ", new[] { search.Count > 0 ? "!string.IsNullOrWhiteSpace(Search)" : null,
-                listFiltered ? "_filter is not null" : null }.OfType<string>().DefaultIfEmpty("false")),
-            // The keys the list's filters name: the store's fields, by name in lower case.
-            ["FilterKeys"] = string.Join(", ", barFilters.Select(f => $"{f.Field.Name.ToLowerInvariant()} (?{FilterQuery(f, referenceRecords)}{(f.Kind is FilterKind.Dates or FilterKind.Numbers ? "-from= and -to" : "")}=)")
-                .Concat(addressReferences.Select(r => $"{r.Fk.Name.ToLowerInvariant()} (?{Camel(RefName(r))}=)"))),
+            // The keys the address's records name: the store's fields, by name in lower case.
+            ["FilterKeys"] = string.Join(", ", addressReferences.Select(r => $"{r.Fk.Name.ToLowerInvariant()} (?{Camel(RefName(r))}=)")),
             ["StoreFields"] = StoreFields(modelType, Lower(Words(info.Name)), [.. links.References.Select(r => referenceRecords[r.Fk.Name])]),
             ["RefFieldsDoc"] = links.References.Count == 0 ? ""
                 : $", and a link by what the list shows of it ({string.Join(", ", links.References.Select(r => (string)referenceRecords[r.Fk.Name]["SortKey"]))})",
@@ -1217,15 +1198,6 @@ static partial class Crud
         _ => (null, $"{Lower(Words(f.Kind.ToString()))}, which the bar doesn't filter"),
     };
 
-    // A number range's ends as the page reads them from the address: Blazor's query parameters take int, long,
-    // decimal, double and float, so a short, byte or unsigned column reads its ends as a long (a ulong as a decimal).
-    static string QueryNumberType(string type) => type.TrimEnd('?') switch
-    {
-        "short" or "Int16" or "byte" or "Byte" or "sbyte" or "ushort" or "uint" => "long?",
-        "ulong" => "decimal?",
-        var t => t + "?",
-    };
-
     // A column as --fields and --filters name it: a link by what it links to.
     static string FieldName(ModelInfo info, ModelField f) => info.References.FirstOrDefault(r => r.Property == f.Name) is { } link ? Keyless(link.Property) : f.Name;
 
@@ -1326,31 +1298,29 @@ static partial class Crud
         }
     }
 
-    // A filter's key in the address: a link's (?customer=), else the column's (?status=, ?orderDate-from=).
-    static string FilterQuery(ListFilter f, IReadOnlyDictionary<string, Dictionary<string, object>> references) =>
-        f.Kind == FilterKind.Record ? (string)references[f.Field.Name]["Query"] : Camel(f.Field.Name);
-
-    // Each filter's field record, with what the bar needs: its kind, its key in the address and the page's property.
+    // Each filter's field record, with what the toolbar needs: its kind, its column's key and, for a link, the page's property.
     static List<IReadOnlyDictionary<string, object>> FilterRecords(List<ListFilter> filters, List<IReadOnlyDictionary<string, object>> fields) =>
         [.. filters.Zip(fields, (f, record) =>
         {
             var own = new Dictionary<string, object>(record);
             var linked = f.Kind == FilterKind.Record;
-            var query = linked ? (string)record["RefQuery"] : Camel(f.Field.Name);
-            var prop = (linked ? (string)record["RefName"] : f.Field.Name) + "Filter";
+            var prop = (linked ? (string)record["RefName"] : f.Field.Name) + "Chosen";
             own["IsChoice"] = f.Kind == FilterKind.Choice;
             own["IsYesNo"] = f.Kind == FilterKind.YesNo;
             own["IsRecord"] = linked;
             own["IsDates"] = f.Kind == FilterKind.Dates;
             own["IsNumbers"] = f.Kind == FilterKind.Numbers;
-            // A number range's ends, as the page reads them: the column's number type, empty for no limit.
-            own["NumberType"] = QueryNumberType(f.Field.Type);
-            own["Query"] = query;
             own["Prop"] = prop;
             own["Var"] = Camel(prop);
-            // The store's field: a link by its key property (customerid), else the column (status, orderdate).
+            // Its column's key, as the store names the field: a link by its key property (customerid), else the column (status, orderdate).
             own["FilterKey"] = linked ? (string)record["RefFkKey"] : f.Field.Name.ToLowerInvariant();
-            own["AllText"] = f.Kind == FilterKind.Choice ? "All " + Lower(Plural(f.Field.ShortLabel)) : "";
+            // What its button reads unset: "All statuses", "All customers". A yes-no reads its label, and lists All, Yes and No.
+            own["AllText"] = f.Kind switch
+            {
+                FilterKind.Choice => "All " + Lower(Plural(f.Field.ShortLabel)),
+                FilterKind.Record => "All " + Lower(Plural((string)record["RefLabel"])),
+                _ => "",
+            };
             return (IReadOnlyDictionary<string, object>)own;
         })];
 

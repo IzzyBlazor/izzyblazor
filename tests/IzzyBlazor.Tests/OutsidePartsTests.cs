@@ -60,7 +60,7 @@ public class OutsidePartsTests : BunitContext
         // It posts under the column's own key, with the column's choices and title, and says what's set.
         var choices = cut.FindAll(".ib-filter-form .ib-filter-select input[type=radio]");
         Assert.All(choices, c => Assert.Equal("f-team", c.GetAttribute("name")));
-        Assert.Equal(["All teams", "Design", "Sales"], cut.FindAll(".ib-filter-select .ib-filter-option").Select(o => o.TextContent.Trim()));
+        Assert.Equal(["All teams", "Design", "Sales", "Support"], cut.FindAll(".ib-filter-select .ib-filter-option").Select(o => o.TextContent.Trim()));
         Assert.Equal(["Design"], choices.Where(c => c.HasAttribute("checked")).Select(c => c.GetAttribute("value")));
         Assert.Equal("Team: Design", cut.Find(".ib-filter-select .ib-filter-trigger").TextContent.Trim());
 
@@ -89,6 +89,20 @@ public class OutsidePartsTests : BunitContext
     }
 
     [Fact]
+    public void A_search_in_a_grids_toolbar_searches_it_and_a_filter_that_leaves_no_rows_says_so()
+    {
+        var navigation = Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo("/crew?search=gra");
+        var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "grid-toolbar-filters"));
+        Assert.Equal(["Grace"], cut.FindAll("ib-table tbody tr td:first-child").Select(c => c.TextContent.Trim()));
+
+        // No column is filterable in its header: the toolbar's filter still left no rows, not an empty grid.
+        navigation.NavigateTo("/crew?f-team=Support");
+        cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "grid-toolbar-filters"));
+        Assert.Contains("No matches", cut.Find(".ib-table-empty").TextContent);
+    }
+
+[Fact]
     public void A_filter_date_range_keeps_a_period_in_the_address_and_the_view_counts_it_from_today()
     {
         Services.GetRequiredService<NavigationManager>().NavigateTo("/crew?f-seen=last-30-days");

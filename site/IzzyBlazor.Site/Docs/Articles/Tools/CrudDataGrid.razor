@@ -111,10 +111,10 @@
             on static pages, through the page's URL.
         </TextBlock>
         <TextBlock>
-            To put the search and a few filters in a bar above the grid instead, set <Code>--filter-style bar</Code>. The
-            bar has the status, the links the grid shows (up to two, with Pro) and the main date. The main date is the
-            first required date that isn't an audit date such as <Code>CreatedAt</Code>. A date in the bar is a range with presets such as
-            Last 7 days. <Code>both</Code> keeps that bar and gives every other column a filter in its header.
+            To put a few filters beside the search in the grid's toolbar instead, set <Code>--filter-style bar</Code>. The
+            toolbar has the status, the links the grid shows (up to two, with Pro) and the main date. The main date is the
+            first required date that isn't an audit date such as <Code>CreatedAt</Code>. A date there is a list of periods such as
+            Last 7 days. <Code>both</Code> keeps those filters and gives every other column a filter in its header.
         </TextBlock>
         <Code Block Language="bash">@Filters</Code>
         <TextBlock>
@@ -226,7 +226,7 @@
         new("--fields <Model>=<a,b,c>", "Pro. Sets the columns the pages show, such as --fields Order=OrderDate,Customer,Total. Once per model."),
         new("--display <Model>=<column>", "Pro. Sets the column a linked model is shown by, such as --display Customer=CompanyName. Defaults to its first required text column."),
         new("--search <a,b>|none", "Sets the text columns the search looks in (Pro), such as --search Order=ShipName, or turns the search off with none (free). Defaults to the record's name and the list's text, up to 3."),
-        new("--filters <a,b>|none", "Pro. Sets the list's filters, such as --filters Order=Status,Customer,OrderDate, or none. Defaults to the status, the links and the main date in a bar, and every column that isn't text in the headers."),
+        new("--filters <a,b>|none", "Pro. Sets the list's filters, such as --filters Order=Status,Customer,OrderDate, or none. Defaults to the status, the links and the main date in the toolbar, and every column that isn't text in the headers."),
         new("--access <who>", "Sets who may open the page: Everyone, Authenticated or one of the app's policies, such as Admin, whose nav link shows only to the users it allows. It sets --authorize and --view-policy. Without it, in an app with the Roles page, the pages require the model's own permissions, such as Customers.View. See Permissions."),
         new("--authorize", "Lets only logged-in users open the page. On by default when the app has accounts."),
         new("--view-policy <name>", "Lets only users the authorization policy allows open the page, such as ViewSales."),
@@ -238,7 +238,7 @@
     private static readonly OptionRow[] CrudOptions =
     [
         .. Shared,
-        new("--filter-style <style>", "Sets where the filters go: header (the default: in the column headers), bar (above the grid) or both."),
+        new("--filter-style <style>", "Sets where the filters go: header (the default: in the column headers), bar (in the grid's toolbar) or both."),
         new("--actions <list>", "Sets what users can do besides view the list: view, add, edit and delete, with commas. view alone is a read-only list. Defaults to all four."),
     ];
 }

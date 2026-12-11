@@ -2426,7 +2426,8 @@
     private bool HasSearchTool => Searchable;
 
     /// <inheritdoc />
-    private protected override bool SearchOn => base.SearchOn || Searchable;
+    // A FilterSearch among the toolbar's filter controls searches it, as one in a FilterForm For it does.
+    private protected override bool SearchOn => base.SearchOn || Searchable || HostsFilters;
 
     /// <inheritdoc />
     private protected override bool HasFilterForm => PlacedOutside(typeof(FilterForm));

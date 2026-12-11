@@ -206,7 +206,7 @@ public sealed class CrudTests : IDisposable
 
         // The order's pages show what was picked; the customer's page lists its orders, linked to their pages.
         // The order list's bar picks its customer; the customer list has no search, as asked.
-        Assert.Contains("<FilterCombobox TValue=\"int?\" Name=\"customer\"", File.ReadAllText(Path.Combine(app, "Components", "Pages", "Orders", "Index.razor")));
+        Assert.Contains("<FilterCombobox TValue=\"int?\" Name=\"customerid\"", File.ReadAllText(Path.Combine(app, "Components", "Pages", "Orders", "Index.razor")));
         Assert.DoesNotContain("<FilterSearch", File.ReadAllText(Path.Combine(app, "Components", "Pages", "Customers", "Index.razor")));
         var orderForm = File.ReadAllText(Path.Combine(app, "Components", "Pages", "Orders", "Edit.razor"));
         Assert.Contains("Search=\"FindCustomer\"", orderForm);
