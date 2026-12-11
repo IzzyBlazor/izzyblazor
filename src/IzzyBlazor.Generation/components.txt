@@ -141,6 +141,7 @@ FilterCombobox
 FilterDate
 FilterDateRange
 FilterForm
+FilterMultiSelect
 FilterNumberRange
 FilterSearch
 FilterSelect

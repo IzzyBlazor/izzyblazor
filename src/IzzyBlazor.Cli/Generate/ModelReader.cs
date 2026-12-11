@@ -447,13 +447,22 @@ static partial class ModelReader
         };
     }
 
-    /// <summary>A name in words, first word capitalized: LifetimeValue is "Lifetime value", PostalCode "Postal code", URL stays.</summary>
+    /// <summary>
+    /// A name in words, first word capitalized: LifetimeValue is "Lifetime value", PostalCode "Postal code", URL
+    /// stays, and a common acronym written as a word reads as one: Vip is "VIP", WebsiteUrl "Website URL".
+    /// </summary>
     public static string Words(string name)
     {
         var words = Regex.Matches(name, @"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+").Select(m => m.Value).ToList();
         if (words.Count == 0) return name;
-        return string.Join(' ', words.Select((w, i) => i == 0 || w.All(char.IsUpper) ? w : w.ToLowerInvariant()));
+        return string.Join(' ', words.Select((w, i) => Acronyms.Contains(w) ? w.ToUpperInvariant() : i == 0 || w.All(char.IsUpper) ? w : w.ToLowerInvariant()));
     }
+
+    // Acronyms a property name writes as a word (Vip, Url), never words in their own right.
+    static readonly HashSet<string> Acronyms = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Id", "Vip", "Url", "Uri", "Api", "Sku", "Vat", "Iban", "Bic", "Ssn", "Ein", "Html", "Json", "Xml", "Csv", "Pdf", "Sms", "Ip", "Gps", "Faq", "Ceo", "Cto", "Cfo",
+    };
 
     // [Display(Name = "...")], or with ShortName, the shorter name grids use for a column.
     static string? DisplayName(SyntaxList<AttributeListSyntax> lists, string property = "Name") =>

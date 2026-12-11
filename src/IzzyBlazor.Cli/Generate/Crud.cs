@@ -741,6 +741,9 @@ static partial class Crud
         {
             ["Aliases"] = aliases.Select(a => (IReadOnlyDictionary<string, object>)new Dictionary<string, object> { ["Name"] = a.Key, ["Type"] = a.Value }).ToList(),
             ["Fields"] = HeaderFilters(Records(shown, status, columns, inName, TypeOf, pageRecords), headerFilters),
+            // The details page's card: not the title's fields or the status, which the header shows.
+            ["CardFields"] = Records(shown.Where(f => f != title && f != last && f != status).ToList(), status, columns, inName, TypeOf, pageRecords),
+            ["HasCardFields"] = shown.Any(f => f != title && f != last && f != status),
             ["FormFields"] = Records(form, status, columns, inName, TypeOf, pageRecords),
             // The key in the form's class, when people type it on New.
             ["InputKey"] = keyInput ? Records([info.Key], status, columns, inName, TypeOf, pageRecords) : [],
