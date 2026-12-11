@@ -1000,7 +1000,9 @@ static partial class Crud
             ["StatusType"] = modelStatus is null ? "" : TypeOf(modelStatus),
             ["StatusLabel"] = modelStatus?.Label ?? "",
             ["StatusPlural"] = modelStatus is null ? "" : Lower(Plural(modelStatus.Label)),
-            ["SearchPlaceholder"] = search.Count == 0 ? "" : "Search " + Join(search.Select(f => Lower(f.Label))),
+            // By the page's records, not the fields searched: "Search orders" fits the toolbar, where a
+            // list of fields was cut off, and reads as what it does.
+            ["SearchPlaceholder"] = search.Count == 0 ? "" : "Search " + Lower(plural),
             ["StoreClass"] = (dapper ? "Dapper" : context is null ? "Memory" : "Ef") + info.Name + "Store",
             ["StoreLifetime"] = context is null && !dapper ? "AddSingleton" : "AddScoped",
             ["Connection"] = dapperDatabase?.Name ?? "",
