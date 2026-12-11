@@ -1,7 +1,4 @@
-/**
- * Whether a menu shows as a bottom sheet now (overlay.css, .ib-menu-sheet below 40rem). Apart from
- * sheet.ts, which listens for Back, so an element bundle that only asks doesn't carry that listener.
- */
+/** Whether a menu shows as a bottom sheet now (overlay.css, .ib-menu-sheet below 40rem). */
 
 const PHONE = matchMedia("(width < 40rem)");
 

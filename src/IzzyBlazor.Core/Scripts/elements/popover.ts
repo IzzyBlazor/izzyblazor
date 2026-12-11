@@ -1,7 +1,7 @@
 import { IzzyElement, defineElement } from "../izzy-element";
 import { track } from "../position";
 import { emitToggle, isBehind } from "../toggle";
-import { isSheet, sheetClosed, sheetLeaving, sheetOpened } from "../sheet";
+import { isSheet } from "../sheet-query";
 
 /**
  * <ib-popover> wraps a Menu or Popover: the trigger button and its [popover] panel.
@@ -146,7 +146,6 @@ class PopoverRoot extends IzzyElement {
         const e = event as MouseEvent;
         if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
         if ((link.target && link.target !== "_self") || link.hasAttribute("download")) return;
-        sheetLeaving(this.rootPanel ?? panel);
         panel.hidePopover();
       },
       { signal }
@@ -190,8 +189,6 @@ class PopoverRoot extends IzzyElement {
           const item = (event.target as Element).closest<HTMLElement>(ITEM);
           if (!item || !this.items().includes(item) || item.hasAttribute("aria-haspopup") || item.hasAttribute("data-ib-keep-open")) return;
           const root = this.rootPanel;
-          // A link or a submit starts a navigation; going Back over the sheet's entry would undo it.
-          if (root && item.matches("a[href], [type='submit']")) sheetLeaving(root);
           if (root?.matches(":popover-open")) root.hidePopover();
         },
         { signal }
@@ -254,8 +251,6 @@ class PopoverRoot extends IzzyElement {
     if (!fromSync) emitToggle(panel, open);
     if (open) {
       this.#stopTracking?.();
-      // Back closes a menu shown as a bottom sheet (sheet.ts); not a submenu, which opens inside it.
-      if (!this.parentPanel) sheetOpened(panel);
       // Not one a context menu has opened at the pointer, nor a sheet, which sits at the screen's foot.
       if (!panel.hasAttribute("data-ib-at-pointer") && !isSheet(panel)) this.#stopTracking = track(panel, this.closest(".ib-split-btn") ?? this.querySelector(":scope > .ib-btn-float") ?? this, this.dataset.placement ?? "bottom-start");
       // A menu the user opened takes focus; one the server or C# opened (data-open) doesn't.
@@ -282,7 +277,6 @@ class PopoverRoot extends IzzyElement {
     } else {
       this.#stopTracking?.();
       this.#stopTracking = null;
-      if (!this.parentPanel) sheetClosed(panel);
       // Back to the trigger if focus was in the panel: still inside (Escape, a choice), or just
       // dropped to the page by the click that dismissed it.
       const dropped = document.activeElement === document.body && Date.now() - this.#focusLeftAt < 300;

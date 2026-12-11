@@ -181,7 +181,7 @@
   /*
    * A menu on a phone: a bottom sheet across the screen over a dimmed page, its top corners
    * rounded, rows 52px tall with 20px icons, a destructive item last, and Cancel at the foot
-   * (MenuBase). Back closes it (sheet.ts). A submenu still opens beside its item, over the sheet.
+   * (MenuBase). A submenu still opens beside its item, over the sheet.
    * Two classes and a :not(), so it beats the anchored placement above.
    */
   /* Two classes: the menu item rules come after this. */
