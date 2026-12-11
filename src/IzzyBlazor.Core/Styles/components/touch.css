@@ -18,6 +18,12 @@
       --ib-tab-h: max(var(--ib-control-h-sm), var(--ib-touch-target));
     }
 
+    /* A toolbar holding a small field (a grid's search): its small buttons stand as tall as the field,
+       so the row lines up. Small buttons elsewhere keep their look. */
+    .ib-toolbar:has(.ib-field-sm) .ib-btn-sm {
+      --ib-btn-h: max(var(--ib-control-h-sm), var(--ib-touch-target));
+    }
+
     /* Rows you tap: menu items, list rows and grid rows. */
     .ib-menu-item {
       min-height: max(var(--ib-control-h-sm), var(--ib-touch-target));

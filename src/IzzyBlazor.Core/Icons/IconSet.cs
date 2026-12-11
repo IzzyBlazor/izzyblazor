@@ -105,6 +105,12 @@ public enum IconPurpose
     /// <summary>Filter a column or list.</summary>
     Filter,
 
+    /// <summary>
+    /// Open a list's sort and filters together, in one sheet: the Filters button a grid or FilterForm
+    /// shows on a phone. Sliders, so it reads apart from a column's own filter.
+    /// </summary>
+    FilterSheet,
+
     /// <summary>The light color scheme.</summary>
     SchemeLight,
 
@@ -181,6 +187,7 @@ public class IconSet
         IconPurpose.TrendDown => IzzyBlazor.Lucide.ArrowDownRight,
         IconPurpose.TrendFlat => IzzyBlazor.Lucide.ArrowRight,
         IconPurpose.Filter => OperatorIcons.Filter,
+        IconPurpose.FilterSheet => IzzyBlazor.Lucide.SlidersHorizontal,
         IconPurpose.SchemeLight => IzzyBlazor.Lucide.Sun,
         IconPurpose.SchemeDark => IzzyBlazor.Lucide.Moon,
         IconPurpose.SchemeSystem => IzzyBlazor.Lucide.Monitor,

@@ -1352,7 +1352,7 @@
         var set = SheetColumns.Count(c => FilterOf(c).IsFilter);
         <button type="button" class="@($"ib-btn {(set > 0 ? "ib-btn-primary" : "ib-btn-neutral")} ib-btn-outline ib-btn-sm ib-grid-filters-button")"
                 commandfor="@FilterSheetId" command="show-modal" aria-haspopup="dialog">
-            <Icon Purpose="IconPurpose.Filter" />
+            <Icon Purpose="IconPurpose.FilterSheet" />
             <span class="ib-btn-label">@TextDefaults.Filters@if (set > 0)
             {<span class="ib-filter-count"> · @set</span>}</span>
         </button>
