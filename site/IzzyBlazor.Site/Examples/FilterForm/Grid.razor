@@ -28,7 +28,7 @@
 @code {
     [SupplyParameterFromQuery(Name = "customer")] private string? Customer { get; set; }
     [SupplyParameterFromQuery(Name = "status")] private string? Status { get; set; }
-    [SupplyParameterFromQuery(Name = "total-from")] private decimal? From { get; set; }
+    [SupplyParameterFromQuery(Name = "total")] private decimal? From { get; set; }
     [SupplyParameterFromQuery(Name = "total-to")] private decimal? To { get; set; }
 
     private IEnumerable<Order> Found => Rows.All

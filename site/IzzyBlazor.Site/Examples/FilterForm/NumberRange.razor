@@ -1,4 +1,4 @@
-@* Orders by their total: the lowest and highest in the URL as total-from and total-to. *@
+@* Orders by their total: the lowest and highest in the URL as total and total-to. *@
 <Stack Gap="4" MaxWidth="34.Rem" Grow>
     <FilterForm Label="Filter orders">
         <FilterNumberRange Name="total" Label="Total (USD)" />
@@ -15,7 +15,7 @@
 </Stack>
 
 @code {
-    [SupplyParameterFromQuery(Name = "total-from")] private decimal? From { get; set; }
+    [SupplyParameterFromQuery(Name = "total")] private decimal? From { get; set; }
     [SupplyParameterFromQuery(Name = "total-to")] private decimal? To { get; set; }
 
     // Both ends are included.

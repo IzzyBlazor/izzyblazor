@@ -127,7 +127,7 @@
     }
 
     /* Stacked, each under its name: a sheet has the room a row of filters doesn't. */
-    .ib-filter-collapse-sm .ib-filter-more :is(.ib-filter-label, .ib-filter-combobox > .ib-field-label) {
+    .ib-filter-collapse-sm .ib-filter-more .ib-filter-label {
       position: static;
       width: auto;
       height: auto;
@@ -138,16 +138,16 @@
     }
 
 
-    .ib-filter-collapse-sm .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) > .ib-field-group {
+    .ib-filter-collapse-sm .ib-filter-more .ib-filter-select > .ib-field-group {
       display: grid;
       grid-template-columns: 1fr 1fr;
     }
 
-    .ib-filter-collapse-sm .ib-filter-more :is(.ib-filter-date, .ib-filter-select) > .ib-field-group > .ib-field-control {
+    .ib-filter-collapse-sm .ib-filter-more .ib-filter-select > .ib-field-group > .ib-field-control {
       grid-column: 1 / -1;
     }
 
-    .ib-filter-collapse-sm .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) .ib-field-addon {
+    .ib-filter-collapse-sm .ib-filter-more .ib-filter-select .ib-field-addon {
       grid-column: 1 / -1;
       width: auto;
       min-height: 0;
@@ -160,7 +160,7 @@
       font-weight: var(--ib-weight-medium);
     }
 
-    .ib-filter-collapse-sm .ib-filter-more :is(.ib-filter-numberrange .ib-field-control:first-of-type, .ib-filter-date, .ib-filter-select) .ib-field-input {
+    .ib-filter-collapse-sm .ib-filter-more .ib-filter-select .ib-field-input {
       border-start-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
       border-end-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
     }
@@ -241,7 +241,7 @@
     }
 
     /* Stacked, each under its name: a sheet has the room a row of filters doesn't. */
-    .ib-filter-collapse-md .ib-filter-more :is(.ib-filter-label, .ib-filter-combobox > .ib-field-label) {
+    .ib-filter-collapse-md .ib-filter-more .ib-filter-label {
       position: static;
       width: auto;
       height: auto;
@@ -252,16 +252,16 @@
     }
 
 
-    .ib-filter-collapse-md .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) > .ib-field-group {
+    .ib-filter-collapse-md .ib-filter-more .ib-filter-select > .ib-field-group {
       display: grid;
       grid-template-columns: 1fr 1fr;
     }
 
-    .ib-filter-collapse-md .ib-filter-more :is(.ib-filter-date, .ib-filter-select) > .ib-field-group > .ib-field-control {
+    .ib-filter-collapse-md .ib-filter-more .ib-filter-select > .ib-field-group > .ib-field-control {
       grid-column: 1 / -1;
     }
 
-    .ib-filter-collapse-md .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) .ib-field-addon {
+    .ib-filter-collapse-md .ib-filter-more .ib-filter-select .ib-field-addon {
       grid-column: 1 / -1;
       width: auto;
       min-height: 0;
@@ -274,7 +274,7 @@
       font-weight: var(--ib-weight-medium);
     }
 
-    .ib-filter-collapse-md .ib-filter-more :is(.ib-filter-numberrange .ib-field-control:first-of-type, .ib-filter-date, .ib-filter-select) .ib-field-input {
+    .ib-filter-collapse-md .ib-filter-more .ib-filter-select .ib-field-input {
       border-start-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
       border-end-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
     }
@@ -355,7 +355,7 @@
     }
 
     /* Stacked, each under its name: a sheet has the room a row of filters doesn't. */
-    .ib-filter-collapse-lg .ib-filter-more :is(.ib-filter-label, .ib-filter-combobox > .ib-field-label) {
+    .ib-filter-collapse-lg .ib-filter-more .ib-filter-label {
       position: static;
       width: auto;
       height: auto;
@@ -366,16 +366,16 @@
     }
 
 
-    .ib-filter-collapse-lg .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) > .ib-field-group {
+    .ib-filter-collapse-lg .ib-filter-more .ib-filter-select > .ib-field-group {
       display: grid;
       grid-template-columns: 1fr 1fr;
     }
 
-    .ib-filter-collapse-lg .ib-filter-more :is(.ib-filter-date, .ib-filter-select) > .ib-field-group > .ib-field-control {
+    .ib-filter-collapse-lg .ib-filter-more .ib-filter-select > .ib-field-group > .ib-field-control {
       grid-column: 1 / -1;
     }
 
-    .ib-filter-collapse-lg .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) .ib-field-addon {
+    .ib-filter-collapse-lg .ib-filter-more .ib-filter-select .ib-field-addon {
       grid-column: 1 / -1;
       width: auto;
       min-height: 0;
@@ -388,7 +388,7 @@
       font-weight: var(--ib-weight-medium);
     }
 
-    .ib-filter-collapse-lg .ib-filter-more :is(.ib-filter-numberrange .ib-field-control:first-of-type, .ib-filter-date, .ib-filter-select) .ib-field-input {
+    .ib-filter-collapse-lg .ib-filter-more .ib-filter-select .ib-field-input {
       border-start-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
       border-end-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
     }
@@ -469,7 +469,7 @@
     }
 
     /* Stacked, each under its name: a sheet has the room a row of filters doesn't. */
-    .ib-filter-collapse-xl .ib-filter-more :is(.ib-filter-label, .ib-filter-combobox > .ib-field-label) {
+    .ib-filter-collapse-xl .ib-filter-more .ib-filter-label {
       position: static;
       width: auto;
       height: auto;
@@ -480,16 +480,16 @@
     }
 
 
-    .ib-filter-collapse-xl .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) > .ib-field-group {
+    .ib-filter-collapse-xl .ib-filter-more .ib-filter-select > .ib-field-group {
       display: grid;
       grid-template-columns: 1fr 1fr;
     }
 
-    .ib-filter-collapse-xl .ib-filter-more :is(.ib-filter-date, .ib-filter-select) > .ib-field-group > .ib-field-control {
+    .ib-filter-collapse-xl .ib-filter-more .ib-filter-select > .ib-field-group > .ib-field-control {
       grid-column: 1 / -1;
     }
 
-    .ib-filter-collapse-xl .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) .ib-field-addon {
+    .ib-filter-collapse-xl .ib-filter-more .ib-filter-select .ib-field-addon {
       grid-column: 1 / -1;
       width: auto;
       min-height: 0;
@@ -502,7 +502,7 @@
       font-weight: var(--ib-weight-medium);
     }
 
-    .ib-filter-collapse-xl .ib-filter-more :is(.ib-filter-numberrange .ib-field-control:first-of-type, .ib-filter-date, .ib-filter-select) .ib-field-input {
+    .ib-filter-collapse-xl .ib-filter-more .ib-filter-select .ib-field-input {
       border-start-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
       border-end-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
     }
@@ -583,7 +583,7 @@
     }
 
     /* Stacked, each under its name: a sheet has the room a row of filters doesn't. */
-    .ib-filter-collapse-xxl .ib-filter-more :is(.ib-filter-label, .ib-filter-combobox > .ib-field-label) {
+    .ib-filter-collapse-xxl .ib-filter-more .ib-filter-label {
       position: static;
       width: auto;
       height: auto;
@@ -594,16 +594,16 @@
     }
 
 
-    .ib-filter-collapse-xxl .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) > .ib-field-group {
+    .ib-filter-collapse-xxl .ib-filter-more .ib-filter-select > .ib-field-group {
       display: grid;
       grid-template-columns: 1fr 1fr;
     }
 
-    .ib-filter-collapse-xxl .ib-filter-more :is(.ib-filter-date, .ib-filter-select) > .ib-field-group > .ib-field-control {
+    .ib-filter-collapse-xxl .ib-filter-more .ib-filter-select > .ib-field-group > .ib-field-control {
       grid-column: 1 / -1;
     }
 
-    .ib-filter-collapse-xxl .ib-filter-more :is(.ib-filter-numberrange, .ib-filter-date, .ib-filter-select) .ib-field-addon {
+    .ib-filter-collapse-xxl .ib-filter-more .ib-filter-select .ib-field-addon {
       grid-column: 1 / -1;
       width: auto;
       min-height: 0;
@@ -616,7 +616,7 @@
       font-weight: var(--ib-weight-medium);
     }
 
-    .ib-filter-collapse-xxl .ib-filter-more :is(.ib-filter-numberrange .ib-field-control:first-of-type, .ib-filter-date, .ib-filter-select) .ib-field-input {
+    .ib-filter-collapse-xxl .ib-filter-more .ib-filter-select .ib-field-input {
       border-start-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
       border-end-start-radius: var(--ib-field-radius, var(--ib-radius-control, var(--ib-radius-md)));
     }

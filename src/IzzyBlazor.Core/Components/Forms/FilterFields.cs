@@ -302,6 +302,32 @@ public abstract class FilterFieldBase : ComponentBase, IToolbarItem, IDisposable
     private protected string ChipOf(string value) =>
         string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.FilterChip, LabelText, value);
 
+    /// <summary>A range as a button says it: both ends, or the one that's set; null with neither.</summary>
+    private protected string? RangeText(string? from, string? to)
+    {
+        var culture = System.Globalization.CultureInfo.CurrentCulture;
+        return (string.IsNullOrEmpty(from), string.IsNullOrEmpty(to)) switch
+        {
+            (false, false) => string.Format(culture, TextDefaults.FilterChipRange, from, to),
+            (false, true) => string.Format(culture, TextDefaults.FilterChipFrom, from),
+            (true, false) => string.Format(culture, TextDefaults.FilterChipTo, to),
+            _ => null,
+        };
+    }
+
+    /// <summary>A day as a button says it: its month and day ("Dec 6"), with the year when it isn't this one; a time as the culture writes it.</summary>
+    private protected static string? ShortDay(string? text)
+    {
+        if (!DateOnly.TryParseExact(text, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var day))
+        {
+            return DayText(text);
+        }
+
+        var format = CalendarGrid.Gregorian(System.Globalization.CultureInfo.CurrentCulture);
+        var pattern = format.DateTimeFormat.MonthDayPattern.Replace("MMMM", "MMM", StringComparison.Ordinal);
+        return day.Year == DateTime.Now.Year ? day.ToString(pattern, format) : day.ToString("d", format);
+    }
+
     /// <summary>A range's chip: both ends, or the one that's set; null with neither.</summary>
     private protected string? RangeChip(string? from, string? to)
     {
@@ -405,15 +431,19 @@ public abstract class FilterFieldBase : ComponentBase, IToolbarItem, IDisposable
         builder.CloseElement();
     }
 
+    /// <summary>What the button reads with nothing set, such as "All roles": the label when null.</summary>
+    private protected virtual string? UnsetText => null;
+
     /// <summary>
-    /// The button look every choice shares: a button that reads the label, or once set "Label: what's set"
-    /// in the primary color, which opens <paramref name="panel"/> (no heading: the button names it). In
+    /// The button look every choice shares: a button that reads <see cref="UnsetText"/> or the label,
+    /// or once set "Label: what's set" in a light primary fill, which opens <paramref name="panel"/> (no heading: the button names it). In
     /// a form's sheet the panel shows open under the label instead. Without script the panel has an
     /// Apply button, as nothing applies on its own.
     /// </summary>
     private protected void DrawButton(RenderTreeBuilder builder, string kind, string? summary, RenderFragment panel)
     {
         var label = LabelText!;
+        var unset = UnsetText ?? label;
         var set = summary is not null;
         builder.OpenElement(0, "div");
         builder.AddAttribute(1, "class", FieldClass(kind) + " ib-filter-choice");
@@ -433,14 +463,14 @@ public abstract class FilterFieldBase : ComponentBase, IToolbarItem, IDisposable
             b.AddComponentParameter(2, nameof(Button.Variant), ButtonVariant.Outline);
             b.AddComponentParameter(3, nameof(Button.Size), SizeShown);
             b.AddComponentParameter(4, nameof(Button.EndIcon), Lucide.ChevronDown);
-            b.AddComponentParameter(5, nameof(Button.Class), "ib-filter-trigger");
+            b.AddComponentParameter(5, nameof(Button.Class), set ? "ib-filter-trigger ib-filter-trigger-set" : "ib-filter-trigger");
             b.AddMultipleAttributes(6, attributes);
             // Its name says the filter and what it's set to.
             b.AddComponentParameter(7, nameof(Button.ChildContent), (RenderFragment)(c =>
             {
                 c.OpenElement(0, "span");
                 c.AddAttribute(1, "class", "ib-filter-trigger-text");
-                c.AddContent(2, set ? ChipOf(summary!) : label);
+                c.AddContent(2, set ? ChipOf(summary!) : unset);
                 c.CloseElement();
             }));
             b.CloseComponent();
@@ -727,12 +757,17 @@ public sealed class FilterSelect : FilterFieldBase
     /// <summary>Display text for a value, when it differs from the value.</summary>
     [Parameter] public Func<string, string>? ItemText { get; set; }
 
-    /// <summary>The first choice, meaning no filter. Defaults to "All".</summary>
+    /// <summary>
+    /// What the button reads with nothing chosen, and the first choice, meaning no filter, such as
+    /// "All roles". Without it the button reads the label and the first choice "All".
+    /// </summary>
     [Parameter] public string? AllText { get; set; }
 
     private protected override bool RequiresLabel => true;
 
     private protected override bool ShowsSet => false;
+
+    private protected override string? UnsetText => AllText;
 
     // Each value once: a repeated value would only confuse (and Items plus EnumType can overlap).
     private IEnumerable<(string Value, string Text)> Options() =>
@@ -758,10 +793,15 @@ public sealed class FilterSelect : FilterFieldBase
 /// column's filter, the view filters by it. Options come from <see cref="Items"/>, an enum
 /// (<see cref="EnumType"/>), or the column's own values. With script each tick applies at once.
 /// </summary>
-[ImportantParameters(nameof(Name), nameof(Label), nameof(Items), nameof(EnumType))]
+[ImportantParameters(nameof(Name), nameof(Label), nameof(Items), nameof(EnumType), nameof(AllText))]
 public sealed class FilterMultiSelect : FilterFieldBase
 {
     private HashSet<string> _chosen = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>What the button reads with nothing chosen, such as "All statuses". Defaults to the label.</summary>
+    [Parameter] public string? AllText { get; set; }
+
+    private protected override string? UnsetText => AllText;
 
     /// <summary>The values to choose from.</summary>
     [Parameter] public IEnumerable<string>? Items { get; set; }
@@ -840,7 +880,11 @@ public sealed class FilterSort : FilterFieldBase
             Items.Distinct(StringComparer.OrdinalIgnoreCase).Select(v => (v, ItemText?.Invoke(v) ?? v)), string.IsNullOrEmpty(CurrentValue) ? Default ?? Items.FirstOrDefault() : CurrentValue);
 }
 
-/// <summary>A checkbox for a <see cref="FilterForm"/>: when checked the URL has <c>name=true</c>.</summary>
+/// <summary>
+/// A yes-or-no filter for a <see cref="FilterForm"/>, such as "Assigned to me": a button that's on or
+/// off, drawn in the primary color while it's on (as soon as it's clicked), with nothing to open. On, the URL has
+/// <c>name=true</c>. It's a checkbox underneath, so it says it's checked and posts without script.
+/// </summary>
 [ImportantParameters(nameof(Name), nameof(Label))]
 public sealed class FilterCheckbox : FilterFieldBase
 {
@@ -854,10 +898,12 @@ public sealed class FilterCheckbox : FilterFieldBase
     /// <inheritdoc />
     private protected override void Draw(RenderTreeBuilder builder)
     {
+        var on = string.Equals(CurrentValue, "true", StringComparison.OrdinalIgnoreCase);
+        var size = SizeShown switch { ControlSize.Sm => " ib-btn-sm", ControlSize.Lg => " ib-btn-lg", _ => "" };
         builder.OpenElement(0, "div");
         builder.AddAttribute(1, "class", FieldClass("checkbox"));
         builder.OpenElement(2, "label");
-        builder.AddAttribute(3, "class", "ib-check");
+        builder.AddAttribute(3, "class", $"ib-btn ib-btn-neutral ib-btn-outline{size} ib-filter-toggle");
         builder.AddAttribute(4, "for", ControlId);
         builder.OpenElement(5, "input");
         builder.AddMultipleAttributes(6, InputAttributes);
@@ -865,11 +911,11 @@ public sealed class FilterCheckbox : FilterFieldBase
         builder.AddAttribute(8, "id", ControlId);
         builder.AddAttribute(9, "name", PostName);
         builder.AddAttribute(10, "value", "true");
-        builder.AddAttribute(11, "class", "ib-check-input");
-        builder.AddAttribute(12, "checked", string.Equals(CurrentValue, "true", StringComparison.OrdinalIgnoreCase));
+        builder.AddAttribute(11, "class", "ib-filter-toggle-input");
+        builder.AddAttribute(12, "checked", on);
         builder.CloseElement();
         builder.OpenElement(13, "span");
-        builder.AddAttribute(14, "class", "ib-check-label");
+        builder.AddAttribute(14, "class", "ib-filter-trigger-text");
         builder.AddContent(15, LabelText);
         builder.CloseElement();
         builder.CloseElement();
@@ -878,11 +924,11 @@ public sealed class FilterCheckbox : FilterFieldBase
 }
 
 /// <summary>
-/// A date for a <see cref="FilterForm"/>, or a date and time: the browser's own date input. The URL
-/// holds what the browser posts (<c>2026-10-27</c>, or <c>2026-10-27T14:30</c>), which
+/// A date for a <see cref="FilterForm"/>, or a date and time: a button that reads "Due: Dec 9" once
+/// set, opening the browser's own date input; clearing it clears the filter. The URL holds what the
+/// browser posts (<c>2026-10-27</c>, or <c>2026-10-27T14:30</c>), which
 /// <c>[SupplyParameterFromQuery]</c> reads as a <c>DateOnly?</c> or <c>DateTime?</c>. A time has no
-/// zone, so the page decides which zone it's in (UTC, say, and the label says so). Its <c>Label</c>
-/// shows before the date, since a date input has no placeholder to say what it's for.
+/// zone, so the page decides which zone it's in (UTC, say, and the label says so).
 /// </summary>
 [ImportantParameters(nameof(Name), nameof(Label), nameof(Type), nameof(Min), nameof(Max))]
 public sealed class FilterDate : FilterFieldBase
@@ -904,41 +950,35 @@ public sealed class FilterDate : FilterFieldBase
     private string? Limit(DateOnly? date, string time) =>
         date?.ToString(Type == DateFieldType.Date ? "yyyy-MM-dd" : $"yyyy-MM-dd'T'{time}", System.Globalization.CultureInfo.InvariantCulture);
 
+    private protected override bool ShowsSet => false;
+
     /// <inheritdoc />
-    private protected override void Draw(RenderTreeBuilder builder)
-    {
-        // A date input has no placeholder to say what it's for, so its label shows before it, as an add-on.
-        builder.OpenElement(0, "div");
-        builder.AddAttribute(1, "class", FieldClass("date"));
-        builder.OpenElement(2, "div");
-        builder.AddAttribute(3, "class", "ib-field-group");
-        builder.OpenElement(4, "label");
-        builder.AddAttribute(5, "class", "ib-field-addon ib-field-addon-start");
-        builder.AddAttribute(6, "for", ControlId);
-        builder.AddContent(7, LabelText);
-        builder.CloseElement();
-        builder.OpenElement(10, "div");
-        builder.AddAttribute(11, "class", "ib-field-control");
-        builder.OpenElement(12, "input");
-        builder.AddMultipleAttributes(13, InputAttributes);
-        builder.AddAttribute(14, "type", Type == DateFieldType.Date ? "date" : "datetime-local");
-        builder.AddAttribute(15, "id", ControlId);
-        builder.AddAttribute(16, "name", PostName);
-        builder.AddAttribute(17, "value", CurrentValue);
-        builder.AddAttribute(18, "min", Limit(Min, "00:00"));
-        builder.AddAttribute(19, "max", Limit(Max, "23:59"));
-        builder.AddAttribute(20, "class", "ib-field-input");
-        builder.CloseElement();
-        builder.CloseElement();
-        builder.CloseElement();
-        builder.CloseElement();
-    }
+    private protected override void Draw(RenderTreeBuilder builder) =>
+        DrawButton(builder, "date", CurrentValue is { Length: > 0 } value ? ShortDay(value) : null, b =>
+        {
+            // Clearing the day clears the filter.
+            b.OpenElement(0, "div");
+            b.AddAttribute(1, "class", "ib-field ib-field-sm ib-filter-day");
+            b.AddContent(2, HiddenLabel(LabelText!));
+            b.OpenElement(3, "input");
+            b.AddMultipleAttributes(4, InputAttributes);
+            b.AddAttribute(5, "type", Type == DateFieldType.Date ? "date" : "datetime-local");
+            b.AddAttribute(6, "id", ControlId);
+            b.AddAttribute(7, "name", PostName);
+            b.AddAttribute(8, "value", CurrentValue);
+            b.AddAttribute(9, "min", Limit(Min, "00:00"));
+            b.AddAttribute(10, "max", Limit(Max, "23:59"));
+            b.AddAttribute(11, "class", "ib-field-input");
+            b.CloseElement();
+            b.AddContent(12, OperatorInput);
+            b.CloseElement();
+        });
 }
 
-
 /// <summary>
-/// A searchable record picker for a <see cref="FilterForm"/>, such as a customer: a
-/// <see cref="Combobox{TValue}"/> whose value is <c>?{Name}=</c>, empty for all. Options come from
+/// A searchable record picker for a <see cref="FilterForm"/>, such as a customer: a button that reads
+/// "Customer: Fabrikam" once set, opening a <see cref="Combobox{TValue}"/> whose value is
+/// <c>?{Name}=</c>, empty for all; a pick applies it and closes. Options come from
 /// <see cref="Items"/> or <see cref="Search"/>, which finds them as the user types (on a static page
 /// too). The page reads the value with <c>[SupplyParameterFromQuery]</c> as the key's type.
 /// </summary>
@@ -967,8 +1007,10 @@ public sealed class FilterCombobox<[System.Diagnostics.CodeAnalysis.DynamicallyA
     /// <summary>Markup for each option in the list, such as an avatar. The field shows <see cref="ItemText"/>.</summary>
     [Parameter] public RenderFragment<TValue>? ItemTemplate { get; set; }
 
-    /// <summary>The empty field's text, meaning no filter. Defaults to "{Label}: All".</summary>
+    /// <summary>What the button reads with nothing chosen, such as "All customers". Defaults to the label.</summary>
     [Parameter] public string? AllText { get; set; }
+
+    private protected override string? UnsetText => AllText;
 
     private protected override bool RequiresLabel => true;
 
@@ -980,28 +1022,35 @@ public sealed class FilterCombobox<[System.Diagnostics.CodeAnalysis.DynamicallyA
             ? ChipOf(BindConverter.TryConvertTo<TValue>(text, System.Globalization.CultureInfo.InvariantCulture, out var value) && value is not null && ItemText is { } name ? name(value) : text)
             : null;
 
+    private protected override bool ShowsSet => false;
+
+    // The chosen record's text.
+    private string? Shown => CurrentValue is { Length: > 0 } text
+        ? _value is not null && ItemText is { } name ? name(_value) : text
+        : null;
+
     /// <inheritdoc />
-    private protected override void Draw(RenderTreeBuilder builder)
+    private protected override void Draw(RenderTreeBuilder builder) => DrawButton(builder, "combobox", Shown, b =>
     {
-        builder.OpenComponent<Combobox<TValue>>(0);
-        builder.AddComponentParameter(1, nameof(Combobox<TValue>.Value), _value);
-        builder.AddComponentParameter(2, nameof(Combobox<TValue>.ValueChanged), EventCallback.Factory.Create<TValue>(this, value => _value = value));
-        builder.AddComponentParameter(3, nameof(Combobox<TValue>.ValueExpression), (System.Linq.Expressions.Expression<Func<TValue?>>)(() => _value));
-        builder.AddComponentParameter(4, nameof(Combobox<TValue>.Label), LabelText);
-        builder.AddComponentParameter(5, nameof(Combobox<TValue>.HideLabel), true);
-        builder.AddComponentParameter(6, nameof(Combobox<TValue>.Class), "ib-filter-field ib-filter-combobox" + SetClass);
-        builder.AddComponentParameter(7, nameof(Combobox<TValue>.Size), SizeShown);
-        builder.AddComponentParameter(8, nameof(Combobox<TValue>.Items), Items);
-        builder.AddComponentParameter(9, nameof(Combobox<TValue>.Search), Search);
-        builder.AddComponentParameter(10, nameof(Combobox<TValue>.ItemText), ItemText);
-        builder.AddComponentParameter(11, nameof(Combobox<TValue>.ItemTemplate), ItemTemplate);
-        builder.AddComponentParameter(12, nameof(Combobox<TValue>.Placeholder), AllText ?? $"{LabelText}: All");
-        builder.AddComponentParameter(13, nameof(Combobox<TValue>.Clearable), true);
-        builder.AddMultipleAttributes(14, InputAttributes);
-        builder.AddAttribute(15, "name", PostName);
-        builder.CloseComponent();
-        builder.AddContent(16, OperatorInput);
-    }
+        b.OpenComponent<Combobox<TValue>>(0);
+        b.AddComponentParameter(1, nameof(Combobox<TValue>.Value), _value);
+        b.AddComponentParameter(2, nameof(Combobox<TValue>.ValueChanged), EventCallback.Factory.Create<TValue>(this, value => _value = value));
+        b.AddComponentParameter(3, nameof(Combobox<TValue>.ValueExpression), (System.Linq.Expressions.Expression<Func<TValue?>>)(() => _value));
+        b.AddComponentParameter(4, nameof(Combobox<TValue>.Label), LabelText);
+        b.AddComponentParameter(5, nameof(Combobox<TValue>.HideLabel), true);
+        b.AddComponentParameter(6, nameof(Combobox<TValue>.Class), "ib-filter-pick");
+        b.AddComponentParameter(7, nameof(Combobox<TValue>.Size), ControlSize.Sm);
+        b.AddComponentParameter(8, nameof(Combobox<TValue>.Items), Items);
+        b.AddComponentParameter(9, nameof(Combobox<TValue>.Search), Search);
+        b.AddComponentParameter(10, nameof(Combobox<TValue>.ItemText), ItemText);
+        b.AddComponentParameter(11, nameof(Combobox<TValue>.ItemTemplate), ItemTemplate);
+        b.AddComponentParameter(12, nameof(Combobox<TValue>.Placeholder), TextDefaults.Search);
+        b.AddComponentParameter(13, nameof(Combobox<TValue>.Clearable), true);
+        b.AddMultipleAttributes(14, InputAttributes);
+        b.AddAttribute(15, "name", PostName);
+        b.CloseComponent();
+        b.AddContent(16, OperatorInput);
+    });
 }
 
 /// <summary>
@@ -1072,29 +1121,8 @@ public sealed class FilterDateRange : FilterFieldBase
                 return DateFilter.NameOf(period, TextDefaults);
             }
 
-            var culture = System.Globalization.CultureInfo.CurrentCulture;
-            var (from, to) = (ShortDay(_from), ShortDay(_to));
-            return (string.IsNullOrEmpty(from), string.IsNullOrEmpty(to)) switch
-            {
-                (false, false) => string.Format(culture, TextDefaults.FilterChipRange, from, to),
-                (false, true) => string.Format(culture, TextDefaults.FilterChipFrom, from),
-                (true, false) => string.Format(culture, TextDefaults.FilterChipTo, to),
-                _ => null,
-            };
+            return RangeText(ShortDay(_from), ShortDay(_to));
         }
-    }
-
-    // A day as the button says it: its month and day ("Dec 6"), with the year when it isn't this one.
-    private static string? ShortDay(string? text)
-    {
-        if (!DateOnly.TryParseExact(text, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var day))
-        {
-            return text;
-        }
-
-        var format = CalendarGrid.Gregorian(System.Globalization.CultureInfo.CurrentCulture);
-        var pattern = format.DateTimeFormat.MonthDayPattern.Replace("MMMM", "MMM", StringComparison.Ordinal);
-        return day.Year == DateTime.Now.Year ? day.ToString(pattern, format) : day.ToString("d", format);
     }
 
     internal override string? Chip(Func<string, string?> valueOf) => Shown is { } shown ? ChipOf(shown) : null;
@@ -1162,21 +1190,23 @@ public sealed class FilterDateRange : FilterFieldBase
 }
 
 /// <summary>
-/// A number range for a <see cref="FilterForm"/>, such as an order's total: a lowest and a highest
-/// value, both included, either left empty for no limit, as a grid's number filter has them. The URL
-/// holds <c>?{Name}-from=</c> and <c>?{Name}-to=</c>, which the page reads as the number's type, such
-/// as a <c>decimal?</c>. Its <c>Label</c> shows before the boxes.
+/// A number range for a <see cref="FilterForm"/>, such as an order's total: a button that reads
+/// "Total: 100 to 500" once set, opening a lowest and a highest value, both included, either left
+/// empty for no limit, as a grid's number filter has them. The URL holds <c>?{Name}=</c> and
+/// <c>?{Name}-to=</c>, which the page reads as the number's type, such as a <c>decimal?</c>.
 /// </summary>
 [ImportantParameters(nameof(Name), nameof(Label))]
 public sealed class FilterNumberRange : FilterFieldBase
 {
-    /// <summary>The query key of the lowest value: <c>{Name}-from</c>, or a column's own.</summary>
-    public string FromKey => Column?.QueryKey ?? $"{Name}-from";
+    /// <summary>The query key of the lowest value: its <c>Name</c>, or a column's own.</summary>
+    public string FromKey => Column?.QueryKey ?? Name;
 
     /// <summary>The query key of the highest value: <c>{Name}-to</c>, or a column's own.</summary>
-    public string ToKey => Column is { } column ? $"{column.QueryKey}-to" : $"{Name}-to";
+    public string ToKey => $"{FromKey}-to";
 
     private protected override bool RequiresLabel => true;
+
+    private protected override bool ShowsSet => false;
 
     private protected override IEnumerable<string> Keys => Column?.QueryKeys ?? [FromKey, ToKey];
 
@@ -1186,41 +1216,38 @@ public sealed class FilterNumberRange : FilterFieldBase
     internal override string? Chip(Func<string, string?> valueOf) => RangeChip(valueOf(FromKey), valueOf(ToKey));
 
     /// <inheritdoc />
-    private protected override void Draw(RenderTreeBuilder builder)
+    private protected override void Draw(RenderTreeBuilder builder) => DrawButton(builder, "numberrange", RangeText(ValueOf(FromKey), ValueOf(ToKey)), b =>
     {
-        builder.OpenElement(0, "div");
-        builder.AddAttribute(1, "class", FieldClass("numberrange"));
-        builder.OpenElement(2, "div");
-        builder.AddAttribute(3, "class", "ib-field-group");
-        builder.OpenElement(4, "label");
-        builder.AddAttribute(5, "class", "ib-field-addon ib-field-addon-start");
-        builder.AddAttribute(6, "for", ControlId);
-        builder.AddContent(7, LabelText);
-        builder.CloseElement();
-        Box(builder, 10, ControlId, FromKey, TextDefaults.FilterMin);
-        Box(builder, 30, ControlId + "-to", ToKey, TextDefaults.FilterMax);
-        builder.AddContent(50, OperatorInput);
-        builder.CloseElement();
-        builder.CloseElement();
-    }
+        b.OpenElement(0, "div");
+        b.AddAttribute(1, "class", "ib-filter-ends");
+        b.AddAttribute(2, "role", "group");
+        b.AddAttribute(3, "aria-label", LabelText);
+        Box(b, 10, ControlId, FromKey, TextDefaults.FilterMin);
+        Box(b, 30, ControlId + "-to", ToKey, TextDefaults.FilterMax);
+        b.AddContent(50, OperatorInput);
+        b.CloseElement();
+    });
 
     // A box for one end: text with a number keyboard, as the grid's, so a typed "1,000" isn't dropped
     // by the browser; the page's number parameter reads what it can.
     private void Box(RenderTreeBuilder builder, int seq, string id, string key, string end)
     {
         builder.OpenElement(seq, "div");
-        builder.AddAttribute(seq + 1, "class", "ib-field-control");
-        builder.OpenElement(seq + 2, "input");
-        builder.AddMultipleAttributes(seq + 3, InputAttributes);
-        builder.AddAttribute(seq + 4, "type", "text");
-        builder.AddAttribute(seq + 5, "inputmode", "decimal");
-        builder.AddAttribute(seq + 6, "autocomplete", "off");
-        builder.AddAttribute(seq + 7, "id", id);
-        builder.AddAttribute(seq + 8, "name", key);
-        builder.AddAttribute(seq + 9, "value", ValueOf(key));
-        builder.AddAttribute(seq + 10, "placeholder", end);
-        builder.AddAttribute(seq + 11, "aria-label", $"{LabelText}, {end}");
-        builder.AddAttribute(seq + 12, "class", "ib-field-input");
+        builder.AddAttribute(seq + 1, "class", "ib-field ib-field-sm");
+        builder.OpenElement(seq + 2, "label");
+        builder.AddAttribute(seq + 3, "class", "ib-field-label");
+        builder.AddAttribute(seq + 4, "for", id);
+        builder.AddContent(seq + 5, end);
+        builder.CloseElement();
+        builder.OpenElement(seq + 6, "input");
+        builder.AddMultipleAttributes(seq + 7, InputAttributes);
+        builder.AddAttribute(seq + 8, "type", "text");
+        builder.AddAttribute(seq + 9, "inputmode", "decimal");
+        builder.AddAttribute(seq + 10, "autocomplete", "off");
+        builder.AddAttribute(seq + 11, "id", id);
+        builder.AddAttribute(seq + 12, "name", key);
+        builder.AddAttribute(seq + 13, "value", ValueOf(key));
+        builder.AddAttribute(seq + 14, "class", "ib-field-input");
         builder.CloseElement();
         builder.CloseElement();
     }

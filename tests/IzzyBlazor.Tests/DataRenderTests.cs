@@ -264,7 +264,7 @@ public class DataRenderTests : BunitContext
     [Fact]
     public void A_collapsing_filter_form_keeps_the_search_in_its_row_and_counts_the_panels_filters()
     {
-        GoTo("/orders?q=ada&status=Paid&large=true&placed=2026-11-01&placed-to=2026-11-30&total-from=100&total-to=500");
+        GoTo("/orders?q=ada&status=Paid&large=true&placed=2026-11-01&placed-to=2026-11-30&total=100&total-to=500");
         var cut = Render<FilterForm>(p => p.Add(f => f.CollapseBelow, Breakpoint.Sm).Add(f => f.ChildContent, FilterFields));
 
         // The search is the row's, with its value; the other fields are rendered in the row too, outside the
@@ -285,7 +285,7 @@ public class DataRenderTests : BunitContext
         var chips = cut.FindAll(".ib-filter-chips .ib-tag");
         Assert.Equal(["Status: Paid", "Large orders", "Total: 100 to 500"], chips.Select(c => c.QuerySelector(".ib-tag-label")!.TextContent).Where(t => !t.StartsWith("Placed: ", StringComparison.Ordinal)));
         Assert.Equal("Remove Status: Paid", chips[0].QuerySelector(".ib-tag-remove")!.GetAttribute("aria-label"));
-        Assert.Equal("http://localhost/orders?q=ada&status=Paid&large=true&total-from=100&total-to=500", chips[2].QuerySelector(".ib-tag-remove")!.GetAttribute("href"));
+        Assert.Equal("http://localhost/orders?q=ada&status=Paid&large=true&total=100&total-to=500", chips[2].QuerySelector(".ib-tag-remove")!.GetAttribute("href"));
         Assert.Equal("http://localhost/orders?q=ada", cut.Find("a.ib-filter-clear-all").GetAttribute("href"));
     }
 
@@ -303,10 +303,8 @@ public class DataRenderTests : BunitContext
         Assert.Equal("2026-10-01", from.GetAttribute("value"));
         Assert.Equal("2026-12-31", from.GetAttribute("max"));
 
-        // A date input shows no placeholder, so its label is shown, not only read.
-        var label = cut.Find($"label[for='{from.Id}']");
-        Assert.Equal("From", label.TextContent);
-        Assert.DoesNotContain("ib-visually-hidden", label.ClassName);
+        // A date is a button that names it and its day; the input opens under it.
+        Assert.StartsWith("From: ", cut.Find(".ib-filter-date .ib-filter-trigger").TextContent.Trim());
 
         // A record picker posts its key under its name and shows the record's text.
         var customer = cut.Find(".ib-filter-combobox select");

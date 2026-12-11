@@ -2569,10 +2569,47 @@
     margin-top: var(--ib-space-3);
   }
 
-  .ib-filter-combobox {
-    flex: 1 1 9rem;
-    max-width: 14rem;
-    min-width: 0;
+  /* FilterCheckbox: a button that's on or off. The checkbox fills it, unseen, so it's what's clicked
+     and focused; on, it's the primary color, as a set filter's button is. */
+  .ib-filter-toggle {
+    position: relative;
+  }
+
+  .ib-filter-toggle-input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  /* A set filter's button, and a toggle that's on: a light primary fill, the primary edge and text. */
+  :is(.ib-filter-trigger-set, .ib-filter-toggle:has(.ib-filter-toggle-input:checked)) {
+    --ib-accent: var(--ib-color-primary);
+    --ib-accent-text: var(--ib-color-primary-text);
+    --ib-accent-soft: var(--ib-color-primary-soft);
+    background-color: var(--ib-color-primary-soft);
+    border-color: var(--ib-color-primary);
+    color: var(--ib-color-primary-text);
+  }
+
+  /* FilterCombobox's search, FilterDate's day and FilterNumberRange's ends, in their popovers. */
+  .ib-filter-pick {
+    width: 16rem;
+  }
+
+  .ib-filter-day {
+    width: 12rem;
+  }
+
+  .ib-filter-ends {
+    display: flex;
+    gap: var(--ib-space-2);
+  }
+
+  .ib-filter-ends > .ib-field {
+    flex: 1 1 0;
+    width: 7rem;
   }
 
   /* FilterDateRange: a choice whose last, Custom range, shows its two days under it once chosen

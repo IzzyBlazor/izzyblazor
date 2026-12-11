@@ -117,6 +117,8 @@ class FilterForm extends IzzyElement {
           this.apply(false);
           return;
         }
+        // A record picker's pick (its select changes) applies and closes its list, as a choice does.
+        if (target.matches(".ib-filter-pick select")) target.closest<HTMLElement>("[popover]")?.hidePopover();
         if (target.matches("select, input[type=checkbox], input[type=radio]")) this.apply(false);
         else if (target instanceof HTMLInputElement && (target.hasAttribute("data-ib-range-value") || (!!target.name && target.type !== "hidden"))) {
           clearTimeout(this.#timer);
@@ -215,6 +217,13 @@ class FilterForm extends IzzyElement {
     const toggled = (event: Event) => {
       const sheet = event.target;
       if (sheet instanceof HTMLDialogElement && sheet.matches(".ib-filter-more")) sheet.open ? moveIn() : moveBack();
+      // A filter's list that's a box to type or pick in (a search, a day, a number) opens with the
+      // box focused, as a search panel does: marked [autofocus] here, before the popover's own
+      // toggle (on the panel, after this capture) focuses it. Not in the markup, where a sheet's
+      // dialog would focus it too, opening a phone's keyboard.
+      if (sheet instanceof HTMLElement && sheet.matches(".ib-filter-panel") && event.type === "toggle" && (event as ToggleEvent).newState === "open") {
+        sheet.querySelector<HTMLElement>(".ib-filter-pick input[role=combobox], .ib-filter-day input, .ib-filter-ends input")?.setAttribute("autofocus", "");
+      }
       // A choice moved by arrow keys applies when its list closes.
       if (sheet instanceof HTMLElement && sheet.hasAttribute("data-ib-pending") && !sheet.matches(":popover-open")) {
         delete sheet.dataset.ibPending;
