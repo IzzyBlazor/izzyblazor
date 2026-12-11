@@ -6,6 +6,9 @@
     <Columns>
         <PropertyColumn Property="o => o.Number" Title="Order" Align="CellAlign.Start" Width="6.Rem" />
         <PropertyColumn Property="o => o.Customer" />
+        <PropertyColumn Property="o => o.Status" Width="7.Rem">
+            <Badge Status="Rows.StatusOf(context.Status)" Dot>@context.Status</Badge>
+        </PropertyColumn>
         <PropertyColumn Property="o => o.Total" Format="C" Width="8.Rem" />
         <ActionColumn Context="order" Overflow="RowActionOverflow.Always">
             <MenuItem Href="@Navigation.GetUriWithQueryParameter("order", order.Number)">View @order.Number</MenuItem>
