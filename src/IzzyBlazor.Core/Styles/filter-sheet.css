@@ -75,7 +75,6 @@
     }
 
     .ib-filter-collapse-sm .ib-filter-result-count {
-      margin-inline-start: auto;
       color: var(--ib-color-muted);
     }
 
@@ -192,7 +191,6 @@
     }
 
     .ib-filter-collapse-md .ib-filter-result-count {
-      margin-inline-start: auto;
       color: var(--ib-color-muted);
     }
 
@@ -309,7 +307,6 @@
     }
 
     .ib-filter-collapse-lg .ib-filter-result-count {
-      margin-inline-start: auto;
       color: var(--ib-color-muted);
     }
 
@@ -426,7 +423,6 @@
     }
 
     .ib-filter-collapse-xl .ib-filter-result-count {
-      margin-inline-start: auto;
       color: var(--ib-color-muted);
     }
 
@@ -543,7 +539,6 @@
     }
 
     .ib-filter-collapse-xxl .ib-filter-result-count {
-      margin-inline-start: auto;
       color: var(--ib-color-muted);
     }
 
@@ -661,14 +656,12 @@
   }
 
   .ib-grid-filter-chips .ib-filter-result-count {
-    margin-inline-start: auto;
     color: var(--ib-color-muted);
   }
 
   /*
-   * The chips under a filter row or a grid's toolbar: one row that scrolls sideways, never two
-   * lines, with the count after it, in sight at the row's end. A chip's × takes focus, which
-   * scrolls it into view.
+   * The chips under a filter row or a grid's toolbar: the count leads the line, then one row of
+   * chips that scrolls sideways, never two lines. A chip's × takes focus, which scrolls it into view.
    */
   .ib-filter-chip-scroll {
     display: flex;

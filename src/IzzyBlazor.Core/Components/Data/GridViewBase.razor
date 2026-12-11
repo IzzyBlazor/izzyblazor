@@ -1392,7 +1392,7 @@
     };
 
     // Below the width, what the sheet has set, in sight under the toolbar: each removed by its ×, in
-    // one row that scrolls sideways, with the count at its end. Clearing them all is the sheet's.
+    // the count first, then one row that scrolls sideways. Clearing them all is the sheet's.
     private RenderFragment FilterSheetChips => __builder =>
     {
         var columns = SheetColumns.Where(c => FilterOf(c).IsFilter).ToList();
@@ -1402,6 +1402,10 @@
         }
 
         <div class="ib-grid-filter-chips">
+            @if (_total is { } count)
+            {
+                <span class="ib-filter-result-count">@(count == 1 ? TextDefaults.ResultCountOne : string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ResultCount, count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)))</span>
+            }
             <div class="ib-filter-chip-scroll">
                 @foreach (var column in columns)
                 {
@@ -1411,10 +1415,6 @@
                          OnRemove="@(UseState ? EventCallback.Factory.Create(this, () => ClearFiltersOfAsync([column])) : default)" />
                 }
             </div>
-            @if (_total is { } count)
-            {
-                <span class="ib-filter-result-count">@(count == 1 ? TextDefaults.ResultCountOne : string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ResultCount, count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)))</span>
-            }
         </div>
     };
 

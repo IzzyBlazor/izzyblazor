@@ -35,7 +35,7 @@
     - A filter that's set is drawn in the primary color, and so is the Filters button while any
       of its filters is set; the value itself says what's set, so color isn't the only cue.
     - Below CollapseBelow, each filter that's set is a chip under the row ("Status: Paid") whose
-      remove link is named "Remove Status: Paid", in one row that scrolls sideways, then the count. The sort
+      remove link is named "Remove Status: Paid", after the count, in one row that scrolls sideways. The sort
       in the sheet is a select labeled "Sort".
     See also: Table, Pagination, TextField, Select.
 *@
@@ -155,7 +155,7 @@
 
     /// <summary>
     /// With <see cref="CollapseBelow"/>, below the width each filter that's set in the sheet is a chip
-    /// under the row ("Status: Paid") with a remove link, in one row that scrolls sideways, then the count. Defaults to true.
+    /// under the row ("Status: Paid") with a remove link, after the count, in one row that scrolls sideways. Defaults to true.
     /// </summary>
     [Parameter] public bool ShowChips { get; set; } = true;
 
@@ -223,7 +223,7 @@
     };
 
     // What's set in the sheet, in sight under the row on a narrow screen: each removed by its link,
-    // in one row that scrolls sideways, with the count at its end. Clearing them all is the sheet's.
+    // after the count, in one row that scrolls sideways. Clearing them all is the sheet's.
     private RenderFragment ChipRow => __builder =>
     {
         if (Chips() is not { Count: > 0 } chips)
@@ -232,16 +232,16 @@
         }
 
         <div class="ib-filter-chips">
+            @if ((ResultCount ?? Grid?.Total) is { } count)
+            {
+                <span class="ib-filter-result-count">@(count == 1 ? TextDefaults.ResultCountOne : string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ResultCount, count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)))</span>
+            }
             <div class="ib-filter-chip-scroll">
                 @foreach (var (text, href) in chips)
                 {
                     <Tag Label="@text" RemoveHref="@href" Pill />
                 }
             </div>
-            @if ((ResultCount ?? Grid?.Total) is { } count)
-            {
-                <span class="ib-filter-result-count">@(count == 1 ? TextDefaults.ResultCountOne : string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ResultCount, count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)))</span>
-            }
         </div>
     };
 

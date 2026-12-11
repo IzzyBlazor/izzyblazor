@@ -21,6 +21,9 @@
 
         <div class="ib-data-footer">
             <div class="ib-data-footer-info">
+                @* A status region, so screen readers hear the new range after sorting, paging or filtering. *@
+                <span class="ib-data-summary" role="status">@Summary(size)</span>
+                @SelectionSummary
                 @if (PageSizeOptions is { Count: > 0 } options)
                 {
                     @* Rows per page: an option menu, so it works with no script (each size a link). *@
@@ -45,9 +48,6 @@
                         </Menu>
                     </span>
                 }
-                @* A status region, so screen readers hear the new range after sorting, paging or filtering. *@
-                <span class="ib-data-summary" role="status">@Summary(size)</span>
-                @SelectionSummary
             </div>
             @* One page has nothing to page through: the range alone ("1–7 of 7"). *@
             @if (ActivePaging == DataPaging.Pages && (_total ?? 0) <= size && _page <= 1)

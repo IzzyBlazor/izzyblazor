@@ -2225,8 +2225,8 @@
     margin-inline-start: auto;
   }
 
-  /* Paging, grouped at the end like AG Grid and MUI: rows per page, the range, the pages. The
-     start stays free for selection counts or bulk actions. */
+  /* Paging: the range ("1–10 of 48") starts the row, where the eye finds the count in every state,
+     then the selection's count; rows per page and the pages at the end. */
   .ib-data-footer,
   .ib-data-footer-info {
     display: flex;
@@ -2235,8 +2235,12 @@
     gap: var(--ib-space-2) var(--ib-space-4);
   }
 
-  .ib-data-footer {
-    justify-content: flex-end;
+  .ib-data-footer-info {
+    flex: 1 1 auto;
+  }
+
+  .ib-data-footer-info > .ib-data-page-size {
+    margin-inline-start: auto;
   }
 
   /* Rows per page: a label and a small ghost button opening the sizes. */
@@ -2267,22 +2271,15 @@
     --ib-btn-font: var(--ib-text-sm);
   }
 
-  /* Phones (MP4): Previous and Next, labeled, side by side across the grid, 44px on touch, and the
-     range centered under them. Page numbers and First go: on a phone you page on, you don't jump. */
+  /* Phones (MP4): the range first, at the start (rows per page at its line's end), then Previous and
+     Next, labeled, side by side across the grid, 44px on touch. Page numbers and First go: on a
+     phone you page on, you don't jump. */
   @media (width < 640px) {
     /* One line: wrapped, a column's line is as wide as its widest item, past the grid's edge. */
     .ib-data-footer {
       flex-direction: column;
       flex-wrap: nowrap;
       align-items: stretch;
-    }
-
-    .ib-data-footer > .ib-data-footer-info {
-      justify-content: center;
-    }
-
-    .ib-data-footer > .ib-pagination {
-      order: -1;
     }
 
     .ib-data-footer .ib-pagination-list {
