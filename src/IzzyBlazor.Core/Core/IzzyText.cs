@@ -874,8 +874,6 @@ public class IzzyText
     /// <summary>FilterForm's clear link, and a header filter's.</summary>
     public virtual string Clear { get; set; } = "Clear";
 
-    /// <summary>FilterForm's link under its chips, on a narrow screen, that removes every filter they show.</summary>
-    public virtual string ClearAll { get; set; } = "Clear all";
 
     /// <summary>The submit button of FilterForm's sheet (CollapseBelow).</summary>
     public virtual string ShowResults { get; set; } = "Show results";

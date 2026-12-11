@@ -68,7 +68,6 @@
 
     .ib-filter-collapse-sm .ib-filter-chips {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: var(--ib-space-2);
       margin-top: var(--ib-space-2);
@@ -186,7 +185,6 @@
 
     .ib-filter-collapse-md .ib-filter-chips {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: var(--ib-space-2);
       margin-top: var(--ib-space-2);
@@ -304,7 +302,6 @@
 
     .ib-filter-collapse-lg .ib-filter-chips {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: var(--ib-space-2);
       margin-top: var(--ib-space-2);
@@ -422,7 +419,6 @@
 
     .ib-filter-collapse-xl .ib-filter-chips {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: var(--ib-space-2);
       margin-top: var(--ib-space-2);
@@ -540,7 +536,6 @@
 
     .ib-filter-collapse-xxl .ib-filter-chips {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: var(--ib-space-2);
       margin-top: var(--ib-space-2);
@@ -659,7 +654,6 @@
   }
 
   .ib-grid-filter-chips {
-    flex-wrap: wrap;
     align-items: center;
     gap: var(--ib-space-2);
     margin-block: var(--ib-space-2);
@@ -669,6 +663,30 @@
   .ib-grid-filter-chips .ib-filter-result-count {
     margin-inline-start: auto;
     color: var(--ib-color-muted);
+  }
+
+  /*
+   * The chips under a filter row or a grid's toolbar: one row that scrolls sideways, never two
+   * lines, with the count after it, in sight at the row's end. A chip's × takes focus, which
+   * scrolls it into view.
+   */
+  .ib-filter-chip-scroll {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    gap: var(--ib-space-2);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+  }
+
+  .ib-filter-chip-scroll > * {
+    flex-shrink: 0;
+  }
+
+  :is(.ib-filter-chips, .ib-grid-filter-chips) .ib-filter-result-count {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 
   @media (width < 40rem) {

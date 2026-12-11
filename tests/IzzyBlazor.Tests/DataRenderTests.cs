@@ -281,12 +281,12 @@ public class DataRenderTests : BunitContext
         Assert.Equal("· 4", cut.Find(".ib-filter-count").TextContent.Trim());
         Assert.Equal(["100", "500"], panel.QuerySelectorAll(".ib-filter-numberrange input").Select(i => i.GetAttribute("value")));
 
-        // Each of them is a chip under the row whose link removes it, and Clear all keeps the search.
+        // Each of them is a chip under the row whose link removes it; clearing them all is the sheet's.
         var chips = cut.FindAll(".ib-filter-chips .ib-tag");
         Assert.Equal(["Status: Paid", "Large orders", "Total: 100 to 500"], chips.Select(c => c.QuerySelector(".ib-tag-label")!.TextContent).Where(t => !t.StartsWith("Placed: ", StringComparison.Ordinal)));
         Assert.Equal("Remove Status: Paid", chips[0].QuerySelector(".ib-tag-remove")!.GetAttribute("aria-label"));
         Assert.Equal("http://localhost/orders?q=ada&status=Paid&large=true&total=100&total-to=500", chips[2].QuerySelector(".ib-tag-remove")!.GetAttribute("href"));
-        Assert.Equal("http://localhost/orders?q=ada", cut.Find("a.ib-filter-clear-all").GetAttribute("href"));
+        Assert.Empty(cut.FindAll(".ib-filter-chips a:not(.ib-tag-remove)"));
     }
 
     [Fact]

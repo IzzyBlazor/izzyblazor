@@ -42,9 +42,8 @@ public class OutsidePartsTests : BunitContext
         Assert.Equal("-start", sort.GetAttribute("value"));
         Assert.Empty(cut.FindAll("input[type=hidden][name=sort]"));
 
-        // The chip for the team, then Clear all (which keeps the search and sort) and the grid's count.
+        // The chip for the team, then the grid's count.
         Assert.Equal("Team: Design", cut.Find(".ib-filter-chips .ib-tag-label").TextContent);
-        Assert.Equal("http://localhost/people", cut.Find("a.ib-filter-clear-all").GetAttribute("href"));
         Assert.Equal("2 results", cut.Find(".ib-filter-result-count").TextContent);
 
         // Below the form's width the grid's headers leave sorting and filtering to the sheet.
