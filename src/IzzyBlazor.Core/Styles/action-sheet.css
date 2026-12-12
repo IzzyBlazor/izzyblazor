@@ -10,13 +10,13 @@
     font-size: var(--ib-text-sm);
   }
 
-  /* Under a title, right under it, as one heading: no header padding between them, and up by the room
-     the title keeps to match the close button's height. */
+  /* Under a title, right under it, as one heading: no header padding between them, and, beside a
+     close button, up by the room the title keeps to match the button's height. */
   .ib-action-sheet:has(.ib-action-sheet-desc) .ib-dialog-header {
     padding-block-end: 0;
   }
 
-  .ib-dialog-header + .ib-dialog-body > .ib-action-sheet-desc:first-child {
+  .ib-dialog-header:has(> .ib-dialog-close) + .ib-dialog-body > .ib-action-sheet-desc:first-child {
     margin-block-start: calc(var(--ib-space-1) * -1);
   }
 
@@ -45,9 +45,15 @@
     order: 1;
   }
 
+  /* A divider between items is the sheet's rule: edge to edge, with the same room around it (a Menu's
+     dividers too, moved in on a phone). */
+  .ib-action-sheet-list .ib-menu-divider {
+    margin: var(--ib-space-2) calc(var(--ib-space-2) * -1);
+  }
+
   /* Under the title and description: the actions start below it. */
   .ib-action-sheet-rule.ib-action-sheet-head-rule {
-    margin-block: var(--ib-space-2) 0;
+    margin-block: var(--ib-space-2) var(--ib-space-1);
   }
 
   /* Cancel set apart from the actions. */

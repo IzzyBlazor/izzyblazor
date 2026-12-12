@@ -17,8 +17,10 @@
     as with a Menu.
 
     The sheet is centered and 40rem wide at most, the full width on phones. A rule sets the title and
-    description apart from the items. Cancel (CancelText), after a rule, closes it, as do Escape and
-    a tap outside, and a titled sheet has a close button beside its title.
+    description apart from the items, and a MenuDivider between items is the same rule. Cancel
+    (CancelText), after a rule, is its one way out on the sheet, as in Apple's action sheets; Escape
+    and a tap outside close it too. With ShowCancel="false", a titled sheet has a close button beside
+    its title instead.
 
     Accessibility:
     - It's a native modal `dialog` named by `Title` (an `h2`); without a Title, pass an
@@ -30,7 +32,7 @@
 *@
 
 <link rel="stylesheet" href="@Assets["_content/IzzyBlazor.Core/action-sheet.css"]" />
-<Dialog Id="@SheetId" Title="@Title" Placement="DialogPlacement.Bottom" Size="Size" ShowCloseButton="@(Title is not null)" InsideForm
+<Dialog Id="@SheetId" Title="@Title" Placement="DialogPlacement.Bottom" Size="Size" ShowCloseButton="@(Title is not null && !ShowCancel)" InsideForm
         ContentPadding="0" CloseOnBackdrop="CloseOnBackdrop" QueryKey="@QueryKey" Open="_open" OpenChanged="DialogOpenChanged"
         Class="@BuildClass()" Style="@Style" @attributes="AdditionalAttributes">
     @if (Description is not null)
@@ -54,7 +56,6 @@
         <hr class="ib-action-sheet-rule" />
         <div class="ib-action-sheet-list">
             <button type="button" class="ib-menu-item" commandfor="@SheetId" command="close">
-                <Icon Purpose="IconPurpose.Close" />
                 <span class="ib-menu-label">@(CancelText ?? TextDefaults.Cancel)</span>
             </button>
         </div>

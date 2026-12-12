@@ -2,7 +2,8 @@
    ⋯ button, which works with no script. Cancel is red, after a divider; a paid order has neither. *@
 @using Rows = IzzyBlazor.Site.Examples.Table.Orders
 @inject NavigationManager Navigation
-<DataGrid Items="Rows.All" PageSize="5" Caption="Orders with menus" ItemKey="o => o.Number.ToString()" QueryPrefix="menus-" Grow>
+<DataGrid Items="Rows.All" PageSize="5" Caption="Orders with menus" ItemKey="o => o.Number.ToString()" QueryPrefix="menus-" Grow
+          RowLabel="@(o => $"Order {o.Number}")" RowDescription="@(o => $"{o.Customer} · {o.Status}")">
     <Columns>
         <PropertyColumn Property="o => o.Number" Title="Order" Align="CellAlign.Start" Width="6.Rem" />
         <PropertyColumn Property="o => o.Customer" />
@@ -11,11 +12,11 @@
         </PropertyColumn>
         <PropertyColumn Property="o => o.Total" Format="C" Width="8.Rem" />
         <ActionColumn Context="order" Overflow="RowActionOverflow.Always">
-            <MenuItem Href="@Navigation.GetUriWithQueryParameter("order", order.Number)">View @order.Number</MenuItem>
+            <MenuItem Href="@Navigation.GetUriWithQueryParameter("order", order.Number)">View order</MenuItem>
             @if (order.Status != Table.OrderStatus.Paid)
             {
                 <MenuDivider />
-                <MenuItem Href="@Navigation.GetUriWithQueryParameter("cancel", order.Number)" Accent="Accent.Danger">Cancel @order.Number</MenuItem>
+                <MenuItem Href="@Navigation.GetUriWithQueryParameter("cancel", order.Number)" Accent="Accent.Danger">Cancel order</MenuItem>
             }
         </ActionColumn>
     </Columns>
