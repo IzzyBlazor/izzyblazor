@@ -852,6 +852,7 @@ html:has(> body > .frame), html:has(> body > .frame) body { background: light-da
 html:has(> body > .frame) { scrollbar-gutter: auto; }
 html:has(> body > .frame) body { margin: 0; }
 .frame-page { padding: var(--ib-space-4); }
+.frame-page.ib-example-preview { --ib-example-padding: var(--ib-space-4); overflow-x: visible; }
 /* A whole app (AppShell) fills its frame: no padding, or its 100dvh would grow the frame with
    every resize. */
 .frame-page:has(> .ib-shell) { padding: 0; }
