@@ -43,7 +43,9 @@ public abstract partial class GridViewBase<TItem>
     /// <c>new() { Base = false, Sm = true }</c>. Keep it where a column needs its name to be read, such as
     /// a number with a unit. Hidden, the row leaves the screen but stays for screen readers, which still
     /// name each cell by its column; its sorting, select-all and filters go from sight with it, so give the
-    /// grid another way to sort and filter there, such as a filter sheet.
+    /// grid another way to sort and filter there, such as a filter sheet. With no header to line up under,
+    /// the columns fit their content: the first takes the room left, the others are as wide as their widest
+    /// cell, and their <c>Width</c> waits until the header is back. Columns still frozen keep their widths.
     /// </summary>
     [Parameter] public Responsive<bool> ShowHeader { get; set; }
 
