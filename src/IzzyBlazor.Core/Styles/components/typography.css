@@ -714,6 +714,11 @@
   }
 
   .ib-example-preview {
+    /* The preview stands in for the page: a FullBleed table, list or card in it reaches the preview's
+       edges, not past them by the page's own padding. */
+    --ib-main-ps: var(--ib-example-padding, var(--ib-space-5));
+    --ib-main-pe: var(--ib-example-padding, var(--ib-space-5));
+    --ib-bleed-pad: 0px;
     min-width: 0;
     padding: var(--ib-example-padding, var(--ib-space-5));
     overflow-x: auto;
