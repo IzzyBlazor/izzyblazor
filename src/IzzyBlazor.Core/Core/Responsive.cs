@@ -22,6 +22,7 @@ public readonly struct Responsive<T>
     private readonly T _md;
     private readonly T _lg;
     private readonly T _xl;
+    private readonly T _xxl;
     private readonly byte _set;
 
     /// <summary>The value at every width, unless a breakpoint overrides it.</summary>
@@ -39,6 +40,9 @@ public readonly struct Responsive<T>
     /// <summary>The value from 1280px up.</summary>
     public T Xl { get => _xl; init { _xl = value; _set |= 16; } }
 
+    /// <summary>The value from 1536px up.</summary>
+    public T Xxl { get => _xxl; init { _xxl = value; _set |= 64; } }
+
     /// <summary>Whether no value is set at all.</summary>
     public bool IsEmpty => _set == 0;
 
@@ -52,6 +56,7 @@ public readonly struct Responsive<T>
             if ((_set & 4) != 0) yield return (Breakpoint.Md, _md);
             if ((_set & 8) != 0) yield return (Breakpoint.Lg, _lg);
             if ((_set & 16) != 0) yield return (Breakpoint.Xl, _xl);
+            if ((_set & 64) != 0) yield return (Breakpoint.Xxl, _xxl);
         }
     }
 
@@ -69,18 +74,22 @@ public readonly struct Responsive<T>
                 continue;
             }
 
-            result = breakpoint switch
-            {
-                null => result with { Base = mapped },
-                Breakpoint.Sm => result with { Sm = mapped },
-                Breakpoint.Md => result with { Md = mapped },
-                Breakpoint.Lg => result with { Lg = mapped },
-                _ => result with { Xl = mapped },
-            };
+            result = result.With(breakpoint, mapped);
         }
 
         return result;
     }
+
+    /// <summary>This value with <paramref name="value"/> set at <paramref name="breakpoint"/> (null: <see cref="Base"/>).</summary>
+    internal Responsive<T> With(Breakpoint? breakpoint, T value) => breakpoint switch
+    {
+        null => this with { Base = value },
+        Breakpoint.Sm => this with { Sm = value },
+        Breakpoint.Md => this with { Md = value },
+        Breakpoint.Lg => this with { Lg = value },
+        Breakpoint.Xl => this with { Xl = value },
+        _ => this with { Xxl = value },
+    };
 
     /// <summary>A single value that applies at every width.</summary>
     public static implicit operator Responsive<T>(T value) => new(value);
@@ -88,7 +97,7 @@ public readonly struct Responsive<T>
     private Responsive(T single)
     {
         _base = single;
-        _sm = _md = _lg = _xl = default!;
+        _sm = _md = _lg = _xl = _xxl = default!;
         _set = 1 | 32;
     }
 

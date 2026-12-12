@@ -136,21 +136,14 @@ internal static class LayoutItemProps
         var fallback = general.Entries.ToDictionary(e => e.Breakpoint ?? (Breakpoint)(-1), e => e.Value);
         var result = default(Responsive<int>);
         int? current = null;
-        foreach (var bp in new[] { (Breakpoint)(-1), Breakpoint.Sm, Breakpoint.Md, Breakpoint.Lg, Breakpoint.Xl })
+        foreach (var bp in new[] { (Breakpoint)(-1), Breakpoint.Sm, Breakpoint.Md, Breakpoint.Lg, Breakpoint.Xl, Breakpoint.Xxl })
         {
             int? value = own.TryGetValue(bp, out var o) ? current = o
                 : current is { } held ? (fallback.ContainsKey(bp) ? held : null)
                 : fallback.TryGetValue(bp, out var f) ? f : null;
             if (value is { } v)
             {
-                result = bp switch
-                {
-                    Breakpoint.Sm => result with { Sm = v },
-                    Breakpoint.Md => result with { Md = v },
-                    Breakpoint.Lg => result with { Lg = v },
-                    Breakpoint.Xl => result with { Xl = v },
-                    _ => result with { Base = v },
-                };
+                result = result.With(bp == (Breakpoint)(-1) ? null : bp, v);
             }
         }
 

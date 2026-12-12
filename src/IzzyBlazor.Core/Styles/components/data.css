@@ -154,6 +154,11 @@
     .ib-card-v-xl { --_card: flex; --_card-pt: var(--ib-card-gap); --_card-mh: auto; --_card-mc: none; }
   }
 
+  @media (width >= 96rem) {
+    .ib-card-h-xxl { --_card: grid; --_card-pt: var(--ib-card-p); --_card-mh: 100%; --_card-mc: size; }
+    .ib-card-v-xxl { --_card: flex; --_card-pt: var(--ib-card-gap); --_card-mh: auto; --_card-mc: none; }
+  }
+
   /* No media: nothing to put beside. */
   .ib-card:not(:has(> .ib-card-media)) {
     --_card: flex;
@@ -683,7 +688,7 @@
   /* A grid's column-menu buttons fade until the header is hovered, holds focus or has its menu open,
      where a pointer can hover: faded, not hidden, so they keep their place, take focus and are named.
      Filter buttons always show, so it's plain which columns filter. */
-  @media (hover: hover) and (pointer: fine) {
+  @media (hover: hover) {
     .ib-datagrid th:not(:hover, :focus-within, :has(:popover-open)) > .ib-table-head .ib-table-filter-button[data-ib-menu]:not([data-active]) {
       opacity: 0;
     }
@@ -1623,6 +1628,22 @@
     .ib-datagrid:has(.ib-grid-toolbar .ib-toolbar-unit[data-ib-float="md"]) { padding-block-end: 5rem; }
   }
 
+  @media (width < 64rem) {
+    .ib-datagrid:has(.ib-grid-toolbar .ib-toolbar-unit[data-ib-float="lg"]) { padding-block-end: 5rem; }
+  }
+
+  @media (width < 80rem) {
+    .ib-datagrid:has(.ib-grid-toolbar .ib-toolbar-unit[data-ib-float="xl"]) { padding-block-end: 5rem; }
+  }
+
+  @media (width < 96rem) {
+    .ib-datagrid:has(.ib-grid-toolbar .ib-toolbar-unit[data-ib-float="xxl"]) { padding-block-end: 5rem; }
+  }
+
+  @media (width < 48rem) {
+    .ib-datagrid:has(.ib-grid-toolbar .ib-toolbar-unit[data-ib-float="md"]) { padding-block-end: 5rem; }
+  }
+
   /* The grid's search, or a FilterSearch among its items, by their own classes: a filter's or the Columns
      button's panel has a search box too. */
   .ib-grid-toolbar .ib-toolbar-unit:has(> :is(.ib-grid-search, .ib-filter-tool-search)) {
@@ -2311,9 +2332,14 @@
     .ib-datagrid-nohead-lg > .ib-table-scroll > table > thead > tr > * { height: 0; padding-block: 0 !important; border-block-width: 0 !important; line-height: 0; }
     .ib-datagrid-nohead-lg > .ib-table-scroll > table > thead > tr > * > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
-  @media (width >= 80rem) {
+  @media (80rem <= width < 96rem) {
     .ib-datagrid-nohead-xl > .ib-table-scroll > table > thead > tr > * { height: 0; padding-block: 0 !important; border-block-width: 0 !important; line-height: 0; }
     .ib-datagrid-nohead-xl > .ib-table-scroll > table > thead > tr > * > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+
+  @media (width >= 96rem) {
+    .ib-datagrid-nohead-xxl > .ib-table-scroll > table > thead > tr > * { height: 0; padding-block: 0 !important; border-block-width: 0 !important; line-height: 0; }
+    .ib-datagrid-nohead-xxl > .ib-table-scroll > table > thead > tr > * > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
 
   /* FullBleed, in each band of widths where it's on: the frame's sides and corners go, the box reaches
@@ -2468,7 +2494,7 @@
     }
   }
 
-  @media (width >= 80rem) {
+  @media (80rem <= width < 96rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-fullbleed-xl {
       --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
       --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
@@ -2501,6 +2527,43 @@
     }
 
     :is(.ib-shell-main, .ib-example-preview) .ib-card.ib-fullbleed-xl {
+      --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
+    }
+  }
+
+  @media (width >= 96rem) {
+    :is(.ib-shell-main, .ib-example-preview) .ib-fullbleed-xxl {
+      --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
+      --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
+    }
+
+    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-xxl > .ib-table-scroll, :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-xxl > .ib-listview-body, :is(.ib-shell-main, .ib-example-preview) .ib-card.ib-fullbleed-xxl {
+      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+      border-inline-width: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-xxl > .ib-table-scroll > table > * > tr > :first-child,
+    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-xxl:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
+      padding-inline-start: max(var(--ib-fb-s), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
+    }
+
+    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-xxl > .ib-table-scroll > table > * > tr > :last-child,
+    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-xxl:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
+      padding-inline-end: max(var(--ib-fb-e), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
+    }
+
+    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-xxl:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
+      border-radius: 0;
+    }
+
+    /* Items in a row, or cards: the list is inset as a whole, in line with the page's text. */
+    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-xxl:is(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) > .ib-listview-body > :is(.ib-listview-list, ib-sortable > .ib-listview-list) {
+      padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+    }
+
+    :is(.ib-shell-main, .ib-example-preview) .ib-card.ib-fullbleed-xxl {
       --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
     }
   }

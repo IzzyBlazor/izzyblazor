@@ -72,7 +72,7 @@ class PickList extends IzzyElement {
       if (option) this.#rove(option);
     });
     on("pointerdown", (event) => {
-      this.#tap = event.pointerType !== "mouse";
+      this.#tap = event.pointerType === "touch";
       this.#drag(event);
     });
     on("input", (event) => {
@@ -431,7 +431,7 @@ class PickList extends IzzyElement {
       list,
       item,
       event,
-      delay: event.pointerType === "mouse" ? 0 : LONG_PRESS,
+      delay: event.pointerType !== "touch" ? 0 : LONG_PRESS,
       wrap: false,
       targets: () => [target],
       home: list.parentElement as HTMLElement,

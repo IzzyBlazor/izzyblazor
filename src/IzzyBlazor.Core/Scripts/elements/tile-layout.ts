@@ -239,7 +239,7 @@ class TileLayout extends IzzyElement {
     // a press its content took (a chart's zoom), or a scrollbar.
     if (!grip && !handle && (target.closest(CONTROL) || event.defaultPrevented || onScrollbar(target, event))) return;
     this.dropped = false;
-    this.track(tile, event, grip ? "resize" : "move", !grip && !handle && event.pointerType !== "mouse" ? LONG_PRESS : 0);
+    this.track(tile, event, grip ? "resize" : "move", !grip && !handle && event.pointerType === "touch" ? LONG_PRESS : 0);
   }
 
   /** Follows a press: becomes a drag once it moves a few pixels, or once held for the delay. */
@@ -339,7 +339,7 @@ class TileLayout extends IzzyElement {
       if (!dragging) return;
       tile.classList.remove("ib-tile-dragging", "ib-tile-resizing");
       this.classList.remove("ib-tiles-dragging");
-      this.dropped = event.pointerType !== "mouse";
+      this.dropped = event.pointerType === "touch";
       // The click after the pointerup would open the handle's menu.
       const swallowClick = () => {
         tile.addEventListener("click", swallow, { capture: true, once: true });

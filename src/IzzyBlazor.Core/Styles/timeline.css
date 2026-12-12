@@ -504,6 +504,15 @@
       line-height: 1.25rem;
     }
   }
+
+  @media (width < 96rem) {
+    .ib-timeline-time-below-to-xxl .ib-timeline-time {
+      order: 1;
+      min-height: 0;
+      margin-block-start: var(--ib-space-1);
+      line-height: 1.25rem;
+    }
+  }
   @media (width >= 80rem) {
     .ib-timeline-time-below-xl .ib-timeline-time {
       order: 1;
@@ -555,6 +564,61 @@
       min-width: 0;
     }
     .ib-timeline-time-start-xl .ib-timeline-head {
+      grid-row: 1;
+    }
+  }
+
+  @media (width >= 96rem) {
+    .ib-timeline-time-below-xxl .ib-timeline-time {
+      order: 1;
+      min-height: 0;
+      margin-block-start: var(--ib-space-1);
+      line-height: 1.25rem;
+    }
+    .ib-timeline-time-end-xxl .ib-timeline-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--ib-space-3);
+      align-content: start;
+    }
+    .ib-timeline-time-end-xxl .ib-timeline-time {
+      grid-column: 2;
+      grid-row: 1;
+      white-space: nowrap;
+    }
+    .ib-timeline-time-end-xxl :is(.ib-timeline-head, .ib-timeline-content) {
+      grid-column: 1 / -1;
+    }
+    .ib-timeline-time-end-xxl .ib-timeline-head {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .ib-timeline-time-end-xxl .ib-timeline-body:has(> .ib-timeline-actions) > .ib-timeline-time { grid-column: 2; }
+    .ib-timeline-time-end-xxl .ib-timeline-body:has(> .ib-timeline-actions) > .ib-timeline-content { grid-column: 1 / -1; }
+    .ib-timeline-time-end-xxl .ib-timeline-actions { grid-column: 3; }
+    .ib-timeline-time-start-xxl > .ib-timeline-item {
+      grid-template-columns: var(--ib-timeline-time-w) var(--ib-timeline-line) minmax(0, 1fr);
+    }
+    .ib-timeline-time-start-xxl > .ib-timeline-item:not(:last-child)::before {
+      inset-inline-start: calc(var(--ib-timeline-time-w) + var(--ib-space-3) + var(--ib-timeline-line) / 2 - 1px);
+    }
+    .ib-timeline-time-start-xxl .ib-timeline-marker {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .ib-timeline-time-start-xxl .ib-timeline-body {
+      display: contents;
+    }
+    .ib-timeline-time-start-xxl .ib-timeline-time {
+      grid-column: 1;
+      grid-row: 1;
+      text-align: end;
+    }
+    .ib-timeline-time-start-xxl :is(.ib-timeline-head, .ib-timeline-content) {
+      grid-column: 3;
+      min-width: 0;
+    }
+    .ib-timeline-time-start-xxl .ib-timeline-head {
       grid-row: 1;
     }
   }

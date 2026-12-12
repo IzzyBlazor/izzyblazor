@@ -21,13 +21,10 @@
                     <tr><td><code>Md</code></td><td>768px</td></tr>
                     <tr><td><code>Lg</code></td><td>1024px</td></tr>
                     <tr><td><code>Xl</code></td><td>1280px</td></tr>
+                    <tr><td><code>Xxl</code></td><td>1536px</td></tr>
                 </tbody>
             </table>
         </Prose>
-        <TextBlock>
-            <Code>HiddenFrom</Code> and <Code>VisibleFrom</Code> also accept <Code>Breakpoint.Xxl</Code>, from 1536px. Maps
-            stop at <Code>Xl</Code>.
-        </TextBlock>
         <TextBlock>
             Each value applies from its breakpoint up, until a larger breakpoint replaces it. Only the values you set
             produce CSS, so <Code>new() { Md = 6 }</Code> keeps the component's default value below 768px.

@@ -249,13 +249,13 @@ class Sortable extends IzzyElement {
       list,
       item,
       event,
-      delay: fromItem && event.pointerType !== "mouse" ? LONG_PRESS : 0,
+      delay: fromItem && event.pointerType === "touch" ? LONG_PRESS : 0,
       wrap: this.classList.contains("ib-sortable-horizontal"),
       fixed: this.hasAttribute("data-ib-sorted"),
       targets: this.dataset.ibGroup ? () => this.targetsFor(item) : undefined,
       refusing: this.dataset.ibGroup ? () => this.refusingFor(item) : undefined,
       home: this.dataset.ibGroup ? this.dropArea() : undefined,
-      onEnd: () => (this.dropped = event.pointerType !== "mouse"),
+      onEnd: () => (this.dropped = event.pointerType === "touch"),
       onDrop: (_, to, settle, target) => {
         const zone = target?.list.parentElement as Sortable | undefined;
         // Dragged by its body, the press left focus on the list: the item's menu button takes it,

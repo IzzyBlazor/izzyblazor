@@ -363,6 +363,26 @@
     }
   }
 
+  @media (width < 96rem) {
+    .ib-shell-sidebar:is(:has(> .ib-shell-sidebar-inner > .ib-shell-sidebar-main:target), [data-main-menu]) > .ib-shell-sidebar-inner > .ib-shell-sidebar-main.ib-shell-sidebar-links-bp-xxl {
+      --ib-nav-bleed: var(--ib-sb-pad-x);
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      gap: var(--ib-space-2);
+      min-height: 0;
+      margin-inline: calc(var(--ib-sb-pad-x) * -1);
+      padding-inline: var(--ib-sb-pad-x);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      outline: none;
+    }
+
+    .ib-shell-sidebar:is(:has(> .ib-shell-sidebar-inner > .ib-shell-sidebar-main:target), [data-main-menu]) > .ib-shell-sidebar-inner > .ib-shell-sidebar-body:has(~ .ib-shell-sidebar-main.ib-shell-sidebar-links-bp-xxl) {
+      display: none;
+    }
+  }
+
   @media (width >= 40rem) {
     .ib-shell-sidebar-links-bp-sm {
       display: none;
@@ -383,6 +403,12 @@
 
   @media (width >= 80rem) {
     .ib-shell-sidebar-links-bp-xl {
+      display: none;
+    }
+  }
+
+  @media (width >= 96rem) {
+    .ib-shell-sidebar-links-bp-xxl {
       display: none;
     }
   }

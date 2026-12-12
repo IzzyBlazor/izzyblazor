@@ -279,6 +279,16 @@
 
     .ib-tiles-rows-at-xl { grid-template-rows: repeat(var(--ib-tiles-rows), var(--ib-tiles-row-h)); }
   }
+
+  @media (width >= 96rem) {
+    .ib-tiles-at-xxl { grid-template-columns: repeat(var(--ib-tiles-cols-xxl), minmax(0, 1fr)); }
+    .ib-tiles-at-xxl > .ib-tile {
+      grid-column: var(--ib-drag-col, var(--ib-tile-col-xxl)) / span var(--ib-drag-cs, var(--ib-tile-cs-xxl));
+      grid-row: var(--ib-drag-row, var(--ib-tile-row-xxl)) / span var(--ib-drag-rs, var(--ib-tile-rs-xxl));
+    }
+
+    .ib-tiles-rows-at-xxl { grid-template-rows: repeat(var(--ib-tiles-rows), var(--ib-tiles-row-h)); }
+  }
 }
 
 /* Editing is at the widest count only: below it, no handles, grips or cells, and no move cursor. */
@@ -312,5 +322,12 @@
     .ib-tiles-edit-from-xl .ib-tile-grip,
     .ib-tiles-edit-from-xl > .ib-tiles-cell { display: none; }
     .ib-tiles-edit-from-xl > .ib-tile { cursor: auto; user-select: auto; }
+  }
+
+  @media (width < 96rem) {
+    .ib-tiles-edit-from-xxl .ib-tile-handle,
+    .ib-tiles-edit-from-xxl .ib-tile-grip,
+    .ib-tiles-edit-from-xxl > .ib-tiles-cell { display: none; }
+    .ib-tiles-edit-from-xxl > .ib-tile { cursor: auto; user-select: auto; }
   }
 }

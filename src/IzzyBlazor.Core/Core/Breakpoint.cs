@@ -5,9 +5,8 @@ namespace IzzyBlazor;
 /// that width upward.
 /// </summary>
 /// <remarks>
-/// Keep Sm to Xl in sync with <c>BREAKPOINTS</c> in <c>build/build-assets.mjs</c>, which generates
-/// the responsive style props; Xxl is written by hand, for AppAside (shell.css) and
-/// HiddenFrom/VisibleFrom (layout.css) only.
+/// Keep Sm to Xxl in sync with <c>BREAKPOINTS</c> in <c>build/build-assets.mjs</c>, which generates
+/// the responsive style props, and with the hand-written per-breakpoint rules in Styles/.
 /// </remarks>
 public enum Breakpoint
 {
@@ -24,15 +23,14 @@ public enum Breakpoint
     Xl,
 
     /// <summary>
-    /// 1536px and wider: for where an AppAside shows, and HiddenFrom/VisibleFrom. AppSidebar's and
-    /// SiteNav's breakpoints, and responsive values (<see cref="Responsive{T}"/>), stop at Xl.
+    /// 1536px and wider.
     /// </summary>
     Xxl,
 }
 
 internal static class BreakpointExtensions
 {
-    /// <summary>The short name used in class names and custom properties: <c>sm</c>, <c>md</c>, <c>lg</c>, <c>xl</c>.</summary>
+    /// <summary>The short name used in class names and custom properties: <c>sm</c>, <c>md</c>, <c>lg</c>, <c>xl</c>, <c>xxl</c>.</summary>
     public static string Name(this Breakpoint breakpoint) => breakpoint switch
     {
         Breakpoint.Sm => "sm",

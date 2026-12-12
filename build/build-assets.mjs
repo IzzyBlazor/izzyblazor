@@ -32,7 +32,7 @@ const configuration = args[args.indexOf("--configuration") + 1] ?? "Debug";
 const release = configuration.toLowerCase() === "release";
 
 // Breakpoints, mobile first. Keep in sync with Core/Breakpoints.cs.
-export const BREAKPOINTS = { sm: "40rem", md: "48rem", lg: "64rem", xl: "80rem" };
+export const BREAKPOINTS = { sm: "40rem", md: "48rem", lg: "64rem", xl: "80rem", xxl: "96rem" };
 
 // Each entry: a modifier class (added by C# only when the prop is set, suffixed
 // with the breakpoint for overrides) and the CSS property it drives from a

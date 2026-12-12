@@ -365,7 +365,7 @@ class Carousel extends IzzyElement {
       if (Math.abs(dx) < SWIPE_PX) return;
       // The drag wins over selecting the slide's text, as in Swiper and Embla; a double-click still
       // selects a word. Only a mouse's drag ends in a click, and only that click is the drag's.
-      if (e.pointerType === "mouse") {
+      if (e.pointerType !== "touch") {
         getSelection()?.removeAllRanges();
         dragged = true;
         setTimeout(() => (dragged = false));
@@ -411,7 +411,7 @@ class Carousel extends IzzyElement {
   }
 
   #hovering(e: PointerEvent, over: boolean): void {
-    if (e.pointerType !== "mouse") return;
+    if (e.pointerType === "touch") return;
     this.#hover = over;
     this.#schedule();
   }

@@ -2,13 +2,13 @@ namespace IzzyBlazor;
 
 /// <summary>
 /// A responsive on/off setting as classes, one for each band of widths where it's on: <c>-base</c>
-/// (below 640px), <c>-sm</c> (640 to 767), <c>-md</c>, <c>-lg</c> and <c>-xl</c> (1280 and up). A band
+/// (below 640px), <c>-sm</c> (640 to 767), <c>-md</c>, <c>-lg</c>, <c>-xl</c> (1280 to 1535) and <c>-xxl</c> (1536 and up). A band
 /// takes the value of the last breakpoint at or under it, so the CSS needs no order between bands.
 /// </summary>
 internal static class ResponsiveBands
 {
     private static readonly (Breakpoint? Breakpoint, string Name)[] Bands =
-        [(null, "base"), (Breakpoint.Sm, "sm"), (Breakpoint.Md, "md"), (Breakpoint.Lg, "lg"), (Breakpoint.Xl, "xl")];
+        [(null, "base"), (Breakpoint.Sm, "sm"), (Breakpoint.Md, "md"), (Breakpoint.Lg, "lg"), (Breakpoint.Xl, "xl"), (Breakpoint.Xxl, "xxl")];
 
     /// <summary>Adds <c>{prefix}-{band}</c> for each band where the setting is <paramref name="when"/>.</summary>
     public static void Add(ClassBuilder classes, Responsive<bool> value, string prefix, bool when = true)

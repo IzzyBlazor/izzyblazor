@@ -59,7 +59,7 @@ class SpeedDial extends IzzyElement {
     root.addEventListener(
       "pointerenter",
       (event) => {
-        if (event.pointerType !== "mouse") return;
+        if (event.pointerType === "touch") return;
         clearTimeout(timer);
         if (!open()) {
           byHover = true;
@@ -71,7 +71,7 @@ class SpeedDial extends IzzyElement {
     root.addEventListener(
       "pointerleave",
       (event) => {
-        if (event.pointerType !== "mouse" || !byHover) return;
+        if (event.pointerType === "touch" || !byHover) return;
         // A short pause, so a pointer crossing the gap to an action doesn't close them.
         timer = window.setTimeout(() => {
           if (byHover && open()) panel.hidePopover();

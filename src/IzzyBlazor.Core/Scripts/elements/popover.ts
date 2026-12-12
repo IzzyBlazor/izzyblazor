@@ -417,7 +417,7 @@ class PopoverRoot extends IzzyElement {
       }, 300);
     };
     const mouse = (handler: () => void) => (event: PointerEvent) => {
-      if (event.pointerType === "mouse") handler();
+      if (event.pointerType !== "touch") handler();
     };
     trigger.addEventListener("pointerenter", mouse(open), { signal });
     trigger.addEventListener("pointerleave", mouse(close), { signal });

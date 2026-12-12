@@ -344,6 +344,8 @@
   @media (width >= 64rem) { .ib-shell-aside.ib-shell-aside-pad-lg { --ib-aside-pad: var(--ib-asidepad-lg); } }
   @media (width >= 80rem) { .ib-shell-aside.ib-shell-aside-pad-xl { --ib-aside-pad: var(--ib-asidepad-xl); } }
 
+  @media (width >= 96rem) { .ib-shell-aside.ib-shell-aside-pad-xxl { --ib-aside-pad: var(--ib-asidepad-xxl); } }
+
   /* A page's own aside (written in AppMain) takes the place of the layout's. */
   .ib-shell:has(> .ib-shell-aside-page) > .ib-shell-aside:not(.ib-shell-aside-page),
   .ib-shell:has(> .ib-shell-aside-page) > .ib-shell-aside-backdrop:not(:has(+ .ib-shell-aside-page)) {
@@ -437,6 +439,12 @@
     .ib-shell-main:is(.ib-px-xl) { --ib-main-ps: var(--ib-px-xl); --ib-main-pe: var(--ib-px-xl); }
     .ib-shell-main.ib-ps-xl { --ib-main-ps: var(--ib-ps-xl); }
     .ib-shell-main.ib-pe-xl { --ib-main-pe: var(--ib-pe-xl); }
+  }
+
+  @media (width >= 96rem) {
+    .ib-shell-main:is(.ib-px-xxl) { --ib-main-ps: var(--ib-px-xxl); --ib-main-pe: var(--ib-px-xxl); }
+    .ib-shell-main.ib-ps-xxl { --ib-main-ps: var(--ib-ps-xxl); }
+    .ib-shell-main.ib-pe-xxl { --ib-main-pe: var(--ib-pe-xxl); }
   }
 
   /*
@@ -1021,6 +1029,96 @@
     }
   }
 
+  @media (width < 96rem) {
+    .ib-shell-sidebar-bp-xxl {
+      position: fixed;
+      inset-block: 0;
+      inset-inline-start: 0;
+      z-index: 40;
+      /* The sidebar's width or 360px, whichever is wider; the full width on phones (below). */
+      width: min(max(var(--ib-sidebar-w, 16rem), 22.5rem), 100%);
+      translate: var(--ib-drawer-off) 0;
+      visibility: hidden;
+      box-shadow: var(--ib-shadow-lg);
+      transition: translate var(--ib-duration-normal) var(--ib-ease), visibility 0s linear var(--ib-duration-normal);
+    }
+
+    .ib-shell-sidebar-bp-xxl.ib-shell-drawer-end {
+      inset-inline-start: auto;
+      inset-inline-end: 0;
+    }
+
+    .ib-shell-sidebar-bp-xxl:is(:target, :has(.ib-shell-sidebar-main:target)),
+    .ib-shell[data-sidebar-open] > .ib-shell-sidebar-bp-xxl {
+      translate: 0 0;
+      visibility: visible;
+      transition: translate var(--ib-duration-normal) var(--ib-ease), visibility 0s;
+    }
+
+    .ib-shell > .ib-shell-sidebar-bp-xxl > .ib-shell-sidebar-inner {
+      position: static;
+      height: 100%;
+      max-height: none;
+      padding-block: calc(var(--ib-space-4) + env(safe-area-inset-top, 0px)) calc(var(--ib-space-4) + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* The drawer's top bar: the close button, at the header's height, with the header's line. */
+    .ib-shell-sidebar-bp-xxl .ib-shell-sidebar-close {
+      display: flex;
+      align-items: center;
+      flex: none;
+      min-height: var(--ib-shell-header-h, 3.5rem);
+      margin: calc(var(--ib-space-4) * -1) calc(var(--ib-sb-pad-x) * -1) 0;
+      /* 1px at the top balances the line, as in the header, so the button sits on whole pixels. */
+      padding: 1px var(--ib-sb-pad-x) 0;
+      border-bottom: 1px solid var(--ib-shell-divider, var(--ib-color-border));
+    }
+
+    /* With a SidebarHeader, its row is the top bar and the close button sits in it. */
+    .ib-shell-sidebar-bp-xxl .ib-shell-sidebar-head:has(> .ib-shell-sidebar-close) {
+      min-height: var(--ib-shell-header-h, 3.5rem);
+      margin: calc(var(--ib-space-4) * -1) calc(var(--ib-sb-pad-x) * -1) 0;
+      padding: 1px var(--ib-sb-pad-x) 0;
+      border-bottom: 1px solid var(--ib-shell-divider, var(--ib-color-border));
+    }
+
+    .ib-shell-sidebar-bp-xxl .ib-shell-sidebar-head > .ib-shell-sidebar-close {
+      order: 1;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      border-bottom: 0;
+    }
+
+    .ib-shell-sidebar-bp-xxl .ib-shell-sidebar-head:has(> .ib-shell-sidebar-close) + .ib-shell-sidebar-body {
+      --ib-sb-line-top: transparent;
+    }
+
+    /* Phone-sized rows: 44px targets and 16px text, as native menus use. */
+    .ib-shell-sidebar-bp-xxl .ib-nav-item {
+      min-height: 2.75rem;
+      font-size: var(--ib-text-md);
+    }
+
+    html:has(.ib-shell > .ib-shell-sidebar-bp-xxl:is(:target, :has(.ib-shell-sidebar-main:target))),
+    html:has(.ib-shell[data-sidebar-open] > .ib-shell-sidebar-bp-xxl) {
+      overflow: hidden;
+    }
+
+    /* The locked page has no scrollbar: it's padded by the scrollbar's width instead
+       (scrollbar.ts), so nothing shifts and the overlay reaches the edge. */
+    html[data-ib-scrollbar]:has(.ib-shell-scroll-page):has(.ib-shell > .ib-shell-sidebar-bp-xxl:is(:target, :has(.ib-shell-sidebar-main:target))),
+    html[data-ib-scrollbar]:has(.ib-shell-scroll-page):has(.ib-shell[data-sidebar-open] > .ib-shell-sidebar-bp-xxl) {
+      scrollbar-gutter: auto;
+      padding-inline-end: var(--ib-scrollbar-w);
+    }
+
+    .ib-shell:has(> .ib-shell-sidebar-bp-xxl:is(:target, :has(.ib-shell-sidebar-main:target))) > .ib-shell-backdrop:not(.ib-shell-aside-backdrop),
+    .ib-shell[data-sidebar-open]:has(> .ib-shell-sidebar-bp-xxl) > .ib-shell-backdrop:not(.ib-shell-aside-backdrop) {
+      display: block;
+    }
+  }
+
   @media (width >= 80rem) {
     .ib-shell:has(> .ib-shell-sidebar-bp-xl) .ib-shell-toggle {
       display: none;
@@ -1031,6 +1129,20 @@
     }
 
     .ib-shell-inset:has(> .ib-shell-sidebar-bp-xl.ib-shell-sidebar-end) > .ib-shell-main {
+      margin-inline-end: 0;
+    }
+  }
+
+  @media (width >= 96rem) {
+    .ib-shell:has(> .ib-shell-sidebar-bp-xxl) .ib-shell-toggle {
+      display: none;
+    }
+
+    .ib-shell-inset:has(> .ib-shell-sidebar-bp-xxl:not(.ib-shell-sidebar-end)) > .ib-shell-main {
+      margin-inline-start: 0;
+    }
+
+    .ib-shell-inset:has(> .ib-shell-sidebar-bp-xxl.ib-shell-sidebar-end) > .ib-shell-main {
       margin-inline-end: 0;
     }
   }
@@ -2121,6 +2233,250 @@
     }
   }
 
+  @media (width >= 96rem) {
+    .ib-shell-sidebar-bp-xxl .ib-shell-collapse {
+      display: flex;
+    }
+
+    .ib-shell-sidebar-bp-xxl.ib-shell-sidebar-collapsible {
+      transition: width var(--ib-duration-normal) var(--ib-ease);
+    }
+
+    .ib-shell-sidebar-bp-xxl.ib-shell-sidebar-collapsible .ib-nav-text,
+    .ib-shell-sidebar-bp-xxl.ib-shell-sidebar-collapsible .ib-nav-heading {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* No chevron: the row takes no room, and the checkbox stays focusable. */
+    .ib-shell-sidebar-bp-xxl .ib-shell-collapse-nobutton,
+    .ib-shell:has(.ib-shell-collapse-toggle) > .ib-shell-sidebar-bp-xxl .ib-shell-collapse-auto {
+      display: contents;
+    }
+
+    .ib-shell-sidebar-bp-xxl .ib-shell-collapse-nobutton > .ib-shell-collapse-btn,
+    .ib-shell:has(.ib-shell-collapse-toggle) > .ib-shell-sidebar-bp-xxl .ib-shell-collapse-auto > .ib-shell-collapse-btn {
+      display: none;
+    }
+
+    .ib-shell:has(> .ib-shell-sidebar-bp-xxl .ib-shell-collapse-input) .ib-shell-collapse-toggle {
+      display: inline-flex;
+    }
+
+    /* The menu button sits on the rail's icon column, when it's the header's first item above a
+       start-side sidebar: half the default rail width, less the header's padding and half the button. */
+    .ib-shell:has(> .ib-shell-sidebar-bp-xxl.ib-shell-sidebar-collapsible:not(.ib-shell-sidebar-end, .ib-shell-sidebar-full)) > .ib-shell-header > .ib-shell-toggle:first-child + .ib-shell-collapse-toggle {
+      margin-inline-start: calc(3.5rem / 2 - var(--ib-space-4) - 1.125rem);
+    }
+
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) {
+      width: var(--ib-sidebar-collapsed-w, 3.5rem);
+    }
+
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) > .ib-shell-sidebar-inner {
+      --ib-sb-pad-x: var(--ib-space-2);
+    }
+
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-collapse {
+      justify-content: center;
+    }
+
+    /* In the rail the button is one of its icons: a nav link's height, and its icon's size. */
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-collapse-btn {
+      --ib-btn-h: var(--ib-control-h-md);
+      --ib-icon-size: 1.25rem;
+      width: var(--ib-control-h-md);
+      height: var(--ib-control-h-md);
+    }
+
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-collapse-icon {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head,
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-foot {
+      flex-direction: column;
+    }
+
+    /* Header and Footer content stacks and centers in the rail. */
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* A menu in the header or footer spans the rail, so its items are the body's width. */
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-slot > .ib-nav {
+      align-self: stretch;
+    }
+
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-nav-item {
+      justify-content: center;
+      gap: 0;
+      padding-inline: 0;
+    }
+
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-nav-li {
+      anchor-scope: --ib-nav-tip;
+    }
+
+    /* The text stays for screen readers and becomes a tooltip on hover and focus. */
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-nav-item > .ib-nav-text {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* An item with no icon shows its first letter. */
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-nav-item:not(:has(> .ib-icon)) > .ib-nav-text {
+      position: static;
+      flex: none;
+      width: 1ch;
+      height: auto;
+      clip-path: none;
+      text-overflow: clip;
+    }
+
+    @supports (position-area: inline-end) {
+      .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-nav-item:has(> .ib-icon):focus-visible {
+        anchor-name: --ib-nav-tip;
+      }
+
+      .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-nav-item:has(> .ib-icon):focus-visible > .ib-nav-text {
+        z-index: 50;
+        width: max-content;
+        max-width: 16rem;
+        height: auto;
+        margin-inline-start: var(--ib-space-2);
+        padding: var(--ib-space-1) var(--ib-space-2);
+        clip-path: none;
+        border-radius: var(--ib-radius-sm);
+        background-color: var(--ib-color-on-surface);
+        color: var(--ib-color-surface);
+        font-size: var(--ib-text-xs);
+        position-anchor: --ib-nav-tip;
+        position-area: inline-end;
+        position-try-fallbacks: flip-inline;
+        pointer-events: none;
+      }
+
+      .ib-shell-sidebar-end.ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-nav-item:has(> .ib-icon):focus-visible > .ib-nav-text {
+        margin-inline: 0 var(--ib-space-2);
+        position-area: inline-start;
+      }
+
+      /* Hover tooltips only for real pointers: on touch screens :hover sticks after a tap. */
+      @media (hover: hover) {
+        .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-nav-item:has(> .ib-icon):hover {
+          anchor-name: --ib-nav-tip;
+        }
+
+        .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-nav-item:has(> .ib-icon):hover > .ib-nav-text {
+          z-index: 50;
+          width: max-content;
+          max-width: 16rem;
+          height: auto;
+          margin-inline-start: var(--ib-space-2);
+          padding: var(--ib-space-1) var(--ib-space-2);
+          clip-path: none;
+          border-radius: var(--ib-radius-sm);
+          background-color: var(--ib-color-on-surface);
+          color: var(--ib-color-surface);
+          font-size: var(--ib-text-xs);
+          position-anchor: --ib-nav-tip;
+          position-area: inline-end;
+          position-try-fallbacks: flip-inline;
+          pointer-events: none;
+        }
+
+        .ib-shell-sidebar-end.ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-nav-item:has(> .ib-icon):hover > .ib-nav-text {
+          margin-inline: 0 var(--ib-space-2);
+          position-area: inline-start;
+        }
+      }
+    }
+
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-nav-item > .ib-badge,
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-nav-chevron,
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-nav-sub,
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-nav-heading:first-child,
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-nav-divider + .ib-nav-heading {
+      display: none;
+    }
+
+    /* Hidden from sight but not from screen readers, so an icon-only control keeps its name. */
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-collapsed-hide,
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-brand-text,
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-brand-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* A label turns into a line, so groups stay apart. */
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-nav-heading {
+      height: 1px;
+      margin: var(--ib-space-2) var(--ib-space-1);
+      padding: 0;
+      overflow: hidden;
+      background-color: var(--ib-color-border);
+      color: transparent;
+    }
+
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-nav-divider {
+      margin-inline: var(--ib-space-1);
+    }
+
+    /* A button whose label is all .ib-collapsed-hide becomes icon-only and centered. */
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-btn:has(> .ib-btn-label > .ib-collapsed-hide) {
+      justify-content: center;
+    }
+
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-btn-label:not(:has(> :not(.ib-collapsed-hide))) {
+      position: absolute;
+    }
+
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-collapsed-show {
+      display: revert;
+    }
+
+    /* The rail's top, with a brand and the button at the top: the brand's mark is the button. The
+       button lies over the mark and shows in its place under the pointer or with focus; a tap
+       needs no hover. A button of its own under the mark was a row too many. */
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand):has(> .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto)) {
+      position: relative;
+    }
+
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) {
+      position: absolute;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) > .ib-shell-collapse-btn {
+      opacity: 0;
+    }
+
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand):is(:hover, :has(> .ib-shell-collapse > .ib-shell-collapse-input:focus-visible)) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) > .ib-shell-collapse-btn {
+      opacity: 1;
+    }
+
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand):has(> .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto)):is(:hover, :has(> .ib-shell-collapse > .ib-shell-collapse-input:focus-visible)) > .ib-shell-sidebar-slot .ib-shell-brand {
+      opacity: 0;
+    }
+  }
+
   /*
    * A full-height sidebar beside an AppHeader: its Header row is the same height as the
    * AppHeader and its line continues the AppHeader's line, so the two read as one bar.
@@ -2198,6 +2554,25 @@
 
     .ib-shell:has(> .ib-shell-header) > .ib-shell-sidebar-full.ib-shell-sidebar-bp-xl:has(.ib-shell-collapse-input:checked) > .ib-shell-sidebar-inner > .ib-shell-sidebar-head,
     .ib-shell:has(> .ib-shell-header) > .ib-shell-sidebar-full.ib-shell-sidebar-bp-xl:has(.ib-shell-collapse-input:checked) > .ib-shell-sidebar-inner > .ib-shell-sidebar-head > .ib-shell-sidebar-slot {
+      justify-content: center;
+    }
+  }
+
+  @media (width >= 96rem) {
+    .ib-shell:has(> .ib-shell-header) > .ib-shell-sidebar-full.ib-shell-sidebar-bp-xxl > .ib-shell-sidebar-inner > .ib-shell-sidebar-head {
+      min-height: var(--ib-shell-header-h, 3.5rem);
+      margin: calc(var(--ib-space-4) * -1) calc(var(--ib-sb-pad-x) * -1) calc(var(--ib-space-2) * -1);
+      padding: calc(var(--ib-space-1) + 1px) var(--ib-sb-pad-x) var(--ib-space-1);
+      border-bottom: 1px solid var(--ib-shell-divider, var(--ib-color-border));
+    }
+
+    .ib-shell:has(> .ib-shell-header) > .ib-shell-sidebar-full.ib-shell-sidebar-bp-xxl > .ib-shell-sidebar-inner > .ib-shell-sidebar-head + .ib-shell-sidebar-body {
+      --ib-sb-line-top: transparent;
+      padding-top: var(--ib-space-3);
+    }
+
+    .ib-shell:has(> .ib-shell-header) > .ib-shell-sidebar-full.ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) > .ib-shell-sidebar-inner > .ib-shell-sidebar-head,
+    .ib-shell:has(> .ib-shell-header) > .ib-shell-sidebar-full.ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) > .ib-shell-sidebar-inner > .ib-shell-sidebar-head > .ib-shell-sidebar-slot {
       justify-content: center;
     }
   }
@@ -2285,6 +2660,12 @@
       order: 1;
     }
   }
+
+  @media (width < 96rem) {
+    .ib-shell:has(> .ib-shell-sidebar-bp-xxl.ib-shell-drawer-end) > .ib-shell-header > .ib-shell-toggle {
+      order: 1;
+    }
+  }
 }
 
 /*
@@ -2350,6 +2731,17 @@
     }
 
     .ib-shell:has(> .ib-shell-sidebar-bp-xl) > .ib-shell-header .ib-scheme-switch-header {
+      display: none;
+    }
+  }
+
+  @media (width < 96rem) {
+    .ib-shell-sidebar-bp-xxl .ib-shell-sidebar-head-auto,
+    .ib-shell-sidebar-bp-xxl .ib-shell-sidebar-scheme {
+      display: flex;
+    }
+
+    .ib-shell:has(> .ib-shell-sidebar-bp-xxl) > .ib-shell-header .ib-scheme-switch-header {
       display: none;
     }
   }

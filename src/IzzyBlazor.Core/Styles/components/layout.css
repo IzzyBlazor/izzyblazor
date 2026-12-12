@@ -152,7 +152,7 @@
   }
 
   /* While one floats, room at the end of the page the header heads, so the button never covers the
-     last row or the pager (as a grid does for its floating Add). */
+     last row or the pager (as a grid does for its floating Add). One block for each FloatBelow. */
   @media (width < 40rem) {
     .ib-page-header-actions:not(:has(> :not(.ib-visible-from-sm))) { display: none; }
     :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-sm) { padding-block-end: 5rem; }
@@ -173,6 +173,61 @@
   @media (width < 48rem) {
     .ib-page-header-actions:not(:has(> :not(.ib-visible-from-md))) { display: none; }
     :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-md) { padding-block-end: 5rem; }
+
+    .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root.ib-hidden-from-md):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-md, .ib-page-header-more-only, .ib-pop-root))) {
+      flex-wrap: nowrap;
+
+      & > .ib-page-header-actions {
+        flex: none;
+        flex-wrap: nowrap;
+        height: calc(var(--ib-ph-title) * var(--ib-leading-tight));
+      }
+    }
+  }
+
+  @media (width < 64rem) {
+    .ib-page-header-actions:not(:has(> :not(.ib-visible-from-lg))) { display: none; }
+    :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-lg) { padding-block-end: 5rem; }
+
+    .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root.ib-hidden-from-lg):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-lg, .ib-page-header-more-only, .ib-pop-root))) {
+      flex-wrap: nowrap;
+
+      & > .ib-page-header-actions {
+        flex: none;
+        flex-wrap: nowrap;
+        height: calc(var(--ib-ph-title) * var(--ib-leading-tight));
+      }
+    }
+  }
+
+  @media (width < 80rem) {
+    .ib-page-header-actions:not(:has(> :not(.ib-visible-from-xl))) { display: none; }
+    :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-xl) { padding-block-end: 5rem; }
+
+    .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root.ib-hidden-from-xl):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-xl, .ib-page-header-more-only, .ib-pop-root))) {
+      flex-wrap: nowrap;
+
+      & > .ib-page-header-actions {
+        flex: none;
+        flex-wrap: nowrap;
+        height: calc(var(--ib-ph-title) * var(--ib-leading-tight));
+      }
+    }
+  }
+
+  @media (width < 96rem) {
+    .ib-page-header-actions:not(:has(> :not(.ib-visible-from-xxl))) { display: none; }
+    :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-xxl) { padding-block-end: 5rem; }
+
+    .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root.ib-hidden-from-xxl):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-xxl, .ib-page-header-more-only, .ib-pop-root))) {
+      flex-wrap: nowrap;
+
+      & > .ib-page-header-actions {
+        flex: none;
+        flex-wrap: nowrap;
+        height: calc(var(--ib-ph-title) * var(--ib-leading-tight));
+      }
+    }
   }
 
   /* SectionHeader: a column whose lines keep to a readable width, centered or at the start by

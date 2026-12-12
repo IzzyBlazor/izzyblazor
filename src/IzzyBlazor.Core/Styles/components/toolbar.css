@@ -110,6 +110,18 @@
     .ib-toolbar:not([data-ib-measured]) .ib-toolbar-unit[data-ib-menu-below="md"] { display: none; }
   }
 
+  @media (width < 64rem) {
+    .ib-toolbar:not([data-ib-measured]) .ib-toolbar-unit[data-ib-menu-below="lg"] { display: none; }
+  }
+
+  @media (width < 80rem) {
+    .ib-toolbar:not([data-ib-measured]) .ib-toolbar-unit[data-ib-menu-below="xl"] { display: none; }
+  }
+
+  @media (width < 96rem) {
+    .ib-toolbar:not([data-ib-measured]) .ib-toolbar-unit[data-ib-menu-below="xxl"] { display: none; }
+  }
+
   @media (width < 48rem) {
     .ib-toolbar :is(.ib-toolbar-unit, .ib-toolbar-menu-unit)[data-ib-float="md"] { display: none !important; }
   }

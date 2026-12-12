@@ -410,4 +410,85 @@
       }
     }
   }
+
+  @media (width >= 96rem) {
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-sidebar-account {
+      justify-content: center;
+      gap: 0;
+      width: auto;
+      padding: var(--ib-space-1);
+      anchor-scope: --ib-nav-tip;
+    }
+
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-sidebar-account-text {
+      display: contents;
+    }
+
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-sidebar-account-name {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+    }
+
+    @supports (position-area: inline-end) {
+      .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-sidebar-account:focus-visible {
+        anchor-name: --ib-nav-tip;
+      }
+
+      .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-sidebar-account:focus-visible .ib-sidebar-account-name {
+        z-index: 50;
+        width: max-content;
+        max-width: 16rem;
+        height: auto;
+        margin-inline-start: var(--ib-space-2);
+        padding: var(--ib-space-1) var(--ib-space-2);
+        clip-path: none;
+        border-radius: var(--ib-radius-sm);
+        background-color: var(--ib-color-on-surface);
+        color: var(--ib-color-surface);
+        font-size: var(--ib-text-xs);
+        font-weight: var(--ib-weight-normal);
+        position-anchor: --ib-nav-tip;
+        position-area: inline-end;
+        position-try-fallbacks: flip-inline;
+        pointer-events: none;
+      }
+
+      .ib-shell-sidebar-end.ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-sidebar-account:focus-visible .ib-sidebar-account-name {
+        margin-inline: 0 var(--ib-space-2);
+        position-area: inline-start;
+      }
+
+      @media (hover: hover) {
+        .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-sidebar-account:hover:not(:has(+ :popover-open)) {
+          anchor-name: --ib-nav-tip;
+        }
+
+        .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-sidebar-account:hover:not(:has(+ :popover-open)) .ib-sidebar-account-name {
+          z-index: 50;
+          width: max-content;
+          max-width: 16rem;
+          height: auto;
+          margin-inline-start: var(--ib-space-2);
+          padding: var(--ib-space-1) var(--ib-space-2);
+          clip-path: none;
+          border-radius: var(--ib-radius-sm);
+          background-color: var(--ib-color-on-surface);
+          color: var(--ib-color-surface);
+          font-size: var(--ib-text-xs);
+          font-weight: var(--ib-weight-normal);
+          position-anchor: --ib-nav-tip;
+          position-area: inline-end;
+          position-try-fallbacks: flip-inline;
+          pointer-events: none;
+        }
+
+        .ib-shell-sidebar-end.ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-sidebar-account:hover:not(:has(+ :popover-open)) .ib-sidebar-account-name {
+          margin-inline: 0 var(--ib-space-2);
+          position-area: inline-start;
+        }
+      }
+    }
+  }
 }

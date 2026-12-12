@@ -243,7 +243,7 @@ class Scheduler extends IzzyElement {
   }
 
   #hover(e: PointerEvent): void {
-    if (e.pointerType !== "mouse" || e.buttons) return;
+    if (e.pointerType === "touch" || e.buttons) return;
     const card = this.#cardAt(e.target);
     if (!card) return;
     clearTimeout(this.#timer);
@@ -257,7 +257,7 @@ class Scheduler extends IzzyElement {
   }
 
   #leave(e: PointerEvent): void {
-    if (e.pointerType !== "mouse") return;
+    if (e.pointerType === "touch") return;
     const card = this.#cardAt(e.target);
     // Still on the same appointment or its card.
     if (!card || this.#cardAt(e.relatedTarget) === card) return;
