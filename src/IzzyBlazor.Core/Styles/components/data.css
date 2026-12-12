@@ -1701,6 +1701,15 @@
     inset-inline: auto;
   }
 
+  /* The row's ⋯ (and a trailing detail button) stays at the end at every width, a phone's too, and
+     when wide frozen columns give way: it's narrow, and out of reach the row has no actions. */
+  .ib-datagrid .ib-table-grid .ib-grid-menu-cell.ib-frozen,
+  .ib-datagrid .ib-table-grid[data-ib-unfrozen] .ib-grid-menu-cell.ib-frozen {
+    position: sticky;
+    inset-inline-end: 0;
+    z-index: 1;
+  }
+
   /* A narrow header: the title gives way, and the icon, its place and the filter button stay. */
   .ib-datagrid .ib-table-title {
     display: block;

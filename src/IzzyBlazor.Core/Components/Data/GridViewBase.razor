@@ -2348,7 +2348,9 @@
     private bool HasPicker => Rearrangeable && ColumnPicker;
 
     // With frozen End columns its column stays in view with them, or its button would be out of reach.
-    private string MenuCellClass => Shown.Any(c => FrozenOf(c) == ColumnFrozen.End) ? "ib-grid-menu-cell ib-frozen ib-frozen-end" : "ib-grid-menu-cell";
+    // Always at the end, in view while the rest scrolls sideways, phones included: it's narrow, and a
+    // row's ⋯ scrolled out of reach is a row with no actions.
+    private const string MenuCellClass = "ib-grid-menu-cell ib-frozen ib-frozen-end";
 
     /// <summary>
     /// A line about a row under its name, where a phone shows the row's ⋯ actions as a sheet, such as

@@ -47,6 +47,7 @@ public enum RowActionOverflow
 /// <summary>
 /// The column that holds a row's actions, at the end of a <c>DataGrid</c>. A grid with editing has one
 /// by itself, with Edit and Delete; write one to set their order, or to add your own actions.
+/// It stays in view at the grid's end while the rest scrolls sideways, on a phone too.
 /// </summary>
 /// <example>
 /// <code>
