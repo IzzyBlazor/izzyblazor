@@ -53,9 +53,10 @@
     @if (ShowCancel)
     {
         @* MP6: a full-width outlined Cancel in a foot set apart by a rule, the sheet's one way out (no X).
+           Large, 44px with 16px text on every pointer, as the sheet's rows are sized for a finger on every pointer.
            The native close command: the sheet sits in a form, so there's no close form to submit. *@
         <div class="ib-action-sheet-foot">
-            <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral" FullWidth commandfor="@SheetId" command="close">@(CancelText ?? TextDefaults.Cancel)</Button>
+            <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Lg" FullWidth commandfor="@SheetId" command="close">@(CancelText ?? TextDefaults.Cancel)</Button>
         </div>
     }
 </Dialog>
