@@ -237,7 +237,7 @@
 
   /* FullBleed: the accordion reaches the main area's edges, its frames lose their sides and corners, and
      its headings and content stay in line with the page's text. */
-  @media (width < 640px) {
+  @media (width < 40rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-base {
       margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
     }
@@ -253,7 +253,7 @@
       padding-inline: max(var(--ib-fb-s), var(--ib-acc-px)) max(var(--ib-fb-e), var(--ib-acc-px));
     }
   }
-  @media (640px <= width < 768px) {
+  @media (40rem <= width < 48rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-sm {
       margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
     }
@@ -269,7 +269,7 @@
       padding-inline: max(var(--ib-fb-s), var(--ib-acc-px)) max(var(--ib-fb-e), var(--ib-acc-px));
     }
   }
-  @media (768px <= width < 1024px) {
+  @media (48rem <= width < 64rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-md {
       margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
     }
@@ -285,7 +285,7 @@
       padding-inline: max(var(--ib-fb-s), var(--ib-acc-px)) max(var(--ib-fb-e), var(--ib-acc-px));
     }
   }
-  @media (1024px <= width < 1280px) {
+  @media (64rem <= width < 80rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-lg {
       margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
     }
@@ -301,7 +301,7 @@
       padding-inline: max(var(--ib-fb-s), var(--ib-acc-px)) max(var(--ib-fb-e), var(--ib-acc-px));
     }
   }
-  @media (width >= 1280px) {
+  @media (width >= 80rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-xl {
       margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
     }

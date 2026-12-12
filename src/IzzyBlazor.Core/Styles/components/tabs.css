@@ -194,7 +194,7 @@
    * Vertical: from 640px up the list is a column beside the panels; below, it stays a row so it
    * doesn't crowd the content on phones. The script reads the list's direction for arrow keys.
    */
-  @media (min-width: 640px) {
+  @media (width >= 40rem) {
     .ib-tabs-vertical:not(.ib-tabs-nav) {
       display: grid;
       grid-template-columns: max-content minmax(0, 1fr);
@@ -348,35 +348,35 @@
 
   /* FullBleed (data.css works out how far): the strip reaches the main area's edges and its first tab
      starts, and scrolls back to, in line with the page's text. A line's rule spans the width. */
-  @media (width < 640px) {
+  @media (width < 40rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-tabs.ib-fullbleed-base > .ib-tabs-list {
       margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
       padding-inline: var(--ib-fb-s) var(--ib-fb-e);
       scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
     }
   }
-  @media (640px <= width < 768px) {
+  @media (40rem <= width < 48rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-tabs.ib-fullbleed-sm > .ib-tabs-list {
       margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
       padding-inline: var(--ib-fb-s) var(--ib-fb-e);
       scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
     }
   }
-  @media (768px <= width < 1024px) {
+  @media (48rem <= width < 64rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-tabs.ib-fullbleed-md > .ib-tabs-list {
       margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
       padding-inline: var(--ib-fb-s) var(--ib-fb-e);
       scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
     }
   }
-  @media (1024px <= width < 1280px) {
+  @media (64rem <= width < 80rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-tabs.ib-fullbleed-lg > .ib-tabs-list {
       margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
       padding-inline: var(--ib-fb-s) var(--ib-fb-e);
       scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
     }
   }
-  @media (width >= 1280px) {
+  @media (width >= 80rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-tabs.ib-fullbleed-xl > .ib-tabs-list {
       margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
       padding-inline: var(--ib-fb-s) var(--ib-fb-e);

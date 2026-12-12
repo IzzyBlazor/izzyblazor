@@ -32,7 +32,7 @@ const configuration = args[args.indexOf("--configuration") + 1] ?? "Debug";
 const release = configuration.toLowerCase() === "release";
 
 // Breakpoints, mobile first. Keep in sync with Core/Breakpoints.cs.
-export const BREAKPOINTS = { sm: "640px", md: "768px", lg: "1024px", xl: "1280px" };
+export const BREAKPOINTS = { sm: "40rem", md: "48rem", lg: "64rem", xl: "80rem" };
 
 // Each entry: a modifier class (added by C# only when the prop is set, suffixed
 // with the breakpoint for overrides) and the CSS property it drives from a
@@ -143,7 +143,7 @@ function generateCss() {
 
   let styleProps = header + "@layer izzy.utilities {\n" + rules(null) + "\n";
   for (const bp of bps) {
-    styleProps += `\n  @media (min-width: ${BREAKPOINTS[bp]}) {\n${rules(bp).replace(/^/gm, "  ")}\n  }\n`;
+    styleProps += `\n  @media (width >= ${BREAKPOINTS[bp]}) {\n${rules(bp).replace(/^/gm, "  ")}\n  }\n`;
   }
   styleProps += "}\n";
 

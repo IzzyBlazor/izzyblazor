@@ -134,22 +134,22 @@
     --_card-mc: size;
   }
 
-  @media (width >= 640px) {
+  @media (width >= 40rem) {
     .ib-card-h-sm { --_card: grid; --_card-pt: var(--ib-card-p); --_card-mh: 100%; --_card-mc: size; }
     .ib-card-v-sm { --_card: flex; --_card-pt: var(--ib-card-gap); --_card-mh: auto; --_card-mc: none; }
   }
 
-  @media (width >= 768px) {
+  @media (width >= 48rem) {
     .ib-card-h-md { --_card: grid; --_card-pt: var(--ib-card-p); --_card-mh: 100%; --_card-mc: size; }
     .ib-card-v-md { --_card: flex; --_card-pt: var(--ib-card-gap); --_card-mh: auto; --_card-mc: none; }
   }
 
-  @media (width >= 1024px) {
+  @media (width >= 64rem) {
     .ib-card-h-lg { --_card: grid; --_card-pt: var(--ib-card-p); --_card-mh: 100%; --_card-mc: size; }
     .ib-card-v-lg { --_card: flex; --_card-pt: var(--ib-card-gap); --_card-mh: auto; --_card-mc: none; }
   }
 
-  @media (width >= 1280px) {
+  @media (width >= 80rem) {
     .ib-card-h-xl { --_card: grid; --_card-pt: var(--ib-card-p); --_card-mh: 100%; --_card-mc: size; }
     .ib-card-v-xl { --_card: flex; --_card-pt: var(--ib-card-gap); --_card-mh: auto; --_card-mc: none; }
   }
@@ -556,7 +556,7 @@
   /* A growing table on a page that fills a scrolling main area (shell.css): its scroll box takes the room
      left, at least about five rows (the main area scrolls when the window is shorter), and the head
      sticks as with MaxHeight. --ib-table-fills tells table.ts not to hold the height: the room is fixed. */
-  @media (width >= 768px) {
+  @media (width >= 48rem) {
     :is(.ib-shell-scroll-main, .ib-shell-scroll-page) > .ib-shell-main:has(> .ib-grow, > .ib-shell-main-column > .ib-grow) .ib-table.ib-grow:not(.ib-table-sticky) {
       --ib-table-fills: 1;
     }
@@ -1664,7 +1664,7 @@
     --ib-frozen-bg: var(--ib-card-bg, var(--ib-color-surface));
   }
 
-  @media (min-width: 640px) {
+  @media (width >= 40rem) {
     .ib-datagrid .ib-table-grid .ib-frozen {
       position: sticky;
       z-index: 1;
@@ -2295,23 +2295,23 @@
 
   /* ShowHeader: in each band of widths where it's false, the header row goes from sight but stays for
      screen readers, which still name each cell by its column. */
-  @media (width < 640px) {
+  @media (width < 40rem) {
     .ib-datagrid-nohead-base > .ib-table-scroll > table > thead > tr > * { height: 0; padding-block: 0 !important; border-block-width: 0 !important; line-height: 0; }
     .ib-datagrid-nohead-base > .ib-table-scroll > table > thead > tr > * > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
-  @media (640px <= width < 768px) {
+  @media (40rem <= width < 48rem) {
     .ib-datagrid-nohead-sm > .ib-table-scroll > table > thead > tr > * { height: 0; padding-block: 0 !important; border-block-width: 0 !important; line-height: 0; }
     .ib-datagrid-nohead-sm > .ib-table-scroll > table > thead > tr > * > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
-  @media (768px <= width < 1024px) {
+  @media (48rem <= width < 64rem) {
     .ib-datagrid-nohead-md > .ib-table-scroll > table > thead > tr > * { height: 0; padding-block: 0 !important; border-block-width: 0 !important; line-height: 0; }
     .ib-datagrid-nohead-md > .ib-table-scroll > table > thead > tr > * > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
-  @media (1024px <= width < 1280px) {
+  @media (64rem <= width < 80rem) {
     .ib-datagrid-nohead-lg > .ib-table-scroll > table > thead > tr > * { height: 0; padding-block: 0 !important; border-block-width: 0 !important; line-height: 0; }
     .ib-datagrid-nohead-lg > .ib-table-scroll > table > thead > tr > * > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
-  @media (width >= 1280px) {
+  @media (width >= 80rem) {
     .ib-datagrid-nohead-xl > .ib-table-scroll > table > thead > tr > * { height: 0; padding-block: 0 !important; border-block-width: 0 !important; line-height: 0; }
     .ib-datagrid-nohead-xl > .ib-table-scroll > table > thead > tr > * > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
@@ -2320,7 +2320,7 @@
      the main area's edges, and its content stays in line with the page's. Only in AppMain's main area or
      an example's preview, which say how far that is; anywhere else there's no edge to reach, so it keeps
      its frame. */
-  @media (width < 640px) {
+  @media (width < 40rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-fullbleed-base {
       --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
       --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
@@ -2357,7 +2357,7 @@
     }
   }
 
-  @media (640px <= width < 768px) {
+  @media (40rem <= width < 48rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-fullbleed-sm {
       --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
       --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
@@ -2394,7 +2394,7 @@
     }
   }
 
-  @media (768px <= width < 1024px) {
+  @media (48rem <= width < 64rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-fullbleed-md {
       --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
       --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
@@ -2431,7 +2431,7 @@
     }
   }
 
-  @media (1024px <= width < 1280px) {
+  @media (64rem <= width < 80rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-fullbleed-lg {
       --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
       --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
@@ -2468,7 +2468,7 @@
     }
   }
 
-  @media (width >= 1280px) {
+  @media (width >= 80rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-fullbleed-xl {
       --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
       --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
@@ -2508,7 +2508,7 @@
   /* Phones (MP4): the range first, at the start (rows per page at its line's end), then Previous and
      Next, labeled, side by side across the grid, 44px on touch. Page numbers and First go: on a
      phone you page on, you don't jump. */
-  @media (width < 640px) {
+  @media (width < 40rem) {
     /* One line: wrapped, a column's line is as wide as its widest item, past the grid's edge. */
     .ib-data-footer {
       flex-direction: column;
@@ -2553,7 +2553,7 @@
     }
   }
 
-  @media (width < 640px) and (pointer: coarse) {
+  @media (width < 40rem) and (pointer: coarse) {
     .ib-data-footer :is(.ib-pagination-prev, .ib-pagination-next) {
       --ib-btn-h: var(--ib-touch-target);
     }

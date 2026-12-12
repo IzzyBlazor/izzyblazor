@@ -52,7 +52,7 @@
     padding-inline: var(--ib-space-4);
   }
 
-  @media (width >= 768px) {
+  @media (width >= 48rem) {
     .ib-container {
       padding-inline: var(--ib-space-6);
     }
@@ -153,7 +153,7 @@
 
   /* While one floats, room at the end of the page the header heads, so the button never covers the
      last row or the pager (as a grid does for its floating Add). */
-  @media (width < 640px) {
+  @media (width < 40rem) {
     .ib-page-header-actions:not(:has(> :not(.ib-visible-from-sm))) { display: none; }
     :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-sm) { padding-block-end: 5rem; }
 
@@ -170,7 +170,7 @@
     }
   }
 
-  @media (width < 768px) {
+  @media (width < 48rem) {
     .ib-page-header-actions:not(:has(> :not(.ib-visible-from-md))) { display: none; }
     :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-md) { padding-block-end: 5rem; }
   }
@@ -325,7 +325,7 @@
     border-end-end-radius: 0;
   }
 
-  @media (width >= 640px) {
+  @media (width >= 40rem) {
     .ib-pinned {
       inset-inline: var(--ib-space-6) auto;
       inset-block-end: calc(max(var(--ib-shell-bottom, 0px), env(safe-area-inset-bottom, 0px)) + var(--ib-space-6));
@@ -337,17 +337,17 @@
 }
 
 @layer izzy.utilities {
-  @media (width >= 640px) { .ib-hidden-from-sm { display: none !important; } }
-  @media (width >= 768px) { .ib-hidden-from-md { display: none !important; } }
-  @media (width >= 1024px) { .ib-hidden-from-lg { display: none !important; } }
-  @media (width >= 1280px) { .ib-hidden-from-xl { display: none !important; } }
-  @media (width >= 1536px) { .ib-hidden-from-xxl { display: none !important; } }
+  @media (width >= 40rem) { .ib-hidden-from-sm { display: none !important; } }
+  @media (width >= 48rem) { .ib-hidden-from-md { display: none !important; } }
+  @media (width >= 64rem) { .ib-hidden-from-lg { display: none !important; } }
+  @media (width >= 80rem) { .ib-hidden-from-xl { display: none !important; } }
+  @media (width >= 96rem) { .ib-hidden-from-xxl { display: none !important; } }
 
-  @media (width < 640px) { .ib-visible-from-sm { display: none !important; } }
-  @media (width < 768px) { .ib-visible-from-md { display: none !important; } }
-  @media (width < 1024px) { .ib-visible-from-lg { display: none !important; } }
-  @media (width < 1280px) { .ib-visible-from-xl { display: none !important; } }
-  @media (width < 1536px) { .ib-visible-from-xxl { display: none !important; } }
+  @media (width < 40rem) { .ib-visible-from-sm { display: none !important; } }
+  @media (width < 48rem) { .ib-visible-from-md { display: none !important; } }
+  @media (width < 64rem) { .ib-visible-from-lg { display: none !important; } }
+  @media (width < 80rem) { .ib-visible-from-xl { display: none !important; } }
+  @media (width < 96rem) { .ib-visible-from-xxl { display: none !important; } }
 }
 
 /*
@@ -373,7 +373,7 @@
     padding-block: var(--ib-space-14);
   }
 
-  @media (width >= 768px) {
+  @media (width >= 48rem) {
     .ib-section-md {
       padding-block: var(--ib-space-14);
     }

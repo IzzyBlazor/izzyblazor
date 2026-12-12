@@ -222,7 +222,7 @@
     }
   }
 
-  @media (width >= 640px) {
+  @media (width >= 40rem) {
     .ib-site-nav-bp-sm > .ib-site-nav-toggle,
     .ib-site-nav-bp-sm > .ib-site-nav-panel,
     .ib-site-nav-bp-sm > .ib-site-nav-panel::backdrop {
@@ -230,7 +230,7 @@
     }
   }
 
-  @media (width < 640px) {
+  @media (width < 40rem) {
     .ib-site-nav-bp-sm > .ib-site-nav-bar {
       display: none;
     }
@@ -253,7 +253,7 @@
     }
   }
 
-  @media (width >= 768px) {
+  @media (width >= 48rem) {
     .ib-site-nav-bp-md > .ib-site-nav-toggle,
     .ib-site-nav-bp-md > .ib-site-nav-panel,
     .ib-site-nav-bp-md > .ib-site-nav-panel::backdrop {
@@ -261,7 +261,7 @@
     }
   }
 
-  @media (width < 768px) {
+  @media (width < 48rem) {
     .ib-site-nav-bp-md > .ib-site-nav-bar {
       display: none;
     }
@@ -284,7 +284,7 @@
     }
   }
 
-  @media (width >= 1024px) {
+  @media (width >= 64rem) {
     .ib-site-nav-bp-lg > .ib-site-nav-toggle,
     .ib-site-nav-bp-lg > .ib-site-nav-panel,
     .ib-site-nav-bp-lg > .ib-site-nav-panel::backdrop {
@@ -292,7 +292,7 @@
     }
   }
 
-  @media (width < 1024px) {
+  @media (width < 64rem) {
     .ib-site-nav-bp-lg > .ib-site-nav-bar {
       display: none;
     }
@@ -315,7 +315,7 @@
     }
   }
 
-  @media (width >= 1280px) {
+  @media (width >= 80rem) {
     .ib-site-nav-bp-xl > .ib-site-nav-toggle,
     .ib-site-nav-bp-xl > .ib-site-nav-panel,
     .ib-site-nav-bp-xl > .ib-site-nav-panel::backdrop {
@@ -323,7 +323,7 @@
     }
   }
 
-  @media (width < 1280px) {
+  @media (width < 80rem) {
     .ib-site-nav-bp-xl > .ib-site-nav-bar {
       display: none;
     }

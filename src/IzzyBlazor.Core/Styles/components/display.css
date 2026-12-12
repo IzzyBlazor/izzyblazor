@@ -108,7 +108,7 @@
     padding-bottom: 0;
   }
 
-  @media (min-width: 640px) {
+  @media (width >= 40rem) {
     /* The term column fits the longest term, up to 40%; every item shares it through subgrid. */
     .ib-dl-horizontal {
       grid-template-columns: fit-content(40%) minmax(0, 1fr);
@@ -644,7 +644,7 @@
   }
 
   /* A phone-sized window: a slimmer bar. */
-  @media (width < 640px) {
+  @media (width < 40rem) {
     .ib-browser-frame-bar {
       min-height: 1.75rem;
       padding-block: 0.3125rem;

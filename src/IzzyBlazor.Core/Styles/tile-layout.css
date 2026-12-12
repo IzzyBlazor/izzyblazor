@@ -240,7 +240,7 @@
   }
 
   /* Each column count from its breakpoint up; the server places every tile at each one. */
-  @media (width >= 640px) {
+  @media (width >= 40rem) {
     .ib-tiles-at-sm { grid-template-columns: repeat(var(--ib-tiles-cols-sm), minmax(0, 1fr)); }
     .ib-tiles-at-sm > .ib-tile {
       grid-column: var(--ib-drag-col, var(--ib-tile-col-sm)) / span var(--ib-drag-cs, var(--ib-tile-cs-sm));
@@ -250,7 +250,7 @@
     .ib-tiles-rows-at-sm { grid-template-rows: repeat(var(--ib-tiles-rows), var(--ib-tiles-row-h)); }
   }
 
-  @media (width >= 768px) {
+  @media (width >= 48rem) {
     .ib-tiles-at-md { grid-template-columns: repeat(var(--ib-tiles-cols-md), minmax(0, 1fr)); }
     .ib-tiles-at-md > .ib-tile {
       grid-column: var(--ib-drag-col, var(--ib-tile-col-md)) / span var(--ib-drag-cs, var(--ib-tile-cs-md));
@@ -260,7 +260,7 @@
     .ib-tiles-rows-at-md { grid-template-rows: repeat(var(--ib-tiles-rows), var(--ib-tiles-row-h)); }
   }
 
-  @media (width >= 1024px) {
+  @media (width >= 64rem) {
     .ib-tiles-at-lg { grid-template-columns: repeat(var(--ib-tiles-cols-lg), minmax(0, 1fr)); }
     .ib-tiles-at-lg > .ib-tile {
       grid-column: var(--ib-drag-col, var(--ib-tile-col-lg)) / span var(--ib-drag-cs, var(--ib-tile-cs-lg));
@@ -270,7 +270,7 @@
     .ib-tiles-rows-at-lg { grid-template-rows: repeat(var(--ib-tiles-rows), var(--ib-tiles-row-h)); }
   }
 
-  @media (width >= 1280px) {
+  @media (width >= 80rem) {
     .ib-tiles-at-xl { grid-template-columns: repeat(var(--ib-tiles-cols-xl), minmax(0, 1fr)); }
     .ib-tiles-at-xl > .ib-tile {
       grid-column: var(--ib-drag-col, var(--ib-tile-col-xl)) / span var(--ib-drag-cs, var(--ib-tile-cs-xl));
@@ -283,7 +283,7 @@
 
 /* Editing is at the widest count only: below it, no handles, grips or cells, and no move cursor. */
 @layer izzy.components {
-  @media (width < 640px) {
+  @media (width < 40rem) {
     .ib-tiles-edit-from-sm .ib-tile-handle,
     .ib-tiles-edit-from-sm .ib-tile-grip,
     .ib-tiles-edit-from-sm > .ib-tiles-cell { display: none; }
@@ -291,7 +291,7 @@
   }
 }
 @layer izzy.components {
-  @media (width < 768px) {
+  @media (width < 48rem) {
     .ib-tiles-edit-from-md .ib-tile-handle,
     .ib-tiles-edit-from-md .ib-tile-grip,
     .ib-tiles-edit-from-md > .ib-tiles-cell { display: none; }
@@ -299,7 +299,7 @@
   }
 }
 @layer izzy.components {
-  @media (width < 1024px) {
+  @media (width < 64rem) {
     .ib-tiles-edit-from-lg .ib-tile-handle,
     .ib-tiles-edit-from-lg .ib-tile-grip,
     .ib-tiles-edit-from-lg > .ib-tiles-cell { display: none; }
@@ -307,7 +307,7 @@
   }
 }
 @layer izzy.components {
-  @media (width < 1280px) {
+  @media (width < 80rem) {
     .ib-tiles-edit-from-xl .ib-tile-handle,
     .ib-tiles-edit-from-xl .ib-tile-grip,
     .ib-tiles-edit-from-xl > .ib-tiles-cell { display: none; }

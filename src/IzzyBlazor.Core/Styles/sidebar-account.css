@@ -87,7 +87,7 @@
    * for screen readers and is the tooltip on hover and focus, as a nav link's text is, but not
    * beside the open menu.
    */
-  @media (width >= 640px) {
+  @media (width >= 40rem) {
     .ib-shell-sidebar-bp-sm:has(.ib-shell-collapse-input:checked) .ib-sidebar-account {
       justify-content: center;
       gap: 0;
@@ -168,7 +168,7 @@
     }
   }
 
-  @media (width >= 768px) {
+  @media (width >= 48rem) {
     .ib-shell-sidebar-bp-md:has(.ib-shell-collapse-input:checked) .ib-sidebar-account {
       justify-content: center;
       gap: 0;
@@ -249,7 +249,7 @@
     }
   }
 
-  @media (width >= 1024px) {
+  @media (width >= 64rem) {
     .ib-shell-sidebar-bp-lg:has(.ib-shell-collapse-input:checked) .ib-sidebar-account {
       justify-content: center;
       gap: 0;
@@ -330,7 +330,7 @@
     }
   }
 
-  @media (width >= 1280px) {
+  @media (width >= 80rem) {
     .ib-shell-sidebar-bp-xl:has(.ib-shell-collapse-input:checked) .ib-sidebar-account {
       justify-content: center;
       gap: 0;

@@ -2403,7 +2403,7 @@
   }
 
   /* Side labels need room the columns don't have: fields in columns keep their labels on top. */
-  @media (width >= 640px) {
+  @media (width >= 40rem) {
     /* .ib-form makes it more specific than the side-label rule further down. */
     .ib-form.ib-form-horizontal .ib-form-grid .ib-field:not(.ib-field-control-end) {
       display: flex;
@@ -2472,7 +2472,7 @@
   }
 
   /* Horizontal layout: label column from sm up */
-  @media (width >= 640px) {
+  @media (width >= 40rem) {
     .ib-form-horizontal .ib-field:not(.ib-field-checkbox, .ib-field-switch, .ib-field-radio, .ib-field-segmented, .ib-field-checkboxes) {
       display: grid;
       grid-template-columns: 10rem 1fr;
@@ -2637,7 +2637,7 @@
   }
 
   /* Phones: the search, selects and dates each take the row, so they stack at one width. */
-  @media (width < 640px) {
+  @media (width < 40rem) {
     .ib-filter-row > :is(.ib-filter-search, .ib-filter-choice, .ib-filter-date, .ib-filter-combobox, .ib-filter-numberrange) {
       flex: 1 1 100%;
       max-width: none;

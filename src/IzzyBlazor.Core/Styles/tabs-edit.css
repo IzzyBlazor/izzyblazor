@@ -116,7 +116,7 @@
 
   /* Vertical, from 640px up: each close control sits in its tab's row (pulled up beside it), and
      the add control under the list; the panel spans both rows. */
-  @media (min-width: 640px) {
+  @media (width >= 40rem) {
     .ib-tabs-vertical > .ib-tabs-list > .ib-tab-close {
       align-self: flex-end;
       margin-block: calc(-1 * (var(--ib-tg) + (var(--ib-th) + var(--ib-tab-x)) / 2)) calc((var(--ib-th) - var(--ib-tab-x)) / 2);

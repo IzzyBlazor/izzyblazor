@@ -283,7 +283,7 @@
     content: none;
   }
 
-  @media (width < 640px) {
+  @media (width < 40rem) {
     .ib-shell-sidebar:is(:has(> .ib-shell-sidebar-inner > .ib-shell-sidebar-main:target), [data-main-menu]) > .ib-shell-sidebar-inner > .ib-shell-sidebar-main.ib-shell-sidebar-links-bp-sm {
       --ib-nav-bleed: var(--ib-sb-pad-x);
       display: flex;
@@ -303,7 +303,7 @@
     }
   }
 
-  @media (width < 768px) {
+  @media (width < 48rem) {
     .ib-shell-sidebar:is(:has(> .ib-shell-sidebar-inner > .ib-shell-sidebar-main:target), [data-main-menu]) > .ib-shell-sidebar-inner > .ib-shell-sidebar-main.ib-shell-sidebar-links-bp-md {
       --ib-nav-bleed: var(--ib-sb-pad-x);
       display: flex;
@@ -323,7 +323,7 @@
     }
   }
 
-  @media (width < 1024px) {
+  @media (width < 64rem) {
     .ib-shell-sidebar:is(:has(> .ib-shell-sidebar-inner > .ib-shell-sidebar-main:target), [data-main-menu]) > .ib-shell-sidebar-inner > .ib-shell-sidebar-main.ib-shell-sidebar-links-bp-lg {
       --ib-nav-bleed: var(--ib-sb-pad-x);
       display: flex;
@@ -343,7 +343,7 @@
     }
   }
 
-  @media (width < 1280px) {
+  @media (width < 80rem) {
     .ib-shell-sidebar:is(:has(> .ib-shell-sidebar-inner > .ib-shell-sidebar-main:target), [data-main-menu]) > .ib-shell-sidebar-inner > .ib-shell-sidebar-main.ib-shell-sidebar-links-bp-xl {
       --ib-nav-bleed: var(--ib-sb-pad-x);
       display: flex;
@@ -363,25 +363,25 @@
     }
   }
 
-  @media (width >= 640px) {
+  @media (width >= 40rem) {
     .ib-shell-sidebar-links-bp-sm {
       display: none;
     }
   }
 
-  @media (width >= 768px) {
+  @media (width >= 48rem) {
     .ib-shell-sidebar-links-bp-md {
       display: none;
     }
   }
 
-  @media (width >= 1024px) {
+  @media (width >= 64rem) {
     .ib-shell-sidebar-links-bp-lg {
       display: none;
     }
   }
 
-  @media (width >= 1280px) {
+  @media (width >= 80rem) {
     .ib-shell-sidebar-links-bp-xl {
       display: none;
     }

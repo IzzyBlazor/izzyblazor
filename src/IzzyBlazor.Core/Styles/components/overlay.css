@@ -683,10 +683,10 @@
    * bottom sheet spans the screen. Full fills it, so it ignores Width.
    */
   .ib-dialog.ib-dialog-sized { --ib-dialog-w: var(--ib-dlgw); --ib-drawer-w: var(--ib-dlgw); --ib-sheet-w: var(--ib-dlgw); }
-  @media (min-width: 640px) { .ib-dialog.ib-dialog-sized-sm { --ib-dialog-w: var(--ib-dlgw-sm); --ib-drawer-w: var(--ib-dlgw-sm); --ib-sheet-w: var(--ib-dlgw-sm); } }
-  @media (min-width: 768px) { .ib-dialog.ib-dialog-sized-md { --ib-dialog-w: var(--ib-dlgw-md); --ib-drawer-w: var(--ib-dlgw-md); --ib-sheet-w: var(--ib-dlgw-md); } }
-  @media (min-width: 1024px) { .ib-dialog.ib-dialog-sized-lg { --ib-dialog-w: var(--ib-dlgw-lg); --ib-drawer-w: var(--ib-dlgw-lg); --ib-sheet-w: var(--ib-dlgw-lg); } }
-  @media (min-width: 1280px) { .ib-dialog.ib-dialog-sized-xl { --ib-dialog-w: var(--ib-dlgw-xl); --ib-drawer-w: var(--ib-dlgw-xl); --ib-sheet-w: var(--ib-dlgw-xl); } }
+  @media (width >= 40rem) { .ib-dialog.ib-dialog-sized-sm { --ib-dialog-w: var(--ib-dlgw-sm); --ib-drawer-w: var(--ib-dlgw-sm); --ib-sheet-w: var(--ib-dlgw-sm); } }
+  @media (width >= 48rem) { .ib-dialog.ib-dialog-sized-md { --ib-dialog-w: var(--ib-dlgw-md); --ib-drawer-w: var(--ib-dlgw-md); --ib-sheet-w: var(--ib-dlgw-md); } }
+  @media (width >= 64rem) { .ib-dialog.ib-dialog-sized-lg { --ib-dialog-w: var(--ib-dlgw-lg); --ib-drawer-w: var(--ib-dlgw-lg); --ib-sheet-w: var(--ib-dlgw-lg); } }
+  @media (width >= 80rem) { .ib-dialog.ib-dialog-sized-xl { --ib-dialog-w: var(--ib-dlgw-xl); --ib-drawer-w: var(--ib-dlgw-xl); --ib-sheet-w: var(--ib-dlgw-xl); } }
 
   /* Top and bottom sheets: centered, 40rem wide by default (Material's 640dp cap), the full width
      on screens narrower than that, as tall as the content up to 85% of the screen. Size sets the
@@ -828,10 +828,10 @@
 
   /* ContentPadding (its ib-px/ib-py utilities set the padding itself). */
   .ib-dialog-body.ib-dialog-pad { --ib-dialog-px: var(--ib-dlgpad); }
-  @media (min-width: 640px) { .ib-dialog-body.ib-dialog-pad-sm { --ib-dialog-px: var(--ib-dlgpad-sm); } }
-  @media (min-width: 768px) { .ib-dialog-body.ib-dialog-pad-md { --ib-dialog-px: var(--ib-dlgpad-md); } }
-  @media (min-width: 1024px) { .ib-dialog-body.ib-dialog-pad-lg { --ib-dialog-px: var(--ib-dlgpad-lg); } }
-  @media (min-width: 1280px) { .ib-dialog-body.ib-dialog-pad-xl { --ib-dialog-px: var(--ib-dlgpad-xl); } }
+  @media (width >= 40rem) { .ib-dialog-body.ib-dialog-pad-sm { --ib-dialog-px: var(--ib-dlgpad-sm); } }
+  @media (width >= 48rem) { .ib-dialog-body.ib-dialog-pad-md { --ib-dialog-px: var(--ib-dlgpad-md); } }
+  @media (width >= 64rem) { .ib-dialog-body.ib-dialog-pad-lg { --ib-dialog-px: var(--ib-dlgpad-lg); } }
+  @media (width >= 80rem) { .ib-dialog-body.ib-dialog-pad-xl { --ib-dialog-px: var(--ib-dlgpad-xl); } }
 
   /* ConfirmButton's message: muted, under the question. */
   .ib-confirm-message {

@@ -6,7 +6,7 @@
  * they are back when the window widens.
  */
 @layer izzy.components {
-  @media (width < 640px) {
+  @media (width < 40rem) {
     .ib-splitter-one-sm > .ib-split-gutter,
     .ib-splitter-one-sm:has(> .ib-split-current) > .ib-split-pane:not(.ib-split-current),
     .ib-splitter-one-sm:not(:has(> .ib-split-current)) > .ib-split-pane ~ .ib-split-pane {
@@ -26,7 +26,7 @@
     }
   }
 
-  @media (width < 768px) {
+  @media (width < 48rem) {
     .ib-splitter-one-md > .ib-split-gutter,
     .ib-splitter-one-md:has(> .ib-split-current) > .ib-split-pane:not(.ib-split-current),
     .ib-splitter-one-md:not(:has(> .ib-split-current)) > .ib-split-pane ~ .ib-split-pane {
@@ -46,7 +46,7 @@
     }
   }
 
-  @media (width < 1024px) {
+  @media (width < 64rem) {
     .ib-splitter-one-lg > .ib-split-gutter,
     .ib-splitter-one-lg:has(> .ib-split-current) > .ib-split-pane:not(.ib-split-current),
     .ib-splitter-one-lg:not(:has(> .ib-split-current)) > .ib-split-pane ~ .ib-split-pane {
@@ -66,7 +66,7 @@
     }
   }
 
-  @media (width < 1280px) {
+  @media (width < 80rem) {
     .ib-splitter-one-xl > .ib-split-gutter,
     .ib-splitter-one-xl:has(> .ib-split-current) > .ib-split-pane:not(.ib-split-current),
     .ib-splitter-one-xl:not(:has(> .ib-split-current)) > .ib-split-pane ~ .ib-split-pane {
@@ -86,7 +86,7 @@
     }
   }
 
-  @media (width < 1536px) {
+  @media (width < 96rem) {
     .ib-splitter-one-xxl > .ib-split-gutter,
     .ib-splitter-one-xxl:has(> .ib-split-current) > .ib-split-pane:not(.ib-split-current),
     .ib-splitter-one-xxl:not(:has(> .ib-split-current)) > .ib-split-pane ~ .ib-split-pane {

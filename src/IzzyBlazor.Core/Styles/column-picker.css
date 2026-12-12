@@ -160,7 +160,7 @@
    * list scrolls, so the footer stays in sight; the count has its own line and Reset and Apply share
    * the width, as Clear and Show results do. Rows are a thumb's height. Wider, a dialog in the middle.
    */
-  @media (width < 640px) {
+  @media (width < 40rem) {
     .ib-col-picker-sheet .ib-col-picker-list {
       max-height: 50dvh;
     }
@@ -182,13 +182,13 @@
     }
   }
 
-  @media (width < 640px) and (pointer: coarse) {
+  @media (width < 40rem) and (pointer: coarse) {
     .ib-col-picker-sheet :is(.ib-col-picker-row, .ib-col-picker-top) {
       min-height: var(--ib-touch-target);
     }
   }
 
-  @media (width >= 640px) {
+  @media (width >= 40rem) {
     .ib-dialog-bottom.ib-col-picker-sheet {
       --ib-sheet-w: 24rem;
       margin-block: auto;

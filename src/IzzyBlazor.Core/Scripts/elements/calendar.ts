@@ -128,7 +128,7 @@ class Calendar extends IzzyElement {
 
     const listed = (): number[] => text.value.split(",").filter(Boolean).map((day) => parse(day)!);
     const monthOf = (n: number): number => date(n).getUTCFullYear() * 12 + date(n).getUTCMonth();
-    const across = (): number => (matchMedia("(min-width: 40rem)").matches ? views.length : 1);
+    const across = (): number => (matchMedia("(width >= 40rem)").matches ? views.length : 1);
     const rule = (name: string | undefined, fallback: number): number => (name ? Number(name) : fallback);
     const tooLong = (n: number): boolean => pending !== null && n >= pending && (n - pending + 1 < rule(data.ibMinDays, 1) || n - pending + 1 > rule(data.ibMaxDays, Infinity) || (wall !== null && n > wall));
     const blocked = (n: number): boolean => (min !== null && n < min) || (max !== null && n > max) || inRuns(off, n) || tooLong(n);

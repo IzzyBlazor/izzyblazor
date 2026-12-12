@@ -339,10 +339,10 @@
   }
 
   .ib-shell-aside.ib-shell-aside-pad { --ib-aside-pad: var(--ib-asidepad); }
-  @media (min-width: 640px) { .ib-shell-aside.ib-shell-aside-pad-sm { --ib-aside-pad: var(--ib-asidepad-sm); } }
-  @media (min-width: 768px) { .ib-shell-aside.ib-shell-aside-pad-md { --ib-aside-pad: var(--ib-asidepad-md); } }
-  @media (min-width: 1024px) { .ib-shell-aside.ib-shell-aside-pad-lg { --ib-aside-pad: var(--ib-asidepad-lg); } }
-  @media (min-width: 1280px) { .ib-shell-aside.ib-shell-aside-pad-xl { --ib-aside-pad: var(--ib-asidepad-xl); } }
+  @media (width >= 40rem) { .ib-shell-aside.ib-shell-aside-pad-sm { --ib-aside-pad: var(--ib-asidepad-sm); } }
+  @media (width >= 48rem) { .ib-shell-aside.ib-shell-aside-pad-md { --ib-aside-pad: var(--ib-asidepad-md); } }
+  @media (width >= 64rem) { .ib-shell-aside.ib-shell-aside-pad-lg { --ib-aside-pad: var(--ib-asidepad-lg); } }
+  @media (width >= 80rem) { .ib-shell-aside.ib-shell-aside-pad-xl { --ib-aside-pad: var(--ib-asidepad-xl); } }
 
   /* A page's own aside (written in AppMain) takes the place of the layout's. */
   .ib-shell:has(> .ib-shell-aside-page) > .ib-shell-aside:not(.ib-shell-aside-page),
@@ -418,22 +418,22 @@
   .ib-shell-main:is(.ib-px) { --ib-main-ps: var(--ib-px); --ib-main-pe: var(--ib-px); }
   .ib-shell-main.ib-ps { --ib-main-ps: var(--ib-ps); }
   .ib-shell-main.ib-pe { --ib-main-pe: var(--ib-pe); }
-  @media (min-width: 640px) {
+  @media (width >= 40rem) {
     .ib-shell-main:is(.ib-px-sm) { --ib-main-ps: var(--ib-px-sm); --ib-main-pe: var(--ib-px-sm); }
     .ib-shell-main.ib-ps-sm { --ib-main-ps: var(--ib-ps-sm); }
     .ib-shell-main.ib-pe-sm { --ib-main-pe: var(--ib-pe-sm); }
   }
-  @media (min-width: 768px) {
+  @media (width >= 48rem) {
     .ib-shell-main:is(.ib-px-md) { --ib-main-ps: var(--ib-px-md); --ib-main-pe: var(--ib-px-md); }
     .ib-shell-main.ib-ps-md { --ib-main-ps: var(--ib-ps-md); }
     .ib-shell-main.ib-pe-md { --ib-main-pe: var(--ib-pe-md); }
   }
-  @media (min-width: 1024px) {
+  @media (width >= 64rem) {
     .ib-shell-main:is(.ib-px-lg) { --ib-main-ps: var(--ib-px-lg); --ib-main-pe: var(--ib-px-lg); }
     .ib-shell-main.ib-ps-lg { --ib-main-ps: var(--ib-ps-lg); }
     .ib-shell-main.ib-pe-lg { --ib-main-pe: var(--ib-pe-lg); }
   }
-  @media (min-width: 1280px) {
+  @media (width >= 80rem) {
     .ib-shell-main:is(.ib-px-xl) { --ib-main-ps: var(--ib-px-xl); --ib-main-pe: var(--ib-px-xl); }
     .ib-shell-main.ib-ps-xl { --ib-main-ps: var(--ib-ps-xl); }
     .ib-shell-main.ib-pe-xl { --ib-main-pe: var(--ib-pe-xl); }
@@ -535,7 +535,7 @@
   /* ScrollMode.Page with a page that fills the main area (its top element has Grow): from 768px the shell is
      the window's height, as with Main, so a growing grid scrolls its own rows under a header that stays;
      other pages scroll the window as before, and so does every page on a phone. */
-  @media (width >= 768px) {
+  @media (width >= 48rem) {
     .ib-shell-scroll-page:has(> .ib-shell-main > .ib-grow, > .ib-shell-main > .ib-shell-main-column > .ib-grow) {
       height: 100dvh;
       grid-template-rows: auto auto minmax(0, 1fr) auto;
@@ -553,7 +553,7 @@
      left). The main area, its centered column and a growing Container lay out as columns, and what grows
      in them takes the room and no more (min-height 0), so a growing grid scrolls its own rows. Other
      pages are untouched and scroll as before. Not on a phone, which has too little height for it. */
-  @media (width >= 768px) {
+  @media (width >= 48rem) {
     :is(.ib-shell-scroll-main, .ib-shell-scroll-page) > .ib-shell-main:has(> .ib-grow, > .ib-shell-main-column > .ib-grow),
     :is(.ib-shell-scroll-main, .ib-shell-scroll-page) > .ib-shell-main > .ib-shell-main-column:has(> .ib-grow) {
       display: flex;
@@ -617,7 +617,7 @@
    * column collapses to nothing), opened by :target with no script or [data-sidebar-open]
    * with it. One block per breakpoint.
    */
-  @media (width < 640px) {
+  @media (width < 40rem) {
     .ib-shell-sidebar-bp-sm {
       position: fixed;
       inset-block: 0;
@@ -707,7 +707,7 @@
     }
   }
 
-  @media (width >= 640px) {
+  @media (width >= 40rem) {
     .ib-shell:has(> .ib-shell-sidebar-bp-sm) .ib-shell-toggle {
       display: none;
     }
@@ -723,7 +723,7 @@
     }
   }
 
-  @media (width < 768px) {
+  @media (width < 48rem) {
     .ib-shell-sidebar-bp-md {
       position: fixed;
       inset-block: 0;
@@ -813,7 +813,7 @@
     }
   }
 
-  @media (width >= 768px) {
+  @media (width >= 48rem) {
     .ib-shell:has(> .ib-shell-sidebar-bp-md) .ib-shell-toggle {
       display: none;
     }
@@ -827,7 +827,7 @@
     }
   }
 
-  @media (width < 1024px) {
+  @media (width < 64rem) {
     .ib-shell-sidebar-bp-lg {
       position: fixed;
       inset-block: 0;
@@ -917,7 +917,7 @@
     }
   }
 
-  @media (width >= 1024px) {
+  @media (width >= 64rem) {
     .ib-shell:has(> .ib-shell-sidebar-bp-lg) .ib-shell-toggle {
       display: none;
     }
@@ -931,7 +931,7 @@
     }
   }
 
-  @media (width < 1280px) {
+  @media (width < 80rem) {
     .ib-shell-sidebar-bp-xl {
       position: fixed;
       inset-block: 0;
@@ -1021,7 +1021,7 @@
     }
   }
 
-  @media (width >= 1280px) {
+  @media (width >= 80rem) {
     .ib-shell:has(> .ib-shell-sidebar-bp-xl) .ib-shell-toggle {
       display: none;
     }
@@ -1037,31 +1037,31 @@
 
   /* SmallScreen="Hidden" (the default): the aside shows from its breakpoint up. Below and
      Drawer are at the end of this file. */
-  @media (width < 640px) {
+  @media (width < 40rem) {
     .ib-shell-aside-hide.ib-shell-aside-bp-sm {
       display: none;
     }
   }
 
-  @media (width < 768px) {
+  @media (width < 48rem) {
     .ib-shell-aside-hide.ib-shell-aside-bp-md {
       display: none;
     }
   }
 
-  @media (width < 1024px) {
+  @media (width < 64rem) {
     .ib-shell-aside-hide.ib-shell-aside-bp-lg {
       display: none;
     }
   }
 
-  @media (width < 1280px) {
+  @media (width < 80rem) {
     .ib-shell-aside-hide.ib-shell-aside-bp-xl {
       display: none;
     }
   }
 
-  @media (width < 1536px) {
+  @media (width < 96rem) {
     .ib-shell-aside-hide.ib-shell-aside-bp-xxl {
       display: none;
     }
@@ -1143,7 +1143,7 @@
     padding-inline-start: var(--ib-sb-icon-pad);
   }
 
-  @media (width >= 640px) {
+  @media (width >= 40rem) {
     .ib-shell-sidebar-bp-sm .ib-shell-collapse {
       display: flex;
     }
@@ -1389,7 +1389,7 @@
     }
   }
 
-  @media (width >= 768px) {
+  @media (width >= 48rem) {
     .ib-shell-sidebar-bp-md .ib-shell-collapse {
       display: flex;
     }
@@ -1633,7 +1633,7 @@
     }
   }
 
-  @media (width >= 1024px) {
+  @media (width >= 64rem) {
     .ib-shell-sidebar-bp-lg .ib-shell-collapse {
       display: flex;
     }
@@ -1877,7 +1877,7 @@
     }
   }
 
-  @media (width >= 1280px) {
+  @media (width >= 80rem) {
     .ib-shell-sidebar-bp-xl .ib-shell-collapse {
       display: flex;
     }
@@ -2126,7 +2126,7 @@
    * AppHeader and its line continues the AppHeader's line, so the two read as one bar.
    * Wide screens only; the drawer keeps the normal layout.
    */
-  @media (width >= 640px) {
+  @media (width >= 40rem) {
     .ib-shell:has(> .ib-shell-header) > .ib-shell-sidebar-full.ib-shell-sidebar-bp-sm > .ib-shell-sidebar-inner > .ib-shell-sidebar-head {
       min-height: var(--ib-shell-header-h, 3.5rem);
       margin: calc(var(--ib-space-4) * -1) calc(var(--ib-sb-pad-x) * -1) calc(var(--ib-space-2) * -1);
@@ -2145,7 +2145,7 @@
     }
   }
 
-  @media (width >= 768px) {
+  @media (width >= 48rem) {
     .ib-shell:has(> .ib-shell-header) > .ib-shell-sidebar-full.ib-shell-sidebar-bp-md > .ib-shell-sidebar-inner > .ib-shell-sidebar-head {
       min-height: var(--ib-shell-header-h, 3.5rem);
       margin: calc(var(--ib-space-4) * -1) calc(var(--ib-sb-pad-x) * -1) calc(var(--ib-space-2) * -1);
@@ -2164,7 +2164,7 @@
     }
   }
 
-  @media (width >= 1024px) {
+  @media (width >= 64rem) {
     .ib-shell:has(> .ib-shell-header) > .ib-shell-sidebar-full.ib-shell-sidebar-bp-lg > .ib-shell-sidebar-inner > .ib-shell-sidebar-head {
       min-height: var(--ib-shell-header-h, 3.5rem);
       margin: calc(var(--ib-space-4) * -1) calc(var(--ib-sb-pad-x) * -1) calc(var(--ib-space-2) * -1);
@@ -2183,7 +2183,7 @@
     }
   }
 
-  @media (width >= 1280px) {
+  @media (width >= 80rem) {
     .ib-shell:has(> .ib-shell-header) > .ib-shell-sidebar-full.ib-shell-sidebar-bp-xl > .ib-shell-sidebar-inner > .ib-shell-sidebar-head {
       min-height: var(--ib-shell-header-h, 3.5rem);
       margin: calc(var(--ib-space-4) * -1) calc(var(--ib-sb-pad-x) * -1) calc(var(--ib-space-2) * -1);
@@ -2262,25 +2262,25 @@
  * the button's side and its close button lands where the button was.
  */
 @layer izzy.components {
-  @media (width < 640px) {
+  @media (width < 40rem) {
     .ib-shell:has(> .ib-shell-sidebar-bp-sm.ib-shell-drawer-end) > .ib-shell-header > .ib-shell-toggle {
       order: 1;
     }
   }
 
-  @media (width < 768px) {
+  @media (width < 48rem) {
     .ib-shell:has(> .ib-shell-sidebar-bp-md.ib-shell-drawer-end) > .ib-shell-header > .ib-shell-toggle {
       order: 1;
     }
   }
 
-  @media (width < 1024px) {
+  @media (width < 64rem) {
     .ib-shell:has(> .ib-shell-sidebar-bp-lg.ib-shell-drawer-end) > .ib-shell-header > .ib-shell-toggle {
       order: 1;
     }
   }
 
-  @media (width < 1280px) {
+  @media (width < 80rem) {
     .ib-shell:has(> .ib-shell-sidebar-bp-xl.ib-shell-drawer-end) > .ib-shell-header > .ib-shell-toggle {
       order: 1;
     }
@@ -2310,7 +2310,7 @@
     align-items: center;
   }
 
-  @media (width < 640px) {
+  @media (width < 40rem) {
     .ib-shell-sidebar-bp-sm .ib-shell-sidebar-head-auto,
     .ib-shell-sidebar-bp-sm .ib-shell-sidebar-scheme {
       display: flex;
@@ -2321,7 +2321,7 @@
     }
   }
 
-  @media (width < 768px) {
+  @media (width < 48rem) {
     .ib-shell-sidebar-bp-md .ib-shell-sidebar-head-auto,
     .ib-shell-sidebar-bp-md .ib-shell-sidebar-scheme {
       display: flex;
@@ -2332,7 +2332,7 @@
     }
   }
 
-  @media (width < 1024px) {
+  @media (width < 64rem) {
     .ib-shell-sidebar-bp-lg .ib-shell-sidebar-head-auto,
     .ib-shell-sidebar-bp-lg .ib-shell-sidebar-scheme {
       display: flex;
@@ -2343,7 +2343,7 @@
     }
   }
 
-  @media (width < 1280px) {
+  @media (width < 80rem) {
     .ib-shell-sidebar-bp-xl .ib-shell-sidebar-head-auto,
     .ib-shell-sidebar-bp-xl .ib-shell-sidebar-scheme {
       display: flex;
@@ -2387,7 +2387,7 @@
     border-bottom: 1px solid var(--ib-shell-divider, var(--ib-color-border));
   }
 
-  @media (width < 640px) {
+  @media (width < 40rem) {
     .ib-shell:has(> .ib-shell-aside-below.ib-shell-aside-bp-sm) {
       grid-template-rows: auto auto 1fr auto auto;
       grid-template-areas:
@@ -2463,7 +2463,7 @@
     }
   }
 
-  @media (width < 768px) {
+  @media (width < 48rem) {
     .ib-shell:has(> .ib-shell-aside-below.ib-shell-aside-bp-md) {
       grid-template-rows: auto auto 1fr auto auto;
       grid-template-areas:
@@ -2539,7 +2539,7 @@
     }
   }
 
-  @media (width < 1024px) {
+  @media (width < 64rem) {
     .ib-shell:has(> .ib-shell-aside-below.ib-shell-aside-bp-lg) {
       grid-template-rows: auto auto 1fr auto auto;
       grid-template-areas:
@@ -2615,7 +2615,7 @@
     }
   }
 
-  @media (width < 1280px) {
+  @media (width < 80rem) {
     .ib-shell:has(> .ib-shell-aside-below.ib-shell-aside-bp-xl) {
       grid-template-rows: auto auto 1fr auto auto;
       grid-template-areas:
@@ -2691,7 +2691,7 @@
     }
   }
 
-  @media (width < 1536px) {
+  @media (width < 96rem) {
     .ib-shell:has(> .ib-shell-aside-below.ib-shell-aside-bp-xxl) {
       grid-template-rows: auto auto 1fr auto auto;
       grid-template-areas:
@@ -2767,7 +2767,7 @@
     }
   }
 
-  @media (width < 640px) {
+  @media (width < 40rem) {
     .ib-shell-aside-drawer.ib-shell-aside-bp-sm {
       position: fixed;
       inset-block: 0;
@@ -2824,7 +2824,7 @@
     }
   }
 
-  @media (width < 768px) {
+  @media (width < 48rem) {
     .ib-shell-aside-drawer.ib-shell-aside-bp-md {
       position: fixed;
       inset-block: 0;
@@ -2881,7 +2881,7 @@
     }
   }
 
-  @media (width < 1024px) {
+  @media (width < 64rem) {
     .ib-shell-aside-drawer.ib-shell-aside-bp-lg {
       position: fixed;
       inset-block: 0;
@@ -2938,7 +2938,7 @@
     }
   }
 
-  @media (width < 1280px) {
+  @media (width < 80rem) {
     .ib-shell-aside-drawer.ib-shell-aside-bp-xl {
       position: fixed;
       inset-block: 0;
@@ -2995,7 +2995,7 @@
     }
   }
 
-  @media (width < 1536px) {
+  @media (width < 96rem) {
     .ib-shell-aside-drawer.ib-shell-aside-bp-xxl {
       position: fixed;
       inset-block: 0;

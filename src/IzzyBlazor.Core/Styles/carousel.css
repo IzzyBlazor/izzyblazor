@@ -17,22 +17,22 @@
   .ib-carousel-per { --ib-per: var(--ib-carousel-per); }
   .ib-carousel-gap { --ib-cgap: var(--ib-carousel-gap); }
 
-  @media (min-width: 640px) {
+  @media (width >= 40rem) {
     .ib-carousel-per-sm { --ib-per: var(--ib-carousel-per-sm); }
     .ib-carousel-gap-sm { --ib-cgap: var(--ib-carousel-gap-sm); }
   }
 
-  @media (min-width: 768px) {
+  @media (width >= 48rem) {
     .ib-carousel-per-md { --ib-per: var(--ib-carousel-per-md); }
     .ib-carousel-gap-md { --ib-cgap: var(--ib-carousel-gap-md); }
   }
 
-  @media (min-width: 1024px) {
+  @media (width >= 64rem) {
     .ib-carousel-per-lg { --ib-per: var(--ib-carousel-per-lg); }
     .ib-carousel-gap-lg { --ib-cgap: var(--ib-carousel-gap-lg); }
   }
 
-  @media (min-width: 1280px) {
+  @media (width >= 80rem) {
     .ib-carousel-per-xl { --ib-per: var(--ib-carousel-per-xl); }
     .ib-carousel-gap-xl { --ib-cgap: var(--ib-carousel-gap-xl); }
   }
@@ -317,7 +317,7 @@
 
   /* FullBleed: the track reaches the main area's edges, the next slide shows at the screen's edge, and
      slides snap in line with the page's text. A fade's one slide runs to the edges. */
-  @media (width < 640px) {
+  @media (width < 40rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-carousel.ib-fullbleed-base .ib-carousel-track {
       margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
       border-radius: 0;
@@ -328,7 +328,7 @@
       scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
     }
   }
-  @media (640px <= width < 768px) {
+  @media (40rem <= width < 48rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-carousel.ib-fullbleed-sm .ib-carousel-track {
       margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
       border-radius: 0;
@@ -339,7 +339,7 @@
       scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
     }
   }
-  @media (768px <= width < 1024px) {
+  @media (48rem <= width < 64rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-carousel.ib-fullbleed-md .ib-carousel-track {
       margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
       border-radius: 0;
@@ -350,7 +350,7 @@
       scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
     }
   }
-  @media (1024px <= width < 1280px) {
+  @media (64rem <= width < 80rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-carousel.ib-fullbleed-lg .ib-carousel-track {
       margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
       border-radius: 0;
@@ -361,7 +361,7 @@
       scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
     }
   }
-  @media (width >= 1280px) {
+  @media (width >= 80rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-carousel.ib-fullbleed-xl .ib-carousel-track {
       margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
       border-radius: 0;

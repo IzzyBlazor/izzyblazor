@@ -95,7 +95,7 @@
   }
 
   /* On a phone, only a back link to the parent, when the item before the current page is a link. */
-  @media (width < 640px) {
+  @media (width < 40rem) {
     .ib-breadcrumb-parent:has(.ib-breadcrumb-item:nth-last-child(2) > .ib-breadcrumb-link) .ib-breadcrumb-item:not(:nth-last-child(2)) {
       display: none;
     }
@@ -205,7 +205,7 @@
     display: none;
   }
 
-  @media (width < 640px) {
+  @media (width < 40rem) {
     .ib-pagination-list > .ib-pagination-far {
       display: none;
     }
@@ -341,7 +341,7 @@
   /* On phones a horizontal stepper stays a row but shows only the current step's text: the others
      are markers joined by lines. Their text stays for screen readers, and a finished step's link
      covers its marker, so it can still be tapped and focused (the marker shows the ring). */
-  @media (width < 640px) {
+  @media (width < 40rem) {
     .ib-steps-horizontal {
       flex-direction: row;
       align-items: flex-start;
@@ -409,7 +409,7 @@
     }
   }
 
-  @media (min-width: 640px) {
+  @media (width >= 40rem) {
     .ib-steps-horizontal {
       flex-direction: row;
       gap: var(--ib-space-3);

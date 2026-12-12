@@ -310,7 +310,7 @@
   /* By width: a placement from a breakpoint up (TimePlacement's Sm, Md, Lg or Xl), and Below
      under it when that's the base. These repeat the three placements' rules above, one copy for
      each breakpoint: change both together. */
-  @media (width < 640px) {
+  @media (width < 40rem) {
     .ib-timeline-time-below-to-sm .ib-timeline-time {
       order: 1;
       min-height: 0;
@@ -318,7 +318,7 @@
       line-height: 1.25rem;
     }
   }
-  @media (width >= 640px) {
+  @media (width >= 40rem) {
     .ib-timeline-time-below-sm .ib-timeline-time {
       order: 1;
       min-height: 0;
@@ -372,7 +372,7 @@
       grid-row: 1;
     }
   }
-  @media (width < 768px) {
+  @media (width < 48rem) {
     .ib-timeline-time-below-to-md .ib-timeline-time {
       order: 1;
       min-height: 0;
@@ -380,7 +380,7 @@
       line-height: 1.25rem;
     }
   }
-  @media (width >= 768px) {
+  @media (width >= 48rem) {
     .ib-timeline-time-below-md .ib-timeline-time {
       order: 1;
       min-height: 0;
@@ -434,7 +434,7 @@
       grid-row: 1;
     }
   }
-  @media (width < 1024px) {
+  @media (width < 64rem) {
     .ib-timeline-time-below-to-lg .ib-timeline-time {
       order: 1;
       min-height: 0;
@@ -442,7 +442,7 @@
       line-height: 1.25rem;
     }
   }
-  @media (width >= 1024px) {
+  @media (width >= 64rem) {
     .ib-timeline-time-below-lg .ib-timeline-time {
       order: 1;
       min-height: 0;
@@ -496,7 +496,7 @@
       grid-row: 1;
     }
   }
-  @media (width < 1280px) {
+  @media (width < 80rem) {
     .ib-timeline-time-below-to-xl .ib-timeline-time {
       order: 1;
       min-height: 0;
@@ -504,7 +504,7 @@
       line-height: 1.25rem;
     }
   }
-  @media (width >= 1280px) {
+  @media (width >= 80rem) {
     .ib-timeline-time-below-xl .ib-timeline-time {
       order: 1;
       min-height: 0;

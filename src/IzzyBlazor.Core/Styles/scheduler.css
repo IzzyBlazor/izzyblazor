@@ -326,7 +326,7 @@
   /* Grow, on a page that fills its main area (a growing Column, and a growing Card around it): the
      hours take the room left, and no less than a few of them, so they alone scroll. Not on a
      phone, where the page scrolls. */
-  @media (width >= 768px) {
+  @media (width >= 48rem) {
     .ib-sched.ib-grow,
     .ib-sched.ib-grow > .ib-sched-cols,
     .ib-card.ib-grow > .ib-card-body:has(> .ib-card-flush > .ib-sched.ib-grow),
@@ -570,7 +570,7 @@
   }
 
   /* Narrow: the gutter and the date shrink, a month's rows keep only their edges and titles. */
-  @media (max-width: 40rem) {
+  @media (width < 40rem) {
     .ib-sched-cols { --ib-sched-columns: 3rem repeat(var(--ib-sched-days), minmax(0, 1fr)); }
     .ib-sched { --ib-sched-gap: 0.25rem; }
     .ib-sched-day-head .ib-sched-num { font-size: var(--ib-text-md); }

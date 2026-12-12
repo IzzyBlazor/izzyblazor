@@ -326,35 +326,35 @@
   }
 
   /* FullBleed: the columns reach the main area's edges and snap in line with the page's text. */
-  @media (width < 640px) {
+  @media (width < 40rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-kanban.ib-fullbleed-base .ib-kanban-columns {
       margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
       padding-inline: var(--ib-fb-s) var(--ib-fb-e);
       scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
     }
   }
-  @media (640px <= width < 768px) {
+  @media (40rem <= width < 48rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-kanban.ib-fullbleed-sm .ib-kanban-columns {
       margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
       padding-inline: var(--ib-fb-s) var(--ib-fb-e);
       scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
     }
   }
-  @media (768px <= width < 1024px) {
+  @media (48rem <= width < 64rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-kanban.ib-fullbleed-md .ib-kanban-columns {
       margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
       padding-inline: var(--ib-fb-s) var(--ib-fb-e);
       scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
     }
   }
-  @media (1024px <= width < 1280px) {
+  @media (64rem <= width < 80rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-kanban.ib-fullbleed-lg .ib-kanban-columns {
       margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
       padding-inline: var(--ib-fb-s) var(--ib-fb-e);
       scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
     }
   }
-  @media (width >= 1280px) {
+  @media (width >= 80rem) {
     :is(.ib-shell-main, .ib-example-preview) .ib-kanban.ib-fullbleed-xl .ib-kanban-columns {
       margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
       padding-inline: var(--ib-fb-s) var(--ib-fb-e);
