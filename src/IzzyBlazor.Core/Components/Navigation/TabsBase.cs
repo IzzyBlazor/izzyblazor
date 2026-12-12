@@ -20,6 +20,14 @@ public abstract class TabsBase : LayoutItemBase
     /// <summary>How the tabs look. Defaults to <see cref="TabsVariant.Line"/>.</summary>
     [Parameter] public TabsVariant Variant { get; set; } = TabsVariant.Line;
 
+    /// <summary>
+    /// Runs the tab strip, so tabs that don't fit scroll off the screen's edge rather than the padding's, and a line's rule spans the width edge to edge, at each breakpoint: it reaches past the main area's side padding to the
+    /// main area's edges, with its content starting in line with the page's. Off by default. A phone page
+    /// sets <c>new() { Base = true, Sm = false }</c>. It measures from AppMain, so use it at the page's top
+    /// level, not in a box with padding.
+    /// </summary>
+    [Parameter] public Responsive<bool> FullBleed { get; set; }
+
     /// <summary>Tab height and text size, shared with buttons and fields. Defaults to <see cref="ControlSize.Md"/>.</summary>
     [Parameter] public ControlSize Size { get; set; } = ControlSize.Md;
 
@@ -40,6 +48,7 @@ public abstract class TabsBase : LayoutItemBase
         classes.Add("ib-tabs-sm", Size == ControlSize.Sm);
         classes.Add("ib-tabs-lg", Size == ControlSize.Lg);
         classes.Add("ib-tabs-fitted", FullWidth);
+        ResponsiveBands.Add(classes, FullBleed, "ib-fullbleed");
         base.BuildAttributes(classes, styles);
     }
 

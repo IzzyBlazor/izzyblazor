@@ -173,6 +173,14 @@
     /// </summary>
     [Parameter] public bool Searchable { get; set; }
 
+    /// <summary>
+    /// Runs the columns, so they scroll off the screen's edge and snap in line with the page's text edge to edge, at each breakpoint: it reaches past the main area's side padding to the
+    /// main area's edges, with its content starting in line with the page's. Off by default. A phone page
+    /// sets <c>new() { Base = true, Sm = false }</c>. It measures from AppMain, so use it at the page's top
+    /// level, not in a box with padding.
+    /// </summary>
+    [Parameter] public Responsive<bool> FullBleed { get; set; }
+
     /// <summary>The search box's label and placeholder. Defaults to "Search".</summary>
     [Parameter] public string? SearchLabel { get; set; }
 
@@ -717,6 +725,7 @@
     private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-kanban");
+        ResponsiveBands.Add(classes, FullBleed, "ib-fullbleed");
         styles.AddVar("kanban-column-w", StyleValues.Length(ColumnWidth));
     }
 

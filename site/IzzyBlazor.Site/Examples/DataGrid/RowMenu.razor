@@ -1,13 +1,15 @@
 @* Right-click a row, press and hold it on a phone, or press Shift+F10 on a cell: the same menu as its
-   ⋯ button, which works with no script. Cancel is red, after a divider; a paid order has neither. *@
+   ⋯ button, which works with no script. Cancel is red, after a divider; a paid order has neither. On a
+   phone the total hides first, and the list runs edge to edge without its header row. *@
 @using Rows = IzzyBlazor.Site.Examples.Table.Orders
 @inject NavigationManager Navigation
 <DataGrid Items="Rows.All" PageSize="5" Caption="Orders with menus" ItemKey="o => o.Number.ToString()" QueryPrefix="menus-" Grow
-          RowLabel="@(o => $"Order {o.Number}")" RowDescription="@(o => $"{o.Customer} · {o.Status}")">
+          RowLabel="@(o => $"Order {o.Number}")" RowDescription="@(o => $"{o.Customer} · {o.Status}")"
+          SmallScreen="DataGridSmallScreen.HideColumns" ShowHeader="new() { Base = false, Sm = true }" FullBleed="new() { Base = true, Sm = false }">
     <Columns>
         <PropertyColumn Property="o => o.Number" Title="Order" Align="CellAlign.Start" Width="6.Rem" />
-        <PropertyColumn Property="o => o.Customer" />
-        <PropertyColumn Property="o => o.Status" Width="7.Rem">
+        <PropertyColumn Property="o => o.Customer" Priority="2" />
+        <PropertyColumn Property="o => o.Status" Width="7.Rem" Priority="1">
             <Badge Status="Rows.StatusOf(context.Status)" Dot>@context.Status</Badge>
         </PropertyColumn>
         <PropertyColumn Property="o => o.Total" Format="C" Width="8.Rem" />

@@ -1,6 +1,6 @@
 @* A phone's account settings: each section opens its own page. *@
 <ListView Items="_sections" ItemKey="s => s.Title" ItemText="s => s.Title" ItemDescription="s => s.Summary" ItemIcon="s => s.Icon"
-          ItemHref="@(_ => "#")" Label="Account settings" Wrap="false" Chevrons Bordered Grow />
+          ItemHref="@(_ => "#")" Label="Account settings" Wrap="false" Chevrons Bordered FullBleed="new() { Base = true, Sm = false }" Grow />
 
 @code {
     private readonly Section[] _sections =

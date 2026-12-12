@@ -105,6 +105,14 @@
     /// <summary>Space between slides, in spacing steps (0 to 16), per breakpoint. Defaults to 4.</summary>
     [Parameter] public Responsive<int> Gap { get; set; }
 
+    /// <summary>
+    /// Runs the track, so the next slide shows at the screen's edge and the slides snap in line with the page's text edge to edge, at each breakpoint: it reaches past the main area's side padding to the
+    /// main area's edges, with its content starting in line with the page's. Off by default. A phone page
+    /// sets <c>new() { Base = true, Sm = false }</c>. It measures from AppMain, so use it at the page's top
+    /// level, not in a box with padding.
+    /// </summary>
+    [Parameter] public Responsive<bool> FullBleed { get; set; }
+
     /// <summary>Wraps from the last slide to the first, and back.</summary>
     [Parameter] public bool Loop { get; set; }
 
@@ -185,6 +193,7 @@
     {
         classes.Add("ib-carousel");
         classes.Add("ib-carousel-fade", Fade);
+        ResponsiveBands.Add(classes, FullBleed, "ib-fullbleed");
         // The dots sit on the slide: asked for, or by default when one slide shows at every width
         // (a fade always shows one).
         classes.Add("ib-carousel-single", Dots == CarouselDots.Over || (Dots == CarouselDots.Auto && (Fade || ItemsPerView.Entries.All(e => e.Value == 1))));

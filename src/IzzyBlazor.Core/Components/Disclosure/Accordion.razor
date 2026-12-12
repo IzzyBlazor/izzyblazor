@@ -34,6 +34,14 @@
     [Parameter] public AccordionVariant Variant { get; set; } = AccordionVariant.Separated;
 
     /// <summary>
+    /// Runs the accordion, without its frames' sides and corners edge to edge, at each breakpoint: it reaches past the main area's side padding to the
+    /// main area's edges, with its content starting in line with the page's. Off by default. A phone page
+    /// sets <c>new() { Base = true, Sm = false }</c>. It measures from AppMain, so use it at the page's top
+    /// level, not in a box with padding.
+    /// </summary>
+    [Parameter] public Responsive<bool> FullBleed { get; set; }
+
+    /// <summary>
     /// Spacing and title size: <see cref="ControlSize.Sm"/> for sidebars and dense pages,
     /// <see cref="ControlSize.Lg"/> for FAQ pages. Defaults to <see cref="ControlSize.Md"/>.
     /// </summary>
@@ -67,6 +75,7 @@
     {
         classes.Add("ib-accordion");
         classes.Add($"ib-accordion-{Variant.Name()}");
+        ResponsiveBands.Add(classes, FullBleed, "ib-fullbleed");
         classes.Add("ib-accordion-sm", Size == ControlSize.Sm);
         classes.Add("ib-accordion-lg", Size == ControlSize.Lg);
         base.BuildAttributes(classes, styles);

@@ -5,7 +5,7 @@
    "…" menu; search stays. Switch to Phone to see it. *@
 <DataGrid Items="Rows.All" PageSize="5" Caption="Orders that fit a phone" QueryPrefix="narrow-"
           ItemKey="o => o.Number.ToString()" RowLabel="@(o => $"Order {o.Number}")"
-          SmallScreen="DataGridSmallScreen.HideColumns" Searchable
+          SmallScreen="DataGridSmallScreen.HideColumns" ShowHeader="new() { Base = false, Sm = true }" FullBleed="new() { Base = true, Sm = false }" Searchable
           ExportExcelHref="/examples/orders.xlsx" ExportCsvHref="/examples/orders.csv">
     <ToolbarContent>
         <ToolbarButton StartIcon="Lucide.Printer" Position="ToolbarPosition.End">Print</ToolbarButton>

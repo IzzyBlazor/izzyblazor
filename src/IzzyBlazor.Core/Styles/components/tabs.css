@@ -345,4 +345,42 @@
       box-shadow: none;
     }
   }
+
+  /* FullBleed (data.css works out how far): the strip reaches the main area's edges and its first tab
+     starts, and scrolls back to, in line with the page's text. A line's rule spans the width. */
+  @media (width < 640px) {
+    :is(.ib-shell-main, .ib-example-preview) .ib-tabs.ib-fullbleed-base > .ib-tabs-list {
+      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+      padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+      scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+    }
+  }
+  @media (640px <= width < 768px) {
+    :is(.ib-shell-main, .ib-example-preview) .ib-tabs.ib-fullbleed-sm > .ib-tabs-list {
+      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+      padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+      scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+    }
+  }
+  @media (768px <= width < 1024px) {
+    :is(.ib-shell-main, .ib-example-preview) .ib-tabs.ib-fullbleed-md > .ib-tabs-list {
+      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+      padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+      scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+    }
+  }
+  @media (1024px <= width < 1280px) {
+    :is(.ib-shell-main, .ib-example-preview) .ib-tabs.ib-fullbleed-lg > .ib-tabs-list {
+      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+      padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+      scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+    }
+  }
+  @media (width >= 1280px) {
+    :is(.ib-shell-main, .ib-example-preview) .ib-tabs.ib-fullbleed-xl > .ib-tabs-list {
+      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+      padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+      scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+    }
+  }
 }
