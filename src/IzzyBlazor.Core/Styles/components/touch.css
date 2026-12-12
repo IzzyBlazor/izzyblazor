@@ -2,7 +2,8 @@
  * The touch floor. On a coarse pointer (a phone, a tablet, a touch kiosk) everything you tap is at
  * least 44 × 44 CSS px, at every density. Medium and large controls are drawn that tall (the
  * control-height tokens take max() with --ib-touch-target, tokens.css). Small ones keep their look,
- * and an invisible ::before grows what a finger can hit. Field text is at least 16px (form.css).
+ * and an invisible ::before grows what a finger can hit. Field text is at least 16px (form.css), and so is
+ * a row's text in a table or list.
  * The pointer decides this, not the width: a narrow desktop window keeps its density, and an iPad
  * gets the floor. Nothing shrinks for a fine pointer.
  */
@@ -47,6 +48,17 @@
 
     .ib-table-grid > tbody > tr > td {
       height: var(--ib-touch-target);
+    }
+
+    /* A row's text is 16px, the body size phones read at (Material's list rows are 16, iOS's 17). The
+       header keeps its size, and so does a line the row sets smaller (an email under a name).
+       Small tables and lists keep their look. */
+    .ib-table:not(.ib-table-sm) {
+      --ib-table-row-font: max(var(--ib-table-font), var(--ib-text-md));
+    }
+
+    .ib-listview:not(.ib-listview-sm) {
+      --ib-listview-font: var(--ib-text-md);
     }
 
     /* A small target (a toolbar's button, a row's ⋯, a grid header's sort and filter buttons, a
