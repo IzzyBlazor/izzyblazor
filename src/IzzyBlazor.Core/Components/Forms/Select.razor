@@ -51,7 +51,7 @@
     <ib-field-control class="ib-field-control ib-has-end" title="@(ReadOnlyText is { Length: > 0 } chosen ? chosen : null)">
         <select @attributes="ControlAttributes"
                 id="@FieldId"
-                class="@(SheetBelow is { } sheet ? $"ib-field-input ib-field-select ib-select-sheet-{sheet.Name()}" : "ib-field-input ib-field-select")"
+                class="@($"ib-field-input ib-field-select ib-select-sheet-{SheetBelow?.Name() ?? "none"}")"
                 name="@NameAttributeValue"
                 @bind="CurrentValueAsString"
                 required="@IsRequired"

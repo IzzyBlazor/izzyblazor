@@ -3,6 +3,7 @@ import { track } from "../position";
 import { emitToggle, isBehind } from "../toggle";
 import { isSheet } from "../sheet-query";
 import { setupMenuSheet } from "../menu-sheet";
+import { hovers } from "../pointer";
 
 /**
  * <ib-popover> wraps a Menu or Popover: the trigger button and its [popover] panel.
@@ -417,7 +418,7 @@ class PopoverRoot extends IzzyElement {
       }, 300);
     };
     const mouse = (handler: () => void) => (event: PointerEvent) => {
-      if (event.pointerType !== "touch") handler();
+      if (hovers(event)) handler();
     };
     trigger.addEventListener("pointerenter", mouse(open), { signal });
     trigger.addEventListener("pointerleave", mouse(close), { signal });

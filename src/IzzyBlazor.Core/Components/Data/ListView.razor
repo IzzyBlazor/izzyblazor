@@ -39,8 +39,9 @@
     On phones:
     - With `Columns`, the items are one column where the list's space is under 640px, then the count you
       set.
-    - On a touch screen rows are at least 44px tall and their text 16px, except in a small list. Dragging
-      an item to reorder it, rather than its handle, starts after a long press.
+    - On a touch screen rows are at least 44px tall, and their text is 16px except in a small list. With
+      `DragWholeItem`, a drag from the item itself starts after a long press, so a swipe still scrolls the
+      page.
     - `FullBleed` takes a value per breakpoint: where it's on, the list reaches the main area's edges.
 
     Accessibility:
@@ -281,7 +282,7 @@
     [Parameter] public Orientation Orientation { get; set; } = Orientation.Vertical;
 
     /// <summary>
-    /// Lays the items out as cards in this many columns (2 to 6) on screens 640px and wider, such as
+    /// Lays the items out as cards in this many columns (2 to 6) where the list's space is 640px or wider, such as
     /// a gallery of products. Phones get one. Defaults to 1, a list.
     /// </summary>
     [Parameter] public int Columns { get; set; } = 1;

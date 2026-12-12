@@ -899,10 +899,11 @@
       opacity: 1;
     }
 
-    /* A long list (8 options or more) below the select's SheetBelow (ib-select-sheet-{bp}): a sheet across
-       the screen's foot, as a menu is (overlay.css), its rows 52px. A short one stays under the field. */
+    /* A long list (8 options or more) below the select's SheetBelow (ib-select-sheet-{bp}, -none for null): a
+       sheet across the screen's foot, as a menu is (overlay.css), its rows 52px. A short one stays under the
+       field. The library's own selects (a calendar's year, a filter's operator) have no such class: below Sm. */
     @media (width < 40rem) {
-      select.ib-select-sheet-sm:has(option:nth-of-type(8))::picker(select) {
+      select:is(.ib-select-sheet-sm, .ib-field-select:not([class*="ib-select-sheet-"])):has(option:nth-of-type(8))::picker(select) {
         inset: auto 0 0;
         position-area: none;
         inline-size: 100%;
@@ -915,7 +916,7 @@
         font-size: var(--ib-text-md);
       }
 
-      select.ib-select-sheet-sm:has(option:nth-of-type(8)) option {
+      select:is(.ib-select-sheet-sm, .ib-field-select:not([class*="ib-select-sheet-"])):has(option:nth-of-type(8)) option {
         min-block-size: 3.25rem;
         padding-inline: var(--ib-space-4);
         border-radius: var(--ib-radius-md);

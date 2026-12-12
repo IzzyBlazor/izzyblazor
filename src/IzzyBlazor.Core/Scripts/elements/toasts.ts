@@ -1,4 +1,5 @@
 import { IzzyElement, defineElement } from "../izzy-element";
+import { hovers } from "../pointer";
 
 interface DotNetInvoker {
   invokeMethodAsync(method: string, ...args: unknown[]): Promise<unknown>;
@@ -84,7 +85,7 @@ class Toasts extends IzzyElement {
     this.addEventListener(
       "pointerenter",
       (event) => {
-        if (event.pointerType !== "touch") {
+        if (hovers(event)) {
           this.#hovered = true;
           this.updatePause();
         }

@@ -128,7 +128,7 @@
     container-type: inline-size;
   }
 
-  .ib-progress-circle:is(.ib-w, .ib-w-sm, .ib-w-md, .ib-w-lg, .ib-w-xl) .ib-progress-ring {
+  .ib-progress-circle:is(.ib-w, .ib-w-sm, .ib-w-md, .ib-w-lg, .ib-w-xl, .ib-w-xxl) .ib-progress-ring {
     width: 100%;
   }
 

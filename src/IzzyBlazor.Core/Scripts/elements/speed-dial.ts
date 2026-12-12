@@ -1,4 +1,5 @@
 import { IzzyElement, defineElement } from "../izzy-element";
+import { hovers } from "../pointer";
 
 /**
  * <ib-speed-dial> sits beside every SpeedDial's button.
@@ -59,7 +60,7 @@ class SpeedDial extends IzzyElement {
     root.addEventListener(
       "pointerenter",
       (event) => {
-        if (event.pointerType === "touch") return;
+        if (!hovers(event)) return;
         clearTimeout(timer);
         if (!open()) {
           byHover = true;
@@ -71,7 +72,7 @@ class SpeedDial extends IzzyElement {
     root.addEventListener(
       "pointerleave",
       (event) => {
-        if (event.pointerType === "touch" || !byHover) return;
+        if (!hovers(event) || !byHover) return;
         // A short pause, so a pointer crossing the gap to an action doesn't close them.
         timer = window.setTimeout(() => {
           if (byHover && open()) panel.hidePopover();

@@ -1,6 +1,7 @@
 import { IzzyElement, defineElement } from "../izzy-element";
 import { navigateTo } from "../filtering";
 import { track } from "../position";
+import { hovers } from "../pointer";
 
 // A drag moves and resizes by quarter hours.
 const SNAP = 15;
@@ -243,7 +244,7 @@ class Scheduler extends IzzyElement {
   }
 
   #hover(e: PointerEvent): void {
-    if (e.pointerType === "touch" || e.buttons) return;
+    if (!hovers(e) || e.buttons) return;
     const card = this.#cardAt(e.target);
     if (!card) return;
     clearTimeout(this.#timer);
@@ -257,7 +258,7 @@ class Scheduler extends IzzyElement {
   }
 
   #leave(e: PointerEvent): void {
-    if (e.pointerType === "touch") return;
+    if (!hovers(e)) return;
     const card = this.#cardAt(e.target);
     // Still on the same appointment or its card.
     if (!card || this.#cardAt(e.relatedTarget) === card) return;

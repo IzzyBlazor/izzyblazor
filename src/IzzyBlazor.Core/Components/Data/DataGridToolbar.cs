@@ -115,7 +115,10 @@ public abstract class DataGridToolbarItem : ComponentBase, IToolbarItem, IDispos
     // Outside the grid, the grid it draws from once that grid has drawn.
     private IDataGridToolbar? Target => _link is not null ? _link.Target as IDataGridToolbar : GridValue;
 
-    private protected bool HasGrid => Target is not null;
+    // What an item tells its grid each time it draws with one, such as the column picker's SheetBelow.
+    private protected virtual void Tell()
+    {
+    }
 
     private protected IDataGridToolbar Grid => Target ?? throw new InvalidOperationException($"{GetType().Name} must be in a DataGrid's ToolbarContent.");
 
@@ -204,6 +207,12 @@ public abstract class DataGridToolbarItem : ComponentBase, IToolbarItem, IDispos
     /// <inheritdoc />
     protected override void BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder builder)
     {
+        // Here, not in OnParametersSet: a linked item can draw before its grid, which then only redraws it.
+        if (Target is not null)
+        {
+            Tell();
+        }
+
         if (_joined)
         {
             _slot.Rendered();
@@ -445,15 +454,7 @@ public sealed class DataGridColumnPicker : DataGridToolbarItem
 
     private bool Text => ShowLabel ?? Grid.ToolbarLabels;
 
-    /// <inheritdoc />
-    protected override void OnParametersSet()
-    {
-        base.OnParametersSet();
-        if (HasGrid)
-        {
-            Grid.PickerSheetBelow = SheetBelow;
-        }
-    }
+    private protected override void Tell() => Grid.PickerSheetBelow = SheetBelow;
 
     private protected override bool On => Grid.HasColumnPicker;
 

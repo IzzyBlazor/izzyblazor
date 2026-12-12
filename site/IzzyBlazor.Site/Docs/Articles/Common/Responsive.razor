@@ -50,15 +50,18 @@
                 <strong>The screen's width</strong> decides phone patterns, which suit a phone wherever they sit:
                 the sidebar as a drawer, menus and long selects as sheets at the screen's foot, a dialog's buttons
                 stacked at the full width, a floating button, the Breadcrumb's back link. Each has a parameter that
-                moves it to another breakpoint or turns it off, such as <Code>SheetBelow</Code>, <Code>StackBelow</Code>,
-                <Code>FloatBelow</Code> and <Code>SmallScreen</Code>; null turns it off. A map is keyed to the screen too.
+                moves it to another breakpoint: null turns off <Code>SheetBelow</Code> and <Code>StackBelow</Code>,
+                <Code>FloatBelow</Code> is off until you set it, and a <Code>SmallScreen</Code> value such as
+                <Code>BreadcrumbSmallScreen.Full</Code> keeps the wide layout. The sidebar is always a drawer below its
+                <Code>Breakpoint</Code>. A map is keyed to the screen too.
             </ListItem>
             <ListItem>
                 <strong>The space a component has</strong> decides how it fits its content: a horizontal form's labels,
-                vertical tabs, a ListView's columns, a pagination's far pages, a grid's footer. These follow the
+                vertical tabs, a ListView's columns, Pagination's far pages, a grid's footer. These follow the
                 nearest container, so the same component fits a page, a dialog or a side panel alike. The page, every
-                dialog, a toolbar, a DataGrid's box and a form or fieldset with columns are containers; a component
-                never measures itself, so it can't collapse in a parent that sizes to its content.
+                dialog, a toolbar, a DataGrid's box and a form or fieldset with columns are containers. A few components
+                that always fill their row measure their own box, such as Kanban, PickList, CheckboxGrid and a chart;
+                the rest never do, so they can't collapse in a parent that sizes to its content.
             </ListItem>
             <ListItem>
                 <strong>A touch screen</strong> decides sizes and hover: 44px targets, 16px row text, submenus that

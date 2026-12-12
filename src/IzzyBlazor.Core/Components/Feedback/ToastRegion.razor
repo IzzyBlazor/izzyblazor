@@ -14,8 +14,8 @@
       - Interactive: ToastService.Show() adds a toast in the browser straight away.
 
     On phones:
-    - On a touch screen toasts don't pause, as there's no hover. Error toasts stay until they're
-      dismissed.
+    - On a touch screen nothing pauses the timers as a mouse's hover does; focus in the region still
+      pauses them.
 
     Accessibility:
     - It's a `region` landmark named "Notifications" (`Label`); every toast, errors included, is

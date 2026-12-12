@@ -1,4 +1,5 @@
 import { IzzyElement, defineElement } from "../izzy-element";
+import { hovers } from "../pointer";
 
 // How long the track must be still before a move counts as settled, where scrollend isn't fired.
 const SETTLE_MS = 150;
@@ -411,7 +412,7 @@ class Carousel extends IzzyElement {
   }
 
   #hovering(e: PointerEvent, over: boolean): void {
-    if (e.pointerType === "touch") return;
+    if (!hovers(e)) return;
     this.#hover = over;
     this.#schedule();
   }

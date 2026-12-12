@@ -5,8 +5,8 @@
 
 @*
     Terms and their details, such as an order's fields: a <dl>, each pair wrapped in a <div>.
-    Horizontal puts each term beside its detail from 640px up (the term column fits the longest
-    term), stacking them on phones; Vertical puts the term above, optionally in Columns (one
+    Horizontal puts each term beside its detail where its space is 640px or wider (the term column fits the
+    longest term), stacking them where it's narrower; Vertical puts the term above, optionally in Columns (one
     number, or a count per breakpoint). No script.
 
     On phones:
@@ -33,8 +33,8 @@
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
-    /// <see cref="Orientation.Horizontal"/> (the default) puts each term beside its detail on
-    /// screens 640px and wider; <see cref="Orientation.Vertical"/> puts the term above.
+    /// <see cref="Orientation.Horizontal"/> (the default) puts each term beside its detail
+    /// where its space is 640px or wider; <see cref="Orientation.Vertical"/> puts the term above.
     /// </summary>
     [Parameter] public Orientation Orientation { get; set; } = Orientation.Horizontal;
 

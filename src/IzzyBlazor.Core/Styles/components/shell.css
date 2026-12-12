@@ -2597,35 +2597,35 @@
 @layer izzy.components {
   @media (width < 30rem) {
     /* No side line: there is nothing beside it, and the line would push its content 1px off the header's. */
-    :is(.ib-shell-sidebar-bp-sm, .ib-shell-sidebar-bp-md, .ib-shell-sidebar-bp-lg, .ib-shell-sidebar-bp-xl) {
+    :is(.ib-shell-sidebar-bp-sm, .ib-shell-sidebar-bp-md, .ib-shell-sidebar-bp-lg, .ib-shell-sidebar-bp-xl, .ib-shell-sidebar-bp-xxl) {
       width: 100%;
       border-inline-width: 0;
     }
 
     /* The close button lands where the menu button was: at the header's padding, on the drawer's side. */
-    :is(.ib-shell-sidebar-bp-sm, .ib-shell-sidebar-bp-md, .ib-shell-sidebar-bp-lg, .ib-shell-sidebar-bp-xl) .ib-shell-sidebar-close {
+    :is(.ib-shell-sidebar-bp-sm, .ib-shell-sidebar-bp-md, .ib-shell-sidebar-bp-lg, .ib-shell-sidebar-bp-xl, .ib-shell-sidebar-bp-xxl) .ib-shell-sidebar-close {
       justify-content: flex-start;
       padding-inline: max(var(--ib-space-4), env(safe-area-inset-left, 0px));
     }
 
-    :is(.ib-shell-sidebar-bp-sm, .ib-shell-sidebar-bp-md, .ib-shell-sidebar-bp-lg, .ib-shell-sidebar-bp-xl).ib-shell-drawer-end .ib-shell-sidebar-close {
+    :is(.ib-shell-sidebar-bp-sm, .ib-shell-sidebar-bp-md, .ib-shell-sidebar-bp-lg, .ib-shell-sidebar-bp-xl, .ib-shell-sidebar-bp-xxl).ib-shell-drawer-end .ib-shell-sidebar-close {
       justify-content: flex-end;
       padding-inline: max(var(--ib-space-4), env(safe-area-inset-right, 0px));
     }
 
     /* In a SidebarHeader's row the close button comes first (last for an end drawer), where the menu
        button was, with the header's gap after it, so the brand stays where it was too. */
-    :is(.ib-shell-sidebar-bp-sm, .ib-shell-sidebar-bp-md, .ib-shell-sidebar-bp-lg, .ib-shell-sidebar-bp-xl) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-close) {
+    :is(.ib-shell-sidebar-bp-sm, .ib-shell-sidebar-bp-md, .ib-shell-sidebar-bp-lg, .ib-shell-sidebar-bp-xl, .ib-shell-sidebar-bp-xxl) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-close) {
       gap: var(--ib-space-3);
       padding-inline: max(var(--ib-space-4), env(safe-area-inset-left, 0px)) max(var(--ib-space-4), env(safe-area-inset-right, 0px));
     }
 
-    :is(.ib-shell-sidebar-bp-sm, .ib-shell-sidebar-bp-md, .ib-shell-sidebar-bp-lg, .ib-shell-sidebar-bp-xl) .ib-shell-sidebar-head > .ib-shell-sidebar-close {
+    :is(.ib-shell-sidebar-bp-sm, .ib-shell-sidebar-bp-md, .ib-shell-sidebar-bp-lg, .ib-shell-sidebar-bp-xl, .ib-shell-sidebar-bp-xxl) .ib-shell-sidebar-head > .ib-shell-sidebar-close {
       order: 0;
       padding-inline: 0;
     }
 
-    :is(.ib-shell-sidebar-bp-sm, .ib-shell-sidebar-bp-md, .ib-shell-sidebar-bp-lg, .ib-shell-sidebar-bp-xl).ib-shell-drawer-end .ib-shell-sidebar-head > .ib-shell-sidebar-close {
+    :is(.ib-shell-sidebar-bp-sm, .ib-shell-sidebar-bp-md, .ib-shell-sidebar-bp-lg, .ib-shell-sidebar-bp-xl, .ib-shell-sidebar-bp-xxl).ib-shell-drawer-end .ib-shell-sidebar-head > .ib-shell-sidebar-close {
       order: 1;
       padding-inline: 0;
     }
