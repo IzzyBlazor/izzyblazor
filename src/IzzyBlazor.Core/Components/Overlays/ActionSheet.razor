@@ -23,8 +23,8 @@
     close it too. With ShowCancel="false", a titled sheet has an X beside its title instead.
 
     Accessibility:
-    - It's a native modal `dialog` named by `Title` (an `h2`); without a Title, pass an
-      `aria-label`. The page behind it is inert, and focus returns to the trigger.
+    - It's a native modal `dialog` named by `Title` (an `h2`, or its `aria-label` under a
+      `Header`); without a Title, pass an `aria-label`. The page behind it is inert, and focus returns to the trigger.
     - Each item is a native `button` or link, so it's reached with Tab and named by its text. Its
       icon is decoration.
     - Cancel is a real button, not only a tap outside, so every way out can be reached.
@@ -32,14 +32,20 @@
 *@
 
 <link rel="stylesheet" href="@Assets["_content/IzzyBlazor.Core/action-sheet.css"]" />
-<Dialog Id="@SheetId" Title="@Title" Placement="DialogPlacement.Bottom" Size="Size" ShowCloseButton="@(Title is not null)" InsideForm
+@* With a Header, it's drawn in place of the title and description, and Title still names the sheet. *@
+<Dialog Id="@SheetId" Title="@(Header is null ? Title : null)" Placement="DialogPlacement.Bottom" Size="Size" InsideForm
+        ShowCloseButton="@(Header is null ? Title is not null : !ShowCancel)"
         ContentPadding="0" CloseOnBackdrop="CloseOnBackdrop" QueryKey="@QueryKey" Open="_open" OpenChanged="DialogOpenChanged"
-        Class="@BuildClass()" Style="@Style" @attributes="AdditionalAttributes">
-    @if (Description is not null)
+        Class="@BuildClass()" Style="@Style" @attributes="SheetAttributes">
+    @if (Header is not null)
+    {
+        <div class="ib-action-sheet-head">@Header</div>
+    }
+    else if (Description is not null)
     {
         <p class="ib-action-sheet-desc">@Description</p>
     }
-    @if (Title is not null || Description is not null)
+    @if (Header is not null || Title is not null || Description is not null)
     {
         @* What the actions act on, set apart from them (MP6). *@
         <hr class="ib-action-sheet-rule ib-action-sheet-head-rule" />
@@ -70,6 +76,13 @@
 
     /// <summary>A short line under the title, such as a file's size or a warning about what's undone.</summary>
     [Parameter] public string? Description { get; set; }
+
+    /// <summary>
+    /// The head of the sheet, drawn in place of <see cref="Title"/> and <see cref="Description"/>, such
+    /// as a person's avatar beside their name and email. <see cref="Title"/> still names the sheet for
+    /// screen readers, so set it too.
+    /// </summary>
+    [Parameter] public RenderFragment? Header { get; set; }
 
     /// <summary>The <see cref="MenuItem"/>s, in order, with any <see cref="MenuGroup"/> or <see cref="MenuDivider"/>. Cancel comes after them.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
@@ -108,6 +121,22 @@
     private MenuContext? _itemsContext;
 
     private MenuContext _items => _itemsContext ??= new MenuContext(SheetId, Inline: true);
+
+    // Under a Header there's no h2 to name the sheet, so Title names it, unless the caller named it
+    // (a null aria-label, as a Menu passes when it has a Title, doesn't count).
+    private IReadOnlyDictionary<string, object>? SheetAttributes
+    {
+        get
+        {
+            if (Header is null || Title is null) return AdditionalAttributes;
+            if (AdditionalAttributes is { } given && (given.TryGetValue("aria-label", out var named) && named is not null
+                || given.TryGetValue("aria-labelledby", out var by) && by is not null)) return AdditionalAttributes;
+            var merged = AdditionalAttributes is null ? new Dictionary<string, object>() : new Dictionary<string, object>(AdditionalAttributes);
+            merged.Remove("aria-labelledby");
+            merged["aria-label"] = Title;
+            return merged;
+        }
+    }
 
     private string BuildClass() => Class is null ? "ib-action-sheet" : $"ib-action-sheet {Class}";
 

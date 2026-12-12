@@ -20,6 +20,11 @@
     margin-block-start: calc(var(--ib-space-1) * -1);
   }
 
+  /* A Header in the title's place, at its inset. */
+  .ib-action-sheet-head {
+    padding: var(--ib-space-4) var(--ib-space-6) var(--ib-space-2);
+  }
+
   /* Rows inset by 0.5rem, their text in line with the title. */
   .ib-action-sheet-list {
     display: flex;

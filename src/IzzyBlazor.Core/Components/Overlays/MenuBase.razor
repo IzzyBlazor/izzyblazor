@@ -53,7 +53,7 @@
     {
         @* On a phone the menu is an action sheet: the same items, written once, moved into it while it's open
            (popover.ts), as a grid's filters move into its Filters sheet. Title and Description head it. *@
-        <ActionSheet Id="@SheetId" Title="@Title" Description="@Description" QueryKey="@null" data-ib-menu-sheet data-ib-user-controlled
+        <ActionSheet Id="@SheetId" Title="@Title" Description="@Description" Header="@Header" QueryKey="@null" data-ib-menu-sheet data-ib-user-controlled
                      aria-labelledby="@(Title is null && HasTrigger ? TriggerId : null)" aria-label="@(Title is null && !HasTrigger ? MenuName : null)" />
     }
     @if (ContextTarget is not null)
@@ -81,6 +81,12 @@
 
     /// <summary>A line under <see cref="Title"/> in the phone's action sheet, such as the record's email and status.</summary>
     [Parameter] public string? Description { get; set; }
+
+    /// <summary>
+    /// The head of the phone's action sheet in place of <see cref="Title"/> and <see cref="Description"/>,
+    /// such as the record's avatar, name and email. Title still names the sheet. Wide screens don't show it.
+    /// </summary>
+    [Parameter] public RenderFragment? Header { get; set; }
 
     /// <summary>The <see cref="MenuItem"/>s, <see cref="MenuGroup"/>s and <see cref="MenuDivider"/>s.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }

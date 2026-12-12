@@ -38,4 +38,33 @@ public class ActionSheetRenderTests : BunitContext
         Assert.False(reported);
         Assert.False(cut.Find("ib-dialog").HasAttribute("data-open"));
     }
+
+    [Fact]
+    public void A_header_is_drawn_in_the_titles_place_and_the_title_still_names_the_sheet()
+    {
+        var cut = Render<ActionSheet>(p => p
+            .Add(s => s.Title, "Noor Haddad")
+            .Add(s => s.Header, b => b.AddMarkupContent(0, "<span class=\"who\">NH Noor Haddad</span>"))
+            .Add(s => s.Open, true)
+            .AddChildContent<MenuItem>(i => i.AddChildContent("Edit")));
+
+        var dialog = cut.Find("dialog");
+        Assert.Equal("Noor Haddad", dialog.GetAttribute("aria-label"));
+        Assert.Empty(cut.FindAll("dialog h2"));
+        Assert.NotNull(cut.Find(".ib-action-sheet-head .who"));
+    }
+
+    [Fact]
+    public void A_menus_header_heads_its_phone_sheet_which_its_title_names()
+    {
+        var cut = Render<Menu>(p => p
+            .Add(m => m.Label, "Actions for Noor Haddad")
+            .Add(m => m.Title, "Noor Haddad")
+            .Add(m => m.Header, b => b.AddMarkupContent(0, "<span class=\"who\">NH Noor Haddad</span>"))
+            .AddChildContent<MenuItem>(i => i.AddChildContent("Edit")));
+
+        var sheet = cut.Find("dialog.ib-dialog-bottom");
+        Assert.Equal("Noor Haddad", sheet.GetAttribute("aria-label"));
+        Assert.NotNull(sheet.QuerySelector(".ib-action-sheet-head .who"));
+    }
 }

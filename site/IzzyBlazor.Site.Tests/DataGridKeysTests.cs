@@ -120,7 +120,8 @@ public sealed class DataGridKeysTests(SiteFixture site) : IClassFixture<SiteFixt
             var cell = await row.Locator("td").Nth(1).BoundingBoxAsync();
             await page.Mouse.ClickAsync(cell!.X + 10, cell.Y + 10, new() { Button = MouseButton.Right });
             await open.WaitForAsync();
-            Assert.Contains(await row.Locator("td").First.TextContentAsync() ?? "x", await open.TextContentAsync());
+            // The row's own: the menu its ⋯ button controls.
+            Assert.Equal(await row.Locator("[data-ib-row-menu]").GetAttributeAsync("aria-controls"), await open.GetAttributeAsync("id"));
             var box = await open.BoundingBoxAsync();
             Assert.Equal(cell.X + 10, box!.X, 2);
             Assert.Equal(cell.Y + 10, box.Y, 2);

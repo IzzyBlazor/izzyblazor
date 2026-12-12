@@ -2358,6 +2358,12 @@
     /// </summary>
     [Parameter] public Func<TItem, string?>? RowDescription { get; set; }
 
+    /// <summary>
+    /// The head of a row's ⋯ sheet on a phone in place of its name and <see cref="RowDescription"/>, such
+    /// as the person's avatar beside their name and email. The row's name still names the sheet.
+    /// </summary>
+    [Parameter] public RenderFragment<TItem>? RowMenuHeader { get; set; }
+
     // The row's sheet is headed by its name, if it has one.
     private string? RowSheetTitle(TItem item) => RowLabel is null && ItemKey is null ? null : LabelOf(item);
 
@@ -2407,7 +2413,7 @@
                 {
                     @* With only buttons that fold, the ⋯ shows once they're in it. *@
                     @* On a phone the menu opens as an action sheet headed by the record it acts on (MP6). *@
-                    <Menu Title="@RowSheetTitle(item)" Description="@RowSheetDescription(item)">
+                    <Menu Title="@RowSheetTitle(item)" Description="@RowSheetDescription(item)" Header="@RowMenuHeader?.Invoke(item)">
                         <Trigger Context="wire">
                             <IconButton Icon="IconSet.Current.Get(IconPurpose.MoreHorizontal)" Label="@RowMenuLabel(item)" Class="@(count.Menu ? null : "ib-fold-off")"
                                         Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-row-menu @attributes="wire" />
