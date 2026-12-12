@@ -73,9 +73,10 @@
 <ExampleViewer Example="filter-form-collapse" />
 <List>
     <ListItem>In the sheet, each field shows its <Code>Label</Code> above it at the large size, and filters wait for Show results.</ListItem>
-    <ListItem>Each filter that's set shows as a chip under the search, such as "Status: Paid", with a link that removes it. The result count leads the line, then the chips, in one row that scrolls sideways. The sheet's Clear removes them all. To leave the chips out, set <Code>ShowChips="false"</Code>.</ListItem>
-    <ListItem>To show how many results the filters leave after the chips, such as "12 results", set <Code>ResultCount</Code>.</ListItem>
-    <ListItem>Show results and Clear stack at the full width on a phone. To say what the button shows, such as "Show 9 orders", set <Code>ApplyText</Code>.</ListItem>
+    <ListItem>Each filter that's set shows as a chip under the search, such as "Status: Paid", with a link that removes it. A <Code>FilterMultiSelect</Code> shows a chip for each value chosen, and the Filters button counts each. The result count leads the line, then the chips, in one row that scrolls sideways. The sheet's Clear removes them all. To leave the chips out, set <Code>ShowChips="false"</Code>.</ListItem>
+    <ListItem>To show how many results the filters leave, such as "12 results", set <Code>ResultCount</Code>. To name what it counts, such as "12 users", set <Code>ResultText</Code>.</ListItem>
+    <ListItem>Clear and Show results share the sheet's footer, Show results taking the rest of the row. To say what the button shows, such as "Show 9 orders", set <Code>ApplyText</Code>.</ListItem>
+    <ListItem>On a touch screen the sheet has a grab handle, and dragging its header down closes it.</ListItem>
     <ListItem>The sheet is a modal dialog. It needs JavaScript: without it, the sheet opens without its fields.</ListItem>
     <ListItem>Above the width, the fields are in the row as usual, with the search first.</ListItem>
     <ListItem>To rename the button and the sheet's title, set <Code>FiltersText</Code>.</ListItem>
@@ -84,7 +85,7 @@
 <Heading Level="2">Sorting</Heading>
 <TextBlock>A list without column headers sorts from the filter form. Add a <Code>FilterSort</Code> with the sorts in <Code>Items</Code>, such as <Code>-placed</Code> for newest first, and their names in <Code>ItemText</Code>. The URL stores <Code>?sort=</Code>, and the page reads it and sorts its own items.</TextBlock>
 <List>
-    <ListItem>Its label shows before it, and defaults to "Sort".</ListItem>
+    <ListItem>It's a button that says the order, such as "Sort: Newest first", and its choices are radios. In the sheet they show under its label. The label defaults to "Sort".</ListItem>
     <ListItem>With no sort in the URL, the first of <Code>Items</Code> is chosen. To choose another, set <Code>Default</Code> to the sort the page uses then.</ListItem>
     <ListItem>A sort isn't a filter: Clear leaves it, and the Filters button doesn't count it.</ListItem>
     <ListItem>In a form that collapses, write it first: it's first in the sheet.</ListItem>

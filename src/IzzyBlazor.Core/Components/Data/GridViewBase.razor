@@ -1346,35 +1346,29 @@
                 @* A panel, so its change waits for Show results as the filters' do. Bound, it sorts on change, as the
                    bound filters beside it filter. *@
                 <div class="ib-table-filter-panel ib-grid-sheet-sort">
-                    <label class="ib-field-label" for="@sortId">@TextDefaults.Sort</label>
-                    <div class="ib-field">
-                        <div class="ib-field-control ib-has-end">
-                            @if (UseState)
-                            {
-                                <select id="@sortId" class="ib-field-input ib-field-select" value="@(sort.Current ?? sort.Options[0].Value)"
-                                        @onchange="e => SortByAsync(e.Value as string)">
-                                    @foreach (var (value, text) in sort.Options)
-                                    {
-                                        <option value="@value">@text</option>
-                                    }
-                                </select>
-                            }
-                            else
-                            {
-                                <select id="@sortId" name="@sort.Key" class="ib-field-input ib-field-select" value="@(sort.Current ?? sort.Options[0].Value)" data-ib-filter>
-                                    @foreach (var (value, text) in sort.Options)
-                                    {
-                                        <option value="@value">@text</option>
-                                    }
-                                </select>
-                            }
-                            <Icon Purpose="IconPurpose.ChevronDown" Class="ib-field-icon ib-field-icon-end" />
-                        </div>
+                    <div class="ib-field-label" id="@sortId" aria-hidden="true">@TextDefaults.Sort</div>
+                    @* Radios, as a FilterForm's sort and its filters show in a sheet. *@
+                    <div class="ib-filter-choices" role="radiogroup" aria-labelledby="@sortId">
+                        @foreach (var (value, text) in sort.Options)
+                        {
+                            var chosen = value == (sort.Current ?? sort.Options[0].Value);
+                            <label class="ib-check ib-filter-option" @key="value">
+                                @if (UseState)
+                                {
+                                    <input type="radio" name="@sortId" value="@value" class="ib-check-input" checked="@chosen" @onchange="() => SortByAsync(value)" />
+                                }
+                                else
+                                {
+                                    <input type="radio" name="@sort.Key" value="@value" class="ib-check-input" checked="@chosen" data-ib-filter />
+                                }
+                                <span class="ib-check-label">@text</span>
+                            </label>
+                        }
                     </div>
                 </div>
             }
             <div class="ib-grid-sheet-fields"></div>
-            <DialogFooter StackBelow="Breakpoint.Sm" Class="ib-filter-panel-foot">
+            <DialogFooter StackBelow="@null" Class="ib-filter-panel-foot">
                 @if (any)
                 {
                     if (UseState)
@@ -1410,7 +1404,7 @@
                 @foreach (var column in columns)
                 {
                     var shown = $"{column.FullName}: {FilterShown(column, FilterOf(column))}";
-                    <Tag Label="@shown" Pill
+                    <Tag Label="@shown" Accent="Accent.Primary" Size="ControlSize.Lg" Pill
                          RemoveHref="@(UseState ? null : ClearFiltersHrefOf([column]))"
                          OnRemove="@(UseState ? EventCallback.Factory.Create(this, () => ClearFiltersOfAsync([column])) : default)" />
                 }

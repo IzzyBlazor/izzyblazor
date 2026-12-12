@@ -37,9 +37,11 @@ public class OutsidePartsTests : BunitContext
 
         // The grid's sorts are first among the sheet's fields, under its sort key, with InitialSort chosen;
         // they're the form's own field now, not a value it carries over.
-        var sort = cut.Find(".ib-filter-more-fields > .ib-filter-grid-sort select[name=sort]");
-        Assert.Equal(["Name, ascending", "Name, descending", "Started, ascending", "Started, descending"], sort.QuerySelectorAll("option").Select(o => o.TextContent));
-        Assert.Equal("-start", sort.GetAttribute("value"));
+        var sorts = cut.FindAll(".ib-filter-more-fields > .ib-filter-grid-sort input[type=radio][name=sort]");
+        Assert.Equal(["Name, ascending", "Name, descending", "Started, ascending", "Started, descending"], sorts.Select(o => o.ParentElement!.TextContent.Trim()));
+        Assert.Equal("-start", sorts.Single(o => o.HasAttribute("checked")).GetAttribute("value"));
+        // Applied from the row, the headers' sort stays: only the sheet sends it.
+        Assert.All(sorts, o => Assert.True(o.HasAttribute("data-ib-sheet-only")));
         Assert.Empty(cut.FindAll("input[type=hidden][name=sort]"));
 
         // The chip for the team, then the grid's count.

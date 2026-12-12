@@ -732,6 +732,26 @@
     .ib-dialog-bottom[open] { translate: 0 100%; }
   }
 
+  /* A bottom sheet's grab handle on a touch screen (MP5, MP6): dragging its header down closes it
+     (dialog.ts); Close and a tap outside still do. */
+  @media (pointer: coarse) {
+    .ib-dialog-bottom::before {
+      content: "";
+      flex: none;
+      align-self: center;
+      width: 2.25rem;
+      height: 0.25rem;
+      margin-top: var(--ib-space-2);
+      border-radius: var(--ib-radius-full);
+      background: var(--ib-color-border);
+    }
+
+    .ib-dialog-bottom > .ib-dialog-header {
+      padding-top: var(--ib-space-3);
+      touch-action: none;
+    }
+  }
+
   .ib-dialog-header {
     display: flex;
     align-items: flex-start;

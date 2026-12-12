@@ -55,11 +55,11 @@ public class DataGridFilterSheetSortTests : BunitContext
             .Add(g => g.Columns, Columns));
         var urlBefore = Nav.Uri;
 
-        cut.Find(".ib-grid-filter-sheet .ib-grid-sheet-sort select").Change("-total");
+        cut.Find(".ib-grid-filter-sheet .ib-grid-sheet-sort input[value='-total']").Change(true);
 
         Assert.Equal(new[] { "Ada", "Bo", "Cy" }, cut.FindAll("tbody tr").Select(r => r.Children[0].TextContent.Trim()).ToArray());
         Assert.Equal(new[] { "-total" }, reported);
-        Assert.Equal("-total", cut.Find(".ib-grid-filter-sheet .ib-grid-sheet-sort select").GetAttribute("value"));
+        Assert.True(cut.Find(".ib-grid-filter-sheet .ib-grid-sheet-sort input[value='-total']").HasAttribute("checked"));
         Assert.Equal(urlBefore, Nav.Uri);
     }
 }

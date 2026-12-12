@@ -241,7 +241,7 @@ public abstract class FilterFieldBase : ComponentBase, IToolbarItem, IDisposable
     private protected virtual string PostName => Column?.QueryKey ?? Name;
 
     /// <summary>Its label: <see cref="Label"/>, or its column's title.</summary>
-    private protected string? LabelText => Label ?? Column?.Title;
+    private protected string? LabelText => Label ?? Column?.Title ?? (IsSort ? TextDefaults.Sort : null);
 
     /// <summary>
     /// The operator its value means on its column: equals for one value, which a list of choices
@@ -305,6 +305,13 @@ public abstract class FilterFieldBase : ComponentBase, IToolbarItem, IDisposable
     /// or has no chip (a search, which stays in sight, and a sort).
     /// </summary>
     internal virtual string? Chip(Func<string, string?> valueOf) => null;
+
+    /// <summary>
+    /// The chips of this filter, each with the query keys its remove link sets (null drops a key): by
+    /// default its one <see cref="Chip"/>, which clears the whole filter.
+    /// </summary>
+    internal virtual IEnumerable<(string Text, IReadOnlyDictionary<string, object?> Remove)> Chips(Func<string, string?> valueOf) =>
+        Chip(valueOf) is { Length: > 0 } text ? [(text, Keys.ToDictionary(k => k, _ => (object?)null))] : [];
 
     /// <summary>"{Label}: {value}".</summary>
     private protected string ChipOf(string value) =>
@@ -401,12 +408,6 @@ public abstract class FilterFieldBase : ComponentBase, IToolbarItem, IDisposable
         builder.AddAttribute(15, "name", PostName);
         builder.AddAttribute(16, "class", "ib-field-input ib-field-select");
         builder.AddAttribute(17, "value", value ?? "");
-        if (IsSort)
-        {
-            // Only from the sheet: applied from the row, the sort the headers set stays as it is.
-            builder.AddAttribute(17, "data-ib-sheet-only", "");
-        }
-
         if (noneText is not null)
         {
             builder.OpenElement(18, "option");
@@ -453,6 +454,8 @@ public abstract class FilterFieldBase : ComponentBase, IToolbarItem, IDisposable
         var label = LabelText!;
         var unset = UnsetText ?? label;
         var set = summary is not null;
+        // A sort says its order but isn't a filter, so it isn't drawn as one that's set.
+        var marked = set && !IsSort;
         builder.OpenElement(0, "div");
         builder.AddAttribute(1, "class", FieldClass(kind) + " ib-filter-choice");
         // Its name in the sheet, where the panel shows open under it.
@@ -467,11 +470,11 @@ public abstract class FilterFieldBase : ComponentBase, IToolbarItem, IDisposable
         builder.AddComponentParameter(13, nameof(Popover.Trigger), (RenderFragment<IReadOnlyDictionary<string, object>>)(attributes => b =>
         {
             b.OpenComponent<Button>(0);
-            b.AddComponentParameter(1, nameof(Button.Accent), set ? Accent.Primary : Accent.Neutral);
+            b.AddComponentParameter(1, nameof(Button.Accent), marked ? Accent.Primary : Accent.Neutral);
             b.AddComponentParameter(2, nameof(Button.Variant), ButtonVariant.Outline);
             b.AddComponentParameter(3, nameof(Button.Size), SizeShown);
             b.AddComponentParameter(4, nameof(Button.EndIcon), Lucide.ChevronDown);
-            b.AddComponentParameter(5, nameof(Button.Class), set ? "ib-filter-trigger ib-filter-trigger-set" : "ib-filter-trigger");
+            b.AddComponentParameter(5, nameof(Button.Class), marked ? "ib-filter-trigger ib-filter-trigger-set" : "ib-filter-trigger");
             b.AddMultipleAttributes(6, attributes);
             // Its name says the filter and what it's set to.
             b.AddComponentParameter(7, nameof(Button.ChildContent), (RenderFragment)(c =>
@@ -796,7 +799,8 @@ public sealed class FilterSelect : FilterFieldBase
 /// <summary>
 /// Several values of one filter for a <see cref="FilterForm"/>, such as two statuses: it looks as a
 /// <see cref="FilterSelect"/> does, and reads "Status: Lead, Customer", or "Status: 3 selected" with
-/// more, and its choices are checkboxes. A row matches any value chosen. The address repeats the name
+/// more, and its choices are checkboxes. Below a form's <c>CollapseBelow</c> each value chosen is a chip
+/// of its own. A row matches any value chosen. The address repeats the name
 /// for each (<c>?status=Lead&amp;status=Customer</c>), which the page reads as a <c>string[]</c>; for a
 /// column's filter, the view filters by it. Options come from <see cref="Items"/>, an enum
 /// (<see cref="EnumType"/>), or the column's own values. With script each tick applies at once.
@@ -850,16 +854,27 @@ public sealed class FilterMultiSelect : FilterFieldBase
 
     internal override string? Chip(Func<string, string?> valueOf) => Shown is { } shown ? ChipOf(shown) : null;
 
+    // A chip for each value chosen ("Status: Active", "Status: Invited"), each removing only its own.
+    internal override IEnumerable<(string Text, IReadOnlyDictionary<string, object?> Remove)> Chips(Func<string, string?> valueOf)
+    {
+        var chosen = Options().Where(o => _chosen.Contains(o.Value)).ToList();
+        return chosen.Select(o => (ChipOf(o.Text), (IReadOnlyDictionary<string, object?>)new Dictionary<string, object?>
+        {
+            [PostName] = chosen.Count == 1 ? null : chosen.Where(c => c.Value != o.Value).Select(c => c.Value).ToArray(),
+        }));
+    }
+
     /// <inheritdoc />
     private protected override void Draw(RenderTreeBuilder builder) =>
         DrawButton(builder, "multiselect", Shown, b => DrawChoices(b, true, Options(), _chosen.Contains));
 }
 
 /// <summary>
-/// The order of a list for a <see cref="FilterForm"/>, such as newest first: a select whose value is
-/// <c>?sort=</c> by default, from <see cref="Items"/> (such as <c>name</c> and <c>-placed</c>) and
-/// <see cref="ItemText"/>. The page reads it with <c>[SupplyParameterFromQuery]</c> and sorts its own
-/// items. Its label shows before it. A sort isn't a filter: Clear leaves it, and it isn't counted. In a
+/// The order of a list for a <see cref="FilterForm"/>, such as newest first: a button that says the
+/// order, whose choices are radios, with its value in <c>?sort=</c> by default, from <see cref="Items"/>
+/// (such as <c>name</c> and <c>-placed</c>) and <see cref="ItemText"/>. The page reads it with
+/// <c>[SupplyParameterFromQuery]</c> and sorts its own items. The button reads "Label: order", and it's
+/// never drawn as a filter that's set. A sort isn't a filter: Clear leaves it, and it isn't counted. In a
 /// form that collapses, put it first: on a narrow screen it's first in the sheet. A form linked to a
 /// DataGrid (<see cref="FilterForm.For"/>) has the grid's sorts in its sheet without one.
 /// </summary>
@@ -883,9 +898,15 @@ public sealed class FilterSort : FilterFieldBase
     private protected override bool ShowsSet => false;
 
     /// <inheritdoc />
-    private protected override void Draw(RenderTreeBuilder builder) =>
-        DrawSelect(builder, "select ib-filter-sort", true, Label ?? TextDefaults.Sort, null,
-            Items.Distinct(StringComparer.OrdinalIgnoreCase).Select(v => (v, ItemText?.Invoke(v) ?? v)), string.IsNullOrEmpty(CurrentValue) ? Default ?? Items.FirstOrDefault() : CurrentValue);
+    private protected override void Draw(RenderTreeBuilder builder)
+    {
+        var options = Items.Distinct(StringComparer.OrdinalIgnoreCase).Select(v => (v, ItemText?.Invoke(v) ?? v)).ToList();
+        var current = string.IsNullOrEmpty(CurrentValue) ? Default ?? Items.FirstOrDefault() : CurrentValue;
+        var shown = options.FirstOrDefault(o => string.Equals(o.v, current, StringComparison.OrdinalIgnoreCase)).Item2 ?? current;
+        // A button that says the order, as a filter's does; its choices are radios, open under its label in a sheet.
+        DrawButton(builder, "select ib-filter-sort", shown,
+            b => DrawChoices(b, false, options, v => string.Equals(v, current, StringComparison.OrdinalIgnoreCase)));
+    }
 }
 
 /// <summary>

@@ -47,6 +47,11 @@
     max-height: none;
   }
 
+  /* Clear and Show results share one row (MP5): Clear at its own width, Show takes the rest. */
+  .ib-filter-panel-foot > .ib-btn-primary {
+    flex: 1;
+  }
+
   /*
    * Below the width: the grid's sorts (For) are first in the sheet, and each filter that's set is a
    * chip under the row, then Clear all and the count. On a wide screen the fields say what's set and

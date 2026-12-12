@@ -19,7 +19,8 @@
 
     On phones:
     - On a screen under 640px each field takes the full row, so they stack at one width.
-    - `CollapseBelow` moves the fields into a Filters sheet below a width. Off by default.
+    - `CollapseBelow` moves the fields into a Filters sheet below a width, with a chip for each value set
+      under the row. Off by default. On a touch screen the sheet has a grab handle and drags down to close.
 
     Accessibility:
     - It renders a GET `form` with `role="search"`: a search landmark named "Filters" (`Label`).
@@ -85,7 +86,8 @@
                     {
                         @* The grid's sorts, first in the sheet; on a wide screen its headers sort. *@
                         <div class="ib-filter-grid-sort">
-                            <FilterSort Name="@sort.Key" Items="sort.Options.Select(o => o.Value)" ItemText="v => sort.Options.First(o => o.Value == v).Text" Default="@sort.Current" />
+                            @* Only from the sheet: applied from the row, the sort the headers set stays as it is. *@
+                            <FilterSort Name="@sort.Key" Items="sort.Options.Select(o => o.Value)" ItemText="v => sort.Options.First(o => o.Value == v).Text" Default="@sort.Current" data-ib-sheet-only="" />
                         </div>
                     }
                     @ChildContent
@@ -99,7 +101,7 @@
                 {<span class="ib-filter-count"> · @PanelCount</span>}</span>
             </button>
             <Dialog Id="@PanelId" Title="@(FiltersText ?? TextDefaults.Filters)" Placement="DialogPlacement.Bottom" InsideForm QueryKey="@null" Class="ib-filter-more">
-                <DialogFooter StackBelow="Breakpoint.Sm" Class="ib-filter-panel-foot">
+                <DialogFooter StackBelow="@null" Class="ib-filter-panel-foot">
                     @if (HasValues)
                     {
                         <a href="@ClearHref" class="ib-btn ib-btn-neutral ib-btn-outline ib-filter-clear">@(ClearText ?? TextDefaults.Clear)</a>
@@ -158,8 +160,15 @@
     [Parameter] public int? ResultCount { get; set; }
 
     /// <summary>
+    /// The count's text, for the items it counts, such as <c>n => n == 1 ? "1 user" : $"{n:N0} users"</c>.
+    /// Defaults to "12 results".
+    /// </summary>
+    [Parameter] public Func<int, string>? ResultText { get; set; }
+
+    /// <summary>
     /// With <see cref="CollapseBelow"/>, below the width each filter that's set in the sheet is a chip
-    /// under the row ("Status: Paid") with a remove link, after the count, in one row that scrolls sideways. Defaults to true.
+    /// under the row ("Status: Paid") with a remove link, after the count, in one row that scrolls sideways; a
+    /// <see cref="FilterMultiSelect"/> has a chip for each value. Defaults to true.
     /// </summary>
     [Parameter] public bool ShowChips { get; set; } = true;
 
@@ -196,12 +205,13 @@
                         @if (GridSort is { } sort)
                         {
                             <div class="ib-filter-grid-sort">
-                                <FilterSort Name="@sort.Key" Items="sort.Options.Select(o => o.Value)" ItemText="v => sort.Options.First(o => o.Value == v).Text" Default="@sort.Current" />
+                                @* Only from the sheet: applied from the row, the sort the headers set stays as it is. *@
+                            <FilterSort Name="@sort.Key" Items="sort.Options.Select(o => o.Value)" ItemText="v => sort.Options.First(o => o.Value == v).Text" Default="@sort.Current" data-ib-sheet-only="" />
                             </div>
                         }
                         @* The toolbar's fields, moved here by the script while the sheet is open. *@
                         <div class="ib-filter-more-fields"></div>
-                        <DialogFooter StackBelow="Breakpoint.Sm" Class="ib-filter-panel-foot">
+                        <DialogFooter StackBelow="@null" Class="ib-filter-panel-foot">
                             @if (HasValues)
                             {
                                 <a href="@ClearHref" class="ib-btn ib-btn-neutral ib-btn-outline ib-filter-clear">@(ClearText ?? TextDefaults.Clear)</a>
@@ -238,12 +248,13 @@
         <div class="ib-filter-chips">
             @if ((ResultCount ?? Grid?.Total) is { } count)
             {
-                <span class="ib-filter-result-count">@(count == 1 ? TextDefaults.ResultCountOne : string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ResultCount, count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)))</span>
+                <span class="ib-filter-result-count">@(ResultText?.Invoke(count) ?? (count == 1 ? TextDefaults.ResultCountOne : string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ResultCount, count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture))))</span>
             }
             <div class="ib-filter-chip-scroll">
                 @foreach (var (text, href) in chips)
                 {
-                    <Tag Label="@text" RemoveHref="@href" Pill />
+                    @* In the primary color, as a filter that's set is drawn everywhere else. *@
+                    <Tag Label="@text" RemoveHref="@href" Accent="Accent.Primary" Size="ControlSize.Lg" Pill />
                 }
             </div>
         </div>
@@ -282,9 +293,15 @@
         var chips = new List<(string, string)>();
         foreach (var field in _context.Fields)
         {
-            if (field.Chip(ValueOf) is { Length: > 0 } text)
+            foreach (var (text, remove) in field.Chips(ValueOf))
             {
-                chips.Add((text, Navigation.GetUriWithQueryParameters(field.QueryKeys.Concat(query.Keys.Where(IsPage)).ToDictionary(k => k, _ => (object?)null))));
+                var keys = new Dictionary<string, object?>(remove, StringComparer.OrdinalIgnoreCase);
+                foreach (var page in query.Keys.Where(IsPage))
+                {
+                    keys[page] = null;
+                }
+
+                chips.Add((text, Navigation.GetUriWithQueryParameters(keys)));
             }
         }
 
@@ -296,13 +313,12 @@
 
     private string PanelId => _panelId ??= IdGenerator.Next("ib-filter-more");
 
-    // The filters set in the sheet: every field but the searches, which stay in the row.
-    // A range's two ends count once.
+    // The filters set in the sheet: every field but the searches, which stay in the row. A range's two
+    // ends count once; each value of one that takes several counts, as each is its own chip.
     private int PanelCount => Query
         .Where(q => InPanel(q.Key) && !_context.OperatorKeys.Contains(q.Key) && q.Value.Any(v => !string.IsNullOrEmpty(v)))
-        .Select(q => _context.Owner(q.Key))
-        .Distinct(StringComparer.OrdinalIgnoreCase)
-        .Count();
+        .GroupBy(q => _context.Owner(q.Key), StringComparer.OrdinalIgnoreCase)
+        .Sum(g => g.Max(q => q.Value.Count(v => !string.IsNullOrEmpty(v))));
 
     private RenderFragment Buttons(string box, string apply, string clear) => @<div class="@box">
         <button type="submit" class="@apply">@(ApplyText ?? TextDefaults.Apply)</button>

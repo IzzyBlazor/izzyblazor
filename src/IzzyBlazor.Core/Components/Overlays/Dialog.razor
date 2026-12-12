@@ -33,6 +33,8 @@
     - A DialogFooter stacks its buttons at the full width on a screen under 640px, the main action on top.
       `StackBelow` sets the width; null keeps them in a row.
     - `FullscreenBelow` fills the screen below a width. Off by default.
+    - On a touch screen a bottom sheet (`Placement="DialogPlacement.Bottom"`) has a grab handle, and
+      dragging its header down closes it; Close and a tap outside still do.
 
     Accessibility:
     - `Title` (an `h2`) or a DialogHeader (a level-2 heading) names the dialog with

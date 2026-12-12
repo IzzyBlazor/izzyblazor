@@ -1,6 +1,7 @@
 import { IzzyElement, defineElement } from "../izzy-element";
 import { emitToggle, isBehind } from "../toggle";
 import { navigateTo } from "../filtering";
+import { load } from "../lazy";
 
 /**
  * <ib-dialog> wraps a Dialog's <dialog>. Opening by DialogTrigger, closing, Escape, focus
@@ -74,6 +75,18 @@ class DialogRoot extends IzzyElement {
         if (modal) focusDialog(dialog, picked);
       });
     }, { signal });
+
+    // A bottom sheet on a touch screen: a press on its header (or the handle above it) drags it down
+    // (sheet-drag.ts, loaded the first time). Close stays the way to do it without a drag.
+    if (dialog.classList.contains("ib-dialog-bottom")) {
+      dialog.addEventListener("pointerdown", (event) => {
+        if (event.pointerType !== "touch" || !dialog.open || (event.target as Element).closest("button, a, input, select, textarea, label")) return;
+        const header = dialog.querySelector(":scope > .ib-dialog-header");
+        if (header && event.clientY <= header.getBoundingClientRect().bottom) {
+          void load<typeof import("./sheet-drag")>("ib-sheet-drag").then((module) => module.dragSheet(dialog, event), () => {});
+        }
+      }, { signal });
+    }
 
     if (this.hasAttribute("data-close-on-backdrop") && !("closedBy" in HTMLDialogElement.prototype)) {
       // Only a press that starts and ends on the backdrop closes it: dragging a text selection
