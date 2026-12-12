@@ -11,6 +11,7 @@
   @media (pointer: coarse) {
     :root:root {
       --ib-touch-target: 2.75rem;
+      --ib-touch-field: 3rem;
     }
   }
 
@@ -42,6 +43,8 @@
        medium and large controls are at least that tall at every density and smaller ones grow an
        invisible hit area. The pointer decides it, not the width. */
     --ib-touch-target: 0px;
+    /* A field on a touch screen: 48px (MP2), a step above the 44px floor, with its 16px text. */
+    --ib-touch-field: 0px;
     /* Density: control heights (buttons, fields, tabs, pages, nav items, menu rows) at each
        ControlSize, table cell padding and card padding. Presets change these; keep them whole pixels. */
     --ib-control-h-sm: 2rem;

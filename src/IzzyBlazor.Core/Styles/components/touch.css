@@ -8,20 +8,32 @@
  */
 @layer izzy.components {
   @media (pointer: coarse) {
-    /* Fields and tabs at the small size are drawn 44px tall too: a field's box is what you tap,
-       and a tab strip scrolls, which would clip a hit area grown past it. */
-    .ib-field-sm {
-      --ib-field-h: max(var(--ib-control-h-sm), var(--ib-touch-target));
+    /* Fields are drawn 48px tall at every size (MP2): a field's box is what you tap, and the extra
+       room over the 44px floor suits its 16px text. */
+    .ib-field {
+      --ib-field-h: max(var(--ib-control-h-md), var(--ib-touch-field));
     }
+
+    .ib-field-sm {
+      --ib-field-h: max(var(--ib-control-h-sm), var(--ib-touch-field));
+    }
+
+    .ib-field-lg {
+      --ib-field-h: max(var(--ib-control-h-lg), var(--ib-touch-field));
+    }
+
+    /* Tabs at the small size are drawn 44px tall too: a tab strip scrolls, which would clip a hit area
+       grown past it. */
 
     .ib-tabs-sm {
       --ib-tab-h: max(var(--ib-control-h-sm), var(--ib-touch-target));
     }
 
-    /* A toolbar holding a small field (a grid's search): its small buttons stand as tall as the field,
-       so the row lines up. Small buttons elsewhere keep their look. */
-    .ib-toolbar:has(.ib-field-sm) .ib-btn-sm {
-      --ib-btn-h: max(var(--ib-control-h-sm), var(--ib-touch-target));
+    /* A toolbar holding a field (a grid's search), and a FilterForm's Filters button: they stand as tall
+       as the field, so the row lines up (MP5's Filters beside its search). Buttons elsewhere keep 44px. */
+    .ib-toolbar:has(.ib-field) .ib-btn:not(.ib-btn-lg),
+    .ib-filter-form:has(.ib-field) :is(.ib-filter-trigger, .ib-filter-more-button) {
+      --ib-btn-h: var(--ib-touch-field);
     }
 
     /* Rows you tap: menu items, list rows and grid rows. */
