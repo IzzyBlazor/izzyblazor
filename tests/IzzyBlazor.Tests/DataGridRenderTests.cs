@@ -51,6 +51,18 @@ public class DataGridRenderTests : BunitContext
         cut.FindAll("tbody tr").Select(r => $"{r.Children[0].TextContent}{r.Children[1].TextContent}").ToArray();
 
     [Fact]
+    public void ShowHeader_hides_the_header_row_in_the_widths_it_is_false_and_keeps_it_in_the_markup()
+    {
+        var cut = Grid(NameAndQty, p => p.Add(x => x.ShowHeader, new Responsive<bool> { Base = false, Sm = true }));
+
+        var classes = cut.Find("ib-table").ClassList;
+        Assert.Contains("ib-datagrid-nohead-base", classes);
+        Assert.DoesNotContain(classes, c => c is "ib-datagrid-nohead-sm" or "ib-datagrid-nohead-md" or "ib-datagrid-nohead-xl");
+        // Still there for screen readers, which name each cell by its column.
+        Assert.Equal(["Name", "Qty"], cut.FindAll("thead th").Select(th => th.TextContent.Trim()).Where(t => t.Length > 0));
+    }
+
+    [Fact]
     public void Selecting_one_row_by_a_click_puts_its_radio_in_the_first_cell_and_needs_no_link()
     {
         var cut = Grid(NameAndQty, p => p

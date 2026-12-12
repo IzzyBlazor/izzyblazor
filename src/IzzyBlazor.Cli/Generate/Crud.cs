@@ -1020,6 +1020,8 @@ static partial class Crud
             ["FindSearch"] = search.Count > 0 ? "request.Search" : "null",
             // On a phone, two filters or more go behind the toolbar's Filters button, and the search stays.
             ["ToolbarCollapseAttr"] = barFilters.Count >= 2 ? " ToolbarCollapseBelow=\"Breakpoint.Sm\"" : "",
+            // With a status, a phone's row is the name and its badge, which explain themselves: no header row there.
+            ["ShowHeaderAttr"] = status is not null ? " ShowHeader=\"new() { Base = false, Sm = true }\"" : "",
             // The grid's own toolbar search (Grid, with the filters in the headers), off with --search none.
             ["SearchableAttr"] = search.Count > 0 && !style.Bar ? " Searchable" : "",
             // The keys the address's records name: the store's fields, by name in lower case.

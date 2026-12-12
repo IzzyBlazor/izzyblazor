@@ -38,6 +38,16 @@ public abstract partial class GridViewBase<TItem>
     [Parameter] public DataGridSmallScreen SmallScreen { get; set; }
 
     /// <summary>
+    /// Whether the header row shows, at each breakpoint. Shown by default. A phone list whose rows
+    /// explain themselves (a name and a status badge) hides it below 640px:
+    /// <c>new() { Base = false, Sm = true }</c>. Keep it where a column needs its name to be read, such as
+    /// a number with a unit. Hidden, the row leaves the screen but stays for screen readers, which still
+    /// name each cell by its column; its sorting, select-all and filters go from sight with it, so give the
+    /// grid another way to sort and filter there, such as a filter sheet.
+    /// </summary>
+    [Parameter] public Responsive<bool> ShowHeader { get; set; }
+
+    /// <summary>
     /// With <see cref="DataGridSmallScreen.HideColumns"/>, whether a button at the row's start opens the hidden
     /// columns' values. Defaults to true, or false with a <c>RowHref</c>: a row that opens its record has one
     /// meaning for a tap, and the record page has those values. False leaves out the button and its column, so

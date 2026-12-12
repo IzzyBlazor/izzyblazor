@@ -2285,6 +2285,29 @@
     --ib-btn-font: var(--ib-text-sm);
   }
 
+  /* ShowHeader: in each band of widths where it's false, the header row goes from sight but stays for
+     screen readers, which still name each cell by its column. */
+  @media (width < 640px) {
+    .ib-datagrid-nohead-base > .ib-table-scroll > table > thead > tr > * { height: 0; padding-block: 0 !important; border-block-width: 0 !important; line-height: 0; }
+    .ib-datagrid-nohead-base > .ib-table-scroll > table > thead > tr > * > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  @media (640px <= width < 768px) {
+    .ib-datagrid-nohead-sm > .ib-table-scroll > table > thead > tr > * { height: 0; padding-block: 0 !important; border-block-width: 0 !important; line-height: 0; }
+    .ib-datagrid-nohead-sm > .ib-table-scroll > table > thead > tr > * > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  @media (768px <= width < 1024px) {
+    .ib-datagrid-nohead-md > .ib-table-scroll > table > thead > tr > * { height: 0; padding-block: 0 !important; border-block-width: 0 !important; line-height: 0; }
+    .ib-datagrid-nohead-md > .ib-table-scroll > table > thead > tr > * > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  @media (1024px <= width < 1280px) {
+    .ib-datagrid-nohead-lg > .ib-table-scroll > table > thead > tr > * { height: 0; padding-block: 0 !important; border-block-width: 0 !important; line-height: 0; }
+    .ib-datagrid-nohead-lg > .ib-table-scroll > table > thead > tr > * > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  @media (width >= 1280px) {
+    .ib-datagrid-nohead-xl > .ib-table-scroll > table > thead > tr > * { height: 0; padding-block: 0 !important; border-block-width: 0 !important; line-height: 0; }
+    .ib-datagrid-nohead-xl > .ib-table-scroll > table > thead > tr > * > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+
   /* Phones (MP4): a list on the page runs edge to edge, as a phone's lists do: no frame, the rows
      out to the screen's edges through whatever pads the page, and their text back in line with the
      page. The grid measures itself (a container, cqi) against the screen (vw) to know how far that
