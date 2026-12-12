@@ -16,10 +16,11 @@
     interactive page the sheet closes after OnClick. Put the sheet inside the form its items post,
     as with a Menu.
 
-    The sheet is centered and 40rem wide at most, the full width on phones (MP6): a rule under the
-    title and description, the items with an icon each and no lines between them (a MenuDivider
-    isn't drawn in a sheet; the destructive item comes last), then Cancel (CancelText) after a rule.
-    A titled sheet has a close button beside its title too; Escape and a tap outside close it.
+    The sheet is centered and 40rem wide at most, the full width on phones. As MP6 draws it: the title
+    and description, a rule, the items with an icon each and no lines between them (a MenuDivider
+    isn't drawn in a sheet; the destructive item comes last), then a rule and Cancel (CancelText), a
+    full-width outlined button and the sheet's one way out, so there's no X. Escape and a tap outside
+    close it too. With ShowCancel="false", a titled sheet has an X beside its title instead.
 
     Accessibility:
     - It's a native modal `dialog` named by `Title` (an `h2`); without a Title, pass an
@@ -31,7 +32,7 @@
 *@
 
 <link rel="stylesheet" href="@Assets["_content/IzzyBlazor.Core/action-sheet.css"]" />
-<Dialog Id="@SheetId" Title="@Title" Placement="DialogPlacement.Bottom" Size="Size" ShowCloseButton="@(Title is not null)" InsideForm
+<Dialog Id="@SheetId" Title="@Title" Placement="DialogPlacement.Bottom" Size="Size" ShowCloseButton="@(Title is not null && !ShowCancel)" InsideForm
         ContentPadding="0" CloseOnBackdrop="CloseOnBackdrop" QueryKey="@QueryKey" Open="_open" OpenChanged="DialogOpenChanged"
         Class="@BuildClass()" Style="@Style" @attributes="AdditionalAttributes">
     @if (Description is not null)
@@ -51,13 +52,10 @@
     </CascadingValue>
     @if (ShowCancel)
     {
-        @* The native close command: the sheet sits in a form, so there's no close form to submit. *@
-        <hr class="ib-action-sheet-rule" />
-        <div class="ib-action-sheet-list">
-            <button type="button" class="ib-menu-item" commandfor="@SheetId" command="close">
-                <Icon Purpose="IconPurpose.Close" />
-                <span class="ib-menu-label">@(CancelText ?? TextDefaults.Cancel)</span>
-            </button>
+        @* MP6: a full-width outlined Cancel in a foot set apart by a rule, the sheet's one way out (no X).
+           The native close command: the sheet sits in a form, so there's no close form to submit. *@
+        <div class="ib-action-sheet-foot">
+            <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral" FullWidth commandfor="@SheetId" command="close">@(CancelText ?? TextDefaults.Cancel)</Button>
         </div>
     }
 </Dialog>

@@ -22,12 +22,13 @@ public class ActionSheetRenderTests : BunitContext
                 .Add(x => x.OnClick, EventCallback.Factory.Create<MouseEventArgs>(this, () => chosen = "share"))
                 .AddChildContent("Share")));
 
-        // A bottom sheet named by its title, with a close button beside it and Cancel last.
+        // A bottom sheet named by its title; its one way out is Cancel, an outlined button at the foot (MP6), so no X.
         var dialog = cut.Find("dialog.ib-dialog-bottom");
         Assert.Equal("photo-title", dialog.GetAttribute("aria-labelledby"));
-        Assert.Single(cut.FindAll(".ib-dialog-close"));
+        Assert.Empty(cut.FindAll(".ib-dialog-close"));
+        Assert.Equal("Cancel", cut.Find(".ib-action-sheet-foot .ib-btn").TextContent.Trim());
         var rows = cut.FindAll("dialog .ib-action-sheet-list button.ib-menu-item");
-        Assert.Equal(["Share", "Cancel"], rows.Select(b => b.TextContent.Trim()));
+        Assert.Equal(["Share"], rows.Select(b => b.TextContent.Trim()));
         // A dialog's buttons, not a menu's items.
         Assert.False(rows[0].HasAttribute("role"));
 

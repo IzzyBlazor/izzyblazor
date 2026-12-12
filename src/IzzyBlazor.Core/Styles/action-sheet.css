@@ -29,6 +29,8 @@
 
   .ib-action-sheet-list:last-child { padding-block-end: var(--ib-space-3); }
 
+  .ib-action-sheet-list:has(+ .ib-action-sheet-foot) { padding-block-end: var(--ib-space-2); }
+
   /* 52px rows and 20px icons: a menu's rows are sized for a pointer. A Menu's own items, moved in on a
      phone (MenuBase), take them too. */
   .ib-action-sheet-list .ib-menu-item {
@@ -56,10 +58,15 @@
     margin-block: var(--ib-space-2) var(--ib-space-1);
   }
 
-  /* Cancel set apart from the actions. */
   .ib-action-sheet-rule {
     margin: var(--ib-space-1) 0;
     border: 0;
+    border-block-start: 1px solid var(--ib-color-border);
+  }
+
+  /* Cancel, set apart from the actions by a rule: a full-width outlined button (MP6). */
+  .ib-action-sheet-foot {
+    padding: var(--ib-space-3) var(--ib-space-4) var(--ib-space-6);
     border-block-start: 1px solid var(--ib-color-border);
   }
 }
