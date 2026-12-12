@@ -9,6 +9,10 @@
     are links (to go back to a finished step, say). A row; on phones only the current step's text
     shows, beside a row of markers. No script.
 
+    On phones:
+    - A horizontal stepper whose space is under 640px shows only the current step's text; the others are
+      markers joined by lines, and their text stays for screen readers.
+
     Accessibility:
     - It renders an ordered list named "Progress" (`Label`); the current step has
       `aria-current="step"`.

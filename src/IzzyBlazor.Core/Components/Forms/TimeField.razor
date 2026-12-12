@@ -19,6 +19,10 @@
     picker can't show: there it's the library's, and on a phone the input can't be typed in. `Min`, `Max` and
     TimeDisabled are checked again on the server, and the boxes leave them to that and the browser.
 
+    On phones:
+    - On a touch screen it uses the browser's time input, which opens the phone's own picker. A field with
+      `TimeDisabled` keeps the library's list, and `UseNative="false"` keeps it on every screen.
+
     Accessibility:
     - It renders the browser's own time `input` with a `label` linked to it: screen readers read
       each part (hour, minute) and arrow keys change it.

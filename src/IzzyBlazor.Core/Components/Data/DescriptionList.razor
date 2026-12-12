@@ -9,6 +9,11 @@
     term), stacking them on phones; Vertical puts the term above, optionally in Columns (one
     number, or a count per breakpoint). No script.
 
+    On phones:
+    - A horizontal list puts terms beside their details where its space is 640px or wider, and each term
+      above its detail where it's narrower.
+    - `Columns` is the most columns: each is at least 128px wide, so a narrow list shows fewer.
+
     Accessibility:
     - It renders a native `dl`; each DescriptionItem is a `dt` and a `dd` in a `div`, which HTML
       allows, so the term and its detail stay paired.

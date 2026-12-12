@@ -20,6 +20,13 @@
     (a scrolling row above them on phones). For tabs that link to pages of their own, use TabNav.
     Up to 30 tabs show their panels: the CSS has a rule for each position.
 
+    On phones:
+    - Vertical tabs are a column beside the panels where their space is 640px or wider; narrower, the tabs
+      are a row above the panels.
+    - Small tabs are 44px tall on a touch screen.
+    - `FullBleed` takes a value per breakpoint: where it's on, the tab strip reaches the main area's edges
+      and scrolls from them.
+
     Accessibility:
     - With script, the list is ARIA tabs (`tablist`, `tab`, `tabpanel`, `aria-selected`) with only
       the selected tab in the tab order; with JavaScript off it's heard as a radio group.

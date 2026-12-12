@@ -21,6 +21,11 @@
     Inside an AppShell with an AppSidebar, the menu button and drawer stay hidden: below the
     breakpoint the links show at the top of the sidebar (its drawer on phones), so there is one menu.
 
+    On phones:
+    - Below `Breakpoint` (768px by default) its links move into a drawer that a menu button opens; on a
+      screen under 480px the drawer fills the width.
+    - A ColorSchemeSwitch beside it moves into the drawer below the same width.
+
     Accessibility:
     - The links are in a `nav` landmark named "Site" (`Label`); in an AppShell with an AppSidebar,
       the copy shown on small screens is in the sidebar's "Main" instead.

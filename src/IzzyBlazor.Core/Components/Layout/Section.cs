@@ -28,6 +28,11 @@ public enum SectionSpacing
 /// It works out the bleed from the main area and the column, so put it at the page's top level or
 /// in containers without side padding of their own. It works with no script.
 /// </remarks>
+/// <phones>
+/// <list type="bullet">
+/// <item>Medium and large sections have more room above and below on a screen 768px or wider.</item>
+/// </list>
+/// </phones>
 /// <accessibility>
 /// <list type="bullet">
 /// <item>It renders a <c>section</c>, which screen readers list as a region only when it has a name: point <c>aria-labelledby</c> at its heading's <c>id</c>.</item>

@@ -1,0 +1,14 @@
+@* "On phones": what a component changes on its own on a phone, in a narrow space or on a touch screen, and
+   the parameter that changes or stops it, from its header's "On phones:" (or a phones tag). Before Mode
+   support on every overview. *@
+@if (ApiComponent.Phones is not null)
+{
+    <Heading Level="2">On phones</Heading>
+    <DocHtml Html="@ApiComponent.Phones" Context="@(Context with { Overview = true })" Size="ProseSize.Md" />
+}
+
+@code {
+    [Parameter, EditorRequired] public ApiComponent ApiComponent { get; set; } = null!;
+
+    [Parameter, EditorRequired] public ApiPageContext Context { get; set; } = null!;
+}

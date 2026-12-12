@@ -140,6 +140,11 @@ public enum ContainerAlign
 /// <seealso cref="Center"/>
 /// <seealso cref="AppShell"/>
 /// <seealso cref="PageHeader"/>
+/// <phones>
+/// <list type="bullet">
+/// <item>Its side padding grows from 16px to 24px on a screen 768px or wider.</item>
+/// </list>
+/// </phones>
 [ModeSupport]
 [ImportantParameters(nameof(Size), nameof(Align), nameof(Gutters))]
 public class Container : Box

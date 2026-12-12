@@ -11,6 +11,11 @@ namespace IzzyBlazor;
 /// The content fills the window's width and the corners clip it, so an image needs no radius of its
 /// own. The frame takes the theme's colors in light and dark.
 /// </remarks>
+/// <phones>
+/// <list type="bullet">
+/// <item>Where its space is under 640px the bar is slimmer.</item>
+/// </list>
+/// </phones>
 /// <accessibility>
 /// <list type="bullet">
 /// <item>The top bar, dots and address included, has <c>aria-hidden="true"</c>: screen readers read only the content, so put what the screenshot shows in the image's <c>Alt</c>.</item>

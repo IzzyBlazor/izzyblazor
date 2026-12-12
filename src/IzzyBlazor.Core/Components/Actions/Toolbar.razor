@@ -29,6 +29,12 @@
     Without script the widths are estimated from the button labels in Inter, the library's font; a
     theme with another font can be a few pixels out until the script measures.
 
+    On phones:
+    - Items that don't fit the toolbar's own width move into a "…" menu, lowest `Priority` first. An
+      item's `Overflow` keeps it in the bar, sends it to the menu, or changes per breakpoint.
+    - A ToolbarButton's `FloatBelow` makes it a floating button at the screen's bottom corner below that
+      width.
+
     Accessibility:
     - With script, it's a `toolbar` named by `Label` (optional; name each one when a page has
       more than one), with one tab stop, and focus comes back to the control last used.

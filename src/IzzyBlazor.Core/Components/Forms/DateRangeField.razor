@@ -25,6 +25,12 @@
     with only one end is turned away too. An empty field is null on an interactive page, and after a
     static post it can be a range with no ends: test IsEmpty rather than null.
 
+    On phones:
+    - On a touch screen it uses the browser's date inputs, which open the phone's own picker. Rules the
+      native picker can't show (DateDisabled, MinDays, MaxDays, Presets) keep the library's months, and
+      `UseNative="false"` keeps them on every screen.
+    - On a screen under 640px the months stack and the presets move above them.
+
     Accessibility:
     - It renders a `fieldset` named by the label, with a `label` linked to each date input, and the
       hint and errors linked to the group.

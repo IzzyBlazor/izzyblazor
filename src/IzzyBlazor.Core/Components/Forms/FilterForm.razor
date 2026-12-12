@@ -17,6 +17,10 @@
         changes, after a pause; without a full reload, and keeping focus where it was.
       - Interactive: the same navigation runs through Blazor; the page's query parameters update.
 
+    On phones:
+    - On a screen under 640px each field takes the full row, so they stack at one width.
+    - `CollapseBelow` moves the fields into a Filters sheet below a width. Off by default.
+
     Accessibility:
     - It renders a GET `form` with `role="search"`: a search landmark named "Filters" (`Label`).
     - `FilterSearch` and `FilterSelect` have a `Label` that's hidden but names them; `FilterDate`

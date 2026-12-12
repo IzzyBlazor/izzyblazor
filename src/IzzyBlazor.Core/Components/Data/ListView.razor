@@ -36,6 +36,13 @@
     the list a MaxHeight and they scroll in its box.
     If an ItemsProvider fails, the list shows "Couldn't load the items." with Retry.
 
+    On phones:
+    - With `Columns`, the items are one column where the list's space is under 640px, then the count you
+      set.
+    - On a touch screen rows are at least 44px tall and their text 16px, except in a small list. Dragging
+      an item to reorder it, rather than its handle, starts after a long press.
+    - `FullBleed` takes a value per breakpoint: where it's on, the list reaches the main area's edges.
+
     Accessibility:
     - It's a `ul` of `li`s with `role="list"` (Safari drops a list's role without markers), so
       screen readers say how many items there are and where each one is.

@@ -21,6 +21,9 @@
     </Form>
     @code { [SupplyParameterFromForm(FormName = "profile")] public IFormFile? Avatar { get; set; } }
 
+    On phones:
+    - On a touch screen, and with JavaScript off, the "or drag it here" text is hidden.
+
     Accessibility:
     - It renders a real file `input`, out of sight but focusable once scripts run: Tab reaches it,
       the zone shows the focus ring, and Enter or Space opens the picker.

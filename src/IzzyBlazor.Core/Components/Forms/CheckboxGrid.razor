@@ -38,6 +38,10 @@
     Narrower than about 36rem (the grid's own width, so in a narrow card too), each row becomes a
     block: its name, then its boxes in a row with their column's text beside each.
 
+    On phones:
+    - Where its space is under 576px each row becomes a block, its checkboxes in a line under its label;
+      under 272px, two to a line.
+
     Accessibility:
     - It renders native checkboxes in a `table` inside a `fieldset` whose `legend` is the label and
       names the table; each box is a Tab stop, toggled with Space. Its header row and row headers

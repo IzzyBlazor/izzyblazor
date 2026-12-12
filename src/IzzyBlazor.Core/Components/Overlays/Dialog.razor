@@ -27,6 +27,13 @@
     one (a confirmation for that form's own submit button, say), set InsideForm: forms can't
     nest, so it then closes with the native close command instead of its own form.
 
+    On phones:
+    - Its content lays out by the dialog's width, not the page's: a form or list in it adapts as it would
+      in any space that narrow.
+    - A DialogFooter stacks its buttons at the full width on a screen under 640px, the main action on top.
+      `StackBelow` sets the width; null keeps them in a row.
+    - `FullscreenBelow` fills the screen below a width. Off by default.
+
     Accessibility:
     - `Title` (an `h2`) or a DialogHeader (a level-2 heading) names the dialog with
       `aria-labelledby`. Without either it has no name: pass an `aria-label`.

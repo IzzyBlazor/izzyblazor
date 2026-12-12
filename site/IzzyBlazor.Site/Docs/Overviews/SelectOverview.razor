@@ -21,8 +21,8 @@
 <ExampleViewer Example="select-groups" />
 <TextBlock>The groups show in the order they first appear, with options that have no group first. They're the browser's own option groups, so they show with JavaScript off too.</TextBlock>
 
-<Heading Level="2">On a phone</Heading>
-<TextBlock>Where the browser draws the themed picker (Chrome), a Select with 8 options or more opens its list as a sheet below 640px, with 52px rows. Other phones show their own picker, which is already a sheet.</TextBlock>
+<Heading Level="2">The list as a sheet</Heading>
+<TextBlock>Where the browser draws the themed picker (Chrome), a Select with 8 options or more opens its list as a sheet on a screen under 640px, with 52px rows. Other phones show their own picker, which is already a sheet. <Code>SheetBelow</Code> sets the width, and null keeps the list under the field.</TextBlock>
 <ExampleViewer Example="select-phone" />
 
 <Heading Level="2">Required, with a placeholder</Heading>
@@ -38,6 +38,8 @@
 <TextBlock>A select doesn't post when it changes. To filter a list as soon as the user chooses an option, use a <Code>FilterSelect</Code> in a <Anchor Href="docs/components/filter-form">FilterForm</Anchor>. It applies on change with IzzyBlazor's script, and shows an Apply button with JavaScript off.</TextBlock>
 <Code Block Language="razor">@Filter</Code>
 <TextBlock>On interactive pages, <Code>@@bind-Value:after</Code> runs C# after each change.</TextBlock>
+
+<OverviewPhones ApiComponent="ApiComponent" Context="Context" />
 
 <Heading Level="2">Mode support</Heading>
 <ModeSupportTable Component="Component" ApiComponent="ApiComponent" />

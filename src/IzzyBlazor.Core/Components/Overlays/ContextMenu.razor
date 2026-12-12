@@ -23,6 +23,11 @@
     Right-click can't be seen, so its actions need another way in, such as a toolbar. For the
     usual case, a menu with a button that also opens by right-click, use Menu's ContextFor.
 
+    On phones:
+    - On a touch screen a long press opens it.
+    - On a screen under 640px the items open in an ActionSheet across the foot of the screen instead of a
+      panel at the pointer. `SheetBelow` sets the width; null keeps the panel.
+
     Accessibility:
     - With script, it's a `menu` named by `Label`, with `menuitem`, `menuitemcheckbox` and
       `menuitemradio` items; a MenuGroup is a `group` named by its `Label`.

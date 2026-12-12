@@ -14,6 +14,11 @@ internal sealed record ListContext(IconData? Icon, Color? IconColor);
 /// <c>&lt;List Icon="Lucide.Check" IconColor="Color.SuccessText"&gt;</c> makes a check list. For
 /// items that come from data, use <see cref="ListView{TItem}"/>.
 /// </summary>
+/// <phones>
+/// <list type="bullet">
+/// <item>Where its space is under 640px, a list whose actions include a text button puts every item's actions on their own line under its text.</item>
+/// </list>
+/// </phones>
 /// <accessibility>
 /// <list type="bullet">
 /// <item>It renders a <c>ul</c>, or an <c>ol</c> when <see cref="Ordered"/>, of <c>li</c> items, so screen readers announce a list and its count.</item>

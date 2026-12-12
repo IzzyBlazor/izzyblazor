@@ -1,7 +1,8 @@
 @page "/docs/common/responsive"
 
-@* Responsive values: breakpoint maps, the rule for what's responsive, hiding by width, fluid
-   text, and form columns that follow the form's width. From docs/styling.md. *@
+@* Responsive values: breakpoint maps, the rule for what's responsive, what changes on its own (screen
+   width for phone patterns, the nearest container for fitting, touch for sizes), hiding by width, fluid
+   text, and columns that follow their space. *@
 
 <ArticlePage Section="common" Slug="responsive">
     <Lead>
@@ -33,9 +34,41 @@
         <Heading Level="2">What's responsive</Heading>
         <TextBlock>
             Parameters for direction, gap, spacing, columns, sizes and alignment accept a map, so they can change with
-            screen size. Parameters that turn something on or off don't. <Code>Grow</Code>, <Code>Shrink</Code>, <Code>Wrap</Code>, <Code>Inline</Code> and
-            the rest are plain booleans, so you can write them bare, as in <Code>&lt;Row Wrap&gt;</Code>. Each component's
-            page in the <Anchor Href="docs/api">API reference</Anchor> marks its responsive parameters.
+            screen size. So do a few switches that differ on a phone, such as <Code>FullBleed</Code> and a DataGrid's
+            <Code>ShowHeader</Code>. Layout switches such as <Code>Grow</Code>, <Code>Shrink</Code>, <Code>Wrap</Code> and
+            <Code>Inline</Code> are plain booleans, so you can write them bare, as in <Code>&lt;Row Wrap&gt;</Code>. Each
+            component's page in the <Anchor Href="docs/api">API reference</Anchor> marks its responsive parameters.
+        </TextBlock>
+
+        <Heading Level="2">What changes on its own</Heading>
+        <TextBlock>
+            Some components change without a map: a menu opens as a sheet on a phone, a horizontal form puts labels
+            above its fields in a narrow dialog. Three things decide these changes, and each answers one question.
+        </TextBlock>
+        <List Gap="2">
+            <ListItem>
+                <strong>The screen's width</strong> decides phone patterns, which suit a phone wherever they sit:
+                the sidebar as a drawer, menus and long selects as sheets at the screen's foot, a dialog's buttons
+                stacked at the full width, a floating button, the Breadcrumb's back link. Each has a parameter that
+                moves it to another breakpoint or turns it off, such as <Code>SheetBelow</Code>, <Code>StackBelow</Code>,
+                <Code>FloatBelow</Code> and <Code>SmallScreen</Code>; null turns it off. A map is keyed to the screen too.
+            </ListItem>
+            <ListItem>
+                <strong>The space a component has</strong> decides how it fits its content: a horizontal form's labels,
+                vertical tabs, a ListView's columns, a pagination's far pages, a grid's footer. These follow the
+                nearest container, so the same component fits a page, a dialog or a side panel alike. The page, every
+                dialog, a toolbar, a DataGrid's box and a form or fieldset with columns are containers; a component
+                never measures itself, so it can't collapse in a parent that sizes to its content.
+            </ListItem>
+            <ListItem>
+                <strong>A touch screen</strong> decides sizes and hover: 44px targets, 16px row text, submenus that
+                open on a tap, and the phone's own date and time pickers, which <Code>UseNative</Code> turns on or off.
+            </ListItem>
+        </List>
+        <TextBlock>
+            Popovers and parts sized by their content, such as a calendar's months, follow the screen, as their
+            space is the screen. Each component's page lists what it changes on its own under On phones, with the
+            parameter that changes it.
         </TextBlock>
 
         <Heading Level="2">Hide or show by width</Heading>
@@ -60,7 +93,9 @@
             with <Code>Columns</Code> sets its columns by its own width, not the screen's. Its <Code>Columns</Code> is a
             number, not a map. The same form fits a page, a dialog or a drawer without breakpoints. A
             <Anchor Href="docs/components/grid">Grid</Anchor> with <Code>MinChildWidth</Code> fits as many columns as it has
-            room for.
+            room for. A <Anchor Href="docs/components/description-list">DescriptionList</Anchor>'s <Code>Columns</Code> is
+            the most it shows, each at least 128px wide, and a <Anchor Href="docs/components/list-view">ListView</Anchor>'s
+            items are one column where its space is under 640px.
         </TextBlock>
         <Code Block Language="razor">@Container</Code>
 

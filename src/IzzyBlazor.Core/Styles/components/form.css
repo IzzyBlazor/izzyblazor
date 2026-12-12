@@ -3786,7 +3786,7 @@
     scale: -1 1;
   }
 
-  @container (max-width: 28rem) {
+  @container (width < 28rem) {
     .ib-pick-list-panes,
     .ib-pick-list[data-ib-reorder] > .ib-pick-list-panes {
       grid-template-columns: minmax(0, 1fr);

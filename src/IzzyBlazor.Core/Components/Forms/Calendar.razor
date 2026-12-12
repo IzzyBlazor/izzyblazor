@@ -29,6 +29,10 @@
     the window the server hasn't said what's allowed, so with DateDisabled the month stops there, and
     with DayClass alone the days have no class.
 
+    On phones:
+    - On a screen under 640px the months stack in one column. A calendar's width comes from its months, so
+      it follows the screen.
+
     Accessibility:
     - The month is a `grid` named by the field's label and the month, with full day names on its
       columns and the full date on each day. The chosen day's cell has `aria-selected` and

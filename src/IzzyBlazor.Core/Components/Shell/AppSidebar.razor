@@ -30,6 +30,11 @@
     Main menu row at the top of the sidebar's content (MainMenuLabel), or as the drawer when the
     sidebar has no content of its own.
 
+    On phones:
+    - Below `Breakpoint` (768px by default) the sidebar is a drawer that the header's menu button opens,
+      with 44px rows and 16px text; on a screen under 480px the drawer fills the width.
+    - A ColorSchemeSwitch in the AppHeader moves into the drawer below the same width.
+
     Accessibility:
     - It renders a `nav` landmark named "Main" (`Label`). A closed drawer is hidden from keyboard
       and screen readers.

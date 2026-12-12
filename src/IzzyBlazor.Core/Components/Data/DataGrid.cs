@@ -11,6 +11,14 @@ namespace IzzyBlazor;
 /// and export to CSV or Excel. For a plain list of records, use Table.
 /// </summary>
 /// <typeparam name="TItem">The type of the items.</typeparam>
+/// <phones>
+/// <list type="bullet">
+/// <item>Where its space is under 640px the footer shows the range and labeled Previous and Next buttons instead of page numbers, the toolbar's search fills its row, and frozen columns scroll with the rest. Frozen columns also scroll when less than 48px is left beside them.</item>
+/// <item>On a screen under 640px Columns and Export sit in the toolbar's "…" menu (their <c>Overflow</c>); other tools move there only when the bar runs out of room. From the menu, Columns opens as a sheet at the foot of the screen: DataGridColumnPicker's <c>SheetBelow</c> sets the width, and null keeps a dialog in the middle.</item>
+/// <item><c>SmallScreen="DataGridSmallScreen.HideColumns"</c> hides columns, lowest <c>Priority</c> first, as the grid narrows. <c>ShowHeader</c> and <c>FullBleed</c> take a value per breakpoint, DataGridAdd's <c>FloatBelow</c> makes Add a floating button, and <c>ToolbarCollapseBelow</c> moves the toolbar's filters into a Filters sheet.</item>
+/// <item>On a touch screen rows are at least 44px tall and their text 16px, except in a small grid, and columns don't drag to reorder.</item>
+/// </list>
+/// </phones>
 [ImportantParameters(nameof(Items), nameof(ItemKey), nameof(Searchable), nameof(SelectionMode), nameof(EditMode), nameof(FilterRow), nameof(PageSize), nameof(Caption))]
 public partial class DataGrid<TItem>
 {

@@ -14,6 +14,14 @@
     On a static page, a field that throws while rendering is replaced with an ErrorGuard message
     inside the form, so the rest of the page still loads.
 
+    On phones:
+    - With `Layout="FormLayout.Horizontal"`, labels sit beside their fields where the form's space is
+      640px or wider, and above them where it's narrower.
+    - With `Columns`, fields flow into up to that many columns by the form's own width: two from 512px,
+      three from 768px, four from 1024px.
+    - Its FormActions stack the buttons at the full width on a screen under 640px, the main action on top.
+      `StackBelow` sets the width; null keeps them in a row.
+
     Accessibility:
     - It renders a native `form`. With `NativeValidation` (the default), the browser stops a submit
       with a missing or malformed value, focuses that field and shows its own message.

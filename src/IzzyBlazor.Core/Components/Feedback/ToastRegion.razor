@@ -13,6 +13,10 @@
         and adds toasts that ToastService sends from interactive pages, from the templates below.
       - Interactive: ToastService.Show() adds a toast in the browser straight away.
 
+    On phones:
+    - On a touch screen toasts don't pause, as there's no hover. Error toasts stay until they're
+      dismissed.
+
     Accessibility:
     - It's a `region` landmark named "Notifications" (`Label`); every toast, errors included, is
       read politely through one `aria-live="polite"` container.

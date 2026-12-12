@@ -10,7 +10,7 @@ namespace IzzyBlazor.DocsGen;
 /// more text. Used where a component has no <c>&lt;summary&gt;</c> or <c>&lt;remarks&gt;</c>: the
 /// text before the first markup becomes its summary, that markup its example, and everything after
 /// it its remarks (paragraphs, "- " bullet lists and more markup as code). A line reading
-/// "Accessibility:" starts the accessibility section, "Keyboard:" the keys, and a "See also:" line
+/// "On phones:" starts what changes on a phone, a narrow space or a touch screen, "Accessibility:" the accessibility section, "Keyboard:" the keys, and a "See also:" line
 /// names related components, comma-separated; each runs to the next of these lines or the end.
 /// In "Keyboard:", a line is the title of the keys under it, "- Up, Shift+Up | What they do" a row,
 /// and an indented line continues a row. A key can't be a comma or a bar.
@@ -18,7 +18,7 @@ namespace IzzyBlazor.DocsGen;
 public sealed partial class RazorHeaders
 {
     /// <summary>A header: summary, remarks and accessibility as HTML, the example as plain text, related components by name.</summary>
-    public sealed record Header(string? Summary, string? Example, string? Remarks, string? Accessibility = null, List<string>? SeeAlso = null, List<ApiKeyboardGroup>? Keyboard = null);
+    public sealed record Header(string? Summary, string? Example, string? Remarks, string? Accessibility = null, List<string>? SeeAlso = null, List<ApiKeyboardGroup>? Keyboard = null, string? Phones = null);
 
     private readonly Dictionary<string, Header> _byName = new(StringComparer.Ordinal);
 
@@ -94,9 +94,10 @@ public sealed partial class RazorHeaders
             }
         }
 
-        var (main, accessibilityLines, seeAlso, keyboardLines) = Sections(Dedent(body));
+        var (main, accessibilityLines, seeAlso, keyboardLines, phoneLines) = Sections(Dedent(body));
         var keyboard = Keys(keyboardLines);
         var accessibility = accessibilityLines.Count > 0 ? Html(Blocks(Dedent(accessibilityLines))) : null;
+        var phones = phoneLines.Count > 0 ? Html(Blocks(Dedent(phoneLines))) : null;
         var blocks = Blocks(main);
 
         // The example is the first markup, at the top level or under a bullet; what comes before
@@ -105,8 +106,8 @@ public sealed partial class RazorHeaders
         if (at < 0)
         {
             // No example (the page's usage is a runnable one): the first paragraph is the summary.
-            return Html(blocks.Take(1)) is { } summary ? new Header(summary, null, Html(blocks.Skip(1)), accessibility, seeAlso, keyboard)
-                : keyboard is not null ? new Header(null, null, null, accessibility, seeAlso, keyboard) : null;
+            return Html(blocks.Take(1)) is { } summary ? new Header(summary, null, Html(blocks.Skip(1)), accessibility, seeAlso, keyboard, phones)
+                : keyboard is not null ? new Header(null, null, null, accessibility, seeAlso, keyboard, phones) : null;
         }
 
         var holder = blocks[at];
@@ -125,7 +126,7 @@ public sealed partial class RazorHeaders
             rest = [holder with { Items = items }, .. blocks.Skip(at + 1)];
         }
 
-        return new Header(Html(blocks.Take(at)), string.Join("\n", Dedent(code)), Html(rest), accessibility, seeAlso, keyboard);
+        return new Header(Html(blocks.Take(at)), string.Join("\n", Dedent(code)), Html(rest), accessibility, seeAlso, keyboard, phones);
     }
 
     private static List<ApiKeyboardGroup>? Keys(List<string> lines)
@@ -186,11 +187,12 @@ public sealed partial class RazorHeaders
         return groups.Count > 0 ? groups : null;
     }
 
-    // Splits off the "Accessibility:", "Keyboard:" and "See also:" sections, which start at a line of
-    // their own that isn't indented.
-    private static (List<string> Main, List<string> Accessibility, List<string>? SeeAlso, List<string> Keyboard) Sections(List<string> lines)
+    // Splits off the "On phones:", "Accessibility:", "Keyboard:" and "See also:" sections, which start at
+    // a line of their own that isn't indented.
+    private static (List<string> Main, List<string> Accessibility, List<string>? SeeAlso, List<string> Keyboard, List<string> Phones) Sections(List<string> lines)
     {
         var main = new List<string>();
+        var phones = new List<string>();
         var accessibility = new List<string>();
         var seeAlso = new List<string>();
         var keyboard = new List<string>();
@@ -198,6 +200,12 @@ public sealed partial class RazorHeaders
         foreach (var line in lines)
         {
             var top = line.Length > 0 && !char.IsWhiteSpace(line[0]);
+            if (top && line.Trim() == "On phones:")
+            {
+                current = phones;
+                continue;
+            }
+
             if (top && line.Trim() == "Accessibility:")
             {
                 current = accessibility;
@@ -226,7 +234,7 @@ public sealed partial class RazorHeaders
             .Where(n => n.Length > 0)
             .Distinct()
             .ToList();
-        return (main, accessibility, names.Count > 0 ? names : null, keyboard);
+        return (main, accessibility, names.Count > 0 ? names : null, keyboard, phones);
     }
 
     // A block of the header: a paragraph (Lines), markup (Code) or a bullet list (Items, each with

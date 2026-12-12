@@ -18,6 +18,12 @@
         </ItemTemplate>
     </Select>
 
+    On phones:
+    - Where the browser draws the themed picker (Chrome), a list of 8 options or more opens as a sheet
+      across the foot of a screen under 640px, its rows 52px tall. `SheetBelow` sets the width; null
+      keeps the list under the field. A shorter list always opens under the field, and other phones
+      show their own picker.
+
     Accessibility:
     - It renders a native `select` with a `label` linked to it, so the keyboard, typing to jump
       to an option and the screen reader's announcements are the browser's own.

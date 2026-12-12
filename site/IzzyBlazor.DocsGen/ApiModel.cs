@@ -73,6 +73,12 @@ public sealed record ApiComponent
     /// </summary>
     public string? Accessibility { get; init; }
 
+    /// <summary>
+    /// html: what changes on its own on a phone, a narrow space or a touch screen, and the parameter that
+    /// changes or stops it, from the doc comment's <c>phones</c> tag (a .razor header's "On phones:").
+    /// </summary>
+    public string? Phones { get; init; }
+
     /// <summary>Its keys, grouped by where focus is, from a .razor header's "Keyboard:".</summary>
     public List<ApiKeyboardGroup>? Keyboard { get; init; }
 

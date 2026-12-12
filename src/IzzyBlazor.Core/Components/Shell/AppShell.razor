@@ -14,6 +14,12 @@
     breakpoint and full height. The shell owns what applies to the whole frame: what scrolls
     and whether the parts are separated by lines.
 
+    On phones:
+    - An AppSidebar is a drawer below its `Breakpoint` (768px by default).
+    - An AppAside shows beside the main area from its `Breakpoint` (1024px by default). Below it, its
+      `SmallScreen` hides it (the default), puts it under the main content, or makes it a drawer.
+    - AppMain's `Padding` takes a value per breakpoint.
+
     Accessibility:
     - It starts with a "Skip to content" link (`IzzyText.SkipToContent`), shown when focused.
     - The parts are landmarks: `AppHeader` a `header`, `AppMain` a `main`, `AppAside` an `aside`,

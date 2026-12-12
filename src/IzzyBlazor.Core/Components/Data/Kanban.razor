@@ -33,6 +33,12 @@
     narrower than ColumnWidth, and the board scrolls sideways when they don't fit. On a narrow
     board one column shows at a time with the next one's edge beside it.
 
+    On phones:
+    - Where the board is under 576px wide, one column shows at a time with the next one's edge beside it,
+      and the board snaps between them.
+    - On a touch screen a long press picks up a card.
+    - `FullBleed` takes a value per breakpoint: where it's on, the columns reach the main area's edges.
+
     Accessibility:
     - The board is a group named by its Label. Each column is a region named by its title, which
       is a heading (TitleLevel, 3 by default), holding a list of its cards.

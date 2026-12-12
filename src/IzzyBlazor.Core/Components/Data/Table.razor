@@ -45,6 +45,14 @@
     ItemKey with the surrounding form, and @bind-Selection follows it. RowHref makes each row a link. Columns
     take FooterText or Footer for a footer row.
 
+    On phones:
+    - A table wider than its space scrolls sideways. `SmallScreen="TableSmallScreen.Stack"` stacks each
+      row into a card where the table's box is narrower than `StackBelow`, by default the width its
+      columns need.
+    - `FullBleed` takes a value per breakpoint: where it's on, the table loses its frame's sides and
+      reaches the main area's edges.
+    - On a touch screen rows are at least 44px tall and their text 16px, except in a small table.
+
     Accessibility:
     - `Caption` names the table for screen readers; it isn't shown. It also names the scrolling
       area, which can be scrolled from the keyboard; with script it's a Tab stop only while it

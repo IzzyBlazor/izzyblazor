@@ -32,6 +32,10 @@
     the clocks skips, such as 02:30, is taken with the zone's standard offset, so it's an hour later.
     The calendar marks today in TimeZone if it's set, and otherwise on the person's clock.
 
+    On phones:
+    - On a touch screen it uses the browser's date input, which opens the phone's own picker. A field with
+      `DateDisabled` keeps the library's calendar, and `UseNative="false"` keeps it on every screen.
+
     Accessibility:
     - It renders the browser's own date or date-and-time `input` with a `label` linked to it:
       screen readers read each part (day, month, year) and arrow keys change it.

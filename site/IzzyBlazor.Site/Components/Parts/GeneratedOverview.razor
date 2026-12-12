@@ -55,6 +55,8 @@ else if (ApiComponent.Examples is { Count: > 0 } usage)
 }
 <OverviewParts Component="Component" />
 
+<OverviewPhones ApiComponent="ApiComponent" Context="Context" />
+
 <Heading Level="2">Mode support</Heading>
 @if (ApiComponent.Modes is null && Component.Features.Count == 0)
 {

@@ -22,6 +22,12 @@
         ...
     </Menu>
 
+    On phones:
+    - On a screen under 640px the items open in an ActionSheet across the foot of the screen, in reach of
+      a thumb, instead of a panel by the button. `SheetBelow` sets the width; null keeps the panel.
+    - With a mouse or pen a submenu opens on hover; on a touch screen, on a tap.
+    - On a touch screen each item is at least 44px tall.
+
     Accessibility:
     - With script, it's a `menu` named by its trigger, with `menuitem`, `menuitemcheckbox` and
       `menuitemradio` items (`aria-checked`); a MenuGroup is a `group` named by its `Label`.

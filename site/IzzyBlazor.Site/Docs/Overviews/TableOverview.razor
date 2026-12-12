@@ -43,7 +43,7 @@
 <TextBlock>To scroll the rows under a sticky header, set <Code>MaxHeight</Code>. To show your own text when there are no rows, set <Code>EmptyText</Code>.</TextBlock>
 <Code Block Language="razor">@Look</Code>
 
-<Heading Level="2">On a phone</Heading>
+<Heading Level="2">Rows as cards</Heading>
 <TextBlock>A table too wide for its space scrolls sideways. To show each row as a card of lines instead, set <Code>SmallScreen="TableSmallScreen.Stack"</Code>. Each line shows a column's title beside its value, and the column titles stay in a row above, with their sort and filter buttons.</TextBlock>
 <ExampleViewer Example="table-stacked" />
 <TextBlock>The table stacks when its own width is narrow, not the window's, and it's right on the first paint, with JavaScript off too. By default it stacks below about the width its columns need; to choose that width, set <Code>StackBelow</Code>. To hide columns on a phone instead, use a <Anchor Href="docs/components/data-grid/adaptability">DataGrid</Anchor>.</TextBlock>
@@ -66,6 +66,8 @@
     ["`SelectRowLabel`", "Each row checkbox's name", "\"Select\""],
     ["`LoadMoreText`", "The Load more button's text", "\"Load more\""],
 ])" />
+
+<OverviewPhones ApiComponent="ApiComponent" Context="Context" />
 
 <Heading Level="2">Mode support</Heading>
 <ModeSupportTable Component="Component" ApiComponent="ApiComponent" />

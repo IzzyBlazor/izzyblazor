@@ -12,6 +12,11 @@
     [SupplyParameterFromQuery]. On interactive pages, @bind-Page turns the links into buttons
     that update C# without touching the URL.
 
+    On phones:
+    - Where its space is under 640px only the current, first and last pages show, with a gap for
+      each run of the others.
+    - On a touch screen each page is at least 44px wide.
+
     Accessibility:
     - It renders a `nav` named "Pagination" (`Label`); give each one on a page its own `Label`.
     - Page numbers are read as "Page 3" (`PageLabel`), and the current page has

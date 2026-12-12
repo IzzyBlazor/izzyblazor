@@ -12,6 +12,12 @@
     Button Overflow changes that for one button: Never keeps it, Always puts it only in the menu.
     A record's page can show its avatar or icon before the title (PageHeaderMedia).
 
+    On phones:
+    - On a screen under 640px a danger button and all but the last two buttons move into a More menu, and
+      all of them do while one floats. A button's `Overflow` keeps it out of the menu or puts it in.
+    - A button with `FloatBelow` floats at the screen's bottom corner below that width, and the page gets
+      room under its content so the button never covers the last row.
+
     Accessibility:
     - `Title` is a heading, an `h1` by default; set `TitleLevel` when the page has its own h1.
     - The actions follow the title in reading order, so they come after it for keyboard and
