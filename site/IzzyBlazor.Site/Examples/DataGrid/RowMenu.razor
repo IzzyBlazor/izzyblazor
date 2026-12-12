@@ -12,11 +12,11 @@
         </PropertyColumn>
         <PropertyColumn Property="o => o.Total" Format="C" Width="8.Rem" />
         <ActionColumn Context="order" Overflow="RowActionOverflow.Always">
-            <MenuItem Href="@Navigation.GetUriWithQueryParameter("order", order.Number)">View order</MenuItem>
+            <MenuItem Icon="Lucide.Eye" Href="@Navigation.GetUriWithQueryParameter("order", order.Number)">View order</MenuItem>
             @if (order.Status != Table.OrderStatus.Paid)
             {
                 <MenuDivider />
-                <MenuItem Href="@Navigation.GetUriWithQueryParameter("cancel", order.Number)" Accent="Accent.Danger">Cancel order</MenuItem>
+                <MenuItem Icon="Lucide.Ban" Href="@Navigation.GetUriWithQueryParameter("cancel", order.Number)" Accent="Accent.Danger">Cancel order</MenuItem>
             }
         </ActionColumn>
     </Columns>

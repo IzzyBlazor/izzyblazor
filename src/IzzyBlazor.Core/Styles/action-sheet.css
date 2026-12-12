@@ -45,10 +45,10 @@
     order: 1;
   }
 
-  /* A divider between items is the sheet's rule: edge to edge, with the same room around it (a Menu's
-     dividers too, moved in on a phone). */
+  /* No lines between a sheet's items (MP6): a Menu's dividers, moved in on a phone, aren't drawn; its
+     destructive item comes last instead. */
   .ib-action-sheet-list .ib-menu-divider {
-    margin: var(--ib-space-2) calc(var(--ib-space-2) * -1);
+    display: none;
   }
 
   /* Under the title and description: the actions start below it. */
