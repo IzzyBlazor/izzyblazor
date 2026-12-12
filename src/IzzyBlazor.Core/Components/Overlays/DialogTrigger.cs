@@ -42,7 +42,8 @@ public class DialogTrigger : Button
 /// A <see cref="Button"/> that closes the <see cref="Dialog"/> it is in. It submits the dialog's
 /// <c>method="dialog"</c> form, which closes it natively in every browser, script or not. In a
 /// dialog inside another form, it uses the native <c>close</c> command instead.
-/// Defaults to a neutral outline button, for "Cancel".
+/// Defaults to a neutral outline button, for "Cancel". It's the dialog's one way out, so a dialog
+/// with a DialogClose shows no close button (X) in its header.
 /// </summary>
 /// <example>
 /// <code>
@@ -76,6 +77,15 @@ public class DialogClose : Button
 
     // Inside another form there's no close form to submit, and submitting would send the outer form.
     private bool UsesCloseForm => Dialog?.HasCloseForm ?? true;
+
+    // A dialog has one way to dismiss it: with this button in it, its header leaves out the X
+    // (overlay.css, by :has(), so it holds with no script and in every render mode).
+    /// <inheritdoc />
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    {
+        base.BuildAttributes(classes, styles);
+        classes.Add("ib-dialog-dismiss");
+    }
 
     /// <inheritdoc />
     public override Task SetParametersAsync(ParameterView parameters)

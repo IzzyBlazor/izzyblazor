@@ -16,7 +16,7 @@
     padding-block-end: 0;
   }
 
-  .ib-dialog-header:has(> .ib-dialog-close) + .ib-dialog-body > .ib-action-sheet-desc:first-child {
+  .ib-dialog:not(:has(.ib-dialog-dismiss)) > .ib-dialog-header:has(> .ib-dialog-close) + .ib-dialog-body > .ib-action-sheet-desc:first-child {
     margin-block-start: calc(var(--ib-space-1) * -1);
   }
 

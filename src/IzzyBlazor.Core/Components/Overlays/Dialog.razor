@@ -30,8 +30,9 @@
     Accessibility:
     - `Title` (an `h2`) or a DialogHeader (a level-2 heading) names the dialog with
       `aria-labelledby`. Without either it has no name: pass an `aria-label`.
-    - The close button is named "Close" (`CloseLabel`). Escape closes the dialog even when
-      `ShowCloseButton` and `CloseOnBackdrop` are off.
+    - One way to dismiss it: the close button (X), named "Close" (`CloseLabel`), or a
+      DialogClose (Cancel) at its end, which takes the X's place. Escape closes the dialog even
+      when `ShowCloseButton` and `CloseOnBackdrop` are off.
     - DialogTrigger is a native `button` with `aria-haspopup="dialog"`, and focus comes back to
       it when the dialog closes.
     - Opening moves focus into the dialog as it shows (the browser's `showModal`): to the control
@@ -199,7 +200,12 @@
     /// <summary>Closes when the backdrop is clicked. Defaults to true. Escape always closes it.</summary>
     [Parameter] public bool CloseOnBackdrop { get; set; } = true;
 
-    /// <summary>Shows the close button in the header. Defaults to true.</summary>
+    /// <summary>
+    /// Shows the close button (X) in the header. Defaults to true. A dialog has one way to dismiss
+    /// it, so the X is left out while the dialog holds a <see cref="DialogClose"/> (a Cancel or
+    /// Close at its end); a button that closes it by doing something, such as "Show results",
+    /// doesn't count.
+    /// </summary>
     [Parameter] public bool ShowCloseButton { get; set; } = true;
 
     /// <summary>

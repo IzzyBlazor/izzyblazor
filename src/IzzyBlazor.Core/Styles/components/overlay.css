@@ -747,13 +747,18 @@
 
   /* With a close button, the title's first line is as tall as the button, so the title sits where
      it would centered beside it. */
-  .ib-dialog-header:has(> .ib-dialog-close) > .ib-dialog-title {
+  .ib-dialog:not(:has(.ib-dialog-dismiss)) > .ib-dialog-header:has(> .ib-dialog-close) > .ib-dialog-title {
     padding-block: calc((var(--ib-control-h-sm) - var(--ib-text-lg) * var(--ib-leading-tight)) / 2);
   }
 
   /* In the corner: the button pulled out of the header's padding to 0.5rem from the top and end
      edges, so the X shows about 1.2rem in, closer than the text. Its margins take it out of the
      header's height. A small button with a medium icon: at 1rem the X is slight beside the title. */
+  /* One way to dismiss a dialog: a DialogClose (Cancel) at its end takes the X's place. */
+  .ib-dialog:has(.ib-dialog-dismiss):not(:has(.ib-dialog .ib-dialog-dismiss)) > .ib-dialog-header > .ib-dialog-close {
+    display: none;
+  }
+
   .ib-dialog-close {
     --ib-icon-size: var(--ib-control-icon-md);
     margin-block-start: calc(0.5rem - var(--ib-space-5));

@@ -25,8 +25,8 @@ public class ActionSheetRenderTests : BunitContext
         // A bottom sheet named by its title; its one way out is Cancel, an outlined button at the foot (MP6), so no X.
         var dialog = cut.Find("dialog.ib-dialog-bottom");
         Assert.Equal("photo-title", dialog.GetAttribute("aria-labelledby"));
-        Assert.Empty(cut.FindAll(".ib-dialog-close"));
-        Assert.Equal("Cancel", cut.Find(".ib-action-sheet-foot .ib-btn").TextContent.Trim());
+        // Cancel is a DialogClose, so the dialog's CSS leaves out the X beside the title.
+        Assert.Equal("Cancel", cut.Find(".ib-action-sheet-foot .ib-dialog-dismiss").TextContent.Trim());
         var rows = cut.FindAll("dialog .ib-action-sheet-list button.ib-menu-item");
         Assert.Equal(["Share"], rows.Select(b => b.TextContent.Trim()));
         // A dialog's buttons, not a menu's items.
