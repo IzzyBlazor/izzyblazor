@@ -155,9 +155,9 @@ class Grid extends IzzyElement {
       else if (cell.matches(".ib-frozen-end")) end += cell.offsetWidth;
     }
     // Room beside them to scroll through the rest (3rem: enough to drag or wheel, Israel, Nov 6; 8rem
-    // undid a freeze of a few wide columns on a desktop); below 640px the stylesheet has done this.
-    const room = 3 * parseFloat(getComputedStyle(document.documentElement).fontSize);
-    const unfrozen = start + end > 0 && (box.clientWidth - start - end < room || !matchMedia("(width >= 40rem)").matches);
+    // undid a freeze of a few wide columns on a desktop); in a box under 40rem the stylesheet has done this.
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const unfrozen = start + end > 0 && (box.clientWidth - start - end < 3 * rem || box.clientWidth < 40 * rem);
     table.toggleAttribute("data-ib-unfrozen", unfrozen);
     this.#clearOf = unfrozen ? "" : `${start}px ${end}px`;
   }

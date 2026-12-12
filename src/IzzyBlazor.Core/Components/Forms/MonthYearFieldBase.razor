@@ -88,8 +88,10 @@
     /// <summary>Content attached after the control, outside its border.</summary>
     [Parameter] public RenderFragment? EndAddon { get; set; }
 
-    /// <summary>Keeps the browser's input in place of the library's page to choose from.</summary>
-    [Parameter] public bool UseNative { get; set; }
+    /// <summary>
+    /// The browser's input in place of the library's page to choose from. With a mouse it's the library's by default and, on a touch screen, the browser's (a phone's own wheel or sheet); <c>true</c> keeps the browser's everywhere, <c>false</c> the library's everywhere.
+    /// </summary>
+    [Parameter] public bool? UseNative { get; set; }
 
     /// <summary>A button in the field that empties it, for a nullable value, there while it holds something. Off by default.</summary>
     [Parameter] public bool Clearable { get; set; }
@@ -103,13 +105,14 @@
     private protected static readonly Type Underlying = Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);
 
     // Nothing to choose from on a field that can't change.
-    private bool HasPanel => !UseNative && !IsDisabled && !IsReadOnly;
+    private bool HasPanel => UseNative != true && !IsDisabled && !IsReadOnly;
 
     private string ChooseText => ChooseLabel ?? (IsYear ? TextDefaults.CalendarChooseYear : TextDefaults.CalendarChooseMonth);
 
     private string ControlClass => new ClassBuilder()
         .Add("ib-field-control")
         .Add("ib-date-control", HasPanel)
+        .Add("ib-date-own", HasPanel && UseNative == false)
         .Build()!;
 
     // The month the button shows until the script writes the same from the input.

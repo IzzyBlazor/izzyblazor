@@ -45,7 +45,7 @@
     <ib-field-control class="ib-field-control ib-has-end" title="@(ReadOnlyText is { Length: > 0 } chosen ? chosen : null)">
         <select @attributes="ControlAttributes"
                 id="@FieldId"
-                class="ib-field-input ib-field-select"
+                class="@(SheetBelow is { } sheet ? $"ib-field-input ib-field-select ib-select-sheet-{sheet.Name()}" : "ib-field-input ib-field-select")"
                 name="@NameAttributeValue"
                 @bind="CurrentValueAsString"
                 required="@IsRequired"
@@ -152,6 +152,13 @@
 
     /// <summary>A first, empty option such as "Choose a plan". Not selectable again when the field is required.</summary>
     [Parameter] public string? Placeholder { get; set; }
+
+    /// <summary>
+    /// Below this screen width a list of 8 options or more opens as a sheet across the foot of the
+    /// screen, its rows taller, instead of under the field. Defaults to <c>Breakpoint.Sm</c>, phones;
+    /// null keeps it under the field at every width. Shorter lists always open under the field.
+    /// </summary>
+    [Parameter] public Breakpoint? SheetBelow { get; set; } = Breakpoint.Sm;
 
     private IEnumerable<TValue> Options
     {

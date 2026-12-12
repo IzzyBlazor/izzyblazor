@@ -30,6 +30,9 @@ internal interface IDataGridToolbar
 
     RenderFragment ColumnPickerMenu { get; }
 
+    /// <summary>Below this screen width the menu's Columns dialog is a sheet at the screen's foot (DataGridColumnPicker.SheetBelow).</summary>
+    Breakpoint? PickerSheetBelow { set; }
+
     RenderFragment AddMenu { get; }
 
     ToolbarFloat? AddFloat { get; }
@@ -111,6 +114,8 @@ public abstract class DataGridToolbarItem : ComponentBase, IToolbarItem, IDispos
 
     // Outside the grid, the grid it draws from once that grid has drawn.
     private IDataGridToolbar? Target => _link is not null ? _link.Target as IDataGridToolbar : GridValue;
+
+    private protected bool HasGrid => Target is not null;
 
     private protected IDataGridToolbar Grid => Target ?? throw new InvalidOperationException($"{GetType().Name} must be in a DataGrid's ToolbarContent.");
 
@@ -431,7 +436,24 @@ public sealed class DataGridColumnPicker : DataGridToolbarItem
     /// <summary>Its text beside its icon, or only its icon. Defaults to the grid's <c>ToolbarLabels</c>.</summary>
     [Parameter] public bool? ShowLabel { get; set; }
 
+    /// <summary>
+    /// Below this screen width, the list it opens from the "…" menu is a sheet at the foot of the
+    /// screen; wider, a dialog in the middle. Defaults to <c>Breakpoint.Sm</c>, phones; null keeps the
+    /// dialog in the middle at every width.
+    /// </summary>
+    [Parameter] public Breakpoint? SheetBelow { get; set; } = Breakpoint.Sm;
+
     private bool Text => ShowLabel ?? Grid.ToolbarLabels;
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (HasGrid)
+        {
+            Grid.PickerSheetBelow = SheetBelow;
+        }
+    }
 
     private protected override bool On => Grid.HasColumnPicker;
 

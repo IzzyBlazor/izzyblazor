@@ -50,10 +50,10 @@ public sealed class DialogHeader : ComponentPart
 public class DialogFooter : FlexBase
 {
     /// <summary>
-    /// Below this width, such as <c>Breakpoint.Sm</c> on a phone, the buttons stack at the full
-    /// width, the last one (the main action) on top. Off by default.
+    /// Below this screen width the buttons stack at the full width, the last one (the main action) on
+    /// top. Defaults to <c>Breakpoint.Sm</c>, phones, as FormActions; null keeps them in a row.
     /// </summary>
-    [Parameter] public Breakpoint? StackBelow { get; set; }
+    [Parameter] public Breakpoint? StackBelow { get; set; } = Breakpoint.Sm;
 
     [CascadingParameter] private FormOwner? Owner { get; set; }
 

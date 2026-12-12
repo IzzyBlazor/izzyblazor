@@ -165,10 +165,10 @@
     [Parameter] public RenderFragment? EndAddon { get; set; }
 
     /// <summary>
-    /// Keeps the browser's calendar in place of the library's. <see cref="CalendarFieldBase{TValue}.DateDisabled"/>
-    /// is then checked only on the server, as the browser's calendar can't show it.
+    /// The browser's calendar in place of the library's, where <see cref="CalendarFieldBase{TValue}.DateDisabled"/>
+    /// is checked only on the server, as the browser's calendar can't show it. With a mouse it's the library's by default and, on a touch screen, the browser's (a phone's own wheel or sheet); <c>true</c> keeps the browser's everywhere, <c>false</c> the library's everywhere.
     /// </summary>
-    [Parameter] public bool UseNative { get; set; }
+    [Parameter] public bool? UseNative { get; set; }
 
     /// <summary>A button in the field that empties it, for a nullable value, there while it holds something. Off by default.</summary>
     [Parameter] public bool Clearable { get; set; }
@@ -185,7 +185,7 @@
     private TimeZoneInfo Zone => TimeZone ?? TimeZoneInfo.Utc;
 
     // Nothing to choose from on a field that can't change.
-    private bool HasPanel => !UseNative && !IsDisabled && !IsReadOnly;
+    private bool HasPanel => UseNative != true && !IsDisabled && !IsReadOnly;
 
     private string ChooseText => ChooseLabel ?? TextDefaults.CalendarChoose;
 
@@ -194,7 +194,7 @@
         .Add("ib-field-control")
         .Add("ib-date-control", HasPanel)
 
-        .Add("ib-date-own", HasPanel && DateDisabled is not null)
+        .Add("ib-date-own", HasPanel && (DateDisabled is not null || UseNative == false))
         .Build()!;
 
     private string InputType => ResolvedType == DateFieldType.Date ? "date" : "datetime-local";

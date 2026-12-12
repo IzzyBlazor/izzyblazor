@@ -107,11 +107,6 @@ class Tabs extends IzzyElement {
       { capture: true, signal }
     );
 
-    // Vertical tabs switch between a column and a row at 640px; keep aria-orientation in step
-    // (checked on each change, since C# can switch the orientation on interactive pages).
-    const wide = matchMedia("(width >= 40rem)");
-    wide.addEventListener("change", () => this.sync(), { signal });
-
     // The selected tab is revealed once the strip has a size: a Tabs in a closed dialog or another
     // tab's panel has none at first. A vertical list that becomes a row (narrower than 640px) is
     // revealed again.

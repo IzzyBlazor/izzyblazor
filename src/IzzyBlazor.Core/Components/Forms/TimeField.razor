@@ -141,8 +141,10 @@
     /// <summary>A button in the field that empties it, for a nullable value, there while it holds something. Off by default.</summary>
     [Parameter] public bool Clearable { get; set; }
 
-    /// <summary>Keeps the browser's picker in place of the library's list. <see cref="TimeDisabled"/> is then checked only on the server.</summary>
-    [Parameter] public bool UseNative { get; set; }
+    /// <summary>
+    /// The browser's picker in place of the library's list, where <see cref="TimeDisabled"/> is checked only on the server. With a mouse it's the library's by default and, on a touch screen, the browser's (a phone's own wheel or sheet); <c>true</c> keeps the browser's everywhere, <c>false</c> the library's everywhere.
+    /// </summary>
+    [Parameter] public bool? UseNative { get; set; }
 
     /// <summary>The name of the list's button, in place of "Choose time" and "Change time" with the time.</summary>
     [Parameter] public string? ChooseLabel { get; set; }
@@ -158,13 +160,13 @@
 
     private string ChooseText => ChooseLabel ?? TextDefaults.TimeChoose;
 
-    private bool HasPanel => !UseNative && !IsDisabled && !IsReadOnly;
+    private bool HasPanel => UseNative != true && !IsDisabled && !IsReadOnly;
 
     // A field whose rule a browser's picker can't show keeps the library's on a phone too.
     private string ControlClass => new ClassBuilder()
         .Add("ib-field-control")
         .Add("ib-date-control", HasPanel)
-        .Add("ib-date-own", HasPanel && TimeDisabled is not null)
+        .Add("ib-date-own", HasPanel && (TimeDisabled is not null || UseNative == false))
         .Build()!;
 
     // From Min, or midnight, every Step to Max, or the end of the day. With Min after Max, across

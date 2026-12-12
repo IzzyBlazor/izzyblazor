@@ -272,8 +272,8 @@
     padding-inline-end: 3.5rem;
   }
 
-  /* Phones: the language label gives way to the code; the copy button stays. */
-  @media (width < 40rem) {
+  /* Narrow (its space under 40rem): the language label gives way to the code; the copy button stays. */
+  @container (width < 40rem) {
     .ib-code-bar:not(.ib-code-head) > .ib-code-language {
       display: none;
     }
@@ -478,10 +478,10 @@
     gap: var(--ib-space-2);
   }
 
-  /* On phones, a list whose actions include a text button ("Change", "Add an authenticator app") puts
-     every item's actions on their own line under its text, so no list mixes the two. Icon buttons,
-     badges and switches stay beside the text. */
-  @media (width < 40rem) {
+  /* Narrow (its space under 40rem), a list whose actions include a text button ("Change", "Add an
+     authenticator app") puts every item's actions on their own line under its text, so no list mixes
+     the two. Icon buttons, badges and switches stay beside the text. */
+  @container (width < 40rem) {
     .ib-list:has(> .ib-list-item-row > .ib-list-actions .ib-btn:not(.ib-btn-icon-only),
                  > .ib-list-item-row > .ib-list-body > .ib-list-actions .ib-btn:not(.ib-btn-icon-only)) {
       & > .ib-list-item-row > .ib-list-actions,

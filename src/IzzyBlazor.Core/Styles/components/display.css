@@ -108,7 +108,8 @@
     padding-bottom: 0;
   }
 
-  @media (width >= 40rem) {
+  /* Side by side once its space is 40rem wide (the nearest container: base.css). */
+  @container (width >= 40rem) {
     /* The term column fits the longest term, up to 40%; every item shares it through subgrid. */
     .ib-dl-horizontal {
       grid-template-columns: fit-content(40%) minmax(0, 1fr);
@@ -643,8 +644,8 @@
     white-space: nowrap;
   }
 
-  /* A phone-sized window: a slimmer bar. */
-  @media (width < 40rem) {
+  /* A phone-sized frame (its space under 40rem): a slimmer bar. */
+  @container (width < 40rem) {
     .ib-browser-frame-bar {
       min-height: 1.75rem;
       padding-block: 0.3125rem;

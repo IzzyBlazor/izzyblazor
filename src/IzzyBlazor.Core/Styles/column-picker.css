@@ -156,40 +156,41 @@
   }
 
   /*
-   * From the toolbar's "…": on a phone, a sheet at the screen's foot, as the Filters sheet is. The
-   * list scrolls, so the footer stays in sight; the count has its own line and Reset and Apply share
-   * the width, as Clear and Show results do. Rows are a thumb's height. Wider, a dialog in the middle.
+   * From the toolbar's "…": below its SheetBelow (ib-col-picker-sheet-{bp}), a sheet at the screen's foot,
+   * as the Filters sheet is. The list scrolls, so the footer stays in sight; the count has its own line
+   * and Reset and Apply share the width, as Clear and Show results do. Rows are a thumb's height. Wider,
+   * or with SheetBelow null (ib-col-picker-dialog), a dialog in the middle.
    */
   @media (width < 40rem) {
-    .ib-col-picker-sheet .ib-col-picker-list {
+    .ib-col-picker-sheet-sm .ib-col-picker-list {
       max-height: 50dvh;
     }
 
-    .ib-col-picker-sheet .ib-col-picker-foot {
+    .ib-col-picker-sheet-sm .ib-col-picker-foot {
       flex-wrap: wrap;
     }
 
-    .ib-col-picker-sheet .ib-col-picker-foot > [data-ib-picker-hidden] {
+    .ib-col-picker-sheet-sm .ib-col-picker-foot > [data-ib-picker-hidden] {
       flex-basis: 100%;
     }
 
-    .ib-col-picker-sheet .ib-col-picker-foot > [data-ib-picker-hidden]:empty {
+    .ib-col-picker-sheet-sm .ib-col-picker-foot > [data-ib-picker-hidden]:empty {
       display: none;
     }
 
-    .ib-col-picker-sheet .ib-col-picker-foot > .ib-btn {
+    .ib-col-picker-sheet-sm .ib-col-picker-foot > .ib-btn {
       flex: 1;
     }
   }
 
   @media (width < 40rem) and (pointer: coarse) {
-    .ib-col-picker-sheet :is(.ib-col-picker-row, .ib-col-picker-top) {
+    .ib-col-picker-sheet-sm :is(.ib-col-picker-row, .ib-col-picker-top) {
       min-height: var(--ib-touch-target);
     }
   }
 
   @media (width >= 40rem) {
-    .ib-dialog-bottom.ib-col-picker-sheet {
+    .ib-dialog-bottom.ib-col-picker-sheet-sm {
       --ib-sheet-w: 24rem;
       margin-block: auto;
       border-radius: var(--ib-radius-lg);
@@ -197,10 +198,186 @@
     }
 
     @starting-style {
-      .ib-dialog-bottom.ib-col-picker-sheet[open] {
+      .ib-dialog-bottom.ib-col-picker-sheet-sm[open] {
         translate: none;
       }
     }
+  }
+
+  @media (width < 48rem) {
+    .ib-col-picker-sheet-md .ib-col-picker-list {
+      max-height: 50dvh;
+    }
+
+    .ib-col-picker-sheet-md .ib-col-picker-foot {
+      flex-wrap: wrap;
+    }
+
+    .ib-col-picker-sheet-md .ib-col-picker-foot > [data-ib-picker-hidden] {
+      flex-basis: 100%;
+    }
+
+    .ib-col-picker-sheet-md .ib-col-picker-foot > [data-ib-picker-hidden]:empty {
+      display: none;
+    }
+
+    .ib-col-picker-sheet-md .ib-col-picker-foot > .ib-btn {
+      flex: 1;
+    }
+  }
+
+  @media (width < 48rem) and (pointer: coarse) {
+    .ib-col-picker-sheet-md :is(.ib-col-picker-row, .ib-col-picker-top) {
+      min-height: var(--ib-touch-target);
+    }
+  }
+
+  @media (width >= 48rem) {
+    .ib-dialog-bottom.ib-col-picker-sheet-md {
+      --ib-sheet-w: 24rem;
+      margin-block: auto;
+      border-radius: var(--ib-radius-lg);
+      translate: none;
+    }
+
+    @starting-style {
+      .ib-dialog-bottom.ib-col-picker-sheet-md[open] {
+        translate: none;
+      }
+    }
+  }
+
+  @media (width < 64rem) {
+    .ib-col-picker-sheet-lg .ib-col-picker-list {
+      max-height: 50dvh;
+    }
+
+    .ib-col-picker-sheet-lg .ib-col-picker-foot {
+      flex-wrap: wrap;
+    }
+
+    .ib-col-picker-sheet-lg .ib-col-picker-foot > [data-ib-picker-hidden] {
+      flex-basis: 100%;
+    }
+
+    .ib-col-picker-sheet-lg .ib-col-picker-foot > [data-ib-picker-hidden]:empty {
+      display: none;
+    }
+
+    .ib-col-picker-sheet-lg .ib-col-picker-foot > .ib-btn {
+      flex: 1;
+    }
+  }
+
+  @media (width < 64rem) and (pointer: coarse) {
+    .ib-col-picker-sheet-lg :is(.ib-col-picker-row, .ib-col-picker-top) {
+      min-height: var(--ib-touch-target);
+    }
+  }
+
+  @media (width >= 64rem) {
+    .ib-dialog-bottom.ib-col-picker-sheet-lg {
+      --ib-sheet-w: 24rem;
+      margin-block: auto;
+      border-radius: var(--ib-radius-lg);
+      translate: none;
+    }
+
+    @starting-style {
+      .ib-dialog-bottom.ib-col-picker-sheet-lg[open] {
+        translate: none;
+      }
+    }
+  }
+
+  @media (width < 80rem) {
+    .ib-col-picker-sheet-xl .ib-col-picker-list {
+      max-height: 50dvh;
+    }
+
+    .ib-col-picker-sheet-xl .ib-col-picker-foot {
+      flex-wrap: wrap;
+    }
+
+    .ib-col-picker-sheet-xl .ib-col-picker-foot > [data-ib-picker-hidden] {
+      flex-basis: 100%;
+    }
+
+    .ib-col-picker-sheet-xl .ib-col-picker-foot > [data-ib-picker-hidden]:empty {
+      display: none;
+    }
+
+    .ib-col-picker-sheet-xl .ib-col-picker-foot > .ib-btn {
+      flex: 1;
+    }
+  }
+
+  @media (width < 80rem) and (pointer: coarse) {
+    .ib-col-picker-sheet-xl :is(.ib-col-picker-row, .ib-col-picker-top) {
+      min-height: var(--ib-touch-target);
+    }
+  }
+
+  @media (width >= 80rem) {
+    .ib-dialog-bottom.ib-col-picker-sheet-xl {
+      --ib-sheet-w: 24rem;
+      margin-block: auto;
+      border-radius: var(--ib-radius-lg);
+      translate: none;
+    }
+
+    @starting-style {
+      .ib-dialog-bottom.ib-col-picker-sheet-xl[open] {
+        translate: none;
+      }
+    }
+  }
+
+  @media (width < 96rem) {
+    .ib-col-picker-sheet-xxl .ib-col-picker-list {
+      max-height: 50dvh;
+    }
+
+    .ib-col-picker-sheet-xxl .ib-col-picker-foot {
+      flex-wrap: wrap;
+    }
+
+    .ib-col-picker-sheet-xxl .ib-col-picker-foot > [data-ib-picker-hidden] {
+      flex-basis: 100%;
+    }
+
+    .ib-col-picker-sheet-xxl .ib-col-picker-foot > [data-ib-picker-hidden]:empty {
+      display: none;
+    }
+
+    .ib-col-picker-sheet-xxl .ib-col-picker-foot > .ib-btn {
+      flex: 1;
+    }
+  }
+
+  @media (width < 96rem) and (pointer: coarse) {
+    .ib-col-picker-sheet-xxl :is(.ib-col-picker-row, .ib-col-picker-top) {
+      min-height: var(--ib-touch-target);
+    }
+  }
+
+  @media (width >= 96rem) {
+    .ib-dialog-bottom.ib-col-picker-sheet-xxl {
+      --ib-sheet-w: 24rem;
+      margin-block: auto;
+      border-radius: var(--ib-radius-lg);
+      translate: none;
+    }
+
+    @starting-style {
+      .ib-dialog-bottom.ib-col-picker-sheet-xxl[open] {
+        translate: none;
+      }
+    }
+  }
+
+  .ib-col-picker-dialog {
+    --ib-dialog-w: 24rem;
   }
 
   @media (prefers-reduced-motion: reduce) {

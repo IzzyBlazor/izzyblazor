@@ -62,6 +62,16 @@
     [Parameter, ModeSupport(NoScript = ModeLevel.None, Static = ModeLevel.None)]
     public EventCallback<string> OnOpen { get; set; }
 
+    /// <summary>
+    /// Below this screen width the items open in an <see cref="ActionSheet"/> at the bottom of the
+    /// screen instead of a panel at the pointer. Defaults to <c>Breakpoint.Sm</c>, phones; null keeps
+    /// the panel at every width.
+    /// </summary>
+    [Parameter] public Breakpoint? SheetBelow { get; set; } = Breakpoint.Sm;
+
+    /// <inheritdoc />
+    private protected override Breakpoint? SheetAt => SheetBelow;
+
     /// <summary>The menu's name for screen readers, such as "Folder actions".</summary>
     [Parameter, EditorRequired] public string Label { get; set; } = "";
 

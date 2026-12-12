@@ -37,9 +37,9 @@
     [Parameter] public bool Dividers { get; set; }
 
     /// <summary>
-    /// For a vertical list, how many columns the items flow into (1 to 4; defaults to 1). A single
-    /// number applies on screens 640px and wider, and phones get one column. To choose the count
-    /// at each width, phones included, pass a map: <c>new() { Base = 2, Md = 3 }</c>.
+    /// For a vertical list, the most columns the items flow into (1 to 4; defaults to 1), at every
+    /// width, or per breakpoint with a map: <c>new() { Base = 2, Md = 3 }</c>. An item is never
+    /// narrower than 8rem, so a list with too little room shows fewer columns.
     /// </summary>
     [Parameter] public Responsive<int> Columns { get; set; }
 
@@ -59,13 +59,17 @@
         classes.Add("ib-dl-lg", Size == ControlSize.Lg);
         if (Orientation == Orientation.Vertical && !Columns.IsEmpty)
         {
-            // A single number is the count from 640px up; a map is taken as written.
-            var columns = Columns.IsSingleValue ? new Responsive<int> { Sm = Columns.Base } : Columns;
-            ApplyResponsive(classes, styles, columns, "ib-cols", "cols", count => StyleValues.GridColumns(Math.Clamp(count, 1, 4)));
+            ApplyResponsive(classes, styles, Columns, "ib-cols", "cols", MostColumns);
         }
 
         base.BuildAttributes(classes, styles);
     }
+
+    // Up to count columns, each at least 8rem: auto-fill drops one whenever they'd be narrower
+    // (the gap is the list's column gap, display.css).
+    private static string MostColumns(int count) => Math.Clamp(count, 1, 4) is var n && n == 1
+        ? "minmax(0, 1fr)"
+        : $"repeat(auto-fill, minmax(max(8rem, (100% - {n - 1} * var(--ib-space-6)) / {n}), 1fr))";
 
     /// <inheritdoc />
     protected override void OnParametersSet() => (_class, _style) = BuildRootAttributes();

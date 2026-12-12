@@ -177,10 +177,10 @@
     [Parameter] public bool AllowDisabledInRange { get; set; }
 
     /// <summary>
-    /// Keeps the browser's calendars in place of the library's months. <see cref="CalendarFieldBase{TValue}.DateDisabled"/>,
-    /// <see cref="MinDays"/> and <see cref="MaxDays"/> are then checked only on the server.
+    /// The browser's calendars in place of the library's months, where <see cref="CalendarFieldBase{TValue}.DateDisabled"/>,
+    /// <see cref="MinDays"/> and <see cref="MaxDays"/> are checked only on the server. With a mouse it's the library's by default and, on a touch screen, the browser's (a phone's own wheel or sheet); <c>true</c> keeps the browser's everywhere, <c>false</c> the library's everywhere.
     /// </summary>
-    [Parameter] public bool UseNative { get; set; }
+    [Parameter] public bool? UseNative { get; set; }
 
     /// <summary>How many months show side by side, from 1 to 6. Defaults to 2. A phone shows one.</summary>
     [Parameter] public int DisplayMonths { get; set; } = 2;
@@ -209,7 +209,7 @@
     private string EndId => FieldId + "-end";
 
     // Nothing to choose from on a field that can't change.
-    private bool HasPanel => !UseNative && !IsDisabled && !IsReadOnly;
+    private bool HasPanel => UseNative != true && !IsDisabled && !IsReadOnly;
 
     private string ChooseText => ChooseLabel ?? TextDefaults.CalendarChooseRange;
 
@@ -217,7 +217,7 @@
     private string BoxClass => new ClassBuilder()
         .Add("ib-field-control ib-date-range-box")
         .Add("ib-date-control", HasPanel)
-        .Add("ib-date-own", HasPanel && (DateDisabled is not null || MinDays is not null || MaxDays is not null || Presets is { Count: > 0 }))
+        .Add("ib-date-own", HasPanel && (DateDisabled is not null || MinDays is not null || MaxDays is not null || Presets is { Count: > 0 } || UseNative == false))
         .Build()!;
 
     /// <inheritdoc />
@@ -234,7 +234,7 @@
             throw new InvalidOperationException($"DateRangeField's DisplayMonths is {DisplayMonths}. It takes 1 to 6.");
         }
 
-        if (UseNative && Presets is { Count: > 0 })
+        if (UseNative == true && Presets is { Count: > 0 })
         {
             throw new InvalidOperationException("DateRangeField has both UseNative and Presets: the presets show beside the library's months, so they'd have nowhere to go.");
         }

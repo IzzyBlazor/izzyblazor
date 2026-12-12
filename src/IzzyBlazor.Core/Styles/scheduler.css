@@ -569,8 +569,8 @@
     text-align: center;
   }
 
-  /* Narrow: the gutter and the date shrink, a month's rows keep only their edges and titles. */
-  @media (width < 40rem) {
+  /* Narrow (its space under 40rem): the gutter and the date shrink, a month's rows keep only their edges and titles. */
+  @container (width < 40rem) {
     .ib-sched-cols { --ib-sched-columns: 3rem repeat(var(--ib-sched-days), minmax(0, 1fr)); }
     .ib-sched { --ib-sched-gap: 0.25rem; }
     .ib-sched-day-head .ib-sched-num { font-size: var(--ib-text-md); }

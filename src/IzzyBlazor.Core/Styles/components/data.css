@@ -1611,8 +1611,8 @@
     display: none;
   }
 
-  /* On a phone the grid's search fills the row up to its "…" (not while the toolbar measures). */
-  @media (width < 40rem) {
+  /* In a narrow toolbar the grid's search fills the row up to its "…" (not while the toolbar measures). */
+  @container (width < 40rem) {
     .ib-grid-toolbar .ib-toolbar:not([data-ib-measuring]) .ib-toolbar-unit:has(> :is(.ib-grid-search, .ib-filter-tool-search)) {
       flex-grow: 1;
     }
@@ -1685,7 +1685,9 @@
     --ib-frozen-bg: var(--ib-card-bg, var(--ib-color-surface));
   }
 
-  @media (width >= 40rem) {
+  /* Frozen only where its space is 40rem or wider: the grid's box when it hides columns, else the
+     nearest container (base.css); the script then checks the box itself. */
+  @container (width >= 40rem) {
     .ib-datagrid .ib-table-grid .ib-frozen {
       position: sticky;
       z-index: 1;
@@ -2568,10 +2570,10 @@
     }
   }
 
-  /* Phones (MP4): the range first, at the start (rows per page at its line's end), then Previous and
+  /* Narrow (its space under 40rem, the nearest container: base.css; MP4's phone): the range first, at the start (rows per page at its line's end), then Previous and
      Next, labeled, side by side across the grid, 44px on touch. Page numbers and First go: on a
      phone you page on, you don't jump. */
-  @media (width < 40rem) {
+  @container (width < 40rem) {
     /* One line: wrapped, a column's line is as wide as its widest item, past the grid's edge. */
     .ib-data-footer {
       flex-direction: column;
@@ -2616,9 +2618,11 @@
     }
   }
 
-  @media (width < 40rem) and (pointer: coarse) {
-    .ib-data-footer :is(.ib-pagination-prev, .ib-pagination-next) {
-      --ib-btn-h: var(--ib-touch-target);
+  @media (pointer: coarse) {
+    @container (width < 40rem) {
+      .ib-data-footer :is(.ib-pagination-prev, .ib-pagination-next) {
+        --ib-btn-h: var(--ib-touch-target);
+      }
     }
   }
 
@@ -2928,7 +2932,9 @@
     gap: var(--ib-space-3);
   }
 
-  @media (width >= 40rem) {
+  /* Columns by the width of the space it's in (the nearest container: base.css), so a list in a
+     dialog stays one column. */
+  @container (width >= 40rem) {
     .ib-listview-columns > .ib-listview-body > .ib-listview-list,
     .ib-listview-columns > .ib-listview-body > ib-sortable > .ib-listview-list {
       grid-template-columns: repeat(var(--ib-listview-columns), minmax(0, 1fr));

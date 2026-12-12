@@ -114,9 +114,9 @@
     box-shadow: inset 0 -1px 0 var(--ib-color-border);
   }
 
-  /* Vertical, from 640px up: each close control sits in its tab's row (pulled up beside it), and
+  /* Vertical, as a column (tabs.css): each close control sits in its tab's row (pulled up beside it), and
      the add control under the list; the panel spans both rows. */
-  @media (width >= 40rem) {
+  @container (width >= 40rem) {
     .ib-tabs-vertical > .ib-tabs-list > .ib-tab-close {
       align-self: flex-end;
       margin-block: calc(-1 * (var(--ib-tg) + (var(--ib-th) + var(--ib-tab-x)) / 2)) calc((var(--ib-th) - var(--ib-tab-x)) / 2);

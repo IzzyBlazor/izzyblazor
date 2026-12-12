@@ -2700,10 +2700,31 @@
 
     private string PickerDialogId => $"{_pickerId ??= IdGenerator.Next("ib-pick")}-dialog";
 
+    private Breakpoint? _pickerSheetBelow = Breakpoint.Sm;
+
+    Breakpoint? IDataGridToolbar.PickerSheetBelow
+    {
+        set
+        {
+            if (value != _pickerSheetBelow)
+            {
+                _pickerSheetBelow = value;
+                StateHasChanged();
+            }
+        }
+    }
+
     private RenderFragment PickerDialog => __builder =>
     {
-        @* On a phone, a sheet at the screen's foot, as the Filters sheet beside it is; wider, in the middle (column-picker.css). *@
-        <Dialog Id="@PickerDialogId" Title="@TextDefaults.ColumnPickerTitle" Placement="DialogPlacement.Bottom" QueryKey="@null" Class="ib-col-picker-sheet" data-ib-user-controlled>@PickerPanel("-d")</Dialog>
+        @* Below its SheetBelow, a sheet at the screen's foot, as the Filters sheet beside it is; wider, in the middle (column-picker.css). *@
+        if (_pickerSheetBelow is { } below)
+        {
+            <Dialog Id="@PickerDialogId" Title="@TextDefaults.ColumnPickerTitle" Placement="DialogPlacement.Bottom" QueryKey="@null" Class="@($"ib-col-picker-sheet ib-col-picker-sheet-{below.Name()}")" data-ib-user-controlled>@PickerPanel("-d")</Dialog>
+        }
+        else
+        {
+            <Dialog Id="@PickerDialogId" Title="@TextDefaults.ColumnPickerTitle" QueryKey="@null" Class="ib-col-picker-dialog" data-ib-user-controlled>@PickerPanel("-d")</Dialog>
+        }
     };
 
     // The list of columns, in the bar's popover or the menu's dialog; scope keeps the two copies' ids apart.

@@ -899,10 +899,10 @@
       opacity: 1;
     }
 
-    /* A long list on a phone (8 options or more): a sheet across the screen's foot, as a menu is
-       (overlay.css), its rows 52px. A short one stays under the field. */
+    /* A long list (8 options or more) below the select's SheetBelow (ib-select-sheet-{bp}): a sheet across
+       the screen's foot, as a menu is (overlay.css), its rows 52px. A short one stays under the field. */
     @media (width < 40rem) {
-      select.ib-field-select:has(option:nth-of-type(8))::picker(select) {
+      select.ib-select-sheet-sm:has(option:nth-of-type(8))::picker(select) {
         inset: auto 0 0;
         position-area: none;
         inline-size: 100%;
@@ -915,7 +915,91 @@
         font-size: var(--ib-text-md);
       }
 
-      select.ib-field-select:has(option:nth-of-type(8)) option {
+      select.ib-select-sheet-sm:has(option:nth-of-type(8)) option {
+        min-block-size: 3.25rem;
+        padding-inline: var(--ib-space-4);
+        border-radius: var(--ib-radius-md);
+      }
+    }
+
+    @media (width < 48rem) {
+      select.ib-select-sheet-md:has(option:nth-of-type(8))::picker(select) {
+        inset: auto 0 0;
+        position-area: none;
+        inline-size: 100%;
+        min-inline-size: 0;
+        max-block-size: 85dvh;
+        margin: 0;
+        padding: var(--ib-space-2) var(--ib-space-2) calc(var(--ib-space-2) + env(safe-area-inset-bottom));
+        border-width: 1px 0 0;
+        border-radius: var(--ib-radius-lg) var(--ib-radius-lg) 0 0;
+        font-size: var(--ib-text-md);
+      }
+
+      select.ib-select-sheet-md:has(option:nth-of-type(8)) option {
+        min-block-size: 3.25rem;
+        padding-inline: var(--ib-space-4);
+        border-radius: var(--ib-radius-md);
+      }
+    }
+
+    @media (width < 64rem) {
+      select.ib-select-sheet-lg:has(option:nth-of-type(8))::picker(select) {
+        inset: auto 0 0;
+        position-area: none;
+        inline-size: 100%;
+        min-inline-size: 0;
+        max-block-size: 85dvh;
+        margin: 0;
+        padding: var(--ib-space-2) var(--ib-space-2) calc(var(--ib-space-2) + env(safe-area-inset-bottom));
+        border-width: 1px 0 0;
+        border-radius: var(--ib-radius-lg) var(--ib-radius-lg) 0 0;
+        font-size: var(--ib-text-md);
+      }
+
+      select.ib-select-sheet-lg:has(option:nth-of-type(8)) option {
+        min-block-size: 3.25rem;
+        padding-inline: var(--ib-space-4);
+        border-radius: var(--ib-radius-md);
+      }
+    }
+
+    @media (width < 80rem) {
+      select.ib-select-sheet-xl:has(option:nth-of-type(8))::picker(select) {
+        inset: auto 0 0;
+        position-area: none;
+        inline-size: 100%;
+        min-inline-size: 0;
+        max-block-size: 85dvh;
+        margin: 0;
+        padding: var(--ib-space-2) var(--ib-space-2) calc(var(--ib-space-2) + env(safe-area-inset-bottom));
+        border-width: 1px 0 0;
+        border-radius: var(--ib-radius-lg) var(--ib-radius-lg) 0 0;
+        font-size: var(--ib-text-md);
+      }
+
+      select.ib-select-sheet-xl:has(option:nth-of-type(8)) option {
+        min-block-size: 3.25rem;
+        padding-inline: var(--ib-space-4);
+        border-radius: var(--ib-radius-md);
+      }
+    }
+
+    @media (width < 96rem) {
+      select.ib-select-sheet-xxl:has(option:nth-of-type(8))::picker(select) {
+        inset: auto 0 0;
+        position-area: none;
+        inline-size: 100%;
+        min-inline-size: 0;
+        max-block-size: 85dvh;
+        margin: 0;
+        padding: var(--ib-space-2) var(--ib-space-2) calc(var(--ib-space-2) + env(safe-area-inset-bottom));
+        border-width: 1px 0 0;
+        border-radius: var(--ib-radius-lg) var(--ib-radius-lg) 0 0;
+        font-size: var(--ib-text-md);
+      }
+
+      select.ib-select-sheet-xxl:has(option:nth-of-type(8)) option {
         min-block-size: 3.25rem;
         padding-inline: var(--ib-space-4);
         border-radius: var(--ib-radius-md);
@@ -2403,7 +2487,7 @@
   }
 
   /* Side labels need room the columns don't have: fields in columns keep their labels on top. */
-  @media (width >= 40rem) {
+  @container (width >= 40rem) {
     /* .ib-form makes it more specific than the side-label rule further down. */
     .ib-form.ib-form-horizontal .ib-form-grid .ib-field:not(.ib-field-control-end) {
       display: flex;
@@ -2471,8 +2555,8 @@
     text-underline-offset: 0.15em;
   }
 
-  /* Horizontal layout: label column from sm up */
-  @media (width >= 40rem) {
+  /* Horizontal layout: a label column once its space is 40rem wide (the nearest container: base.css). */
+  @container (width >= 40rem) {
     .ib-form-horizontal .ib-field:not(.ib-field-checkbox, .ib-field-switch, .ib-field-radio, .ib-field-segmented, .ib-field-checkboxes) {
       display: grid;
       grid-template-columns: 10rem 1fr;
@@ -3182,11 +3266,11 @@
     background-color: var(--ib-field-bg);
   }
 
-  .ib-date-own:has(:is(ib-calendar, ib-time-slots)[data-ready]) .ib-date-toggle {
+  .ib-date-own:has(:is(ib-calendar, ib-time-slots, ib-period-grid)[data-ready]) .ib-date-toggle {
     display: inline-flex;
   }
 
-  .ib-date-own:has(:is(ib-calendar, ib-time-slots)[data-ready]) > .ib-field-input::-webkit-calendar-picker-indicator {
+  .ib-date-own:has(:is(ib-calendar, ib-time-slots, ib-period-grid)[data-ready]) > .ib-field-input::-webkit-calendar-picker-indicator {
     display: none;
   }
 

@@ -94,6 +94,13 @@
     /// </summary>
     [Parameter] public bool Inline { get; set; }
 
+    /// <summary>
+    /// Below this screen width the items open in an <see cref="ActionSheet"/> at the bottom of the
+    /// screen, in reach of a thumb, instead of a panel by the button. Defaults to <c>Breakpoint.Sm</c>,
+    /// phones; null keeps the panel at every width.
+    /// </summary>
+    [Parameter] public Breakpoint? SheetBelow { get; set; } = Breakpoint.Sm;
+
     /// <summary>Where the menu opens. Defaults to <see cref="Placement.BottomStart"/>.</summary>
     [Parameter] public Placement Placement { get; set; } = Placement.BottomStart;
 
@@ -116,6 +123,9 @@
 
     /// <inheritdoc />
     private protected override bool InlinePanel => Inline;
+
+    /// <inheritdoc />
+    private protected override Breakpoint? SheetAt => Inline ? null : SheetBelow;
 
     /// <inheritdoc />
     private protected override string? MenuName => Inline ? Label : null;

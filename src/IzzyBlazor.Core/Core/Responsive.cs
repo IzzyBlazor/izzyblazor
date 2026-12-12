@@ -41,7 +41,7 @@ public readonly struct Responsive<T>
     public T Xl { get => _xl; init { _xl = value; _set |= 16; } }
 
     /// <summary>The value from 1536px up.</summary>
-    public T Xxl { get => _xxl; init { _xxl = value; _set |= 64; } }
+    public T Xxl { get => _xxl; init { _xxl = value; _set |= 32; } }
 
     /// <summary>Whether no value is set at all.</summary>
     public bool IsEmpty => _set == 0;
@@ -56,7 +56,7 @@ public readonly struct Responsive<T>
             if ((_set & 4) != 0) yield return (Breakpoint.Md, _md);
             if ((_set & 8) != 0) yield return (Breakpoint.Lg, _lg);
             if ((_set & 16) != 0) yield return (Breakpoint.Xl, _xl);
-            if ((_set & 64) != 0) yield return (Breakpoint.Xxl, _xxl);
+            if ((_set & 32) != 0) yield return (Breakpoint.Xxl, _xxl);
         }
     }
 
@@ -98,14 +98,8 @@ public readonly struct Responsive<T>
     {
         _base = single;
         _sm = _md = _lg = _xl = _xxl = default!;
-        _set = 1 | 32;
+        _set = 1;
     }
-
-    /// <summary>
-    /// Whether this came from a single value (<c>Columns="3"</c>) rather than a map, for the few
-    /// parameters where a plain number means something a map's <see cref="Base"/> doesn't.
-    /// </summary>
-    internal bool IsSingleValue => (_set & 32) != 0;
 
     /// <summary>Whether <see cref="Base"/> was given, so the value at the narrowest widths is this one's.</summary>
     internal bool HasBase => (_set & 1) != 0;

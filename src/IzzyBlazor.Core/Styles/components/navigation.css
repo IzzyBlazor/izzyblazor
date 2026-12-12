@@ -205,7 +205,8 @@
     display: none;
   }
 
-  @media (width < 40rem) {
+  /* Narrow (its space under 40rem): the far pages go. */
+  @container (width < 40rem) {
     .ib-pagination-list > .ib-pagination-far {
       display: none;
     }
@@ -338,10 +339,10 @@
     color: var(--ib-color-muted);
   }
 
-  /* On phones a horizontal stepper stays a row but shows only the current step's text: the others
-     are markers joined by lines. Their text stays for screen readers, and a finished step's link
-     covers its marker, so it can still be tapped and focused (the marker shows the ring). */
-  @media (width < 40rem) {
+  /* Narrow (its space under 40rem), a horizontal stepper stays a row but shows only the current step's
+     text: the others are markers joined by lines. Their text stays for screen readers, and a finished
+     step's link covers its marker, so it can still be tapped and focused (the marker shows the ring). */
+  @container (width < 40rem) {
     .ib-steps-horizontal {
       flex-direction: row;
       align-items: flex-start;
@@ -409,7 +410,7 @@
     }
   }
 
-  @media (width >= 40rem) {
+  @container (width >= 40rem) {
     .ib-steps-horizontal {
       flex-direction: row;
       gap: var(--ib-space-3);

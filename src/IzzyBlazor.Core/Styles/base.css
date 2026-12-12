@@ -237,7 +237,12 @@
 
   /* The page is the background (warm off-white in the default theme); cards, tables and fields
      are surfaces on it. */
+  /* The page is a width container, so a component that fits itself to its room (columns, stacking,
+     shorter labels) has one to measure on any page: the nearest of the page, the main area, a dialog,
+     a toolbar, a grid's box, a form or list with columns. A container's width comes from outside it,
+     which the body's always does. */
   body {
+    container-type: inline-size;
     margin: 0;
     background-color: var(--ib-color-background);
     color: var(--ib-color-on-surface);

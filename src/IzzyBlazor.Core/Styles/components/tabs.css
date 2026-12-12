@@ -191,10 +191,10 @@
   }
 
   /*
-   * Vertical: from 640px up the list is a column beside the panels; below, it stays a row so it
-   * doesn't crowd the content on phones. The script reads the list's direction for arrow keys.
+   * Vertical: where its space is 40rem or wider the list is a column beside the panels; narrower, it
+   * stays a row so it doesn't crowd the content. The script reads the list's direction for arrow keys.
    */
-  @media (width >= 40rem) {
+  @container (width >= 40rem) {
     .ib-tabs-vertical:not(.ib-tabs-nav) {
       display: grid;
       grid-template-columns: max-content minmax(0, 1fr);

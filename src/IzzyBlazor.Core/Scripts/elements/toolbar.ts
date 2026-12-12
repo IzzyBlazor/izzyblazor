@@ -1,4 +1,5 @@
 import { IzzyElement, defineElement } from "../izzy-element";
+import { BREAKPOINTS } from "../breakpoints";
 
 /**
  * <ib-toolbar> measures what fits and moves the rest into the "…" menu, and makes the toolbar one
@@ -46,8 +47,6 @@ interface CssState {
 
 const REGIONS = [".ib-toolbar-start", ".ib-toolbar-center", ".ib-toolbar-end"];
 
-/** The library's breakpoints (Breakpoint.cs), smallest first, for an Overflow that changes by width. */
-const BREAKPOINTS: Record<string, string> = { sm: "40rem", md: "48rem", lg: "64rem", xl: "80rem", xxl: "96rem" };
 // A loading link has no href, but a SplitButton's stays focusable.
 const CONTROLS = "a[href], a[aria-busy], button, input, select, textarea";
 // Inputs that aren't typed into; every other input keeps its arrow keys (see #onKey).

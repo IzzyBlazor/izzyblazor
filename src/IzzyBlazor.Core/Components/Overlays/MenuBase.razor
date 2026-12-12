@@ -49,9 +49,9 @@
             </CascadingValue>
         </CascadingValue>
     </div>
-    @if (SheetOnPhones)
+    @if (SheetAt is not null)
     {
-        @* On a phone the menu is an action sheet: the same items, written once, moved into it while it's open
+        @* Below SheetAt the menu is an action sheet: the same items, written once, moved into it while it's open
            (popover.ts), as a grid's filters move into its Filters sheet. Title and Description head it. *@
         <ActionSheet Id="@SheetId" Title="@Title" Description="@Description" Header="@Header" QueryKey="@null" data-ib-menu-sheet data-ib-user-controlled
                      aria-labelledby="@(Title is null && HasTrigger ? TriggerId : null)" aria-label="@(Title is null && !HasTrigger ? MenuName : null)" />
@@ -117,8 +117,8 @@
     /// <summary>The panel is drawn on the page, with no trigger: <see cref="Menu.Inline"/>.</summary>
     private protected virtual bool InlinePanel => false;
 
-    /// <summary>On a phone the items open in an <see cref="ActionSheet"/> instead of the panel.</summary>
-    private protected virtual bool SheetOnPhones => !InlinePanel;
+    /// <summary>Below this screen width the items open in an <see cref="ActionSheet"/> instead of the panel; null never.</summary>
+    private protected virtual Breakpoint? SheetAt => InlinePanel ? null : Breakpoint.Sm;
 
     private string SheetId => $"{ElementId}-sheet";
 
@@ -143,7 +143,11 @@
     {
         classes.Add("ib-pop");
         classes.Add("ib-menu");
-        classes.Add("ib-menu-sheet", SheetOnPhones);
+        if (SheetAt is { } sheetAt)
+        {
+            classes.Add("ib-menu-sheet");
+            classes.Add($"ib-menu-sheet-{sheetAt.Name()}");
+        }
         if (InlinePanel)
         {
             classes.Add("ib-pop-inline");
