@@ -580,6 +580,14 @@
     /// <summary>A rounded border around the table. Defaults to true; false for a table that sits inside a card or panel.</summary>
     [Parameter] public bool Bordered { get; set; } = true;
 
+    /// <summary>
+    /// Runs the table edge to edge, at each breakpoint: its frame's sides and corners go, it reaches past the
+    /// main area's side padding to the main area's edges, and its content stays in line with the page's.
+    /// Off by default. A phone page sets <c>new() { Base = true, Sm = false }</c>. Like a full-bleed
+    /// Section, it measures from AppMain, so use it at the page's top level, not in a box with padding.
+    /// </summary>
+    [Parameter] public Responsive<bool> FullBleed { get; set; }
+
     /// <summary>Row height and text size. <see cref="ControlSize.Sm"/> for dense data. Defaults to <see cref="ControlSize.Md"/>.</summary>
     [Parameter] public ControlSize Size { get; set; } = ControlSize.Md;
 
@@ -2498,6 +2506,7 @@
         classes.Add("ib-table-sm", Size == ControlSize.Sm);
         classes.Add("ib-table-lg", Size == ControlSize.Lg);
         classes.Add("ib-table-sticky", MaxHeight is not null);
+        ResponsiveBands.Add(classes, FullBleed, "ib-fullbleed");
         base.BuildAttributes(classes, styles);
     }
 

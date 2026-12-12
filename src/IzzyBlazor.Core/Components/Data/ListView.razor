@@ -298,6 +298,14 @@
     [Parameter] public bool Bordered { get; set; }
 
     /// <summary>
+    /// Runs the list edge to edge, at each breakpoint: its frame's sides and corners go, it reaches past the
+    /// main area's side padding to the main area's edges, and its content stays in line with the page's.
+    /// Off by default. A phone page sets <c>new() { Base = true, Sm = false }</c>. Like a full-bleed
+    /// Section, it measures from AppMain, so use it at the page's top level, not in a box with padding.
+    /// </summary>
+    [Parameter] public Responsive<bool> FullBleed { get; set; }
+
+    /// <summary>
     /// A chevron at the end of each item that links (<see cref="ItemHref"/>), for a list whose items open
     /// pages of their own, such as the sections of a settings page on a phone. Defaults to false.
     /// </summary>
@@ -483,6 +491,7 @@
         classes.Add("ib-listview-nowrap", !Wrap);
         classes.Add("ib-listview-sm", Size == ControlSize.Sm);
         classes.Add("ib-listview-lg", Size == ControlSize.Lg);
+        ResponsiveBands.Add(classes, FullBleed, "ib-fullbleed");
         if (ColumnCount > 1)
         {
             classes.Add("ib-listview-columns");

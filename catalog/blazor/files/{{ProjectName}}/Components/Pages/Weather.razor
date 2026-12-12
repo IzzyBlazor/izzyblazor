@@ -20,7 +20,7 @@
                 <FilterSelect Name="summary" Label="Summary" Items="Summaries" AllText="All summaries" />
             </FilterForm>
             <DataGrid id="forecast" Items="Shown" Loading="forecasts is null" Caption="Forecast" Striped InitialSort="date"
-                      ItemKey="@(f => f.Date.ToString("O"))" RowLabel="@(f => f.Date.ToLongDateString())" SmallScreen="DataGridSmallScreen.HideColumns">
+                      ItemKey="@(f => f.Date.ToString("O"))" RowLabel="@(f => f.Date.ToLongDateString())" FullBleed="new() { Base = true, Sm = false }" SmallScreen="DataGridSmallScreen.HideColumns">
                 <Columns>
                     <PropertyColumn Property="f => f.Date" Title="Date" Format="d" Sortable />
                     <PropertyColumn Property="f => f.TemperatureC" Title="Temp. C" Align="CellAlign.End" Sortable Priority="2" />

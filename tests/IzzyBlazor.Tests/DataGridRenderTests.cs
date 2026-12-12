@@ -51,6 +51,16 @@ public class DataGridRenderTests : BunitContext
         cut.FindAll("tbody tr").Select(r => $"{r.Children[0].TextContent}{r.Children[1].TextContent}").ToArray();
 
     [Fact]
+    public void FullBleed_marks_the_bands_of_widths_it_is_on_in()
+    {
+        var cut = Grid(NameAndQty, p => p.Add(x => x.FullBleed, new Responsive<bool> { Base = true, Md = false }));
+
+        var bands = cut.Find("ib-table").ClassList.Where(c => c.StartsWith("ib-fullbleed-", StringComparison.Ordinal));
+        Assert.Equal(["ib-fullbleed-base", "ib-fullbleed-sm"], bands);
+        Assert.DoesNotContain(Grid(NameAndQty).Find("ib-table").ClassList, c => c.StartsWith("ib-fullbleed-", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void ShowHeader_hides_the_header_row_in_the_widths_it_is_false_and_keeps_it_in_the_markup()
     {
         var cut = Grid(NameAndQty, p => p.Add(x => x.ShowHeader, new Responsive<bool> { Base = false, Sm = true }));

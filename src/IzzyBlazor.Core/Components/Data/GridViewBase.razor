@@ -3531,9 +3531,6 @@
         }
     }
 
-    private static readonly (Breakpoint? Breakpoint, string Name)[] HeaderBands =
-        [(null, "base"), (Breakpoint.Sm, "sm"), (Breakpoint.Md, "md"), (Breakpoint.Lg, "lg"), (Breakpoint.Xl, "xl")];
-
     /// <inheritdoc />
     private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
@@ -3542,21 +3539,8 @@
         classes.Add("ib-datagrid-grip", GripColumn);
         // Hiding goes by the width it's given, so it takes all of it rather than its columns' width.
         classes.Add("ib-datagrid-fill", SmallScreen == DataGridSmallScreen.HideColumns);
-        // The header row hidden in each band of widths where ShowHeader says false: ib-datagrid-nohead-base
-        // (below 640px), -sm (640 to 767), -md, -lg, -xl. A band takes the value of the last breakpoint at or under it.
-        bool? show = null;
-        foreach (var band in HeaderBands)
-        {
-            foreach (var (breakpoint, value) in ShowHeader.Entries)
-            {
-                if (breakpoint == band.Breakpoint)
-                {
-                    show = value;
-                }
-            }
-
-            classes.Add($"ib-datagrid-nohead-{band.Name}", show == false);
-        }
+        // The header row hidden in each band of widths where ShowHeader says false.
+        ResponsiveBands.Add(classes, ShowHeader, "ib-datagrid-nohead", when: false);
 
         base.BuildAttributes(classes, styles);
     }

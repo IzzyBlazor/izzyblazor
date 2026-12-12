@@ -1,8 +1,10 @@
 /* Card and Table */
 
-/* How far a phone's list reaches past the page's padding: worked out in pixels on the table's scroll
-   box (where cqi measures the table) and inherited as that length by its cells, where cqi wouldn't. */
-@property --ib-bleed { syntax: "<length>"; inherits: true; initial-value: 0px; }
+/* FullBleed: how far a table, list or card reaches past the main area's side padding (and its content
+   column's offset), worked out in pixels on the element itself and inherited as that length by its rows
+   and cells, where the units they're made of would measure something else. */
+@property --ib-fb-s { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --ib-fb-e { syntax: "<length>"; inherits: true; initial-value: 0px; }
 
 @layer izzy.components {
   .ib-card {
@@ -2308,29 +2310,165 @@
     .ib-datagrid-nohead-xl > .ib-table-scroll > table > thead > tr > * > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
 
-  /* Phones (MP4): a list on the page runs edge to edge, as a phone's lists do: no frame, the rows
-     out to the screen's edges through whatever pads the page, and their text back in line with the
-     page. The grid measures itself (a container, cqi) against the screen (vw) to know how far that
-     is. In a card or a CodeExample's preview that box is the frame, so it stays. */
+  /* FullBleed, in each band of widths where it's on: the frame's sides and corners go, the box reaches
+     the main area's edges, and its content stays in line with the page's. */
   @media (width < 640px) {
-    .ib-shell-main ib-table:not(:is(.ib-card, .ib-example-preview) *) {
-      container-type: inline-size;
+    .ib-fullbleed-base {
+      --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
+      --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
     }
 
-    .ib-shell-main ib-table:not(:is(.ib-card, .ib-example-preview) *) > .ib-table-scroll {
-      --ib-bleed: calc(50vw - 50cqi);
-      margin-inline: calc(var(--ib-bleed) * -1);
-      border-inline: 0;
+    :is(ib-table.ib-fullbleed-base > .ib-table-scroll, .ib-listview.ib-fullbleed-base > .ib-listview-body, .ib-card.ib-fullbleed-base) {
+      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+      border-inline-width: 0;
       border-radius: 0;
       box-shadow: none;
     }
 
-    .ib-shell-main ib-table:not(:is(.ib-card, .ib-example-preview) *) > .ib-table-scroll > table > * > tr > :first-child {
-      padding-inline-start: var(--ib-bleed);
+    ib-table.ib-fullbleed-base > .ib-table-scroll > table > * > tr > :first-child,
+    .ib-listview.ib-fullbleed-base .ib-listview-item {
+      padding-inline-start: var(--ib-fb-s);
     }
 
-    .ib-shell-main ib-table:not(:is(.ib-card, .ib-example-preview) *) > .ib-table-scroll > table > * > tr > :last-child {
-      padding-inline-end: var(--ib-bleed);
+    ib-table.ib-fullbleed-base > .ib-table-scroll > table > * > tr > :last-child,
+    .ib-listview.ib-fullbleed-base .ib-listview-item {
+      padding-inline-end: var(--ib-fb-e);
+    }
+
+    .ib-listview.ib-fullbleed-base .ib-listview-item {
+      border-radius: 0;
+    }
+
+    .ib-card.ib-fullbleed-base {
+      --ib-card-p: var(--ib-fb-s);
+    }
+  }
+
+  @media (640px <= width < 768px) {
+    .ib-fullbleed-sm {
+      --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
+      --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
+    }
+
+    :is(ib-table.ib-fullbleed-sm > .ib-table-scroll, .ib-listview.ib-fullbleed-sm > .ib-listview-body, .ib-card.ib-fullbleed-sm) {
+      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+      border-inline-width: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    ib-table.ib-fullbleed-sm > .ib-table-scroll > table > * > tr > :first-child,
+    .ib-listview.ib-fullbleed-sm .ib-listview-item {
+      padding-inline-start: var(--ib-fb-s);
+    }
+
+    ib-table.ib-fullbleed-sm > .ib-table-scroll > table > * > tr > :last-child,
+    .ib-listview.ib-fullbleed-sm .ib-listview-item {
+      padding-inline-end: var(--ib-fb-e);
+    }
+
+    .ib-listview.ib-fullbleed-sm .ib-listview-item {
+      border-radius: 0;
+    }
+
+    .ib-card.ib-fullbleed-sm {
+      --ib-card-p: var(--ib-fb-s);
+    }
+  }
+
+  @media (768px <= width < 1024px) {
+    .ib-fullbleed-md {
+      --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
+      --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
+    }
+
+    :is(ib-table.ib-fullbleed-md > .ib-table-scroll, .ib-listview.ib-fullbleed-md > .ib-listview-body, .ib-card.ib-fullbleed-md) {
+      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+      border-inline-width: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    ib-table.ib-fullbleed-md > .ib-table-scroll > table > * > tr > :first-child,
+    .ib-listview.ib-fullbleed-md .ib-listview-item {
+      padding-inline-start: var(--ib-fb-s);
+    }
+
+    ib-table.ib-fullbleed-md > .ib-table-scroll > table > * > tr > :last-child,
+    .ib-listview.ib-fullbleed-md .ib-listview-item {
+      padding-inline-end: var(--ib-fb-e);
+    }
+
+    .ib-listview.ib-fullbleed-md .ib-listview-item {
+      border-radius: 0;
+    }
+
+    .ib-card.ib-fullbleed-md {
+      --ib-card-p: var(--ib-fb-s);
+    }
+  }
+
+  @media (1024px <= width < 1280px) {
+    .ib-fullbleed-lg {
+      --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
+      --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
+    }
+
+    :is(ib-table.ib-fullbleed-lg > .ib-table-scroll, .ib-listview.ib-fullbleed-lg > .ib-listview-body, .ib-card.ib-fullbleed-lg) {
+      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+      border-inline-width: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    ib-table.ib-fullbleed-lg > .ib-table-scroll > table > * > tr > :first-child,
+    .ib-listview.ib-fullbleed-lg .ib-listview-item {
+      padding-inline-start: var(--ib-fb-s);
+    }
+
+    ib-table.ib-fullbleed-lg > .ib-table-scroll > table > * > tr > :last-child,
+    .ib-listview.ib-fullbleed-lg .ib-listview-item {
+      padding-inline-end: var(--ib-fb-e);
+    }
+
+    .ib-listview.ib-fullbleed-lg .ib-listview-item {
+      border-radius: 0;
+    }
+
+    .ib-card.ib-fullbleed-lg {
+      --ib-card-p: var(--ib-fb-s);
+    }
+  }
+
+  @media (width >= 1280px) {
+    .ib-fullbleed-xl {
+      --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
+      --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
+    }
+
+    :is(ib-table.ib-fullbleed-xl > .ib-table-scroll, .ib-listview.ib-fullbleed-xl > .ib-listview-body, .ib-card.ib-fullbleed-xl) {
+      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+      border-inline-width: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    ib-table.ib-fullbleed-xl > .ib-table-scroll > table > * > tr > :first-child,
+    .ib-listview.ib-fullbleed-xl .ib-listview-item {
+      padding-inline-start: var(--ib-fb-s);
+    }
+
+    ib-table.ib-fullbleed-xl > .ib-table-scroll > table > * > tr > :last-child,
+    .ib-listview.ib-fullbleed-xl .ib-listview-item {
+      padding-inline-end: var(--ib-fb-e);
+    }
+
+    .ib-listview.ib-fullbleed-xl .ib-listview-item {
+      border-radius: 0;
+    }
+
+    .ib-card.ib-fullbleed-xl {
+      --ib-card-p: var(--ib-fb-s);
     }
   }
 

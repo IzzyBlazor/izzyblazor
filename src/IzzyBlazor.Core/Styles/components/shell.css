@@ -413,6 +413,32 @@
     padding-inline-end: max(var(--ib-space-4), env(safe-area-inset-right, 0px), round(down, var(--ib-shell-measure-pad), 1px));
   }
 
+  /* AppMain's side padding, handed down (the padding classes' own variables don't inherit), so a
+     FullBleed table, list or card can reach past it to the main area's edges. */
+  .ib-shell-main:is(.ib-px) { --ib-main-ps: var(--ib-px); --ib-main-pe: var(--ib-px); }
+  .ib-shell-main.ib-ps { --ib-main-ps: var(--ib-ps); }
+  .ib-shell-main.ib-pe { --ib-main-pe: var(--ib-pe); }
+  @media (min-width: 640px) {
+    .ib-shell-main:is(.ib-px-sm) { --ib-main-ps: var(--ib-px-sm); --ib-main-pe: var(--ib-px-sm); }
+    .ib-shell-main.ib-ps-sm { --ib-main-ps: var(--ib-ps-sm); }
+    .ib-shell-main.ib-pe-sm { --ib-main-pe: var(--ib-pe-sm); }
+  }
+  @media (min-width: 768px) {
+    .ib-shell-main:is(.ib-px-md) { --ib-main-ps: var(--ib-px-md); --ib-main-pe: var(--ib-px-md); }
+    .ib-shell-main.ib-ps-md { --ib-main-ps: var(--ib-ps-md); }
+    .ib-shell-main.ib-pe-md { --ib-main-pe: var(--ib-pe-md); }
+  }
+  @media (min-width: 1024px) {
+    .ib-shell-main:is(.ib-px-lg) { --ib-main-ps: var(--ib-px-lg); --ib-main-pe: var(--ib-px-lg); }
+    .ib-shell-main.ib-ps-lg { --ib-main-ps: var(--ib-ps-lg); }
+    .ib-shell-main.ib-pe-lg { --ib-main-pe: var(--ib-pe-lg); }
+  }
+  @media (min-width: 1280px) {
+    .ib-shell-main:is(.ib-px-xl) { --ib-main-ps: var(--ib-px-xl); --ib-main-pe: var(--ib-px-xl); }
+    .ib-shell-main.ib-ps-xl { --ib-main-ps: var(--ib-ps-xl); }
+    .ib-shell-main.ib-pe-xl { --ib-main-pe: var(--ib-pe-xl); }
+  }
+
   /*
    * The main area puts its content in a centered column (.ib-shell-main-column) instead, and is a
    * container, so a full-bleed Section anywhere in the column can span the whole main area

@@ -111,6 +111,14 @@
     [Parameter] public CardVariant Variant { get; set; } = CardVariant.Outline;
 
     /// <summary>
+    /// Runs the card edge to edge, at each breakpoint: its frame's sides and corners go, it reaches past the
+    /// main area's side padding to the main area's edges, and its content stays in line with the page's.
+    /// Off by default. A phone page sets <c>new() { Base = true, Sm = false }</c>. Like a full-bleed
+    /// Section, it measures from AppMain, so use it at the page's top level, not in a box with padding.
+    /// </summary>
+    [Parameter] public Responsive<bool> FullBleed { get; set; }
+
+    /// <summary>
     /// Tints the border and the title with a status color. <see cref="Status.Danger"/> marks a section of actions that
     /// can't be undone, such as the danger zone that ends a settings page; the actions themselves still say so (a
     /// danger button, a confirmation). Not for ordinary content. Defaults to <see cref="Status.Neutral"/>, no tint.
@@ -167,6 +175,7 @@
         classes.Add("ib-card-linked", Href is not null && Title is not null);
         classes.Add("ib-card-dividers", Dividers);
         classes.Add($"ib-card-{Status.ToString().ToLowerInvariant()}", Status != Status.Neutral);
+        ResponsiveBands.Add(classes, FullBleed, "ib-fullbleed");
         foreach (var (breakpoint, orientation) in Orientation.Entries)
         {
             var side = orientation == IzzyBlazor.Orientation.Horizontal ? "h" : "v";

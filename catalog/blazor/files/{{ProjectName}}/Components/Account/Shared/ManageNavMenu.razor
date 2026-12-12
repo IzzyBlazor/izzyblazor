@@ -17,7 +17,7 @@
 @if (Index)
 {
     <ListView Items="sections" ItemKey="s => s.Title" ItemText="s => s.Title" ItemDescription="s => s.Summary" ItemIcon="s => s.Icon"
-              ItemHref="s => s.PhoneHref" Label="Account settings" Wrap="false" Chevrons Bordered HiddenFrom="Breakpoint.Md" />
+              ItemHref="s => s.PhoneHref" Label="Account settings" Wrap="false" Chevrons Bordered FullBleed="new() { Base = true, Sm = false }" HiddenFrom="Breakpoint.Md" />
 }
 else
 {
