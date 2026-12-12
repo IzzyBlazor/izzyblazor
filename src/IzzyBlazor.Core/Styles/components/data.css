@@ -1,4 +1,9 @@
 /* Card and Table */
+
+/* How far a phone's list reaches past the page's padding: worked out in pixels on the table's scroll
+   box (where cqi measures the table) and inherited as that length by its cells, where cqi wouldn't. */
+@property --ib-bleed { syntax: "<length>"; inherits: true; initial-value: 0px; }
+
 @layer izzy.components {
   .ib-card {
     --ib-card-p: var(--ib-card-padding);
@@ -2278,6 +2283,32 @@
   /* One text size across the footer: the pages and the size match the 14px range and label. */
   .ib-data-footer :is(.ib-pagination-item, .ib-data-page-size-button) {
     --ib-btn-font: var(--ib-text-sm);
+  }
+
+  /* Phones (MP4): a list on the page runs edge to edge, as a phone's lists do: no frame, the rows
+     out to the screen's edges through whatever pads the page, and their text back in line with the
+     page. The grid measures itself (a container, cqi) against the screen (vw) to know how far that
+     is. In a card or a CodeExample's preview that box is the frame, so it stays. */
+  @media (width < 640px) {
+    .ib-shell-main ib-table:not(:is(.ib-card, .ib-example-preview) *) {
+      container-type: inline-size;
+    }
+
+    .ib-shell-main ib-table:not(:is(.ib-card, .ib-example-preview) *) > .ib-table-scroll {
+      --ib-bleed: calc(50vw - 50cqi);
+      margin-inline: calc(var(--ib-bleed) * -1);
+      border-inline: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .ib-shell-main ib-table:not(:is(.ib-card, .ib-example-preview) *) > .ib-table-scroll > table > * > tr > :first-child {
+      padding-inline-start: var(--ib-bleed);
+    }
+
+    .ib-shell-main ib-table:not(:is(.ib-card, .ib-example-preview) *) > .ib-table-scroll > table > * > tr > :last-child {
+      padding-inline-end: var(--ib-bleed);
+    }
   }
 
   /* Phones (MP4): the range first, at the start (rows per page at its line's end), then Previous and
