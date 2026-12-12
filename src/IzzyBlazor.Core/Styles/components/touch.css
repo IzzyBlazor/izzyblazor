@@ -3,7 +3,7 @@
  * least 44 × 44 CSS px, at every density. Medium and large controls are drawn that tall (the
  * control-height tokens take max() with --ib-touch-target, tokens.css). Small ones keep their look,
  * and an invisible ::before grows what a finger can hit. Field text is at least 16px (form.css), and so is
- * a row's text in a table or list.
+ * a row's text in a table or list and a medium button's (--ib-control-font-md, tokens.css).
  * The pointer decides this, not the width: a narrow desktop window keeps its density, and an iPad
  * gets the floor. Nothing shrinks for a fine pointer.
  */

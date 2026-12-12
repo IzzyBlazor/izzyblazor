@@ -12,7 +12,7 @@
   .ib-btn {
     --ib-btn-h: var(--ib-control-h-md);
     --ib-btn-pad: var(--ib-space-4);
-    --ib-btn-font: var(--ib-text-sm);
+    --ib-btn-font: var(--ib-control-font-md);
     --ib-icon-size: var(--ib-control-icon-md);
 
     display: inline-flex;

@@ -12,6 +12,7 @@
     :root:root {
       --ib-touch-target: 2.75rem;
       --ib-touch-field: 3rem;
+      --ib-control-font-md: var(--ib-text-md);
     }
   }
 
@@ -53,6 +54,9 @@
     /* Text in small controls: 13px, between xs and sm. 12px reads cramped in a 32px control;
        medium and large controls use --ib-text-sm and --ib-text-md. */
     --ib-control-font-sm: 0.8125rem;
+    /* Text in medium buttons: 14px, and 16px on a touch screen (MP3), as fields and rows are there.
+       Small buttons keep 13px and large ones are 16px already. */
+    --ib-control-font-md: var(--ib-text-sm);
     /* Icons in controls at each ControlSize: 16, 20 and 24px, about 1.4 times the label. Lucide is
        drawn with a 1.5-unit stroke on its 24px grid, so lines are 1, 1.25 and 1.5px: light enough to sit
        with regular text, and whole or near-whole pixels on a standard-density screen. */

@@ -21,6 +21,11 @@ namespace IzzyBlazor;
 /// <item>For a button that stays on or off, use <see cref="ToggleButton"/>.</item>
 /// </list>
 /// </accessibility>
+/// <phones>
+/// <list type="bullet">
+/// <item>On a touch screen a medium button is 44px tall and its text 16px, as a field's is. A small button keeps its 32px look and 13px text, with an invisible 44px tap area; <see cref="ButtonBase.Size"/> picks which. A theme sets the medium size's text with <c>--ib-control-font-md</c>.</item>
+/// </list>
+/// </phones>
 [ModeSupport(Notes = "OnClick runs only on interactive pages; Submit, Reset and Href work everywhere; Print needs JavaScript.")]
 [ImportantParameters(nameof(Accent), nameof(Variant), nameof(StartIcon), nameof(Href), nameof(Submit), nameof(Size))]
 public class Button : ButtonBase, IDisposable
