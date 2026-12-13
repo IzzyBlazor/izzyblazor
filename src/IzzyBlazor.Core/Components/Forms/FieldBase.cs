@@ -22,6 +22,9 @@ namespace IzzyBlazor;
 [ImportantParameters(nameof(Label), nameof(Hint))]
 public abstract class FieldBase<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue> : InputBase<TValue>, ILayoutItem
 {
+    /// <summary>An <see cref="IzzyBlazor.EnterKeyHint"/> as the <c>enterkeyhint</c> attribute's value; null leaves it to the form's script.</summary>
+    private protected static string? EnterKeyHintValue(EnterKeyHint? hint) => hint?.ToString().ToLowerInvariant();
+
     [Inject] private IServiceProvider IzzyServices { get; set; } = default!;
 
     /// <summary>
@@ -678,6 +681,34 @@ public enum TextFieldType
 
     /// <summary>A URL.</summary>
     Url,
+}
+
+/// <summary>
+/// The label of the Enter key on a phone's keyboard (the input's <c>enterkeyhint</c>). It names the key; what
+/// Enter does is the form's: in a <see cref="Form"/> the field picks it on its own unless you set one.
+/// </summary>
+public enum EnterKeyHint
+{
+    /// <summary>A plain return key.</summary>
+    Enter,
+
+    /// <summary>"Done": closes the keyboard.</summary>
+    Done,
+
+    /// <summary>"Go": takes the user where the text leads, such as submitting the form.</summary>
+    Go,
+
+    /// <summary>"Next": moves to the next field. In a Form on a touch screen, Enter does.</summary>
+    Next,
+
+    /// <summary>"Previous": moves to the field before.</summary>
+    Previous,
+
+    /// <summary>"Search": runs a search.</summary>
+    Search,
+
+    /// <summary>"Send": sends a message.</summary>
+    Send,
 }
 
 /// <summary>What a <see cref="DateField{TValue}"/> takes. Sets the input type.</summary>

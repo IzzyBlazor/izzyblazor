@@ -270,3 +270,45 @@ function formatOffset(minutes: number): string {
 function iso(date: Date): string {
   return date.toISOString().slice(0, 19);
 }
+
+/** Fields that take typed text and whose Enter key isn't their own (a search searches, a combobox picks). */
+const TYPED = "input:is(:not([type]),[type=text],[type=email],[type=tel],[type=url],[type=password],[type=number]):not([role=combobox]),textarea";
+const AUTO = "data-ib-enter-auto";
+
+/** The typed field after this one in its Form, if any: one that can be filled in now. */
+function fieldAfter(input: HTMLInputElement): HTMLElement | null {
+  const form = input.form;
+  if (!form?.classList.contains("ib-form")) return null;
+  const fields = [...form.elements].filter((e): e is HTMLInputElement => e.matches(TYPED) && !(e as HTMLInputElement).disabled && !(e as HTMLInputElement).readOnly && e.checkVisibility());
+  return fields[fields.indexOf(input) + 1] ?? null;
+}
+
+/** A field with another after it shows Next on a phone's keyboard; set just before it takes focus. */
+function hintNext(target: EventTarget | null): void {
+  if (!(target instanceof HTMLInputElement) || !target.matches(TYPED) || (target.hasAttribute("enterkeyhint") && !target.hasAttribute(AUTO))) return;
+  if (fieldAfter(target)) {
+    target.enterKeyHint = "next";
+    target.setAttribute(AUTO, "");
+  } else if (target.hasAttribute(AUTO)) {
+    target.removeAttribute("enterkeyhint");
+    target.removeAttribute(AUTO);
+  }
+}
+
+/**
+ * The Enter key in a Form on a phone: a typed field with another after it says Next (unless its EnterKeyHint is
+ * set), and on a touch screen Enter there moves to that field, as the key says; the last field's Enter submits,
+ * under the browser's own label. With a keyboard of keys, Enter submits from any field, as forms do.
+ */
+export function installEnterKeyHints(): void {
+  document.addEventListener("pointerdown", (event) => hintNext(event.target), true);
+  document.addEventListener("focusin", (event) => hintNext(event.target), true);
+  document.addEventListener("keydown", (event) => {
+    const field = event.target;
+    if (event.key !== "Enter" || event.isComposing || event.defaultPrevented || !(field instanceof HTMLInputElement) || field.enterKeyHint !== "next" || !matchMedia("(pointer: coarse)").matches) return;
+    const next = fieldAfter(field);
+    if (!next) return;
+    event.preventDefault();
+    next.focus();
+  });
+}

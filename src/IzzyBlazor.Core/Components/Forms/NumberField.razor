@@ -42,6 +42,7 @@
                    max="@Format(ResolvedMax)"
                    step="@ResolvedStep"
                    placeholder="@Placeholder"
+                   enterkeyhint="@EnterKeyHintValue(EnterKeyHint)"
                    required="@IsRequired"
                    disabled="@IsDisabled"
                    readonly="@IsReadOnly"
@@ -102,6 +103,12 @@
 
     /// <summary>Example text shown when empty.</summary>
     [Parameter] public string? Placeholder { get; set; }
+
+    /// <summary>
+    /// The label of the Enter key on a phone's keyboard. Unset, in a <see cref="Form"/> a field with another after
+    /// it shows Next, and on a touch screen Enter moves to that field; the last keeps the browser's own (Go).
+    /// </summary>
+    [Parameter] public EnterKeyHint? EnterKeyHint { get; set; }
 
     /// <summary>An icon inside the field, before the number.</summary>
     [Parameter] public IconData? StartIcon { get; set; }

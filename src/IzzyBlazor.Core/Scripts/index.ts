@@ -19,7 +19,7 @@ import type { ToastDetail } from "./elements/toasts";
 import { applySavedScheme, installSchemeSync } from "./scheme";
 import { installDismissMemory, keepDismissed } from "./dismiss";
 import { clearClosedDialogQuery, installCommandFallback, installDialogAutoClose, reopenAfterPost } from "./elements/dialog";
-import { installDateZones, installStaleErrors, installSubmitFeedback, installSubmitOnChange, installValidityMessages, settlePosted } from "./forms";
+import { installDateZones, installEnterKeyHints, installStaleErrors, installSubmitFeedback, installSubmitOnChange, installValidityMessages, settlePosted } from "./forms";
 import { installSelects, syncSelects } from "./select";
 import { installKeepPlace, keepPlaceArrived, refindFragment, openActiveNavGroups } from "./nav";
 import { installToggleBridge, type ToggleDetail } from "./toggle";
@@ -35,6 +35,7 @@ import { installStatusMessages, statusMessagesArrived } from "./status-messages"
 installLazyElements();
 installSchemeSync();
 installSubmitFeedback();
+installEnterKeyHints();
 installSubmitOnChange();
 installValidityMessages();
 installStaleErrors();
