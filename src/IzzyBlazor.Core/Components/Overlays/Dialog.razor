@@ -32,7 +32,8 @@
       in any space that narrow.
     - A DialogFooter stacks its buttons at the full width on a screen under 640px, the main action on top.
       `StackBelow` sets the width; null keeps them in a row.
-    - `FullscreenBelow` fills the screen below a width. Off by default.
+    - `FullscreenBelow` fills the screen below a width. Off by default. Without a Cancel, the X goes
+      before the title there.
     - On a touch screen a bottom sheet (`Placement="DialogPlacement.Bottom"`) has a grab handle, and
       dragging its header down closes it; Close and a tap outside still do.
 
@@ -200,8 +201,8 @@
 
     /// <summary>
     /// Below this width, such as <c>Breakpoint.Sm</c> on a phone, the dialog fills the screen: square
-    /// edges, its header with the title and Close at the top, the body scrolling under it and the
-    /// footer at the bottom. For form dialogs (add, edit); leave confirmations centered. Only a
+    /// edges, its header with the title at the top, the body scrolling under it and the footer at the
+    /// bottom. Without a Cancel, its Close (X) goes before the title, as in a full-screen app bar. For form dialogs (add, edit); leave confirmations centered. Only a
     /// centered dialog. Off by default.
     /// </summary>
     [Parameter] public Breakpoint? FullscreenBelow { get; set; }
