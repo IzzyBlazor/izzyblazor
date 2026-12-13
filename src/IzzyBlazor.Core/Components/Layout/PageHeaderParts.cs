@@ -52,6 +52,7 @@ internal sealed record HeaderAction(string Label, IconData? Icon)
     public bool Disabled { get; init; }
     public bool Danger { get; init; }
     public ToolbarOverflow Overflow { get; init; }
+    public Breakpoint? MenuBelow { get; init; }
     public EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnClick { get; init; }
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 
@@ -59,7 +60,7 @@ internal sealed record HeaderAction(string Label, IconData? Icon)
     public bool Equals(HeaderAction? other) => other is not null && Label == other.Label && Icon == other.Icon
         && Href == other.Href && Submit == other.Submit && Name == other.Name && Value == other.Value
         && FormAction == other.FormAction && Form == other.Form && Disabled == other.Disabled && Danger == other.Danger
-        && Overflow == other.Overflow && OnClick.Equals(other.OnClick)
+        && Overflow == other.Overflow && MenuBelow == other.MenuBelow && OnClick.Equals(other.OnClick)
         && (Attributes ?? Empty).OrderBy(a => a.Key).SequenceEqual((other.Attributes ?? Empty).OrderBy(a => a.Key));
 
     public override int GetHashCode() => HashCode.Combine(Label, Href, Submit, Name, Value);
@@ -150,7 +151,12 @@ internal sealed class PageFloats
                         break;
                     }
 
-                    if (item.Below is { } below)
+                    if (item.Copy.MenuBelow is { } menuBelow)
+                    {
+                        // Its Overflow is Always below a width only: in the menu there, in the row above it.
+                        places[item.Owner] = (menuBelow, false);
+                    }
+                    else if (item.Below is { } below)
                     {
                         // Floats at that width, but another is the main action: it's in the menu there.
                         places[item.Owner] = (below, false);

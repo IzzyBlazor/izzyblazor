@@ -127,7 +127,8 @@ public class Button : ButtonBase, IDisposable
     /// When it moves into the "…" menu, in a <see cref="Toolbar"/> (as a <see cref="ToolbarButton"/>) or in a
     /// <see cref="PageHeader"/>'s <see cref="PageHeaderActions"/>, whose More menu takes buttons on a phone:
     /// <see cref="ToolbarOverflow.Never"/> to keep it out, <see cref="ToolbarOverflow.Always"/> for what only
-    /// the menu needs. Defaults to <see cref="ToolbarOverflow.Auto"/>: in a header, on a phone, a danger button and
+    /// the menu needs, or Always below a width only (<c>new() { Base = ToolbarOverflow.Always, Sm = ToolbarOverflow.Auto }</c>:
+    /// in the menu on a phone). Defaults to <see cref="ToolbarOverflow.Auto"/>: in a header, on a phone, a danger button and
     /// any but the last two move, and every one but a floating main action when it floats.
     /// </summary>
     [Parameter] public Responsive<ToolbarOverflow> Overflow { get; set; }
@@ -146,6 +147,7 @@ public class Button : ButtonBase, IDisposable
             Disabled = Disabled || Loading, OnClick = OnClick, Danger = Accent == Accent.Danger,
             Overflow = ToolbarOverflows.Never(Overflow) ? ToolbarOverflow.Never
                 : ToolbarOverflows.Always(Overflow) ? ToolbarOverflow.Always : ToolbarOverflow.Auto,
+            MenuBelow = ToolbarOverflows.MenuBelow(Overflow),
             Attributes = ExtraAttributes?.ToDictionary(a => a.Key, a => a.Value),
         };
 

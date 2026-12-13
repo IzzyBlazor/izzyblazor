@@ -9,12 +9,14 @@
     A main action can float at the screen's corner on a phone (Button FloatBelow in PageHeaderActions),
     with its label. On a phone the header keeps its last two buttons and moves the rest, and any
     danger button (Delete), into a More (⋯) menu; with a floating action, every other button moves.
-    Button Overflow changes that for one button: Never keeps it, Always puts it only in the menu.
+    Button Overflow changes that for one button: Never keeps it, Always puts it only in the menu,
+    and Always at Base with Auto from Sm puts it there on a phone only.
     A record's page can show its avatar or icon before the title (PageHeaderMedia).
 
     On phones:
     - On a screen under 640px a danger button and all but the last two buttons move into a More menu, and
-      all of them do while one floats. A button's `Overflow` keeps it out of the menu or puts it in.
+      all of them do while one floats. A button's `Overflow` keeps it out of the menu or puts it in;
+      `new() { Base = ToolbarOverflow.Always, Sm = ToolbarOverflow.Auto }` puts it in on a phone only.
     - A button with `FloatBelow` floats at the screen's bottom corner below that width, and the page gets
       room under its content so the button never covers the last row.
 

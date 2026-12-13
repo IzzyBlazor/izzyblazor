@@ -52,6 +52,15 @@
             </PageHeaderActions>
         </PageHeader>
         break;
+    case "header-phone-more":
+        <PageHeader Title="Olivia Chen">
+            <PageHeaderActions>
+                <Button Href="mailto:olivia@acme.example">Email</Button>
+                <Button Href="tel:2125550148">Call</Button>
+                <Button Href="/contacts/1?dialog=new-deal" Overflow="@(new() { Base = ToolbarOverflow.Always, Sm = ToolbarOverflow.Auto })">New deal</Button>
+            </PageHeaderActions>
+        </PageHeader>
+        break;
     case "header-confirm":
         <PageHeader Title="Northwind">
             <PageHeaderActions>

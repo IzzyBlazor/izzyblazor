@@ -145,6 +145,9 @@
     display: none;
   }
 
+  /* A ConfirmButton's dialog takes no place in the row. */
+  .ib-page-header-actions > ib-dialog { display: contents; }
+
   /* Its buttons that float below a width: fixed at the screen's corner, so their box is out of the
      row, and so is the actions' box while every button in it has left for the corner. */
   .ib-page-header-floats {

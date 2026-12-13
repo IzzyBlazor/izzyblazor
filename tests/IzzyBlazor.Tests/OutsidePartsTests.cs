@@ -233,6 +233,19 @@ public class OutsidePartsTests : BunitContext
     }
 
     [Fact]
+    public void A_button_whose_overflow_is_always_on_a_phone_only_is_in_more_there_and_in_the_row_above()
+    {
+        var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "header-phone-more"));
+
+        // Email and Call stay on a phone; New deal is in the row from Sm up and in More below it, though it's last.
+        var bar = cut.FindAll(".ib-page-header-actions > a.ib-btn");
+        Assert.Equal([false, false, true], bar.Select(b => b.ClassList.Contains("ib-visible-from-sm")));
+        var more = Assert.Single(cut.FindAll(".ib-page-header-actions [popover] .ib-menu-item"));
+        Assert.Equal("New deal", more.TextContent.Trim());
+        Assert.Contains("ib-hidden-from-sm", more.ClassList);
+    }
+
+    [Fact]
     public void A_grid_replaced_by_a_new_key_takes_over_the_search_in_its_tiles_header()
     {
         SetRendererInfo(new RendererInfo("Server", isInteractive: true));
