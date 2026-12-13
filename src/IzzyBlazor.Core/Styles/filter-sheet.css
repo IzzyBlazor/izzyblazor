@@ -80,7 +80,7 @@
       display: flex;
       align-items: center;
       gap: var(--ib-space-2);
-      margin-top: var(--ib-space-2);
+      margin-top: var(--ib-space-3);
       font-size: var(--ib-text-sm);
     }
 
@@ -196,7 +196,7 @@
       display: flex;
       align-items: center;
       gap: var(--ib-space-2);
-      margin-top: var(--ib-space-2);
+      margin-top: var(--ib-space-3);
       font-size: var(--ib-text-sm);
     }
 
@@ -312,7 +312,7 @@
       display: flex;
       align-items: center;
       gap: var(--ib-space-2);
-      margin-top: var(--ib-space-2);
+      margin-top: var(--ib-space-3);
       font-size: var(--ib-text-sm);
     }
 
@@ -428,7 +428,7 @@
       display: flex;
       align-items: center;
       gap: var(--ib-space-2);
-      margin-top: var(--ib-space-2);
+      margin-top: var(--ib-space-3);
       font-size: var(--ib-text-sm);
     }
 
@@ -544,7 +544,7 @@
       display: flex;
       align-items: center;
       gap: var(--ib-space-2);
-      margin-top: var(--ib-space-2);
+      margin-top: var(--ib-space-3);
       font-size: var(--ib-text-sm);
     }
 
@@ -658,10 +658,11 @@
     display: none;
   }
 
+  /* No margin of its own: the grid's gap puts it 12px from the toolbar and from the rows, as one gap
+     spaces every line above a list (a margin here added to that gap, 20px each side). */
   .ib-grid-filter-chips {
     align-items: center;
     gap: var(--ib-space-2);
-    margin-block: var(--ib-space-2);
     font-size: var(--ib-text-sm);
   }
 
