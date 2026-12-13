@@ -96,21 +96,35 @@
             <NavItem Href="auth" Icon="Lucide.Lock">Auth required</NavItem>
             @*#endif *@
         </NavMenu>
-        @*#if (ShellStarter && RegisterPage) *@
-        @* On phones the header keeps Log in; Register is at the foot of the drawer. *@
+        @*#if (HasSignIn) *@
+        @* On phones the drawer's foot has your account (the header's menu on wider screens) or, logged out,
+           the ways in that the header leaves out. *@
         <SidebarFooter>
             <AuthorizeView>
+                <Authorized>
+                    @{
+                        // Your name (your email until you set one), with your email under it.
+                        var email = context.User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? context.User.Identity?.Name;
+                        var name = context.User.FindFirst("name")?.Value ?? email ?? "Account";
+                    }
+                    <SidebarAccount Name="@name" Description="@(email != name ? email : null)" HiddenFrom="Breakpoint.Md">
+                        @*#if (ExternalAuth) *@
+                        <MenuItem Submit Form="logout-form" Icon="Lucide.LogOut">Log out</MenuItem>
+                        @*#else *@
+                        <MenuItem Href="Account/Manage" Icon="Lucide.User">Manage account</MenuItem>
+                        <MenuDivider />
+                        <MenuItem Submit Form="logout-form" Icon="Lucide.LogOut">Log out</MenuItem>
+                        @*#endif *@
+                    </SidebarAccount>
+                </Authorized>
+                @*#if (ShellStarter && RegisterPage) *@
                 <NotAuthorized>
                     <Column Gap="2" HiddenFrom="Breakpoint.Md">
                         <TextBlock Size="TextSize.Sm" Color="Color.Muted">New here?</TextBlock>
                         <Button Href="Account/Register" FullWidth>Register</Button>
                     </Column>
                 </NotAuthorized>
-            </AuthorizeView>
-        </SidebarFooter>
-        @*#elif (IndividualLocalAuth && !ShellStarter) *@
-        <SidebarFooter>
-            <AuthorizeView>
+                @*#elif (IndividualLocalAuth && !ShellStarter) *@
                 <NotAuthorized>
                     <Row Gap="2" HiddenFrom="Breakpoint.Md">
                         <Button Href="Account/Login" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Lg" Grow>Log in</Button>
@@ -119,16 +133,13 @@
                         @*#endif *@
                     </Row>
                 </NotAuthorized>
-            </AuthorizeView>
-        </SidebarFooter>
-        @*#elif (ExternalAuth && !ShellStarter) *@
-        <SidebarFooter>
-            <AuthorizeView>
+                @*#elif (ExternalAuth && !ShellStarter) *@
                 <NotAuthorized>
                     <Row Gap="2" HiddenFrom="Breakpoint.Md">
                         <Button Href="authentication/login" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Lg" Grow>Log in</Button>
                     </Row>
                 </NotAuthorized>
+                @*#endif *@
             </AuthorizeView>
         </SidebarFooter>
         @*#endif *@

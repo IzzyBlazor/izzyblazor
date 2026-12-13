@@ -246,8 +246,8 @@ static partial class Auth
             case "MainLayout.razor":
                 text = Regex.Replace(text, @"^[ \t]*<AccountMenu\s*/>[ \t]*\r?\n", "", RegexOptions.Multiline);
                 text = Regex.Replace(text, @"^[ \t]*<NavItem\b[^>]*\bHref=""auth""[^>]*>[^<]*</NavItem>[ \t]*\r?\n", "", RegexOptions.Multiline);
-                // The phone menu's Log in buttons.
-                return Regex.Replace(text, @"^[ \t]*<SidebarFooter>\s*<AuthorizeView>\s*<NotAuthorized>(?:(?!</NotAuthorized>)[\s\S])*?(?:Account/Login|authentication/login)[\s\S]*?</NotAuthorized>\s*</AuthorizeView>\s*</SidebarFooter>[ \t]*\r?\n", "", RegexOptions.Multiline);
+                // The phone menu's foot: your account, or Log in and Register.
+                return Regex.Replace(text, @"^(?:[ \t]*@\*(?:(?!\*@)[\s\S])*\*@[ \t]*\r?\n)?[ \t]*<SidebarFooter>\s*<AuthorizeView>(?:(?!</AuthorizeView>)[\s\S])*?(?:<SidebarAccount\b|Account/Login|authentication/login|Account/Register)(?:(?!</AuthorizeView>)[\s\S])*</AuthorizeView>\s*</SidebarFooter>[ \t]*\r?\n", "", RegexOptions.Multiline);
             case "Routes.razor":
                 text = Regex.Replace(text, @"^@using\s+[\w.]+\.Account\.Shared\s*\r?\n", "", RegexOptions.Multiline);
                 return Regex.Replace(text, @"^(?<i>[ \t]*)<AuthorizeRouteView\s+RouteData=""routeData""\s+DefaultLayout=""(?<l>[^""]+)""\s*>\s*<NotAuthorized>\s*<RedirectToLogin\s*/>\s*</NotAuthorized>\s*</AuthorizeRouteView>",
