@@ -177,7 +177,7 @@
         classes.Add("ib-stat-sparked", Sparkline is not null);
         classes.Add("ib-stat-linked", Href is not null);
         // A worded figure, such as "Not on sale": a StatGroup's rows draw it a size smaller, on one line.
-        classes.Add("ib-stat-long", ChildContent is null && Value is { Length: > 6 });
+        classes.Add("ib-stat-long", ChildContent is null && Value is { Length: > 8 });
         base.BuildAttributes(classes, styles);
     }
 

@@ -35,11 +35,11 @@
     <AppMain>
         <Stack Gap="5" Padding="new() { Base = 4, Md = 8 }">
             <Heading Level="1" Size="TextSize.Xl2">Website</Heading>
-            <Grid Columns="new() { Base = 1, Sm = 3 }" Gap="4">
-                <Card><Stat Label="Requests today" Value="182,400" Change="8%" Trend="StatTrend.Up" /></Card>
-                <Card><Stat Label="Error rate" Value="0.04%" Change="0.01%" Trend="StatTrend.Down" ChangeStatus="Status.Success" /></Card>
-                <Card><Stat Label="P95 response" Value="212 ms" /></Card>
-            </Grid>
+            <StatGroup Columns="new() { Sm = 3 }">
+                <Stat Label="Requests today" Value="182,400" Change="8%" Trend="StatTrend.Up" />
+                <Stat Label="Error rate" Value="0.04%" Change="0.01%" Trend="StatTrend.Down" ChangeStatus="Status.Success" />
+                <Stat Label="P95 response" Value="212 ms" />
+            </StatGroup>
             <Card TitleLevel="2" Title="Recent deploys">
                 <DescriptionList>
                     <DescriptionItem Term="12 min ago"><Badge Status="Status.Success" Dot>Ready</Badge> main · Fix footer links</DescriptionItem>

@@ -25,19 +25,17 @@
 
     <AppMain>
         <Stack Gap="6" Padding="new() { Base = 4, Md = 8 }">
-            <Row Gap="3" Align="Align.Center" Wrap>
-                <Stack Gap="1" Grow>
-                    <Heading Level="1" Size="TextSize.Xl2">Overview</Heading>
-                    <TextBlock Size="TextSize.Sm" Color="Color.Muted">Decisions across all projects, last 30 days.</TextBlock>
-                </Stack>
-                <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral" StartIcon="Lucide.Download">Export</Button>
-            </Row>
-            <Grid Columns="new() { Base = 1, Sm = 2, Xl = 4 }" Gap="4">
-                <Card><Stat Label="Decisions" Value="48,210" Change="12%" Trend="StatTrend.Up" Icon="Lucide.Activity" /></Card>
-                <Card><Stat Label="Held for review" Value="1,284" Change="3%" Trend="StatTrend.Down" ChangeStatus="Status.Success" Icon="Lucide.Hand" /></Card>
-                <Card><Stat Label="Median latency" Value="18 ms" Change="2 ms" Trend="StatTrend.Down" ChangeStatus="Status.Success" Icon="Lucide.Timer" /></Card>
-                <Card><Stat Label="Rules live" Value="57" Change="+4" Trend="StatTrend.Up" Icon="Lucide.ListChecks" /></Card>
-            </Grid>
+            <PageHeader Title="Overview" Description="Decisions across all projects, last 30 days.">
+                <PageHeaderActions>
+                    <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral" StartIcon="Lucide.Download">Export</Button>
+                </PageHeaderActions>
+            </PageHeader>
+            <StatGroup Columns="new() { Sm = 2, Xl = 4 }">
+                <Stat Label="Decisions" Value="48,210" Change="12%" Trend="StatTrend.Up" Icon="Lucide.Activity" />
+                <Stat Label="Held for review" Value="1,284" Change="3%" Trend="StatTrend.Down" ChangeStatus="Status.Success" Icon="Lucide.Hand" />
+                <Stat Label="Median latency" Value="18 ms" Change="2 ms" Trend="StatTrend.Down" ChangeStatus="Status.Success" Icon="Lucide.Timer" />
+                <Stat Label="Rules live" Value="57" Change="+4" Trend="StatTrend.Up" Icon="Lucide.ListChecks" />
+            </StatGroup>
             <Grid Columns="new() { Base = 1, Lg = 3 }" Gap="4">
                 <Card TitleLevel="2" Title="Busiest rules" Description="By decisions, last 7 days." ColSpan="new() { Lg = 2 }">
                     <Stack Gap="4">

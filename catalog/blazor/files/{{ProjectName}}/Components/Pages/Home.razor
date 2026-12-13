@@ -79,18 +79,17 @@
                 <Badge>Sample data</Badge>
             </Row>
 @*#if (SidebarNav) *@
-            <Grid Columns="new() { Base = 2, Lg = 3 }" Gap="new() { Base = 3, Md = 4 }">
-                <Card ColSpan="new() { Base = 2, Lg = 1 }">
+            <StatGroup Columns="new() { Sm = 2, Lg = 3 }">
+                <Stat Label="Revenue" Value="$48,210" Change="12%" Trend="StatTrend.Up" ColSpan="new() { Sm = 2, Lg = 1 }"
+                      Sparkline="Revenue" SparklineType="SparklineType.Area" SparklineLabel="Revenue, last 10 weeks" SparklineFormat="C0" />
 @*#else *@
-            <Grid Columns="new() { Base = 2, Sm = 3 }" Gap="new() { Base = 3, Md = 4 }">
-                <Card ColSpan="new() { Base = 2, Sm = 1 }">
+            <StatGroup Columns="new() { Sm = 3 }">
+                <Stat Label="Revenue" Value="$48,210" Change="12%" Trend="StatTrend.Up"
+                      Sparkline="Revenue" SparklineType="SparklineType.Area" SparklineLabel="Revenue, last 10 weeks" SparklineFormat="C0" />
 @*#endif *@
-                    <Stat Label="Revenue" Value="$48,210" Change="12%" Trend="StatTrend.Up"
-                          Sparkline="Revenue" SparklineType="SparklineType.Area" SparklineLabel="Revenue, last 10 weeks" SparklineFormat="C0" />
-                </Card>
-                <Card><Stat Label="Orders" Value="1,284" Change="4%" Trend="StatTrend.Up" Description="Last 7 days" /></Card>
-                <Card><Stat Label="Conversion" Value="3.4%" Description="Last 7 days" /></Card>
-            </Grid>
+                <Stat Label="Orders" Value="1,284" Change="4%" Trend="StatTrend.Up" Description="Last 7 days" />
+                <Stat Label="Conversion" Value="3.4%" Description="Last 7 days" />
+            </StatGroup>
 @*#if (SidebarNav) *@
             <Grid Template='new() { Base = "minmax(0, 1fr)", Xl = "minmax(0, 2fr) minmax(0, 1fr)" }' Gap="4">
 @*#else *@
