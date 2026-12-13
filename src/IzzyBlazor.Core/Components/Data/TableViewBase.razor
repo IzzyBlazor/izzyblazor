@@ -1270,6 +1270,28 @@
     /// <summary>A column's filter shown words, for a toolbar filter's button: what it's set to.</summary>
     private protected string FilterShown(ColumnBase<TItem> column, ColumnFilterValue current) => FilterSummary(column, current);
 
+    /// <summary>
+    /// A column's filter as chips: a list with several values ticked has one for each value, each with
+    /// the filter it leaves; any other filter has one, which clears it (null).
+    /// </summary>
+    private protected IEnumerable<(string Text, ColumnFilterValue? Without)> FilterChips(ColumnBase<TItem> column, ColumnFilterValue current)
+    {
+        if (current is { Op: FilterOperator.In, None: false, Values.Count: > 1 } && (column.FilterKind == ColumnFilterKind.Choice || column.HasValueList))
+        {
+            var rows = column.FilterKind == ColumnFilterKind.Choice ? ColumnFilter.ListOf(column, TextDefaults) : null;
+            foreach (var value in current.Values)
+            {
+                var text = column.FilterText is { } words ? words([value])
+                    : rows?.FirstOrDefault(r => string.Equals(r.Value, value, StringComparison.OrdinalIgnoreCase)).Text ?? ValueText(column, value);
+                yield return ($"{column.FullName}: {text}", current with { Values = current.Values.Where(v => !string.Equals(v, value, StringComparison.OrdinalIgnoreCase)).ToList() });
+            }
+
+            yield break;
+        }
+
+        yield return ($"{column.FullName}: {FilterSummary(column, current)}", null);
+    }
+
     /// <summary>Whether a <c>DataGridFilter</c> in the toolbar has this column's filter, so its header has no funnel of its own.</summary>
     internal virtual bool FilteredInToolbar(ColumnBase<TItem> column) => false;
 
@@ -2204,7 +2226,7 @@
         return changes;
     }
 
-    private string FilterHref(ColumnBase<TItem> column, ColumnFilterValue? value)
+    private protected string FilterHref(ColumnBase<TItem> column, ColumnFilterValue? value)
     {
         var changes = ColumnFilter.Write(column, FilterQueryKey(column), value);
         changes[PageKey] = null;
@@ -2297,7 +2319,7 @@
     }
 
     // Typing and ticking wait for a pause before filtering; a date applies at once.
-    private async Task SetFilterAsync(ColumnBase<TItem> column, ColumnFilterValue value, bool wait)
+    private protected async Task SetFilterAsync(ColumnBase<TItem> column, ColumnFilterValue value, bool wait)
     {
         _stateFilters = WithState(column, value);
         _filterDelay?.Cancel();

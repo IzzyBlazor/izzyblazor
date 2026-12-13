@@ -1302,8 +1302,9 @@
     /// <summary>
     /// Below this width, such as <c>Breakpoint.Sm</c> on a phone, the toolbar's <see cref="DataGridFilter"/>
     /// buttons are one "Filters" button, which says how many are set ("Filters · 2") and opens a bottom sheet:
-    /// the grid's sorts first, then those filters, with Clear and "Show results". Under the toolbar each filter
-    /// that's set is a chip, then "Clear all" and the count, and the headers' sort and filter icons hide:
+    /// the grid's sorts first, then those filters, with Clear and "Show results". Under the toolbar the count
+    /// comes first, then a chip for each filter that's set, each removed by its ×; a list has one for each value
+    /// ticked ("Status: Paid", "Status: Refunded"). The headers' sort and filter icons hide:
     /// sorting and filtering go through the sheet. Off by default; it needs a <c>DataGridFilter</c> in
     /// <c>ToolbarContent</c>.
     /// </summary>
@@ -1386,8 +1387,8 @@
         </Dialog>
     };
 
-    // Below the width, what the sheet has set, in sight under the toolbar: each removed by its ×, in
-    // the count first, then one row that scrolls sideways. Clearing them all is the sheet's.
+    // Below the width, what the sheet has set, in sight under the toolbar: each removed by its ×, a list's
+    // values a chip each; the count first, then one row that scrolls sideways. Clearing them all is the sheet's.
     private RenderFragment FilterSheetChips => __builder =>
     {
         var columns = SheetColumns.Where(c => FilterOf(c).IsFilter).ToList();
@@ -1404,10 +1405,12 @@
             <div class="ib-filter-chip-scroll">
                 @foreach (var column in columns)
                 {
-                    var shown = $"{column.FullName}: {FilterShown(column, FilterOf(column))}";
-                    <Tag Label="@shown" Accent="Accent.Primary" Size="ControlSize.Lg" Pill
-                         RemoveHref="@(UseState ? null : ClearFiltersHrefOf([column]))"
-                         OnRemove="@(UseState ? EventCallback.Factory.Create(this, () => ClearFiltersOfAsync([column])) : default)" />
+                    @foreach (var (text, without) in FilterChips(column, FilterOf(column)))
+                    {
+                        <Tag Label="@text" Accent="Accent.Primary" Size="ControlSize.Lg" Pill
+                             RemoveHref="@(UseState ? null : without is null ? ClearFiltersHrefOf([column]) : FilterHref(column, without))"
+                             OnRemove="@(!UseState ? default : without is null ? EventCallback.Factory.Create(this, () => ClearFiltersOfAsync([column])) : EventCallback.Factory.Create(this, () => SetFilterAsync(column, without, wait: false)))" />
+                    }
                 }
             </div>
         </div>
