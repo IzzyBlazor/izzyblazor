@@ -2588,9 +2588,10 @@
 
 /* StackBelow (FormActions, DialogFooter): below the width the buttons stack at the full width, the
    main action on top: written last in an end-packed row, first in a start-packed one (ib-actions-stack-first).
-   A utility, so it wins over a footer's own direction. */
+   An end-packed one is drawn reversed; the script then moves the buttons so the page reads as drawn
+   (stack-order.ts, data-ib-flipped), and the stack runs down again. A utility, so it wins over a footer's own direction. */
 @layer izzy.utilities {
-  .ib-actions-stack-first { --ib-actions-stack-direction: column; }
+  .ib-actions-stack-first, [data-ib-flipped] { --ib-actions-stack-direction: column; }
   @media (width < 40rem) { :is(.ib-form-actions, .ib-dialog-footer).ib-actions-stack-sm { flex-direction: var(--ib-actions-stack-direction, column-reverse); align-items: stretch; } }
   @media (width < 48rem) { :is(.ib-form-actions, .ib-dialog-footer).ib-actions-stack-md { flex-direction: var(--ib-actions-stack-direction, column-reverse); align-items: stretch; } }
   @media (width < 64rem) { :is(.ib-form-actions, .ib-dialog-footer).ib-actions-stack-lg { flex-direction: var(--ib-actions-stack-direction, column-reverse); align-items: stretch; } }
