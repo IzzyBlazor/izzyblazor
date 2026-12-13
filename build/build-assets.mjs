@@ -447,6 +447,13 @@ const builds = [
     outfile: join(lib, "wwwroot", "sidebar-account.css"),
   },
   {
+    // A sheet of its own, linked by StatGroup.
+    ...common,
+    sourcemap: false,
+    entryPoints: [join(lib, "Styles", "stat-group.css")],
+    outfile: join(lib, "wwwroot", "stat-group.css"),
+  },
+  {
     // A sheet of its own, linked by SpeedDial.
     ...common,
     sourcemap: false,

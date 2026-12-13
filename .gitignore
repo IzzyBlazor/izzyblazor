@@ -26,6 +26,7 @@ src/IzzyBlazor.Core/wwwroot/tabs-edit.css
 src/IzzyBlazor.Core/wwwroot/splitter-one.css
 src/IzzyBlazor.Core/wwwroot/speed-dial.css
 src/IzzyBlazor.Core/wwwroot/sidebar-account.css
+src/IzzyBlazor.Core/wwwroot/stat-group.css
 src/IzzyBlazor.Core/wwwroot/treeselect.css
 src/IzzyBlazor.Core/wwwroot/bands.css
 src/IzzyBlazor.Core/wwwroot/column-picker.css

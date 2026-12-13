@@ -2275,7 +2275,14 @@
         { "id": "stat-usage", "title": "Trends", "lead": "Set `Label` and `Value`. A trend shows which way the figure moved and by how much: set `Trend` for the direction and `Change` for the amount. When a drop is good news, such as for costs, set `ChangeStatus` to color it as good news." },
         { "id": "stat-sizes", "title": "Sizes", "lead": "To change the text size of the label and the figure, set `Size`." },
         { "id": "stat-spark", "title": "A sparkline", "lead": "To show the figure's recent history under it, give `Sparkline` the values, such as the last twelve weeks. `SparklineType` shows them as a line, an area or bars. Screen readers hear it as an image named by `SparklineLabel`, with its first, last, lowest and highest values formatted by `SparklineFormat`; give the period there, as \"Weekly revenue, last 12 weeks\" does." },
-        { "id": "stat-linked", "title": "Leading to a list", "lead": "When the figure counts something a page lists, set `Href` to that page, such as the list filtered to what's counted. The label becomes the link, and in a `Card` the whole card follows it, with a chevron at the end. Screen readers hear the label as the link's name."}
+        { "id": "stat-linked", "title": "Leading to a list", "lead": "When the figure counts something a page lists, set `Href` to that page, such as the list filtered to what's counted. The label becomes the link, and in a `Card` or a `StatGroup` the whole card follows it, with a chevron at the end. Screen readers hear the label as the link's name."}
+      ]
+    },
+
+    {
+      "id": "stat-group", "icon": "Rows3", "name": "StatGroup", "category": "Display", "summary": "Shows a page's figures as tiles, and as rows on a phone.", "keywords": ["stats", "kpi", "metrics", "overview"],
+      "examples": [
+        { "id": "stat-group-usage", "widthSwitch": true, "title": "An overview's figures", "lead": "Put the `Stat`s straight into a `StatGroup`, with no `Card` around them: the group frames each one as a tile. `Columns` sets how many tiles share a row, per breakpoint. On a phone the stats are one list of rows, each figure at the end of its row.", "after": ["A worded figure, such as \"Not on sale\", is a size smaller in a row, so it stays on one line. To keep the tiles on a phone, set `RowsBelow` to null."] }
       ]
     },
 

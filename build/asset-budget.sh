@@ -23,6 +23,7 @@ tabsedit=$(gzip -c src/IzzyBlazor.Core/wwwroot/tabs-edit.css | wc -c)
 splitterone=$(gzip -c src/IzzyBlazor.Core/wwwroot/splitter-one.css | wc -c)
 speeddial=$(gzip -c src/IzzyBlazor.Core/wwwroot/speed-dial.css | wc -c)
 account=$(gzip -c src/IzzyBlazor.Core/wwwroot/sidebar-account.css | wc -c)
+statgroup=$(gzip -c src/IzzyBlazor.Core/wwwroot/stat-group.css | wc -c)
 sitenav=$(gzip -c src/IzzyBlazor.Core/wwwroot/site-nav.css | wc -c)
 treeselect=$(gzip -c src/IzzyBlazor.Core/wwwroot/treeselect.css | wc -c)
 slider=$(gzip -c src/IzzyBlazor.Core/wwwroot/slider.css | wc -c)
@@ -61,6 +62,7 @@ echo "tabs-edit.css gzip: $tabsedit bytes (budget 1024; only tabs with close or 
 echo "splitter-one.css gzip: $splitterone bytes (budget 512; only a Splitter with OnePaneBelow loads it)"
 echo "speed-dial.css gzip: $speeddial bytes (budget 1024; only pages with a SpeedDial load it)"
 echo "sidebar-account.css gzip: $account bytes (budget 1536; only pages with a SidebarAccount load it)"
+echo "stat-group.css gzip: $statgroup bytes (budget 1024; only pages with a StatGroup load it)"
 echo "site-nav.css gzip: $sitenav bytes (budget 2560; only pages with a SiteNav load it)"
 echo "treeselect.css gzip: $treeselect bytes (budget 1024; only pages with a TreeSelect load it)"
 echo "slider.css gzip: $slider bytes (budget 2048; only pages with a Slider or RangeSlider load it)"
@@ -109,4 +111,4 @@ for f in src/IzzyBlazor.Core/wwwroot/elements/parts/*.js; do
 done
 echo "Largest on-demand element: $big bytes (budget 6912)"
 echo "rich-text.js: $richcore bytes (budget 8192; its tables, images, links, formats and Markdown are parts)"
-test "$css" -le 60416 && test "$splitterone" -le 512 && test "$date" -le 3072 && test "$carousel" -le 2048 && test "$lightbox" -le 1536 && test "$chart" -le 6400 && test "$heatmap" -le 2048 && test "$radar" -le 1024 && test "$sankey" -le 1024 && test "$treemap" -le 1024 && test "$bullet" -le 1536 && test "$gauge" -le 2048 && test "$tabsedit" -le 1024 && test "$speeddial" -le 1024 && test "$account" -le 1536 && test "$sitenav" -le 2560 && test "$treeselect" -le 1024 && test "$slider" -le 2048 && test "$diffcss" -le 2048 && test "$timeline" -le 2048 && test "$bands" -le 1024 && test "$picker" -le 1280 && test "$richtext" -le 2048 && test "$richcontent" -le 1024 && test "$colorpanel" -le 2048 && test "$chat" -le 2048 && test "$quote" -le 1024 && test "$comment" -le 1024 && test "$showmore" -le 1024 && test "$tiles" -le 2048 && test "$kanban" -le 2048 && test "$kanban" -le 2048 && test "$mentions" -le 1024 && test "$sheet" -le 1024 && test "$filtersheet" -le 1792 && test "$rangesel" -le 2048 && test "$sched" -le 3328 && test "$checkgrid" -le 1280 && test "$cards" -le 1024 && test "$js" -le 18944 && test "$big" -le 6912 && test "$richcore" -le 8192
+test "$css" -le 60416 && test "$splitterone" -le 512 && test "$date" -le 3072 && test "$carousel" -le 2048 && test "$lightbox" -le 1536 && test "$chart" -le 6400 && test "$heatmap" -le 2048 && test "$radar" -le 1024 && test "$sankey" -le 1024 && test "$treemap" -le 1024 && test "$bullet" -le 1536 && test "$gauge" -le 2048 && test "$tabsedit" -le 1024 && test "$speeddial" -le 1024 && test "$account" -le 1536 && test "$statgroup" -le 1024 && test "$sitenav" -le 2560 && test "$treeselect" -le 1024 && test "$slider" -le 2048 && test "$diffcss" -le 2048 && test "$timeline" -le 2048 && test "$bands" -le 1024 && test "$picker" -le 1280 && test "$richtext" -le 2048 && test "$richcontent" -le 1024 && test "$colorpanel" -le 2048 && test "$chat" -le 2048 && test "$quote" -le 1024 && test "$comment" -le 1024 && test "$showmore" -le 1024 && test "$tiles" -le 2048 && test "$kanban" -le 2048 && test "$kanban" -le 2048 && test "$mentions" -le 1024 && test "$sheet" -le 1024 && test "$filtersheet" -le 1792 && test "$rangesel" -le 2048 && test "$sched" -le 3328 && test "$checkgrid" -le 1280 && test "$cards" -le 1024 && test "$js" -le 18944 && test "$big" -le 6912 && test "$richcore" -le 8192

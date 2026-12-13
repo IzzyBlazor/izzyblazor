@@ -14,11 +14,11 @@
     - The change's color isn't read, so when the color carries meaning (`ChangeStatus`), say it in
       `Description` or `TrendLabel` too.
     - The `Icon` is decorative and hidden from screen readers.
-    - With `Href`, the label is a link named by it ("Active, link"), stretched over the Card the stat
-      is in, so the whole card is one Tab stop; the chevron is hidden from screen readers.
+    - With `Href`, the label is a link named by it ("Active, link"), stretched over the Card or
+      StatGroup tile the stat is in, so the whole card is one Tab stop; the chevron is hidden from screen readers.
     - A `Sparkline` is an image named by `SparklineLabel` (or `Label`), with the first, last, lowest and
       highest values. Give the period in `SparklineLabel`, such as "Revenue, last 12 weeks".
-    See also: Card, DescriptionList, Progress, Badge.
+    See also: StatGroup, Card, DescriptionList, Progress, Badge.
 *@
 
 <div @attributes="AdditionalAttributes" class="@_class" style="@_style">
@@ -176,6 +176,8 @@
         classes.Add("ib-stat-lg", Size == ControlSize.Lg);
         classes.Add("ib-stat-sparked", Sparkline is not null);
         classes.Add("ib-stat-linked", Href is not null);
+        // A worded figure, such as "Not on sale": a StatGroup's rows draw it a size smaller, on one line.
+        classes.Add("ib-stat-long", ChildContent is null && Value is { Length: > 6 });
         base.BuildAttributes(classes, styles);
     }
 

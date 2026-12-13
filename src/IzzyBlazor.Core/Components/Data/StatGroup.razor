@@ -1,0 +1,56 @@
+@namespace IzzyBlazor
+@inherits LayoutItemBase
+@attribute [ModeSupport]
+@attribute [ImportantParameters(nameof(Columns), nameof(RowsBelow))]
+
+@*
+    A page's key figures together, such as an overview's counts. Each Stat is a tile in a grid on
+    wider screens; on a phone they become one list of rows. Put the stats directly inside the group,
+    with no Card around them: the group draws each one's frame.
+
+    On phones:
+    - Below RowsBelow (Sm, 640px), the stats are one list of rows: the icon at the start, the label
+      with its note under it, and the figure at the end. A figure of more than six characters, such
+      as "Not on sale", is a size smaller there, so it stays on one line. Set RowsBelow to null to
+      keep the tiles.
+
+    Accessibility:
+    - It renders a `div` with no role. Each stat is its own `dl`, so its label names its figure.
+    - The rows change only the layout: the reading order stays the written order.
+    See also: Stat, Grid, Card.
+*@
+
+<link rel="stylesheet" href="@Assets["_content/IzzyBlazor.Core/stat-group.css"]" />
+<div @attributes="AdditionalAttributes" class="@_class" style="@_style">@ChildContent</div>
+
+@code {
+    /// <summary>
+    /// The number of tiles to a row (1 to 12), per breakpoint. By default as many as fit, each at
+    /// least 12rem wide.
+    /// </summary>
+    [Parameter] public Responsive<int> Columns { get; set; }
+
+    /// <summary>
+    /// Below this screen width the stats are one list of rows rather than tiles. Defaults to
+    /// <see cref="Breakpoint.Sm"/> (640px); null keeps the tiles at every width.
+    /// </summary>
+    [Parameter] public Breakpoint? RowsBelow { get; set; } = Breakpoint.Sm;
+
+    /// <summary>The <see cref="Stat"/>s.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string? _class;
+    private string? _style;
+
+    /// <inheritdoc />
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    {
+        classes.Add("ib-stat-group");
+        classes.Add(RowsBelow is { } rows ? $"ib-stat-group-rows-below-{rows.Name()}" : null);
+        ApplyResponsive(classes, styles, Columns, "ib-stat-cols", "stat-cols", StyleValues.GridColumns);
+        base.BuildAttributes(classes, styles);
+    }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() => (_class, _style) = BuildRootAttributes();
+}
