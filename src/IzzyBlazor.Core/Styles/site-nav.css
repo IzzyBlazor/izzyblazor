@@ -98,9 +98,10 @@
     inset-inline: auto 0;
   }
 
+  /* On a phone, the screen less a 56px strip of the dimmed page, which a tap closes. */
   @media (width < 30rem) {
     .ib-site-nav-sheet {
-      width: 100%;
+      width: calc(100% - 3.5rem);
     }
   }
 

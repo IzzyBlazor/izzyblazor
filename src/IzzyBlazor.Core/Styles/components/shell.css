@@ -631,7 +631,7 @@
       inset-block: 0;
       inset-inline-start: 0;
       z-index: 40;
-      /* The sidebar's width or 360px, whichever is wider; the full width on phones (below). */
+      /* The sidebar's width or 360px, whichever is wider; on phones, the screen less a 56px strip (below). */
       width: min(max(var(--ib-sidebar-w, 16rem), 22.5rem), 100%);
       translate: var(--ib-drawer-off) 0;
       visibility: hidden;
@@ -737,7 +737,7 @@
       inset-block: 0;
       inset-inline-start: 0;
       z-index: 40;
-      /* The sidebar's width or 360px, whichever is wider; the full width on phones (below). */
+      /* The sidebar's width or 360px, whichever is wider; on phones, the screen less a 56px strip (below). */
       width: min(max(var(--ib-sidebar-w, 16rem), 22.5rem), 100%);
       translate: var(--ib-drawer-off) 0;
       visibility: hidden;
@@ -841,7 +841,7 @@
       inset-block: 0;
       inset-inline-start: 0;
       z-index: 40;
-      /* The sidebar's width or 360px, whichever is wider; the full width on phones (below). */
+      /* The sidebar's width or 360px, whichever is wider; on phones, the screen less a 56px strip (below). */
       width: min(max(var(--ib-sidebar-w, 16rem), 22.5rem), 100%);
       translate: var(--ib-drawer-off) 0;
       visibility: hidden;
@@ -945,7 +945,7 @@
       inset-block: 0;
       inset-inline-start: 0;
       z-index: 40;
-      /* The sidebar's width or 360px, whichever is wider; the full width on phones (below). */
+      /* The sidebar's width or 360px, whichever is wider; on phones, the screen less a 56px strip (below). */
       width: min(max(var(--ib-sidebar-w, 16rem), 22.5rem), 100%);
       translate: var(--ib-drawer-off) 0;
       visibility: hidden;
@@ -1035,7 +1035,7 @@
       inset-block: 0;
       inset-inline-start: 0;
       z-index: 40;
-      /* The sidebar's width or 360px, whichever is wider; the full width on phones (below). */
+      /* The sidebar's width or 360px, whichever is wider; on phones, the screen less a 56px strip (below). */
       width: min(max(var(--ib-sidebar-w, 16rem), 22.5rem), 100%);
       translate: var(--ib-drawer-off) 0;
       visibility: hidden;
@@ -2591,14 +2591,15 @@
 }
 
 /*
- * On a phone the drawer takes the full width, like SiteNav's sheet: its top bar has the close
- * button where the menu button was, and Escape closes it. Every breakpoint's sidebar is a drawer here.
+ * On a phone the drawer is the screen less a 56px strip of the dimmed page, which a tap closes, like
+ * SiteNav's sheet (Material's modal drawer): its top bar has the close button where the menu button
+ * was, and Escape closes it. Every breakpoint's sidebar is a drawer here.
  */
 @layer izzy.components {
   @media (width < 30rem) {
-    /* No side line: there is nothing beside it, and the line would push its content 1px off the header's. */
+    /* No side line: its shadow parts it from the page, and the line would push its content 1px off the header's. */
     :is(.ib-shell-sidebar-bp-sm, .ib-shell-sidebar-bp-md, .ib-shell-sidebar-bp-lg, .ib-shell-sidebar-bp-xl, .ib-shell-sidebar-bp-xxl) {
-      width: 100%;
+      width: calc(100% - 3.5rem);
       border-inline-width: 0;
     }
 
