@@ -804,10 +804,11 @@
     };
 
     @* A link, which leaves the address clean with no script. With script, the dialog closes in the
-       browser instead, with no round trip, and gives focus back to the row. *@
+       browser instead, with no round trip, and gives focus back to the row. It's the dialog's one way out,
+       so the header leaves out its X (ib-dialog-dismiss, as a DialogClose). *@
     private RenderFragment EditCancel => __builder =>
     {
-        <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Href="@EditEndHref" data-ib-edit-cancel>@TextDefaults.Cancel</Button>
+        <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Href="@EditEndHref" Class="ib-dialog-dismiss" data-ib-edit-cancel>@TextDefaults.Cancel</Button>
     };
 
     private RenderFragment OwnFormDialog(string key) => __builder =>

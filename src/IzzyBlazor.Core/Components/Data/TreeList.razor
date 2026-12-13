@@ -270,7 +270,7 @@
                     <Alert Status="Status.Warning">@TextDefaults.EditRowGone</Alert>
                 }
                 <DialogFooter>
-                    <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Href="@EditEndHref" data-ib-edit-cancel>@TextDefaults.Cancel</Button>
+                    <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Href="@EditEndHref" Class="ib-dialog-dismiss" data-ib-edit-cancel>@TextDefaults.Cancel</Button>
                     @if (found)
                     {
                         <Button Submit>@TextDefaults.TreeMove</Button>
