@@ -736,7 +736,7 @@
      (dialog.ts); Close and a tap outside still do. The handle is drawn over the header's top padding
      and lets presses through, so the whole strip is the header's, which the browser doesn't scroll. */
   @media (pointer: coarse) {
-    .ib-dialog-bottom:has(> .ib-dialog-header)::before {
+    .ib-dialog-bottom:has(> .ib-dialog-header, [data-ib-sheet-head])::before {
       content: "";
       position: absolute;
       inset-block-start: var(--ib-space-2);
@@ -748,7 +748,9 @@
       pointer-events: none;
     }
 
-    .ib-dialog-bottom > .ib-dialog-header {
+    /* A head of its own in the header's place (an ActionSheet's Header, data-ib-sheet-head) is one too. */
+    .ib-dialog-bottom > .ib-dialog-header,
+    .ib-dialog-bottom [data-ib-sheet-head] {
       padding-top: calc(var(--ib-space-2) + 0.25rem + var(--ib-space-3));
       touch-action: none;
     }

@@ -8,23 +8,23 @@
 @* The data page: the Medium column (48rem) from the main area's edge, the page header, the filters,
    then the grid at the column's width. While the forecast loads, it shows placeholder rows at the height
    the rows will take, so nothing moves when they arrive. On a phone the columns that don't fit hide,
-   lowest priority first (Temp. F, which repeats Temp. C, then Summary), and each row's button shows
+   lowest priority first (Temp. (F), which repeats Temp., then Summary), and each row's button shows
    them under it; the filters and the sort are in one "Sort and filter" sheet, with what's set as chips.
    Sorting and filtering go through the address, so they work on a static page. *@
 <Container Size="ContainerSize.Md" Align="ContainerAlign.Start" Gutters="false">
     <Column Gap="new() { Base = 6, Md = 8 }">
-        <PageHeader Title="Weather" Description="Five days of forecasts. Sort and filter through the address." />
+        <PageHeader Title="Weather" Description="Five days of forecasts." />
         <Stack Gap="3">
             <FilterForm For="forecast" Label="Filter the forecast" CollapseBelow="Breakpoint.Sm" FiltersText="Sort and filter" ClearText="Clear filters">
-                <FilterNumberRange Name="temp" Label="Temp. C" />
+                <FilterNumberRange Name="temp" Label="Temp. (C)" />
                 <FilterSelect Name="summary" Label="Summary" Items="Summaries" AllText="All summaries" />
             </FilterForm>
-            <DataGrid id="forecast" Items="Shown" Loading="forecasts is null" Caption="Forecast" Striped InitialSort="date"
+            <DataGrid id="forecast" Items="Shown" Loading="forecasts is null" Caption="Forecast" InitialSort="date"
                       ItemKey="@(f => f.Date.ToString("O"))" RowLabel="@(f => f.Date.ToLongDateString())" FullBleed="new() { Base = true, Sm = false }" SmallScreen="DataGridSmallScreen.HideColumns">
                 <Columns>
-                    <PropertyColumn Property="f => f.Date" Title="Date" Format="d" Sortable />
-                    <PropertyColumn Property="f => f.TemperatureC" Title="Temp. C" Align="CellAlign.End" Sortable Priority="2" />
-                    <PropertyColumn Property="f => f.TemperatureF" Title="Temp. F" Align="CellAlign.End" Sortable Priority="0" />
+                    <PropertyColumn Property="f => f.Date" Title="Date" Format="ddd, MMM d" Sortable />
+                    <PropertyColumn Property="f => f.TemperatureC" Title="Temp." Format="0 °C" Align="CellAlign.End" Sortable Priority="2" />
+                    <PropertyColumn Property="f => f.TemperatureF" Title="Temp. (F)" Format="0 °F" Align="CellAlign.End" Sortable Priority="0" />
                     <PropertyColumn Property="f => f.Summary" Title="Summary" Sortable Priority="1" />
                 </Columns>
                 <EmptyContent>

@@ -148,7 +148,7 @@
   /* A ConfirmButton's dialog, and a form around a button, take no place in the row of their own. */
   .ib-page-header-actions > :is(ib-dialog, form) { display: contents; }
 
-  /* Its buttons that float below a width: fixed at the screen's corner, so their box is out of the
+  /* Its buttons that float below a width (in the row or in a part's wrapper, as a grid's Add): fixed at the screen's corner, so their box is out of the
      row, and so is the actions' box while every button in it has left for the corner. Below FillBelow
      (ib-page-header-fill-*) the actions take a row of their own and its buttons share it, on one line:
      a label longer than its share ends in an ellipsis, and the More's ⋯ keeps its size. */
@@ -159,8 +159,8 @@
   /* While one floats, room at the end of the page the header heads, so the button never covers the
      last row or the pager (as a grid does for its floating Add). One block for each FloatBelow. */
   @media (width < 40rem) {
-    .ib-page-header-actions:not(:has(> :not(.ib-visible-from-sm))) { display: none; }
-    .ib-page-header:not(.ib-page-header-center) > .ib-page-header-fill-sm { flex-basis: 100%; min-width: 0; flex-wrap: nowrap; & > .ib-btn, & > form > .ib-btn { flex: 1 1 0; min-width: 0; } & .ib-btn-label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } & > .ib-pop-root { flex: none; } }
+    .ib-page-header-actions:not(:has(> :not(.ib-visible-from-sm, .ib-part), > .ib-part > :not(.ib-visible-from-sm))) { display: none; }
+    .ib-page-header:not(.ib-page-header-center) > .ib-page-header-fill-sm { flex-basis: 100%; min-width: 0; flex-wrap: nowrap; & > .ib-btn, & > form > .ib-btn { flex: 1 1 0; min-width: 0; } & > .ib-btn > .ib-btn-label, & > form > .ib-btn > .ib-btn-label { min-width: 0; overflow-x: clip; white-space: nowrap; text-overflow: ellipsis; } & > .ib-pop-root { flex: none; } }
     :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-sm) { padding-block-end: 5rem; }
 
     /* Only the More menu left on a phone (every button floats or moved into it): it stays at the end
@@ -177,8 +177,8 @@
   }
 
   @media (width < 48rem) {
-    .ib-page-header-actions:not(:has(> :not(.ib-visible-from-md))) { display: none; }
-    .ib-page-header:not(.ib-page-header-center) > .ib-page-header-fill-md { flex-basis: 100%; min-width: 0; flex-wrap: nowrap; & > .ib-btn, & > form > .ib-btn { flex: 1 1 0; min-width: 0; } & .ib-btn-label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } & > .ib-pop-root { flex: none; } }
+    .ib-page-header-actions:not(:has(> :not(.ib-visible-from-md, .ib-part), > .ib-part > :not(.ib-visible-from-md))) { display: none; }
+    .ib-page-header:not(.ib-page-header-center) > .ib-page-header-fill-md { flex-basis: 100%; min-width: 0; flex-wrap: nowrap; & > .ib-btn, & > form > .ib-btn { flex: 1 1 0; min-width: 0; } & > .ib-btn > .ib-btn-label, & > form > .ib-btn > .ib-btn-label { min-width: 0; overflow-x: clip; white-space: nowrap; text-overflow: ellipsis; } & > .ib-pop-root { flex: none; } }
     :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-md) { padding-block-end: 5rem; }
 
     .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root.ib-hidden-from-md):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-md, .ib-page-header-more-only, .ib-pop-root))) {
@@ -193,8 +193,8 @@
   }
 
   @media (width < 64rem) {
-    .ib-page-header-actions:not(:has(> :not(.ib-visible-from-lg))) { display: none; }
-    .ib-page-header:not(.ib-page-header-center) > .ib-page-header-fill-lg { flex-basis: 100%; min-width: 0; flex-wrap: nowrap; & > .ib-btn, & > form > .ib-btn { flex: 1 1 0; min-width: 0; } & .ib-btn-label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } & > .ib-pop-root { flex: none; } }
+    .ib-page-header-actions:not(:has(> :not(.ib-visible-from-lg, .ib-part), > .ib-part > :not(.ib-visible-from-lg))) { display: none; }
+    .ib-page-header:not(.ib-page-header-center) > .ib-page-header-fill-lg { flex-basis: 100%; min-width: 0; flex-wrap: nowrap; & > .ib-btn, & > form > .ib-btn { flex: 1 1 0; min-width: 0; } & > .ib-btn > .ib-btn-label, & > form > .ib-btn > .ib-btn-label { min-width: 0; overflow-x: clip; white-space: nowrap; text-overflow: ellipsis; } & > .ib-pop-root { flex: none; } }
     :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-lg) { padding-block-end: 5rem; }
 
     .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root.ib-hidden-from-lg):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-lg, .ib-page-header-more-only, .ib-pop-root))) {
@@ -209,8 +209,8 @@
   }
 
   @media (width < 80rem) {
-    .ib-page-header-actions:not(:has(> :not(.ib-visible-from-xl))) { display: none; }
-    .ib-page-header:not(.ib-page-header-center) > .ib-page-header-fill-xl { flex-basis: 100%; min-width: 0; flex-wrap: nowrap; & > .ib-btn, & > form > .ib-btn { flex: 1 1 0; min-width: 0; } & .ib-btn-label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } & > .ib-pop-root { flex: none; } }
+    .ib-page-header-actions:not(:has(> :not(.ib-visible-from-xl, .ib-part), > .ib-part > :not(.ib-visible-from-xl))) { display: none; }
+    .ib-page-header:not(.ib-page-header-center) > .ib-page-header-fill-xl { flex-basis: 100%; min-width: 0; flex-wrap: nowrap; & > .ib-btn, & > form > .ib-btn { flex: 1 1 0; min-width: 0; } & > .ib-btn > .ib-btn-label, & > form > .ib-btn > .ib-btn-label { min-width: 0; overflow-x: clip; white-space: nowrap; text-overflow: ellipsis; } & > .ib-pop-root { flex: none; } }
     :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-xl) { padding-block-end: 5rem; }
 
     .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root.ib-hidden-from-xl):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-xl, .ib-page-header-more-only, .ib-pop-root))) {
@@ -225,8 +225,8 @@
   }
 
   @media (width < 96rem) {
-    .ib-page-header-actions:not(:has(> :not(.ib-visible-from-xxl))) { display: none; }
-    .ib-page-header:not(.ib-page-header-center) > .ib-page-header-fill-xxl { flex-basis: 100%; min-width: 0; flex-wrap: nowrap; & > .ib-btn, & > form > .ib-btn { flex: 1 1 0; min-width: 0; } & .ib-btn-label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } & > .ib-pop-root { flex: none; } }
+    .ib-page-header-actions:not(:has(> :not(.ib-visible-from-xxl, .ib-part), > .ib-part > :not(.ib-visible-from-xxl))) { display: none; }
+    .ib-page-header:not(.ib-page-header-center) > .ib-page-header-fill-xxl { flex-basis: 100%; min-width: 0; flex-wrap: nowrap; & > .ib-btn, & > form > .ib-btn { flex: 1 1 0; min-width: 0; } & > .ib-btn > .ib-btn-label, & > form > .ib-btn > .ib-btn-label { min-width: 0; overflow-x: clip; white-space: nowrap; text-overflow: ellipsis; } & > .ib-pop-root { flex: none; } }
     :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-xxl) { padding-block-end: 5rem; }
 
     .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root.ib-hidden-from-xxl):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-xxl, .ib-page-header-more-only, .ib-pop-root))) {

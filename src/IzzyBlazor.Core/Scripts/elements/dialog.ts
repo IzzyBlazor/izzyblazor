@@ -76,12 +76,13 @@ class DialogRoot extends IzzyElement {
       });
     }, { signal });
 
-    // A bottom sheet on a touch screen: a press on its header (or the handle above it) drags it down
+    // A bottom sheet on a touch screen: a press on its header (or a head of its own, data-ib-sheet-head; the
+    // handle is drawn over either) drags it down
     // (sheet-drag.ts, loaded the first time). Close stays the way to do it without a drag.
     if (dialog.classList.contains("ib-dialog-bottom")) {
       dialog.addEventListener("pointerdown", (event) => {
         if (event.pointerType !== "touch" || !dialog.open || (event.target as Element).closest("button, a, input, select, textarea, label")) return;
-        const header = dialog.querySelector(":scope > .ib-dialog-header");
+        const header = dialog.querySelector(":scope > .ib-dialog-header, [data-ib-sheet-head]");
         if (header && event.clientY <= header.getBoundingClientRect().bottom) {
           void load<typeof import("./sheet-drag")>("ib-sheet-drag").then((module) => module.dragSheet(dialog, event), () => {});
         }

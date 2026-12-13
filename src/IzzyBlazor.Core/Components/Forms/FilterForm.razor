@@ -40,8 +40,9 @@
       and Escape, Close or a tap outside closes it. On a wide screen the sheet isn't a dialog.
     - A filter that's set is drawn in the primary color, and so is the Filters button while any
       of its filters is set; the value itself says what's set, so color isn't the only cue.
-    - Below CollapseBelow, each filter that's set is a chip under the row ("Status: Paid") whose
-      remove link is named "Remove Status: Paid", after the count, in one row that scrolls sideways. A
+    - Below CollapseBelow, a line under the row starts with the count (ResultCount, or a linked grid's
+      total), whether or not a filter is set; each filter that's set is a chip after it ("Status: Paid")
+      whose remove link is named "Remove Status: Paid", in one row that scrolls sideways. A
       `FilterSort` is a button that says the order ("Sort: Newest first"); in the sheet its choices are
       radios under its label.
     See also: Table, Pagination, TextField, Select.
@@ -242,23 +243,29 @@
     // after the count, in one row that scrolls sideways. Clearing them all is the sheet's.
     private RenderFragment ChipRow => __builder =>
     {
-        if (Chips() is not { Count: > 0 } chips)
+        // The count leads the line with or without chips (MP5: counts sit at the start, in every state).
+        var chips = Chips();
+        var total = ResultCount ?? Grid?.Total;
+        if (chips.Count == 0 && total is null)
         {
             return;
         }
 
         <div class="ib-filter-chips">
-            @if ((ResultCount ?? Grid?.Total) is { } count)
+            @if (total is { } count)
             {
                 <span class="ib-filter-result-count">@(ResultText?.Invoke(count) ?? (count == 1 ? TextDefaults.ResultCountOne : string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ResultCount, count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture))))</span>
             }
-            <div class="ib-filter-chip-scroll">
-                @foreach (var (text, href) in chips)
-                {
-                    @* In the primary color, as a filter that's set is drawn everywhere else. *@
-                    <Tag Label="@text" RemoveHref="@href" Accent="Accent.Primary" Size="ControlSize.Lg" Pill />
-                }
-            </div>
+            @if (chips.Count > 0)
+            {
+                <div class="ib-filter-chip-scroll">
+                    @foreach (var (text, href) in chips)
+                    {
+                        @* In the primary color, as a filter that's set is drawn everywhere else. *@
+                        <Tag Label="@text" RemoveHref="@href" Accent="Accent.Primary" Size="ControlSize.Lg" Pill />
+                    }
+                </div>
+            }
         </div>
     };
 

@@ -1303,7 +1303,7 @@
     /// Below this width, such as <c>Breakpoint.Sm</c> on a phone, the toolbar's <see cref="DataGridFilter"/>
     /// buttons are one "Filters" button, which says how many are set ("Filters · 2") and opens a bottom sheet:
     /// the grid's sorts first, then those filters, with Clear and "Show results". Under the toolbar the count
-    /// comes first, then a chip for each filter that's set, each removed by its ×; a list has one for each value
+    /// comes first ("12 results", even with no filter set), then a chip for each filter that's set, each removed by its ×; a list has one for each value
     /// ticked ("Status: Paid", "Status: Refunded"). The headers' sort and filter icons hide:
     /// sorting and filtering go through the sheet. Off by default; it needs a <c>DataGridFilter</c> in
     /// <c>ToolbarContent</c>.
@@ -1393,8 +1393,9 @@
     // values a chip each; the count first, then one row that scrolls sideways. Clearing them all is the sheet's.
     private RenderFragment FilterSheetChips => __builder =>
     {
+        // The count leads the line with or without chips (MP5: counts sit at the start, in every state).
         var columns = SheetColumns.Where(c => FilterOf(c).IsFilter).ToList();
-        if (columns.Count == 0)
+        if (SheetColumns.Count == 0 || (columns.Count == 0 && _total is null))
         {
             return;
         }
@@ -1404,6 +1405,8 @@
             {
                 <span class="ib-filter-result-count">@(count == 1 ? TextDefaults.ResultCountOne : string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ResultCount, count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)))</span>
             }
+            @if (columns.Count > 0)
+            {
             <div class="ib-filter-chip-scroll">
                 @foreach (var column in columns)
                 {
@@ -1415,6 +1418,7 @@
                     }
                 }
             </div>
+            }
         </div>
     };
 

@@ -39,7 +39,8 @@
         Class="@BuildClass()" Style="@Style" @attributes="SheetAttributes">
     @if (Header is not null)
     {
-        <div class="ib-action-sheet-head">@Header</div>
+        @* Its header on a touch screen: the grab handle sits over it and it drags the sheet (Dialog). *@
+        <div class="ib-action-sheet-head" data-ib-sheet-head>@Header</div>
     }
     else if (Description is not null)
     {
