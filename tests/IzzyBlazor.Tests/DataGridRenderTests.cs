@@ -330,6 +330,38 @@ public class DataGridRenderTests : BunitContext
     }
 
     [Fact]
+    public void A_row_of_buttons_leaves_a_divider_and_a_groups_heading_to_its_menu()
+    {
+        static RenderFragment Item(string text) => b =>
+        {
+            b.OpenComponent<MenuItem>(0);
+            b.AddComponentParameter(1, nameof(MenuItem.Icon), IconSet.Current.Get(IconPurpose.Person));
+            b.AddComponentParameter(2, nameof(MenuItem.ChildContent), (RenderFragment)(t => t.AddContent(0, text)));
+            b.CloseComponent();
+        };
+        RenderFragment<Row> actions = _ => builder =>
+        {
+            builder.AddContent(0, Item("Open"));
+            builder.OpenComponent<MenuDivider>(1);
+            builder.CloseComponent();
+            builder.OpenComponent<MenuGroup>(2);
+            builder.AddComponentParameter(3, nameof(MenuGroup.Label), "More");
+            builder.AddComponentParameter(4, nameof(MenuGroup.ChildContent), Item("Copy"));
+            builder.CloseComponent();
+        };
+        RenderFragment columns = builder =>
+        {
+            builder.AddContent(0, NameAndQty);
+            builder.OpenComponent<ActionColumn<Row>>(1);
+            builder.AddComponentParameter(2, nameof(ActionColumn<Row>.ChildContent), actions);
+            builder.CloseComponent();
+        };
+        var cell = Grid(columns).FindAll("tbody tr")[0].Children.Last();
+        Assert.Empty(cell.QuerySelectorAll("[role=separator], .ib-menu-heading"));
+        Assert.Equal(2, cell.QuerySelectorAll("button, a").Length);
+    }
+
+    [Fact]
     public void A_bound_EditKey_holds_the_row_being_edited()
     {
         SetRendererInfo(new RendererInfo("Server", isInteractive: true));

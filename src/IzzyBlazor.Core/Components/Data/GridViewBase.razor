@@ -1324,7 +1324,8 @@
     // Below the width, in the first DataGridFilter's place.
     private RenderFragment FiltersButton => __builder =>
     {
-        var set = SheetColumns.Count(c => FilterOf(c).IsFilter);
+        // Counted as the chips are: a list's values one each, as FilterForm's Filters button counts them.
+        var set = SheetColumns.Where(c => FilterOf(c).IsFilter).Sum(c => FilterChips(c, FilterOf(c)).Count());
         <button type="button" class="@($"ib-btn {(set > 0 ? "ib-btn-primary" : "ib-btn-neutral")} ib-btn-outline ib-btn-sm ib-grid-filters-button")"
                 commandfor="@FilterSheetId" command="show-modal" aria-haspopup="dialog">
             <Icon Purpose="IconPurpose.FilterSheet" />
@@ -1353,7 +1354,8 @@
                     <div class="ib-filter-choices" role="radiogroup" aria-labelledby="@sortId">
                         @foreach (var (value, text) in sort.Options)
                         {
-                            var chosen = value == (sort.Current ?? sort.Options[0].Value);
+                            @* Unsorted, none is chosen: the rows are in their own order, not the first choice's. *@
+                            var chosen = value == sort.Current;
                             <label class="ib-check ib-filter-option" @key="value">
                                 @if (UseState)
                                 {

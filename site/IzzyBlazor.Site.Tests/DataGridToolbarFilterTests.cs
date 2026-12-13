@@ -49,13 +49,14 @@ public sealed class DataGridToolbarFilterTests(SiteFixture site) : IClassFixture
         await sheet.GetByRole(AriaRole.Button, new() { Name = "Show results" }).ClickAsync();
 
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("sheet-sort=-total", RegexOptions.IgnoreCase));
-        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Filters · 1" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Filters · 2" })).ToBeVisibleAsync();
 
         // A chip for each status ticked, each removing only its own.
         var chips = page.Locator(".ib-grid-filter-chips");
         await Assertions.Expect(chips.Locator(".ib-tag")).ToHaveTextAsync(["Status: Paid", "Status: Refunded"]);
         await chips.GetByRole(AriaRole.Link, new() { Name = "Remove Status: Refunded" }).ClickAsync();
         await Assertions.Expect(chips.Locator(".ib-tag")).ToHaveTextAsync(["Status: Paid"]);
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Filters · 1" })).ToBeVisibleAsync();
         foreach (var status in new[] { "Pending", "Refunded", "Failed" })
             await Assertions.Expect(grid.GetByRole(AriaRole.Cell, new() { Name = status, Exact = true })).ToHaveCountAsync(0);
     }

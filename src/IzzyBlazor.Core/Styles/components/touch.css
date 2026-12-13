@@ -31,8 +31,9 @@
     }
 
     /* A toolbar holding a field (a grid's search), and a FilterForm's Filters button: they stand as tall
-       as the field, so the row lines up (MP5's Filters beside its search). Buttons elsewhere keep 44px. */
-    .ib-toolbar:has(.ib-field) .ib-btn:not(.ib-btn-lg),
+       as the field, so the row lines up (MP5's Filters beside its search). Buttons elsewhere keep 44px,
+       those in the row's popovers and sheets (a filter's Apply, the column picker's) included. */
+    .ib-toolbar:has(.ib-field:not(.ib-toolbar :is([popover], dialog) *)) .ib-btn:not(.ib-btn-lg, .ib-toolbar :is([popover], dialog) *),
     .ib-filter-form:has(.ib-field) :is(.ib-filter-trigger, .ib-filter-more-button) {
       --ib-btn-h: var(--ib-touch-field);
     }
@@ -62,13 +63,13 @@
     }
 
     /* A small target (a toolbar's button, a row's ⋯, a grid header's sort and filter buttons, a
-       breadcrumb's link) keeps its look: an invisible ::before centered on it is at least 44 × 44. :where() so a
+       breadcrumb's link, a tag's ×) keeps its look: an invisible ::before centered on it is at least 44 × 44. :where() so a
        button placed absolutely or fixed keeps its own position. */
-    :where(.ib-btn, .ib-table-sort, .ib-table-filter-button, .ib-disclosure-trigger, .ib-breadcrumb-link, .ib-chips > .ib-check) {
+    :where(.ib-btn, .ib-table-sort, .ib-table-filter-button, .ib-disclosure-trigger, .ib-breadcrumb-link, .ib-chips > .ib-check, .ib-tag-remove) {
       position: relative;
     }
 
-    :is(.ib-btn, .ib-table-sort, .ib-table-filter-button, .ib-disclosure-trigger, .ib-breadcrumb-link, .ib-chips > .ib-check)::before {
+    :is(.ib-btn, .ib-table-sort, .ib-table-filter-button, .ib-disclosure-trigger, .ib-breadcrumb-link, .ib-chips > .ib-check, .ib-tag-remove)::before {
       content: "";
       position: absolute;
       top: 50%;

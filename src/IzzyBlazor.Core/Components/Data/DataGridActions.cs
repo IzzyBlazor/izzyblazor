@@ -64,12 +64,12 @@ public sealed class ActionColumn<TItem> : ComponentBase
     /// <summary>
     /// The row's actions: <see cref="EditAction"/>, <see cref="DeleteAction"/>, and <see cref="MenuItem"/>s of your
     /// own, each an icon button with its text as the tooltip, or an item in the row's ⋯ menu; a
-    /// <see cref="MenuDivider"/> is a line in the menu only. <c>context</c> is the row.
+    /// <see cref="MenuDivider"/> is a line in the menu only, and a <see cref="MenuGroup"/>'s heading is the menu's. <c>context</c> is the row.
     /// </summary>
     [Parameter] public RenderFragment<TItem>? ChildContent { get; set; }
 
     /// <summary>
-    /// Where its actions show, unless one says otherwise. <see cref="RowActionOverflow.Always"/> makes it
+    /// Where its actions show, unless an <see cref="EditAction"/>, <see cref="DeleteAction"/> or other of the grid's own actions sets its <c>Overflow</c>. <see cref="RowActionOverflow.Always"/> makes it
     /// a ⋯ menu. The default, <see cref="RowActionOverflow.Auto"/>, is buttons, which move into the menu
     /// once the grid hides columns to fit (<c>DataGridSmallScreen.HideColumns</c>).
     /// </summary>
@@ -169,59 +169,78 @@ public abstract class RowActionBase : ComponentBase
     internal static (int Buttons, bool Menu, int Auto) Count(RenderFragment content, RowActionOverflow fallback, bool canEdit, bool canDelete, bool folds)
     {
 #pragma warning disable BL0006
-        using var builder = new RenderTreeBuilder();
-        content(builder);
-        var frames = builder.GetFrames();
         var (buttons, menu, auto) = (0, false, 0);
-        for (var i = 0; i < frames.Count; i++)
+        Tally(content);
+        return (buttons, menu, auto);
+
+        void Tally(RenderFragment fragment)
         {
-            ref var frame = ref frames.Array[i];
-            // A divider is a line in the menu, not an action: it makes no button and no menu of its own.
-            if (frame.FrameType != RenderTreeFrameType.Component
-                || !(frame.ComponentType.IsAssignableTo(typeof(RowActionBase)) || frame.ComponentType == typeof(MenuItem)))
+            using var builder = new RenderTreeBuilder();
+            fragment(builder);
+            var frames = builder.GetFrames();
+            for (var i = 0; i < frames.Count; i++)
             {
-                continue;
-            }
-
-            var (visible, overflow, reason) = (true, fallback, false);
-            for (var a = i + 1; a < frames.Count && frames.Array[a].FrameType == RenderTreeFrameType.Attribute; a++)
-            {
-                ref var attribute = ref frames.Array[a];
-                if (attribute.AttributeName == nameof(Visible) && attribute.AttributeValue is bool shown)
+                ref var frame = ref frames.Array[i];
+                // A group's items are actions of their own (its heading is the menu's).
+                if (frame.FrameType == RenderTreeFrameType.Component && frame.ComponentType == typeof(MenuGroup))
                 {
-                    visible = shown;
+                    for (var a = i + 1; a < frames.Count && frames.Array[a].FrameType == RenderTreeFrameType.Attribute; a++)
+                    {
+                        if (frames.Array[a].AttributeName == nameof(MenuGroup.ChildContent) && frames.Array[a].AttributeValue is RenderFragment inner)
+                        {
+                            Tally(inner);
+                        }
+                    }
+                    continue;
                 }
-                else if (attribute.AttributeName == nameof(Overflow) && attribute.AttributeValue is RowActionOverflow set)
-                {
-                    overflow = set;
-                }
-                else if (attribute.AttributeName == nameof(EditAction.DisabledReason) && attribute.AttributeValue is string)
-                {
-                    reason = true;
-                }
-            }
 
-            // One the row can't use shows only if it says why.
-            if ((frame.ComponentType == typeof(EditAction) && !canEdit && !reason) || (frame.ComponentType == typeof(DeleteAction) && !canDelete && !reason))
-            {
-                continue;
-            }
+                // A divider is a line in the menu, not an action: it makes no button and no menu of its own.
+                var own = frame.FrameType == RenderTreeFrameType.Component && frame.ComponentType.IsAssignableTo(typeof(RowActionBase));
+                if (!own && !(frame.FrameType == RenderTreeFrameType.Component && frame.ComponentType == typeof(MenuItem)))
+                {
+                    continue;
+                }
 
-            if (visible && overflow == RowActionOverflow.Always)
-            {
-                menu = true;
-            }
-            else if (visible && overflow == RowActionOverflow.Auto && folds)
-            {
-                auto++;
-            }
-            else if (visible)
-            {
-                buttons++;
+                var (visible, overflow, reason) = (true, fallback, false);
+                // A MenuItem takes the column's Overflow; only the grid's own actions set theirs.
+                for (var a = i + 1; own && a < frames.Count && frames.Array[a].FrameType == RenderTreeFrameType.Attribute; a++)
+                {
+                    ref var attribute = ref frames.Array[a];
+                    if (attribute.AttributeName == nameof(Visible) && attribute.AttributeValue is bool shown)
+                    {
+                        visible = shown;
+                    }
+                    else if (attribute.AttributeName == nameof(Overflow) && attribute.AttributeValue is RowActionOverflow set)
+                    {
+                        overflow = set;
+                    }
+                    else if (attribute.AttributeName == nameof(EditAction.DisabledReason) && attribute.AttributeValue is string)
+                    {
+                        reason = true;
+                    }
+                }
+
+                // One the row can't use shows only if it says why.
+                if ((frame.ComponentType == typeof(EditAction) && !canEdit && !reason) || (frame.ComponentType == typeof(DeleteAction) && !canDelete && !reason))
+                {
+                    continue;
+                }
+
+                if (visible && overflow == RowActionOverflow.Always)
+                {
+                    menu = true;
+                }
+                else if (visible && overflow == RowActionOverflow.Auto && folds)
+                {
+                    auto++;
+                }
+                else if (visible)
+                {
+                    buttons++;
+                }
             }
         }
 #pragma warning restore BL0006
-        return (buttons, menu, auto);
     }
 }
 

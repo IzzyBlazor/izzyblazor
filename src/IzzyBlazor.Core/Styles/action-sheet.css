@@ -16,7 +16,7 @@
     padding-block-end: 0;
   }
 
-  .ib-dialog:not(:has(.ib-dialog-dismiss)) > .ib-dialog-header:has(> .ib-dialog-close) + .ib-dialog-body > .ib-action-sheet-desc:first-child {
+  .ib-dialog:not(:is(.ib-dialog:not(.ib-dialog *):has(.ib-dialog-dismiss:not(.ib-dialog .ib-dialog *)), .ib-dialog .ib-dialog:has(.ib-dialog-dismiss:not(.ib-dialog .ib-dialog .ib-dialog *)))) > .ib-dialog-header:has(> .ib-dialog-close) + .ib-dialog-body > .ib-action-sheet-desc:first-child {
     margin-block-start: calc(var(--ib-space-1) * -1);
   }
 
@@ -45,11 +45,6 @@
     padding-inline: var(--ib-space-4);
     border-radius: var(--ib-radius-md);
     font-size: var(--ib-text-md);
-  }
-
-  /* A Menu's destructive item comes last, as an action sheet's does. */
-  .ib-action-sheet-list > .ib-menu-item-danger {
-    order: 1;
   }
 
   /* No lines between a sheet's items (MP6): a Menu's dividers, moved in on a phone, aren't drawn; its

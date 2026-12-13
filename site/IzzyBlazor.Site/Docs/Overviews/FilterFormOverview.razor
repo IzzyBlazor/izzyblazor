@@ -42,7 +42,7 @@
 <TextBlock>A date range narrows the list to the days between two dates, both included. Add a <Code>FilterDateRange</Code>. Presets such as Today, Last 7 days and This month sit beside its months, and choosing one applies it.</TextBlock>
 <ExampleViewer Example="filter-form-date-range" />
 <List>
-    <ListItem>The URL stores the first and last days as <Code>{Name}-from</Code> and <Code>{Name}-to</Code>, such as <Code>?placed-from=2026-11-01&amp;placed-to=2026-11-30</Code>. Either can be left out for no limit.</ListItem>
+    <ListItem>The URL stores the first and last days as <Code>{Name}</Code> and <Code>{Name}-to</Code>, such as <Code>?placed=2026-11-01&amp;placed-to=2026-11-30</Code>. Either can be left out for no limit.</ListItem>
     <ListItem>A preset writes its days, so a shared link shows the same orders tomorrow.</ListItem>
     <ListItem>The presets count from the server's today. Where the user's zone differs, pass <Code>Presets="DateRangePreset.Common(today)"</Code> with their today; an empty list removes them.</ListItem>
     <ListItem>To filter a time column, make a <Code>DateRange</Code> from the two days: its <Code>ToUtc(zone)</Code> gives the instants to compare, from the start of the first day to the start of the day after the last.</ListItem>

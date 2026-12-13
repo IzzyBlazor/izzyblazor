@@ -1,5 +1,12 @@
 @namespace IzzyBlazor
 
-@* A line between groups of items in a Menu. *@
+@* A line between groups of items in a Menu. In a grid's ActionColumn, a line in the row's ⋯ menu only. *@
 
-<div role="separator" class="ib-menu-divider"></div>
+@if (RowScope is not { InMenu: false, Placed: false })
+{
+    <div role="separator" class="ib-menu-divider"></div>
+}
+
+@code {
+    [CascadingParameter] private RowActionScope? RowScope { get; set; }
+}

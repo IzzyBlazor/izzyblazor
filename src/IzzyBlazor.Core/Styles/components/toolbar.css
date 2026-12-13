@@ -36,6 +36,12 @@
     flex: none;
   }
 
+  /* An empty end takes no gap after the last item (a grid's Filters button reaches its edge); with a
+     center, it holds the third column. */
+  .ib-toolbar-end:empty:not(.ib-toolbar-center ~ *) {
+    display: none;
+  }
+
   /* With a center, it stays centered: the start and the end take equal shares around it. */
   .ib-toolbar:has(> .ib-toolbar-center) {
     display: grid;

@@ -653,9 +653,9 @@ static partial class Crud
             ? PickFilters(whole, filterText, Given("Filters") is { Length: > 0 }, links.References.Select(r => r.Fk.Name).ToHashSet(), written) : null;
         var filters = filterPicks ?? DefaultFilters(shape, byKey.Keys);
         settings["Filters"] = filterPicks is null ? "" : filters.Count == 0 ? "none" : string.Join("\n", filters.Select(f => FieldName(whole, f.Field)));
-        // Where they go (--filter-style, free): the bar above the list (Pages' default), the columns' headers (Grid's),
-        // or both: the set in the bar and every other list column that can filter in its header. The search is in the
-        // bar, or with header the grid's toolbar in Grid mode.
+        // Where they go (--filter-style, free): the grid's toolbar (bar, Pages' default), the columns' headers (Grid's),
+        // or both: the set in the toolbar and every other list column that can filter in its header. The search is in
+        // the toolbar.
         var style = FilterStyle(Given("FilterStyle"), pages);
         if (Given("FilterStyle") is not null) settings[settings.Keys.First(k => k.Equals("FilterStyle", StringComparison.OrdinalIgnoreCase))] = style.Given;
         // A filter needs its column on the page in a header, and the edit dialog's picker for a link in the Grid's bar.

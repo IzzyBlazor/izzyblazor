@@ -27,7 +27,8 @@
     - `FilterSearch` and `FilterSelect` have a `Label` that's hidden but names them; `FilterDate`
       shows its `Label` before the date, since a date input has no placeholder. The search
       defaults to "Search"; a select and a date require one.
-    - `FilterCheckbox` is a native checkbox with its `Label` (required) shown beside it.
+    - `FilterCheckbox` is a toggle button with its `Label` (required) as its text: a native checkbox
+      underneath, so it says whether it's checked and posts without script.
     - With script, filters apply as you type or change a value, without a reload, and focus stays
       where it was; Enter applies at once.
     - The new results aren't announced, so say how many there are in a live region (a `Table`'s
@@ -40,8 +41,9 @@
     - A filter that's set is drawn in the primary color, and so is the Filters button while any
       of its filters is set; the value itself says what's set, so color isn't the only cue.
     - Below CollapseBelow, each filter that's set is a chip under the row ("Status: Paid") whose
-      remove link is named "Remove Status: Paid", after the count, in one row that scrolls sideways. The sort
-      in the sheet is a select labeled "Sort".
+      remove link is named "Remove Status: Paid", after the count, in one row that scrolls sideways. A
+      `FilterSort` is a button that says the order ("Sort: Newest first"); in the sheet its choices are
+      radios under its label.
     See also: Table, Pagination, TextField, Select.
 *@
 

@@ -733,21 +733,23 @@
   }
 
   /* A bottom sheet's grab handle on a touch screen (MP5, MP6): dragging its header down closes it
-     (dialog.ts); Close and a tap outside still do. */
+     (dialog.ts); Close and a tap outside still do. The handle is drawn over the header's top padding
+     and lets presses through, so the whole strip is the header's, which the browser doesn't scroll. */
   @media (pointer: coarse) {
-    .ib-dialog-bottom::before {
+    .ib-dialog-bottom:has(> .ib-dialog-header)::before {
       content: "";
-      flex: none;
-      align-self: center;
+      position: absolute;
+      inset-block-start: var(--ib-space-2);
+      inset-inline-start: calc(50% - 1.125rem);
       width: 2.25rem;
       height: 0.25rem;
-      margin-top: var(--ib-space-2);
       border-radius: var(--ib-radius-full);
       background: var(--ib-color-border);
+      pointer-events: none;
     }
 
     .ib-dialog-bottom > .ib-dialog-header {
-      padding-top: var(--ib-space-3);
+      padding-top: calc(var(--ib-space-2) + 0.25rem + var(--ib-space-3));
       touch-action: none;
     }
   }
@@ -771,15 +773,16 @@
 
   /* With a close button, the title's first line is as tall as the button, so the title sits where
      it would centered beside it. */
-  .ib-dialog:not(:has(.ib-dialog-dismiss)) > .ib-dialog-header:has(> .ib-dialog-close) > .ib-dialog-title {
+  .ib-dialog:not(:is(.ib-dialog:not(.ib-dialog *):has(.ib-dialog-dismiss:not(.ib-dialog .ib-dialog *)), .ib-dialog .ib-dialog:has(.ib-dialog-dismiss:not(.ib-dialog .ib-dialog .ib-dialog *)))) > .ib-dialog-header:has(> .ib-dialog-close) > .ib-dialog-title {
     padding-block: calc((var(--ib-control-h-sm) - var(--ib-text-lg) * var(--ib-leading-tight)) / 2);
   }
 
   /* In the corner: the button pulled out of the header's padding to 0.5rem from the top and end
      edges, so the X shows about 1.2rem in, closer than the text. Its margins take it out of the
      header's height. A small button with a medium icon: at 1rem the X is slight beside the title. */
-  /* One way to dismiss a dialog: a DialogClose (Cancel) at its end takes the X's place. */
-  .ib-dialog:has(.ib-dialog-dismiss):not(:has(.ib-dialog .ib-dialog-dismiss)) > .ib-dialog-header > .ib-dialog-close {
+  /* One way to dismiss a dialog: a DialogClose (Cancel) at its end takes the X's place. Its own, not
+     one in a dialog inside it (a Menu's phone sheet has a Cancel), at the top level and one down. */
+  .ib-dialog:is(.ib-dialog:not(.ib-dialog *):has(.ib-dialog-dismiss:not(.ib-dialog .ib-dialog *)), .ib-dialog .ib-dialog:has(.ib-dialog-dismiss:not(.ib-dialog .ib-dialog .ib-dialog *))) > .ib-dialog-header > .ib-dialog-close {
     display: none;
   }
 
