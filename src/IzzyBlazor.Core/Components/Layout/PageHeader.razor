@@ -17,6 +17,9 @@
     - On a screen under 640px a danger button and all but the last two buttons move into a More menu, and
       all of them do while one floats. A button's `Overflow` keeps it out of the menu or puts it in;
       `new() { Base = ToolbarOverflow.Always, Sm = ToolbarOverflow.Auto }` puts it in on a phone only.
+    - Under 640px the buttons share the row, as wide as each other, with the More menu's ⋯ square at the end
+      (`FillBelow` on PageHeaderActions; null keeps each at its own width).
+    - The More menu opens as a sheet headed by the page's title.
     - A button with `FloatBelow` floats at the screen's bottom corner below that width, and the page gets
       room under its content so the button never covers the last row.
 
@@ -59,10 +62,12 @@
     </div>
     @if (_scope.Shown<PageHeaderActions>() is { } actions)
     {
-        <div class="ib-page-header-actions">
+        var part = (PageHeaderActions)actions;
+        @* Below FillBelow its buttons share the row, a More menu's ⋯ square at the end. *@
+        <div class="@(part.FillBelow is { } fill ? $"ib-page-header-actions ib-page-header-fill-{fill.Name()}" : "ib-page-header-actions")">
             <CascadingValue Value="_floats" IsFixed="true">@_scope.Outlet(actions)</CascadingValue>
             @* The buttons that move into More on a phone, or are only ever there (Button Overflow). *@
-            @More(((PageHeaderActions)actions).MoreLabel ?? TextDefaults.MoreActions)
+            @More(part.MoreLabel ?? TextDefaults.MoreActions)
         </div>
         @* Its main action, when it floats below a width (Button FloatBelow): out of the row, at the screen's corner. *@
         @Floats
@@ -131,6 +136,7 @@
         builder.OpenComponent<PageHeaderMore>(0);
         builder.AddComponentParameter(1, nameof(PageHeaderMore.Floats), _floats);
         builder.AddComponentParameter(2, nameof(PageHeaderMore.Label), label);
+        builder.AddComponentParameter(3, nameof(PageHeaderMore.Title), Title);
         builder.CloseComponent();
     };
 

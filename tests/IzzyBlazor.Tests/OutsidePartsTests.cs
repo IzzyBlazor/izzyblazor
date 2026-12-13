@@ -243,6 +243,10 @@ public class OutsidePartsTests : BunitContext
         var more = Assert.Single(cut.FindAll(".ib-page-header-actions [popover] .ib-menu-item"));
         Assert.Equal("New deal", more.TextContent.Trim());
         Assert.Contains("ib-hidden-from-sm", more.ClassList);
+
+        // On a phone the buttons share the row, and the sheet is headed by the page's title.
+        Assert.Contains("ib-page-header-fill-sm", cut.Find(".ib-page-header-actions").ClassList);
+        Assert.Equal("Olivia Chen", cut.Find(".ib-page-header-actions [data-ib-menu-sheet] h2, .ib-page-header-actions [data-ib-menu-sheet] [class*=title]").TextContent.Trim());
     }
 
     [Fact]

@@ -145,11 +145,12 @@
     display: none;
   }
 
-  /* A ConfirmButton's dialog takes no place in the row. */
-  .ib-page-header-actions > ib-dialog { display: contents; }
+  /* A ConfirmButton's dialog, and a form around a button, take no place in the row of their own. */
+  .ib-page-header-actions > :is(ib-dialog, form) { display: contents; }
 
   /* Its buttons that float below a width: fixed at the screen's corner, so their box is out of the
-     row, and so is the actions' box while every button in it has left for the corner. */
+     row, and so is the actions' box while every button in it has left for the corner. Below FillBelow
+     (ib-page-header-fill-*) the actions take a row of their own and its buttons share it. */
   .ib-page-header-floats {
     position: absolute;
   }
@@ -158,6 +159,7 @@
      last row or the pager (as a grid does for its floating Add). One block for each FloatBelow. */
   @media (width < 40rem) {
     .ib-page-header-actions:not(:has(> :not(.ib-visible-from-sm))) { display: none; }
+    .ib-page-header:not(.ib-page-header-center) > .ib-page-header-fill-sm { flex-basis: 100%; & > .ib-btn, & > form > .ib-btn { flex: 1 1 0; } }
     :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-sm) { padding-block-end: 5rem; }
 
     /* Only the More menu left on a phone (every button floats or moved into it): it stays at the end
@@ -175,6 +177,7 @@
 
   @media (width < 48rem) {
     .ib-page-header-actions:not(:has(> :not(.ib-visible-from-md))) { display: none; }
+    .ib-page-header:not(.ib-page-header-center) > .ib-page-header-fill-md { flex-basis: 100%; & > .ib-btn, & > form > .ib-btn { flex: 1 1 0; } }
     :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-md) { padding-block-end: 5rem; }
 
     .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root.ib-hidden-from-md):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-md, .ib-page-header-more-only, .ib-pop-root))) {
@@ -190,6 +193,7 @@
 
   @media (width < 64rem) {
     .ib-page-header-actions:not(:has(> :not(.ib-visible-from-lg))) { display: none; }
+    .ib-page-header:not(.ib-page-header-center) > .ib-page-header-fill-lg { flex-basis: 100%; & > .ib-btn, & > form > .ib-btn { flex: 1 1 0; } }
     :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-lg) { padding-block-end: 5rem; }
 
     .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root.ib-hidden-from-lg):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-lg, .ib-page-header-more-only, .ib-pop-root))) {
@@ -205,6 +209,7 @@
 
   @media (width < 80rem) {
     .ib-page-header-actions:not(:has(> :not(.ib-visible-from-xl))) { display: none; }
+    .ib-page-header:not(.ib-page-header-center) > .ib-page-header-fill-xl { flex-basis: 100%; & > .ib-btn, & > form > .ib-btn { flex: 1 1 0; } }
     :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-xl) { padding-block-end: 5rem; }
 
     .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root.ib-hidden-from-xl):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-xl, .ib-page-header-more-only, .ib-pop-root))) {
@@ -220,6 +225,7 @@
 
   @media (width < 96rem) {
     .ib-page-header-actions:not(:has(> :not(.ib-visible-from-xxl))) { display: none; }
+    .ib-page-header:not(.ib-page-header-center) > .ib-page-header-fill-xxl { flex-basis: 100%; & > .ib-btn, & > form > .ib-btn { flex: 1 1 0; } }
     :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-xxl) { padding-block-end: 5rem; }
 
     .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root.ib-hidden-from-xxl):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-xxl, .ib-page-header-more-only, .ib-pop-root))) {

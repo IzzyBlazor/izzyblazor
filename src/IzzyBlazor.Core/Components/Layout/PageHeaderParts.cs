@@ -38,6 +38,12 @@ public sealed class PageHeaderActions : ComponentPart
 
     /// <summary>The More (⋯) button's name, for the menu that takes buttons on a phone. Defaults to "More actions".</summary>
     [Parameter] public string? MoreLabel { get; set; }
+
+    /// <summary>
+    /// Below this width the buttons share the row, as wide as each other, with the More menu's ⋯ square at
+    /// the end. Defaults to <see cref="Breakpoint.Sm"/>, phones; null keeps each button at its own width.
+    /// </summary>
+    [Parameter] public Breakpoint? FillBelow { get; set; } = Breakpoint.Sm;
 }
 
 /// <summary>What a <see cref="PageHeader"/>'s button does, for its copy in the header's More menu.</summary>
@@ -211,6 +217,9 @@ internal sealed class PageHeaderMore : ComponentBase, IDisposable
 
     [Parameter, EditorRequired] public string Label { get; set; } = "";
 
+    /// <summary>The page's title, heading the menu's sheet on a phone.</summary>
+    [Parameter] public string? Title { get; set; }
+
     /// <inheritdoc />
     protected override void OnInitialized() => Floats.Changed += StateHasChanged;
 
@@ -269,6 +278,7 @@ internal sealed class PageHeaderMore : ComponentBase, IDisposable
                 m.CloseComponent();
             }
         }));
+        builder.AddComponentParameter(5, nameof(Menu.Title), Title);
         builder.CloseComponent();
     }
 
