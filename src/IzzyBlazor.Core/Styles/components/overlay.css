@@ -1003,43 +1003,16 @@
 
   /*
    * The footer is on the dialog's own surface, as Material, Fluent, Primer, Atlassian and Bootstrap draw
-   * it. Its rule, and the header's, show only while the body scrolls under them (MP5, MP7; Material,
-   * Primer and Atlassian do the same): the header's once the body has scrolled down, the footer's while
-   * more is below. A body that doesn't scroll has an inactive timeline, so neither shows. A browser
-   * without scroll-driven animations keeps both rules.
+   * it. A dialog with a footer bar is ruled under its header and over its footer, scrolling or not, as
+   * every sheet on the board is (MP5 filters, MP6 actions, MP7 form). An alert dialog (a confirm) has
+   * no bars, so no rules (MP7 confirm).
    */
-  @supports (animation-timeline: scroll()) {
-    .ib-dialog {
-      timeline-scope: --ib-dialog-scroll;
-    }
-
-    .ib-dialog > .ib-dialog-body {
-      scroll-timeline: --ib-dialog-scroll block;
-    }
-
-    .ib-dialog:has(> .ib-dialog-footer) > .ib-dialog-header {
-      border-bottom-color: transparent;
-      animation: ib-dialog-head-rule linear both;
-      animation-timeline: --ib-dialog-scroll;
-      animation-range: 0 var(--ib-space-2);
-    }
-
-    .ib-dialog-footer {
-      border-top-color: transparent;
-      animation: ib-dialog-foot-rule linear both;
-      animation-timeline: --ib-dialog-scroll;
-      animation-range: calc(100% - var(--ib-space-2)) 100%;
-    }
+  .ib-dialog[role="alertdialog"] > .ib-dialog-header {
+    border-bottom-width: 0;
   }
 
-  @keyframes ib-dialog-head-rule {
-    from { border-bottom-color: transparent; }
-    to { border-bottom-color: var(--ib-color-border); }
-  }
-
-  @keyframes ib-dialog-foot-rule {
-    from { border-top-color: var(--ib-color-border); }
-    to { border-top-color: transparent; }
+  .ib-dialog[role="alertdialog"] > .ib-dialog-footer {
+    border-top-width: 0;
   }
 
   /* DialogBody fills the body, so its Justify can place content in a tall drawer. In a form, the
