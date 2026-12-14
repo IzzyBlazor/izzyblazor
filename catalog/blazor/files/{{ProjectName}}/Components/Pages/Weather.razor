@@ -67,12 +67,21 @@
         var startDate = DateOnly.FromDateTime(DateTime.Now);
         // The same forecast all day, so sorting and filtering, which load the page again, show the same days.
         var random = new Random(startDate.DayNumber);
-        forecasts = Enumerable.Range(1, Days).Select(index => new WeatherForecast
+        // Each day a few degrees from the day before, and the summary from the temperature, as a real forecast reads.
+        var temperature = random.Next(-5, 30);
+        forecasts = Enumerable.Range(1, Days).Select(index =>
         {
-            Date = startDate.AddDays(index),
-            TemperatureC = random.Next(-20, 55),
-            Summary = Summaries[random.Next(Summaries.Length)]
+            temperature += random.Next(-4, 5);
+            return new WeatherForecast { Date = startDate.AddDays(index), TemperatureC = temperature, Summary = SummaryFor(temperature) };
         }).ToArray();
+    }
+
+    // Freezing at -10 °C and under, then a word for each few degrees up to Scorching above 38 °C.
+    private static string SummaryFor(int celsius)
+    {
+        int[] tops = [-10, 0, 7, 13, 18, 23, 27, 32, 38];
+        var i = Array.FindIndex(tops, top => celsius <= top);
+        return Summaries[i < 0 ? Summaries.Length - 1 : i];
     }
 
     private class WeatherForecast

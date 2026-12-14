@@ -1022,8 +1022,9 @@ static partial class Crud
             ["ToolbarCollapseAttr"] = barFilters.Count >= 2 ? " ToolbarCollapseBelow=\"Breakpoint.Sm\"" : "",
             // With a status, a phone's row is the name and its badge, which explain themselves: no header row there.
             ["ShowHeaderAttr"] = status is not null ? " ShowHeader=\"new() { Base = false, Sm = true }\"" : "",
-            // The grid's own toolbar search (Grid, with the filters in the headers), off with --search none.
-            ["SearchableAttr"] = search.Count > 0 && !style.Bar ? " Searchable" : "",
+            // The grid's own toolbar search (Grid, with the filters in the headers), off with --search none. It names what it
+            // searches ("Search customers"), as the bar style's and the kits' searches do.
+            ["SearchableAttr"] = search.Count > 0 && !style.Bar ? $" Searchable SearchLabel=\"Search {Lower(plural)}\"" : "",
             // The keys the address's records name: the store's fields, by name in lower case.
             ["FilterKeys"] = string.Join(", ", addressReferences.Select(r => $"{r.Fk.Name.ToLowerInvariant()} (?{Camel(RefName(r))}=)")),
             ["StoreFields"] = StoreFields(modelType, Lower(Words(info.Name)), [.. links.References.Select(r => referenceRecords[r.Fk.Name])]),
