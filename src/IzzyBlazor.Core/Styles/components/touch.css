@@ -154,6 +154,12 @@
       --ib-check-dot: 0.5rem;
     }
 
+    /* Its label is 16px, as a row's text and a field's are (MP5), with its description a step under at 14px.
+       A small field's keep their look; a chip keeps its own. */
+    .ib-check:not(.ib-field-sm .ib-check, .ib-chips > .ib-check) {
+      font-size: var(--ib-text-md);
+    }
+
     /* A list row's second line steps with its first: 16px title, 14px summary (it was 12), as a grid
        row's name and email do, and its icon beside the two lines is 24px (MP10). A small list keeps its sizes. */
     .ib-listview:not(.ib-listview-sm) .ib-listview-description {
