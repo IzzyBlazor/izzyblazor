@@ -71,7 +71,9 @@
   .ib-chart-frame {
     display: grid;
     grid-template-columns: auto [plot] minmax(0, 1fr);
-    grid-template-rows: var(--ib-chart-height, 18rem) auto;
+    /* With no Height, 18rem, or 60% of the chart's own width where that's less: a phone's chart is
+       about 180px tall, not taller than it's wide (MP11). */
+    grid-template-rows: var(--ib-chart-height, min(18rem, 60cqi)) auto;
     column-gap: var(--ib-space-2);
     padding-block-start: 0.5lh;
     padding-inline-start: var(--ib-chart-pad, 0);
