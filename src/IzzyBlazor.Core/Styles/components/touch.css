@@ -127,5 +127,15 @@
       --ib-check-size: 1.25rem;
       --ib-check-dot: 0.5rem;
     }
+
+    /* A list row's second line steps with its first: 16px title, 14px summary (it was 12), as a grid
+       row's name and email do, and its icon beside the two lines is 24px (MP10). A small list keeps its sizes. */
+    .ib-listview:not(.ib-listview-sm) .ib-listview-description {
+      font-size: var(--ib-text-sm);
+    }
+
+    .ib-listview:not(.ib-listview-sm) .ib-listview-row:has(.ib-listview-description) {
+      --ib-icon-size: 1.5rem;
+    }
   }
 }
