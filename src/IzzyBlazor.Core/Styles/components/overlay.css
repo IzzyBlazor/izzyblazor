@@ -910,12 +910,13 @@
     padding-top: var(--ib-space-6);
   }
 
-  /* A bottom sheet with a footer, on a touch screen (MP5): its header bar keeps room for the grab handle,
-     the title 20px down and clear of it (the bar is about 64px), and the body starts 12px under the bar,
-     not 24, as the line under it shows only while the body scrolls. */
+  /* A bottom sheet with a footer, on a touch screen (MP5): a 12px strip for the grab handle over a 52px
+     bar (4px around the 44px Close), so the title sits 38px down and the rule 64px; the body starts 12px
+     under the rule, not 24. */
   @media (pointer: coarse) {
     .ib-dialog-bottom:has(> .ib-dialog-footer) > .ib-dialog-header {
-      padding-top: calc(var(--ib-space-2) + 0.25rem + var(--ib-space-2));
+      min-height: calc(4rem + 1px);
+      padding-block: calc(var(--ib-space-2) + 0.25rem + var(--ib-space-1)) var(--ib-space-1);
     }
 
     .ib-dialog-bottom:has(> .ib-dialog-footer) > .ib-dialog-header + .ib-dialog-body {
