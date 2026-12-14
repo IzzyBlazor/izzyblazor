@@ -910,6 +910,19 @@
     padding-top: var(--ib-space-6);
   }
 
+  /* A bottom sheet with a footer, on a touch screen (MP5): its header bar keeps room for the grab handle,
+     the title 20px down and clear of it (the bar is about 64px), and the body starts 12px under the bar,
+     not 24, as the line under it shows only while the body scrolls. */
+  @media (pointer: coarse) {
+    .ib-dialog-bottom:has(> .ib-dialog-footer) > .ib-dialog-header {
+      padding-top: calc(var(--ib-space-2) + 0.25rem + var(--ib-space-2));
+    }
+
+    .ib-dialog-bottom:has(> .ib-dialog-footer) > .ib-dialog-header + .ib-dialog-body {
+      padding-top: var(--ib-space-3);
+    }
+  }
+
   /* An alert dialog (ConfirmButton, ConfirmDialog, leaving unsaved changes) is one short message, not a
      form between bars: title, message and buttons flow as one block, 24px in, the title 8px over the
      message and the buttons 24px under it, as Material's and Apple's alerts are. Its title is a step

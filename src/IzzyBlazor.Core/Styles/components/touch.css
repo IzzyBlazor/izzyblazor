@@ -148,5 +148,10 @@
     .ib-listview:not(.ib-listview-sm) .ib-listview-row:has(.ib-listview-description) {
       --ib-icon-size: 1.5rem;
     }
+
+    /* Its chevron is 20px (it was the text's 16px), beside the 24px icon (MP10). */
+    .ib-listview:not(.ib-listview-sm) .ib-listview-chevron {
+      --ib-icon-size: 1.25rem;
+    }
   }
 }
