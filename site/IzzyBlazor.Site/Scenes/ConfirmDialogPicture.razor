@@ -1,5 +1,7 @@
 @implements IzzyBlazor.Site.Scenes.IViewportPicture
-@code { public const string Address = "console.example.com/settings/api-keys"; }
+@* At its desktop size, a centered dialog with its buttons side by side: the window's page is laid out at
+   about 765px and shrunk to fit. *@
+@code { public const string Address = "console.example.com/settings/api-keys"; public const double WindowScale = 0.75; }
 
 <Stack Padding="4">
     <Card Title="API keys" Size="ControlSize.Sm">

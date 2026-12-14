@@ -32,7 +32,8 @@
                 @if (_address is not null)
                 {
                     <BrowserFrame Address="@_address" Class="pic-wide">
-                        <iframe class="pic-window" src="@($"frame/picture/{Id}?viewport=1")" title="@Id"></iframe>
+                        <iframe class="pic-window" src="@($"frame/picture/{Id}?viewport=1")" title="@Id"
+                                style="@(_scale == 1 ? null : FormattableString.Invariant($"--pic-window-scale: {_scale}"))"></iframe>
                     </BrowserFrame>
                 }
                 else
@@ -53,6 +54,7 @@
     private Type? _type;
     private bool _interactive;
     private string? _address;
+    private double _scale = 1;
     private bool _page;
 
     private RenderFragment Scene => __builder =>
@@ -77,6 +79,7 @@
         }
         _interactive = typeof(IInteractivePicture).IsAssignableFrom(_type);
         _address = typeof(IViewportPicture).IsAssignableFrom(_type) ? PictureScenes.AddressOf(_type) : null;
+        _scale = _address is null ? 1 : PictureScenes.WindowScaleOf(_type);
         _page = typeof(IPagePicture).IsAssignableFrom(_type);
     }
 }

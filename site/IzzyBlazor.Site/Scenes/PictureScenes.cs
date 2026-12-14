@@ -6,6 +6,9 @@ public interface IInteractivePicture;
 /// <summary>
 /// A picture scene that needs a window of its own (a drawer, a floating button, an app's shell): it's drawn as a page
 /// in a BrowserFrame over the safe area, whose address bar shows the scene's <c>public const string Address</c>.
+/// The window's page is 574px wide, under the phone width, so a component draws its phone form there (an
+/// ActionSheet's sheet). A scene that should show its desktop form sets <c>public const double WindowScale</c>
+/// (0.75): its page is laid out that much larger (about 765px) and shrunk to fit.
 /// </summary>
 public interface IViewportPicture;
 
@@ -34,6 +37,10 @@ public static class PictureScenes
     /// <summary>A viewport scene's address bar: its <c>Address</c> constant.</summary>
     public static string AddressOf(Type scene) =>
         scene.GetField("Address", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)?.GetValue(null) as string ?? "northwind.example.com";
+
+    /// <summary>A viewport scene's <c>WindowScale</c> constant: 1 without one.</summary>
+    public static double WindowScaleOf(Type scene) =>
+        scene.GetField("WindowScale", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)?.GetValue(null) as double? ?? 1;
 
     /// <summary>Every component id with a scene.</summary>
     public static IEnumerable<string> Ids => Types.Keys;

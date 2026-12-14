@@ -866,6 +866,16 @@ html:has(> body > .frame) body { margin: 0; }
 .pic-safe > .pic-wide { width: 100%; }
 /* A scene with a window of its own: its page in the BrowserFrame, filling the safe area's height. */
 .pic-window { display: block; width: 100%; height: var(--pic-window-h, 214px); border: 0; }
+/* One with a WindowScale: its page laid out larger by that much and shrunk back to the same box, so it
+   draws its desktop form. The negative margins give back the room the unscaled box takes. */
+.pic-window[style*="--pic-window-scale"] {
+  width: calc(100% / var(--pic-window-scale));
+  height: calc(var(--pic-window-h, 214px) / var(--pic-window-scale));
+  margin-inline-end: calc(100% - 100% / var(--pic-window-scale));
+  margin-block-end: calc(var(--pic-window-h, 214px) - var(--pic-window-h, 214px) / var(--pic-window-scale));
+  transform: scale(var(--pic-window-scale));
+  transform-origin: 0 0;
+}
 .pic-viewport { min-height: 100dvh; }
 
 /* Reference tables in articles scroll sideways on phones rather than widening the page. */
