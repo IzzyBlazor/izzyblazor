@@ -64,9 +64,10 @@
     border-block-start: 1px solid var(--ib-color-border);
   }
 
-  /* Cancel, set apart from the actions by a rule: a full-width outlined button (MP6). */
+  /* Cancel, set apart from the actions by a rule: a full-width outlined button (MP6), 16px all round, as a
+     sheet's DialogFooter is (overlay.css). */
   .ib-action-sheet-foot {
-    padding: var(--ib-space-3) var(--ib-space-4) max(var(--ib-space-6), env(safe-area-inset-bottom));
+    padding: var(--ib-space-4) var(--ib-space-4) max(var(--ib-space-4), env(safe-area-inset-bottom));
     border-block-start: 1px solid var(--ib-color-border);
   }
 
