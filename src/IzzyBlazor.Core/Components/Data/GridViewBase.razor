@@ -781,12 +781,13 @@
             _deleteMessages = new ValidationMessageStore(_deleteContext);
         }
 
-        <Dialog Open="true" OpenChanged="OnEditDialogChangedAsync" QueryKey="@DeleteQueryKey" Title="@(found ? string.Format(culture, TextDefaults.DeleteConfirm, LabelOf(item!)) : TextDefaults.Delete)" Size="DialogSize.Sm" CloseOnBackdrop="false" ShowCloseButton="false" data-ib-edit-for="@key">
+        <Dialog Open="true" OpenChanged="OnEditDialogChangedAsync" QueryKey="@DeleteQueryKey" Title="@(found ? string.Format(culture, TextDefaults.DeleteConfirm, LabelOf(item!)) : TextDefaults.Delete)" Size="DialogSize.Sm" CloseOnBackdrop="false" ShowCloseButton="false" data-ib-edit-for="@key"
+                role="alertdialog" aria-describedby="@(found ? _deleteMessageId : null)">
             <Form EditContext="_deleteContext" FormName="@(RendererInfo.IsInteractive ? null : "delete")" OnValidSubmit="@(context => found ? DeleteAsync(item!, context) : Task.CompletedTask)">
                 @if (found)
                 {
                     <FormErrors />
-                    @TextDefaults.DeleteWarning
+                    <div id="@_deleteMessageId" class="ib-confirm-message">@TextDefaults.DeleteWarning</div>
                 }
                 else if (!IsLoading && !_finding)
                 {
@@ -802,6 +803,9 @@
             </Form>
         </Dialog>
     };
+
+    @* The delete question is an alert dialog (APG): its warning describes it. *@
+    private readonly string _deleteMessageId = "ib-delete-" + Guid.NewGuid().ToString("N")[..8];
 
     @* A link, which leaves the address clean with no script. With script, the dialog closes in the
        browser instead, with no round trip, and gives focus back to the row. It's the dialog's one way out,
