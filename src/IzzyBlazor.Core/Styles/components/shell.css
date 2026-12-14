@@ -602,6 +602,12 @@
     display: none;
   }
 
+  /* The menu button first in the header: pulled out by its icon's inset, so the glyph, not the
+     button's invisible box, lines up with the page's text (MP8), as a card's ghost action is. */
+  .ib-shell-header > .ib-shell-toggle:first-child {
+    margin-inline-start: calc((var(--ib-btn-h) - var(--ib-icon-size, 1.25rem)) / -2);
+  }
+
   .ib-skip-link {
     position: absolute;
     top: var(--ib-space-2);
