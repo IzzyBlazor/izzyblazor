@@ -110,9 +110,11 @@
     /// The title and description size: <see cref="ControlSize.Sm"/> (an 18px title, as a card's, 14px
     /// description) for a section inside a page, <see cref="ControlSize.Md"/> (24px and 16px, the
     /// default) for most pages, <see cref="ControlSize.Lg"/> (30px and 16px) for a page with little
-    /// else on it, such as a login form.
+    /// else on it, such as a login form. Takes a value per breakpoint: a settings section that's a page of
+    /// its own on phones and sits under its parent's header on wider screens sets
+    /// <c>new() { Base = ControlSize.Md, Md = ControlSize.Sm }</c>.
     /// </summary>
-    [Parameter] public ControlSize Size { get; set; } = ControlSize.Md;
+    [Parameter] public Responsive<ControlSize> Size { get; set; } = ControlSize.Md;
 
     /// <summary>
     /// Centers the title and description, with any <see cref="PageHeaderMedia"/> above them and any
@@ -159,8 +161,8 @@
     private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-page-header");
-        classes.Add("ib-page-header-sm", Size == ControlSize.Sm);
-        classes.Add("ib-page-header-lg", Size == ControlSize.Lg);
+        ResponsiveBands.Add(classes, Size, "ib-page-header-sm", ControlSize.Sm);
+        ResponsiveBands.Add(classes, Size, "ib-page-header-lg", ControlSize.Lg);
         classes.Add("ib-page-header-center", Centered);
         base.BuildAttributes(classes, styles);
     }
