@@ -119,5 +119,13 @@
       min-width: var(--ib-touch-target);
       justify-content: center;
     }
+
+    /* The box itself is drawn 20px at every size (MP5), as a field is 48px: a finger needs to see
+       what it's choosing, and 16px boxes beside 16px touch text read small. (Doubled class: over a
+       small field's and a FilterForm's 16px.) */
+    .ib-check.ib-check {
+      --ib-check-size: 1.25rem;
+      --ib-check-dot: 0.5rem;
+    }
   }
 }
