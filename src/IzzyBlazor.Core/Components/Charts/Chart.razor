@@ -30,7 +30,7 @@
     On phones:
     - A chart lays out by its own width: a legend set to Start or End sits beside the plot from 480px and
       moves above or below it where the chart is narrower, and axis labels thin out or turn as it narrows.
-    - With no `Height`, the plot is 18rem tall, or 60% of the chart's width where that's less: about 180px
+    - With no `Height`, the plot is 18rem tall, or 60% of the plot area's width where that's less: about 180px
       on a phone.
     - On a zoomable chart, one finger scrolls the page on a touch screen and two fingers pinch to zoom.
 
@@ -127,7 +127,7 @@
     [Parameter] public Orientation Orientation { get; set; } = Orientation.Vertical;
 
     /// <summary>
-    /// The plot's height. Defaults to 18rem, or 60% of the chart's width where that's less (about 180px on a
+    /// The plot's height. Defaults to 18rem, or 60% of the plot area's width where that's less (about 180px on a
     /// phone). The chart is always as wide as its container.
     /// </summary>
     [Parameter] public Length? Height { get; set; }

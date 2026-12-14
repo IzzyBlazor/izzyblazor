@@ -52,6 +52,8 @@ public class DialogFooter : FlexBase
     /// <summary>
     /// Below this screen width the buttons stack at the full width, the last one (the main action) on
     /// top. Defaults to <c>Breakpoint.Sm</c>, phones, as FormActions; null keeps them in a row.
+    /// Stacked, the buttons are moved so Tab reaches them top first, so a form's Enter key presses the top
+    /// submit button there: keep one submit button, the main action, and make the others <c>type="button"</c>.
     /// </summary>
     [Parameter] public Breakpoint? StackBelow { get; set; } = Breakpoint.Sm;
 

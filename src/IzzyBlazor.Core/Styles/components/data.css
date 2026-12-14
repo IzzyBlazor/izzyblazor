@@ -214,8 +214,9 @@
   }
 
   /* An outlined or solid button shows its edge, so it ends at the content's edge too: only a ghost's
-     invisible padding is pulled out (an outlined Add sat 8px past the title's line). */
-  .ib-card-actions:has(.ib-btn:not(.ib-btn-ghost, .ib-btn-link)) {
+     invisible padding is pulled out (an outlined Add sat 8px past the title's line). Buttons in a
+     dialog or popup the actions hold (a ConfirmButton's Cancel and Confirm, a menu's) don't count. */
+  .ib-card-actions:has(.ib-btn:not(.ib-btn-ghost, .ib-btn-link):not(dialog *, [popover] *)) {
     margin-inline-end: 0;
   }
 

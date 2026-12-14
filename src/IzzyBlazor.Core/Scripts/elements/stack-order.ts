@@ -30,9 +30,15 @@ function units(box: Element): Node[][] {
   return out;
 }
 
+/** Puts the box's elements in this order. Nothing moves when they're in it already, and a moved button that had
+ * focus gets it back: a node taken out of the page loses focus, which would drop it out of a modal. */
 function place(box: Element, order: Node[][]): void {
+  const now = [...box.children];
+  if (order.length === now.length && order.every((unit, i) => unit.at(-1) === now[i])) return;
+  const focused = document.activeElement;
   const tail = box.lastElementChild?.nextSibling ?? null;
   for (const unit of order) for (const node of unit) box.insertBefore(node, tail);
+  if (focused instanceof HTMLElement && box.contains(focused) && document.activeElement !== focused) focused.focus({ preventScroll: true });
 }
 
 /** The written order after Blazor added or removed buttons in a flipped box. */

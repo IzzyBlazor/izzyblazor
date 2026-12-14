@@ -81,6 +81,10 @@
     color: var(--ib-color-muted);
   }
 
+  .ib-sidebar-account-chevron:dir(rtl) {
+    scale: -1 1;
+  }
+
   /*
    * In the icon rail (one block per sidebar breakpoint, as shell.css has them): only the avatar,
    * centered on the rail. The description and chevron hide with .ib-collapsed-hide; the name stays

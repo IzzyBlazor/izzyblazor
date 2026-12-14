@@ -2789,36 +2789,42 @@
 
 /*
  * A drawer on the end side puts its menu button at the end of the header, so the drawer opens on
- * the button's side and its close button lands where the button was.
+ * the button's side and its close button lands where the button was. Its pull-out margins mirror
+ * the start side's: the glyph on the text's line at the end, 8px reached into the gap before it.
  */
 @layer izzy.components {
   @media (width < 40rem) {
     .ib-shell:has(> .ib-shell-sidebar-bp-sm.ib-shell-drawer-end) > .ib-shell-header > .ib-shell-toggle {
       order: 1;
+      margin-inline: calc(var(--ib-space-2) * -1) calc((var(--ib-btn-h) - var(--ib-icon-size, 1.25rem)) / -2);
     }
   }
 
   @media (width < 48rem) {
     .ib-shell:has(> .ib-shell-sidebar-bp-md.ib-shell-drawer-end) > .ib-shell-header > .ib-shell-toggle {
       order: 1;
+      margin-inline: calc(var(--ib-space-2) * -1) calc((var(--ib-btn-h) - var(--ib-icon-size, 1.25rem)) / -2);
     }
   }
 
   @media (width < 64rem) {
     .ib-shell:has(> .ib-shell-sidebar-bp-lg.ib-shell-drawer-end) > .ib-shell-header > .ib-shell-toggle {
       order: 1;
+      margin-inline: calc(var(--ib-space-2) * -1) calc((var(--ib-btn-h) - var(--ib-icon-size, 1.25rem)) / -2);
     }
   }
 
   @media (width < 80rem) {
     .ib-shell:has(> .ib-shell-sidebar-bp-xl.ib-shell-drawer-end) > .ib-shell-header > .ib-shell-toggle {
       order: 1;
+      margin-inline: calc(var(--ib-space-2) * -1) calc((var(--ib-btn-h) - var(--ib-icon-size, 1.25rem)) / -2);
     }
   }
 
   @media (width < 96rem) {
     .ib-shell:has(> .ib-shell-sidebar-bp-xxl.ib-shell-drawer-end) > .ib-shell-header > .ib-shell-toggle {
       order: 1;
+      margin-inline: calc(var(--ib-space-2) * -1) calc((var(--ib-btn-h) - var(--ib-icon-size, 1.25rem)) / -2);
     }
   }
 }

@@ -736,7 +736,7 @@
      (dialog.ts); Close and a tap outside still do. The handle is drawn over the header's top padding
      and lets presses through, so the whole strip is the header's, which the browser doesn't scroll. */
   @media (pointer: coarse) {
-    .ib-dialog-bottom:has(> .ib-dialog-header, [data-ib-sheet-head])::before {
+    .ib-dialog-bottom:has(> .ib-dialog-header, > .ib-dialog-body > [data-ib-sheet-head])::before {
       content: "";
       position: absolute;
       inset-block-start: var(--ib-space-2);
@@ -748,9 +748,10 @@
       pointer-events: none;
     }
 
-    /* A head of its own in the header's place (an ActionSheet's Header, data-ib-sheet-head) is one too. */
+    /* A head of its own in the header's place (an ActionSheet's Header, data-ib-sheet-head) is one too,
+       unless a header (an X alone) is over it and already clears the handle. */
     .ib-dialog-bottom > .ib-dialog-header,
-    .ib-dialog-bottom [data-ib-sheet-head] {
+    .ib-dialog-bottom:not(:has(> .ib-dialog-header)) > .ib-dialog-body > [data-ib-sheet-head] {
       padding-top: calc(var(--ib-space-2) + 0.25rem + var(--ib-space-3));
       touch-action: none;
     }
@@ -1057,36 +1058,36 @@
 
   /* FullscreenBelow: under the width a centered dialog fills the screen (100% of the viewport, which
      follows the browser's bars as dvh does), its header at the top and its footer at the bottom, clear
-     of the notch and the home bar. After the footer's rounded corners, which it squares. Its X, when it
+     of the notch and the home bar. Its X, when it
      has one (no Cancel), goes before the title as in a full-screen app bar, the glyph on the content edge. */
   @media (width < 40rem) {
     .ib-dialog.ib-dialog-full-below-sm { width: 100%; height: 100%; max-height: none; padding-top: env(safe-area-inset-top); border: 0; border-radius: 0; }
     .ib-dialog.ib-dialog-full-below-sm:not(:has(> .ib-dialog-footer)) { padding-bottom: env(safe-area-inset-bottom); }
-    .ib-dialog.ib-dialog-full-below-sm > .ib-dialog-footer { padding-bottom: max(var(--ib-space-4), env(safe-area-inset-bottom)); border-radius: 0; }
+    .ib-dialog.ib-dialog-full-below-sm > .ib-dialog-footer { padding-bottom: max(var(--ib-space-4), env(safe-area-inset-bottom)); }
     .ib-dialog.ib-dialog-full-below-sm > .ib-dialog-header > .ib-dialog-close { order: -1; margin: 0; margin-inline-start: calc((var(--ib-control-icon-md) - var(--ib-control-h-sm)) / 2); }
   }
   @media (width < 48rem) {
     .ib-dialog.ib-dialog-full-below-md { width: 100%; height: 100%; max-height: none; padding-top: env(safe-area-inset-top); border: 0; border-radius: 0; }
     .ib-dialog.ib-dialog-full-below-md:not(:has(> .ib-dialog-footer)) { padding-bottom: env(safe-area-inset-bottom); }
-    .ib-dialog.ib-dialog-full-below-md > .ib-dialog-footer { padding-bottom: max(var(--ib-space-4), env(safe-area-inset-bottom)); border-radius: 0; }
+    .ib-dialog.ib-dialog-full-below-md > .ib-dialog-footer { padding-bottom: max(var(--ib-space-4), env(safe-area-inset-bottom)); }
     .ib-dialog.ib-dialog-full-below-md > .ib-dialog-header > .ib-dialog-close { order: -1; margin: 0; margin-inline-start: calc((var(--ib-control-icon-md) - var(--ib-control-h-sm)) / 2); }
   }
   @media (width < 64rem) {
     .ib-dialog.ib-dialog-full-below-lg { width: 100%; height: 100%; max-height: none; padding-top: env(safe-area-inset-top); border: 0; border-radius: 0; }
     .ib-dialog.ib-dialog-full-below-lg:not(:has(> .ib-dialog-footer)) { padding-bottom: env(safe-area-inset-bottom); }
-    .ib-dialog.ib-dialog-full-below-lg > .ib-dialog-footer { padding-bottom: max(var(--ib-space-4), env(safe-area-inset-bottom)); border-radius: 0; }
+    .ib-dialog.ib-dialog-full-below-lg > .ib-dialog-footer { padding-bottom: max(var(--ib-space-4), env(safe-area-inset-bottom)); }
     .ib-dialog.ib-dialog-full-below-lg > .ib-dialog-header > .ib-dialog-close { order: -1; margin: 0; margin-inline-start: calc((var(--ib-control-icon-md) - var(--ib-control-h-sm)) / 2); }
   }
   @media (width < 80rem) {
     .ib-dialog.ib-dialog-full-below-xl { width: 100%; height: 100%; max-height: none; padding-top: env(safe-area-inset-top); border: 0; border-radius: 0; }
     .ib-dialog.ib-dialog-full-below-xl:not(:has(> .ib-dialog-footer)) { padding-bottom: env(safe-area-inset-bottom); }
-    .ib-dialog.ib-dialog-full-below-xl > .ib-dialog-footer { padding-bottom: max(var(--ib-space-4), env(safe-area-inset-bottom)); border-radius: 0; }
+    .ib-dialog.ib-dialog-full-below-xl > .ib-dialog-footer { padding-bottom: max(var(--ib-space-4), env(safe-area-inset-bottom)); }
     .ib-dialog.ib-dialog-full-below-xl > .ib-dialog-header > .ib-dialog-close { order: -1; margin: 0; margin-inline-start: calc((var(--ib-control-icon-md) - var(--ib-control-h-sm)) / 2); }
   }
   @media (width < 96rem) {
     .ib-dialog.ib-dialog-full-below-xxl { width: 100%; height: 100%; max-height: none; padding-top: env(safe-area-inset-top); border: 0; border-radius: 0; }
     .ib-dialog.ib-dialog-full-below-xxl:not(:has(> .ib-dialog-footer)) { padding-bottom: env(safe-area-inset-bottom); }
-    .ib-dialog.ib-dialog-full-below-xxl > .ib-dialog-footer { padding-bottom: max(var(--ib-space-4), env(safe-area-inset-bottom)); border-radius: 0; }
+    .ib-dialog.ib-dialog-full-below-xxl > .ib-dialog-footer { padding-bottom: max(var(--ib-space-4), env(safe-area-inset-bottom)); }
     .ib-dialog.ib-dialog-full-below-xxl > .ib-dialog-header > .ib-dialog-close { order: -1; margin: 0; margin-inline-start: calc((var(--ib-control-icon-md) - var(--ib-control-h-sm)) / 2); }
   }
 }

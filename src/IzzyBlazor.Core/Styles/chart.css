@@ -736,7 +736,7 @@
 
   /* Values along the top of bars across (the value axis's Position Top): its title, then its
      labels, then the plot's row. */
-  .ib-chart-vt { grid-template-rows: auto auto var(--ib-chart-height, 18rem); }
+  .ib-chart-vt { grid-template-rows: auto auto var(--ib-chart-height, min(18rem, 60cqi)); }
   .ib-chart-vt > * { grid-row: 3; }
   .ib-chart-vt > .ib-chart-bottom { grid-row: 2; margin-block: 0 var(--ib-space-2); }
   .ib-chart-vt > .ib-chart-title-bottom { grid-row: 1; margin-block: 0 var(--ib-space-2); }

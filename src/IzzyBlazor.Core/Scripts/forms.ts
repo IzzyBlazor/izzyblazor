@@ -280,7 +280,8 @@ function fieldAfter(input: HTMLInputElement): HTMLElement | null {
   const form = input.form;
   if (!form?.classList.contains("ib-form")) return null;
   const fields = [...form.elements].filter((e): e is HTMLInputElement => e.matches(TYPED) && !(e as HTMLInputElement).disabled && !(e as HTMLInputElement).readOnly && e.checkVisibility());
-  return fields[fields.indexOf(input) + 1] ?? null;
+  const i = fields.indexOf(input);
+  return i < 0 ? null : fields[i + 1] ?? null;
 }
 
 /** A field with another after it shows Next on a phone's keyboard; set just before it takes focus. */

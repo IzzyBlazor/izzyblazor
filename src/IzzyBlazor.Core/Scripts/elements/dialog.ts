@@ -82,7 +82,7 @@ class DialogRoot extends IzzyElement {
     if (dialog.classList.contains("ib-dialog-bottom")) {
       dialog.addEventListener("pointerdown", (event) => {
         if (event.pointerType !== "touch" || !dialog.open || (event.target as Element).closest("button, a, input, select, textarea, label")) return;
-        const header = dialog.querySelector(":scope > .ib-dialog-header, [data-ib-sheet-head]");
+        const header = dialog.querySelector(":scope > .ib-dialog-header, :scope > .ib-dialog-body > [data-ib-sheet-head]");
         if (header && event.clientY <= header.getBoundingClientRect().bottom) {
           void load<typeof import("./sheet-drag")>("ib-sheet-drag").then((module) => module.dragSheet(dialog, event), () => {});
         }

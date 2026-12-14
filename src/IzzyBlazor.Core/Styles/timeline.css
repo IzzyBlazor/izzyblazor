@@ -321,7 +321,8 @@
       font-size: var(--ib-text-md);
     }
 
-    .ib-timeline-phone-list :is(.ib-timeline-content, .ib-timeline-time) {
+    /* The item's step in the selector outranks a time placed below by width (ib-timeline-time-below-to-sm, 4px). */
+    .ib-timeline-phone-list > .ib-timeline-item :is(.ib-timeline-content, .ib-timeline-time) {
       margin-block-start: 0.125rem;
     }
 

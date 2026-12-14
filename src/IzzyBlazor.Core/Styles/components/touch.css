@@ -49,6 +49,11 @@
       --ib-btn-h: var(--ib-touch-field);
       /* Drawn as a medium button then: 16px text and its icon, as the Filters button beside a FilterForm's search. */
       --ib-btn-font: var(--ib-control-font-md);
+    }
+
+    /* Its icon beside text is a step under it (18px); an icon alone keeps its full size, as elsewhere. */
+    .ib-toolbar:has(.ib-field:not(.ib-toolbar :is([popover], dialog) *)) .ib-btn:not(.ib-btn-lg, .ib-btn-icon-only, .ib-toolbar :is([popover], dialog) *),
+    .ib-filter-form:has(.ib-field) :is(.ib-filter-trigger, .ib-filter-more-button):not(.ib-btn-icon-only) {
       --ib-icon-size: 1.125rem;
     }
 
