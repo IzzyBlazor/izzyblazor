@@ -603,9 +603,12 @@
   }
 
   /* The menu button first in the header: pulled out by its icon's inset, so the glyph, not the
-     button's invisible box, lines up with the page's text (MP8), as a card's ghost action is. */
+     button's invisible box, lines up with the page's text (MP8), as a card's ghost action is. Its far
+     side reaches 8px into the header's gap, so what follows (the app's icon) starts 16px after the
+     glyph, as drawn. */
   .ib-shell-header > .ib-shell-toggle:first-child {
     margin-inline-start: calc((var(--ib-btn-h) - var(--ib-icon-size, 1.25rem)) / -2);
+    margin-inline-end: calc(var(--ib-space-2) * -1);
   }
 
   .ib-skip-link {
