@@ -311,8 +311,22 @@
      divider runs under each item; each keeps its marker (an icon, an avatar or a dot). */
   @media (width < 40rem) {
     .ib-timeline-phone-list > .ib-timeline-item {
-      padding-block: var(--ib-space-4);
+      padding-block: var(--ib-space-3);
       border-bottom: 1px solid var(--ib-color-border);
+    }
+
+    /* Three steps, as a list row's (MP3): the title at 16px, the content at 14px, the time under it at 12px,
+       2px apart. */
+    .ib-timeline-phone-list .ib-timeline-title {
+      font-size: var(--ib-text-md);
+    }
+
+    .ib-timeline-phone-list :is(.ib-timeline-content, .ib-timeline-time) {
+      margin-block-start: 0.125rem;
+    }
+
+    .ib-timeline-phone-list .ib-timeline-time {
+      font-size: var(--ib-text-xs);
     }
 
     .ib-timeline-phone-list > .ib-timeline-item:first-child {
@@ -320,7 +334,7 @@
     }
 
     .ib-timeline-phone-list > .ib-timeline-item:last-child {
-      padding-block-end: var(--ib-space-4);
+      padding-block-end: var(--ib-space-3);
     }
 
     .ib-timeline-phone-list > .ib-timeline-item::before {
