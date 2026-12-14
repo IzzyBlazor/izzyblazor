@@ -2721,7 +2721,9 @@
         {
             CellAlign.Center => "ib-cell-center",
             CellAlign.End => "ib-cell-end",
-            _ => null,
+            // Start set on the column: a DataGrid with its header hidden leaves the cells at the start
+            // (its later columns otherwise sit at the row's end).
+            _ => column.Align is CellAlign.Start ? "ib-cell-start" : null,
         };
 
         var classes = string.Join(' ', new[] { align, column.Class, ColumnClass(column), OverflowClass(column) }.Where(c => !string.IsNullOrEmpty(c)));

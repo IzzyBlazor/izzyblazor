@@ -46,6 +46,9 @@ public abstract partial class GridViewBase<TItem>
     /// grid another way to sort and filter there, such as a filter sheet. With no header to line up under,
     /// the columns fit their content: the first takes the room left, the others are as wide as their widest
     /// cell, and their <c>Width</c> waits until the header is back. Columns still frozen keep their widths.
+    /// The row then reads as a list item: the columns after the first sit at its end, beside the row's menu,
+    /// and the first ends 12px before them (<c>--ib-table-list-gap</c>), where a table puts 32px between
+    /// columns. A column that sets <c>Align</c> keeps it; <c>CellAlign.Start</c> leaves it at the start.
     /// </summary>
     [Parameter] public Responsive<bool> ShowHeader { get; set; }
 
