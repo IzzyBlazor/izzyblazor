@@ -30,6 +30,11 @@
       --ib-tab-h: max(var(--ib-control-h-sm), var(--ib-touch-target));
     }
 
+    /* A medium tab's label is 16px, as a medium button's is (MP1). Small tabs keep their 14px. */
+    .ib-tabs:not(.ib-tabs-sm) {
+      --ib-tab-font: var(--ib-text-md);
+    }
+
     /* A toolbar holding a field (a grid's search), and a FilterForm's Filters button: they stand as tall
        as the field, so the row lines up (MP5's Filters beside its search). Buttons elsewhere keep 44px,
        those in the row's popovers and sheets (a filter's Apply, the column picker's) included. */
