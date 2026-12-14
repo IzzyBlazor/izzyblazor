@@ -13,7 +13,7 @@ namespace IzzyBlazor;
 /// <phones>
 /// <list type="bullet">
 /// <item><see cref="TimePlacement"/> can put the time under the content on a narrow screen and elsewhere from a breakpoint up.</item>
-/// <item>With <c>SmallScreen="TimelineSmallScreen.List"</c>, on a screen under 640px it's a list: no line between the markers, a divider under each item, and a 16px title over 14px content and a 12px time. Off by default.</item>
+/// <item>With <c>SmallScreen="TimelineSmallScreen.List"</c>, on a screen under 640px it's a list: no line between the markers, a divider under each item, and a 16px title over 14px content and a 12px time. An item with an Href is a row that opens: the whole row is its link, ending in a chevron, as a ListView's. Off by default.</item>
 /// </list>
 /// </phones>
 /// <accessibility>
