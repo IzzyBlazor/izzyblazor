@@ -1,0 +1,14 @@
+namespace IzzyBlazor;
+
+/// <summary>How a <see cref="Timeline"/> draws itself on a screen under 640px.</summary>
+public enum TimelineSmallScreen
+{
+    /// <summary>As on a wide screen: its markers on a line. The default, for steps in an order (a delivery, a build).</summary>
+    Timeline,
+
+    /// <summary>
+    /// A list: the line between the markers goes, each item keeps its marker (an icon, an avatar or a dot) and
+    /// a divider runs under it. Suits an activity feed, where the items aren't steps.
+    /// </summary>
+    List,
+}

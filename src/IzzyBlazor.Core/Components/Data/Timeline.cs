@@ -10,6 +10,12 @@ namespace IzzyBlazor;
 /// finished ones <see cref="TimelineItem.Done"/>: their markers fill and the rail runs solid through
 /// them, and the steps still to come stay dim.
 /// </summary>
+/// <phones>
+/// <list type="bullet">
+/// <item><see cref="TimePlacement"/> can put the time under the content on a narrow screen and elsewhere from a breakpoint up.</item>
+/// <item>With <c>SmallScreen="TimelineSmallScreen.List"</c>, on a screen under 640px it's a list: no line between the markers, a divider under each item. Off by default.</item>
+/// </list>
+/// </phones>
 /// <accessibility>
 /// <list type="bullet">
 /// <item>It renders an ordered list: an <c>ol</c> with <c>role="list"</c> (which Safari otherwise drops from a list with no markers), with each <see cref="TimelineItem"/> an <c>li</c>, in the order written.</item>
@@ -21,7 +27,7 @@ namespace IzzyBlazor;
 /// <seealso cref="Stepper"/>
 /// <seealso cref="List"/>
 [ModeSupport]
-[ImportantParameters(nameof(TimePlacement), nameof(Marker), nameof(Size))]
+[ImportantParameters(nameof(TimePlacement), nameof(Marker), nameof(Size), nameof(SmallScreen))]
 public class Timeline : Box
 {
     /// <summary>Creates a timeline, rendered as an ordered list.</summary>
@@ -64,6 +70,13 @@ public class Timeline : Box
     /// </summary>
     [Parameter] public ControlSize Size { get; set; } = ControlSize.Md;
 
+    /// <summary>
+    /// How it's drawn on a screen under 640px: <see cref="TimelineSmallScreen.Timeline"/>, its markers on a
+    /// line (the default), or <see cref="TimelineSmallScreen.List"/>, rows split by dividers with no line, for an
+    /// activity feed.
+    /// </summary>
+    [Parameter] public TimelineSmallScreen SmallScreen { get; set; }
+
     /// <inheritdoc />
     protected override string BaseClass => "ib-timeline";
 
@@ -95,6 +108,7 @@ public class Timeline : Box
 
         classes.Add("ib-timeline-ring", Marker == TimelineMarker.Ring);
         classes.Add("ib-timeline-sm", Size == ControlSize.Sm);
+        classes.Add("ib-timeline-phone-list", SmallScreen == TimelineSmallScreen.List);
     }
 
     // A placement's name in its classes; none for Above, the sheet's default.

@@ -307,6 +307,27 @@
     margin-block-start: 0;
   }
 
+  /* SmallScreen="List" on a phone (MP3): a feed's rows, not steps. The line between the markers goes and a
+     divider runs under each item; each keeps its marker (an icon, an avatar or a dot). */
+  @media (width < 40rem) {
+    .ib-timeline-phone-list > .ib-timeline-item {
+      padding-block: var(--ib-space-4);
+      border-bottom: 1px solid var(--ib-color-border);
+    }
+
+    .ib-timeline-phone-list > .ib-timeline-item:first-child {
+      padding-block-start: 0;
+    }
+
+    .ib-timeline-phone-list > .ib-timeline-item:last-child {
+      padding-block-end: var(--ib-space-4);
+    }
+
+    .ib-timeline-phone-list > .ib-timeline-item::before {
+      content: none;
+    }
+  }
+
   /* By width: a placement from a breakpoint up (TimePlacement's Sm, Md, Lg or Xl), and Below
      under it when that's the base. These repeat the three placements' rules above, one copy for
      each breakpoint: change both together. */
