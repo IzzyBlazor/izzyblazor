@@ -15,13 +15,10 @@
 <PageHeader Title="Profile" TitleLevel="2" Size="ControlSize.Sm"
             Description="Your name and the phone number on your account." />
 <StatusMessage />
-@* Header, fields, button: the username is read-only (focusable and readable, unlike a disabled
-   field), and its hint says where it's changed. *@
+@* Header, fields, button. The username is the sign-in email: the Email section shows it and changes it. *@
 <Container Size="ContainerSize.Xs" Align="ContainerAlign.Start" Gutters="false">
     <Form Model="Input" FormName="profile" RequiredMark="RequiredMark.Optional" OnValidSubmit="OnValidSubmitAsync">
         <TextField @bind-Value="Input.Name" AutoComplete="name" Hint="How the app names you to others." />
-        <TextField Label="Username" Value="@username" ValueExpression="() => username" ReadOnly Type="TextFieldType.Email" AutoComplete="username"
-                   Hint="It's your email address. To change it, go to Email." />
         <TextField @bind-Value="Input.PhoneNumber" Type="TextFieldType.Tel" AutoComplete="tel" />
         <FormActions Justify="Justify.Start">
             <Button Submit>Save profile</Button>
@@ -31,7 +28,6 @@
 
 @code {
     private ApplicationUser? user;
-    private string? username;
     private string? phoneNumber;
 
     [CascadingParameter]
@@ -51,7 +47,6 @@
             return;
         }
 
-        username = await UserManager.GetUserNameAsync(user);
         phoneNumber = await UserManager.GetPhoneNumberAsync(user);
 
         Input.Name ??= user.Name;
