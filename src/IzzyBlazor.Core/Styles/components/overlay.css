@@ -520,6 +520,10 @@
     .ib-tooltip-end[popover] { position-area: span-all inline-end; align-self: anchor-center; margin-inline-start: var(--ib-tooltip-gap); }
   }
 
+  /* A Dialog's element takes no place where it sits: a flex parent (a header's actions, a toolbar, a
+     card's footer) would otherwise give it a gap of its own beside the button that opens it. */
+  ib-dialog { display: contents; }
+
   /* Dialog. Laid out here, not only while [open]: as it closes, [open] and :modal (with the
      browser's position: fixed) go at once, and the fade out keeps only its display. Without the
      column, its header and body would sit side by side and collapse it to a line; without

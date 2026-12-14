@@ -168,8 +168,8 @@
     display: none;
   }
 
-  /* A ConfirmButton's dialog, and a form around a button, take no place in the row of their own. */
-  .ib-page-header-actions > :is(ib-dialog, form) { display: contents; }
+  /* A form around a button takes no place in the row of its own (nor does a dialog: overlay.css). */
+  .ib-page-header-actions > form { display: contents; }
 
   /* Its buttons that float below a width (in the row or in a part's wrapper, as a grid's Add): fixed at the screen's corner, so their box is out of the
      row, and so is the actions' box while every button in it has left for the corner. Below FillBelow

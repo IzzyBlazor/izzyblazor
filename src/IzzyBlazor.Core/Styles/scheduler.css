@@ -31,8 +31,7 @@
     color: var(--ib-color-on-surface);
   }
 
-  /* The form's dialog (in the top layer) and the hidden move form take no row, or a gap. */
-  .ib-sched > ib-dialog { display: contents; }
+  /* The hidden move form takes no row, or a gap. */
   .ib-sched > .ib-sched-move { display: none; }
 
   /* The toolbar (a wrapping Toolbar): Today, the arrows and the period at the start; categories,

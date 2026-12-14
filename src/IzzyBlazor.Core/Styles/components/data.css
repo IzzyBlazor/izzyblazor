@@ -1255,13 +1255,6 @@
     text-align: center;
   }
 
-  /* The editor's dialog, and the Columns dialog beside the toolbar, are in the top layer: no flex item,
-     no gap, nothing moves as they open. */
-  .ib-datagrid > ib-dialog,
-  .ib-grid-toolbar > ib-dialog {
-    display: contents;
-  }
-
   /* A row's form holds only its hidden fields, and errors no field shows. */
   .ib-grid-edit-form {
     display: contents;

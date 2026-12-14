@@ -17,11 +17,6 @@
     display: contents;
   }
 
-  /* The sheet's element takes no place in the row: no gap after the Filters button. */
-  .ib-filter-row > ib-dialog {
-    display: contents;
-  }
-
   /* A choice in the sheet: its name, and its list open under it, in place of its button. */
   dialog.ib-filter-more .ib-filter-choice-label {
     display: block;
