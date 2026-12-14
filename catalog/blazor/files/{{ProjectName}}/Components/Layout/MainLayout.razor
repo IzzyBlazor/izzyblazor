@@ -107,15 +107,14 @@
                         var email = context.User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? context.User.Identity?.Name;
                         var name = context.User.FindFirst("name")?.Value ?? email ?? "Account";
                     }
+                    @*#if (ExternalAuth) *@
                     <SidebarAccount Name="@name" Description="@(email != name ? email : null)" HiddenFrom="Breakpoint.Md">
-                        @*#if (ExternalAuth) *@
                         <MenuItem Submit Form="logout-form" Icon="Lucide.LogOut">Log out</MenuItem>
-                        @*#else *@
-                        <MenuItem Href="Account/Manage" Icon="Lucide.User">Manage account</MenuItem>
-                        <MenuDivider />
-                        <MenuItem Submit Form="logout-form" Icon="Lucide.LogOut">Log out</MenuItem>
-                        @*#endif *@
                     </SidebarAccount>
+                    @*#else *@
+                    @* A link to your account settings; Log out is in the header's account menu. *@
+                    <SidebarAccount Name="@name" Description="@(email != name ? email : null)" Href="Account/Manage" HiddenFrom="Breakpoint.Md" />
+                    @*#endif *@
                 </Authorized>
                 @*#if (ShellStarter && RegisterPage) *@
                 <NotAuthorized>
