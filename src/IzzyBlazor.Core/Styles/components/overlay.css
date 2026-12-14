@@ -910,6 +910,29 @@
     padding-top: var(--ib-space-6);
   }
 
+  /* An alert dialog (ConfirmButton, ConfirmDialog, leaving unsaved changes) is one short message, not a
+     form between bars: title, message and buttons flow as one block, 24px in, the title 8px over the
+     message and the buttons 24px under it, as Material's and Apple's alerts are. Its title is a step
+     larger than a form dialog's (20px): it's the whole message. */
+  .ib-dialog[role="alertdialog"]:has(> .ib-dialog-footer) > .ib-dialog-header {
+    align-items: flex-start;
+    min-height: 0;
+    padding: var(--ib-space-6) var(--ib-space-6) 0;
+  }
+
+  .ib-dialog[role="alertdialog"] > .ib-dialog-header > .ib-dialog-title {
+    font-size: var(--ib-text-xl);
+  }
+
+  .ib-dialog[role="alertdialog"]:has(> .ib-dialog-footer) > .ib-dialog-header + .ib-dialog-body {
+    padding-block: var(--ib-space-2) 0;
+  }
+
+  .ib-dialog[role="alertdialog"] > .ib-dialog-footer {
+    padding-block-start: var(--ib-space-6);
+    padding-block-end: max(var(--ib-space-6), env(safe-area-inset-bottom));
+  }
+
   /* Where a closing dialog can't stay in the top layer for its fade (no overlay: Safari, Firefox),
      it closes at once: out of the top layer, an ancestor such as a Toolbar (container-type) or a
      transformed element would place it. It still fades in. */
