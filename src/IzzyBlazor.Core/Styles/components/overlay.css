@@ -922,6 +922,12 @@
     .ib-dialog-bottom:has(> .ib-dialog-footer) > .ib-dialog-header + .ib-dialog-body {
       padding-top: var(--ib-space-3);
     }
+
+    /* Its footer is an ActionSheet's foot (MP5 as MP6): 12px over the buttons, 16px beside them and 24px
+       under them, or the home bar's inset where that's more. */
+    .ib-dialog-bottom > .ib-dialog-footer {
+      padding: var(--ib-space-3) var(--ib-space-4) max(var(--ib-space-6), env(safe-area-inset-bottom));
+    }
   }
 
   /* An alert dialog (ConfirmButton, ConfirmDialog, leaving unsaved changes) is one short message, not a

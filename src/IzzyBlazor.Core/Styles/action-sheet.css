@@ -66,7 +66,14 @@
 
   /* Cancel, set apart from the actions by a rule: a full-width outlined button (MP6). */
   .ib-action-sheet-foot {
-    padding: var(--ib-space-3) var(--ib-space-4) var(--ib-space-6);
+    padding: var(--ib-space-3) var(--ib-space-4) max(var(--ib-space-6), env(safe-area-inset-bottom));
     border-block-start: 1px solid var(--ib-color-border);
+  }
+
+  /* Cancel is large for its 16px text, 44px tall in every theme and under every pointer (a theme's large
+     button can be taller; the touch floor is 0 for a mouse), as the filter sheet's footer buttons are on a
+     phone (MP5, MP6). */
+  .ib-action-sheet-foot > .ib-btn {
+    --ib-btn-h: 2.75rem;
   }
 }

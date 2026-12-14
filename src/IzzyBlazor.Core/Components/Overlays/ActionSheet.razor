@@ -60,8 +60,9 @@
     @if (ShowCancel)
     {
         @* MP6: a full-width outlined Cancel in a foot set apart by a rule. A DialogClose, so it's the
-           sheet's one way out: the X beside the title is left out (overlay.css). Large, 44px with
-           16px text on every pointer, as the sheet's rows are sized for a finger on every pointer. *@
+           sheet's one way out: the X beside the title is left out (overlay.css). Large, 16px text at
+           44px on every pointer and in every theme (action-sheet.css), as the sheet's rows are sized for a
+           finger on every pointer. *@
         <div class="ib-action-sheet-foot">
             <DialogClose Size="ControlSize.Lg" FullWidth>@(CancelText ?? TextDefaults.Cancel)</DialogClose>
         </div>
