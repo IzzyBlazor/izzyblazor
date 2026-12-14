@@ -259,6 +259,7 @@ Splitter
 SplitterPane
 Stack
 Stat
+StatGroup
 Step
 Stepper
 Swatch

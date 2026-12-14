@@ -386,9 +386,10 @@
       outline: none;
     }
 
+    /* Outside the row: it runs edge to edge with its marker at the edge, which an inset ring would cross. */
     .ib-timeline-phone-list > .ib-timeline-item:has(a.ib-timeline-title:focus-visible) {
       outline: 2px solid var(--ib-color-focus, var(--ib-color-primary));
-      outline-offset: -2px;
+      outline-offset: 2px;
     }
   }
 

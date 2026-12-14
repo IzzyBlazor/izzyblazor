@@ -25,7 +25,7 @@
     - The trigger is a native `button` with `aria-haspopup="dialog"`; it opens a modal `dialog`
       with `role="alertdialog"`, named by `Title` and described by `Message` and `Body`.
     - Cancel ("Cancel", `CancelText`) takes focus when it opens, so Enter doesn't confirm by
-      accident. DialogService's confirmation focuses Cancel first too.
+      accident; with `DisabledUntil`, the field to type in does. DialogService's confirmation focuses Cancel first too.
     - While it's open, focus stays in the dialog; Escape closes it and focus returns to the
       trigger. A backdrop click doesn't close it, and there's no close button.
     - With JavaScript off, the trigger opens the dialog only in browsers that support the native
@@ -68,7 +68,9 @@
         </div>
     }
     <DialogFooter StackBelow="Breakpoint.Sm">
-        <DialogClose autofocus>@(CancelText ?? TextDefaults.Cancel)</DialogClose>
+        @* Cancel takes focus, so Enter doesn't confirm by accident; with a name to type, the field does
+           (the dialog's first): confirming waits for the name anyway. *@
+        <DialogClose autofocus="@(DisabledUntil is null)">@(CancelText ?? TextDefaults.Cancel)</DialogClose>
         @if (Href is not null)
         {
             <Button Href="@Href" Accent="Accent">@ResolvedConfirmText</Button>

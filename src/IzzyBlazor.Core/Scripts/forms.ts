@@ -273,13 +273,16 @@ function iso(date: Date): string {
 
 /** Fields that take typed text and whose Enter key isn't their own (a search searches, a combobox picks). */
 const TYPED = "input:is(:not([type]),[type=text],[type=email],[type=tel],[type=url],[type=password],[type=number]):not([role=combobox]),textarea";
+/** Where Next stops: a typed field, and a field filled in another way that a form is also filled in order by (a
+ * date, a select, a combobox), as a phone's own Next does. Checkboxes, radios and buttons are left to a tap. */
+const STOPS = `${TYPED},select,input:is([type=date],[type=time],[type=datetime-local],[type=month],[type=week],[role=combobox])`;
 const AUTO = "data-ib-enter-auto";
 
-/** The typed field after this one in its Form, if any: one that can be filled in now. */
+/** The field after this one in its Form that Next stops at, if any: one that can be filled in now. */
 function fieldAfter(input: HTMLInputElement): HTMLElement | null {
   const form = input.form;
   if (!form?.classList.contains("ib-form")) return null;
-  const fields = [...form.elements].filter((e): e is HTMLInputElement => e.matches(TYPED) && !(e as HTMLInputElement).disabled && !(e as HTMLInputElement).readOnly && e.checkVisibility());
+  const fields = [...form.elements].filter((e): e is HTMLInputElement => e.matches(STOPS) && !(e as HTMLInputElement).disabled && !(e as HTMLInputElement).readOnly && e.checkVisibility());
   const i = fields.indexOf(input);
   return i < 0 ? null : fields[i + 1] ?? null;
 }
@@ -304,6 +307,8 @@ function hintNext(target: EventTarget | null): void {
 export function installEnterKeyHints(): void {
   document.addEventListener("pointerdown", (event) => hintNext(event.target), true);
   document.addEventListener("focusin", (event) => hintNext(event.target), true);
+  // A field that took focus before this ran (autofocus in a dialog open on load) gets its hint now.
+  hintNext(document.activeElement);
   document.addEventListener("keydown", (event) => {
     const field = event.target;
     if (event.key !== "Enter" || event.isComposing || event.defaultPrevented || !(field instanceof HTMLInputElement) || field.enterKeyHint !== "next" || !matchMedia("(pointer: coarse)").matches) return;
