@@ -17,7 +17,7 @@
 <form @onsubmit="OnSendEmailVerificationAsync" @formname="send-verification" id="send-verification-form" method="post" hidden>
     <AntiforgeryToken />
 </form>
-<PageHeader Title="Email" TitleLevel="2" Size="ControlSize.Sm"
+<PageHeader Title="Email" TitleLevel="2" Size="new() { Base = ControlSize.Md, Md = ControlSize.Sm }"
             Description="The address you log in with and get account email at." />
 <StatusMessage Message="@message" />
 @* The current address and the new one are both fields, so the page reads top to bottom; whether

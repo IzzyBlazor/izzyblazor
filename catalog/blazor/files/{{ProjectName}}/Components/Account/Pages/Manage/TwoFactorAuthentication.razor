@@ -12,7 +12,7 @@
 
 @* A section of the settings page: its header (with the On/Off state), the status slot, then a row
    per part with its action at the end; turning it off is set apart, last. *@
-<PageHeader Title="Two-factor authentication" TitleLevel="2" Size="ControlSize.Sm"
+<PageHeader Title="Two-factor authentication" TitleLevel="2" Size="new() { Base = ControlSize.Md, Md = ControlSize.Sm }"
             Description="Ask for a code from your phone when you log in, on top of your password.">
     <PageHeaderActions>
         <Badge Status="@(is2faEnabled ? Status.Success : Status.Neutral)" Dot>@(is2faEnabled ? "On" : "Off")</Badge>
