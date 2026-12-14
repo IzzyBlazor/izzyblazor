@@ -119,9 +119,18 @@
       scale: -1 1;
     }
 
-    /* A lone link: a 24px target (WCAG 2.5.8). */
+    /* A lone link: a 24px target (WCAG 2.5.8). It's the page's way back now, not a trail read past, so
+       it's drawn as a back control: the link color at body size (MP3), its chevron with it. */
     .ib-breadcrumb-parent .ib-breadcrumb-item:nth-last-child(2) > .ib-breadcrumb-link {
       min-height: 1.5rem;
+      color: var(--ib-color-primary-text);
+      font-size: var(--ib-text-md);
+    }
+
+    .ib-breadcrumb-parent .ib-breadcrumb-item:nth-last-child(2):has(> .ib-breadcrumb-link)::before {
+      width: 1rem;
+      height: 1rem;
+      background-color: var(--ib-color-primary-text);
     }
   }
 

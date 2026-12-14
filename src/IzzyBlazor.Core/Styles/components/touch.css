@@ -19,6 +19,12 @@
       --ib-field-h: max(var(--ib-control-h-sm), var(--ib-touch-field));
     }
 
+    /* A hint steps with its field's 16px text: 14px (it was 12), as a list row's second line does (MP3).
+       Small fields keep their look. A checkbox's or radio's description is a hint too. */
+    .ib-field:not(.ib-field-sm) {
+      --ib-field-hint-font: var(--ib-text-sm);
+    }
+
     .ib-field-lg {
       --ib-field-h: max(var(--ib-control-h-lg), var(--ib-touch-field));
     }
