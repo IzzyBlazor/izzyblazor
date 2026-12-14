@@ -49,7 +49,17 @@
       --ib-btn-h: var(--ib-touch-field);
       /* Drawn as a medium button then: 16px text and its icon, as the Filters button beside a FilterForm's search. */
       --ib-btn-font: var(--ib-control-font-md);
-      --ib-icon-size: var(--ib-control-icon-md);
+      --ib-icon-size: 1.125rem;
+    }
+
+    /* A button's icon beside its text is a step under the text's line (MP3, MP5): 18px in a medium button,
+       20px in a large one. An icon alone keeps its full size (20px, 24px large): it carries the button. */
+    .ib-btn:not(.ib-btn-icon-only, .ib-btn-sm, .ib-btn-lg) {
+      --ib-icon-size: 1.125rem;
+    }
+
+    .ib-btn-lg:not(.ib-btn-icon-only) {
+      --ib-icon-size: 1.25rem;
     }
 
     /* Rows you tap: menu items, list rows and grid rows. */
