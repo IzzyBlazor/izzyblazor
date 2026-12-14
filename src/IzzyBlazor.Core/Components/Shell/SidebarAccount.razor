@@ -6,7 +6,7 @@
 @*
     The logged-in person's row in a SidebarFooter: their photo or initials, their name and a second
     line such as their role. With menu items as its content it's a button that opens them above
-    the row; with an Href and no items it's a link to the account page. In the icon rail only the
+    the row; with an Href and no items it's a link to the account page, with a chevron pointing on. In the icon rail only the
     avatar shows, with the name as its tooltip.
 
     <SidebarFooter>
@@ -42,7 +42,13 @@
 <link rel="stylesheet" href="@Assets["_content/IzzyBlazor.Core/sidebar-account.css"]" />
 @if (ChildContent is null)
 {
-    <a @attributes="AdditionalAttributes" href="@Href" class="@_class" style="@Style">@row</a>
+    <a @attributes="AdditionalAttributes" href="@Href" class="@_class" style="@Style">
+        @row
+        @if (Href is not null)
+        {
+            <Icon Name="Lucide.ChevronRight" Class="ib-sidebar-account-chevron ib-collapsed-hide" />
+        }
+    </a>
 }
 else
 {

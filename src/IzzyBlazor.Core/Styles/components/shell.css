@@ -696,6 +696,35 @@
       --ib-sb-line-top: transparent;
     }
 
+    /* In the drawer (MP9) a group's heading is muted with no line above it, and the foot (the
+       account) has a line above it at rest, edge to edge, with its text phone-sized. */
+    .ib-shell-sidebar-bp-sm .ib-nav-heading {
+      color: var(--ib-color-muted);
+    }
+
+    .ib-shell-sidebar-bp-sm .ib-nav-heading::before {
+      content: none;
+    }
+
+    .ib-shell-sidebar-bp-sm .ib-shell-sidebar-body:has(~ .ib-shell-sidebar-foot) {
+      --ib-sb-line-bottom: transparent;
+    }
+
+    .ib-shell-sidebar-bp-sm .ib-shell-sidebar-foot {
+      margin-inline: calc(var(--ib-sb-pad-x) * -1);
+      margin-block-end: calc(var(--ib-space-4) * -1);
+      padding: var(--ib-space-3) var(--ib-sb-pad-x);
+      border-top: 1px solid var(--ib-shell-divider, var(--ib-color-border));
+    }
+
+    .ib-shell-sidebar-bp-sm .ib-sidebar-account-name {
+      font-size: var(--ib-text-md);
+    }
+
+    .ib-shell-sidebar-bp-sm .ib-sidebar-account-description {
+      font-size: var(--ib-text-sm);
+    }
+
     /* Phone-sized rows: 44px targets and 16px text, as native menus use. */
     .ib-shell-sidebar-bp-sm .ib-nav-item {
       min-height: 2.75rem;
@@ -802,6 +831,35 @@
       --ib-sb-line-top: transparent;
     }
 
+    /* In the drawer (MP9) a group's heading is muted with no line above it, and the foot (the
+       account) has a line above it at rest, edge to edge, with its text phone-sized. */
+    .ib-shell-sidebar-bp-md .ib-nav-heading {
+      color: var(--ib-color-muted);
+    }
+
+    .ib-shell-sidebar-bp-md .ib-nav-heading::before {
+      content: none;
+    }
+
+    .ib-shell-sidebar-bp-md .ib-shell-sidebar-body:has(~ .ib-shell-sidebar-foot) {
+      --ib-sb-line-bottom: transparent;
+    }
+
+    .ib-shell-sidebar-bp-md .ib-shell-sidebar-foot {
+      margin-inline: calc(var(--ib-sb-pad-x) * -1);
+      margin-block-end: calc(var(--ib-space-4) * -1);
+      padding: var(--ib-space-3) var(--ib-sb-pad-x);
+      border-top: 1px solid var(--ib-shell-divider, var(--ib-color-border));
+    }
+
+    .ib-shell-sidebar-bp-md .ib-sidebar-account-name {
+      font-size: var(--ib-text-md);
+    }
+
+    .ib-shell-sidebar-bp-md .ib-sidebar-account-description {
+      font-size: var(--ib-text-sm);
+    }
+
     /* Phone-sized rows: 44px targets and 16px text, as native menus use. */
     .ib-shell-sidebar-bp-md .ib-nav-item {
       min-height: 2.75rem;
@@ -904,6 +962,35 @@
 
     .ib-shell-sidebar-bp-lg .ib-shell-sidebar-head:has(> .ib-shell-sidebar-close) + .ib-shell-sidebar-body {
       --ib-sb-line-top: transparent;
+    }
+
+    /* In the drawer (MP9) a group's heading is muted with no line above it, and the foot (the
+       account) has a line above it at rest, edge to edge, with its text phone-sized. */
+    .ib-shell-sidebar-bp-lg .ib-nav-heading {
+      color: var(--ib-color-muted);
+    }
+
+    .ib-shell-sidebar-bp-lg .ib-nav-heading::before {
+      content: none;
+    }
+
+    .ib-shell-sidebar-bp-lg .ib-shell-sidebar-body:has(~ .ib-shell-sidebar-foot) {
+      --ib-sb-line-bottom: transparent;
+    }
+
+    .ib-shell-sidebar-bp-lg .ib-shell-sidebar-foot {
+      margin-inline: calc(var(--ib-sb-pad-x) * -1);
+      margin-block-end: calc(var(--ib-space-4) * -1);
+      padding: var(--ib-space-3) var(--ib-sb-pad-x);
+      border-top: 1px solid var(--ib-shell-divider, var(--ib-color-border));
+    }
+
+    .ib-shell-sidebar-bp-lg .ib-sidebar-account-name {
+      font-size: var(--ib-text-md);
+    }
+
+    .ib-shell-sidebar-bp-lg .ib-sidebar-account-description {
+      font-size: var(--ib-text-sm);
     }
 
     /* Phone-sized rows: 44px targets and 16px text, as native menus use. */
@@ -1010,6 +1097,35 @@
       --ib-sb-line-top: transparent;
     }
 
+    /* In the drawer (MP9) a group's heading is muted with no line above it, and the foot (the
+       account) has a line above it at rest, edge to edge, with its text phone-sized. */
+    .ib-shell-sidebar-bp-xl .ib-nav-heading {
+      color: var(--ib-color-muted);
+    }
+
+    .ib-shell-sidebar-bp-xl .ib-nav-heading::before {
+      content: none;
+    }
+
+    .ib-shell-sidebar-bp-xl .ib-shell-sidebar-body:has(~ .ib-shell-sidebar-foot) {
+      --ib-sb-line-bottom: transparent;
+    }
+
+    .ib-shell-sidebar-bp-xl .ib-shell-sidebar-foot {
+      margin-inline: calc(var(--ib-sb-pad-x) * -1);
+      margin-block-end: calc(var(--ib-space-4) * -1);
+      padding: var(--ib-space-3) var(--ib-sb-pad-x);
+      border-top: 1px solid var(--ib-shell-divider, var(--ib-color-border));
+    }
+
+    .ib-shell-sidebar-bp-xl .ib-sidebar-account-name {
+      font-size: var(--ib-text-md);
+    }
+
+    .ib-shell-sidebar-bp-xl .ib-sidebar-account-description {
+      font-size: var(--ib-text-sm);
+    }
+
     /* Phone-sized rows: 44px targets and 16px text, as native menus use. */
     .ib-shell-sidebar-bp-xl .ib-nav-item {
       min-height: 2.75rem;
@@ -1098,6 +1214,35 @@
 
     .ib-shell-sidebar-bp-xxl .ib-shell-sidebar-head:has(> .ib-shell-sidebar-close) + .ib-shell-sidebar-body {
       --ib-sb-line-top: transparent;
+    }
+
+    /* In the drawer (MP9) a group's heading is muted with no line above it, and the foot (the
+       account) has a line above it at rest, edge to edge, with its text phone-sized. */
+    .ib-shell-sidebar-bp-xxl .ib-nav-heading {
+      color: var(--ib-color-muted);
+    }
+
+    .ib-shell-sidebar-bp-xxl .ib-nav-heading::before {
+      content: none;
+    }
+
+    .ib-shell-sidebar-bp-xxl .ib-shell-sidebar-body:has(~ .ib-shell-sidebar-foot) {
+      --ib-sb-line-bottom: transparent;
+    }
+
+    .ib-shell-sidebar-bp-xxl .ib-shell-sidebar-foot {
+      margin-inline: calc(var(--ib-sb-pad-x) * -1);
+      margin-block-end: calc(var(--ib-space-4) * -1);
+      padding: var(--ib-space-3) var(--ib-sb-pad-x);
+      border-top: 1px solid var(--ib-shell-divider, var(--ib-color-border));
+    }
+
+    .ib-shell-sidebar-bp-xxl .ib-sidebar-account-name {
+      font-size: var(--ib-text-md);
+    }
+
+    .ib-shell-sidebar-bp-xxl .ib-sidebar-account-description {
+      font-size: var(--ib-text-sm);
     }
 
     /* Phone-sized rows: 44px targets and 16px text, as native menus use. */
