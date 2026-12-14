@@ -213,6 +213,12 @@
     margin-inline: var(--ib-space-3) 0;
   }
 
+  /* An outlined or solid button shows its edge, so it ends at the content's edge too: only a ghost's
+     invisible padding is pulled out (an outlined Add sat 8px past the title's line). */
+  .ib-card-actions:has(.ib-btn:not(.ib-btn-ghost, .ib-btn-link)) {
+    margin-inline-end: 0;
+  }
+
   .ib-card-body {
     display: flex;
     flex: 1;
