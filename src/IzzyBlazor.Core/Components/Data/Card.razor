@@ -111,7 +111,7 @@
     [Parameter] public CardVariant Variant { get; set; } = CardVariant.Outline;
 
     /// <summary>
-    /// Runs the card edge to edge, at each breakpoint: its frame's sides and corners go, it reaches past the
+    /// Runs the card edge to edge, at each breakpoint: its whole frame goes (sides, corners, top and bottom lines), it reaches past the
     /// main area's side padding to the main area's edges, and its content stays in line with the page's.
     /// Off by default. A phone page sets <c>new() { Base = true, Sm = false }</c>. Like a full-bleed
     /// Section, it measures from AppMain, so use it at the page's top level, not in a box with padding.

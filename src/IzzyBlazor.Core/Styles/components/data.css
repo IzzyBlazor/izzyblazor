@@ -2407,7 +2407,8 @@
     .ib-datagrid-nohead-xxl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell):not(.ib-cell-start, .ib-cell-center, .ib-cell-end) { text-align: end; }
   }
 
-  /* FullBleed, in each band of widths where it's on: the frame's sides and corners go, the box reaches
+  /* FullBleed, in each band of widths where it's on: the frame's sides and corners go (a card's top and
+     bottom lines too: it's the page's own content then, as on a phone's screen), the box reaches
      the main area's edges, and its content stays in line with the page's. Only in AppMain's main area or
      an example's preview, which say how far that is; anywhere else there's no edge to reach, so it keeps
      its frame. */
@@ -2445,6 +2446,7 @@
 
     :is(.ib-shell-main, .ib-example-preview) .ib-card.ib-fullbleed-base {
       --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
+      border-block-width: 0;
     }
   }
 
@@ -2482,6 +2484,7 @@
 
     :is(.ib-shell-main, .ib-example-preview) .ib-card.ib-fullbleed-sm {
       --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
+      border-block-width: 0;
     }
   }
 
@@ -2519,6 +2522,7 @@
 
     :is(.ib-shell-main, .ib-example-preview) .ib-card.ib-fullbleed-md {
       --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
+      border-block-width: 0;
     }
   }
 
@@ -2556,6 +2560,7 @@
 
     :is(.ib-shell-main, .ib-example-preview) .ib-card.ib-fullbleed-lg {
       --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
+      border-block-width: 0;
     }
   }
 
@@ -2593,6 +2598,7 @@
 
     :is(.ib-shell-main, .ib-example-preview) .ib-card.ib-fullbleed-xl {
       --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
+      border-block-width: 0;
     }
   }
 
@@ -2630,6 +2636,7 @@
 
     :is(.ib-shell-main, .ib-example-preview) .ib-card.ib-fullbleed-xxl {
       --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
+      border-block-width: 0;
     }
   }
 
