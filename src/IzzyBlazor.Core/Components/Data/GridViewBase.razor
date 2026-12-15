@@ -13,6 +13,9 @@
 
 
 @code {
+    /// <summary>Creates it with its header shaded, so the header reads apart from the rows.</summary>
+    protected GridViewBase() => ShadedHeader = true;
+
     // The grid, drawn by DataGrid and TreeList.
     internal RenderFragment Grid => __builder =>
     {

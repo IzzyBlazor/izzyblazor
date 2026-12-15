@@ -12,16 +12,20 @@
     <Stack Gap="new() { Base = 6, Md = 8 }">
         <PageHeader Title="Customers">
             <PageHeaderActions>
-                <DataGridAdd For="crud-demo-customers" FloatBelow="Breakpoint.Sm" />
+                <DataGridAdd For="crud-demo-customers" FloatBelow="Breakpoint.Sm" ShowLabel />
             </PageHeaderActions>
         </PageHeader>
 
         <DataGrid id="crud-demo-customers" TItem="DemoCustomer" Items="_customers" ItemKey="x => x.Id.ToString()!" RowLabel="@(x => $"{x.FirstName} {x.LastName}")" Caption="Customers" PageSize="10"
-                  InitialSort="-joined" SmallScreen="DataGridSmallScreen.HideColumns" Searchable SearchLabel="Search customers" ColumnPicker LayoutKey="crud-demo-customers" ExportExcelHref="frame/cli/crud/export.xlsx" ToolbarLabels
+                  InitialSort="-joined" SmallScreen="DataGridSmallScreen.HideColumns" Searchable SearchLabel="Search customers" ColumnPicker LayoutKey="crud-demo-customers" ExportExcelHref="frame/cli/crud/export.xlsx"
                   EditMode="DataGridEditMode.Dialog" EditColumns="2" EditDialogTitle="@(x => x is null ? "New customer" : "Edit customer")"
                   EditSaveText="@(x => x is null ? "Create customer" : "Save changes")"
                   NewItem="() => new DemoCustomer { Joined = DateOnly.FromDateTime(DateTime.Today) }" AddText="New customer" OnSave="Save" OnDelete="Delete"
                   NoMatchesText="No customers match “{0}”" Grow>
+            <ToolbarContent>
+                <DataGridColumnPicker Overflow="ToolbarOverflow.Always" />
+                <DataGridExport Overflow="ToolbarOverflow.Always" />
+            </ToolbarContent>
             <EmptyContent>
                 <EmptyState Icon="Lucide.Inbox" Title="No customers yet" Description="Add your first customer to see them here.">
                     <Button Href="frame/cli/crud?add=1" StartIcon="Lucide.Plus" HiddenFrom="Breakpoint.Sm">New customer</Button>
@@ -41,6 +45,7 @@
                 <PropertyColumn Property="x => x.LifetimeValue" Title="Lifetime value" Format="C" Width="Length.Rem(12.5)" Sortable Filterable FilterOperators="[FilterOperator.Between]" />
                 <PropertyColumn Property="x => x.Joined" Title="Joined" Format="MMM d, yyyy" Width="Length.Rem(10.5)" Sortable Filterable FilterOperators="[FilterOperator.Between]" />
                 <PropertyColumn Property="x => x.Newsletter" Title="Newsletter" Width="Length.Rem(10.5)" Sortable Filterable />
+                <ActionColumn Overflow="RowActionOverflow.Always" />
             </Columns>
         </DataGrid>
     </Stack>
