@@ -1,11 +1,11 @@
 @inject NavigationManager Navigation
 
-@* An invoice's page. On a phone Download PDF and Edit stay in the header; Duplicate and Delete
+@* An invoice's page. On a phone Download PDF and Edit stay in the header; Duplicate and Delete invoice
    move into its More menu, Delete last in red. Each is a link that stays on this page. *@
 <Stack Gap="4" Padding="4">
     <PageHeader Title="INV-1042" Description="Northwind Traders · Due Jan 15" Badge="Overdue" BadgeStatus="Status.Danger">
         <PageHeaderActions>
-            <Button Href="@To("deleted")" Variant="ButtonVariant.Outline" Accent="Accent.Danger" StartIcon="Lucide.Trash">Delete</Button>
+            <Button Href="@To("deleted")" Variant="ButtonVariant.Outline" Accent="Accent.Danger" StartIcon="Lucide.Trash">Delete invoice</Button>
             <Button Href="@To("duplicated")" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" StartIcon="Lucide.Copy">Duplicate</Button>
             <Button Href="@To("downloaded")" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" StartIcon="Lucide.Download">Download PDF</Button>
             <Button Href="@To("editing")" StartIcon="Lucide.Pencil">Edit</Button>
