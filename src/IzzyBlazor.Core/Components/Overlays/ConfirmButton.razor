@@ -148,6 +148,14 @@
     /// <summary>The trigger's id. The dialog's is this plus <c>-dialog</c>.</summary>
     [Parameter] public string? Id { get; set; }
 
+    /// <summary>
+    /// When it moves into a <see cref="PageHeader"/>'s More (⋯) menu, as a <see cref="Button"/>'s
+    /// <c>Overflow</c>: <see cref="ToolbarOverflow.Always"/> keeps it only in the menu (a record's Delete),
+    /// <see cref="ToolbarOverflow.Never"/> keeps it out. Defaults to <see cref="ToolbarOverflow.Auto"/>: on a
+    /// phone it moves, as a danger button. Its menu item opens the same confirmation.
+    /// </summary>
+    [Parameter] public Responsive<ToolbarOverflow> Overflow { get; set; }
+
     private string BaseId => Id ?? _fallbackId;
 
     private string DialogId => $"{BaseId}-dialog";
@@ -193,6 +201,9 @@
         {
             Disabled = Disabled || Loading,
             Danger = Accent == Accent.Danger,
+            Overflow = ToolbarOverflows.Never(Overflow) ? ToolbarOverflow.Never
+                : ToolbarOverflows.Always(Overflow) ? ToolbarOverflow.Always : ToolbarOverflow.Auto,
+            MenuBelow = ToolbarOverflows.MenuBelow(Overflow),
             Attributes = new Dictionary<string, object> { ["commandfor"] = DialogId, ["command"] = "show-modal", ["aria-haspopup"] = "dialog" },
         };
 
