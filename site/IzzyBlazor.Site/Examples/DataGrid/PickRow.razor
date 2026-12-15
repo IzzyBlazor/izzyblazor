@@ -1,7 +1,7 @@
 @* Click an order to see it below: one row at a time, by a click or Space, with no radio buttons. *@
 @using IzzyBlazor.Site.Examples.Table
 <Stack Gap="4">
-    <DataGrid Items="Orders.All" ItemKey="o => o.Number.ToString()" RowLabel='o => $"order {o.Number}"' PageSize="5"
+    <DataGrid Items="Orders.All" ItemKey="o => o.Number.ToString()" RowLabel='o => $"order #{o.Number}"' PageSize="5"
               Caption="Orders to review" QueryPrefix="pick-one-" SelectionMode="SelectionMode.Single" SelectOnClick
               @bind-Selection="_selection" Grow>
         <Columns>

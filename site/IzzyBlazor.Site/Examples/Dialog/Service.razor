@@ -13,8 +13,8 @@
 
     private async Task RemoveAsync()
     {
-        var yes = await Dialogs.ConfirmAsync("Ada Lovelace loses access to this project.", "Remove member?",
-            new() { ConfirmText = "Remove", Accent = Accent.Danger });
+        var yes = await Dialogs.ConfirmAsync("Ada Lovelace loses access to this project.", "Remove Ada Lovelace?",
+            new() { ConfirmText = "Remove member", Accent = Accent.Danger });
         _result = yes ? "Removed Ada Lovelace." : "Kept Ada Lovelace.";
     }
 }

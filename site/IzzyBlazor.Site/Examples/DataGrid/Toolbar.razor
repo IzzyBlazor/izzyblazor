@@ -1,10 +1,11 @@
-@* Your own buttons above the grid, and a search box whose words are in the address. A search that
-   matches nothing shows NoMatchesContent, with the grid's own Clear search under it. *@
+@* Your own button above the grid, and a search box whose words are in the address. Export is in the
+   grid's ⋯ menu. A search that matches nothing shows NoMatchesContent, with the grid's own Clear search
+   under it. *@
 @using Rows = IzzyBlazor.Site.Examples.Table.Orders
-<DataGrid Items="Rows.All" ItemKey="o => o.Number.ToString()" PageSize="5" Caption="Orders with tools" Searchable QueryPrefix="tools-" Grow>
+<DataGrid Items="Rows.All" ItemKey="o => o.Number.ToString()" PageSize="5" Caption="Orders with tools" Searchable QueryPrefix="tools-" ExportCsvHref="/examples/orders.csv" Grow>
     <ToolbarContent>
-        <ToolbarButton StartIcon="Lucide.Plus" Position="ToolbarPosition.End" Variant="ButtonVariant.Outline">New order</ToolbarButton>
-        <ToolbarButton StartIcon="Lucide.Download" Position="ToolbarPosition.End">Export</ToolbarButton>
+        <ToolbarButton StartIcon="Lucide.Plus" Position="ToolbarPosition.End" Variant="ButtonVariant.Solid" Accent="Accent.Primary" Overflow="ToolbarOverflow.Never">New order</ToolbarButton>
+        <DataGridExport Overflow="ToolbarOverflow.Always" />
     </ToolbarContent>
     <NoMatchesContent Context="words">
         <EmptyState Icon="Lucide.SearchX" Title="@($"No orders match “{words}”")" Description="Try an order number or a customer's name." Size="ControlSize.Sm" />

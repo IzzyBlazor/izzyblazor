@@ -3,7 +3,7 @@
 @* In groups, a row's detail sits under it, one level in. One opens at a time, and a refunded order
    has none. *@
 <DataGrid Items="Rows.All" PageSize="2" Caption="Orders in groups with details" QueryPrefix="summary-" Grow
-          ItemKey="o => o.Number.ToString()" RowLabel="@(o => $"Order {o.Number}")"
+          ItemKey="o => o.Number.ToString()" RowLabel="@(o => $"Order #{o.Number}")"
           InitialGroup="status" ExpandAllGroups SingleDetail ItemHasDetail="o => o.Status != Status.Refunded">
     <Columns>
         <PropertyColumn Property="o => o.Number" Title="Order" Align="CellAlign.Start" Width="6.Rem" />

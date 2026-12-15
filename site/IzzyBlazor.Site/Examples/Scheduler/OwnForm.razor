@@ -18,7 +18,8 @@
             <Select @bind-Value="Model!.Minutes" Label="Length" Items="Lengths" ItemText="@(m => $"{m} minutes")" />
             <Checkbox @bind-Value="Model!.Insured" Label="Insured" />
             <DialogFooter>
-                <Button Submit Accent="Accent.Primary" Variant="ButtonVariant.Solid">Save</Button>
+                <DialogClose>Cancel</DialogClose>
+                <Button Submit>Save</Button>
             </DialogFooter>
         </Form>
     </EditDialogForm>

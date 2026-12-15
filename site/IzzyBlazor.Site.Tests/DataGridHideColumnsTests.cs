@@ -22,9 +22,9 @@ public sealed class DataGridHideColumnsTests(SiteFixture site) : IClassFixture<S
         // The row's actions are in its ⋮ now.
         var actions = await grid.Locator("tbody tr").First.Locator(".ib-grid-actions :is(a, button)")
             .EvaluateAllAsync<string[]>("els => els.filter(e => e.checkVisibility()).map(e => e.getAttribute('aria-label'))");
-        Assert.Equal(["Actions for Order 1001"], actions);
+        Assert.Equal(["Actions for Order #1001"], actions);
 
-        await grid.GetByRole(AriaRole.Link, new() { Name = "Show details for Order 1001" }).ClickAsync();
+        await grid.GetByRole(AriaRole.Link, new() { Name = "Show details for Order #1001" }).ClickAsync();
         var values = grid.Locator(".ib-grid-hidden");
         await Assertions.Expect(values).ToBeVisibleAsync();
         // Only the hidden ones: Customer is in the row.

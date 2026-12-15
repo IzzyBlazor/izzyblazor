@@ -5,13 +5,13 @@
 @attribute [ImportantParameters(nameof(Message), nameof(ConfirmText), nameof(Accent), nameof(Name), nameof(Value))]
 
 @*
-    A button that asks first: it opens a small dialog ("Delete this project?") and only the
+    A button that asks first: it opens a small dialog ("Delete Website redesign?") and only the
     dialog's confirm button carries out the action. What confirming does:
 
       - Inside a form (the usual case): submits that form, with Name=Value if given, so one
         handler can tell which action was confirmed. Works with JavaScript off.
-        <ConfirmButton Title="Delete this project?" Message="This can't be undone."
-                       Accent="Accent.Danger" Name="intent" Value="delete">Delete</ConfirmButton>
+        <ConfirmButton Title="Delete Website redesign?" Message="This can't be undone." ConfirmText="Delete project"
+                       Accent="Accent.Danger" Name="intent" Value="delete">Delete project</ConfirmButton>
       - Form="id": submits a form elsewhere on the page instead.
       - `Href`: follows a link.
       - OnConfirm: runs C# on an interactive page.
@@ -95,7 +95,7 @@
     private string? _class;
     private string? _style;
 
-    /// <summary>The question, such as "Delete this project?". Also the dialog's accessible name.</summary>
+    /// <summary>The question, naming what it acts on, such as "Delete Website redesign?". Also the dialog's accessible name.</summary>
     [Parameter, EditorRequired] public string Title { get; set; } = "";
 
     /// <summary>A line under the question, such as "This can't be undone."</summary>
@@ -104,7 +104,7 @@
     /// <summary>More content under the question, such as a list of what will be deleted.</summary>
     [Parameter] public RenderFragment? Body { get; set; }
 
-    /// <summary>The confirm button's text, such as "Delete". Defaults to "Confirm".</summary>
+    /// <summary>The confirm button's text, such as "Delete project". Defaults to "Confirm".</summary>
     [Parameter] public string? ConfirmText { get; set; }
 
     /// <summary>The cancel button's text. Defaults to "Cancel".</summary>

@@ -4,7 +4,7 @@
 @using Rows = IzzyBlazor.Site.Examples.Table.Orders
 @inject NavigationManager Navigation
 <DataGrid Items="Rows.All" PageSize="5" Caption="Orders with menus" ItemKey="o => o.Number.ToString()" QueryPrefix="menus-" Grow
-          RowLabel="@(o => $"Order {o.Number}")" RowDescription="@(o => $"{o.Customer} · {o.Status}")"
+          RowLabel="@(o => $"Order #{o.Number}")" RowDescription="@(o => $"{o.Customer} · {o.Status}")"
           SmallScreen="DataGridSmallScreen.HideColumns" ShowHeader="new() { Base = false, Sm = true }" FullBleed="new() { Base = true, Sm = false }">
     <Columns>
         <PropertyColumn Property="o => o.Number" Title="Order" Align="CellAlign.Start" Width="6.Rem" />

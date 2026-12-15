@@ -32,7 +32,7 @@
         <Stack Gap="6" Padding="new() { Base = 4, Md = 6 }">
             <PageHeader Title="Good morning, Izzy" Description="Here's how the store did this week.">
                 <PageHeaderActions>
-                    <Button Href='@To("view", "products")' StartIcon="Lucide.Plus">Add product</Button>
+                    <Button Href='@To("view", "products")' StartIcon="Lucide.Plus">New product</Button>
                 </PageHeaderActions>
             </PageHeader>
 
@@ -87,11 +87,11 @@
 
             <DataGrid Items="_recent" ItemKey="o => o.Number.ToString()" PageSize="5" Caption="Recent orders">
                 <Columns>
-                    <PropertyColumn Property="o => o.Number" Title="Order" Format="'#'0" Align="CellAlign.Start" Sortable />
+                    <PropertyColumn Property="o => o.Number" Title="Order" Align="CellAlign.Start" Sortable />
                     <PropertyColumn Property="o => o.Customer" Sortable />
                     <PropertyColumn Property="o => o.Placed" Title="Placed" Format="MMM d" Sortable />
                     <TemplateColumn Title="Status" Context="order" SortBy="o => o.Status">
-                        <Badge Status="@StatusOf(order.Status)" Variant="BadgeVariant.Soft">@order.Status</Badge>
+                        <Badge Status="@StatusOf(order.Status)" Dot>@order.Status</Badge>
                     </TemplateColumn>
                     <PropertyColumn Property="o => o.Total" Format="C" Sortable />
                 </Columns>

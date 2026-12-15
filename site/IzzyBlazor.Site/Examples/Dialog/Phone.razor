@@ -7,7 +7,7 @@
         <DialogTrigger For="new-contact" StartIcon="Lucide.Plus">New contact</DialogTrigger>
         @if (_saved is not null)
         {
-            <TextBlock As="span" Size="TextSize.Sm" Color="Color.Muted">Added @_saved</TextBlock>
+            <TextBlock As="span" Size="TextSize.Sm" Color="Color.Muted">Created @_saved</TextBlock>
         }
     </Row>
 </Stack>
@@ -20,7 +20,7 @@
         <TextField @bind-Value="Model!.Company" />
         <FormActions>
             <DialogClose>Cancel</DialogClose>
-            <Button Submit>Add contact</Button>
+            <Button Submit>Create contact</Button>
         </FormActions>
     </Form>
 </Dialog>

@@ -203,7 +203,7 @@
     [Parameter] public bool SortDescending { get; set; }
 
     /// <summary>
-    /// Runs when the user adds a column, on a static page too: with it, an Add column button after
+    /// Runs when the user adds a column, on a static page too: with it, a New column button after
     /// the columns opens a form for its title. Add the column to the list you render
     /// <see cref="Columns"/> from, with a <c>Value</c> of your own.
     /// </summary>
@@ -818,7 +818,7 @@
                     <DialogFooter>
                         @if (!isNew && OnColumnDelete.HasDelegate)
                         {
-                            <ConfirmButton Title="@TextDefaults.KanbanDeleteColumnTitle" Message="@_columnModel.Title" ConfirmText="@TextDefaults.Delete"
+                            <ConfirmButton Title="@string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.KanbanDeleteColumnTitle, _columnModel.Title)" Message="@TextDefaults.DeleteWarning" ConfirmText="@TextDefaults.Delete"
                                            Accent="Accent.Danger" Variant="ButtonVariant.Ghost" Class="ib-kanban-delete"
                                            OnConfirm="DeleteColumnAsync" Name="@(RendererInfo.IsInteractive ? null : $"{name}.Remove")" Value="@(RendererInfo.IsInteractive ? null : "true")" formnovalidate>@TextDefaults.Delete</ConfirmButton>
                         }
@@ -1061,7 +1061,7 @@
                         @if (!isNew && OnDelete.HasDelegate && _editItem is not null)
                         {
                             @* Asks first: the footer has no Cancel beside it to pause on. *@
-                            <ConfirmButton Title="@TextDefaults.KanbanDeleteTitle" Message="@_model.Title" ConfirmText="@TextDefaults.Delete"
+                            <ConfirmButton Title="@string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.KanbanDeleteTitle, _model.Title)" Message="@TextDefaults.DeleteWarning" ConfirmText="@TextDefaults.Delete"
                                            Accent="Accent.Danger" Variant="ButtonVariant.Ghost" Class="ib-kanban-delete"
                                            OnConfirm="DeleteAsync" Name="@(RendererInfo.IsInteractive ? null : $"{name}.Remove")" Value="@(RendererInfo.IsInteractive ? null : "true")" formnovalidate>@TextDefaults.Delete</ConfirmButton>
                         }

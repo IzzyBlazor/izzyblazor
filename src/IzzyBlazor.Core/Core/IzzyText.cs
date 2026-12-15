@@ -449,7 +449,7 @@ public class IzzyText
     /// <summary>A DataGrid's delete confirmation's title. {0} is the row's label.</summary>
     public virtual string DeleteConfirm { get; set; } = "Delete {0}?";
 
-    /// <summary>A DataGrid's delete confirmation.</summary>
+    /// <summary>A delete confirmation's message: a DataGrid's, a Kanban's and a Scheduler's.</summary>
     public virtual string DeleteWarning { get; set; } = "This can't be undone.";
 
     /// <summary>A DataGrid editor's save button.</summary>
@@ -1346,8 +1346,8 @@ public class IzzyText
     /// <summary>The button that collapses and expands a Kanban column: "Review cards". {0} is the column's title.</summary>
     public virtual string KanbanColumnCards { get; set; } = "{0} cards";
 
-    /// <summary>The add button in a Kanban column's header: "Add a card to Review". {0} is the column's title.</summary>
-    public virtual string KanbanAddCard { get; set; } = "Add a card to {0}";
+    /// <summary>The add button in a Kanban column's header: "New card in Review". {0} is the column's title.</summary>
+    public virtual string KanbanAddCard { get; set; } = "New card in {0}";
 
     /// <summary>The item in a Kanban card's menu that opens its form.</summary>
     public virtual string KanbanEdit { get; set; } = "Edit";
@@ -1371,7 +1371,7 @@ public class IzzyText
     public virtual string KanbanSearchCount { get; set; } = "Cards shown: {0}";
 
     /// <summary>The button after a Kanban's columns that opens the form for a new one.</summary>
-    public virtual string KanbanAddColumn { get; set; } = "Add column";
+    public virtual string KanbanAddColumn { get; set; } = "New column";
 
     /// <summary>The title of a Kanban's form for a column.</summary>
     public virtual string KanbanEditColumnTitle { get; set; } = "Edit column";
@@ -1382,8 +1382,8 @@ public class IzzyText
     /// <summary>Shown in a Kanban's column form when its column has gone.</summary>
     public virtual string KanbanColumnGone { get; set; } = "This column isn't there anymore.";
 
-    /// <summary>Asked before a Kanban's form deletes a column.</summary>
-    public virtual string KanbanDeleteColumnTitle { get; set; } = "Delete this column?";
+    /// <summary>Asked before a Kanban's form deletes a column: "Delete Review?". {0} is the column's title.</summary>
+    public virtual string KanbanDeleteColumnTitle { get; set; } = "Delete {0}?";
 
     /// <summary>The label of the lane field in a Kanban's form, on a board with lanes.</summary>
     public virtual string KanbanLaneField { get; set; } = "Lane";
@@ -1397,8 +1397,8 @@ public class IzzyText
     /// <summary>Shown in a Kanban's form when its card has gone.</summary>
     public virtual string KanbanGone { get; set; } = "This card isn't there anymore.";
 
-    /// <summary>Asked before a Kanban's form deletes a card.</summary>
-    public virtual string KanbanDeleteTitle { get; set; } = "Delete this card?";
+    /// <summary>Asked before a Kanban's form deletes a card: "Delete Dark mode?". {0} is the card's title.</summary>
+    public virtual string KanbanDeleteTitle { get; set; } = "Delete {0}?";
 
     // Navigation and layout
 
@@ -1646,8 +1646,8 @@ public class IzzyText
     /// <summary>A Scheduler's hours, for screen readers, when they scroll with no appointment links in them.</summary>
     public virtual string SchedulerHours { get; set; } = "Hours";
 
-    /// <summary>A Scheduler's question before it deletes an appointment.</summary>
-    public virtual string SchedulerDeleteTitle { get; set; } = "Delete this appointment?";
+    /// <summary>A Scheduler's question before it deletes an appointment: "Delete Team standup?". {0} is the appointment's title.</summary>
+    public virtual string SchedulerDeleteTitle { get; set; } = "Delete {0}?";
 
     /// <summary>A Scheduler's edit form: the appointment's category, which sets its color.</summary>
     public virtual string SchedulerCategory { get; set; } = "Category";

@@ -2,7 +2,7 @@
 <Stack Gap="4" MaxWidth="34.Rem" Grow>
     <FilterForm Label="Filter issues">
         <FilterSearch Placeholder="Search issues" />
-        <FilterSelect Name="label" Label="Label" Items="Labels" />
+        <FilterSelect Name="label" Label="Label" Items="Labels" AllText="All labels" />
         <FilterCheckbox Name="mine" Label="Assigned to me" />
     </FilterForm>
     @* A live region: screen readers hear the new count after each filter. *@
@@ -23,7 +23,7 @@
     }
     else
     {
-        <TextBlock Color="Color.Muted">No issues match.</TextBlock>
+        <EmptyState Icon="Lucide.SearchX" Title="No issues match" Description="Try another word or label." Size="ControlSize.Sm" />
     }
 </Stack>
 

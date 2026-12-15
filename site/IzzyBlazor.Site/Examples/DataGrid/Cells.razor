@@ -8,11 +8,11 @@
         <PropertyColumn Property="o => o.Customer" Sortable Width="12.Rem" />
         <TemplateColumn Title="Note" Context="order">
             @{ var review = _reviews[order.Number]; }
-            <TextField @bind-Value="review.Note" Label="@($"Note for order {order.Number}")" HideLabel Size="ControlSize.Sm" />
+            <TextField @bind-Value="review.Note" Label="@($"Note for order #{order.Number}")" HideLabel Size="ControlSize.Sm" />
         </TemplateColumn>
         <TemplateColumn Title="Priority" Width="8.Rem" Context="order">
             @{ var review = _reviews[order.Number]; }
-            <Select @bind-Value="review.Priority" Items="Priorities" Label="@($"Priority of order {order.Number}")" HideLabel Size="ControlSize.Sm" />
+            <Select @bind-Value="review.Priority" Items="Priorities" Label="@($"Priority of order #{order.Number}")" HideLabel Size="ControlSize.Sm" />
         </TemplateColumn>
         <TemplateColumn Title="Quick actions" Width="10.Rem" Context="order">
             <Row Gap="1">

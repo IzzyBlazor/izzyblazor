@@ -4,12 +4,14 @@
 <TileLayout Columns="1" aria-label="Sales">
     <Tile Id="orders" Title="Recent orders" RowSpan="3" Flush>
         <HeaderEnd>
-            <DataGridSearch />
+            <FilterForm For="tile-orders" Label="Search orders">
+                <FilterSearch Placeholder="Search orders" />
+            </FilterForm>
             <DataGridExport />
             <DataGridColumnPicker />
         </HeaderEnd>
         <ChildContent>
-            <DataGrid Items="Rows.All" PageSize="5" Caption="Recent orders" Searchable ColumnPicker LayoutKey="tile-orders" QueryPrefix="tile-" ExportCsvHref="/examples/orders.csv" Grow>
+            <DataGrid id="tile-orders" Items="Rows.All" PageSize="5" Caption="Recent orders" ColumnPicker LayoutKey="tile-orders" QueryPrefix="tile-" ExportCsvHref="/examples/orders.csv" Grow>
                 <Columns>
                     <PropertyColumn Property="o => o.Number" Title="Order" Align="CellAlign.Start" Width="8.Rem" />
                     <PropertyColumn Property="o => o.Customer" Sortable />

@@ -2,10 +2,10 @@
 <Stack Gap="4" Grow>
     <FilterForm Label="Filter books">
         <FilterSearch Name="title" Label="Title" Placeholder="Search titles" />
-        <FilterSelect Name="genre" Label="Genre" Items="Genres" />
+        <FilterSelect Name="genre" Label="Genre" Items="Genres" AllText="All genres" />
     </FilterForm>
     <Table Items="Found" PageSize="4" InitialSort="title" Caption="Books" QueryPrefix="books-"
-           EmptyText="No books match these filters" Grow>
+           EmptyText="No books match" Grow>
         <Columns>
             <PropertyColumn Property="b => b.Title" Sortable />
             <PropertyColumn Property="b => b.Author" Sortable />

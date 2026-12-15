@@ -117,7 +117,7 @@
     margin-inline-end: calc(var(--ib-space-1) * -1);
   }
 
-  /* Add column: after the last column, level with the headers; on a board with lanes, in a row
+  /* New column: after the last column, level with the headers; on a board with lanes, in a row
      of its own above them. */
   .ib-kanban-new-column {
     flex: none;

@@ -72,7 +72,7 @@
 
         var undo = UrlWith(_archived.Where(id => id != conversation.Id));
         _archived.Add(conversation.Id);
-        Toasts.Info($"Archived \"{conversation.Subject}\".", action: new("Undo", Href: undo)
+        Toasts.Info($"\"{conversation.Subject}\" archived.", action: new("Undo", Href: undo)
         {
             OnClick = () =>
             {

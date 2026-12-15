@@ -1,7 +1,7 @@
 <Stack Gap="4" MaxWidth="34.Rem" Grow>
     <FilterForm Label="Find people" Live="false" ApplyText="Search">
         <FilterSearch Name="name" Label="Name" Placeholder="Search by name" />
-        <FilterSelect Name="team" Label="Team" Items="Teams" />
+        <FilterSelect Name="team" Label="Team" Items="Teams" AllText="All teams" />
     </FilterForm>
     <TextBlock Size="TextSize.Sm" Color="Color.Muted" aria-live="polite">@Found.Count() of @People.Length people</TextBlock>
     <List Plain Gap="2">

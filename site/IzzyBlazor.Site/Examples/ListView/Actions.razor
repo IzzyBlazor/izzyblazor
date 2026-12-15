@@ -19,13 +19,16 @@
                 @if (!file.Shared)
                 {
                     <MenuDivider />
-                    <MenuItem Submit Name="intent" Value="@($"delete:{file.Id}")" OnClick="@(() => _clicked = $"delete:{file.Id}")" Icon="Lucide.Trash" Accent="Accent.Danger">Delete</MenuItem>
+                    <MenuItem Class="delete-file" data-confirm="@file.Name" Submit Name="intent" Value="@($"delete:{file.Id}")" OnClick="@(() => _clicked = $"delete:{file.Id}")" Icon="Lucide.Trash" Accent="Accent.Danger">Delete</MenuItem>
                 }
             </ItemMenu>
         </ListView>
         <TextBlock Size="TextSize.Sm" Color="Color.Muted" role="status">@_done</TextBlock>
     </Stack>
 </form>
+
+@* Delete asks first: one dialog for every file's Delete, {0} the file's data-confirm. *@
+<ConfirmDialog For=".delete-file" Title="Delete {0}?" Message="This can't be undone." ConfirmText="Delete file" Accent="Accent.Danger" />
 
 @code {
     // Static pages: the pressed button's Name=Value posts with the form.

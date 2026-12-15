@@ -24,7 +24,7 @@
             <TextArea @bind-Value="Model!.Description" Rows="3" />
             <FormActions Justify="Justify.Start">
                 <Button Submit>Save</Button>
-                <Button Href='@To("projects")' Variant="ButtonVariant.Ghost">Cancel</Button>
+                <Button Href='@To("projects")' Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Cancel</Button>
             </FormActions>
             @if (_saved)
             {

@@ -5,7 +5,7 @@
     <AntiforgeryToken />
     <Stack Gap="3">
         <Table Items="Orders.All" PageSize="5" Caption="Orders to archive" QueryPrefix="bulk-" Grow
-               ItemKey="o => o.Number.ToString()" RowLabel='o => $"order {o.Number}"'
+               ItemKey="o => o.Number.ToString()" RowLabel='o => $"order #{o.Number}"'
                SelectionMode="SelectionMode.Multiple" SelectAllMode="SelectAllMode.All" @bind-Selection="_selection">
             <SelectionActions>
                 <Button Submit Size="ControlSize.Sm" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" StartIcon="Lucide.Archive">Archive</Button>

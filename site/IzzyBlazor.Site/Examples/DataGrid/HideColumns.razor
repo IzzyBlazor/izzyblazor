@@ -4,7 +4,7 @@
    The row's actions move into its ⋯ menu then, and the toolbar's own buttons and Export into its
    "…" menu; search stays. Switch to Phone to see it. *@
 <DataGrid Items="Rows.All" PageSize="5" Caption="Orders that fit a phone" QueryPrefix="narrow-"
-          ItemKey="o => o.Number.ToString()" RowLabel="@(o => $"Order {o.Number}")"
+          ItemKey="o => o.Number.ToString()" RowLabel="@(o => $"Order #{o.Number}")"
           SmallScreen="DataGridSmallScreen.HideColumns" ShowHeader="new() { Base = false, Sm = true }" FullBleed="new() { Base = true, Sm = false }" Searchable
           ExportExcelHref="/examples/orders.xlsx" ExportCsvHref="/examples/orders.csv">
     <ToolbarContent>

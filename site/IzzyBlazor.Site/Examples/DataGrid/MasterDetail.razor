@@ -2,7 +2,7 @@
 @* Each row's button opens its lines under it, in a grid of their own. Open rows are in the address,
    so this works on a static page with no script, and the lines are drawn only for open rows. *@
 <DataGrid Items="Rows.All" PageSize="5" Caption="Orders with their lines" QueryPrefix="orders-" Grow
-          ItemKey="o => o.Number.ToString()" RowLabel="@(o => $"Order {o.Number}")">
+          ItemKey="o => o.Number.ToString()" RowLabel="@(o => $"Order #{o.Number}")">
     <Columns>
         <PropertyColumn Property="o => o.Number" Title="Order" Align="CellAlign.Start" Width="6.Rem" />
         <PropertyColumn Property="o => o.Customer" Sortable />

@@ -6,10 +6,10 @@
     <AntiforgeryToken />
     <Stack Gap="3">
         <DataGrid Items="Rows.All" PageSize="5" Caption="Orders to archive" QueryPrefix="pick-" Grow
-                  ItemKey="o => o.Number.ToString()" RowLabel='o => $"order {o.Number}"'
+                  ItemKey="o => o.Number.ToString()" RowLabel='o => $"order #{o.Number}"'
                   SelectionMode="SelectionMode.Multiple" SelectAllMode="SelectAllMode.All" @bind-Selection="_selection">
             <ToolbarContent>
-                <ToolbarButton StartIcon="Lucide.Plus" Position="ToolbarPosition.End" Variant="ButtonVariant.Outline">New order</ToolbarButton>
+                <ToolbarButton StartIcon="Lucide.Plus" Position="ToolbarPosition.End" Variant="ButtonVariant.Solid" Accent="Accent.Primary" Overflow="ToolbarOverflow.Never">New order</ToolbarButton>
             </ToolbarContent>
             <SelectionActions>
                 <Button Submit Size="ControlSize.Sm" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" StartIcon="Lucide.Archive">Archive</Button>

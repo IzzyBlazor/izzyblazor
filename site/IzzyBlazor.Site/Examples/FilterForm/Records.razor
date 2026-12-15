@@ -1,9 +1,9 @@
 @* A customer picker: Search finds customers as the user types; the URL holds the customer's id. *@
 <Stack Gap="4" MaxWidth="34.Rem" Grow>
     <FilterForm Label="Filter invoices">
-        <FilterCombobox Name="customer" Label="Customer" Search="FindCustomers"
+        <FilterCombobox Name="customer" Label="Customer" Search="FindCustomers" AllText="All customers"
                         ItemText="id => Customers.GetValueOrDefault(id!.Value) ?? id.ToString()!" />
-        <FilterSelect Name="status" Label="Status" Items="Statuses" />
+        <FilterSelect Name="status" Label="Status" Items="Statuses" AllText="All statuses" />
     </FilterForm>
     <TextBlock Size="TextSize.Sm" Color="Color.Muted" aria-live="polite">@Found.Count() of @All.Length invoices</TextBlock>
     <List Plain Gap="2">

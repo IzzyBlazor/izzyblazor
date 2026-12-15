@@ -2,7 +2,7 @@
 @* Grouped, with a detail of its own and the total kept at the end: hidden values come first in the
    detail, above what the template draws. *@
 <DataGrid Items="Rows.All" PageSize="2" Caption="Orders in groups that fit a phone" QueryPrefix="narrow-groups-"
-          ItemKey="o => o.Number.ToString()" RowLabel="@(o => $"Order {o.Number}")"
+          ItemKey="o => o.Number.ToString()" RowLabel="@(o => $"Order #{o.Number}")"
           SmallScreen="DataGridSmallScreen.HideColumns" InitialGroup="status" ExpandAllGroups>
     <Columns>
         <PropertyColumn Property="o => o.Number" Title="Order" Align="CellAlign.Start" Width="6.Rem" />

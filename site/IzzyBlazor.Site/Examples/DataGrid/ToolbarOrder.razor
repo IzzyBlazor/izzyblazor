@@ -1,17 +1,19 @@
-@* The grid's own tools among yours, in the order written: what shapes the view at the start, what acts on the
-   data at the end, with the main action last. Export has its text; the others are as usual. *@
+@* The grid's own tools among yours, in the order written: the search and the status filter at the start,
+   then Help, with New order, the main action, last. Columns and Export are in the grid's ⋯ menu. *@
 @using Rows = IzzyBlazor.Site.Examples.Table.Orders
-<DataGrid Items="Rows.All" PageSize="5" Caption="Orders with placed tools" Searchable ColumnPicker LayoutKey="order-tools" QueryPrefix="placed-" ExportCsvHref="/examples/orders.csv" ExportExcelHref="/examples/orders.xlsx" Grow>
+<DataGrid Items="Rows.All" PageSize="5" Caption="Orders with placed tools" ColumnPicker LayoutKey="order-tools" QueryPrefix="placed-" ExportCsvHref="/examples/orders.csv" ExportExcelHref="/examples/orders.xlsx" Grow>
     <ToolbarContent>
-        <DataGridSearch />
-        <DataGridColumnPicker />
+        <FilterSearch Placeholder="Search orders" />
+        <FilterSelect Name="Status" AllText="All statuses" />
         <ToolbarIconButton Icon="Lucide.CircleQuestionMark" Label="Help" Position="ToolbarPosition.End" />
-        <DataGridExport Position="ToolbarPosition.End" ShowLabel />
-        <ToolbarButton StartIcon="Lucide.Plus" Position="ToolbarPosition.End" Priority="1">Add order</ToolbarButton>
+        <ToolbarButton StartIcon="Lucide.Plus" Position="ToolbarPosition.End" Variant="ButtonVariant.Solid" Accent="Accent.Primary" Overflow="ToolbarOverflow.Never">New order</ToolbarButton>
+        <DataGridColumnPicker Overflow="ToolbarOverflow.Always" />
+        <DataGridExport Overflow="ToolbarOverflow.Always" />
     </ToolbarContent>
     <Columns>
-        <PropertyColumn Property="o => o.Number" Align="CellAlign.Start" Width="8.Rem" />
+        <PropertyColumn Property="o => o.Number" Title="Order" Align="CellAlign.Start" Width="8.Rem" />
         <PropertyColumn Property="o => o.Customer" Sortable />
+        <PropertyColumn Property="o => o.Status" Filterable Width="9.Rem" />
         <PropertyColumn Property="o => o.Total" Format="C" Sortable Width="8.Rem" />
     </Columns>
 </DataGrid>

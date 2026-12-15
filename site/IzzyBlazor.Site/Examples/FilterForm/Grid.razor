@@ -7,11 +7,11 @@
     <Heading Level="1" Size="TextSize.Xl">Orders</Heading>
     <FilterForm For="orders" Label="Filter orders" CollapseBelow="Breakpoint.Sm">
         <FilterSearch Name="customer" Label="Customer" Placeholder="Search customers" />
-        <FilterSelect Name="status" Label="Status" EnumType="typeof(OrderStatus)" />
+        <FilterSelect Name="status" Label="Status" EnumType="typeof(OrderStatus)" AllText="All statuses" />
         <FilterNumberRange Name="total" Label="Total (USD)" />
     </FilterForm>
     <DataGrid id="orders" Items="Found" PageSize="10" Caption="Orders" InitialSort="-Date"
-              ItemKey="o => o.Number.ToString()" RowLabel="@(o => $"Order {o.Number}")"
+              ItemKey="o => o.Number.ToString()" RowLabel="@(o => $"Order #{o.Number}")"
               RowHref="@(o => Navigation.GetUriWithQueryParameter("order", o.Number))"
               SmallScreen="DataGridSmallScreen.HideColumns">
         <Columns>

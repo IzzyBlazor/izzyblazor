@@ -6,7 +6,12 @@
                 <ToolbarText>3 selected</ToolbarText>
                 <ToolbarButton Submit Name="intent" Value="archive" StartIcon="Lucide.Archive" OnClick='() => _pressed = "archive"'>Archive</ToolbarButton>
                 <ToolbarButton Submit Name="intent" Value="read" StartIcon="Lucide.MailOpen" OnClick='() => _pressed = "read"'>Mark read</ToolbarButton>
-                <ToolbarButton Submit Name="intent" Value="delete" StartIcon="Lucide.Trash" Accent="Accent.Danger" OnClick='() => _pressed = "delete"'>Delete</ToolbarButton>
+                @* Delete asks first: a ConfirmButton, which stays in the bar. *@
+                <ToolbarItem Width="Length.Rem(5.75)">
+                    <ConfirmButton Title="Delete 3 messages?" Message="This can't be undone." ConfirmText="Delete messages"
+                                   Name="intent" Value="delete" OnConfirm="Deleted" StartIcon="Lucide.Trash" Accent="Accent.Danger"
+                                   Variant="ButtonVariant.Ghost" Size="ControlSize.Sm">Delete</ConfirmButton>
+                </ToolbarItem>
             </Toolbar>
         </form>
         @if (_result is not null)
@@ -24,6 +29,13 @@
     // Interactive pages post nothing, so OnClick says which it was.
     private string? _pressed;
     private string? _result;
+
+    // Interactive pages: confirming runs OnConfirm, and nothing is posted.
+    private void Deleted()
+    {
+        _pressed = "delete";
+        Apply();
+    }
 
     private void Apply() => _result = (Intent ?? _pressed) switch
     {

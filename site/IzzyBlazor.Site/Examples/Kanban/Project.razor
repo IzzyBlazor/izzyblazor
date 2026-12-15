@@ -68,13 +68,13 @@
                     {
                         <MenuItem Icon="Lucide.UserCheck" Disabled="card.Owner == Me" OnClick="() => card.Owner = Me">Assign to me</MenuItem>
                         <MenuDivider />
-                        <MenuItem Icon="Lucide.Archive" Accent="Accent.Danger" OnClick="() => Archive(card.Id)">Archive</MenuItem>
+                        <MenuItem Icon="Lucide.Archive" OnClick="() => Archive(card.Id)">Archive</MenuItem>
                     }
                     else
                     {
                         <MenuItem Icon="Lucide.UserCheck" Disabled="card.Owner == Me" Submit Name="act" Value="@($"assign:{card.Id}")" form="board-actions">Assign to me</MenuItem>
                         <MenuDivider />
-                        <MenuItem Icon="Lucide.Archive" Accent="Accent.Danger" Submit Name="act" Value="@($"archive:{card.Id}")" form="board-actions">Archive</MenuItem>
+                        <MenuItem Icon="Lucide.Archive" Submit Name="act" Value="@($"archive:{card.Id}")" form="board-actions">Archive</MenuItem>
                     }
                 </ItemMenu>
             </Kanban>

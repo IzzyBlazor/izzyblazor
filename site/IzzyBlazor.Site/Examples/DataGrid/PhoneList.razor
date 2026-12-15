@@ -4,11 +4,11 @@
    Edit, which the order's page has too, leaves the row. The customer leads with the order under it,
    and the status stays at the end. *@
 <DataGrid Items="Rows.All" PageSize="5" Caption="Recent orders" QueryPrefix="list-"
-          ItemKey="o => o.Number.ToString()" RowLabel="@(o => $"Order {o.Number}")"
+          ItemKey="o => o.Number.ToString()" RowLabel="@(o => $"Order #{o.Number}")"
           RowHref="@(o => Navigation.GetUriWithQueryParameter("order", o.Number))"
           SmallScreen="DataGridSmallScreen.HideColumns">
     <Columns>
-        <PropertyColumn Property="o => o.Customer" Description="@(o => $"Order {o.Number} · {o.Total:C}")" MinWidth="10.Rem" />
+        <PropertyColumn Property="o => o.Customer" Description="@(o => $"Order #{o.Number} · {o.Total:C}")" MinWidth="10.Rem" />
         <PropertyColumn Property="o => o.Date" Format="MMM d" Width="7.Rem" />
         <PropertyColumn Property="o => o.Total" Format="C" Width="8.Rem" />
         <TemplateColumn Title="Status" Width="7.Rem" Priority="1" Context="order">

@@ -4,7 +4,7 @@
     <AntiforgeryToken />
     <Stack Gap="3">
         <Table Items="Recent" Caption="Recent orders" SelectionMode="SelectionMode.Multiple" ItemKey="o => o.Number.ToString()"
-               RowLabel='o => $"order {o.Number}"' @bind-Selection="_selected">
+               RowLabel='o => $"order #{o.Number}"' @bind-Selection="_selected">
             <Columns>
 
                 <PropertyColumn Property="o => o.Number" Title="Order" Align="CellAlign.Start" FooterText="Total" />

@@ -5,7 +5,7 @@
     <TextField @bind-Value="Model!.CardNumber" Mask="0000 0000 0000 0000" Placeholder="0000 0000 0000 0000" AutoComplete="cc-number" />
     <TextField @bind-Value="Model!.Ssn" Mask="000-00-0000" Placeholder="000-00-0000" AutoComplete="off" />
     <Row>
-        <Button Submit StartIcon="Lucide.Save">Save</Button>
+        <Button Submit>Save</Button>
     </Row>
     @if (_saved)
     {
