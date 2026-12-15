@@ -504,9 +504,9 @@
   .ib-table:not(.ib-table-column-lines) .ib-table-grid > thead:has(.ib-table-filter-button:not([hidden])) > tr > th:not(:last-child, .ib-grid-lead, :has(+ .ib-grid-menu-cell), :has(> .ib-col-resize))::after {
     content: "";
     position: absolute;
-    inset-block: 30%;
+    inset-block: 25%;
     inset-inline-end: 0;
-    border-inline-end: 1px solid var(--ib-color-border);
+    border-inline-end: 1px solid var(--ib-color-outline);
     pointer-events: none;
   }
 
@@ -1255,6 +1255,20 @@
     text-align: center;
   }
 
+  /* The row actions are a column of their own, set apart by a line top to bottom (as a frozen
+     column's edge), so its buttons don't read as the last column's. Not while the header is hidden
+     (a phone's list): a row reads as one item there. */
+  .ib-datagrid .ib-table-grid > * > tr > .ib-grid-menu-cell {
+    border-inline-start: 1px solid var(--ib-color-border);
+  }
+
+  @media (width < 40rem) { .ib-datagrid.ib-datagrid-nohead-base .ib-table-grid > * > tr > .ib-grid-menu-cell { border-inline-start-width: 0; } }
+  @media (40rem <= width < 48rem) { .ib-datagrid.ib-datagrid-nohead-sm .ib-table-grid > * > tr > .ib-grid-menu-cell { border-inline-start-width: 0; } }
+  @media (48rem <= width < 64rem) { .ib-datagrid.ib-datagrid-nohead-md .ib-table-grid > * > tr > .ib-grid-menu-cell { border-inline-start-width: 0; } }
+  @media (64rem <= width < 80rem) { .ib-datagrid.ib-datagrid-nohead-lg .ib-table-grid > * > tr > .ib-grid-menu-cell { border-inline-start-width: 0; } }
+  @media (80rem <= width < 96rem) { .ib-datagrid.ib-datagrid-nohead-xl .ib-table-grid > * > tr > .ib-grid-menu-cell { border-inline-start-width: 0; } }
+  @media (width >= 96rem) { .ib-datagrid.ib-datagrid-nohead-xxl .ib-table-grid > * > tr > .ib-grid-menu-cell { border-inline-start-width: 0; } }
+
   /* A row's form holds only its hidden fields, and errors no field shows. */
   .ib-grid-edit-form {
     display: contents;
@@ -1492,13 +1506,15 @@
     touch-action: none;
   }
 
-  /* The divider between headers, which says the edge can be dragged. */
+  /* The divider between headers, which says the edge can be dragged. In the controls' outline color,
+     darker than the row lines, so an end-aligned column's funnel (at its start, mirrored) plainly
+     sits in its own column rather than beside the one before. */
   .ib-col-resize::after {
     content: "";
     position: absolute;
-    inset-block: 30%;
+    inset-block: 25%;
     inset-inline-end: 0;
-    border-inline-end: 1px solid var(--ib-color-border);
+    border-inline-end: 1px solid var(--ib-color-outline);
   }
 
   /* No divider after the last column, or before the row actions: there's nothing beside it to divide from. */
