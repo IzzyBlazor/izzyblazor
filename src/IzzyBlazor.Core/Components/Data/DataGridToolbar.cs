@@ -153,9 +153,6 @@ public abstract class DataGridToolbarItem : ComponentBase, IToolbarItem, IDispos
     /// <summary>What the toolbar reckons for it on the first paint.</summary>
     internal double? EstimatedWidth => Target is null ? null : ItemWidth;
 
-    // A table's small icons are 18px (data.css), where the estimate counts a small button's 16.
-    private protected const double TableIconExtra = 2;
-
     int IToolbarItem.Priority => ItemPriority;
 
     Responsive<ToolbarOverflow> IToolbarItem.Overflow => ItemOverflow;
@@ -344,10 +341,11 @@ public abstract class DataGridToolbarItem : ComponentBase, IToolbarItem, IDispos
 }
 
 /// <summary>
-/// A column's filter in a <c>DataGrid</c>'s toolbar, beside the search: a button named for the column that opens
-/// the column's own filter panel and says what it's set to ("Status: Locked"). Its filter is the column's, kept
-/// in the address under the same keys, so the column's header has no funnel of its own. For the filters people
-/// reach for first, such as Status and Role; the rest stay in the headers.
+/// A column's own filter panel in a <c>DataGrid</c>'s toolbar: a button named for the column that opens the
+/// panel and says what it's set to ("Status: Locked"). Its filter is the column's, kept in the address under the
+/// same keys, so the column's header has no funnel of its own. For a toolbar's filters, use the filter bar
+/// (<c>FilterSearch</c> and <c>FilterSelect</c> in <c>ToolbarContent</c>); use this one when people need the
+/// panel's operators or several values.
 /// </summary>
 /// <example>
 /// <code>
@@ -377,10 +375,13 @@ public sealed class DataGridFilter : DataGridToolbarItem
         ? Grid.ColumnFilterBar(Column)
         : throw new InvalidOperationException("DataGridFilter goes in its grid's ToolbarContent: the column's header gives its filter to it there.");
 
-    private protected override double? ItemWidth => ButtonWidth.Estimate(ControlSize.Sm, false, true, Grid.ColumnFilterText(Column), startIcon: true, endIcon: false) + TableIconExtra;
+    private protected override double? ItemWidth => ButtonWidth.Estimate(ControlSize.Sm, false, true, Grid.ColumnFilterText(Column), startIcon: true, endIcon: false);
 }
 
-/// <summary>Puts a <c>DataGrid</c>'s search box, from <c>Searchable</c>, among your toolbar items. It stays in the bar, as a box.</summary>
+/// <summary>
+/// Puts a <c>DataGrid</c>'s own search box, from <c>Searchable</c>, among your toolbar items. It stays in the bar,
+/// as a box. With a filter bar in the toolbar, use <c>FilterSearch</c> instead.
+/// </summary>
 /// <example>
 /// <code>
 /// &lt;ToolbarContent&gt;
@@ -418,7 +419,7 @@ public sealed class DataGridFilterBuilder : DataGridToolbarItem
 
     private protected override RenderFragment ItemBar => Grid.FilterBuilderBar(Text);
 
-    private protected override double? ItemWidth => ButtonWidth.Estimate(ControlSize.Sm, !Text, Text, Grid.FilterBuilderLabel, startIcon: true, endIcon: false) + (Text ? TableIconExtra : 0);
+    private protected override double? ItemWidth => ButtonWidth.Estimate(ControlSize.Sm, !Text, Text, Grid.FilterBuilderLabel, startIcon: true, endIcon: false);
 }
 
 /// <summary>
@@ -466,7 +467,7 @@ public sealed class DataGridColumnPicker : DataGridToolbarItem
 
     private protected override RenderFragment ItemMenu => Grid.ColumnPickerMenu;
 
-    private protected override double? ItemWidth => ButtonWidth.Estimate(ControlSize.Sm, !Text, Text, Grid.ColumnPickerLabel, startIcon: true, endIcon: false) + (Text ? TableIconExtra : 0);
+    private protected override double? ItemWidth => ButtonWidth.Estimate(ControlSize.Sm, !Text, Text, Grid.ColumnPickerLabel, startIcon: true, endIcon: false);
 }
 
 /// <summary>
@@ -615,11 +616,11 @@ public sealed class DataGridExport : DataGridToolbarItem
 
     private protected override RenderFragment ItemMenu => Grid.ExportMenu;
 
-    // With a menu: an 18px icon, a 2px gap and a 14px chevron (data.css), in 8px of padding and a border; or
-    // with text, the usual button, where those two come to what its two 16px icons would.
-    private protected override double? ItemWidth => !Grid.ExportHasMenu ? ButtonWidth.Estimate(ControlSize.Sm, !Text, Text, Grid.ExportLabel, startIcon: true, endIcon: false) + (Text ? TableIconExtra : 0)
+    // With a menu: a 16px icon, a 2px gap and a 14px chevron (data.css), in 8px of padding and a border; or
+    // with text, the usual button with two icons.
+    private protected override double? ItemWidth => !Grid.ExportHasMenu ? ButtonWidth.Estimate(ControlSize.Sm, !Text, Text, Grid.ExportLabel, startIcon: true, endIcon: false)
         : Text ? ButtonWidth.Estimate(ControlSize.Sm, false, true, Grid.ExportLabel, startIcon: true, endIcon: true)
-        : 52;
+        : 50;
 }
 
 /// <summary>The grid an export format joins, whatever its rows' type.</summary>
