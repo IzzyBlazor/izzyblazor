@@ -49,13 +49,8 @@
                    Announce="false"
                    DismissLabel="@(DismissLabel ?? TextDefaults.Dismiss)"
                    Class="ib-toast"
-                   data-duration="@DurationOf(toast)">
-                @toast.Message
-                @if (ActionLink(toast.Action) is { } action)
-                {
-                    <AlertActions>@action</AlertActions>
-                }
-            </Alert>
+                   data-duration="@DurationOf(toast)"
+                   ChildContent="@Body(toast)" />
         }
     </div>
     @foreach (var status in Enum.GetValues<Status>())
@@ -132,6 +127,27 @@
 
     // Errors stay until closed: someone may need time to read or act on them. A toast with an
     // action stays twice as long, so there's time to reach it.
+    // The text and the action under the title; none for a toast that is only its title.
+    private static RenderFragment? Body(ToastMessage toast)
+    {
+        var action = ActionLink(toast.Action);
+        if (string.IsNullOrEmpty(toast.Message) && action is null)
+        {
+            return null;
+        }
+
+        return builder =>
+        {
+            builder.AddContent(0, toast.Message);
+            if (action is not null)
+            {
+                builder.OpenComponent<AlertActions>(1);
+                builder.AddComponentParameter(2, nameof(AlertActions.ChildContent), action);
+                builder.CloseComponent();
+            }
+        };
+    }
+
     private string? DurationOf(ToastMessage toast) =>
         (toast.Duration ?? DefaultDuration(toast)) is { } duration ? Durations.Ms(duration) : null;
 

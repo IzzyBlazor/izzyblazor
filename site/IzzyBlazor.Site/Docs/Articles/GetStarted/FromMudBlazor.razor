@@ -778,7 +778,7 @@
         """;
 
     private const string ToastIzzy = """
-        Toasts.Success("Server deleted");
+        Toasts.Success(title: "Server deleted");
         Toasts.Error("Couldn't reach the server.", "Connection failed");
         Toasts.Info("Message archived.",
             action: new("Undo") { OnClick = () => UnarchiveAsync() });

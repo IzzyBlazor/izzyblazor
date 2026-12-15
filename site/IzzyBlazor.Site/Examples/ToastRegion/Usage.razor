@@ -14,7 +14,7 @@
 </Row>
 
 @code {
-    private void Save() => Toasts.Success("Changes saved");
+    private void Save() => Toasts.Success(title: "Changes saved");
 
     private void Publish() => Toasts.Error("The server didn't respond. Try again in a moment.", "Couldn't publish");
 }

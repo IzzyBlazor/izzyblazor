@@ -6,7 +6,8 @@ interface DotNetInvoker {
 }
 
 export interface ToastDetail {
-  message: string;
+  /** The text under the title; none for a toast that is only its title. */
+  message?: string | null;
   status?: string;
   title?: string | null;
   duration?: number | null;
@@ -157,8 +158,10 @@ class Toasts extends IzzyElement {
       title?.remove();
     }
     const message = toast.querySelector<HTMLElement>("[data-ib-toast-message]");
-    if (message) message.textContent = detail.message;
+    if (message) message.textContent = detail.message ?? "";
     this.fillAction(toast, detail.action);
+    // A toast that is only its title has no text or action under it.
+    if (!detail.message && !detail.action) message?.closest(".ib-alert-message")?.remove();
     const regionDuration = Number(this.dataset.duration ?? 5000);
     const duration =
       detail.duration ?? (status === "danger" ? 0 : detail.action && regionDuration > 0 ? regionDuration * 2 : null);

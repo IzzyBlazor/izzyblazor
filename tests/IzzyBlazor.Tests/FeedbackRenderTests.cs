@@ -81,6 +81,18 @@ public class FeedbackRenderTests : BunitContext
     }
 
     [Fact]
+    public void A_toast_with_only_a_title_has_no_message_line()
+    {
+        _toasts.Success(title: "Contact saved");
+
+        var cut = Render<ToastRegion>();
+
+        var toast = cut.FindAll(".ib-toast").Single(t => t.Closest("template") is null);
+        Assert.Equal("Contact saved", toast.QuerySelector(".ib-alert-title")?.TextContent);
+        Assert.Null(toast.QuerySelector(".ib-alert-message"));
+    }
+
+    [Fact]
     public void Toasts_shown_after_the_region_rendered_still_appear()
     {
         var cut = Render<ToastRegion>();

@@ -2186,7 +2186,7 @@
         { "feature": "An action's OnClick runs C#", "noscript": "none", "static": "none", "interactive": "full" }
       ],
       "examples": [
-        { "id": "toast-region-usage", "title": "Showing a toast", "lead": "A toast is a short message about something that just happened, such as a save. To show one, call `ToastService` from a form post or a C# handler. The `ToastRegion` in your layout displays it.",
+        { "id": "toast-region-usage", "title": "Showing a toast", "lead": "A toast is a short message about something that just happened, such as a save. To show one, call `ToastService` from a form post or a C# handler, with a title such as `Success(title: \"Changes saved\")` and a message when there's more to say. The `ToastRegion` in your layout displays it.",
           "notes": {
             "noscript": "Each button posts its form, and the page reloads with the toast, which stays until closed.",
             "static": "The post updates the page without a full reload. The success toast closes after 5 seconds; the error stays until closed.",

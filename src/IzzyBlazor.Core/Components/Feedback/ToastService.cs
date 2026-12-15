@@ -5,16 +5,16 @@ using Microsoft.JSInterop;
 namespace IzzyBlazor;
 
 /// <summary>One toast message.</summary>
-/// <param name="Message">The text.</param>
+/// <param name="Message">The text under the title; null or empty for a toast that is only its <paramref name="Title"/>.</param>
 /// <param name="Status">What it means; sets the color and icon.</param>
-/// <param name="Title">An optional bold line above the text.</param>
+/// <param name="Title">A bold line above the text, or the whole toast when it has no <paramref name="Message"/>.</param>
 /// <param name="Duration">
 /// How long before it closes itself (with JavaScript); <see cref="TimeSpan.Zero"/> keeps it open.
 /// Null uses the region's, doubled for a toast with an <paramref name="Action"/>; errors stay until
 /// closed.
 /// </param>
 /// <param name="Action">An optional button on the toast, such as "View" or "Undo".</param>
-public sealed record ToastMessage(string Message, Status Status = Status.Info, string? Title = null, TimeSpan? Duration = null, ToastAction? Action = null);
+public sealed record ToastMessage(string? Message, Status Status = Status.Info, string? Title = null, TimeSpan? Duration = null, ToastAction? Action = null);
 
 /// <summary>
 /// A button on a toast. Choosing it closes the toast.
@@ -111,6 +111,11 @@ public sealed class ToastService : IDisposable
     public void Show(ToastMessage toast)
     {
         ArgumentNullException.ThrowIfNull(toast);
+        if (string.IsNullOrEmpty(toast.Message) && string.IsNullOrEmpty(toast.Title))
+        {
+            throw new ArgumentException("A toast needs a title, a message or both.", nameof(toast));
+        }
+
         if (TrySendToBrowser(toast))
         {
             return;
@@ -134,21 +139,21 @@ public sealed class ToastService : IDisposable
         Changed?.Invoke();
     }
 
-    /// <summary>Shows a toast.</summary>
-    public void Show(string message, Status status = Status.Info, string? title = null, TimeSpan? duration = null, ToastAction? action = null) =>
+    /// <summary>Shows a toast: a title, a message or both, such as <c>Show(title: "Contact saved")</c>.</summary>
+    public void Show(string? message = null, Status status = Status.Info, string? title = null, TimeSpan? duration = null, ToastAction? action = null) =>
         Show(new ToastMessage(message, status, title, duration, action));
 
-    /// <summary>Shows a success toast.</summary>
-    public void Success(string message, string? title = null, ToastAction? action = null) => Show(message, Status.Success, title, action: action);
+    /// <summary>Shows a success toast: a title, a message or both, such as <c>Success(title: "Contact saved")</c>.</summary>
+    public void Success(string? message = null, string? title = null, ToastAction? action = null) => Show(message, Status.Success, title, action: action);
 
-    /// <summary>Shows an information toast.</summary>
-    public void Info(string message, string? title = null, ToastAction? action = null) => Show(message, Status.Info, title, action: action);
+    /// <summary>Shows an information toast: a title, a message or both.</summary>
+    public void Info(string? message = null, string? title = null, ToastAction? action = null) => Show(message, Status.Info, title, action: action);
 
-    /// <summary>Shows a warning toast.</summary>
-    public void Warning(string message, string? title = null, ToastAction? action = null) => Show(message, Status.Warning, title, action: action);
+    /// <summary>Shows a warning toast: a title, a message or both.</summary>
+    public void Warning(string? message = null, string? title = null, ToastAction? action = null) => Show(message, Status.Warning, title, action: action);
 
-    /// <summary>Shows an error toast.</summary>
-    public void Error(string message, string? title = null, ToastAction? action = null) => Show(message, Status.Danger, title, action: action);
+    /// <summary>Shows an error toast: a title, a message or both.</summary>
+    public void Error(string? message = null, string? title = null, ToastAction? action = null) => Show(message, Status.Danger, title, action: action);
 
     // On an interactive page the browser is reachable and the toast goes straight there. During
     // static rendering the call is refused at once, and the toast is queued instead.
@@ -181,7 +186,7 @@ public sealed class ToastService : IDisposable
         _received = true;
         if (_carrier?.Receive() is { Count: > 0 } carried)
         {
-            _toasts.InsertRange(0, carried.Where(t => !string.IsNullOrEmpty(t.Message)));
+            _toasts.InsertRange(0, carried.Where(t => !string.IsNullOrEmpty(t.Message) || !string.IsNullOrEmpty(t.Title)));
         }
     }
 }
