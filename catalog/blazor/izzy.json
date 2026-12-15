@@ -4,7 +4,7 @@
 // project; with every page interactive in the browser, the layout and pages move to the .Client project.
 // With --auth Individual, Microsoft's Identity pages (Components/Account) keep their C# and are drawn with
 // IzzyBlazor's components: Microsoft's code-behind is kept, so its fixes port by diff. Two changes, each
-// commented where it is: Passkeys renames on its own page and deletes through a form (Microsoft's field
+// commented where it is: Passkeys renames on its own page and removes (asking first) through a form (Microsoft's field
 // named Action clobbers form.action), and ConfirmEmailChange says when the user name didn't change.
 // --database adds what Microsoft's template doesn't: PostgreSQL beside SQLite and SQL Server (Data/Postgres, the
 // Identity migration made with dotnet ef against Npgsql 10.0.4, as Data/SqlLite and Data/SqlServer are Microsoft's),

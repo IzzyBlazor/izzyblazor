@@ -87,7 +87,7 @@
                 <Stat Label="Revenue" Value="$48,210" Change="12%" Trend="StatTrend.Up"
                       Sparkline="Revenue" SparklineType="SparklineType.Area" SparklineLabel="Revenue, last 10 weeks" SparklineFormat="C0" />
 @*#endif *@
-                <Stat Label="Orders" Value="1,284" Change="4%" Trend="StatTrend.Up" Description="Last 7 days" />
+                <Stat Label="Orders" Value="@OrderTotal" Change="4%" Trend="StatTrend.Up" Description="Last 7 days" />
                 <Stat Label="Conversion" Value="3.4%" Description="Last 7 days" />
             </StatGroup>
 @*#if (SidebarNav) *@
@@ -96,7 +96,7 @@
             <Grid Template='new() { Base = "minmax(0, 1fr)", Lg = "minmax(0, 2fr) minmax(0, 1fr)" }' Gap="4">
 @*#endif *@
                 <Card Title="Orders this week" TitleId="welcome-orders">
-                    <CardActions><TextBlock Size="TextSize.Xs" Color="Color.Muted">378 total</TextBlock></CardActions>
+                    <CardActions><TextBlock Size="TextSize.Xs" Color="Color.Muted">@OrderTotal total</TextBlock></CardActions>
                     <Chart Items="Orders" Argument="day => day.Name" TitledBy="welcome-orders" Height="Length.Rem(12.5)">
                         <ChartBarSeries Value="day => day.Count" Name="Orders" />
                     </Chart>
@@ -187,6 +187,9 @@
     [
         new("Mon", 42), new("Tue", 58), new("Wed", 51), new("Thu", 74), new("Fri", 88), new("Sat", 36), new("Sun", 29),
     ];
+
+    // The week's orders, as the Orders stat and the chart's total both say.
+    private static string OrderTotal => Orders.Sum(day => day.Count).ToString("N0");
 
     // The sample controls respond, and change nothing.
     private static readonly string[] Ranges = ["Day", "Week", "Month"];

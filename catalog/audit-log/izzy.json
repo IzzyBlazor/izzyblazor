@@ -22,13 +22,12 @@
     {"file": "event", "caption": "One event", "alt": "Customer updated, yesterday: who (Sara Costa), the record (Ava Thompson), when and the IP address, then a table of the changes, Company from Northwind to Northwind Traders and Status from Active to Paused"},
     {"file": "history", "caption": "A record's history", "alt": "Ava Thompson's page: her details, then History, a timeline of who changed what, newest first, such as Sara Costa changing Status from Active to Paused"}
   ],
-  "components": ["PageHeader", "FilterForm", "DataGrid", "ListView", "Badge", "Avatar", "RelativeTime", "EmptyState", "Breadcrumb", "Card", "DescriptionList", "List", "Table", "Diff", "Timeline", "Button", "Anchor", "TextBlock"],
+  "components": ["PageHeader", "FilterForm", "DataGrid", "Badge", "Avatar", "RelativeTime", "EmptyState", "Breadcrumb", "Card", "DescriptionList", "List", "Table", "Diff", "Timeline", "Button", "Anchor", "TextBlock"],
   "roles": {
     "Breadcrumb": "The path back to the log, on an event's page",
     "PageHeader": "The title and its one-line lead",
-    "FilterForm": "Search, and filter by who, action, type and when",
-    "DataGrid": "The events, newest first, 25 a page, from 640px up",
-    "ListView": "The events as a list on phones",
+    "FilterForm": "Search, and filter by who, action, type and when, in the grid's toolbar",
+    "DataGrid": "The events, newest first, 25 a page, with fewer columns on phones",
     "Avatar": "Who did it, as initials",
     "Badge": "Each event's action, as a colored dot",
     "RelativeTime": "When each event happened",
@@ -53,7 +52,7 @@
     { "if": "!Individual", "paths": ["Auditing/AuditingSignInManager.cs"] }
   ],
   "accessibility": [
-    "The log's filters are a search form named by its label, and a status line says how many events match.",
+    "The log's filters are in the grid's toolbar, named by the grid's caption.",
     "Each event's time is a time element with its exact time; a change's before and after are read in order, the arrow as \"to\".",
     "A record's history is an ordered list, newest first, under a level-two heading."
   ],

@@ -1949,8 +1949,8 @@ static partial class Crud
     static string Tone(string value) => value switch
     {
         "Active" or "Paid" or "Done" or "Completed" or "Complete" or "Approved" or "Published" or "Open" or "Enabled" or "Shipped" or "Delivered" => "Success",
-        "Trial" or "New" or "Draft" or "Scheduled" or "Invited" or "Sent" => "Info",
-        "Pending" or "OnHold" or "Paused" or "Review" or "InReview" or "Waiting" or "Late" => "Warning",
+        "Trial" or "New" or "Scheduled" or "Invited" or "Sent" => "Info",
+        "Pending" or "OnHold" or "Paused" or "Review" or "InReview" or "Waiting" or "Late" or "Locked" => "Warning",
         "Failed" or "Cancelled" or "Canceled" or "Overdue" or "Rejected" or "Blocked" or "Suspended" or "Banned" => "Danger",
         _ => "Neutral",
     };

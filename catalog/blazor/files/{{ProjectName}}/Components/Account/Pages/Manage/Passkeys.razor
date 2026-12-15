@@ -26,7 +26,7 @@
 <StatusMessage />
 @if (currentPasskeys is { Count: >= MaxPasskeyCount })
 {
-    <Alert Status="Status.Info">You have the most passkeys allowed. Delete one before adding another.</Alert>
+    <Alert Status="Status.Info">You have the most passkeys allowed. Remove one before adding another.</Alert>
 }
 <ListView Items="currentPasskeys ?? []" ItemKey="@(p => Base64Url.EncodeToString(p.CredentialId))" ItemText="@(p => p.Name ?? "Unnamed passkey")"
           ItemDescription="@(p => $"Added {p.CreatedAt:d}")" ItemIcon="@(_ => Lucide.FingerprintPattern)" Dividers Context="passkey">
@@ -36,7 +36,8 @@
         }
         <MenuItem Href="@($"Account/Manage/RenamePasskey/{credentialId}")" Icon="Lucide.Pencil">Rename</MenuItem>
         <MenuDivider />
-        <MenuItem Submit Form="delete-passkey" Name="CredentialId" Value="@credentialId" Icon="Lucide.Trash" Accent="Accent.Danger">Delete</MenuItem>
+        <MenuItem Submit Form="delete-passkey" Name="CredentialId" Value="@credentialId" Icon="Lucide.Trash" Accent="Accent.Danger"
+                  Class="remove-passkey" data-confirm="@(passkey.Name ?? "this passkey")">Remove</MenuItem>
     </ItemMenu>
     <EmptyContent>
         <EmptyState Bordered Size="ControlSize.Sm" Icon="Lucide.FingerprintPattern" Title="No passkeys yet" Description="Add one to log in without typing a password.">
@@ -50,10 +51,12 @@
     </EmptyContent>
 </ListView>
 @* One of two changes to Microsoft's code (izzy.json): its UpdatePasskey form posted a field named
-   Action, which clobbers form.action, so Rename is a link to RenamePasskey and Delete posts here. *@
+   Action, which clobbers form.action, so Rename is a link to RenamePasskey and Remove posts here, asking first. *@
 <form id="delete-passkey" @formname="delete-passkey" @onsubmit="DeletePasskey" method="post" hidden>
     <AntiforgeryToken />
 </form>
+<ConfirmDialog For=".remove-passkey" Title="Remove {0}?" Message="You won't be able to log in with it any more."
+               ConfirmText="Remove passkey" Accent="Accent.Danger" />
 
 @code {
     private const int MaxPasskeyCount = 100;
@@ -150,10 +153,10 @@
         var result = await UserManager.RemovePasskeyAsync(user, credentialId);
         if (!result.Succeeded)
         {
-            RedirectManager.RedirectToCurrentPageWithStatus("Error: The passkey could not be deleted.", HttpContext);
+            RedirectManager.RedirectToCurrentPageWithStatus("Error: The passkey could not be removed.", HttpContext);
             return;
         }
 
-        RedirectManager.RedirectToCurrentPageWithStatus("Passkey deleted successfully.", HttpContext);
+        RedirectManager.RedirectToCurrentPageWithStatus("Passkey removed.", HttpContext);
     }
 }
