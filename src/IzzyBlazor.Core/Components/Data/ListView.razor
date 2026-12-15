@@ -868,7 +868,8 @@
         var first = index == 0;
         var last = index == _items.Count - 1;
         @* A zone whose items are sorted (a Kanban's SortBy) has no places to move to within it. *@
-        @if (!(InGroup && Group!.Sorted))
+        var places = !(InGroup && Group!.Sorted);
+        @if (places)
         {
             @MoveItem(new(ListMoveKind.Up, key), TextDefaults.MoveUp, Flows ? "Alt+←" : "Alt+↑", first)
             @MoveItem(new(ListMoveKind.Down, key), TextDefaults.MoveDown, Flows ? "Alt+→" : "Alt+↓", last)
@@ -877,18 +878,22 @@
         }
         @if (InGroup)
         {
-            @ZoneMoves(_items[index], key)
+            @ZoneMoves(_items[index], key, places)
         }
     };
 
-    // "Move to" and each zone that takes the item. Its own zone is hidden (the script shows it again
-    // once the item moves away on a static page); a full one is disabled.
-    private RenderFragment ZoneMoves(TItem item, string key) => __builder =>
+    // "Move to" and each zone that takes the item, under a line when the moves within the zone come first.
+    // Its own zone is hidden (the script shows it again once the item moves away on a static page); a full
+    // one is disabled.
+    private RenderFragment ZoneMoves(TItem item, string key, bool afterPlaces) => __builder =>
     {
         var zones = Group!.Zones.Where(z => z.Accepts?.Invoke(item) != false).ToList();
         if (zones.Any(z => z != this))
         {
-            <MenuDivider />
+            if (afterPlaces)
+            {
+                <MenuDivider />
+            }
             <MenuGroup Label="@TextDefaults.MoveToMenu">
                 @foreach (var zone in zones)
                 {
