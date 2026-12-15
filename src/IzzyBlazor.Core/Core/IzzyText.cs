@@ -1400,6 +1400,12 @@ public class IzzyText
     /// <summary>Asked before a Kanban's form deletes a card: "Delete Dark mode?". {0} is the card's title.</summary>
     public virtual string KanbanDeleteTitle { get; set; } = "Delete {0}?";
 
+    /// <summary>A Kanban form's button that deletes its card, and the confirmation's button.</summary>
+    public virtual string KanbanDeleteCard { get; set; } = "Delete card";
+
+    /// <summary>A Kanban column form's button that deletes its column, and the confirmation's button.</summary>
+    public virtual string KanbanDeleteColumn { get; set; } = "Delete column";
+
     // Navigation and layout
 
     /// <summary>Breadcrumb's name.</summary>
@@ -1648,6 +1654,9 @@ public class IzzyText
 
     /// <summary>A Scheduler's question before it deletes an appointment: "Delete Team standup?". {0} is the appointment's title.</summary>
     public virtual string SchedulerDeleteTitle { get; set; } = "Delete {0}?";
+
+    /// <summary>A Scheduler form's button that deletes its appointment, and the confirmation's button.</summary>
+    public virtual string SchedulerDeleteAppointment { get; set; } = "Delete appointment";
 
     /// <summary>A Scheduler's edit form: the appointment's category, which sets its color.</summary>
     public virtual string SchedulerCategory { get; set; } = "Category";

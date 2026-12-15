@@ -1542,9 +1542,9 @@
                         @if (!isNew && OnDelete.HasDelegate && _editItem is not null)
                         {
                             @* Asks first: the footer has no Cancel beside it to pause on. *@
-                            <ConfirmButton Title="@string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.SchedulerDeleteTitle, _model.Title)" Message="@TextDefaults.DeleteWarning" ConfirmText="@TextDefaults.Delete"
+                            <ConfirmButton Title="@string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.SchedulerDeleteTitle, _title!(_editItem)?.ToString())" Message="@TextDefaults.DeleteWarning" ConfirmText="@TextDefaults.SchedulerDeleteAppointment"
                                            Accent="Accent.Danger" Variant="ButtonVariant.Ghost" Class="ib-sched-delete"
-                                           OnConfirm="DeleteAsync" Name="@(RendererInfo.IsInteractive ? null : $"{name}.Remove")" Value="@(RendererInfo.IsInteractive ? null : "true")" formnovalidate>@TextDefaults.Delete</ConfirmButton>
+                                           OnConfirm="DeleteAsync" Name="@(RendererInfo.IsInteractive ? null : $"{name}.Remove")" Value="@(RendererInfo.IsInteractive ? null : "true")" formnovalidate>@TextDefaults.SchedulerDeleteAppointment</ConfirmButton>
                         }
                         <Button Submit>@TextDefaults.Save</Button>
                     </DialogFooter>

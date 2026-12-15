@@ -335,6 +335,9 @@
       flex-direction: column;
       min-height: 0;
     }
+    /* The days' header and the all-day row keep their height: their overflow is hidden, so they
+       would shrink, cutting off the weekdays. */
+    .ib-sched.ib-grow > .ib-sched-cols > :not(.ib-sched-scroll) { flex: none; }
     .ib-sched.ib-grow > .ib-sched-cols > .ib-sched-scroll {
       flex: 1 1 0;
       height: auto;

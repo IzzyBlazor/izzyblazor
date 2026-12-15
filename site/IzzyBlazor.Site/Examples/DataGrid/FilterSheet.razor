@@ -13,8 +13,8 @@
     </ToolbarContent>
     <Columns>
         <PropertyColumn Property="o => o.Customer" Sortable Description="@(o => $"Order #{o.Number} · {o.Total:C}")" MinWidth="10.Rem" />
-        <PropertyColumn Property="o => o.Date" Format="MMM d" Sortable Filterable Width="7.Rem" />
+        <PropertyColumn Property="o => o.Date" Format="MMM d" Sortable Width="7.Rem" />
         <PropertyColumn Property="o => o.Total" Format="C" Sortable Width="8.Rem" />
-        <PropertyColumn Property="o => o.Status" Filterable Width="8.Rem" Priority="1" />
+        <PropertyColumn Property="o => o.Status" Width="8.Rem" Priority="1" />
     </Columns>
 </DataGrid>

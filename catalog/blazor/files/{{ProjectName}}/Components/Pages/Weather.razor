@@ -43,7 +43,7 @@
     private WeatherForecast[]? forecasts;
 
     // The filters, from the address the toolbar posts to.
-    [SupplyParameterFromQuery(Name = "temp-from")] private int? TempFrom { get; set; }
+    [SupplyParameterFromQuery(Name = "temp")] private int? TempFrom { get; set; }
     [SupplyParameterFromQuery(Name = "temp-to")] private int? TempTo { get; set; }
     [SupplyParameterFromQuery(Name = "summary")] private string? Summary { get; set; }
 

@@ -14,6 +14,9 @@ public sealed class DataGridToolbarFilterTests(SiteFixture site) : IClassFixture
         await page.GotoAsync(new Uri(site.Client.BaseAddress!, "frame/data-grid-toolbar-filter?mode=static").ToString());
         var grid = page.GetByRole(AriaRole.Grid, new() { Name = "Orders with a status filter" });
 
+        // The toolbar filters Status, so its header has no funnel; the others keep theirs.
+        await Assertions.Expect(page.GetByRole(AriaRole.Columnheader, new() { Name = "Status" }).Locator(".ib-table-filter-button:not([data-ib-menu])")).ToHaveCountAsync(0);
+
         // A click on a choice applies it.
         await page.GetByRole(AriaRole.Button, new() { Name = "All statuses", Exact = true }).ClickAsync();
         await page.GetByRole(AriaRole.Radio, new() { Name = "Paid", Exact = true }).CheckAsync();

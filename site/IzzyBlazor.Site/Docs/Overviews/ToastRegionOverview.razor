@@ -7,7 +7,7 @@
 <TextBlock>Put the ToastRegion in the layout once. <Code>ToastService</Code> then shows toasts in it from anywhere: from a form post on <Anchor Href="docs/common/render-modes">static pages</Anchor>, or from a C# handler on interactive pages. <Code>AddIzzyBlazor()</Code> registers the service.</TextBlock>
 
 <Heading Level="2">Showing a toast</Heading>
-<TextBlock>To show a toast, call <Code>Success</Code>, <Code>Info</Code>, <Code>Warning</Code> or <Code>Error</Code> on the injected <Code>ToastService</Code>. A title can follow the message.</TextBlock>
+<TextBlock>To show a toast, call <Code>Success</Code>, <Code>Info</Code>, <Code>Warning</Code> or <Code>Error</Code> on the injected <Code>ToastService</Code> with a title, such as <Code>Success(title: "Changes saved")</Code>, and a message when there's more to say.</TextBlock>
 <ExampleViewer Example="toast-region-usage" />
 <TextBlock>On static pages, the toast renders in the response, so it works with JavaScript off. On interactive pages, it's added in the browser at once.</TextBlock>
 <TextBlock>Show toasts in response to an action, not in <Code>OnInitialized</Code>, which runs twice on a prerendered interactive page.</TextBlock>

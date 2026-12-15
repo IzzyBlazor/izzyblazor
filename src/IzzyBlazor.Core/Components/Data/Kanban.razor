@@ -818,9 +818,9 @@
                     <DialogFooter>
                         @if (!isNew && OnColumnDelete.HasDelegate)
                         {
-                            <ConfirmButton Title="@string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.KanbanDeleteColumnTitle, _columnModel.Title)" Message="@TextDefaults.DeleteWarning" ConfirmText="@TextDefaults.Delete"
+                            <ConfirmButton Title="@string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.KanbanDeleteColumnTitle, column?.Title ?? column?.Value)" Message="@TextDefaults.DeleteWarning" ConfirmText="@TextDefaults.KanbanDeleteColumn"
                                            Accent="Accent.Danger" Variant="ButtonVariant.Ghost" Class="ib-kanban-delete"
-                                           OnConfirm="DeleteColumnAsync" Name="@(RendererInfo.IsInteractive ? null : $"{name}.Remove")" Value="@(RendererInfo.IsInteractive ? null : "true")" formnovalidate>@TextDefaults.Delete</ConfirmButton>
+                                           OnConfirm="DeleteColumnAsync" Name="@(RendererInfo.IsInteractive ? null : $"{name}.Remove")" Value="@(RendererInfo.IsInteractive ? null : "true")" formnovalidate>@TextDefaults.KanbanDeleteColumn</ConfirmButton>
                         }
                         @if (isNew || OnColumnRename.HasDelegate)
                         {
@@ -1061,9 +1061,9 @@
                         @if (!isNew && OnDelete.HasDelegate && _editItem is not null)
                         {
                             @* Asks first: the footer has no Cancel beside it to pause on. *@
-                            <ConfirmButton Title="@string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.KanbanDeleteTitle, _model.Title)" Message="@TextDefaults.DeleteWarning" ConfirmText="@TextDefaults.Delete"
+                            <ConfirmButton Title="@string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.KanbanDeleteTitle, ItemText?.Invoke(_editItem) ?? ItemLabel?.Invoke(_editItem) ?? _editItem.ToString())" Message="@TextDefaults.DeleteWarning" ConfirmText="@TextDefaults.KanbanDeleteCard"
                                            Accent="Accent.Danger" Variant="ButtonVariant.Ghost" Class="ib-kanban-delete"
-                                           OnConfirm="DeleteAsync" Name="@(RendererInfo.IsInteractive ? null : $"{name}.Remove")" Value="@(RendererInfo.IsInteractive ? null : "true")" formnovalidate>@TextDefaults.Delete</ConfirmButton>
+                                           OnConfirm="DeleteAsync" Name="@(RendererInfo.IsInteractive ? null : $"{name}.Remove")" Value="@(RendererInfo.IsInteractive ? null : "true")" formnovalidate>@TextDefaults.KanbanDeleteCard</ConfirmButton>
                         }
                         <Button Submit>@TextDefaults.Save</Button>
                     </DialogFooter>

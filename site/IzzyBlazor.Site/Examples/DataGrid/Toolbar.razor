@@ -2,7 +2,7 @@
    grid's ⋯ menu. A search that matches nothing shows NoMatchesContent, with the grid's own Clear search
    under it. *@
 @using Rows = IzzyBlazor.Site.Examples.Table.Orders
-<DataGrid Items="Rows.All" ItemKey="o => o.Number.ToString()" PageSize="5" Caption="Orders with tools" Searchable QueryPrefix="tools-" ExportCsvHref="/examples/orders.csv" Grow>
+<DataGrid Items="Rows.All" ItemKey="o => o.Number.ToString()" PageSize="5" Caption="Orders with tools" Searchable SearchLabel="Search orders" QueryPrefix="tools-" ExportCsvHref="/examples/orders.csv" Grow>
     <ToolbarContent>
         <ToolbarButton StartIcon="Lucide.Plus" Position="ToolbarPosition.End" Variant="ButtonVariant.Solid" Accent="Accent.Primary" Overflow="ToolbarOverflow.Never">New order</ToolbarButton>
         <DataGridExport Overflow="ToolbarOverflow.Always" />
