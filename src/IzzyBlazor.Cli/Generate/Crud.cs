@@ -745,6 +745,8 @@ static partial class Crud
             ["CardFields"] = Records(shown.Where(f => f != title && f != last && f != status).ToList(), status, columns, inName, TypeOf, pageRecords),
             ["HasCardFields"] = shown.Any(f => f != title && f != last && f != status),
             ["FormFields"] = Records(form, status, columns, inName, TypeOf, pageRecords),
+            // A money field shows the currency symbol where the app's culture writes it, so the page works it out.
+            ["HasMoneyField"] = form.Any(f => f.Kind == FieldKind.Money),
             // The key in the form's class, when people type it on New.
             ["InputKey"] = keyInput ? Records([info.Key], status, columns, inName, TypeOf, pageRecords) : [],
             ["ListFields"] = HeaderFilters(Records(list, status, columns, inName, TypeOf, pageRecords), headerFilters),
