@@ -440,6 +440,12 @@ public class IzzyText
     /// <summary>A DataGrid row's delete button. {0} is the row's label. In the row's menu, <see cref="Delete"/>.</summary>
     public virtual string DeleteItem { get; set; } = "Delete {0}";
 
+    /// <summary>A DataGrid's delete button in its confirmation, with its <c>ItemName</c>. {0} is the item name, such as "customer".</summary>
+    public virtual string DeleteKind { get; set; } = "Delete {0}";
+
+    /// <summary>A DataGrid's Add button and its editor's title for a new row, with its <c>ItemName</c>. {0} is the item name.</summary>
+    public virtual string AddKind { get; set; } = "New {0}";
+
     /// <summary>A DataGrid's delete confirmation's title. {0} is the row's label.</summary>
     public virtual string DeleteConfirm { get; set; } = "Delete {0}?";
 

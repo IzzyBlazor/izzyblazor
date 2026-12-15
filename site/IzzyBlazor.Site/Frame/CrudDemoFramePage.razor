@@ -20,7 +20,7 @@
                   InitialSort="-joined" SmallScreen="DataGridSmallScreen.HideColumns" Searchable SearchLabel="Search customers" ColumnPicker LayoutKey="crud-demo-customers" ExportExcelHref="frame/cli/crud/export.xlsx"
                   EditMode="DataGridEditMode.Dialog" EditColumns="2" EditDialogTitle="@(x => x is null ? "New customer" : "Edit customer")"
                   EditSaveText="@(x => x is null ? "Create customer" : "Save changes")"
-                  NewItem="() => new DemoCustomer { Joined = DateOnly.FromDateTime(DateTime.Today) }" AddText="New customer" OnSave="Save" OnDelete="Delete"
+                  NewItem="() => new DemoCustomer { Joined = DateOnly.FromDateTime(DateTime.Today) }" ItemName="customer" OnSave="Save" OnDelete="Delete"
                   NoMatchesText="No customers match “{0}”" Grow>
             <ToolbarContent>
                 <DataGridColumnPicker Overflow="ToolbarOverflow.Always" />

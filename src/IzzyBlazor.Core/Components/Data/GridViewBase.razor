@@ -100,6 +100,19 @@
     [Parameter] public string? AddText { get; set; }
 
     /// <summary>
+    /// What a row is, lowercase, such as "customer". The delete confirmation's button names it ("Delete
+    /// customer"), and so do the Add button and the new row's editor ("New customer") unless
+    /// <see cref="AddText"/> is set. Without it they say "Delete" and "Add".
+    /// </summary>
+    [Parameter] public string? ItemName { get; set; }
+
+    // The Add button's text: AddText, else "New {ItemName}", else "Add".
+    private string AddLabelText => AddText ?? (ItemName is { Length: > 0 } name ? string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.AddKind, name) : TextDefaults.Add);
+
+    // The delete confirmation's button: "Delete {ItemName}", else "Delete".
+    private string DeleteButtonText => ItemName is { Length: > 0 } name ? string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.DeleteKind, name) : TextDefaults.Delete;
+
+    /// <summary>
     /// Deletes a row, once someone has confirmed it. Setting it adds a Delete action to each row. With no
     /// error added, the dialog closes and the rows load again.
     /// </summary>
@@ -800,7 +813,7 @@
                     @EditCancel
                     @if (found)
                     {
-                        <Button Submit Accent="Accent.Danger">@TextDefaults.Delete</Button>
+                        <Button Submit Accent="Accent.Danger">@DeleteButtonText</Button>
                     }
                 </DialogFooter>
             </Form>
@@ -824,7 +837,7 @@
         var item = isNew ? default : RowOf(key);
         var found = isNew || (item is not null && CanEditRow(item));
         var label = EditDialogTitle?.Invoke(item)
-            ?? (isNew ? TextDefaults.Add : item is null ? TextDefaults.Edit : string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.EditItem, LabelOf(item)));
+            ?? (isNew ? AddLabelText : item is null ? TextDefaults.Edit : string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.EditItem, LabelOf(item)));
         <Dialog Open="true" OpenChanged="OnEditDialogChangedAsync" QueryKey="@(isNew ? AddQueryKey : EditQueryKey)" Title="@label" Size="EditDialogShownSize" FullscreenBelow="Breakpoint.Sm" CloseOnBackdrop="false" data-ib-edit-for="@(isNew ? "" : key)" data-ib-return="@EditReturn">
             @if (found)
             {
@@ -970,36 +983,36 @@
 
     bool IDataGridToolbar.HasAdd => CanAdd;
 
-    string IDataGridToolbar.AddLabel => AddText ?? TextDefaults.Add;
+    string IDataGridToolbar.AddLabel => AddLabelText;
 
     RenderFragment IDataGridToolbar.AddBar(bool showText) => __builder =>
     {
         var plus = IconSet.Current.Get(IconPurpose.Plus);
         @if (UseState)
         {
-            <IconButton Icon="plus" Label="@(AddText ?? TextDefaults.Add)" OnClick="@(() => { EndCell(); (_stateAdding, _stateAddUnder) = (true, null); })" data-ib-edit />
+            <IconButton Icon="plus" Label="@(AddLabelText)" OnClick="@(() => { EndCell(); (_stateAdding, _stateAddUnder) = (true, null); })" data-ib-edit />
         }
         else if (showText)
         {
             @* The grid's main action, so it reads as one: solid, in the primary accent. Never in a page header's
                More menu: in one, DataGridAdd floats it. *@
-            <Button StartIcon="plus" Href="@AddRootHref" Variant="ButtonVariant.Solid" Accent="Accent.Primary" Overflow="ToolbarOverflow.Never" data-ib-edit="@AddQueryKey" data-ib-edit-row="@(InRow ? "" : null)">@(AddText ?? TextDefaults.Add)</Button>
+            <Button StartIcon="plus" Href="@AddRootHref" Variant="ButtonVariant.Solid" Accent="Accent.Primary" Overflow="ToolbarOverflow.Never" data-ib-edit="@AddQueryKey" data-ib-edit-row="@(InRow ? "" : null)">@(AddLabelText)</Button>
         }
         else
         {
-            <IconButton Icon="plus" Label="@(AddText ?? TextDefaults.Add)" Href="@AddRootHref" data-ib-edit="@AddQueryKey" data-ib-edit-row="@(InRow ? "" : null)" />
+            <IconButton Icon="plus" Label="@(AddLabelText)" Href="@AddRootHref" data-ib-edit="@AddQueryKey" data-ib-edit-row="@(InRow ? "" : null)" />
         }
     };
 
     // Floating below its breakpoint (DataGridAdd FloatBelow): the same link, or on an interactive page the same
     // action. None over an empty list: there the empty state holds the action (EmptyContent).
     ToolbarFloat? IDataGridToolbar.AddFloat => NoData ? null
-        : UseState ? new ToolbarFloat(IconSet.Current.Get(IconPurpose.Plus), AddText ?? TextDefaults.Add)
+        : UseState ? new ToolbarFloat(IconSet.Current.Get(IconPurpose.Plus), AddLabelText)
         {
             OnClick = EventCallback.Factory.Create<MouseEventArgs>(this, () => { EndCell(); (_stateAdding, _stateAddUnder) = (true, null); }),
             Attributes = new Dictionary<string, object> { ["data-ib-edit"] = true },
         }
-        : new ToolbarFloat(IconSet.Current.Get(IconPurpose.Plus), AddText ?? TextDefaults.Add)
+        : new ToolbarFloat(IconSet.Current.Get(IconPurpose.Plus), AddLabelText)
         {
             Href = AddRootHref,
             Attributes = InRow
@@ -1013,11 +1026,11 @@
         var plus = IconSet.Current.Get(IconPurpose.Plus);
         @if (UseState)
         {
-            <MenuItem Icon="plus" OnClick="@(() => { EndCell(); (_stateAdding, _stateAddUnder) = (true, null); })" data-ib-edit>@(AddText ?? TextDefaults.Add)</MenuItem>
+            <MenuItem Icon="plus" OnClick="@(() => { EndCell(); (_stateAdding, _stateAddUnder) = (true, null); })" data-ib-edit>@(AddLabelText)</MenuItem>
         }
         else
         {
-            <MenuItem Icon="plus" Href="@AddRootHref" data-ib-edit="@AddQueryKey" data-ib-edit-row="@(InRow ? "" : null)">@(AddText ?? TextDefaults.Add)</MenuItem>
+            <MenuItem Icon="plus" Href="@AddRootHref" data-ib-edit="@AddQueryKey" data-ib-edit-row="@(InRow ? "" : null)">@(AddLabelText)</MenuItem>
         }
     };
 
@@ -1070,7 +1083,7 @@
     {
         SyncEdit(key, posted);
         var missing = _editModel is null && !IsLoading && !_finding;
-        var title = EditDialogTitle is { } titled && _editModel is not null ? titled(_editIsNew ? default : _editItem) : _editIsNew ? TextDefaults.Add : _editItem is { } item ? string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.EditItem, LabelOf(item)) : TextDefaults.Edit;
+        var title = EditDialogTitle is { } titled && _editModel is not null ? titled(_editIsNew ? default : _editItem) : _editIsNew ? AddLabelText : _editItem is { } item ? string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.EditItem, LabelOf(item)) : TextDefaults.Edit;
         <Dialog Open="true" OpenChanged="OnEditDialogChangedAsync" QueryKey="@(key == NewRowKey ? AddQueryKey : EditQueryKey)" Title="@title" Size="EditDialogShownSize" FullscreenBelow="Breakpoint.Sm" CloseOnBackdrop="false" data-ib-edit-for="@(key == NewRowKey ? "" : key)" data-ib-return="@EditReturn">
             <Form Columns="EditColumns" Layout="EditLayout" EditContext="_editContext" FormName="@(RendererInfo.IsInteractive ? null : DataGridEditBinding<TItem>.FormName)" OnValidSubmit="SaveEditAsync">
                 @* The dialog's body (DialogBody's class): a long form scrolls here, above the footer. A grid of the form's columns itself. *@
