@@ -1,6 +1,6 @@
 @using System.ComponentModel.DataAnnotations
 @* A form with a FieldRepeater, for FieldRepeaterTests. *@
-<Form Model="Order" OnValidSubmit="() => Saved++" NativeValidation="false">
+<Form Model="Order" OnValidSubmit="() => Saved++">
     <FormErrors />
     <FieldRepeater @bind-Items="Order.Lines" NewItem="() => new Line { Quantity = 1 }" Label="Items" AddText="Add item" MinItems="1" MaxItems="3" Context="line">
         <TextField @bind-Value="line.Description" Label="Description" />

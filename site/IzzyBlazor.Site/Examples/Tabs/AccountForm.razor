@@ -1,7 +1,6 @@
 @using System.ComponentModel.DataAnnotations
 
-@* Every panel is inside the form, so every field posts. NativeValidation="false" lets the
-   server check, so Save opens the first tab with errors and each tab counts its own. *@
+@* Every panel is inside the form, so every field posts. Save opens the first tab with errors and each tab counts its own. *@
 <AppShell Variant="ShellVariant.Canvas" ContentWidth="Length.Rem(40)">
     <AppHeader>
         <AppBrand Icon="Lucide.Zap" Label="Acme" />
@@ -12,7 +11,7 @@
     <AppMain>
         <Section Spacing="SectionSpacing.Sm">
             <Card>
-                <Form Model="Model" FormName="tabs-account-form" OnValidSubmit="Save" NativeValidation="false">
+                <Form Model="Model" FormName="tabs-account-form" OnValidSubmit="Save">
                     <Heading Level="1" Size="TextSize.Xl">Account details</Heading>
                     <FormErrors />
                     <Tabs Label="Account details">

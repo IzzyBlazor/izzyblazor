@@ -34,8 +34,7 @@
     - With script, the chosen file's name and size (or "3 files") are announced politely; there's
       no list of the files.
     - With script, a file of the wrong type or over `MaxFileSize` gets the browser's validation
-      message, and the browser's own validation keeps the form from posting (not with
-      `NativeValidation="false"` on the Form).
+      message, and the form doesn't post until the choice changes.
     - Dropping is a pointer-only extra: the picker does the same from the keyboard.
     See also: Form, TextField, FieldFrame.
 *@

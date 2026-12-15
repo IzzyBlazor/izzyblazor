@@ -23,8 +23,9 @@
       `StackBelow` sets the width; null keeps them in a row.
 
     Accessibility:
-    - It renders a native `form`. With `NativeValidation` (the default), the browser stops a submit
-      with a missing or malformed value, focuses that field and shows its own message.
+    - It renders a native `form`, marked novalidate: the browser's own bubbles don't show, so one set
+      of messages does. Fields keep `required` and their other attributes. `NativeValidation` lets the
+      browser check first instead.
     - Each field links its errors with `aria-describedby` and sets `aria-invalid`; errors aren't
       announced as they appear.
     - Place a `FormErrors` at the top: it takes focus after a submit that fails validation, with
@@ -105,8 +106,12 @@ else
     /// <summary>Uses Blazor's enhanced form handling on static pages (no full page reload). Defaults to true.</summary>
     [Parameter] public bool Enhance { get; set; } = true;
 
-    /// <summary>Lets the browser check required fields, lengths and formats before posting. Defaults to true.</summary>
-    [Parameter] public bool NativeValidation { get; set; } = true;
+    /// <summary>
+    /// Lets the browser check required fields, lengths and formats before posting, with its own bubbles. Defaults to
+    /// false: the form is marked novalidate, so only the form's own messages and summary show (GOV.UK's practice);
+    /// the fields keep their required and other attributes, which assistive technology announces.
+    /// </summary>
+    [Parameter] public bool NativeValidation { get; set; }
 
     /// <summary>Runs on the server after a submit that passes validation.</summary>
     [Parameter] public EventCallback<EditContext> OnValidSubmit { get; set; }

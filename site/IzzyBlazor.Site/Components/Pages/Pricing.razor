@@ -220,7 +220,7 @@
             }
             else
             {
-                <Form Model="Model" FormName="reserve" Honeypot OnValidSubmit="Reserve" OnSpam="Caught" NativeValidation="false" RequiredMark="RequiredMark.None" Gap="3">
+                <Form Model="Model" FormName="reserve" Honeypot OnValidSubmit="Reserve" OnSpam="Caught" RequiredMark="RequiredMark.None" Gap="3">
                     @if (_failed)
                     {
                         <Alert Status="Status.Danger">We couldn’t save your reservation. Try again in a few minutes.</Alert>

@@ -1,7 +1,6 @@
 @using System.ComponentModel.DataAnnotations
 
-@* NativeValidation="false" skips the browser's checks, so the server's messages show at once. *@
-<Form Model="Model" FormName="feedback" OnValidSubmit="Send" NativeValidation="false" MaxWidth="28.Rem" Grow>
+<Form Model="Model" FormName="feedback" OnValidSubmit="Send" MaxWidth="28.Rem" Grow>
     <FormErrors />
     <TextField @bind-Value="Model!.Email" AutoComplete="email" />
     <TextArea @bind-Value="Model!.Message" Rows="3" />

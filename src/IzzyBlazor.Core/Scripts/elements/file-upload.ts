@@ -8,7 +8,7 @@ import { IzzyElement, defineElement } from "../izzy-element";
  * - dropping files on the zone, highlighted while dragging over it; files that don't match the
  *   input's accept attribute are refused (the picker filters by type, a drop doesn't)
  * - flagging chosen files of the wrong type, or over data-ib-max-size, before the form posts
- *   (setCustomValidity)
+ *   (setCustomValidity), stopping the form's submit while one is chosen
  * - a console warning when the form would post only file names (no multipart enctype)
  */
 class FileUpload extends IzzyElement {
@@ -88,6 +88,18 @@ class FileUpload extends IzzyElement {
     input.addEventListener("change", () => check() && input.reportValidity(), { signal });
     // A reset empties the input without a change event.
     form?.addEventListener("reset", () => setTimeout(check, 0), { signal });
+    // A novalidate form (the library's default) posts an invalid input: a refused file stops the post
+    // here instead, before Blazor's own submit handling (on the document) sees it, and says why.
+    form?.addEventListener(
+      "submit",
+      (event) => {
+        if (!check()) return;
+        event.preventDefault();
+        event.stopPropagation();
+        input.reportValidity();
+      },
+      { signal }
+    );
     check();
 
     // A refused drop says why next to the input, briefly, without clearing an earlier choice;
