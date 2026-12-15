@@ -289,8 +289,18 @@
   .ib-toast-bottom-start,
   .ib-toast-bottom-center,
   .ib-toast-bottom-end {
-    bottom: calc(var(--ib-space-4) + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--ib-space-4) + env(safe-area-inset-bottom, 0px) + var(--ib-toast-lift, 0px));
   }
+
+  /* While a button floats at the bottom (a page's Add on a phone), toasts there stack above it, so
+     it stays in sight and in reach: its height (48px, or the touch target) and the toasts' gap. A
+     button that floats only below a width lifts them only below it. */
+  :root:has(.ib-btn-float:not([class*="ib-hidden-from-"])) .ib-toast-region { --ib-toast-lift: calc(max(3rem, var(--ib-touch-target)) + var(--ib-space-2)); }
+  @media (width < 40rem) { :root:has(.ib-btn-float.ib-hidden-from-sm) .ib-toast-region { --ib-toast-lift: calc(max(3rem, var(--ib-touch-target)) + var(--ib-space-2)); } }
+  @media (width < 48rem) { :root:has(.ib-btn-float.ib-hidden-from-md) .ib-toast-region { --ib-toast-lift: calc(max(3rem, var(--ib-touch-target)) + var(--ib-space-2)); } }
+  @media (width < 64rem) { :root:has(.ib-btn-float.ib-hidden-from-lg) .ib-toast-region { --ib-toast-lift: calc(max(3rem, var(--ib-touch-target)) + var(--ib-space-2)); } }
+  @media (width < 80rem) { :root:has(.ib-btn-float.ib-hidden-from-xl) .ib-toast-region { --ib-toast-lift: calc(max(3rem, var(--ib-touch-target)) + var(--ib-space-2)); } }
+  @media (width < 96rem) { :root:has(.ib-btn-float.ib-hidden-from-xxl) .ib-toast-region { --ib-toast-lift: calc(max(3rem, var(--ib-touch-target)) + var(--ib-space-2)); } }
 
   .ib-toast-top-start,
   .ib-toast-bottom-start {
