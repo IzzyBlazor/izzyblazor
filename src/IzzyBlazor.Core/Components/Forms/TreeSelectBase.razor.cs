@@ -8,6 +8,8 @@ namespace IzzyBlazor;
 [EditorBrowsable(EditorBrowsableState.Never)]
 public abstract partial class TreeSelectBase<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)] TValue, TItem>
 {
+    internal override bool PicksFromOptions => true;
+
     private protected TreeSelectBase()
     {
     }

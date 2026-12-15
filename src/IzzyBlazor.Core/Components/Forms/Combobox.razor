@@ -184,6 +184,8 @@
 </FieldFrame>
 
 @code {
+    internal override bool PicksFromOptions => true;
+
     /// <summary>A button in the field that empties it, for a value that can be empty, there while one is chosen. Off by default.</summary>
     [Parameter] public bool Clearable { get; set; }
 

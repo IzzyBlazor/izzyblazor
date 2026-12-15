@@ -106,7 +106,7 @@ public class FormRenderTests : BunitContext
         Assert.Equal("true", input.GetAttribute("aria-invalid"));
         Assert.Contains(input.Id + "-error", input.GetAttribute("aria-describedby"));
         Assert.Contains("ib-field-invalid", cut.Find(".ib-field").ClassName);
-        Assert.Contains("required", cut.Find(".ib-field-error").TextContent);
+        Assert.StartsWith("Enter ", cut.Find(".ib-field-error").TextContent.Trim());
     }
 
     [Fact]
@@ -171,7 +171,7 @@ public class FormRenderTests : BunitContext
         // The title counts the fields to fix; a field's message is named by its label and links to its input.
         Assert.Matches(@"^Fix \d+ fields?$", cut.Find(".ib-form-errors-title").TextContent.Trim());
         var link = cut.Find("a.ib-form-errors-link");
-        Assert.StartsWith("Full name: ", link.TextContent);
+        Assert.Equal("Enter full name.", link.TextContent.Trim());
         Assert.EndsWith($"#{name.Id}", link.GetAttribute("href"));
 
         var summary = cut.Find(".ib-form-errors");

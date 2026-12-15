@@ -101,7 +101,7 @@ public class DateFieldRenderTests : BunitContext
         Assert.Null(_model.Due);
 
         cut.Find("input").Change("27/10/2026");
-        Assert.Contains("The Due field must be a date.", _context.GetValidationMessages());
+        Assert.Contains("Due must be a real date.", _context.GetValidationMessages());
     }
 
     [Fact]
@@ -110,7 +110,7 @@ public class DateFieldRenderTests : BunitContext
         // Midnight on January 1 of year 1 in Tokyo is nine hours before the calendar starts in UTC.
         var tokyo = TimeZoneInfo.FindSystemTimeZoneById("Asia/Tokyo");
         DateFor(() => _model.StartsAt, p => p.Add(f => f.TimeZone, tokyo)).Find("input").Change("0001-01-01T00:00");
-        Assert.Contains("The Starts at field must be a date.", _context.GetValidationMessages());
+        Assert.Contains("Starts at must be a real date.", _context.GetValidationMessages());
     }
 
     [Theory]

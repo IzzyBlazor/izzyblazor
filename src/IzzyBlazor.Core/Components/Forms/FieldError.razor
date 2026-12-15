@@ -1,6 +1,7 @@
 @namespace IzzyBlazor
 @implements IDisposable
 @typeparam TValue
+@inject IServiceProvider Services
 @attribute [ImportantParameters(nameof(Id))]
 
 @*
@@ -36,7 +37,13 @@
     [Parameter, EditorRequired] public System.Linq.Expressions.Expression<Func<TValue>> For { get; set; } = default!;
 
     private IReadOnlyList<string> Messages =>
-        EditContext is null ? [] : EditContext.GetValidationMessages(FieldIdentifier.Create(For)).ToList();
+        EditContext is null ? [] : EditContext.GetValidationMessages(FieldIdentifier.Create(For)).Select(Show).ToList();
+
+    private string Show(string message)
+    {
+        var field = FieldIdentifier.Create(For);
+        return ValidationText.Show(field, message, null, false, IzzyText.From(Services));
+    }
 
     private EditContext? _subscribed;
 

@@ -102,7 +102,7 @@ public class TimeFieldRenderTests : BunitContext
         Assert.Null(_model.Opens);
 
         cut.Find("input").Change("7pm");
-        Assert.Contains("The Opens field must be a time.", _context.GetValidationMessages());
+        Assert.Contains("Opens must be a real time.", _context.GetValidationMessages());
     }
 
     [Theory]

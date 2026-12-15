@@ -5,8 +5,8 @@
 
 @*
     A summary of every validation message in the form. Place it at the top of a long form. Its
-    title counts the fields to fix ("Fix 2 fields"), and each message names its field and links to
-    it ("Email: Enter your email"), so the user can go straight to the field. After a submit that
+    title counts the fields to fix ("Fix 2 fields"), and each message reads as it does under its
+    field and links to it ("Enter email."), so the user can go straight to the field. After a submit that
     fails validation it takes focus, so keyboard and screen reader users start from the list of
     problems, and screen readers read it then: a group named by its title and described by the
     messages. It isn't a live region as well, which would read it twice (once as it appears, once
@@ -19,7 +19,7 @@
     Accessibility:
     - A `group` named by its title and described by the messages, which takes focus after a
       submit that fails.
-    - Each message about a field is a link to it, named by the field's label and the message;
+    - Each message about a field is a link to it, named by the message;
       following it moves focus to the field (a group's first option). A message about the whole
       form is plain text.
     See also: Form, FieldError.
@@ -80,8 +80,7 @@
     private sealed record Entry(string Text, string? Href, object Key);
 
     // The form's own messages first (about no field this form shows), then each field's, in the
-    // order the fields render, named by their labels: under the field a message is plain, but a
-    // list of messages needs the names. A FieldRepeater row's field is named by its row too
+    // order the fields render. A FieldRepeater row's field is named by its row
     // ("Item 3, Quantity").
     private IReadOnlyList<Entry> Entries
     {
@@ -112,8 +111,11 @@
                         continue;
                     }
 
-                    var name = repeater?.FirstOrDefault(r => r.Field.Equals(listed.Field)).Name ?? listed.Label();
-                    named.Add(new(string.IsNullOrEmpty(name) ? message : $"{name}: {message}", PageLinks.ToFragment(Navigation, listed.Id()), listed.Field));
+                    // The field's own message, as it reads under the field (GOV.UK's practice): a message
+                    // names what to fix. A repeater row's still says which row ("Item 3, Quantity: …").
+                    var shown = ValidationText.Show(listed.Field, message, listed.Label(), listed.Choice, TextDefaults);
+                    var row = repeater?.FirstOrDefault(r => r.Field.Equals(listed.Field)).Name;
+                    named.Add(new(string.IsNullOrEmpty(row) ? shown : $"{row}: {shown}", PageLinks.ToFragment(Navigation, listed.Id()), listed.Field));
                 }
             }
 

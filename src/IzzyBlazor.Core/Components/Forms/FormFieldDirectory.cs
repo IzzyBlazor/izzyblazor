@@ -12,8 +12,8 @@ internal sealed class FormFieldDirectory
 
     private readonly List<Entry> _entries = [];
 
-    /// <summary>A field: its owner (the component), what it edits, its control's id and its label.</summary>
-    internal sealed record Entry(object Owner, FieldIdentifier Field, Func<string> Id, Func<string?> Label);
+    /// <summary>A field: its owner (the component), what it edits, its control's id, its label and whether it picks from options.</summary>
+    internal sealed record Entry(object Owner, FieldIdentifier Field, Func<string> Id, Func<string?> Label, bool Choice = false);
 
     /// <summary>Raised when a field comes or goes, so a summary drawn before the fields can draw again.</summary>
     public event Action? Changed;

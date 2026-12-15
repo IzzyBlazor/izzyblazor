@@ -96,6 +96,8 @@
 </FieldFrame>
 
 @code {
+    internal override bool PicksFromOptions => true;
+
     /// <summary>Makes the field read-only: the chosen text shows in a read-only text field, and the value still posts.</summary>
     [Parameter] public bool ReadOnly { get; set; }
 

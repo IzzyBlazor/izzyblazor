@@ -28,7 +28,7 @@
 <Heading Level="2">Empty values</Heading>
 <TextBlock>To let the field be left empty, bind a nullable type, such as <Code>int?</Code>. An empty field then posts as null, and <Code>[Required]</Code> makes a value required.</TextBlock>
 <Code Block Language="razor">@Empty</Code>
-<TextBlock>A field bound to <Code>int</Code> can't be empty. On static pages, an emptied field binds as 0. On interactive pages, it shows "The Quantity field must be a number."</TextBlock>
+<TextBlock>A field bound to <Code>int</Code> can't be empty. On static pages, an emptied field binds as 0. On interactive pages, it shows "Quantity must be a number."</TextBlock>
 
 <Heading Level="2">Sizes, read-only and disabled</Heading>
 <TextBlock>To line the field up with buttons and other fields, set <Code>Size</Code>. For a value the user can see but not change, set <Code>ReadOnly</Code>; it still posts. For a value that doesn't post, set <Code>Disabled</Code>.</TextBlock>

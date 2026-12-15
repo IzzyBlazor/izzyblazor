@@ -316,8 +316,10 @@ public abstract partial class GridViewBase<TItem>
                 builder.AddAttribute(11, "class", "ib-grid-hidden-value");
                 builder.AddContent(12, column.Cell(item));
                 // A failed save's message, which would be beside the field.
-                foreach (var message in _editContext?.GetValidationMessages(new Microsoft.AspNetCore.Components.Forms.FieldIdentifier(_editModel!, column.EditProperty!.Name)) ?? [])
+                var edited = new Microsoft.AspNetCore.Components.Forms.FieldIdentifier(_editModel!, column.EditProperty!.Name);
+                foreach (var raw in _editContext?.GetValidationMessages(edited) ?? [])
                 {
+                    var message = ValidationText.Show(edited, raw, column.FullName, false, TextDefaults);
                     builder.OpenElement(14, "div");
                     builder.AddAttribute(15, "class", "ib-field-error");
                     builder.AddContent(16, message);

@@ -52,7 +52,7 @@ public class DurationFieldRenderTests : BunitContext
         Assert.Null(_model.Timeout);
 
         cut.Find(".ib-duration-text input").Change("soon");
-        Assert.Contains("The Timeout field must be a length of time.", _context.GetValidationMessages());
+        Assert.Contains("Timeout must be a length of time.", _context.GetValidationMessages());
     }
 
     [Theory]

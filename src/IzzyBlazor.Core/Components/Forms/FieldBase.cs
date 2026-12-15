@@ -123,7 +123,7 @@ public abstract class FieldBase<[DynamicallyAccessedMembers(DynamicallyAccessedM
             _listedIn = EditContext;
             if (_listedIn is not null)
             {
-                FormFieldDirectory.For(_listedIn).Add(new(this, FieldIdentifier, () => SummaryTargetId, () => ResolvedLabel));
+                FormFieldDirectory.For(_listedIn).Add(new(this, FieldIdentifier, () => SummaryTargetId, () => ResolvedLabel, PicksFromOptions));
             }
         }
 
@@ -436,7 +436,10 @@ public abstract class FieldBase<[DynamicallyAccessedMembers(DynamicallyAccessedM
 
     /// <summary>The current validation messages for this field.</summary>
     protected IReadOnlyList<string> Errors =>
-        EditContext is null ? [] : EditContext.GetValidationMessages(FieldIdentifier).ToList();
+        EditContext is null ? [] : [.. EditContext.GetValidationMessages(FieldIdentifier).Select(m => ValidationText.Show(FieldIdentifier, m, ResolvedLabel, PicksFromOptions, TextDefaults))];
+
+    /// <summary>Whether the value is picked from options, so a missing one reads "Select status." rather than "Enter …".</summary>
+    internal virtual bool PicksFromOptions => false;
 
     /// <summary>Whether the field has validation errors.</summary>
     protected bool Invalid => Errors.Count > 0;
@@ -628,30 +631,7 @@ public abstract class FieldBase<[DynamicallyAccessedMembers(DynamicallyAccessedM
         return false;
     }
 
-    /// <summary><c>FirstName</c> becomes <c>First name</c>.</summary>
-    private static string? Humanize(string? name)
-    {
-        if (string.IsNullOrEmpty(name))
-        {
-            return null;
-        }
-
-        var sb = new System.Text.StringBuilder(name.Length + 4);
-        for (var i = 0; i < name.Length; i++)
-        {
-            var c = name[i];
-            if (i > 0 && char.IsUpper(c) && !char.IsUpper(name[i - 1]))
-            {
-                sb.Append(' ').Append(char.ToLowerInvariant(c));
-            }
-            else
-            {
-                sb.Append(c);
-            }
-        }
-
-        return sb.ToString();
-    }
+    private static string? Humanize(string? name) => ValidationText.Humanize(name);
 }
 
 /// <summary>How a <see cref="Form"/> lays out labels and fields.</summary>

@@ -52,24 +52,25 @@
         </Prose>
         <Code Block Language="csharp">@Model</Code>
         <TextBlock>
-            Without <Code>[Display(Name)]</Code>, the label splits the property name into words ("Zip code"), but validation
-            messages use the name as written ("The ZipCode field is required."). To make the messages match the label, add
-            <Code>[Display(Name)]</Code>.
+            Without <Code>[Display(Name)]</Code>, the label splits the property name into words ("Zip code"), and so do the
+            messages: an attribute without an <Code>ErrorMessage</Code> shows the library's wording, made from the label
+            ("Enter zip code.", "Name must be 80 characters or fewer."), in place of DataAnnotations' ("The ZipCode field is
+            required."). An <Code>ErrorMessage</Code> of your own shows as written.
         </TextBlock>
 
         <Heading Level="2">Validation before and after a form post</Heading>
         <TextBlock>
-            The browser checks required fields, lengths, ranges, emails and URLs before the form posts. The server then
-            checks every rule and shows its messages under each field. Rules the browser can't check, such as a custom
-            attribute, run only on the server.
+            A form is <Code>novalidate</Code>: the browser's own bubbles don't show. On a static page the form posts and
+            the server checks every rule; on an interactive page the rules run as you submit. Either way the messages show
+            under each field and in a <Code>FormErrors</Code>, one set of messages, as GOV.UK's forms do.
         </TextBlock>
         <TextBlock>
-            With <Anchor Href="docs/common/render-modes">IzzyBlazor's script</Anchor>, the browser shows your attribute's
-            <Code>ErrorMessage</Code>, such as your <Code>[Required]</Code> message, so it matches the server's message.
-            With JavaScript off, the browser shows its default message.
+            To have the browser check required fields, lengths, ranges, emails and URLs before posting, set
+            <Code>NativeValidation</Code>. With <Anchor Href="docs/common/render-modes">IzzyBlazor's script</Anchor>, the
+            browser then shows your attribute's <Code>ErrorMessage</Code>; with JavaScript off, its own message.
         </TextBlock>
         <TextBlock>
-            A field's <Code>Required</Code> parameter shows the mark and asks the browser to check the field. The server
+            A field's <Code>Required</Code> parameter shows the mark and marks the control required for assistive technology. The server
             reads only <Code>[Required]</Code> on the model, so put every rule the server must enforce there.
         </TextBlock>
 
@@ -91,7 +92,7 @@
         <List Gap="2">
             <ListItem><Anchor Href="docs/components/fieldset">Fieldset</Anchor> groups related fields under a <Code>Label</Code>. It can set its own <Code>Columns</Code>, or show <Code>Dividers</Code> between rows.</ListItem>
             <ListItem><Code>FormActions</Code> is the row of buttons at the end of the form. In a dialog or drawer it becomes the footer, under the fields, which scroll above it.</ListItem>
-            <ListItem><Code>FormErrors</Code> lists every message under a title that counts the fields to fix, such as "Fix 2 fields". Each message names its field and links to it. The summary receives focus after a failed submit.</ListItem>
+            <ListItem><Code>FormErrors</Code> lists every message under a title that counts the fields to fix, such as "Fix 2 fields". Each message reads as it does under its field and links to it. The summary receives focus after a failed submit.</ListItem>
             <ListItem>To show one property's messages for an input of your own, use <Code>FieldError For="() =&gt; Model.Email" Id="email-error"</Code>. Set the input's <Code>aria-describedby</Code> to the FieldError's <Code>Id</Code>.</ListItem>
         </List>
 

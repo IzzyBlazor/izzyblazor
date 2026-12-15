@@ -478,6 +478,37 @@ public class IzzyText
     /// <summary><see cref="FormErrorsTitle"/> with one field.</summary>
     public virtual string FormErrorsOneTitle { get; set; } = "Fix 1 field";
 
+    // In place of DataAnnotations' default messages ("The FirstName field is required."), as GOV.UK words
+    // them. An attribute's own ErrorMessage shows as written. {0} is the field's label (lowercased
+    // inside "Enter …" and "Select …").
+
+    /// <summary>[Required] on a field you type in: "Enter first name."</summary>
+    public virtual string ValidationEnter { get; set; } = "Enter {0}.";
+
+    /// <summary>[Required] on a field you pick from (Select, RadioGroup, Combobox and the like): "Select status."</summary>
+    public virtual string ValidationSelect { get; set; } = "Select {0}.";
+
+    /// <summary>[StringLength] or [MaxLength]: "Name must be 80 characters or fewer." {1} is the most.</summary>
+    public virtual string ValidationMaxLength { get; set; } = "{0} must be {1} characters or fewer.";
+
+    /// <summary>[MinLength]: "Password must be 8 characters or more." {1} is the fewest.</summary>
+    public virtual string ValidationMinLength { get; set; } = "{0} must be {1} characters or more.";
+
+    /// <summary>[StringLength] with a MinimumLength: "Code must be between 4 and 8 characters."</summary>
+    public virtual string ValidationLengthBetween { get; set; } = "{0} must be between {1} and {2} characters.";
+
+    /// <summary>[Range]: "Quantity must be between 1 and 99."</summary>
+    public virtual string ValidationRange { get; set; } = "{0} must be between {1} and {2}.";
+
+    /// <summary>[EmailAddress].</summary>
+    public virtual string ValidationEmail { get; set; } = "Enter an email address in the correct format, like name@example.com.";
+
+    /// <summary>[Url].</summary>
+    public virtual string ValidationUrl { get; set; } = "Enter a web address in the correct format, like https://example.com.";
+
+    /// <summary>[Phone]: "Enter phone in the correct format."</summary>
+    public virtual string ValidationPhone { get; set; } = "Enter {0} in the correct format.";
+
     /// <summary>For screen readers, MultiSelect's chosen options, read after its name: "Chosen: {0}." {0} is the options' text, joined with commas.</summary>
     public virtual string Chosen { get; set; } = "Chosen: {0}.";
 
@@ -557,22 +588,22 @@ public class IzzyText
     public virtual string AddTab { get; set; } = "Add tab";
 
     /// <summary>A field's message for a value it can't read as its type. {0} is the field's label.</summary>
-    public virtual string ValueInvalid { get; set; } = "The {0} field is not valid.";
+    public virtual string ValueInvalid { get; set; } = "{0} is not valid.";
 
     /// <summary>NumberField's and Slider's message for a value that isn't a number. {0} is the field's label.</summary>
-    public virtual string NumberInvalid { get; set; } = "The {0} field must be a number.";
+    public virtual string NumberInvalid { get; set; } = "{0} must be a number.";
 
     /// <summary>DateField's message for a value that isn't a date. {0} is the field's label.</summary>
-    public virtual string DateInvalid { get; set; } = "The {0} field must be a date.";
+    public virtual string DateInvalid { get; set; } = "{0} must be a real date.";
 
     /// <summary>PinField's message for a code that isn't all digits or isn't the right length. {0} is the field's label, {1} the length.</summary>
-    public virtual string PinDigits { get; set; } = "The {0} field must be {1} digits.";
+    public virtual string PinDigits { get; set; } = "{0} must be {1} digits.";
 
     /// <summary>PinField's message, with Letters, for a code that isn't letters and digits or isn't the right length. {0} is the field's label, {1} the length.</summary>
-    public virtual string PinCharacters { get; set; } = "The {0} field must be {1} letters or digits.";
+    public virtual string PinCharacters { get; set; } = "{0} must be {1} letters or digits.";
 
     /// <summary>TimeField's message for a value that isn't a time. {0} is the field's label.</summary>
-    public virtual string TimeInvalid { get; set; } = "The {0} field must be a time.";
+    public virtual string TimeInvalid { get; set; } = "{0} must be a real time.";
 
     /// <summary>RangeSlider's name for its lower thumb, which screen readers hear after the label.</summary>
     public virtual string RangeSliderStart { get; set; } = "Minimum";
@@ -761,7 +792,7 @@ public class IzzyText
     public virtual string TimeOutsideWindow { get; set; } = "{0} must be between {1} and {2}.";
 
     /// <summary>DurationField's message for a value that isn't a length of time. {0} is the field's label.</summary>
-    public virtual string DurationInvalid { get; set; } = "The {0} field must be a length of time.";
+    public virtual string DurationInvalid { get; set; } = "{0} must be a length of time.";
 
     /// <summary>A length under the field's Min; {0} is its label and {1} the limit.</summary>
     public virtual string DurationTooShort { get; set; } = "{0} must be at least {1}.";
@@ -833,10 +864,10 @@ public class IzzyText
     public virtual string PasswordRulesMet { get; set; } = "All requirements met.";
 
     /// <summary>The message for a password that misses a requirement. {0} is the field's label.</summary>
-    public virtual string PasswordRulesUnmet { get; set; } = "The {0} field doesn't meet every requirement.";
+    public virtual string PasswordRulesUnmet { get; set; } = "{0} doesn't meet every requirement.";
 
     /// <summary>The message for a masked TextField with a slot left empty. {0} is the field's label.</summary>
-    public virtual string MaskIncomplete { get; set; } = "The {0} field is incomplete.";
+    public virtual string MaskIncomplete { get; set; } = "{0} is incomplete.";
 
     /// <summary>FileUpload's link that opens the picker, for one file.</summary>
     public virtual string ChooseFile { get; set; } = "Choose a file";
@@ -2026,7 +2057,7 @@ public class IzzyText
     public virtual string ColorDark { get; set; } = "dark {0}";
 
     /// <summary>ColorPicker's message for a value that isn't a hex color. {0} is the field's label.</summary>
-    public virtual string ColorInvalid { get; set; } = "The {0} field must be a color like #2563eb.";
+    public virtual string ColorInvalid { get; set; } = "{0} must be a color like #2563eb.";
 
     /// <summary>ColorSchemeSwitch's toggle, on a light page.</summary>
     public virtual string SchemeToDark { get; set; } = "Switch to dark mode";

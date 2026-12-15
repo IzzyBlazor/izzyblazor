@@ -59,6 +59,6 @@ public class TextMaskTests : BunitContext
 
         Assert.Equal(bound, model.Phone);
         Assert.Equal(valid, context.Validate());
-        Assert.Equal(valid ? [] : ["The Phone field is incomplete."], context.GetValidationMessages());
+        Assert.Equal(valid ? [] : ["Phone is incomplete."], context.GetValidationMessages());
     }
 }

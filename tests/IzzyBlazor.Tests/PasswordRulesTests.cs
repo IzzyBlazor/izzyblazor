@@ -38,6 +38,6 @@ public class PasswordRulesTests : BunitContext
         Assert.Equal(["At least 12 characters", "A number", "A symbol, such as ! or #"], cut.FindAll(".ib-password-rules li").Select(li => li.TextContent.Trim()));
 
         Assert.Equal(valid, context.Validate());
-        Assert.Equal(valid ? [] : ["The Password field doesn't meet every requirement."], context.GetValidationMessages());
+        Assert.Equal(valid ? [] : ["Password doesn't meet every requirement."], context.GetValidationMessages());
     }
 }

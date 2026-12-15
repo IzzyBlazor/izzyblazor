@@ -66,6 +66,8 @@
 </FieldFrame>
 
 @code {
+    internal override bool PicksFromOptions => true;
+
     /// <inheritdoc />
     internal override string SummaryTargetId => $"{FieldId}-0";
 

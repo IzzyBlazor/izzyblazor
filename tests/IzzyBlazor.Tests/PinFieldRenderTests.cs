@@ -31,7 +31,7 @@ public class PinFieldRenderTests : BunitContext
         Assert.Equal(valid, context.Validate());
         if (!valid)
         {
-            Assert.Contains("The Code field must be 6 digits.", context.GetValidationMessages());
+            Assert.Contains("Code must be 6 digits.", context.GetValidationMessages());
         }
     }
 }
