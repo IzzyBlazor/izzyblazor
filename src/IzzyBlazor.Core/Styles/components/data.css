@@ -391,8 +391,6 @@
  */
 @layer izzy.components {
   .ib-table {
-    /* One size for every icon in a table: its toolbar, header, filter row, menus and pager. */
-    --ib-control-icon-sm: 1.125rem;
     --ib-table-py: var(--ib-table-cell-py);
     --ib-table-px: var(--ib-table-cell-px, var(--ib-space-4));
     /* With the header row hidden (ShowHeader), the space between one column's text and the next's. */
