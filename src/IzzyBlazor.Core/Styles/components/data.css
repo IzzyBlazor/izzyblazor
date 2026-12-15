@@ -1255,6 +1255,13 @@
     text-align: center;
   }
 
+  /* A row's action icons in the muted color, as menu icons and filter buttons: repeated on every row in the
+     text color, a pencil and a trash can were the darkest thing in the table. Hovered, focused or with its
+     menu open, a button takes the text color. An accent (a danger button) keeps its own. */
+  .ib-datagrid .ib-table-grid .ib-grid-menu-cell .ib-btn-neutral.ib-btn-ghost:not(:hover, :focus-visible, [aria-expanded="true"]) > .ib-icon {
+    color: var(--ib-color-muted);
+  }
+
   /* The row actions are a column of their own, set apart by a line top to bottom (as a frozen
      column's edge), so its buttons don't read as the last column's. Not while the header is hidden
      (a phone's list): a row reads as one item there. */
