@@ -57,12 +57,12 @@
     /* Text in medium buttons: 14px, and 16px on a touch screen (MP3), as fields and rows are there.
        Small buttons keep 13px and large ones are 16px already. */
     --ib-control-font-md: var(--ib-text-sm);
-    /* Icons in controls at each ControlSize: 16, 20 and 24px, about 1.4 times the label. Lucide is
-       drawn with a 1.5-unit stroke on its 24px grid, so lines are 1, 1.25 and 1.5px: light enough to sit
-       with regular text, and whole or near-whole pixels on a standard-density screen. */
+    /* Icons in controls at each ControlSize: 16, 16 and 20px, a little taller than the label's capitals
+       and no larger, so an icon sits beside its text rather than over it (Israel, Dec 15: 20px beside
+       14px text was "way too big"). Lucide is drawn with a 1.5-unit stroke on its 24px grid. */
     --ib-control-icon-sm: 1rem;
-    --ib-control-icon-md: 1.25rem;
-    --ib-control-icon-lg: 1.5rem;
+    --ib-control-icon-md: 1rem;
+    --ib-control-icon-lg: 1.25rem;
     --ib-table-cell-py: var(--ib-space-3);
     --ib-card-padding: var(--ib-space-5);
 

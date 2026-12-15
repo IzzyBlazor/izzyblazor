@@ -4,7 +4,7 @@
  * whole pixel (1.25em of 14px text would be 17.5px), so strokes stay sharp and an icon
  * centers on whole pixels in the even-height controls around it.
  *
- * Controls set --ib-icon-size for the icons inside them (16, 20 or 24px by ControlSize); a size
+ * Controls set --ib-icon-size for the icons inside them (16, 16 or 20px by ControlSize); a size
  * class still wins over the control's size. Default-weight icons (marked stroke-width="1.5" in the
  * markup) draw at 2 units, Lucide's own weight; set --ib-icon-stroke on any element to change the
  * stroke of the icons inside it (1.5 for a lighter look, say). An icon given its own StrokeWidth keeps it.

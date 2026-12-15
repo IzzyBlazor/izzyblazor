@@ -1999,7 +1999,7 @@
     flex: none;
     align-items: center;
     height: 1lh;
-    /* An even height, so a 16/20/24px icon centered in it lands on a whole pixel when the line is odd. */
+    /* An even height, so a 16 or 20px icon centered in it lands on a whole pixel when the line is odd. */
     height: round(down, 1lh, 2px);
     color: var(--ib-color-muted);
   }

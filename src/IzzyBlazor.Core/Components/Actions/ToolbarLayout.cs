@@ -191,8 +191,8 @@ internal static class ButtonWidth
         var (height, padding, icon, font) = size switch
         {
             ControlSize.Sm => (32.0, 12.0, 16.0, 13.0),
-            ControlSize.Lg => (44.0, 20.0, 24.0, 16.0),
-            _ => (36.0, 16.0, 20.0, 14.0),
+            ControlSize.Lg => (44.0, 20.0, 20.0, 16.0),
+            _ => (36.0, 16.0, 16.0, 14.0),
         };
         if (iconOnly)
         {
