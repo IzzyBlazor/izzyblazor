@@ -3,8 +3,9 @@
 @attribute [ImportantParameters(nameof(Href))]
 
 @* A small heading that labels the items below it in a NavMenu: a plain list item, since a list
-   holds only items. Text only, everywhere. A heading after other items starts a group, so a line
-   runs above it (none after a NavDivider, which is one). With Href, the heading is a link to the
+   holds only items. Text only, everywhere. A heading after other items starts a group: in an
+   AppSidebar, beside the page or in its drawer, space sets it apart; elsewhere a line runs above it
+   (none after a NavDivider, which is one). With Href, the heading is a link to the
    group's own page, such as an index of its items. *@
 
 <li @attributes="AdditionalAttributes" class="@_class" style="@_style">@if (Href is null)

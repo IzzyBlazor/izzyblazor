@@ -220,6 +220,22 @@
     height: calc(100dvh - var(--ib-shell-banner-top));
   }
 
+  /* Beside the page, a sidebar's nav groups are apart by space alone, under a muted heading, and its
+     first link sits 12px under the header (design DT4, Israel Dec 15). In a drawer the heading is muted
+     with no line too (MP9), with the nav list's own spacing (below). */
+  .ib-shell-sidebar {
+    --ib-nav-group-line: none;
+    --ib-nav-heading-mt: 0.875rem;
+    --ib-nav-heading-pt: 0px;
+    --ib-nav-heading-pb: var(--ib-space-1);
+    --ib-nav-heading-color: var(--ib-color-muted);
+  }
+
+  .ib-shell-sidebar > .ib-shell-sidebar-inner {
+    --ib-sb-pad-top: var(--ib-space-3);
+    padding-block-start: var(--ib-sb-pad-top);
+  }
+
   /* Lines between nav groups run across the sidebar, past its padding. */
   .ib-shell-sidebar-body {
     --ib-nav-bleed: var(--ib-sb-pad-x);
@@ -653,6 +669,13 @@
       inset-inline-end: 0;
     }
 
+    /* A drawer keeps the nav list's own spacing around a heading (its line and color: MP9, below). */
+    .ib-shell-sidebar.ib-shell-sidebar-bp-sm {
+      --ib-nav-heading-mt: initial;
+      --ib-nav-heading-pt: initial;
+      --ib-nav-heading-pb: initial;
+    }
+
     .ib-shell-sidebar-bp-sm:is(:target, :has(.ib-shell-sidebar-main:target)),
     .ib-shell[data-sidebar-open] > .ib-shell-sidebar-bp-sm {
       translate: 0 0;
@@ -788,6 +811,13 @@
       inset-inline-end: 0;
     }
 
+    /* A drawer keeps the nav list's own spacing around a heading (its line and color: MP9, below). */
+    .ib-shell-sidebar.ib-shell-sidebar-bp-md {
+      --ib-nav-heading-mt: initial;
+      --ib-nav-heading-pt: initial;
+      --ib-nav-heading-pb: initial;
+    }
+
     .ib-shell-sidebar-bp-md:is(:target, :has(.ib-shell-sidebar-main:target)),
     .ib-shell[data-sidebar-open] > .ib-shell-sidebar-bp-md {
       translate: 0 0;
@@ -919,6 +949,13 @@
     .ib-shell-sidebar-bp-lg.ib-shell-drawer-end {
       inset-inline-start: auto;
       inset-inline-end: 0;
+    }
+
+    /* A drawer keeps the nav list's own spacing around a heading (its line and color: MP9, below). */
+    .ib-shell-sidebar.ib-shell-sidebar-bp-lg {
+      --ib-nav-heading-mt: initial;
+      --ib-nav-heading-pt: initial;
+      --ib-nav-heading-pb: initial;
     }
 
     .ib-shell-sidebar-bp-lg:is(:target, :has(.ib-shell-sidebar-main:target)),
@@ -1054,6 +1091,13 @@
       inset-inline-end: 0;
     }
 
+    /* A drawer keeps the nav list's own spacing around a heading (its line and color: MP9, below). */
+    .ib-shell-sidebar.ib-shell-sidebar-bp-xl {
+      --ib-nav-heading-mt: initial;
+      --ib-nav-heading-pt: initial;
+      --ib-nav-heading-pb: initial;
+    }
+
     .ib-shell-sidebar-bp-xl:is(:target, :has(.ib-shell-sidebar-main:target)),
     .ib-shell[data-sidebar-open] > .ib-shell-sidebar-bp-xl {
       translate: 0 0;
@@ -1171,6 +1215,13 @@
     .ib-shell-sidebar-bp-xxl.ib-shell-drawer-end {
       inset-inline-start: auto;
       inset-inline-end: 0;
+    }
+
+    /* A drawer keeps the nav list's own spacing around a heading (its line and color: MP9, below). */
+    .ib-shell-sidebar.ib-shell-sidebar-bp-xxl {
+      --ib-nav-heading-mt: initial;
+      --ib-nav-heading-pt: initial;
+      --ib-nav-heading-pb: initial;
     }
 
     .ib-shell-sidebar-bp-xxl:is(:target, :has(.ib-shell-sidebar-main:target)),
@@ -2639,7 +2690,7 @@
   @media (width >= 40rem) {
     .ib-shell:has(> .ib-shell-header) > .ib-shell-sidebar-full.ib-shell-sidebar-bp-sm > .ib-shell-sidebar-inner > .ib-shell-sidebar-head {
       min-height: var(--ib-shell-header-h, 3.5rem);
-      margin: calc(var(--ib-space-4) * -1) calc(var(--ib-sb-pad-x) * -1) calc(var(--ib-space-2) * -1);
+      margin: calc(var(--ib-sb-pad-top, var(--ib-space-4)) * -1) calc(var(--ib-sb-pad-x) * -1) calc(var(--ib-space-2) * -1);
       padding: calc(var(--ib-space-1) + 1px) var(--ib-sb-pad-x) var(--ib-space-1);
       border-bottom: 1px solid var(--ib-shell-divider, var(--ib-color-border));
     }
@@ -2658,7 +2709,7 @@
   @media (width >= 48rem) {
     .ib-shell:has(> .ib-shell-header) > .ib-shell-sidebar-full.ib-shell-sidebar-bp-md > .ib-shell-sidebar-inner > .ib-shell-sidebar-head {
       min-height: var(--ib-shell-header-h, 3.5rem);
-      margin: calc(var(--ib-space-4) * -1) calc(var(--ib-sb-pad-x) * -1) calc(var(--ib-space-2) * -1);
+      margin: calc(var(--ib-sb-pad-top, var(--ib-space-4)) * -1) calc(var(--ib-sb-pad-x) * -1) calc(var(--ib-space-2) * -1);
       padding: calc(var(--ib-space-1) + 1px) var(--ib-sb-pad-x) var(--ib-space-1);
       border-bottom: 1px solid var(--ib-shell-divider, var(--ib-color-border));
     }
@@ -2677,7 +2728,7 @@
   @media (width >= 64rem) {
     .ib-shell:has(> .ib-shell-header) > .ib-shell-sidebar-full.ib-shell-sidebar-bp-lg > .ib-shell-sidebar-inner > .ib-shell-sidebar-head {
       min-height: var(--ib-shell-header-h, 3.5rem);
-      margin: calc(var(--ib-space-4) * -1) calc(var(--ib-sb-pad-x) * -1) calc(var(--ib-space-2) * -1);
+      margin: calc(var(--ib-sb-pad-top, var(--ib-space-4)) * -1) calc(var(--ib-sb-pad-x) * -1) calc(var(--ib-space-2) * -1);
       padding: calc(var(--ib-space-1) + 1px) var(--ib-sb-pad-x) var(--ib-space-1);
       border-bottom: 1px solid var(--ib-shell-divider, var(--ib-color-border));
     }
@@ -2696,7 +2747,7 @@
   @media (width >= 80rem) {
     .ib-shell:has(> .ib-shell-header) > .ib-shell-sidebar-full.ib-shell-sidebar-bp-xl > .ib-shell-sidebar-inner > .ib-shell-sidebar-head {
       min-height: var(--ib-shell-header-h, 3.5rem);
-      margin: calc(var(--ib-space-4) * -1) calc(var(--ib-sb-pad-x) * -1) calc(var(--ib-space-2) * -1);
+      margin: calc(var(--ib-sb-pad-top, var(--ib-space-4)) * -1) calc(var(--ib-sb-pad-x) * -1) calc(var(--ib-space-2) * -1);
       padding: calc(var(--ib-space-1) + 1px) var(--ib-sb-pad-x) var(--ib-space-1);
       border-bottom: 1px solid var(--ib-shell-divider, var(--ib-color-border));
     }
@@ -2715,7 +2766,7 @@
   @media (width >= 96rem) {
     .ib-shell:has(> .ib-shell-header) > .ib-shell-sidebar-full.ib-shell-sidebar-bp-xxl > .ib-shell-sidebar-inner > .ib-shell-sidebar-head {
       min-height: var(--ib-shell-header-h, 3.5rem);
-      margin: calc(var(--ib-space-4) * -1) calc(var(--ib-sb-pad-x) * -1) calc(var(--ib-space-2) * -1);
+      margin: calc(var(--ib-sb-pad-top, var(--ib-space-4)) * -1) calc(var(--ib-sb-pad-x) * -1) calc(var(--ib-space-2) * -1);
       padding: calc(var(--ib-space-1) + 1px) var(--ib-sb-pad-x) var(--ib-space-1);
       border-bottom: 1px solid var(--ib-shell-divider, var(--ib-color-border));
     }

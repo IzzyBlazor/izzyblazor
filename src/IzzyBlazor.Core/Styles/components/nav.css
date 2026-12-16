@@ -137,22 +137,24 @@
   }
 
   /* More space above than below, so a heading sits with the items it labels, and in the text color,
-     so it ranks above them rather than below. Text only. */
+     so it ranks above them rather than below. Text only. AppSidebar sets the
+     --ib-nav-heading-* variables and --ib-nav-group-line (shell.css): beside the page its groups are
+     apart by space alone, under a muted heading (design DT4). */
   .ib-nav-heading {
     position: relative;
-    margin-top: var(--ib-space-2);
-    padding: calc(var(--ib-space-2) + 1px + var(--ib-space-1)) var(--ib-space-3) var(--ib-space-2);
+    margin-top: var(--ib-nav-heading-mt, var(--ib-space-2));
+    padding: var(--ib-nav-heading-pt, calc(var(--ib-space-2) + 1px + var(--ib-space-1))) var(--ib-space-3) var(--ib-nav-heading-pb, var(--ib-space-2));
     font-size: var(--ib-text-xs);
     font-weight: var(--ib-weight-semibold);
     letter-spacing: var(--ib-tracking-wider);
     text-transform: uppercase;
-    color: var(--ib-color-on-surface);
+    color: var(--ib-nav-heading-color, var(--ib-color-on-surface));
   }
 
   /* A heading after other items starts a group: a line above it, across the list's container
      (--ib-nav-bleed is the padding a drawer or sidebar puts around its lists), 8px from each side. */
   .ib-nav-heading::before {
-    content: "";
+    content: var(--ib-nav-group-line, "");
     position: absolute;
     inset-inline: calc(var(--ib-nav-bleed, 0px) * -1);
     inset-block-start: 0;
