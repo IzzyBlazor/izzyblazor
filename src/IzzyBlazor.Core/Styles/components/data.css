@@ -2219,6 +2219,11 @@
     background-color: var(--ib-table-head-bg);
   }
 
+  /* A stacked table's head is one wrapping row of buttons: the row is the band, gaps and all. */
+  .ib-table.ib-table-shaded-head .ib-table-grid[role] > thead > tr {
+    background-color: var(--ib-table-head-bg);
+  }
+
   .ib-table-shaded-head .ib-table-grid > thead:has(> .ib-table-filter-row) > tr:not(.ib-table-filter-row) > th {
     border-bottom-color: transparent;
   }
