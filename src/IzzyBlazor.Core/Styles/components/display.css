@@ -450,17 +450,24 @@
     text-wrap: pretty;
   }
 
-  /* The way on fills the column; two buttons stack. */
+  /* The way on: buttons at their own width, side by side; on phones they fill the column and stack. */
   .ib-result-actions {
     display: flex;
-    flex-direction: column;
-    align-self: stretch;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: var(--ib-space-3);
     margin-top: var(--ib-space-8);
   }
 
-  .ib-result-actions > :is(.ib-btn, a, button) {
-    width: 100%;
+  @media (width < 40rem) {
+    .ib-result-actions {
+      flex-direction: column;
+      align-self: stretch;
+    }
+
+    .ib-result-actions > :is(.ib-btn, a, button) {
+      width: 100%;
+    }
   }
 }
 

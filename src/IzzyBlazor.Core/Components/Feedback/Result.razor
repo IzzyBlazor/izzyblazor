@@ -7,8 +7,8 @@
     The page at the end of a flow, or a page that's only a message: request approved, link
     expired, account deleted, page not found, no access, an error. A status icon in a tinted
     circle, the title, a line or two of explanation and the one way on, centered in a narrow
-    column near the top of the page. Content between the tags is that way on: a button, drawn the
-    column's full width, or a command to copy. No script.
+    column near the top of the page. Content between the tags is that way on: a button at its own
+    width (full width on phones), or a command to copy. No script.
 
     For an empty list or area inside a page, use EmptyState.
 
@@ -59,7 +59,7 @@
     /// <summary>An icon in place of <see cref="Status"/>'s, such as a lock for no access or a compass for a page that isn't there.</summary>
     [Parameter] public IconData? Icon { get; set; }
 
-    /// <summary>The way on: one button, which fills the column's width, or a command to copy. Two buttons stack.</summary>
+    /// <summary>The way on: one button or a command to copy. Buttons keep their own width; below 640px they fill the column and stack.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string? _class;
