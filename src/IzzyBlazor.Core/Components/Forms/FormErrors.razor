@@ -6,7 +6,9 @@
 @*
     A summary of every validation message in the form. Place it at the top of a long form. Its
     title counts the fields to fix ("Fix 2 fields"), and each message reads as it does under its
-    field and links to it ("Enter email."), so the user can go straight to the field. After a submit that
+    field and links to it ("Enter email."), so the user can go straight to the field. It shows from the first
+    submit, for one error or many, and keeps up as fields are fixed; before that, a field checked as it changes
+    shows only its own message. Leave it out of a form that doesn't want a summary. After a submit that
     fails validation it takes focus, so keyboard and screen reader users start from the list of
     problems, and screen readers read it then: a group named by its title and described by the
     messages. It isn't a live region as well, which would read it twice (once as it appears, once
@@ -25,7 +27,7 @@
     See also: Form, FieldError.
 *@
 
-@if (Entries is { Count: > 0 } entries)
+@if (Shown && Entries is { Count: > 0 } entries)
 {
     <div @ref="_element"
          class="ib-form-errors"
@@ -149,6 +151,13 @@
     private FormFieldDirectory? _directory;
     private ElementReference _element;
     private bool _focusAfterRender;
+
+    // A summary of what a submit found: on an interactive page it waits for the first submit, so a field checked as
+    // it changes shows its own message and doesn't bring the summary in early. Then it keeps up as fields are fixed.
+    // A static page draws it only after a post, which is a submit.
+    private bool _submitted;
+
+    private bool Shown => _submitted || !RendererInfo.IsInteractive;
     private readonly string _titleId = IdGenerator.Next("ib-form-errors");
     private string DescriptionId => _titleId + "-messages";
 
@@ -161,6 +170,7 @@
         }
 
         Unsubscribe();
+        _submitted = false;
         _subscribed = EditContext;
         if (_subscribed is not null)
         {
@@ -177,6 +187,7 @@
     // validation has finished, then render once more with the flag set.
     private async void OnValidationRequested(object? sender, ValidationRequestedEventArgs e)
     {
+        _submitted = true;
         if (!RendererInfo.IsInteractive)
         {
             return;

@@ -190,6 +190,21 @@ public class FormRenderTests : BunitContext
     }
 
     [Fact]
+    public void FormErrors_on_an_interactive_page_waits_for_a_submit_not_a_field_checked_as_it_changes()
+    {
+        SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+        var cut = Render<FormErrors>(p => p.AddCascadingValue(_context));
+        TextFieldFor(() => _model.Name);
+
+        cut.InvokeAsync(() => _context.NotifyFieldChanged(_context.Field(nameof(_model.Name))));
+        Assert.NotEmpty(_context.GetValidationMessages());
+        Assert.Empty(cut.FindAll(".ib-form-errors"));
+
+        cut.InvokeAsync(() => _context.Validate());
+        cut.WaitForAssertion(() => Assert.Matches(@"^Fix \d+ fields?$", cut.Find(".ib-form-errors-title").TextContent.Trim()));
+    }
+
+    [Fact]
     public void Select_lists_enum_values_with_display_names_and_marks_the_current_one()
     {
         var cut = Render<Select<Plan>>(p => p
