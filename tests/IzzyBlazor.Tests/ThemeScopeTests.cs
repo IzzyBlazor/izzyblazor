@@ -27,6 +27,16 @@ public class ThemeScopeTests : BunitContext
     }
 
     [Theory]
+    [InlineData(ThemeTouchSizes.On, "on")]
+    [InlineData(ThemeTouchSizes.Off, "off")]
+    [InlineData(ThemeTouchSizes.Auto, null)]
+    public void Touch_sizes_are_a_meta_tag_the_touch_switch_matches(ThemeTouchSizes sizes, string? content)
+    {
+        var theme = Render<IzzyTheme>(p => p.Add(t => t.TouchSizes, sizes));
+        Assert.Equal(content, theme.FindAll("meta[name='ib-touch']").SingleOrDefault()?.GetAttribute("content"));
+    }
+
+    [Theory]
     [InlineData(ThemeChartPalette.Contrast, "contrast")]
     [InlineData(ThemeChartPalette.OkabeIto, "okabe-ito")]
     [InlineData(ThemeChartPalette.Calm, "calm")]

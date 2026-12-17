@@ -51,6 +51,20 @@
             <ListItem>The user can swipe a carousel, and its arrows and dots still work.</ListItem>
             <ListItem>Toasts don't pause on touch screens, because there's no hover. Error toasts stay until the user dismisses them.</ListItem>
         </List>
+        <Heading Level="2">Touch sizes on or off</Heading>
+        <TextBlock>
+            To use the touch sizes whatever the pointer, such as on a kiosk whose screen reports a mouse, set
+            <Code>TouchSizes</Code> on the <Code>IzzyTheme</Code> in the <Code>head</Code> to <Code>On</Code>. To keep the
+            desktop sizes on a touch screen, such as in a dense tool used with a pen, set it to <Code>Off</Code>. In plain
+            HTML, set <Code>data-ib-touch="on"</Code> or <Code>"off"</Code> on the <Code>html</Code> element; it wins over
+            <Code>TouchSizes</Code>.
+        </TextBlock>
+        <Code Block Language="razor">&lt;IzzyTheme TouchSizes="ThemeTouchSizes.On" /&gt;</Code>
+        <TextBlock>
+            The switch changes sizes only. What the device does stays with the device: a phone still opens its own date
+            picker, and a mouse still hovers. To see any example in these docs at touch sizes, use the pointer button
+            in its toolbar.
+        </TextBlock>
     </ChildContent>
 </ArticlePage>
 

@@ -13,7 +13,7 @@
     `Preset` sets density, shape and type; `Brand`, Gray, Radius, Density and the fonts override its
     defaults; ChartPalette picks the charts' colors (Brand, which starts at the brand color, or the
     fixed Contrast, OkabeIto or Calm); ColorScheme is
-    the default light or dark. `Brand` and Gray take a built-in name or a hex
+    the default light or dark; TouchSizes turns the touch sizes on or off whatever the pointer. `Brand` and Gray take a built-in name or a hex
     color. Everything is server-rendered (meta tags the theme CSS matches, and a small <style> block
     for the chart colors, hex colors and the fonts), so it's in place on first paint, needs no script and works in
     every render mode. It also gives browsers the color of the app's header for their own bars (Safari's
@@ -93,6 +93,16 @@
     /// </summary>
     [Parameter] public ThemeScrollbars? Scrollbars { get; set; }
 
+    /// <summary>
+    /// When the app uses touch sizes: 44px tap areas, 48px fields and 16px text in controls and
+    /// rows. Unset or <see cref="ThemeTouchSizes.Auto"/>: on a touch screen.
+    /// <see cref="ThemeTouchSizes.On"/> or <see cref="ThemeTouchSizes.Off"/> sets them whatever the
+    /// pointer; <c>data-ib-touch="on"</c> or <c>"off"</c> on the <c>html</c> element does the same,
+    /// and wins over this. What a touch screen does stays with the device: a phone's own date
+    /// picker, and Enter moving to the next field.
+    /// </summary>
+    [Parameter] public ThemeTouchSizes? TouchSizes { get; set; }
+
     /// <summary>A CSP nonce for the style element, if your Content-Security-Policy needs one. Toolbars on the page use it too.</summary>
     [Parameter] public string? Nonce { get; set; }
 
@@ -128,7 +138,7 @@
         // registers IRequestCookies), else the app's default.
         _scheme = ColorSchemes.Parse(Services.GetService<IRequestCookies>()?.Get(ColorSchemes.CookieName)) ?? ColorScheme;
 
-        _meta = ThemeCss.Meta(Preset, BrandColor.Name, GrayColor.Name, Radius, Density, ChartPalette, Scrollbars, _scheme);
+        _meta = ThemeCss.Meta(Preset, BrandColor.Name, GrayColor.Name, Radius, Density, ChartPalette, Scrollbars, _scheme, TouchSizes);
         _css = ThemeCss.App(Preset, BrandColor, GrayColor, ChartPalette, BodyFont, HeadingFont, MonoFont, HeadingWeight);
         _browserColors = BrowserColors();
     }

@@ -146,6 +146,21 @@ public enum ThemeScrollbars
     Native,
 }
 
+/// <summary>
+/// When the app uses touch sizes: 44px tap areas, 48px fields and 16px text in controls and rows.
+/// </summary>
+public enum ThemeTouchSizes
+{
+    /// <summary>The default: on a touch screen (a phone, a tablet, a touch kiosk), not with a mouse.</summary>
+    Auto,
+
+    /// <summary>Always, such as for a kiosk whose screen reports a mouse.</summary>
+    On,
+
+    /// <summary>Never, such as for a dense tool used with a pen or a mouse on a touch laptop.</summary>
+    Off,
+}
+
 /// <summary>How a <see cref="ColorSchemeSwitch"/> looks.</summary>
 public enum ColorSchemeSwitchVariant
 {

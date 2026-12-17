@@ -13,7 +13,8 @@ internal static class ThemeCss
     /// <summary>The app theme's meta tags, by name (<c>ib-preset</c>, <c>ib-brand</c>, …), in the order written.</summary>
     public static List<(string Name, string Content)> Meta(
         ThemePreset? preset, string? brandName, string? grayName, ThemeRadius? radius, ThemeDensity? density,
-        ThemeChartPalette? chartPalette, ThemeScrollbars? scrollbars, ColorScheme? scheme)
+        ThemeChartPalette? chartPalette, ThemeScrollbars? scrollbars, ColorScheme? scheme,
+        ThemeTouchSizes? touchSizes = null)
     {
         var meta = new List<(string, string)>();
         if (preset is { } p) meta.Add(("ib-preset", Name(p)));
@@ -25,6 +26,8 @@ internal static class ThemeCss
         if (chartPalette is { } chart and not ThemeChartPalette.Brand) meta.Add(("ib-chart-palette", ChartPaletteNames.Name(chart)));
         if (scrollbars is { } s and not ThemeScrollbars.Auto) meta.Add(("ib-scrollbars", Name(s)));
         if (scheme is ColorScheme.Light or ColorScheme.Dark) meta.Add(("ib-color-scheme", ColorSchemes.Name(scheme.Value)));
+        // Matched by the touch switch the build adds to every stylesheet (build/touch-switch.mjs).
+        if (touchSizes is { } t and not ThemeTouchSizes.Auto) meta.Add(("ib-touch", Name(t)));
         return meta;
     }
 

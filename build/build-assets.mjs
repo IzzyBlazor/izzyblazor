@@ -23,6 +23,7 @@ import * as esbuild from "esbuild";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { touchSwitch } from "./touch-switch.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const lib = join(root, "src", "IzzyBlazor.Core");
@@ -647,6 +648,25 @@ ${lines.join("\n").trimEnd()}
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, source);
   console.log(`IzzyBlazor: generated ${seen.size} Lucide icons (lucide-static ${pkg.version}).`);
+}
+
+// Every stylesheet gets the touch switch (build/touch-switch.mjs) before it's written, in watch
+// mode too: esbuild hands the output over instead of writing it.
+const touchSwitchPlugin = {
+  name: "touch-switch",
+  setup(build) {
+    build.onEnd((result) => {
+      for (const file of result.outputFiles ?? []) {
+        mkdirSync(dirname(file.path), { recursive: true });
+        writeFileSync(file.path, file.path.endsWith(".css") ? touchSwitch(file.text) : file.contents);
+      }
+    });
+  },
+};
+for (const options of builds) {
+  if (!options.outfile?.endsWith(".css")) continue;
+  options.write = false;
+  options.plugins = [...(options.plugins ?? []), touchSwitchPlugin];
 }
 
 generateCss();
