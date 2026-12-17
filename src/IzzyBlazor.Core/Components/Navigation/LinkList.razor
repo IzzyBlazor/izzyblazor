@@ -5,8 +5,8 @@
 
 @*
     A set of reference links under a heading, such as a tool's docs or related pages: plain
-    underlined links, no arrows and no bullets, in up to two columns by default (Columns), each
-    added as the list's own width makes room. Write a LinkListItem for each link. On a touch screen each link is a 44px row at 16px. No script.
+    underlined links, no arrows and no bullets, in columns that read down, then across: up to two
+    by default (Columns), each added as the list's own width makes room. Write a LinkListItem for each link. On a touch screen each link is a 44px row at 16px. No script.
 
     An arrow is for one next step ("View all", "Compare plans"); for that, use an Anchor or a
     Button, not a LinkList.
@@ -37,8 +37,9 @@
     [Parameter] public int TitleLevel { get; set; } = 2;
 
     /// <summary>
-    /// The most columns, 1 to 4. A column is added only when the list's own width has room for it:
-    /// one column under 640px, then columns at least 308px wide (240px with 3 or 4). Defaults to 2.
+    /// The most columns, 1 to 4, read down, then across. A column is added only when the list's own
+    /// width has room: one column under 640px, then columns at least 308px wide (240px with 3 or 4).
+    /// Defaults to 2.
     /// </summary>
     [Parameter] public int Columns { get; set; } = 2;
 

@@ -418,8 +418,9 @@
 
 /*
  * LinkList: reference links under a heading (DT9). Plain links in the text color, 14px medium, with
- * a quiet underline (the strong border color, 3px below); no arrows, no bullets. One column, then
- * two once the list is 640px wide. On a touch screen each link is a 44px row at 16px (MP13).
+ * a quiet underline (the strong border color, 3px below); no arrows, no bullets. Up to Columns
+ * columns that read down, then across: one while the list is under 640px, then as many as its own
+ * width has room for. On a touch screen each link is a 44px row at 16px (MP13).
  */
 @layer izzy.components {
   .ib-linklist {
@@ -428,7 +429,10 @@
     display: flex;
     flex-direction: column;
     gap: var(--ib-space-3);
-    min-width: 0;
+    /* The column count follows the list's own width. A container has no width of its own, so
+       where it's sized to its content (a centered column), it keeps one 240px column. */
+    container-type: inline-size;
+    min-width: min(100%, 15rem);
   }
 
   .ib-linklist-cols-1 { --ib-linklist-cols: 1; }
@@ -444,17 +448,27 @@
     text-wrap: balance;
   }
 
-  /* At most two columns: a column is at least half the list, and at least 308px, so the second
-     comes at 640px. */
+  /* Columns that read down, then across, as an index does: up to --cols, none narrower than
+     --col-min (308px with two, so the second comes at 640px), balanced in length. The 8px between
+     links is each item's own bottom padding, taken back under the list, so every column starts
+     level. */
   .ib-linklist-items {
-    display: grid;
-    /* Up to --cols columns, none narrower than --col-min, and one column while the list is under
-       640px (the (40rem - 100%) term is then huge): the list's own width decides how many. */
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--ib-linklist-col-min), (40rem - 100%) * 999, (100% - (var(--ib-linklist-cols) - 1) * var(--ib-space-6)) / var(--ib-linklist-cols) - 1px)), 1fr));
-    gap: var(--ib-space-2) var(--ib-space-6);
-    margin: 0;
+    columns: var(--ib-linklist-cols) var(--ib-linklist-col-min);
+    column-gap: var(--ib-space-6);
+    margin: 0 0 calc(-1 * var(--ib-space-2));
     padding: 0;
     list-style: none;
+  }
+
+  .ib-linklist-item {
+    padding-bottom: var(--ib-space-2);
+    break-inside: avoid;
+  }
+
+  @container (width < 40rem) {
+    .ib-linklist-items {
+      columns: 1;
+    }
   }
 
   .ib-linklist-link {
@@ -480,7 +494,11 @@
 
   @media (pointer: coarse) {
     .ib-linklist-items {
-      row-gap: 0;
+      margin-bottom: 0;
+    }
+
+    .ib-linklist-item {
+      padding-bottom: 0;
     }
 
     .ib-linklist-link {
