@@ -1,14 +1,23 @@
-@* Narrow, each row becomes a card of lines, a column's title beside its value. The header's sort
-   buttons stay, in a row above. Make the window narrower to see it. *@
-<Table Items="Orders.All" PageSize="5" InitialSort="-date" Caption="Orders that stack" QueryPrefix="stack-"
-       SmallScreen="TableSmallScreen.Stack" SelectionMode="SelectionMode.Multiple" ItemKey="o => o.Number.ToString()">
+@* Narrow, each row becomes a card of lines, a column's title beside its value. Make the window narrower
+   to see it. *@
+<Table Items="Rates" Caption="Shipping rates" QueryPrefix="stack-" SmallScreen="TableSmallScreen.Stack">
     <Columns>
-        <PropertyColumn Property="o => o.Number" Title="Order" Align="CellAlign.Start" />
-        <PropertyColumn Property="o => o.Customer" Sortable />
-        <PropertyColumn Property="o => o.Date" Format="MMM d" Sortable />
-        <PropertyColumn Property="o => o.Status" Sortable>
-            <Badge Status="Orders.StatusOf(context.Status)" Dot>@context.Status</Badge>
-        </PropertyColumn>
-        <PropertyColumn Property="o => o.Total" Format="C" Sortable />
+        <PropertyColumn Property="r => r.Service" />
+        <PropertyColumn Property="r => r.Delivery" />
+        <PropertyColumn Property="r => r.Signature" Title="Signature" />
+        <PropertyColumn Property="r => r.UpTo" Title="Up to" />
+        <PropertyColumn Property="r => r.Price" Format="C" />
     </Columns>
 </Table>
+
+@code {
+    private sealed record Rate(string Service, string Delivery, string Signature, string UpTo, decimal Price);
+
+    private static readonly Rate[] Rates =
+    [
+        new("Standard", "3 to 5 business days", "No", "20 lb", 5.99m),
+        new("Express", "1 to 2 business days", "No", "20 lb", 14.99m),
+        new("Overnight", "Next business day", "Yes", "10 lb", 29.99m),
+        new("Freight", "5 to 8 business days", "Yes", "150 lb", 89.00m),
+    ];
+}

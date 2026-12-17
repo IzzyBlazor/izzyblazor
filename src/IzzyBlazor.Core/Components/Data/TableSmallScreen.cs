@@ -25,8 +25,9 @@ public partial class Table<TItem>
     /// <summary>
     /// What it does when it's narrow: <see cref="TableSmallScreen.Scroll"/> (the default) scrolls
     /// sideways; <see cref="TableSmallScreen.Stack"/> makes each row a card of lines, a column's title
-    /// beside its value, with the column titles and their sort and filter buttons in a row above. It goes by the
-    /// table's own width, below <see cref="StackBelow"/>.
+    /// beside its value. It goes by the table's own width, below <see cref="StackBelow"/>. Stacked, the header row
+    /// is hidden, and with it the columns' sort and filter buttons and select-all: stack a table that is read, such
+    /// as a reference or a plan's specs, and use a <c>DataGrid</c> for one that is sorted or selected on a phone.
     /// </summary>
     [Parameter] public TableSmallScreen SmallScreen { get; set; }
 
@@ -95,15 +96,17 @@ public partial class Table<TItem>
         var rows = $"{t}>:is(tbody,tfoot)>tr";
         var css = new StringBuilder("@layer izzy.components{@container (width < ").Append(StackWidth).Append("){");
         css.Append(CultureInfo.InvariantCulture, $"{t},{t}>*,{t}>*>tr{{display:block}}");
-        // The header's buttons, in a row that wraps. With none (no sort, filter or select-all), the titles alone would
-        // repeat what each value's title says, so the row is hidden, kept for screen readers as the cells' headers.
+        // Each value's title says its column, so the header row would only repeat them over cards that have no
+        // columns: it's hidden, kept for screen readers as the cells' headers. Sorting and select-all wait for the
+        // full width; a table that needs them on a phone is a DataGrid. A keyboard that tabs into the hidden row's
+        // buttons brings it back while it's there, as a row that wraps, as a DataGrid's hidden header does.
+        css.Append(CultureInfo.InvariantCulture, $"{t}>thead:not(:focus-within){{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}");
         if ((SelectColumn && MultiSelect) || Shown.Any(c => c.CanSort || c.CanFilter))
         {
             css.Append(CultureInfo.InvariantCulture, $"{t}>thead>tr{{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ib-space-2) var(--ib-space-3);padding:var(--ib-table-py) var(--ib-table-px);border-block-end:1px solid var(--ib-color-border)}}");
             css.Append(CultureInfo.InvariantCulture, $"{t}>thead>tr>th{{display:block;width:auto;padding:0;border:0}}");
         }
-        else
-            css.Append(CultureInfo.InvariantCulture, $"{t}>thead{{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}");
+
         // Each value's title names its bands instead.
         if (HasBands)
         {

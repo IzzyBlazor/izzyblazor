@@ -44,9 +44,9 @@
 <Code Block Language="razor">@Look</Code>
 
 <Heading Level="2">Rows as cards</Heading>
-<TextBlock>A table too wide for its space scrolls sideways. To show each row as a card of lines instead, set <Code>SmallScreen="TableSmallScreen.Stack"</Code>. Each line shows a column's title beside its value, and the column titles stay in a row above, with their sort and filter buttons.</TextBlock>
+<TextBlock>A table too wide for its space scrolls sideways. To show each row as a card of lines instead, set <Code>SmallScreen="TableSmallScreen.Stack"</Code>. Each line shows a column's title beside its value. Stack a table that people read, such as a price list or a plan's specs: the header row is hidden while it's stacked, and its sort buttons and select-all with it.</TextBlock>
 <ExampleViewer Example="table-stacked" />
-<TextBlock>The table stacks when its own width is narrow, not the window's, and it's right on the first paint, with JavaScript off too. By default it stacks below about the width its columns need; to choose that width, set <Code>StackBelow</Code>. To hide columns on a phone instead, use a <Anchor Href="docs/components/data-grid/adaptability">DataGrid</Anchor>.</TextBlock>
+<TextBlock>The table stacks when its own width is narrow, not the window's, and it's right on the first paint, with JavaScript off too. By default it stacks below about the width its columns need; to choose that width, set <Code>StackBelow</Code>. To sort, select or hide columns on a phone instead, use a <Anchor Href="docs/components/data-grid/adaptability">DataGrid</Anchor>.</TextBlock>
 
 <Heading Level="2">Binding the sort, page and filter</Heading>
 <TextBlock>On interactive pages, the table can keep its sort, page and filter in C# instead of the URL. This suits a table in a dialog, or any page whose URL shouldn't change. Bind them with <Code>@@bind-Sort</Code>, <Code>@@bind-Page</Code> and <Code>@@bind-Filter</Code>.</TextBlock>

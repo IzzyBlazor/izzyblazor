@@ -618,9 +618,8 @@
 }
 /* Three or more columns on a phone: the table stacks (SmallScreen="Stack", below 40rem here and on the Table), a
    row a card. The first cell is the row's name, with no title; each other cell has its column's title above its
-   text, at the start. The header row is kept for screen readers only: its titles are on the cells. */
+   text, at the start. The Table hides the header row, which it keeps for screen readers. */
 @container (width < 40rem) {
-  .site-params-stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .site-params.site-params-stack tbody > tr > td { width: auto !important; text-align: start; white-space: normal; }
   .site-params-stack tbody > tr > td::before { float: none; display: block; margin: 0; font-size: var(--ib-text-xs); font-weight: 600; }
   .site-params-stack tbody > tr > td:first-child { font-weight: 600; }
