@@ -572,10 +572,10 @@
 
     /// <summary>
     /// Shades the header, and a DataGrid's <c>FilterRow</c> with it, so they read apart from the rows; its
-    /// color is <c>--ib-table-head-bg</c>. Defaults to true on a DataGrid, false on a Table. With <see cref="Striped"/> too, the header
-    /// is a little lighter than a stripe.
+    /// color is <c>--ib-table-head-bg</c>. Defaults to true. Turn it off for a table that is part of a document,
+    /// such as an invoice's lines. With <see cref="Striped"/> too, the header is a little lighter than a stripe.
     /// </summary>
-    [Parameter] public bool ShadedHeader { get; set; }
+    [Parameter] public bool ShadedHeader { get; set; } = true;
 
     /// <summary>A rounded border around the table. Defaults to true; false for a table that sits inside a card or panel.</summary>
     [Parameter] public bool Bordered { get; set; } = true;

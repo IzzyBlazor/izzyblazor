@@ -1,8 +1,7 @@
 @* A field under each title, then the column's filter button, which opens its panel, where the operator is
-   chosen. Date and Status show what they're set to, and open the panel too. ShadedHeader sets the titles and
-   the row apart from the rows. *@
+   chosen. Date and Status show what they're set to, and open the panel too. *@
 @using Rows = IzzyBlazor.Site.Examples.Table.Orders
-<DataGrid Items="Rows.All" ItemKey="o => o.Number.ToString()" PageSize="5" InitialSort="-number" Caption="Orders by row filter" QueryPrefix="row-" FilterRow ShadedHeader Grow>
+<DataGrid Items="Rows.All" ItemKey="o => o.Number.ToString()" PageSize="5" InitialSort="-number" Caption="Orders by row filter" QueryPrefix="row-" FilterRow Grow>
     <Columns>
         <PropertyColumn Property="o => o.Number" Title="Order" Align="CellAlign.Start" Sortable Width="6.Rem" />
         <PropertyColumn Property="o => o.Customer" Sortable Filterable MinWidth="12.Rem" />

@@ -413,6 +413,8 @@
     /* With the header row hidden (ShowHeader), the space between one column's text and the next's. */
     --ib-table-list-gap: var(--ib-space-3);
     --ib-table-font: var(--ib-text-sm);
+    /* The column titles: 1px under the table's size, never under 12px. */
+    --ib-table-head-font: max(var(--ib-text-xs), calc(var(--ib-table-font) - 0.0625rem));
     /* The rows' text: the table's size, raised to 16px on touch (touch.css); the header keeps the table's. */
     --ib-table-row-font: var(--ib-table-font);
     --ib-table-stripe: color-mix(in oklab, var(--ib-color-fill) 50%, transparent);
@@ -512,14 +514,20 @@
     --ib-table-bg: transparent;
   }
 
-  /* The header has no tint unless ShadedHeader asks: bolder text in the body color over a full-strength
-     line carries it. It is painted the table's own color, so a sticky header covers the rows scrolling under it. */
+  /* A header cell is painted the table's own color, so a sticky header covers the rows scrolling under it;
+     ShadedHeader (the default) tints it. A row's own header cell keeps the rows' text. */
   .ib-table-grid > * > * > th {
     border-bottom-color: var(--ib-color-border);
     background-color: var(--ib-table-bg, var(--ib-color-surface));
     color: var(--ib-color-on-surface);
     font-weight: var(--ib-weight-semibold);
     white-space: nowrap;
+  }
+
+  /* The column titles: semibold, muted and a step under the table's size (13px at the default size). */
+  .ib-table-grid > thead > tr:not(.ib-table-filter-row) > th {
+    font-size: var(--ib-table-head-font);
+    color: var(--ib-color-muted);
   }
 
   .ib-table-grid > * > * > :is(th, td).ib-cell-end {
@@ -575,7 +583,7 @@
     :is(.ib-shell-scroll-main, .ib-shell-scroll-page) > .ib-shell-main:has(> .ib-grow, > .ib-shell-main-column > .ib-grow) .ib-table.ib-grow:not(.ib-table-sticky) > .ib-table-scroll {
       flex: 1 1 auto;
       min-height: 16rem;
-      --ib-table-head-line: round(up, calc(var(--ib-table-font) * var(--ib-leading-normal)), 2px);
+      --ib-table-head-line: round(up, calc(var(--ib-table-head-font) * var(--ib-leading-normal)), 2px);
       --ib-table-head-h: calc(var(--ib-table-py) * 2 + var(--ib-table-head-line) + 1px);
       scroll-padding-block-start: var(--ib-table-head-h);
     }
@@ -593,7 +601,7 @@
      ::-webkit-scrollbar track takes a margin; Firefox's standard scrollbar runs the full height, and
      so does a native scrollbar (ib-scrollbars-native), which ignores track styles. */
   .ib-table-sticky > .ib-table-scroll {
-    --ib-table-head-line: round(up, calc(var(--ib-table-font) * var(--ib-leading-normal)), 2px);
+    --ib-table-head-line: round(up, calc(var(--ib-table-head-font) * var(--ib-leading-normal)), 2px);
     --ib-table-head-h: calc(var(--ib-table-py) * 2 + var(--ib-table-head-line) + 1px);
     /* A focused row or link stops below the sticky header. */
     scroll-padding-block-start: var(--ib-table-head-h);
@@ -601,7 +609,7 @@
 
   /* Header filters: the 22px filter button is taller than a small table's 18px line. */
   .ib-table-sticky > .ib-table-scroll:has(.ib-table-filter-button) {
-    --ib-table-head-line: max(round(up, calc(var(--ib-table-font) * var(--ib-leading-normal)), 2px), 1.5rem);
+    --ib-table-head-line: max(round(up, calc(var(--ib-table-head-font) * var(--ib-leading-normal)), 2px), 1.5rem);
   }
 
   .ib-table-sticky > .ib-table-scroll::-webkit-scrollbar-track:vertical {
