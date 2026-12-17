@@ -26,7 +26,8 @@
     --ib-field-px: var(--ib-space-3);
     --ib-field-font: var(--ib-text-sm);
     --ib-field-label-font: var(--ib-text-sm);
-    --ib-field-hint-font: var(--ib-text-xs);
+    /* Hints and errors: a step under the field's text (13px at the default size), never under 12px (DT2, Dec 17). */
+    --ib-field-hint-font: max(var(--ib-text-xs), calc(var(--ib-field-font) - 0.0625rem));
     --ib-icon-size: var(--ib-control-icon-md);
     --ib-field-border: var(--ib-color-outline);
     --ib-field-bg: var(--ib-color-surface);
