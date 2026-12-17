@@ -423,11 +423,17 @@
  */
 @layer izzy.components {
   .ib-linklist {
+    --ib-linklist-cols: 2;
+    --ib-linklist-col-min: 19.25rem;
     display: flex;
     flex-direction: column;
     gap: var(--ib-space-3);
     min-width: 0;
   }
+
+  .ib-linklist-cols-1 { --ib-linklist-cols: 1; }
+  .ib-linklist-cols-3 { --ib-linklist-cols: 3; --ib-linklist-col-min: 15rem; }
+  .ib-linklist-cols-4 { --ib-linklist-cols: 4; --ib-linklist-col-min: 15rem; }
 
   .ib-linklist-title {
     margin: 0;
@@ -442,7 +448,9 @@
      comes at 640px. */
   .ib-linklist-items {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(19.25rem, (100% - var(--ib-space-6)) / 2)), 1fr));
+    /* Up to --cols columns, none narrower than --col-min, and one column while the list is under
+       640px (the (40rem - 100%) term is then huge): the list's own width decides how many. */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--ib-linklist-col-min), (40rem - 100%) * 999, (100% - (var(--ib-linklist-cols) - 1) * var(--ib-space-6)) / var(--ib-linklist-cols) - 1px)), 1fr));
     gap: var(--ib-space-2) var(--ib-space-6);
     margin: 0;
     padding: 0;
