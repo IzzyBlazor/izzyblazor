@@ -150,6 +150,17 @@ public abstract class DataGridToolbarItem : ComponentBase, IToolbarItem, IDispos
     /// <summary>Its floating button outside the grid's toolbar, where no toolbar floats it.</summary>
     private protected virtual RenderFragment? OutsideFloat => null;
 
+    /// <summary>
+    /// Whether, in a <see cref="PageHeader"/>'s actions, its menu items join the header's More menu (⋯) where its
+    /// <c>Overflow</c> is <see cref="ToolbarOverflow.Always"/>, as they would the grid's own.
+    /// </summary>
+    private protected virtual bool JoinsHeaderMenu => false;
+
+    /// <summary>The <see cref="PageHeader"/> whose actions it's in, whose More menu can take its menu items.</summary>
+    [CascadingParameter] private PageFloats? HeaderFloats { get; set; }
+
+    private bool _inHeaderMenu;
+
     /// <summary>What the toolbar reckons for it on the first paint.</summary>
     internal double? EstimatedWidth => Target is null ? null : ItemWidth;
 
@@ -217,8 +228,36 @@ public abstract class DataGridToolbarItem : ComponentBase, IToolbarItem, IDispos
         else if (Target is not null && On)
         {
             Outside(true);
+            var bar = OutsideBar;
+            if (HeaderFloats is not null && JoinsHeaderMenu && ItemMenu is { } menu
+                && (ToolbarOverflows.Always(ItemOverflow) || ToolbarOverflows.MenuBelow(ItemOverflow) is not null))
+            {
+                // In the page header's More menu where its Overflow says the menu: at every width, or below one
+                // and its button from there up.
+                var below = ToolbarOverflows.Always(ItemOverflow) ? null : ToolbarOverflows.MenuBelow(ItemOverflow);
+                HeaderFloats.SetMenu(this, menu, below);
+                _inHeaderMenu = true;
+                if (below is null)
+                {
+                    return;
+                }
+
+                var shown = bar;
+                bar = b =>
+                {
+                    b.OpenElement(0, "div");
+                    b.AddAttribute(1, "class", LayoutItemProps.VisibilityClasses(null, below));
+                    b.AddContent(2, shown);
+                    b.CloseElement();
+                };
+            }
+            else
+            {
+                LeaveHeaderMenu();
+            }
+
             // As in the grid's own toolbar: neutral, ghost buttons, small unless the item says otherwise.
-            builder.AddContent(0, OutsideParts.Wrap(Grid.PartsId, "data-ib-grid", ButtonGroup.Defaults(Accent.Neutral, ButtonVariant.Ghost, OutsideSize), OutsideBar));
+            builder.AddContent(0, OutsideParts.Wrap(Grid.PartsId, "data-ib-grid", ButtonGroup.Defaults(Accent.Neutral, ButtonVariant.Ghost, OutsideSize), bar));
             if (OutsideFloat is { } floating)
             {
                 // Out of the buttons' cascade: a floating button leaves the flow, so it's in no group.
@@ -228,6 +267,16 @@ public abstract class DataGridToolbarItem : ComponentBase, IToolbarItem, IDispos
         else if (!_joined)
         {
             Outside(false);
+            LeaveHeaderMenu();
+        }
+    }
+
+    private void LeaveHeaderMenu()
+    {
+        if (_inHeaderMenu)
+        {
+            _inHeaderMenu = false;
+            HeaderFloats?.Remove(this);
         }
     }
 
@@ -249,6 +298,7 @@ public abstract class DataGridToolbarItem : ComponentBase, IToolbarItem, IDispos
     public void Dispose()
     {
         Outside(false);
+        LeaveHeaderMenu();
         Leave();
         _slot.Dispose();
     }
@@ -440,6 +490,7 @@ public sealed class DataGridColumnPicker : DataGridToolbarItem
     /// <summary>
     /// When it moves into the "…" menu, where Columns opens the list in a dialog. Defaults to the menu on a
     /// phone and, from 640px up, the bar while there's room: <c>new() { Base = ToolbarOverflow.Always, Sm = ToolbarOverflow.Auto }</c>.
+    /// In a <c>PageHeader</c>'s actions, the menu is the header's ⋯: <c>Always</c> puts Columns there at every width.
     /// </summary>
     [Parameter] public Responsive<ToolbarOverflow> Overflow { get; set; } = new() { Base = ToolbarOverflow.Always, Sm = ToolbarOverflow.Auto };
 
@@ -466,6 +517,8 @@ public sealed class DataGridColumnPicker : DataGridToolbarItem
     private protected override RenderFragment ItemBar => Grid.ColumnPickerBar(Text);
 
     private protected override RenderFragment ItemMenu => Grid.ColumnPickerMenu;
+
+    private protected override bool JoinsHeaderMenu => true;
 
     private protected override double? ItemWidth => ButtonWidth.Estimate(ControlSize.Sm, !Text, Text, Grid.ColumnPickerLabel, startIcon: true, endIcon: false);
 }
@@ -597,7 +650,8 @@ public sealed class DataGridExport : DataGridToolbarItem
 
     /// <summary>
     /// When it moves into the "…" menu. Defaults to the menu on a phone and, from 640px up, the bar while
-    /// there's room: <c>new() { Base = ToolbarOverflow.Always, Sm = ToolbarOverflow.Auto }</c>.
+    /// there's room: <c>new() { Base = ToolbarOverflow.Always, Sm = ToolbarOverflow.Auto }</c>. In a <c>PageHeader</c>'s
+    /// actions, the menu is the header's ⋯: <c>Always</c> puts Export there at every width.
     /// </summary>
     [Parameter] public Responsive<ToolbarOverflow> Overflow { get; set; } = new() { Base = ToolbarOverflow.Always, Sm = ToolbarOverflow.Auto };
 
@@ -615,6 +669,8 @@ public sealed class DataGridExport : DataGridToolbarItem
     private protected override RenderFragment ItemBar => Grid.ExportBar(Text);
 
     private protected override RenderFragment ItemMenu => Grid.ExportMenu;
+
+    private protected override bool JoinsHeaderMenu => true;
 
     // With a menu: a 16px icon, a 2px gap and a 14px chevron (data.css), in 8px of padding and a border; or
     // with text, the usual button with two icons.

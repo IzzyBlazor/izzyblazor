@@ -13,6 +13,8 @@
         <PageHeader Title="Customers">
             <PageHeaderActions>
                 <DataGridAdd For="crud-demo-customers" FloatBelow="Breakpoint.Sm" ShowLabel />
+                <DataGridColumnPicker For="crud-demo-customers" Overflow="ToolbarOverflow.Always" />
+                <DataGridExport For="crud-demo-customers" Overflow="ToolbarOverflow.Always" />
             </PageHeaderActions>
         </PageHeader>
 
@@ -22,10 +24,6 @@
                   EditSaveText="@(x => x is null ? "Create customer" : "Save changes")"
                   NewItem="() => new DemoCustomer { Joined = DateOnly.FromDateTime(DateTime.Today) }" ItemName="customer" OnSave="Save" OnDelete="Delete"
                   NoMatchesText="No customers match “{0}”" Grow>
-            <ToolbarContent>
-                <DataGridColumnPicker Overflow="ToolbarOverflow.Always" />
-                <DataGridExport Overflow="ToolbarOverflow.Always" />
-            </ToolbarContent>
             <EmptyContent>
                 <EmptyState Icon="Lucide.Inbox" Title="No customers yet" Description="Add your first customer to see them here.">
                     <Button Href="frame/cli/crud?add=1" StartIcon="Lucide.Plus" HiddenFrom="Breakpoint.Sm">New customer</Button>

@@ -86,7 +86,9 @@ internal sealed class PageFloats
     private readonly List<Entry> _items = [];
     private Dictionary<object, (Breakpoint? Below, bool Only)>? _places;
 
-    private sealed record Entry(object Owner, Breakpoint? Below, ToolbarFloat? Float, HeaderAction? Copy);
+    // Items: menu items of a part that brings its own (a grid's Columns and Export), in the menu below ItemsBelow,
+    // or at every width with null.
+    private sealed record Entry(object Owner, Breakpoint? Below, ToolbarFloat? Float, HeaderAction? Copy, RenderFragment? Items = null, Breakpoint? ItemsBelow = null);
 
     /// <summary>Raised when a button comes, goes, or changes what it does.</summary>
     public event Action? Changed;
@@ -95,9 +97,13 @@ internal sealed class PageFloats
     public IEnumerable<(Breakpoint Below, ToolbarFloat Float)> Items =>
         _items.Where(i => i.Below is not null && i.Float is not null).GroupBy(i => i.Below!.Value).Select(g => (g.Key, g.Last().Float!));
 
-    /// <summary>The More menu's items, in the header's order: what each does, and below which width (null: every width).</summary>
-    public IEnumerable<(HeaderAction Copy, Breakpoint? Below)> More =>
-        _items.Where(i => i.Copy is not null && Places.ContainsKey(i.Owner)).Select(i => (i.Copy!, Places[i.Owner].Only ? (Breakpoint?)null : Places[i.Owner].Below));
+    /// <summary>
+    /// The More menu's items, in the header's order: a button's copy, or a part's own menu items, and below
+    /// which width (null: every width).
+    /// </summary>
+    public IEnumerable<(HeaderAction? Copy, RenderFragment? Items, Breakpoint? Below)> More =>
+        _items.Where(i => i.Items is not null || (i.Copy is not null && Places.ContainsKey(i.Owner)))
+            .Select(i => i.Items is not null ? (null, i.Items, i.ItemsBelow) : (i.Copy, (RenderFragment?)null, Places[i.Owner].Only ? (Breakpoint?)null : Places[i.Owner].Below));
 
     /// <summary>Below which width a button is in the More menu instead, and whether it's only ever there.</summary>
     public (Breakpoint? Below, bool Only) PlaceOf(object owner) => Places.TryGetValue(owner, out var place) ? place : (null, false);
@@ -120,6 +126,26 @@ internal sealed class PageFloats
         }
 
         _places = null;
+        Changed?.Invoke();
+    }
+
+    /// <summary>
+    /// Puts a part's own menu items in the More menu, below <paramref name="below"/> or at every width with null,
+    /// in the part's place among the buttons. Drawn again each time: the items follow what the part acts on.
+    /// </summary>
+    public void SetMenu(object owner, RenderFragment items, Breakpoint? below)
+    {
+        var entry = new Entry(owner, null, null, null, items, below);
+        var at = _items.FindIndex(i => ReferenceEquals(i.Owner, owner));
+        if (at < 0)
+        {
+            _items.Add(entry);
+        }
+        else
+        {
+            _items[at] = entry;
+        }
+
         Changed?.Invoke();
     }
 
@@ -249,8 +275,24 @@ internal sealed class PageHeaderMore : ComponentBase, IDisposable
         }));
         builder.AddComponentParameter(4, nameof(Menu.ChildContent), (RenderFragment)(m =>
         {
-            foreach (var (a, below) in items)
+            foreach (var (a, own, below) in items)
             {
+                if (own is not null)
+                {
+                    // A part's own items, in a box that takes no room, hidden from a width where its button shows.
+                    m.OpenElement(20, "div");
+                    m.AddAttribute(21, "class", below is null ? "ib-page-header-menu-part" : $"ib-page-header-menu-part {LayoutItemProps.VisibilityClasses(below, null)}");
+                    m.AddAttribute(22, "role", "none");
+                    m.AddContent(23, own);
+                    m.CloseElement();
+                    continue;
+                }
+
+                if (a is null)
+                {
+                    continue;
+                }
+
                 m.OpenComponent<MenuItem>(0);
                 m.SetKey(a);
                 m.AddComponentParameter(1, nameof(MenuItem.Icon), a.Icon);

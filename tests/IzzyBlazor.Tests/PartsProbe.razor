@@ -73,6 +73,7 @@
         break;
     case "grid-add-in-header":
     case "grid-add-and-button-in-header":
+    case "grid-tools-in-header-more":
         <PageHeader Title="Customers">
             <PageHeaderActions>
                 @if (Kind == "grid-add-and-button-in-header")
@@ -80,9 +81,14 @@
                     <Button Href="/customers/import" StartIcon="Lucide.Upload" FloatBelow="Breakpoint.Sm">Import customers</Button>
                 }
                 <DataGridAdd For="customers" FloatBelow="Breakpoint.Sm" />
+                @if (Kind == "grid-tools-in-header-more")
+                {
+                    <DataGridColumnPicker For="customers" Overflow="ToolbarOverflow.Always" />
+                    <DataGridExport For="customers" Overflow="ToolbarOverflow.Always" />
+                }
             </PageHeaderActions>
         </PageHeader>
-        <DataGrid id="customers" TItem="Customer" Items="Customers" ItemKey="c => c.Name" ToolbarLabels EditMode="DataGridEditMode.Dialog" NewItem="() => new Customer()" AddText="Add customer" OnSave="(DataGridSave<Customer> _) => { }">
+        <DataGrid id="customers" TItem="Customer" Items="Customers" ItemKey="c => c.Name" ToolbarLabels ColumnPicker LayoutKey="@(Kind == "grid-tools-in-header-more" ? "customers" : null)" ExportExcelHref="@(Kind == "grid-tools-in-header-more" ? "/customers/export.xlsx" : null)" EditMode="DataGridEditMode.Dialog" NewItem="() => new Customer()" AddText="Add customer" OnSave="(DataGridSave<Customer> _) => { }">
             <Columns>
                 <PropertyColumn Property="r => r.Name" />
             </Columns>

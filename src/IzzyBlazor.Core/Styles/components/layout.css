@@ -168,6 +168,9 @@
     display: none;
   }
 
+  /* A part's own items in the More menu (a grid's Columns and Export): its box takes no room. */
+  .ib-page-header-menu-part { display: contents; }
+
   /* A form around a button takes no place in the row of its own (nor does a dialog: overlay.css). */
   .ib-page-header-actions > form { display: contents; }
 
@@ -186,9 +189,9 @@
     .ib-page-header:not(.ib-page-header-center) > .ib-page-header-fill-sm { flex-basis: 100%; min-width: 0; flex-wrap: nowrap; & > .ib-btn, & > form > .ib-btn { flex: 1 1 0; min-width: 0; } & > .ib-btn > .ib-btn-label, & > form > .ib-btn > .ib-btn-label { min-width: 0; overflow-x: clip; white-space: nowrap; text-overflow: ellipsis; } & > .ib-pop-root { flex: none; } }
     :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-sm) { padding-block-end: 5rem; }
 
-    /* Only the More menu left on a phone (every button floats or moved into it): it stays at the end
-       of the title's line, centered on it, rather than on a row of its own under the description. */
-    .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root.ib-hidden-from-sm):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-sm, .ib-page-header-more-only, .ib-pop-root))) {
+    /* Only the More menu left on a phone (every button floats or moved into it, a grid's Add too): it stays at
+       the end of the title's line, centered on it, rather than on a row of its own under the description. */
+    .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-sm, .ib-page-header-more-only, .ib-pop-root, .ib-part), > .ib-page-header-actions > .ib-part > :not(.ib-visible-from-sm))) {
       flex-wrap: nowrap;
 
       & > .ib-page-header-actions {
@@ -204,7 +207,7 @@
     .ib-page-header:not(.ib-page-header-center) > .ib-page-header-fill-md { flex-basis: 100%; min-width: 0; flex-wrap: nowrap; & > .ib-btn, & > form > .ib-btn { flex: 1 1 0; min-width: 0; } & > .ib-btn > .ib-btn-label, & > form > .ib-btn > .ib-btn-label { min-width: 0; overflow-x: clip; white-space: nowrap; text-overflow: ellipsis; } & > .ib-pop-root { flex: none; } }
     :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-md) { padding-block-end: 5rem; }
 
-    .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root.ib-hidden-from-md):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-md, .ib-page-header-more-only, .ib-pop-root))) {
+    .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-md, .ib-page-header-more-only, .ib-pop-root, .ib-part), > .ib-page-header-actions > .ib-part > :not(.ib-visible-from-md))) {
       flex-wrap: nowrap;
 
       & > .ib-page-header-actions {
@@ -220,7 +223,7 @@
     .ib-page-header:not(.ib-page-header-center) > .ib-page-header-fill-lg { flex-basis: 100%; min-width: 0; flex-wrap: nowrap; & > .ib-btn, & > form > .ib-btn { flex: 1 1 0; min-width: 0; } & > .ib-btn > .ib-btn-label, & > form > .ib-btn > .ib-btn-label { min-width: 0; overflow-x: clip; white-space: nowrap; text-overflow: ellipsis; } & > .ib-pop-root { flex: none; } }
     :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-lg) { padding-block-end: 5rem; }
 
-    .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root.ib-hidden-from-lg):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-lg, .ib-page-header-more-only, .ib-pop-root))) {
+    .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-lg, .ib-page-header-more-only, .ib-pop-root, .ib-part), > .ib-page-header-actions > .ib-part > :not(.ib-visible-from-lg))) {
       flex-wrap: nowrap;
 
       & > .ib-page-header-actions {
@@ -236,7 +239,7 @@
     .ib-page-header:not(.ib-page-header-center) > .ib-page-header-fill-xl { flex-basis: 100%; min-width: 0; flex-wrap: nowrap; & > .ib-btn, & > form > .ib-btn { flex: 1 1 0; min-width: 0; } & > .ib-btn > .ib-btn-label, & > form > .ib-btn > .ib-btn-label { min-width: 0; overflow-x: clip; white-space: nowrap; text-overflow: ellipsis; } & > .ib-pop-root { flex: none; } }
     :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-xl) { padding-block-end: 5rem; }
 
-    .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root.ib-hidden-from-xl):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-xl, .ib-page-header-more-only, .ib-pop-root))) {
+    .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-xl, .ib-page-header-more-only, .ib-pop-root, .ib-part), > .ib-page-header-actions > .ib-part > :not(.ib-visible-from-xl))) {
       flex-wrap: nowrap;
 
       & > .ib-page-header-actions {
@@ -252,7 +255,7 @@
     .ib-page-header:not(.ib-page-header-center) > .ib-page-header-fill-xxl { flex-basis: 100%; min-width: 0; flex-wrap: nowrap; & > .ib-btn, & > form > .ib-btn { flex: 1 1 0; min-width: 0; } & > .ib-btn > .ib-btn-label, & > form > .ib-btn > .ib-btn-label { min-width: 0; overflow-x: clip; white-space: nowrap; text-overflow: ellipsis; } & > .ib-pop-root { flex: none; } }
     :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-xxl) { padding-block-end: 5rem; }
 
-    .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root.ib-hidden-from-xxl):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-xxl, .ib-page-header-more-only, .ib-pop-root))) {
+    .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-xxl, .ib-page-header-more-only, .ib-pop-root, .ib-part), > .ib-page-header-actions > .ib-part > :not(.ib-visible-from-xxl))) {
       flex-wrap: nowrap;
 
       & > .ib-page-header-actions {

@@ -182,6 +182,19 @@ public class OutsidePartsTests : BunitContext
     }
 
     [Fact]
+    public void A_grids_Columns_and_Export_in_a_page_header_are_in_its_more_menu_after_its_buttons()
+    {
+        var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "grid-tools-in-header-more"));
+
+        // In the header's ⋯ (shown at every width), not as buttons of their own beside Add, nor in the grid's toolbar.
+        var more = cut.FindAll(".ib-page-header-actions [popover] .ib-menu-item");
+        Assert.Equal(["Columns", "Export Excel"], more.Select(a => a.TextContent.Trim()));
+        Assert.Contains("/customers/export.xlsx", more[1].GetAttribute("href"));
+        Assert.Empty(cut.FindAll(".ib-page-header-actions > .ib-part .ib-btn:not([href*='add=1'])"));
+        Assert.Empty(cut.FindAll("ib-table .ib-toolbar"));
+    }
+
+    [Fact]
     public void Add_and_a_button_floating_in_one_page_header_float_the_add_and_put_the_button_in_more()
     {
         var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "grid-add-and-button-in-header"));
