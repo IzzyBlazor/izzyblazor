@@ -2001,6 +2001,13 @@
     },
 
     {
+      "id": "link-list", "icon": "Link2", "name": "LinkList", "category": "Navigation", "summary": "Lists reference links under a heading.", "keywords": ["related links", "docs links", "link group"], "parts": ["LinkListItem"],
+      "examples": [
+        { "id": "link-list-usage", "title": "Links under a heading", "lead": "For a set of reference links, such as a tool's docs or related pages, set `Title` and write a `LinkListItem` for each link. The links are plain and underlined, with no arrows, in two columns once the list is 640px wide. On a touch screen each is a 44px row.", "after": ["For a page on another site, set `External` on its item: it opens in a new tab. For one next step, such as View all, use an `Anchor` instead."] }
+      ]
+    },
+
+    {
       "id": "nav-menu", "icon": "Navigation", "name": "NavMenu", "category": "Navigation", "summary": "Shows links and marks the current page.", "keywords": ["sidebar navigation"], "parts": ["NavItem", "NavGroup", "NavLabel", "NavDivider"],
       "examples": [
         { "id": "nav-menu-usage", "title": "Labels, groups and badges", "lead": "Put a `NavItem` for each link in a `NavMenu`; the server marks the one for the current page. To organize a sidebar's links, add `NavLabel`, `NavGroup` and `NavDivider`. For a count or a label on an item, set its `Badge`." },
@@ -2253,7 +2260,7 @@
       "examples": [
         { "id": "card-usage", "title": "Variants", "lead": "Put the card's content between the tags, and give it a header with `Title` and `Description`. A variant sets the card's look: `Outline` (the default), `Elevated` or `Filled`. To choose one, set `Variant`." },
         { "id": "card-sizes", "title": "Sizes", "lead": "A card's size sets its padding and its title's size. To change it, set `Size`." },
-        { "id": "card-linked", "title": "A linked card", "lead": "To make the whole card a link through its title, set `Href`. Buttons in `CardActions` stay clickable, and `CardMedia` goes on top." },
+        { "id": "card-linked", "title": "A linked card", "lead": "To make the whole card a link through its title, set `Href`: it ends in a chevron and fills on hover. For another site, set `External` too, and it opens in a new tab and ends in ↗.", "after": ["Buttons in `CardActions` stay clickable. A card with `CardMedia` has no chevron: its picture and title say it goes somewhere. To leave the chevron out, set `HideChevron`."] },
         { "id": "card-side", "title": "Picture at the side", "lead": "To put `CardMedia` at the start, set `Orientation` to `Horizontal`; `Width` on `CardMedia` sets its width. Here they're rows until 1024px, then tiles." },
         { "id": "card-post", "title": "Header content", "lead": "For content above the title, such as who wrote the post, add a `CardHeader`. For a menu at the end of the heading row, add `CardActions`." },
         { "id": "card-footer", "title": "Body and footer", "lead": "To lay out the body, such as with a `Gap`, put it in a `CardBody`. For a row of buttons at the bottom, add a `CardFooter`." },
@@ -2477,8 +2484,16 @@
       "examples": [
         { "id": "empty-state-usage", "title": "Icon, title and actions", "lead": "An empty state tells the user why an area is empty and what to do about it. To explain why, set `Icon`, `Title` and `Description`. To offer the action that fills the area, add `EmptyStateActions`." },
         { "id": "empty-state-bordered", "title": "Bordered and small", "lead": "For an empty area inside a page, set `Bordered`. For a smaller one, set `Size`." },
-        { "id": "empty-state-no-results", "title": "No results", "lead": "When a search or filter finds nothing, keep the search above the empty state, so the user sees what they looked for, and offer one way on: clearing it." },
-        { "id": "empty-state-message-page", "title": "A page that's only a message", "lead": "For a page with one message, such as no access or an error, center a large EmptyState in a narrow column, its title the page's heading. `Status` tints the icon: `Warning` for no access, `Danger` for an error, `Info` for maintenance. The starter's Not found and Error pages work this way." }
+        { "id": "empty-state-no-results", "title": "No results", "lead": "When a search or filter finds nothing, keep the search above the empty state, so the user sees what they looked for, and offer one way on: clearing it.", "after": ["For a page that's only a message, such as the end of a flow, no access or an error, use a [Result](docs/components/result)."] }
+      ]
+    },
+
+    {
+      "id": "result", "icon": "CircleCheck", "name": "Result", "category": "Feedback", "summary": "Shows how a flow ended, as a page of its own.", "keywords": ["result page", "success page", "message page", "404", "access denied"],
+      "examples": [
+        { "id": "result-usage", "title": "The end of a flow", "lead": "A result page tells the user how a flow ended, such as a confirmed email, a request approved or an account deleted. Set `Status`, which tints the icon and picks it, `Title` and `Description`. Put the one way on between the tags: a button fills the column's width.", "after": ["It sits in a 440px column, 112px from the top, or 48px on a phone, with 32px at the screen's sides. Its title is the page's `h1`."] },
+        { "id": "result-no-access", "title": "A page that's only a message", "lead": "For a page with one message, such as no access, a page that isn't there or an error, use the same Result. `Icon` replaces the status's icon, such as a lock for no access. A note under the way on, such as who's logged in, goes between the tags too." },
+        { "id": "result-expired", "title": "A link that expired", "lead": "When a flow can't go on, such as a reset link that's too old, say why and offer the one step that starts it again. `Warning` suits a link that expired, and `Danger` an error." }
       ]
     },
 

@@ -1,12 +1,13 @@
 @namespace IzzyBlazor
 @inherits StyledComponentBase
 @attribute [ModeSupport]
-@attribute [ImportantParameters(nameof(Title), nameof(Description), nameof(Variant), nameof(Status), nameof(Href), nameof(Orientation), nameof(Dividers))]
+@attribute [ImportantParameters(nameof(Title), nameof(Description), nameof(Variant), nameof(Status), nameof(Href), nameof(External), nameof(Orientation), nameof(Dividers))]
 
 @*
     A surface for one thing: media, a heading with actions, content, and a footer. With Href
-    the whole card is a link (the title's link stretches over it), while buttons in CardActions
-    and CardFooter stay clickable. No script involved.
+    the whole card is a link (the title's link stretches over it) that ends in a chevron, or ↗
+    with External for another site, while buttons in CardActions and CardFooter stay clickable.
+    No script involved.
 
     Content between the tags is the body. The other parts are components written among it, directly
     in the card: CardMedia (drawn at the top, or at the start with Orientation Horizontal), CardHeader (custom heading content, above the title),
@@ -57,6 +58,10 @@
             {
                 <div class="ib-card-actions">@_scope.Outlet(actions)</div>
             }
+            @if (ShowsChevron)
+            {
+                <span class="ib-card-chevron" aria-hidden="true"><Icon Name="@(External ? IzzyBlazor.Lucide.ArrowUpRight : IzzyBlazor.Lucide.ChevronRight)" /></span>
+            }
         </div>
     }
     @if (ChildContent is not null)
@@ -90,8 +95,24 @@
     /// </summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
-    /// <summary>Makes the whole card a link to this address, through its title. Needs a <see cref="Title"/> (it throws without one).</summary>
+    /// <summary>
+    /// Makes the whole card a link to this address, through its title. Needs a <see cref="Title"/>
+    /// (it throws without one). The card ends in a chevron, fills on hover and draws a focus ring;
+    /// a card with <see cref="CardMedia"/> has no chevron, its picture and title being the cue.
+    /// </summary>
     [Parameter] public string? Href { get; set; }
+
+    /// <summary>
+    /// The <see cref="Href"/> is another site, such as your docs from inside your app: it opens in
+    /// a new tab, and the card ends in ↗ instead of the chevron.
+    /// </summary>
+    [Parameter] public bool External { get; set; }
+
+    /// <summary>Leaves out the chevron (or ↗) at the end of a card with <see cref="Href"/>, for a card whose content already says it goes somewhere.</summary>
+    [Parameter] public bool HideChevron { get; set; }
+
+    /// <summary>Read to screen readers after the title of a card with <see cref="External"/>. Defaults to "(opens in a new tab)".</summary>
+    [Parameter] public string? NewTabLabel { get; set; }
 
     /// <summary>
     /// Makes each <see cref="CardBody"/> a section, with a line across the card between sections,
@@ -137,6 +158,8 @@
 
     [CascadingParameter] private PartScope? OuterScope { get; set; }
 
+    private bool ShowsChevron => Href is not null && !HideChevron && _scope.Shown<CardMedia>() is null;
+
     private bool HasHeader => Title is not null || Description is not null
         || _scope.Shown<CardHeader>() is not null || _scope.Shown<CardActions>() is not null;
 
@@ -151,12 +174,26 @@
             builder.OpenElement(3, "a");
             builder.AddAttribute(4, "href", Href);
             builder.AddAttribute(5, "class", "ib-card-link");
-            builder.AddContent(6, Title);
+            if (External)
+            {
+                builder.AddAttribute(6, "target", "_blank");
+                builder.AddAttribute(7, "rel", "noopener noreferrer");
+            }
+
+            builder.AddContent(8, Title);
+            if (External)
+            {
+                builder.OpenElement(9, "span");
+                builder.AddAttribute(10, "class", "ib-visually-hidden");
+                builder.AddContent(11, $" {NewTabLabel ?? TextDefaults.OpensInNewTab}");
+                builder.CloseElement();
+            }
+
             builder.CloseElement();
         }
         else
         {
-            builder.AddContent(7, Title);
+            builder.AddContent(12, Title);
         }
 
         builder.CloseElement();

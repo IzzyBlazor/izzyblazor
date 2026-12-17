@@ -1,0 +1,102 @@
+@namespace IzzyBlazor
+@inherits StyledComponentBase
+@attribute [ModeSupport]
+@attribute [ImportantParameters(nameof(Status), nameof(Title), nameof(Description), nameof(Icon))]
+
+@*
+    The page at the end of a flow, or a page that's only a message: request approved, link
+    expired, account deleted, page not found, no access, an error. A status icon in a tinted
+    circle, the title, a line or two of explanation and the one way on, centered in a narrow
+    column near the top of the page. Content between the tags is that way on: a button, drawn the
+    column's full width, or a command to copy. No script.
+
+    For an empty list or area inside a page, use EmptyState.
+
+    Accessibility:
+    - `Title` is the page's heading, an `h1` by default; set `TitleLevel` when the page has one
+      already.
+    - The icon is hidden from screen readers: the title says what happened, so color and icon
+      are never the only sign.
+    See also: EmptyState, Alert.
+*@
+
+<div @attributes="AdditionalAttributes" class="@_class" style="@_style">
+    @if (ShownIcon is { } icon)
+    {
+        <div class="ib-result-icon" aria-hidden="true"><Icon Name="icon" /></div>
+    }
+    @TitleElement
+    @if (Description is not null)
+    {
+        <p class="ib-result-description">@Description</p>
+    }
+    @if (ChildContent is not null)
+    {
+        <div class="ib-result-actions">@ChildContent</div>
+    }
+</div>
+
+@code {
+    /// <summary>What happened, such as "Request approved" or "Page not found".</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>The heading level of <see cref="Title"/>, 1 to 6. Defaults to 1: on a result page it's the page's heading.</summary>
+    [Parameter] public int TitleLevel { get; set; } = 1;
+
+    /// <summary>One or two muted lines under the title: what it means, or what to do now.</summary>
+    [Parameter] public string? Description { get; set; }
+
+    /// <summary>
+    /// The outcome, which tints the icon's circle and picks its icon: <see cref="Status.Success"/>
+    /// (a check) for a flow that finished, <see cref="Status.Danger"/> (an X) for an error,
+    /// <see cref="Status.Warning"/> for no access, a locked account or a link that expired,
+    /// <see cref="Status.Info"/> for a note such as "Check your email". Defaults to
+    /// <see cref="Status.Neutral"/>, a gray circle, which has no icon of its own: set
+    /// <see cref="Icon"/> for one.
+    /// </summary>
+    [Parameter] public Status Status { get; set; } = Status.Neutral;
+
+    /// <summary>An icon in place of <see cref="Status"/>'s, such as a lock for no access or a compass for a page that isn't there.</summary>
+    [Parameter] public IconData? Icon { get; set; }
+
+    /// <summary>The way on: one button, which fills the column's width, or a command to copy. Two buttons stack.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string? _class;
+    private string? _style;
+
+    private IconData? ShownIcon => Icon ?? Status switch
+    {
+        Status.Success => IzzyBlazor.Lucide.Check,
+        Status.Danger => IzzyBlazor.Lucide.X,
+        Status.Warning => IzzyBlazor.Lucide.TriangleAlert,
+        Status.Info => IzzyBlazor.Lucide.Info,
+        _ => null,
+    };
+
+    private RenderFragment TitleElement => builder =>
+    {
+        builder.OpenElement(0, $"h{Math.Clamp(TitleLevel, 1, 6)}");
+        builder.AddAttribute(1, "class", "ib-result-title");
+        builder.AddContent(2, Title);
+        builder.CloseElement();
+    };
+
+    /// <inheritdoc />
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    {
+        classes.Add("ib-result");
+        classes.Add(Status switch
+        {
+            Status.Info => "ib-result-info",
+            Status.Success => "ib-result-success",
+            Status.Warning => "ib-result-warning",
+            Status.Danger => "ib-result-danger",
+            _ => null,
+        });
+        base.BuildAttributes(classes, styles);
+    }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() => (_class, _style) = BuildRootAttributes();
+}

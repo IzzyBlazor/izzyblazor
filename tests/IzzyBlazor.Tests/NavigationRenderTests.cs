@@ -160,4 +160,38 @@ public class NavigationRenderTests : BunitContext
         Assert.False(item.HasAttribute("aria-current"));
         Assert.Empty(cut.FindAll("a"));
     }
+
+    [Fact]
+    public void Link_list_is_a_list_named_by_its_title_and_an_external_link_opens_a_new_tab()
+    {
+        var cut = Render<LinkList>(p => p
+            .Add(x => x.Title, "Docs")
+            .AddChildContent<LinkListItem>(i => i.Add(x => x.Href, "/docs/install").AddChildContent("Install"))
+            .AddChildContent<LinkListItem>(i => i.Add(x => x.Href, "https://example.com").Add(x => x.External, true).AddChildContent("Status")));
+
+        var title = cut.Find("h2.ib-linklist-title");
+        Assert.Equal(title.Id, cut.Find("ul.ib-linklist-items").GetAttribute("aria-labelledby"));
+        var links = cut.FindAll("li.ib-linklist-item > a.ib-linklist-link");
+        Assert.Equal(2, links.Count);
+        Assert.Null(links[0].GetAttribute("target"));
+        Assert.Equal("_blank", links[1].GetAttribute("target"));
+        Assert.Contains("opens in a new tab", links[1].TextContent);
+    }
+
+    [Fact]
+    public void A_linked_card_ends_in_a_chevron_and_an_external_one_in_an_arrow_opening_a_new_tab()
+    {
+        var cut = Render<Card>(p => p.Add(x => x.Title, "Website").Add(x => x.Href, "/projects/website"));
+        Assert.Contains("m9 18 6-6-6-6", cut.Find(".ib-card-header > .ib-card-chevron[aria-hidden=true] svg").InnerHtml);
+        Assert.Null(cut.Find("a.ib-card-link").GetAttribute("target"));
+
+        cut.Render(p => p.Add(x => x.Href, "https://status.example.com").Add(x => x.External, true));
+        Assert.Contains("M7 7h10v10", cut.Find(".ib-card-chevron svg").InnerHtml);
+        var link = cut.Find("a.ib-card-link");
+        Assert.Equal("_blank", link.GetAttribute("target"));
+        Assert.Contains("opens in a new tab", link.TextContent);
+
+        cut.Render(p => p.Add(x => x.HideChevron, true));
+        Assert.Empty(cut.FindAll(".ib-card-chevron"));
+    }
 }

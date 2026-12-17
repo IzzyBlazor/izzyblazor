@@ -171,4 +171,24 @@ public class FeedbackRenderTests : BunitContext
         Assert.Equal("stroke-dashoffset:28", cut.Find(".ib-progress-ring-fill").GetAttribute("style"));
         Assert.Equal("72%", ring.QuerySelector(".ib-progress-ring-value")!.TextContent);
     }
+
+    [Fact]
+    public void Result_is_the_page_heading_with_its_status_icon_and_way_on()
+    {
+        var cut = Render<Result>(p => p
+            .Add(x => x.Status, Status.Success)
+            .Add(x => x.Title, "Email confirmed")
+            .Add(x => x.Description, "You can log in now.")
+            .AddChildContent("<a href=\"/login\">Log in</a>"));
+
+        var root = cut.Find(".ib-result.ib-result-success");
+        Assert.Equal("Email confirmed", root.QuerySelector("h1.ib-result-title")!.TextContent);
+        Assert.Equal("true", root.QuerySelector(".ib-result-icon")!.GetAttribute("aria-hidden"));
+        Assert.NotNull(root.QuerySelector(".ib-result-icon svg"));
+        Assert.NotNull(root.QuerySelector(".ib-result-actions > a[href='/login']"));
+
+        // Neutral has no icon of its own.
+        cut.Render(p => p.Add(x => x.Status, Status.Neutral));
+        Assert.Empty(cut.FindAll(".ib-result-icon"));
+    }
 }

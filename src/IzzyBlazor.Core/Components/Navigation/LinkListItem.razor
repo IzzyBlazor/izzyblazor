@@ -1,0 +1,40 @@
+@namespace IzzyBlazor
+@inherits IzzyComponentBase
+@attribute [ImportantParameters(nameof(Href), nameof(External))]
+
+@* One link in a LinkList. *@
+
+<li class="ib-linklist-item">
+    <a @attributes="AdditionalAttributes" href="@Href" class="@_class" style="@_style"
+       target="@(External ? "_blank" : null)" rel="@(External ? "noopener noreferrer" : null)">@ChildContent@if (External)
+        {
+            <span class="ib-visually-hidden"> @(NewTabLabel ?? TextDefaults.OpensInNewTab)</span>
+        }</a>
+</li>
+
+@code {
+    /// <summary>Where it goes.</summary>
+    [Parameter, EditorRequired] public string Href { get; set; } = "";
+
+    /// <summary>Opens in a new tab, for a page on another site. It looks the same: screen readers hear <see cref="NewTabLabel"/>.</summary>
+    [Parameter] public bool External { get; set; }
+
+    /// <summary>Read to screen readers after an external link's text. Defaults to "(opens in a new tab)".</summary>
+    [Parameter] public string? NewTabLabel { get; set; }
+
+    /// <summary>The link text: what's on the page it opens, such as "Install and log in".</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string? _class;
+    private string? _style;
+
+    /// <inheritdoc />
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    {
+        classes.Add("ib-linklist-link");
+        base.BuildAttributes(classes, styles);
+    }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() => (_class, _style) = BuildRootAttributes();
+}

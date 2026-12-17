@@ -388,6 +388,82 @@
   }
 }
 
+/*
+ * Result: the page at the end of a flow, or a page that's only a message (DT9). Centered in a 440px
+ * column, 112px from the top; on phones 48px from the top and 32px from the screen's sides (the
+ * main area's own padding counted), since it's a result, not a list that runs edge to edge. A 72px
+ * tinted circle with a 28px glyph, 20px, the title at 30px, 8px, the text at 16px, 32px, and the
+ * way on across the column.
+ */
+@layer izzy.components {
+  .ib-result {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: content-box;
+    max-width: 27.5rem;
+    margin-inline: auto;
+    padding-top: 7rem;
+    color: var(--ib-color-on-surface);
+    text-align: center;
+  }
+
+  @media (width < 40rem) {
+    .ib-result {
+      padding-top: var(--ib-space-12);
+      padding-inline: max(0px, var(--ib-space-8) - var(--ib-main-ps, var(--ib-space-4)));
+    }
+  }
+
+  .ib-result-icon {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    margin-bottom: var(--ib-space-5);
+    border-radius: var(--ib-radius-full);
+    background-color: var(--ib-color-fill);
+    color: var(--ib-color-muted);
+    --ib-icon-size: 1.75rem;
+  }
+
+  .ib-result-info > .ib-result-icon { background-color: var(--ib-color-info-soft); color: var(--ib-color-info-text); }
+  .ib-result-success > .ib-result-icon { background-color: var(--ib-color-success-soft); color: var(--ib-color-success-text); }
+  .ib-result-warning > .ib-result-icon { background-color: var(--ib-color-warning-soft); color: var(--ib-color-warning-text); }
+  .ib-result-danger > .ib-result-icon { background-color: var(--ib-color-danger-soft); color: var(--ib-color-danger-text); }
+
+  .ib-result-title {
+    margin: 0;
+    font-family: var(--ib-font-heading);
+    font-size: var(--ib-text-3xl);
+    font-weight: var(--ib-weight-semibold);
+    line-height: var(--ib-leading-tight);
+    text-wrap: balance;
+  }
+
+  .ib-result-description {
+    margin: var(--ib-space-2) 0 0;
+    color: var(--ib-color-muted);
+    font-size: var(--ib-text-md);
+    line-height: var(--ib-leading-normal);
+    text-wrap: pretty;
+  }
+
+  /* The way on fills the column; two buttons stack. */
+  .ib-result-actions {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    gap: var(--ib-space-3);
+    margin-top: var(--ib-space-8);
+  }
+
+  .ib-result-actions > :is(.ib-btn, a, button) {
+    width: 100%;
+  }
+}
+
 /* Image: never wider than its box; a Ratio gives it a shape it fills (cover) or fits (contain). */
 @layer izzy.components {
   .ib-image {

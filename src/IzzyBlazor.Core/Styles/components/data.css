@@ -367,21 +367,38 @@
     z-index: 1;
   }
 
+  /* Hover fills the card (DT9); a filled card fills a step darker. */
   .ib-card-linked {
-    transition: border-color var(--ib-duration-fast) var(--ib-ease), box-shadow var(--ib-duration-fast) var(--ib-ease);
+    transition: background-color var(--ib-duration-fast) var(--ib-ease), border-color var(--ib-duration-fast) var(--ib-ease), box-shadow var(--ib-duration-fast) var(--ib-ease);
   }
 
   .ib-card-linked:hover {
     border-color: var(--ib-color-outline);
+    background-color: var(--ib-color-fill-subtle);
+  }
+
+  .ib-card-linked.ib-card-filled:hover {
+    background-color: var(--ib-color-fill);
   }
 
   .ib-card-linked.ib-card-elevated:hover {
     box-shadow: var(--ib-shadow-lg);
   }
 
-  .ib-card-linked:hover .ib-card-title {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+  /* The chevron (↗ for another site) ends the title's row, after any actions, centered on the
+     title's first line: top right on a tall card. */
+  .ib-card-header:has(> .ib-card-chevron) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .ib-card-chevron {
+    grid-area: 1 / 3;
+    display: flex;
+    align-items: center;
+    min-block-size: calc(var(--ib-card-title) * var(--ib-leading-snug));
+    margin-inline-start: var(--ib-space-3);
+    color: var(--ib-color-muted);
+    --ib-icon-size: 1.25rem;
   }
 }
 

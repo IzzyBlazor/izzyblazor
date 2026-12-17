@@ -92,13 +92,13 @@
     }
 
     /* A small target (a toolbar's button, a row's ⋯, a grid header's sort and filter buttons, a
-       breadcrumb's link, a tag's ×, a grid row's expand chevron, a segmented tab) keeps its look: an invisible ::before centered on it is at least 44 × 44. :where() so a
+       breadcrumb's link, a tag's ×, a grid row's expand chevron, a segmented tab or segment) keeps its look: an invisible ::before centered on it is at least 44 × 44. :where() so a
        button placed absolutely or fixed keeps its own position. */
-    :where(.ib-btn, .ib-table-sort, .ib-table-filter-button, .ib-disclosure-trigger, .ib-breadcrumb-link, .ib-chips > .ib-check, .ib-tag-remove, .ib-grid-expand, .ib-tabs-segmented > .ib-tabs-list > .ib-tab) {
+    :where(.ib-btn, .ib-table-sort, .ib-table-filter-button, .ib-disclosure-trigger, .ib-breadcrumb-link, .ib-chips > .ib-check, .ib-tag-remove, .ib-grid-expand, .ib-tabs-segmented > .ib-tabs-list > .ib-tab, .ib-segment) {
       position: relative;
     }
 
-    :is(.ib-btn, .ib-table-sort, .ib-table-filter-button, .ib-disclosure-trigger, .ib-breadcrumb-link, .ib-chips > .ib-check, .ib-tag-remove, .ib-grid-expand, .ib-tabs-segmented > .ib-tabs-list > .ib-tab)::before {
+    :is(.ib-btn, .ib-table-sort, .ib-table-filter-button, .ib-disclosure-trigger, .ib-breadcrumb-link, .ib-chips > .ib-check, .ib-tag-remove, .ib-grid-expand, .ib-tabs-segmented > .ib-tabs-list > .ib-tab, .ib-segment)::before {
       content: "";
       position: absolute;
       top: 50%;
@@ -106,6 +106,15 @@
       width: max(100%, var(--ib-touch-target));
       height: max(100%, var(--ib-touch-target));
       translate: -50% -50%;
+    }
+
+    /* A segmented control is drawn 38px tall with 16px labels at the small and medium sizes (DT9):
+       it switches views, so it stays lighter than the 48px fields, and each segment's ::before
+       (above) is the 44px a finger hits. The large size keeps its height. */
+    .ib-field:not(.ib-field-lg) > .ib-segmented,
+    .ib-field:not(.ib-field-lg) > * > .ib-segmented {
+      --ib-field-h: 2.375rem;
+      --ib-field-font: var(--ib-text-md);
     }
 
     /* A field's clear button: 44px around it, not 24 (form.css). */

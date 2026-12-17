@@ -415,3 +415,72 @@
     }
   }
 }
+
+/*
+ * LinkList: reference links under a heading (DT9). Plain links in the text color, 14px medium, with
+ * a quiet underline (the strong border color, 3px below); no arrows, no bullets. One column, then
+ * two once the list is 640px wide. On a touch screen each link is a 44px row at 16px (MP13).
+ */
+@layer izzy.components {
+  .ib-linklist {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ib-space-3);
+    min-width: 0;
+  }
+
+  .ib-linklist-title {
+    margin: 0;
+    font-family: var(--ib-font-heading);
+    font-size: var(--ib-text-xl);
+    font-weight: var(--ib-weight-semibold);
+    line-height: var(--ib-leading-tight);
+    text-wrap: balance;
+  }
+
+  /* At most two columns: a column is at least half the list, and at least 308px, so the second
+     comes at 640px. */
+  .ib-linklist-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(19.25rem, (100% - var(--ib-space-6)) / 2)), 1fr));
+    gap: var(--ib-space-2) var(--ib-space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ib-linklist-link {
+    color: var(--ib-color-on-surface);
+    font-size: var(--ib-text-sm);
+    font-weight: var(--ib-weight-medium);
+    line-height: var(--ib-leading-normal);
+    text-decoration: underline;
+    text-decoration-color: var(--ib-color-outline);
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--ib-duration-fast) var(--ib-ease);
+  }
+
+  .ib-linklist-link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .ib-linklist-link:focus-visible {
+    border-radius: var(--ib-radius-sm);
+    outline: 2px solid var(--ib-color-focus, var(--ib-color-primary));
+    outline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    .ib-linklist-items {
+      row-gap: 0;
+    }
+
+    .ib-linklist-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--ib-touch-target);
+      font-size: var(--ib-text-md);
+    }
+  }
+}
+
