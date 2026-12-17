@@ -2648,15 +2648,20 @@
     }
   }
 
-  /* Narrow (its space under 40rem, the nearest container: base.css; MP4's phone): the range first, at the start (rows per page at its line's end), then Previous and
-     Next, labeled, side by side across the grid, 44px on touch. Page numbers and First go: on a
-     phone you page on, you don't jump. */
+  /* Narrow (its space under 40rem, the nearest container: base.css; MP4's phone): one row, the range at
+     its start (rows per page after it), Previous and Next at its end, outlined, 44px on touch. Page
+     numbers and First go: on a phone you page on, you don't jump. */
   @container (width < 40rem) {
-    /* One line: wrapped, a column's line is as wide as its widest item, past the grid's edge. */
     .ib-data-footer {
-      flex-direction: column;
       flex-wrap: nowrap;
-      align-items: stretch;
+    }
+
+    .ib-data-footer-info {
+      min-width: 0;
+    }
+
+    .ib-data-footer-info > .ib-data-page-size {
+      margin-inline-start: 0;
     }
 
     .ib-data-footer .ib-pagination-list {
@@ -2664,35 +2669,13 @@
       gap: var(--ib-space-2);
     }
 
-    .ib-data-footer .ib-pagination-list > li {
-      flex: 1;
-      min-width: 0;
-    }
-
     .ib-data-footer .ib-pagination-list > li:not(:has(> :is(.ib-pagination-prev, .ib-pagination-next))) {
       display: none;
     }
 
-    /* Outlined, as the size button is: words alone on a ghost button read as text. */
+    /* Outlined, as the size button is: a bare chevron reads as a glyph, not a button. */
     .ib-data-footer :is(.ib-pagination-prev, .ib-pagination-next) {
-      width: 100%;
-      gap: var(--ib-space-2);
-      min-width: 0;
-      padding-inline: var(--ib-space-3);
       border-color: var(--ib-color-outline);
-    }
-
-    /* In a grid narrower than a phone (a side panel), the words end in an ellipsis. */
-    .ib-data-footer :is(.ib-pagination-prev, .ib-pagination-next) > .ib-pagination-label {
-      display: inline;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .ib-data-footer .ib-pagination-next > .ib-pagination-label {
-      order: -1;
     }
   }
 

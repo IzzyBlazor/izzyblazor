@@ -100,8 +100,8 @@
             <button type="button" class="@($"ib-btn {(PanelCount > 0 ? "ib-btn-primary" : "ib-btn-neutral")} ib-btn-outline ib-filter-more-button")"
                     commandfor="@PanelId" command="show-modal" aria-haspopup="dialog">
                 <Icon Purpose="IconPurpose.FilterSheet" />
-                <span class="ib-btn-label">@(FiltersText ?? TextDefaults.Filters)@if (PanelCount > 0)
-                {<span class="ib-filter-count"> · @PanelCount</span>}</span>
+                <span class="ib-btn-label">@(FiltersText ?? TextDefaults.Filters)</span>@if (PanelCount > 0)
+                {<span class="ib-badge ib-badge-solid ib-badge-pill ib-filter-count"><span class="ib-visually-hidden">, </span>@PanelCount</span>}
             </button>
             <Dialog Id="@PanelId" Title="@(FiltersText ?? TextDefaults.Filters)" Placement="DialogPlacement.Bottom" InsideForm QueryKey="@null" Class="ib-filter-more">
                 <DialogFooter StackBelow="@null" Class="ib-filter-panel-foot">
@@ -285,8 +285,8 @@
         <button type="button" class="@($"ib-btn {(PanelCount > 0 ? "ib-btn-primary" : "ib-btn-neutral")} ib-btn-outline ib-btn-sm ib-filter-more-button")"
                 commandfor="@PanelId" command="show-modal" aria-haspopup="dialog">
             <Icon Purpose="IconPurpose.FilterSheet" />
-            <span class="ib-btn-label">@(FiltersText ?? TextDefaults.Filters)@if (PanelCount > 0)
-            {<span class="ib-filter-count"> · @PanelCount</span>}</span>
+            <span class="ib-btn-label">@(FiltersText ?? TextDefaults.Filters)</span>@if (PanelCount > 0)
+            {<span class="ib-badge ib-badge-solid ib-badge-pill ib-filter-count"><span class="ib-visually-hidden">, </span>@PanelCount</span>}
         </button>
     };
 

@@ -1318,7 +1318,7 @@
 
     /// <summary>
     /// Below this width, such as <c>Breakpoint.Sm</c> on a phone, the toolbar's <see cref="DataGridFilter"/>
-    /// buttons are one "Filters" button, which says how many are set ("Filters · 2") and opens a bottom sheet:
+    /// buttons are one "Filters" button, which says how many are set in a badge after its label and opens a bottom sheet:
     /// the grid's sorts first, then those filters, with Clear and "Show results". Under the toolbar the count
     /// comes first ("12 results", even with no filter set), then a chip for each filter that's set, each removed by its ×; a list has one for each value
     /// ticked ("Status: Paid", "Status: Refunded"). The headers' sort and filter icons hide:
@@ -1346,8 +1346,8 @@
         <button type="button" class="@($"ib-btn {(set > 0 ? "ib-btn-primary" : "ib-btn-neutral")} ib-btn-outline ib-btn-sm ib-grid-filters-button")"
                 commandfor="@FilterSheetId" command="show-modal" aria-haspopup="dialog">
             <Icon Purpose="IconPurpose.FilterSheet" />
-            <span class="ib-btn-label">@TextDefaults.Filters@if (set > 0)
-            {<span class="ib-filter-count"> · @set</span>}</span>
+            <span class="ib-btn-label">@TextDefaults.Filters</span>@if (set > 0)
+            {<span class="ib-badge ib-badge-solid ib-badge-pill ib-filter-count"><span class="ib-visually-hidden">, </span>@set</span>}
         </button>
     };
 

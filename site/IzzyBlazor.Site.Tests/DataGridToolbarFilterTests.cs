@@ -44,7 +44,7 @@ public sealed class DataGridToolbarFilterTests(SiteFixture site) : IClassFixture
         await sheet.GetByRole(AriaRole.Button, new() { Name = "Show results" }).ClickAsync();
 
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("status=Paid", RegexOptions.IgnoreCase));
-        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Filters · 1" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Filters, 1" })).ToBeVisibleAsync();
         foreach (var status in new[] { "Pending", "Refunded", "Failed" })
             await Assertions.Expect(grid.GetByRole(AriaRole.Cell, new() { Name = status, Exact = true })).ToHaveCountAsync(0);
     }

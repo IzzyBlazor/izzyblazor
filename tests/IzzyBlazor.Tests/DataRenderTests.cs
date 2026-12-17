@@ -278,7 +278,7 @@ public class DataRenderTests : BunitContext
         Assert.Equal(sheet.Id, cut.Find("button.ib-filter-more-button").GetAttribute("commandfor"));
 
         // The count is of the panel's filters: the search shows its own, and a range's two ends are one.
-        Assert.Equal("· 4", cut.Find(".ib-filter-count").TextContent.Trim());
+        Assert.Equal(", 4", cut.Find(".ib-filter-count").TextContent.Trim());
         Assert.Equal(["100", "500"], panel.QuerySelectorAll(".ib-filter-numberrange input").Select(i => i.GetAttribute("value")));
 
         // Each of them is a chip under the row whose link removes it; clearing them all is the sheet's.

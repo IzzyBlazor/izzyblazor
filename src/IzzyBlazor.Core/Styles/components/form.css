@@ -95,10 +95,15 @@
   .ib-field-error p,
   .ib-field-hint-status {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 0.375em;
     gap: round(nearest, 0.375em, 1px);
     margin: 0;
+  }
+
+  /* The icon stays on the first line of a message that wraps: its box is one line tall, the glyph centered in it. */
+  :is(.ib-field-error p, .ib-field-hint-status) > .ib-icon {
+    height: 1lh;
   }
 
   /* A password's Caps Lock warning: an empty status until the script fills it; the icon shows with it. */

@@ -91,6 +91,16 @@
       --ib-listview-font: var(--ib-text-md);
     }
 
+    /* A row's badge and small avatar grow with its 16px text (MP4): a 24px badge with 13px text, a 36px avatar. */
+    :is(.ib-table:not(.ib-table-sm) .ib-table-grid > tbody, .ib-listview:not(.ib-listview-sm) .ib-listview-item) .ib-badge:not(.ib-badge-sm) {
+      height: 1.5rem;
+      font-size: 0.8125rem;
+    }
+
+    :is(.ib-table:not(.ib-table-sm) .ib-table-grid > tbody, .ib-listview:not(.ib-listview-sm) .ib-listview-item) .ib-avatar-sm {
+      --ib-avatar-size: 2.25rem;
+    }
+
     /* A small target (a toolbar's button, a row's ⋯, a grid header's sort and filter buttons, a
        breadcrumb's link, a tag's ×, a grid row's expand chevron, a segmented tab or segment) keeps its look: an invisible ::before centered on it is at least 44 × 44. :where() so a
        button placed absolutely or fixed keeps its own position. */
