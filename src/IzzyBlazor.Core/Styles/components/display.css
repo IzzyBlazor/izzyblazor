@@ -447,7 +447,7 @@
     color: var(--ib-color-muted);
     font-size: var(--ib-text-md);
     line-height: var(--ib-leading-normal);
-    text-wrap: pretty;
+    text-wrap: balance;
   }
 
   /* The way on: buttons at their own width, side by side; on phones they fill the column and stack. */
@@ -457,6 +457,11 @@
     justify-content: center;
     gap: var(--ib-space-3);
     margin-top: var(--ib-space-8);
+  }
+
+  /* A note under the way on breaks before a link, never inside it ("Switch account"). */
+  .ib-result-actions :is(p, div, span) > a:not(.ib-btn) {
+    white-space: nowrap;
   }
 
   @media (width < 40rem) {
