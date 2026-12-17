@@ -1,4 +1,9 @@
 @page "/Account/ConfirmEmailChange"
+@*#if (UseWebAssembly && InteractiveAtRoot) *@
+@layout {{RootNamespace}}.Client.Layout.MainLayout
+@*#else *@
+@layout {{RootNamespace}}.Components.Layout.MainLayout
+@*#endif *@
 
 @using System.Text
 @using Microsoft.AspNetCore.Identity
@@ -11,20 +16,21 @@
 
 <AppTitle>Confirm email change</AppTitle>
 
-@* The outcome is the title. The email can change while the user name, which is the same address,
+@* A result page in the app shell, as the change started in your settings. The outcome is the title. The email can change while the user name, which is the same address,
    doesn't: then the old address still logs in. *@
 @if (nameUnchanged)
 {
-    <AccountPanel Title="Your user name didn't change" Description="Your email is the new address, but you still log in with the old one. Try the change again.">
-        <Button Href="Account/Manage/Email" FullWidth>Back to your email settings</Button>
-    </AccountPanel>
+    <Result Status="Status.Warning" Icon="Lucide.CircleAlert" Title="Your user name didn't change" Description="Your email is the new address, but you still log in with the old one. Try the change again.">
+        <Button Href="Account/Manage/Email">Back to your email settings</Button>
+    </Result>
 }
 else
 {
-    <AccountPanel Title="@(changed ? "Email changed" : "This link didn't work")"
-                  Description="@(changed ? "You now log in with your new address." : "It's invalid or has expired. Request the change again.")">
-        <Button Href="Account/Manage/Email" FullWidth>Back to your email settings</Button>
-    </AccountPanel>
+    <Result Status="@(changed ? Status.Success : Status.Warning)" Icon="@(changed ? null : Lucide.CircleAlert)"
+            Title="@(changed ? "Email changed" : "This link didn't work")"
+            Description="@(changed ? "You now log in with your new address." : "It's invalid or has expired. Request the change again.")">
+        <Button Href="Account/Manage/Email">Back to your email settings</Button>
+    </Result>
 }
 
 @code {

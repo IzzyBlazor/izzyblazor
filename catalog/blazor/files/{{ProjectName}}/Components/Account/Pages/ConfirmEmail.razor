@@ -10,24 +10,24 @@
 
 <AppTitle>Confirm email</AppTitle>
 
-@* The outcome is the title, and each has its next step. *@
+@* A result page: the outcome is the title, and each has its next step. *@
 @if (confirmed)
 {
-    <AccountPanel Title="Email confirmed" Description="Thanks for confirming. You can log in now.">
-        <Button Href="Account/Login" FullWidth>Log in</Button>
-    </AccountPanel>
+    <Result Status="Status.Success" Title="Email confirmed" Description="Thanks for confirming. You can log in now.">
+        <Button Href="Account/Login">Log in</Button>
+    </Result>
 }
 else
 {
 @*#if (Passwords) *@
-    <AccountPanel Title="This link didn't work" Description="It's invalid or has expired. Send yourself a new one.">
-        <Button Href="Account/ResendEmailConfirmation" FullWidth>Send a new confirmation link</Button>
-    </AccountPanel>
+    <Result Status="Status.Warning" Icon="Lucide.CircleAlert" Title="This link didn't work" Description="It's invalid or has expired. Send yourself a new one.">
+        <Button Href="Account/ResendEmailConfirmation">Send a new confirmation link</Button>
+    </Result>
 @*#else *@
     @* Logging in by email confirms the address too. *@
-    <AccountPanel Title="This link didn't work" Description="It's invalid or has expired. Log in by email: that confirms your address too.">
-        <Button Href="Account/Login" FullWidth>Log in</Button>
-    </AccountPanel>
+    <Result Status="Status.Warning" Icon="Lucide.CircleAlert" Title="This link didn't work" Description="It's invalid or has expired. Log in by email: that confirms your address too.">
+        <Button Href="Account/Login">Log in</Button>
+    </Result>
 @*#endif *@
 }
 

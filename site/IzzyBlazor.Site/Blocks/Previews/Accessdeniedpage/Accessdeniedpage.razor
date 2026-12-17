@@ -1,24 +1,17 @@
 @* Generated from catalog/access-denied by BlockPreviewTests: don't edit. *@
 @* Where login sends someone who is logged in but lacks the role a page needs, from izzy add
-   access-denied. Centered, as the other one-message pages: what happened, which role it needs and
-   who can give it, the one way on, then the usual cause, the wrong account. *@
-@* The docs preview: the stack in the middle of its frame. *@
-<Container Size="ContainerSize.Xs" Align="ContainerAlign.Center" MaxWidth="Length.Rem(27.5)" Gutters="false" PaddingY="12">
-    <Column Gap="5">
-        <EmptyState Size="ControlSize.Lg" Padding="0" Status="Status.Warning" Icon="Lucide.Lock" TitleLevel="1" Title="You don't have access to this page"
-                    Description="@Message">
-            <EmptyStateActions>
-                <Button Href="#" Width="new() { Base = Length.Percent(100), Sm = Length.Auto }" MinWidth="Length.Rem(12.5)">Go to the home page</Button>
-            </EmptyStateActions>
-        </EmptyState>
-        @if (SignedInAs is not null)
-        {
-            <TextBlock Size="TextSize.Sm" Color="Color.Muted" Align="TextAlign.Center">
-                Logged in as @SignedInAs. <Button Href="#" Variant="ButtonVariant.Link" Accent="Accent.Neutral">Switch account</Button>
-            </TextBlock>
-        }
-    </Column>
-</Container>
+   access-denied. A result page: what happened, which role it needs and who can give it, the one
+   way on, then the usual cause, the wrong account. *@
+@* The docs preview: less room above, in its frame. *@
+<Result Status="Status.Warning" Icon="Lucide.Lock" Title="You don't have access to this page" Description="@Message" PaddingY="12">
+    <Button Href="#">Go to the home page</Button>
+    @if (SignedInAs is not null)
+    {
+        <TextBlock Size="TextSize.Sm" Color="Color.Muted" Align="TextAlign.Center">
+            Logged in as @SignedInAs. <Button Href="#" Variant="ButtonVariant.Link" Accent="Accent.Neutral">Switch account</Button>
+        </TextBlock>
+    }
+</Result>
 
 @code {
     // The docs preview has no one logged in: the design's sample.

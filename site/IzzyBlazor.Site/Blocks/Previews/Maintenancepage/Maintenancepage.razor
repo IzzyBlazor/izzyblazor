@@ -1,24 +1,17 @@
 @* Generated from catalog/maintenance by BlockPreviewTests: don't edit. *@
 @using System.Globalization
-    @* A page that's only a message: centered in a narrow column, the tinted wrench, when it ends,
-       the one way on (full width on phones), then a word that nothing is lost. *@
-    @* The docs preview: the stack in the middle of its frame. *@
-    <Column PaddingX="4" PaddingY="12">
-        <Container Size="ContainerSize.Xs" Align="ContainerAlign.Center" MaxWidth="Length.Rem(27.5)" Gutters="false">
-            <Column Gap="5">
-                <EmptyState Size="ControlSize.Lg" Padding="0" Status="Status.Info" Icon="Lucide.Wrench" TitleLevel="1" Title="We'll be right back" Description="@Message">
-                    @if (!string.IsNullOrEmpty(StatusPage))
-                    {
-                        <EmptyStateActions>
-                            <Button Href="@StatusPage" Width="new() { Base = Length.Percent(100), Sm = Length.Auto }" MinWidth="Length.Rem(12.5)">See the status page</Button>
-                        </EmptyStateActions>
-                    }
-                </EmptyState>
-                <TextBlock Size="TextSize.Sm" Color="Color.Muted" Align="TextAlign.Center">
-                    Your work is saved. Nothing you did before the break is lost.
-                </TextBlock>
-            </Column>
-        </Container>
+    @* A result page: the tinted wrench, when it ends, the one way on, then a word that nothing is lost. *@
+    @* The docs preview: less room above, in its frame. *@
+    <Column PaddingX="4">
+        <Result Status="Status.Info" Icon="Lucide.Wrench" Title="We'll be right back" Description="@Message" PaddingY="12">
+            @if (!string.IsNullOrEmpty(StatusPage))
+            {
+                <Button Href="@StatusPage">See the status page</Button>
+            }
+            <TextBlock Size="TextSize.Sm" Color="Color.Muted" Align="TextAlign.Center">
+                Your work is saved. Nothing you did before the break is lost.
+            </TextBlock>
+        </Result>
     </Column>
 
 @code {

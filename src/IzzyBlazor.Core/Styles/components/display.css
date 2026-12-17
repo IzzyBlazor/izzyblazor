@@ -390,8 +390,8 @@
 
 /*
  * Result: the page at the end of a flow, or a page that's only a message (DT9). Centered in a 440px
- * column, 112px from the top; on phones 48px from the top and 32px from the screen's sides (the
- * main area's own padding counted), since it's a result, not a list that runs edge to edge. A 72px
+ * column, 112px from the main area's top; on phones 48px from it and 32px from the screen's sides
+ * (the main area's own padding counted in each), since it's a result, not a list that runs edge to edge. A 72px
  * tinted circle with a 28px glyph, 20px, the title at 30px, 8px, the text at 16px, 32px, and the
  * way on across the column.
  */
@@ -403,14 +403,15 @@
     box-sizing: content-box;
     max-width: 27.5rem;
     margin-inline: auto;
-    padding-top: 7rem;
+    /* 112px from the main area's top: AppMain's own top padding counts toward it. */
+    padding-top: max(0px, 7rem - var(--ib-main-pt, 0px));
     color: var(--ib-color-on-surface);
     text-align: center;
   }
 
   @media (width < 40rem) {
     .ib-result {
-      padding-top: var(--ib-space-12);
+      padding-top: max(0px, var(--ib-space-12) - var(--ib-main-pt, 0px));
       padding-inline: max(0px, var(--ib-space-8) - var(--ib-main-ps, var(--ib-space-4)));
     }
   }

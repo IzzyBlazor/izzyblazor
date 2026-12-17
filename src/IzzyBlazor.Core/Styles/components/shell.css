@@ -431,36 +431,48 @@
     padding-inline-end: max(var(--ib-space-4), env(safe-area-inset-right, 0px), round(down, var(--ib-shell-measure-pad), 1px));
   }
 
-  /* AppMain's side padding, handed down (the padding classes' own variables don't inherit), so a
+  /* AppMain's padding, handed down (the padding classes' own variables don't inherit), so a
      FullBleed table, list or card can reach past it to the main area's edges. */
   .ib-shell-main:is(.ib-px) { --ib-main-ps: var(--ib-px); --ib-main-pe: var(--ib-px); }
   .ib-shell-main.ib-ps { --ib-main-ps: var(--ib-ps); }
   .ib-shell-main.ib-pe { --ib-main-pe: var(--ib-pe); }
+  .ib-shell-main.ib-py { --ib-main-pt: var(--ib-py); }
+  .ib-shell-main.ib-pt { --ib-main-pt: var(--ib-pt); }
   @media (width >= 40rem) {
     .ib-shell-main:is(.ib-px-sm) { --ib-main-ps: var(--ib-px-sm); --ib-main-pe: var(--ib-px-sm); }
     .ib-shell-main.ib-ps-sm { --ib-main-ps: var(--ib-ps-sm); }
     .ib-shell-main.ib-pe-sm { --ib-main-pe: var(--ib-pe-sm); }
+    .ib-shell-main.ib-py-sm { --ib-main-pt: var(--ib-py-sm); }
+    .ib-shell-main.ib-pt-sm { --ib-main-pt: var(--ib-pt-sm); }
   }
   @media (width >= 48rem) {
     .ib-shell-main:is(.ib-px-md) { --ib-main-ps: var(--ib-px-md); --ib-main-pe: var(--ib-px-md); }
     .ib-shell-main.ib-ps-md { --ib-main-ps: var(--ib-ps-md); }
     .ib-shell-main.ib-pe-md { --ib-main-pe: var(--ib-pe-md); }
+    .ib-shell-main.ib-py-md { --ib-main-pt: var(--ib-py-md); }
+    .ib-shell-main.ib-pt-md { --ib-main-pt: var(--ib-pt-md); }
   }
   @media (width >= 64rem) {
     .ib-shell-main:is(.ib-px-lg) { --ib-main-ps: var(--ib-px-lg); --ib-main-pe: var(--ib-px-lg); }
     .ib-shell-main.ib-ps-lg { --ib-main-ps: var(--ib-ps-lg); }
     .ib-shell-main.ib-pe-lg { --ib-main-pe: var(--ib-pe-lg); }
+    .ib-shell-main.ib-py-lg { --ib-main-pt: var(--ib-py-lg); }
+    .ib-shell-main.ib-pt-lg { --ib-main-pt: var(--ib-pt-lg); }
   }
   @media (width >= 80rem) {
     .ib-shell-main:is(.ib-px-xl) { --ib-main-ps: var(--ib-px-xl); --ib-main-pe: var(--ib-px-xl); }
     .ib-shell-main.ib-ps-xl { --ib-main-ps: var(--ib-ps-xl); }
     .ib-shell-main.ib-pe-xl { --ib-main-pe: var(--ib-pe-xl); }
+    .ib-shell-main.ib-py-xl { --ib-main-pt: var(--ib-py-xl); }
+    .ib-shell-main.ib-pt-xl { --ib-main-pt: var(--ib-pt-xl); }
   }
 
   @media (width >= 96rem) {
     .ib-shell-main:is(.ib-px-xxl) { --ib-main-ps: var(--ib-px-xxl); --ib-main-pe: var(--ib-px-xxl); }
     .ib-shell-main.ib-ps-xxl { --ib-main-ps: var(--ib-ps-xxl); }
     .ib-shell-main.ib-pe-xxl { --ib-main-pe: var(--ib-pe-xxl); }
+    .ib-shell-main.ib-py-xxl { --ib-main-pt: var(--ib-py-xxl); }
+    .ib-shell-main.ib-pt-xxl { --ib-main-pt: var(--ib-pt-xxl); }
   }
 
   /*

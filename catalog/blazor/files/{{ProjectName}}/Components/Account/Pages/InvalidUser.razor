@@ -2,7 +2,6 @@
 
 <AppTitle>Invalid user</AppTitle>
 
-<AccountPanel Title="Invalid user" Description="We couldn't find the account this link is for.">
-    <StatusMessage />
-    <Button Href="Account/Login" FullWidth>Back to log in</Button>
-</AccountPanel>
+<Result Status="Status.Warning" Icon="Lucide.CircleAlert" Title="Invalid user" Description="We couldn't find the account this link is for.">
+    <Button Href="Account/Login">Back to log in</Button>
+</Result>
