@@ -235,7 +235,7 @@ static partial class Audit
         }
         if (run["baseline"] is { } baseline)
             text.Append($"<p>Against the run of {H((string?)baseline["at"] is { Length: >= 10 } before ? before[..10] : "an unknown date")}: {(int)baseline["new"]!} new, {baseline["fixed"]!.AsArray().Count} fixed.</p>\n");
-        text.Append("<p class=\"note\">An automated check finds part of what WCAG asks. What this one doesn’t cover is listed at the end.</p>\n</section>\n");
+        text.Append("<p class=\"note\">An automated check finds part of what WCAG asks. What this one doesn't cover is listed at the end.</p>\n</section>\n");
 
         var section = "";
         foreach (var group in groups)
@@ -315,7 +315,7 @@ static partial class Audit
         if (pictures is not null)
         {
             var taken = pictures.Of(finding.Id);
-            if (taken.Count == 0) text.Append(pictures.Failed(finding.Id) ? "<p class=\"note\">No picture of this element could be taken.</p>\n" : "<p class=\"note\">No picture: the element isn’t drawn on the page as it loads.</p>\n");
+            if (taken.Count == 0) text.Append(pictures.Failed(finding.Id) ? "<p class=\"note\">No picture of this element could be taken.</p>\n" : "<p class=\"note\">No picture: the element isn't drawn on the page as it loads.</p>\n");
             else
             {
                 // Side by side when both fit at their own size; a wide one is small at half the page, so they stack.
@@ -356,7 +356,7 @@ static partial class Audit
                 if ((string?)source["file"] is { } file) Row("Source", $"<code>{H(file)}:{(int)source["line"]!}</code>{around}, confidence {H((string)source["confidence"]!)}");
                 else Row("Source", $"one of {string.Join(", ", source["places"]!.AsArray().Select(p => $"<code>{H((string)p!["file"]!)}:{(int)p["line"]!}</code>"))}{((int?)source["more"] is { } more ? $" and {more} more" : "")}{around}");
             }
-            else if ((string?)trace["page"] is { } page) Row("Source", $"the page is <code>{H(page)}</code>; the element wasn’t found in it");
+            else if ((string?)trace["page"] is { } page) Row("Source", $"the page is <code>{H(page)}</code>; the element wasn't found in it");
         }
         text.Append("</dl>\n</div>\n");
         return text.ToString();

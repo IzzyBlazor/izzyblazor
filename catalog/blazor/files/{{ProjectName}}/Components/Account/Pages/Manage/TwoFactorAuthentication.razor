@@ -132,7 +132,7 @@ else
         await SignInManager.ForgetTwoFactorClientAsync();
 
         RedirectManager.RedirectToCurrentPageWithStatus(
-            "This browser has been forgotten. The next time you log in from it, you’ll be asked for your authenticator code.",
+            "This browser has been forgotten. The next time you log in from it, you'll be asked for your authenticator code.",
             HttpContext);
     }
 }
