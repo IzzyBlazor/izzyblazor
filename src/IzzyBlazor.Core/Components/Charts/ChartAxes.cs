@@ -7,7 +7,7 @@ namespace IzzyBlazor;
 /// What a chart's axes share: each one renders nothing itself and tells the chart how to draw
 /// that axis. Leave an axis out and it takes its defaults.
 /// </summary>
-public abstract class ChartAxisBase : ComponentBase, IDisposable
+public abstract class ChartAxisBase : IzzyPartBase, IDisposable
 {
     private protected ChartAxisBase()
     {

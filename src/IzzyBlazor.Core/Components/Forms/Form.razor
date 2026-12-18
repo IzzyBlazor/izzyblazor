@@ -19,8 +19,9 @@
       640px or wider, and above them where it's narrower.
     - With `Columns`, fields flow into up to that many columns by the form's own width: two from 512px,
       three from 768px, four from 1024px.
-    - Its FormActions stack the buttons at the full width on a screen under 640px, the main action on top.
-      `StackBelow` sets the width; null keeps them in a row.
+    - Its FormActions keep the buttons in a row. With `StackBelow` (Sm for phones) they stack at the full
+      width below that screen width, the main action on top; set it for the whole app with
+      `o.Defaults<FormActions>().Set(a => a.StackBelow, Breakpoint.Sm)`.
 
     Accessibility:
     - It renders a native `form`, marked novalidate: the browser's own bubbles don't show, so one set

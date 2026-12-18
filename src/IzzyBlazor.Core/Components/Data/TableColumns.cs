@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Components;
 namespace IzzyBlazor;
 
 /// <summary>Shared settings for the columns of a <see cref="Table{TItem}"/> or <c>DataGrid</c>.</summary>
-public abstract class ColumnBase<TItem> : ComponentBase, IDisposable
+public abstract class ColumnBase<TItem> : IzzyPartBase, IDisposable
 {
     /// <summary>The header text.</summary>
     [Parameter] public string? Title { get; set; }

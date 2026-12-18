@@ -109,7 +109,7 @@ internal sealed class FilterFormContext
 /// Shared plumbing for filter fields: each reads its value from the URL, re-reads it when the URL
 /// changes, and tells its <see cref="FilterForm"/> its name.
 /// </summary>
-public abstract class FilterFieldBase : ComponentBase, IToolbarItem, IDisposable
+public abstract class FilterFieldBase : IzzyPartBase, IToolbarItem, IDisposable
 {
     private string? _id;
     private ToolbarSlot? _slot;

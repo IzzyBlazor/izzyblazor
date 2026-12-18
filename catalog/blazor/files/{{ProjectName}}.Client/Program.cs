@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+using {{RootNamespace}};
 #if (UseProgramMain)
 
 namespace {{RootNamespace}}.Client;
@@ -9,7 +10,11 @@ public class Program
     {
         var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
-        builder.Services.AddIzzyBlazorCore(o => o.AppName = "{{ProjectName}}");
+        builder.Services.AddIzzyBlazorCore(o =>
+        {
+            o.AppName = "{{ProjectName}}";
+            AppDefaults.Set(o);
+        });
 #if (IndividualLocalAuth)
         builder.Services.AddAuthorizationCore();
         builder.Services.AddCascadingAuthenticationState();
@@ -23,7 +28,11 @@ public class Program
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
-builder.Services.AddIzzyBlazorCore(o => o.AppName = "{{ProjectName}}");
+builder.Services.AddIzzyBlazorCore(o =>
+{
+    o.AppName = "{{ProjectName}}";
+    AppDefaults.Set(o);
+});
 #if (IndividualLocalAuth)
 builder.Services.AddAuthorizationCore();
 builder.Services.AddCascadingAuthenticationState();

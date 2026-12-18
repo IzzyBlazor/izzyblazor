@@ -16,7 +16,7 @@ namespace IzzyBlazor;
 /// &lt;/ColumnBand&gt;
 /// </code></example>
 [ImportantParameters]
-public sealed class ColumnBand : ComponentBase, IDisposable
+public sealed class ColumnBand : IzzyPartBase, IDisposable
 {
     /// <summary>
     /// The band's name: its header text, which screen readers say before each of its columns' names,

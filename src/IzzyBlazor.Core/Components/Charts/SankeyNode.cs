@@ -10,7 +10,7 @@ namespace IzzyBlazor;
 /// </summary>
 [ModeSupport]
 [ImportantParameters(nameof(Color), nameof(Label))]
-public sealed class SankeyNode : ComponentBase, IDisposable
+public sealed class SankeyNode : IzzyPartBase, IDisposable
 {
     [CascadingParameter] private SankeyNodes? Nodes { get; set; }
 

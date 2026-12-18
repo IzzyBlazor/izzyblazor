@@ -9,7 +9,7 @@ namespace IzzyBlazor;
 /// drawn at the component's level, a form or cascading value it's written inside doesn't reach its
 /// content. (<see cref="DialogFooter"/> is drawn this way too, and passes its form on to its buttons.)
 /// </summary>
-public abstract class ComponentPart : ComponentBase, IDisposable
+public abstract class ComponentPart : IzzyPartBase, IDisposable
 {
     private PartScope? _scope;
     private bool _added;

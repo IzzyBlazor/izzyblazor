@@ -8,7 +8,7 @@ namespace IzzyBlazor;
 /// share: the preset, colors, radius, density and color scheme. Not a component of its own.
 /// </summary>
 [EditorBrowsable(EditorBrowsableState.Never)]
-public abstract class ThemeBase : ComponentBase
+public abstract class ThemeBase : IzzyPartBase
 {
     private protected ThemeBase()
     {

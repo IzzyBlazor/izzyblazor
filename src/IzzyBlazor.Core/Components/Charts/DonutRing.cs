@@ -11,7 +11,7 @@ namespace IzzyBlazor;
 /// </summary>
 [ModeSupport]
 [ImportantParameters(nameof(Name))]
-public sealed class DonutRing<TItem> : ComponentBase, IDisposable
+public sealed class DonutRing<TItem> : IzzyPartBase, IDisposable
 {
     [CascadingParameter] private DonutRings<TItem>? Rings { get; set; }
 

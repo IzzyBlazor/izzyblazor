@@ -35,14 +35,16 @@
     is drawn disabled, checked or not as the value says, and a checked one still posts its value,
     so the bound collection keeps it. A row's SelectAll box leaves them as they are.
 
-    Narrower than about 36rem (the grid's own width, so in a narrow card too), each row becomes a
-    card: its name, then its boxes in a row with their column's text beside each. SmallScreen="List"
-    keeps one bordered list instead, a line for each box: the column's text, then the box at the end.
+    It stays a table at every width, scrolling sideways when its columns don't fit. SmallScreen
+    changes that where it's narrower than about 36rem (the grid's own width, so in a narrow card
+    too): Cards makes each row a card, List keeps one bordered list with a line for each box.
 
     On phones:
-    - Where its space is under 576px each row becomes a card, its checkboxes in a line under its label;
-      under 272px, two to a line. With `SmallScreen="CheckboxGridSmallScreen.List"` the rows stay in one
-      framed list, each box on a line of its own with its column's text before it.
+    - The table scrolls sideways when its columns don't fit.
+    - With `SmallScreen="CheckboxGridSmallScreen.Cards"`, where its space is under 576px each row becomes a
+      card, its checkboxes in a line under its label; under 272px, two to a line. With
+      `SmallScreen="CheckboxGridSmallScreen.List"` the rows stay in one framed list, each box on a line of its
+      own with its column's text before it.
 
     Accessibility:
     - It renders native checkboxes in a `table` inside a `fieldset` whose `legend` is the label and
@@ -71,7 +73,7 @@
         var grid = Build();
         var first = grid.SelectMany(r => r.Cells).FirstOrDefault(c => c.Has && !c.Disabled);
     }
-    <div class="@(SmallScreen == CheckboxGridSmallScreen.List ? "ib-checkgrid ib-checkgrid-list" : "ib-checkgrid")">
+    <div class="@(SmallScreen switch { CheckboxGridSmallScreen.List => "ib-checkgrid ib-checkgrid-list", CheckboxGridSmallScreen.Cards => "ib-checkgrid", _ => "ib-checkgrid ib-checkgrid-scroll" })">
         <table class="ib-checkgrid-table" role="table" aria-labelledby="@LabelId" style="--ib-checkgrid-cols: @ChoiceOptions.Of(Columns).Count()">
             <thead role="rowgroup">
                 <tr role="row">
@@ -256,9 +258,10 @@
     [Parameter] public Func<TRow, TColumn, bool>? CellDisabled { get; set; }
 
     /// <summary>
-    /// How the rows draw where the grid is narrower than 36rem, as on a phone: <see cref="CheckboxGridSmallScreen.Cards"/>
-    /// (the default), a card per row with its boxes in a line, or <see cref="CheckboxGridSmallScreen.List"/>, one
-    /// framed list with a line for each box, its column's text first and the box at the end.
+    /// How the rows draw where the grid is narrower than 36rem, as on a phone: <see cref="CheckboxGridSmallScreen.Scroll"/>
+    /// (the default), the table, scrolling sideways when it doesn't fit; <see cref="CheckboxGridSmallScreen.Cards"/>, a card
+    /// per row with its boxes in a line; or <see cref="CheckboxGridSmallScreen.List"/>, one framed list with a line for
+    /// each box, its column's text first and the box at the end.
     /// </summary>
     [Parameter] public CheckboxGridSmallScreen SmallScreen { get; set; }
 

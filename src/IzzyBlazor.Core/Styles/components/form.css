@@ -2598,11 +2598,11 @@
    (stack-order.ts, data-ib-flipped), and the stack runs down again. A utility, so it wins over a footer's own direction. */
 @layer izzy.utilities {
   .ib-actions-stack-first, [data-ib-flipped] { --ib-actions-stack-direction: column; }
-  @media (width < 40rem) { :is(.ib-form-actions, .ib-dialog-footer).ib-actions-stack-sm { flex-direction: var(--ib-actions-stack-direction, column-reverse); align-items: stretch; } }
-  @media (width < 48rem) { :is(.ib-form-actions, .ib-dialog-footer).ib-actions-stack-md { flex-direction: var(--ib-actions-stack-direction, column-reverse); align-items: stretch; } }
-  @media (width < 64rem) { :is(.ib-form-actions, .ib-dialog-footer).ib-actions-stack-lg { flex-direction: var(--ib-actions-stack-direction, column-reverse); align-items: stretch; } }
-  @media (width < 80rem) { :is(.ib-form-actions, .ib-dialog-footer).ib-actions-stack-xl { flex-direction: var(--ib-actions-stack-direction, column-reverse); align-items: stretch; } }
-  @media (width < 96rem) { :is(.ib-form-actions, .ib-dialog-footer).ib-actions-stack-xxl { flex-direction: var(--ib-actions-stack-direction, column-reverse); align-items: stretch; } }
+  @media (width < 40rem) { :is(.ib-form-actions, .ib-dialog-footer, .ib-result-actions).ib-actions-stack-sm { flex-direction: var(--ib-actions-stack-direction, column-reverse); align-items: stretch; } }
+  @media (width < 48rem) { :is(.ib-form-actions, .ib-dialog-footer, .ib-result-actions).ib-actions-stack-md { flex-direction: var(--ib-actions-stack-direction, column-reverse); align-items: stretch; } }
+  @media (width < 64rem) { :is(.ib-form-actions, .ib-dialog-footer, .ib-result-actions).ib-actions-stack-lg { flex-direction: var(--ib-actions-stack-direction, column-reverse); align-items: stretch; } }
+  @media (width < 80rem) { :is(.ib-form-actions, .ib-dialog-footer, .ib-result-actions).ib-actions-stack-xl { flex-direction: var(--ib-actions-stack-direction, column-reverse); align-items: stretch; } }
+  @media (width < 96rem) { :is(.ib-form-actions, .ib-dialog-footer, .ib-result-actions).ib-actions-stack-xxl { flex-direction: var(--ib-actions-stack-direction, column-reverse); align-items: stretch; } }
 }
 
 /* FilterForm: a row of compact filter controls that wraps on small screens. */

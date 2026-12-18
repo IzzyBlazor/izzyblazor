@@ -11,7 +11,7 @@
 <ThemeScope Brand="blue" Gray="neutral" Class="@(Scrollbar == "none" ? "frame frame-page frame-block frame-no-scrollbar" : "frame frame-page frame-block")">
     <Stack Gap="new() { Base = 6, Md = 8 }">
         <PageHeader Title="Customers">
-            <PageHeaderActions>
+            <PageHeaderActions FillBelow="Breakpoint.Sm">
                 <DataGridAdd For="crud-demo-customers" FloatBelow="Breakpoint.Sm" ShowLabel />
                 <DataGridColumnPicker For="crud-demo-customers" Overflow="ToolbarOverflow.Always" />
                 <DataGridExport For="crud-demo-customers" Overflow="ToolbarOverflow.Always" />

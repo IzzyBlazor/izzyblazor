@@ -16,7 +16,7 @@ namespace IzzyBlazor;
 /// </code>
 /// </example>
 [ImportantParameters(nameof(Language), nameof(HighlightLines))]
-public sealed class CodeExampleFile : ComponentBase, IDisposable
+public sealed class CodeExampleFile : IzzyPartBase, IDisposable
 {
     /// <summary>The file name, shown on its tab.</summary>
     [Parameter, EditorRequired] public string Title { get; set; } = "";

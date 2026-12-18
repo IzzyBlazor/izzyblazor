@@ -106,6 +106,8 @@ public static class Articles
                 "Export a grid's rows as Excel, CSV or PDF, save a chart as a PNG, and put a chart in a PDF your server builds."),
             new("text", "Text and other languages", "Languages",
                 "Change the words components use, app-wide or per component, in one language or several."),
+            new("component-defaults", "Component defaults", "SlidersVertical",
+                "Change a parameter's default across the app, such as how buttons and dialogs look on a phone."),
         ]),
         new("architecture", "Architecture", "Network",
         [

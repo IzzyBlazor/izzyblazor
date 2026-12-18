@@ -27,7 +27,7 @@ internal sealed class RangeSelectorHost;
 /// name, height, flags and buttons for common spans. Not a component of its own.
 /// </summary>
 [EditorBrowsable(EditorBrowsableState.Never)]
-public abstract class RangeSelectorBase : ComponentBase, IRangeSelector
+public abstract class RangeSelectorBase : IzzyPartBase, IRangeSelector
 {
     private protected RangeSelectorBase()
     {

@@ -26,11 +26,11 @@
     <AppMain>
         <Stack Gap="6" Padding="new() { Base = 4, Md = 8 }">
             <PageHeader Title="Overview" Description="Decisions across all projects, last 30 days.">
-                <PageHeaderActions>
+                <PageHeaderActions FillBelow="Breakpoint.Sm">
                     <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral" StartIcon="Lucide.Download">Export</Button>
                 </PageHeaderActions>
             </PageHeader>
-            <StatGroup Columns="new() { Sm = 2, Xl = 4 }">
+            <StatGroup Columns="new() { Sm = 2, Xl = 4 }" RowsBelow="Breakpoint.Sm">
                 <Stat Label="Decisions" Value="48,210" Change="12%" Trend="StatTrend.Up" Icon="Lucide.Activity" />
                 <Stat Label="Held for review" Value="1,284" Change="3%" Trend="StatTrend.Down" ChangeStatus="Status.Success" Icon="Lucide.Hand" />
                 <Stat Label="Median latency" Value="18 ms" Change="2 ms" Trend="StatTrend.Down" ChangeStatus="Status.Success" Icon="Lucide.Timer" />

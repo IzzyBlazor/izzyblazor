@@ -38,7 +38,7 @@ internal interface ISchedulerToolbar
 /// <c>Card</c>, and the Scheduler leaves its own out. With every part outside and no
 /// <c>ToolbarContent</c>, the Scheduler has no toolbar.
 /// </remarks>
-public abstract class SchedulerToolbarItem : ComponentBase, IToolbarItem, IDisposable
+public abstract class SchedulerToolbarItem : IzzyPartBase, IToolbarItem, IDisposable
 {
     private readonly ToolbarSlot _slot;
 

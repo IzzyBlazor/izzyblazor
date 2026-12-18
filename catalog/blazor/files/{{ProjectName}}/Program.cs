@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 #if (EmailLogin)
 using System.Threading.RateLimiting;
 #endif
+using {{RootNamespace}};
 using {{RootNamespace}}.Components;
 #if (IndividualLocalAuth)
 using {{RootNamespace}}.Components.Account;
@@ -31,7 +32,11 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
 
         // Add services to the container.
-        builder.Services.AddIzzyBlazor(o => o.AppName = "{{ProjectName}}");
+        builder.Services.AddIzzyBlazor(o =>
+        {
+            o.AppName = "{{ProjectName}}";
+            AppDefaults.Set(o);
+        });
 #if (UseServer && UseWebAssembly && IndividualLocalAuth)
         builder.Services.AddRazorComponents()
             .AddInteractiveServerComponents()
@@ -228,7 +233,11 @@ public class Program
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddIzzyBlazor(o => o.AppName = "{{ProjectName}}");
+builder.Services.AddIzzyBlazor(o =>
+{
+    o.AppName = "{{ProjectName}}";
+    AppDefaults.Set(o);
+});
 #if (UseServer && UseWebAssembly && IndividualLocalAuth)
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()

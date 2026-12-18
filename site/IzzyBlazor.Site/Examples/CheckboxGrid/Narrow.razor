@@ -2,7 +2,7 @@
     <Form Model="Model" FormName="checkbox-grid-narrow">
         <CheckboxGrid @bind-Value="Model!.Granted" Label="Record permissions" Rows="Records" RowText="r => r.Title" RowDescription="r => r.Note" RowsTitle="Record"
                       Columns="Actions" CellValue="@((r, action) => $"{r.Name}.{action}")" HasCell="(r, action) => r.Actions.Contains(action)"
-                      SelectAll ImpliedColumn="@(action => action == "View")" />
+                      SelectAll ImpliedColumn="@(action => action == "View")" SmallScreen="CheckboxGridSmallScreen.Cards" />
     </Form>
 </Card>
 

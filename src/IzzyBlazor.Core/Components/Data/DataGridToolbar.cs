@@ -91,7 +91,7 @@ internal sealed record GridSortChoices(string Key, IReadOnlyList<(string Value, 
 /// its <c>Tile</c> or <c>Card</c>, and the grid leaves its own out. With every tool outside and no
 /// <c>ToolbarContent</c>, the grid has no toolbar.
 /// </remarks>
-public abstract class DataGridToolbarItem : ComponentBase, IToolbarItem, IDisposable
+public abstract class DataGridToolbarItem : IzzyPartBase, IToolbarItem, IDisposable
 {
     private readonly ToolbarSlot _slot;
 
@@ -508,11 +508,11 @@ public sealed class DataGridColumnPicker : DataGridToolbarItem
     [Parameter] public int Priority { get; set; }
 
     /// <summary>
-    /// When it moves into the "…" menu, where Columns opens the list in a dialog. Defaults to the menu on a
-    /// phone and, from 640px up, the bar while there's room: <c>new() { Base = ToolbarOverflow.Always, Sm = ToolbarOverflow.Auto }</c>.
-    /// In a <c>PageHeader</c>'s actions, the menu is the header's ⋯: <c>Always</c> puts Columns there at every width.
+    /// When it moves into the "…" menu, where Columns opens the list in a dialog. Defaults to
+    /// <see cref="ToolbarOverflow.Auto"/>: in the bar while there's room. <c>new() { Base = ToolbarOverflow.Always, Sm = ToolbarOverflow.Auto }</c>
+    /// puts it in the menu on a phone only. In a <c>PageHeader</c>'s actions, the menu is the header's ⋯: <c>Always</c> puts Columns there at every width.
     /// </summary>
-    [Parameter] public Responsive<ToolbarOverflow> Overflow { get; set; } = new() { Base = ToolbarOverflow.Always, Sm = ToolbarOverflow.Auto };
+    [Parameter] public Responsive<ToolbarOverflow> Overflow { get; set; }
 
     /// <summary>Its text beside its icon, or only its icon. Defaults to the grid's <c>ToolbarLabels</c>.</summary>
     [Parameter] public bool? ShowLabel { get; set; }
@@ -669,11 +669,11 @@ public sealed class DataGridExport : DataGridToolbarItem
     [Parameter] public int Priority { get; set; }
 
     /// <summary>
-    /// When it moves into the "…" menu. Defaults to the menu on a phone and, from 640px up, the bar while
-    /// there's room: <c>new() { Base = ToolbarOverflow.Always, Sm = ToolbarOverflow.Auto }</c>. In a <c>PageHeader</c>'s
-    /// actions, the menu is the header's ⋯: <c>Always</c> puts Export there at every width.
+    /// When it moves into the "…" menu. Defaults to <see cref="ToolbarOverflow.Auto"/>: in the bar while there's
+    /// room. <c>new() { Base = ToolbarOverflow.Always, Sm = ToolbarOverflow.Auto }</c> puts it in the menu on a phone
+    /// only. In a <c>PageHeader</c>'s actions, the menu is the header's ⋯: <c>Always</c> puts Export there at every width.
     /// </summary>
-    [Parameter] public Responsive<ToolbarOverflow> Overflow { get; set; } = new() { Base = ToolbarOverflow.Always, Sm = ToolbarOverflow.Auto };
+    [Parameter] public Responsive<ToolbarOverflow> Overflow { get; set; }
 
     /// <summary>Its text beside its icon, or only its icon. Defaults to the grid's <c>ToolbarLabels</c>.</summary>
     [Parameter] public bool? ShowLabel { get; set; }
@@ -723,7 +723,7 @@ internal interface IDataGridExportFormats
 /// &lt;/DataGrid&gt;</code></example>
 [ModeSupport(NoScript = ModeLevel.Partial, NoScriptNotes = "With JavaScript off, the link downloads. A menu of formats opens and closes, but arrow keys don't move between items.")]
 [ImportantParameters]
-public sealed class DataGridExportFormat : ComponentBase, IDisposable
+public sealed class DataGridExportFormat : IzzyPartBase, IDisposable
 {
     private (string?, string?) _shown;
 

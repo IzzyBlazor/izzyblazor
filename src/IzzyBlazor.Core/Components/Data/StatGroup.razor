@@ -4,15 +4,15 @@
 @attribute [ImportantParameters(nameof(Columns), nameof(RowsBelow))]
 
 @*
-    A page's key figures together, such as an overview's counts. Each Stat is a tile in a grid on
-    wider screens; on a phone they become one list of rows. Put the stats directly inside the group,
+    A page's key figures together, such as an overview's counts. Each Stat is a tile in a grid; with
+    RowsBelow they become one list of rows on a phone. Put the stats directly inside the group,
     with no Card around them: the group draws each one's frame.
 
     On phones:
-    - Below RowsBelow (Sm, 640px), the stats are one list of rows: the icon at the start, the label
-      with its note under it, and the figure at the end. A figure of more than eight characters, such
-      as "Not on sale", is a size smaller there, so it stays on one line. Set RowsBelow to null to
-      keep the tiles.
+    - The tiles stay tiles, as many to a row as Columns says. Set RowsBelow (Sm, 640px, for phones)
+      to make them one list of rows below that width: the icon at the start, the label with its note
+      under it, and the figure at the end. A figure of more than eight characters, such as "Not on
+      sale", is a size smaller there, so it stays on one line.
 
     Accessibility:
     - It renders a `div` with no role. Each stat is its own `dl`, so its label names its figure.
@@ -31,10 +31,10 @@
     [Parameter] public Responsive<int> Columns { get; set; }
 
     /// <summary>
-    /// Below this screen width the stats are one list of rows rather than tiles. Defaults to
-    /// <see cref="Breakpoint.Sm"/> (640px); null keeps the tiles at every width.
+    /// Below this screen width the stats are one list of rows rather than tiles, such as
+    /// <see cref="Breakpoint.Sm"/> (640px) for phones. Defaults to null: tiles at every width.
     /// </summary>
-    [Parameter] public Breakpoint? RowsBelow { get; set; } = Breakpoint.Sm;
+    [Parameter] public Breakpoint? RowsBelow { get; set; }
 
     /// <summary>The <see cref="Stat"/>s.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }

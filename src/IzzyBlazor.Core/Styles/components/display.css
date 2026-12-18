@@ -451,13 +451,16 @@
     text-wrap: balance;
   }
 
-  /* The way on: buttons at their own width, side by side; on phones they fill the column and stack. */
+  /* The way on: buttons at their own width, side by side; below StackBelow (ib-actions-stack-*, form.css) they
+     fill the column and stack, the first on top. */
   .ib-result-actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
+    align-self: stretch;
     gap: var(--ib-space-3);
     margin-top: var(--ib-space-8);
+    --ib-actions-stack-direction: column;
   }
 
   .ib-result-actions > .ib-btn {
@@ -470,15 +473,6 @@
   }
 
   @media (width < 40rem) {
-    .ib-result-actions {
-      flex-direction: column;
-      align-self: stretch;
-    }
-
-    .ib-result-actions > :is(.ib-btn, a, button) {
-      width: 100%;
-    }
-
     .ib-result-title {
       font-size: var(--ib-text-2xl);
     }

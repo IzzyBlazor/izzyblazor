@@ -17,8 +17,8 @@
     - On a screen under 640px a danger button and all but the last two buttons move into a More menu, and
       all of them do while one floats. A button's `Overflow` keeps it out of the menu or puts it in;
       `new() { Base = ToolbarOverflow.Always, Sm = ToolbarOverflow.Auto }` puts it in on a phone only.
-    - Under 640px the buttons share the row, as wide as each other, with the More menu's ⋯ square at the end
-      (`FillBelow` on PageHeaderActions; null keeps each at its own width).
+    - The buttons keep their own width. With `FillBelow` on PageHeaderActions (Sm for phones) they share the
+      row below that width, as wide as each other, with the More menu's ⋯ square at the end.
     - When every button left is an IconButton (or the More menu's ⋯), they stay at the end of the title's line,
       at their own size.
     - The More menu opens as a sheet headed by the page's title.

@@ -24,7 +24,7 @@ public enum ChartStatistic
 /// The kinds of marks a chart draws with its series: a line, a band, or a note. The chart lists
 /// each one in its description for screen readers, with its value.
 /// </summary>
-public abstract class ChartMark : ComponentBase, IDisposable
+public abstract class ChartMark : IzzyPartBase, IDisposable
 {
     [CascadingParameter] private ChartContextBase? Context { get; set; }
 

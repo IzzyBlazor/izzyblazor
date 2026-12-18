@@ -11,7 +11,7 @@ namespace IzzyBlazor;
 /// <seealso cref="Kanban{TItem}"/>
 [ModeSupport]
 [ImportantParameters(nameof(Title))]
-public sealed class KanbanLane : ComponentBase, IDisposable
+public sealed class KanbanLane : IzzyPartBase, IDisposable
 {
     private bool _collapsed;
     private bool _collapsedParam;

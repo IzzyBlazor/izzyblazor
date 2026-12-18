@@ -15,7 +15,7 @@ namespace IzzyBlazor;
 /// </code>
 /// </example>
 [ImportantParameters(nameof(Width), nameof(Align))]
-public sealed class FieldRepeaterValue : ComponentBase
+public sealed class FieldRepeaterValue : IzzyPartBase
 {
     /// <summary>The column heading, and the value's label when the rows are stacked. Required.</summary>
     [Parameter, EditorRequired] public string Label { get; set; } = "";

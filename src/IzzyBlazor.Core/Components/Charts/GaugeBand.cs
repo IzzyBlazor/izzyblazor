@@ -12,7 +12,7 @@ namespace IzzyBlazor;
 /// every row shares.
 /// </summary>
 [ImportantParameters(nameof(Label), nameof(Accent))]
-public sealed class GaugeBand : ComponentBase, IDisposable
+public sealed class GaugeBand : IzzyPartBase, IDisposable
 {
     [CascadingParameter] private GaugeContext? Context { get; set; }
 
@@ -93,7 +93,7 @@ internal sealed class GaugeContext
 /// </summary>
 /// <remarks>Each pointer is a meter of its own, named by its label, after the gauge's.</remarks>
 [ImportantParameters]
-public sealed class GaugePointer : ComponentBase, IDisposable
+public sealed class GaugePointer : IzzyPartBase, IDisposable
 {
     [CascadingParameter] private GaugeContext? Context { get; set; }
 

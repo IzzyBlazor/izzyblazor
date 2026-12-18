@@ -1,4 +1,5 @@
 @namespace IzzyBlazor
+@inherits IzzyPartBase
 @inject IServiceProvider Services
 @attribute [ModeSupport(NoScript = ModeLevel.None, NoScriptNotes = "With JavaScript off, the buttons and links it's for act without asking.")]
 @attribute [ImportantParameters(nameof(Message), nameof(ConfirmText), nameof(Accent))]
@@ -53,7 +54,7 @@
                 @Body
             </div>
         }
-        <DialogFooter StackBelow="Breakpoint.Sm">
+        <DialogFooter>
             <DialogClose autofocus>@(CancelText ?? Text.Cancel)</DialogClose>
             <Button Accent="Accent" data-ib-confirm>@(ConfirmText ?? Text.Confirm)</Button>
         </DialogFooter>

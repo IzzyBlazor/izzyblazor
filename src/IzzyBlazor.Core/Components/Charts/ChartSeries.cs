@@ -16,7 +16,7 @@ namespace IzzyBlazor;
 /// renders nothing itself; the chart draws it.
 /// </summary>
 /// <typeparam name="TItem">The chart's item type.</typeparam>
-public abstract class ChartSeriesBase<TItem> : ComponentBase, IDisposable
+public abstract class ChartSeriesBase<TItem> : IzzyPartBase, IDisposable
 {
     private Expression<Func<TItem, object?>>? _lastValue;
     private Func<TItem, object?>? _compiled;

@@ -12,7 +12,7 @@ namespace IzzyBlazor;
 /// value still in the cell, the tooltip and the table. Up to nine.
 /// </summary>
 [ImportantParameters(nameof(Label))]
-public sealed class HeatmapRange : ComponentBase, IDisposable
+public sealed class HeatmapRange : IzzyPartBase, IDisposable
 {
     [CascadingParameter] private HeatmapContext? Context { get; set; }
 
@@ -84,7 +84,7 @@ public sealed class HeatmapRange : ComponentBase, IDisposable
 /// which the script writes and costs nothing on the page.
 /// </summary>
 /// <typeparam name="TItem">The chart's item type.</typeparam>
-public sealed class HeatmapTooltip<TItem> : ComponentBase, IDisposable
+public sealed class HeatmapTooltip<TItem> : IzzyPartBase, IDisposable
 {
     [CascadingParameter] private HeatmapContext? Context { get; set; }
 

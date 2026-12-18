@@ -59,7 +59,7 @@ public enum RowActionOverflow
 /// </code>
 /// </example>
 [ImportantParameters(nameof(Overflow), nameof(HideBelow))]
-public sealed class ActionColumn<TItem> : ComponentBase
+public sealed class ActionColumn<TItem> : IzzyPartBase
 {
     /// <summary>
     /// The row's actions: <see cref="EditAction"/>, <see cref="DeleteAction"/>, and <see cref="MenuItem"/>s of your
@@ -136,7 +136,7 @@ internal sealed record RowActionScope(bool InMenu, RowActionOverflow Overflow, b
 }
 
 /// <summary>An action in a <c>DataGrid</c>'s <see cref="ActionColumn{TItem}"/>: drawn once as a button or a menu item, by where it shows.</summary>
-public abstract class RowActionBase : ComponentBase
+public abstract class RowActionBase : IzzyPartBase
 {
     /// <summary>Whether this row has it.</summary>
     [Parameter] public bool Visible { get; set; } = true;
@@ -337,7 +337,7 @@ internal sealed record DataGridEditFields(Func<EditField, RenderFragment?> Field
 
 /// <summary>A column's generated field, placed in a <c>DataGrid</c>'s <c>EditDialog</c>.</summary>
 [ImportantParameters(nameof(ColSpan), nameof(Label))]
-public sealed class EditField : ComponentBase
+public sealed class EditField : IzzyPartBase
 {
     /// <summary>The column's key: its <c>SortKey</c>, or its property's name in lower case, as in the address.</summary>
     [Parameter, EditorRequired] public string Key { get; set; } = "";

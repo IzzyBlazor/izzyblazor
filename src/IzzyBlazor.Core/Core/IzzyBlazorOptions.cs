@@ -25,6 +25,26 @@ public sealed class IzzyBlazorOptions
     public bool AppNameInTitle { get; set; } = true;
 
     /// <summary>
+    /// The app's own defaults for a component's parameters, such as how every <see cref="DialogFooter"/> draws on a
+    /// phone: <c>o.Defaults&lt;DialogFooter&gt;().Set(f => f.StackBelow, Breakpoint.Sm)</c>. A value written on the
+    /// component's tag still wins, <c>@null</c> included. For a generic component, any item type reaches every one of
+    /// it: <c>o.Defaults&lt;DataGrid&lt;object&gt;&gt;().Set(g => g.Striped, true)</c>. They reach that component only, not
+    /// components built on it, and apply in every render mode: give a WebAssembly (<c>.Client</c>) project the same calls.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// builder.Services.AddIzzyBlazor(o =>
+    /// {
+    ///     o.Defaults&lt;FormActions&gt;().Set(a => a.StackBelow, Breakpoint.Sm);
+    ///     o.Defaults&lt;Button&gt;().Set(b => b.Variant, ButtonVariant.Outline).Set(b => b.Size, ControlSize.Lg);
+    /// });
+    /// </code>
+    /// </example>
+    public ComponentDefaults<TComponent> Defaults<TComponent>() where TComponent : Microsoft.AspNetCore.Components.IComponent => new(ComponentDefaults);
+
+    internal ComponentDefaults ComponentDefaults { get; } = new();
+
+    /// <summary>
     /// How a page's title and the app's name are joined: <c>{0}</c> is the page's title and <c>{1}</c> the app's
     /// name. <c>"{0} · {1}"</c> by default; <c>"{1}: {0}"</c> puts the name first. Everything else is written as it is.
     /// </summary>

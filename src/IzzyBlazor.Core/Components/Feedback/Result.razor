@@ -8,7 +8,12 @@
     expired, account deleted, page not found, no access, an error. A status icon in a tinted
     circle, the title, a line or two of explanation and the one way on, centered in a narrow
     column near the top of the page. Content between the tags is that way on: a button at its own
-    width (full width on phones), or a command to copy. No script.
+    width, or a command to copy. No script.
+
+    On phones:
+    - The title is 24px.
+    - The buttons keep their own width. With `StackBelow` (Sm for phones) they fill the column and stack
+      below that screen width, the first on top.
 
     For an empty list or area inside a page, use EmptyState.
 
@@ -32,7 +37,7 @@
     }
     @if (ChildContent is not null)
     {
-        <div class="ib-result-actions">@ChildContent</div>
+        <div class="@(StackBelow is { } below ? $"ib-result-actions ib-actions-stack-{below.Name()}" : "ib-result-actions")">@ChildContent</div>
     }
 </div>
 
@@ -59,8 +64,14 @@
     /// <summary>An icon in place of <see cref="Status"/>'s, such as a lock for no access or a compass for a page that isn't there.</summary>
     [Parameter] public IconData? Icon { get; set; }
 
-    /// <summary>The way on: one button or a command to copy. Buttons keep their own width, at least 200px; below 640px they fill the column and stack. A button is filled when it's the next step (Log in) and <see cref="ButtonVariant.Outline"/> when it leaves the flow (Go to the home page, Back to log in).</summary>
+    /// <summary>The way on: one button or a command to copy. Buttons keep their own width, at least 200px. A button is filled when it's the next step (Log in) and <see cref="ButtonVariant.Outline"/> when it leaves the flow (Go to the home page, Back to log in).</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// Below this screen width the buttons fill the column and stack, the first on top, such as
+    /// <see cref="Breakpoint.Sm"/> for phones. Defaults to null: each keeps its own width.
+    /// </summary>
+    [Parameter] public Breakpoint? StackBelow { get; set; }
 
     private string? _class;
     private string? _style;

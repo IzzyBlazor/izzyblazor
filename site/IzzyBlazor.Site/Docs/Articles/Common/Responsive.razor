@@ -48,11 +48,12 @@
         <List Gap="2">
             <ListItem>
                 <strong>The screen's width</strong> decides phone patterns, which suit a phone wherever they sit:
-                the sidebar as a drawer, menus and long selects as sheets at the screen's foot, a dialog's buttons
-                stacked at the full width, a floating button, the Breadcrumb's back link. Each has a parameter that
-                moves it to another breakpoint: null turns off <Code>SheetBelow</Code> and <Code>StackBelow</Code>,
-                <Code>FloatBelow</Code> is off until you set it, and a <Code>SmallScreen</Code> value such as
-                <Code>BreadcrumbSmallScreen.Full</Code> keeps the wide layout. The sidebar is always a drawer below its
+                the sidebar as a drawer, menus and long selects as sheets at the screen's foot, the Breadcrumb's back
+                link. Each has a parameter that moves it to another breakpoint: null turns off <Code>SheetBelow</Code>,
+                and a <Code>SmallScreen</Code> value such as <Code>BreadcrumbSmallScreen.Full</Code> keeps the wide
+                layout. Patterns that only suit some apps are off until you set them, such as <Code>StackBelow</Code>
+                for full-width buttons and <Code>FloatBelow</Code> for a floating button: set them for the whole app
+                as <Anchor Href="docs/common/component-defaults">component defaults</Anchor>. The sidebar is always a drawer below its
                 <Code>Breakpoint</Code>. A map is keyed to the screen too.
             </ListItem>
             <ListItem>

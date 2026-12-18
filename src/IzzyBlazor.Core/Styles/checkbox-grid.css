@@ -4,8 +4,9 @@
  * pages rewrite only the main sheet).
  *
  * A bordered table: the header on the table header's band, a column of row boxes, the row
- * names, then a centered column per action. Narrower than 36rem (the grid's own width, not the
- * window's), each row is a bordered block: its box and name, a line, then its boxes in a row,
+ * names, then a centered column per action; SmallScreen Scroll (the default) keeps it so, scrolling
+ * sideways (no container, so the named queries below never match). Narrower than 36rem (the grid's own width, not the
+ * window's), Cards makes each row a bordered block: its box and name, a line, then its boxes in a row,
  * each with its column's text; with SmallScreen List, one framed list with a line for each box. One DOM
  * for all, so the table keeps explicit roles.
  */
@@ -14,9 +15,23 @@
      CheckboxGroup's options have. */
   .ib-checkgrid {
     margin-top: var(--ib-space-1);
-    container-type: inline-size;
+    container: ib-checkgrid / inline-size;
     --ib-checkgrid-line: var(--ib-color-border);
     --ib-checkgrid-head-bg: light-dark(color-mix(in oklab, var(--ib-color-fill-subtle) 75%, var(--ib-color-surface)), color-mix(in oklab, var(--ib-color-fill-subtle) 60%, var(--ib-color-surface)));
+  }
+
+  .ib-checkgrid-scroll {
+    container-type: normal;
+    overflow-x: auto;
+  }
+
+  /* Scroll's floor: room for the names (12rem) and every column, so a narrow grid scrolls, not squeezes. */
+  .ib-checkgrid-scroll > .ib-checkgrid-table {
+    min-width: calc(12rem + var(--ib-checkgrid-cols) * 5.5rem);
+  }
+
+  .ib-checkgrid-scroll > .ib-checkgrid-table:has(.ib-checkgrid-all) {
+    min-width: calc(15.5rem + var(--ib-checkgrid-cols) * 5.5rem);
   }
 
   .ib-checkgrid-table {
@@ -127,7 +142,7 @@
     color: var(--ib-color-disabled);
   }
 
-  @container (width < 36rem) {
+  @container ib-checkgrid (width < 36rem) {
     .ib-checkgrid-table,
     .ib-checkgrid-table > tbody {
       display: flex;
@@ -234,7 +249,7 @@
 
   /* SmallScreen List: one framed list, rows split by lines; under each row's name a line for each box,
      its column's text at the start and the box at the end. The cell stays the box's click target. */
-  @container (width < 36rem) {
+  @container ib-checkgrid (width < 36rem) {
     .ib-checkgrid-list .ib-checkgrid-table {
       border: 1px solid var(--ib-checkgrid-line);
       border-radius: var(--ib-radius-md);
@@ -285,7 +300,7 @@
   }
 
   /* Too narrow for a line of boxes: two to a line. */
-  @container (width < 17rem) {
+  @container ib-checkgrid (width < 17rem) {
     .ib-checkgrid:not(.ib-checkgrid-list) .ib-checkgrid-table > tbody > tr {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: var(--ib-space-6);

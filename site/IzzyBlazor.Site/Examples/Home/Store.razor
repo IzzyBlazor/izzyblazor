@@ -31,12 +31,12 @@
     <AppMain>
         <Stack Gap="6" Padding="new() { Base = 4, Md = 6 }">
             <PageHeader Title="Good morning, Izzy" Description="Here's how the store did this week.">
-                <PageHeaderActions>
+                <PageHeaderActions FillBelow="Breakpoint.Sm">
                     <Button Href='@To("view", "products")' StartIcon="Lucide.Plus">New product</Button>
                 </PageHeaderActions>
             </PageHeader>
 
-            <StatGroup Columns="new() { Sm = 2, Xl = 4 }">
+            <StatGroup Columns="new() { Sm = 2, Xl = 4 }" RowsBelow="Breakpoint.Sm">
                 <Stat Label="Revenue" Value="$84,320" Change="9.4%" Trend="StatTrend.Up" Description="vs last week"
                       Sparkline="_revenue" SparklineLabel="Weekly revenue, last 12 weeks" SparklineFormat="C0" />
                 <Stat Label="Orders" Value="1,284" Change="6.1%" Trend="StatTrend.Up" Description="vs last week"

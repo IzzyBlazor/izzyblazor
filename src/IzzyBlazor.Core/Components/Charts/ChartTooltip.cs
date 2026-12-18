@@ -10,7 +10,7 @@ namespace IzzyBlazor;
 /// links). The chart's <c>Tooltip</c> turns tooltips on or off.
 /// </summary>
 /// <typeparam name="TItem">The chart's item type.</typeparam>
-public sealed class ChartTooltip<TItem> : ComponentBase, IDisposable
+public sealed class ChartTooltip<TItem> : IzzyPartBase, IDisposable
 {
     [CascadingParameter] private ChartContext<TItem>? Context { get; set; }
 

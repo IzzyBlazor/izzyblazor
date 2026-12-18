@@ -69,7 +69,7 @@
             @Body
         </div>
     }
-    <DialogFooter StackBelow="Breakpoint.Sm">
+    <DialogFooter>
         @* Cancel takes focus, so Enter doesn't confirm by accident; with a name to type, the field does
            (the dialog's first): confirming waits for the name anyway. *@
         <DialogClose autofocus="@(DisabledUntil is null)">@(CancelText ?? TextDefaults.Cancel)</DialogClose>

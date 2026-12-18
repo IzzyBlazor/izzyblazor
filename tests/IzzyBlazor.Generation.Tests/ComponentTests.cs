@@ -146,8 +146,9 @@ public sealed class ComponentTests : IDisposable
         var set = Izzy(ItemTier.Free, "app", "set", "--name", "Izzy CRM", "--description", "Deals & contacts for small teams.", "--icon", Path.Combine(images, "touch.png"),
             "--icon", Path.Combine(images, "Logo Mark.svg"), "--language", "en-US", "--author", "Appforia", "--version", "1.2.0");
         Assert.True(set.Exit == 0, set.Error);
-        Assert.Contains("builder.Services.AddIzzyBlazor(o => o.AppName = \"Izzy CRM\");", File.ReadAllText(Path.Combine(_work, "Acme", "Program.cs")));
-        Assert.Contains("builder.Services.AddIzzyBlazorCore(o => o.AppName = \"Izzy CRM\");", File.ReadAllText(Path.Combine(_work, "Acme.Client", "Program.cs")));
+        // The name changes in place, beside the app's component defaults (AppDefaults.Set).
+        Assert.Contains("builder.Services.AddIzzyBlazor(o =>\n{\n    o.AppName = \"Izzy CRM\";\n    AppDefaults.Set(o);\n});", File.ReadAllText(Path.Combine(_work, "Acme", "Program.cs")).ReplaceLineEndings("\n"));
+        Assert.Contains("builder.Services.AddIzzyBlazorCore(o =>\n{\n    o.AppName = \"Izzy CRM\";\n    AppDefaults.Set(o);\n});", File.ReadAllText(Path.Combine(_work, "Acme.Client", "Program.cs")).ReplaceLineEndings("\n"));
         Assert.Contains("<AppBrand Href=\"\" Icon=\"Lucide.Box\" Label=\"Izzy CRM\" />", File.ReadAllText(Path.Combine(_work, "Acme", "Components", "Layout", "MainLayout.razor")));
         var app = File.ReadAllText(Path.Combine(_work, "Acme", "Components", "App.razor")).ReplaceLineEndings("\n");
         Assert.Contains("<html lang=\"en-US\">", app);

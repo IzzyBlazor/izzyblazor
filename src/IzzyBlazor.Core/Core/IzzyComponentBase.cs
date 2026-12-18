@@ -11,7 +11,7 @@ namespace IzzyBlazor;
 /// Components never set a render mode. They render complete HTML on every render
 /// and check <see cref="IsInteractive"/> only to decide whether C# events can fire.
 /// </remarks>
-public abstract partial class IzzyComponentBase : ComponentBase
+public abstract partial class IzzyComponentBase : IzzyPartBase
 {
     /// <summary>Extra CSS classes, merged after the component's own classes.</summary>
     [Parameter]

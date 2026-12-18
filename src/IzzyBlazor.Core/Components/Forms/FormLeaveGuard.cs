@@ -97,7 +97,6 @@ internal sealed class FormLeaveGuard : ComponentBase, IDisposable
             content.CloseElement();
 
             content.OpenComponent<DialogFooter>(24);
-            content.AddComponentParameter(25, nameof(DialogFooter.StackBelow), (Breakpoint?)Breakpoint.Sm);
             content.AddAttribute(26, nameof(DialogFooter.ChildContent), (RenderFragment)(footer =>
             {
                 footer.OpenComponent<DialogClose>(27);
