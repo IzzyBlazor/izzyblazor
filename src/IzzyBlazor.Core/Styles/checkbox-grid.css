@@ -306,4 +306,26 @@
       column-gap: var(--ib-space-6);
     }
   }
+
+  /* Touch: a card's boxes are 20px with 16px text, and its box and name 44px tall (touch.css), so the name
+     comes down to the box's line and starts after the bigger box, and a line of four boxes needs about
+     22rem: narrower, two to a line. */
+  @media (pointer: coarse) {
+    @container ib-checkgrid (width < 36rem) {
+      .ib-checkgrid:not(.ib-checkgrid-list) .ib-checkgrid-table > tbody > tr > .ib-checkgrid-name {
+        padding-block: max(0px, (var(--ib-touch-target) - 1lh) / 2);
+      }
+
+      .ib-checkgrid:not(.ib-checkgrid-list) .ib-checkgrid-table > tbody > tr > .ib-checkgrid-all + .ib-checkgrid-name {
+        padding-inline-start: calc(1.25rem + var(--ib-space-3));
+      }
+    }
+
+    @container ib-checkgrid (width < 22rem) {
+      .ib-checkgrid:not(.ib-checkgrid-list) .ib-checkgrid-table > tbody > tr {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: var(--ib-space-6);
+      }
+    }
+  }
 }
