@@ -510,7 +510,7 @@
     /// <summary>
     /// A last row inside the frame, under the rows and any column footers, as wide as the frame shows: a
     /// "View all orders →" link under a record's few orders, say. It isn't a row of the table, so a screen
-    /// reader reaches it after the table.
+    /// reader reaches it after the table. Content that draws nothing has no row.
     /// </summary>
     [Parameter] public RenderFragment? FooterContent { get; set; }
 

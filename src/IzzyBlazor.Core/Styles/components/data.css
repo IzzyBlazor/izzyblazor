@@ -2726,6 +2726,11 @@
     font-size: var(--ib-table-font);
   }
 
+  /* Content that drew nothing, such as a View all under a list that's whole, has no row. */
+  .ib-table-scroll > .ib-table-foot-content:empty {
+    display: none;
+  }
+
   /* In a table's scroll box: held at its start, as wide as the box shows (as "no items" is). */
   .ib-table-scroll > .ib-data-more {
     position: sticky;

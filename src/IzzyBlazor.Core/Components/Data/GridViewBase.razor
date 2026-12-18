@@ -1330,8 +1330,9 @@
     public Breakpoint? ToolbarCollapseBelow { get; set; }
 
     /// <summary>
-    /// The count's text under the toolbar (<see cref="ToolbarCollapseBelow"/>), for the items it counts, such as
-    /// <c>n => n == 1 ? "1 user" : $"{n:N0} users"</c>. Defaults to "12 results".
+    /// The count's text, which leads the line under the toolbar at every width, for the items it counts, such as
+    /// <c>n => n == 1 ? "1 user" : $"{n:N0} users"</c>. Set, the grid shows the line even without
+    /// <see cref="ToolbarCollapseBelow"/>, whose line it is otherwise ("12 results").
     /// </summary>
     [Parameter] public Func<int, string>? ResultText { get; set; }
 
@@ -1419,11 +1420,16 @@
     {
         // The count leads the line with or without chips (MP5: counts sit at the start, in every state).
         var columns = SheetColumns.Where(c => FilterOf(c).IsFilter).ToList();
-        if (SheetColumns.Count == 0 || (columns.Count == 0 && _total is null))
+        if ((SheetColumns.Count == 0 && ResultText is null) || (columns.Count == 0 && _total is null))
         {
             return;
         }
 
+        @if (ToolbarCollapse is null)
+        {
+            @* The line's look is the sheet's stylesheet, which a grid without one hasn't linked. *@
+            <link rel="stylesheet" href="@Assets["_content/IzzyBlazor.Core/filter-sheet.css"]" />
+        }
         <div class="@(_total is null ? "ib-grid-filter-chips" : "ib-grid-filter-chips ib-filter-chips-counted")">
             @if (_total is { } count)
             {
@@ -3001,7 +3007,7 @@
                     @* Filter controls among its items: a FilterForm around the toolbar holds their values,
                        their sheet and chips, as it does a row of them above any list. *@
                     <CascadingValue Value="FilterHost" IsFixed="true">
-                        <FilterForm CollapseBelow="ToolbarCollapseBelow">@OwnToolbar(placed)</FilterForm>
+                        <FilterForm CollapseBelow="ToolbarCollapseBelow" ResultText="ResultText">@OwnToolbar(placed)</FilterForm>
                     </CascadingValue>
                 }
                 else
@@ -3017,7 +3023,8 @@
                     @FilterSheet
                 }
             </div>
-            @if (ToolbarCollapse is not null)
+            @* The FilterForm around filter controls draws the count line itself. *@
+            @if (!HostsFilters && (ToolbarCollapse is not null || ResultText is not null))
             {
                 @FilterSheetChips
             }

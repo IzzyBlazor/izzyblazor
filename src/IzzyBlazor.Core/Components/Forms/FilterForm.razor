@@ -49,7 +49,7 @@
     See also: Table, Pagination, TextField, Select.
 *@
 
-@if (CollapseBelow is not null)
+@if (CollapseBelow is not null || ResultText is not null)
 {
     <link rel="stylesheet" href="@Assets["_content/IzzyBlazor.Core/filter-sheet.css"]" />
 }
@@ -115,7 +115,7 @@
             </Dialog>
         }
     </form>
-    @if (CollapseBelow is not null && ShowChips)
+    @if ((CollapseBelow is not null || ResultText is not null) && ShowChips)
     {
         @ChipRow
     }
@@ -165,7 +165,7 @@
 
     /// <summary>
     /// The count's text, for the items it counts, such as <c>n => n == 1 ? "1 user" : $"{n:N0} users"</c>.
-    /// Defaults to "12 results".
+    /// Set, the form shows the count line even without <see cref="CollapseBelow"/>. Defaults to "12 results".
     /// </summary>
     [Parameter] public Func<int, string>? ResultText { get; set; }
 
@@ -233,7 +233,7 @@
                 }
                 <button type="submit" class="ib-btn ib-btn-neutral ib-btn-outline ib-btn-sm ib-filter-apply">@(ApplyText ?? TextDefaults.Apply)</button>
             </form>
-            @if (CollapseBelow is not null && ShowChips)
+            @if ((CollapseBelow is not null || ResultText is not null) && ShowChips)
             {
                 @ChipRow
             }
