@@ -81,7 +81,7 @@ echo "tile-layout.css gzip: $tiles bytes (budget 2048; only pages with a TileLay
 echo "kanban.css gzip: $kanban bytes (budget 2048; only pages with a Kanban load it)"
 echo "mentions.css gzip: $mentions bytes (budget 1024; only pages with Mentions or MentionText load it)"
 echo "action-sheet.css gzip: $sheet bytes (budget 1024; only pages with an ActionSheet load it)"
-echo "filter-sheet.css gzip: $filtersheet bytes (budget 1792; only pages with a FilterForm or DataGrid toolbar that collapses load it)"
+echo "filter-sheet.css gzip: $filtersheet bytes (budget 1792; only pages with a FilterForm or DataGrid toolbar that collapses or names its count (ResultText) load it)"
 echo "range-selector.css gzip: $rangesel bytes (budget 2048; only charts with a RangeSelector load it)"
 echo "scheduler.css gzip: $sched bytes (budget 3328; only pages with a Scheduler load it)"
 echo "checkbox-grid.css gzip: $checkgrid bytes (budget 1280; only pages with a CheckboxGrid load it)"
