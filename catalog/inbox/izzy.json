@@ -8,12 +8,12 @@
   "tier": "account",
   "tags": ["App shell", "Records"],
   "summary": "An app that fills the window: a sidebar of views, a list, and the chosen item beside it. On phones the list and the item are two screens.",
-  "components": ["EmptyState", "ListView", "Menu", "SidebarToggle", "Splitter"],
+  "components": ["EmptyState", "ListView", "Menu", "Result", "SidebarToggle", "Splitter"],
   "base": {
     "item": "blazor",
     "fixed": { "Starter": "List and detail app", "Nav": "Sidebar", "Empty": "false", "ContentWidth": "Auto" }
   },
-  // The shell, with Blazor's error bar, is ShellLayout here; MainLayout only pads a page inside it.
+  // The shell, with Blazor's error bar, is ShellLayout here; MainLayout (a padded main area) and FullBleedLayout (the inbox's, edge to edge) go inside it.
   "exclude": [
     { "if": "true", "paths": ["{{ProjectName}}/Components/Layout/MainLayout.razor.css"] }
   ],
