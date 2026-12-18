@@ -171,6 +171,8 @@ Kbd
 Lightbox
 LightboxItem
 LinearGauge
+LinkList
+LinkListItem
 List
 ListItem
 ListItemActions
@@ -222,6 +224,7 @@ RangeSlider
 Rating
 ReconnectDialog
 RelativeTime
+Result
 RichText
 RichTextEditor
 Row
