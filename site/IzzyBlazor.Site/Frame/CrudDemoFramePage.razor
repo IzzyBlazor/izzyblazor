@@ -19,8 +19,10 @@
         </PageHeader>
 
         <DataGrid id="crud-demo-customers" TItem="DemoCustomer" Items="_customers" ItemKey="x => x.Id.ToString()!" RowLabel="@(x => $"{x.FirstName} {x.LastName}")" Caption="Customers" PageSize="10"
-                  InitialSort="-joined" SmallScreen="DataGridSmallScreen.HideColumns" Searchable SearchLabel="Search customers" ColumnPicker LayoutKey="crud-demo-customers" ExportExcelHref="frame/cli/crud/export.xlsx"
-                  EditMode="DataGridEditMode.Dialog" EditColumns="2" EditDialogTitle="@(x => x is null ? "New customer" : "Edit customer")"
+                  InitialSort="-joined" FullBleed="new() { Base = true, Sm = false }" SmallScreen="DataGridSmallScreen.HideColumns" ShowHeader="new() { Base = false, Sm = true }"
+                  Searchable SearchLabel="Search customers" ToolbarCollapseBelow="Breakpoint.Sm" ResultText="@(n => n == 1 ? "1 customer" : $"{n:N0} customers")"
+                  ColumnPicker LayoutKey="crud-demo-customers" ExportExcelHref="frame/cli/crud/export.xlsx"
+                  EditMode="DataGridEditMode.Dialog" EditDialogTitle="@(x => x is null ? "New customer" : "Edit customer")"
                   EditSaveText="@(x => x is null ? "Create customer" : "Save changes")"
                   NewItem="() => new DemoCustomer { Joined = DateOnly.FromDateTime(DateTime.Today) }" ItemName="customer" OnSave="Save" OnDelete="Delete"
                   NoMatchesText="No customers match “{0}”" Grow>
