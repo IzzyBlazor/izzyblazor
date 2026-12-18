@@ -467,6 +467,12 @@
     min-width: 12.5rem;
   }
 
+  /* A command or a card as the way on fills the column and reads from the start, as text in a box does. */
+  .ib-result-actions > :is(.ib-code-block, .ib-card) {
+    flex: 1 1 100%;
+    text-align: start;
+  }
+
   /* A note under the way on breaks before a link, never inside it ("Switch account"). */
   .ib-result-actions :is(p, div, span) > a:not(.ib-btn) {
     white-space: nowrap;
