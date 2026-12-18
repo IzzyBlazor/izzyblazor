@@ -207,7 +207,7 @@ public class TableFilterRenderTests : BunitContext
 
         Assert.Equal(new[] { "Grace" }, Names(cut));
         Assert.Equal("2026-01-02", cut.Find("input[type=date]").GetAttribute("value"));
-        Assert.Equal("Filter When: 2026-01-02", cut.FindAll(".ib-table-filter-button")[1].GetAttribute("title"));
+        Assert.Equal($"Filter When: {new DateOnly(2026, 1, 2).ToString("d", System.Globalization.CultureInfo.CurrentCulture)}", cut.FindAll(".ib-table-filter-button")[1].GetAttribute("title"));
     }
 
     [Theory]

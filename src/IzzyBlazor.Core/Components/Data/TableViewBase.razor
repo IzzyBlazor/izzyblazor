@@ -1156,8 +1156,8 @@
 
     // What a filter is set to, in words: the text typed, the choice's name, "2 selected", a range
     // ("100–500", "100 or more"), or the operator and its value ("Starts with ada").
-    // Days as ISO dates, as a tag says them; the row's cell, as the column shows its dates (days).
-    private string FilterSummary(ColumnBase<TItem> column, ColumnFilterValue current, bool days = false)
+    // Days as the column shows its dates ("Aug 1, 2026"), in a tag, a chip or a button as in the filter row's cell.
+    private string FilterSummary(ColumnBase<TItem> column, ColumnFilterValue current, bool days = true)
     {
         if (current.None)
         {

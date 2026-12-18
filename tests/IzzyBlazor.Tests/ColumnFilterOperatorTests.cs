@@ -199,7 +199,10 @@ public class ColumnFilterOperatorTests : BunitContext
         var cut = Grid("/lines?" + query);
 
         Assert.Equal(expected, Names(cut));
-        Assert.Contains(Tags(cut), t => t.Contains(tag, StringComparison.Ordinal));
+        // A tag says a day as the column shows its dates: this one has no format, so the culture's short date.
+        var shown = System.Text.RegularExpressions.Regex.Replace(tag, @"\d{4}-\d{2}-\d{2}",
+            m => DateOnly.ParseExact(m.Value, "yyyy-MM-dd").ToString("d", System.Globalization.CultureInfo.CurrentCulture));
+        Assert.Contains(Tags(cut), t => t.Contains(shown, StringComparison.Ordinal));
 
         var href = cut.Find("a[download]").GetAttribute("href")!;
         var request = DataRequest<Line>.Parse(href);
