@@ -7,7 +7,7 @@
    technical text. *@
 <Result Status="Status.Danger" Icon="Lucide.TriangleAlert" Title="Something went wrong"
         Description="We couldn't finish your request. Try again, or go back to the home page.">
-    <Button Href="" Variant="ButtonVariant.Outline">Go to the home page</Button>
+    <Button Href="" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Go to the home page</Button>
 </Result>
 <Container Size="ContainerSize.Xs" Align="ContainerAlign.Center" MaxWidth="Length.Rem(27.5)" Gutters="false" MarginTop="10">
     <Column Gap="6">
@@ -16,11 +16,7 @@
             <Column Gap="3" PaddingTop="3">
                 @if (ShowRequestId)
                 {
-                    <Row Gap="2" Align="Align.Center" Wrap>
-                        <TextBlock As="span" Size="TextSize.Sm" Color="Color.Muted">Request ID</TextBlock>
-                        <Code id="request-id">@RequestId</Code>
-                        <CopyButton For="request-id" Label="Copy request ID" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" />
-                    </Row>
+                    <Code Block Title="Request ID" CopyLabel="Copy request ID">@RequestId</Code>
                 }
                 <TextBlock Size="TextSize.Sm" Color="Color.Muted">
                     To see the error's details, set <Code>ASPNETCORE_ENVIRONMENT</Code> to <Code>Development</Code> and

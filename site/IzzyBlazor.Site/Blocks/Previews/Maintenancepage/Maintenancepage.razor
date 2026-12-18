@@ -6,7 +6,7 @@
         <Result Status="Status.Info" Icon="Lucide.Wrench" Title="We'll be right back" Description="@Message" PaddingY="12">
             @if (!string.IsNullOrEmpty(StatusPage))
             {
-                <Button Href="@StatusPage" Variant="ButtonVariant.Outline">See the status page</Button>
+                <Button Href="@StatusPage" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">See the status page</Button>
             }
             <TextBlock Size="TextSize.Sm" Color="Color.Muted" Align="TextAlign.Center">
                 Your work is saved. Nothing you did before the break is lost.

@@ -298,6 +298,17 @@
     text-decoration-color: currentColor;
   }
 
+  /* In running text it's a link among words: underlined at rest, as an Anchor, not set apart by color alone
+     (WCAG 1.4.1), such as a Switch account that posts a form. */
+  .ib-text .ib-btn-link {
+    text-decoration-color: currentColor;
+    text-decoration-thickness: from-font;
+  }
+
+  .ib-text .ib-btn-link:hover {
+    text-decoration-thickness: 2px;
+  }
+
   /* States */
   .ib-btn:disabled,
   .ib-btn:has(:disabled),
