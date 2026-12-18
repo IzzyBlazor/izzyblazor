@@ -25,7 +25,7 @@
     min-block-size: 0;
     overflow: hidden;
     border: 1px var(--ib-bst-now, solid) var(--ib-color-border);
-    border-radius: var(--ib-radius-xl);
+    border-radius: var(--ib-radius-lg);
     background-color: var(--ib-color-surface);
     color: var(--ib-color-on-surface);
     box-shadow: var(--ib-shadow-xs);
@@ -109,8 +109,8 @@
   /* The body clips its own content at the tile's rounded corners (the tile itself doesn't while
      editing, so the pill handle can stand out over its edge). */
   .ib-tile-body {
-    border-end-start-radius: calc(var(--ib-radius-xl) - 1px);
-    border-end-end-radius: calc(var(--ib-radius-xl) - 1px);
+    border-end-start-radius: calc(var(--ib-radius-lg) - 1px);
+    border-end-end-radius: calc(var(--ib-radius-lg) - 1px);
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
@@ -139,7 +139,7 @@
      title (at the start), HeaderEnd and what tiles keep in their corners (a stat's icon, a chart's
      buttons) and of a row of tabs. Nothing moves to make room for it. */
   .ib-tiles-editing > .ib-tile { overflow: visible; }
-  .ib-tiles-editing > .ib-tile:not(:has(> .ib-tile-header)) > .ib-tile-body { border-radius: calc(var(--ib-radius-xl) - 1px); }
+  .ib-tiles-editing > .ib-tile:not(:has(> .ib-tile-header)) > .ib-tile-body { border-radius: calc(var(--ib-radius-lg) - 1px); }
 
   .ib-tile-pill {
     position: absolute;

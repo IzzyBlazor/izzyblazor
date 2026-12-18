@@ -22,7 +22,7 @@
   .ib-stat-group > .ib-stat {
     padding: var(--ib-card-padding);
     border: 1px solid var(--ib-color-border);
-    border-radius: var(--ib-radius-xl);
+    border-radius: var(--ib-radius-lg);
     background-color: var(--ib-color-surface);
     box-shadow: var(--ib-shadow-xs);
   }

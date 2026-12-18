@@ -40,8 +40,9 @@
       and Escape, Close or a tap outside closes it. On a wide screen the sheet isn't a dialog.
     - A filter that's set is drawn in the primary color, and so is the Filters button while any
       of its filters is set; the value itself says what's set, so color isn't the only cue.
-    - Below CollapseBelow, a line under the row starts with the count (ResultCount, or a linked grid's
-      total), whether or not a filter is set; each filter that's set is a chip after it ("Status: Paid")
+    - With CollapseBelow, a line under the row starts with the count (ResultCount, or a linked grid's
+      total, in ResultText's words) at every width, whether or not a filter is set; below the width
+      each filter that's set is a chip after it ("Status: Paid")
       whose remove link is named "Remove Status: Paid", in one row that scrolls sideways. A
       `FilterSort` is a button that says the order ("Sort: Newest first"); in the sheet its choices are
       radios under its label.
@@ -159,7 +160,7 @@
     /// </summary>
     [Parameter] public string? For { get; set; }
 
-    /// <summary>How many results the filters leave, shown after the chips ("12 results"). Defaults to the count of the grid named by <see cref="For"/>, when it knows it.</summary>
+    /// <summary>How many results the filters leave, which leads the line under the row at every width ("12 results"), with <see cref="CollapseBelow"/>. Defaults to the count of the grid named by <see cref="For"/>, when it knows it.</summary>
     [Parameter] public int? ResultCount { get; set; }
 
     /// <summary>
@@ -171,7 +172,7 @@
     /// <summary>
     /// With <see cref="CollapseBelow"/>, below the width each filter that's set in the sheet is a chip
     /// under the row ("Status: Paid") with a remove link, after the count, in one row that scrolls sideways; a
-    /// <see cref="FilterMultiSelect"/> has a chip for each value. Defaults to true.
+    /// <see cref="FilterMultiSelect"/> has a chip for each value. False leaves the line out, count and all. Defaults to true.
     /// </summary>
     [Parameter] public bool ShowChips { get; set; } = true;
 
@@ -251,7 +252,7 @@
             return;
         }
 
-        <div class="ib-filter-chips">
+        <div class="@(total is null ? "ib-filter-chips" : "ib-filter-chips ib-filter-chips-counted")">
             @if (total is { } count)
             {
                 <span class="ib-filter-result-count">@(ResultText?.Invoke(count) ?? (count == 1 ? TextDefaults.ResultCountOne : string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ResultCount, count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture))))</span>

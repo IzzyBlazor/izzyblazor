@@ -54,12 +54,30 @@
 
   /*
    * Below the width: the grid's sorts (For) are first in the sheet, and each filter that's set is a
-   * chip under the row, then Clear all and the count. On a wide screen the fields say what's set and
-   * the grid's headers sort, so neither shows.
+   * chip under the row, after the count. On a wide screen the fields say what's set and the grid's
+   * headers sort, so the chips and sorts don't show; the count does.
    */
   .ib-filter-grid-sort,
-  .ib-filter-chips {
+  .ib-filter-chips,
+  .ib-filter-chips > .ib-filter-chip-scroll {
     display: none;
+  }
+
+  /* The count leads a line under the row at every width (DT4: "12 users"); the chips after it show
+     only below the width. */
+  .ib-filter-chips {
+    align-items: center;
+    gap: var(--ib-space-2);
+    margin-top: var(--ib-space-3);
+    font-size: var(--ib-text-sm);
+  }
+
+  .ib-filter-chips.ib-filter-chips-counted {
+    display: flex;
+  }
+
+  .ib-filter-chips .ib-filter-result-count {
+    color: var(--ib-color-muted);
   }
 
   @media (width < 40rem) {
@@ -71,16 +89,9 @@
       display: none;
     }
 
-    .ib-filter-collapse-sm .ib-filter-chips {
+    .ib-filter-collapse-sm .ib-filter-chips,
+    .ib-filter-collapse-sm .ib-filter-chips > .ib-filter-chip-scroll {
       display: flex;
-      align-items: center;
-      gap: var(--ib-space-2);
-      margin-top: var(--ib-space-3);
-      font-size: var(--ib-text-sm);
-    }
-
-    .ib-filter-collapse-sm .ib-filter-result-count {
-      color: var(--ib-color-muted);
     }
 
     /* The grid this form is For sorts and filters through the sheet here. */
@@ -187,16 +198,9 @@
       display: none;
     }
 
-    .ib-filter-collapse-md .ib-filter-chips {
+    .ib-filter-collapse-md .ib-filter-chips,
+    .ib-filter-collapse-md .ib-filter-chips > .ib-filter-chip-scroll {
       display: flex;
-      align-items: center;
-      gap: var(--ib-space-2);
-      margin-top: var(--ib-space-3);
-      font-size: var(--ib-text-sm);
-    }
-
-    .ib-filter-collapse-md .ib-filter-result-count {
-      color: var(--ib-color-muted);
     }
 
     /* The grid this form is For sorts and filters through the sheet here. */
@@ -303,16 +307,9 @@
       display: none;
     }
 
-    .ib-filter-collapse-lg .ib-filter-chips {
+    .ib-filter-collapse-lg .ib-filter-chips,
+    .ib-filter-collapse-lg .ib-filter-chips > .ib-filter-chip-scroll {
       display: flex;
-      align-items: center;
-      gap: var(--ib-space-2);
-      margin-top: var(--ib-space-3);
-      font-size: var(--ib-text-sm);
-    }
-
-    .ib-filter-collapse-lg .ib-filter-result-count {
-      color: var(--ib-color-muted);
     }
 
     /* The grid this form is For sorts and filters through the sheet here. */
@@ -419,16 +416,9 @@
       display: none;
     }
 
-    .ib-filter-collapse-xl .ib-filter-chips {
+    .ib-filter-collapse-xl .ib-filter-chips,
+    .ib-filter-collapse-xl .ib-filter-chips > .ib-filter-chip-scroll {
       display: flex;
-      align-items: center;
-      gap: var(--ib-space-2);
-      margin-top: var(--ib-space-3);
-      font-size: var(--ib-text-sm);
-    }
-
-    .ib-filter-collapse-xl .ib-filter-result-count {
-      color: var(--ib-color-muted);
     }
 
     /* The grid this form is For sorts and filters through the sheet here. */
@@ -535,16 +525,9 @@
       display: none;
     }
 
-    .ib-filter-collapse-xxl .ib-filter-chips {
+    .ib-filter-collapse-xxl .ib-filter-chips,
+    .ib-filter-collapse-xxl .ib-filter-chips > .ib-filter-chip-scroll {
       display: flex;
-      align-items: center;
-      gap: var(--ib-space-2);
-      margin-top: var(--ib-space-3);
-      font-size: var(--ib-text-sm);
-    }
-
-    .ib-filter-collapse-xxl .ib-filter-result-count {
-      color: var(--ib-color-muted);
     }
 
     /* The grid this form is For sorts and filters through the sheet here. */
@@ -649,8 +632,14 @@
    * panel into the sheet, so without it the toolbar keeps its buttons at every width.
    */
   .ib-grid-filters-button,
-  .ib-grid-filter-chips {
+  .ib-grid-filter-chips,
+  .ib-grid-filter-chips > .ib-filter-chip-scroll {
     display: none;
+  }
+
+  /* The count leads the line under the toolbar at every width (DT4); the chips only below it. */
+  .ib-grid-filter-chips.ib-filter-chips-counted {
+    display: flex;
   }
 
   /* No margin of its own: the grid's gap puts it 12px from the toolbar and from the rows, as one gap
@@ -697,7 +686,8 @@
       display: inline-flex;
     }
 
-    ib-table:defined[data-ib-toolbar-collapse="sm"] .ib-grid-filter-chips {
+    ib-table:defined[data-ib-toolbar-collapse="sm"] .ib-grid-filter-chips,
+    ib-table:defined[data-ib-toolbar-collapse="sm"] .ib-grid-filter-chips > .ib-filter-chip-scroll {
       display: flex;
     }
 
@@ -715,7 +705,8 @@
       display: inline-flex;
     }
 
-    ib-table:defined[data-ib-toolbar-collapse="md"] .ib-grid-filter-chips {
+    ib-table:defined[data-ib-toolbar-collapse="md"] .ib-grid-filter-chips,
+    ib-table:defined[data-ib-toolbar-collapse="md"] .ib-grid-filter-chips > .ib-filter-chip-scroll {
       display: flex;
     }
 
@@ -733,7 +724,8 @@
       display: inline-flex;
     }
 
-    ib-table:defined[data-ib-toolbar-collapse="lg"] .ib-grid-filter-chips {
+    ib-table:defined[data-ib-toolbar-collapse="lg"] .ib-grid-filter-chips,
+    ib-table:defined[data-ib-toolbar-collapse="lg"] .ib-grid-filter-chips > .ib-filter-chip-scroll {
       display: flex;
     }
 
@@ -751,7 +743,8 @@
       display: inline-flex;
     }
 
-    ib-table:defined[data-ib-toolbar-collapse="xl"] .ib-grid-filter-chips {
+    ib-table:defined[data-ib-toolbar-collapse="xl"] .ib-grid-filter-chips,
+    ib-table:defined[data-ib-toolbar-collapse="xl"] .ib-grid-filter-chips > .ib-filter-chip-scroll {
       display: flex;
     }
 
@@ -769,7 +762,8 @@
       display: inline-flex;
     }
 
-    ib-table:defined[data-ib-toolbar-collapse="xxl"] .ib-grid-filter-chips {
+    ib-table:defined[data-ib-toolbar-collapse="xxl"] .ib-grid-filter-chips,
+    ib-table:defined[data-ib-toolbar-collapse="xxl"] .ib-grid-filter-chips > .ib-filter-chip-scroll {
       display: flex;
     }
 
