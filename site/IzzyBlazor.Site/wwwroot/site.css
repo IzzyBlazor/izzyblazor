@@ -308,16 +308,11 @@
 .site-footer { width: 100%; padding-block: var(--ib-space-6) var(--ib-space-4); }
 .site-footer-top { display: flex; flex-direction: column; gap: var(--ib-space-8); }
 .site-footer-about { display: flex; flex-direction: column; gap: var(--ib-space-8); min-width: 0; }
-.site-footer-title.site-footer-title { font-size: 0.8125rem; font-weight: 600; }
 .site-footer-brand { display: flex; flex-direction: column; gap: var(--ib-space-3); }
 .site-footer-brand > .site-logo { align-self: flex-start; }
 .site-footer-brand > p { max-width: 26em; line-height: 1.6; }
 .site-footer-news { display: flex; flex-direction: column; gap: var(--ib-space-2); }
 .site-footer-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ib-space-6) var(--ib-space-4); }
-.site-footer-links > nav { display: flex; flex-direction: column; gap: 0.625rem; min-width: 0; }
-.site-footer-links ul { display: flex; flex-direction: column; gap: 0.625rem; margin: 0; padding: 0; list-style: none; }
-.site-footer-links a { font-size: var(--ib-text-sm); color: var(--ib-color-muted); }
-.site-footer-links a:hover { color: var(--ib-color-on-surface); }
 .site-footer-end {
   display: flex;
   flex-wrap: wrap;
@@ -1325,10 +1320,17 @@ html:has(> body > .frame) body { margin: 0; }
   .site-pricing-table td::before { content: attr(data-level); font-size: .6875rem; font-weight: 600; color: var(--ib-color-muted); }
 }
 @media (min-width: 48rem) {
-  .site-pricing-table thead th { padding: .75rem 1rem; font-weight: 600; inline-size: 22%; }
-  .site-pricing-table thead th:first-child { inline-size: auto; padding-inline-start: 0; }
-  .site-pricing-table tbody tr { border-block-start: 1px solid var(--ib-color-border); }
-  .site-pricing-table tbody th { padding: .875rem 1rem .875rem 0; font-weight: 500; }
+  /* PR1's shaded header, as the library Table draws one: a band a step off the surface, 13px semibold muted
+     titles, a rule under it, the first column's cells padded in to line up. */
+  .site-pricing-table thead th {
+    padding: .75rem 1rem; inline-size: 22%;
+    background: light-dark(color-mix(in oklab, var(--ib-color-fill-subtle) 75%, var(--ib-color-surface)), color-mix(in oklab, var(--ib-color-fill-subtle) 60%, var(--ib-color-surface)));
+    border-block-end: 1px solid var(--ib-color-border);
+    font-size: .8125rem; font-weight: 600; color: var(--ib-color-muted);
+  }
+  .site-pricing-table thead th:first-child { inline-size: auto; }
+  .site-pricing-table tbody tr:not(:first-child) { border-block-start: 1px solid var(--ib-color-border); }
+  .site-pricing-table tbody th { padding: .875rem 1rem; font-weight: 500; }
   .site-pricing-table td { padding: .875rem 1rem; }
 }
 

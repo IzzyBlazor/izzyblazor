@@ -18,20 +18,18 @@
                     </div>
                 }
             </div>
-            <div class="site-footer-links">
+            @* LinkList Muted, as the footer block (B8): 14px muted links, and on touch screens 44px rows at 16px. *@
+            <nav class="site-footer-links" aria-label="Footer">
                 @foreach (var (title, links) in Columns)
                 {
-                    <nav aria-labelledby="@($"footer-{title.ToLowerInvariant()}")">
-                        <Heading Level="2" Class="site-footer-title" id="@($"footer-{title.ToLowerInvariant()}")">@title</Heading>
-                        <ul>
-                            @foreach (var (text, href) in links)
-                            {
-                                <li><Anchor Href="@href" Underline="AnchorUnderline.Hover" HideExternalIcon>@text</Anchor></li>
-                            }
-                        </ul>
-                    </nav>
+                    <LinkList Title="@title" Variant="LinkListVariant.Muted" Columns="1">
+                        @foreach (var (text, href) in links)
+                        {
+                            <LinkListItem Href="@href">@text</LinkListItem>
+                        }
+                    </LinkList>
                 }
-            </div>
+            </nav>
         </div>
         <div class="site-footer-end">
             <span>© 2026 IzzyBlazor</span>
