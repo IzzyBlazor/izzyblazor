@@ -41,7 +41,8 @@ public sealed class PageHeaderActions : ComponentPart
 
     /// <summary>
     /// Below this width the buttons share the row, as wide as each other, with the More menu's ⋯ square at
-    /// the end. Defaults to <see cref="Breakpoint.Sm"/>, phones; null keeps each button at its own width.
+    /// the end. Defaults to <see cref="Breakpoint.Sm"/>, phones; null keeps each button at its own width. On a phone,
+    /// icon buttons alone stay on the title's line at their own size.
     /// </summary>
     [Parameter] public Breakpoint? FillBelow { get; set; } = Breakpoint.Sm;
 }

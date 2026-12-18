@@ -189,15 +189,18 @@
     .ib-page-header:not(.ib-page-header-center) > .ib-page-header-fill-sm { flex-basis: 100%; min-width: 0; flex-wrap: nowrap; & > .ib-btn, & > form > .ib-btn { flex: 1 1 0; min-width: 0; } & > .ib-btn > .ib-btn-label, & > form > .ib-btn > .ib-btn-label { min-width: 0; overflow-x: clip; white-space: nowrap; text-overflow: ellipsis; } & > .ib-pop-root { flex: none; } }
     :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-sm) { padding-block-end: 5rem; }
 
-    /* Only the More menu left on a phone (every button floats or moved into it, a grid's Add too): it stays at
-       the end of the title's line, centered on it, rather than on a row of its own under the description. */
-    .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions > .ib-pop-root):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-sm, .ib-page-header-more-only, .ib-pop-root, .ib-part), > .ib-page-header-actions > .ib-part > :not(.ib-visible-from-sm))) {
+    /* Only icon buttons left on a phone (the More menu's ⋯ after every button floats or moved into it, or
+       IconButtons): they stay at the end of the title's line, centered on it, at their own size, rather than
+       on a row of their own under the description. A form around one, or a dialog, takes no room. */
+    .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions :is(.ib-pop-root, .ib-btn-icon-only):not(.ib-visible-from-sm)):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-sm, .ib-page-header-more-only, .ib-pop-root, .ib-btn-icon-only, .ib-part, form, dialog), > .ib-page-header-actions > form > :not(.ib-btn-icon-only, input, dialog), > .ib-page-header-actions > .ib-part > :not(.ib-visible-from-sm))) {
       flex-wrap: nowrap;
 
       & > .ib-page-header-actions {
         flex: none;
         flex-wrap: nowrap;
         height: calc(var(--ib-ph-title) * var(--ib-leading-tight));
+
+        & > .ib-btn, & > form > .ib-btn { flex: none; }
       }
     }
   }

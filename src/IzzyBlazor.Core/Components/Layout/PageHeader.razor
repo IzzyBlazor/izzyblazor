@@ -19,6 +19,8 @@
       `new() { Base = ToolbarOverflow.Always, Sm = ToolbarOverflow.Auto }` puts it in on a phone only.
     - Under 640px the buttons share the row, as wide as each other, with the More menu's ⋯ square at the end
       (`FillBelow` on PageHeaderActions; null keeps each at its own width).
+    - When every button left is an IconButton (or the More menu's ⋯), they stay at the end of the title's line,
+      at their own size.
     - The More menu opens as a sheet headed by the page's title.
     - A button with `FloatBelow` floats at the screen's bottom corner below that width, and the page gets
       room under its content so the button never covers the last row.
