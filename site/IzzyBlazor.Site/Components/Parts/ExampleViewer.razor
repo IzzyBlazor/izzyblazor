@@ -58,9 +58,18 @@
                 </nav>
             }
             @* Touch sizes for the whole page, the frames included: a link with the choice in the address
-               (?touch=on), like the width switch. The library's data-ib-touch on <html> does the rest. *@
+               (?touch=on or off), like the width switch. The library's data-ib-touch on <html> does the rest. With
+               neither, the device decides, so both links are drawn and CSS shows the one for this pointer. *@
             <nav class="ex-widths ex-touch" aria-label="@($"Touch sizes: {Title}")">
-                <a href="@TouchHref" title="@(_touch ? "Touch sizes: on" : "Touch sizes: off")" aria-current="@(_touch ? "true" : null)"><Icon Name="Lucide.Pointer" /><span class="ib-visually-hidden">@(_touch ? "Touch sizes, on" : "Touch sizes, off")</span></a>
+                @if (_touch is null)
+                {
+                    @TouchLink(on: false, "ex-touch-fine")
+                    @TouchLink(on: true, "ex-touch-coarse")
+                }
+                else
+                {
+                    @TouchLink(on: _touch == "on", null)
+                }
             </nav>
         </div>
         @if (_source is null)
@@ -106,11 +115,14 @@
     private string _pageMode = "static";
     private string _mode = "static";
     private bool _phone;
-    private bool _touch;
+    private string? _touch;
     private List<string> _phones = [];
 
-    // The address with touch sizes turned the other way, back at this example.
-    private string TouchHref => $"{Navigation.GetUriWithQueryParameter("touch", _touch ? null : "on")}#{_uid}";
+    // The switch as it stands (on or not), linking to the address with touch sizes turned the other way, back at this example.
+    private RenderFragment TouchLink(bool on, string? cls) => __builder =>
+    {
+        <a class="@cls" href="@($"{Navigation.GetUriWithQueryParameter("touch", on ? "off" : "on")}#{_uid}")" title="@(on ? "Touch sizes: on" : "Touch sizes: off")" aria-current="@(on ? "true" : null)"><Icon Name="Lucide.Pointer" /><span class="ib-visually-hidden">@(on ? "Touch sizes, on" : "Touch sizes, off")</span></a>
+    };
 
     // The address with this example at a phone's width or not; the others keep theirs.
     private string WidthHref(bool phone)
@@ -139,7 +151,7 @@
         _example = found.Example;
         _source = Catalog.SourceOf(Example);
         _phones = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(new Uri(Navigation.Uri).Query).TryGetValue("phone", out var phones) ? phones.OfType<string>().ToList() : [];
-        _touch = SiteTouch.IsOn(Navigation);
+        _touch = SiteTouch.State(Navigation);
         _phone = _example.Phone || (WidthSwitch || _example.WidthSwitch) && _phones.Contains(Example);
         _class = (_example.Page ? "ex ex-page" : "ex") + (_example.Modes.Count == 1 ? " ex-fixed" : "") + (_phone ? " ex-phone" : "");
         _uid = $"ex-{Example}";
@@ -152,7 +164,7 @@
     // A no-script page runs no Blazor, so a Interactive-only example can't run on it.
     private bool NeedsLivePage => _mode == "interactive" && _pageMode == "noscript" && !_example!.Page;
 
-    private string Src => $"frame/{Example}?mode={_mode}" + (_touch ? "&touch=on" : "");
+    private string Src => $"frame/{Example}?mode={_mode}" + (_touch is null ? "" : $"&touch={_touch}");
 
     // A note shows only where the example has its own, for a mode that changes what it does: a note
     // on every example would say the same thing a page over.

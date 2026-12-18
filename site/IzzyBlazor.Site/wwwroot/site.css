@@ -807,6 +807,9 @@ html:has(.frame-no-scrollbar) { scrollbar-width: none; }
   user-select: none;
 }
 .ex-widths a:hover { background: var(--ib-color-fill); color: var(--ib-color-on-surface); }
+/* The touch switch with nothing in the address: the device decides, so the link for this pointer shows. */
+@media (pointer: coarse) { .ex-touch a.ex-touch-fine { display: none; } }
+@media not (pointer: coarse) { .ex-touch a.ex-touch-coarse { display: none; } }
 .ex-widths a[aria-current] {
   background: var(--ib-color-fill-strong);
   color: var(--ib-color-on-surface);
