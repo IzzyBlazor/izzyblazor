@@ -20,6 +20,12 @@ internal interface IDataGridToolbar
 
     RenderFragment ColumnFilterBar(string column);
 
+    /// <summary>With ToolbarCollapseBelow and filters only in the headers: the sheet takes them below the width.</summary>
+    bool HasHeaderSheet { get; }
+
+    /// <summary>The Filters button for <see cref="HasHeaderSheet"/>'s sheet.</summary>
+    RenderFragment HeaderSheetButton { get; }
+
     RenderFragment FilterBuilderBar(bool showText);
 
     bool HasAdd { get; }
@@ -363,8 +369,8 @@ public abstract class DataGridToolbarItem : ComponentBase, IToolbarItem, IDispos
         return columns;
     }
 
-    /// <summary>Whether <paramref name="content"/> has filter controls (<see cref="FilterFieldBase"/>) directly in it.</summary>
-    internal static bool HasFilterFields(RenderFragment? content)
+    /// <summary>Whether <paramref name="content"/> has filter controls (<see cref="FilterFieldBase"/>) directly in it; with <paramref name="besidesSearch"/>, ones other than <see cref="FilterSearch"/>.</summary>
+    internal static bool HasFilterFields(RenderFragment? content, bool besidesSearch = false)
     {
         if (content is null)
         {
@@ -377,7 +383,8 @@ public abstract class DataGridToolbarItem : ComponentBase, IToolbarItem, IDispos
         var frames = builder.GetFrames();
         for (var i = 0; i < frames.Count; i++)
         {
-            if (frames.Array[i].FrameType == RenderTreeFrameType.Component && frames.Array[i].ComponentType.IsAssignableTo(typeof(FilterFieldBase)))
+            if (frames.Array[i].FrameType == RenderTreeFrameType.Component && frames.Array[i].ComponentType.IsAssignableTo(typeof(FilterFieldBase))
+                && !(besidesSearch && frames.Array[i].ComponentType.IsAssignableTo(typeof(FilterSearch))))
             {
                 return true;
             }
@@ -388,6 +395,19 @@ public abstract class DataGridToolbarItem : ComponentBase, IToolbarItem, IDispos
 
     /// <summary>Whether it's in a grid's <c>ToolbarContent</c>, not outside the grid.</summary>
     private protected bool InGrid => GridValue is not null;
+}
+
+/// <summary>
+/// The Filters button of a grid whose filters are only in its headers (ToolbarCollapseBelow): the grid puts
+/// it in its own toolbar after <c>ToolbarContent</c>, so it joins the toolbar after a search there.
+/// </summary>
+internal sealed class DataGridHeaderSheetButton : DataGridToolbarItem
+{
+    private protected override bool On => Grid.HasHeaderSheet;
+
+    private protected override RenderFragment ItemBar => Grid.HeaderSheetButton;
+
+    private protected override double? ItemWidth => ButtonWidth.Estimate(ControlSize.Sm, false, true, "Filters", startIcon: true, endIcon: false);
 }
 
 /// <summary>

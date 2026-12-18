@@ -1323,8 +1323,9 @@
     /// a line starts with the count ("12 results", or <see cref="ResultText"/>'s words, even with no filter set); below
     /// the width a chip for each filter that's set follows it, each removed by its ×; a list has one for each value
     /// ticked ("Status: Paid", "Status: Refunded"). The headers' sort and filter icons hide:
-    /// sorting and filtering go through the sheet. Off by default; it needs a <c>DataGridFilter</c> in
-    /// <c>ToolbarContent</c>.
+    /// sorting and filtering go through the sheet. Off by default. It needs a <c>DataGridFilter</c> in
+    /// <c>ToolbarContent</c>, or filters only in the headers (a search at most in the toolbar): then the sheet
+    /// has the headers' filters, and the Filters button follows the toolbar's content.
     /// </summary>
     [Parameter, ModeSupport(NoScript = ModeLevel.Partial, NoScriptNotes = "With JavaScript off the toolbar keeps its filter buttons, and the headers their icons, at every width.")]
     public Breakpoint? ToolbarCollapseBelow { get; set; }
@@ -1336,9 +1337,33 @@
     /// </summary>
     [Parameter] public Func<int, string>? ResultText { get; set; }
 
-    // The columns the sheet has: the toolbar's filters, with ToolbarCollapseBelow.
+    // The columns the sheet has, with ToolbarCollapseBelow: the toolbar's filters, or with none there, the
+    // shown columns that filter from their headers.
     private List<ColumnBase<TItem>> SheetColumns => ToolbarCollapseBelow is null || !HasOwnToolbar ? []
+        : HeaderSheet ? HeaderFilterColumns
         : ToolbarFilters.Select(ColumnByKey).OfType<ColumnBase<TItem>>().Where(c => c.CanFilter).ToList();
+
+    // The shown columns whose headers have a filter.
+    private List<ColumnBase<TItem>> HeaderFilterColumns => HasFilters ? Shown.Where(c => c.CanFilter).ToList() : [];
+
+    // With ToolbarCollapseBelow and filters only in the headers (the toolbar has a search at most): below the width
+    // the sheet has the headers' filters, and the toolbar has the Filters button for it, after ToolbarContent.
+    private bool HeaderSheet => ToolbarCollapseBelow is not null && ToolbarFilters.Count == 0 && HeaderFilterColumns.Count > 0
+        && !DataGridToolbarItem.HasFilterFields(ToolbarContent, besidesSearch: true);
+
+    /// <inheritdoc />
+    private protected override bool InFilterSheet(ColumnBase<TItem> column) => HeaderSheet && column.CanFilter;
+
+    // The Filters button as a toolbar item (internal, so drawn here and not by its tag), joining after ToolbarContent's.
+    private static readonly RenderFragment HeaderSheetItem = builder =>
+    {
+        builder.OpenComponent<DataGridHeaderSheetButton>(0);
+        builder.CloseComponent();
+    };
+
+    bool IDataGridToolbar.HasHeaderSheet => HeaderSheet;
+
+    RenderFragment IDataGridToolbar.HeaderSheetButton => FiltersButton;
 
     private string? ToolbarCollapse => ToolbarCollapseBelow is { } below && SheetColumns.Count > 0 ? below.Name() : null;
 
@@ -2608,7 +2633,7 @@
     internal override bool SelectionTakesToolbar => HasOwnToolbar;
 
     // A toolbar of its own: content of yours, or a tool that's on and not placed outside the grid.
-    private bool HasOwnToolbar => ToolbarContent is not null || OwnTool<DataGridSearch>(HasSearchTool) || OwnTool<DataGridColumnPicker>(HasPicker) || OwnTool<DataGridExport>(HasExportTool) || OwnTool<DataGridFilterBuilder>(FilterBuilder) || OwnTool<DataGridAdd>(CanAdd);
+    private bool HasOwnToolbar => (ToolbarCollapseBelow is not null && ToolbarFilters.Count == 0 && HeaderFilterColumns.Count > 0) || ToolbarContent is not null || OwnTool<DataGridSearch>(HasSearchTool) || OwnTool<DataGridColumnPicker>(HasPicker) || OwnTool<DataGridExport>(HasExportTool) || OwnTool<DataGridFilterBuilder>(FilterBuilder) || OwnTool<DataGridAdd>(CanAdd);
 
     private bool OwnTool<T>(bool on) where T : DataGridToolbarItem => on && !PlacedOutside(typeof(T));
 
@@ -3007,7 +3032,8 @@
                     @* Filter controls among its items: a FilterForm around the toolbar holds their values,
                        their sheet and chips, as it does a row of them above any list. *@
                     <CascadingValue Value="FilterHost" IsFixed="true">
-                        <FilterForm CollapseBelow="ToolbarCollapseBelow" ResultText="ResultText">@OwnToolbar(placed)</FilterForm>
+                        @* With the headers' filters in the grid's sheet, the grid draws the count and chips line. *@
+                        <FilterForm CollapseBelow="ToolbarCollapseBelow" ResultText="ResultText" ShowChips="!HeaderSheet">@OwnToolbar(placed)</FilterForm>
                     </CascadingValue>
                 }
                 else
@@ -3023,8 +3049,8 @@
                     @FilterSheet
                 }
             </div>
-            @* The FilterForm around filter controls draws the count line itself. *@
-            @if (!HostsFilters && (ToolbarCollapse is not null || ResultText is not null))
+            @* The FilterForm around filter controls draws the count line itself, unless the headers' filters are in the grid's sheet. *@
+            @if ((!HostsFilters || HeaderSheet) && (ToolbarCollapse is not null || ResultText is not null))
             {
                 @FilterSheetChips
             }
@@ -3058,6 +3084,7 @@
                     <DataGridColumnPicker />
                 }
                 @ToolbarContent
+                @HeaderSheetItem
                 @if (!placed.Contains(typeof(DataGridExport)))
                 {
                     <DataGridExport />

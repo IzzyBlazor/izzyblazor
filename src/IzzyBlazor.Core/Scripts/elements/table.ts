@@ -257,7 +257,8 @@ class Table extends IzzyElement {
     const moveIn = () => {
       const box = sheetOf()?.querySelector(".ib-grid-sheet-fields");
       if (!box || this.#moved.length) return;
-      for (const body of this.querySelectorAll<HTMLElement>(".ib-grid-filter-tool .ib-grid-filter-body")) {
+      // A toolbar filter's panel, or a header's when the filters are only there.
+      for (const body of this.querySelectorAll<HTMLElement>(":is(.ib-grid-filter-tool, .ib-table-head) .ib-grid-filter-body")) {
         if (body.closest("ib-table") !== this) continue;
         const mark = document.createComment("");
         body.before(mark);

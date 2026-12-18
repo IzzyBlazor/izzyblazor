@@ -1225,10 +1225,21 @@
                 </button>
             </Trigger>
             <ChildContent>
-                @FilterPanelBody(column, current)
+                @if (InFilterSheet(column))
+                {
+                    @* One box, which a DataGrid's filter sheet (ToolbarCollapseBelow) borrows while it's open, under the column's name. *@
+                    <div class="ib-grid-filter-body" data-ib-sheet-label="@column.FullName">@FilterPanelBody(column, current)</div>
+                }
+                else
+                {
+                    @FilterPanelBody(column, current)
+                }
             </ChildContent>
         </Popover>
     };
+
+    // Whether a DataGrid's filter sheet borrows this column's header panel below ToolbarCollapseBelow.
+    private protected virtual bool InFilterSheet(ColumnBase<TItem> column) => false;
 
     // A column's filter panel, in its header's popover or a DataGridFilter's in the toolbar: a list of checkboxes
     // for choices, the field for text, numbers and dates.

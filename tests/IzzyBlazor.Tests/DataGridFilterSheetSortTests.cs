@@ -62,4 +62,21 @@ public class DataGridFilterSheetSortTests : BunitContext
         Assert.True(cut.Find(".ib-grid-filter-sheet .ib-grid-sheet-sort input[value='-total']").HasAttribute("checked"));
         Assert.Equal(urlBefore, Nav.Uri);
     }
+
+    // Filters only in the headers: below the width they go in the sheet, which the toolbar's Filters button opens,
+    // and the count line names what it counts.
+    [Fact]
+    public void Header_filters_go_in_the_sheet()
+    {
+        var cut = Render<DataGrid<Order>>(p => p
+            .Add(g => g.Items, Orders)
+            .Add(g => g.ToolbarCollapseBelow, Breakpoint.Sm)
+            .Add(g => g.ResultText, n => $"{n} orders")
+            .Add(g => g.Columns, Columns));
+
+        Assert.Equal("sm", cut.Find("ib-table").GetAttribute("data-ib-toolbar-collapse"));
+        Assert.Single(cut.FindAll(".ib-grid-toolbar .ib-grid-filters-button"));
+        Assert.Equal("Status", cut.Find("th .ib-grid-filter-body").GetAttribute("data-ib-sheet-label"));
+        Assert.Equal("3 orders", cut.Find(".ib-grid-filter-chips .ib-filter-result-count").TextContent);
+    }
 }
