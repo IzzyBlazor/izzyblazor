@@ -1813,6 +1813,24 @@
     color: inherit;
   }
 
+  /* A checkbox's hint and error start under its label, not under its box, as a group's option descriptions do:
+     the box's width (16, 18 or 20px with touch) and the row's gap. */
+  .ib-field-checkbox {
+    --ib-check-indent: calc(1.125rem + var(--ib-space-2));
+  }
+
+  .ib-field-checkbox.ib-field-sm {
+    --ib-check-indent: calc(1rem + var(--ib-space-2));
+  }
+
+  .ib-field-checkbox.ib-field-lg {
+    --ib-check-indent: calc(1.25rem + var(--ib-space-2));
+  }
+
+  .ib-field-checkbox > :is(.ib-field-hint, .ib-field-error) {
+    padding-inline-start: var(--ib-check-indent);
+  }
+
   /* Windows high contrast: the browser's own boxes, which follow the system colors. */
   @media (forced-colors: active) {
     .ib-check-input {

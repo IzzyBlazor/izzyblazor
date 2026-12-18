@@ -148,6 +148,12 @@
       padding-inline-end: calc(var(--ib-field-h) * 2 + var(--ib-space-2));
     }
 
+    /* On this page: each section link is a row you tap, 44px tall at 16px, as a nav list's are. */
+    .ib-toc-link {
+      padding-block: max(0px, (var(--ib-touch-target) - 1lh) / 2);
+      font-size: var(--ib-text-md);
+    }
+
     /* Pages in a pager stand side by side: each drawn 44 wide, so their areas don't overlap. */
     .ib-pagination-item {
       min-width: var(--ib-touch-target);
@@ -171,6 +177,10 @@
     .ib-check.ib-check {
       --ib-check-size: 1.25rem;
       --ib-check-dot: 0.5rem;
+    }
+
+    .ib-field-checkbox.ib-field-checkbox {
+      --ib-check-indent: calc(1.25rem + var(--ib-space-2));
     }
 
     /* Its label is 16px, as a row's text and a field's are (MP5), with its description a step under at 14px.
