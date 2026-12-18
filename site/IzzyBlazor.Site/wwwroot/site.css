@@ -1122,7 +1122,10 @@ html:has(> body > .frame) body { margin: 0; }
 }
 .frame-block { padding: var(--ib-space-6) var(--ib-space-4); }
 /* The frame's CodeExample only scopes the outline: no border, padding or background of its own. */
-.frame-block-example { --ib-example-padding: 0; border: 0; border-radius: 0; background: none; }
+.frame-block-example { --ib-example-padding: 0px; overflow: visible; border: 0; border-radius: 0; background: none; }
+/* The preview stands in for AppMain, whose 16px sides the frame's padding draws: a band (sign-up, call to action,
+   footer) reaches the frame's edges with its content on the column, and a Result sits 32px in on phones. */
+.frame-block-example .ib-example-preview { --ib-main-ps: var(--ib-space-4); --ib-main-pe: var(--ib-space-4); --ib-bleed-pad: var(--ib-space-4); --ib-bleed-width: calc(100% + 2 * var(--ib-space-4)); overflow: visible; }
 /* A block's settings: the choices and a default stay on one line, but for a sentence-long default,
    which wraps at 16rem; the description takes the rest of the width. */
 .site-settings :is(.site-choices, .site-default) { white-space: nowrap; }

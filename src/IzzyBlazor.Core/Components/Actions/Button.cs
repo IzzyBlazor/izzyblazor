@@ -89,8 +89,8 @@ public class Button : ButtonBase, IDisposable
     /// The id of a field this button waits for: a checkbox until it's ticked, such as a sign-up's
     /// consent; any other field until it's filled in and valid, or holds <see cref="DisabledUntilValue"/>.
     /// Set the same <c>id</c> on the field. Done by the library's script, so with JavaScript off the
-    /// button stays enabled and the server checks the field; say why it waits in the field's label, as
-    /// in "I agree to the terms (required)". Not for a link.
+    /// button stays enabled and the server checks the field. Mark the field <c>Required</c>, so screen
+    /// readers hear why the button waits. Not for a link.
     /// </summary>
     [Parameter, ModeSupport(NoScript = ModeLevel.Partial)]
     public string? DisabledUntil { get; set; }

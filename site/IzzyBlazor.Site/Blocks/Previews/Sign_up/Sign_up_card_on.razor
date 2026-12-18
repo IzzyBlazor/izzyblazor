@@ -17,7 +17,7 @@
                         <Alert Status="Status.Danger">We couldn't add you to the list. Please try again.</Alert>
                     }
                     <TextField @bind-Value="Model!.Email" Type="TextFieldType.Email" AutoComplete="email" Placeholder="you@example.com" />
-                    <Checkbox @bind-Value="Model!.Consent" id="signup-consent" />
+                    <Checkbox @bind-Value="Model!.Consent" id="signup-consent" Required />
                     <Button Submit DisabledUntil="signup-consent">@Action</Button>
                     <TextBlock Size="TextSize.Sm" Color="Color.Muted">@Fine <TextBlock As="span" Color="Color.OnSurface" Wrap="TextWrap.NoWrap"><Anchor Href="#" InheritColor>Privacy policy</Anchor></TextBlock></TextBlock>
                 </Form>
@@ -77,7 +77,7 @@
         [Required(ErrorMessage = "Enter an email address, like name@example.com."), EmailAddress(ErrorMessage = "Enter an email address, like name@example.com.")]
         public string? Email { get; set; }
 
-        [Range(typeof(bool), "true", "true", ErrorMessage = ConsentMissing), Display(Name = "I agree to get emails about MyApp (required)")]
+        [Range(typeof(bool), "true", "true", ErrorMessage = ConsentMissing), Display(Name = "I agree to get emails about MyApp")]
         public bool Consent { get; set; }
     }
 }

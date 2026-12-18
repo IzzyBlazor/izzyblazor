@@ -51,7 +51,7 @@
   "accessibility": [
     "The section is named by its heading, an h2. The email field has a label: shown in Split and with consent, read to screen readers in a single row.",
     "An invalid address shows its message under the field after a post, with the address kept.",
-    "The consent box says \"(required)\" in its label, so the reason the button waits is on screen.",
+    "The consent box is marked required for screen readers; its label shows no mark, since every field is required.",
     "The honeypot field is hidden from screen readers and skipped by the Tab key.",
     "Signing up answers with a toast after a redirect, read by screen readers, with no script needed."
   ],

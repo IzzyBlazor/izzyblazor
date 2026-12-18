@@ -38,7 +38,7 @@
                     <TextField @bind-Value="Model!.Company" AutoComplete="organization" />
                     <TextArea @bind-Value="Model!.Message" Rows="5" />
                     <Column Gap="3">
-                        <Button Submit Size="ControlSize.Lg" AlignSelf="Align.Start">Send message</Button>
+                        <FormActions Justify="Justify.Start"><Button Submit Size="ControlSize.Lg">Send message</Button></FormActions>
                         <TextBlock Size="TextSize.Sm" Color="Color.Muted">We'll only use your details to reply. <TextBlock As="span" Color="Color.OnSurface" Wrap="TextWrap.NoWrap"><Anchor Href="#" InheritColor>Privacy policy</Anchor></TextBlock></TextBlock>
                     </Column>
                 </Form>

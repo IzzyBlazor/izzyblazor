@@ -1,8 +1,8 @@
 @* Generated from catalog/maintenance by BlockPreviewTests: don't edit. *@
 @using System.Globalization
     @* A result page: the tinted wrench, when it ends, the one way on, then a word that nothing is lost. *@
-    @* The docs preview: less room above, in its frame. *@
-    <Column PaddingX="4">
+    @* The docs preview: less room above; its frame stands in for AppMain's sides. *@
+    <Column>
         <Result Status="Status.Info" Icon="Lucide.Wrench" Title="We'll be right back" Description="@Message" PaddingY="12">
             @if (!string.IsNullOrEmpty(StatusPage))
             {
