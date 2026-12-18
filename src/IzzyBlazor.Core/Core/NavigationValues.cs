@@ -13,6 +13,16 @@ public enum TabsVariant
     Segmented,
 }
 
+/// <summary>How a <see cref="LinkList"/> draws its links.</summary>
+public enum LinkListVariant
+{
+    /// <summary>Links in the text color, 14px medium, with a quiet underline, under a 20px title (the default): a page's reference links.</summary>
+    Underlined,
+
+    /// <summary>Muted links at the regular weight, underlined on hover, under a 14px title: links that stay in the background, as a footer's columns.</summary>
+    Muted,
+}
+
 internal static class NavigationNames
 {
     public static string Name(this TabsVariant variant) => variant switch

@@ -9,12 +9,12 @@
   "tags": ["Navigation", "Website"],
   "summary": "A site footer with your name, the copyright and the links people look for at the bottom of a page.",
   "considerations": ["It belongs to a layout, so it goes nowhere unless `--at` names the layout it's added to."],
-  "components": ["Section", "Container", "Stack", "Row", "AppBrand", "TextBlock", "Spacer", "Anchor"],
+  "components": ["Section", "Container", "Stack", "AppBrand", "TextBlock", "Spacer", "LinkList"],
   "roles": {
     "Stack": "One row from 768px up, stacked on phones",
     "AppBrand": "Your logo and name, linking home",
     "TextBlock": "The copyright line",
-    "Anchor": "Privacy, Terms, Cookie settings and Contact"
+    "LinkList": "Privacy, Terms, Cookie settings and Contact in a row (Inline, Muted); 44px rows on touch screens"
   },
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {

@@ -420,7 +420,9 @@
  * LinkList: reference links under a heading (DT9). Plain links in the text color, 14px medium, with
  * a quiet underline (the strong border color, 3px below); no arrows, no bullets. Up to Columns
  * columns that read down, then across: one while the list is under 640px, then as many as its own
- * width has room for. On a touch screen each link is a 44px row at 16px (MP13).
+ * width has room for, or one wrapping row (Inline). Muted: muted links at the regular weight,
+ * underlined on hover, under a 14px title (a footer's columns, HF/B8). On a touch screen each link is
+ * a 44px row at 16px (MP13).
  */
 @layer izzy.components {
   .ib-linklist {
@@ -486,6 +488,33 @@
     text-decoration-color: currentColor;
   }
 
+  /* A row sizes to its links: no columns to query, so no container (which has no width of its own in a row). */
+  .ib-linklist-inline {
+    container-type: normal;
+    min-width: 0;
+  }
+
+  .ib-linklist-inline > .ib-linklist-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--ib-space-5);
+  }
+
+  .ib-linklist-muted > .ib-linklist-title {
+    font-size: var(--ib-text-sm);
+  }
+
+  .ib-linklist-muted .ib-linklist-link {
+    color: var(--ib-color-muted);
+    font-weight: var(--ib-weight-normal);
+    text-decoration-color: transparent;
+  }
+
+  .ib-linklist-muted .ib-linklist-link:hover {
+    color: var(--ib-color-on-surface);
+    text-decoration-color: currentColor;
+  }
+
   .ib-linklist-link:focus-visible {
     border-radius: var(--ib-radius-sm);
     outline: 2px solid var(--ib-color-focus, var(--ib-color-primary));
@@ -493,6 +522,11 @@
   }
 
   @media (pointer: coarse) {
+    /* The 44px rows bring their own room above the first link: 4px under the title, not 12. */
+    .ib-linklist {
+      gap: var(--ib-space-1);
+    }
+
     .ib-linklist-items {
       margin-bottom: 0;
     }

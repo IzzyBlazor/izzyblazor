@@ -1,12 +1,15 @@
 @namespace IzzyBlazor
 @inherits StyledComponentBase
 @attribute [ModeSupport]
-@attribute [ImportantParameters(nameof(Title), nameof(Columns), nameof(TitleLevel))]
+@attribute [ImportantParameters(nameof(Title), nameof(Columns), nameof(Variant), nameof(Inline))]
 
 @*
     A set of reference links under a heading, such as a tool's docs or related pages: plain
     underlined links, no arrows and no bullets, in columns that read down, then across: up to two
-    by default (Columns), each added as the list's own width makes room. Write a LinkListItem for each link. On a touch screen each link is a 44px row at 16px. No script.
+    by default (Columns), each added as the list's own width makes room, or in one wrapping row
+    (Inline). Write a LinkListItem for each link. Variant Muted draws links that stay in the
+    background, as a footer's: muted, underlined on hover, under a 14px title. On a touch screen each
+    link is a 44px row at 16px. No script.
 
     An arrow is for one next step ("View all", "Compare plans"); for that, use an Anchor or a
     Button, not a LinkList.
@@ -43,6 +46,12 @@
     /// </summary>
     [Parameter] public int Columns { get; set; } = 2;
 
+    /// <summary>Puts the links in one row that wraps, 20px apart, as a footer's legal links. <see cref="Columns"/> doesn't apply.</summary>
+    [Parameter] public bool Inline { get; set; }
+
+    /// <summary>How the links look: <see cref="LinkListVariant.Underlined"/> (the default), or <see cref="LinkListVariant.Muted"/> for links that stay in the background, as a footer's.</summary>
+    [Parameter] public LinkListVariant Variant { get; set; }
+
     /// <summary>The links: a <see cref="LinkListItem"/> for each.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
@@ -64,7 +73,9 @@
     {
         classes.Add("ib-linklist");
         var columns = Math.Clamp(Columns, 1, 4);
-        if (columns != 2) classes.Add($"ib-linklist-cols-{columns}");
+        if (Inline) classes.Add("ib-linklist-inline");
+        else if (columns != 2) classes.Add($"ib-linklist-cols-{columns}");
+        if (Variant == LinkListVariant.Muted) classes.Add("ib-linklist-muted");
         base.BuildAttributes(classes, styles);
     }
 

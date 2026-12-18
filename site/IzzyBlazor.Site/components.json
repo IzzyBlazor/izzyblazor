@@ -2006,7 +2006,8 @@
       "id": "link-list", "icon": "Link2", "name": "LinkList", "category": "Navigation", "summary": "Lists reference links under a heading.", "keywords": ["related links", "docs links", "link group"], "parts": ["LinkListItem"],
       "examples": [
         { "id": "link-list-usage", "title": "Links under a heading", "lead": "For a set of reference links, such as a tool's docs or related pages, set `Title` and write a `LinkListItem` for each link. The links are plain and underlined, with no arrows, in two columns once the list is 640px wide. On a touch screen each is a 44px row.", "after": ["For a page on another site, set `External` on its item: it opens in a new tab. For one next step, such as View all, use an `Anchor` instead."] },
-        { "id": "link-list-columns", "widthSwitch": true, "title": "More or fewer columns", "lead": "For a longer index, such as a help center's topics, set `Columns` to 3 or 4. The links read down each column, then across. `Columns` is the most the list uses: one is added only when the list's own width has room for it.", "after": ["`Columns=\"1\"` keeps one column, as in a sidebar."] }
+        { "id": "link-list-columns", "widthSwitch": true, "title": "More or fewer columns", "lead": "For a longer index, such as a help center's topics, set `Columns` to 3 or 4. The links read down each column, then across. `Columns` is the most the list uses: one is added only when the list's own width has room for it.", "after": ["`Columns=\"1\"` keeps one column, as in a sidebar."] },
+        { "id": "link-list-muted", "widthSwitch": true, "title": "Footer links", "lead": "For links that stay in the background, such as a footer's columns, set `Variant` to `Muted`: muted text, underlined on hover, under a 14px title. `Inline` puts the links in one row that wraps, as a footer's legal links.", "after": ["On a touch screen each link is still a 44px row at 16px."] }
       ]
     },
 

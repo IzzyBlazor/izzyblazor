@@ -7,12 +7,12 @@
             <TextBlock Size="TextSize.Sm" Color="Color.Muted">© @DateTime.UtcNow.Year MyApp, Inc.</TextBlock>
             <Spacer />
             <nav aria-label="Footer">
-                <Row As="ul" Wrap Gap="new() { Base = 4, Md = 5 }">
+                <LinkList Variant="LinkListVariant.Muted" Inline>
                     @foreach (var (text, href) in Links)
                     {
-                        <li><TextBlock Size="TextSize.Sm" Color="Color.Muted"><Anchor Href="@href" InheritColor Underline="AnchorUnderline.Hover">@text</Anchor></TextBlock></li>
+                        <LinkListItem Href="@href">@text</LinkListItem>
                     }
-                </Row>
+                </LinkList>
             </nav>
         </Stack>
     </Container>
