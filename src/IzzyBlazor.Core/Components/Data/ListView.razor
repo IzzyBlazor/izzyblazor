@@ -44,6 +44,9 @@
       `DragWholeItem`, a drag from the item itself starts after a long press, so a swipe still scrolls the
       page.
     - `FullBleed` takes a value per breakpoint: where it's on, the list reaches the main area's edges.
+    - Where its space is under 640px the pager is one row: the range at its start and Previous and Next at
+      its end, without page numbers.
+    - Each item's ⋯ menu (`ItemMenu`) opens as a sheet at the screen's foot on a screen under 640px.
 
     Accessibility:
     - It's a `ul` of `li`s with `role="list"` (Safari drops a list's role without markers), so
