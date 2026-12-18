@@ -21,7 +21,7 @@
 @if (nameUnchanged)
 {
     <Result Status="Status.Warning" Icon="Lucide.CircleAlert" Title="Your user name didn't change" Description="Your email is the new address, but you still log in with the old one. Try the change again.">
-        <Button Href="Account/Manage/Email">Back to your email settings</Button>
+        <Button Href="Account/Manage/Email" Variant="ButtonVariant.Outline">Back to your email settings</Button>
     </Result>
 }
 else
@@ -29,7 +29,7 @@ else
     <Result Status="@(changed ? Status.Success : Status.Warning)" Icon="@(changed ? null : Lucide.CircleAlert)"
             Title="@(changed ? "Email changed" : "This link didn't work")"
             Description="@(changed ? "You now log in with your new address." : "It's invalid or has expired. Request the change again.")">
-        <Button Href="Account/Manage/Email">Back to your email settings</Button>
+        <Button Href="Account/Manage/Email" Variant="ButtonVariant.Outline">Back to your email settings</Button>
     </Result>
 }
 

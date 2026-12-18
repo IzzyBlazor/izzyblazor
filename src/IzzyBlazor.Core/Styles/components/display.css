@@ -392,8 +392,8 @@
  * Result: the page at the end of a flow, or a page that's only a message (DT9). Centered in a 440px
  * column, 112px from the main area's top; on phones 48px from it and 32px from the screen's sides
  * (the main area's own padding counted in each), since it's a result, not a list that runs edge to edge. A 72px
- * tinted circle with a 28px glyph, 20px, the title at 30px, 8px, the text at 16px, 32px, and the
- * way on across the column.
+ * tinted circle with a 28px glyph, 20px, the title at 30px (24px on phones), 8px, the text at 16px,
+ * 32px, and the way on: a button at its own width, at least 200px; on phones across the column.
  */
 @layer izzy.components {
   .ib-result {
@@ -460,6 +460,10 @@
     margin-top: var(--ib-space-8);
   }
 
+  .ib-result-actions > .ib-btn {
+    min-width: 12.5rem;
+  }
+
   /* A note under the way on breaks before a link, never inside it ("Switch account"). */
   .ib-result-actions :is(p, div, span) > a:not(.ib-btn) {
     white-space: nowrap;
@@ -473,6 +477,10 @@
 
     .ib-result-actions > :is(.ib-btn, a, button) {
       width: 100%;
+    }
+
+    .ib-result-title {
+      font-size: var(--ib-text-2xl);
     }
   }
 }
