@@ -28,12 +28,21 @@ public sealed class ComponentDefaults<TComponent> where TComponent : IComponent
     public ComponentDefaults<TComponent> Set<TValue>(Expression<Func<TComponent, TValue>> parameter, TValue value)
     {
         ArgumentNullException.ThrowIfNull(parameter);
+        if (!ComponentDefaults.TakesDefaults(typeof(TComponent)))
+        {
+            throw new ArgumentException(
+                $"{typeof(TComponent).Name} doesn't take app defaults: only IzzyBlazor's components do.", nameof(parameter));
+        }
         if (parameter.Body is not MemberExpression { Member: PropertyInfo property } member || member.Expression is not ParameterExpression
             || property.GetCustomAttribute<ParameterAttribute>() is not { CaptureUnmatchedValues: false } || !property.CanWrite)
         {
             throw new ArgumentException(
                 $"Defaults<{typeof(TComponent).Name}>().Set takes one of its parameters, such as .Set(c => c.Size, ControlSize.Lg); {parameter} isn't one.",
                 nameof(parameter));
+        }
+        if (typeof(TComponent).GetCustomAttributes<RefusesParameterAttribute>(inherit: true).Any(r => r.Name == property.Name))
+        {
+            throw new ArgumentException($"{typeof(TComponent).Name} doesn't take {property.Name}.", nameof(parameter));
         }
         _all.Add(typeof(TComponent), property, value);
         return this;
@@ -50,10 +59,24 @@ internal sealed class ComponentDefaults
     private readonly List<(Type Key, PropertyInfo Property, object? Value)> _registered = [];
     private readonly ConcurrentDictionary<Type, (PropertyInfo Property, object? Value)[]> _byType = new();
 
+    /// <summary>Whether <paramref name="type"/> sets the app's defaults: IzzyBlazor's parts, fields and ErrorGuard do.</summary>
+    public static bool TakesDefaults(Type type)
+    {
+        if (typeof(IzzyPartBase).IsAssignableFrom(type) || typeof(ErrorGuard).IsAssignableFrom(type)) return true;
+        for (var t = type; t is not null; t = t.BaseType)
+        {
+            if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(FieldBase<>)) return true;
+        }
+        return false;
+    }
+
     public void Add(Type component, PropertyInfo property, object? value)
     {
-        _registered.Add((component.IsGenericType ? component.GetGenericTypeDefinition() : component, property, value));
-        _byType.Clear();
+        lock (_registered)
+        {
+            _registered.Add((component.IsGenericType ? component.GetGenericTypeDefinition() : component, property, value));
+            _byType.Clear();
+        }
     }
 
     /// <summary>Sets the registered defaults on <paramref name="component"/>, before its tag's parameters.</summary>
@@ -69,14 +92,29 @@ internal sealed class ComponentDefaults
     {
         var key = type.IsGenericType ? type.GetGenericTypeDefinition() : type;
         var found = new Dictionary<string, (PropertyInfo, object?)>();
-        foreach (var (registered, property, value) in _registered)
+        (Type, PropertyInfo, object?)[] registeredNow;
+        lock (_registered) registeredNow = [.. _registered];
+        foreach (var (registered, property, value) in registeredNow)
         {
             if (registered != key) continue;
             // Another item type of a generic component has its own property of the same name.
-            var target = property.ReflectedType == type ? property : type.GetProperty(property.Name, BindingFlags.Instance | BindingFlags.Public);
+            var target = property.ReflectedType == type ? property : Closest(type, property.Name);
             if (target is null || value is not null && !target.PropertyType.IsInstanceOfType(value)) continue;
             found[property.Name] = (target, value);
         }
         return [.. found.Values];
+    }
+
+    // The property a type's tag sets by that name: a parameter re-declared with `new` has one per level, and the
+    // most derived wins.
+    [UnconditionalSuppressMessage("Trimming", "IL2070", Justification = "A component's public properties are kept for the renderer, which sets its parameters by reflection.")]
+    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "A component's public properties are kept for the renderer, which sets its parameters by reflection.")]
+    private static PropertyInfo? Closest(Type type, string name)
+    {
+        for (var t = type; t is not null; t = t.BaseType)
+        {
+            if (t.GetProperty(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly) is { } found) return found;
+        }
+        return null;
     }
 }

@@ -3343,6 +3343,7 @@
                 {
                     <col class="ib-datagrid-menu-col" style="@(TrailExpander ? $"width:calc({LastWidth})" : null)" />
                 }
+                @SpareColTags
             }
         </colgroup>
         }
@@ -3356,16 +3357,45 @@
                     {
                         @ColumnCol(i)
                     }
+                    @if (!HasLastCell && span.Last == Shown.Count - 1)
+                    {
+                        @SpareColTags
+                    }
                 </colgroup>
             }
             @if (HasLastCell)
             {
                 <colgroup>
                     <col class="ib-datagrid-menu-col" style="@(TrailExpander ? $"width:calc({LastWidth})" : null)" />
+                    @SpareColTags
                 </colgroup>
             }
         }
     };
+
+    // A full-width row's colspan counts every column; where VisibleFrom or HiddenFrom leaves one out, a zero-width
+    // column at the end shows in its place, so the span doesn't make a column of its own that takes a share of the
+    // fixed layout's width. They sit in the last group: a group whose columns are all hidden would be a column itself.
+    private RenderFragment SpareColTags => __builder =>
+    {
+        @foreach (var spare in SpareCols())
+        {
+            <col class="ib-datagrid-spare-col @spare" style="width:0" />
+        }
+    };
+
+    // For each column that shows only at some widths, a class that shows a spare column where it's left out:
+    // below its VisibleFrom, and from its HiddenFrom.
+    private List<string> SpareCols()
+    {
+        var spares = new List<string>();
+        foreach (var column in Shown)
+        {
+            if (column.VisibleFrom is { } from) spares.Add($"ib-hidden-from-{from.Name()}");
+            if (column.HiddenFrom is { } to) spares.Add($"ib-visible-from-{to.Name()}");
+        }
+        return spares;
+    }
 
     private RenderFragment ColumnCol(int i) => __builder =>
     {
@@ -3543,11 +3573,19 @@
             }
 
             var rule = WidthRule(c => c.ShowsAt(from));
+            // A column left out here has no width, so a frozen column's offset past it (--ib-frozen-at) skips it.
+            var gone = string.Concat(Enumerable.Range(0, Shown.Count)
+                .Where(i => !Shown[i].ShowsAt(from) && FixedWidth(i) is not null)
+                .Select(i => $";--ib-col-{i}:0px!important"));
             if (rule.Length > 0)
             {
                 // A set width with no least one: the inline least width of the whole set goes.
                 var least = rule.StartsWith("width", StringComparison.Ordinal) ? ";min-width:0!important" : "";
-                css.Append($"@media ({media}){{{table}{{{rule}!important{least}}}}}");
+                css.Append($"@media ({media}){{{table}{{{rule}!important{least}{gone}}}}}");
+            }
+            else if (gone.Length > 0)
+            {
+                css.Append($"@media ({media}){{{table}{{{gone[1..]}}}}}");
             }
         }
 

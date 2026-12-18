@@ -46,6 +46,12 @@ public class DataGridColumnVisibleFromTests : BunitContext
         // Under 640px the table's width leaves Time out.
         var style = cut.Find("style").TextContent;
         Assert.Contains("@media (width < 40rem)", style);
-        Assert.DoesNotContain("--ib-col-0", style.Split("@media (width < 40rem)")[1].Split('}')[0]);
+        var phone = style.Split("@media (width < 40rem)")[1].Split('}')[0];
+        Assert.DoesNotContain("var(--ib-col-0)", phone);
+        // ...and has no width there, so a frozen column's offset skips it.
+        Assert.Contains("--ib-col-0:0px!important", phone);
+
+        // A spare column of no width shows where Time is left out, so a full-width row's colspan still fits.
+        Assert.Contains("ib-hidden-from-sm", cut.Find("col.ib-datagrid-spare-col").ClassName);
     }
 }

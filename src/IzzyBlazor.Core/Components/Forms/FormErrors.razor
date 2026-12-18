@@ -171,7 +171,9 @@
         }
 
         Unsubscribe();
-        _submitted = false;
+        // Errors the form already holds when the summary first renders (server errors added as the page loads)
+        // show at once, as the prerender drew them, instead of flashing away when the page turns interactive.
+        _submitted = EditContext?.GetValidationMessages().Any() == true;
         _subscribed = EditContext;
         if (_subscribed is not null)
         {

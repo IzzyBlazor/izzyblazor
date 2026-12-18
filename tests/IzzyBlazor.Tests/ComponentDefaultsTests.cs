@@ -36,4 +36,35 @@ public class ComponentDefaultsTests : BunitContext
 
         Assert.Contains("ib-actions-stack-sm", confirm.Find(".ib-dialog-footer").ClassName);
     }
+
+    [Fact]
+    public void A_fields_defaults_reach_it_and_its_tag_still_wins()
+    {
+        Services.AddIzzyBlazorCore(o => o.Defaults<TextField>().Set(t => t.Size, ControlSize.Lg));
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+
+        var model = new Person();
+        var context = new Microsoft.AspNetCore.Components.Forms.EditContext(model);
+        IRenderedComponent<TextField> Field(ControlSize? size) => Render<TextField>(p =>
+        {
+            p.AddCascadingValue(context);
+            p.Add(f => f.ValueExpression, () => model.Name);
+            if (size is { } s) p.Add(f => f.Size, s);
+        });
+
+        Assert.Equal(ControlSize.Lg, Field(null).Instance.Size);
+        Assert.Equal(ControlSize.Sm, Field(ControlSize.Sm).Instance.Size);
+    }
+
+    private sealed class Person { public string? Name { get; set; } }
+
+    [Fact]
+    public void Every_public_component_takes_the_apps_defaults()
+    {
+        var missing = typeof(IzzyPartBase).Assembly.GetExportedTypes()
+            .Where(t => !t.IsAbstract && typeof(IComponent).IsAssignableFrom(t) && !ComponentDefaults.TakesDefaults(t))
+            .Select(t => t.Name).Order().ToList();
+
+        Assert.Empty(missing);
+    }
 }

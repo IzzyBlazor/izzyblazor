@@ -34,6 +34,7 @@ public abstract class FieldBase<[DynamicallyAccessedMembers(DynamicallyAccessedM
     protected IzzyText TextDefaults => _textDefaults ??= IzzyText.From(IzzyServices);
 
     private IzzyText? _textDefaults;
+    private bool _defaultsSet;
 
     private string? _generatedId;
     private MemberInfo? _member;
@@ -97,6 +98,14 @@ public abstract class FieldBase<[DynamicallyAccessedMembers(DynamicallyAccessedM
                         $"{name} doesn't take ReadOnly: HTML has no read-only checkbox, radio or range. Use Disabled; in a read-only Form a {name} is disabled and its value still posts.");
                 }
             }
+        }
+
+        if (!_defaultsSet)
+        {
+            // The app's defaults (IzzyBlazorOptions.Defaults<T>), before the tag's parameters, which win:
+            // fields build on InputBase, not IzzyPartBase, so they set them here.
+            _defaultsSet = true;
+            (IzzyServices.GetService(typeof(IzzyBlazorOptions)) as IzzyBlazorOptions)?.ComponentDefaults.Apply(this);
         }
 
         await base.SetParametersAsync(parameters);

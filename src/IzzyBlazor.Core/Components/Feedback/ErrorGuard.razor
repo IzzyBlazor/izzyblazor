@@ -5,6 +5,7 @@
 @attribute [ModeSupport(Static = ModeLevel.Partial, NoScript = ModeLevel.Partial, Notes = "On static pages it catches what throws while the page renders on the server, and offers a link that reloads the page; event handlers run only on interactive pages.", NoScriptNotes = "With JavaScript off, the page is static: it catches what throws while rendering, and the Reload link works.")]
 @using Microsoft.AspNetCore.Components.Routing
 @inject NavigationManager Navigation
+@inject IServiceProvider GuardServices
 
 @*
     Keeps one part of a page working when another throws: what's inside it is replaced by a
@@ -96,6 +97,21 @@ else
     private IErrorGuardReplay? _replay;
     private int _index = -1;
     private Exception? _caughtBefore;
+
+    private bool _defaultsSet;
+
+    /// <inheritdoc />
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        // The app's defaults (IzzyBlazorOptions.Defaults<T>), before the tag's parameters: ErrorGuard builds on
+        // Blazor's ErrorBoundary, not IzzyPartBase, so it sets them here.
+        if (!_defaultsSet)
+        {
+            _defaultsSet = true;
+            (GuardServices.GetService(typeof(IzzyBlazorOptions)) as IzzyBlazorOptions)?.ComponentDefaults.Apply(this);
+        }
+        return base.SetParametersAsync(parameters);
+    }
 
     protected override void OnInitialized()
     {
