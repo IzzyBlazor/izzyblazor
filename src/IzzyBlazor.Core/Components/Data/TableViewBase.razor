@@ -2748,7 +2748,7 @@
             _ => column.Align is CellAlign.Start ? "ib-cell-start" : null,
         };
 
-        var classes = string.Join(' ', new[] { align, column.Class, ColumnClass(column), OverflowClass(column) }.Where(c => !string.IsNullOrEmpty(c)));
+        var classes = string.Join(' ', new[] { align, column.Class, ColumnClass(column), OverflowClass(column), LayoutItemProps.VisibilityClasses(column.HiddenFrom, column.VisibleFrom) }.Where(c => !string.IsNullOrEmpty(c)));
         return classes.Length > 0 ? classes : null;
     }
 

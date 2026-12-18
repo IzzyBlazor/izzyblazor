@@ -2206,6 +2206,44 @@
     box-shadow: inset -2px 0 0 var(--ib-color-primary);
   }
 
+  /* A column with HiddenFrom or VisibleFrom: where it's gone, the row starts and ends at the cells that show (a flush card's padding, the selected row's mark). */
+  @media (width < 40rem) {
+    .ib-card-flush > .ib-table :is(th, td):nth-child(1 of :not([class*="ib-visible-from-"])) { padding-inline-start: var(--ib-card-p); }
+    .ib-card-flush > .ib-table :is(th, td):nth-last-child(1 of :not([class*="ib-visible-from-"])) { padding-inline-end: var(--ib-card-p); }
+    .ib-table-grid > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not([class*="ib-visible-from-"])) { box-shadow: inset 2px 0 0 var(--ib-color-primary); }
+    .ib-table-grid:dir(rtl) > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not([class*="ib-visible-from-"])) { box-shadow: inset -2px 0 0 var(--ib-color-primary); }
+  }
+  @media (40rem <= width < 48rem) {
+    .ib-card-flush > .ib-table :is(th, td):nth-child(1 of :not(.ib-hidden-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { padding-inline-start: var(--ib-card-p); }
+    .ib-card-flush > .ib-table :is(th, td):nth-last-child(1 of :not(.ib-hidden-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { padding-inline-end: var(--ib-card-p); }
+    .ib-table-grid > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not(.ib-hidden-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { box-shadow: inset 2px 0 0 var(--ib-color-primary); }
+    .ib-table-grid:dir(rtl) > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not(.ib-hidden-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { box-shadow: inset -2px 0 0 var(--ib-color-primary); }
+  }
+  @media (48rem <= width < 64rem) {
+    .ib-card-flush > .ib-table :is(th, td):nth-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { padding-inline-start: var(--ib-card-p); }
+    .ib-card-flush > .ib-table :is(th, td):nth-last-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { padding-inline-end: var(--ib-card-p); }
+    .ib-table-grid > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { box-shadow: inset 2px 0 0 var(--ib-color-primary); }
+    .ib-table-grid:dir(rtl) > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { box-shadow: inset -2px 0 0 var(--ib-color-primary); }
+  }
+  @media (64rem <= width < 80rem) {
+    .ib-card-flush > .ib-table :is(th, td):nth-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { padding-inline-start: var(--ib-card-p); }
+    .ib-card-flush > .ib-table :is(th, td):nth-last-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { padding-inline-end: var(--ib-card-p); }
+    .ib-table-grid > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { box-shadow: inset 2px 0 0 var(--ib-color-primary); }
+    .ib-table-grid:dir(rtl) > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { box-shadow: inset -2px 0 0 var(--ib-color-primary); }
+  }
+  @media (80rem <= width < 96rem) {
+    .ib-card-flush > .ib-table :is(th, td):nth-child(1 of :not(.ib-visible-from-xxl, [class*="ib-hidden-from-"]:not(.ib-hidden-from-xxl))) { padding-inline-start: var(--ib-card-p); }
+    .ib-card-flush > .ib-table :is(th, td):nth-last-child(1 of :not(.ib-visible-from-xxl, [class*="ib-hidden-from-"]:not(.ib-hidden-from-xxl))) { padding-inline-end: var(--ib-card-p); }
+    .ib-table-grid > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not(.ib-visible-from-xxl, [class*="ib-hidden-from-"]:not(.ib-hidden-from-xxl))) { box-shadow: inset 2px 0 0 var(--ib-color-primary); }
+    .ib-table-grid:dir(rtl) > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not(.ib-visible-from-xxl, [class*="ib-hidden-from-"]:not(.ib-hidden-from-xxl))) { box-shadow: inset -2px 0 0 var(--ib-color-primary); }
+  }
+  @media (width >= 96rem) {
+    .ib-card-flush > .ib-table :is(th, td):nth-child(1 of :not([class*="ib-hidden-from-"])) { padding-inline-start: var(--ib-card-p); }
+    .ib-card-flush > .ib-table :is(th, td):nth-last-child(1 of :not([class*="ib-hidden-from-"])) { padding-inline-end: var(--ib-card-p); }
+    .ib-table-grid > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not([class*="ib-hidden-from-"])) { box-shadow: inset 2px 0 0 var(--ib-color-primary); }
+    .ib-table-grid:dir(rtl) > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not([class*="ib-hidden-from-"])) { box-shadow: inset -2px 0 0 var(--ib-color-primary); }
+  }
+
   /* Frozen cells are opaque, since rows scroll under them: a row's stripe, tint and hover go over the
      surface as images. After the rules above, which they replace. */
   .ib-datagrid.ib-table .ib-table-grid > * > tr > :is(td, th).ib-frozen {
@@ -2353,10 +2391,10 @@
     .ib-datagrid-nohead-base > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > colgroup > :not(.ib-datagrid-menu-col) { width: auto !important; }
     .ib-datagrid-nohead-base > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > * { width: 0; overflow-wrap: normal; white-space: nowrap; }
     .ib-datagrid-nohead-base > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > .ib-grid-menu-cell { width: var(--ib-datagrid-menu); max-width: var(--ib-datagrid-menu); }
-    .ib-datagrid-nohead-base > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead)) { width: auto; max-width: 0; white-space: normal; }
-    .ib-datagrid-nohead-base > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell)) { padding-inline-end: var(--ib-table-list-gap); }
-    .ib-datagrid-nohead-base > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell) { padding-inline-start: 0; }
-    .ib-datagrid-nohead-base > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell):not(.ib-cell-start, .ib-cell-center, .ib-cell-end) { text-align: end; }
+    .ib-datagrid-nohead-base > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, [class*="ib-visible-from-"])) { width: auto; max-width: 0; white-space: normal; }
+    .ib-datagrid-nohead-base > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, [class*="ib-visible-from-"], .ib-grid-menu-cell)) { padding-inline-end: var(--ib-table-list-gap); }
+    .ib-datagrid-nohead-base > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, [class*="ib-visible-from-"], .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, [class*="ib-visible-from-"], .ib-grid-menu-cell) { padding-inline-start: 0; }
+    .ib-datagrid-nohead-base > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, [class*="ib-visible-from-"], .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, [class*="ib-visible-from-"], .ib-grid-menu-cell):not(.ib-cell-start, .ib-cell-center, .ib-cell-end) { text-align: end; }
   }
   @media (40rem <= width < 48rem) {
     .ib-datagrid-nohead-sm > .ib-table-scroll > table > thead:not(:focus-within) > tr > * { height: 0; padding-block: 0 !important; border-block-width: 0 !important; line-height: 0; }
@@ -2365,10 +2403,10 @@
     .ib-datagrid-nohead-sm > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > colgroup > :not(.ib-datagrid-menu-col) { width: auto !important; }
     .ib-datagrid-nohead-sm > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > * { width: 0; overflow-wrap: normal; white-space: nowrap; }
     .ib-datagrid-nohead-sm > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > .ib-grid-menu-cell { width: var(--ib-datagrid-menu); max-width: var(--ib-datagrid-menu); }
-    .ib-datagrid-nohead-sm > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead)) { width: auto; max-width: 0; white-space: normal; }
-    .ib-datagrid-nohead-sm > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell)) { padding-inline-end: var(--ib-table-list-gap); }
-    .ib-datagrid-nohead-sm > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell) { padding-inline-start: 0; }
-    .ib-datagrid-nohead-sm > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell):not(.ib-cell-start, .ib-cell-center, .ib-cell-end) { text-align: end; }
+    .ib-datagrid-nohead-sm > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-hidden-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { width: auto; max-width: 0; white-space: normal; }
+    .ib-datagrid-nohead-sm > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-hidden-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl, .ib-grid-menu-cell)) { padding-inline-end: var(--ib-table-list-gap); }
+    .ib-datagrid-nohead-sm > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-hidden-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl, .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-hidden-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl, .ib-grid-menu-cell) { padding-inline-start: 0; }
+    .ib-datagrid-nohead-sm > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-hidden-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl, .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-hidden-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl, .ib-grid-menu-cell):not(.ib-cell-start, .ib-cell-center, .ib-cell-end) { text-align: end; }
   }
   @media (48rem <= width < 64rem) {
     .ib-datagrid-nohead-md > .ib-table-scroll > table > thead:not(:focus-within) > tr > * { height: 0; padding-block: 0 !important; border-block-width: 0 !important; line-height: 0; }
@@ -2377,10 +2415,10 @@
     .ib-datagrid-nohead-md > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > colgroup > :not(.ib-datagrid-menu-col) { width: auto !important; }
     .ib-datagrid-nohead-md > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > * { width: 0; overflow-wrap: normal; white-space: nowrap; }
     .ib-datagrid-nohead-md > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > .ib-grid-menu-cell { width: var(--ib-datagrid-menu); max-width: var(--ib-datagrid-menu); }
-    .ib-datagrid-nohead-md > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead)) { width: auto; max-width: 0; white-space: normal; }
-    .ib-datagrid-nohead-md > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell)) { padding-inline-end: var(--ib-table-list-gap); }
-    .ib-datagrid-nohead-md > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell) { padding-inline-start: 0; }
-    .ib-datagrid-nohead-md > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell):not(.ib-cell-start, .ib-cell-center, .ib-cell-end) { text-align: end; }
+    .ib-datagrid-nohead-md > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-hidden-from-sm, .ib-hidden-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { width: auto; max-width: 0; white-space: normal; }
+    .ib-datagrid-nohead-md > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-hidden-from-sm, .ib-hidden-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl, .ib-grid-menu-cell)) { padding-inline-end: var(--ib-table-list-gap); }
+    .ib-datagrid-nohead-md > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-hidden-from-sm, .ib-hidden-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl, .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-hidden-from-sm, .ib-hidden-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl, .ib-grid-menu-cell) { padding-inline-start: 0; }
+    .ib-datagrid-nohead-md > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-hidden-from-sm, .ib-hidden-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl, .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-hidden-from-sm, .ib-hidden-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl, .ib-grid-menu-cell):not(.ib-cell-start, .ib-cell-center, .ib-cell-end) { text-align: end; }
   }
   @media (64rem <= width < 80rem) {
     .ib-datagrid-nohead-lg > .ib-table-scroll > table > thead:not(:focus-within) > tr > * { height: 0; padding-block: 0 !important; border-block-width: 0 !important; line-height: 0; }
@@ -2389,10 +2427,10 @@
     .ib-datagrid-nohead-lg > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > colgroup > :not(.ib-datagrid-menu-col) { width: auto !important; }
     .ib-datagrid-nohead-lg > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > * { width: 0; overflow-wrap: normal; white-space: nowrap; }
     .ib-datagrid-nohead-lg > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > .ib-grid-menu-cell { width: var(--ib-datagrid-menu); max-width: var(--ib-datagrid-menu); }
-    .ib-datagrid-nohead-lg > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead)) { width: auto; max-width: 0; white-space: normal; }
-    .ib-datagrid-nohead-lg > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell)) { padding-inline-end: var(--ib-table-list-gap); }
-    .ib-datagrid-nohead-lg > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell) { padding-inline-start: 0; }
-    .ib-datagrid-nohead-lg > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell):not(.ib-cell-start, .ib-cell-center, .ib-cell-end) { text-align: end; }
+    .ib-datagrid-nohead-lg > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { width: auto; max-width: 0; white-space: normal; }
+    .ib-datagrid-nohead-lg > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl, .ib-grid-menu-cell)) { padding-inline-end: var(--ib-table-list-gap); }
+    .ib-datagrid-nohead-lg > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl, .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl, .ib-grid-menu-cell) { padding-inline-start: 0; }
+    .ib-datagrid-nohead-lg > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl, .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl, .ib-grid-menu-cell):not(.ib-cell-start, .ib-cell-center, .ib-cell-end) { text-align: end; }
   }
   @media (80rem <= width < 96rem) {
     .ib-datagrid-nohead-xl > .ib-table-scroll > table > thead:not(:focus-within) > tr > * { height: 0; padding-block: 0 !important; border-block-width: 0 !important; line-height: 0; }
@@ -2401,10 +2439,10 @@
     .ib-datagrid-nohead-xl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > colgroup > :not(.ib-datagrid-menu-col) { width: auto !important; }
     .ib-datagrid-nohead-xl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > * { width: 0; overflow-wrap: normal; white-space: nowrap; }
     .ib-datagrid-nohead-xl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > .ib-grid-menu-cell { width: var(--ib-datagrid-menu); max-width: var(--ib-datagrid-menu); }
-    .ib-datagrid-nohead-xl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead)) { width: auto; max-width: 0; white-space: normal; }
-    .ib-datagrid-nohead-xl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell)) { padding-inline-end: var(--ib-table-list-gap); }
-    .ib-datagrid-nohead-xl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell) { padding-inline-start: 0; }
-    .ib-datagrid-nohead-xl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell):not(.ib-cell-start, .ib-cell-center, .ib-cell-end) { text-align: end; }
+    .ib-datagrid-nohead-xl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-visible-from-xxl, [class*="ib-hidden-from-"]:not(.ib-hidden-from-xxl))) { width: auto; max-width: 0; white-space: normal; }
+    .ib-datagrid-nohead-xl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-visible-from-xxl, [class*="ib-hidden-from-"]:not(.ib-hidden-from-xxl), .ib-grid-menu-cell)) { padding-inline-end: var(--ib-table-list-gap); }
+    .ib-datagrid-nohead-xl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-visible-from-xxl, [class*="ib-hidden-from-"]:not(.ib-hidden-from-xxl), .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-visible-from-xxl, [class*="ib-hidden-from-"]:not(.ib-hidden-from-xxl), .ib-grid-menu-cell) { padding-inline-start: 0; }
+    .ib-datagrid-nohead-xl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-visible-from-xxl, [class*="ib-hidden-from-"]:not(.ib-hidden-from-xxl), .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-visible-from-xxl, [class*="ib-hidden-from-"]:not(.ib-hidden-from-xxl), .ib-grid-menu-cell):not(.ib-cell-start, .ib-cell-center, .ib-cell-end) { text-align: end; }
   }
 
   @media (width >= 96rem) {
@@ -2414,10 +2452,10 @@
     .ib-datagrid-nohead-xxl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > colgroup > :not(.ib-datagrid-menu-col) { width: auto !important; }
     .ib-datagrid-nohead-xxl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > * { width: 0; overflow-wrap: normal; white-space: nowrap; }
     .ib-datagrid-nohead-xxl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > .ib-grid-menu-cell { width: var(--ib-datagrid-menu); max-width: var(--ib-datagrid-menu); }
-    .ib-datagrid-nohead-xxl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead)) { width: auto; max-width: 0; white-space: normal; }
-    .ib-datagrid-nohead-xxl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell)) { padding-inline-end: var(--ib-table-list-gap); }
-    .ib-datagrid-nohead-xxl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell) { padding-inline-start: 0; }
-    .ib-datagrid-nohead-xxl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-grid-menu-cell):not(.ib-cell-start, .ib-cell-center, .ib-cell-end) { text-align: end; }
+    .ib-datagrid-nohead-xxl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, [class*="ib-hidden-from-"])) { width: auto; max-width: 0; white-space: normal; }
+    .ib-datagrid-nohead-xxl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, [class*="ib-hidden-from-"], .ib-grid-menu-cell)) { padding-inline-end: var(--ib-table-list-gap); }
+    .ib-datagrid-nohead-xxl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, [class*="ib-hidden-from-"], .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, [class*="ib-hidden-from-"], .ib-grid-menu-cell) { padding-inline-start: 0; }
+    .ib-datagrid-nohead-xxl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, [class*="ib-hidden-from-"], .ib-grid-menu-cell)) ~ :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, [class*="ib-hidden-from-"], .ib-grid-menu-cell):not(.ib-cell-start, .ib-cell-center, .ib-cell-end) { text-align: end; }
   }
 
   /* FullBleed, in each band of widths where it's on: the frame's sides and corners go (a card's top and
@@ -2438,12 +2476,12 @@
       box-shadow: none;
     }
 
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-base > .ib-table-scroll > table > * > tr > :first-child,
+    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-base > .ib-table-scroll > table > * > tr > :nth-child(1 of :not([class*="ib-visible-from-"])),
     :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-base:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
       padding-inline-start: max(var(--ib-fb-s), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
     }
 
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-base > .ib-table-scroll > table > * > tr > :last-child,
+    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-base > .ib-table-scroll > table > * > tr > :nth-last-child(1 of :not([class*="ib-visible-from-"])),
     :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-base:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
       padding-inline-end: max(var(--ib-fb-e), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
     }
@@ -2476,12 +2514,12 @@
       box-shadow: none;
     }
 
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-sm > .ib-table-scroll > table > * > tr > :first-child,
+    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-sm > .ib-table-scroll > table > * > tr > :nth-child(1 of :not(.ib-hidden-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)),
     :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-sm:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
       padding-inline-start: max(var(--ib-fb-s), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
     }
 
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-sm > .ib-table-scroll > table > * > tr > :last-child,
+    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-sm > .ib-table-scroll > table > * > tr > :nth-last-child(1 of :not(.ib-hidden-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)),
     :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-sm:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
       padding-inline-end: max(var(--ib-fb-e), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
     }
@@ -2514,12 +2552,12 @@
       box-shadow: none;
     }
 
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-md > .ib-table-scroll > table > * > tr > :first-child,
+    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-md > .ib-table-scroll > table > * > tr > :nth-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)),
     :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-md:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
       padding-inline-start: max(var(--ib-fb-s), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
     }
 
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-md > .ib-table-scroll > table > * > tr > :last-child,
+    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-md > .ib-table-scroll > table > * > tr > :nth-last-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)),
     :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-md:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
       padding-inline-end: max(var(--ib-fb-e), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
     }
@@ -2552,12 +2590,12 @@
       box-shadow: none;
     }
 
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-lg > .ib-table-scroll > table > * > tr > :first-child,
+    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-lg > .ib-table-scroll > table > * > tr > :nth-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)),
     :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-lg:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
       padding-inline-start: max(var(--ib-fb-s), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
     }
 
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-lg > .ib-table-scroll > table > * > tr > :last-child,
+    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-lg > .ib-table-scroll > table > * > tr > :nth-last-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)),
     :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-lg:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
       padding-inline-end: max(var(--ib-fb-e), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
     }
@@ -2590,12 +2628,12 @@
       box-shadow: none;
     }
 
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-xl > .ib-table-scroll > table > * > tr > :first-child,
+    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-xl > .ib-table-scroll > table > * > tr > :nth-child(1 of :not(.ib-visible-from-xxl, [class*="ib-hidden-from-"]:not(.ib-hidden-from-xxl))),
     :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-xl:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
       padding-inline-start: max(var(--ib-fb-s), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
     }
 
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-xl > .ib-table-scroll > table > * > tr > :last-child,
+    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-xl > .ib-table-scroll > table > * > tr > :nth-last-child(1 of :not(.ib-visible-from-xxl, [class*="ib-hidden-from-"]:not(.ib-hidden-from-xxl))),
     :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-xl:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
       padding-inline-end: max(var(--ib-fb-e), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
     }
@@ -2628,12 +2666,12 @@
       box-shadow: none;
     }
 
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-xxl > .ib-table-scroll > table > * > tr > :first-child,
+    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-xxl > .ib-table-scroll > table > * > tr > :nth-child(1 of :not([class*="ib-hidden-from-"])),
     :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-xxl:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
       padding-inline-start: max(var(--ib-fb-s), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
     }
 
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-xxl > .ib-table-scroll > table > * > tr > :last-child,
+    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-xxl > .ib-table-scroll > table > * > tr > :nth-last-child(1 of :not([class*="ib-hidden-from-"])),
     :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-xxl:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
       padding-inline-end: max(var(--ib-fb-e), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
     }

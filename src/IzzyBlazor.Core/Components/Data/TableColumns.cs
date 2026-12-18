@@ -133,6 +133,29 @@ public abstract class ColumnBase<TItem> : IzzyPartBase, IDisposable
     [Parameter] public ColumnFrozen Frozen { get; set; }
 
     /// <summary>
+    /// Hides the column from this breakpoint up: its header, cells and footer, as
+    /// <see cref="IzzyComponentBase.HiddenFrom"/> hides a component.
+    /// </summary>
+    [Parameter] public Breakpoint? HiddenFrom { get; set; }
+
+    /// <summary>
+    /// Shows the column only from this breakpoint up, such as a Time column a phone's list leaves out
+    /// (<c>Breakpoint.Sm</c>). Below it the next column is the row's first. In a grid that hides columns
+    /// to fit (<c>DataGridSmallScreen.HideColumns</c>), only the columns that show on a phone take part.
+    /// </summary>
+    [Parameter] public Breakpoint? VisibleFrom { get; set; }
+
+    /// <summary>Whether it shows in the band of widths from this breakpoint (null: under 640px).</summary>
+    internal bool ShowsAt(Breakpoint? band)
+    {
+        static int Rank(Breakpoint? b) => b is { } v ? (int)v + 1 : 0;
+        return (VisibleFrom is null || Rank(VisibleFrom) <= Rank(band)) && (HiddenFrom is null || Rank(band) < Rank(HiddenFrom));
+    }
+
+    /// <summary>Whether it shows at some widths only.</summary>
+    internal bool ShowsByWidth => HiddenFrom is not null || VisibleFrom is not null;
+
+    /// <summary>
     /// In a grid with <c>SmallScreen="DataGridSmallScreen.HideColumns"</c>, which columns stay longest
     /// when it's narrow: higher stays longer. Defaults to 0; among equals, the last hides first. The
     /// first column and frozen ones never hide. Not for a Table.

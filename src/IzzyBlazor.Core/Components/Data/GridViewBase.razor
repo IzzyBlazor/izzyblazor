@@ -3369,7 +3369,7 @@
 
     private RenderFragment ColumnCol(int i) => __builder =>
     {
-        <col class="@ColClass(Shown[i])" style="@(FixedWidth(i) is null ? null : $"width:var(--ib-col-{i})")" />
+        <col class="@(string.Join(' ', new[] { ColClass(Shown[i]), LayoutItemProps.VisibilityClasses(Shown[i].HiddenFrom, Shown[i].VisibleFrom) }.Where(c => c is not null)) is { Length: > 0 } cls ? cls : null)" style="@(FixedWidth(i) is null ? null : $"width:var(--ib-col-{i})")" />
     };
 
     /// <inheritdoc />
@@ -3448,64 +3448,110 @@
             CheckEditing();
             CheckDetails();
             var style = new System.Text.StringBuilder();
-            var parts = new List<string>();
-            var unset = new List<string>();
             for (var i = 0; i < Shown.Count; i++)
             {
                 if (FixedWidth(i) is { } width)
                 {
                     style.Append($"--ib-col-{i}:{width};");
-                    parts.Add($"var(--ib-col-{i})");
-                }
-                else
-                {
-                    unset.Add((i == 0 ? FirstColumnWidth(Shown[i]) : null) ?? (Shown[i].MinWidth is { } min ? StyleValues.Length(min) : HeaderMinWidth(Shown[i])));
                 }
             }
 
-            if (GripColumn)
+            if (HasActionCell && ActionButtons > 1)
             {
-                parts.Add("var(--ib-datagrid-grip)");
+                style.Append(System.FormattableString.Invariant($"--ib-datagrid-menu:{0.75 + 2.25 * ActionButtons}rem;"));
             }
 
-            if (SelectColumn)
-            {
-                parts.Add("var(--ib-datagrid-select)");
-            }
-
-            if (LeadSpan > 0)
-            {
-                parts.Add(LeadWidths);
-            }
-
-            if (HasActionCell)
-            {
-                var buttons = ActionButtons;
-                if (buttons > 1)
-                {
-                    style.Append(System.FormattableString.Invariant($"--ib-datagrid-menu:{0.75 + 2.25 * buttons}rem;"));
-                }
-
-                parts.Add("var(--ib-datagrid-menu)");
-            }
-
-            if (TrailExpander)
-            {
-                parts.Add(HasActionCell ? "var(--ib-grid-expander, var(--ib-datagrid-group))" : LastWidth);
-            }
-
-            if (unset.Count > 0)
-            {
-                parts.Add($"{unset.Count} * max({string.Join(", ", unset.Distinct())})");
-            }
-
-            if (parts.Count > 0)
-            {
-                style.Append($"{(unset.Count > 0 ? "min-width" : "width")}:calc({string.Join(" + ", parts)})");
-            }
-
+            style.Append(WidthRule(_ => true));
             return style.Length > 0 ? style.ToString() : null;
         }
+    }
+
+    /// <summary>
+    /// The table's width, or least width with columns of no set width, from the columns <paramref name="shows"/>
+    /// keeps: in its style, and in each band of widths where a column's HiddenFrom or VisibleFrom leaves it out.
+    /// </summary>
+    private string WidthRule(Func<ColumnBase<TItem>, bool> shows)
+    {
+        var parts = new List<string>();
+        var unset = new List<string>();
+        for (var i = 0; i < Shown.Count; i++)
+        {
+            if (!shows(Shown[i]))
+            {
+                continue;
+            }
+
+            if (FixedWidth(i) is not null)
+            {
+                parts.Add($"var(--ib-col-{i})");
+            }
+            else
+            {
+                unset.Add((i == 0 ? FirstColumnWidth(Shown[i]) : null) ?? (Shown[i].MinWidth is { } min ? StyleValues.Length(min) : HeaderMinWidth(Shown[i])));
+            }
+        }
+
+        if (GripColumn)
+        {
+            parts.Add("var(--ib-datagrid-grip)");
+        }
+
+        if (SelectColumn)
+        {
+            parts.Add("var(--ib-datagrid-select)");
+        }
+
+        if (LeadSpan > 0)
+        {
+            parts.Add(LeadWidths);
+        }
+
+        if (HasActionCell)
+        {
+            parts.Add("var(--ib-datagrid-menu)");
+        }
+
+        if (TrailExpander)
+        {
+            parts.Add(HasActionCell ? "var(--ib-grid-expander, var(--ib-datagrid-group))" : LastWidth);
+        }
+
+        if (unset.Count > 0)
+        {
+            parts.Add($"{unset.Count} * max({string.Join(", ", unset.Distinct())})");
+        }
+
+        return parts.Count == 0 ? "" : $"{(unset.Count > 0 ? "min-width" : "width")}:calc({string.Join(" + ", parts)})";
+    }
+
+    private static readonly (Breakpoint? From, string Media)[] WidthBands =
+        [(null, "width < 40rem"), (Breakpoint.Sm, "40rem <= width < 48rem"), (Breakpoint.Md, "48rem <= width < 64rem"),
+         (Breakpoint.Lg, "64rem <= width < 80rem"), (Breakpoint.Xl, "80rem <= width < 96rem"), (Breakpoint.Xxl, "width >= 96rem")];
+
+    /// <summary>Whether a column shows at some widths only, so the table's width changes with the screen's.</summary>
+    internal bool ColumnsByWidth => Shown.Any(c => c.ShowsByWidth);
+
+    /// <summary>The table's width in each band of screen widths where HiddenFrom or VisibleFrom leaves a column out.</summary>
+    internal string ByWidthCss(string table)
+    {
+        var css = new System.Text.StringBuilder();
+        foreach (var (from, media) in WidthBands)
+        {
+            if (Shown.All(c => c.ShowsAt(from)))
+            {
+                continue;
+            }
+
+            var rule = WidthRule(c => c.ShowsAt(from));
+            if (rule.Length > 0)
+            {
+                // A set width with no least one: the inline least width of the whole set goes.
+                var least = rule.StartsWith("width", StringComparison.Ordinal) ? ";min-width:0!important" : "";
+                css.Append($"@media ({media}){{{table}{{{rule}!important{least}}}}}");
+            }
+        }
+
+        return css.ToString();
     }
 
     /// <inheritdoc />

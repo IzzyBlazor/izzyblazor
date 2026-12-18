@@ -78,7 +78,10 @@ public abstract partial class GridViewBase<TItem>
     private string? _hidePlanFor;
 
     // Not with nothing that can hide: the first column and frozen ones stay.
-    internal bool Hiding => HidesColumns && Shown.Skip(1).Any(c => FrozenOf(c) == ColumnFrozen.None);
+    internal bool Hiding => HidesColumns && PhoneColumns.Skip(1).Any(c => FrozenOf(c) == ColumnFrozen.None);
+
+    // The columns that show on a phone, where columns hide to fit: one VisibleFrom a breakpoint takes no part.
+    private List<ColumnBase<TItem>> PhoneColumns => Shown.Where(c => c.ShowsAt(null)).ToList();
 
     // Hidden columns' values in a row's detail that the row's button opens (ShowHiddenValues).
     private bool ValuesInDetail => Hiding && (ShowHiddenValues ?? RowHref is null);
@@ -112,7 +115,7 @@ public abstract partial class GridViewBase<TItem>
     private bool ExpanderComesAndGoes => ValuesInDetail && !HasDetails && !TrailExpander;
 
     /// <inheritdoc />
-    internal override string? GridId => Hiding ? _tableId ??= IdGenerator.Next("ib-grid") : null;
+    internal override string? GridId => Hiding || ColumnsByWidth ? _tableId ??= IdGenerator.Next("ib-grid") : null;
 
     /// <summary>The order columns hide in, and the grid's width with each one gone.</summary>
     /// <param name="Levels">Each column that can hide, by its level: 1 hides first.</param>
@@ -126,7 +129,7 @@ public abstract partial class GridViewBase<TItem>
         {
             // Asked for at every cell, so cheap: the rows' actions (the action column's width) are
             // read only when the rows or the edit change.
-            var signature = string.Join('|', Shown.Select(c => $"{KeyOf(c)}:{c.Priority}:{WidthOf(c)}:{c.MinWidth}:{FrozenOf(c)}"))
+            var signature = string.Join('|', Shown.Select(c => $"{KeyOf(c)}:{c.Priority}:{WidthOf(c)}:{c.MinWidth}:{FrozenOf(c)}:{c.VisibleFrom}"))
                 + $"|{SelectColumn}|{GripColumn}|{Grouping.Levels.Count}|{HasDetails}|{HasActionCell}|{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(_items)}:{_items.Count}|{RowEditKey}";
             if (_hidePlan is null || _hidePlanFor != signature)
             {
@@ -140,7 +143,8 @@ public abstract partial class GridViewBase<TItem>
     private HidePlan MakePlan()
     {
         // The first column names the row, and frozen ones are kept in view on purpose.
-        var order = Shown.Select((column, index) => (column, index))
+        var phone = PhoneColumns;
+        var order = phone.Select((column, index) => (column, index))
             .Where(c => c.index > 0 && FrozenOf(c.column) == ColumnFrozen.None)
             .OrderBy(c => c.column.Priority)
             .ThenByDescending(c => c.index)
@@ -160,7 +164,7 @@ public abstract partial class GridViewBase<TItem>
             var gone = order.Take(hidden).ToHashSet();
             double set = 0;
             var unset = new List<double>();
-            foreach (var column in Shown.Where(c => !gone.Contains(c)))
+            foreach (var column in phone.Where(c => !gone.Contains(c)))
             {
                 if (WidthOf(column) is { } width)
                 {
@@ -210,7 +214,7 @@ public abstract partial class GridViewBase<TItem>
 
     /// <summary>The class of a column's col: its level, or for the first, the one that takes the room left.</summary>
     private string? ColClass(ColumnBase<TItem> column) =>
-        Hiding && column == Shown[0] ? "ib-grow" : HideClass(column);
+        Hiding && column == PhoneColumns[0] ? "ib-grow" : HideClass(column);
 
     // How a hidden cell goes: it keeps its place, at no width, and nothing in it shows or takes focus.
     private const string GoneCell = "visibility:hidden;padding:0;border:0;font-size:0;line-height:0";
@@ -221,7 +225,7 @@ public abstract partial class GridViewBase<TItem>
 
         var plan = Plan;
         var t = "#" + GridId;
-        var width = Shown.Any(c => WidthOf(c) is null) ? "min-width" : "width";
+        var width = PhoneColumns.Any(c => WidthOf(c) is null) ? "min-width" : "width";
         var css = new StringBuilder("@layer izzy.components{");
 
         // Wide enough for every column: nothing is hidden, so neither are the detail's values, nor,
@@ -261,7 +265,7 @@ public abstract partial class GridViewBase<TItem>
         // Every column but the first hidden: one column needs no header row (a phone list), so it goes from
         // sight, kept for screen readers. Not with select-all or a filter row in it.
         var last = plan.Widths.Length - 1;
-        if (last > 0 && last == Shown.Count - 1 && !SelectColumn && !ShowsFilterRow)
+        if (last > 0 && last == PhoneColumns.Count - 1 && !SelectColumn && !ShowsFilterRow)
         {
             css.Append(CultureInfo.InvariantCulture,
                 $"@container (width < {Rems(Phone(plan.Widths[last - 1]))}){{{t}>thead>tr>*{{height:0;padding-block:0!important;border-block-width:0!important;line-height:0}}{t}>thead>tr>*>*{{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}}}");
@@ -279,11 +283,12 @@ public abstract partial class GridViewBase<TItem>
     }
 
     /// <inheritdoc />
-    internal override RenderFragment? GridStyleSheet => !Hiding ? null : builder =>
+    internal override RenderFragment? GridStyleSheet => !Hiding && !ColumnsByWidth ? null : builder =>
     {
         builder.OpenElement(0, "style");
         builder.AddAttribute(1, "nonce", Nonce ?? Services.GetService<StyleNonce>()?.Value);
-        builder.AddMarkupContent(2, HideCss());
+        // The widths by screen first, so the widths where columns hide to fit, later, win.
+        builder.AddMarkupContent(2, (ColumnsByWidth ? $"@layer izzy.components{{{ByWidthCss("#" + GridId)}}}" : "") + (Hiding ? HideCss() : ""));
         builder.CloseElement();
     };
 
