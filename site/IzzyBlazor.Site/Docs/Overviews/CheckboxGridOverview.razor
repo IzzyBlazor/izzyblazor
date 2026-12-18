@@ -26,9 +26,11 @@
 </List>
 
 <Heading Level="2">Narrow spaces</Heading>
-<TextBlock>A grid narrower than about 36rem shows each row as a block: its name, then its boxes in a row with their column's text beside each. The grid measures its own width, not the window's, so a grid in a narrow card or side panel changes too.</TextBlock>
+<TextBlock>A grid narrower than about 36rem shows each row as a card: its name, then its boxes in a row with their column's text beside each. The grid measures its own width, not the window's, so a grid in a narrow card or side panel changes too.</TextBlock>
 <ExampleViewer Example="checkbox-grid-narrow" />
-<TextBlock>Both layouts are the same table, so screen readers hear the same headers in each.</TextBlock>
+<TextBlock>For two or three columns, such as where a notification is sent, set <Code>SmallScreen</Code> to <Code>List</Code>. The rows stay in one list, and each box gets a line with its column's text first and the box at the end, as a settings list has.</TextBlock>
+<ExampleViewer Example="checkbox-grid-narrow-list" />
+<TextBlock>Every layout is the same table, so screen readers hear the same headers in each.</TextBlock>
 
 <Heading Level="2">Disabled</Heading>
 <TextBlock>For choices that can't change, set <Code>Disabled</Code>. There's no <Code>ReadOnly</Code>, because HTML has no read-only checkbox: in a read-only <Anchor Href="docs/components/form">Form</Anchor>, the grid is disabled while hidden fields post its value. A disabled grid posts nothing. Before saving a disabled value from a form post, see <Anchor Href="docs/common/forms#disabled-fields-and-form-posts">Disabled fields and form posts</Anchor>.</TextBlock>

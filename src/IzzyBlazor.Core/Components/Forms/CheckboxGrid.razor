@@ -36,11 +36,13 @@
     so the bound collection keeps it. A row's SelectAll box leaves them as they are.
 
     Narrower than about 36rem (the grid's own width, so in a narrow card too), each row becomes a
-    block: its name, then its boxes in a row with their column's text beside each.
+    card: its name, then its boxes in a row with their column's text beside each. SmallScreen="List"
+    keeps one bordered list instead, a line for each box: the column's text, then the box at the end.
 
     On phones:
-    - Where its space is under 576px each row becomes a block, its checkboxes in a line under its label;
-      under 272px, two to a line.
+    - Where its space is under 576px each row becomes a card, its checkboxes in a line under its label;
+      under 272px, two to a line. With `SmallScreen="CheckboxGridSmallScreen.List"` the rows stay in one
+      framed list, each box on a line of its own with its column's text before it.
 
     Accessibility:
     - It renders native checkboxes in a `table` inside a `fieldset` whose `legend` is the label and
@@ -69,7 +71,7 @@
         var grid = Build();
         var first = grid.SelectMany(r => r.Cells).FirstOrDefault(c => c.Has && !c.Disabled);
     }
-    <div class="ib-checkgrid">
+    <div class="@(SmallScreen == CheckboxGridSmallScreen.List ? "ib-checkgrid ib-checkgrid-list" : "ib-checkgrid")">
         <table class="ib-checkgrid-table" role="table" aria-labelledby="@LabelId" style="--ib-checkgrid-cols: @ChoiceOptions.Of(Columns).Count()">
             <thead role="rowgroup">
                 <tr role="row">
@@ -252,6 +254,13 @@
     /// description.
     /// </summary>
     [Parameter] public Func<TRow, TColumn, bool>? CellDisabled { get; set; }
+
+    /// <summary>
+    /// How the rows draw where the grid is narrower than 36rem, as on a phone: <see cref="CheckboxGridSmallScreen.Cards"/>
+    /// (the default), a card per row with its boxes in a line, or <see cref="CheckboxGridSmallScreen.List"/>, one
+    /// framed list with a line for each box, its column's text first and the box at the end.
+    /// </summary>
+    [Parameter] public CheckboxGridSmallScreen SmallScreen { get; set; }
 
     private string LabelId => $"{FieldId}-label";
 

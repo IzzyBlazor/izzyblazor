@@ -1199,7 +1199,8 @@
           "notes": {
             "noscript": "The All boxes aren't shown, and nothing keeps View checked. Save adds View wherever another action is checked."
           } },
-        { "id": "checkbox-grid-narrow", "title": "Narrow spaces", "lead": "In a grid narrower than about 36rem, each row becomes a block: its name, then its boxes with their column's text. The grid measures its own width, so this works in a card or a side panel." }
+        { "id": "checkbox-grid-narrow", "title": "Narrow spaces", "lead": "In a grid narrower than about 36rem, each row becomes a card: its name, then its boxes with their column's text. The grid measures its own width, so this works in a card or a side panel." },
+        { "id": "checkbox-grid-narrow-list", "title": "A settings list in narrow spaces", "lead": "For two or three columns, such as where a notification is sent, set `SmallScreen` to `List`. In a narrow space the rows stay in one list, and each box gets a line with its column's text first and the box at the end." }
       ]
     },
 

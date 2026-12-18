@@ -6,7 +6,8 @@
  * A bordered table: the header on the table header's band, a column of row boxes, the row
  * names, then a centered column per action. Narrower than 36rem (the grid's own width, not the
  * window's), each row is a bordered block: its box and name, a line, then its boxes in a row,
- * each with its column's text. One DOM for both, so the table keeps explicit roles.
+ * each with its column's text; with SmallScreen List, one framed list with a line for each box. One DOM
+ * for all, so the table keeps explicit roles.
  */
 @layer izzy.components {
   /* The legend isn't a flex item, so the field's gap doesn't reach it: the space below the label, as
@@ -231,9 +232,61 @@
     }
   }
 
+  /* SmallScreen List: one framed list, rows split by lines; under each row's name a line for each box,
+     its column's text at the start and the box at the end. The cell stays the box's click target. */
+  @container (width < 36rem) {
+    .ib-checkgrid-list .ib-checkgrid-table {
+      border: 1px solid var(--ib-checkgrid-line);
+      border-radius: var(--ib-radius-md);
+      background-color: var(--ib-color-surface);
+    }
+
+    .ib-checkgrid-list .ib-checkgrid-table > tbody {
+      gap: 0;
+    }
+
+    .ib-checkgrid-list .ib-checkgrid-table > tbody > tr {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--ib-space-1);
+      padding: var(--ib-space-3) var(--ib-space-4);
+      border: 0;
+      border-radius: 0;
+      background: none;
+    }
+
+    .ib-checkgrid-list .ib-checkgrid-table > tbody > tr + tr {
+      border-top: 1px solid var(--ib-checkgrid-line);
+    }
+
+    .ib-checkgrid-list .ib-checkgrid-table > tbody > tr::after {
+      content: none;
+    }
+
+    .ib-checkgrid-list .ib-checkgrid-table > tbody > tr > .ib-checkgrid-name {
+      margin-bottom: var(--ib-space-1);
+      font-size: inherit;
+      font-weight: var(--ib-weight-medium);
+    }
+
+    .ib-checkgrid-list .ib-checkgrid-table .ib-checkgrid-description {
+      font-size: var(--ib-field-hint-font, var(--ib-text-xs));
+    }
+
+    .ib-checkgrid-list .ib-checkgrid-cell .ib-checkgrid-box {
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+      gap: var(--ib-space-3);
+    }
+
+    .ib-checkgrid-list .ib-checkgrid-text {
+      order: -1;
+    }
+  }
+
   /* Too narrow for a line of boxes: two to a line. */
   @container (width < 17rem) {
-    .ib-checkgrid-table > tbody > tr {
+    .ib-checkgrid:not(.ib-checkgrid-list) .ib-checkgrid-table > tbody > tr {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: var(--ib-space-6);
     }

@@ -40,7 +40,7 @@
         new("overdue", "Invoice overdue", "An invoice passes its due date", [Channel.Email, Channel.Push, Channel.Sms]),
         new("comment", "New comment", "On a record you follow", [Channel.Email, Channel.Push]),
         new("summary", "Weekly summary", "Sales and open invoices, every Monday", [Channel.Email]),
-        new("security", "Security alert", "A new sign-in to your account. Always sent by email", [Channel.Email, Channel.Push]),
+        new("security", "Security alert", "A new login to your account. Always sent by email", [Channel.Email, Channel.Push]),
     ];
 
     private sealed record Event(string Key, string Title, string When, Channel[] Channels);
