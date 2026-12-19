@@ -13,6 +13,21 @@ public class ColumnBandTests : BunitContext
         SetRendererInfo(new RendererInfo("Static", isInteractive: false));
     }
 
+    // A colspan can't change with the screen: where Margin is left out, Q1's other header spans Revenue alone.
+    [Fact]
+    public void A_band_over_a_column_shown_from_a_width_spans_the_columns_that_show()
+    {
+        var cut = Render<ColumnBandProbe>(p => p.Add(x => x.MarginFrom, Breakpoint.Md));
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("tbody > tr")), TimeSpan.FromSeconds(5));
+
+        var q1 = cut.FindAll("thead th.ib-table-band").Where(th => th.TextContent.Trim() == "Q1").ToList();
+        Assert.Equal(2, q1.Count);
+        Assert.Contains("ib-hidden-from-md", q1[0].ClassName);
+        Assert.Null(q1[0].GetAttribute("colspan"));
+        Assert.Contains("ib-visible-from-md", q1[1].ClassName);
+        Assert.Equal("2", q1[1].GetAttribute("colspan"));
+    }
+
     // A band's columns join after the columns beside it: they still come in page order, and the
     // address can sort by one on the first load.
     [Fact]

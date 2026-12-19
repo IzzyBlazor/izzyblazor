@@ -5,7 +5,7 @@
         <PropertyColumn Property="r => r.Region" />
         <ColumnBand Title="Q1">
             <PropertyColumn Property="r => r.Q1" Title="Revenue" Sortable SortKey="q1" />
-            <PropertyColumn Property="r => r.Q1Margin" Title="Margin" />
+            <PropertyColumn Property="r => r.Q1Margin" Title="Margin" VisibleFrom="MarginFrom" />
         </ColumnBand>
         <ColumnBand Title="Year">
             <ColumnBand Title="H2">
@@ -18,6 +18,8 @@
 
 @code {
     [Parameter] public DataGridLayout? Layout { get; set; }
+
+    [Parameter] public Breakpoint? MarginFrom { get; set; }
 
     public sealed record Sales(string Region, int Q1, double Q1Margin, int Q3, int Total);
 

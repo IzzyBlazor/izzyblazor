@@ -122,7 +122,9 @@ class GridColumns extends IzzyElement {
   }
 
   #bandHeader(id: string): HTMLTableCellElement | null {
-    return this.#table?.querySelector<HTMLTableCellElement>(`:scope > thead th[data-ib-band="${id}"]`) ?? null;
+    // A band whose columns show at some widths only has a header per width: the one that shows.
+    const headers = [...(this.#table?.querySelectorAll<HTMLTableCellElement>(`:scope > thead th[data-ib-band="${id}"]`) ?? [])];
+    return headers.find((th) => th.checkVisibility()) ?? headers[0] ?? null;
   }
 
   // What the new layout's focus goes back to: a column's key, or a band's number.

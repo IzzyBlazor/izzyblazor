@@ -144,9 +144,41 @@ public abstract partial class TableViewBase<TItem> : IColumnBandHost
         return string.Join(' ', new[] { "ib-table-band", align, band.Class, BandColumnsClass(span) }.Where(c => !string.IsNullOrEmpty(c)));
     }
 
-    /// <summary>The empty cell above a column with no band at a level.</summary>
+    /// <summary>The empty cell above a column with no band at a level: there only where its column is.</summary>
     internal string BandGapClass(ColumnBase<TItem> column) =>
-        ColumnClass(column) is { Length: > 0 } own ? "ib-table-band-gap " + own : "ib-table-band-gap";
+        string.Join(' ', new[] { "ib-table-band-gap", ColumnClass(column), LayoutItemProps.VisibilityClasses(column.HiddenFrom, column.VisibleFrom) }
+            .Where(c => !string.IsNullOrEmpty(c)));
+
+    private static readonly Breakpoint?[] Widths = [null, Breakpoint.Sm, Breakpoint.Md, Breakpoint.Lg, Breakpoint.Xl, Breakpoint.Xxl];
+
+    /// <summary>
+    /// A band's header cells: one over its columns, or, where HiddenFrom or VisibleFrom leaves some out at some
+    /// widths, one per run of widths with the same columns, each spanning those that show and there only then. A
+    /// colspan can't change with the screen, and a hidden column's cells leave the row, so one cell would span past
+    /// the band.
+    /// </summary>
+    internal IEnumerable<(int Count, string? Classes)> BandCells(BandSpan span)
+    {
+        var columns = Enumerable.Range(span.First, span.Count).Select(i => Shown[i]).ToList();
+        if (!columns.Any(c => c.ShowsByWidth))
+        {
+            yield return (span.Count, null);
+            yield break;
+        }
+
+        var counts = Widths.Select(w => columns.Count(c => c.ShowsAt(w))).ToArray();
+        for (var start = 0; start < Widths.Length;)
+        {
+            var end = start;
+            while (end + 1 < Widths.Length && counts[end + 1] == counts[start]) end++;
+            if (counts[start] > 0)
+            {
+                var hiddenFrom = end + 1 < Widths.Length ? Widths[end + 1] : null;
+                yield return (counts[start], LayoutItemProps.VisibilityClasses(hiddenFrom, Widths[start]));
+            }
+            start = end + 1;
+        }
+    }
 
     internal static RenderFragment BandLabel(ColumnBand band) => band.HeaderTemplate ?? (builder => builder.AddContent(0, band.Title));
 
