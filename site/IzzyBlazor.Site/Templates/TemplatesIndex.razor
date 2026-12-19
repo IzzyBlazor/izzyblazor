@@ -47,9 +47,10 @@
     </section>
 
     <div class="site-filter-row">
-        <FilterForm Label="Filter the templates">
+        @* On a phone the three fold behind one Filters button (the phone rule for two or more). *@
+        <FilterForm Label="Filter the templates" CollapseBelow="Breakpoint.Sm">
             <FilterSelect Name="kind" Label="Kind" AllText="All kinds" Items="Kinds" ItemText="KindText" />
-            <FilterSelect Name="tag" Label="For" AllText="Anything" Items="Gallery.Tags.Select(TemplateGallery.TagSlug)" ItemText="TagText" />
+            <FilterSelect Name="tag" Label="For" AllText="All uses" Items="Gallery.Tags.Select(TemplateGallery.TagSlug)" ItemText="TagText" />
             <FilterSelect Name="tier" Label="Tier" AllText="All tiers" Items="Tiers" ItemText="TierText" />
         </FilterForm>
         <p role="status" class="site-search-count">@($"{_shown.Count} of {Gallery.All.Count} templates")</p>

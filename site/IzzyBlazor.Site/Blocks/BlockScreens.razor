@@ -1,0 +1,84 @@
+@inject NavigationManager Navigation
+
+@*
+    A free block's screens (T3): its variants as chips, then one preview at a desktop's or a phone's width. Both
+    are links with the choice in the address (?layout=split, ?width=phone), as the docs' width switch is, so they
+    work with no script. The picture opens full size in a Lightbox.
+*@
+
+<section class="site-block-screens" id="preview" aria-labelledby="preview-title">
+    @if (Block.ScreenLayouts.Count > 1)
+    {
+        <nav class="site-block-variants" aria-label="Variants">
+            <TextBlock As="span" Size="TextSize.Sm" Color="Color.Muted">Variants</TextBlock>
+            @foreach (var layout in Block.ScreenLayouts)
+            {
+                var current = layout.Slug == _layout.Slug;
+                <Button Href="@Href(layout.Slug, _phone)" Size="ControlSize.Sm" Accent="Accent.Neutral"
+                        Variant="@(current ? ButtonVariant.Solid : ButtonVariant.Outline)" aria-current="@(current ? "page" : null)">
+                    @Label(layout)
+                    @if (layout.Pro)
+                    {
+                        <Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="@(current ? BadgeVariant.Soft : BadgeVariant.Solid)" Pill>Pro</Badge>
+                    }
+                </Button>
+            }
+        </nav>
+    }
+    <div class="site-block-preview-head">
+        <Heading Level="2" Size="TextSize.Sm" id="preview-title" OnThisPage="false">Preview</Heading>
+        <nav class="ex-widths" aria-label="Preview width">
+            <a href="@Href(_layout.Slug, false)" aria-current="@(_phone ? null : "true")"><Icon Name="Lucide.Monitor" />Desktop</a>
+            <a href="@Href(_layout.Slug, true)" aria-current="@(_phone ? "true" : null)"><Icon Name="Lucide.Smartphone" />Phone</a>
+        </nav>
+    </div>
+    <Lightbox Label="@($"{Block.Name} preview")">
+        @if (_phone)
+        {
+            @* As tall as the desktop picture's 16:10 box, as a starter's phone slide is. *@
+            <Row Justify="Justify.Center" Class="site-template-phones" style="--phones: 1">
+                <Box Class="site-template-phone">
+                    <LightboxItem Src="@($"{Path}.webp")" DarkSrc="@($"{Path}-dark.webp")" Alt="@_screen.Alt" Caption="@_screen.Caption" Class="site-template-screen" />
+                </Box>
+            </Row>
+        }
+        else
+        {
+            <LightboxItem Src="@($"{Path}.webp")" DarkSrc="@($"{Path}-dark.webp")" Alt="@_screen.Alt" Caption="@_screen.Caption" Class="site-template-screen">
+                <Image Src="@($"{Path}.webp")" DarkSrc="@($"{Path}-dark.webp")" Alt="@_screen.Alt" Ratio="16 / 10.0" />
+            </LightboxItem>
+        }
+    </Lightbox>
+</section>
+
+@code {
+    /// <summary>The block, a free one: a Pro block's screens aren't on the site.</summary>
+    [Parameter, EditorRequired] public Block Block { get; set; } = default!;
+
+    private (string? Layout, string Slug, bool Pro, bool Page) _layout;
+    private bool _phone;
+    private TemplateScreen _screen = default!;
+
+    private string Path => $"{Block.ScreenFolder}/{_screen.File}";
+
+    protected override void OnParametersSet()
+    {
+        var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(new Uri(Navigation.Uri).Query);
+        var asked = query.TryGetValue("layout", out var l) ? l.ToString() : null;
+        _layout = Block.ScreenLayouts.FirstOrDefault(x => x.Slug == asked, Block.ScreenLayouts[0]);
+        _phone = query.TryGetValue("width", out var w) && w == "phone";
+        var file = _phone ? $"phone-{_layout.Slug}" : _layout.Slug;
+        _screen = Block.Screens.First(s => s.File == file);
+    }
+
+    // The page's address with this variant and width; the first variant and the desktop width are left out.
+    private string Href(string slug, bool phone) => Navigation.GetUriWithQueryParameters(new Dictionary<string, object?>
+    {
+        ["layout"] = slug == Block.ScreenLayouts[0].Slug ? null : slug,
+        ["width"] = phone ? "phone" : null,
+    }) + "#preview";
+
+    // A chip's words: the layout, the page it writes ("Cookies page"), or the block's name when it has no layouts.
+    private string Label((string? Layout, string Slug, bool Pro, bool Page) layout) =>
+        layout.Page ? $"{layout.Layout} page" : layout.Layout ?? Block.Name;
+}

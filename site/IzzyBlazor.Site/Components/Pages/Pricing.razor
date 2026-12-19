@@ -10,119 +10,15 @@
 <PageMeta Title="Pricing · IzzyBlazor"
           Description="Pro adds tools to build faster and maintain with confidence. Every component is free and open source, and a free account adds starters, blocks and a sample app." />
 
-@* The pricing page tells why to get Pro (design board, page SB · Story drafts, Story 2): the hero, the work
-   every new page adds, what Pro does about it, three steps to get it, then the plans (PR1, page A · Access):
-   the three levels, the founding price with the form that reserves it, what each level makes, Enterprise and
-   the questions. The three cards share their rows (site.css, .site-pricing-levels), so prices, actions and
+@* The pricing page: the plans first (PR1, page A · Access), since people open it for the prices: the three
+   levels and the founding price with the form that reserves it. Then why to get Pro (design board, page SB ·
+   Story drafts, Story 2): what it does, the work every new page adds, what Pro does about it, three steps to get
+   it. Then what each level makes, Enterprise and the questions. The three cards share their rows (site.css, .site-pricing-levels), so prices, actions and
    lists line up whatever each one holds. *@
-<Section Spacing="SectionSpacing.None">
-    <div class="site-pricing-hero">
-        <div class="site-pricing-hero-text">
-            <div class="site-pricing-hero-badges">
-                <Badge Accent="Accent.Neutral" Variant="BadgeVariant.Solid" Pill>Pro</Badge>
-                <Badge Variant="BadgeVariant.Outline" Pill>Preview</Badge>
-            </div>
-            <Heading Level="1" Wrap="TextWrap.Balance" Class="site-pricing-title">Build faster. Maintain with confidence.</Heading>
-            <TextBlock Color="Color.Muted" Class="site-pricing-hero-lead">Pro creates list, detail and form pages for any model in your app. It audits every page for accessibility. It updates your code for name changes when you upgrade. Use it from the CLI or your coding agent, and from your IDE once its plugins ship.</TextBlock>
-            <div class="site-pricing-hero-actions">
-                <Button Href="pricing#reserve" Size="ControlSize.Lg">Reserve the founding price</Button>
-                <Button Href="pricing#plans" Size="ControlSize.Lg" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Compare plans</Button>
-            </div>
-            <p class="site-pricing-note">$299 a year instead of $499 for the first 100 developers who reserve. Reserving is free, and you pay nothing until launch.</p>
-        </div>
-        @* A drawing of the plugin's wizard, to show the idea: the form, then the changes to review. In a
-           project window from 1024px, on its own below. *@
-        <div class="site-ide" role="img" aria-label="Illustration: the IDE plugin’s Add CRUD wizard, with a model, the pages to make, a layout and four changes to review">
-            <div class="site-ide-bar"><i></i><i></i><i></i><span>MyApp</span></div>
-            <div class="site-ide-back">
-                <div class="site-ide-tree">
-                    <span>MyApp</span>
-                    <span data-depth="1">Components</span>
-                    <span data-depth="1">Pages</span>
-                    <span data-depth="2" data-current>Products</span>
-                    <span data-depth="1">Models</span>
-                    <span data-depth="2">Product.cs</span>
-                    <span data-depth="1">Program.cs</span>
-                </div>
-                <pre class="site-ide-code">public class Product
-{
-    public int Id { get; set; }
-    public string Name { get; set; }
-    public decimal Price { get; set; }
-    public int Stock { get; set; }
-}</pre>
-            </div>
-            <div class="site-wizard">
-                <div class="site-wizard-head">
-                    <Icon Name="Lucide.Wand" />
-                    <span>Add CRUD</span>
-                    <Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="BadgeVariant.Solid" Pill>Pro</Badge>
-                </div>
-                <div class="site-wizard-body">
-                    <div>
-                        <span class="site-wizard-label">Model</span>
-                        <span class="site-wizard-select">Product<Icon Name="Lucide.ChevronDown" /></span>
-                    </div>
-                    <div>
-                        <span class="site-wizard-label">Pages</span>
-                        @foreach (var made in (string[])["List, with search and paging", "Detail", "Create and edit form"])
-                        {
-                            <span class="site-wizard-check"><i><Icon Name="Lucide.Check" /></i>@made</span>
-                        }
-                    </div>
-                    <div>
-                        <span class="site-wizard-label">Layout</span>
-                        <span class="site-wizard-select">Sidebar app<Icon Name="Lucide.ChevronDown" /></span>
-                    </div>
-                    <div>
-                        <span class="site-wizard-label">Changes to review</span>
-                        <span class="site-wizard-changes">
-                            <span><b data-kind="add">+</b> Pages/Products/List.razor</span>
-                            <span><b data-kind="add">+</b> Pages/Products/Detail.razor</span>
-                            <span><b data-kind="add">+</b> Pages/Products/Edit.razor</span>
-                            <span><b data-kind="edit">~</b> Layout/NavMenu.razor</span>
-                        </span>
-                    </div>
-                </div>
-                <div class="site-wizard-foot">
-                    <span>Cancel</span>
-                    <span data-primary>Apply 4 changes</span>
-                </div>
-            </div>
-            <span class="site-ide-caption">Illustration: the IDE plugin’s wizard, planned</span>
-        </div>
-    </div>
-</Section>
-
-@* The stakes: work every developer knows, never the free levels' limits. *@
-<Section Class="site-band site-story site-story-88">
-    <div class="site-story-col">
-        <div class="site-story-head">
-            <Heading Level="2" Wrap="TextWrap.Balance" Class="site-h2">Every new page adds more work</Heading>
-            <TextBlock Color="Color.Muted">Components make building a single page quick. Building, upgrading and checking a growing app is where most libraries leave you on your own.</TextBlock>
-        </div>
-        <StoryPoints Items="Stakes" />
-    </div>
-</Section>
-
-<Section Class="site-story site-story-88">
-    <div class="site-story-col">
-        <Heading Level="2" Wrap="TextWrap.Balance" Class="site-h2">What Pro does for you</Heading>
-        <StoryPoints Items="Value" />
-    </div>
-</Section>
-
-<Section Class="site-band site-story site-story-88">
-    <div class="site-story-col site-story-col-steps">
-        <Heading Level="2" Wrap="TextWrap.Balance" Class="site-h2">Getting Pro takes three steps</Heading>
-        <StorySteps Items="Plan" />
-    </div>
-</Section>
-
 <Section Spacing="SectionSpacing.None" id="plans">
     <div class="site-pricing-col site-pricing-top">
         <div class="site-pricing-intro">
-            <Heading Level="2" Wrap="TextWrap.Balance" Class="site-h2">Start free, and add Pro when you need it</Heading>
+            <Heading Level="1" Wrap="TextWrap.Balance" Class="site-h2">Everything free stays free.</Heading>
             <TextBlock Color="Color.Muted" Class="site-pricing-lead">
                 Every component is open source under the MIT license, and you don’t need an account to use them. A free account adds app starters, page blocks and a complete sample app. Pro adds tools to build faster and maintain with confidence.
             </TextBlock>
@@ -231,6 +127,110 @@
                 </Form>
             }
         </Card>
+    </div>
+</Section>
+
+@* Why Pro (SY2), after the plans: the work every new page adds, what Pro does about it, three steps to get it. *@
+<Section Spacing="SectionSpacing.None">
+    <div class="site-pricing-hero">
+        <div class="site-pricing-hero-text">
+            <div class="site-pricing-hero-badges">
+                <Badge Accent="Accent.Neutral" Variant="BadgeVariant.Solid" Pill>Pro</Badge>
+                <Badge Variant="BadgeVariant.Outline" Pill>Preview</Badge>
+            </div>
+            <Heading Level="2" Wrap="TextWrap.Balance" Class="site-pricing-title">Build faster. Maintain with confidence.</Heading>
+            <TextBlock Color="Color.Muted" Class="site-pricing-hero-lead">Pro creates list, detail and form pages for any model in your app. It audits every page for accessibility. It updates your code for name changes when you upgrade. Use it from the CLI or your coding agent, and from your IDE once its plugins ship.</TextBlock>
+            <div class="site-pricing-hero-actions">
+                <Button Href="pricing#reserve" Size="ControlSize.Lg">Reserve the founding price</Button>
+            </div>
+            <p class="site-pricing-note">$299 a year instead of $499 for the first 100 developers who reserve. Reserving is free, and you pay nothing until launch.</p>
+        </div>
+        @* A drawing of the plugin's wizard, to show the idea: the form, then the changes to review. In a
+           project window from 1024px, on its own below. *@
+        <div class="site-ide" role="img" aria-label="Illustration: the IDE plugin’s Add CRUD wizard, with a model, the pages to make, a layout and four changes to review">
+            <div class="site-ide-bar"><i></i><i></i><i></i><span>MyApp</span></div>
+            <div class="site-ide-back">
+                <div class="site-ide-tree">
+                    <span>MyApp</span>
+                    <span data-depth="1">Components</span>
+                    <span data-depth="1">Pages</span>
+                    <span data-depth="2" data-current>Products</span>
+                    <span data-depth="1">Models</span>
+                    <span data-depth="2">Product.cs</span>
+                    <span data-depth="1">Program.cs</span>
+                </div>
+                <pre class="site-ide-code">public class Product
+{
+    public int Id { get; set; }
+    public string Name { get; set; }
+    public decimal Price { get; set; }
+    public int Stock { get; set; }
+}</pre>
+            </div>
+            <div class="site-wizard">
+                <div class="site-wizard-head">
+                    <Icon Name="Lucide.Wand" />
+                    <span>Add CRUD</span>
+                    <Badge Size="BadgeSize.Sm" Accent="Accent.Neutral" Variant="BadgeVariant.Solid" Pill>Pro</Badge>
+                </div>
+                <div class="site-wizard-body">
+                    <div>
+                        <span class="site-wizard-label">Model</span>
+                        <span class="site-wizard-select">Product<Icon Name="Lucide.ChevronDown" /></span>
+                    </div>
+                    <div>
+                        <span class="site-wizard-label">Pages</span>
+                        @foreach (var made in (string[])["List, with search and paging", "Detail", "Create and edit form"])
+                        {
+                            <span class="site-wizard-check"><i><Icon Name="Lucide.Check" /></i>@made</span>
+                        }
+                    </div>
+                    <div>
+                        <span class="site-wizard-label">Layout</span>
+                        <span class="site-wizard-select">Sidebar app<Icon Name="Lucide.ChevronDown" /></span>
+                    </div>
+                    <div>
+                        <span class="site-wizard-label">Changes to review</span>
+                        <span class="site-wizard-changes">
+                            <span><b data-kind="add">+</b> Pages/Products/List.razor</span>
+                            <span><b data-kind="add">+</b> Pages/Products/Detail.razor</span>
+                            <span><b data-kind="add">+</b> Pages/Products/Edit.razor</span>
+                            <span><b data-kind="edit">~</b> Layout/NavMenu.razor</span>
+                        </span>
+                    </div>
+                </div>
+                <div class="site-wizard-foot">
+                    <span>Cancel</span>
+                    <span data-primary>Apply 4 changes</span>
+                </div>
+            </div>
+            <span class="site-ide-caption">Illustration: the IDE plugin’s wizard, planned</span>
+        </div>
+    </div>
+</Section>
+
+@* The stakes: work every developer knows, never the free levels' limits. *@
+<Section Class="site-band site-story site-story-88">
+    <div class="site-story-col">
+        <div class="site-story-head">
+            <Heading Level="2" Wrap="TextWrap.Balance" Class="site-h2">Every new page adds more work</Heading>
+            <TextBlock Color="Color.Muted">Components make building a single page quick. Building, upgrading and checking a growing app is where most libraries leave you on your own.</TextBlock>
+        </div>
+        <StoryPoints Items="Stakes" />
+    </div>
+</Section>
+
+<Section Class="site-story site-story-88">
+    <div class="site-story-col">
+        <Heading Level="2" Wrap="TextWrap.Balance" Class="site-h2">What Pro does for you</Heading>
+        <StoryPoints Items="Value" />
+    </div>
+</Section>
+
+<Section Class="site-band site-story site-story-88">
+    <div class="site-story-col site-story-col-steps">
+        <Heading Level="2" Wrap="TextWrap.Balance" Class="site-h2">Getting Pro takes three steps</Heading>
+        <StorySteps Items="Plan" />
     </div>
 </Section>
 

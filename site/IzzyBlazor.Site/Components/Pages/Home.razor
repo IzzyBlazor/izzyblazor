@@ -29,16 +29,10 @@
             <TextBlock Color="Color.Muted" Class="site-hero-sub">
                 IzzyBlazor has @Registry.ComponentCountLabel open-source components that are interactive in every render mode, even static SSR.
             </TextBlock>
+            @* Board L1: the second choice asks for no commitment, so it browses; the closing band asks for the account. *@
             <div class="site-hero-actions">
                 <Button Href="docs/get-started/create-app" Size="ControlSize.Lg">Get started</Button>
-                @if (SignedIn)
-                {
-                    <Button Href="templates" Size="ControlSize.Lg" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Browse templates</Button>
-                }
-                else
-                {
-                    <Button Href="@AccountService.SignIn" Size="ControlSize.Lg" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Create free account</Button>
-                }
+                <Button Href="docs/components" Size="ControlSize.Lg" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Browse components</Button>
             </div>
         </div>
         @* Pictures of the page /frame/home-store, at a desktop's width and a phone's (HomePosterTests takes them),

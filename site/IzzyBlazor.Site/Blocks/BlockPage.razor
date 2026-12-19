@@ -38,11 +38,11 @@ else if (_block is not null)
             <div class="site-lead">@_block.Manifest.Summary</div>
         </Stack>
 
-        @* Its screens, as a page or an app template shows them: each layout at a desktop's width, Pro ones marked,
-           then each at a phone's. A Pro block (its template never reaches the site) has its card's picture. *@
+        @* Its screens (T3): its variants as chips, then one at a desktop's or a phone's width. A Pro block (its
+           template never reaches the site) has its card's picture. *@
         @if (_block.Free)
         {
-            <TemplateScreens Name="@_block.Name" Folder="@_block.ScreenFolder" Screens="_block.Screens" />
+            <BlockScreens Block="_block" />
         }
         else
         {

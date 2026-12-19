@@ -71,19 +71,20 @@ public sealed record Block(ItemDefinition Definition)
     public string ScreenFolder => $"img/blocks/{Id}";
 
     /// <summary>
-    /// Its layouts as its screens show them: the default (null when it has no Layout setting), then each Pro one,
-    /// with the name its screens' files take (<c>split</c>; <c>preview</c> with no Layout setting), then the page it
-    /// writes, if any (<see cref="ExtraPage"/>, <c>page</c>).
+    /// Its layouts as its screens show them: the default (null when it has no Layout setting), then each other one,
+    /// Pro ones marked, with the name its screens' files take (<c>split</c>; <c>preview</c> with no Layout setting),
+    /// then the page it writes, if any (<see cref="ExtraPage"/>, <c>page</c>).
     /// </summary>
     public IReadOnlyList<(string? Layout, string Slug, bool Pro, bool Page)> ScreenLayouts
     {
         get
         {
-            var layout = Manifest.Parameters.FirstOrDefault(p => p.Name == "Layout")?.Default is { Length: > 0 } d ? d : null;
+            var setting = Manifest.Parameters.FirstOrDefault(p => p.Name == "Layout");
+            var layout = setting?.Default is { Length: > 0 } d ? d : null;
             return
             [
-                (layout, layout is null ? "preview" : LayoutSlug(layout), false, false),
-                .. ProLayouts.Select(l => ((string?)l, LayoutSlug(l), true, false)),
+                (layout, layout is null ? "preview" : LayoutSlug(layout), ProLayouts.Contains(layout ?? ""), false),
+                .. (setting?.Choices ?? []).Where(c => c != layout).Select(c => ((string?)c, LayoutSlug(c), ProLayouts.Contains(c), false)),
                 .. ExtraPage is { } page ? [((string?)page, "page", false, true)] : Array.Empty<(string?, string, bool, bool)>(),
             ];
         }
@@ -91,7 +92,7 @@ public sealed record Block(ItemDefinition Definition)
 
     /// <summary>The address of a screen's preview, such as <c>frame/blocks/faq?layout=split</c>.</summary>
     public string FrameAddress(string slug, bool pro, bool page) =>
-        $"frame/blocks/{Id}{(page ? "?page=1" : pro ? "?layout=" + slug : "")}";
+        $"frame/blocks/{Id}{(page ? "?page=1" : slug != ScreenLayouts[0].Slug ? "?layout=" + slug : "")}";
 
     /// <summary>
     /// Its screens, as a page or an app template has them (TemplateScreens): each layout at a desktop's width, then each
