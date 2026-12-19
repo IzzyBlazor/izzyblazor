@@ -38,6 +38,19 @@ public class ComponentDefaultsTests : BunitContext
     }
 
     [Fact]
+    public void Button_defaults_reach_the_apps_buttons_not_the_ones_a_component_draws()
+    {
+        Services.AddIzzyBlazorCore(o => o.Defaults<Button>().Set(b => b.Size, ControlSize.Lg));
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+
+        Assert.Contains("ib-btn-lg", Render<Button>(p => p.AddChildContent("Save")).Find("button").ClassName);
+
+        var confirm = Render<ConfirmDialog>(p => p.Add(c => c.For, "delete-order").Add(c => c.Message, "Delete this order?"));
+        Assert.NotEmpty(confirm.FindAll(".ib-dialog-footer .ib-btn"));
+        Assert.All(confirm.FindAll(".ib-dialog-footer .ib-btn"), b => Assert.DoesNotContain("ib-btn-lg", b.ClassName));
+    }
+
+    [Fact]
     public void A_fields_defaults_reach_it_and_its_tag_still_wins()
     {
         Services.AddIzzyBlazorCore(o => o.Defaults<TextField>().Set(t => t.Size, ControlSize.Lg));

@@ -75,11 +75,11 @@
                         <span class="ib-repeat-remove">
                             @if (RendererInfo.IsInteractive)
                             {
-                                <IconButton Icon="Lucide.X" Label="@string.Format(Culture, TextDefaults.RepeaterRemove, label)" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" OnClick="() => RemoveAt(index)" />
+                                <OwnIconButton Icon="Lucide.X" Label="@string.Format(Culture, TextDefaults.RepeaterRemove, label)" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" OnClick="() => RemoveAt(index)" />
                             }
                             else
                             {
-                                <IconButton Icon="Lucide.X" Label="@string.Format(Culture, TextDefaults.RepeaterRemove, label)" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm"
+                                <OwnIconButton Icon="Lucide.X" Label="@string.Format(Culture, TextDefaults.RepeaterRemove, label)" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm"
                                             Submit Name="@FormRepeatCommand.FieldName" Value="@($"{Key}:remove:{index}")" formnovalidate />
                             }
                         </span>
@@ -103,13 +103,13 @@
                 var addFocus = _focus == -1;
                 if (RendererInfo.IsInteractive)
                 {
-                    <Button StartIcon="Lucide.Plus" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" OnClick="Add" @ref="_addButton">@(AddText ?? TextDefaults.RepeaterAdd)</Button>
+                    <OwnButton StartIcon="Lucide.Plus" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" OnClick="Add" @ref="_addButton">@(AddText ?? TextDefaults.RepeaterAdd)</OwnButton>
                 }
                 else
                 {
-                    <Button StartIcon="Lucide.Plus" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm"
+                    <OwnButton StartIcon="Lucide.Plus" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm"
                             Submit Name="@FormRepeatCommand.FieldName" Value="@($"{Key}:add")" formnovalidate
-                            data-ib-autofocus="@(addFocus ? "" : null)" autofocus="@addFocus">@(AddText ?? TextDefaults.RepeaterAdd)</Button>
+                            data-ib-autofocus="@(addFocus ? "" : null)" autofocus="@addFocus">@(AddText ?? TextDefaults.RepeaterAdd)</OwnButton>
                 }
             }
             @Footer

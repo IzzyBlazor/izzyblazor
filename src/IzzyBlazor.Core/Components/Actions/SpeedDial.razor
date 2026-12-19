@@ -106,8 +106,8 @@
     {
         <link rel="stylesheet" href="@Assets["_content/IzzyBlazor.Core/speed-dial.css"]" />
         <button @attributes="TriggerAttributes" type="button" class="@ButtonClass" style="@ButtonStyle" aria-label="@Label">
-            <Icon Name="@(Icon ?? IconSet.Current.Get(IconPurpose.Plus))" Class="ib-sd-closed" />
-            <Icon Name="@(OpenIcon ?? IconSet.Current.Get(IconPurpose.Close))" Class="ib-sd-open" />
+            <OwnIcon Name="@(Icon ?? IconSet.Current.Get(IconPurpose.Plus))" Class="ib-sd-closed" />
+            <OwnIcon Name="@(OpenIcon ?? IconSet.Current.Get(IconPurpose.Close))" Class="ib-sd-open" />
         </button>
         <ib-speed-dial hidden data-ib-hover="@(OpenOn == SpeedDialTrigger.Hover ? "" : null)"></ib-speed-dial>
     };

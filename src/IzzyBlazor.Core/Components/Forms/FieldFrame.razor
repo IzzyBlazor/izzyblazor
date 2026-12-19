@@ -170,7 +170,7 @@ else
         {
             @if (HintStatus is { } status and not Status.Neutral)
             {
-                <p class="ib-field-hint ib-field-hint-status" id="@HintId" style="color: var(--ib-color-@(status.ToString().ToLowerInvariant())-text)"><Icon Name="Alert.DefaultIcon(status)" /> @Hint</p>
+                <p class="ib-field-hint ib-field-hint-status" id="@HintId" style="color: var(--ib-color-@(status.ToString().ToLowerInvariant())-text)"><OwnIcon Name="Alert.DefaultIcon(status)" /> @Hint</p>
             }
             else
             {
@@ -185,7 +185,7 @@ else
             <div class="ib-field-error" id="@ErrorId">
                 @foreach (var error in Errors)
                 {
-                    <p><Icon Purpose="IconPurpose.Error" /> @error</p>
+                    <p><OwnIcon Purpose="IconPurpose.Error" /> @error</p>
                 }
             </div>
         }

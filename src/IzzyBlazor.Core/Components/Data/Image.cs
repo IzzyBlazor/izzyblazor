@@ -248,7 +248,7 @@ public partial class VideoEmbed : StyledComponentBase
         builder.OpenElement(15, "span");
         builder.AddAttribute(16, "class", "ib-video-play");
         builder.AddAttribute(17, "aria-hidden", "true");
-        builder.OpenComponent<Icon>(18);
+        builder.OpenComponent<OwnIcon>(18);
         builder.AddComponentParameter(19, nameof(Icon.Name), IconSet.Current.Get(IconPurpose.Play));
         builder.CloseComponent();
         builder.CloseElement();
@@ -288,7 +288,7 @@ public partial class VideoEmbed : StyledComponentBase
         }
         else
         {
-            builder.OpenComponent<Icon>(44);
+            builder.OpenComponent<OwnIcon>(44);
             builder.AddComponentParameter(45, nameof(Icon.Purpose), (IconPurpose?)IconPurpose.Clock);
             builder.CloseComponent();
             builder.OpenElement(46, "span");

@@ -812,11 +812,11 @@
                     <button type="button" class="ib-btn ib-btn-neutral ib-btn-outline ib-btn-sm ib-btn-icon-only" data-ib-zoom-by="2" hidden="@zoomOut"
                             aria-label="@TextDefaults.ChartZoomOut" title="@TextDefaults.ChartZoomOut" aria-keyshortcuts="-"
                             disabled="@(model.View?.Share is null)">
-                        <Icon Name="Lucide.ZoomOut" />
+                        <OwnIcon Name="Lucide.ZoomOut" />
                     </button>
                     <button type="button" class="ib-btn ib-btn-neutral ib-btn-outline ib-btn-sm ib-btn-icon-only" data-ib-zoom-by="0.5" hidden="@zoomOut"
                             aria-label="@TextDefaults.ChartZoomIn" title="@TextDefaults.ChartZoomIn" aria-keyshortcuts="+">
-                        <Icon Name="Lucide.ZoomIn" />
+                        <OwnIcon Name="Lucide.ZoomIn" />
                     </button>
                     }
                 }
@@ -825,8 +825,8 @@
                     @* Pause updates, at the end; pressed, the chart keeps its drawing. *@
                     <button type="button" class="ib-btn ib-btn-neutral ib-btn-outline ib-btn-sm ib-btn-icon-only ib-chart-pause" data-ib-script hidden="@pauseOut"
                             aria-label="@TextDefaults.ChartPauseUpdates" aria-pressed="@(_paused ? "true" : "false")" @onclick="TogglePause">
-                        <Icon Purpose="IconPurpose.Pause" Class="ib-chart-pause-icon" />
-                        <Icon Purpose="IconPurpose.Play" Class="ib-chart-play-icon" />
+                        <OwnIcon Purpose="IconPurpose.Pause" Class="ib-chart-pause-icon" />
+                        <OwnIcon Purpose="IconPurpose.Play" Class="ib-chart-play-icon" />
                     </button>
                 }
                 @if (Download)

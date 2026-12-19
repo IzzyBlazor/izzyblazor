@@ -29,7 +29,9 @@ public sealed class IzzyBlazorOptions
     /// phone: <c>o.Defaults&lt;DialogFooter&gt;().Set(f => f.StackBelow, Breakpoint.Sm)</c>. A value written on the
     /// component's tag still wins, <c>@null</c> included. For a generic component, any item type reaches every one of
     /// it: <c>o.Defaults&lt;DataGrid&lt;object&gt;&gt;().Set(g => g.Striped, true)</c>. They reach that component only, not
-    /// components built on it, and apply in every render mode: give a WebAssembly (<c>.Client</c>) project the same calls.
+    /// components built on it, nor the buttons, icons, badges and fields a component draws inside itself (a dialog's
+    /// Cancel button, a pager's arrows); the library's own menus, popovers and dialog footers do follow them. They apply
+    /// in every render mode: give a WebAssembly (<c>.Client</c>) project the same calls.
     /// </summary>
     /// <example>
     /// <code>

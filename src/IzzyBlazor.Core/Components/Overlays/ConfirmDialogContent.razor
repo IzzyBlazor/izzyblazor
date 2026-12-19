@@ -7,8 +7,8 @@
 
 <p class="ib-confirm-message">@Message</p>
 <DialogFooter>
-    <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral" OnClick="() => Dialog?.Cancel()" autofocus>@(Options.CancelText ?? Text.Cancel)</Button>
-    <Button Accent="Options.Accent" OnClick="() => Dialog?.Close(true)">@(Options.ConfirmText ?? Text.Ok)</Button>
+    <OwnButton Variant="ButtonVariant.Outline" Accent="Accent.Neutral" OnClick="() => Dialog?.Cancel()" autofocus>@(Options.CancelText ?? Text.Cancel)</OwnButton>
+    <OwnButton Accent="Options.Accent" OnClick="() => Dialog?.Close(true)">@(Options.ConfirmText ?? Text.Ok)</OwnButton>
 </DialogFooter>
 
 @code {

@@ -176,7 +176,7 @@ else
     // A row's button: the item's icon, its text the name and tooltip.
     private RenderFragment RowButton => __builder =>
     {
-        <IconButton Icon="@(Icon ?? throw new InvalidOperationException("A MenuItem shown as a row's button needs an Icon. Give it one, or set the ActionColumn's Overflow to Always."))"
+        <OwnIconButton Icon="@(Icon ?? throw new InvalidOperationException("A MenuItem shown as a row's button needs an Icon. Give it one, or set the ActionColumn's Overflow to Always."))"
                     Label="@FragmentText.Of(ChildContent)" Variant="ButtonVariant.Ghost" Accent="@Accent" Size="ControlSize.Sm"
                     Href="@Href" Disabled="@Disabled" Submit="@Submit" Name="@Name" Value="@Value" FormAction="@FormAction" Form="@Form"
                     OnClick="@OnClick" @attributes="AdditionalAttributes" />
@@ -281,14 +281,14 @@ else
                     }
                     else
                     {
-                        <Icon Purpose="IconPurpose.Check" />
+                        <OwnIcon Purpose="IconPurpose.Check" />
                     }
                 }
             </span>
         }
         @if (Icon is { } icon)
         {
-            <Icon Name="icon" />
+            <OwnIcon Name="icon" />
         }
         @if (string.IsNullOrWhiteSpace(Description))
         {
@@ -312,7 +312,7 @@ else
             <kbd class="ib-menu-shortcut" id="@ShortcutId" aria-hidden="true">@foreach (var (key, plus) in ShortcutKeys(Shortcut)){if (plus){<span class="ib-menu-key-plus">+</span>}<kbd class="ib-menu-key">@if (key.Length == 1 && ModifierIcon(key[0]) is { } modifier){
                         @* Mac modifier symbols as icons: no web font has them, and system fallbacks draw
                            them at very different sizes. The character stays for screen readers. *@
-                        <Icon Name="modifier" Class="ib-menu-key-icon" /><span class="ib-visually-hidden">@key</span>}else{@key}</kbd>}</kbd>
+                        <OwnIcon Name="modifier" Class="ib-menu-key-icon" /><span class="ib-visually-hidden">@key</span>}else{@key}</kbd>}</kbd>
         }
     </text>;
 

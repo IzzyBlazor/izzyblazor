@@ -1037,7 +1037,7 @@
         <span aria-hidden="true" class="ib-sched-bar-text">
             @if (startsBefore)
             {
-                <span class="ib-sched-from"><Icon Purpose="IconPurpose.ChevronLeft" />@e.FirstDay.ToString("MMM d", culture)</span>
+                <span class="ib-sched-from"><OwnIcon Purpose="IconPurpose.ChevronLeft" />@e.FirstDay.ToString("MMM d", culture)</span>
             }
             @if (AppointmentTemplate is { } template)
             {
@@ -1263,10 +1263,10 @@
         @* A pair: side by side with no gap, each narrower than an icon button so the two chevrons read as one control. *@
         <span class="ib-sched-arrows">
         <a class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-icon-only" href="@Href(view, SchedulerLayout.Step(view, date, -1, AgendaDays))" @onclick="() => GoAsync(view, SchedulerLayout.Step(view, date, -1, AgendaDays))" @onclick:preventDefault="Bound" data-ib-key="@Key("p")" aria-keyshortcuts="@Key("P")" aria-label="@string.Format(culture, TextDefaults.SchedulerPrevious, period)">
-            <Icon Purpose="IconPurpose.ChevronLeft" />
+            <OwnIcon Purpose="IconPurpose.ChevronLeft" />
         </a>
         <a class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-icon-only" href="@Href(view, SchedulerLayout.Step(view, date, 1, AgendaDays))" @onclick="() => GoAsync(view, SchedulerLayout.Step(view, date, 1, AgendaDays))" @onclick:preventDefault="Bound" data-ib-key="@Key("n")" aria-keyshortcuts="@Key("N")" aria-label="@string.Format(culture, TextDefaults.SchedulerNext, period)">
-            <Icon Purpose="IconPurpose.ChevronRight" />
+            <OwnIcon Purpose="IconPurpose.ChevronRight" />
         </a>
         </span>
     };
@@ -1281,7 +1281,7 @@
         @* The period, a button to a month to go to any date (Outlook's). *@
         <Popover Placement="Placement.BottomStart" Class="ib-sched-jump">
             <Trigger>
-                <Button Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" EndIcon="IconSet.Current.Get(IconPurpose.ChevronDown)" Class="ib-sched-title" @attributes="context"><span class="ib-sched-title-long">@TitleOf(view, date, first, last, culture)</span><span class="ib-sched-title-short">@TitleOf(view, date, first, last, culture, "MMM yyyy")</span><span class="ib-visually-hidden">, @TextDefaults.SchedulerGoTo.ToLower(culture)</span></Button>
+                <OwnButton Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" EndIcon="IconSet.Current.Get(IconPurpose.ChevronDown)" Class="ib-sched-title" @attributes="context"><span class="ib-sched-title-long">@TitleOf(view, date, first, last, culture)</span><span class="ib-sched-title-short">@TitleOf(view, date, first, last, culture, "MMM yyyy")</span><span class="ib-visually-hidden">, @TextDefaults.SchedulerGoTo.ToLower(culture)</span></OwnButton>
             </Trigger>
             <ChildContent>
                 @* A GET form: with script, a day chosen goes there at once; with none, Go does. *@
@@ -1312,8 +1312,8 @@
             var hiddenCount = Kinds.Count(c => Hidden.Contains(c.Value));
             <Menu Placement="Placement.BottomEnd" Class="ib-sched-cats">
                 <Trigger>
-                    <Button StartIcon="IconSet.Current.Get(IconPurpose.Filter)" EndIcon="IconSet.Current.Get(IconPurpose.ChevronDown)" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Class="ib-sched-cats-btn"
-                            data-active="@(hiddenCount > 0 ? "" : null)" aria-label="@(hiddenCount > 0 ? string.Format(culture, TextDefaults.SchedulerCategoriesHidden, hiddenCount, Kinds.Count) : null)" @attributes="context">@TextDefaults.SchedulerCategories</Button>
+                    <OwnButton StartIcon="IconSet.Current.Get(IconPurpose.Filter)" EndIcon="IconSet.Current.Get(IconPurpose.ChevronDown)" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Class="ib-sched-cats-btn"
+                            data-active="@(hiddenCount > 0 ? "" : null)" aria-label="@(hiddenCount > 0 ? string.Format(culture, TextDefaults.SchedulerCategoriesHidden, hiddenCount, Kinds.Count) : null)" @attributes="context">@TextDefaults.SchedulerCategories</OwnButton>
                 </Trigger>
                 <ChildContent>
                 @foreach (var c in Kinds)
@@ -1335,7 +1335,7 @@
                address drawn while the form was open still has after it closes in the browser. *@
             <Menu Placement="Placement.BottomEnd" Class="ib-sched-views">
         <Trigger>
-            <Button StartIcon="IconSet.Current.Get(IconPurpose.Calendar)" EndIcon="IconSet.Current.Get(IconPurpose.ChevronDown)" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Class="ib-sched-views-btn" @attributes="context">@ViewName(view)</Button>
+            <OwnButton StartIcon="IconSet.Current.Get(IconPurpose.Calendar)" EndIcon="IconSet.Current.Get(IconPurpose.ChevronDown)" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Class="ib-sched-views-btn" @attributes="context">@ViewName(view)</OwnButton>
         </Trigger>
         <ChildContent>
                 @if (Bound)
@@ -1365,7 +1365,7 @@
         // A day the view shows, so the new appointment is where the reader can see it.
         var date = SchedulerLayout.Shown(CurrentView, CurrentDate, FirstDay, AgendaDays);
             <a class="ib-btn ib-btn-primary ib-btn-solid ib-sched-new" href="@NewHref(date)" data-ib-key="@Key("c")" aria-keyshortcuts="@Key("C")" aria-label="@TextDefaults.SchedulerNew" title="@TextDefaults.SchedulerNew">
-                <Icon Purpose="IconPurpose.Plus" /><span class="ib-sched-new-text">@TextDefaults.SchedulerNewShort</span>
+                <OwnIcon Purpose="IconPurpose.Plus" /><span class="ib-sched-new-text">@TextDefaults.SchedulerNewShort</span>
             </a>
     };
 
@@ -1514,7 +1514,7 @@
             {
                 <Form EditContext="_context" FormName="@(RendererInfo.IsInteractive ? null : SchedulerEditBinding.FormName)" OnSubmit="SubmitAsync" action="@(_refused is not null && !RendererInfo.IsInteractive ? EditHref(_refused) : null)">
                     <FormErrors />
-                    <TextField @bind-Value="_model.Title" name="@($"{name}.Title")" Label="@TextDefaults.SchedulerTitleField" autofocus />
+                    <OwnTextField @bind-Value="_model.Title" name="@($"{name}.Title")" Label="@TextDefaults.SchedulerTitleField" autofocus />
                     @* Each day beside its time, as one row (MUI's form). *@
                     <div class="ib-sched-when">
                         <DateField @bind-Value="_model.StartDate" name="@($"{name}.StartDate")" Label="@TextDefaults.SchedulerStartDate" />
@@ -1531,7 +1531,7 @@
                     @if (_category is not null && Kinds.Count > 0)
                     {
                         @* The category sets the appointment's color, as MUI's form sets its resource. *@
-                        <Select TValue="string" @bind-Value="_model.Category" name="@($"{name}.Category")" Label="@TextDefaults.SchedulerCategory"
+                        <OwnSelect TValue="string" @bind-Value="_model.Category" name="@($"{name}.Category")" Label="@TextDefaults.SchedulerCategory"
                                 Items="@Kinds.Select(c => c.Value)" ItemText="@CategoryTitle"
                                 ItemTemplate="CategoryOption" />
                     }
@@ -1547,7 +1547,7 @@
                                            Accent="Accent.Danger" Variant="ButtonVariant.Ghost" Class="ib-sched-delete"
                                            OnConfirm="DeleteAsync" Name="@(RendererInfo.IsInteractive ? null : $"{name}.Remove")" Value="@(RendererInfo.IsInteractive ? null : "true")" formnovalidate>@TextDefaults.SchedulerDeleteAppointment</ConfirmButton>
                         }
-                        <Button Submit>@TextDefaults.Save</Button>
+                        <OwnButton Submit>@TextDefaults.Save</OwnButton>
                     </DialogFooter>
                 </Form>
             }

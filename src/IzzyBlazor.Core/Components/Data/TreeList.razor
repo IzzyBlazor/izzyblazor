@@ -58,11 +58,11 @@
                 var list = TreeToggled(key, row.Open, row.OpenByDefault);
                 if (UseState)
                 {
-                    <button type="button" class="ib-grid-expand ib-treelist-toggle" aria-expanded="@(row.Open ? "true" : "false")" aria-label="@label" title="@label" @onclick="() => SetTreeOpenAsync(list)"><Icon Purpose="IconPurpose.ChevronRight" /></button>
+                    <button type="button" class="ib-grid-expand ib-treelist-toggle" aria-expanded="@(row.Open ? "true" : "false")" aria-label="@label" title="@label" @onclick="() => SetTreeOpenAsync(list)"><OwnIcon Purpose="IconPurpose.ChevronRight" /></button>
                 }
                 else
                 {
-                    <a class="ib-grid-expand ib-treelist-toggle" href="@TreeLink(list)" aria-expanded="@(row.Open ? "true" : "false")" aria-label="@label" title="@label"><Icon Purpose="IconPurpose.ChevronRight" /></a>
+                    <a class="ib-grid-expand ib-treelist-toggle" href="@TreeLink(list)" aria-expanded="@(row.Open ? "true" : "false")" aria-label="@label" title="@label"><OwnIcon Purpose="IconPurpose.ChevronRight" /></a>
                 }
             }
             else if (_treeHasChildren)
@@ -71,7 +71,7 @@
             }
             @if (ItemIcon?.Invoke(item, row.Open) is { } icon)
             {
-                <Icon Name="icon" Class="ib-treelist-icon" />
+                <OwnIcon Name="icon" Class="ib-treelist-icon" />
             }
             <span class="ib-treelist-value">@content</span>
         </span>
@@ -149,11 +149,11 @@
             {
                 @if (UseState)
                 {
-                    <IconButton Icon="Lucide.GripVertical" Label="@label" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" Class="ib-treelist-grip" OnClick="@(() => _stateMoveKey = key)" />
+                    <OwnIconButton Icon="Lucide.GripVertical" Label="@label" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" Class="ib-treelist-grip" OnClick="@(() => _stateMoveKey = key)" />
                 }
                 else
                 {
-                    <IconButton Icon="Lucide.GripVertical" Label="@label" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" Class="ib-treelist-grip"
+                    <OwnIconButton Icon="Lucide.GripVertical" Label="@label" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" Class="ib-treelist-grip"
                                 Href="@Navigation.GetUriWithQueryParameters(new Dictionary<string, object?> { [MoveQueryKey] = key, [MoveNearQueryKey] = null, [MoveAtQueryKey] = null })"
                                 data-ib-autofocus="@(key == _dropped ? "" : null)" />
                 }
@@ -177,11 +177,11 @@
         }
         else if (UseState)
         {
-            <IconButton Icon="Lucide.FolderInput" Label="@label" OnClick="@(() => _stateMoveKey = key)" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-edit />
+            <OwnIconButton Icon="Lucide.FolderInput" Label="@label" OnClick="@(() => _stateMoveKey = key)" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-edit />
         }
         else
         {
-            <IconButton Icon="Lucide.FolderInput" Label="@label" Href="@href" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-edit="@MoveQueryKey" />
+            <OwnIconButton Icon="Lucide.FolderInput" Label="@label" Href="@href" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-edit="@MoveQueryKey" />
         }
     };
 
@@ -270,10 +270,10 @@
                     <Alert Status="Status.Warning">@TextDefaults.EditRowGone</Alert>
                 }
                 <DialogFooter>
-                    <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Href="@EditEndHref" Class="ib-dialog-dismiss" data-ib-edit-cancel>@TextDefaults.Cancel</Button>
+                    <OwnButton Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Href="@EditEndHref" Class="ib-dialog-dismiss" data-ib-edit-cancel>@TextDefaults.Cancel</OwnButton>
                     @if (found)
                     {
-                        <Button Submit>@TextDefaults.TreeMove</Button>
+                        <OwnButton Submit>@TextDefaults.TreeMove</OwnButton>
                     }
                 </DialogFooter>
             </Form>
@@ -297,11 +297,11 @@
         var label = all ? TextDefaults.TreeCollapseAll : TextDefaults.TreeExpandAll;
         if (UseState)
         {
-            <button type="button" class="ib-grid-expand ib-treelist-toggle" aria-expanded="@(all ? "true" : "false")" aria-label="@label" title="@label" @onclick="() => SetTreeOpenAsync(TreeAll(!all))"><Icon Purpose="IconPurpose.ChevronRight" /></button>
+            <button type="button" class="ib-grid-expand ib-treelist-toggle" aria-expanded="@(all ? "true" : "false")" aria-label="@label" title="@label" @onclick="() => SetTreeOpenAsync(TreeAll(!all))"><OwnIcon Purpose="IconPurpose.ChevronRight" /></button>
         }
         else
         {
-            <a class="ib-grid-expand ib-treelist-toggle" href="@TreeLink(TreeAll(!all))" aria-expanded="@(all ? "true" : "false")" aria-label="@label" title="@label"><Icon Purpose="IconPurpose.ChevronRight" /></a>
+            <a class="ib-grid-expand ib-treelist-toggle" href="@TreeLink(TreeAll(!all))" aria-expanded="@(all ? "true" : "false")" aria-label="@label" title="@label"><OwnIcon Purpose="IconPurpose.ChevronRight" /></a>
         }
     };
 }

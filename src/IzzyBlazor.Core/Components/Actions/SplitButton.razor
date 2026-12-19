@@ -48,18 +48,18 @@
     See also: Button, ButtonGroup, Menu, Toolbar.
 *@
 
-<ButtonGroup Label="@Label" Accent="Accent" Variant="Variant" Size="Size" FullWidth="FullWidth" Class="@_class" Style="@_style">
+<OwnButtonGroup Label="@Label" Accent="Accent" Variant="Variant" Size="Size" FullWidth="FullWidth" Class="@_class" Style="@_style">
     @Main
     <Menu Placement="Placement" PanelWidth="PanelWidth">
         <Trigger Context="wiring">
-            <IconButton @attributes="ToggleAttributes(wiring)"
+            <OwnIconButton @attributes="ToggleAttributes(wiring)"
                         Icon="IconSet.Current.Get(IconPurpose.ChevronDown)"
                         Label="@ToggleLabel"
                         Disabled="@(Disabled || MenuDisabled)" />
         </Trigger>
         <ChildContent>@ChildContent</ChildContent>
     </Menu>
-</ButtonGroup>
+</OwnButtonGroup>
 
 @code {
     /// <summary>The main button's text, or with <see cref="IconOnly"/> its name for screen readers and its tooltip.</summary>

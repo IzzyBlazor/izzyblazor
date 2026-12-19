@@ -12,7 +12,7 @@
     <ib-field-control class="@ControlClass">
         @if (StartIcon is { } start)
         {
-            <Icon Name="start" Class="ib-field-icon ib-field-icon-start" />
+            <OwnIcon Name="start" Class="ib-field-icon ib-field-icon-start" />
         }
         <input inputmode="@InputMode"
                @attributes="ControlAttributes"
@@ -38,13 +38,13 @@
         @if (ShowsReveal)
         {
             <button type="button" class="ib-field-reveal" data-ib-reveal hidden aria-label="@(RevealLabel ?? TextDefaults.ShowPassword)" aria-pressed="false">
-                <Icon Purpose="IconPurpose.Show" Class="ib-reveal-show" />
-                <Icon Purpose="IconPurpose.Hide" Class="ib-reveal-hide" />
+                <OwnIcon Purpose="IconPurpose.Show" Class="ib-reveal-show" />
+                <OwnIcon Purpose="IconPurpose.Hide" Class="ib-reveal-hide" />
             </button>
         }
         else if (EndIconShown is { } end)
         {
-            <Icon Name="end" Class="ib-field-icon ib-field-icon-end" />
+            <OwnIcon Name="end" Class="ib-field-icon ib-field-icon-end" />
         }
         @if (Clearable && !IsDisabled && !IsReadOnly)
         {
@@ -55,7 +55,7 @@
     @if (IsPassword)
     {
         @* Filled by the script while Caps Lock is on: a status that's there from the start, so it's announced. *@
-        <p class="ib-field-capslock" data-ib-capslock="@TextDefaults.CapsLockOn"><Icon Purpose="IconPurpose.Warning" /><span role="status"></span></p>
+        <p class="ib-field-capslock" data-ib-capslock="@TextDefaults.CapsLockOn"><OwnIcon Purpose="IconPurpose.Warning" /><span role="status"></span></p>
     }
     @if (ListsRules)
     {
@@ -63,7 +63,7 @@
         <ul class="ib-password-rules" id="@RulesId" data-ib-met="@TextDefaults.RuleMet" data-ib-unmet="@TextDefaults.RuleNotMet" data-ib-all="@TextDefaults.PasswordRulesMet" data-ib-invalid="@UnmetMessage">
             @foreach (var (key, count, _) in rules.Each())
             {
-                <li data-rule="@key" data-n="@(count > 0 ? count : null)"><Icon Purpose="IconPurpose.Check" Class="ib-rule-met" /><Icon Purpose="IconPurpose.Minus" Class="ib-rule-unmet" /><span>@RuleText(key, count)</span></li>
+                <li data-rule="@key" data-n="@(count > 0 ? count : null)"><OwnIcon Purpose="IconPurpose.Check" Class="ib-rule-met" /><OwnIcon Purpose="IconPurpose.Minus" Class="ib-rule-unmet" /><span>@RuleText(key, count)</span></li>
             }
         </ul>
         <span class="ib-visually-hidden ib-password-status" role="status"></span>

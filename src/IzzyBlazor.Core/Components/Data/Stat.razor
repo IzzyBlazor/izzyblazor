@@ -51,7 +51,7 @@
                     <span class="@ChangeClass">
                         @if (Trend != StatTrend.None)
                         {
-                            <Icon Purpose="TrendIcon" Class="ib-stat-trend" />
+                            <OwnIcon Purpose="TrendIcon" Class="ib-stat-trend" />
                             <span class="ib-visually-hidden">@(EffectiveTrendLabel + " ")</span>
                         }
                         @Change
@@ -72,11 +72,11 @@
     </dl>
     @if (Icon is { } icon)
     {
-        <span class="ib-stat-icon" aria-hidden="true"><Icon Name="icon" /></span>
+        <span class="ib-stat-icon" aria-hidden="true"><OwnIcon Name="icon" /></span>
     }
     @if (Href is not null)
     {
-        <span class="ib-stat-chevron" aria-hidden="true"><Icon Purpose="IconPurpose.ChevronRight" /></span>
+        <span class="ib-stat-chevron" aria-hidden="true"><OwnIcon Purpose="IconPurpose.ChevronRight" /></span>
     }
 </div>
 

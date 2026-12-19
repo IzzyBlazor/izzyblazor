@@ -48,7 +48,7 @@
                        aria-describedby="@(description is null ? null : $"{id}-description")" />
                 @if (ItemIcon?.Invoke(item) is { } icon)
                 {
-                    <Icon Name="icon" Class="ib-check-card-icon" />
+                    <OwnIcon Name="icon" Class="ib-check-card-icon" />
                 }
                 <span class="ib-check-label">
                     @if (description is null)

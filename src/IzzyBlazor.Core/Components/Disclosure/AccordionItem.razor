@@ -23,7 +23,7 @@
             disabled="@Disabled">
         @if (Icon is { } icon)
         {
-            <Icon Name="icon" />
+            <OwnIcon Name="icon" />
         }
         <span class="ib-accordion-title">
             @if (_scope.Shown<AccordionHeader>() is { } header)
@@ -35,7 +35,7 @@
                 @Title
             }
         </span>
-        <Icon Purpose="IconPurpose.ChevronDown" Class="ib-accordion-chevron" />
+        <OwnIcon Purpose="IconPurpose.ChevronDown" Class="ib-accordion-chevron" />
     </button>
     <div class="ib-disclosure-panel" id="@PanelId" hidden="@(RenderedOpen ? null : "until-found")">
         <div class="@_panelClass" style="@_panelStyle">

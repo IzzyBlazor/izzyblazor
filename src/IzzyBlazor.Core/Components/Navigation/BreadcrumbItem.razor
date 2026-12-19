@@ -11,7 +11,7 @@
         <span @attributes="AdditionalAttributes" class="@_class" style="@_style">
             @if (Icon is { } icon)
             {
-                <Icon Name="icon" />
+                <OwnIcon Name="icon" />
             }
             <span class="ib-breadcrumb-label">@ChildContent</span>
         </span>
@@ -21,7 +21,7 @@
         <a @attributes="AdditionalAttributes" href="@Href" class="@_class" style="@_style">
             @if (Icon is { } icon)
             {
-                <Icon Name="icon" />
+                <OwnIcon Name="icon" />
             }
             <span class="ib-breadcrumb-label">@ChildContent</span>
         </a>
@@ -31,7 +31,7 @@
         <span @attributes="AdditionalAttributes" class="@_class" style="@_style" aria-current="@(Current || Href is null ? "page" : null)">
             @if (Icon is { } icon)
             {
-                <Icon Name="icon" />
+                <OwnIcon Name="icon" />
             }
             <span class="ib-breadcrumb-label">@ChildContent</span>
         </span>

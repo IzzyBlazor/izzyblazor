@@ -92,7 +92,7 @@ public class AppBrand : LayoutItemBase, IDisposable
         }
         else if (Icon is not null)
         {
-            builder.OpenComponent<Icon>(9);
+            builder.OpenComponent<OwnIcon>(9);
             builder.AddComponentParameter(10, nameof(IzzyBlazor.Icon.Name), Icon);
             builder.AddComponentParameter(11, nameof(IzzyBlazor.Icon.Size), IconSize.Lg);
             builder.AddComponentParameter(12, nameof(IzzyBlazor.Icon.Class), "ib-shell-brand-icon");

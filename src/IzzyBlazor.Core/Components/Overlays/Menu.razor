@@ -140,7 +140,7 @@
     // subclass (ToolbarMenu) as a component, so <ToolbarMenu> in the library's own .razor files fails.
     private RenderFragment DefaultTrigger => builder =>
     {
-        builder.OpenComponent<Button>(0);
+        builder.OpenComponent<OwnButton>(0);
         builder.AddComponentParameter(1, nameof(Button.Accent), TriggerAccent);
         builder.AddComponentParameter(2, nameof(Button.Variant), TriggerVariant);
         builder.AddComponentParameter(3, nameof(Button.Size), TriggerSize);

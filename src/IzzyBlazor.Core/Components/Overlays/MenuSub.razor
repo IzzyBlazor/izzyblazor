@@ -32,10 +32,10 @@
             disabled="@Disabled">
         @if (Icon is { } icon)
         {
-            <Icon Name="icon" />
+            <OwnIcon Name="icon" />
         }
         <span class="ib-menu-label">@Label</span>
-        <Icon Purpose="IconPurpose.ChevronRight" Class="ib-menu-sub-chevron" />
+        <OwnIcon Purpose="IconPurpose.ChevronRight" Class="ib-menu-sub-chevron" />
     </button>
     <div @attributes="AdditionalAttributes"
          id="@_id"

@@ -64,7 +64,7 @@
                     if (block.Kind == DiffBlockKind.Fold)
                     {
                         <details class="ib-diff-fold" @key="block.Old[0]">
-                            <summary class="ib-diff-fold-summary"><Icon Purpose="IconPurpose.ChevronRight" Class="ib-diff-fold-chevron" />@string.Format(CultureInfo.CurrentCulture, TextDefaults.DiffUnchanged, block.Old.Count)</summary>
+                            <summary class="ib-diff-fold-summary"><OwnIcon Purpose="IconPurpose.ChevronRight" Class="ib-diff-fold-chevron" />@string.Format(CultureInfo.CurrentCulture, TextDefaults.DiffUnchanged, block.Old.Count)</summary>
                             @RenderBlock(block)
                         </details>
                     }

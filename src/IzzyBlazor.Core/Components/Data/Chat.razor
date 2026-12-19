@@ -69,7 +69,7 @@
             </div>
         </div>
         @* Shown by the script when the reader has scrolled up. *@
-        <IconButton Icon="Lucide.ArrowDown" Label="@TextDefaults.ChatJumpToLatest" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" Class="ib-chat-jump" hidden />
+        <OwnIconButton Icon="Lucide.ArrowDown" Label="@TextDefaults.ChatJumpToLatest" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" Class="ib-chat-jump" hidden />
     </div>
     <LiveRegion Text="@_announcement" />
     @if (RendererInfo.IsInteractive)
@@ -339,11 +339,11 @@
                 {
                     @if (posted is null)
                     {
-                        <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" @onclick="@(() => SuggestAsync(suggestion))">@suggestion</Button>
+                        <OwnButton Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" @onclick="@(() => SuggestAsync(suggestion))">@suggestion</OwnButton>
                     }
                     else
                     {
-                        <Button Submit Name="@ChatPost.SuggestionName" Value="@suggestion" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm">@suggestion</Button>
+                        <OwnButton Submit Name="@ChatPost.SuggestionName" Value="@suggestion" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm">@suggestion</OwnButton>
                     }
                 }
             </div>
@@ -356,7 +356,7 @@
                 {
                     <li class="ib-chat-file-chip">
                         <span>@file.Name</span>
-                        <IconButton Icon="Lucide.X" Label="@string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ChatRemoveFile, file.Name)" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" @onclick="() => Remove(file)" />
+                        <OwnIconButton Icon="Lucide.X" Label="@string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ChatRemoveFile, file.Name)" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" @onclick="() => Remove(file)" />
                     </li>
                 }
             </ul>
@@ -384,7 +384,7 @@
                 @if (AllowFiles)
                 {
                     <label class="ib-btn ib-btn-ghost ib-btn-neutral ib-btn-sm ib-btn-icon-only ib-chat-attach" for="@(_inputId)-files" title="@TextDefaults.ChatAttach">
-                        <Icon Name="Lucide.Paperclip" />
+                        <OwnIcon Name="Lucide.Paperclip" />
                         <span class="ib-visually-hidden">@TextDefaults.ChatAttach</span>
                     </label>
                     @if (posted is null)
@@ -404,14 +404,14 @@
                        request, which a new post can't reach. *@
                     @if (posted is null)
                     {
-                        <IconButton Icon="Lucide.Square" Label="@TextDefaults.ChatStop" Accent="Accent.Neutral" Size="ControlSize.Sm" Class="ib-chat-action" @onclick="StopAsync" />
+                        <OwnIconButton Icon="Lucide.Square" Label="@TextDefaults.ChatStop" Accent="Accent.Neutral" Size="ControlSize.Sm" Class="ib-chat-action" @onclick="StopAsync" />
                     }
                 }
                 else
                 {
                     @* Disabled until there's something to send: here on an interactive page; on a static
                        one by the script, so that with JavaScript off it still sends. *@
-                    <IconButton Submit Icon="Lucide.ArrowRight" Label="@TextDefaults.ChatSend" Size="ControlSize.Sm" Class="ib-chat-action"
+                    <OwnIconButton Submit Icon="Lucide.ArrowRight" Label="@TextDefaults.ChatSend" Size="ControlSize.Sm" Class="ib-chat-action"
                                 Disabled="@(posted is null && string.IsNullOrWhiteSpace(_draft.Text) && _files.Count == 0)" />
                 }
             </div>

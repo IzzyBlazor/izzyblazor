@@ -47,7 +47,7 @@ public static partial class RootClasses
         using var provider = services.BuildServiceProvider();
 
         var drawn = new SortedDictionary<string, (List<string> Always, HashSet<string> Ever, HashSet<string> Inside)>(StringComparer.Ordinal);
-        var definitions = library.SelectMany(a => a.GetExportedTypes()).Where(t => typeof(IComponent).IsAssignableFrom(t) && !t.IsAbstract)
+        var definitions = library.SelectMany(a => a.GetExportedTypes()).Where(t => typeof(IComponent).IsAssignableFrom(t) && !t.IsAbstract && t.Namespace != "IzzyBlazor.Internal")
             .OrderBy(t => t.Name, StringComparer.Ordinal).DistinctBy(t => t.Name.Split('`')[0]).ToList();
         var alone = new List<Type>();
         var said = new Dictionary<Type, HashSet<string>>();

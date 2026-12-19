@@ -504,7 +504,7 @@ public class AppAside : AppShellPart, IDisposable
             builder.AddAttribute(34, "href", closed);
             builder.AddAttribute(35, "aria-label", CloseLabel ?? TextDefaults.ClosePanel);
             builder.AddAttribute(37, "data-ib-shell-close", true);
-            builder.OpenComponent<Icon>(38);
+            builder.OpenComponent<OwnIcon>(38);
             builder.AddComponentParameter(39, nameof(Icon.Purpose), IconPurpose.Close);
             builder.CloseComponent();
             builder.CloseElement();

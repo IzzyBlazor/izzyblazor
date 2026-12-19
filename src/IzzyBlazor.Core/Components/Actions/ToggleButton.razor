@@ -39,12 +39,12 @@
         @if (CheckedIcon is { } on)
         {
             @* Both drawn; CSS shows the one for the box's state, so it follows with JavaScript off. *@
-            <Icon Name="icon" Class="ib-toggle-off" />
-            <Icon Name="on" Class="ib-toggle-on" />
+            <OwnIcon Name="icon" Class="ib-toggle-off" />
+            <OwnIcon Name="on" Class="ib-toggle-on" />
         }
         else
         {
-            <Icon Name="icon" />
+            <OwnIcon Name="icon" />
         }
     }
     @if (IconOnly)

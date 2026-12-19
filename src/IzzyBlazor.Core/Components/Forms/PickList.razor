@@ -90,20 +90,20 @@
             @Pane("available", TextDefaults.PickAvailable, Available)
             <div class="ib-pick-list-moves" role="group" aria-label="@ResolvedLabel">
                 @* The selected first, each way, then everything, each way (as Radzen). *@
-                <IconButton Icon="Lucide.ChevronRight" Label="@TextDefaults.PickMoveToChosen" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" Disabled="IsDisabled" data-ib-move="chosen" />
-                <IconButton Icon="Lucide.ChevronLeft" Label="@TextDefaults.PickMoveToAvailable" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" Disabled="IsDisabled" data-ib-move="available" />
+                <OwnIconButton Icon="Lucide.ChevronRight" Label="@TextDefaults.PickMoveToChosen" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" Disabled="IsDisabled" data-ib-move="chosen" />
+                <OwnIconButton Icon="Lucide.ChevronLeft" Label="@TextDefaults.PickMoveToAvailable" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" Disabled="IsDisabled" data-ib-move="available" />
                 @if (AllowMoveAll)
                 {
-                    <IconButton Icon="Lucide.ChevronsRight" Label="@TextDefaults.PickMoveAllToChosen" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" Disabled="IsDisabled" data-ib-move="all-chosen" />
-                    <IconButton Icon="Lucide.ChevronsLeft" Label="@TextDefaults.PickMoveAllToAvailable" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" Disabled="IsDisabled" data-ib-move="all-available" />
+                    <OwnIconButton Icon="Lucide.ChevronsRight" Label="@TextDefaults.PickMoveAllToChosen" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" Disabled="IsDisabled" data-ib-move="all-chosen" />
+                    <OwnIconButton Icon="Lucide.ChevronsLeft" Label="@TextDefaults.PickMoveAllToAvailable" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" Disabled="IsDisabled" data-ib-move="all-available" />
                 }
             </div>
             @Pane("chosen", TextDefaults.PickChosen, Chosen)
             @if (Reorderable)
             {
                 <div class="ib-pick-list-moves ib-pick-list-order-moves" role="group" aria-label="@TextDefaults.PickChosen">
-                    <IconButton Icon="Lucide.ChevronUp" Label="@TextDefaults.MoveUp" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" Disabled="IsDisabled" data-ib-move="up" />
-                    <IconButton Icon="Lucide.ChevronDown" Label="@TextDefaults.MoveDown" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" Disabled="IsDisabled" data-ib-move="down" />
+                    <OwnIconButton Icon="Lucide.ChevronUp" Label="@TextDefaults.MoveUp" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" Disabled="IsDisabled" data-ib-move="up" />
+                    <OwnIconButton Icon="Lucide.ChevronDown" Label="@TextDefaults.MoveDown" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" Disabled="IsDisabled" data-ib-move="down" />
                 </div>
             }
         </div>

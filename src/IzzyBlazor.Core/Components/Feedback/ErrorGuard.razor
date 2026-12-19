@@ -45,11 +45,11 @@ else
                 <span>@(Message ?? text.ErrorGuardMessage)</span>
                 @if (RendererInfo.IsInteractive)
                 {
-                    <Button Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" StartIcon="Lucide.RotateCcw" OnClick="TryAgain">@text.TryAgain</Button>
+                    <OwnButton Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" StartIcon="Lucide.RotateCcw" OnClick="TryAgain">@text.TryAgain</OwnButton>
                 }
                 else
                 {
-                    <Button Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" StartIcon="Lucide.RotateCcw" Href="@Navigation.Uri" data-enhance-nav="false">@text.Reload</Button>
+                    <OwnButton Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" StartIcon="Lucide.RotateCcw" Href="@Navigation.Uri" data-enhance-nav="false">@text.Reload</OwnButton>
                 }
                 @if (ShowDetails)
                 {

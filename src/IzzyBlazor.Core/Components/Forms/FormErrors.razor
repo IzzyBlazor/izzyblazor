@@ -38,7 +38,7 @@
          aria-describedby="@DescriptionId"
          autofocus="@(!RendererInfo.IsInteractive)"
          data-ib-autofocus="@(RendererInfo.IsInteractive ? null : "")">
-        <p class="ib-form-errors-title" id="@_titleId"><Icon Purpose="IconPurpose.Error" /> @TitleText(entries)</p>
+        <p class="ib-form-errors-title" id="@_titleId"><OwnIcon Purpose="IconPurpose.Error" /> @TitleText(entries)</p>
         <ul>
             @foreach (var entry in entries)
             {

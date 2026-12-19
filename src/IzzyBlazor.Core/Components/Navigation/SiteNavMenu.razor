@@ -31,7 +31,7 @@
         <ib-popover class="ib-pop-root" style="@($"anchor-name:--{PanelId}")" data-placement="bottom-start">
             <button type="button" class="@TriggerClass" popovertarget="@PanelId">
                 <span class="ib-nav-text">@Label</span>
-                <Icon Purpose="IconPurpose.ChevronDown" Class="ib-site-nav-menu-chevron" />
+                <OwnIcon Purpose="IconPurpose.ChevronDown" Class="ib-site-nav-menu-chevron" />
             </button>
             <div id="@PanelId" popover="auto" data-ib-keep-focus
                  class="@(PanelWidth is null ? "ib-pop ib-place-bottom-start ib-site-nav-dropdown" : "ib-pop ib-place-bottom-start ib-pop-sized ib-site-nav-dropdown")"
@@ -46,7 +46,7 @@
                         {
                             <span class="ib-site-nav-dropdown-note">@Description</span>
                         }
-                        <a class="ib-site-nav-dropdown-all" href="@Href" aria-current="@(_exact ? "page" : null)">@(HrefLabel ?? Label)<Icon Purpose="IconPurpose.ChevronRight" /></a>
+                        <a class="ib-site-nav-dropdown-all" href="@Href" aria-current="@(_exact ? "page" : null)">@(HrefLabel ?? Label)<OwnIcon Purpose="IconPurpose.ChevronRight" /></a>
                     </div>
                 }
             </div>
@@ -59,7 +59,7 @@ else
     <li @attributes="AdditionalAttributes" class="@($"{LiClass} ib-nav-group {Class}".Trim())" style="@Style">
         <button type="button" class="@(_active ? "ib-disclosure-trigger ib-nav-item ib-site-nav-menu-section" : "ib-disclosure-trigger ib-nav-item")" aria-expanded="@(_active ? "true" : "false")" aria-controls="@($"{PanelId}-links")">
             <span class="ib-nav-text">@Label</span>
-            <Icon Purpose="IconPurpose.ChevronRight" Class="ib-nav-chevron" />
+            <OwnIcon Purpose="IconPurpose.ChevronRight" Class="ib-nav-chevron" />
         </button>
         <div id="@($"{PanelId}-links")" hidden="@(_active ? null : "until-found")">
             <ul class="ib-nav ib-nav-vertical ib-nav-sub">
@@ -67,7 +67,7 @@ else
                 @if (Href is not null)
                 {
                     <li class="ib-nav-li">
-                        <a class="ib-site-nav-menu-all" href="@Href" aria-current="@(_exact ? "page" : null)">@(HrefLabel ?? Label)<Icon Purpose="IconPurpose.ChevronRight" /></a>
+                        <a class="ib-site-nav-menu-all" href="@Href" aria-current="@(_exact ? "page" : null)">@(HrefLabel ?? Label)<OwnIcon Purpose="IconPurpose.ChevronRight" /></a>
                     </li>
                 }
             </ul>

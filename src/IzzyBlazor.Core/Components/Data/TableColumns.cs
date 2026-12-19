@@ -963,12 +963,12 @@ public class PropertyColumn<TItem, [DynamicallyAccessedMembers(DynamicallyAccess
             }
             else
             {
-                builder.OpenComponent<TextField>(0);
+                builder.OpenComponent<OwnTextField>(0);
             }
         }
         else if (typeof(TValue) == typeof(bool))
         {
-            builder.OpenComponent<Checkbox>(0);
+            builder.OpenComponent<OwnCheckbox>(0);
         }
         else if (Underlying.IsEnum || IsOptionalBool)
         {

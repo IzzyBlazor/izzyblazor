@@ -1074,7 +1074,7 @@
         {
             <button type="button" class="ib-table-sort" data-ib-primary="@(GridColumns ? "" : null)" @onclick="e => OnSortClickAsync(column, MultiSort && e.ShiftKey)">
                 @SortTitle(column)
-                <Icon Purpose="SortIcon(column)" Class="ib-table-sort-icon" />
+                <OwnIcon Purpose="SortIcon(column)" Class="ib-table-sort-icon" />
                 @SortOrder(column)
             </button>
         }
@@ -1082,7 +1082,7 @@
         {
             <a href="@SortHref(column)" class="ib-table-sort" data-ib-primary="@(GridColumns ? "" : null)" data-ib-sort-add="@(MultiSort ? AddSortHref(column) : null)">
                 @SortTitle(column)
-                <Icon Purpose="SortIcon(column)" Class="ib-table-sort-icon" />
+                <OwnIcon Purpose="SortIcon(column)" Class="ib-table-sort-icon" />
                 @SortOrder(column)
             </a>
         }
@@ -1221,7 +1221,7 @@
             <Trigger>
                 @* With a row of filters the row is the way in, so the panel stays for it and the button goes. *@
                 <button type="button" class="ib-table-filter-button" hidden="@ShowsFilterRow" data-active="@(current.IsFilter ? "" : null)" aria-label="@TextDefaults.FilterButton" title="@name" @attributes="context">
-                    <Icon Purpose="IconPurpose.Filter" />
+                    <OwnIcon Purpose="IconPurpose.Filter" />
                 </button>
             </Trigger>
             <ChildContent>
@@ -1450,7 +1450,7 @@
         foreach (var column in columns)
         {
             var summary = FilterSummary(column, CurrentFilters()[column.Key!]);
-            <Tag Label="@($"{column.FullName}: {summary}")" Size="ControlSize.Sm"
+            <OwnTag Label="@($"{column.FullName}: {summary}")" Size="ControlSize.Sm"
                  RemoveHref="@(UseState ? null : FilterHref(column, null))"
                  OnRemove="@(UseState ? EventCallback.Factory.Create(this, () => SetFilterAsync(column, ColumnFilter.Empty(column), wait: false)) : default)" />
         }
@@ -1461,12 +1461,12 @@
             foreach (var extra in _stateExtra)
             {
                 var condition = extra;
-                <Tag Label="@condition.ToString()" Size="ControlSize.Sm" OnRemove="@(EventCallback.Factory.Create(this, () => RemoveExtraAsync(condition)))" />
+                <OwnTag Label="@condition.ToString()" Size="ControlSize.Sm" OnRemove="@(EventCallback.Factory.Create(this, () => RemoveExtraAsync(condition)))" />
             }
         }
         else if (AddressFilter() is { Filter: { } address } read)
         {
-            <Tag Label="@(read.Unreadable ? TextDefaults.FilterUnreadable : address.ToString())" Size="ControlSize.Sm"
+            <OwnTag Label="@(read.Unreadable ? TextDefaults.FilterUnreadable : address.ToString())" Size="ControlSize.Sm"
                  RemoveHref="@LinkWith(new Dictionary<string, object?> { [FilterTextKey] = null, [PageKey] = null, [CursorKey] = null })" />
         }
     };
@@ -1666,7 +1666,7 @@
                     @if (list.HasMore && !list.Full && !list.Failed)
                     {
                         @* Script presses the hidden one as the last row comes into view; the other is the keyboard's. *@
-                        <Button Class="ib-data-more-on-focus" Accent="Accent.Neutral" Variant="ButtonVariant.Outline" Size="ControlSize.Sm" Loading="list.Loading" data-ib-list-more OnClick="() => LoadValuesAsync(column, list, more: true)">@TextDefaults.LoadMore</Button>
+                        <OwnButton Class="ib-data-more-on-focus" Accent="Accent.Neutral" Variant="ButtonVariant.Outline" Size="ControlSize.Sm" Loading="list.Loading" data-ib-list-more OnClick="() => LoadValuesAsync(column, list, more: true)">@TextDefaults.LoadMore</OwnButton>
                         @if (!list.Loading)
                         {
                             <button type="button" hidden data-ib-load-next @onclick="() => LoadValuesAsync(column, list, more: true)"></button>
@@ -1675,12 +1675,12 @@
                 </div>
                 @if (list.Loading && list.Rows.Count == 0)
                 {
-                    <Spinner />
+                    <OwnSpinner />
                 }
                 <div class="ib-filter-list-status" role="status">@message</div>
                 @if (list.Failed)
                 {
-                    <Button Accent="Accent.Neutral" Variant="ButtonVariant.Outline" Size="ControlSize.Sm" data-ib-list-retry OnClick="() => LoadValuesAsync(column, list, list.LastWasMore)">@TextDefaults.Retry</Button>
+                    <OwnButton Accent="Accent.Neutral" Variant="ButtonVariant.Outline" Size="ControlSize.Sm" data-ib-list-retry OnClick="() => LoadValuesAsync(column, list, list.LastWasMore)">@TextDefaults.Retry</OwnButton>
                 }
             </ib-filter-list>
             @FilterPanelActions(column, current, list: true)
@@ -1754,15 +1754,15 @@
 
                         if (answer is { HasMore: true, Failed: false })
                         {
-                            <Button Class="ib-data-more-on-focus" Accent="Accent.Neutral" Variant="ButtonVariant.Outline" Size="ControlSize.Sm" data-ib-list-more>@TextDefaults.LoadMore</Button>
+                            <OwnButton Class="ib-data-more-on-focus" Accent="Accent.Neutral" Variant="ButtonVariant.Outline" Size="ControlSize.Sm" data-ib-list-more>@TextDefaults.LoadMore</OwnButton>
                             <button type="button" hidden data-ib-load-next></button>
                         }
                     }
                 </div>
-                <div data-ib-list-loading hidden><Spinner /></div>
+                <div data-ib-list-loading hidden><OwnSpinner /></div>
                 <div class="ib-filter-list-status" role="status"></div>
                 <div data-ib-list-retry-row hidden>
-                    <Button Accent="Accent.Neutral" Variant="ButtonVariant.Outline" Size="ControlSize.Sm" data-ib-list-retry>@TextDefaults.Retry</Button>
+                    <OwnButton Accent="Accent.Neutral" Variant="ButtonVariant.Outline" Size="ControlSize.Sm" data-ib-list-retry>@TextDefaults.Retry</OwnButton>
                 </div>
             </ib-filter-list>
             <div class="ib-table-filter-panel-actions">
@@ -2083,17 +2083,17 @@
                     var clearName = string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.FilterClearColumn, column.FullName);
                     if (UseState)
                     {
-                        <button type="button" class="ib-filter-cell-clear" aria-label="@clearName" title="@clearName" @onclick="() => SetFilterAsync(column, ColumnFilter.Empty(column), wait: false)"><Icon Purpose="IconPurpose.Close" /></button>
+                        <button type="button" class="ib-filter-cell-clear" aria-label="@clearName" title="@clearName" @onclick="() => SetFilterAsync(column, ColumnFilter.Empty(column), wait: false)"><OwnIcon Purpose="IconPurpose.Close" /></button>
                     }
                     else
                     {
-                        <a class="ib-filter-cell-clear" href="@FilterHref(column, null)" data-ib-filter-clear aria-label="@clearName" title="@clearName"><Icon Purpose="IconPurpose.Close" /></a>
+                        <a class="ib-filter-cell-clear" href="@FilterHref(column, null)" data-ib-filter-clear aria-label="@clearName" title="@clearName"><OwnIcon Purpose="IconPurpose.Close" /></a>
                     }
                 }
             </div>
             @* Named apart from the slot: with what's set, else the operator a value would take, which the row doesn't show. *@
             @{ var name = current.IsFilter ? $"{label}: {FilterSummary(column, current, days: true)}" : list ? label : $"{label}: {ColumnFilter.TextOf(column.FilterKind, current.Op, TextDefaults)}"; }
-            <button type="button" class="ib-table-filter-button" popovertarget="@panel" data-active="@(current.IsFilter ? "" : null)" aria-label="@name" title="@name"><Icon Purpose="IconPurpose.Filter" /></button>
+            <button type="button" class="ib-table-filter-button" popovertarget="@panel" data-active="@(current.IsFilter ? "" : null)" aria-label="@name" title="@name"><OwnIcon Purpose="IconPurpose.Filter" /></button>
         </div>
     };
 
@@ -2186,7 +2186,7 @@
                         @OperatorOptions(column, ops)
                     </select>
                 }
-                <Icon Purpose="IconPurpose.ChevronDown" Class="ib-field-icon ib-field-icon-end" />
+                <OwnIcon Purpose="IconPurpose.ChevronDown" Class="ib-field-icon ib-field-icon-end" />
             </div>
         </div>
     };

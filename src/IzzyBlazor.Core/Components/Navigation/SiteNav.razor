@@ -58,7 +58,7 @@
             class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-icon-only ib-site-nav-toggle"
             popovertarget="@PanelId"
             aria-label="@(MenuLabel ?? TextDefaults.Menu)">
-        <Icon Purpose="IconPurpose.Menu" />
+        <OwnIcon Purpose="IconPurpose.Menu" />
     </button>
     <div id="@PanelId" popover class="ib-site-nav-panel">
         @* The dimmed page beside the drawer: a tap there closes it (with no script too) instead of
@@ -71,7 +71,7 @@
                 <button type="button" class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-icon-only ib-site-nav-close"
                         popovertarget="@PanelId" popovertargetaction="hide"
                         aria-label="@(CloseLabel ?? TextDefaults.CloseMenu)">
-                    <Icon Purpose="IconPurpose.Close" />
+                    <OwnIcon Purpose="IconPurpose.Close" />
                 </button>
                 @if (Brand?.Brand is { } brand)
                 {

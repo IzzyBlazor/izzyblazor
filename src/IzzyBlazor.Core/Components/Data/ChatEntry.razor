@@ -29,7 +29,7 @@
     @Heading
     @if (Mine ? Avatar is not null || Initials is not null : Author is not null || Avatar is not null || Initials is not null)
     {
-        <Avatar Name="@Author" Src="@Avatar" Initials="@Initials" Size="AvatarSize.Sm" Decorative Class="ib-chat-avatar" />
+        <OwnAvatar Name="@Author" Src="@Avatar" Initials="@Initials" Size="AvatarSize.Sm" Decorative Class="ib-chat-avatar" />
     }
     <div class="ib-chat-body">
         @if ((!Mine && Author is not null) || Time is not null)
@@ -84,7 +84,7 @@
                 @foreach (var file in attachments)
                 {
                     <li class="ib-chat-file-chip">
-                        <Icon Name="Lucide.Paperclip" />
+                        <OwnIcon Name="Lucide.Paperclip" />
                         @if (file.Href is { } href)
                         {
                             <a href="@href">@file.Name</a>
@@ -109,13 +109,13 @@
                 {
                     @if (RendererInfo.IsInteractive)
                     {
-                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Sm" @onclick="() => OnRetry.InvokeAsync()">@TextDefaults.ChatRetry</Button>
+                        <OwnButton Variant="ButtonVariant.Ghost" Size="ControlSize.Sm" @onclick="() => OnRetry.InvokeAsync()">@TextDefaults.ChatRetry</OwnButton>
                     }
                     else
                     {
                         @* The chat's form posts it, from here. *@
-                        <Button Submit Form="@Context!.Owner.FormId" Name="@ChatPost.RetryName" Value="@Context.IndexOf(this).ToString(CultureInfo.InvariantCulture)"
-                                Variant="ButtonVariant.Ghost" Size="ControlSize.Sm">@TextDefaults.ChatRetry</Button>
+                        <OwnButton Submit Form="@Context!.Owner.FormId" Name="@ChatPost.RetryName" Value="@Context.IndexOf(this).ToString(CultureInfo.InvariantCulture)"
+                                Variant="ButtonVariant.Ghost" Size="ControlSize.Sm">@TextDefaults.ChatRetry</OwnButton>
                     }
                 }
             </p>

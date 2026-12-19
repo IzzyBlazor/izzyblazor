@@ -57,8 +57,8 @@
                 aria-label="@TextDefaults.StartRotation"
                 data-ib-start-label="@TextDefaults.StartRotation"
                 data-ib-stop-label="@TextDefaults.StopRotation">
-            <Icon Purpose="IconPurpose.Play" Class="ib-carousel-play" />
-            <Icon Purpose="IconPurpose.Pause" Class="ib-carousel-pause" />
+            <OwnIcon Purpose="IconPurpose.Play" Class="ib-carousel-play" />
+            <OwnIcon Purpose="IconPurpose.Pause" Class="ib-carousel-pause" />
         </button>
     }
     @if (Arrows)
@@ -66,11 +66,11 @@
         <button type="button" class="ib-btn ib-btn-neutral ib-btn-icon-only ib-carousel-prev"
                 aria-label="@TextDefaults.PreviousSlide" aria-controls="@TrackId"
                 aria-disabled="@(_startIndex == 0 && !Loop ? "true" : null)">
-            <Icon Purpose="IconPurpose.ChevronLeft" />
+            <OwnIcon Purpose="IconPurpose.ChevronLeft" />
         </button>
         <button type="button" class="ib-btn ib-btn-neutral ib-btn-icon-only ib-carousel-next"
                 aria-label="@TextDefaults.NextSlide" aria-controls="@TrackId">
-            <Icon Purpose="IconPurpose.ChevronRight" />
+            <OwnIcon Purpose="IconPurpose.ChevronRight" />
         </button>
     }
     @* Dots after the slides, so they render once every slide has registered. *@

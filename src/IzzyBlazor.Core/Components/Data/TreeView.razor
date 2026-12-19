@@ -412,7 +412,7 @@
                 @Row(node, href, disabled, toggle: false)
                 <div class="ib-tree-branch">
                     <button type="button" class="ib-tree-toggle" aria-expanded="@(node.Open ? "true" : "false")">
-                        <Icon Purpose="IconPurpose.ChevronRight" Class="ib-tree-chevron" />
+                        <OwnIcon Purpose="IconPurpose.ChevronRight" Class="ib-tree-chevron" />
                         <span class="ib-visually-hidden">@LabelOf(item)</span>
                     </button>
                     @Panel(node)
@@ -445,17 +445,17 @@
             @* Children still to load: while they come, or what went wrong (the script sets
                data-ib-failed on a static page). *@
             <div class="ib-tree-status" data-ib-failed="@(_failed.Contains(node.Key!) ? "" : null)">
-                <span class="ib-tree-loading"><Spinner Size="IconSize.Sm" /><span aria-hidden="true">@TextDefaults.Loading</span></span>
+                <span class="ib-tree-loading"><OwnSpinner Size="IconSize.Sm" /><span aria-hidden="true">@TextDefaults.Loading</span></span>
                 <span class="ib-tree-needs-script">@TextDefaults.TreeNeedsScript</span>
                 <span class="ib-tree-failed">
                     @TextDefaults.ListLoadFailed
                     @if (RendererInfo.IsInteractive)
                     {
-                        <Button Accent="Accent.Neutral" Variant="ButtonVariant.Outline" Size="ControlSize.Sm" OnClick="() => LoadAsync(node.Key!)">@TextDefaults.Retry</Button>
+                        <OwnButton Accent="Accent.Neutral" Variant="ButtonVariant.Outline" Size="ControlSize.Sm" OnClick="() => LoadAsync(node.Key!)">@TextDefaults.Retry</OwnButton>
                     }
                     else
                     {
-                        <Button Accent="Accent.Neutral" Variant="ButtonVariant.Outline" Size="ControlSize.Sm" data-ib-retry>@TextDefaults.Retry</Button>
+                        <OwnButton Accent="Accent.Neutral" Variant="ButtonVariant.Outline" Size="ControlSize.Sm" data-ib-retry>@TextDefaults.Retry</OwnButton>
                     }
                 </span>
             </div>
@@ -497,7 +497,7 @@
         else if (toggle)
         {
             <button type="button" class="@css" aria-expanded="@(node.Open ? "true" : "false")" aria-current="@(node.Current ? "true" : null)">
-                <Icon Purpose="IconPurpose.ChevronRight" Class="ib-tree-chevron" />
+                <OwnIcon Purpose="IconPurpose.ChevronRight" Class="ib-tree-chevron" />
                 @Content(node.Item)
             </button>
         }
@@ -522,7 +522,7 @@
         var description = ItemDescription?.Invoke(item);
         @if (ItemIcon?.Invoke(item) is { } icon)
         {
-            <Icon Name="icon" Class="ib-tree-icon" />
+            <OwnIcon Name="icon" Class="ib-tree-icon" />
         }
         <span class="ib-tree-text" data-ib-label="@(Selects ? LabelOf(item) : null)">
             <span class="ib-tree-title">@TextOf(item)</span>

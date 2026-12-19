@@ -90,7 +90,7 @@ public class SectionHeader : StyledComponentBase
         builder.AddAttribute(3, "style", style);
         if (!string.IsNullOrEmpty(Eyebrow))
         {
-            builder.OpenComponent<Tag>(4);
+            builder.OpenComponent<OwnTag>(4);
             builder.AddComponentParameter(5, nameof(Tag.Label), Eyebrow);
             builder.AddComponentParameter(6, nameof(Tag.Accent), (Accent?)Accent.Primary);
             builder.AddComponentParameter(7, nameof(Tag.Pill), true);

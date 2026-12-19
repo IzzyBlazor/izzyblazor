@@ -75,17 +75,17 @@
         <DialogClose autofocus="@(DisabledUntil is null)">@(CancelText ?? TextDefaults.Cancel)</DialogClose>
         @if (Href is not null)
         {
-            <Button Href="@Href" Accent="Accent">@ResolvedConfirmText</Button>
+            <OwnButton Href="@Href" Accent="Accent">@ResolvedConfirmText</OwnButton>
         }
         else if (OnConfirm.HasDelegate && IsInteractive)
         {
-            <Button Accent="Accent" OnClick="Confirm" DisabledUntil="@DisabledUntil" DisabledUntilValue="@DisabledUntilValue" commandfor="@DialogId" command="close">@ResolvedConfirmText</Button>
+            <OwnButton Accent="Accent" OnClick="Confirm" DisabledUntil="@DisabledUntil" DisabledUntilValue="@DisabledUntilValue" commandfor="@DialogId" command="close">@ResolvedConfirmText</OwnButton>
         }
         else
         {
             @* formnovalidate is the submitting button's to carry: on the trigger, which submits nothing, it would do nothing. *@
-            <Button Submit Accent="Accent" Form="@Form" Name="@Name" Value="@Value" FormAction="@FormAction" DisabledUntil="@DisabledUntil" DisabledUntilValue="@DisabledUntilValue"
-                    formnovalidate="@(AdditionalAttributes?.ContainsKey("formnovalidate") == true)">@ResolvedConfirmText</Button>
+            <OwnButton Submit Accent="Accent" Form="@Form" Name="@Name" Value="@Value" FormAction="@FormAction" DisabledUntil="@DisabledUntil" DisabledUntilValue="@DisabledUntilValue"
+                    formnovalidate="@(AdditionalAttributes?.ContainsKey("formnovalidate") == true)">@ResolvedConfirmText</OwnButton>
         }
     </DialogFooter>
 </Dialog>

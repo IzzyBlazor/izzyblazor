@@ -26,7 +26,7 @@
        aria-current="@(_active ? (_exact ? "page" : "true") : null)">
         @if (Icon is { } icon)
         {
-            <Icon Name="icon" />
+            <OwnIcon Name="icon" />
         }
         @if (DescriptionId is not null)
         {
@@ -36,7 +36,7 @@
                     <span class="ib-nav-text">@ChildContent</span>
                     @if (Badge is not null)
                     {
-                        <Badge Size="BadgeSize.Sm" Pill Status="BadgeStatus" Accent="BadgeAccent" Variant="BadgeVariant">@Badge</Badge>
+                        <OwnBadge Size="BadgeSize.Sm" Pill Status="BadgeStatus" Accent="BadgeAccent" Variant="BadgeVariant">@Badge</OwnBadge>
                     }
                 </span>
                 @* Out of the link's name (aria-hidden), still read as its description: aria-describedby reads hidden text. *@
@@ -48,7 +48,7 @@
             <span class="ib-nav-text">@ChildContent</span>
             @if (Badge is not null)
             {
-                <Badge Size="BadgeSize.Sm" Pill Status="BadgeStatus" Accent="BadgeAccent" Variant="BadgeVariant">@Badge</Badge>
+                <OwnBadge Size="BadgeSize.Sm" Pill Status="BadgeStatus" Accent="BadgeAccent" Variant="BadgeVariant">@Badge</OwnBadge>
             }
         }
     </a>

@@ -111,7 +111,7 @@ public class Badge : LayoutItemBase
         }
         else if (StartIcon is { } icon)
         {
-            builder.OpenComponent<Icon>(7);
+            builder.OpenComponent<OwnIcon>(7);
             builder.AddComponentParameter(8, nameof(Icon.Name), (IconData?)icon);
             builder.CloseComponent();
         }

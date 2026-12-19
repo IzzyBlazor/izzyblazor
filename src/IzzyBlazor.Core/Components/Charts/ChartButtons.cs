@@ -110,7 +110,7 @@ public sealed class ChartDownload : ChartButtonBase
         Open(builder, Act, TextDefaults.ChartDownload, iconOnly: true);
         // Chart's own download handler (chart.ts) takes it: the chart's id, or empty to find it.
         builder.AddAttribute(10, "data-ib-chart-download", ForId ?? "");
-        builder.OpenComponent<Icon>(11);
+        builder.OpenComponent<OwnIcon>(11);
         builder.AddComponentParameter(12, nameof(Icon.Purpose), IconPurpose.Export);
         builder.CloseComponent();
         builder.CloseElement();
@@ -169,14 +169,14 @@ public sealed class ChartZoom : ChartButtonBase
         Open(builder, "zoom-out", TextDefaults.ChartZoomOut, iconOnly: true);
         builder.AddAttribute(10, "disabled", true);
         builder.AddAttribute(11, "aria-keyshortcuts", "-");
-        builder.OpenComponent<Icon>(12);
+        builder.OpenComponent<OwnIcon>(12);
         builder.AddComponentParameter(13, nameof(Icon.Name), Lucide.ZoomOut);
         builder.CloseComponent();
         builder.CloseElement();
 
         Open(builder, "zoom-in", TextDefaults.ChartZoomIn, iconOnly: true, own: false);
         builder.AddAttribute(20, "aria-keyshortcuts", "+");
-        builder.OpenComponent<Icon>(21);
+        builder.OpenComponent<OwnIcon>(21);
         builder.AddComponentParameter(22, nameof(Icon.Name), Lucide.ZoomIn);
         builder.CloseComponent();
         builder.CloseElement();
@@ -207,11 +207,11 @@ public sealed class ChartPause : ChartButtonBase
     {
         Open(builder, Act, TextDefaults.ChartPauseUpdates, iconOnly: true, extraClass: "ib-chart-pause");
         builder.AddAttribute(10, "aria-pressed", "false");
-        builder.OpenComponent<Icon>(11);
+        builder.OpenComponent<OwnIcon>(11);
         builder.AddComponentParameter(12, nameof(Icon.Purpose), IconPurpose.Pause);
         builder.AddComponentParameter(13, nameof(Icon.Class), "ib-chart-pause-icon");
         builder.CloseComponent();
-        builder.OpenComponent<Icon>(14);
+        builder.OpenComponent<OwnIcon>(14);
         builder.AddComponentParameter(15, nameof(Icon.Purpose), IconPurpose.Play);
         builder.AddComponentParameter(16, nameof(Icon.Class), "ib-chart-play-icon");
         builder.CloseComponent();

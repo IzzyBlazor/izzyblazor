@@ -307,7 +307,7 @@ public abstract class FieldBase<[DynamicallyAccessedMembers(DynamicallyAccessedM
         // Not with the field's label, or looking the field up by its label would find this too.
         builder.AddAttribute(6, "aria-label", TextDefaults.Clear);
         builder.AddAttribute(7, "title", TextDefaults.Clear);
-        builder.OpenComponent<Icon>(8);
+        builder.OpenComponent<OwnIcon>(8);
         builder.AddComponentParameter(9, nameof(Icon.Purpose), (IconPurpose?)IconPurpose.Close);
         builder.CloseComponent();
         builder.CloseElement();

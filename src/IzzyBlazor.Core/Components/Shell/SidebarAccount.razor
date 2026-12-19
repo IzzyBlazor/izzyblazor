@@ -28,7 +28,7 @@
 @{
     RenderFragment row =
         @<text>
-            <Avatar Name="@Name" Src="@Src" Size="AvatarSize.Sm" Decorative />
+            <OwnAvatar Name="@Name" Src="@Src" Size="AvatarSize.Sm" Decorative />
             <span class="ib-sidebar-account-text">
                 <span class="ib-sidebar-account-name">@Name</span>
                 @if (!string.IsNullOrEmpty(Description))
@@ -46,7 +46,7 @@
         @row
         @if (Href is not null)
         {
-            <Icon Name="Lucide.ChevronRight" Class="ib-sidebar-account-chevron ib-collapsed-hide" />
+            <OwnIcon Name="Lucide.ChevronRight" Class="ib-sidebar-account-chevron ib-collapsed-hide" />
         }
     </a>
 }
@@ -56,7 +56,7 @@ else
         <Trigger>
             <button type="button" class="@_class" style="@Style" @attributes="Merged(context)">
                 @row
-                <Icon Name="Lucide.ChevronsUpDown" Class="ib-sidebar-account-chevron ib-collapsed-hide" />
+                <OwnIcon Name="Lucide.ChevronsUpDown" Class="ib-sidebar-account-chevron ib-collapsed-hide" />
             </button>
         </Trigger>
         <ChildContent>@ChildContent</ChildContent>

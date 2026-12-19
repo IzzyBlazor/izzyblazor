@@ -157,7 +157,7 @@ public class Tag : LayoutItemBase
     {
         if (StartIcon is { } icon)
         {
-            builder.OpenComponent<Icon>(40);
+            builder.OpenComponent<OwnIcon>(40);
             builder.AddComponentParameter(41, nameof(Icon.Name), (IconData?)icon);
             builder.CloseComponent();
         }
@@ -178,7 +178,7 @@ public class Tag : LayoutItemBase
 
     private static void RemoveIcon(RenderTreeBuilder builder)
     {
-        builder.OpenComponent<Icon>(50);
+        builder.OpenComponent<OwnIcon>(50);
         builder.AddComponentParameter(51, nameof(Icon.Purpose), (IconPurpose?)IconPurpose.Close);
         builder.CloseComponent();
     }

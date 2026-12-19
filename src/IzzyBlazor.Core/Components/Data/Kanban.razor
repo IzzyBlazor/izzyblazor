@@ -415,7 +415,7 @@
                 <div class="ib-kanban-lane-header">
                     @if (Collapsible)
                     {
-                        <IconButton Icon="IconSet.Current.Get(IconPurpose.ChevronDown)" Label="@string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.KanbanColumnCards, each.TitleText)"
+                        <OwnIconButton Icon="IconSet.Current.Get(IconPurpose.ChevronDown)" Label="@string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.KanbanColumnCards, each.TitleText)"
                                     Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" Class="ib-kanban-toggle"
                                     aria-expanded="@(folded ? "false" : "true")" OnClick="() => each.ToggleAsync()" />
                         @if (!Live)
@@ -566,7 +566,7 @@
     private RenderFragment? AddColumnButton => ReadOnly || !OnColumnAdd.HasDelegate ? null : __builder =>
     {
         <div class="ib-kanban-new-column">
-            <Button Href="@ColumnEditHref(null)" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" StartIcon="IconSet.Current.Get(IconPurpose.Plus)">@TextDefaults.KanbanAddColumn</Button>
+            <OwnButton Href="@ColumnEditHref(null)" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" StartIcon="IconSet.Current.Get(IconPurpose.Plus)">@TextDefaults.KanbanAddColumn</OwnButton>
         </div>
     };
 
@@ -816,7 +816,7 @@
             {
                 <Form EditContext="_columnContext" FormName="@(RendererInfo.IsInteractive ? null : KanbanColumnBinding.FormName)" OnSubmit="SubmitColumnAsync">
                     <FormErrors />
-                    <TextField @bind-Value="_columnModel.Title" name="@($"{name}.Title")" Label="@TextDefaults.KanbanTitleField" ReadOnly="@(!isNew && !OnColumnRename.HasDelegate)" autofocus />
+                    <OwnTextField @bind-Value="_columnModel.Title" name="@($"{name}.Title")" Label="@TextDefaults.KanbanTitleField" ReadOnly="@(!isNew && !OnColumnRename.HasDelegate)" autofocus />
                     <DialogFooter>
                         @if (!isNew && OnColumnDelete.HasDelegate)
                         {
@@ -826,7 +826,7 @@
                         }
                         @if (isNew || OnColumnRename.HasDelegate)
                         {
-                            <Button Submit>@TextDefaults.Save</Button>
+                            <OwnButton Submit>@TextDefaults.Save</OwnButton>
                         }
                     </DialogFooter>
                 </Form>
@@ -1044,15 +1044,15 @@
             {
                 <Form EditContext="_context" FormName="@(RendererInfo.IsInteractive ? null : KanbanEditBinding.FormName)" OnSubmit="SubmitAsync">
                     <FormErrors />
-                    <TextField @bind-Value="_model.Title" name="@($"{name}.Title")" Label="@TextDefaults.KanbanTitleField" autofocus />
+                    <OwnTextField @bind-Value="_model.Title" name="@($"{name}.Title")" Label="@TextDefaults.KanbanTitleField" autofocus />
                     @if (ColumnList.Count > 0)
                     {
-                        <Select TValue="string" @bind-Value="_model.Column" name="@($"{name}.Column")" Label="@TextDefaults.KanbanColumnField"
+                        <OwnSelect TValue="string" @bind-Value="_model.Column" name="@($"{name}.Column")" Label="@TextDefaults.KanbanColumnField"
                                 Items="@ColumnList.Select(c => c.Value!)" ItemText="@ColumnTitle" />
                     }
                     @if (LaneOf is not null && _laneList.Count > 0)
                     {
-                        <Select TValue="string" @bind-Value="_model.Lane" name="@($"{name}.Lane")" Label="@TextDefaults.KanbanLaneField"
+                        <OwnSelect TValue="string" @bind-Value="_model.Lane" name="@($"{name}.Lane")" Label="@TextDefaults.KanbanLaneField"
                                 Items="@_laneList.Select(l => l.Value!)" ItemText="@LaneTitleOf" />
                     }
                     @if (ItemDescription is not null)
@@ -1067,7 +1067,7 @@
                                            Accent="Accent.Danger" Variant="ButtonVariant.Ghost" Class="ib-kanban-delete"
                                            OnConfirm="DeleteAsync" Name="@(RendererInfo.IsInteractive ? null : $"{name}.Remove")" Value="@(RendererInfo.IsInteractive ? null : "true")" formnovalidate>@TextDefaults.KanbanDeleteCard</ConfirmButton>
                         }
-                        <Button Submit>@TextDefaults.Save</Button>
+                        <OwnButton Submit>@TextDefaults.Save</OwnButton>
                     </DialogFooter>
                 </Form>
             }
@@ -1298,7 +1298,7 @@
             {
                 <div class="ib-field ib-field-sm ib-kanban-search" role="search">
                     <div class="ib-field-control ib-has-start">
-                        <Icon Purpose="IconPurpose.Search" Class="ib-field-icon ib-field-icon-start" />
+                        <OwnIcon Purpose="IconPurpose.Search" Class="ib-field-icon ib-field-icon-start" />
                         <input type="search" class="ib-field-input" aria-label="@label" placeholder="@label" value="@(_typed ?? Query(SearchKey))" autocomplete="off" @oninput="OnSearch" />
                     </div>
                 </div>
@@ -1319,7 +1319,7 @@
                         }
                     }
                     <div class="ib-field-control ib-has-start">
-                        <Icon Purpose="IconPurpose.Search" Class="ib-field-icon ib-field-icon-start" />
+                        <OwnIcon Purpose="IconPurpose.Search" Class="ib-field-icon ib-field-icon-start" />
                         <input type="search" class="ib-field-input" aria-label="@label" placeholder="@label" value="@Query(SearchKey)" autocomplete="off" name="@SearchKey" />
                     </div>
                 </form>

@@ -20,7 +20,7 @@ internal static class ChartTools
         builder.AddAttribute(4, "data-ib-chart-download", "");
         builder.AddAttribute(5, "aria-label", text.ChartDownload);
         builder.AddAttribute(6, "title", text.ChartDownload);
-        builder.OpenComponent<Icon>(7);
+        builder.OpenComponent<OwnIcon>(7);
         builder.AddComponentParameter(8, nameof(Icon.Purpose), IconPurpose.Export);
         builder.CloseComponent();
         builder.CloseElement();
@@ -82,7 +82,7 @@ internal static class ChartTools
                 b.AddAttribute(2, "type", "button");
                 b.AddAttribute(3, "class", "ib-btn ib-btn-neutral ib-btn-ghost ib-btn-sm ib-chart-data-button");
                 b.AddAttribute(4, "aria-labelledby", labelledBy);
-                b.OpenComponent<Icon>(5);
+                b.OpenComponent<OwnIcon>(5);
                 b.AddComponentParameter(6, nameof(Icon.Name), Lucide.Table2);
                 b.CloseComponent();
                 b.AddContent(7, name);
@@ -106,7 +106,7 @@ internal static class ChartTools
         builder.AddAttribute(25, "aria-expanded", open ? "true" : "false");
         builder.AddAttribute(26, "aria-controls", $"{labelId}-data");
         builder.AddAttribute(27, "aria-labelledby", labelledBy);
-        builder.OpenComponent<Icon>(28);
+        builder.OpenComponent<OwnIcon>(28);
         builder.AddComponentParameter(29, nameof(Icon.Purpose), IconPurpose.ChevronRight);
         builder.AddComponentParameter(30, nameof(Icon.Class), "ib-collapsible-chevron");
         builder.CloseComponent();

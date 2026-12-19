@@ -136,9 +136,9 @@
                     <label class="ib-rich-text-check"><input type="checkbox" data-ib-link="tab" /> @TextDefaults.RichTextLinkNewTab</label>
                 </div>
                 <footer class="ib-dialog-footer">
-                    <Button Variant="ButtonVariant.Ghost" Accent="Accent.Danger" Size="ControlSize.Sm" class="ib-rich-text-remove" data-ib-link="remove">@TextDefaults.RichTextLinkRemove</Button>
-                    <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-link="cancel">@TextDefaults.Cancel</Button>
-                    <Button Size="ControlSize.Sm" data-ib-link="apply">@TextDefaults.RichTextLinkApply</Button>
+                    <OwnButton Variant="ButtonVariant.Ghost" Accent="Accent.Danger" Size="ControlSize.Sm" class="ib-rich-text-remove" data-ib-link="remove">@TextDefaults.RichTextLinkRemove</OwnButton>
+                    <OwnButton Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-link="cancel">@TextDefaults.Cancel</OwnButton>
+                    <OwnButton Size="ControlSize.Sm" data-ib-link="apply">@TextDefaults.RichTextLinkApply</OwnButton>
                 </footer>
             </dialog>
         }
@@ -155,8 +155,8 @@
                     <ColorPanelView Text="TextDefaults" Swatches="NoSwatches" ShowEyedropper />
                 </div>
                 <footer class="ib-dialog-footer">
-                    <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-custom="cancel">@TextDefaults.Cancel</Button>
-                    <Button Size="ControlSize.Sm" data-ib-custom="apply">@TextDefaults.Apply</Button>
+                    <OwnButton Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-custom="cancel">@TextDefaults.Cancel</OwnButton>
+                    <OwnButton Size="ControlSize.Sm" data-ib-custom="apply">@TextDefaults.Apply</OwnButton>
                 </footer>
             </dialog>
         }
@@ -199,7 +199,7 @@
                             <label class="ib-field-label" for="@(FieldId)-image-width">@TextDefaults.RichTextImageWidth</label>
                             <input class="ib-field-input" id="@(FieldId)-image-width" type="number" min="1" max="10000" inputmode="numeric" data-ib-image="width" />
                         </div>
-                        <button type="button" class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-icon-only ib-btn-sm" aria-pressed="true" aria-label="@TextDefaults.RichTextImageKeepRatio" title="@TextDefaults.RichTextImageKeepRatio" data-ib-image="ratio"><Icon Name="Lucide.Link2" /></button>
+                        <button type="button" class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-icon-only ib-btn-sm" aria-pressed="true" aria-label="@TextDefaults.RichTextImageKeepRatio" title="@TextDefaults.RichTextImageKeepRatio" data-ib-image="ratio"><OwnIcon Name="Lucide.Link2" /></button>
                         <div class="ib-field">
                             <label class="ib-field-label" for="@(FieldId)-image-height">@TextDefaults.RichTextImageHeight</label>
                             <input class="ib-field-input" id="@(FieldId)-image-height" type="number" min="1" max="10000" inputmode="numeric" data-ib-image="height" />
@@ -214,9 +214,9 @@
                     <p class="ib-field-error" role="alert" data-ib-image="error" hidden></p>
                 </div>
                 <footer class="ib-dialog-footer">
-                    <Button Variant="ButtonVariant.Ghost" Accent="Accent.Danger" Size="ControlSize.Sm" class="ib-rich-text-remove" data-ib-image="remove">@TextDefaults.RichTextImageRemove</Button>
-                    <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-image="cancel">@TextDefaults.Cancel</Button>
-                    <Button Size="ControlSize.Sm" data-ib-image="apply">@TextDefaults.RichTextLinkApply</Button>
+                    <OwnButton Variant="ButtonVariant.Ghost" Accent="Accent.Danger" Size="ControlSize.Sm" class="ib-rich-text-remove" data-ib-image="remove">@TextDefaults.RichTextImageRemove</OwnButton>
+                    <OwnButton Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-image="cancel">@TextDefaults.Cancel</OwnButton>
+                    <OwnButton Size="ControlSize.Sm" data-ib-image="apply">@TextDefaults.RichTextLinkApply</OwnButton>
                 </footer>
             </dialog>
         }
@@ -240,8 +240,8 @@
                     <label class="ib-rich-text-check"><input type="checkbox" checked data-ib-table="header" /> @TextDefaults.RichTextTableHeader</label>
                 </div>
                 <footer class="ib-dialog-footer">
-                    <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-table="cancel">@TextDefaults.Cancel</Button>
-                    <Button Size="ControlSize.Sm" data-ib-table="apply">@TextDefaults.RichTextLinkApply</Button>
+                    <OwnButton Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-table="cancel">@TextDefaults.Cancel</OwnButton>
+                    <OwnButton Size="ControlSize.Sm" data-ib-table="apply">@TextDefaults.RichTextLinkApply</OwnButton>
                 </footer>
             </dialog>
         }
@@ -252,8 +252,8 @@
             <div class="ib-rich-text-code-language" hidden data-ib-code-language>
                 <Menu Label="@TextDefaults.RichTextCodeLanguage" Placement="Placement.BottomEnd">
                     <Trigger>
-                        <Button @attributes="context" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" EndIcon="Lucide.ChevronDown"
-                                aria-label="@MenuLabel(TextDefaults.RichTextCodeLanguage, TextDefaults.RichTextPlainText)" data-ib-code-button><span class="ib-rich-text-menu-name">@TextDefaults.RichTextPlainText</span></Button>
+                        <OwnButton @attributes="context" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" EndIcon="Lucide.ChevronDown"
+                                aria-label="@MenuLabel(TextDefaults.RichTextCodeLanguage, TextDefaults.RichTextPlainText)" data-ib-code-button><span class="ib-rich-text-menu-name">@TextDefaults.RichTextPlainText</span></OwnButton>
                     </Trigger>
                     <ChildContent>
                         <MenuRadioGroup Label="@TextDefaults.RichTextCodeLanguage" Value="">
@@ -496,9 +496,9 @@
                item current as the caret moves. *@
             <ToolbarMenu Label="@TextDefaults.RichTextStyle" Priority="2">
                 <Trigger>
-                    <Button @attributes="context" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm"
+                    <OwnButton @attributes="context" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm"
                             EndIcon="Lucide.ChevronDown" class="ib-rich-text-style" data-ib-menu-button="block"
-                            aria-label="@MenuLabel(TextDefaults.RichTextStyle, TextDefaults.RichTextParagraph)"><span class="ib-rich-text-menu-name">@TextDefaults.RichTextParagraph</span></Button>
+                            aria-label="@MenuLabel(TextDefaults.RichTextStyle, TextDefaults.RichTextParagraph)"><span class="ib-rich-text-menu-name">@TextDefaults.RichTextParagraph</span></OwnButton>
                 </Trigger>
                 <ChildContent>
                     <MenuRadioGroup Label="@TextDefaults.RichTextStyle" Value="p">
@@ -515,9 +515,9 @@
         {
             <ToolbarMenu Label="@TextDefaults.RichTextFont">
                 <Trigger>
-                    <Button @attributes="context" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm"
+                    <OwnButton @attributes="context" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm"
                             EndIcon="Lucide.ChevronDown" class="ib-rich-text-font" data-ib-menu-button="font"
-                            aria-label="@MenuLabel(TextDefaults.RichTextFont, TextDefaults.RichTextDefault)"><span class="ib-rich-text-menu-name">@TextDefaults.RichTextDefault</span></Button>
+                            aria-label="@MenuLabel(TextDefaults.RichTextFont, TextDefaults.RichTextDefault)"><span class="ib-rich-text-menu-name">@TextDefaults.RichTextDefault</span></OwnButton>
                 </Trigger>
                 <ChildContent>
                     <MenuRadioGroup Label="@TextDefaults.RichTextFont" Value="">
@@ -534,9 +534,9 @@
         {
             <ToolbarMenu Label="@TextDefaults.RichTextSize">
                 <Trigger>
-                    <Button @attributes="context" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm"
+                    <OwnButton @attributes="context" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm"
                             EndIcon="Lucide.ChevronDown" class="ib-rich-text-size" data-ib-menu-button="size"
-                            aria-label="@MenuLabel(TextDefaults.RichTextSize, TextDefaults.RichTextSizeNormal)"><span class="ib-rich-text-menu-name">@TextDefaults.RichTextSizeNormal</span></Button>
+                            aria-label="@MenuLabel(TextDefaults.RichTextSize, TextDefaults.RichTextSizeNormal)"><span class="ib-rich-text-menu-name">@TextDefaults.RichTextSizeNormal</span></OwnButton>
                 </Trigger>
                 <ChildContent>
                     <MenuRadioGroup Label="@TextDefaults.RichTextSize" Value="">
@@ -585,7 +585,7 @@
         {
             <ToolbarMenu Label="@TextDefaults.RichTextTextColor">
                 <Trigger>
-                    <IconButton @attributes="context" Icon="Lucide.Type" Label="@TextDefaults.RichTextTextColor" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm"
+                    <OwnIconButton @attributes="context" Icon="Lucide.Type" Label="@TextDefaults.RichTextTextColor" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm"
                                 class="ib-rich-text-swatch-tool" data-ib-swatch="color" />
                 </Trigger>
                 <ChildContent>
@@ -604,7 +604,7 @@
         {
             <ToolbarMenu Label="@TextDefaults.RichTextHighlight">
                 <Trigger>
-                    <IconButton @attributes="context" Icon="Lucide.Highlighter" Label="@TextDefaults.RichTextHighlight" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm"
+                    <OwnIconButton @attributes="context" Icon="Lucide.Highlighter" Label="@TextDefaults.RichTextHighlight" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm"
                                 class="ib-rich-text-swatch-tool" data-ib-swatch="highlight" />
                 </Trigger>
                 <ChildContent>
@@ -644,7 +644,7 @@
                items are disabled elsewhere, by the script). *@
             <ToolbarMenu Label="@TextDefaults.RichTextTable">
                 <Trigger>
-                    <IconButton @attributes="context" Icon="Lucide.Table" Label="@TextDefaults.RichTextTable" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" />
+                    <OwnIconButton @attributes="context" Icon="Lucide.Table" Label="@TextDefaults.RichTextTable" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" />
                 </Trigger>
                 <ChildContent>
                     @TableItem("insert", TextDefaults.RichTextTableInsert, Lucide.Table)

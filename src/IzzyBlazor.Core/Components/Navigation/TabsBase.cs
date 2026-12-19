@@ -57,7 +57,7 @@ public abstract class TabsBase : LayoutItemBase
     {
         if (icon is { } shown)
         {
-            builder.OpenComponent<Icon>(0);
+            builder.OpenComponent<OwnIcon>(0);
             builder.AddComponentParameter(1, nameof(Icon.Name), (IconData?)shown);
             builder.CloseComponent();
         }
@@ -68,7 +68,7 @@ public abstract class TabsBase : LayoutItemBase
         builder.CloseElement();
         if (badge is not null)
         {
-            builder.OpenComponent<Badge>(5);
+            builder.OpenComponent<OwnBadge>(5);
             builder.AddComponentParameter(6, nameof(Badge.Size), BadgeSize.Sm);
             builder.AddComponentParameter(7, nameof(Badge.Pill), true);
             if (badgeStatus != Status.Neutral)

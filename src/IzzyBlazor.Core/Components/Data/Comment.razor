@@ -113,7 +113,7 @@ else
     {
         @if (HasAuthor || Avatar is not null || Initials is not null)
         {
-            <Avatar Name="@Author" Src="@Avatar" Initials="@Initials" Size="AvatarSize.Sm" Decorative Class="ib-comment-avatar" />
+            <OwnAvatar Name="@Author" Src="@Avatar" Initials="@Initials" Size="AvatarSize.Sm" Decorative Class="ib-comment-avatar" />
         }
         <div class="ib-comment-body">
             @if (HasAuthor || Time is not null || Extra is not null)

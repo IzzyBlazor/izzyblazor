@@ -47,7 +47,7 @@
         <div class="ib-file-preview">@Preview</div>
     }
     <ib-file-upload class="@(Size == ControlSize.Sm ? "ib-file-zone ib-file-sm" : "ib-file-zone")" data-ib-max-size="@MaxFileSize" data-ib-too-large="@(TooLargeText ?? TextDefaults.FileTooLarge)" data-ib-wrong-type="@(WrongTypeText ?? TextDefaults.FileWrongType)" data-ib-many="@TextDefaults.FilesChosen" data-ib-interactive="@(IsInteractive ? "" : null)">
-        <span class="ib-file-badge"><Icon Name="Icon ?? IconSet.Current.Get(IconPurpose.Upload)" Class="ib-file-icon" /></span>
+        <span class="ib-file-badge"><OwnIcon Name="Icon ?? IconSet.Current.Get(IconPurpose.Upload)" Class="ib-file-icon" /></span>
         <span class="ib-file-prompt"><label class="ib-file-choose" for="@InputId">@(ChooseText ?? (Multiple ? TextDefaults.ChooseFiles : TextDefaults.ChooseFile))</label> <span class="ib-file-drag">@(DragText ?? (Multiple ? TextDefaults.DragFilesHere : TextDefaults.DragFileHere))</span></span>
         @if (ShownAcceptText is { Length: > 0 } acceptText)
         {

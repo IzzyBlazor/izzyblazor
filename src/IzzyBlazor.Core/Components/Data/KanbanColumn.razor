@@ -33,7 +33,7 @@ else
         <div class="ib-kanban-header">
             @if (Board.Collapsible && Row is null)
             {
-                <IconButton Icon="IconSet.Current.Get(IconPurpose.ChevronDown)" Label="@string.Format(CultureInfo.CurrentCulture, TextDefaults.KanbanColumnCards, TitleText)"
+                <OwnIconButton Icon="IconSet.Current.Get(IconPurpose.ChevronDown)" Label="@string.Format(CultureInfo.CurrentCulture, TextDefaults.KanbanColumnCards, TitleText)"
                             Variant="ButtonVariant.Ghost" Accent="IzzyBlazor.Accent.Neutral" Size="ControlSize.Sm" Class="ib-kanban-toggle"
                             aria-expanded="@(IsCollapsed ? "false" : "true")" OnClick="ToggleAsync" />
                 @if (!Board.Live)
@@ -60,12 +60,12 @@ else
             }
             @if (addHref is not null)
             {
-                <IconButton Icon="IconSet.Current.Get(IconPurpose.Plus)" Label="@string.Format(CultureInfo.CurrentCulture, TextDefaults.KanbanAddCard, TitleText)"
+                <OwnIconButton Icon="IconSet.Current.Get(IconPurpose.Plus)" Label="@string.Format(CultureInfo.CurrentCulture, TextDefaults.KanbanAddCard, TitleText)"
                             Variant="ButtonVariant.Ghost" Accent="IzzyBlazor.Accent.Neutral" Size="ControlSize.Sm" Class="ib-kanban-add" Href="@addHref" />
             }
             else if (Board.OnAdd.HasDelegate && !Board.ReadOnly)
             {
-                <IconButton Icon="IconSet.Current.Get(IconPurpose.Plus)" Label="@string.Format(CultureInfo.CurrentCulture, TextDefaults.KanbanAddCard, TitleText)"
+                <OwnIconButton Icon="IconSet.Current.Get(IconPurpose.Plus)" Label="@string.Format(CultureInfo.CurrentCulture, TextDefaults.KanbanAddCard, TitleText)"
                             Variant="ButtonVariant.Ghost" Accent="IzzyBlazor.Accent.Neutral" Size="ControlSize.Sm" Class="ib-kanban-add" OnClick="() => Board.OnAdd.InvokeAsync(Value)" />
             }
             @if (Board.ColumnsHaveMenu)
@@ -73,7 +73,7 @@ else
             var at = Board.ColumnIndex(Value!);
             <Menu>
                 <Trigger Context="wire">
-                    <IconButton Icon="IconSet.Current.Get(IconPurpose.MoreHorizontal)" Label="@string.Format(CultureInfo.CurrentCulture, TextDefaults.ItemMenu, TitleText)"
+                    <OwnIconButton Icon="IconSet.Current.Get(IconPurpose.MoreHorizontal)" Label="@string.Format(CultureInfo.CurrentCulture, TextDefaults.ItemMenu, TitleText)"
                                 Variant="ButtonVariant.Ghost" Accent="IzzyBlazor.Accent.Neutral" Size="ControlSize.Sm" Class="ib-kanban-column-menu" @attributes="wire" />
                 </Trigger>
                 <ChildContent>

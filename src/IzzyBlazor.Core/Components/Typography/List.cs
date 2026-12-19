@@ -156,7 +156,7 @@ public class ListItem : IzzyComponentBase
         builder.AddAttribute(3, "style", style);
         if (ResolvedIcon is { } icon)
         {
-            builder.OpenComponent<Icon>(4);
+            builder.OpenComponent<OwnIcon>(4);
             builder.AddComponentParameter(5, nameof(IzzyBlazor.Icon.Name), icon);
             builder.AddComponentParameter(6, nameof(IzzyBlazor.Icon.Class), "ib-list-icon");
             if ((IconColor ?? List?.IconColor) is { } color)

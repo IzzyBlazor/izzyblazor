@@ -701,7 +701,7 @@
                 }
                 @if (Chevrons && href is not null)
                 {
-                    <Icon Purpose="IconPurpose.ChevronRight" Class="ib-listview-chevron" />
+                    <OwnIcon Purpose="IconPurpose.ChevronRight" Class="ib-listview-chevron" />
                 }
                 @if (Posts)
                 {
@@ -826,7 +826,7 @@
         var focus = !Live && key == _focusKey;
         <Menu>
             <Trigger Context="wire">
-                <IconButton Icon="Lucide.GripVertical" Label="@string.Format(CultureInfo.CurrentCulture, TextDefaults.MoveItem, LabelOf(item))"
+                <OwnIconButton Icon="Lucide.GripVertical" Label="@string.Format(CultureInfo.CurrentCulture, TextDefaults.MoveItem, LabelOf(item))"
                             Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" Class="ib-sortable-handle ib-sortable-trigger"
                             aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+Home Alt+End"
                             autofocus="@focus" data-ib-autofocus="@(focus ? "" : null)" @attributes="wire" />
@@ -843,7 +843,7 @@
         @* At the row's end, so the menu lines up with the button's end, as a row's ⋯ menu does. *@
         <Menu Placement="Placement.BottomEnd">
             <Trigger Context="wire">
-                <IconButton Icon="IconSet.Current.Get(IconPurpose.MoreHorizontal)" Label="@string.Format(CultureInfo.CurrentCulture, TextDefaults.ItemMenu, LabelOf(item))"
+                <OwnIconButton Icon="IconSet.Current.Get(IconPurpose.MoreHorizontal)" Label="@string.Format(CultureInfo.CurrentCulture, TextDefaults.ItemMenu, LabelOf(item))"
                             Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" Class="@(moves ? "ib-listview-menu ib-sortable-trigger" : "ib-listview-menu")"
                             autofocus="@focus" data-ib-autofocus="@(focus ? "" : null)" @attributes="wire" />
             </Trigger>
@@ -946,7 +946,7 @@
             }
             else if (ItemIcon?.Invoke(item) is { } icon)
             {
-                <Icon Name="icon" Class="ib-listview-icon" />
+                <OwnIcon Name="icon" Class="ib-listview-icon" />
             }
             <span class="ib-listview-text">
                 <span class="ib-listview-title">@(ItemText?.Invoke(item) ?? item?.ToString())</span>

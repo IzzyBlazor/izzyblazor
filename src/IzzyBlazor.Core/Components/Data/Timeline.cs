@@ -261,7 +261,7 @@ public class TimelineItem : IzzyComponentBase
         builder.AddAttribute(7, "aria-hidden", "true");
         if (HasAvatar)
         {
-            builder.OpenComponent<Avatar>(8);
+            builder.OpenComponent<OwnAvatar>(8);
             builder.AddComponentParameter(9, nameof(IzzyBlazor.Avatar.Name), Avatar);
             builder.AddComponentParameter(10, nameof(IzzyBlazor.Avatar.Src), AvatarSrc);
             builder.AddComponentParameter(11, nameof(IzzyBlazor.Avatar.Decorative), true);
@@ -270,7 +270,7 @@ public class TimelineItem : IzzyComponentBase
         else if ((Icon ?? (Done ? Lucide.Check : null)) is { } icon)
         {
             // A done step's check shows on a ring; a done dot just fills (timeline CSS).
-            builder.OpenComponent<Icon>(12);
+            builder.OpenComponent<OwnIcon>(12);
             builder.AddComponentParameter(13, nameof(IzzyBlazor.Icon.Name), icon);
             builder.CloseComponent();
         }
@@ -328,7 +328,7 @@ public class TimelineItem : IzzyComponentBase
 
             if (Badge is not null)
             {
-                builder.OpenComponent<Badge>(40);
+                builder.OpenComponent<OwnBadge>(40);
                 builder.AddComponentParameter(41, nameof(IzzyBlazor.Badge.Size), BadgeSize.Sm);
                 builder.AddComponentParameter(42, nameof(IzzyBlazor.Badge.Status), BadgeStatus);
                 builder.AddComponentParameter(43, nameof(IzzyBlazor.Badge.ChildContent), (RenderFragment)(b => b.AddContent(0, Badge)));

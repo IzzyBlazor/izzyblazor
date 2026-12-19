@@ -423,7 +423,7 @@ internal sealed class ToolbarMore : ComponentBase
         builder.OpenComponent<Menu>(5);
         builder.AddComponentParameter(7, nameof(Menu.Trigger), (RenderFragment<IReadOnlyDictionary<string, object>>)(attributes => t =>
         {
-            t.OpenComponent<IconButton>(0);
+            t.OpenComponent<OwnIconButton>(0);
             t.AddComponentParameter(1, nameof(IconButton.Icon), Lucide.Ellipsis);
             t.AddComponentParameter(2, nameof(IconButton.Label), MoreLabel);
             if (Outline)

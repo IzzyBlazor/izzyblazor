@@ -308,7 +308,7 @@ internal static class CalendarGrid
             builder.AddContent(19, names.PMDesignator);
             builder.CloseElement();
             builder.CloseElement();
-            builder.OpenComponent<Icon>(20);
+            builder.OpenComponent<OwnIcon>(20);
             builder.AddComponentParameter(21, nameof(Icon.Purpose), (IconPurpose?)IconPurpose.ChevronDown);
             builder.AddComponentParameter(22, nameof(Icon.Class), "ib-field-icon ib-field-icon-end");
             builder.CloseComponent();
@@ -350,7 +350,7 @@ internal static class CalendarGrid
         builder.AddAttribute(3, "data-ib-step", direction);
         builder.AddAttribute(4, "tabindex", "-1");
         builder.AddAttribute(5, "aria-label", label);
-        builder.OpenComponent<Icon>(6);
+        builder.OpenComponent<OwnIcon>(6);
         builder.AddComponentParameter(7, nameof(Icon.Purpose), (IconPurpose?)icon);
         builder.CloseComponent();
         builder.CloseElement();
@@ -464,7 +464,7 @@ internal static class CalendarGrid
             .Build());
         builder.AddAttribute(3, "aria-label", label);
         builder.AddAttribute(4, "disabled", disabled);
-        builder.OpenComponent<Icon>(5);
+        builder.OpenComponent<OwnIcon>(5);
         builder.AddComponentParameter(6, nameof(Icon.Purpose), (IconPurpose?)icon);
         builder.CloseComponent();
         builder.CloseElement();
@@ -483,7 +483,7 @@ internal static class CalendarGrid
         builder.AddAttribute(5, "disabled", disabled);
         builder.AddContent(6, options);
         builder.CloseElement();
-        builder.OpenComponent<Icon>(7);
+        builder.OpenComponent<OwnIcon>(7);
         builder.AddComponentParameter(8, nameof(Icon.Purpose), (IconPurpose?)IconPurpose.ChevronDown);
         builder.AddComponentParameter(9, nameof(Icon.Class), "ib-field-icon ib-field-icon-end");
         builder.CloseComponent();

@@ -111,7 +111,7 @@
                readonly="@IsReadOnly"
                @attributes="SearchAttributes" />
         <button type="button" class="ib-combobox-toggle" tabindex="-1" aria-label="@(ToggleLabel ?? TextDefaults.ShowOptions)" disabled="@IsDisabled">
-            <Icon Purpose="IconPurpose.ChevronDown" Class="ib-field-icon" />
+            <OwnIcon Purpose="IconPurpose.ChevronDown" Class="ib-field-icon" />
         </button>
         @if (ListHeader is null && ListFooter is null)
         {
@@ -257,7 +257,7 @@
             @* Last whatever is typed: the arrow keys reach it and Enter follows its link, as a choice. *@
             <div @key="@("ib-action")" role="option" id="@($"{ListId}-action")" class="ib-combobox-option ib-combobox-action"
                  aria-selected="false" data-ib-action="@ActionHref">
-                <Icon Name="@(ActionIcon ?? Lucide.Plus)" />
+                <OwnIcon Name="@(ActionIcon ?? Lucide.Plus)" />
                 <span>@ActionText</span>
             </div>
         }

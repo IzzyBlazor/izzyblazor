@@ -13,11 +13,11 @@
         <span class="ib-step-marker" aria-hidden="true">
             @if (State == StepState.Complete)
             {
-                <Icon Purpose="IconPurpose.Check" />
+                <OwnIcon Purpose="IconPurpose.Check" />
             }
             else if (Icon is { } icon)
             {
-                <Icon Name="icon" />
+                <OwnIcon Name="icon" />
             }
             else
             {

@@ -52,7 +52,7 @@
                aria-describedby="@DescribedBy" />
         @if (Icon is { } icon)
         {
-            <span class="ib-check-icon" aria-hidden="true"><Icon Name="icon" /></span>
+            <span class="ib-check-icon" aria-hidden="true"><OwnIcon Name="icon" /></span>
         }
         @* HideLabel: the name stays for screen readers, as on the other fields. *@
         <span class="@(HideLabel ? "ib-check-label ib-visually-hidden" : "ib-check-label")">

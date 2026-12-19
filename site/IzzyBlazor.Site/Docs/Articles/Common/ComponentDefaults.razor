@@ -57,6 +57,12 @@
             a FormActions in a dialog keeps its own <Code>StackBelow</Code>, so set both when you want to change both. The values are
             set in <Code>Program.cs</Code>, before the app starts.
         </TextBlock>
+        <TextBlock>
+            A default reaches the components you write, not the buttons, icons, badges and fields a component draws
+            inside itself, such as a dialog's Cancel button or a pager's arrows: those take their look from that component.
+            Menus, popovers and dialog footers are the exception: the library's own follow your defaults, so its menus
+            and dialogs work on phones as yours do.
+        </TextBlock>
     </ChildContent>
 </ArticlePage>
 

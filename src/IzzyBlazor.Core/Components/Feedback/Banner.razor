@@ -42,7 +42,7 @@
                role="region" aria-label="@(Label ?? TextDefaults.Announcement)">
         @if (!HideIcon)
         {
-            <Icon Name="@(Icon ?? Alert.DefaultIcon(Status))" Class="ib-banner-icon" />
+            <OwnIcon Name="@(Icon ?? Alert.DefaultIcon(Status))" Class="ib-banner-icon" />
         }
         <div class="ib-banner-body" role="@(Announce ? (IsUrgent ? "alert" : "status") : null)">
             <span class="ib-banner-text">
@@ -71,7 +71,7 @@
                    data-ib-remember-for="@(_key is not null && Remember == DismissMemory.Session ? "session" : null)"
                    @onchange="OnDismiss" />
             <label for="@($"{ElementId}-dismiss")" class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-icon-only ib-btn-sm ib-banner-close" aria-hidden="true" title="@(DismissLabel ?? TextDefaults.Dismiss)">
-                <Icon Purpose="IconPurpose.Close" />
+                <OwnIcon Purpose="IconPurpose.Close" />
             </label>
             @* With the script: a real button in place of the checkbox (CSS swaps them where the browser runs script). *@
             <ib-dismiss>
@@ -79,7 +79,7 @@
                    VoiceOver reads an aria-label twice ("Dismiss Dismiss"). *@
                 <button type="button" class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-icon-only ib-btn-sm ib-banner-close" title="@(DismissLabel ?? TextDefaults.Dismiss)">
                     <span class="ib-visually-hidden">@(DismissLabel ?? TextDefaults.Dismiss)</span>
-                    <Icon Purpose="IconPurpose.Close" />
+                    <OwnIcon Purpose="IconPurpose.Close" />
                 </button>
             </ib-dismiss>
         }

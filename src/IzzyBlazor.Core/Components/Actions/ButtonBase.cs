@@ -159,7 +159,7 @@ public abstract class ButtonBase : LayoutItemBase
 
     private static RenderFragment IconFragment(IconData icon, bool spin) => builder =>
     {
-        builder.OpenComponent<Icon>(0);
+        builder.OpenComponent<OwnIcon>(0);
         builder.AddComponentParameter(1, nameof(Icon.Name), (IconData?)icon);
         builder.AddComponentParameter(2, nameof(Icon.Spin), spin);
         builder.CloseComponent();

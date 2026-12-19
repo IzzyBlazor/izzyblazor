@@ -110,13 +110,13 @@ public class FloatingButton : IzzyComponentBase
     {
         if (ShowLabel)
         {
-            builder.OpenComponent<Button>(0);
+            builder.OpenComponent<OwnButton>(0);
             builder.AddComponentParameter(1, nameof(Button.StartIcon), (IconData?)Icon);
             builder.AddComponentParameter(2, nameof(Button.ChildContent), (RenderFragment)(b => b.AddContent(0, Label)));
         }
         else
         {
-            builder.OpenComponent<IconButton>(0);
+            builder.OpenComponent<OwnIconButton>(0);
             builder.AddComponentParameter(1, nameof(IconButton.Icon), Icon);
             builder.AddComponentParameter(2, nameof(IconButton.Label), Label);
         }

@@ -24,10 +24,10 @@
 <ib-show-more @attributes="AdditionalAttributes" class="@_class" style="@_style">
     <div class="ib-show-more-content" id="@_id">@ChildContent</div>
     @* Hidden until the script finds more than fits. *@
-    <Button Variant="ButtonVariant.Link" Size="ControlSize.Sm" class="ib-show-more-button" hidden aria-expanded="false" aria-controls="@_id">
+    <OwnButton Variant="ButtonVariant.Link" Size="ControlSize.Sm" class="ib-show-more-button" hidden aria-expanded="false" aria-controls="@_id">
         <span class="ib-show-more-more">@(MoreText ?? TextDefaults.ShowMore)</span>
         <span class="ib-show-more-less">@(LessText ?? TextDefaults.ShowLess)</span>
-    </Button>
+    </OwnButton>
 </ib-show-more>
 
 @code {

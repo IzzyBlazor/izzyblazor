@@ -32,7 +32,7 @@
     }
     else
     {
-        <Button Accent="Accent" Variant="Variant" Size="Size" StartIcon="StartIcon" @attributes="_triggerAttributes">@Label</Button>
+        <OwnButton Accent="Accent" Variant="Variant" Size="Size" StartIcon="StartIcon" @attributes="_triggerAttributes">@Label</OwnButton>
     }
     <div @attributes="AdditionalAttributes"
          id="@ElementId"
@@ -56,7 +56,7 @@
                             popovertarget="@ElementId"
                             popovertargetaction="hide"
                             aria-label="@(CloseLabel ?? TextDefaults.Close)">
-                        <Icon Purpose="IconPurpose.Close" />
+                        <OwnIcon Purpose="IconPurpose.Close" />
                     </button>
                 }
             </div>

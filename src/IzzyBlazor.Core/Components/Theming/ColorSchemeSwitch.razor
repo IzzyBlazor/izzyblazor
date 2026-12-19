@@ -50,11 +50,11 @@
             @* Two buttons; CSS shows the one that leads away from the page's scheme. *@
             <button type="button" class="@ButtonClass ib-scheme-if-light" data-ib-scheme="dark"
                     aria-label="@TextDefaults.SchemeToDark" title="@TextDefaults.SchemeToDark">
-                <Icon Purpose="IconPurpose.SchemeDark" />
+                <OwnIcon Purpose="IconPurpose.SchemeDark" />
             </button>
             <button type="button" class="@ButtonClass ib-scheme-if-dark" data-ib-scheme="light"
                     aria-label="@TextDefaults.SchemeToLight" title="@TextDefaults.SchemeToLight">
-                <Icon Purpose="IconPurpose.SchemeLight" />
+                <OwnIcon Purpose="IconPurpose.SchemeLight" />
             </button>
             break;
 
@@ -63,7 +63,7 @@
             {
                 <button type="button" class="ib-segment" data-ib-scheme="@ColorSchemes.Name(scheme)"
                         aria-pressed="@(scheme == _current ? "true" : "false")" title="@(IconOnly ? label : null)">
-                    <Icon Name="icon" />
+                    <OwnIcon Name="icon" />
                     @if (IconOnly)
                     {
                         <span class="ib-visually-hidden">@label</span>
@@ -80,8 +80,8 @@
             <Menu>
                 <Trigger>
                     <button type="button" class="@ButtonClass" aria-label="@GroupLabel" title="@GroupLabel" @attributes="context">
-                        <Icon Purpose="IconPurpose.SchemeLight" Class="ib-scheme-if-light" />
-                        <Icon Purpose="IconPurpose.SchemeDark" Class="ib-scheme-if-dark" />
+                        <OwnIcon Purpose="IconPurpose.SchemeLight" Class="ib-scheme-if-light" />
+                        <OwnIcon Purpose="IconPurpose.SchemeDark" Class="ib-scheme-if-dark" />
                     </button>
                 </Trigger>
                 <ChildContent>
@@ -93,7 +93,7 @@
                         <button type="button" class="ib-menu-item ib-menu-item-checkable" data-ib-scheme="@ColorSchemes.Name(scheme)"
                                 role="menuitemradio" aria-checked="@on">
                             <span class="ib-menu-check" aria-hidden="true"><span class="ib-menu-dot ib-scheme-check"></span></span>
-                            <Icon Name="icon" />
+                            <OwnIcon Name="icon" />
                             <span class="ib-menu-label">@label</span>
                         </button>
                     }

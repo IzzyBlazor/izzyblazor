@@ -816,7 +816,7 @@
                     @EditCancel
                     @if (found)
                     {
-                        <Button Submit Accent="Accent.Danger">@DeleteButtonText</Button>
+                        <OwnButton Submit Accent="Accent.Danger">@DeleteButtonText</OwnButton>
                     }
                 </DialogFooter>
             </Form>
@@ -831,7 +831,7 @@
        so the header leaves out its X (ib-dialog-dismiss, as a DialogClose). *@
     private RenderFragment EditCancel => __builder =>
     {
-        <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Href="@EditEndHref" Class="ib-dialog-dismiss" data-ib-edit-cancel>@TextDefaults.Cancel</Button>
+        <OwnButton Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Href="@EditEndHref" Class="ib-dialog-dismiss" data-ib-edit-cancel>@TextDefaults.Cancel</OwnButton>
     };
 
     private RenderFragment OwnFormDialog(string key) => __builder =>
@@ -891,7 +891,7 @@
         {
             @* On the span, as a disabled button takes no pointer. *@
             <span title="@reason">
-                <IconButton Icon="icon" Label="@($"{label}: {reason}")" Disabled Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" />
+                <OwnIconButton Icon="icon" Label="@($"{label}: {reason}")" Disabled Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" />
             </span>
         }
     };
@@ -914,11 +914,11 @@
         }
         else if (UseState)
         {
-            <IconButton Icon="Lucide.Pencil" Label="@label" OnClick="@(() => StartEdit(key))" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-edit data-ib-edit-start />
+            <OwnIconButton Icon="Lucide.Pencil" Label="@label" OnClick="@(() => StartEdit(key))" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-edit data-ib-edit-start />
         }
         else
         {
-            <IconButton Icon="Lucide.Pencil" Label="@label" Href="@Navigation.GetUriWithQueryParameter(EditQueryKey, key)" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-edit="@EditQueryKey" data-ib-edit-start data-ib-edit-row="@(InRow ? "" : null)" />
+            <OwnIconButton Icon="Lucide.Pencil" Label="@label" Href="@Navigation.GetUriWithQueryParameter(EditQueryKey, key)" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-edit="@EditQueryKey" data-ib-edit-start data-ib-edit-row="@(InRow ? "" : null)" />
         }
     };
 
@@ -946,11 +946,11 @@
         }
         else if (UseState)
         {
-            <IconButton Icon="Lucide.Trash" Label="@label" OnClick="@(() => StartDelete(key))" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-edit />
+            <OwnIconButton Icon="Lucide.Trash" Label="@label" OnClick="@(() => StartDelete(key))" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-edit />
         }
         else
         {
-            <IconButton Icon="Lucide.Trash" Label="@label" Href="@Navigation.GetUriWithQueryParameter(DeleteQueryKey, key)" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-edit="@DeleteQueryKey" />
+            <OwnIconButton Icon="Lucide.Trash" Label="@label" Href="@Navigation.GetUriWithQueryParameter(DeleteQueryKey, key)" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-edit="@DeleteQueryKey" />
         }
     };
 
@@ -974,11 +974,11 @@
         }
         else if (UseState)
         {
-            <IconButton Icon="Lucide.CornerDownRight" Label="@label" OnClick="@(() => StartAddUnderAsync(key))" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-edit />
+            <OwnIconButton Icon="Lucide.CornerDownRight" Label="@label" OnClick="@(() => StartAddUnderAsync(key))" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-edit />
         }
         else
         {
-            <IconButton Icon="Lucide.CornerDownRight" Label="@label" Href="@AddUnderHref(key)" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-edit="@(AddsInPlace(key) ? AddQueryKey : null)" data-ib-edit-row="@(InRow && AddsInPlace(key) ? "" : null)" />
+            <OwnIconButton Icon="Lucide.CornerDownRight" Label="@label" Href="@AddUnderHref(key)" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-edit="@(AddsInPlace(key) ? AddQueryKey : null)" data-ib-edit-row="@(InRow && AddsInPlace(key) ? "" : null)" />
         }
     };
 
@@ -993,17 +993,17 @@
         var plus = IconSet.Current.Get(IconPurpose.Plus);
         @if (UseState)
         {
-            <IconButton Icon="plus" Label="@(AddLabelText)" OnClick="@(() => { EndCell(); (_stateAdding, _stateAddUnder) = (true, null); })" data-ib-edit />
+            <OwnIconButton Icon="plus" Label="@(AddLabelText)" OnClick="@(() => { EndCell(); (_stateAdding, _stateAddUnder) = (true, null); })" data-ib-edit />
         }
         else if (showText)
         {
             @* The grid's main action, so it reads as one: solid, in the primary accent. Never in a page header's
                More menu: in one, DataGridAdd floats it. *@
-            <Button StartIcon="plus" Href="@AddRootHref" Variant="ButtonVariant.Solid" Accent="Accent.Primary" Overflow="ToolbarOverflow.Never" data-ib-edit="@AddQueryKey" data-ib-edit-row="@(InRow ? "" : null)">@(AddLabelText)</Button>
+            <OwnButton StartIcon="plus" Href="@AddRootHref" Variant="ButtonVariant.Solid" Accent="Accent.Primary" Overflow="ToolbarOverflow.Never" data-ib-edit="@AddQueryKey" data-ib-edit-row="@(InRow ? "" : null)">@(AddLabelText)</OwnButton>
         }
         else
         {
-            <IconButton Icon="plus" Label="@(AddLabelText)" Href="@AddRootHref" data-ib-edit="@AddQueryKey" data-ib-edit-row="@(InRow ? "" : null)" />
+            <OwnIconButton Icon="plus" Label="@(AddLabelText)" Href="@AddRootHref" data-ib-edit="@AddQueryKey" data-ib-edit-row="@(InRow ? "" : null)" />
         }
     };
 
@@ -1071,14 +1071,14 @@
 
     private RenderFragment RowEditActions => __builder =>
     {
-        <IconButton Icon="Lucide.Save" Label="@TextDefaults.Save" Submit Form="@RowFormId" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" />
+        <OwnIconButton Icon="Lucide.Save" Label="@TextDefaults.Save" Submit Form="@RowFormId" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" />
         @if (UseState)
         {
-            <IconButton Icon="Lucide.Undo2" Label="@TextDefaults.Cancel" OnClick="@(() => EndEditAsync(saved: false))" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-edit-cancel />
+            <OwnIconButton Icon="Lucide.Undo2" Label="@TextDefaults.Cancel" OnClick="@(() => EndEditAsync(saved: false))" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-edit-cancel />
         }
         else
         {
-            <IconButton Icon="Lucide.Undo2" Label="@TextDefaults.Cancel" Href="@EditEndHref" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-edit-cancel data-ib-edit-row />
+            <OwnIconButton Icon="Lucide.Undo2" Label="@TextDefaults.Cancel" Href="@EditEndHref" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-edit-cancel data-ib-edit-row />
         }
     };
 
@@ -1113,7 +1113,7 @@
                     @EditCancel
                     @if (!missing)
                     {
-                        <Button Submit>@(EditSaveText is { } saveText ? saveText(_editIsNew ? default : _editItem) : _editIsNew ? AddText ?? TextDefaults.Add : TextDefaults.Save)</Button>
+                        <OwnButton Submit>@(EditSaveText is { } saveText ? saveText(_editIsNew ? default : _editItem) : _editIsNew ? AddText ?? TextDefaults.Add : TextDefaults.Save)</OwnButton>
                     }
                 </DialogFooter>
             </Form>
@@ -1306,7 +1306,7 @@
         <div class="ib-toolbar-item ib-grid-filter-tool">
             <Popover Id="@ToolbarFilterPanelId(column)" Placement="Placement.BottomStart" data-ib-user-controlled OpenChanged="FilterToggled(column)">
                 <Trigger>
-                    <Button StartIcon="IconSet.Current.Get(IconPurpose.Filter)" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" data-active="@(current.IsFilter ? "" : null)" @attributes="context">@text</Button>
+                    <OwnButton StartIcon="IconSet.Current.Get(IconPurpose.Filter)" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" data-active="@(current.IsFilter ? "" : null)" @attributes="context">@text</OwnButton>
                 </Trigger>
                 <ChildContent>
                     @* One box, which the filter sheet (ToolbarCollapseBelow) borrows while it's open, under the column's name. *@
@@ -1384,7 +1384,7 @@
         var set = SheetColumns.Where(c => FilterOf(c).IsFilter).Sum(c => FilterChips(c, FilterOf(c)).Count());
         <button type="button" class="@($"ib-btn {(set > 0 ? "ib-btn-primary" : "ib-btn-neutral")} ib-btn-outline ib-btn-sm ib-grid-filters-button")"
                 commandfor="@FilterSheetId" command="show-modal" aria-haspopup="dialog">
-            <Icon Purpose="IconPurpose.FilterSheet" />
+            <OwnIcon Purpose="IconPurpose.FilterSheet" />
             <span class="ib-btn-label">@TextDefaults.Filters</span>@if (set > 0)
             {<span class="ib-badge ib-badge-solid ib-badge-pill ib-filter-count">@set</span>}
         </button>
@@ -1473,7 +1473,7 @@
                 {
                     @foreach (var (text, without) in FilterChips(column, FilterOf(column)))
                     {
-                        <Tag Label="@text" Accent="Accent.Primary" Size="ControlSize.Lg" Pill
+                        <OwnTag Label="@text" Accent="Accent.Primary" Size="ControlSize.Lg" Pill
                              RemoveHref="@(UseState ? null : without is null ? ClearFiltersHrefOf([column]) : FilterHref(column, without))"
                              OnRemove="@(!UseState ? default : without is null ? EventCallback.Factory.Create(this, () => ClearFiltersOfAsync([column])) : EventCallback.Factory.Create(this, () => SetFilterAsync(column, without, wait: false)))" />
                     }
@@ -1513,11 +1513,11 @@
                 <Trigger>
                     @if (showText)
                     {
-                        <Button StartIcon="IconSet.Current.Get(IconPurpose.Filter)" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" data-active="@(active ? "" : null)" @attributes="context">@TextDefaults.FilterBuilderLabel</Button>
+                        <OwnButton StartIcon="IconSet.Current.Get(IconPurpose.Filter)" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" data-active="@(active ? "" : null)" @attributes="context">@TextDefaults.FilterBuilderLabel</OwnButton>
                     }
                     else
                     {
-                        <IconButton Icon="IconSet.Current.Get(IconPurpose.Filter)" Label="@TextDefaults.FilterBuilderLabel" Size="ControlSize.Sm" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" data-active="@(active ? "" : null)" @attributes="context" />
+                        <OwnIconButton Icon="IconSet.Current.Get(IconPurpose.Filter)" Label="@TextDefaults.FilterBuilderLabel" Size="ControlSize.Sm" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" data-active="@(active ? "" : null)" @attributes="context" />
                     }
                 </Trigger>
                 <ChildContent>
@@ -1621,14 +1621,14 @@
                     @if (UseState)
                     {
                         <button type="button" class="ib-grid-group-toggle" aria-expanded="@(node.Open ? "true" : "false")" @onclick="() => ToggleGroupAsync(node)">
-                            <Icon Purpose="IconPurpose.ChevronRight" />
+                            <OwnIcon Purpose="IconPurpose.ChevronRight" />
                             @GroupLabel(node, value)
                         </button>
                     }
                     else
                     {
                         <a class="ib-grid-group-toggle" href="@ToggleHref(node)" aria-expanded="@(node.Open ? "true" : "false")">
-                            <Icon Purpose="IconPurpose.ChevronRight" />
+                            <OwnIcon Purpose="IconPurpose.ChevronRight" />
                             @GroupLabel(node, value)
                         </a>
                     }
@@ -1749,11 +1749,11 @@
             <th scope="col" class="@LeadClass" style="@LeadStyle" colspan="@levels">
                 @if (UseState)
                 {
-                    <button type="button" class="ib-grid-expand" aria-expanded="@(all ? "true" : "false")" aria-label="@label" title="@label" @onclick="() => SetAllOpenAsync(!all)"><Icon Purpose="IconPurpose.ChevronRight" /></button>
+                    <button type="button" class="ib-grid-expand" aria-expanded="@(all ? "true" : "false")" aria-label="@label" title="@label" @onclick="() => SetAllOpenAsync(!all)"><OwnIcon Purpose="IconPurpose.ChevronRight" /></button>
                 }
                 else
                 {
-                    <a class="ib-grid-expand" href="@AllOpenHref(!all)" aria-expanded="@(all ? "true" : "false")" aria-label="@label" title="@label"><Icon Purpose="IconPurpose.ChevronRight" /></a>
+                    <a class="ib-grid-expand" href="@AllOpenHref(!all)" aria-expanded="@(all ? "true" : "false")" aria-label="@label" title="@label"><OwnIcon Purpose="IconPurpose.ChevronRight" /></a>
                 }
             </th>
         }
@@ -1770,11 +1770,11 @@
                 }
                 else if (UseState)
                 {
-                    <button type="button" class="ib-grid-expand" aria-expanded="@(all ? "true" : "false")" aria-label="@label" title="@label" @onclick="() => SetDetailsAsync(AllDetails(!all, ExpandAllDetails))"><Icon Purpose="IconPurpose.ChevronRight" /></button>
+                    <button type="button" class="ib-grid-expand" aria-expanded="@(all ? "true" : "false")" aria-label="@label" title="@label" @onclick="() => SetDetailsAsync(AllDetails(!all, ExpandAllDetails))"><OwnIcon Purpose="IconPurpose.ChevronRight" /></button>
                 }
                 else
                 {
-                    <a class="ib-grid-expand" href="@AllDetailsHref(!all)" aria-expanded="@(all ? "true" : "false")" aria-label="@label" title="@label"><Icon Purpose="IconPurpose.ChevronRight" /></a>
+                    <a class="ib-grid-expand" href="@AllDetailsHref(!all)" aria-expanded="@(all ? "true" : "false")" aria-label="@label" title="@label"><OwnIcon Purpose="IconPurpose.ChevronRight" /></a>
                 }
             </th>
         }
@@ -1819,11 +1819,11 @@
             var icon = !TrailExpander ? IconSet.Current.Get(IconPurpose.ChevronRight) : open ? Lucide.ChevronsDownUp : Lucide.ChevronsUpDown;
             if (UseState)
             {
-                <button type="button" class="@css" aria-expanded="@(open ? "true" : "false")" aria-controls="@(open ? DetailId(row) : null)" aria-label="@label" title="@label" @onclick="() => ToggleDetailAsync(key)"><Icon Name="icon" /></button>
+                <button type="button" class="@css" aria-expanded="@(open ? "true" : "false")" aria-controls="@(open ? DetailId(row) : null)" aria-label="@label" title="@label" @onclick="() => ToggleDetailAsync(key)"><OwnIcon Name="icon" /></button>
             }
             else
             {
-                <a class="@css" href="@DetailHref(key)" aria-expanded="@(open ? "true" : "false")" aria-controls="@(open ? DetailId(row) : null)" aria-label="@label" title="@label"><Icon Name="icon" /></a>
+                <a class="@css" href="@DetailHref(key)" aria-expanded="@(open ? "true" : "false")" aria-controls="@(open ? DetailId(row) : null)" aria-label="@label" title="@label"><OwnIcon Name="icon" /></a>
             }
         }
     };
@@ -1933,7 +1933,7 @@
             else if (MoveBlockedReason is { } reason)
             {
                 <span title="@reason">
-                    <IconButton Icon="Lucide.GripVertical" Label="@($"{label}: {reason}")" Disabled Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" Class="ib-sortable-handle" />
+                    <OwnIconButton Icon="Lucide.GripVertical" Label="@($"{label}: {reason}")" Disabled Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" Class="ib-sortable-handle" />
                 </span>
             }
             else
@@ -1941,7 +1941,7 @@
                 var focus = !MovesLive && key == _moveFocusKey;
                 <Menu>
                     <Trigger Context="wire">
-                        <IconButton Icon="Lucide.GripVertical" Label="@label" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" Class="ib-sortable-handle ib-sortable-trigger"
+                        <OwnIconButton Icon="Lucide.GripVertical" Label="@label" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" Class="ib-sortable-handle ib-sortable-trigger"
                                     aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+Home Alt+End"
                                     autofocus="@focus" data-ib-autofocus="@(focus ? "" : null)" @attributes="wire" />
                     </Trigger>
@@ -2190,7 +2190,7 @@
         <Menu Class="ib-col-menu" data-ib-user-controlled>
             <Trigger>
                 <button type="button" class="ib-table-filter-button" data-ib-menu aria-label="@TextDefaults.ColumnOptionsButton" title="@label" @attributes="context">
-                    <Icon Purpose="IconPurpose.MoreVertical" />
+                    <OwnIcon Purpose="IconPurpose.MoreVertical" />
                 </button>
             </Trigger>
             <ChildContent>
@@ -2387,7 +2387,7 @@
             <Menu Class="ib-col-menu" data-ib-user-controlled>
                 <Trigger>
                     <button type="button" class="ib-table-filter-button" data-ib-menu aria-label="@TextDefaults.ColumnOptionsButton" title="@label" @attributes="context">
-                        <Icon Purpose="IconPurpose.MoreVertical" />
+                        <OwnIcon Purpose="IconPurpose.MoreVertical" />
                     </button>
                 </Trigger>
                 <ChildContent>
@@ -2463,7 +2463,7 @@
         <td class="@MenuCellClass" aria-hidden="true">
             @if (RowHref!(item) is not null && !IsEditingRow(item))
             {
-                <Icon Purpose="IconPurpose.ChevronRight" Class="ib-grid-row-chevron" />
+                <OwnIcon Purpose="IconPurpose.ChevronRight" Class="ib-grid-row-chevron" />
             }
         </td>
     } : __builder =>
@@ -2492,7 +2492,7 @@
                     @* On a phone the menu opens as an action sheet headed by the record it acts on (MP6). *@
                     <Menu Title="@RowSheetTitle(item)" Description="@RowSheetDescription(item)" Header="@RowMenuHeader?.Invoke(item)">
                         <Trigger Context="wire">
-                            <IconButton Icon="IconSet.Current.Get(IconPurpose.MoreHorizontal)" Label="@RowMenuLabel(item)" Class="@(count.Menu ? null : "ib-fold-off")"
+                            <OwnIconButton Icon="IconSet.Current.Get(IconPurpose.MoreHorizontal)" Label="@RowMenuLabel(item)" Class="@(count.Menu ? null : "ib-fold-off")"
                                         Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" data-ib-row-menu @attributes="wire" />
                         </Trigger>
                         <ChildContent><CascadingValue TValue="RowActionScope" Value="ScopeOf(item, true)">@ActionsOf(item)</CascadingValue></ChildContent>
@@ -2735,7 +2735,7 @@
         <div class="ib-toolbar-item ib-grid-search" style="width:14rem">
             <div class="ib-field ib-field-sm">
                 <div class="ib-field-control ib-has-start">
-                    <Icon Purpose="IconPurpose.Search" Class="ib-field-icon ib-field-icon-start" />
+                    <OwnIcon Purpose="IconPurpose.Search" Class="ib-field-icon ib-field-icon-start" />
                     @if (UseState)
                     {
                         <input type="search" class="ib-field-input" aria-label="@(SearchLabel ?? TextDefaults.Search)" placeholder="@(SearchLabel ?? TextDefaults.Search)" value="@_searchShown" autocomplete="off" data-ib-bound-search @oninput="OnSearchAsync" />
@@ -2756,11 +2756,11 @@
                 <Trigger>
                     @if (showText)
                     {
-                        <Button StartIcon="IconSet.Current.Get(IconPurpose.Columns)" @attributes="context">@TextDefaults.ColumnPicker</Button>
+                        <OwnButton StartIcon="IconSet.Current.Get(IconPurpose.Columns)" @attributes="context">@TextDefaults.ColumnPicker</OwnButton>
                     }
                     else
                     {
-                        <IconButton Icon="IconSet.Current.Get(IconPurpose.Columns)" Label="@TextDefaults.ColumnPicker" @attributes="context" />
+                        <OwnIconButton Icon="IconSet.Current.Get(IconPurpose.Columns)" Label="@TextDefaults.ColumnPicker" @attributes="context" />
                     }
                 </Trigger>
                 <ChildContent>@PickerPanel("")</ChildContent>
@@ -2827,7 +2827,7 @@
                 @if (HasBands)
                 {
                     @* Named for what it does next: every band starts open. *@
-                    <button type="button" class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-icon-only ib-btn-sm ib-col-picker-chevron" data-ib-open="" aria-label="@TextDefaults.ColumnsCollapseAll" data-ib-text-open="@TextDefaults.ColumnsExpandAll" data-ib-text-close="@TextDefaults.ColumnsCollapseAll" data-ib-picker-expand-all><Icon Name="Lucide.ChevronDown" /></button>
+                    <button type="button" class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-icon-only ib-btn-sm ib-col-picker-chevron" data-ib-open="" aria-label="@TextDefaults.ColumnsCollapseAll" data-ib-text-open="@TextDefaults.ColumnsExpandAll" data-ib-text-close="@TextDefaults.ColumnsCollapseAll" data-ib-picker-expand-all><OwnIcon Name="Lucide.ChevronDown" /></button>
                 }
                 <input type="checkbox" class="ib-check-input" id="@allId" checked="@(hidden == 0)" data-ib-mixed="@(hidden > 0 && hidden < pickable.Count ? "" : null)" data-ib-picker-all />
                 <label for="@allId">@TextDefaults.ColumnsAll</label>
@@ -2866,7 +2866,7 @@
                 var list = $"{_pickerId ??= IdGenerator.Next("ib-pick")}{scope}-b{id}";
                 <li class="ib-col-picker-band" data-ib-picker-item="band:@id" data-ib-title="@band.Title">
                     <div class="ib-col-picker-row">
-                        <button type="button" class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-icon-only ib-btn-sm ib-col-picker-chevron" aria-expanded="true" aria-controls="@list" aria-label="@BandFullName(band)" data-ib-picker-toggle><Icon Name="Lucide.ChevronDown" /></button>
+                        <button type="button" class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-icon-only ib-btn-sm ib-col-picker-chevron" aria-expanded="true" aria-controls="@list" aria-label="@BandFullName(band)" data-ib-picker-toggle><OwnIcon Name="Lucide.ChevronDown" /></button>
                         <input type="checkbox" class="ib-check-input" id="@($"{list}-c")" aria-label="@(band.Parent is null ? null : BandFullName(band))" checked="@(shown == run.Count)" data-ib-mixed="@(shown > 0 && shown < run.Count ? "" : null)"
                                data-ib-picker-keys="@System.Text.Json.JsonSerializer.Serialize(run.Select(KeyOf).ToArray(), PersistedStateJson.Default.StringArray)" />
                         @PickerHandle(shown > 0 && BandMoves(band), band, null, BandFullName(band))
@@ -2896,7 +2896,7 @@
                             @column.HeaderText
                             @if (frozen)
                             {
-                                <Icon Name="Lucide.Pin" Class="ib-col-picker-pin" />
+                                <OwnIcon Name="Lucide.Pin" Class="ib-col-picker-pin" />
                             }
                             @* Shown by the script while the column is on but hidden at this width to fit, so a box
                                that's ticked tells the truth about the screen. *@
@@ -2939,7 +2939,7 @@
         <Menu Class="ib-col-menu" data-ib-user-controlled>
             <Trigger>
                 <button type="button" class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-icon-only ib-btn-sm ib-col-picker-handle" aria-label="@label" title="@label" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+Home Alt+End" data-ib-picker-handle="@frozen" @attributes="context">
-                    <Icon Name="Lucide.GripVertical" />
+                    <OwnIcon Name="Lucide.GripVertical" />
                 </button>
             </Trigger>
             <ChildContent>
@@ -2969,11 +2969,11 @@
                 <Trigger>
                     @if (showText)
                     {
-                        <Button Class="ib-grid-export" StartIcon="icon" EndIcon="chevron" Disabled="@NothingToExport" @attributes="context">@label</Button>
+                        <OwnButton Class="ib-grid-export" StartIcon="icon" EndIcon="chevron" Disabled="@NothingToExport" @attributes="context">@label</OwnButton>
                     }
                     else
                     {
-                        <Button Class="ib-grid-export ib-grid-export-icons" StartIcon="icon" EndIcon="chevron" Disabled="@NothingToExport" aria-label="@label" title="@label" @attributes="context" />
+                        <OwnButton Class="ib-grid-export ib-grid-export-icons" StartIcon="icon" EndIcon="chevron" Disabled="@NothingToExport" aria-label="@label" title="@label" @attributes="context" />
                     }
                 </Trigger>
                 <ChildContent>@(((IDataGridToolbar)this).ExportMenu)</ChildContent>
@@ -2981,11 +2981,11 @@
         }
         else if (showText)
         {
-            <Button Href="@ExportHref(ExportLinks.First().Href)" StartIcon="icon" Disabled="@NothingToExport" download>@label</Button>
+            <OwnButton Href="@ExportHref(ExportLinks.First().Href)" StartIcon="icon" Disabled="@NothingToExport" download>@label</OwnButton>
         }
         else
         {
-            <IconButton Href="@ExportHref(ExportLinks.First().Href)" Icon="icon" Label="@label" Disabled="@NothingToExport" download />
+            <OwnIconButton Href="@ExportHref(ExportLinks.First().Href)" Icon="icon" Label="@label" Disabled="@NothingToExport" download />
         }
     };
 
@@ -3159,11 +3159,11 @@
                 <span class="ib-grid-group-chip" id="@chipId" data-ib-group-token="@((level.Descending ? "-" : "") + column.GroupToken)">
                     @if (UseState)
                     {
-                        <Tag Label="@column.FullName" Size="ControlSize.Sm" OnRemove="@(EventCallback.Factory.Create(this, () => SetGroupAsync(GroupTextWith(column, false))))" />
+                        <OwnTag Label="@column.FullName" Size="ControlSize.Sm" OnRemove="@(EventCallback.Factory.Create(this, () => SetGroupAsync(GroupTextWith(column, false))))" />
                     }
                     else
                     {
-                        <Tag Label="@column.FullName" Size="ControlSize.Sm" RemoveHref="@GroupHref(GroupTextWith(column, false))" />
+                        <OwnTag Label="@column.FullName" Size="ControlSize.Sm" RemoveHref="@GroupHref(GroupTextWith(column, false))" />
                     }
                     @* The drag's and Alt+arrows' way for a pointer: a click on the chip (grid-group.ts),
                        right-click, a long press or Shift+F10 opens this. *@

@@ -24,10 +24,10 @@
    aria-controls="@ForId"
    aria-label="@(Label ?? TextDefaults.OpenMenu)"
    data-ib-shell-toggle>
-    <Icon Purpose="IconPurpose.Menu" />
+    <OwnIcon Purpose="IconPurpose.Menu" />
 </a>
 <label class="@_collapseClass" style="@_style" for="@($"{ForId}-collapse")" aria-hidden="true" title="@(CollapseLabel ?? TextDefaults.CollapseSidebar)">
-    <Icon Purpose="IconPurpose.Menu" />
+    <OwnIcon Purpose="IconPurpose.Menu" />
 </label>
 
 @code {

@@ -104,7 +104,7 @@ internal sealed class FormLeaveGuard : ComponentBase, IDisposable
                 footer.AddAttribute(29, nameof(DialogClose.ChildContent), (RenderFragment)(b => b.AddContent(30, Text.Stay)));
                 footer.CloseComponent();
 
-                footer.OpenComponent<Button>(31);
+                footer.OpenComponent<OwnButton>(31);
                 footer.AddComponentParameter(32, nameof(Button.Accent), Accent.Danger);
                 footer.AddAttribute(33, "data-ib-leave", true);
                 footer.AddAttribute(34, nameof(Button.ChildContent), (RenderFragment)(b => b.AddContent(35, Text.Leave)));

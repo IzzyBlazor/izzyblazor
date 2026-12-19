@@ -97,11 +97,11 @@ public class CopyButton : ButtonBase
         builder.AddAttribute(10, "class", cssClass);
         builder.AddAttribute(11, "style", style);
 
-        builder.OpenComponent<Icon>(12);
+        builder.OpenComponent<OwnIcon>(12);
         builder.AddComponentParameter(13, nameof(Icon.Purpose), (IconPurpose?)IconPurpose.Copy);
         builder.AddComponentParameter(14, nameof(Icon.Class), "ib-copy-icon");
         builder.CloseComponent();
-        builder.OpenComponent<Icon>(15);
+        builder.OpenComponent<OwnIcon>(15);
         builder.AddComponentParameter(16, nameof(Icon.Purpose), (IconPurpose?)IconPurpose.Copied);
         builder.AddComponentParameter(17, nameof(Icon.Class), "ib-copied-icon");
         builder.CloseComponent();

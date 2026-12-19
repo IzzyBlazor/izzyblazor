@@ -33,7 +33,7 @@
                             <Trigger>
                                 <button type="button" class="ib-btn ib-btn-neutral ib-btn-outline ib-btn-sm ib-data-page-size-button" aria-label="@($"{TextDefaults.RowsPerPage}: {size}")" @attributes="context">
                                     @size
-                                    <Icon Purpose="IconPurpose.ChevronDown" Class="ib-data-page-size-chevron" />
+                                    <OwnIcon Purpose="IconPurpose.ChevronDown" Class="ib-data-page-size-chevron" />
                                 </button>
                             </Trigger>
                             <ChildContent>
@@ -105,9 +105,9 @@
                 @if (_loadingMore && OnFocusOnly)
                 {
                     @* The button is out of sight while loading on scroll: this says a page is on its way. *@
-                    <Spinner Class="ib-data-more-loading" />
+                    <OwnSpinner Class="ib-data-more-loading" />
                 }
-                <Button Class="@(OnFocusOnly ? "ib-data-more-on-focus" : null)" Accent="Accent.Neutral" Variant="ButtonVariant.Outline" Size="ControlSize.Sm" Loading="_loadingMore" OnClick="() => LoadMoreAsync(focus: true)">@(LoadMoreText ?? TextDefaults.LoadMore)</Button>
+                <OwnButton Class="@(OnFocusOnly ? "ib-data-more-on-focus" : null)" Accent="Accent.Neutral" Variant="ButtonVariant.Outline" Size="ControlSize.Sm" Loading="_loadingMore" OnClick="() => LoadMoreAsync(focus: true)">@(LoadMoreText ?? TextDefaults.LoadMore)</OwnButton>
                 @if (Paging == DataPaging.LoadOnScroll && !_loadingMore && !_providerLoading && !_moreError)
                 {
                     @* Pressed by the script when the last item comes into view: a load that doesn't move focus. *@
@@ -118,7 +118,7 @@
             {
                 @* No component state to add pages to: the same list with one more page (?page=N+1).
                    Loading on scroll, the script follows it as the last item comes into view. *@
-                <Button Href="@MoreHref" data-ib-load-next="@(Paging == DataPaging.LoadOnScroll ? "" : null)" Class="@(OnFocusOnly ? "ib-data-more-on-focus" : null)" Accent="Accent.Neutral" Variant="ButtonVariant.Outline" Size="ControlSize.Sm">@(LoadMoreText ?? TextDefaults.LoadMore)</Button>
+                <OwnButton Href="@MoreHref" data-ib-load-next="@(Paging == DataPaging.LoadOnScroll ? "" : null)" Class="@(OnFocusOnly ? "ib-data-more-on-focus" : null)" Accent="Accent.Neutral" Variant="ButtonVariant.Outline" Size="ControlSize.Sm">@(LoadMoreText ?? TextDefaults.LoadMore)</OwnButton>
             }
         </div>
     };
@@ -144,11 +144,11 @@
     {
         if (RendererInfo.IsInteractive)
         {
-            <Button Accent="Accent.Neutral" Variant="ButtonVariant.Outline" Size="ControlSize.Sm" Loading="loading" OnClick="retry">@TextDefaults.Retry</Button>
+            <OwnButton Accent="Accent.Neutral" Variant="ButtonVariant.Outline" Size="ControlSize.Sm" Loading="loading" OnClick="retry">@TextDefaults.Retry</OwnButton>
         }
         else
         {
-            <Button Href="@Navigation.Uri" Accent="Accent.Neutral" Variant="ButtonVariant.Outline" Size="ControlSize.Sm">@TextDefaults.Retry</Button>
+            <OwnButton Href="@Navigation.Uri" Accent="Accent.Neutral" Variant="ButtonVariant.Outline" Size="ControlSize.Sm">@TextDefaults.Retry</OwnButton>
         }
     };
 
@@ -208,7 +208,7 @@
         var classes = $"ib-btn ib-btn-neutral ib-btn-ghost ib-pagination-item ib-btn-icon-only {extra}";
         if (UseState)
         {
-            <button type="button" class="@classes" aria-disabled="@(target.Enabled ? null : "true")" aria-label="@label" @onclick="() => target.Enabled ? OnCursorClickAsync(target) : Task.CompletedTask"><Icon Purpose="icon" /></button>
+            <button type="button" class="@classes" aria-disabled="@(target.Enabled ? null : "true")" aria-label="@label" @onclick="() => target.Enabled ? OnCursorClickAsync(target) : Task.CompletedTask"><OwnIcon Purpose="icon" /></button>
         }
         else
         {
@@ -216,7 +216,7 @@
                but still focused (tabindex -1 keeps it focusable, out of the Tab order). *@
             <a href="@(target.Enabled ? CursorHref(target) : null)" class="@classes" aria-label="@label" aria-disabled="@(target.Enabled ? null : "true")"
                role="@(target.Enabled ? null : "link")" tabindex="@(target.Enabled ? null : "-1")"
-               rel="@(target.Enabled && extra == "ib-pagination-next" ? "next" : target.Enabled && extra == "ib-pagination-prev" ? "prev" : null)"><Icon Purpose="icon" /></a>
+               rel="@(target.Enabled && extra == "ib-pagination-next" ? "next" : target.Enabled && extra == "ib-pagination-prev" ? "prev" : null)"><OwnIcon Purpose="icon" /></a>
         }
     };
 }

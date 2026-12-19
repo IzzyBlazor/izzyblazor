@@ -57,7 +57,7 @@
                 <div class="ib-tile-heading">
                     @if (Icon is { } icon)
                     {
-                        <span class="ib-tile-icon" aria-hidden="true"><Icon Name="icon" /></span>
+                        <span class="ib-tile-icon" aria-hidden="true"><OwnIcon Name="icon" /></span>
                     }
                     @if (HasTitle)
                     {
@@ -178,7 +178,7 @@
         var focus = !Context!.Owner.Live && Id is not null && Id == Context.Owner.FocusId;
         <Menu>
             <Trigger Context="wire">
-                <IconButton Icon="Lucide.GripHorizontal" Label="@string.Format(CultureInfo.CurrentCulture, TextDefaults.MoveItem, AccessibleName)"
+                <OwnIconButton Icon="Lucide.GripHorizontal" Label="@string.Format(CultureInfo.CurrentCulture, TextDefaults.MoveItem, AccessibleName)"
                             Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" Class="ib-tile-handle"
                             aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown Alt+Shift+ArrowLeft Alt+Shift+ArrowRight Alt+Shift+ArrowUp Alt+Shift+ArrowDown"
                             autofocus="@focus" data-ib-autofocus="@(focus ? "" : null)" aria-describedby="@(focus ? _statusId : null)" @attributes="wire" />

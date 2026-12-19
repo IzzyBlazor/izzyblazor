@@ -17,10 +17,10 @@
     <button type="button" class="ib-disclosure-trigger ib-nav-item" aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@_panelId">
         @if (Icon is { } icon)
         {
-            <Icon Name="icon" />
+            <OwnIcon Name="icon" />
         }
         <span class="ib-nav-text">@Label</span>
-        <Icon Purpose="IconPurpose.ChevronRight" Class="ib-nav-chevron" />
+        <OwnIcon Purpose="IconPurpose.ChevronRight" Class="ib-nav-chevron" />
     </button>
     @* The list in a plain panel: ul.ib-nav's display: flex would beat a plain hidden. *@
     <div id="@_panelId" hidden="@(IsOpen ? null : "until-found")">

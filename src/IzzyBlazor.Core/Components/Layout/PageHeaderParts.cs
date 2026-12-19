@@ -266,7 +266,7 @@ internal sealed class PageHeaderMore : ComponentBase, IDisposable
         builder.AddComponentParameter(2, nameof(Menu.HiddenFrom), hiddenFrom);
         builder.AddComponentParameter(3, nameof(Menu.Trigger), (RenderFragment<IReadOnlyDictionary<string, object>>)(wiring => t =>
         {
-            t.OpenComponent<IconButton>(0);
+            t.OpenComponent<OwnIconButton>(0);
             t.AddComponentParameter(1, nameof(IconButton.Icon), Lucide.Ellipsis);
             t.AddComponentParameter(2, nameof(IconButton.Label), Label);
             t.AddComponentParameter(3, nameof(IconButton.Variant), ButtonVariant.Outline);
