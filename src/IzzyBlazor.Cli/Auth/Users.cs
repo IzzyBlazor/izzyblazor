@@ -157,7 +157,7 @@ static class AppUsers
             ? WithRoles(roles, wanted) ?? throw new UsageException(Unreadable(rolesPath))
             : RolesFile(policies.Namespace, wanted));
 
-        // Program.cs: the configured Admins' factory after Identity's roles, and the page's service.
+        // Program.cs: the configured Admins' factory after Identity's roles, the page's service and its CSV export.
         var programCs = project.Host + "Program.cs";
         var program = Text(programCs)!;
         var before = program;
@@ -203,6 +203,8 @@ static class AppUsers
             if (!program.Contains("SecurityStampValidatorOptions", StringComparison.Ordinal)) lines.AddRange(EveryRequest);
             program = Auth.Code.BeforeBuild(program, lines, programCs);
         }
+        if (!program.Contains("MapUserExport", StringComparison.Ordinal))
+            program = Auth.Code.BeforeRun(program, ["// The Users list as a CSV file, for its Export CSV (Admin/UserExport.cs).", "app.MapUserExport();"], programCs);
         if (program != before) Write(programCs, Auth.Code.Usings(program, [project.RootNamespace + ".Admin"]));
 
         // Whether Identity's emails are sent: the factory gives a configured Admin the role outside Development only then.

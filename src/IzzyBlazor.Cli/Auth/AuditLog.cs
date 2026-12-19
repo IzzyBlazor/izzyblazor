@@ -10,8 +10,8 @@ namespace IzzyBlazor.Cli;
 /// izzy add page audit-log (Pro): the audit log. The catalog's audit-log item is the capture (Auditing/), the log's
 /// pages and a record's History section; this writes what depends on the app: the ViewAudit policy, the log's
 /// DbSet in the app's main context (Identity's, else the first Program.cs registers), Program.cs's lines (the
-/// interceptor on every context, the Audit service, the login manager that records logins), [Audited] on the
-/// models crud made pages for, and the nav link.
+/// interceptor on every context, the Audit service, the login manager that records logins, the CSV export's
+/// endpoint), [Audited] on the models crud made pages for, and the nav link.
 /// </summary>
 static class AppAuditLog
 {
@@ -119,6 +119,8 @@ static class AppAuditLog
                 else warnings.Add($"{programCs} has no Identity chain for izzy to add .AddSignInManager<AuditingSignInManager>() to: add it, or logins aren't logged.");
             }
         }
+        if (!program.Contains("MapAuditLogExport", StringComparison.Ordinal))
+            program = Auth.Code.BeforeRun(program, ["// The audit log as a CSV file, for its Export CSV (Auditing/AuditExport.cs).", "app.MapAuditLogExport();"], programCs);
         if (program != before) Write(programCs, Auth.Code.Usings(program, [project.RootNamespace + ".Auditing"]));
 
         // [Audited] on the models crud made pages for, linked to their record pages.
