@@ -124,6 +124,13 @@ public sealed class ItemManifest
     /// </summary>
     public IReadOnlyList<KitStep> Steps { get; init; } = [];
 
+    /// <summary>
+    /// A kit's own files that win over what its steps make, by path in the app (Notifications/NotificationTypes.cs):
+    /// the step writes its file and its inserts as it would, then the kit's copy takes its place. For a file a step
+    /// makes as a sample for the developer to replace, such as the notification kinds.
+    /// </summary>
+    public IReadOnlyList<string> Replaces { get; init; } = [];
+
     /// <summary>What the item does for accessibility, one point each, for its docs page.</summary>
     public IReadOnlyList<string> Accessibility { get; init; } = [];
 
@@ -192,6 +199,7 @@ public sealed class ItemManifest
                 (b["fixed"] as JsonObject)?.ToDictionary(p => p.Key, p => Text(p.Value, $"base.fixed.{p.Key}")) ?? new Dictionary<string, string>(),
                 (b["defaults"] as JsonObject)?.ToDictionary(p => p.Key, p => Text(p.Value, $"base.defaults.{p.Key}")) ?? new Dictionary<string, string>()) : null,
             Steps = (root["steps"] as JsonArray)?.Select(t => new KitStep((string?)t!["if"], Required(t.AsObject(), "run"))).ToList() ?? [],
+            Replaces = (root["replaces"] as JsonArray)?.Select(r => Text(r, "replaces")).ToList() ?? [],
             Checks = (root["checks"] as JsonArray)?.Select(c => new CheckSpec(
                 (string?)c!["if"], Required(c.AsObject(), "file"), Required(c.AsObject(), "pattern"), Required(c.AsObject(), "message"))).ToList() ?? [],
             Accessibility = (root["accessibility"] as JsonArray)?.Select(a => Text(a, "accessibility")).ToList() ?? [],

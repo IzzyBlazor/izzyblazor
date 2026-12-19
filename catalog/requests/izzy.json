@@ -1,0 +1,73 @@
+// The request and approval kit, Pro: an internal app where people file requests (a purchase, time off, software
+// access) through a short wizard, approvers decide them in a queue, and every request shows its steps, comments and
+// history. Over the blazor starter as the admin kit fixes it (Individual accounts, every page static, accounts by
+// invite). It runs the commands that make the email sender, the audit log, notifications, notes and the admin pages
+// (its steps); its own files are the requests (Requests/), their pages (Components/Requests/), the shell, Home,
+// the sample data and the README. Design: artifacts/izzyblazor-screen-specs.md section 8, the board's RQ sheets.
+{
+  "id": "requests",
+  "name": "Requests",
+  "kind": "kit",
+  "tier": "pro",
+  "tags": ["Admin"],
+  "summary": "An app where people file requests, approvers decide them step by step, and everyone sees where each stands.",
+  "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "none", "Auto": "none" },
+  "modesNote": "The requests kit's pages read the database on the server, so they can't run in the browser as generated.",
+  // The Data/SampleData.cs makes, for izzy audit --login sample: the domain and password are the app's Seed settings.
+  "sampleUser": { "name": "Ada Lindqvist", "email": "ada@{Seed:Domain}", "password": "{Seed:Password}" },
+  "base": {
+    "item": "blazor",
+    "fixed": {
+      "Interactivity": "None", "AllInteractive": "false", "Auth": "Individual", "UseLocalDB": "false", "Database": "Sqlite",
+      "Empty": "false", "Nav": "Sidebar", "UseProgramMain": "false", "NoHttps": "false",
+      "Registration": "false", "Passwords": "true", "Preset": "Standard",
+      // The kit draws its own shell (MainLayout), so the starter's shell style and content width don't apply.
+      "Shell": "Tinted", "ContentWidth": "Auto"
+    }
+  },
+  "exclude": [
+    {
+      "if": "true",
+      "paths": [
+        "{{ProjectName}}/Components/Pages/Counter.*",
+        "{{ProjectName}}/Components/Pages/Weather.*",
+        "{{ProjectName}}/Components/Pages/Contact.*",
+        "{{ProjectName}}/Components/Pages/Auth.*"
+      ]
+    }
+  ],
+  // The notification kinds are the kit's: the notifications step writes its sample kinds, then these take their place.
+  "replaces": ["Notifications/NotificationTypes.cs"],
+  "inserts": [
+    { "file": "Program.cs", "pattern": "^", "position": "before", "text": "using {{RootNamespace}}.Requests;\n" },
+    { "file": "Program.cs", "anchor": "var app = builder.Build();", "position": "before", "text": "// The requests: their workflow, and where their attachments are kept (Requests/).\nbuilder.Services.AddRequests();\n\n" },
+    { "file": "Program.cs", "anchor": "app.Run();", "position": "before", "text": "app.MapRequestFiles(); // attachments' downloads, for those who can see the request\nawait app.SetupAsync(); // the sample data in Development (Data/Setup.cs)\n\n" },
+    {
+      "file": "appsettings.Development.json", "anchor": "\"DetailedErrors\": true,", "position": "after", "unless": "\"Seed\"",
+      "text": "  // A new database starts with the sample team and two weeks of their requests (Data/SampleData.cs): ada@ (Admin\n  // and Manager) and the others at this domain, each with this password. To start empty, set SampleData to false,\n  // delete Data/app.db and name the first Admin in appsettings.json's Users:Admins.\n  \"Seed\": {\n    \"SampleData\": true,\n    \"Domain\": \"example.com\",\n    \"Password\": \"Password123!\"\n  },\n"
+    },
+    {
+      "file": "Data/ApplicationDbContext.cs", "pattern": "^\\{", "position": "after",
+      "text": "    /// <summary>The requests (Requests/), their decisions and their files.</summary>\n    public DbSet<Request> Requests => Set<Request>();\n    public DbSet<RequestDecision> RequestDecisions => Set<RequestDecision>();\n    public DbSet<RequestAttachment> RequestAttachments => Set<RequestAttachment>();\n\n"
+    },
+    { "file": "Data/ApplicationDbContext.cs", "anchor": "using Microsoft.EntityFrameworkCore;", "position": "after", "text": "\nusing {{RootNamespace}}.Requests;" },
+    {
+      "file": ".config/dotnet-tools.json", "anchor": "\"tools\": {", "position": "after", "unless": "\"dotnet-ef\"",
+      "text": "    \"dotnet-ef\": {\n      \"version\": \"10.0.16\",\n      \"commands\": [\n        \"dotnet-ef\"\n      ],\n      \"rollForward\": false\n    },\n"
+    }
+  ],
+  // The commands that make the rest, in the order they say: email first (notifications send through it), the audit
+  // log before what records to it, notifications before notes (mentions notify), then the admin pages and the
+  // kit's permission. Then the tables they add, made and applied as the commands' notes ask.
+  "steps": [
+    { "run": "email add smtp --from-name= --security starttls" },
+    { "run": "add page audit-log" },
+    { "run": "add page notifications" },
+    { "run": "add page notes" },
+    { "run": "add page roles" },
+    { "run": "add page users --mode pages" },
+    { "run": "policy add ViewAllRequests --description \"See every request\"" },
+    { "run": "dotnet ef migrations add Requests --output-dir Data/Migrations" },
+    { "run": "dotnet ef database update" }
+  ]
+}

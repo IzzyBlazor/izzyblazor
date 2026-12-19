@@ -17,6 +17,10 @@ sealed partial class Cli
         var files = changes.Creates.ToDictionary(c => c.Path, c => c, StringComparer.Ordinal);
         List<string> warnings = [.. changes.Warnings];
         List<PackageReference> packages = [.. changes.Packages];
+        // The kit's files that win over a step's (Replaces): out of the app while the steps run, so a step makes
+        // its own as it would, then back in its place.
+        var kept = files.Where(f => item.Manifest.Replaces.Any(r => f.Key == r || f.Key.EndsWith("/" + r, StringComparison.Ordinal))).ToList();
+        foreach (var (path, _) in kept) files.Remove(path);
         foreach (var step in steps)
         {
             // A dotnet command (the first migration) runs in the app once it's written: KitCommands.
@@ -25,7 +29,7 @@ sealed partial class Cli
                 afterWrite.Add(step.Run);
                 continue;
             }
-            var args = Args.Parse(step.Run.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+            var args = Args.Parse(StepWords(step.Run));
             var made = InMemory(project, directory, files);
             Changeset change;
             switch (args.Words)
@@ -62,6 +66,23 @@ sealed partial class Cli
                     change = sent.Changeset;
                     break;
                 }
+                case ["add", "page", "notes"]:
+                {
+                    var notesMade = AppNotes.Add(made, Auth.Read(made, userSecrets), Catalog["notes"]);
+                    notes.AddRange(notesMade.Notes);
+                    records.Add((Catalog["notes"].Manifest, Own(notesMade.ItemFiles)));
+                    change = notesMade.Changeset;
+                    break;
+                }
+                case ["policy", "add", var name]:
+                {
+                    // A permission of the kit's own, such as the Requests kit's ViewAllRequests: Admin has it, and the
+                    // Roles page gives it to other roles. Steps after add page roles, which makes policies permissions.
+                    var description = args.Take("description");
+                    var policy = AppPolicies.Add(AppPolicies.Read(made), Auth.Read(made, userSecrets), name, [], false, [], description);
+                    change = policy.Changeset;
+                    break;
+                }
                 case ["add", "crud", var model]:
                 {
                     var crud = Catalog["crud"];
@@ -90,7 +111,7 @@ sealed partial class Cli
                     break;
                 }
                 default:
-                    throw new GenerationException($"{item.Manifest.Id}'s step \"{step.Run}\" isn't one a kit can run: add page users|roles|audit-log|notifications, add crud <Model>, or email add smtp.");
+                    throw new GenerationException($"{item.Manifest.Id}'s step \"{step.Run}\" isn't one a kit can run: add page users|roles|audit-log|notifications|notes, add crud <Model>, policy add <Name>, or email add smtp.");
             }
             if (change.Conflicts.Count > 0)
                 throw new GenerationException($"{item.Manifest.Id}'s step \"{step.Run}\" would overwrite {string.Join(", ", change.Conflicts)}.");
@@ -104,6 +125,7 @@ sealed partial class Cli
             warnings.AddRange(change.Warnings);
             packages.AddRange(change.Packages.Where(p => !packages.Any(q => q.Id == p.Id && q.Project == p.Project)));
         }
+        foreach (var (path, file) in kept) files[path] = file;
         // A note a later step answered: the audit log has a logged model once crud has made pages for one.
         if (steps.Any(t => t.Run.StartsWith("add crud ", StringComparison.Ordinal)))
             notes.RemoveAll(n => n.StartsWith("No model is logged yet", StringComparison.Ordinal));
@@ -131,6 +153,10 @@ sealed partial class Cli
             notes.Insert(0, $"Then, in the app's folder: {string.Join(", then ", commands)}.");
         }
     }
+
+    // A step's command line as words: split on spaces, but "a quoted value" is one word, without its quotes.
+    static string[] StepWords(string line) =>
+        [.. System.Text.RegularExpressions.Regex.Matches(line, "\"([^\"]*)\"|(\\S+)").Select(m => m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value)];
 
     // An item's own files, as add page roles and add page audit-log record them.
     static Changeset Own(List<string> itemFiles) => new()
