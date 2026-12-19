@@ -57,9 +57,10 @@
                     <a href="@WidthHref(true)" title="Phone width" aria-current="@(_phone ? "true" : null)"><Icon Name="Lucide.Smartphone" /><span class="ib-visually-hidden">Phone</span></a>
                 </nav>
             }
-            @* Touch sizes for the whole page, the frames included: a link with the choice in the address
-               (?touch=on or off), like the width switch. The library's data-ib-touch on <html> does the rest. With
-               neither, the device decides, so both links are drawn and CSS shows the one for this pointer. *@
+            @* Touch sizes for this example alone: a link with the choice in the address (?touch-on= or ?touch-off=),
+               like the width switch. Switched, the example runs in a frame of its own with the library's
+               data-ib-touch on its html, so the page around it keeps its sizes. With neither, the device decides,
+               so both links are drawn and CSS shows the one for this pointer. *@
             <nav class="ex-widths ex-touch" aria-label="@($"Touch sizes: {Title}")">
                 @if (_touch is null)
                 {
@@ -121,7 +122,7 @@
     // The switch as it stands (on or not), linking to the address with touch sizes turned the other way, back at this example.
     private RenderFragment TouchLink(bool on, string? cls) => __builder =>
     {
-        <a class="@cls" href="@($"{Navigation.GetUriWithQueryParameter("touch", on ? "off" : "on")}#{_uid}")" title="@(on ? "Touch sizes: on" : "Touch sizes: off")" aria-current="@(on ? "true" : null)"><Icon Name="Lucide.Pointer" /><span class="ib-visually-hidden">@(on ? "Touch sizes, on" : "Touch sizes, off")</span></a>
+        <a class="@cls" href="@($"{SiteTouch.Href(Navigation, Example, !on)}#{_uid}")" title="@(on ? "Touch sizes: on" : "Touch sizes: off")" aria-current="@(on ? "true" : null)"><Icon Name="Lucide.Pointer" /><span class="ib-visually-hidden">@(on ? "Touch sizes, on" : "Touch sizes, off")</span></a>
     };
 
     // The address with this example at a phone's width or not; the others keep theirs.
@@ -151,7 +152,7 @@
         _example = found.Example;
         _source = Catalog.SourceOf(Example);
         _phones = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(new Uri(Navigation.Uri).Query).TryGetValue("phone", out var phones) ? phones.OfType<string>().ToList() : [];
-        _touch = SiteTouch.State(Navigation);
+        _touch = SiteTouch.Of(Navigation, Example);
         _phone = _example.Phone || (WidthSwitch || _example.WidthSwitch) && _phones.Contains(Example);
         _class = (_example.Page ? "ex ex-page" : "ex") + (_example.Modes.Count == 1 ? " ex-fixed" : "") + (_phone ? " ex-phone" : "");
         _uid = $"ex-{Example}";
@@ -164,7 +165,7 @@
     // A no-script page runs no Blazor, so a Interactive-only example can't run on it.
     private bool NeedsLivePage => _mode == "interactive" && _pageMode == "noscript" && !_example!.Page;
 
-    private string Src => $"frame/{Example}?mode={_mode}" + (_touch is null ? "" : $"&touch={_touch}");
+    private string Src => $"frame/{Example}?mode={_mode}" + (_touch is null ? "" : $"&touch={_touch}") + (_touch is not null && !_phone && !_example!.Page ? "&center=1" : "");
 
     // A note shows only where the example has its own, for a mode that changes what it does: a note
     // on every example would say the same thing a page over.
@@ -187,11 +188,12 @@
                 }
             </div>
         }
-        else if (_phone && !NeedsLivePage)
+        else if ((_phone || _touch is not null) && !NeedsLivePage)
         {
             @* At a phone's width: the example on a page of its own in a phone-wide frame, so what lays out by
-               the window's width (a Grid's columns, a Stack's direction) does as on a phone. As tall as its
-               page with script (data-site-fit); without, it scrolls inside. *@
+               the window's width (a Grid's columns, a Stack's direction) does as on a phone. With touch sizes
+               switched, a frame of its own too, so only it has them. As tall as its page with script
+               (data-site-fit); without, it scrolls inside. *@
             <div class="ex-box ex-stage ex-window">
                 @if (_mode == "noscript")
                 {

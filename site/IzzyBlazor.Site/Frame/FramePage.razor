@@ -6,7 +6,8 @@
 
 @*
     A page example (components.json "page") on a bare page, for the example viewer's frame: a page of
-    its own, sized by the window; and any other example at a phone's width (its Phone switch). No script
+    its own, sized by the window; and any other example at a phone's width (its Phone switch) or with its touch sizes
+    switched. No script
     and Static render it in static SSR (no script is the same page in a sandbox without script, and App
     leaves the script tags out); Interactive renders it in an interactive render mode from this static
     page. Other examples render in the docs page itself.
@@ -40,6 +41,12 @@
     /// </summary>
     [SupplyParameterFromQuery(Name = "scrollbar")] public string? Scrollbar { get; set; }
 
+    /// <summary>
+    /// <c>?center=1</c> centers the example as the docs page's own preview box does, for one shown in a frame at its
+    /// full width (its touch sizes switched, so only it has them).
+    /// </summary>
+    [SupplyParameterFromQuery(Name = "center")] public string? Center { get; set; }
+
     private Type? _type;
     private string _mode = "static";
     private string _class = "frame";
@@ -60,7 +67,8 @@
         _mode = Mode is "noscript" or "static" or "interactive" && entry.Value.Example.Modes.Contains(Mode) ? Mode : entry.Value.Example.StartMode;
         // An example that isn't a page of its own sits in a preview box as in the docs page, so what measures
         // from the page (FullBleed) reaches this page's edges.
-        _class = "frame frame-page" + (entry.Value.Example.Page ? "" : " ib-example-preview") + (Scrollbar == "none" ? " frame-no-scrollbar" : "");
+        _class = "frame frame-page" + (entry.Value.Example.Page ? "" : " ib-example-preview") + (Scrollbar == "none" ? " frame-no-scrollbar" : "")
+            + (Center == "1" && !entry.Value.Example.Page ? " ib-example-center frame-center" : "");
         _title = $"{entry.Value.Example.Title} ({ModeChip.Name(_mode)})";
     }
 }

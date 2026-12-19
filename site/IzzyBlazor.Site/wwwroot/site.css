@@ -851,6 +851,8 @@ html:has(> body > .frame) { scrollbar-gutter: auto; }
 html:has(> body > .frame) body { margin: 0; }
 .frame-page { padding: var(--ib-space-4); }
 .frame-page.ib-example-preview { --ib-example-padding: var(--ib-space-4); overflow-x: visible; }
+/* An example framed at its full width (touch sizes switched): the docs page's box padding, centered as there. */
+.frame-page.frame-center { --ib-example-padding: var(--ib-space-6); padding: var(--ib-space-6); }
 /* A whole app (AppShell) fills its frame: no padding, or its 100dvh would grow the frame with
    every resize. */
 .frame-page:has(> .ib-shell) { padding: 0; }
