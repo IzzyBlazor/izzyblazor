@@ -24,7 +24,7 @@ namespace IzzyBlazor;
 /// <seealso cref="PageHeader"/>
 /// <seealso cref="Heading"/>
 [ModeSupport]
-[ImportantParameters(nameof(Description), nameof(Eyebrow), nameof(Align), nameof(TitleLevel), nameof(Size))]
+[ImportantParameters(nameof(Description), nameof(Eyebrow), nameof(Align), nameof(TitleLevel), nameof(TitleSize), nameof(DescriptionSize))]
 public class SectionHeader : StyledComponentBase
 {
     /// <summary>The heading, such as "Everything you need to run your work".</summary>
@@ -50,11 +50,18 @@ public class SectionHeader : StyledComponentBase
     [Parameter] public Responsive<TextAlign> Align { get; set; } = TextAlign.Center;
 
     /// <summary>
-    /// The heading and sentence size: <see cref="ControlSize.Sm"/> (20px and 16px) for a section
-    /// in a card, <see cref="ControlSize.Md"/> (36px and 18px, 30px and 16px on phones; the
-    /// default), <see cref="ControlSize.Lg"/> (48px, 36px on phones) for a page made of one section.
+    /// The heading's size, when <see cref="TitleLevel"/>'s isn't right. By default the size follows
+    /// the level and grows from phones to wide screens: an h1 is 36px to 48px, an h2 30px to 36px,
+    /// an h3 24px to 30px, an h4 20px to 24px. Changes only the look, never the heading level:
+    /// a section in a card keeps its <c>h2</c> and takes <c>TitleSize="TextSize.Xl"</c>.
     /// </summary>
-    [Parameter] public ControlSize Size { get; set; } = ControlSize.Md;
+    [Parameter] public Responsive<TextSize> TitleSize { get; set; }
+
+    /// <summary>
+    /// The sentence's size. Defaults to 16px on phones, growing to 18px on wide screens; under a
+    /// smaller heading, such as an <c>h3</c> or a section in a card, <c>TextSize.Md</c> (16px) reads better.
+    /// </summary>
+    [Parameter] public Responsive<TextSize> DescriptionSize { get; set; }
 
     /// <summary>Anything under the sentence, such as a link or buttons.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
@@ -63,14 +70,6 @@ public class SectionHeader : StyledComponentBase
     private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-section-header");
-        var (title, text) = Size switch
-        {
-            ControlSize.Sm => (StyleValues.TextSize(TextSize.Xl), StyleValues.TextSize(TextSize.Md)),
-            ControlSize.Lg => (StyleValues.FluidTextSize(TextSize.Xl4, TextSize.Xl5), StyleValues.FluidTextSize(TextSize.Md, TextSize.Lg)),
-            _ => (StyleValues.FluidTextSize(TextSize.Xl3, TextSize.Xl4), StyleValues.FluidTextSize(TextSize.Md, TextSize.Lg)),
-        };
-        styles.AddVar("sh-title", title);
-        styles.AddVar("sh-text", text);
         ApplyResponsive(classes, styles, Align, "ib-ta", "ta", StyleValues.TextAlign);
         ApplyResponsive(classes, styles, Align.Select<Align>(a => a switch
         {
@@ -99,18 +98,50 @@ public class SectionHeader : StyledComponentBase
             builder.CloseComponent();
         }
         builder.OpenElement(17, $"h{Math.Clamp(TitleLevel, 1, 6)}");
-        builder.AddAttribute(18, "class", "ib-section-header-title");
+        var (titleClass, titleStyle) = TextAttributes("ib-section-header-title", TitleSize, DefaultTitleSize(TitleLevel));
+        builder.AddAttribute(18, "class", titleClass);
+        builder.AddAttribute(25, "style", titleStyle);
         builder.AddAttribute(19, "id", TitleId);
         builder.AddContent(20, Title);
         builder.CloseElement();
         if (!string.IsNullOrEmpty(Description))
         {
             builder.OpenElement(21, "p");
-            builder.AddAttribute(22, "class", "ib-section-header-description");
+            var (textClass, textStyle) = TextAttributes("ib-section-header-description", DescriptionSize, StyleValues.FluidTextSize(TextSize.Md, TextSize.Lg));
+            builder.AddAttribute(22, "class", textClass);
+            builder.AddAttribute(26, "style", textStyle);
             builder.AddContent(23, Description);
             builder.CloseElement();
         }
         builder.AddContent(24, ChildContent);
         builder.CloseElement();
+    }
+    // Phones get a Heading's size for the level; wide screens one step larger, as section headings on landing pages are.
+    private static string DefaultTitleSize(int level) => level switch
+    {
+        1 => StyleValues.FluidTextSize(TextSize.Xl4, TextSize.Xl5),
+        2 => StyleValues.FluidTextSize(TextSize.Xl3, TextSize.Xl4),
+        3 => StyleValues.FluidTextSize(TextSize.Xl2, TextSize.Xl3),
+        4 => StyleValues.FluidTextSize(TextSize.Xl, TextSize.Xl2),
+        5 => StyleValues.FluidTextSize(TextSize.Lg, TextSize.Xl),
+        _ => StyleValues.FluidTextSize(TextSize.Md, TextSize.Lg),
+    };
+
+    // A size that's set goes on the element as the ib-fs utilities; otherwise the default fluid size.
+    private static (string? Class, string? Style) TextAttributes(string cssClass, Responsive<TextSize> size, string fallback)
+    {
+        var classes = new ClassBuilder().Add(cssClass);
+        var styles = new StyleBuilder();
+        if (size.IsEmpty)
+        {
+            styles.AddVar("fs", fallback);
+            classes.Add("ib-fs");
+        }
+        else
+        {
+            ApplyResponsive(classes, styles, size, "ib-fs", "fs", StyleValues.TextSize);
+        }
+
+        return (classes.Build(), styles.Build());
     }
 }

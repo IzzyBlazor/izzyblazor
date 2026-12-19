@@ -93,7 +93,7 @@
     {
       "id": "section-header", "icon": "Heading", "name": "SectionHeader", "category": "Layout", "summary": "Introduces a landing page section with a heading.", "keywords": ["section title", "intro", "landing page", "marketing"],
       "examples": [
-        { "id": "section-header-usage", "title": "Eyebrow, title and description", "lead": "A section header introduces a section of a landing page. Set `Title` and `Description`, and `Eyebrow` for a short line above them. It's an h2 by default; set `TitleLevel` for another level." },
+        { "id": "section-header-usage", "title": "Eyebrow, title and description", "lead": "A section header introduces a section of a landing page. Set `Title` and `Description`, and `Eyebrow` for a short line above them. It's an h2 by default: `TitleLevel` sets another level and its size, and `TitleSize` and `DescriptionSize` change the look alone, as for a section in a card." },
         { "id": "section-header-align", "widthSwitch": true, "title": "Alignment", "lead": "A section header is centered by default. Over content that starts at the edge on phones, such as a list of features, set `Align` per breakpoint, so the section has one left edge on a narrow screen." }
       ]
     },
