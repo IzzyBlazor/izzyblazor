@@ -129,6 +129,12 @@
     [Parameter] public bool RowActions { get; set; } = true;
 
     /// <summary>
+    /// With <c>RowHref</c>, each row ends with a chevron that says it opens, as a Card with <c>Href</c> does,
+    /// unless the row ends with its actions or its button for hidden values. True leaves the chevron out.
+    /// </summary>
+    [Parameter] public bool HideRowChevron { get; set; }
+
+    /// <summary>
     /// A link from another page can open the dialog and come back: <c>/contacts?edit=42&amp;return=/contacts/42</c>
     /// goes to <c>return</c>, a path on this site, when the dialog saves or closes, in place of the grid's page.
     /// The key of the row being edited, or null. Binding it (<c>@bind-EditKey</c>) on an interactive page
@@ -2436,7 +2442,11 @@
         : string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ItemMenu, LabelOf(item));
 
     /// <inheritdoc />
-    internal override RenderFragment? LastHeaderCell => !HasLastCell ? null : __builder =>
+    internal override RenderFragment? LastHeaderCell => !HasLastCell ? null : TrailChevron ? __builder =>
+    {
+        @* The chevron's column has nothing to name: a cell screen readers skip. *@
+        <td class="@MenuCellClass" aria-hidden="true"></td>
+    } : __builder =>
     {
         <th scope="col" class="@MenuCellClass"><span class="ib-visually-hidden">@(HasActionCell ? TextDefaults.RowActions : TextDefaults.DetailColumn)</span></th>
     };
@@ -2448,7 +2458,15 @@
     };
 
     /// <inheritdoc />
-    internal override RenderFragment? LastCell(TItem item) => !HasLastCell ? null : __builder =>
+    internal override RenderFragment? LastCell(TItem item) => !HasLastCell ? null : TrailChevron ? __builder =>
+    {
+        <td class="@MenuCellClass" aria-hidden="true">
+            @if (RowHref!(item) is not null && !IsEditingRow(item))
+            {
+                <Icon Purpose="IconPurpose.ChevronRight" Class="ib-grid-row-chevron" />
+            }
+        </td>
+    } : __builder =>
     {
         <td class="@MenuCellClass">
             <div class="ib-grid-actions">
@@ -3341,7 +3359,7 @@
                 }
                 @if (HasLastCell)
                 {
-                    <col class="ib-datagrid-menu-col" style="@(TrailExpander ? $"width:calc({LastWidth})" : null)" />
+                    <col class="ib-datagrid-menu-col" style="@(TrailExpander || TrailChevron ? $"width:calc({LastWidth})" : null)" />
                 }
                 @SpareColTags
             }
@@ -3366,7 +3384,7 @@
             @if (HasLastCell)
             {
                 <colgroup>
-                    <col class="ib-datagrid-menu-col" style="@(TrailExpander ? $"width:calc({LastWidth})" : null)" />
+                    <col class="ib-datagrid-menu-col" style="@(TrailExpander || TrailChevron ? $"width:calc({LastWidth})" : null)" />
                     @SpareColTags
                 </colgroup>
             }

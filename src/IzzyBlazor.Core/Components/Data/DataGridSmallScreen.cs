@@ -102,12 +102,16 @@ public abstract partial class GridViewBase<TItem>
     private bool LeadExpander => HasExpander && !TrailExpander;
 
     // The column at the row's end: its actions, its button for hidden values, or both.
-    private bool HasLastCell => HasActionCell || TrailExpander;
+    private bool HasLastCell => HasActionCell || TrailExpander || TrailChevron;
+
+    // A link row's chevron, in the last column, when nothing else ends the row.
+    private bool TrailChevron => RowHref is not null && !HideRowChevron && !HasActionCell && !TrailExpander;
 
     // That column's width; the button's part is 0 while nothing is hidden.
     // Alone, as wide as one action's column (its padding included); beside actions, a lead column's more.
     private string LastWidth =>
-        !TrailExpander ? "var(--ib-datagrid-menu)"
+        TrailChevron ? "var(--ib-datagrid-chevron)"
+        : !TrailExpander ? "var(--ib-datagrid-menu)"
         : HasActionCell ? "var(--ib-datagrid-menu) + var(--ib-grid-expander, var(--ib-datagrid-group))"
         : "var(--ib-grid-expander, 3rem)";
 

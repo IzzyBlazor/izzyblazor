@@ -92,6 +92,20 @@ public class DataGridRenderTests : BunitContext
     }
 
     [Fact]
+    public void Rows_that_open_end_with_a_chevron_unless_they_end_with_actions()
+    {
+        var links = Grid(NameAndQty, p => p.Add(x => x.RowHref, r => "/rows/" + r.Name));
+        Assert.Equal(Rows.Length, links.FindAll("tbody .ib-grid-row-chevron").Count);
+        Assert.Equal("true", links.Find("tbody tr").LastElementChild!.GetAttribute("aria-hidden"));
+
+        // Rows with their actions end with those; HideRowChevron leaves it out.
+        var actions = Grid(NameAndQty, p => p.Add(x => x.RowHref, r => "/rows/" + r.Name).Add(x => x.ItemKey, r => r.Name + r.Qty).Add(x => x.OnDelete, (DataGridDelete<Row> _) => { }));
+        Assert.Empty(actions.FindAll(".ib-grid-row-chevron"));
+        var hidden = Grid(NameAndQty, p => p.Add(x => x.RowHref, r => "/rows/" + r.Name).Add(x => x.HideRowChevron, true));
+        Assert.Empty(hidden.FindAll(".ib-grid-row-chevron, .ib-datagrid-menu-col"));
+    }
+
+    [Fact]
     public void Cells_keep_to_one_line_when_the_grid_or_column_says_so()
     {
         static RenderFragment Wrapping(bool? wrap) => builder =>

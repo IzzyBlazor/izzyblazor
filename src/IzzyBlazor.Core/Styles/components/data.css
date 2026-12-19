@@ -1242,6 +1242,7 @@
     --ib-datagrid-select: 2.75rem;
     --ib-datagrid-group: 2.25rem;
     --ib-datagrid-menu: 3rem;
+    --ib-datagrid-chevron: 2.5rem;
   }
 
   .ib-datagrid-menu-col {
@@ -1258,6 +1259,17 @@
   .ib-datagrid .ib-table-grid .ib-grid-menu-cell {
     padding-inline: 0;
     text-align: center;
+  }
+
+  /* A link row's chevron (RowHref), as a ListView link item's: subtle, mirrored right to left. */
+  .ib-grid-row-chevron {
+    display: block;
+    margin-inline: auto;
+    color: var(--ib-color-subtle);
+  }
+
+  .ib-grid-row-chevron:dir(rtl) {
+    scale: -1 1;
   }
 
   /* A row's action icons in the muted color, as menu icons and filter buttons: repeated on every row in the
