@@ -31,10 +31,10 @@
     [Parameter] public Responsive<int> Columns { get; set; }
 
     /// <summary>
-    /// Below this screen width the stats are one list of rows rather than tiles, such as
-    /// <see cref="Breakpoint.Sm"/> (640px) for phones. Defaults to null: tiles at every width.
+    /// Below this screen width the stats are one list of rows rather than tiles. Defaults to
+    /// <see cref="Breakpoint.Sm"/> (640px): rows on phones. Null keeps tiles at every width.
     /// </summary>
-    [Parameter] public Breakpoint? RowsBelow { get; set; }
+    [Parameter] public Breakpoint? RowsBelow { get; set; } = Breakpoint.Sm;
 
     /// <summary>The <see cref="Stat"/>s.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }

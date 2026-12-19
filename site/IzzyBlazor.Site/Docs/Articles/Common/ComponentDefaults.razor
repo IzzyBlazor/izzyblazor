@@ -1,7 +1,8 @@
 @page "/docs/common/component-defaults"
 
 @* App-wide parameter defaults (IzzyBlazorOptions.Defaults<T>, Core/ComponentDefaults.cs), Dec 18, 2026: the
-   phone patterns an app chooses once (stacked buttons, rows for stats) and any other parameter. *@
+   any parameter, and the phone patterns an app turns off or on once (stacked buttons and stat rows are on by default
+   since Dec 19; FillBelow is opt-in). *@
 
 <ArticlePage Section="common" Slug="component-defaults">
     <Lead>
@@ -22,17 +23,18 @@
             a default off for that one component.
         </TextBlock>
 
-        <Heading Level="2">Phone patterns for the whole app</Heading>
+        <Heading Level="2">Phone patterns</Heading>
         <TextBlock>
-            Components keep their wide layout on a phone unless you ask for a phone pattern. Choose the ones your app
-            uses once, and every page follows, the library's own dialogs included, such as a DataGrid's Delete
-            confirmation and the question a form asks before you leave it:
+            On a phone, form, dialog and result buttons stack at the full width with the main action on top, and stats
+            become rows. These are on by default, the library's own dialogs included, such as a DataGrid's Delete
+            confirmation. To keep a pattern off across the app, set it to <Code>null</Code>:
         </TextBlock>
         <Code Block Language="csharp" Title="Program.cs">@Phone</Code>
         <TextBlock>
-            A new app from <Code>izzy new</Code> sets these in its <Code>AppDefaults.cs</Code>. Patterns that a phone needs,
-            such as the sidebar's drawer and menus as sheets, are on by default. Each component's page lists what it
-            changes on a phone under On phones, with the parameter that changes it.
+            A few patterns suit some apps and not others, so they're off until you set them, such as
+            <Code>FillBelow</Code> on <Code>PageHeaderActions</Code>, which makes a page header's buttons share the row on a
+            phone. A new app from <Code>izzy new</Code> keeps its choices in <Code>AppDefaults.cs</Code>. Each component's
+            page lists what it changes on a phone under On phones, with the parameter that changes it.
         </TextBlock>
 
         <Heading Level="2">Generic components</Heading>
@@ -52,7 +54,7 @@
         <Heading Level="2">What a default reaches</Heading>
         <TextBlock>
             A default reaches that component only. <Code>Defaults&lt;Button&gt;</Code> doesn't change an IconButton, and
-            a FormActions in a dialog keeps its own <Code>StackBelow</Code>, so set both when you want both. The values are
+            a FormActions in a dialog keeps its own <Code>StackBelow</Code>, so set both when you want to change both. The values are
             set in <Code>Program.cs</Code>, before the app starts.
         </TextBlock>
     </ChildContent>
@@ -72,11 +74,8 @@
     private const string Phone = """
         builder.Services.AddIzzyBlazor(o =>
         {
-            o.Defaults<FormActions>().Set(a => a.StackBelow, Breakpoint.Sm);
-            o.Defaults<DialogFooter>().Set(f => f.StackBelow, Breakpoint.Sm);
-            o.Defaults<Result>().Set(r => r.StackBelow, Breakpoint.Sm);
-            o.Defaults<PageHeaderActions>().Set(a => a.FillBelow, Breakpoint.Sm);
-            o.Defaults<StatGroup>().Set(g => g.RowsBelow, Breakpoint.Sm);
+            o.Defaults<DialogFooter>().Set(f => f.StackBelow, null);
+            o.Defaults<StatGroup>().Set(g => g.RowsBelow, null);
         });
         """;
 
@@ -89,8 +88,8 @@
         {
             public static void Set(IzzyBlazorOptions o)
             {
-                o.Defaults<FormActions>().Set(a => a.StackBelow, Breakpoint.Sm);
-                o.Defaults<DialogFooter>().Set(f => f.StackBelow, Breakpoint.Sm);
+                o.Defaults<PageHeaderActions>().Set(a => a.FillBelow, Breakpoint.Sm);
+                o.Defaults<Menu>().Set(m => m.SheetBelow, null);
             }
         }
 

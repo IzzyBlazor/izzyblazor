@@ -51,12 +51,12 @@ public class DialogFooter : FlexBase
 {
     /// <summary>
     /// Below this screen width the buttons stack at the full width, the last one (the main action) on
-    /// top. <c>Breakpoint.Sm</c> stacks them on phones. Defaults to null: a row. The library's own dialogs
+    /// top. Defaults to <c>Breakpoint.Sm</c>: stacked on phones. Null keeps a row. The library's own dialogs
     /// (confirmations, a grid's Delete) follow the app's default for it (<c>o.Defaults&lt;DialogFooter&gt;</c>).
     /// Stacked, the buttons are moved so Tab reaches them top first, so a form's Enter key presses the top
     /// submit button there: keep one submit button, the main action, and make the others <c>type="button"</c>.
     /// </summary>
-    [Parameter] public Breakpoint? StackBelow { get; set; }
+    [Parameter] public Breakpoint? StackBelow { get; set; } = Breakpoint.Sm;
 
     [CascadingParameter] private FormOwner? Owner { get; set; }
 

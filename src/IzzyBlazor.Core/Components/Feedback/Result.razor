@@ -68,10 +68,10 @@
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
-    /// Below this screen width the buttons fill the column and stack, the first on top, such as
-    /// <see cref="Breakpoint.Sm"/> for phones. Defaults to null: each keeps its own width.
+    /// Below this screen width the buttons fill the column and stack, the first on top. Defaults to
+    /// <see cref="Breakpoint.Sm"/>: stacked on phones. Null keeps each at its own width at every width.
     /// </summary>
-    [Parameter] public Breakpoint? StackBelow { get; set; }
+    [Parameter] public Breakpoint? StackBelow { get; set; } = Breakpoint.Sm;
 
     private string? _class;
     private string? _style;

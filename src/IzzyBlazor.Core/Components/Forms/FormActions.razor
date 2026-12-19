@@ -31,11 +31,11 @@ else
 
     /// <summary>
     /// Below this screen width the buttons stack at the full width, the main action on top: the last one, or the
-    /// first when <see cref="Justify"/> is Start. <c>Breakpoint.Sm</c> stacks them on phones. Defaults to null: a row.
+    /// first when <see cref="Justify"/> is Start. Defaults to <c>Breakpoint.Sm</c>: stacked on phones. Null keeps a row.
     /// Stacked, the buttons are moved so Tab reaches them top first, so a form's Enter key presses the top
     /// submit button there: keep one submit button, the main action, and make the others <c>type="button"</c>.
     /// </summary>
-    [Parameter] public Breakpoint? StackBelow { get; set; }
+    [Parameter] public Breakpoint? StackBelow { get; set; } = Breakpoint.Sm;
 
     [CascadingParameter] private PartScope? Scope { get; set; }
 
