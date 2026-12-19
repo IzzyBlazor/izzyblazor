@@ -13,6 +13,7 @@ namespace IzzyBlazor.Site.Tests;
 // (1008 by 630; a phone's 375 by 812), in img/blocks/{id}/ (split.webp, phone-split-dark-thumb.webp).
 // A Pro layout's preview is built only where the private catalog is (BlockPreviewTests writes it where git and Docker don't look).
 // To retake them after changing a block: set IZZY_UPDATE_PREVIEWS=1 and run BlockPreviewTests, build, then run this test.
+// IZZY_UPDATE_PREVIEWS=missing takes only the pictures that aren't there yet, such as a new screen's.
 public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixture>
 {
     private const int Width = 1280;
@@ -27,7 +28,8 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
         var blocks = new BlockCatalog(Path.Combine(folder, "..", "..", "..", "catalog")).All;
         Assert.NotEmpty(blocks);
 
-        if (Environment.GetEnvironmentVariable("IZZY_UPDATE_PREVIEWS") != "1")
+        var mode = Environment.GetEnvironmentVariable("IZZY_UPDATE_PREVIEWS");
+        if (mode is not ("1" or "missing"))
         {
             var missing = blocks.SelectMany(Pictures).Where(p => !File.Exists(Path.Combine(folder, p))).ToList();
             Assert.True(missing.Count == 0, $"Blocks with no picture; set IZZY_UPDATE_PREVIEWS=1 and run this test: {string.Join(", ", missing)}");
@@ -54,23 +56,30 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
                 {
                     // The card's pass takes the first preview only; a Pro block has no screens.
                     var layouts = density == 1 ? block.ScreenLayouts.Take(1) : block.Free ? block.ScreenLayouts : block.ScreenLayouts.Take(1);
-                    foreach (var (layout, slug, pro) in layouts)
+                    foreach (var (layout, slug, pro, isPage) in layouts)
                     {
-                        var address = $"frame/blocks/{block.Id}{(pro ? "?layout=" + slug : "")}";
+                        var dk = dark ? "-dark" : "";
+                        var name = Path.Combine(folder, block.ScreenFolder, $"{(phone ? "phone-" : "")}{slug}{dk}");
+                        var card = Path.Combine(folder, density == 1 ? (dark ? block.PictureDark : block.Picture) : (dark ? block.PictureDark2x : block.Picture2x));
+                        var takesCard = !phone && !pro && !isPage;
+                        var takesScreen = density == 2 && block.Free;
+                        if (mode == "missing" && (!takesCard || File.Exists(card)) && (!takesScreen || File.Exists(name + ".webp") && File.Exists(name + "-thumb.webp")))
+                        {
+                            continue;
+                        }
+                        var address = block.FrameAddress(slug, pro, isPage);
                         var response = await page.GotoAsync(new Uri(site.Client.BaseAddress!, address).ToString(), new() { WaitUntil = WaitUntilState.NetworkIdle });
                         Assert.True(response?.Ok, $"{address} answered {response?.Status}");
                         Assert.True(await page.QuerySelectorAsync(".frame-block") is not null, $"{address} has no preview: generate the Pro layouts' previews (BlockPreviewTests) and build");
                         await page.EvaluateAsync("() => document.fonts.ready");
                         // The thumbnail: a desktop screen at 1008 by 630, a phone's at its own pixels.
                         var (picture, thumb) = await Take(page, width, height, density, phone ? (PhoneWidth, PhoneHeight) : (1008, 630), top: phone);
-                        var dk = dark ? "-dark" : "";
-                        if (!phone && !pro)
+                        if (takesCard && (mode != "missing" || !File.Exists(card)))
                         {
-                            await File.WriteAllBytesAsync(Path.Combine(folder, density == 1 ? (dark ? block.PictureDark : block.Picture) : (dark ? block.PictureDark2x : block.Picture2x)), picture);
+                            await File.WriteAllBytesAsync(card, picture);
                         }
-                        if (density == 2 && block.Free)
+                        if (takesScreen && (mode != "missing" || !File.Exists(name + ".webp")))
                         {
-                            var name = Path.Combine(folder, block.ScreenFolder, $"{(phone ? "phone-" : "")}{slug}{dk}");
                             Directory.CreateDirectory(Path.GetDirectoryName(name)!);
                             await File.WriteAllBytesAsync(name + ".webp", picture);
                             await File.WriteAllBytesAsync(name + "-thumb.webp", thumb);

@@ -58,21 +58,40 @@ public sealed record Block(ItemDefinition Definition)
     /// <summary>A layout's slug in the frame's address and its screens' names, such as <c>split</c>.</summary>
     public static string LayoutSlug(string layout) => layout.ToLowerInvariant().Replace(' ', '-');
 
+    /// <summary>
+    /// A page a free block writes besides the block itself, by its default name, such as cookies' settings page
+    /// (<c>Cookies</c>), or null. Its screens follow the layouts' (<see cref="ScreenLayouts"/>), from its own preview.
+    /// </summary>
+    public string? ExtraPage => Free
+        ? Manifest.Writes.Skip(1).Where(w => w.EndsWith(".razor", StringComparison.Ordinal) && w.Contains("/Pages/", StringComparison.Ordinal))
+            .Select(Path.GetFileNameWithoutExtension).FirstOrDefault()
+        : null;
+
     /// <summary>Where its screens are (<see cref="Screens"/>), such as <c>img/blocks/faq</c>.</summary>
     public string ScreenFolder => $"img/blocks/{Id}";
 
     /// <summary>
     /// Its layouts as its screens show them: the default (null when it has no Layout setting), then each Pro one,
-    /// with the name its screens' files take (<c>split</c>; <c>preview</c> with no Layout setting).
+    /// with the name its screens' files take (<c>split</c>; <c>preview</c> with no Layout setting), then the page it
+    /// writes, if any (<see cref="ExtraPage"/>, <c>page</c>).
     /// </summary>
-    public IReadOnlyList<(string? Layout, string Slug, bool Pro)> ScreenLayouts
+    public IReadOnlyList<(string? Layout, string Slug, bool Pro, bool Page)> ScreenLayouts
     {
         get
         {
             var layout = Manifest.Parameters.FirstOrDefault(p => p.Name == "Layout")?.Default is { Length: > 0 } d ? d : null;
-            return [(layout, layout is null ? "preview" : LayoutSlug(layout), false), .. ProLayouts.Select(l => ((string?)l, LayoutSlug(l), true))];
+            return
+            [
+                (layout, layout is null ? "preview" : LayoutSlug(layout), false, false),
+                .. ProLayouts.Select(l => ((string?)l, LayoutSlug(l), true, false)),
+                .. ExtraPage is { } page ? [((string?)page, "page", false, true)] : Array.Empty<(string?, string, bool, bool)>(),
+            ];
         }
     }
+
+    /// <summary>The address of a screen's preview, such as <c>frame/blocks/faq?layout=split</c>.</summary>
+    public string FrameAddress(string slug, bool pro, bool page) =>
+        $"frame/blocks/{Id}{(page ? "?page=1" : pro ? "?layout=" + slug : "")}";
 
     /// <summary>
     /// Its screens, as a page or an app template has them (TemplateScreens): each layout at a desktop's width, then each
@@ -80,16 +99,17 @@ public sealed record Block(ItemDefinition Definition)
     /// </summary>
     public IReadOnlyList<TemplateScreen> Screens =>
         [
-            .. ScreenLayouts.Select(l => new TemplateScreen(l.Slug, Caption(l.Layout, phone: false), Alt(l.Layout, phone: false), Pro: l.Pro)),
-            .. ScreenLayouts.Select(l => new TemplateScreen($"phone-{l.Slug}", Caption(l.Layout, phone: true), Alt(l.Layout, phone: true), Phone: true, Pro: l.Pro)),
+            .. ScreenLayouts.Select(l => new TemplateScreen(l.Slug, Caption(l.Layout, l.Page, phone: false), Alt(l.Layout, l.Page, phone: false), Pro: l.Pro)),
+            .. ScreenLayouts.Select(l => new TemplateScreen($"phone-{l.Slug}", Caption(l.Layout, l.Page, phone: true), Alt(l.Layout, l.Page, phone: true), Phone: true, Pro: l.Pro)),
         ];
 
     // "Split layout", "Split layout on a phone"; with no Layout setting, "At a desktop's width" and "On a phone".
-    private static string Caption(string? layout, bool phone) =>
-        layout is null ? (phone ? "On a phone" : "At a desktop's width") : $"{layout} layout{(phone ? " on a phone" : "")}";
+    private static string Caption(string? layout, bool page, bool phone) =>
+        page ? $"The {layout} page{(phone ? " on a phone" : "")}" : layout is null ? (phone ? "On a phone" : "At a desktop's width") : $"{layout} layout{(phone ? " on a phone" : "")}";
 
-    private string Alt(string? layout, bool phone) =>
-        $"The {Name}{(IsPage || Name.EndsWith(" page", StringComparison.OrdinalIgnoreCase) ? "" : " block")}{(layout is null ? "" : $"'s {layout} layout")} at a {(phone ? "phone" : "desktop")}'s width";
+    private string Alt(string? layout, bool page, bool phone) => page
+        ? $"The {Name} block's {layout} page at a {(phone ? "phone" : "desktop")}'s width"
+        : $"The {Name}{(IsPage || Name.EndsWith(" page", StringComparison.OrdinalIgnoreCase) ? "" : " block")}{(layout is null ? "" : $"'s {layout} layout")} at a {(phone ? "phone" : "desktop")}'s width";
 }
 
 /// <summary>
@@ -240,6 +260,24 @@ public sealed class BlockCatalog
             var text = $"@* Generated from catalog/{block.Id} by BlockPreviewTests: don't edit. *@\n" + razor.Replace("\r\n", "\n");
             yield return ($"{PreviewFolder}/{block.TypeName}/{variant.ComponentName}.razor", System.Text.Encoding.UTF8.GetBytes(text));
         }
+        // The page it writes besides, with the default variant: in the previews' namespace, with the code it uses
+        // (cookies' Consent.cs), so it builds in the site.
+        if (block.ExtraPage is not null)
+        {
+            var settings = Variants(block).First().Settings(preview: true);
+            if (block.Manifest.Parameters.Any(p => p.Name == "Name")) settings["Name"] = Variants(block).First().ComponentName;
+            settings["PageName"] = PageComponentName(block);
+            var project = ProjectInfo.ForNewProject("MyApp") with { RootNamespace = $"IzzyBlazor.Site.{PreviewFolder.Replace('/', '.')}.{block.TypeName}" };
+            var changes = Generator.Generate(block.Definition, settings, project);
+            var page = changes.Creates.Single(c => c.Path.EndsWith($"/{PageComponentName(block)}.razor", StringComparison.Ordinal));
+            yield return ($"{PreviewFolder}/{block.TypeName}/{PageComponentName(block)}.razor",
+                System.Text.Encoding.UTF8.GetBytes($"@* Generated from catalog/{block.Id} by BlockPreviewTests: don't edit. *@\n" + page.Text!.Replace("\r\n", "\n")));
+            foreach (var code in changes.Creates.Where(c => c.Path.EndsWith(".cs", StringComparison.Ordinal)))
+            {
+                yield return ($"{PreviewFolder}/{block.TypeName}/{Path.GetFileName(code.Path)}",
+                    System.Text.Encoding.UTF8.GetBytes($"// Generated from catalog/{block.Id} by BlockPreviewTests, for its page's preview: don't edit.\n" + code.Text!.Replace("\r\n", "\n")));
+            }
+        }
         foreach (var (path, content) in block.Definition.Files.Where(f => f.Key.StartsWith("wwwroot/", StringComparison.Ordinal)))
         {
             yield return (path, content);
@@ -273,6 +311,13 @@ public sealed class BlockCatalog
     /// <summary>The Pro layout an address picks with <c>layout=</c>, such as faq's Split for <c>layout=split</c>, or null.</summary>
     public static string? ProLayout(Block block, string? slug) =>
         slug is null ? null : block.ProLayouts.FirstOrDefault(l => Block.LayoutSlug(l) == slug);
+
+    static string PageComponentName(Block block) => $"{block.TypeName}_Page";
+
+    /// <summary>The preview of the page a block writes besides (<see cref="Block.ExtraPage"/>), or null.</summary>
+    public static Type? PagePreviewType(Block block) =>
+        block.ExtraPage is null ? null
+            : typeof(BlockCatalog).Assembly.GetType($"IzzyBlazor.Site.{PreviewFolder.Replace('/', '.')}.{block.TypeName}.{PageComponentName(block)}");
 
     /// <summary>A variant's preview component, or null if it hasn't been generated.</summary>
     public static Type? PreviewType(BlockVariant variant) =>
