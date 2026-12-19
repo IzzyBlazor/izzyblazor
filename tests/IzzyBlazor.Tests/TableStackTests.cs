@@ -35,6 +35,32 @@ public class TableStackTests : BunitContext
         Assert.Equal(["cell", "cell"], cut.FindAll("tbody td").Select(c => c.GetAttribute("role")));
     }
 
+    [Fact]
+    public void A_columns_Wrap_breaks_long_words_or_keeps_its_cells_to_one_line()
+    {
+        var cut = Render<Table<Change>>(p => p
+            .Add(x => x.Items, [new Change("Email", "orders@northwind.example", "ap@northwind.example", false)])
+            .Add(x => x.Columns, (RenderFragment)(builder =>
+            {
+                builder.OpenComponent<PropertyColumn<Change, string>>(0);
+                builder.AddComponentParameter(1, "Property", (Expression<Func<Change, string>>)(c => c.Field));
+                builder.CloseComponent();
+                builder.OpenComponent<PropertyColumn<Change, string>>(2);
+                builder.AddComponentParameter(3, "Property", (Expression<Func<Change, string>>)(c => c.Before));
+                builder.AddComponentParameter(4, "Wrap", (bool?)true);
+                builder.CloseComponent();
+                builder.OpenComponent<PropertyColumn<Change, string>>(5);
+                builder.AddComponentParameter(6, "Property", (Expression<Func<Change, string>>)(c => c.After));
+                builder.AddComponentParameter(7, "Wrap", (bool?)false);
+                builder.CloseComponent();
+            })));
+
+        var cells = cut.FindAll("tbody td");
+        Assert.False(cells[0].ClassList.Contains("ib-cell-wrap") || cells[0].ClassList.Contains("ib-cell-nowrap"));
+        Assert.Contains("ib-cell-wrap", cells[1].ClassList);
+        Assert.Contains("ib-cell-nowrap", cells[2].ClassList);
+    }
+
     // A long text's change across Before and After, as the audit log's event page draws it.
     public sealed record Change(string Field, string Before, string After, bool Long);
 

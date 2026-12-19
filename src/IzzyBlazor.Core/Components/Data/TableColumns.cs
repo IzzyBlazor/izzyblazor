@@ -92,10 +92,12 @@ public abstract class ColumnBase<TItem> : IzzyPartBase, IDisposable
     [Parameter] public CellAlign? Align { get; set; }
 
     /// <summary>
-    /// In a DataGrid or TreeList, whether text too long for the column wraps onto more lines (true) or
-    /// stays on one line, ending in an ellipsis, with the whole text in a tooltip on hover and focus
-    /// (false). Null takes the grid's <c>WrapCells</c>. Numbers and other end-aligned values stay on
-    /// one line either way.
+    /// Whether text too long for the column wraps onto more lines, breaking a long word such as an
+    /// email address where it must (true), or stays on one line (false). In a Table, null wraps
+    /// between words, and a value too wide for the table scrolls it sideways; false keeps each cell
+    /// to one line and scrolls too. In a DataGrid or TreeList, false ends the text in an ellipsis,
+    /// with the whole text in a tooltip on hover and focus, and null takes the grid's
+    /// <c>WrapCells</c>; numbers and other end-aligned values stay on one line either way.
     /// </summary>
     [Parameter] public bool? Wrap { get; set; }
 

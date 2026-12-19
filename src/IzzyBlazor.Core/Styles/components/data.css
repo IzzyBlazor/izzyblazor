@@ -6,6 +6,14 @@
 @property --ib-fb-s { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --ib-fb-e { syntax: "<length>"; inherits: true; initial-value: 0px; }
 
+/* A table that scrolls sideways fades at the edge that has more: its own scroll position drives
+   these, from nothing at that end to the full fade 2rem in. */
+@property --ib-scroll-fade-s { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --ib-scroll-fade-e { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
+@keyframes ib-scroll-fade-s { from { --ib-scroll-fade-s: 0px; } to { --ib-scroll-fade-s: var(--ib-scroll-fade); } }
+@keyframes ib-scroll-fade-e { from { --ib-scroll-fade-e: var(--ib-scroll-fade); } to { --ib-scroll-fade-e: 0px; } }
+
 @layer izzy.components {
   .ib-card {
     --ib-card-p: var(--ib-card-padding);
@@ -460,6 +468,40 @@
   .ib-table-scroll:focus-visible {
     outline: 2px solid var(--ib-color-focus, var(--ib-color-primary));
     outline-offset: 2px;
+  }
+
+  /* What scrolls sideways out of sight fades at that edge, so a phone, which shows no scrollbar
+     until it's swiped, says there's more. No overflow, no fade: the scroll timeline is inactive,
+     and the lengths stay 0. The border, the shadow and the scrollbars stay whole. Frozen columns
+     don't scroll, so their edge has no fade (below). */
+  @supports (animation-timeline: scroll()) {
+    .ib-table-scroll {
+      --ib-scroll-fade: 2rem;
+      --_fade-dir: to right;
+      animation: ib-scroll-fade-s linear both, ib-scroll-fade-e linear both;
+      animation-name: var(--_fade-s, ib-scroll-fade-s), var(--_fade-e, ib-scroll-fade-e);
+      animation-timeline: scroll(self inline), scroll(self inline);
+      animation-range: 0 var(--ib-scroll-fade), calc(100% - var(--ib-scroll-fade)) 100%;
+      mask:
+        linear-gradient(var(--_fade-dir), transparent, #000 var(--ib-scroll-fade-s), #000 calc(100% - var(--ib-scroll-fade-e)), transparent) padding-box,
+        linear-gradient(#000 0 0) no-clip,
+        linear-gradient(#000 0 0) padding-box;
+      mask-composite: add, exclude, add;
+    }
+
+    .ib-table-scroll:dir(rtl) {
+      --_fade-dir: to left;
+    }
+  }
+
+  /* A column with Wrap in a Table: a long word, such as an email address, breaks where it must
+     rather than widening the table; Wrap false keeps each cell to one line. */
+  .ib-table-grid > * > * > td.ib-cell-wrap {
+    overflow-wrap: anywhere;
+  }
+
+  .ib-table-grid > * > * > td.ib-cell-nowrap {
+    white-space: nowrap;
   }
 
   .ib-table-grid {
@@ -1738,6 +1780,14 @@
     .ib-datagrid .ib-table-grid:not([data-ib-unfrozen]) .ib-frozen-end.ib-frozen-edge {
       border-inline-start: 1px solid var(--ib-color-border);
     }
+
+    .ib-datagrid > .ib-table-scroll:has(> .ib-table-grid:not([data-ib-unfrozen]) .ib-frozen-start) {
+      --_fade-s: none;
+    }
+
+    .ib-datagrid > .ib-table-scroll:has(> .ib-table-grid:not([data-ib-unfrozen]) .ib-frozen-end) {
+      --_fade-e: none;
+    }
   }
 
   .ib-table-sticky.ib-datagrid .ib-table-grid > thead {
@@ -1772,6 +1822,11 @@
     position: sticky;
     inset-inline-end: 0;
     z-index: 1;
+  }
+
+  /* It stays put, so the end has no fade over it. */
+  .ib-datagrid > .ib-table-scroll:has(> .ib-table-grid .ib-grid-menu-cell.ib-frozen) {
+    --_fade-e: none;
   }
 
   /* A narrow header: the title gives way, and the icon, its place and the filter button stay. */

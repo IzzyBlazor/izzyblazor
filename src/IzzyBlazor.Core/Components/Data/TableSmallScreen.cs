@@ -59,6 +59,14 @@ public partial class Table<TItem>
     internal override string? StackRole(string role) => Stacks ? role : null;
 
     /// <inheritdoc />
+    internal override string? OverflowClass(ColumnBase<TItem> column) => column.Wrap switch
+    {
+        true => "ib-cell-wrap",
+        false => "ib-cell-nowrap",
+        null => null,
+    };
+
+    /// <inheritdoc />
     protected override void OnParametersSet()
     {
         base.OnParametersSet();

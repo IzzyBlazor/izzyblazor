@@ -27,6 +27,7 @@
     font-size: var(--ib-btn-font);
     font-weight: var(--ib-weight-medium);
     line-height: 1;
+    max-width: 100%;
     white-space: nowrap;
     text-decoration: none;
     cursor: pointer;
@@ -42,7 +43,12 @@
    * so the capitals sit in the middle whatever the font's built-in spacing (Segoe UI, for
    * one, puts text about a pixel high). Browsers without text-box keep the old box.
    */
+  /* A label too long for the room ends in an ellipsis rather than running past its container, such
+     as "Previous change to" a long record name on a phone; screen readers still read all of it. */
   .ib-btn-label {
+    min-width: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
     text-box: trim-both cap alphabetic;
   }
 
