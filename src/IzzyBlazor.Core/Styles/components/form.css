@@ -2236,6 +2236,39 @@
     }
   }
 
+  /* FilterForm's CollapseBelow (filter-sheet.css) needs the script, which moves the fields into the sheet: without it
+     the fields keep their place in the row or toolbar at every width, and there's no Filters button. Here, not in
+     filter-sheet.css, so the docs' no-script pages (which rewrite the main sheet) show it. Important, to win over the
+     collapse's own rules at any width. */
+  @media (scripting: none) {
+    .ib-filter-form .ib-filter-more-button {
+      display: none !important;
+    }
+
+    .ib-filter-form .ib-filter-row > .ib-filter-more-fields {
+      display: contents !important;
+    }
+
+    /* The row wraps, as it does wider (the collapse keeps the search and the button on one line). */
+    .ib-filter-form .ib-filter-row {
+      flex-wrap: wrap !important;
+      gap: var(--ib-space-2) var(--ib-space-3) !important;
+    }
+
+    .ib-filter-form .ib-filter-row > .ib-filter-search {
+      flex: 1 1 10rem !important;
+      max-width: 24rem !important;
+    }
+
+    .ib-filter-form .ib-toolbar .ib-filter-sheet-field {
+      display: block !important;
+    }
+
+    .ib-filter-form .ib-toolbar .ib-toolbar-unit:has(> .ib-filter-sheet-field) {
+      display: flex !important;
+    }
+  }
+
   /* CheckboxGrid's held ImpliedColumn box (aria-disabled) looks disabled only where the script
      holds it. Its SelectAll column is data-ib-script, so its narrow layout's names aren't indented
      for it; the rest is in checkbox-grid.css. */
