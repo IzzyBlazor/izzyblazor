@@ -28,6 +28,11 @@
             @if (Href is not null)
             {
                 <a class="ib-step-label" href="@Href">@Label@CompletedText</a>
+                @if (Context?.Dots == true)
+                {
+                    @* The dots form's: the same label, not a link (navigation.css shows one or the other). *@
+                    <span class="ib-step-label ib-step-label-dots">@Label@CompletedText</span>
+                }
             }
             else
             {

@@ -1,23 +1,31 @@
 @namespace IzzyBlazor
 @inherits LayoutItemBase
 @attribute [ModeSupport]
-@attribute [ImportantParameters(nameof(Current), nameof(Orientation), nameof(Size))]
+@attribute [ImportantParameters(nameof(Current), nameof(Orientation), nameof(SmallScreen), nameof(Size))]
 
 @*
     Where someone is in a process, such as a checkout or a setup wizard: an ordered list of steps,
     those before Current marked done, Current marked with aria-current="step". Steps with an Href
-    are links (to go back to a finished step, say). A row; on phones only the current step's text
-    shows, beside a row of markers. No script.
+    are links (to go back to a finished step, say). A row; on phones a row of dots with "Step 2 of 3 ·
+    Attachments" under them. No script.
 
     On phones:
-    - A horizontal stepper whose space is under 640px shows only the current step's text; the others are
-      markers joined by lines, and their text stays for screen readers.
+    - On a screen under 640px a horizontal stepper is a row of dots (SmallScreen Dots, the default): 8px
+      dots 6px apart, the current step a 24px pill, finished steps in the accent and later ones gray,
+      and "Step 2 of 3 · Attachments" under them. The steps aren't links there: a finished step goes
+      back through the page's Back, since dots can't be tap targets. StepperSmallScreen.Markers keeps
+      the markers form below.
+    - Elsewhere, a horizontal stepper whose space is under 640px shows only the current step's text; the
+      others are markers joined by lines, and their text stays for screen readers. A finished step's
+      link covers its marker.
 
     Accessibility:
     - It renders an ordered list named "Progress" (`Label`); the current step has
       `aria-current="step"`.
     - The markers are hidden from screen readers; a finished step's check mark is heard as
       "(completed)" after its label (`CompletedLabel`).
+    - In the dots form each step's label is still in its list item for screen readers, which say
+      "2 of 3" themselves; the "Step 2 of 3" line repeats it for sight and is hidden from them.
     - A step with `Href` is a plain link; the others are text and don't take focus.
     - It doesn't move focus or announce anything when `Current` changes: a wizard moves focus
       itself, such as to the new step's heading.
@@ -28,6 +36,12 @@
     @* Not fixed: steps have only simple parameters, so this is what re-renders them when Current
        changes on an interactive page. *@
     <CascadingValue Value="_context">
+        @if (Dots)
+        {
+            @* First, so no step's :last-child rule changes; shown after the dots, and only on a phone
+               (navigation.css). It counts the steps as they render. *@
+            @CountLine
+        }
         @ChildContent
     </CascadingValue>
 </ol>
@@ -43,10 +57,19 @@
     [Parameter] public int Current { get; set; } = 1;
 
     /// <summary>
-    /// A row (the default) or a column. On phones a row shows only the current step's label; the other
-    /// steps are markers, and a finished step with an <see cref="Step.Href"/> is still a link on its marker.
+    /// A row (the default) or a column. On phones a row is a row of dots (see <see cref="SmallScreen"/>).
     /// </summary>
     [Parameter] public Orientation Orientation { get; set; } = Orientation.Horizontal;
+
+    /// <summary>
+    /// How a horizontal stepper is drawn on a screen under 640px: <see cref="StepperSmallScreen.Dots"/> (the
+    /// default), a row of dots with "Step 2 of 3 · Attachments" under them, or
+    /// <see cref="StepperSmallScreen.Markers"/>, each step's marker with only the current step's label. A
+    /// vertical stepper is a column at every width.
+    /// </summary>
+    [Parameter] public StepperSmallScreen SmallScreen { get; set; }
+
+    internal bool Dots => Orientation == Orientation.Horizontal && SmallScreen == StepperSmallScreen.Dots;
 
     /// <summary>The list's accessible name. Defaults to "Progress".</summary>
     [Parameter] public string? Label { get; set; }
@@ -55,6 +78,15 @@
     [Parameter] public string? CompletedLabel { get; set; }
 
     internal string EffectiveCompletedLabel => CompletedLabel ?? TextDefaults.Completed;
+
+    internal string StepOfText => TextDefaults.StepOf;
+
+    // StepCount is internal, which markup can't name.
+    private static readonly RenderFragment CountLine = builder =>
+    {
+        builder.OpenComponent<StepCount>(0);
+        builder.CloseComponent();
+    };
 
     /// <summary>The marker and text size. Defaults to <see cref="ControlSize.Md"/>.</summary>
     [Parameter] public ControlSize Size { get; set; } = ControlSize.Md;
@@ -71,6 +103,7 @@
     {
         classes.Add("ib-steps");
         classes.Add("ib-steps-horizontal", Orientation == Orientation.Horizontal);
+        classes.Add("ib-steps-dots", Dots);
         classes.Add("ib-steps-sm", Size == ControlSize.Sm);
         classes.Add("ib-steps-lg", Size == ControlSize.Lg);
         base.BuildAttributes(classes, styles);

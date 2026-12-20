@@ -439,9 +439,75 @@
     }
   }
 
+  /* The dots form (SmallScreen Dots) on a screen under 640px (RQ3): 8px dots 6px apart, the current step a
+     24px pill, finished ones in the accent, then "Step 2 of 3 · Label" (first in the list, shown last).
+     Borders draw the dots, so forced colors keep them. Each step's text stays for screen readers, a
+     link's as plain text. */
+  .ib-steps-count,
+  .ib-step-label-dots {
+    display: none;
+  }
+
+  @media (width < 40rem) {
+    .ib-steps.ib-steps-dots {
+      flex-flow: row wrap;
+      align-items: center;
+      gap: var(--ib-space-2) 0.375rem;
+    }
+
+    .ib-steps-dots > .ib-step.ib-step {
+      flex: none;
+      width: 0.5rem;
+      height: 0.5rem;
+      padding: 0;
+      border: 0.25rem solid var(--ib-color-fill-strong);
+      border-radius: var(--ib-radius-full);
+    }
+
+    .ib-steps-dots > .ib-step-current.ib-step {
+      width: 1.5rem;
+    }
+
+    .ib-steps-dots > :is(.ib-step-current, .ib-step-complete).ib-step {
+      border-color: var(--ib-color-primary);
+    }
+
+    .ib-steps.ib-steps-dots > .ib-step :is(.ib-step-marker, a.ib-step-label),
+    .ib-steps.ib-steps-dots > .ib-step::after {
+      display: none;
+    }
+
+    .ib-steps-dots .ib-step-label-dots {
+      display: inline;
+    }
+
+    .ib-steps.ib-steps-dots > .ib-step > .ib-step-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .ib-steps-count {
+      display: block;
+      flex-basis: 100%;
+      order: 1;
+      color: var(--ib-color-muted);
+    }
+
+    .ib-steps-count > strong {
+      color: var(--ib-color-on-surface);
+      font-weight: var(--ib-weight-semibold);
+    }
+  }
+
   @media (forced-colors: active) {
     .ib-step-complete .ib-step-marker,
-    .ib-step-current .ib-step-marker {
+    .ib-step-current .ib-step-marker,
+    .ib-steps-dots > :is(.ib-step-current, .ib-step-complete).ib-step {
       border-color: Highlight;
     }
 

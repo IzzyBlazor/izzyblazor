@@ -9,6 +9,18 @@ internal sealed class StepperContext(Stepper owner)
 
     public string CompletedLabel => owner.EffectiveCompletedLabel;
 
+    public string StepOf => owner.StepOfText;
+
+    /// <summary>The phone's dots form, where a step's link is plain text (StepperSmallScreen.Dots).</summary>
+    public bool Dots => owner.Dots;
+
+    /// <summary>Raised as steps come and go, so the dots' "Step N of M" line counts them all.</summary>
+    public event Action? Changed;
+
+    public int Count => _steps.Count(s => s.Visible);
+
+    public Step? CurrentStep => _steps.Where(s => s.Visible).ElementAtOrDefault(owner.Current - 1);
+
     /// <summary>
     /// The step's position, counting from 1, among the visible steps in the order they were first
     /// rendered. (Blazor renders a step inserted later after the existing ones, so conditional
@@ -38,8 +50,15 @@ internal sealed class StepperContext(Stepper owner)
         if (!_steps.Contains(step))
         {
             _steps.Add(step);
+            Changed?.Invoke();
         }
     }
 
-    public void Unregister(Step step) => _steps.Remove(step);
+    public void Unregister(Step step)
+    {
+        if (_steps.Remove(step))
+        {
+            Changed?.Invoke();
+        }
+    }
 }

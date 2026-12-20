@@ -50,6 +50,12 @@ public class StepperTagSegmentedRenderTests : BunitContext
         Assert.Contains("ib-step-upcoming", steps[2].ClassName);
         Assert.Null(steps[2].GetAttribute("aria-current"));
         Assert.Equal("3", steps[2].QuerySelector(".ib-step-marker")!.TextContent.Trim());
+
+        // The phone's dots form, the default: a line counting every step, hidden from screen readers.
+        Assert.Contains("ib-steps-dots", ol.ClassName);
+        var count = cut.Find("li.ib-steps-count");
+        Assert.Equal("Step 2 of 3 · Shipping", count.TextContent);
+        Assert.Equal("true", count.GetAttribute("aria-hidden"));
     }
 
     [Fact]

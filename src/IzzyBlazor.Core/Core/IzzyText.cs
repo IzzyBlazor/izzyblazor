@@ -1453,6 +1453,9 @@ public class IzzyText
     /// <summary>Read after a finished step's label.</summary>
     public virtual string Completed { get; set; } = "(completed)";
 
+    /// <summary>A Stepper's line under its dots on a phone, before the current step's label: {0} the step, {1} how many ("Step 1 of 3").</summary>
+    public virtual string StepOf { get; set; } = "Step {0} of {1}";
+
     /// <summary>Read after the current Timeline item's title.</summary>
     public virtual string Current { get; set; } = "(current)";
 

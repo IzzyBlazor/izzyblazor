@@ -2121,7 +2121,7 @@
     {
       "id": "stepper", "icon": "ListOrdered", "name": "Stepper", "category": "Navigation", "summary": "Shows where the user is in a process of steps.", "keywords": ["wizard", "steps"], "parts": ["Step"],
       "examples": [
-        { "id": "stepper-usage", "title": "The current step", "lead": "Put a `Step` for each step in a `Stepper`, and set `Current`, counting from 1; the steps before it show as done. To link back to a finished step, set its `Href`." },
+        { "id": "stepper-usage", "title": "The current step", "lead": "Put a `Step` for each step in a `Stepper`, and set `Current`, counting from 1; the steps before it show as done. To link back to a finished step, set its `Href`.", "after": ["On a phone the steps are a row of dots with \"Step 2 of 3 · Shipping\" under them, and they aren't links, so give each step a Back button. To keep each step's marker on a phone, set `SmallScreen=\"StepperSmallScreen.Markers\"`."] },
         { "id": "stepper-checkout", "title": "Checkout", "height": 680, "page": true },
         { "id": "stepper-vertical", "title": "Vertical, with descriptions", "lead": "To keep the steps in a column on every screen, set `Orientation` to `Orientation.Vertical`. A `Step` can have a `Description`, and an `Icon` that shows until the step is done." },
         { "id": "stepper-sizes", "title": "Sizes", "lead": "To scale the markers and text, set `Size`." },
