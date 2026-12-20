@@ -193,6 +193,13 @@
     .ib-page-header:not(.ib-page-header-center) > .ib-page-header-fill-sm { flex-basis: 100%; min-width: 0; flex-wrap: nowrap; & > .ib-btn, & > form > .ib-btn { flex: 1 1 0; min-width: 0; } & > .ib-btn > .ib-btn-label, & > form > .ib-btn > .ib-btn-label { min-width: 0; overflow-x: clip; white-space: nowrap; text-overflow: ellipsis; } & > .ib-pop-root { flex: none; } }
     :has(> .ib-page-header .ib-page-header-floats .ib-hidden-from-sm) { padding-block-end: 5rem; }
 
+    /* The More menu's ⋯ on a phone is a bare glyph with a 44px target, as iOS draws a bar's More: no border,
+       its glyph at the page's edge. Wherever it sits: the title's line, a row of buttons, a back row. */
+    .ib-page-header:not(.ib-page-header-center) > .ib-page-header-actions > .ib-pop-root:has(> .ib-page-header-more) {
+      margin-inline-end: -0.5rem;
+      & > .ib-btn { --ib-btn-h: 2.75rem; border-color: transparent; }
+    }
+
     /* Only icon buttons left on a phone (the More menu's ⋯ after every button floats or moved into it, or
        IconButtons): they stay at the end of the title's line, centered on it, at their own size, rather than
        on a row of their own under the description. A form around one, or a dialog, takes no room. */
@@ -239,10 +246,8 @@
       }
       & > .ib-page-header-actions > .ib-pop-root:has(> .ib-page-header-more) {
         order: -2;
-        margin-inline-end: -0.5rem;
         flex: none;
         margin-block-start: 0;
-        & > .ib-btn { --ib-btn-h: 2.75rem; border-color: transparent; }
       }
     }
   }

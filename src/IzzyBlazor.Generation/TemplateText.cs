@@ -52,7 +52,24 @@ internal static partial class TemplateText
             if (text.Contains("#each", StringComparison.Ordinal)) text = ExpandLoops(path, text, directive, values);
             text = ApplyConditions(path, text, directive, values);
         }
-        return ReplaceTokens(path, text, tokens, written);
+        text = ReplaceTokens(path, text, tokens, written);
+        return Path.GetExtension(path) == ".cs" ? DistinctUsings(text) : text;
+    }
+
+    // Two namespace tokens can name the same namespace in one project ({{ContextNamespace}} and {{UserNamespace}}
+    // when the user class is in Data): a using directive repeated as written is dropped (C# warns, CS0105).
+    private static string DistinctUsings(string text)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var lines = text.Split('\n');
+        var kept = new List<string>(lines.Length);
+        foreach (var line in lines)
+        {
+            var trimmed = line.TrimEnd('\r');
+            if (trimmed.StartsWith("using ", StringComparison.Ordinal) && trimmed.EndsWith(';') && !trimmed.Contains('=') && !seen.Add(trimmed)) continue;
+            kept.Add(line);
+        }
+        return kept.Count == lines.Length ? text : string.Join('\n', kept);
     }
 
     /// <summary>
