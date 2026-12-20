@@ -122,8 +122,10 @@
     }
   }
 
-  /* A count on the top end corner (IconButton Badge), such as unread notifications, over the
-     button's edge. No ring: the color behind a header varies, and a ring of the wrong one shows. */
+  /* A count on the icon's top end corner (IconButton Badge), such as unread notifications: it
+     starts at the icon's middle and rises above it, so it stays on the icon however large the
+     button grows (44px on touch). No ring: the color behind a header varies, and a ring of the
+     wrong one shows. */
   .ib-btn[data-ib-badged] {
     position: relative;
     overflow: visible;
@@ -131,8 +133,8 @@
 
   .ib-btn-badge {
     position: absolute;
-    top: -0.25rem;
-    inset-inline-end: -0.25rem;
+    top: calc(50% - var(--ib-icon-size) / 2 - 0.4375rem);
+    inset-inline-start: 50%;
     pointer-events: none;
   }
 
