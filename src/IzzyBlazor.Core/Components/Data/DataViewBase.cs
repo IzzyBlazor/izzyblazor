@@ -96,9 +96,11 @@ public abstract partial class DataViewBase<TItem> : IDisposable
     [Parameter] public string? NoMatchesText { get; set; }
 
     /// <summary>
-    /// Shown in place of <see cref="NoMatchesText"/> when a grid's search matches no rows, with the words
-    /// searched for as its context: an <see cref="EmptyState"/> with an icon and a line on what to try. The
-    /// grid's own "Clear search" stays under it, so it needs no action of its own.
+    /// Shown in place of <see cref="NoMatchesText"/> when a grid's search or filters match no rows, those of a
+    /// FilterForm in its toolbar included, with the words searched for as its context (empty when only filters
+    /// are set): an <see cref="EmptyState"/> with an icon and a line on what to try. The grid's own way back
+    /// stays under it, "Clear filters" when a filter is set and "Clear search" otherwise, so it needs no action
+    /// of its own.
     /// </summary>
     [Parameter] public RenderFragment<string>? NoMatchesContent { get; set; }
 

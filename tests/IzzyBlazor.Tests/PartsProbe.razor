@@ -1,3 +1,4 @@
+@inject NavigationManager Navigation
 @* Toolbar parts outside their component, for OutsidePartsTests, by Kind. *@
 @switch (Kind)
 {
@@ -149,6 +150,20 @@
             <Columns>
                 <PropertyColumn Property="r => r.Name" />
                 <PropertyColumn Property="r => r.Team" />
+            </Columns>
+        </DataGrid>
+        break;
+    case "grid-toolbar-own-filter":
+        @* A filter the page applies itself, as a provider over its own query does: the grid has no column for it. *@
+        <DataGrid TItem="Member" Items="@(Navigation.Uri.Contains("level=") ? [] : Crew)">
+            <ToolbarContent>
+                <FilterSearch />
+                <FilterSelect Name="level" Label="Level" Items="@(new[] { "Senior" })" AllText="Any level" />
+            </ToolbarContent>
+            <NoMatchesContent>No one matches</NoMatchesContent>
+            <EmptyContent>No crew yet</EmptyContent>
+            <Columns>
+                <PropertyColumn Property="r => r.Name" />
             </Columns>
         </DataGrid>
         break;

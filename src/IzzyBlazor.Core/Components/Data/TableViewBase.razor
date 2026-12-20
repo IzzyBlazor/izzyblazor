@@ -365,24 +365,51 @@
                                         {
                                             @string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.FilterNoneEmpty, unticked.FullName)
                                         }
-                                        else if (EmptySearch is { } words)
+                                        else if (EmptySearch is not null || ActiveFilterCount > 0 || ToolbarSet.Any)
                                         {
-                                            @* About the search, not the data: what was looked for, and the way back. *@
+                                            @* About the search and filters, not the data: what was looked for, and one way back. *@
+                                            var words = EmptySearch;
                                             @if (NoMatchesContent is not null)
                                             {
-                                                @NoMatchesContent(words)
+                                                @NoMatchesContent(words ?? "")
                                             }
-                                            else
+                                            else if (words is not null)
                                             {
                                                 @string.Format(System.Globalization.CultureInfo.CurrentCulture, NoMatchesText ?? TextDefaults.NoMatchesFor, words)
                                             }
-                                            <div class="ib-table-empty-clear">
-                                                @ClearAction(true, () => ClearSearchHref, ClearSearchAsync, TextDefaults.ClearSearch)
-                                            </div>
-                                        }
-                                        else if (ActiveFilterCount > 0)
-                                        {
-                                            @TextDefaults.NoMatches
+                                            else
+                                            {
+                                                @TextDefaults.NoMatches
+                                            }
+                                            @if (ToolbarSet is { Others: true, ClearHref: { } formClear })
+                                            {
+                                                @* The toolbar's form set them: its address with none, the search too. *@
+                                                <div class="ib-table-empty-clear">
+                                                    <a href="@formClear" class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-sm" data-ib-filter-clear>@TextDefaults.ClearFilters</a>
+                                                </div>
+                                            }
+                                            else if (ActiveFilterCount > 0)
+                                            {
+                                                @* A filter panel has its own Clear filters, which leaves the search; otherwise the way back is here, and takes the search too. *@
+                                                @if (!FilterPanel)
+                                                {
+                                                    <div class="ib-table-empty-clear">
+                                                        @ClearAction(true, () => words is null ? ClearFiltersHref : ClearAllHref, ClearAllAsync, TextDefaults.ClearFilters)
+                                                    </div>
+                                                }
+                                                else if (words is not null)
+                                                {
+                                                    <div class="ib-table-empty-clear">
+                                                        @ClearAction(true, () => ClearSearchHref, ClearSearchAsync, TextDefaults.ClearSearch)
+                                                    </div>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <div class="ib-table-empty-clear">
+                                                    @ClearAction(true, () => ClearSearchHref, ClearSearchAsync, TextDefaults.ClearSearch)
+                                                </div>
+                                            }
                                         }
                                         else if (EmptyContent is not null)
                                         {
@@ -391,13 +418,6 @@
                                         else
                                         {
                                             @(EmptyText ?? TextDefaults.NoItems)
-                                        }
-                                        @if (!FilterPanel && ActiveFilterCount > 0)
-                                        {
-                                            @* The way back from no rows, wherever the filters that did it are. *@
-                                            <div class="ib-table-empty-clear">
-                                                @ClearAction(true, () => ClearFiltersHref, ClearFiltersAsync, TextDefaults.ClearFilters)
-                                            </div>
                                         }
                                     </div>
                                 </td>
@@ -944,7 +964,7 @@
     }
 
     /// <summary>No rows at all: loaded, and not because of a search or filter.</summary>
-    internal bool NoData => !IsLoading && _items.Count == 0 && EmptySearch is null && ActiveFilterCount == 0 && NoneTicked() is null;
+    internal bool NoData => !IsLoading && _items.Count == 0 && EmptySearch is null && ActiveFilterCount == 0 && !ToolbarSet.Any && NoneTicked() is null;
 
     /// <summary>A grid's search when it matches no rows; null when there's none (a Table has none).</summary>
     internal string? EmptySearch => CurrentSearch;
@@ -983,6 +1003,24 @@
         await SearchChanged.InvokeAsync(_stateSearch);
         await ReportFirstPageAsync(pageWas, cursorWas);
         await ReloadIfStaleAsync();
+    }
+
+    // What a grid's toolbar form has set; nothing for one with no such form.
+    private protected virtual FormFilters ToolbarSet => FormFilters.None;
+
+    // The filters and the search, gone together: no rows' one way back.
+    private string ClearAllHref => LinkWith(
+        _columns.Where(c => c.FiltersBy).SelectMany(FilterQueryKeys).Concat(ReadsFilterText ? [FilterTextKey] : []).Append(SearchKey).Append(PageKey).Append(CursorKey).Distinct().ToDictionary(k => k, _ => (object?)null));
+
+    private async Task ClearAllAsync()
+    {
+        if (EmptySearch is not null)
+        {
+            _stateSearch = _searchShown = _reportedSearch = null;
+            await SearchChanged.InvokeAsync(null);
+        }
+
+        await ClearFiltersAsync();
     }
 
     private string ClearFiltersHref => LinkWith(

@@ -1,6 +1,6 @@
 @* Your own button above the grid, and a search box whose words are in the address. Export is in the
-   grid's ⋯ menu. A search that matches nothing shows NoMatchesContent, with the grid's own Clear search
-   under it. *@
+   grid's ⋯ menu. A search that matches nothing shows NoMatchesContent, with the grid's own way back
+   (Clear search) under it. *@
 @using Rows = IzzyBlazor.Site.Examples.Table.Orders
 <DataGrid Items="Rows.All" ItemKey="o => o.Number.ToString()" PageSize="5" Caption="Orders with tools" Searchable SearchLabel="Search orders" QueryPrefix="tools-" ExportCsvHref="/examples/orders.csv" Grow>
     <ToolbarContent>

@@ -103,6 +103,21 @@ public class OutsidePartsTests : BunitContext
         Assert.Contains("No matches", cut.Find(".ib-table-empty").TextContent);
     }
 
+    [Fact]
+    public void A_toolbar_filter_the_page_applies_that_leaves_no_rows_is_no_match_with_one_way_back()
+    {
+        // The grid has no column for it, yet nothing matches: not "No crew yet", and Clear filters takes the search too.
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/crew?search=a&level=Senior");
+        var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "grid-toolbar-own-filter"));
+
+        var empty = cut.Find(".ib-table-empty");
+        Assert.Contains("No one matches", empty.TextContent);
+        Assert.DoesNotContain("No crew yet", empty.TextContent);
+        var clear = Assert.Single(empty.QuerySelectorAll("a, button"));
+        Assert.Equal("Clear filters", clear.TextContent);
+        Assert.Equal("http://localhost/crew", clear.GetAttribute("href"));
+    }
+
 [Fact]
     public void A_filter_date_range_keeps_a_period_in_the_address_and_the_view_counts_it_from_today()
     {

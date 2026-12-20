@@ -3136,7 +3136,9 @@
     // A FilterForm around the toolbar, for filter controls in ToolbarContent.
     private FilterFormHost? _filterHost;
 
-    private FilterFormHost FilterHost => _filterHost ??= new FilterFormHost(this, this);
+    private FilterFormHost FilterHost => _filterHost ??= new FilterFormHost(this, this) { GridRedraw = StateHasChanged };
+
+    private protected override FormFilters ToolbarSet => _filterHost?.Set ?? FormFilters.None;
 
     // Whether ToolbarContent has filter controls, read once for each ToolbarContent.
     private RenderFragment? _hostsFiltersOf;

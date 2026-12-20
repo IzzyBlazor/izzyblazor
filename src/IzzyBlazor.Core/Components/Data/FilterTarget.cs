@@ -58,4 +58,34 @@ internal sealed class FilterFormHost(IFilterTarget target, IDataGridToolbar grid
 
     /// <summary>The form's redraw, which the grid calls when it draws (its columns, sorts and count).</summary>
     public Action? Redraw { get; set; }
+
+    /// <summary>
+    /// What the form's fields have set, once they've joined: with no rows, the grid says nothing matches
+    /// rather than that there's no data, and gives one way back.
+    /// </summary>
+    public FormFilters Set { get; private set; } = FormFilters.None;
+
+    /// <summary>The grid's redraw, for when <see cref="Set"/> changes.</summary>
+    public Action? GridRedraw { get; set; }
+
+    /// <summary>The form reports what's set; the grid draws again when that changes.</summary>
+    public void Report(FormFilters set)
+    {
+        if (set != Set)
+        {
+            Set = set;
+            GridRedraw?.Invoke();
+        }
+    }
+}
+
+/// <summary>What a grid's toolbar form has set.</summary>
+/// <param name="Search">Its search has words.</param>
+/// <param name="Others">A filter other than the search is set.</param>
+/// <param name="ClearHref">The address with none of them, back to the first page.</param>
+internal sealed record FormFilters(bool Search, bool Others, string? ClearHref)
+{
+    public static readonly FormFilters None = new(false, false, null);
+
+    public bool Any => Search || Others;
 }

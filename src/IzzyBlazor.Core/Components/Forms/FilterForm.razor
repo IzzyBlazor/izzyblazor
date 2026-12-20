@@ -57,6 +57,7 @@
 }
 @if (Host is not null)
 {
+    ReportToHost();
     @Hosted
     return;
 }
@@ -370,6 +371,18 @@
 
     // A value set: not an operator, which only says what a value means.
     private bool HasValues => Query.Any(q => IsFilter(q.Key) && !_context.OperatorKeys.Contains(q.Key) && q.Value.Any(v => !string.IsNullOrEmpty(v)));
+
+    // The grid around the toolbar hears what's set, for its empty state: no match, and one way back.
+    private void ReportToHost()
+    {
+        var search = Target?.SearchKey;
+        bool Set(KeyValuePair<string, Microsoft.Extensions.Primitives.StringValues> q) =>
+            IsFilter(q.Key) && !_context.OperatorKeys.Contains(q.Key) && q.Value.Any(v => !string.IsNullOrEmpty(v));
+        var set = Query.Where(Set).Select(q => q.Key).ToList();
+        var hasSearch = search is not null && set.Contains(search, StringComparer.OrdinalIgnoreCase);
+        var others = set.Any(k => !string.Equals(k, search, StringComparison.OrdinalIgnoreCase));
+        Host!.Report(hasSearch || others ? new FormFilters(hasSearch, others, ClearHref) : FormFilters.None);
+    }
 
     private string ClearHref => Navigation.GetUriWithQueryParameters(
         Query.Keys.Where(k => IsFilter(k) || IsPage(k)).ToDictionary(k => k, _ => (object?)null));
