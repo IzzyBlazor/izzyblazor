@@ -1,7 +1,7 @@
 @* An orders page: on a phone the search stays, and the sort, status, owner and dates are behind Filters. *@
 <Stack Gap="4" Padding="4">
     <Heading Level="1" Size="TextSize.Xl">Orders</Heading>
-    <FilterForm Label="Filter orders" CollapseBelow="Breakpoint.Sm">
+    <FilterForm Label="Filter orders">
         <FilterSearch Name="customer" Label="Customer" Placeholder="Search customers" />
         <FilterSort Items="Sorts" ItemText="SortText" />
         <FilterSelect Name="status" Label="Status" Items="Statuses" AllText="All statuses" />

@@ -19,8 +19,10 @@
 
     On phones:
     - On a screen under 640px each field takes the full row, so they stack at one width.
-    - `CollapseBelow` moves the fields into a Filters sheet below a width, with a chip for each value set
-      under the row. Off by default. On a touch screen the sheet has a grab handle and drags down to close.
+    - On a screen under 640px the fields other than the search are in a Filters sheet (`CollapseBelow`,
+      `Breakpoint.Sm` by default; null keeps them in the row, stacked). The line under the row names the
+      filters that are set after the count; `Chips` makes each a chip instead. On a touch screen the
+      sheet has a grab handle and drags down to close.
 
     Accessibility:
     - It renders a GET `form` with `role="search"`: a search landmark named "Filters" (`Label`).
@@ -34,16 +36,16 @@
     - The new results aren't announced, so say how many there are in a live region (a `Table`'s
       range under it is read when it changes).
     - Without script, or with `Live` false, an Apply button submits; "Clear" is a link.
-    - With `CollapseBelow`, on a narrow screen the fields other than the search are in a bottom
+    - Below `CollapseBelow`, the fields other than the search are in a bottom
       sheet that a "Filters" button opens: a modal dialog named by `FiltersText`, with a Close
       button. The button shows how many filters are set. In the sheet each field's `Label` shows,
       and Escape, Close or a tap outside closes it. On a wide screen the sheet isn't a dialog.
     - A filter that's set is drawn in the primary color, and so is the Filters button while any
       of its filters is set; the value itself says what's set, so color isn't the only cue.
-    - With CollapseBelow, a line under the row starts with the count (ResultCount, or a linked grid's
-      total, in ResultText's words) at every width, whether or not a filter is set; below the width
-      each filter that's set is a chip after it ("Status: Paid")
-      whose remove link is named "Remove Status: Paid", in one row that scrolls sideways. A
+    - Below the width a line under the row starts with the count (ResultCount, or a linked grid's total,
+      in ResultText's words), whether or not a filter is set, at every width once ResultText or ResultCount
+      is set; below the width the filters that are set follow it, named in the same line ("3 requests · In review"). With Chips each is a chip instead
+      ("Status: Paid"), whose remove link is named "Remove Status: Paid", in one row that scrolls sideways. A
       `FilterSort` is a button that says the order ("Sort: Newest first"); in the sheet its choices are
       radios under its label.
     See also: Table, Pagination, TextField, Select.
@@ -115,7 +117,7 @@
             </Dialog>
         }
     </form>
-    @if ((CollapseBelow is not null || ResultText is not null) && ShowChips)
+    @if ((CollapseBelow is not null || ResultText is not null) && CountLine)
     {
         @ChipRow
     }
@@ -141,11 +143,12 @@
     [Parameter] public string? ClearText { get; set; }
 
     /// <summary>
-    /// Below this width, such as <c>Breakpoint.Sm</c> on a phone, the search stays in the row and the other
-    /// fields go in a bottom sheet that a "Filters" button opens, at the large size, with Apply and Clear.
-    /// The button shows how many of them are set. A <see cref="FilterSearch"/> comes first in the row. Off by default.
+    /// Below this width the search stays in the row and the other fields go in a bottom sheet that a
+    /// "Filters" button opens, at the large size, with Apply and Clear. The button shows how many of them are
+    /// set. A <see cref="FilterSearch"/> comes first in the row. Defaults to <c>Breakpoint.Sm</c>, a phone's
+    /// screen; null keeps the fields in the row at every width, stacked on a phone.
     /// </summary>
-    [Parameter] public Breakpoint? CollapseBelow { get; set; }
+    [Parameter] public Breakpoint? CollapseBelow { get; set; } = Breakpoint.Sm;
 
     /// <summary>The text of the button that opens the sheet (<see cref="CollapseBelow"/>), and the sheet's title. Defaults to "Filters".</summary>
     [Parameter] public string? FiltersText { get; set; }
@@ -160,21 +163,25 @@
     /// </summary>
     [Parameter] public string? For { get; set; }
 
-    /// <summary>How many results the filters leave, which leads the line under the row at every width ("12 results"), with <see cref="CollapseBelow"/>. Defaults to the count of the grid named by <see cref="For"/>, when it knows it.</summary>
+    /// <summary>How many results the filters leave, which leads the line under the row ("12 results"), at every width once set. Defaults to the count of the grid named by <see cref="For"/>, when it knows it, which shows below <see cref="CollapseBelow"/>.</summary>
     [Parameter] public int? ResultCount { get; set; }
 
     /// <summary>
     /// The count's text, for the items it counts, such as <c>n => n == 1 ? "1 user" : $"{n:N0} users"</c>.
-    /// Set, the form shows the count line even without <see cref="CollapseBelow"/>. Defaults to "12 results".
+    /// Set, the form shows the count line at every width, even with no <see cref="CollapseBelow"/>; otherwise only below it. Defaults to "12 results".
     /// </summary>
     [Parameter] public Func<int, string>? ResultText { get; set; }
 
     /// <summary>
-    /// With <see cref="CollapseBelow"/>, below the width each filter that's set in the sheet is a chip
-    /// under the row ("Status: Paid") with a remove link, after the count, in one row that scrolls sideways; a
-    /// <see cref="FilterMultiSelect"/> has a chip for each value. False leaves the line out, count and all. Defaults to true.
+    /// Below <see cref="CollapseBelow"/>, each filter that's set in the sheet is a chip after the count
+    /// ("Status: Paid") with a remove link, in one row that scrolls sideways; a <see cref="FilterMultiSelect"/>
+    /// has a chip for each value. False by default: the count line names them instead ("3 requests · In review"),
+    /// and the sheet's Clear removes them.
     /// </summary>
-    [Parameter] public bool ShowChips { get; set; } = true;
+    [Parameter] public bool Chips { get; set; }
+
+    // The count line, unless the grid whose toolbar this is draws it (its headers' filters in its own sheet).
+    private bool CountLine => Host?.Grid.HasHeaderSheet != true;
 
     private PartLink? _link;
     private Action? _redraw;
@@ -233,26 +240,28 @@
                 }
                 <button type="submit" class="ib-btn ib-btn-neutral ib-btn-outline ib-btn-sm ib-filter-apply">@(ApplyText ?? TextDefaults.Apply)</button>
             </form>
-            @if ((CollapseBelow is not null || ResultText is not null) && ShowChips)
+            @if ((CollapseBelow is not null || ResultText is not null) && CountLine)
             {
                 @ChipRow
             }
         </ib-filter-form>
     };
 
-    // What's set in the sheet, in sight under the row on a narrow screen: each removed by its link,
-    // after the count, in one row that scrolls sideways. Clearing them all is the sheet's.
+    // What's set in the sheet, in sight under the row on a narrow screen: named after the count, or as chips
+    // each removed by its link, in one row that scrolls sideways. Clearing them all is the sheet's.
     private RenderFragment ChipRow => __builder =>
     {
-        // The count leads the line with or without chips (MP5: counts sit at the start, in every state).
-        var chips = Chips();
+        // The count leads the line with or without them (MP5: counts sit at the start, in every state).
+        var chips = Chips ? ChipList() : [];
+        var names = Chips ? [] : Names();
         var total = ResultCount ?? Grid?.Total;
-        if (chips.Count == 0 && total is null)
+        if (chips.Count == 0 && names.Count == 0 && total is null)
         {
             return;
         }
 
-        <div class="@(total is null ? "ib-filter-chips" : "ib-filter-chips ib-filter-chips-counted")">
+        @* The count at every width when it's asked for (ResultText, ResultCount); otherwise the line is a phone's, below the width. *@
+        <div class="@(total is null || (ResultText is null && ResultCount is null) ? "ib-filter-chips" : "ib-filter-chips ib-filter-chips-counted")">
             @if (total is { } count)
             {
                 <span class="ib-filter-result-count">@(ResultText?.Invoke(count) ?? (count == 1 ? TextDefaults.ResultCountOne : string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ResultCount, count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture))))</span>
@@ -266,6 +275,10 @@
                         <OwnTag Label="@text" RemoveHref="@href" Accent="Accent.Primary" Size="ControlSize.Lg" Pill />
                     }
                 </div>
+            }
+            else if (names.Count > 0)
+            {
+                <div class="ib-filter-chip-scroll ib-filter-named"><span class="ib-filter-names">@FilterNames.Line(names, total is not null)</span></div>
             }
         </div>
     };
@@ -296,7 +309,13 @@
     // A filter in the sheet: not a search (in the row) or a sort.
     private bool InPanel(string key) => IsField(key) && !_context.SortNames.Contains(key) && !_context.Searches.Any(s => string.Equals(s.QueryName, key, StringComparison.OrdinalIgnoreCase));
 
-    private List<(string Text, string Href)> Chips()
+    private List<string> Names()
+    {
+        var query = Query;
+        return _context.Fields.SelectMany(f => f.Names(key => query.TryGetValue(key, out var value) ? value.ToString() : null)).ToList();
+    }
+
+    private List<(string Text, string Href)> ChipList()
     {
         var query = Query;
         string? ValueOf(string key) => query.TryGetValue(key, out var value) ? value.ToString() : null;

@@ -313,6 +313,13 @@ public abstract class FilterFieldBase : IzzyPartBase, IToolbarItem, IDisposable
     internal virtual IEnumerable<(string Text, IReadOnlyDictionary<string, object?> Remove)> Chips(Func<string, string?> valueOf) =>
         Chip(valueOf) is { Length: > 0 } text ? [(text, Keys.ToDictionary(k => k, _ => (object?)null))] : [];
 
+    /// <summary>
+    /// How the line under the row names this filter while it's set, after the count ("In review"): a choice's
+    /// text, a toggle's label, and by default its chips' words, where a value alone wouldn't say what it
+    /// filters ("Filed: Dec 1 to Dec 5").
+    /// </summary>
+    internal virtual IEnumerable<string> Names(Func<string, string?> valueOf) => Chips(valueOf).Select(c => c.Text);
+
     /// <summary>"{Label}: {value}".</summary>
     private protected string ChipOf(string value) =>
         string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.FilterChip, LabelText, value);
@@ -794,6 +801,8 @@ public sealed class FilterSelect : FilterFieldBase
             v => string.Equals(v, CurrentValue ?? "", StringComparison.OrdinalIgnoreCase)));
 
     internal override string? Chip(Func<string, string?> valueOf) => Shown is { } shown ? ChipOf(shown) : null;
+
+    internal override IEnumerable<string> Names(Func<string, string?> valueOf) => Shown is { } shown ? [shown] : [];
 }
 
 /// <summary>
@@ -853,6 +862,9 @@ public sealed class FilterMultiSelect : FilterFieldBase
     }
 
     internal override string? Chip(Func<string, string?> valueOf) => Shown is { } shown ? ChipOf(shown) : null;
+
+    internal override IEnumerable<string> Names(Func<string, string?> valueOf) =>
+        Options().Where(o => _chosen.Contains(o.Value)).Select(o => o.Text);
 
     // A chip for each value chosen ("Status: Active", "Status: Invited"), each removing only its own.
     internal override IEnumerable<(string Text, IReadOnlyDictionary<string, object?> Remove)> Chips(Func<string, string?> valueOf)
@@ -1046,9 +1058,14 @@ public sealed class FilterCombobox<[System.Diagnostics.CodeAnalysis.DynamicallyA
     private protected override void OnRead() =>
         _value = BindConverter.TryConvertTo<TValue>(CurrentValue, System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : default;
 
-    internal override string? Chip(Func<string, string?> valueOf) =>
+    internal override string? Chip(Func<string, string?> valueOf) => Chosen(valueOf) is { } chosen ? ChipOf(chosen) : null;
+
+    internal override IEnumerable<string> Names(Func<string, string?> valueOf) => Chosen(valueOf) is { } chosen ? [chosen] : [];
+
+    // The chosen record's text, from the address.
+    private string? Chosen(Func<string, string?> valueOf) =>
         valueOf(PostName) is { Length: > 0 } text
-            ? ChipOf(BindConverter.TryConvertTo<TValue>(text, System.Globalization.CultureInfo.InvariantCulture, out var value) && value is not null && ItemText is { } name ? name(value) : text)
+            ? BindConverter.TryConvertTo<TValue>(text, System.Globalization.CultureInfo.InvariantCulture, out var value) && value is not null && ItemText is { } name ? name(value) : text
             : null;
 
     private protected override bool ShowsSet => false;

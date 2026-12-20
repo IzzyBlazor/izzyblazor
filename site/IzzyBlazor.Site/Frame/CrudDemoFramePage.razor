@@ -19,7 +19,7 @@
         </PageHeader>
 
         <DataGrid id="crud-demo-customers" TItem="DemoCustomer" Items="_customers" ItemKey="x => x.Id.ToString()!" RowLabel="@(x => $"{x.FirstName} {x.LastName}")" Caption="Customers" PageSize="10"
-                  InitialSort="-joined" Searchable SearchLabel="Search customers" ToolbarCollapseBelow="Breakpoint.Sm" ResultText="@(n => n == 1 ? "1 customer" : $"{n:N0} customers")"
+                  InitialSort="-joined" Searchable SearchLabel="Search customers" ResultText="@(n => n == 1 ? "1 customer" : $"{n:N0} customers")"
                   ColumnPicker LayoutKey="crud-demo-customers" ExportExcelHref="frame/cli/crud/export.xlsx"
                   EditMode="DataGridEditMode.Dialog" EditDialogTitle="@(x => x is null ? "New customer" : "Edit customer")"
                   EditSaveText="@(x => x is null ? "Create customer" : "Save changes")"

@@ -2,10 +2,10 @@
 @using Rows = IzzyBlazor.Site.Examples.Table.Orders
 @inject NavigationManager Navigation
 @* Orders on a phone: the search stays in sight, and Filters opens the sort and the filters in one
-   sheet. What's set shows as chips under the search, with the grid's count. *@
+   sheet. The line under the search names what's set, after the grid's count. *@
 <Stack Gap="3" Padding="4">
     <Heading Level="1" Size="TextSize.Xl">Orders</Heading>
-    <FilterForm For="orders" Label="Filter orders" CollapseBelow="Breakpoint.Sm">
+    <FilterForm For="orders" Label="Filter orders">
         <FilterSearch Name="customer" Label="Customer" Placeholder="Search customers" />
         <FilterSelect Name="status" Label="Status" EnumType="typeof(OrderStatus)" AllText="All statuses" />
         <FilterNumberRange Name="total" Label="Total (USD)" />

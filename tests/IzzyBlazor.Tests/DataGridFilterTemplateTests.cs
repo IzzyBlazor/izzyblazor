@@ -59,7 +59,7 @@ public class DataGridFilterTemplateTests : BunitContext
 
         var input = cut.Find(".ib-table-filter-panel input[data-ib-filter]");
         Assert.Equal("f-total", input.GetAttribute("name"));
-        Assert.Equal(cut.Find("form[id]").Id, input.GetAttribute("form"));
+        Assert.Equal(cut.Find("form[id^=ib-table-filters]").Id, input.GetAttribute("form"));
         Assert.Equal("20", input.GetAttribute("value"));
         Assert.NotNull(cut.Find(".ib-table-filter-panel .ib-table-filter-apply"));
         Assert.Equal(new[] { "Grace", "Alan" }, Names(cut));

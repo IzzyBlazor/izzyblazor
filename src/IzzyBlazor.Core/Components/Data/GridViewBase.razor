@@ -1323,23 +1323,31 @@
     };
 
     /// <summary>
-    /// Below this width, such as <c>Breakpoint.Sm</c> on a phone, the toolbar's <see cref="DataGridFilter"/>
-    /// buttons are one "Filters" button, which says how many are set in a badge after its label and opens a bottom sheet:
-    /// the grid's sorts first, then those filters, with Clear and "Show results". Under the toolbar, at every width,
-    /// a line starts with the count ("12 results", or <see cref="ResultText"/>'s words, even with no filter set); below
-    /// the width a chip for each filter that's set follows it, each removed by its ×; a list has one for each value
-    /// ticked ("Status: Paid", "Status: Refunded"). The headers' sort and filter icons hide:
-    /// sorting and filtering go through the sheet. Off by default. It needs a <c>DataGridFilter</c> in
-    /// <c>ToolbarContent</c>, or filters only in the headers (a search at most in the toolbar): then the sheet
-    /// has the headers' filters, and the Filters button follows the toolbar's content.
+    /// Below this width the toolbar's filters (<see cref="DataGridFilter"/>, or a <c>FilterSelect</c> and the like)
+    /// are one "Filters" button, which says how many are set in a badge after its label and opens a bottom sheet:
+    /// the grid's sorts first, then those filters, with Clear and "Show results". Under the toolbar a line starts with
+    /// the count ("12 results", even with no filter set), below the width, or at every width with <see cref="ResultText"/>;
+    /// below the width the filters that are set follow it, named in the same line ("3 requests · In review"), or as chips
+    /// with <see cref="FilterChips"/>. The headers' sort and filter icons hide: sorting and filtering go through
+    /// the sheet. Defaults to <c>Breakpoint.Sm</c>, a phone's screen; null keeps the filters in the toolbar at every
+    /// width. It takes the toolbar's filters, or with none there, the headers' (a search at most in the toolbar):
+    /// then the Filters button follows the toolbar's content.
     /// </summary>
     [Parameter, ModeSupport(NoScript = ModeLevel.Partial, NoScriptNotes = "With JavaScript off the toolbar keeps its filter buttons, and the headers their icons, at every width.")]
-    public Breakpoint? ToolbarCollapseBelow { get; set; }
+    public Breakpoint? ToolbarCollapseBelow { get; set; } = Breakpoint.Sm;
 
     /// <summary>
-    /// The count's text, which leads the line under the toolbar at every width, for the items it counts, such as
-    /// <c>n => n == 1 ? "1 user" : $"{n:N0} users"</c>. Set, the grid shows the line even without
-    /// <see cref="ToolbarCollapseBelow"/>, whose line it is otherwise ("12 results").
+    /// Below <see cref="ToolbarCollapseBelow"/>, each filter that's set is a chip after the count, removed by its ×,
+    /// in one row that scrolls sideways; a list has one for each value ticked ("Status: Paid", "Status: Refunded").
+    /// False by default: the count line names them instead ("3 requests · In review"), and the sheet's Clear
+    /// removes them.
+    /// </summary>
+    [Parameter] public bool FilterChips { get; set; }
+
+    /// <summary>
+    /// The count's text, which leads the line under the toolbar, for the items it counts, such as
+    /// <c>n => n == 1 ? "1 user" : $"{n:N0} users"</c>. Set, the grid shows the line at every width, even with no
+    /// <see cref="ToolbarCollapseBelow"/>; otherwise only below it ("12 results").
     /// </summary>
     [Parameter] public Func<int, string>? ResultText { get; set; }
 
@@ -1381,7 +1389,7 @@
     private RenderFragment FiltersButton => __builder =>
     {
         // Counted as the chips are: a list's values one each, as FilterForm's Filters button counts them.
-        var set = SheetColumns.Where(c => FilterOf(c).IsFilter).Sum(c => FilterChips(c, FilterOf(c)).Count());
+        var set = SheetColumns.Where(c => FilterOf(c).IsFilter).Sum(c => ChipsOfFilter(c, FilterOf(c)).Count());
         <button type="button" class="@($"ib-btn {(set > 0 ? "ib-btn-primary" : "ib-btn-neutral")} ib-btn-outline ib-btn-sm ib-grid-filters-button")"
                 commandfor="@FilterSheetId" command="show-modal" aria-haspopup="dialog">
             <OwnIcon Purpose="IconPurpose.FilterSheet" />
@@ -1445,8 +1453,8 @@
         </Dialog>
     };
 
-    // Below the width, what the sheet has set, in sight under the toolbar: each removed by its ×, a list's
-    // values a chip each; the count first, then one row that scrolls sideways. Clearing them all is the sheet's.
+    // Below the width, what the sheet has set, in sight under the toolbar: named after the count, or as chips
+    // each removed by its ×, a list's values a chip each, in one row that scrolls sideways. Clearing them all is the sheet's.
     private RenderFragment FilterSheetChips => __builder =>
     {
         // The count leads the line with or without chips (MP5: counts sit at the start, in every state).
@@ -1461,17 +1469,22 @@
             @* The line's look is the sheet's stylesheet, which a grid without one hasn't linked. *@
             <link rel="stylesheet" href="@Assets["_content/IzzyBlazor.Core/filter-sheet.css"]" />
         }
-        <div class="@(_total is null ? "ib-grid-filter-chips" : "ib-grid-filter-chips ib-filter-chips-counted")">
+        @* The count at every width when ResultText names it; otherwise the line is a phone's, below the width. *@
+        <div class="@(_total is null || ResultText is null ? "ib-grid-filter-chips" : "ib-grid-filter-chips ib-filter-chips-counted")">
             @if (_total is { } count)
             {
                 <span class="ib-filter-result-count">@(ResultText?.Invoke(count) ?? (count == 1 ? TextDefaults.ResultCountOne : string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ResultCount, count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture))))</span>
             }
-            @if (columns.Count > 0)
+            @if (columns.Count > 0 && !FilterChips)
+            {
+                <div class="ib-filter-chip-scroll ib-filter-named"><span class="ib-filter-names">@FilterNames.Line(columns.SelectMany(c => FilterNamesOf(c, FilterOf(c))), _total is not null)</span></div>
+            }
+            else if (columns.Count > 0)
             {
             <div class="ib-filter-chip-scroll">
                 @foreach (var column in columns)
                 {
-                    @foreach (var (text, without) in FilterChips(column, FilterOf(column)))
+                    @foreach (var (text, without) in ChipsOfFilter(column, FilterOf(column)))
                     {
                         <OwnTag Label="@text" Accent="Accent.Primary" Size="ControlSize.Lg" Pill
                              RemoveHref="@(UseState ? null : without is null ? ClearFiltersHrefOf([column]) : FilterHref(column, without))"
@@ -3044,14 +3057,18 @@
         {
             var placed = DataGridToolbarItem.Placed(ToolbarContent);
             placed.UnionWith(new[] { typeof(DataGridSearch), typeof(DataGridFilterBuilder), typeof(DataGridExport), typeof(DataGridColumnPicker), typeof(DataGridAdd) }.Where(PlacedOutside));
-            <div class="ib-grid-toolbar @(ToolbarContent is null && !OwnTool<DataGridSearch>(HasSearchTool) && !OwnTool<DataGridExport>(HasExportTool) && !OwnTool<DataGridFilterBuilder>(FilterBuilder) && !OwnTool<DataGridAdd>(CanAdd) ? "ib-grid-toolbar-picker-only" : null)">
+            // No tool of its own: a column picker at most, or only the Filters button for the headers' filters,
+            // which shows below the width alone (filter-sheet.css), so wider there's no empty row.
+            var bare = ToolbarContent is null && !OwnTool<DataGridSearch>(HasSearchTool) && !OwnTool<DataGridExport>(HasExportTool) && !OwnTool<DataGridFilterBuilder>(FilterBuilder) && !OwnTool<DataGridAdd>(CanAdd);
+            var sheetOnly = bare && HeaderSheet && !OwnTool<DataGridColumnPicker>(HasPicker) && !Selectable;
+            <div class="ib-grid-toolbar @(sheetOnly ? "ib-grid-toolbar-sheet-only" : bare ? "ib-grid-toolbar-picker-only" : null)">
                 @if (HostsFilters)
                 {
                     @* Filter controls among its items: a FilterForm around the toolbar holds their values,
                        their sheet and chips, as it does a row of them above any list. *@
                     <CascadingValue Value="FilterHost" IsFixed="true">
                         @* With the headers' filters in the grid's sheet, the grid draws the count and chips line. *@
-                        <FilterForm CollapseBelow="ToolbarCollapseBelow" ResultText="ResultText" ShowChips="!HeaderSheet">@OwnToolbar(placed)</FilterForm>
+                        <FilterForm CollapseBelow="ToolbarCollapseBelow" ResultText="ResultText" Chips="FilterChips">@OwnToolbar(placed)</FilterForm>
                     </CascadingValue>
                 }
                 else

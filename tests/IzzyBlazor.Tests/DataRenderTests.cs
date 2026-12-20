@@ -265,7 +265,7 @@ public class DataRenderTests : BunitContext
     public void A_collapsing_filter_form_keeps_the_search_in_its_row_and_counts_the_panels_filters()
     {
         GoTo("/orders?q=ada&status=Paid&large=true&placed=2026-11-01&placed-to=2026-11-30&total=100&total-to=500");
-        var cut = Render<FilterForm>(p => p.Add(f => f.CollapseBelow, Breakpoint.Sm).Add(f => f.ChildContent, FilterFields));
+        var cut = Render<FilterForm>(p => p.Add(f => f.ChildContent, FilterFields));
 
         // The search is the row's, with its value; the other fields are rendered in the row too, outside the
         // sheet the button opens (the script moves them into it while it's open), so no dialog is around them.
@@ -281,7 +281,12 @@ public class DataRenderTests : BunitContext
         Assert.Equal("4", cut.Find(".ib-filter-count").TextContent.Trim());
         Assert.Equal(["100", "500"], panel.QuerySelectorAll(".ib-filter-numberrange input").Select(i => i.GetAttribute("value")));
 
-        // Each of them is a chip under the row whose link removes it; clearing them all is the sheet's.
+        // The line under the row names them: a choice by its text, a toggle by its label, a range with its label.
+        Assert.Equal("Paid · Large orders · Placed: Nov 1 to Nov 30 · Total: 100 to 500", cut.Find(".ib-filter-chips .ib-filter-names").TextContent);
+        Assert.Empty(cut.FindAll(".ib-filter-chips .ib-tag"));
+
+        // With Chips, each is a chip under the row whose link removes it; clearing them all is the sheet's.
+        cut.Render(p => p.Add(f => f.Chips, true));
         var chips = cut.FindAll(".ib-filter-chips .ib-tag");
         Assert.Equal(["Status: Paid", "Large orders", "Total: 100 to 500"], chips.Select(c => c.QuerySelector(".ib-tag-label")!.TextContent).Where(t => !t.StartsWith("Placed: ", StringComparison.Ordinal)));
         Assert.Equal("Remove Status: Paid", chips[0].QuerySelector(".ib-tag-remove")!.GetAttribute("aria-label"));

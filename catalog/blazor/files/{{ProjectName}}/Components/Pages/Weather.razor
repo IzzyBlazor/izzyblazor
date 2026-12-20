@@ -9,14 +9,13 @@
    column's width, its filters in its toolbar. While the forecast loads, it shows placeholder rows at the height
    the rows will take, so nothing moves when they arrive. On a phone the columns that don't fit hide, lowest
    priority first (Temp. (F), which repeats Temp. (C), then Summary), each row's button shows them under it, and the
-   rows run edge to edge with no header row; the filters and the sort are in one Filters sheet, with what's set as
-   chips. Sorting and filtering go through the address, so they work on a static page. *@
+   rows run edge to edge with no header row; the filters and the sort are in one Filters sheet, and the count line
+   names what's set. Sorting and filtering go through the address, so they work on a static page. *@
 <Container Size="ContainerSize.Md" Align="ContainerAlign.Start" Gutters="false">
     <Column Gap="new() { Base = 6, Md = 8 }">
         <PageHeader Title="Weather" Description="Five days of forecasts." />
         <DataGrid id="forecast" Items="Shown" Loading="forecasts is null" Caption="Forecast" InitialSort="date"
-                  ItemKey="@(f => f.Date.ToString("O"))" RowLabel="@(f => f.Date.ToLongDateString())"
-                  ToolbarCollapseBelow="Breakpoint.Sm">
+                  ItemKey="@(f => f.Date.ToString("O"))" RowLabel="@(f => f.Date.ToLongDateString())">
             <ToolbarContent>
                 <FilterNumberRange Name="temp" Label="Temp. (C)" />
                 <FilterSelect Name="summary" Label="Summary" Items="Summaries" AllText="All summaries" />

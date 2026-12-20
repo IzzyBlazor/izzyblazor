@@ -1303,7 +1303,7 @@
     /// A column's filter as chips: a list with several values ticked has one for each value, each with
     /// the filter it leaves; any other filter has one, which clears it (null).
     /// </summary>
-    private protected IEnumerable<(string Text, ColumnFilterValue? Without)> FilterChips(ColumnBase<TItem> column, ColumnFilterValue current)
+    private protected IEnumerable<(string Text, ColumnFilterValue? Without)> ChipsOfFilter(ColumnBase<TItem> column, ColumnFilterValue current)
     {
         if (current is { Op: FilterOperator.In, None: false, Values.Count: > 1 } && (column.FilterKind == ColumnFilterKind.Choice || column.HasValueList))
         {
@@ -1319,6 +1319,17 @@
         }
 
         yield return ($"{column.FullName}: {FilterSummary(column, current)}", null);
+    }
+
+    /// <summary>
+    /// A column's filter as the count line names it: a list's values each by its text, and any other filter by its
+    /// chip's words ("Total: 10 to 50"), where a value alone wouldn't say what it filters.
+    /// </summary>
+    private protected IEnumerable<string> FilterNamesOf(ColumnBase<TItem> column, ColumnFilterValue current)
+    {
+        var prefix = column.FullName + ": ";
+        var list = column.FilterKind == ColumnFilterKind.Choice || column.HasValueList;
+        return ChipsOfFilter(column, current).Select(c => list && c.Text.StartsWith(prefix, StringComparison.Ordinal) ? c.Text[prefix.Length..] : c.Text);
     }
 
     /// <summary>Whether a <c>DataGridFilter</c> in the toolbar has this column's filter, so its header has no funnel of its own.</summary>

@@ -76,10 +76,6 @@
     display: flex;
   }
 
-  .ib-filter-chips .ib-filter-result-count {
-    color: var(--ib-color-muted);
-  }
-
   @media (width < 40rem) {
     .ib-filter-collapse-sm .ib-filter-grid-sort {
       display: contents;
@@ -632,6 +628,7 @@
    * panel into the sheet, so without it the toolbar keeps its buttons at every width.
    */
   .ib-grid-filters-button,
+  .ib-grid-toolbar-sheet-only,
   .ib-grid-filter-chips,
   .ib-grid-filter-chips > .ib-filter-chip-scroll {
     display: none;
@@ -648,10 +645,6 @@
     align-items: center;
     gap: var(--ib-space-2);
     font-size: var(--ib-text-sm);
-  }
-
-  .ib-grid-filter-chips .ib-filter-result-count {
-    color: var(--ib-color-muted);
   }
 
   /*
@@ -672,9 +665,24 @@
     flex-shrink: 0;
   }
 
-  :is(.ib-filter-chips, .ib-grid-filter-chips) .ib-filter-result-count {
+  /* Or the filters named after the count, in its words and color ("3 requests · In review"): one line, cut
+     short with an ellipsis, a space from the count rather than the chips' gap. */
+  .ib-filter-result-count,
+  .ib-filter-names {
     flex-shrink: 0;
+    color: var(--ib-color-muted);
     white-space: nowrap;
+  }
+
+  .ib-filter-names {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ib-filter-result-count + .ib-filter-named {
+    margin-inline-start: calc(0.25em - var(--ib-space-2));
   }
 
   @media (width < 40rem) {
@@ -682,7 +690,7 @@
       display: none;
     }
 
-    ib-table:defined[data-ib-toolbar-collapse="sm"] .ib-grid-filters-button {
+    ib-table:defined[data-ib-toolbar-collapse="sm"] :is(.ib-grid-filters-button, .ib-grid-toolbar-sheet-only) {
       display: inline-flex;
     }
 
@@ -701,7 +709,7 @@
       display: none;
     }
 
-    ib-table:defined[data-ib-toolbar-collapse="md"] .ib-grid-filters-button {
+    ib-table:defined[data-ib-toolbar-collapse="md"] :is(.ib-grid-filters-button, .ib-grid-toolbar-sheet-only) {
       display: inline-flex;
     }
 
@@ -720,7 +728,7 @@
       display: none;
     }
 
-    ib-table:defined[data-ib-toolbar-collapse="lg"] .ib-grid-filters-button {
+    ib-table:defined[data-ib-toolbar-collapse="lg"] :is(.ib-grid-filters-button, .ib-grid-toolbar-sheet-only) {
       display: inline-flex;
     }
 
@@ -739,7 +747,7 @@
       display: none;
     }
 
-    ib-table:defined[data-ib-toolbar-collapse="xl"] .ib-grid-filters-button {
+    ib-table:defined[data-ib-toolbar-collapse="xl"] :is(.ib-grid-filters-button, .ib-grid-toolbar-sheet-only) {
       display: inline-flex;
     }
 
@@ -758,7 +766,7 @@
       display: none;
     }
 
-    ib-table:defined[data-ib-toolbar-collapse="xxl"] .ib-grid-filters-button {
+    ib-table:defined[data-ib-toolbar-collapse="xxl"] :is(.ib-grid-filters-button, .ib-grid-toolbar-sheet-only) {
       display: inline-flex;
     }
 

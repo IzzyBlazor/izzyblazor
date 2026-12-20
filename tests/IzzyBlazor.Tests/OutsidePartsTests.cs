@@ -44,8 +44,8 @@ public class OutsidePartsTests : BunitContext
         Assert.All(sorts, o => Assert.True(o.HasAttribute("data-ib-sheet-only")));
         Assert.Empty(cut.FindAll("input[type=hidden][name=sort]"));
 
-        // The chip for the team, then the grid's count.
-        Assert.Equal("Team: Design", cut.Find(".ib-filter-chips .ib-tag-label").TextContent);
+        // The grid's count, then the team it's filtered to.
+        Assert.Equal("· Design", cut.Find(".ib-filter-chips .ib-filter-names").TextContent);
         Assert.Equal("2 results", cut.Find(".ib-filter-result-count").TextContent);
 
         // Below the form's width the grid's headers leave sorting and filtering to the sheet.

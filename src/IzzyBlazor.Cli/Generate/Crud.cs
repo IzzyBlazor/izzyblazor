@@ -1020,9 +1020,6 @@ static partial class Crud
             ["SearchArg"] = search.Count > 0 ? "request.Search" : "null",
             ["FindRequest"] = "request with { Search = null }",
             ["FindSearch"] = search.Count > 0 ? "request.Search" : "null",
-            // On a phone, the filters go behind the toolbar's Filters button and the search stays (MP4): one filter inline
-            // left no room for its Clear filters. Filters only in the headers go behind it too, as a phone hides the header row.
-            ["ToolbarCollapseAttr"] = barFilters.Count > 0 || headerFilters.Count > 0 ? " ToolbarCollapseBelow=\"Breakpoint.Sm\"" : "",
             // The grid's own toolbar search (Grid, with the filters in the headers), off with --search none. It names what it
             // searches ("Search customers"), as the bar style's and the kits' searches do.
             ["SearchableAttr"] = search.Count > 0 && !style.Bar ? $" Searchable SearchLabel=\"Search {Lower(plural)}\"" : "",
