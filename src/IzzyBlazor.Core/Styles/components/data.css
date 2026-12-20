@@ -2446,7 +2446,8 @@
      screen readers, which still name each cell by its column; a control in it that takes focus (a
      sort, select-all) brings the row back into sight while it has it. With no header to line up under, the
      columns fit their content (MP4): the first takes the room left, the rest are as wide as their
-     widest cell (a status badge), the row's menu keeps its width. Columns still frozen keep theirs.
+     widest cell (a status badge), the row's menu keeps its width. From 640px up a column that sets
+     Width keeps it, so the lists of a page line up as columns (a phone's row stays content-fit). Columns still frozen keep theirs.
      The row reads as a list item: the columns after the first are its trailing details, at the row's
      end beside the menu unless the column sets Align (Start keeps them where they were), and the first
      ends --ib-table-list-gap (12px) before them, not a table's 32px. Each ends with the row's 16px:
@@ -2467,7 +2468,7 @@
     .ib-datagrid-nohead-sm > .ib-table-scroll > table > thead:not(:focus-within) > tr > * { height: 0; padding-block: 0 !important; border-block-width: 0 !important; line-height: 0; }
     .ib-datagrid-nohead-sm > .ib-table-scroll > table > thead:not(:focus-within) > tr > * > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .ib-datagrid-nohead-sm > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) { table-layout: auto; min-width: 0 !important; }
-    .ib-datagrid-nohead-sm > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > colgroup > :not(.ib-datagrid-menu-col, .ib-datagrid-spare-col) { width: auto !important; }
+    .ib-datagrid-nohead-sm > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > colgroup > :not(.ib-datagrid-menu-col, .ib-datagrid-spare-col, .ib-col-width) { width: auto !important; }
     .ib-datagrid-nohead-sm > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > * { width: 0; overflow-wrap: normal; white-space: nowrap; }
     .ib-datagrid-nohead-sm > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > .ib-grid-menu-cell { width: var(--ib-datagrid-menu); max-width: var(--ib-datagrid-menu); }
     .ib-datagrid-nohead-sm > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-hidden-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { width: auto; max-width: 0; white-space: normal; }
@@ -2479,7 +2480,7 @@
     .ib-datagrid-nohead-md > .ib-table-scroll > table > thead:not(:focus-within) > tr > * { height: 0; padding-block: 0 !important; border-block-width: 0 !important; line-height: 0; }
     .ib-datagrid-nohead-md > .ib-table-scroll > table > thead:not(:focus-within) > tr > * > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .ib-datagrid-nohead-md > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) { table-layout: auto; min-width: 0 !important; }
-    .ib-datagrid-nohead-md > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > colgroup > :not(.ib-datagrid-menu-col, .ib-datagrid-spare-col) { width: auto !important; }
+    .ib-datagrid-nohead-md > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > colgroup > :not(.ib-datagrid-menu-col, .ib-datagrid-spare-col, .ib-col-width) { width: auto !important; }
     .ib-datagrid-nohead-md > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > * { width: 0; overflow-wrap: normal; white-space: nowrap; }
     .ib-datagrid-nohead-md > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > .ib-grid-menu-cell { width: var(--ib-datagrid-menu); max-width: var(--ib-datagrid-menu); }
     .ib-datagrid-nohead-md > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-hidden-from-sm, .ib-hidden-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { width: auto; max-width: 0; white-space: normal; }
@@ -2491,7 +2492,7 @@
     .ib-datagrid-nohead-lg > .ib-table-scroll > table > thead:not(:focus-within) > tr > * { height: 0; padding-block: 0 !important; border-block-width: 0 !important; line-height: 0; }
     .ib-datagrid-nohead-lg > .ib-table-scroll > table > thead:not(:focus-within) > tr > * > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .ib-datagrid-nohead-lg > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) { table-layout: auto; min-width: 0 !important; }
-    .ib-datagrid-nohead-lg > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > colgroup > :not(.ib-datagrid-menu-col, .ib-datagrid-spare-col) { width: auto !important; }
+    .ib-datagrid-nohead-lg > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > colgroup > :not(.ib-datagrid-menu-col, .ib-datagrid-spare-col, .ib-col-width) { width: auto !important; }
     .ib-datagrid-nohead-lg > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > * { width: 0; overflow-wrap: normal; white-space: nowrap; }
     .ib-datagrid-nohead-lg > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > .ib-grid-menu-cell { width: var(--ib-datagrid-menu); max-width: var(--ib-datagrid-menu); }
     .ib-datagrid-nohead-lg > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { width: auto; max-width: 0; white-space: normal; }
@@ -2503,7 +2504,7 @@
     .ib-datagrid-nohead-xl > .ib-table-scroll > table > thead:not(:focus-within) > tr > * { height: 0; padding-block: 0 !important; border-block-width: 0 !important; line-height: 0; }
     .ib-datagrid-nohead-xl > .ib-table-scroll > table > thead:not(:focus-within) > tr > * > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .ib-datagrid-nohead-xl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) { table-layout: auto; min-width: 0 !important; }
-    .ib-datagrid-nohead-xl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > colgroup > :not(.ib-datagrid-menu-col, .ib-datagrid-spare-col) { width: auto !important; }
+    .ib-datagrid-nohead-xl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > colgroup > :not(.ib-datagrid-menu-col, .ib-datagrid-spare-col, .ib-col-width) { width: auto !important; }
     .ib-datagrid-nohead-xl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > * { width: 0; overflow-wrap: normal; white-space: nowrap; }
     .ib-datagrid-nohead-xl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > .ib-grid-menu-cell { width: var(--ib-datagrid-menu); max-width: var(--ib-datagrid-menu); }
     .ib-datagrid-nohead-xl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, .ib-visible-from-xxl, [class*="ib-hidden-from-"]:not(.ib-hidden-from-xxl))) { width: auto; max-width: 0; white-space: normal; }
@@ -2516,7 +2517,7 @@
     .ib-datagrid-nohead-xxl > .ib-table-scroll > table > thead:not(:focus-within) > tr > * { height: 0; padding-block: 0 !important; border-block-width: 0 !important; line-height: 0; }
     .ib-datagrid-nohead-xxl > .ib-table-scroll > table > thead:not(:focus-within) > tr > * > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .ib-datagrid-nohead-xxl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) { table-layout: auto; min-width: 0 !important; }
-    .ib-datagrid-nohead-xxl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > colgroup > :not(.ib-datagrid-menu-col, .ib-datagrid-spare-col) { width: auto !important; }
+    .ib-datagrid-nohead-xxl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > colgroup > :not(.ib-datagrid-menu-col, .ib-datagrid-spare-col, .ib-col-width) { width: auto !important; }
     .ib-datagrid-nohead-xxl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > * { width: 0; overflow-wrap: normal; white-space: nowrap; }
     .ib-datagrid-nohead-xxl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > .ib-grid-menu-cell { width: var(--ib-datagrid-menu); max-width: var(--ib-datagrid-menu); }
     .ib-datagrid-nohead-xxl > .ib-table-scroll > table:is([data-ib-unfrozen], :not(:has(> thead > tr > .ib-frozen:not(.ib-grid-menu-cell)))) > * > tr > :nth-child(1 of :not(.ib-table-select-cell, .ib-grid-grip-cell, .ib-grid-lead, [class*="ib-hidden-from-"])) { width: auto; max-width: 0; white-space: normal; }

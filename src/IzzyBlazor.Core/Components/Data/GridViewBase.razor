@@ -3417,7 +3417,7 @@
 
     private RenderFragment ColumnCol(int i) => __builder =>
     {
-        <col class="@(string.Join(' ', new[] { ColClass(Shown[i]), LayoutItemProps.VisibilityClasses(Shown[i].HiddenFrom, Shown[i].VisibleFrom) }.Where(c => c is not null)) is { Length: > 0 } cls ? cls : null)" style="@(FixedWidth(i) is null ? null : $"width:var(--ib-col-{i})")" />
+        <col class="@(string.Join(' ', new[] { ColClass(Shown[i]), Shown[i].Width is null ? null : "ib-col-width", LayoutItemProps.VisibilityClasses(Shown[i].HiddenFrom, Shown[i].VisibleFrom) }.Where(c => c is not null)) is { Length: > 0 } cls ? cls : null)" style="@(FixedWidth(i) is null ? null : $"width:var(--ib-col-{i})")" />
     };
 
     /// <inheritdoc />

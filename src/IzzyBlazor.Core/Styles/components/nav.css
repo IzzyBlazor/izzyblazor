@@ -140,6 +140,12 @@
      so it ranks above them rather than below. Text only. AppSidebar sets the
      --ib-nav-heading-* variables and --ib-nav-group-line (shell.css): beside the page its groups are
      apart by space alone, under a muted heading (design DT4). */
+  /* A label with no links under it, as when the signed-in user may open none of them (NavItem Policy),
+     goes too. */
+  .ib-nav-heading:is(:last-child, :has(+ .ib-nav-heading)) {
+    display: none;
+  }
+
   .ib-nav-heading {
     position: relative;
     margin-top: var(--ib-nav-heading-mt, var(--ib-space-2));
