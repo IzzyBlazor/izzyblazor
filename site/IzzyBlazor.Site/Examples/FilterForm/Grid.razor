@@ -12,8 +12,7 @@
     </FilterForm>
     <DataGrid id="orders" Items="Found" PageSize="10" Caption="Orders" InitialSort="-Date"
               ItemKey="o => o.Number.ToString()" RowLabel="@(o => $"Order #{o.Number}")"
-              RowHref="@(o => Navigation.GetUriWithQueryParameter("order", o.Number))"
-              SmallScreen="DataGridSmallScreen.HideColumns">
+              RowHref="@(o => Navigation.GetUriWithQueryParameter("order", o.Number))">
         <Columns>
             <PropertyColumn Property="o => o.Customer" Description="@(o => $"{o.Date:MMM d} · {o.Total:C}")" Sortable MinWidth="10.Rem" />
             <PropertyColumn Property="o => o.Date" Format="MMM d" Sortable Width="7.Rem" />

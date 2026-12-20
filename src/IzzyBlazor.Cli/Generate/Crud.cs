@@ -1023,8 +1023,6 @@ static partial class Crud
             // On a phone, the filters go behind the toolbar's Filters button and the search stays (MP4): one filter inline
             // left no room for its Clear filters. Filters only in the headers go behind it too, as a phone hides the header row.
             ["ToolbarCollapseAttr"] = barFilters.Count > 0 || headerFilters.Count > 0 ? " ToolbarCollapseBelow=\"Breakpoint.Sm\"" : "",
-            // With a status, a phone's row is the name and its badge, which explain themselves: no header row there.
-            ["ShowHeaderAttr"] = status is not null ? " ShowHeader=\"new() { Base = false, Sm = true }\"" : "",
             // The grid's own toolbar search (Grid, with the filters in the headers), off with --search none. It names what it
             // searches ("Search customers"), as the bar style's and the kits' searches do.
             ["SearchableAttr"] = search.Count > 0 && !style.Bar ? $" Searchable SearchLabel=\"Search {Lower(plural)}\"" : "",

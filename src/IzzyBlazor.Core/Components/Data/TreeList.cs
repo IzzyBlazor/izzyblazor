@@ -19,6 +19,9 @@ public partial class TreeList<TItem>
     private const int MaxOpenKeys = 50;
     private const int MaxDepth = 64;
 
+    /// <summary>A TreeList scrolls sideways by default; its rows' levels read as a table's.</summary>
+    public TreeList() => SmallScreen = DataGridSmallScreen.Scroll;
+
     /// <summary>
     /// A row's children, for nested data: <c>Items</c> are then the top rows. Set this or
     /// <see cref="ItemParentKey"/>.

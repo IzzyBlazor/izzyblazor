@@ -32,7 +32,7 @@ public sealed class DataGridDelete<TItem>
 public enum RowActionOverflow
 {
     /// <summary>
-    /// A button in the row, until the grid hides columns to fit (<c>DataGridSmallScreen.HideColumns</c>);
+    /// A button in the row, until the grid hides columns to fit (on a phone, unless <c>SmallScreen</c> is Scroll);
     /// then in the row's ⋯ menu. The default.
     /// </summary>
     Auto,
@@ -71,7 +71,7 @@ public sealed class ActionColumn<TItem> : IzzyPartBase
     /// <summary>
     /// Where its actions show, unless an <see cref="EditAction"/>, <see cref="DeleteAction"/> or other of the grid's own actions sets its <c>Overflow</c>. <see cref="RowActionOverflow.Always"/> makes it
     /// a ⋯ menu. The default, <see cref="RowActionOverflow.Auto"/>, is buttons, which move into the menu
-    /// once the grid hides columns to fit (<c>DataGridSmallScreen.HideColumns</c>).
+    /// once the grid hides columns to fit (on a phone, unless <c>SmallScreen</c> is Scroll).
     /// </summary>
     [Parameter] public RowActionOverflow Overflow { get; set; }
 

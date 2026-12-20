@@ -57,7 +57,31 @@ public class DataGridRenderTests : BunitContext
 
         var bands = cut.Find("ib-table").ClassList.Where(c => c.StartsWith("ib-fullbleed-", StringComparison.Ordinal));
         Assert.Equal(["ib-fullbleed-base", "ib-fullbleed-sm"], bands);
-        Assert.DoesNotContain(Grid(NameAndQty).Find("ib-table").ClassList, c => c.StartsWith("ib-fullbleed-", StringComparison.Ordinal));
+        var scroll = Grid(NameAndQty, p => p.Add(x => x.SmallScreen, DataGridSmallScreen.Scroll));
+        Assert.DoesNotContain(scroll.Find("ib-table").ClassList, c => c.StartsWith("ib-fullbleed-", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void By_default_a_grid_is_a_list_on_a_phone_and_a_value_that_is_set_wins()
+    {
+        // Columns hide to fit, and under 640px the header row hides and the rows run edge to edge.
+        var classes = Grid(NameAndQty, p => p.Add(x => x.ItemKey, r => r.Name)).Find("ib-table").ClassList;
+        Assert.Contains("ib-datagrid-fill", classes);
+        Assert.Equal(["ib-datagrid-nohead-base", "ib-fullbleed-base"], classes.Where(c => c.StartsWith("ib-datagrid-nohead-", StringComparison.Ordinal) || c.StartsWith("ib-fullbleed-", StringComparison.Ordinal)));
+
+        var set = Grid(NameAndQty, p => p.Add(x => x.ItemKey, r => r.Name).Add(x => x.ShowHeader, true).Add(x => x.FullBleed, false)).Find("ib-table").ClassList;
+        Assert.DoesNotContain(set, c => c.StartsWith("ib-datagrid-nohead-", StringComparison.Ordinal) || c.StartsWith("ib-fullbleed-", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Without_an_ItemKey_the_list_hides_columns_with_no_detail_and_HideColumns_still_asks_for_one()
+    {
+        var cut = Grid(NameAndQty);
+        Assert.Contains("@container", cut.Find("style").TextContent);
+        Assert.Empty(cut.FindAll(".ib-grid-expand, .ib-grid-detail"));
+
+        var error = Assert.ThrowsAny<Exception>(() => Grid(NameAndQty, p => p.Add(x => x.SmallScreen, DataGridSmallScreen.HideColumns)));
+        Assert.Contains("ItemKey", error.GetBaseException().Message);
     }
 
     [Fact]
@@ -77,6 +101,7 @@ public class DataGridRenderTests : BunitContext
     {
         var cut = Grid(NameAndQty, p => p
             .Add(x => x.ItemKey, r => r.Name + r.Qty)
+            .Add(x => x.SmallScreen, DataGridSmallScreen.Scroll)
             .Add(x => x.SelectionMode, SelectionMode.Single)
             .Add(x => x.SelectOnClick, true));
 
@@ -370,7 +395,7 @@ public class DataGridRenderTests : BunitContext
             builder.AddComponentParameter(2, nameof(ActionColumn<Row>.ChildContent), actions);
             builder.CloseComponent();
         };
-        var cell = Grid(columns).FindAll("tbody tr")[0].Children.Last();
+        var cell = Grid(columns, p => p.Add(x => x.SmallScreen, DataGridSmallScreen.Scroll)).FindAll("tbody tr")[0].Children.Last();
         Assert.Empty(cell.QuerySelectorAll("[role=separator], .ib-menu-heading"));
         Assert.Equal(2, cell.QuerySelectorAll("button, a").Length);
     }
@@ -383,6 +408,7 @@ public class DataGridRenderTests : BunitContext
         IRenderedComponent<DataGrid<Row>> cut = null!;
         cut = Grid(NameAndQty, p => p
             .Add(x => x.ItemKey, r => r.Name + r.Qty)
+            .Add(x => x.SmallScreen, DataGridSmallScreen.Scroll)
             .Add(x => x.EditMode, DataGridEditMode.Dialog)
             .Add(x => x.OnSave, (DataGridSave<Row> _) => { })
             .Add(x => x.EditKey, key)
@@ -475,6 +501,7 @@ public class DataGridRenderTests : BunitContext
         Nav.NavigateTo("http://localhost/?add=1");
         var cut = Grid(NameAndQty, p => p
             .Add(x => x.ItemKey, r => r.Name + r.Qty)
+            .Add(x => x.SmallScreen, DataGridSmallScreen.Scroll)
             .Add(x => x.EditMode, DataGridEditMode.Row)
             .Add(x => x.OnSave, (DataGridSave<Row> _) => { })
             .Add(x => x.NewItem, () => new Row("", 0)));

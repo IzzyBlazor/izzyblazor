@@ -111,7 +111,7 @@ class ColPicker extends IzzyElement {
     this.#widths();
   }
 
-  // A column that's on but hidden at this width to fit (DataGridSmallScreen.HideColumns): its header is
+  // A column that's on but hidden at this width to fit (SmallScreen List or HideColumns): its header is
   // there, at no width. Its row says it shows on wider screens.
   #widths(): void {
     const table = this.#grid?.closest("ib-table");

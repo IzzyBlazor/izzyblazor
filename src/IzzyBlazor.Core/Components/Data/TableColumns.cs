@@ -143,7 +143,7 @@ public abstract class ColumnBase<TItem> : IzzyPartBase, IDisposable
     /// <summary>
     /// Shows the column only from this breakpoint up, such as a Time column a phone's list leaves out
     /// (<c>Breakpoint.Sm</c>). Below it the next column is the row's first. In a grid that hides columns
-    /// to fit (<c>DataGridSmallScreen.HideColumns</c>), only the columns that show on a phone take part.
+    /// to fit (<c>SmallScreen</c> List, the default, or HideColumns), only the columns that show on a phone take part.
     /// </summary>
     [Parameter] public Breakpoint? VisibleFrom { get; set; }
 
@@ -158,7 +158,7 @@ public abstract class ColumnBase<TItem> : IzzyPartBase, IDisposable
     internal bool ShowsByWidth => HiddenFrom is not null || VisibleFrom is not null;
 
     /// <summary>
-    /// In a grid with <c>SmallScreen="DataGridSmallScreen.HideColumns"</c>, which columns stay longest
+    /// In a grid that hides columns to fit (<c>SmallScreen</c> List, the default, or HideColumns), which columns stay longest
     /// when it's narrow: higher stays longer. Defaults to 0; among equals, the last hides first. The
     /// first column and frozen ones never hide. Not for a Table.
     /// </summary>
@@ -542,9 +542,9 @@ public abstract class ColumnBase<TItem> : IzzyPartBase, IDisposable
             throw new InvalidOperationException($"The \"{HeaderText}\" column has a {nameof(Priority)}, which only a DataGrid's columns take.");
         }
 
-        if (Priority != 0 && Table is GridViewBase<TItem> { SmallScreen: not DataGridSmallScreen.HideColumns })
+        if (Priority != 0 && Table is GridViewBase<TItem> { SmallScreen: DataGridSmallScreen.Scroll })
         {
-            throw new InvalidOperationException($"The \"{HeaderText}\" column has a {nameof(Priority)}, which only a DataGrid with SmallScreen=\"HideColumns\" uses.");
+            throw new InvalidOperationException($"The \"{HeaderText}\" column has a {nameof(Priority)}, which a DataGrid that scrolls (SmallScreen=\"Scroll\") doesn't use.");
         }
 
         if (Priority != 0 && Frozen != ColumnFrozen.None)

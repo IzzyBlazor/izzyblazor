@@ -223,6 +223,7 @@ public class TableFilterListTests : BunitContext
         var cut = Render<DataGrid<Row>>(p => p
             .Add(t => t.Items, Rows)
             .Add(t => t.ItemKey, r => r.Name)
+            .Add(t => t.SmallScreen, DataGridSmallScreen.Scroll)
             .Add(t => t.Layout, new DataGridLayout { Columns = [new() { Key = "status", Hidden = true }] })
             .Add(t => t.Columns, Columns));
 

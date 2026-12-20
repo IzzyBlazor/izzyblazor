@@ -9,15 +9,23 @@ namespace IzzyBlazor;
 /// <summary>What a <c>DataGrid</c> does when its columns don't fit.</summary>
 public enum DataGridSmallScreen
 {
-    /// <summary>It scrolls sideways, at any width. The default.</summary>
-    Scroll,
+    /// <summary>
+    /// A list on a phone. The default. Columns hide as with <see cref="HideColumns"/>, and on a screen under
+    /// 640px the header row hides and the rows run edge to edge, unless <c>ShowHeader</c> or <c>FullBleed</c>
+    /// says otherwise. A grid with no <c>ItemKey</c>, or with <c>Virtualize</c>, hides columns with no detail
+    /// to open them in.
+    /// </summary>
+    List,
 
     /// <summary>
     /// It scrolls sideways until it's narrower than a phone's screen (40rem, 640px); then columns hide,
     /// lowest <c>Priority</c> first, and their values show in the row's detail, opened by the button at
-    /// the row's start. Wider, every column and the row's actions keep their place.
+    /// the row's start. Wider, every column and the row's actions keep their place. The header row stays.
     /// </summary>
     HideColumns,
+
+    /// <summary>It scrolls sideways, at any width: every column keeps its place, as in a spreadsheet.</summary>
+    Scroll,
 }
 
 // Hiding columns when the grid is narrow. The grid's columns have fixed widths, so the server knows
@@ -27,21 +35,24 @@ public enum DataGridSmallScreen
 public abstract partial class GridViewBase<TItem>
 {
     /// <summary>
-    /// What it does when its columns don't fit its width. <see cref="DataGridSmallScreen.Scroll"/> (the
-    /// default) scrolls sideways; <see cref="DataGridSmallScreen.HideColumns"/> scrolls until the grid is
-    /// narrower than a phone's screen (40rem), then hides columns by their <c>Priority</c> and shows their
-    /// values in the row's detail. Hiding needs an <c>ItemKey</c>, can't be used with <c>Virtualize</c>, and
-    /// makes the grid as wide as its space. A hidden column's header
-    /// is hidden with it, so sort or filter it from the column picker or the filter chips. Widths
-    /// dragged by <c>ResizableColumns</c> count from the next time the server draws the grid.
+    /// What it does when its columns don't fit its width. <see cref="DataGridSmallScreen.List"/> (the
+    /// default) scrolls until the grid is narrower than a phone's screen (40rem), then hides columns by their
+    /// <c>Priority</c> and shows their values in the row's detail; on a screen under 640px it also hides the
+    /// header row and runs the rows edge to edge, so the grid reads as a list. <see cref="DataGridSmallScreen.HideColumns"/>
+    /// hides columns and keeps the header, and <see cref="DataGridSmallScreen.Scroll"/> scrolls sideways at
+    /// any width. Hiding makes the grid as wide as its space. With <c>HideColumns</c> it needs an <c>ItemKey</c>
+    /// and can't be used with <c>Virtualize</c>; a <c>List</c> grid without them hides columns with no detail.
+    /// A hidden column's header is hidden with it, so sort or filter it from the column picker or the filter
+    /// chips. Widths dragged by <c>ResizableColumns</c> count from the next time the server draws the grid.
+    /// A TreeList scrolls by default.
     /// </summary>
     [Parameter] public DataGridSmallScreen SmallScreen { get; set; }
 
     /// <summary>
-    /// Whether the header row shows, at each breakpoint. Shown by default. A phone list whose rows
-    /// explain themselves (a name and a status badge) hides it below 640px:
-    /// <c>new() { Base = false, Sm = true }</c>. Keep it where a column needs its name to be read, such as
-    /// a number with a unit. Hidden, the row leaves the screen but stays for screen readers, which still
+    /// Whether the header row shows, at each breakpoint. With <see cref="DataGridSmallScreen.List"/> (the
+    /// default) it hides below 640px, where rows explain themselves (a name and a status badge), and shows
+    /// from 640px up; otherwise it always shows. Set <c>true</c> to keep it on a phone, where a column needs its
+    /// name to be read, such as a number with a unit. Hidden, the row leaves the screen but stays for screen readers, which still
     /// name each cell by its column; its sorting, select-all and filters go from sight with it, so give the
     /// grid another way to sort and filter there, such as a filter sheet. With no header to line up under,
     /// the columns fit their content: the first takes the room left, the others are as wide as their widest
@@ -53,9 +64,10 @@ public abstract partial class GridViewBase<TItem>
     [Parameter] public Responsive<bool> ShowHeader { get; set; }
 
     /// <summary>
-    /// With <see cref="DataGridSmallScreen.HideColumns"/>, whether a button at the row's start opens the hidden
-    /// columns' values. Defaults to true, or false with a <c>RowHref</c>: a row that opens its record has one
-    /// meaning for a tap, and the record page has those values. False leaves out the button and its column, so
+    /// Where columns hide, whether a button at the row's start opens the hidden columns' values. Defaults to
+    /// true, or false with a <c>RowHref</c>: a row that opens its record has one meaning for a tap, and the
+    /// record page has those values. With <see cref="DataGridSmallScreen.List"/> it's also false with no
+    /// <c>ItemKey</c> or with <c>Virtualize</c>, as an open row is kept by its key; true then throws. False leaves out the button and its column, so
     /// the columns that stay get the room. A row being edited still shows its hidden columns' fields under it,
     /// and a <c>DetailTemplate</c> keeps its button.
     /// </summary>
@@ -64,7 +76,17 @@ public abstract partial class GridViewBase<TItem>
     // Below this a grid hides columns; wider, it scrolls, so a laptop's grid keeps every column and its actions.
     private const double PhoneRem = 40;
 
-    private bool HidesColumns => SmallScreen == DataGridSmallScreen.HideColumns;
+    private bool HidesColumns => SmallScreen != DataGridSmallScreen.Scroll;
+
+    // The list form's header and edge-to-edge rows on a phone, unless set. A filter row keeps its header.
+    private Responsive<bool> HeaderShown => SmallScreen == DataGridSmallScreen.List && ShowHeader.IsEmpty && !ShowsFilterRow ? new() { Base = false, Sm = true } : ShowHeader;
+
+    /// <inheritdoc />
+    private protected override Responsive<bool> Bleed => SmallScreen == DataGridSmallScreen.List && FullBleed.IsEmpty ? new() { Base = true, Sm = false } : FullBleed;
+
+    // A list that can't keep a row open (no ItemKey, or rows drawn as they scroll) hides columns with no
+    // detail: a default mustn't throw. Asking for the values (ShowHiddenValues) or HideColumns still does.
+    private bool NoDetail => SmallScreen == DataGridSmallScreen.List && ShowHiddenValues != true && (ItemKey is null || Virtualize);
 
     /// <summary>
     /// A CSP nonce for the style element that holds the widths where columns hide. Defaults to the
@@ -84,7 +106,7 @@ public abstract partial class GridViewBase<TItem>
     private List<ColumnBase<TItem>> PhoneColumns => Shown.Where(c => c.ShowsAt(null)).ToList();
 
     // Hidden columns' values in a row's detail that the row's button opens (ShowHiddenValues).
-    private bool ValuesInDetail => Hiding && (ShowHiddenValues ?? RowHref is null);
+    private bool ValuesInDetail => Hiding && !NoDetail && (ShowHiddenValues ?? RowHref is null);
 
     // A detail button for each row: for a DetailTemplate, or for the values of hidden columns.
     private bool HasExpander => HasDetails || ValuesInDetail;

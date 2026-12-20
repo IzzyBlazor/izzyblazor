@@ -5,7 +5,7 @@
 <DataGrid Items="Rows.All" PageSize="5" Caption="Recent orders" QueryPrefix="sheet-"
           ItemKey="o => o.Number.ToString()" RowLabel="@(o => $"Order #{o.Number}")"
           RowHref="@(o => Navigation.GetUriWithQueryParameter("order", o.Number))"
-          SmallScreen="DataGridSmallScreen.HideColumns" ToolbarCollapseBelow="Breakpoint.Sm">
+          ToolbarCollapseBelow="Breakpoint.Sm">
     <ToolbarContent>
         <FilterSearch Placeholder="Search orders" />
         <FilterSelect Name="Status" AllText="All statuses" />

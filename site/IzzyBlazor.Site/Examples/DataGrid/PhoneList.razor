@@ -5,8 +5,7 @@
    and the status stays at the end. *@
 <DataGrid Items="Rows.All" PageSize="5" Caption="Recent orders" QueryPrefix="list-"
           ItemKey="o => o.Number.ToString()" RowLabel="@(o => $"Order #{o.Number}")"
-          RowHref="@(o => Navigation.GetUriWithQueryParameter("order", o.Number))"
-          SmallScreen="DataGridSmallScreen.HideColumns">
+          RowHref="@(o => Navigation.GetUriWithQueryParameter("order", o.Number))">
     <Columns>
         <PropertyColumn Property="o => o.Customer" Description="@(o => $"Order #{o.Number} · {o.Total:C}")" MinWidth="10.Rem" />
         <PropertyColumn Property="o => o.Date" Format="MMM d" Width="7.Rem" />

@@ -237,101 +237,103 @@
 
   /* FullBleed: the accordion reaches the main area's edges, its frames lose their sides and corners, and
      its headings and content stay in line with the page's text. */
-  @media (width < 40rem) {
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-base {
-      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+  @scope (.ib-shell-main, .ib-example-preview) to (:is(.ib-card, .ib-tile, .ib-accordion-panel, dialog, [popover], aside) > *) {
+    @media (width < 40rem) {
+      :scope .ib-accordion.ib-fullbleed-base {
+        margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+      }
+
+      :scope .ib-accordion.ib-fullbleed-base:is(.ib-accordion-bordered),
+      :scope .ib-accordion.ib-fullbleed-base.ib-accordion-separated > .ib-accordion-item {
+        border-inline-width: 0;
+        border-radius: 0;
+      }
+
+      :scope .ib-accordion.ib-fullbleed-base > .ib-accordion-item > :is(.ib-accordion-trigger, .ib-accordion-panel),
+      :scope .ib-accordion.ib-fullbleed-base > .ib-accordion-item > * > :is(.ib-accordion-trigger, .ib-accordion-panel) {
+        padding-inline: max(var(--ib-fb-s), var(--ib-acc-px)) max(var(--ib-fb-e), var(--ib-acc-px));
+      }
+    }
+    @media (40rem <= width < 48rem) {
+      :scope .ib-accordion.ib-fullbleed-sm {
+        margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+      }
+
+      :scope .ib-accordion.ib-fullbleed-sm:is(.ib-accordion-bordered),
+      :scope .ib-accordion.ib-fullbleed-sm.ib-accordion-separated > .ib-accordion-item {
+        border-inline-width: 0;
+        border-radius: 0;
+      }
+
+      :scope .ib-accordion.ib-fullbleed-sm > .ib-accordion-item > :is(.ib-accordion-trigger, .ib-accordion-panel),
+      :scope .ib-accordion.ib-fullbleed-sm > .ib-accordion-item > * > :is(.ib-accordion-trigger, .ib-accordion-panel) {
+        padding-inline: max(var(--ib-fb-s), var(--ib-acc-px)) max(var(--ib-fb-e), var(--ib-acc-px));
+      }
+    }
+    @media (48rem <= width < 64rem) {
+      :scope .ib-accordion.ib-fullbleed-md {
+        margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+      }
+
+      :scope .ib-accordion.ib-fullbleed-md:is(.ib-accordion-bordered),
+      :scope .ib-accordion.ib-fullbleed-md.ib-accordion-separated > .ib-accordion-item {
+        border-inline-width: 0;
+        border-radius: 0;
+      }
+
+      :scope .ib-accordion.ib-fullbleed-md > .ib-accordion-item > :is(.ib-accordion-trigger, .ib-accordion-panel),
+      :scope .ib-accordion.ib-fullbleed-md > .ib-accordion-item > * > :is(.ib-accordion-trigger, .ib-accordion-panel) {
+        padding-inline: max(var(--ib-fb-s), var(--ib-acc-px)) max(var(--ib-fb-e), var(--ib-acc-px));
+      }
+    }
+    @media (64rem <= width < 80rem) {
+      :scope .ib-accordion.ib-fullbleed-lg {
+        margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+      }
+
+      :scope .ib-accordion.ib-fullbleed-lg:is(.ib-accordion-bordered),
+      :scope .ib-accordion.ib-fullbleed-lg.ib-accordion-separated > .ib-accordion-item {
+        border-inline-width: 0;
+        border-radius: 0;
+      }
+
+      :scope .ib-accordion.ib-fullbleed-lg > .ib-accordion-item > :is(.ib-accordion-trigger, .ib-accordion-panel),
+      :scope .ib-accordion.ib-fullbleed-lg > .ib-accordion-item > * > :is(.ib-accordion-trigger, .ib-accordion-panel) {
+        padding-inline: max(var(--ib-fb-s), var(--ib-acc-px)) max(var(--ib-fb-e), var(--ib-acc-px));
+      }
+    }
+    @media (80rem <= width < 96rem) {
+      :scope .ib-accordion.ib-fullbleed-xl {
+        margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+      }
+
+      :scope .ib-accordion.ib-fullbleed-xl:is(.ib-accordion-bordered),
+      :scope .ib-accordion.ib-fullbleed-xl.ib-accordion-separated > .ib-accordion-item {
+        border-inline-width: 0;
+        border-radius: 0;
+      }
+
+      :scope .ib-accordion.ib-fullbleed-xl > .ib-accordion-item > :is(.ib-accordion-trigger, .ib-accordion-panel),
+      :scope .ib-accordion.ib-fullbleed-xl > .ib-accordion-item > * > :is(.ib-accordion-trigger, .ib-accordion-panel) {
+        padding-inline: max(var(--ib-fb-s), var(--ib-acc-px)) max(var(--ib-fb-e), var(--ib-acc-px));
+      }
     }
 
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-base:is(.ib-accordion-bordered),
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-base.ib-accordion-separated > .ib-accordion-item {
-      border-inline-width: 0;
-      border-radius: 0;
-    }
+    @media (width >= 96rem) {
+      :scope .ib-accordion.ib-fullbleed-xxl {
+        margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+      }
 
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-base > .ib-accordion-item > :is(.ib-accordion-trigger, .ib-accordion-panel),
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-base > .ib-accordion-item > * > :is(.ib-accordion-trigger, .ib-accordion-panel) {
-      padding-inline: max(var(--ib-fb-s), var(--ib-acc-px)) max(var(--ib-fb-e), var(--ib-acc-px));
-    }
-  }
-  @media (40rem <= width < 48rem) {
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-sm {
-      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
-    }
+      :scope .ib-accordion.ib-fullbleed-xxl:is(.ib-accordion-bordered),
+      :scope .ib-accordion.ib-fullbleed-xxl.ib-accordion-separated > .ib-accordion-item {
+        border-inline-width: 0;
+        border-radius: 0;
+      }
 
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-sm:is(.ib-accordion-bordered),
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-sm.ib-accordion-separated > .ib-accordion-item {
-      border-inline-width: 0;
-      border-radius: 0;
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-sm > .ib-accordion-item > :is(.ib-accordion-trigger, .ib-accordion-panel),
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-sm > .ib-accordion-item > * > :is(.ib-accordion-trigger, .ib-accordion-panel) {
-      padding-inline: max(var(--ib-fb-s), var(--ib-acc-px)) max(var(--ib-fb-e), var(--ib-acc-px));
-    }
-  }
-  @media (48rem <= width < 64rem) {
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-md {
-      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-md:is(.ib-accordion-bordered),
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-md.ib-accordion-separated > .ib-accordion-item {
-      border-inline-width: 0;
-      border-radius: 0;
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-md > .ib-accordion-item > :is(.ib-accordion-trigger, .ib-accordion-panel),
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-md > .ib-accordion-item > * > :is(.ib-accordion-trigger, .ib-accordion-panel) {
-      padding-inline: max(var(--ib-fb-s), var(--ib-acc-px)) max(var(--ib-fb-e), var(--ib-acc-px));
-    }
-  }
-  @media (64rem <= width < 80rem) {
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-lg {
-      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-lg:is(.ib-accordion-bordered),
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-lg.ib-accordion-separated > .ib-accordion-item {
-      border-inline-width: 0;
-      border-radius: 0;
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-lg > .ib-accordion-item > :is(.ib-accordion-trigger, .ib-accordion-panel),
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-lg > .ib-accordion-item > * > :is(.ib-accordion-trigger, .ib-accordion-panel) {
-      padding-inline: max(var(--ib-fb-s), var(--ib-acc-px)) max(var(--ib-fb-e), var(--ib-acc-px));
-    }
-  }
-  @media (80rem <= width < 96rem) {
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-xl {
-      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-xl:is(.ib-accordion-bordered),
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-xl.ib-accordion-separated > .ib-accordion-item {
-      border-inline-width: 0;
-      border-radius: 0;
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-xl > .ib-accordion-item > :is(.ib-accordion-trigger, .ib-accordion-panel),
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-xl > .ib-accordion-item > * > :is(.ib-accordion-trigger, .ib-accordion-panel) {
-      padding-inline: max(var(--ib-fb-s), var(--ib-acc-px)) max(var(--ib-fb-e), var(--ib-acc-px));
-    }
-  }
-
-  @media (width >= 96rem) {
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-xxl {
-      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-xxl:is(.ib-accordion-bordered),
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-xxl.ib-accordion-separated > .ib-accordion-item {
-      border-inline-width: 0;
-      border-radius: 0;
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-xxl > .ib-accordion-item > :is(.ib-accordion-trigger, .ib-accordion-panel),
-    :is(.ib-shell-main, .ib-example-preview) .ib-accordion.ib-fullbleed-xxl > .ib-accordion-item > * > :is(.ib-accordion-trigger, .ib-accordion-panel) {
-      padding-inline: max(var(--ib-fb-s), var(--ib-acc-px)) max(var(--ib-fb-e), var(--ib-acc-px));
+      :scope .ib-accordion.ib-fullbleed-xxl > .ib-accordion-item > :is(.ib-accordion-trigger, .ib-accordion-panel),
+      :scope .ib-accordion.ib-fullbleed-xxl > .ib-accordion-item > * > :is(.ib-accordion-trigger, .ib-accordion-panel) {
+        padding-inline: max(var(--ib-fb-s), var(--ib-acc-px)) max(var(--ib-fb-e), var(--ib-acc-px));
+      }
     }
   }
 }

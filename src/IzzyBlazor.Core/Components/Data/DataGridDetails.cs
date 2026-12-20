@@ -147,14 +147,14 @@ public abstract partial class GridViewBase<TItem>
             }
 
             // Hiding without the button still opens an edited row's detail, which is kept by its key.
-            if (!Hiding)
+            if (!Hiding || NoDetail)
             {
                 return;
             }
         }
 
         // Hidden columns' values show in the row's detail, so hiding needs what a detail needs.
-        var what = HasDetails ? $"a {nameof(DetailTemplate)}" : $"{nameof(SmallScreen)}=\"HideColumns\"";
+        var what = HasDetails ? $"a {nameof(DetailTemplate)}" : ShowHiddenValues == true ? $"{nameof(ShowHiddenValues)}" : $"{nameof(SmallScreen)}=\"{SmallScreen}\"";
         if (ItemKey is null)
         {
             throw new InvalidOperationException($"A DataGrid with {what} needs an ItemKey: open rows are kept by it.");

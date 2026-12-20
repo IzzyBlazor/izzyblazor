@@ -348,47 +348,49 @@
 
   /* FullBleed (data.css works out how far): the strip reaches the main area's edges and its first tab
      starts, and scrolls back to, in line with the page's text. A line's rule spans the width. */
-  @media (width < 40rem) {
-    :is(.ib-shell-main, .ib-example-preview) .ib-tabs.ib-fullbleed-base > .ib-tabs-list {
-      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
-      padding-inline: var(--ib-fb-s) var(--ib-fb-e);
-      scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+  @scope (.ib-shell-main, .ib-example-preview) to (:is(.ib-card, .ib-tile, .ib-accordion-panel, dialog, [popover], aside) > *) {
+    @media (width < 40rem) {
+      :scope .ib-tabs.ib-fullbleed-base > .ib-tabs-list {
+        margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+        padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+        scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+      }
     }
-  }
-  @media (40rem <= width < 48rem) {
-    :is(.ib-shell-main, .ib-example-preview) .ib-tabs.ib-fullbleed-sm > .ib-tabs-list {
-      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
-      padding-inline: var(--ib-fb-s) var(--ib-fb-e);
-      scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+    @media (40rem <= width < 48rem) {
+      :scope .ib-tabs.ib-fullbleed-sm > .ib-tabs-list {
+        margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+        padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+        scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+      }
     }
-  }
-  @media (48rem <= width < 64rem) {
-    :is(.ib-shell-main, .ib-example-preview) .ib-tabs.ib-fullbleed-md > .ib-tabs-list {
-      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
-      padding-inline: var(--ib-fb-s) var(--ib-fb-e);
-      scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+    @media (48rem <= width < 64rem) {
+      :scope .ib-tabs.ib-fullbleed-md > .ib-tabs-list {
+        margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+        padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+        scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+      }
     }
-  }
-  @media (64rem <= width < 80rem) {
-    :is(.ib-shell-main, .ib-example-preview) .ib-tabs.ib-fullbleed-lg > .ib-tabs-list {
-      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
-      padding-inline: var(--ib-fb-s) var(--ib-fb-e);
-      scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+    @media (64rem <= width < 80rem) {
+      :scope .ib-tabs.ib-fullbleed-lg > .ib-tabs-list {
+        margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+        padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+        scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+      }
     }
-  }
-  @media (80rem <= width < 96rem) {
-    :is(.ib-shell-main, .ib-example-preview) .ib-tabs.ib-fullbleed-xl > .ib-tabs-list {
-      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
-      padding-inline: var(--ib-fb-s) var(--ib-fb-e);
-      scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+    @media (80rem <= width < 96rem) {
+      :scope .ib-tabs.ib-fullbleed-xl > .ib-tabs-list {
+        margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+        padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+        scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+      }
     }
-  }
 
-  @media (width >= 96rem) {
-    :is(.ib-shell-main, .ib-example-preview) .ib-tabs.ib-fullbleed-xxl > .ib-tabs-list {
-      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
-      padding-inline: var(--ib-fb-s) var(--ib-fb-e);
-      scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+    @media (width >= 96rem) {
+      :scope .ib-tabs.ib-fullbleed-xxl > .ib-tabs-list {
+        margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+        padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+        scroll-padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+      }
     }
   }
 }

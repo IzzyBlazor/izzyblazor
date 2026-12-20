@@ -2900,7 +2900,7 @@
                             }
                             @* Shown by the script while the column is on but hidden at this width to fit, so a box
                                that's ticked tells the truth about the screen. *@
-                            @if (SmallScreen == DataGridSmallScreen.HideColumns)
+                            @if (HidesColumns)
                             {
                                 <span class="ib-col-picker-note" hidden data-ib-picker-note>@TextDefaults.ColumnsWiderOnly</span>
                             }
@@ -3723,9 +3723,9 @@
         classes.Add("ib-datagrid-virtual", VirtualRows);
         classes.Add("ib-datagrid-grip", GripColumn);
         // Hiding goes by the width it's given, so it takes all of it rather than its columns' width.
-        classes.Add("ib-datagrid-fill", SmallScreen == DataGridSmallScreen.HideColumns);
+        classes.Add("ib-datagrid-fill", HidesColumns);
         // The header row hidden in each band of widths where ShowHeader says false.
-        ResponsiveBands.Add(classes, ShowHeader, "ib-datagrid-nohead", when: false);
+        ResponsiveBands.Add(classes, HeaderShown, "ib-datagrid-nohead", when: false);
 
         base.BuildAttributes(classes, styles);
     }

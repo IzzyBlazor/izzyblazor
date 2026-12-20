@@ -2529,233 +2529,235 @@
   /* FullBleed, in each band of widths where it's on: the frame's sides and corners go (a card's top and
      bottom lines too: it's the page's own content then, as on a phone's screen), the box reaches
      the main area's edges, and its content stays in line with the page's. Only in AppMain's main area or
-     an example's preview, which say how far that is; anywhere else there's no edge to reach, so it keeps
-     its frame. */
-  @media (width < 40rem) {
-    :is(.ib-shell-main, .ib-example-preview) .ib-fullbleed-base {
-      --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
-      --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
+     an example's preview, which say how far that is, and with no card, tile, accordion panel, dialog,
+     popover or aside between: inside one, or anywhere else, there's no edge to reach, so it keeps its frame. */
+  @scope (.ib-shell-main, .ib-example-preview) to (:is(.ib-card, .ib-tile, .ib-accordion-panel, dialog, [popover], aside) > *) {
+    @media (width < 40rem) {
+      :scope .ib-fullbleed-base {
+        --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
+        --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
+      }
+
+      :scope ib-table.ib-fullbleed-base > .ib-table-scroll, :scope .ib-listview.ib-fullbleed-base > .ib-listview-body, :scope .ib-card.ib-fullbleed-base {
+        margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+        border-inline-width: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      :scope ib-table.ib-fullbleed-base > .ib-table-scroll > table > * > tr > :nth-child(1 of :not([class*="ib-visible-from-"])),
+      :scope .ib-listview.ib-fullbleed-base:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
+        padding-inline-start: max(var(--ib-fb-s), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
+      }
+
+      :scope ib-table.ib-fullbleed-base > .ib-table-scroll > table > * > tr > :nth-last-child(1 of :not([class*="ib-visible-from-"])),
+      :scope .ib-listview.ib-fullbleed-base:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
+        padding-inline-end: max(var(--ib-fb-e), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
+      }
+
+      :scope .ib-listview.ib-fullbleed-base:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
+        border-radius: 0;
+      }
+
+      /* Items in a row, or cards: the list is inset as a whole, in line with the page's text. */
+      :scope .ib-listview.ib-fullbleed-base:is(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) > .ib-listview-body > :is(.ib-listview-list, ib-sortable > .ib-listview-list) {
+        padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+      }
+
+      :scope .ib-card.ib-fullbleed-base {
+        --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
+        border-block-width: 0;
+      }
     }
 
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-base > .ib-table-scroll, :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-base > .ib-listview-body, :is(.ib-shell-main, .ib-example-preview) .ib-card.ib-fullbleed-base {
-      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
-      border-inline-width: 0;
-      border-radius: 0;
-      box-shadow: none;
+    @media (40rem <= width < 48rem) {
+      :scope .ib-fullbleed-sm {
+        --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
+        --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
+      }
+
+      :scope ib-table.ib-fullbleed-sm > .ib-table-scroll, :scope .ib-listview.ib-fullbleed-sm > .ib-listview-body, :scope .ib-card.ib-fullbleed-sm {
+        margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+        border-inline-width: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      :scope ib-table.ib-fullbleed-sm > .ib-table-scroll > table > * > tr > :nth-child(1 of :not(.ib-hidden-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)),
+      :scope .ib-listview.ib-fullbleed-sm:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
+        padding-inline-start: max(var(--ib-fb-s), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
+      }
+
+      :scope ib-table.ib-fullbleed-sm > .ib-table-scroll > table > * > tr > :nth-last-child(1 of :not(.ib-hidden-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)),
+      :scope .ib-listview.ib-fullbleed-sm:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
+        padding-inline-end: max(var(--ib-fb-e), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
+      }
+
+      :scope .ib-listview.ib-fullbleed-sm:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
+        border-radius: 0;
+      }
+
+      /* Items in a row, or cards: the list is inset as a whole, in line with the page's text. */
+      :scope .ib-listview.ib-fullbleed-sm:is(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) > .ib-listview-body > :is(.ib-listview-list, ib-sortable > .ib-listview-list) {
+        padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+      }
+
+      :scope .ib-card.ib-fullbleed-sm {
+        --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
+        border-block-width: 0;
+      }
     }
 
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-base > .ib-table-scroll > table > * > tr > :nth-child(1 of :not([class*="ib-visible-from-"])),
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-base:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
-      padding-inline-start: max(var(--ib-fb-s), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
+    @media (48rem <= width < 64rem) {
+      :scope .ib-fullbleed-md {
+        --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
+        --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
+      }
+
+      :scope ib-table.ib-fullbleed-md > .ib-table-scroll, :scope .ib-listview.ib-fullbleed-md > .ib-listview-body, :scope .ib-card.ib-fullbleed-md {
+        margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+        border-inline-width: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      :scope ib-table.ib-fullbleed-md > .ib-table-scroll > table > * > tr > :nth-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)),
+      :scope .ib-listview.ib-fullbleed-md:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
+        padding-inline-start: max(var(--ib-fb-s), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
+      }
+
+      :scope ib-table.ib-fullbleed-md > .ib-table-scroll > table > * > tr > :nth-last-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)),
+      :scope .ib-listview.ib-fullbleed-md:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
+        padding-inline-end: max(var(--ib-fb-e), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
+      }
+
+      :scope .ib-listview.ib-fullbleed-md:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
+        border-radius: 0;
+      }
+
+      /* Items in a row, or cards: the list is inset as a whole, in line with the page's text. */
+      :scope .ib-listview.ib-fullbleed-md:is(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) > .ib-listview-body > :is(.ib-listview-list, ib-sortable > .ib-listview-list) {
+        padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+      }
+
+      :scope .ib-card.ib-fullbleed-md {
+        --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
+        border-block-width: 0;
+      }
     }
 
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-base > .ib-table-scroll > table > * > tr > :nth-last-child(1 of :not([class*="ib-visible-from-"])),
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-base:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
-      padding-inline-end: max(var(--ib-fb-e), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
+    @media (64rem <= width < 80rem) {
+      :scope .ib-fullbleed-lg {
+        --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
+        --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
+      }
+
+      :scope ib-table.ib-fullbleed-lg > .ib-table-scroll, :scope .ib-listview.ib-fullbleed-lg > .ib-listview-body, :scope .ib-card.ib-fullbleed-lg {
+        margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+        border-inline-width: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      :scope ib-table.ib-fullbleed-lg > .ib-table-scroll > table > * > tr > :nth-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)),
+      :scope .ib-listview.ib-fullbleed-lg:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
+        padding-inline-start: max(var(--ib-fb-s), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
+      }
+
+      :scope ib-table.ib-fullbleed-lg > .ib-table-scroll > table > * > tr > :nth-last-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)),
+      :scope .ib-listview.ib-fullbleed-lg:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
+        padding-inline-end: max(var(--ib-fb-e), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
+      }
+
+      :scope .ib-listview.ib-fullbleed-lg:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
+        border-radius: 0;
+      }
+
+      /* Items in a row, or cards: the list is inset as a whole, in line with the page's text. */
+      :scope .ib-listview.ib-fullbleed-lg:is(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) > .ib-listview-body > :is(.ib-listview-list, ib-sortable > .ib-listview-list) {
+        padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+      }
+
+      :scope .ib-card.ib-fullbleed-lg {
+        --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
+        border-block-width: 0;
+      }
     }
 
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-base:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
-      border-radius: 0;
+    @media (80rem <= width < 96rem) {
+      :scope .ib-fullbleed-xl {
+        --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
+        --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
+      }
+
+      :scope ib-table.ib-fullbleed-xl > .ib-table-scroll, :scope .ib-listview.ib-fullbleed-xl > .ib-listview-body, :scope .ib-card.ib-fullbleed-xl {
+        margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+        border-inline-width: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      :scope ib-table.ib-fullbleed-xl > .ib-table-scroll > table > * > tr > :nth-child(1 of :not(.ib-visible-from-xxl, [class*="ib-hidden-from-"]:not(.ib-hidden-from-xxl))),
+      :scope .ib-listview.ib-fullbleed-xl:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
+        padding-inline-start: max(var(--ib-fb-s), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
+      }
+
+      :scope ib-table.ib-fullbleed-xl > .ib-table-scroll > table > * > tr > :nth-last-child(1 of :not(.ib-visible-from-xxl, [class*="ib-hidden-from-"]:not(.ib-hidden-from-xxl))),
+      :scope .ib-listview.ib-fullbleed-xl:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
+        padding-inline-end: max(var(--ib-fb-e), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
+      }
+
+      :scope .ib-listview.ib-fullbleed-xl:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
+        border-radius: 0;
+      }
+
+      /* Items in a row, or cards: the list is inset as a whole, in line with the page's text. */
+      :scope .ib-listview.ib-fullbleed-xl:is(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) > .ib-listview-body > :is(.ib-listview-list, ib-sortable > .ib-listview-list) {
+        padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+      }
+
+      :scope .ib-card.ib-fullbleed-xl {
+        --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
+        border-block-width: 0;
+      }
     }
 
-    /* Items in a row, or cards: the list is inset as a whole, in line with the page's text. */
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-base:is(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) > .ib-listview-body > :is(.ib-listview-list, ib-sortable > .ib-listview-list) {
-      padding-inline: var(--ib-fb-s) var(--ib-fb-e);
-    }
+    @media (width >= 96rem) {
+      :scope .ib-fullbleed-xxl {
+        --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
+        --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
+      }
 
-    :is(.ib-shell-main, .ib-example-preview) .ib-card.ib-fullbleed-base {
-      --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
-      border-block-width: 0;
-    }
-  }
+      :scope ib-table.ib-fullbleed-xxl > .ib-table-scroll, :scope .ib-listview.ib-fullbleed-xxl > .ib-listview-body, :scope .ib-card.ib-fullbleed-xxl {
+        margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
+        border-inline-width: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
 
-  @media (40rem <= width < 48rem) {
-    :is(.ib-shell-main, .ib-example-preview) .ib-fullbleed-sm {
-      --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
-      --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
-    }
+      :scope ib-table.ib-fullbleed-xxl > .ib-table-scroll > table > * > tr > :nth-child(1 of :not([class*="ib-hidden-from-"])),
+      :scope .ib-listview.ib-fullbleed-xxl:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
+        padding-inline-start: max(var(--ib-fb-s), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
+      }
 
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-sm > .ib-table-scroll, :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-sm > .ib-listview-body, :is(.ib-shell-main, .ib-example-preview) .ib-card.ib-fullbleed-sm {
-      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
-      border-inline-width: 0;
-      border-radius: 0;
-      box-shadow: none;
-    }
+      :scope ib-table.ib-fullbleed-xxl > .ib-table-scroll > table > * > tr > :nth-last-child(1 of :not([class*="ib-hidden-from-"])),
+      :scope .ib-listview.ib-fullbleed-xxl:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
+        padding-inline-end: max(var(--ib-fb-e), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
+      }
 
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-sm > .ib-table-scroll > table > * > tr > :nth-child(1 of :not(.ib-hidden-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)),
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-sm:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
-      padding-inline-start: max(var(--ib-fb-s), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
-    }
+      :scope .ib-listview.ib-fullbleed-xxl:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
+        border-radius: 0;
+      }
 
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-sm > .ib-table-scroll > table > * > tr > :nth-last-child(1 of :not(.ib-hidden-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)),
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-sm:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
-      padding-inline-end: max(var(--ib-fb-e), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
-    }
+      /* Items in a row, or cards: the list is inset as a whole, in line with the page's text. */
+      :scope .ib-listview.ib-fullbleed-xxl:is(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) > .ib-listview-body > :is(.ib-listview-list, ib-sortable > .ib-listview-list) {
+        padding-inline: var(--ib-fb-s) var(--ib-fb-e);
+      }
 
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-sm:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
-      border-radius: 0;
-    }
-
-    /* Items in a row, or cards: the list is inset as a whole, in line with the page's text. */
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-sm:is(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) > .ib-listview-body > :is(.ib-listview-list, ib-sortable > .ib-listview-list) {
-      padding-inline: var(--ib-fb-s) var(--ib-fb-e);
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) .ib-card.ib-fullbleed-sm {
-      --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
-      border-block-width: 0;
-    }
-  }
-
-  @media (48rem <= width < 64rem) {
-    :is(.ib-shell-main, .ib-example-preview) .ib-fullbleed-md {
-      --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
-      --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-md > .ib-table-scroll, :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-md > .ib-listview-body, :is(.ib-shell-main, .ib-example-preview) .ib-card.ib-fullbleed-md {
-      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
-      border-inline-width: 0;
-      border-radius: 0;
-      box-shadow: none;
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-md > .ib-table-scroll > table > * > tr > :nth-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)),
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-md:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
-      padding-inline-start: max(var(--ib-fb-s), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-md > .ib-table-scroll > table > * > tr > :nth-last-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)),
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-md:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
-      padding-inline-end: max(var(--ib-fb-e), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-md:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
-      border-radius: 0;
-    }
-
-    /* Items in a row, or cards: the list is inset as a whole, in line with the page's text. */
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-md:is(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) > .ib-listview-body > :is(.ib-listview-list, ib-sortable > .ib-listview-list) {
-      padding-inline: var(--ib-fb-s) var(--ib-fb-e);
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) .ib-card.ib-fullbleed-md {
-      --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
-      border-block-width: 0;
-    }
-  }
-
-  @media (64rem <= width < 80rem) {
-    :is(.ib-shell-main, .ib-example-preview) .ib-fullbleed-lg {
-      --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
-      --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-lg > .ib-table-scroll, :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-lg > .ib-listview-body, :is(.ib-shell-main, .ib-example-preview) .ib-card.ib-fullbleed-lg {
-      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
-      border-inline-width: 0;
-      border-radius: 0;
-      box-shadow: none;
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-lg > .ib-table-scroll > table > * > tr > :nth-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)),
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-lg:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
-      padding-inline-start: max(var(--ib-fb-s), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-lg > .ib-table-scroll > table > * > tr > :nth-last-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)),
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-lg:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
-      padding-inline-end: max(var(--ib-fb-e), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-lg:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
-      border-radius: 0;
-    }
-
-    /* Items in a row, or cards: the list is inset as a whole, in line with the page's text. */
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-lg:is(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) > .ib-listview-body > :is(.ib-listview-list, ib-sortable > .ib-listview-list) {
-      padding-inline: var(--ib-fb-s) var(--ib-fb-e);
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) .ib-card.ib-fullbleed-lg {
-      --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
-      border-block-width: 0;
-    }
-  }
-
-  @media (80rem <= width < 96rem) {
-    :is(.ib-shell-main, .ib-example-preview) .ib-fullbleed-xl {
-      --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
-      --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-xl > .ib-table-scroll, :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-xl > .ib-listview-body, :is(.ib-shell-main, .ib-example-preview) .ib-card.ib-fullbleed-xl {
-      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
-      border-inline-width: 0;
-      border-radius: 0;
-      box-shadow: none;
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-xl > .ib-table-scroll > table > * > tr > :nth-child(1 of :not(.ib-visible-from-xxl, [class*="ib-hidden-from-"]:not(.ib-hidden-from-xxl))),
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-xl:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
-      padding-inline-start: max(var(--ib-fb-s), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-xl > .ib-table-scroll > table > * > tr > :nth-last-child(1 of :not(.ib-visible-from-xxl, [class*="ib-hidden-from-"]:not(.ib-hidden-from-xxl))),
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-xl:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
-      padding-inline-end: max(var(--ib-fb-e), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-xl:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
-      border-radius: 0;
-    }
-
-    /* Items in a row, or cards: the list is inset as a whole, in line with the page's text. */
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-xl:is(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) > .ib-listview-body > :is(.ib-listview-list, ib-sortable > .ib-listview-list) {
-      padding-inline: var(--ib-fb-s) var(--ib-fb-e);
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) .ib-card.ib-fullbleed-xl {
-      --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
-      border-block-width: 0;
-    }
-  }
-
-  @media (width >= 96rem) {
-    :is(.ib-shell-main, .ib-example-preview) .ib-fullbleed-xxl {
-      --ib-fb-s: calc(var(--ib-main-ps, 0px) + var(--ib-bleed-pad, 0px));
-      --ib-fb-e: calc(var(--ib-main-pe, 0px) + var(--ib-bleed-pad, 0px));
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-xxl > .ib-table-scroll, :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-xxl > .ib-listview-body, :is(.ib-shell-main, .ib-example-preview) .ib-card.ib-fullbleed-xxl {
-      margin-inline: calc(var(--ib-fb-s) * -1) calc(var(--ib-fb-e) * -1);
-      border-inline-width: 0;
-      border-radius: 0;
-      box-shadow: none;
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-xxl > .ib-table-scroll > table > * > tr > :nth-child(1 of :not([class*="ib-hidden-from-"])),
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-xxl:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
-      padding-inline-start: max(var(--ib-fb-s), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) ib-table.ib-fullbleed-xxl > .ib-table-scroll > table > * > tr > :nth-last-child(1 of :not([class*="ib-hidden-from-"])),
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-xxl:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
-      padding-inline-end: max(var(--ib-fb-e), var(--ib-table-px, 0px), var(--ib-listview-px, 0px));
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-xxl:not(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) .ib-listview-item {
-      border-radius: 0;
-    }
-
-    /* Items in a row, or cards: the list is inset as a whole, in line with the page's text. */
-    :is(.ib-shell-main, .ib-example-preview) .ib-listview.ib-fullbleed-xxl:is(.ib-listview-horizontal, .ib-listview-cards, .ib-listview-columns) > .ib-listview-body > :is(.ib-listview-list, ib-sortable > .ib-listview-list) {
-      padding-inline: var(--ib-fb-s) var(--ib-fb-e);
-    }
-
-    :is(.ib-shell-main, .ib-example-preview) .ib-card.ib-fullbleed-xxl {
-      --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
-      border-block-width: 0;
+      :scope .ib-card.ib-fullbleed-xxl {
+        --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
+        border-block-width: 0;
+      }
     }
   }
 

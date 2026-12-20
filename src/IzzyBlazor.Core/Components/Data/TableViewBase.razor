@@ -597,10 +597,14 @@
     /// <summary>
     /// Runs the table edge to edge, at each breakpoint: its frame's sides and corners go, it reaches past the
     /// main area's side padding to the main area's edges, and its content stays in line with the page's.
-    /// Off by default. A phone page sets <c>new() { Base = true, Sm = false }</c>. Like a full-bleed
-    /// Section, it measures from AppMain, so use it at the page's top level, not in a box with padding.
+    /// Off by default, but a DataGrid's list form (<c>SmallScreen</c> List, its default) turns it on below
+    /// 640px; <c>false</c> keeps the frame there. Like a full-bleed Section, it measures from AppMain, so it
+    /// reaches the edges only at the page's top level: in a card, tile, dialog, popover or aside it keeps its frame.
     /// </summary>
     [Parameter] public Responsive<bool> FullBleed { get; set; }
+
+    /// <summary>Where it runs edge to edge: <see cref="FullBleed"/>, or a DataGrid's default for a phone.</summary>
+    private protected virtual Responsive<bool> Bleed => FullBleed;
 
     /// <summary>Row height and text size. <see cref="ControlSize.Sm"/> for dense data. Defaults to <see cref="ControlSize.Md"/>.</summary>
     [Parameter] public ControlSize Size { get; set; } = ControlSize.Md;
@@ -2553,7 +2557,7 @@
         classes.Add("ib-table-sm", Size == ControlSize.Sm);
         classes.Add("ib-table-lg", Size == ControlSize.Lg);
         classes.Add("ib-table-sticky", MaxHeight is not null);
-        ResponsiveBands.Add(classes, FullBleed, "ib-fullbleed");
+        ResponsiveBands.Add(classes, Bleed, "ib-fullbleed");
         base.BuildAttributes(classes, styles);
     }
 

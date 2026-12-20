@@ -39,6 +39,8 @@ public class DataGridDetailTests : BunitContext
             p.Add(x => x.RowLabel, o => $"Order {o.Id}");
             p.Add(x => x.Columns, Columns);
             p.Add(x => x.DetailTemplate, o => b => b.AddContent(0, $"Lines of {o.Id}"));
+            // The template's detail alone, with no hidden columns' values in it.
+            p.Add(x => x.SmallScreen, DataGridSmallScreen.Scroll);
             more?.Invoke(p);
         });
     }
