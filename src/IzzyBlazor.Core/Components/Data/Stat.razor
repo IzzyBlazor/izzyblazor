@@ -130,7 +130,10 @@
     /// <summary>A .NET format string for the <see cref="Sparkline"/>'s values as a screen reader hears them, such as <c>C0</c>.</summary>
     [Parameter] public string? SparklineFormat { get; set; }
 
-    /// <summary>An icon in a tinted square at the end.</summary>
+    /// <summary>
+    /// An icon in a tinted square at the end. In a <see cref="StatGroup"/> it shows in the phone's rows,
+    /// at their start in a gray tile, and on the tiles only with <see cref="StatGroup.Icons"/> Always.
+    /// </summary>
     [Parameter] public IconData? Icon { get; set; }
 
     /// <summary>Text size. Defaults to <see cref="ControlSize.Md"/>.</summary>

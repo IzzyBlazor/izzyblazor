@@ -2293,8 +2293,8 @@
     {
       "id": "stat-group", "icon": "Rows3", "name": "StatGroup", "category": "Display", "summary": "Shows a page's figures as tiles, or as rows on a phone.", "keywords": ["stats", "kpi", "metrics", "overview"],
       "examples": [
-        { "id": "stat-group-usage", "widthSwitch": true, "title": "An overview's figures", "lead": "Put the `Stat`s straight into a `StatGroup`, with no `Card` around them: the group frames each one as a tile. `Columns` sets how many tiles share a row, per breakpoint." },
-        { "id": "stat-group-rows", "widthSwitch": true, "title": "Rows on a phone", "lead": "On a phone the stats are one list of rows, each figure at the end of its row. `RowsBelow` sets where they change; `null` keeps tiles at every width.", "after": ["A worded figure, such as \"Not on sale\", is a size smaller in a row, so it stays on one line."] }
+        { "id": "stat-group-usage", "widthSwitch": true, "title": "An overview's figures", "lead": "Put the `Stat`s straight into a `StatGroup`, with no `Card` around them: the group frames each one as a tile. `Columns` sets how many tiles share a row, per breakpoint.", "after": ["A stat's `Icon` starts its row on a phone and stays off the tiles. To show it on the tiles too, set `Icons=\"StatIcons.Always\"`."] },
+        { "id": "stat-group-rows", "widthSwitch": true, "title": "Rows on a phone", "lead": "On a phone the stats are one list of rows, each icon in a gray tile at the start of its row and each figure at the end. `RowsBelow` sets where they change; `null` keeps tiles at every width.", "after": ["A worded figure, such as \"Not on sale\", is a size smaller in a row, so it stays on one line."] }
       ]
     },
 

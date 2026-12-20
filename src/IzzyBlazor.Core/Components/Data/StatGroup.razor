@@ -1,18 +1,20 @@
 @namespace IzzyBlazor
 @inherits LayoutItemBase
 @attribute [ModeSupport]
-@attribute [ImportantParameters(nameof(Columns), nameof(RowsBelow))]
+@attribute [ImportantParameters(nameof(Columns), nameof(RowsBelow), nameof(Icons))]
 
 @*
-    A page's key figures together, such as an overview's counts. Each Stat is a tile in a grid; with
-    RowsBelow they become one list of rows on a phone. Put the stats directly inside the group,
-    with no Card around them: the group draws each one's frame.
+    A page's key figures together, such as an overview's counts. Each Stat is a tile in a grid, and
+    on a phone one list of rows (RowsBelow). Put the stats directly inside the group, with no Card
+    around them: the group draws each one's frame.
 
     On phones:
-    - Below 640px the tiles are one list of rows (RowsBelow, Sm by default): the icon at the start, the
-      label with its note under it, and the figure at the end. Null keeps tiles, as many to a row as
-      Columns says. A figure of more than eight characters, such as "Not on
-      sale", is a size smaller there, so it stays on one line.
+    - Below 640px the tiles are one list of rows (RowsBelow, Sm by default): the label with its note
+      under it, and the figure at the end. Null keeps tiles, as many to a row as Columns says. A figure
+      of more than eight characters, such as "Not on sale", is a size smaller there, so it stays on one
+      line.
+    - Each Stat's Icon shows in the rows, at the start in a 40px gray tile, and not on the tiles
+      (Icons, Rows by default). StatIcons.Always shows it on the tiles too.
 
     Accessibility:
     - It renders a `div` with no role. Each stat is its own `dl`, so its label names its figure.
@@ -36,6 +38,14 @@
     /// </summary>
     [Parameter] public Breakpoint? RowsBelow { get; set; } = Breakpoint.Sm;
 
+    /// <summary>
+    /// Where each <see cref="Stat.Icon"/> shows: <see cref="StatIcons.Rows"/> (the default), only in the
+    /// rows form below <see cref="RowsBelow"/>, at each row's start; or <see cref="StatIcons.Always"/>,
+    /// on the tiles too. A row's icon tells the rows apart in a phone's list; tiles laid out side by side
+    /// don't need one.
+    /// </summary>
+    [Parameter] public StatIcons Icons { get; set; }
+
     /// <summary>The <see cref="Stat"/>s.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
@@ -47,6 +57,7 @@
     {
         classes.Add("ib-stat-group");
         classes.Add(RowsBelow is { } rows ? $"ib-stat-group-rows-below-{rows.Name()}" : null);
+        classes.Add("ib-stat-icons-rows", Icons == StatIcons.Rows);
         ApplyResponsive(classes, styles, Columns, "ib-stat-cols", "stat-cols", StyleValues.GridColumns);
         base.BuildAttributes(classes, styles);
     }
