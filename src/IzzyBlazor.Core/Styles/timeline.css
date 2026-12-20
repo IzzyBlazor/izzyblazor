@@ -307,89 +307,92 @@
     margin-block-start: 0;
   }
 
-  /* SmallScreen="List" on a phone (MP3): a feed's rows, not steps. The line between the markers goes and a
+  /* The list form on a phone (MP3, MP4): SmallScreen List, or Auto (the default) once an item links
+     somewhere, which makes it a feed of rows that open. The line between the markers goes and a
      divider runs under each item; each keeps its marker (an icon, an avatar or a dot). */
   @media (width < 40rem) {
-    .ib-timeline-phone-list > .ib-timeline-item {
-      padding-block: var(--ib-space-3);
-      border-bottom: 1px solid var(--ib-color-border);
-    }
+    :is(.ib-timeline-phone-list, .ib-timeline-phone-auto:where(:has(> .ib-timeline-item a.ib-timeline-title))) {
+      & > .ib-timeline-item {
+        padding-block: var(--ib-space-3);
+        border-bottom: 1px solid var(--ib-color-border);
+      }
 
-    /* Three steps, as a list row's (MP3): the title at 16px, the content at 14px, the time under it at 12px,
-       2px apart. */
-    .ib-timeline-phone-list .ib-timeline-title {
-      font-size: var(--ib-text-md);
-    }
+      /* Three steps, as a list row's (MP3): the title at 16px, the content at 14px, the time under it at 12px,
+         2px apart. */
+      & .ib-timeline-title {
+        font-size: var(--ib-text-md);
+      }
 
-    /* The item's step in the selector outranks a time placed below by width (ib-timeline-time-below-to-sm, 4px). */
-    .ib-timeline-phone-list > .ib-timeline-item :is(.ib-timeline-content, .ib-timeline-time) {
-      margin-block-start: 0.125rem;
-    }
+      /* The item's step in the selector outranks a time placed below by width (ib-timeline-time-below-to-sm, 4px). */
+      & > .ib-timeline-item :is(.ib-timeline-content, .ib-timeline-time) {
+        margin-block-start: 0.125rem;
+      }
 
-    .ib-timeline-phone-list .ib-timeline-time {
-      font-size: var(--ib-text-xs);
-    }
+      & .ib-timeline-time {
+        font-size: var(--ib-text-xs);
+      }
 
-    .ib-timeline-phone-list > .ib-timeline-item:first-child {
-      padding-block-start: 0;
-    }
+      & > .ib-timeline-item:first-child {
+        padding-block-start: 0;
+      }
 
-    .ib-timeline-phone-list > .ib-timeline-item:last-child {
-      padding-block-end: var(--ib-space-3);
-    }
+      & > .ib-timeline-item:last-child {
+        padding-block-end: var(--ib-space-3);
+      }
 
-    .ib-timeline-phone-list > .ib-timeline-item::before {
-      content: none;
-    }
+      & > .ib-timeline-item::before {
+        content: none;
+      }
 
-    /* An item with an Href is a row that opens, as a ListView's: the whole row is the title's link, which
-       reads as a title (no link color), and a chevron ends it. The ring goes round the row. */
-    .ib-timeline-phone-list > .ib-timeline-item:has(a.ib-timeline-title) {
-      padding-inline-end: calc(1.25rem + var(--ib-space-2));
-    }
+      /* An item with an Href is a row that opens, as a ListView's: the whole row is the title's link, which
+         reads as a title (no link color), and a chevron ends it. The ring goes round the row. */
+      & > .ib-timeline-item:has(a.ib-timeline-title) {
+        padding-inline-end: calc(1.25rem + var(--ib-space-2));
+      }
 
-    .ib-timeline-phone-list > .ib-timeline-item:has(a.ib-timeline-title)::after {
-      content: "";
-      position: absolute;
-      inset-block-start: 50%;
-      inset-inline-end: 0;
-      width: 1.25rem;
-      height: 1.25rem;
-      translate: 0 -50%;
-      background-color: var(--ib-color-subtle);
-      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat;
-      pointer-events: none;
-    }
+      & > .ib-timeline-item:has(a.ib-timeline-title)::after {
+        content: "";
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-end: 0;
+        width: 1.25rem;
+        height: 1.25rem;
+        translate: 0 -50%;
+        background-color: var(--ib-color-subtle);
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+        pointer-events: none;
+      }
 
-    .ib-timeline-phone-list > .ib-timeline-item:has(a.ib-timeline-title):dir(rtl)::after {
-      scale: -1 1;
-    }
+      & > .ib-timeline-item:has(a.ib-timeline-title):dir(rtl)::after {
+        scale: -1 1;
+      }
 
-    .ib-timeline-phone-list a.ib-timeline-title {
-      color: var(--ib-color-on-surface);
-      text-decoration: none;
-    }
+      & a.ib-timeline-title {
+        color: var(--ib-color-on-surface);
+        text-decoration: none;
+      }
 
-    .ib-timeline-phone-list a.ib-timeline-title::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-    }
+      & a.ib-timeline-title::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
 
-    /* Its own buttons and links stay pressable over the row's. */
-    .ib-timeline-phone-list > .ib-timeline-item:has(a.ib-timeline-title) :is(.ib-timeline-actions, .ib-timeline-content :is(a, button)) {
-      position: relative;
-      z-index: 1;
-    }
+      /* Its own buttons and links stay pressable over the row's. */
+      & > .ib-timeline-item:has(a.ib-timeline-title) :is(.ib-timeline-actions, .ib-timeline-content :is(a, button)) {
+        position: relative;
+        z-index: 1;
+      }
 
-    .ib-timeline-phone-list a.ib-timeline-title:focus-visible {
-      outline: none;
-    }
+      & a.ib-timeline-title:focus-visible {
+        outline: none;
+      }
 
-    /* Outside the row: it runs edge to edge with its marker at the edge, which an inset ring would cross. */
-    .ib-timeline-phone-list > .ib-timeline-item:has(a.ib-timeline-title:focus-visible) {
-      outline: 2px solid var(--ib-color-focus, var(--ib-color-primary));
-      outline-offset: 2px;
+      /* Outside the row: it runs edge to edge with its marker at the edge, which an inset ring would cross. */
+      & > .ib-timeline-item:has(a.ib-timeline-title:focus-visible) {
+        outline: 2px solid var(--ib-color-focus, var(--ib-color-primary));
+        outline-offset: 2px;
+      }
     }
   }
 

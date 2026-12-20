@@ -13,7 +13,7 @@ namespace IzzyBlazor;
 /// <phones>
 /// <list type="bullet">
 /// <item><see cref="TimePlacement"/> can put the time under the content on a narrow screen and elsewhere from a breakpoint up.</item>
-/// <item>With <c>SmallScreen="TimelineSmallScreen.List"</c>, on a screen under 640px it's a list: no line between the markers, a divider under each item, and a 16px title over 14px content and a 12px time. An item with an Href is a row that opens: the whole row is its link, ending in a chevron, as a ListView's. Off by default.</item>
+/// <item>Once any item has an Href, on a screen under 640px it's a list (<c>SmallScreen</c> Auto, the default): no line between the markers, a divider under each item, and a 16px title over 14px content and a 12px time. An item with an Href is a row that opens: the whole row is its link, ending in a chevron, as a ListView's. <c>SmallScreen="TimelineSmallScreen.Timeline"</c> keeps the line on a phone; <c>List</c> makes it a list with no links too.</item>
 /// </list>
 /// </phones>
 /// <accessibility>
@@ -71,9 +71,10 @@ public class Timeline : Box
     [Parameter] public ControlSize Size { get; set; } = ControlSize.Md;
 
     /// <summary>
-    /// How it's drawn on a screen under 640px: <see cref="TimelineSmallScreen.Timeline"/>, its markers on a
-    /// line (the default), or <see cref="TimelineSmallScreen.List"/>, rows split by dividers with no line, for an
-    /// activity feed.
+    /// How it's drawn on a screen under 640px: <see cref="TimelineSmallScreen.Auto"/> (the default), a list
+    /// once any item has an Href and a timeline otherwise; <see cref="TimelineSmallScreen.Timeline"/>, its
+    /// markers on a line; or <see cref="TimelineSmallScreen.List"/>, rows split by dividers with no line, for
+    /// an activity feed.
     /// </summary>
     [Parameter] public TimelineSmallScreen SmallScreen { get; set; }
 
@@ -108,7 +109,13 @@ public class Timeline : Box
 
         classes.Add("ib-timeline-ring", Marker == TimelineMarker.Ring);
         classes.Add("ib-timeline-sm", Size == ControlSize.Sm);
-        classes.Add("ib-timeline-phone-list", SmallScreen == TimelineSmallScreen.List);
+        // Auto's list waits on a linked item, which the sheet finds (:has), so it holds on a static page.
+        classes.Add(SmallScreen switch
+        {
+            TimelineSmallScreen.List => "ib-timeline-phone-list",
+            TimelineSmallScreen.Auto => "ib-timeline-phone-auto",
+            _ => null,
+        });
     }
 
     // A placement's name in its classes; none for Above, the sheet's default.

@@ -3,7 +3,13 @@ namespace IzzyBlazor;
 /// <summary>How a <see cref="Timeline"/> draws itself on a screen under 640px.</summary>
 public enum TimelineSmallScreen
 {
-    /// <summary>As on a wide screen: its markers on a line. The default, for steps in an order (a delivery, a build).</summary>
+    /// <summary>
+    /// <see cref="List"/> once any item has an <see cref="TimelineItem.Href"/> (an activity feed whose rows
+    /// open their event or record), otherwise <see cref="Timeline"/>. The default.
+    /// </summary>
+    Auto,
+
+    /// <summary>As on a wide screen: its markers on a line. For steps in an order (a delivery, a build).</summary>
     Timeline,
 
     /// <summary>
