@@ -33,9 +33,10 @@
       `Errors` also sets `aria-invalid`.
     - With script, the chosen file's name and size (or "3 files") are announced politely; there's
       no list of the files.
-    - With script, a file of the wrong type or over `MaxFileSize` is named in an error line under
-      the zone, announced politely and linked to the input (`aria-invalid`, `aria-describedby`), and
-      the form doesn't post until the choice changes. A refused drop says so the same way.
+    - With script, a file of the wrong type or over `MaxFileSize` is named in an error line last in
+      the field, announced politely and linked to the input (`aria-invalid`, and `aria-describedby`,
+      which always names the line, empty until then); the form doesn't post until the choice changes.
+      A refused drop says so the same way.
     - Dropping is a pointer-only extra: the picker does the same from the keyboard.
     See also: Form, TextField, FieldFrame.
 *@
@@ -66,10 +67,9 @@
     </ib-file-upload>
     </div>
     @* A chosen or dropped file the script refuses (wrong type, too large) says why here, empty until then; the
-       script moves it to the end of the field, after the hint and any errors, as a field's error line. The icon
-       waits in a template for it. *@
-    <div class="ib-file-check" id="@CheckId" aria-live="polite"></div>
-    <template class="ib-file-check-icon"><OwnIcon Purpose="IconPurpose.Error" /></template>
+       field's CSS puts it last, after the hint and any errors. The icon waits in a template for it. *@
+    <div class="ib-field-error ib-file-check" id="@CheckId" aria-live="polite"></div>
+    <template id="@(CheckId)-icon"><OwnIcon Purpose="IconPurpose.Error" /></template>
 </FieldFrame>
 
 @code {
@@ -203,11 +203,13 @@
     {
         get
         {
-            var ids = new List<string>(3);
+            var ids = new List<string>(4);
             if (!string.IsNullOrEmpty(ShownAcceptText)) ids.Add(AcceptId);
             if (!string.IsNullOrWhiteSpace(Hint)) ids.Add(HintId);
             if (Errors is { Count: > 0 }) ids.Add(ErrorId);
-            return ids.Count == 0 ? null : string.Join(' ', ids);
+            // The script's line for a refused file, empty (so it adds nothing) until it says why.
+            ids.Add(CheckId);
+            return string.Join(' ', ids);
         }
     }
 

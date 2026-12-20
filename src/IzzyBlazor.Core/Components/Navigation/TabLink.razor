@@ -29,7 +29,8 @@
     /// <summary>
     /// Colors the badge, solid, so it stands out from the tab's text: <see cref="Status.Success"/>
     /// for an offer such as "2 months free", <see cref="Status.Danger"/> for something that needs
-    /// attention. Defaults to <see cref="Status.Neutral"/>, a quiet gray count.
+    /// attention. Defaults to <see cref="Status.Neutral"/>, a quiet gray count, tinted
+    /// in the accent on the selected tab of an underlined row.
     /// </summary>
     [Parameter] public Status BadgeStatus { get; set; } = Status.Neutral;
 

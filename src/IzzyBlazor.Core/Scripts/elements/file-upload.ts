@@ -9,7 +9,7 @@ import { IzzyElement, defineElement } from "../izzy-element";
  *   input's accept attribute are refused (the picker filters by type, a drop doesn't)
  * - flagging chosen files of the wrong type, or over data-ib-max-size, before the form posts
  *   (setCustomValidity), stopping the form's submit while one is chosen, and saying why in the
- *   error line under the zone (data-ib-check-id), linked to the input while it shows
+ *   field's error line for it (data-ib-check-id), which the input's aria-describedby names
  * - a console warning when the form would post only file names (no multipart enctype)
  */
 class FileUpload extends IzzyElement {
@@ -72,12 +72,7 @@ class FileUpload extends IzzyElement {
     const chosen = this.querySelector(".ib-file-chosen")!;
     // The line under the zone: what's wrong with the choice, in place of the browser's bubble.
     const line = this.dataset.ibCheckId ? document.getElementById(this.dataset.ibCheckId) : null;
-    const icon = line?.nextElementSibling instanceof HTMLTemplateElement ? line.nextElementSibling : null;
-    if (line) {
-      line.classList.add("ib-field-error");
-      line.parentElement?.append(line);
-    }
-    const serverInvalid = input.getAttribute("aria-invalid") === "true";
+    const icon = line ? document.getElementById(line.id + "-icon") as HTMLTemplateElement | null : null;
     const say = (message: string) => {
       if (!line) return;
       const p = document.createElement("p");
@@ -85,12 +80,10 @@ class FileUpload extends IzzyElement {
         if (icon) p.append(icon.content.cloneNode(true));
         p.append(" " + message);
       }
+      // The input's aria-describedby already names the line (FileUpload renders it so).
       line.replaceChildren(...(message ? [p] : []));
-      const ids = (input.getAttribute("aria-describedby") ?? "").split(" ").filter((id) => id && id !== line.id);
-      if (message) ids.push(line.id);
-      if (ids.length) input.setAttribute("aria-describedby", ids.join(" "));
-      else input.removeAttribute("aria-describedby");
-      if (message || serverInvalid) input.setAttribute("aria-invalid", "true");
+      // The field's own errors (FieldFrame's, "<input id>-error") keep it invalid while they show.
+      if (message || document.getElementById(input.id + "-error")) input.setAttribute("aria-invalid", "true");
       else input.removeAttribute("aria-invalid");
     };
     const check = () => {
@@ -131,7 +124,9 @@ class FileUpload extends IzzyElement {
     // A refused drop says why in the line, without clearing an earlier choice or stopping the post:
     // the line stays until the next choice or drop.
     const refuse = (file: File) => {
-      say((this.dataset.ibWrongType ?? "{0} isn't an accepted file type.").replace("{0}", file.name));
+      // A reason the kept files already have (one is too large) stays in the line too.
+      const wrong = (this.dataset.ibWrongType ?? "{0} isn't an accepted file type.").replace("{0}", file.name);
+      say(input.validationMessage ? `${wrong} ${input.validationMessage}` : wrong);
     };
   }
 }

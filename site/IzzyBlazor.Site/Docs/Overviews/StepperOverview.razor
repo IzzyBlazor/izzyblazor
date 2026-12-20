@@ -15,7 +15,7 @@
 <TextBlock>A stepper usually heads the form for each step, beside what the user has chosen so far.</TextBlock>
 <ExampleViewer Example="stepper-checkout" WidthSwitch />
 <TextBlock>This example keeps the step in the URL as <Code>?step=</Code>. Each step's form moves on to the next step once it's valid: with a form post on static pages, and in C# on interactive pages. So it works with JavaScript off too.</TextBlock>
-<TextBlock>Below 640px, the steps stay a row of markers, and only the current step's label shows. A finished step's link is still there, on its marker.</TextBlock>
+<TextBlock>Below 640px, the steps are a row of dots with "Step 2 of 3 · Shipping" under them. The dots aren't links, so each step's Back button is the way to an earlier one. <Code>SmallScreen="StepperSmallScreen.Markers"</Code> keeps the markers.</TextBlock>
 
 <Heading Level="2">Vertical, with descriptions</Heading>
 <TextBlock>A vertical stepper keeps the steps in a column on every screen. Set <Code>Orientation="Orientation.Vertical"</Code>. To add a line under a step's label, set the <Code>Step</Code>'s <Code>Description</Code>; to show an icon in its marker until the step is done, set its <Code>Icon</Code>.</TextBlock>

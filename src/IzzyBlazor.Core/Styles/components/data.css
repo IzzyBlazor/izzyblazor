@@ -1211,8 +1211,17 @@
     padding-block-end: 0;
   }
 
+  /* An EmptyState's own space above its actions and under them, by its size. */
   .ib-table-empty-content > .ib-empty:not(.ib-empty-bordered) + .ib-table-empty-clear {
     margin-block: var(--ib-space-5) var(--ib-space-10);
+  }
+
+  .ib-table-empty-content > .ib-empty-sm:not(.ib-empty-bordered) + .ib-table-empty-clear {
+    margin-block-end: var(--ib-space-6);
+  }
+
+  .ib-table-empty-content > .ib-empty-lg:not(.ib-empty-bordered) + .ib-table-empty-clear {
+    margin-block: var(--ib-space-8) var(--ib-space-16);
   }
 
   /* A failed load: the message, then Retry. In place of the rows it sits where "No items" would,

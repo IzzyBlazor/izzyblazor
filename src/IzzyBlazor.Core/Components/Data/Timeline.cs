@@ -64,7 +64,7 @@ public class Timeline : Box
     [Parameter] public TimelineMarker Marker { get; set; }
 
     /// <summary>
-    /// <see cref="ControlSize.Sm"/> for a compact list (smaller markers and text, closer items), such
+    /// <see cref="ControlSize.Sm"/> for a smaller list (smaller markers and text, closer items), such
     /// as recent activity in a sidebar. Defaults to
     /// <see cref="ControlSize.Md"/>.
     /// </summary>
@@ -73,8 +73,8 @@ public class Timeline : Box
     /// <summary>
     /// <see cref="TimelineDensity.Compact"/> for a long record read at a glance, such as a request's history
     /// or an audit trail: one line an item, its time at the end of the title's line (unless
-    /// <see cref="TimePlacement"/> puts it elsewhere), a 16px icon with no disc or a 20px avatar, and
-    /// items 12px apart. The line between the markers stays, so the items still read as a sequence.
+    /// <see cref="TimePlacement"/> puts it elsewhere), a 16px icon with no disc (a done or current one keeps
+    /// its fill, which marks it) or a 20px avatar, and items 12px apart. The line between the markers stays, so the items still read as a sequence.
     /// Defaults to <see cref="TimelineDensity.Standard"/>.
     /// </summary>
     [Parameter] public TimelineDensity Density { get; set; }
@@ -98,9 +98,10 @@ public class Timeline : Box
         // another from it: the sheet has each placement's rules once for every width and once
         // from each breakpoint, and Below's once under each.
         var entries = TimePlacement.Entries.ToList();
-        // Unset, a compact timeline's time goes at the end of the title's line.
-        var unset = Density == TimelineDensity.Compact ? TimelinePlacement.End : TimelinePlacement.Above;
-        var narrow = entries.Count > 0 && entries[0].Breakpoint is null ? entries[0].Value : unset;
+        // Unset, a compact timeline's time goes at the end of the title's line; set only from a breakpoint,
+        // it's above below that, as on any timeline.
+        var narrow = entries.Count > 0 && entries[0].Breakpoint is null ? entries[0].Value
+            : entries.Count == 0 && Density == TimelineDensity.Compact ? TimelinePlacement.End : TimelinePlacement.Above;
         var change = entries.FirstOrDefault(e => e.Breakpoint is not null && e.Value != narrow);
         if (change.Breakpoint is not { } from)
         {
@@ -171,7 +172,7 @@ public enum TimelinePlacement
 /// <summary>How much room a <see cref="Timeline"/>'s items take.</summary>
 public enum TimelineDensity
 {
-    /// <summary>Each item's time, title and content on lines of their own, 24px markers. The default.</summary>
+    /// <summary>Each item's time above its title (unless TimePlacement moves it), full-size markers and spacing. The default.</summary>
     Standard,
 
     /// <summary>One line an item, small markers with no disc, items close together: a history or an audit trail.</summary>

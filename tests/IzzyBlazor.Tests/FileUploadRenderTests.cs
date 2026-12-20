@@ -36,8 +36,8 @@ public class FileUploadRenderTests : BunitContext
 
         Assert.Contains("ib-field-invalid", cut.Find(".ib-field").ClassList);
         Assert.Equal("true", input.GetAttribute("aria-invalid"));
-        Assert.Equal($"{input.Id}-hint {input.Id}-error", input.GetAttribute("aria-describedby"));
-        Assert.Contains("Choose a photo.", cut.Find(".ib-field-error").TextContent);
+        Assert.Equal($"{input.Id}-hint {input.Id}-error {input.Id}-check", input.GetAttribute("aria-describedby"));
+        Assert.Contains("Choose a photo.", cut.Find($"#{input.Id}-error").TextContent);
     }
 
     [Fact]

@@ -485,12 +485,18 @@
     transition: border-color var(--ib-duration-fast) var(--ib-ease), background-color var(--ib-duration-fast) var(--ib-ease), box-shadow var(--ib-duration-fast) var(--ib-ease);
   }
 
-  /* Beside a Preview (what's there now), the zone takes the rest of the line. */
-  /* The script's line under the zone (wrong type, too large) takes no room until it says something. */
-  .ib-file-check:empty {
-    display: none;
+  /* The script's line for a refused file (wrong type, too large): last in the field, after the hint and any
+     errors, in an error's look. Empty, it takes no room (the field's gap too) but stays a live region, so
+     what it says next is announced. */
+  .ib-file-check {
+    order: 1;
   }
 
+  .ib-file-check:empty {
+    margin-block-start: calc(-1 * var(--ib-space-1));
+  }
+
+  /* Beside a Preview (what's there now), the zone takes the rest of the line. */
   .ib-file-row {
     display: flex;
     align-items: stretch;
