@@ -25,8 +25,8 @@ public sealed class IzzyBlazorOptions
     public bool AppNameInTitle { get; set; } = true;
 
     /// <summary>
-    /// The app's own defaults for a component's parameters, such as how every <see cref="DialogFooter"/> draws on a
-    /// phone: <c>o.Defaults&lt;DialogFooter&gt;().Set(f => f.StackBelow, Breakpoint.Sm)</c>. A value written on the
+    /// The app's own defaults for a component's parameters, such as keeping every <see cref="DialogFooter"/>'s buttons
+    /// in a row on a phone: <c>o.Defaults&lt;DialogFooter&gt;().Set(f => f.StackBelow, null)</c>. A value written on the
     /// component's tag still wins, <c>@null</c> included. For a generic component, any item type reaches every one of
     /// it: <c>o.Defaults&lt;DataGrid&lt;object&gt;&gt;().Set(g => g.Striped, true)</c>. They reach that component only, not
     /// components built on it, nor the buttons, icons, badges and fields a component draws inside itself (a dialog's
@@ -37,7 +37,7 @@ public sealed class IzzyBlazorOptions
     /// <code>
     /// builder.Services.AddIzzyBlazor(o =>
     /// {
-    ///     o.Defaults&lt;FormActions&gt;().Set(a => a.StackBelow, Breakpoint.Sm);
+    ///     o.Defaults&lt;FormActions&gt;().Set(a => a.StackBelow, null);
     ///     o.Defaults&lt;Button&gt;().Set(b => b.Variant, ButtonVariant.Outline).Set(b => b.Size, ControlSize.Lg);
     /// });
     /// </code>

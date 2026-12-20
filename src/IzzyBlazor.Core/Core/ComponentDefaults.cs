@@ -11,7 +11,7 @@ namespace IzzyBlazor;
 /// </summary>
 /// <example>
 /// <code>
-/// o.Defaults&lt;DialogFooter&gt;().Set(f => f.StackBelow, Breakpoint.Sm);
+/// o.Defaults&lt;DialogFooter&gt;().Set(f => f.StackBelow, null);
 /// </code>
 /// </example>
 public sealed class ComponentDefaults<TComponent> where TComponent : IComponent
@@ -22,7 +22,7 @@ public sealed class ComponentDefaults<TComponent> where TComponent : IComponent
 
     /// <summary>
     /// Sets <paramref name="parameter"/>'s default to <paramref name="value"/>, such as
-    /// <c>.Set(f => f.StackBelow, Breakpoint.Sm)</c>. A value written on the component's tag still wins,
+    /// <c>.Set(f => f.StackBelow, null)</c>. A value written on the component's tag still wins,
     /// <c>@null</c> included. Returns this, for the component's next parameter.
     /// </summary>
     public ComponentDefaults<TComponent> Set<TValue>(Expression<Func<TComponent, TValue>> parameter, TValue value)

@@ -30,9 +30,9 @@
     On phones:
     - Its content lays out by the dialog's width, not the page's: a form or list in it adapts as it would
       in any space that narrow.
-    - A DialogFooter keeps its buttons in a row. With `StackBelow` (Sm for phones) they stack at the full
-      width below that screen width, the main action on top. Set it for the whole app, confirmations and the
-      library's own dialogs included, with `o.Defaults<DialogFooter>().Set(f => f.StackBelow, Breakpoint.Sm)`.
+    - A DialogFooter stacks its buttons at the full width below 640px (`StackBelow`, Sm by default), the
+      main action on top. Null keeps them in a row at every width; set it for the whole app, confirmations
+      and the library's own dialogs included, with `o.Defaults<DialogFooter>().Set(f => f.StackBelow, null)`.
     - `FullscreenBelow` fills the screen below a width. Off by default. Without a Cancel, the X goes
       before the title there.
     - On a touch screen a bottom sheet (`Placement="DialogPlacement.Bottom"`) has a grab handle, and
