@@ -316,6 +316,24 @@
     --ib-sb-line-bottom: transparent;
   }
 
+  /* A footer whose every item shows only from a larger width (an account menu that moves to the header on a
+     phone) is gone below it: no empty band with its line. One block for each width. */
+  @media (width < 40rem) {
+    .ib-shell-sidebar-foot:not(:has(> :not(.ib-shell-sidebar-slot, .ib-visible-from-sm), > .ib-shell-sidebar-slot > :not(link, script, style, .ib-visible-from-sm))) { display: none; }
+  }
+  @media (width < 48rem) {
+    .ib-shell-sidebar-foot:not(:has(> :not(.ib-shell-sidebar-slot, .ib-visible-from-sm, .ib-visible-from-md), > .ib-shell-sidebar-slot > :not(link, script, style, .ib-visible-from-sm, .ib-visible-from-md))) { display: none; }
+  }
+  @media (width < 64rem) {
+    .ib-shell-sidebar-foot:not(:has(> :not(.ib-shell-sidebar-slot, .ib-visible-from-sm, .ib-visible-from-md, .ib-visible-from-lg), > .ib-shell-sidebar-slot > :not(link, script, style, .ib-visible-from-sm, .ib-visible-from-md, .ib-visible-from-lg))) { display: none; }
+  }
+  @media (width < 80rem) {
+    .ib-shell-sidebar-foot:not(:has(> :not(.ib-shell-sidebar-slot, .ib-visible-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl), > .ib-shell-sidebar-slot > :not(link, script, style, .ib-visible-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl))) { display: none; }
+  }
+  @media (width < 96rem) {
+    .ib-shell-sidebar-foot:not(:has(> :not(.ib-shell-sidebar-slot, .ib-visible-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl), > .ib-shell-sidebar-slot > :not(link, script, style, .ib-visible-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl))) { display: none; }
+  }
+
   .ib-shell-sidebar-head > .ib-shell-collapse,
   .ib-shell-sidebar-foot > .ib-shell-collapse {
     flex: none;
@@ -2835,6 +2853,8 @@
   /* The drawer's close button is pulled out as the header's menu button is (MP8, MP9): its glyph where the
      menu glyph was, on the text's line, and what follows it (the brand) 16px after the glyph. */
   .ib-shell-sidebar-close > .ib-btn {
+    /* Its own width: the box around it is narrower by the pulled-out margins, and 100% of it would shrink the button. */
+    max-width: none;
     margin-inline: calc((var(--ib-btn-h) - var(--ib-icon-size, 1.25rem)) / -2) calc(var(--ib-space-2) * -1);
   }
 
