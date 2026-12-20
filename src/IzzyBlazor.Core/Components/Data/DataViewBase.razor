@@ -6,6 +6,9 @@
     // The footer under the items when they're paged: the size menu, the range ("1–10 of 42") and
     // the pages, or First/Previous/Next. A list that grows (Load more, on scroll) has none: its
     // control is inline, after the last item (MoreRow). Its classes are Table's, which drew it first.
+    // While every item fits on one page there's nothing to page: the footer is out of sight (its
+    // range still a status for screen readers), showing only the selection's count while there is
+    // one. A size menu with a smaller size than the items keeps it in sight.
     internal RenderFragment Footer(string pagesLabel) => __builder =>
     {
         if (EffectivePageSize is not { } size || !ShowFooter || Appending || VirtualRows)
@@ -19,12 +22,15 @@
             return;
         }
 
-        <div class="ib-data-footer">
+        var onePage = ActivePaging == DataPaging.Pages ? (_total ?? 0) <= size && _page <= 1 : _cursor is null && _next is null;
+        var sizes = PageSizeOptions is { Count: > 0 } offered && (_total ?? _items.Count) > offered.Min() ? offered : null;
+        var hidden = onePage && sizes is null;
+        <div class="@(hidden ? "ib-data-footer ib-data-footer-one" : "ib-data-footer")">
             <div class="ib-data-footer-info">
                 @* A status region, so screen readers hear the new range after sorting, paging or filtering. *@
-                <span class="ib-data-summary" role="status">@Summary(size)</span>
+                <span class="@(hidden ? "ib-data-summary ib-visually-hidden" : "ib-data-summary")" role="status">@Summary(size)</span>
                 @SelectionSummary
-                @if (PageSizeOptions is { Count: > 0 } options)
+                @if (sizes is { } options)
                 {
                     @* Rows per page: an option menu, so it works with no script (each size a link). *@
                     <span class="ib-data-page-size">
@@ -49,8 +55,8 @@
                     </span>
                 }
             </div>
-            @* One page has nothing to page through: the range alone ("1–7 of 7"). *@
-            @if (ActivePaging == DataPaging.Pages && (_total ?? 0) <= size && _page <= 1)
+            @* One page has nothing to page through. *@
+            @if (onePage)
             {
             }
             else if (ActivePaging == DataPaging.Pages && UseState)

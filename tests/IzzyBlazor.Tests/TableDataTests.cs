@@ -396,4 +396,17 @@ public class TableDataTests : BunitContext
         Assert.Equal(new[] { "Ada", "Grace", "Alan" }, Names(cut));
         Assert.Equal("Filter Status: 2 selected", cut.FindAll(".ib-table-filter-button")[2].GetAttribute("title"));
     }
+
+    [Fact]
+    public void One_page_of_rows_has_no_pager_line()
+    {
+        Static();
+        var cut = Render<Table<Row>>(p => p.Add(t => t.Items, Rows).Add(t => t.PageSize, 10).Add(t => t.Columns, Columns));
+
+        // Out of sight with nothing to page; the range stays a status for screen readers.
+        var footer = cut.Find(".ib-data-footer");
+        Assert.Contains("ib-data-footer-one", footer.ClassList);
+        Assert.Empty(footer.QuerySelectorAll(".ib-pagination"));
+        Assert.Equal("1–4 of 4", footer.QuerySelector(".ib-visually-hidden[role=status]")!.TextContent);
+    }
 }

@@ -2192,6 +2192,15 @@
     display: none;
   }
 
+  /* One page (no sizes to choose): out of sight, as .ib-visually-hidden, so its range is still read. */
+  .ib-data-footer-one:not(:has(.ib-selection-summary:not([hidden]))) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
   /* Clear works with script (or on interactive pages); until it's ready, out of sight but holding its
      place. With no script it isn't there. */
   :is(ib-table, ib-listview):not([data-ready], [data-ib-interactive]) .ib-selection-clear {
