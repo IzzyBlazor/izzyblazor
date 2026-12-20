@@ -37,8 +37,9 @@
       range under it is read when it changes).
     - Without script, or with `Live` false, an Apply button submits; "Clear" is a link.
     - Below `CollapseBelow`, the fields other than the search are in a bottom
-      sheet that a "Filters" button opens: a modal dialog named by `FiltersText`, with a Close
-      button. The button shows how many filters are set. In the sheet each field's `Label` shows,
+      sheet that an icon button opens: a modal dialog named by `FiltersText` ("Filters", or "Filter
+      and sort" when it holds a sort), as the button is, with a Close button. The count of filters
+      set sits on the button's icon. In the sheet each field's `Label` shows,
       and Escape, Close or a tap outside closes it. On a wide screen the sheet isn't a dialog.
     - A filter that's set is drawn in the primary color, and so is the Filters button while any
       of its filters is set; the value itself says what's set, so color isn't the only cue.
@@ -101,13 +102,8 @@
                 </CascadingValue>
                 @Buttons("ib-filter-buttons", "ib-btn ib-btn-neutral ib-btn-outline ib-filter-apply", "ib-btn ib-btn-primary ib-btn-ghost ib-filter-clear ib-filter-clear-inline")
             </div>
-            <button type="button" class="@($"ib-btn {(PanelCount > 0 ? "ib-btn-primary" : "ib-btn-neutral")} ib-btn-outline ib-filter-more-button")"
-                    commandfor="@PanelId" command="show-modal" aria-haspopup="dialog">
-                <OwnIcon Purpose="IconPurpose.FilterSheet" />
-                <span class="ib-btn-label">@(FiltersText ?? TextDefaults.Filters)</span>@if (PanelCount > 0)
-                {<span class="ib-badge ib-badge-solid ib-badge-pill ib-filter-count">@PanelCount</span>}
-            </button>
-            <Dialog Id="@PanelId" Title="@(FiltersText ?? TextDefaults.Filters)" Placement="DialogPlacement.Bottom" InsideForm QueryKey="@null" Class="ib-filter-more">
+            @SheetButtonOf("ib-btn-outline ib-filter-more-button")
+            <Dialog Id="@PanelId" Title="@SheetName" Placement="DialogPlacement.Bottom" InsideForm QueryKey="@null" Class="ib-filter-more">
                 <DialogFooter StackBelow="@null" Class="ib-filter-panel-foot">
                     @if (HasValues)
                     {
@@ -145,13 +141,13 @@
 
     /// <summary>
     /// Below this width the search stays in the row and the other fields go in a bottom sheet that a
-    /// "Filters" button opens, at the large size, with Apply and Clear. The button shows how many of them are
-    /// set. A <see cref="FilterSearch"/> comes first in the row. Defaults to <c>Breakpoint.Sm</c>, a phone's
+    /// button opens (its icon alone, named "Filters", or "Filter and sort" with a sort), at the large size, with
+    /// Apply and Clear. The count of them set sits on the button's icon. A <see cref="FilterSearch"/> comes first in the row. Defaults to <c>Breakpoint.Sm</c>, a phone's
     /// screen; null keeps the fields in the row at every width, stacked on a phone.
     /// </summary>
     [Parameter] public Breakpoint? CollapseBelow { get; set; } = Breakpoint.Sm;
 
-    /// <summary>The text of the button that opens the sheet (<see cref="CollapseBelow"/>), and the sheet's title. Defaults to "Filters".</summary>
+    /// <summary>The name of the button that opens the sheet (<see cref="CollapseBelow"/>), and the sheet's title. Defaults to "Filters", or "Filter and sort" when the sheet holds a sort.</summary>
     [Parameter] public string? FiltersText { get; set; }
 
     /// <summary>
@@ -213,7 +209,7 @@
                 @ChildContent
                 @if (CollapseBelow is not null)
                 {
-                    <Dialog Id="@PanelId" Title="@(FiltersText ?? TextDefaults.Filters)" Placement="DialogPlacement.Bottom" QueryKey="@null" Class="ib-filter-more">
+                    <Dialog Id="@PanelId" Title="@SheetName" Placement="DialogPlacement.Bottom" QueryKey="@null" Class="ib-filter-more">
                         @if (GridSort is { } sort)
                         {
                             <div class="ib-filter-grid-sort">
@@ -297,13 +293,23 @@
     // Below the width, in the toolbar: the first field in the sheet draws it after itself.
     private RenderFragment SheetButton => __builder =>
     {
-        <button type="button" class="@($"ib-btn {(PanelCount > 0 ? "ib-btn-primary" : "ib-btn-neutral")} ib-btn-outline ib-btn-sm ib-filter-more-button")"
-                commandfor="@PanelId" command="show-modal" aria-haspopup="dialog">
+        @SheetButtonOf("ib-btn-outline ib-btn-sm ib-filter-more-button")
+    };
+
+    // The icon alone, as a phone toolbar's: its name (SheetName) is read, and the count of what's set sits on the
+    // icon's corner, as IconButton's Badge.
+    private RenderFragment SheetButtonOf(string look) => __builder =>
+    {
+        <button type="button" class="@($"ib-btn {(PanelCount > 0 ? "ib-btn-primary" : "ib-btn-neutral")} {look} ib-btn-icon-only")"
+                commandfor="@PanelId" command="show-modal" aria-haspopup="dialog" title="@SheetName" data-ib-badged="@(PanelCount > 0 ? "" : null)">
             <OwnIcon Purpose="IconPurpose.FilterSheet" />
-            <span class="ib-btn-label">@(FiltersText ?? TextDefaults.Filters)</span>@if (PanelCount > 0)
-            {<span class="ib-badge ib-badge-solid ib-badge-pill ib-filter-count">@PanelCount</span>}
+            <span class="ib-visually-hidden">@SheetName</span>@if (PanelCount > 0)
+            {<span class="ib-badge ib-badge-sm ib-badge-pill ib-badge-solid ib-btn-badge ib-filter-count">@PanelCount</span>}
         </button>
     };
+
+    // The sheet's name: FiltersText, or "Filter and sort" when it holds a sort as well (a FilterSort, or a grid's).
+    private string SheetName => FiltersText ?? (GridSort is not null || _context.SortNames.Count > 0 ? TextDefaults.FilterAndSort : TextDefaults.Filters);
 
     private GridSortChoices? GridSort => CollapseBelow is not null ? Grid?.SortChoices : null;
 

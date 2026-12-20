@@ -1324,7 +1324,8 @@
 
     /// <summary>
     /// Below this width the toolbar's filters (<see cref="DataGridFilter"/>, or a <c>FilterSelect</c> and the like)
-    /// are one "Filters" button, which says how many are set in a badge after its label and opens a bottom sheet:
+    /// are one icon button, named "Filter and sort" when the grid sorts ("Filters" when not), with how many are set
+    /// in a badge on its icon, which opens a bottom sheet of the same name:
     /// the grid's sorts first, then those filters, with Clear and "Show results". Under the toolbar a line starts with
     /// the count ("12 results", even with no filter set), below the width, or at every width with <see cref="ResultText"/>;
     /// below the width the filters that are set follow it, named in the same line ("3 requests · In review"), or as chips
@@ -1381,6 +1382,9 @@
 
     private string? ToolbarCollapse => ToolbarCollapseBelow is { } below && SheetColumns.Count > 0 ? below.Name() : null;
 
+    // The sheet holds the sort too when the grid sorts: then it's "Filter and sort".
+    private string SheetName => SortChoicesFor() is null ? TextDefaults.Filters : TextDefaults.FilterAndSort;
+
     private string? _filterSheetId;
 
     private string FilterSheetId => _filterSheetId ??= IdGenerator.Next("ib-grid-filters");
@@ -1390,11 +1394,13 @@
     {
         // Counted as the chips are: a list's values one each, as FilterForm's Filters button counts them.
         var set = SheetColumns.Where(c => FilterOf(c).IsFilter).Sum(c => ChipsOfFilter(c, FilterOf(c)).Count());
-        <button type="button" class="@($"ib-btn {(set > 0 ? "ib-btn-primary" : "ib-btn-neutral")} ib-btn-outline ib-btn-sm ib-grid-filters-button")"
-                commandfor="@FilterSheetId" command="show-modal" aria-haspopup="dialog">
+        // The icon alone, as a phone toolbar's: its name ("Filter and sort" when the sheet has a sort) is read, and
+        // the count of what's set sits on the icon's corner, as IconButton's Badge.
+        <button type="button" class="@($"ib-btn {(set > 0 ? "ib-btn-primary" : "ib-btn-neutral")} ib-btn-outline ib-btn-sm ib-btn-icon-only ib-grid-filters-button")"
+                commandfor="@FilterSheetId" command="show-modal" aria-haspopup="dialog" title="@SheetName" data-ib-badged="@(set > 0 ? "" : null)">
             <OwnIcon Purpose="IconPurpose.FilterSheet" />
-            <span class="ib-btn-label">@TextDefaults.Filters</span>@if (set > 0)
-            {<span class="ib-badge ib-badge-solid ib-badge-pill ib-filter-count">@set</span>}
+            <span class="ib-visually-hidden">@SheetName</span>@if (set > 0)
+            {<span class="ib-badge ib-badge-sm ib-badge-pill ib-badge-solid ib-btn-badge ib-filter-count">@set</span>}
         </button>
     };
 
@@ -1406,7 +1412,7 @@
         var columns = SheetColumns;
         var any = columns.Any(c => FilterOf(c).IsFilter);
         <link rel="stylesheet" href="@Assets["_content/IzzyBlazor.Core/filter-sheet.css"]" />
-        <Dialog Id="@FilterSheetId" Title="@TextDefaults.Filters" Placement="DialogPlacement.Bottom" QueryKey="@null" Class="ib-grid-filter-sheet">
+        <Dialog Id="@FilterSheetId" Title="@SheetName" Placement="DialogPlacement.Bottom" QueryKey="@null" Class="ib-grid-filter-sheet">
             @if (SortChoicesFor() is { } sort)
             {
                 var sortId = $"{FilterSheetId}-sort";

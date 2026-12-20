@@ -905,6 +905,9 @@ public class IzzyText
     /// <summary>FilterForm's name, and that of a table's active filters.</summary>
     public virtual string Filters { get; set; } = "Filters";
 
+    /// <summary>The phone sheet's name, and its button's, when it holds a sort as well as filters.</summary>
+    public virtual string FilterAndSort { get; set; } = "Filter and sort";
+
     /// <summary>FilterSearch's hidden label.</summary>
     public virtual string Search { get; set; } = "Search";
 

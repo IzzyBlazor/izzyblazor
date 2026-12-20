@@ -36,15 +36,16 @@ public sealed class DataGridToolbarFilterTests(SiteFixture site) : IClassFixture
         await page.GotoAsync(new Uri(site.Client.BaseAddress!, "frame/data-grid-filter-sheet?mode=static").ToString());
         var grid = page.GetByRole(AriaRole.Grid, new() { Name = "Recent orders" });
 
-        // The toolbar's filters are one button, whose sheet has each filter; they apply on Show results.
+        // The toolbar's filters are one icon button, named for its sheet (the grid sorts, so the sort is in it too),
+        // whose sheet has each filter; they apply on Show results.
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "All statuses", Exact = true })).ToBeHiddenAsync();
-        await page.GetByRole(AriaRole.Button, new() { Name = "Filters", Exact = true }).ClickAsync();
-        var sheet = page.GetByRole(AriaRole.Dialog, new() { Name = "Filters" });
+        await page.GetByRole(AriaRole.Button, new() { Name = "Filter and sort", Exact = true }).ClickAsync();
+        var sheet = page.GetByRole(AriaRole.Dialog, new() { Name = "Filter and sort" });
         await sheet.GetByRole(AriaRole.Radio, new() { Name = "Paid", Exact = true }).CheckAsync();
         await sheet.GetByRole(AriaRole.Button, new() { Name = "Show results" }).ClickAsync();
 
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("status=Paid", RegexOptions.IgnoreCase));
-        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Filters 1" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Filter and sort 1" })).ToBeVisibleAsync();
         foreach (var status in new[] { "Pending", "Refunded", "Failed" })
             await Assertions.Expect(grid.GetByRole(AriaRole.Cell, new() { Name = status, Exact = true })).ToHaveCountAsync(0);
     }
