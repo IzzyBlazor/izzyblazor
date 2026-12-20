@@ -385,7 +385,7 @@
                                             {
                                                 @* The toolbar's form set them: its address with none, the search too. *@
                                                 <div class="ib-table-empty-clear">
-                                                    <a href="@formClear" class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-sm" data-ib-filter-clear>@TextDefaults.ClearFilters</a>
+                                                    <a href="@formClear" class="@EmptyClearLook" data-ib-filter-clear>@TextDefaults.ClearFilters</a>
                                                 </div>
                                             }
                                             else if (ActiveFilterCount > 0)
@@ -394,20 +394,20 @@
                                                 @if (!FilterPanel)
                                                 {
                                                     <div class="ib-table-empty-clear">
-                                                        @ClearAction(true, () => words is null ? ClearFiltersHref : ClearAllHref, ClearAllAsync, TextDefaults.ClearFilters)
+                                                        @ClearAction(true, () => words is null ? ClearFiltersHref : ClearAllHref, ClearAllAsync, TextDefaults.ClearFilters, look: EmptyClearLook)
                                                     </div>
                                                 }
                                                 else if (words is not null)
                                                 {
                                                     <div class="ib-table-empty-clear">
-                                                        @ClearAction(true, () => ClearSearchHref, ClearSearchAsync, TextDefaults.ClearSearch)
+                                                        @ClearAction(true, () => ClearSearchHref, ClearSearchAsync, TextDefaults.ClearSearch, look: EmptyClearLook)
                                                     </div>
                                                 }
                                             }
                                             else
                                             {
                                                 <div class="ib-table-empty-clear">
-                                                    @ClearAction(true, () => ClearSearchHref, ClearSearchAsync, TextDefaults.ClearSearch)
+                                                    @ClearAction(true, () => ClearSearchHref, ClearSearchAsync, TextDefaults.ClearSearch, look: EmptyClearLook)
                                                 </div>
                                             }
                                         }
@@ -1480,9 +1480,11 @@
     // the panel keeps its shape.
     // In a list's panel it's marked: (Select all) does the same, so its script hides it, and it's
     // left for pages with no script.
-    private RenderFragment ClearAction(bool any, Func<string> href, Func<Task> clear, string? text = null, bool list = false) => __builder =>
+    // The way back from no rows is a button of its own, as an EmptyState's action is; the others are quiet.
+    private const string EmptyClearLook = "ib-btn ib-btn-neutral ib-btn-outline";
+
+    private RenderFragment ClearAction(bool any, Func<string> href, Func<Task> clear, string? text = null, bool list = false, string look = "ib-btn ib-btn-neutral ib-btn-ghost ib-btn-sm") => __builder =>
     {
-        const string look = "ib-btn ib-btn-neutral ib-btn-ghost ib-btn-sm";
         if (!any)
         {
             <button type="button" class="@look" disabled data-ib-list-clear="@(list ? "" : null)">@(text ?? TextDefaults.Clear)</button>

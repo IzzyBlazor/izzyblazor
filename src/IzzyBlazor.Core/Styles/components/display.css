@@ -67,13 +67,15 @@
   .ib-dl-item {
     display: grid;
     align-content: start;
-    gap: var(--ib-space-1);
+    gap: 2px;
     min-width: 0;
   }
 
+  /* The term a step under its detail, muted and regular, close above it: the detail carries the weight,
+     and each pair reads as one against the gap to the next (13px over 14px at the default size). */
   .ib-dl-term {
     color: var(--ib-color-muted);
-    font-weight: var(--ib-weight-medium);
+    font-size: max(var(--ib-text-xs), 1em - 1px);
   }
 
   .ib-dl-detail {
@@ -125,8 +127,11 @@
   }
 
   /* ---- Stat ---- */
+  /* Label, value, line under them, each a different weight: the label names the value in the text color, the
+     value is the largest thing in the tile, the line under it is a step smaller and muted, at the tile's foot. */
   .ib-stat {
-    --ib-stat-value: var(--ib-text-2xl);
+    --ib-stat-value: 2rem;
+    --ib-stat-row-value: var(--ib-text-2xl);
     --ib-stat-text: var(--ib-text-sm);
     --ib-stat-icon: 2.5rem;
     --ib-stat-glyph: 1.25rem;
@@ -140,14 +145,16 @@
   }
 
   .ib-stat-sm {
-    --ib-stat-value: var(--ib-text-xl);
+    --ib-stat-value: var(--ib-text-2xl);
+    --ib-stat-row-value: var(--ib-text-xl);
     --ib-stat-text: var(--ib-text-xs);
     --ib-stat-icon: 2rem;
     --ib-stat-glyph: 1rem;
   }
 
   .ib-stat-lg {
-    --ib-stat-value: var(--ib-text-3xl);
+    --ib-stat-value: var(--ib-text-4xl);
+    --ib-stat-row-value: var(--ib-text-3xl);
     --ib-stat-text: var(--ib-text-md);
     --ib-stat-icon: 3rem;
     --ib-stat-glyph: 1.5rem;
@@ -158,6 +165,7 @@
     flex-direction: column;
     gap: var(--ib-space-1);
     min-width: 0;
+    height: 100%;
     margin: 0;
     font-size: var(--ib-stat-text);
     line-height: var(--ib-leading-normal);
@@ -169,7 +177,6 @@
   }
 
   .ib-stat-label {
-    color: var(--ib-color-muted);
     font-weight: var(--ib-weight-medium);
   }
 
@@ -187,7 +194,10 @@
     flex-wrap: wrap;
     align-items: center;
     column-gap: var(--ib-space-2);
+    margin-top: auto;
+    padding-top: var(--ib-space-1);
     color: var(--ib-color-muted);
+    font-size: max(var(--ib-text-xs), 1em - 1px);
   }
 
   .ib-stat-change {

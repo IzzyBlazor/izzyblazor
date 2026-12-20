@@ -152,8 +152,7 @@
     padding: var(--ib-nav-heading-pt, calc(var(--ib-space-2) + 1px + var(--ib-space-1))) var(--ib-space-3) var(--ib-nav-heading-pb, var(--ib-space-2));
     font-size: var(--ib-text-xs);
     font-weight: var(--ib-weight-semibold);
-    letter-spacing: var(--ib-tracking-wider);
-    text-transform: uppercase;
+    /* Sentence case, as written: no capitals or tracking (Fluent and Primer set group labels this way). */
     color: var(--ib-nav-heading-color, var(--ib-color-on-surface));
   }
 

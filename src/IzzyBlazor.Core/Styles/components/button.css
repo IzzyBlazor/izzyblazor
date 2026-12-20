@@ -225,8 +225,11 @@
     color: var(--ib-accent-text);
   }
 
-  /* A neutral outline button is the plain secondary button: the control edge and the text color. */
-  .ib-btn-neutral.ib-btn-outline {
+  /* A neutral outline button is the plain secondary button: the control edge and the text color. A danger
+     one (Reject, Cancel request) has the same edge with red text, as Primer and Polaris draw it; red takes the
+     edge on hover. */
+  .ib-btn-neutral.ib-btn-outline,
+  .ib-btn-danger.ib-btn-outline {
     border-color: var(--ib-color-outline);
   }
 

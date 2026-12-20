@@ -27,7 +27,7 @@ namespace IzzyBlazor;
 /// <seealso cref="Stepper"/>
 /// <seealso cref="List"/>
 [ModeSupport]
-[ImportantParameters(nameof(TimePlacement), nameof(Marker), nameof(Size), nameof(SmallScreen))]
+[ImportantParameters(nameof(TimePlacement), nameof(Marker), nameof(Size), nameof(Density), nameof(SmallScreen))]
 public class Timeline : Box
 {
     /// <summary>Creates a timeline, rendered as an ordered list.</summary>
@@ -71,6 +71,15 @@ public class Timeline : Box
     [Parameter] public ControlSize Size { get; set; } = ControlSize.Md;
 
     /// <summary>
+    /// <see cref="TimelineDensity.Compact"/> for a long record read at a glance, such as a request's history
+    /// or an audit trail: one line an item, its time at the end of the title's line (unless
+    /// <see cref="TimePlacement"/> puts it elsewhere), a 16px icon with no disc or a 20px avatar, and
+    /// items 12px apart. The line between the markers stays, so the items still read as a sequence.
+    /// Defaults to <see cref="TimelineDensity.Standard"/>.
+    /// </summary>
+    [Parameter] public TimelineDensity Density { get; set; }
+
+    /// <summary>
     /// How it's drawn on a screen under 640px: <see cref="TimelineSmallScreen.Auto"/> (the default), a list
     /// once any item has an Href and a timeline otherwise; <see cref="TimelineSmallScreen.Timeline"/>, its
     /// markers on a line; or <see cref="TimelineSmallScreen.List"/>, rows split by dividers with no line, for
@@ -89,7 +98,9 @@ public class Timeline : Box
         // another from it: the sheet has each placement's rules once for every width and once
         // from each breakpoint, and Below's once under each.
         var entries = TimePlacement.Entries.ToList();
-        var narrow = entries.Count > 0 && entries[0].Breakpoint is null ? entries[0].Value : TimelinePlacement.Above;
+        // Unset, a compact timeline's time goes at the end of the title's line.
+        var unset = Density == TimelineDensity.Compact ? TimelinePlacement.End : TimelinePlacement.Above;
+        var narrow = entries.Count > 0 && entries[0].Breakpoint is null ? entries[0].Value : unset;
         var change = entries.FirstOrDefault(e => e.Breakpoint is not null && e.Value != narrow);
         if (change.Breakpoint is not { } from)
         {
@@ -109,6 +120,7 @@ public class Timeline : Box
 
         classes.Add("ib-timeline-ring", Marker == TimelineMarker.Ring);
         classes.Add("ib-timeline-sm", Size == ControlSize.Sm);
+        classes.Add("ib-timeline-compact", Density == TimelineDensity.Compact);
         // Auto's list waits on a linked item, which the sheet finds (:has), so it holds on a static page.
         classes.Add(SmallScreen switch
         {
@@ -154,6 +166,16 @@ public enum TimelinePlacement
 
     /// <summary>At the end of the title's line: a log with short titles.</summary>
     End,
+}
+
+/// <summary>How much room a <see cref="Timeline"/>'s items take.</summary>
+public enum TimelineDensity
+{
+    /// <summary>Each item's time, title and content on lines of their own, 24px markers. The default.</summary>
+    Standard,
+
+    /// <summary>One line an item, small markers with no disc, items close together: a history or an audit trail.</summary>
+    Compact,
 }
 
 /// <summary>The plain markers on a <see cref="Timeline"/>.</summary>

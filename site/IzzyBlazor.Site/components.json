@@ -1564,7 +1564,7 @@
         { "id": "file-upload-usage", "title": "Types, size and posting", "lead": "The field accepts files of the types and size you allow, and shows both under the prompt. Set `Accept` and `MaxFileSize`.",
           "notes": {
             "noscript": "Choose a file opens the picker, the browser names the chosen file under the prompt, and Upload posts the photo. Dropping a file and the size check need IzzyBlazor's script.",
-            "static": "The user can also drop a photo on the zone. A photo over 2 MB is flagged before posting, and the chosen file's name and size replace the line of types and size.",
+            "static": "The user can also drop a photo on the zone. A photo over 2 MB, or a file of another type, is named in a line under the zone before posting, and the chosen file's name and size replace the line of types and size.",
             "interactive": "OnChange gets the photo as an IBrowserFile when it's chosen, to read as a stream."
           } },
         { "id": "file-upload-multiple", "title": "Several files", "lead": "To accept several files at once, set `Multiple`. On static pages they bind to an `IReadOnlyList<IFormFile>`.",
@@ -2382,7 +2382,8 @@
         { "id": "timeline-roadmap", "title": "Dates in a column", "lead": "The time sits above the title by default. For a roadmap read down its dates, set `TimePlacement` to `Start`: the times line up in a column before the markers.", "after": ["`End` puts the time at the end of the title's line, for a log with short titles."] },
         { "id": "timeline-activity", "title": "Who did it", "lead": "For an activity feed, set `Avatar` to the person's name: their initials are the marker, or their picture with `AvatarSrc`. `TitleContent` accepts markup in place of `Title`, so the name can stand out from the action. `TimePlacement=\"TimelinePlacement.Below\"` puts the time last, after what happened." },
         { "id": "timeline-icons", "title": "Icons and status", "lead": "To change an item's marker, set `Icon` and `Status`." },
-        { "id": "timeline-compact", "title": "Compact", "lead": "`Size=\"ControlSize.Sm\"` makes the markers, text and spacing smaller, for a sidebar or a card. A `Status` fills each dot with its color." }
+        { "id": "timeline-compact", "title": "Smaller", "lead": "`Size=\"ControlSize.Sm\"` makes the markers, text and spacing smaller, for a sidebar or a card. A `Status` fills each dot with its color." },
+        { "id": "timeline-history", "title": "One line an item", "lead": "For a record's history or an audit trail, set `Density` to `Compact`: each event is one line with its time at the end, a small icon or avatar marks it, and the items sit close together on the rail." }
       ]
     },
 

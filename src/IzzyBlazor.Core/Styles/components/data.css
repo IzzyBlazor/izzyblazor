@@ -18,7 +18,8 @@
   .ib-card {
     --ib-card-p: var(--ib-card-padding);
     --ib-card-gap: var(--ib-space-4);
-    --ib-card-title: var(--ib-text-lg);
+    /* Titles near body size, semibold, as most systems set a card's (Polaris 13, Fluent 14, Primer 16). */
+    --ib-card-title: var(--ib-text-md);
 
     position: relative;
     --_card: flex;
@@ -41,13 +42,13 @@
   .ib-card-sm {
     --ib-card-p: var(--ib-space-4);
     --ib-card-gap: var(--ib-space-3);
-    --ib-card-title: var(--ib-text-md);
+    --ib-card-title: var(--ib-text-sm);
   }
 
   .ib-card-lg {
     --ib-card-p: var(--ib-space-6);
     --ib-card-gap: var(--ib-space-5);
-    --ib-card-title: var(--ib-text-xl);
+    --ib-card-title: var(--ib-text-lg);
   }
 
   /* A hairline border and a whisper of shadow: the card lifts off a tinted page without a heavy edge. */
@@ -1202,6 +1203,16 @@
 
   .ib-table-empty-clear {
     margin-block-start: var(--ib-space-2);
+  }
+
+  /* Under NoMatchesContent's EmptyState, the way back is its action: where the state's own button would be,
+     not under its padding. */
+  .ib-table-empty-content > .ib-empty:not(.ib-empty-bordered):has(+ .ib-table-empty-clear) {
+    padding-block-end: 0;
+  }
+
+  .ib-table-empty-content > .ib-empty:not(.ib-empty-bordered) + .ib-table-empty-clear {
+    margin-block: var(--ib-space-5) var(--ib-space-10);
   }
 
   /* A failed load: the message, then Retry. In place of the rows it sits where "No items" would,

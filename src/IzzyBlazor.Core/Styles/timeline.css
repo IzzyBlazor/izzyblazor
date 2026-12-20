@@ -34,6 +34,31 @@
     --ib-timeline-dot: 1rem;
   }
 
+  /* Compact (Primer's condensed): a 20px line, items 12px apart (enough rail between them to read as a
+     sequence), 14px text; an icon is 16px with no disc (the background still hides the rail behind it),
+     an avatar 20px. Sm makes it no smaller. */
+  .ib-timeline-compact {
+    --ib-timeline-line: 1.25rem;
+    --ib-timeline-dot: 0.625rem;
+    --ib-timeline-gap: var(--ib-space-3);
+
+    &.ib-timeline-ring { --ib-timeline-dot: 1rem; }
+
+    & > .ib-timeline-has-icon > .ib-timeline-marker {
+      border: 0;
+      box-shadow: 0 0 0 2px var(--ib-timeline-bg, var(--ib-color-surface));
+    }
+
+    & > .ib-timeline-has-icon > .ib-timeline-marker > .ib-icon {
+      width: 1rem;
+      height: 1rem;
+    }
+
+    & :is(.ib-timeline-title, .ib-timeline-content) { font-size: var(--ib-text-sm); }
+    & .ib-timeline-time { font-size: var(--ib-text-xs); }
+    & .ib-timeline-content { margin-block-start: 0; }
+  }
+
   .ib-timeline-item {
     position: relative;
     display: grid;

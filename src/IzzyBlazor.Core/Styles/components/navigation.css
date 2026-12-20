@@ -298,12 +298,9 @@
     height: var(--ib-step-icon);
   }
 
-  .ib-step-current .ib-step-marker {
-    border-color: var(--ib-color-primary);
-    background-color: var(--ib-color-primary-soft);
-    color: var(--ib-color-primary-text);
-  }
-
+  /* Current and finished steps are solid accent (as MUI and Ant draw them): the current one keeps its
+     number, a finished one has a check. Later steps are a gray ring. */
+  .ib-step-current .ib-step-marker,
   .ib-step-complete .ib-step-marker {
     border-color: var(--ib-color-primary);
     background-color: var(--ib-color-primary);

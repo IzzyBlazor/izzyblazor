@@ -33,8 +33,9 @@
       `Errors` also sets `aria-invalid`.
     - With script, the chosen file's name and size (or "3 files") are announced politely; there's
       no list of the files.
-    - With script, a file of the wrong type or over `MaxFileSize` gets the browser's validation
-      message, and the form doesn't post until the choice changes.
+    - With script, a file of the wrong type or over `MaxFileSize` is named in an error line under
+      the zone, announced politely and linked to the input (`aria-invalid`, `aria-describedby`), and
+      the form doesn't post until the choice changes. A refused drop says so the same way.
     - Dropping is a pointer-only extra: the picker does the same from the keyboard.
     See also: Form, TextField, FieldFrame.
 *@
@@ -46,7 +47,7 @@
     {
         <div class="ib-file-preview">@Preview</div>
     }
-    <ib-file-upload class="@(Size == ControlSize.Sm ? "ib-file-zone ib-file-sm" : "ib-file-zone")" data-ib-max-size="@MaxFileSize" data-ib-too-large="@(TooLargeText ?? TextDefaults.FileTooLarge)" data-ib-wrong-type="@(WrongTypeText ?? TextDefaults.FileWrongType)" data-ib-many="@TextDefaults.FilesChosen" data-ib-interactive="@(IsInteractive ? "" : null)">
+    <ib-file-upload class="@(Size == ControlSize.Sm ? "ib-file-zone ib-file-sm" : "ib-file-zone")" data-ib-max-size="@MaxFileSize" data-ib-too-large="@(TooLargeText ?? TextDefaults.FileTooLarge)" data-ib-wrong-type="@(WrongTypeText ?? TextDefaults.FileWrongType)" data-ib-many="@TextDefaults.FilesChosen" data-ib-check-id="@CheckId" data-ib-interactive="@(IsInteractive ? "" : null)">
         <span class="ib-file-badge"><OwnIcon Name="Icon ?? IconSet.Current.Get(IconPurpose.Upload)" Class="ib-file-icon" /></span>
         <span class="ib-file-prompt"><label class="ib-file-choose" for="@InputId">@(ChooseText ?? (Multiple ? TextDefaults.ChooseFiles : TextDefaults.ChooseFile))</label> <span class="ib-file-drag">@(DragText ?? (Multiple ? TextDefaults.DragFilesHere : TextDefaults.DragFileHere))</span></span>
         @if (ShownAcceptText is { Length: > 0 } acceptText)
@@ -64,6 +65,11 @@
         }
     </ib-file-upload>
     </div>
+    @* A chosen or dropped file the script refuses (wrong type, too large) says why here, empty until then; the
+       script moves it to the end of the field, after the hint and any errors, as a field's error line. The icon
+       waits in a template for it. *@
+    <div class="ib-file-check" id="@CheckId" aria-live="polite"></div>
+    <template class="ib-file-check-icon"><OwnIcon Purpose="IconPurpose.Error" /></template>
 </FieldFrame>
 
 @code {
@@ -190,6 +196,8 @@
     private string? ShownAcceptText => AcceptText ?? FileHints.Describe(Accept, MaxFileSize, TextDefaults);
 
     private string ErrorId => InputId + "-error";
+
+    private string CheckId => InputId + "-check";
 
     private string? DescribedBy
     {

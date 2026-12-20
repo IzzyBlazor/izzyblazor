@@ -82,27 +82,27 @@
 
   /* Size, in each band of widths it's set for. */
   @media (width < 40rem) {
-    .ib-page-header-sm-base { --ib-ph-title: var(--ib-text-lg); --ib-ph-text: var(--ib-text-sm); --ib-ph-basis: 8rem; }
+    .ib-page-header-sm-base { --ib-ph-title: var(--ib-text-md); --ib-ph-text: var(--ib-text-sm); --ib-ph-basis: 8rem; }
     .ib-page-header-lg-base { --ib-ph-title: var(--ib-text-3xl); }
   }
   @media (40rem <= width < 48rem) {
-    .ib-page-header-sm-sm { --ib-ph-title: var(--ib-text-lg); --ib-ph-text: var(--ib-text-sm); --ib-ph-basis: 8rem; }
+    .ib-page-header-sm-sm { --ib-ph-title: var(--ib-text-md); --ib-ph-text: var(--ib-text-sm); --ib-ph-basis: 8rem; }
     .ib-page-header-lg-sm { --ib-ph-title: var(--ib-text-3xl); }
   }
   @media (48rem <= width < 64rem) {
-    .ib-page-header-sm-md { --ib-ph-title: var(--ib-text-lg); --ib-ph-text: var(--ib-text-sm); --ib-ph-basis: 8rem; }
+    .ib-page-header-sm-md { --ib-ph-title: var(--ib-text-md); --ib-ph-text: var(--ib-text-sm); --ib-ph-basis: 8rem; }
     .ib-page-header-lg-md { --ib-ph-title: var(--ib-text-3xl); }
   }
   @media (64rem <= width < 80rem) {
-    .ib-page-header-sm-lg { --ib-ph-title: var(--ib-text-lg); --ib-ph-text: var(--ib-text-sm); --ib-ph-basis: 8rem; }
+    .ib-page-header-sm-lg { --ib-ph-title: var(--ib-text-md); --ib-ph-text: var(--ib-text-sm); --ib-ph-basis: 8rem; }
     .ib-page-header-lg-lg { --ib-ph-title: var(--ib-text-3xl); }
   }
   @media (80rem <= width < 96rem) {
-    .ib-page-header-sm-xl { --ib-ph-title: var(--ib-text-lg); --ib-ph-text: var(--ib-text-sm); --ib-ph-basis: 8rem; }
+    .ib-page-header-sm-xl { --ib-ph-title: var(--ib-text-md); --ib-ph-text: var(--ib-text-sm); --ib-ph-basis: 8rem; }
     .ib-page-header-lg-xl { --ib-ph-title: var(--ib-text-3xl); }
   }
   @media (width >= 96rem) {
-    .ib-page-header-sm-xxl { --ib-ph-title: var(--ib-text-lg); --ib-ph-text: var(--ib-text-sm); --ib-ph-basis: 8rem; }
+    .ib-page-header-sm-xxl { --ib-ph-title: var(--ib-text-md); --ib-ph-text: var(--ib-text-sm); --ib-ph-basis: 8rem; }
     .ib-page-header-lg-xxl { --ib-ph-title: var(--ib-text-3xl); }
   }
 

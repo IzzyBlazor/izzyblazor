@@ -486,6 +486,11 @@
   }
 
   /* Beside a Preview (what's there now), the zone takes the rest of the line. */
+  /* The script's line under the zone (wrong type, too large) takes no room until it says something. */
+  .ib-file-check:empty {
+    display: none;
+  }
+
   .ib-file-row {
     display: flex;
     align-items: stretch;

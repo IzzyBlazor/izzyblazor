@@ -8,7 +8,8 @@ import { IzzyElement, defineElement } from "../izzy-element";
  * - dropping files on the zone, highlighted while dragging over it; files that don't match the
  *   input's accept attribute are refused (the picker filters by type, a drop doesn't)
  * - flagging chosen files of the wrong type, or over data-ib-max-size, before the form posts
- *   (setCustomValidity), stopping the form's submit while one is chosen
+ *   (setCustomValidity), stopping the form's submit while one is chosen, and saying why in the
+ *   error line under the zone (data-ib-check-id), linked to the input while it shows
  * - a console warning when the form would post only file names (no multipart enctype)
  */
 class FileUpload extends IzzyElement {
@@ -58,9 +59,10 @@ class FileUpload extends IzzyElement {
         const files = new DataTransfer();
         for (const file of input.multiple ? accepted : accepted.slice(0, 1)) files.items.add(file);
         input.files = files.files;
-        if (refused) refuse(refused);
         input.dispatchEvent(new Event("input", { bubbles: true }));
         input.dispatchEvent(new Event("change", { bubbles: true }));
+        // After the change, whose check would otherwise clear it.
+        if (refused) refuse(refused);
       },
       { signal }
     );
@@ -68,6 +70,29 @@ class FileUpload extends IzzyElement {
     // Names the chosen files. A chosen file of the wrong type (the picker's "All files" allows any)
     // or over the size limit keeps the input invalid until a new choice replaces it.
     const chosen = this.querySelector(".ib-file-chosen")!;
+    // The line under the zone: what's wrong with the choice, in place of the browser's bubble.
+    const line = this.dataset.ibCheckId ? document.getElementById(this.dataset.ibCheckId) : null;
+    const icon = line?.nextElementSibling instanceof HTMLTemplateElement ? line.nextElementSibling : null;
+    if (line) {
+      line.classList.add("ib-field-error");
+      line.parentElement?.append(line);
+    }
+    const serverInvalid = input.getAttribute("aria-invalid") === "true";
+    const say = (message: string) => {
+      if (!line) return;
+      const p = document.createElement("p");
+      if (message) {
+        if (icon) p.append(icon.content.cloneNode(true));
+        p.append(" " + message);
+      }
+      line.replaceChildren(...(message ? [p] : []));
+      const ids = (input.getAttribute("aria-describedby") ?? "").split(" ").filter((id) => id && id !== line.id);
+      if (message) ids.push(line.id);
+      if (ids.length) input.setAttribute("aria-describedby", ids.join(" "));
+      else input.removeAttribute("aria-describedby");
+      if (message || serverInvalid) input.setAttribute("aria-invalid", "true");
+      else input.removeAttribute("aria-invalid");
+    };
     const check = () => {
       const files = Array.from(input.files ?? []);
       chosen.textContent = files[1]
@@ -83,9 +108,10 @@ class FileUpload extends IzzyElement {
           ? (this.dataset.ibTooLarge ?? "{0} is larger than {1}.").replace("{0}", big.name).replace("{1}", formatSize(max))
           : "";
       input.setCustomValidity(message);
+      say(message);
       return message !== "";
     };
-    input.addEventListener("change", () => check() && input.reportValidity(), { signal });
+    input.addEventListener("change", () => check(), { signal });
     // A reset empties the input without a change event.
     form?.addEventListener("reset", () => setTimeout(check, 0), { signal });
     // A novalidate form (the library's default) posts an invalid input: a refused file stops the post
@@ -96,23 +122,17 @@ class FileUpload extends IzzyElement {
         if (!check()) return;
         event.preventDefault();
         event.stopPropagation();
-        input.reportValidity();
+        input.focus();
       },
       { signal }
     );
     check();
 
-    // A refused drop says why next to the input, briefly, without clearing an earlier choice;
-    // then the size check decides validity again.
-    let refusal = 0;
+    // A refused drop says why in the line, without clearing an earlier choice or stopping the post:
+    // the line stays until the next choice or drop.
     const refuse = (file: File) => {
-      const message = (this.dataset.ibWrongType ?? "{0} isn't an accepted file type.").replace("{0}", file.name);
-      input.setCustomValidity(message);
-      input.reportValidity();
-      clearTimeout(refusal);
-      refusal = window.setTimeout(check, 3000);
+      say((this.dataset.ibWrongType ?? "{0} isn't an accepted file type.").replace("{0}", file.name));
     };
-    signal.addEventListener("abort", () => clearTimeout(refusal));
   }
 }
 
