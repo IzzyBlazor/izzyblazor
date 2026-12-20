@@ -112,6 +112,7 @@
   @container (width >= 40rem) {
     /* The term column fits the longest term, up to 40%; every item shares it through subgrid. */
     .ib-dl-horizontal {
+      --ib-dl-one: 1 / -1;
       grid-template-columns: fit-content(40%) minmax(0, 1fr);
     }
 

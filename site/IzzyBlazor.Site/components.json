@@ -3524,7 +3524,7 @@
       "id": "description-list", "icon": "BookText", "name": "DescriptionList", "category": "Display", "summary": "Shows terms and their details.", "keywords": ["key value", "definition list"], "parts": ["DescriptionItem"],
       "examples": [
         { "id": "description-list-usage", "widthSwitch": true, "title": "Terms beside details", "lead": "Put a `DescriptionItem` with a `Term` for each pair, with the detail inside. Terms sit beside their details from 640px up, and above them on phones. To add lines between items, set `Dividers`." },
-        { "id": "description-list-columns", "widthSwitch": true, "title": "Vertical, in columns", "lead": "To put each term above its detail, set `Orientation` to `Orientation.Vertical`. To flow the items into columns, set `Columns`: one number applies from 640px up and phones get one column, and a map such as `new() { Base = 2, Md = 3 }` sets the count at each width." }
+        { "id": "description-list-columns", "widthSwitch": true, "title": "Vertical, in columns", "lead": "To put each term above its detail, set `Orientation` to `Orientation.Vertical`. To flow the items into columns, set `Columns`: one number applies from 640px up and phones get one column, and a map such as `new() { Base = 2, Md = 3 }` sets the count at each width.", "after": ["For a long detail among short ones, such as a note, set `ColSpan=\"GridSpan.Full\"` on its item: it takes the whole row."] }
       ]
     },
 

@@ -12,7 +12,8 @@
     On phones:
     - A horizontal list puts terms beside their details where its space is 640px or wider, and each term
       above its detail where it's narrower.
-    - `Columns` is the most columns: each is at least 128px wide, so a narrow list shows fewer.
+    - `Columns` is the most columns: each is at least 128px wide, so a narrow list shows fewer. An item
+      with `ColSpan="GridSpan.Full"` takes the whole row at every width.
 
     Accessibility:
     - It renders a native `dl`; each DescriptionItem is a `dt` and a `dd` in a `div`, which HTML

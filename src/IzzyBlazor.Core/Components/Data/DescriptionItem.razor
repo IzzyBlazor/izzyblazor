@@ -1,6 +1,6 @@
 @namespace IzzyBlazor
 @inherits IzzyComponentBase
-@attribute [ImportantParameters(nameof(Term))]
+@attribute [ImportantParameters(nameof(Term), nameof(ColSpan))]
 
 @* One term and its detail in a DescriptionList: <div><dt/><dd/></div>. *@
 
@@ -28,12 +28,28 @@
     /// <summary>The detail.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>
+    /// <see cref="GridSpan.Full"/> for the whole row of a list with <c>Columns</c>, such as a long note or
+    /// reason among short fields; at every width, or per breakpoint with a map. An item spans one column or
+    /// the whole row: the columns a list shows change with its width.
+    /// </summary>
+    [Parameter] public Responsive<int> ColSpan { get; set; }
+
     private string? _class;
     private string? _style;
 
     /// <inheritdoc />
-    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles) =>
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    {
         classes.Add("ib-dl-item");
+        if (ColSpan.Entries.Any(e => e.Value is not (1 or GridSpan.Full)))
+        {
+            throw new InvalidOperationException("A DescriptionItem's ColSpan is 1 or GridSpan.Full: the columns its list shows change with the list's width.");
+        }
+
+        // One column is its place in the flow, except where a horizontal list runs each item across (display.css).
+        LayoutItemProps.Write(classes, styles, ColSpan, "ib-colspan", "colspan", span => span == GridSpan.Full ? "1 / -1" : "var(--ib-dl-one, auto)");
+    }
 
     /// <inheritdoc />
     protected override void OnParametersSet() => (_class, _style) = BuildRootAttributes();
