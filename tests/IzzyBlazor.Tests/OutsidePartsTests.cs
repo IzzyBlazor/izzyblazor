@@ -246,6 +246,29 @@ public class OutsidePartsTests : BunitContext
     }
 
     [Fact]
+    public void A_breadcrumb_in_a_page_header_heads_it_and_on_a_phone_its_back_row_takes_the_first_button_as_a_word()
+    {
+        var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "header-back"));
+
+        // The trail comes first, above the title; the header is marked for its back row.
+        var header = cut.Find(".ib-page-header");
+        Assert.Contains("ib-page-header-back", header.ClassList);
+        Assert.Equal("NAV", header.FirstElementChild!.TagName);
+        Assert.Equal("Breadcrumb", header.FirstElementChild!.GetAttribute("aria-label"));
+        // A second Breadcrumb sent from the header through a SectionContent draws in its outlet.
+        Assert.Equal("Top bar", cut.Find("#top-bar > nav").GetAttribute("aria-label"));
+
+        // Edit is the back row's word; Email (Never) and New deal (the main action) stay under the title;
+        // Archive and Delete (danger) move into More on a phone.
+        var bar = cut.FindAll(".ib-page-header-actions > a.ib-btn");
+        Assert.Equal(["Edit", "Email", "Archive", "New deal", "Delete"], bar.Select(b => b.TextContent.Trim()));
+        Assert.Equal([true, false, false, false, false], bar.Select(b => b.ClassList.Contains("ib-page-header-word")));
+        Assert.Equal([false, false, true, false, true], bar.Select(b => b.ClassList.Contains("ib-visible-from-sm")));
+        var more = cut.FindAll(".ib-page-header-actions [popover] .ib-menu-item");
+        Assert.Equal(["Archive", "Delete"], more.Select(i => i.TextContent.Trim()));
+    }
+
+    [Fact]
     public void A_button_whose_overflow_is_always_on_a_phone_only_is_in_more_there_and_in_the_row_above()
     {
         var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "header-phone-more"));

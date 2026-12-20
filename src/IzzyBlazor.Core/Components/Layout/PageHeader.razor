@@ -11,7 +11,8 @@
     danger button (Delete), into a More (⋯) menu; with a floating action, every other button moves.
     Button Overflow changes that for one button: Never keeps it, Always puts it only in the menu,
     and Always at Base with Auto from Sm puts it there on a phone only.
-    A record's page can show its avatar or icon before the title (PageHeaderMedia).
+    A record's page can show its avatar or icon before the title (PageHeaderMedia), and its trail
+    above the title (a Breadcrumb written in the header).
 
     On phones:
     - On a screen under 640px a danger button and all but the last two buttons move into a More menu, and
@@ -22,17 +23,32 @@
     - When every button left is an IconButton (or the More menu's ⋯), they stay at the end of the title's line,
       at their own size.
     - The More menu opens as a sheet headed by the page's title.
+    - With a Breadcrumb in the header that's a back link on a phone (its default), the header starts with a back row:
+      the back link, then the first button that isn't the main action as a word, then the More menu's ⋯ with the
+      rest and any danger button. Only the main action (a filled button that isn't neutral or danger) stays under
+      the title, full width, with any button whose `Overflow` is Never; Always still puts a button in the menu only.
     - A button with `FloatBelow` floats at the screen's bottom corner below that width, and the page gets
       room under its content so the button never covers the last row.
 
     Accessibility:
     - `Title` is a heading, an `h1` by default; set `TitleLevel` when the page has its own h1.
     - The actions follow the title in reading order, so they come after it for keyboard and
-      screen reader users too.
+      screen reader users too. A Breadcrumb in the header comes first. On a phone's back row the word and ⋯
+      are drawn beside the back link but keep their place after the title: the trail, the heading, then the
+      actions, so a screen reader meets the page's name before what acts on it.
     See also: Heading, Container, Card, Breadcrumb.
 *@
 
-<div @attributes="AdditionalAttributes" class="@_class" style="@_style">
+@{
+    var trail = _scope.Shown<PageHeaderTrail>();
+    _floats.SetBack(trail?.Back == true);
+}
+<div @attributes="AdditionalAttributes" class="@(trail?.Back == true ? $"{_class} ib-page-header-back" : _class)" style="@_style">
+    @* A Breadcrumb written in it: above the title, and on a phone a back row with the header's buttons. *@
+    @if (trail is not null)
+    {
+        @_scope.Outlet(trail)
+    }
     @if (_scope.Shown<PageHeaderMedia>() is { } media)
     {
         <div class="ib-page-header-media">@_scope.Outlet(media)</div>
@@ -104,7 +120,7 @@
 
     /// <summary>
     /// Anything else under the description, such as a status line, and any
-    /// <see cref="PageHeaderMedia"/> or <see cref="PageHeaderActions"/>.
+    /// <see cref="PageHeaderMedia"/>, <see cref="PageHeaderActions"/> or <see cref="Breadcrumb"/> (drawn above the title).
     /// </summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 

@@ -203,6 +203,7 @@
         {
             Disabled = Disabled || Loading,
             Danger = Accent == Accent.Danger,
+            Main = EffectiveVariant == ButtonVariant.Solid && EffectiveAccent != Accent.Neutral && EffectiveAccent != Accent.Danger,
             Overflow = ToolbarOverflows.Never(Overflow) ? ToolbarOverflow.Never
                 : ToolbarOverflows.Always(Overflow) ? ToolbarOverflow.Always : ToolbarOverflow.Auto,
             MenuBelow = ToolbarOverflows.MenuBelow(Overflow),
@@ -222,6 +223,7 @@
             }
 
             classes.Add("ib-page-header-more-only", place.Only);
+            classes.Add("ib-page-header-word", PageFloats.IsWord(this));
         }
     }
 

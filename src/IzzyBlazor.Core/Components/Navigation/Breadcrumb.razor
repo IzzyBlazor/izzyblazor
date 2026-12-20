@@ -10,6 +10,9 @@
     - On a screen under 640px only a back link to the parent shows, when the item before the current page
       is a link, drawn as a back control: the link color at 16px. `SmallScreen="BreadcrumbSmallScreen.Full"`
       keeps the whole trail.
+    - Written in a PageHeader, it's the header's first line, above the title, and on a phone its back link starts
+      a back row with the header's buttons (PageHeader explains which go there). The header takes the first one
+      written in it; another draws where it's written.
 
     Accessibility:
     - It renders a `nav` named "Breadcrumb" (`Label`) around an ordered list.
@@ -20,11 +23,18 @@
     See also: NavMenu, PrevNext, Tabs.
 *@
 
-<nav @attributes="AdditionalAttributes" aria-label="@(Label ?? TextDefaults.Breadcrumb)" class="@_class" style="@_style">
-    <ol class="ib-breadcrumb-list">
-        @ChildContent
-    </ol>
-</nav>
+@if (_inHeader ??= Parts?.HostIs<PageHeader>() == true && Parts.Shown<PageHeaderTrail>() is null)
+{
+    @* In a PageHeader: the header draws it above the title, and on a phone its back link starts the back row.
+       Only the first one written there: another, such as one a SectionContent in the header sends to a layout's
+       SectionOutlet (cascading values follow the content), draws where it's written. Keyed by Back, so a change
+       re-lays the header's buttons. *@
+    @InHeader
+}
+else
+{
+    @Nav
+}
 
 @code {
     /// <summary>The <see cref="BreadcrumbItem"/>s. The last one, with no link, is the current page.</summary>
@@ -41,6 +51,29 @@
 
     /// <summary>The navigation landmark's name. Defaults to "Breadcrumb".</summary>
     [Parameter] public string? Label { get; set; }
+
+    [CascadingParameter] private PartScope? Parts { get; set; }
+
+    // Whether the header it's in draws it, decided at its first render.
+    private bool? _inHeader;
+
+    // A back link on a phone: what a PageHeader's back row starts with.
+    private bool Back => SmallScreen == BreadcrumbSmallScreen.Parent && VisibleFrom is null;
+
+    private RenderFragment InHeader => builder =>
+    {
+        builder.OpenComponent<PageHeaderTrail>(0);
+        builder.SetKey(Back);
+        builder.AddComponentParameter(1, nameof(PageHeaderTrail.Back), Back);
+        builder.AddComponentParameter(2, nameof(PageHeaderTrail.ChildContent), Nav);
+        builder.CloseComponent();
+    };
+
+    private RenderFragment Nav => @<nav @attributes="AdditionalAttributes" aria-label="@(Label ?? TextDefaults.Breadcrumb)" class="@_class" style="@_style">
+        <ol class="ib-breadcrumb-list">
+            @ChildContent
+        </ol>
+    </nav>;
 
     private string? _class;
     private string? _style;

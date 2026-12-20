@@ -116,6 +116,9 @@
 
   .ib-page-header-media + .ib-page-header-text { flex-basis: 10rem; }
 
+  /* A Breadcrumb in it: a line of its own above the title. */
+  .ib-page-header > .ib-breadcrumb { flex-basis: 100%; min-width: 0; }
+
   .ib-page-header-text {
     display: flex;
     flex: 1 1 var(--ib-ph-basis, 16rem);
@@ -193,7 +196,7 @@
     /* Only icon buttons left on a phone (the More menu's ⋯ after every button floats or moved into it, or
        IconButtons): they stay at the end of the title's line, centered on it, at their own size, rather than
        on a row of their own under the description. A form around one, or a dialog, takes no room. */
-    .ib-page-header:not(.ib-page-header-center):has(> .ib-page-header-actions :is(.ib-pop-root, .ib-btn-icon-only):not(.ib-visible-from-sm)):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-sm, .ib-page-header-more-only, .ib-pop-root, .ib-btn-icon-only, .ib-part, form, dialog), > .ib-page-header-actions > form > :not(.ib-btn-icon-only, input, dialog), > .ib-page-header-actions > .ib-part > :not(.ib-visible-from-sm))) {
+    .ib-page-header:not(.ib-page-header-center, .ib-page-header-back):has(> .ib-page-header-actions :is(.ib-pop-root, .ib-btn-icon-only):not(.ib-visible-from-sm)):not(:has(> .ib-page-header-actions > :not(.ib-visible-from-sm, .ib-page-header-more-only, .ib-pop-root, .ib-btn-icon-only, .ib-part, form, dialog), > .ib-page-header-actions > form > :not(.ib-btn-icon-only, input, dialog), > .ib-page-header-actions > .ib-part > :not(.ib-visible-from-sm))) {
       flex-wrap: nowrap;
 
       & > .ib-page-header-actions {
@@ -202,6 +205,44 @@
         height: calc(var(--ib-ph-title) * var(--ib-leading-tight));
 
         & > .ib-btn, & > form > .ib-btn { flex: none; }
+      }
+    }
+
+    /* A back row (a Breadcrumb in the header, a back link here), as MP3 draws a record's page: the back link,
+       the first button that isn't the main action as a word, and the More menu's ⋯, on one row at least 44px
+       tall; then the media and the title; then what stays under them (the main action, a button with Overflow
+       Never), sharing a row. The actions' box takes no room, so their buttons are the header's items, put in
+       place by order, and the zero-height ::before and ::after end the rows (::before's margin is the gap). The DOM keeps its order (trail,
+       title, actions), so the word and ⋯ are read and focused after the title. */
+    .ib-page-header-back {
+      gap: 0 var(--ib-space-2);
+      align-items: center;
+
+      &::before, &::after { content: ""; flex-basis: 100%; order: -1; }
+      &::before { margin-block-end: var(--ib-space-4); }
+      &::after { order: 1; }
+      & > .ib-breadcrumb { order: -4; flex: 1 1 0; min-width: 0; }
+      & > .ib-page-header-media { margin-inline-end: var(--ib-space-2); }
+      & > .ib-page-header-actions { display: contents; }
+      & > .ib-page-header-actions > *, & > .ib-page-header-actions > form > .ib-btn { order: 2; flex: 1 1 0; min-width: 0; margin-block-start: var(--ib-space-4); }
+      & > .ib-page-header-actions .ib-btn.ib-page-header-word {
+        order: -3;
+        flex: none;
+        --ib-btn-h: 2.75rem;
+        margin: 0;
+        padding-inline: 0.625rem;
+        border-color: transparent;
+        background: none;
+        color: var(--ib-color-primary-text);
+        font-size: var(--ib-text-md);
+        & > .ib-icon { display: none; }
+      }
+      & > .ib-page-header-actions > .ib-pop-root:has(> .ib-page-header-more) {
+        order: -2;
+        margin-inline-end: -0.5rem;
+        flex: none;
+        margin-block-start: 0;
+        & > .ib-btn { --ib-btn-h: 2.75rem; border-color: transparent; }
       }
     }
   }

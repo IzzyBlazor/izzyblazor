@@ -47,6 +47,18 @@ public sealed class PageHeaderActions : ComponentPart
     [Parameter] public Breakpoint? FillBelow { get; set; }
 }
 
+/// <summary>
+/// A <see cref="Breadcrumb"/> written in a <see cref="PageHeader"/>: the header draws it first, above the title.
+/// With <see cref="Back"/> (a back link on a phone) it's the start of the header's back row there.
+/// </summary>
+internal sealed class PageHeaderTrail : ComponentPart
+{
+    internal override Type HostType => typeof(PageHeader);
+
+    /// <summary>Whether it's a back link on a phone (SmallScreen Parent, shown there).</summary>
+    [Parameter] public bool Back { get; set; }
+}
+
 /// <summary>What a <see cref="PageHeader"/>'s button does, for its copy in the header's More menu.</summary>
 internal sealed record HeaderAction(string Label, IconData? Icon)
 {
@@ -58,6 +70,9 @@ internal sealed record HeaderAction(string Label, IconData? Icon)
     public string? Form { get; init; }
     public bool Disabled { get; init; }
     public bool Danger { get; init; }
+
+    /// <summary>A filled button in a color that isn't neutral or danger: a page's main action.</summary>
+    public bool Main { get; init; }
     public ToolbarOverflow Overflow { get; init; }
     public Breakpoint? MenuBelow { get; init; }
     public EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnClick { get; init; }
@@ -67,7 +82,7 @@ internal sealed record HeaderAction(string Label, IconData? Icon)
     public bool Equals(HeaderAction? other) => other is not null && Label == other.Label && Icon == other.Icon
         && Href == other.Href && Submit == other.Submit && Name == other.Name && Value == other.Value
         && FormAction == other.FormAction && Form == other.Form && Disabled == other.Disabled && Danger == other.Danger
-        && Overflow == other.Overflow && MenuBelow == other.MenuBelow && OnClick.Equals(other.OnClick)
+        && Main == other.Main && Overflow == other.Overflow && MenuBelow == other.MenuBelow && OnClick.Equals(other.OnClick)
         && (Attributes ?? Empty).OrderBy(a => a.Key).SequenceEqual((other.Attributes ?? Empty).OrderBy(a => a.Key));
 
     public override int GetHashCode() => HashCode.Combine(Label, Href, Submit, Name, Value);
@@ -80,12 +95,15 @@ internal sealed record HeaderAction(string Label, IconData? Icon)
 /// button can float (<see cref="Button.FloatBelow"/>, or a grid's <see cref="DataGridAdd"/>): the last of
 /// those, the main action, floats with its label, and the rest go into the header's More menu. On a phone
 /// (below <see cref="Breakpoint.Sm"/>) the More menu also takes a danger button and any but the last two,
-/// or every button when the main action floats. <see cref="Button.Overflow"/> overrides it.
+/// or every button when the main action floats. With a back row (a <see cref="Breadcrumb"/> in the header,
+/// <see cref="Back"/>) the first button that isn't the main action is a word on that row instead, the main
+/// action stays under the title, and the rest go into the More menu. <see cref="Button.Overflow"/> overrides it.
 /// </summary>
 internal sealed class PageFloats
 {
     private readonly List<Entry> _items = [];
     private Dictionary<object, (Breakpoint? Below, bool Only)>? _places;
+    private object? _word;
 
     // Items: menu items of a part that brings its own (a grid's Columns and Export), in the menu below ItemsBelow,
     // or at every width with null.
@@ -108,6 +126,26 @@ internal sealed class PageFloats
 
     /// <summary>Below which width a button is in the More menu instead, and whether it's only ever there.</summary>
     public (Breakpoint? Below, bool Only) PlaceOf(object owner) => Places.TryGetValue(owner, out var place) ? place : (null, false);
+
+    /// <summary>Whether a button is the word on the header's back row on a phone.</summary>
+    public bool IsWord(object owner)
+    {
+        _ = Places; // Placing the buttons picks the word.
+        return ReferenceEquals(_word, owner);
+    }
+
+    /// <summary>Whether the header has a back row on a phone: a <see cref="Breadcrumb"/> in it that's a back link there.</summary>
+    public bool Back { get; private set; }
+
+    public void SetBack(bool back)
+    {
+        if (Back != back)
+        {
+            Back = back;
+            _places = null;
+            Changed?.Invoke();
+        }
+    }
 
     public void Set(object owner, Breakpoint? below, ToolbarFloat? action, HeaderAction? copy)
     {
@@ -169,6 +207,7 @@ internal sealed class PageFloats
         var mains = _items.Where(i => i.Below is not null).GroupBy(i => i.Below).Select(g => g.Last().Owner).ToHashSet(ReferenceEqualityComparer.Instance);
         var floats = mains.Count > 0;
         var stay = new List<Entry>();
+        _word = null;
         foreach (var item in movable)
         {
             switch (item.Copy!.Overflow)
@@ -194,7 +233,7 @@ internal sealed class PageFloats
                         // Floats at that width, but another is the main action: it's in the menu there.
                         places[item.Owner] = (below, false);
                     }
-                    else if (item.Copy.Danger || floats)
+                    else if (item.Copy.Danger || (floats && !Back))
                     {
                         places[item.Owner] = (Breakpoint.Sm, false);
                     }
@@ -205,6 +244,20 @@ internal sealed class PageFloats
 
                     break;
             }
+        }
+
+        if (Back)
+        {
+            // A back row: the main action stays under the title (unless one floats), the first other button is
+            // a word on the back row, and the rest go into the menu.
+            var main = floats ? null : stay.LastOrDefault(i => i.Copy!.Main);
+            _word = stay.FirstOrDefault(i => i != main)?.Owner;
+            foreach (var item in stay.Where(i => i != main && !ReferenceEquals(i.Owner, _word)))
+            {
+                places[item.Owner] = (Breakpoint.Sm, false);
+            }
+
+            return places;
         }
 
         // On a phone, the last two stay beside the menu.
@@ -271,7 +324,9 @@ internal sealed class PageHeaderMore : ComponentBase, IDisposable
             t.AddComponentParameter(2, nameof(IconButton.Label), Label);
             t.AddComponentParameter(3, nameof(IconButton.Variant), ButtonVariant.Outline);
             t.AddComponentParameter(5, nameof(IconButton.Accent), Accent.Neutral);
-            t.AddMultipleAttributes(4, wiring);
+            // Its place on a phone's back row (layout.css).
+            t.AddComponentParameter(6, nameof(IconButton.Class), "ib-page-header-more");
+            t.AddMultipleAttributes(7, wiring);
             t.CloseComponent();
         }));
         builder.AddComponentParameter(4, nameof(Menu.ChildContent), (RenderFragment)(m =>

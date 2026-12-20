@@ -52,6 +52,26 @@
             </PageHeaderActions>
         </PageHeader>
         break;
+    case "header-back":
+        <div id="top-bar"><Microsoft.AspNetCore.Components.Sections.SectionOutlet SectionName="crumbs" /></div>
+        <PageHeader Title="Olivia Chen">
+            <Breadcrumb>
+                <BreadcrumbItem Href="/contacts">Contacts</BreadcrumbItem>
+                <BreadcrumbItem>Olivia Chen</BreadcrumbItem>
+            </Breadcrumb>
+            @* A layout's copy of the trail, sent from the header (as the kits' PageCrumbs does): it stays in its outlet. *@
+            <Microsoft.AspNetCore.Components.Sections.SectionContent SectionName="crumbs">
+                <Breadcrumb Label="Top bar"><BreadcrumbItem Href="/contacts">Contacts</BreadcrumbItem><BreadcrumbItem>Olivia Chen</BreadcrumbItem></Breadcrumb>
+            </Microsoft.AspNetCore.Components.Sections.SectionContent>
+            <PageHeaderActions>
+                <Button Href="/contacts/1/edit" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Edit</Button>
+                <Button Href="mailto:olivia@acme.example" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Overflow="ToolbarOverflow.Never">Email</Button>
+                <Button Href="/contacts/1/archive" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Archive</Button>
+                <Button Href="/deals/new">New deal</Button>
+                <Button Href="/contacts/1/delete" Variant="ButtonVariant.Outline" Accent="Accent.Danger">Delete</Button>
+            </PageHeaderActions>
+        </PageHeader>
+        break;
     case "header-phone-more":
         <PageHeader Title="Olivia Chen">
             <PageHeaderActions FillBelow="Breakpoint.Sm">

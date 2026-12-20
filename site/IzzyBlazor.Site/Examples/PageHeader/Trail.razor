@@ -1,0 +1,27 @@
+@* Olivia Chen's page, under Contacts. On a phone the back link starts a row with Edit and the More menu
+   (Delete contact); Email and Call, the ways to reach her, stay under her name. *@
+<Stack Gap="4" Padding="4">
+    <PageHeader Title="Olivia Chen" Description="Marketing director · Acme Co.">
+        <Breadcrumb>
+            <BreadcrumbItem Href="#">Contacts</BreadcrumbItem>
+            <BreadcrumbItem>Olivia Chen</BreadcrumbItem>
+        </Breadcrumb>
+        <PageHeaderMedia>
+            <Avatar Name="Olivia Chen" Size="AvatarSize.Lg" Decorative />
+        </PageHeaderMedia>
+        <PageHeaderActions>
+            <Button Href="#" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" StartIcon="Lucide.Pencil">Edit</Button>
+            <Button Href="#" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" StartIcon="Lucide.Mail" Overflow="ToolbarOverflow.Never">Email</Button>
+            <Button Href="#" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" StartIcon="Lucide.Phone" Overflow="ToolbarOverflow.Never">Call</Button>
+            <ConfirmButton Href="#" Title="Delete Olivia Chen?" Message="Her activities and notes are deleted too." ConfirmText="Delete contact"
+                           Variant="ButtonVariant.Outline" Accent="Accent.Danger" StartIcon="Lucide.Trash" Overflow="ToolbarOverflow.Always">Delete contact</ConfirmButton>
+        </PageHeaderActions>
+    </PageHeader>
+    <Card Padding="4">
+        <DescriptionList>
+            <DescriptionItem Term="Email">olivia.chen@acme.example</DescriptionItem>
+            <DescriptionItem Term="Phone">(212) 555-0148</DescriptionItem>
+            <DescriptionItem Term="Owner">Jordan Diaz</DescriptionItem>
+        </DescriptionList>
+    </Card>
+</Stack>

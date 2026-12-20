@@ -145,6 +145,7 @@ public class Button : ButtonBase, IDisposable
         {
             Href = Href, Submit = Submit, Name = Name, Value = Value, FormAction = FormAction, Form = Form,
             Disabled = Disabled || Loading, OnClick = OnClick, Danger = Accent == Accent.Danger,
+            Main = EffectiveVariant == ButtonVariant.Solid && EffectiveAccent != Accent.Neutral && EffectiveAccent != Accent.Danger,
             Overflow = ToolbarOverflows.Never(Overflow) ? ToolbarOverflow.Never
                 : ToolbarOverflows.Always(Overflow) ? ToolbarOverflow.Always : ToolbarOverflow.Auto,
             MenuBelow = ToolbarOverflows.MenuBelow(Overflow),
@@ -211,6 +212,8 @@ public class Button : ButtonBase, IDisposable
             }
 
             classes.Add("ib-page-header-more-only", moreOnly);
+            // The word on the header's back row on a phone.
+            classes.Add("ib-page-header-word", PageFloats.IsWord(this));
         }
     }
 
