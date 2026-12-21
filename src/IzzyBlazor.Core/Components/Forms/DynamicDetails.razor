@@ -27,10 +27,11 @@
         {
             <Heading Level="HeadingLevel" OnThisPage="false" class="ib-dynamic-details-heading">@section.Label</Heading>
         }
-        <DescriptionList Columns="Columns" Dividers="Dividers">
+        <DescriptionList Orientation="Orientation" Columns="Columns" Dividers="Dividers">
             @foreach (var field in fields)
             {
-                <DescriptionItem Term="@field.Label">@Value(field, Answers[field.Key])</DescriptionItem>
+                @* A long answer (a reason, a note) takes the whole row when the list has columns. *@
+                <DescriptionItem Term="@field.Label" ColSpan="@(field.Type == DynamicFieldType.LongText ? GridSpan.Full : 1)">@Value(field, Answers[field.Key])</DescriptionItem>
             }
         </DescriptionList>
     }
@@ -51,6 +52,9 @@
 
     /// <summary>A link to a stored file, by its id; without one, a file shows as its name.</summary>
     [Parameter] public Func<DynamicFile, string?>? FileHref { get; set; }
+
+    /// <summary>Terms beside their answers (Horizontal, the default) or above them, as DescriptionList's.</summary>
+    [Parameter] public Orientation Orientation { get; set; } = Orientation.Horizontal;
 
     /// <summary>Its lists' columns, as DescriptionList's.</summary>
     [Parameter] public Responsive<int> Columns { get; set; }

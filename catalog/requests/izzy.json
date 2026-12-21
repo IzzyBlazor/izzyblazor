@@ -3,7 +3,8 @@
 // history. Over the blazor starter as the admin kit fixes it (Individual accounts, every page static, accounts by
 // invite). It runs the commands that make the email sender, the audit log, notifications, notes and the admin pages
 // (its steps); its own files are the requests (Requests/), their pages (Components/Requests/), the shell, Home,
-// the sample data and the README. Design: artifacts/izzyblazor-screen-specs.md section 8, the board's RQ sheets.
+// the sample data and the README. Request types are data (Requests/Types/): fields drawn by DynamicFields, approval
+// steps with conditions, three starter types, and the Request types pages to change them (ManageRequestTypes). Design: artifacts/izzyblazor-screen-specs.md section 8, the board's RQ sheets.
 {
   "id": "requests",
   "name": "Requests",
@@ -48,7 +49,7 @@
     },
     {
       "file": "Data/ApplicationDbContext.cs", "pattern": "^\\{", "position": "after",
-      "text": "    /// <summary>The requests (Requests/), their decisions and their files.</summary>\n    public DbSet<Request> Requests => Set<Request>();\n    public DbSet<RequestDecision> RequestDecisions => Set<RequestDecision>();\n    public DbSet<RequestAttachment> RequestAttachments => Set<RequestAttachment>();\n\n"
+      "text": "    /// <summary>The request types (Requests/Types/), the requests, their decisions and their files.</summary>\n    public DbSet<RequestType> RequestTypes => Set<RequestType>();\n    public DbSet<Request> Requests => Set<Request>();\n    public DbSet<RequestDecision> RequestDecisions => Set<RequestDecision>();\n    public DbSet<RequestAttachment> RequestAttachments => Set<RequestAttachment>();\n\n"
     },
     { "file": "Data/ApplicationDbContext.cs", "anchor": "using Microsoft.EntityFrameworkCore;", "position": "after", "text": "\nusing {{RootNamespace}}.Requests;" },
     {
@@ -67,6 +68,7 @@
     { "run": "add page roles" },
     { "run": "add page users --mode pages" },
     { "run": "policy add ViewAllRequests --description \"See every request\"" },
+    { "run": "policy add ManageRequestTypes --description \"Change request types\"" },
     { "run": "dotnet ef migrations add Requests --output-dir Data/Migrations" },
     { "run": "dotnet ef database update" }
   ]

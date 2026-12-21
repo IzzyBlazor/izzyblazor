@@ -93,6 +93,12 @@
     /// <summary>The largest file a Files field takes, in bytes. A field's own MaxFileSize wins.</summary>
     [Parameter] public long? MaxFileSize { get; set; }
 
+    /// <summary>
+    /// Your own checks, for rules the fields can't say (time off that starts in the past): run with the fields' own
+    /// when the form validates, on a static post too. Each message shows on its field's key.
+    /// </summary>
+    [Parameter] public Func<DynamicAnswers, IEnumerable<DynamicError>>? Check { get; set; }
+
     [CascadingParameter] private EditContext? EditContext { get; set; }
 
     private DynamicAnswers _answers = new();
@@ -155,7 +161,7 @@
             {
                 _listening = context;
                 _store = new ValidationMessageStore(context);
-                context.OnValidationRequested += Check;
+                context.OnValidationRequested += Validate;
                 context.OnFieldChanged += Changed;
             }
         }
@@ -258,6 +264,8 @@
                 if (field.Type == DynamicFieldType.Money)
                 {
                     builder.AddComponentParameter(23, nameof(NumberField<decimal?>.Step), 0.01);
+                    // Money isn't stepped through: no step buttons, as a price field has none.
+                    builder.AddComponentParameter(25, nameof(NumberField<decimal?>.StepButtons), StepButtons.None);
                     builder.AddComponentParameter(24, nameof(NumberField<decimal?>.StartAddon), (RenderFragment)(b => b.AddContent(0, CurrencySymbol)));
                 }
 
@@ -453,10 +461,13 @@
         : CultureInfo.CurrentCulture.NumberFormat.CurrencySymbol;
 
     // Runs when the form validates (a static post on the server too): the answers' own checks, as the fields' errors.
-    private void Check(object? sender, ValidationRequestedEventArgs e)
+    private void Validate(object? sender, ValidationRequestedEventArgs e)
     {
         _store!.Clear();
-        foreach (var error in _answers.Validate(Fields, People, TextDefaults, drawn: true))
+        var errors = _answers.Validate(Fields, People, TextDefaults, drawn: true);
+        // Your own checks speak only to fields that show and have no message of their own yet.
+        var own = Check?.Invoke(_answers).Where(c => Fields.Any(f => f.Key == c.Key && f.IsQuestion && _answers.Shows(Fields, f)) && errors.All(x => x.Key != c.Key)) ?? [];
+        foreach (var error in errors.Concat(own))
         {
             var field = Fields.First(f => f.Key == error.Key);
             _store.Add(new FieldIdentifier(_answers.Of(error.Key), DynamicAnswer.Property(field.Type)), error.Message);
@@ -480,7 +491,7 @@
     {
         if (_listening is { } context)
         {
-            context.OnValidationRequested -= Check;
+            context.OnValidationRequested -= Validate;
             context.OnFieldChanged -= Changed;
             _store?.Clear();
             _listening = null;
