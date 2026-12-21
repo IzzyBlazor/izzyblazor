@@ -19,6 +19,8 @@
       `Indicator="CardIndicator.None"` the box is unseen and the chosen card's ring is twice as thick.
     - Each option's name is its text; its `ItemDescription` is the box's description. The hint and
       errors are linked to the group with `aria-describedby`.
+    - With `IconOnly`, an option with an icon shows only the icon: its text still names the box for
+      screen readers and shows as its tooltip, and the chosen tile's ring marks it.
     - After a post that fails with an error here, the first option takes focus, as in CheckboxGroup.
     See also: CheckboxGroup, RadioCards.
 *@
@@ -31,10 +33,14 @@
         {
             var id = $"{FieldId}-{index}";
             var focus = FocusesGroup && index == 0;
+            var icon = ItemIcon?.Invoke(item);
+            // IconOnly: an option with an icon shows only it; its text names it for screen readers and is its tooltip.
+            var iconOnly = IconOnly && icon is not null;
             var description = ItemDescription?.Invoke(item) is { } text && !string.IsNullOrWhiteSpace(text) ? text : null;
             <label class="ib-check" for="@id">
                 <input id="@id"
                        class="ib-check-input"
+                       title="@(iconOnly ? OptionName(item) : null)"
                        type="checkbox"
                        name="@NameAttributeValue"
                        value="@ChoiceOptions.Value(item)"
@@ -46,11 +52,11 @@
                        data-ib-autofocus="@(focus ? "" : null)"
                        aria-labelledby="@(description is null ? null : $"{id}-text")"
                        aria-describedby="@(description is null ? null : $"{id}-description")" />
-                @if (ItemIcon?.Invoke(item) is { } icon)
+                @if (icon is not null)
                 {
                     <OwnIcon Name="icon" Class="ib-check-card-icon" />
                 }
-                <span class="ib-check-label">
+                <span class="@(iconOnly ? "ib-check-label ib-visually-hidden" : "ib-check-label")">
                     @if (description is null)
                     {
                         @OptionName(item)
@@ -113,6 +119,13 @@
     /// <summary>Where each card draws its checkbox: <see cref="CardIndicator.Start"/> (the default), <see cref="CardIndicator.End"/>, or <see cref="CardIndicator.None"/>.</summary>
     [Parameter] public CardIndicator Indicator { get; set; }
 
+    /// <summary>
+    /// Shows each option with an icon as a square tile with only its icon, as an icon picker does: its text names it for
+    /// screen readers and shows as its tooltip, and the chosen tile is marked by its ring (no checkbox is drawn). The
+    /// tiles fill the row and wrap, unless <see cref="Columns"/> is set. An option without an icon keeps its text.
+    /// </summary>
+    [Parameter] public bool IconOnly { get; set; }
+
     /// <summary>An icon for each option, before its name.</summary>
     [Parameter] public Func<TItem, IconData?>? ItemIcon { get; set; }
 
@@ -123,7 +136,7 @@
     {
         get
         {
-            var classes = new ClassBuilder().Add("ib-check-cards").Add("ib-check-cards-end", Indicator == CardIndicator.End).Add("ib-check-cards-bare", Indicator == CardIndicator.None);
+            var classes = new ClassBuilder().Add("ib-check-cards").Add("ib-check-cards-end", Indicator == CardIndicator.End).Add("ib-check-cards-bare", Indicator == CardIndicator.None || IconOnly).Add("ib-check-cards-icons", IconOnly);
             LayoutItemProps.Write(classes, new StyleBuilder(), Columns, "ib-cols", "cols", StyleValues.GridColumns);
             return classes.Build()!;
         }

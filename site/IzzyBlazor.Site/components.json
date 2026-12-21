@@ -1259,7 +1259,8 @@
       "use": "Radio cards suit a few options to choose one of when each needs a line of its own, such as a plan, a shipping speed or a role. For short options, use a RadioGroup or a SegmentedControl.",
       "examples": [
         { "id": "radio-cards-usage", "title": "Choosing one", "lead": "`RadioCards` gets the options from an enum, or from `Items`. Set `ItemText` for each one's name and `ItemDescription` for the line under it. The arrow keys move the choice, as in a `RadioGroup`.", "after": ["To turn off options that can't be chosen now, set `ItemDisabled`. One that's chosen already stays usable."] },
-        { "id": "radio-cards-columns", "title": "Icons, in columns, with no radio", "lead": "To show an icon before each name, set `ItemIcon`. To put the boxes side by side, set `Columns`. To leave out the radio, set `Indicator` to `CardIndicator.None`: the chosen box's thicker ring marks it, and the radio is still there for keys and screen readers." }
+        { "id": "radio-cards-columns", "title": "Icons, in columns, with no radio", "lead": "To show an icon before each name, set `ItemIcon`. To put the boxes side by side, set `Columns`. To leave out the radio, set `Indicator` to `CardIndicator.None`: the chosen box's thicker ring marks it, and the radio is still there for keys and screen readers." },
+        { "id": "radio-cards-icon-only", "title": "Icons only", "lead": "To show only each option's icon, as an icon picker does, set `IconOnly`. Each option is a square tile, and as many fit in a row as the width allows. Its text names it for screen readers and shows as its tooltip." }
       ]
     },
     {

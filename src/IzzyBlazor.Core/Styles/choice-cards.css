@@ -81,6 +81,35 @@
     outline-offset: 2px;
   }
 
+  /* IconOnly: each option with an icon a square tile with the icon in its middle, as many to a row as
+     fit (Columns sets a count instead). 48px, 44 at Size Sm (the touch floor), 56 at Lg. */
+  .ib-check-cards-icons {
+    --ib-check-tile: 3rem;
+  }
+
+  .ib-field-sm .ib-check-cards-icons {
+    --ib-check-tile: 2.75rem;
+  }
+
+  .ib-field-lg .ib-check-cards-icons {
+    --ib-check-tile: 3.5rem;
+  }
+
+  .ib-check-cards-icons:not([class*="ib-cols"]) {
+    grid-template-columns: repeat(auto-fill, var(--ib-check-tile));
+  }
+
+  .ib-check-cards-icons > .ib-check:has(> .ib-check-card-icon) {
+    align-items: center;
+    justify-content: center;
+    height: var(--ib-check-tile);
+    padding: 0;
+  }
+
+  .ib-check-cards-icons .ib-check-card-icon {
+    margin-top: 0;
+  }
+
   .ib-check-cards > .ib-check:has(:disabled) {
     color: var(--ib-color-disabled);
     cursor: not-allowed;

@@ -1,0 +1,31 @@
+@* A project's icon, as a project tracker sets it: icons alone, each named by its tooltip and for screen readers. *@
+
+<Form Model="Model" FormName="radio-cards-icon-only" Grow>
+    <RadioCards @bind-Value="Model!.Icon" Label="Project icon" Items="Icons.Keys" ItemText="name => name" ItemIcon="name => Icons[name]" IconOnly />
+</Form>
+
+@code {
+    [SupplyParameterFromForm(FormName = "radio-cards-icon-only")]
+    private Project? Model { get; set; }
+
+    protected override void OnInitialized() => Model ??= new();
+
+    private static readonly Dictionary<string, IconData> Icons = new()
+    {
+        ["Rocket"] = Lucide.Rocket,
+        ["Code"] = Lucide.Code,
+        ["Palette"] = Lucide.Palette,
+        ["Megaphone"] = Lucide.Megaphone,
+        ["Chart"] = Lucide.ChartColumn,
+        ["Bug"] = Lucide.Bug,
+        ["Book"] = Lucide.BookOpen,
+        ["Users"] = Lucide.Users,
+        ["Shield"] = Lucide.Shield,
+        ["Globe"] = Lucide.Globe,
+    };
+
+    public sealed class Project
+    {
+        public string Icon { get; set; } = "Rocket";
+    }
+}
