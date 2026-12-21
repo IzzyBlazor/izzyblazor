@@ -141,7 +141,7 @@
                 Link(builder, 10, "mailto:" + a.Text, a.Text, false);
                 break;
             case DynamicFieldType.Phone:
-                Link(builder, 20, "tel:" + new string([.. a.Text!.Trim().Where(c => char.IsAsciiDigit(c) || c == '+')]), a.Text, false);
+                Link(builder, 20, Tel(a.Text!), a.Text, false);
                 break;
             case DynamicFieldType.LongText:
                 builder.OpenElement(13, "span");
@@ -154,6 +154,15 @@
                 break;
         }
     };
+
+    // A phone number as a tel: link: its digits and +, with an extension ("x89", "ext. 89") as ;ext=89.
+    private static string Tel(string text)
+    {
+        var match = System.Text.RegularExpressions.Regex.Match(text, @"^(.*?)\s*(?:x|ext\.?|extension)\s*(\d+)\s*$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        var number = match.Success ? match.Groups[1].Value : text;
+        var digits = new string([.. number.Where(c => char.IsAsciiDigit(c) || c == '+')]);
+        return "tel:" + digits + (match.Success ? ";ext=" + match.Groups[2].Value : "");
+    }
 
     // The library's link, as the rest of the page's are; a web address opens as an external one.
     private static void Link(RenderTreeBuilder builder, int sequence, string href, string? text, bool external)

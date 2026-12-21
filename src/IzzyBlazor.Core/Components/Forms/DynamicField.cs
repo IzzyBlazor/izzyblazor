@@ -151,7 +151,8 @@ public sealed record DynamicField
     /// <summary>
     /// The least answer, as text read by the field's type, as HTML's min is: a Number's or Money's number ("0.01"), a
     /// Date's or DateRange's day ("2027-01-31", "today", "today+90" or "today-1"), a Time's HH:mm ("09:00"). Days from
-    /// today count from the day the form is drawn or checked.
+    /// today count from the day the form is drawn or checked. A Time's Min after its Max is a window across midnight
+    /// (22:00 to 06:00), as TimeField's is.
     /// </summary>
     public string? Min { get; init; }
 
@@ -171,9 +172,9 @@ public sealed record DynamicField
     public DynamicRule? ShowIf { get; init; }
 
     /// <summary>
-    /// The answer a new form starts with (<see cref="DynamicAnswers.New"/>), as text in the form a condition's value
-    /// takes: "1000", "2027-01-31" or "today+7" for a day, "09:00", "true", an option's value, or for MultipleChoice
-    /// values separated by commas and for a DateRange its first and last day ("today,today+4"). A saved answer, even
+    /// The answer a new form starts with (<see cref="DynamicAnswers.New"/>), as text: "1000"; a day as Min takes it,
+    /// "2027-01-31" or "today+7"; "09:00"; "true" or "false"; an option's value, or for MultipleChoice values separated
+    /// by commas; for a DateRange its first and last day ("today,today+4"). A saved answer, even
     /// one cleared, is never replaced by it.
     /// </summary>
     public string? Default { get; init; }
@@ -329,18 +330,20 @@ internal static class DynamicLimit
         };
     }
 
-    // Whether Min is over Max. Days from today move together, so any pair compares on one day.
+    // Whether Min is over Max. Two days from today move together, as do two fixed days; a fixed day and one from today
+    // can't be compared until the day comes. A Time's Min over its Max is a window across midnight.
     public static bool Over(DynamicFieldType type, string? min, string? max)
     {
         var today = new DateOnly(2000, 1, 1);
         return type switch
         {
             DynamicFieldType.Number or DynamicFieldType.Money => Number(min) > Number(max),
-            DynamicFieldType.Date or DynamicFieldType.DateRange => Day(min, today) > Day(max, today),
-            DynamicFieldType.Time => Time(min) > Time(max),
+            DynamicFieldType.Date or DynamicFieldType.DateRange => FromToday(min) == FromToday(max) && Day(min, today) > Day(max, today),
             _ => false,
         };
     }
+
+    public static bool FromToday(string? text) => text?.Trim().StartsWith("today", StringComparison.OrdinalIgnoreCase) == true;
 }
 
 /// <summary>A file an answer keeps: the app stores the upload and keeps its own id for it here.</summary>
@@ -502,7 +505,9 @@ public sealed class DynamicAnswers : Dictionary<string, DynamicAnswer>
             case DynamicFieldType.DateRange:
                 var days = text.Split(',', StringSplitOptions.TrimEntries);
                 var (start, end) = (DynamicLimit.Day(days[0], today), days.Length == 2 ? DynamicLimit.Day(days[1], today) : null);
-                answer.Range = days.Length == 2 && start is not null && end >= start ? new DateRange(start, end) : null;
+                // A fixed day and one from today can't be put in order until the day comes.
+                var ordered = DynamicLimit.FromToday(days[0]) != DynamicLimit.FromToday(days.Length == 2 ? days[1] : null) || end >= start;
+                answer.Range = days.Length == 2 && start is not null && end is not null && ordered ? new DateRange(start, end) : null;
                 break;
             case DynamicFieldType.Time:
                 answer.Time = DynamicLimit.Time(text);
@@ -837,6 +842,9 @@ public sealed class DynamicAnswers : Dictionary<string, DynamicAnswer>
             case DynamicFieldType.Time:
                 return (DynamicLimit.Time(field.Min), DynamicLimit.Time(field.Max)) switch
                 {
+                    // A window across midnight, as TimeField takes it: 22:00 to 06:00.
+                    ({ } min, { } max) when min > max => a.Time >= min || a.Time <= max ? null
+                        : string.Format(CultureInfo.CurrentCulture, text.TimeOutsideWindow, label, min.ToString("t", CultureInfo.CurrentCulture), max.ToString("t", CultureInfo.CurrentCulture)),
                     ({ } min, _) when a.Time < min => string.Format(CultureInfo.CurrentCulture, text.TooEarly, label, min.ToString("t", CultureInfo.CurrentCulture)),
                     (_, { } max) when a.Time > max => string.Format(CultureInfo.CurrentCulture, text.TooLate, label, max.ToString("t", CultureInfo.CurrentCulture)),
                     _ => null,
