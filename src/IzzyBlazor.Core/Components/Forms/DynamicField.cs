@@ -137,8 +137,17 @@ public sealed record DynamicField
     /// <summary>The most characters a text field takes.</summary>
     public int? MaxLength { get; init; }
 
-    /// <summary>When it shows; null for always.</summary>
+    /// <summary>
+    /// When it shows; null for always. It names a field before this one, as a question's follow-up comes after it: a
+    /// condition on a later field never holds.
+    /// </summary>
     public DynamicCondition? ShowIf { get; init; }
+
+    /// <summary>The file types a Files field takes, as FileUpload's Accept (".pdf,.png"); null for DynamicFields' Accept.</summary>
+    public string? Accept { get; init; }
+
+    /// <summary>The largest file a Files field takes, in bytes; null for DynamicFields' MaxFileSize.</summary>
+    public long? MaxFileSize { get; init; }
 
     /// <summary>Whether it asks for something (every type but Section).</summary>
     [JsonIgnore]
@@ -146,6 +155,63 @@ public sealed record DynamicField
 
     /// <summary>Its option's label for a value, or the value when no option has it.</summary>
     public string OptionLabel(string value) => Options.FirstOrDefault(o => o.Value == value)?.Label ?? value;
+
+    /// <summary>
+    /// What's wrong with a list of fields, for an editor to say before saving one: a key that isn't letters, digits,
+    /// - and _, a key used twice, a choice with no options, a ShowIf on a field that isn't before it or a value that
+    /// doesn't fit that field, a Min over its Max. Empty when the list is sound. DynamicFields throws on a bad or
+    /// repeated key, since its answers couldn't post back.
+    /// </summary>
+    public static IReadOnlyList<string> Problems(IReadOnlyList<DynamicField> fields)
+    {
+        var problems = new List<string>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        for (var i = 0; i < fields.Count; i++)
+        {
+            var f = fields[i];
+            if (!IsKey(f.Key))
+            {
+                problems.Add($"{f.Label}: its key \"{f.Key}\" must be letters, digits, - and _.");
+            }
+            else if (!seen.Add(f.Key))
+            {
+                problems.Add($"{f.Label}: another field has the key \"{f.Key}\".");
+            }
+
+            if (f.Type is DynamicFieldType.Choice or DynamicFieldType.MultipleChoice && f.Options.Count == 0)
+            {
+                problems.Add($"{f.Label}: add its choices.");
+            }
+
+            if (f.Min > f.Max)
+            {
+                problems.Add($"{f.Label}: its least value is over its greatest.");
+            }
+
+            if (f.ShowIf is { } condition)
+            {
+                var at = -1;
+                for (var j = 0; j < fields.Count; j++)
+                {
+                    if (fields[j].Key == condition.Field) { at = j; break; }
+                }
+
+                if (at < 0 || at >= i || !fields[at].IsQuestion)
+                {
+                    problems.Add($"{f.Label}: it shows after a question that isn't before it.");
+                }
+                else if (condition.Operator is not (DynamicOperator.IsSet or DynamicOperator.IsNotSet) && DynamicAnswers.Canonical(fields[at].Type, condition.Value) is null)
+                {
+                    problems.Add($"{f.Label}: \"{condition.Value}\" isn't a value {fields[at].Label} can have.");
+                }
+            }
+        }
+
+        return problems;
+    }
+
+    internal static bool IsKey(string? key) =>
+        !string.IsNullOrEmpty(key) && key.Length <= 60 && key.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
 }
 
 /// <summary>A file an answer keeps: the app stores the upload and keeps its own id for it here.</summary>
@@ -186,6 +252,23 @@ public sealed class DynamicAnswer
     public List<DynamicFile> Files { get; set; } = [];
 
     /// <summary>
+    /// Of <see cref="Files"/>, the ids to keep, as a form posts them (a box unticked removes a file); null keeps them
+    /// all. Add a file you've stored with <see cref="Attach"/>, so it's kept.
+    /// </summary>
+    public List<string>? Keep { get; set; }
+
+    /// <summary>The files kept: <see cref="Files"/> but those <see cref="Keep"/> leaves out.</summary>
+    [JsonIgnore]
+    public IEnumerable<DynamicFile> KeptFiles => Keep is null ? Files : Files.Where(f => Keep.Contains(f.Id));
+
+    /// <summary>Adds a file the app has stored (from <see cref="Uploads"/>) to the answer, kept.</summary>
+    public void Attach(DynamicFile file)
+    {
+        Files.Add(file);
+        Keep?.Add(file.Id);
+    }
+
+    /// <summary>
     /// Files chosen in this post (bound from the form on a static page, set from the FileUpload on an
     /// interactive one), for the app to store and add to <see cref="Files"/>. Not kept.
     /// </summary>
@@ -213,20 +296,20 @@ public sealed class DynamicAnswer
         DynamicFieldType.Time => Time is not null,
         DynamicFieldType.YesNo => Flag is not null,
         DynamicFieldType.MultipleChoice => Choices.Count > 0,
-        DynamicFieldType.Files => Files.Count > 0 || Uploads is { Count: > 0 },
+        DynamicFieldType.Files => KeptFiles.Any() || Uploads is { Count: > 0 },
         DynamicFieldType.Section => false,
         _ => !string.IsNullOrWhiteSpace(Text),
     };
 }
 
-/// <summary>A message about one field's answer, from <see cref="DynamicAnswers.Validate"/>.</summary>
+/// <summary>A message about one field's answer, from <see cref="DynamicAnswers.Validate(IReadOnlyList{DynamicField}, IReadOnlyList{DynamicOption}?, IzzyText?)"/>.</summary>
 /// <param name="Key">The field's key.</param>
 /// <param name="Message">What's wrong, as the field shows it: "Enter amount."</param>
 public sealed record DynamicError(string Key, string Message);
 
 /// <summary>
 /// A form's answers, by field key: bind it in your model for <see cref="DynamicFields"/>, read and
-/// write it as JSON, and check it on the server with <see cref="Validate"/>.
+/// write it as JSON, and check it on the server with <see cref="Validate(IReadOnlyList{DynamicField}, IReadOnlyList{DynamicOption}?, IzzyText?)"/>.
 /// <code>
 /// var answers = DynamicAnswers.Read(fields, request.FieldsJson);  // or new DynamicAnswers()
 /// …
@@ -255,22 +338,31 @@ public sealed class DynamicAnswers : Dictionary<string, DynamicAnswer>
     public static DynamicAnswers Read(IEnumerable<DynamicField> fields, string? json)
     {
         var answers = new DynamicAnswers();
-        var root = string.IsNullOrWhiteSpace(json) ? null : JsonNode.Parse(json) as JsonObject;
+        JsonObject? root;
+        try
+        {
+            root = string.IsNullOrWhiteSpace(json) ? null : JsonNode.Parse(json) as JsonObject;
+        }
+        catch (JsonException)
+        {
+            root = null;
+        }
+
         foreach (var field in fields.Where(f => f.IsQuestion))
         {
             var answer = answers.Of(field.Key);
-            if (root?[field.Key] is not { } node)
-            {
-                continue;
-            }
-
             try
             {
-                Read(field.Type, answer, node);
+                if (root?[field.Key] is { } node)
+                {
+                    Read(field.Type, answer, node);
+                }
             }
-            catch (Exception e) when (e is FormatException or InvalidOperationException or JsonException)
+#pragma warning disable CA1031 // Stored JSON is data: a value that doesn't fit its field (its type changed, a hand edit) is no answer, never an error.
+            catch (Exception)
+#pragma warning restore CA1031
             {
-                // A value written for an earlier version of the field (its type changed): no answer.
+                answers[field.Key] = new DynamicAnswer();
             }
         }
 
@@ -297,10 +389,11 @@ public sealed class DynamicAnswers : Dictionary<string, DynamicAnswer>
                 answer.Flag = node.GetValue<bool>();
                 break;
             case DynamicFieldType.MultipleChoice:
-                answer.Choices = [.. node.AsArray().Select(n => n!.GetValue<string>())];
+                answer.Choices = [.. node.AsArray().OfType<JsonNode>().Select(n => n.GetValue<string>())];
                 break;
             case DynamicFieldType.Files:
-                answer.Files = [.. node.AsArray().Select(f => new DynamicFile(f!["id"]!.GetValue<string>(), f["name"]!.GetValue<string>(), f["size"]?.GetValue<long>() ?? 0))];
+                answer.Files = [.. node.AsArray().OfType<JsonObject>().Where(f => f["id"] is not null)
+                    .Select(f => new DynamicFile(f["id"]!.GetValue<string>(), f["name"]?.GetValue<string>() ?? "", f["size"]?.GetValue<long>() ?? 0))];
                 break;
             default:
                 answer.Text = node.GetValue<string>();
@@ -308,6 +401,25 @@ public sealed class DynamicAnswers : Dictionary<string, DynamicAnswer>
         }
 
         static DateOnly? Day(JsonNode? day) => day?.GetValue<string>() is { } text ? DateOnly.ParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture) : null;
+    }
+
+    /// <summary>
+    /// Fills each Files answer's stored files from <paramref name="stored"/> (the answers as you saved them), keeping
+    /// those the form left ticked. A static post brings back only which files to keep, never the files: call it on an
+    /// edit post before checking or saving. Only files in <paramref name="stored"/> come back, so a post can't name
+    /// another's file.
+    /// </summary>
+    public void Restore(IReadOnlyList<DynamicField> fields, DynamicAnswers stored)
+    {
+        ArgumentNullException.ThrowIfNull(fields);
+        ArgumentNullException.ThrowIfNull(stored);
+        foreach (var field in fields.Where(f => f.Type == DynamicFieldType.Files))
+        {
+            var answer = Of(field.Key);
+            var keep = answer.Keep;
+            answer.Files = [.. stored.Of(field.Key).Files.Where(f => keep is null || keep.Contains(f.Id))];
+            answer.Keep = null;
+        }
     }
 
     /// <summary>
@@ -340,7 +452,7 @@ public sealed class DynamicAnswers : Dictionary<string, DynamicAnswer>
         DynamicFieldType.Time => a.Time?.ToString("HH:mm", CultureInfo.InvariantCulture),
         DynamicFieldType.YesNo => JsonValue.Create(a.Flag),
         DynamicFieldType.MultipleChoice => new JsonArray([.. a.Choices.Select(c => (JsonNode?)c)]),
-        DynamicFieldType.Files => new JsonArray([.. a.Files.Select(f => (JsonNode?)new JsonObject { ["id"] = f.Id, ["name"] = f.Name, ["size"] = f.Size })]),
+        DynamicFieldType.Files => new JsonArray([.. a.KeptFiles.Select(f => (JsonNode?)new JsonObject { ["id"] = f.Id, ["name"] = f.Name, ["size"] = f.Size })]),
         _ => a.Text?.Trim(),
     };
 
@@ -357,15 +469,47 @@ public sealed class DynamicAnswers : Dictionary<string, DynamicAnswer>
             return true;
         }
 
-        var other = fields.FirstOrDefault(f => f.Key == condition.Field);
-        // A loop of conditions, or one on a field that isn't there, never holds.
-        if (other is null || depth > fields.Count)
+        var at = IndexOf(fields, condition.Field);
+        var other = at < 0 ? null : fields[at];
+        // One on a field that isn't there, or isn't before this one (so no loop), never holds.
+        if (other is null || (IndexOf(fields, field.Key) is var self && self >= 0 && at >= self) || depth > fields.Count)
         {
             return false;
         }
 
         var answer = Shows(fields, other, depth + 1) && TryGetValue(other.Key, out var a) && a.HasValue(other.Type) ? a : null;
         return Holds(condition, other.Type, answer);
+    }
+
+    private static int IndexOf(IReadOnlyList<DynamicField> fields, string key)
+    {
+        for (var i = 0; i < fields.Count; i++)
+        {
+            if (fields[i].Key == key)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>
+    /// A condition's value in one form for its field's type, as the server and the page's script both compare it:
+    /// a number invariant (1000), a day yyyy-MM-dd, a time HH:mm, true or false. Null when it doesn't fit.
+    /// </summary>
+    internal static string? Canonical(DynamicFieldType type, string? value)
+    {
+        value = value?.Trim();
+        return type switch
+        {
+            DynamicFieldType.Number or DynamicFieldType.Money => decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out var n) ? n.ToString(CultureInfo.InvariantCulture) : null,
+            DynamicFieldType.Date => DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null,
+            DynamicFieldType.Time => TimeOnly.TryParse(value, CultureInfo.InvariantCulture, out var t) ? t.ToString("HH:mm", CultureInfo.InvariantCulture) : null,
+            DynamicFieldType.YesNo => bool.TryParse(value, out var b) ? (b ? "true" : "false") : null,
+            DynamicFieldType.DateRange or DynamicFieldType.Files or DynamicFieldType.Section => null,
+            _ => value,
+        };
     }
 
     internal static bool Holds(DynamicCondition condition, DynamicFieldType type, DynamicAnswer? answer)
@@ -375,12 +519,17 @@ public sealed class DynamicAnswers : Dictionary<string, DynamicAnswer>
             return (answer is not null) == (condition.Operator == DynamicOperator.IsSet);
         }
 
+        // A value that doesn't fit the field never holds, as on the page (its script gets the same value).
+        if (Canonical(type, condition.Value) is not { } value)
+        {
+            return false;
+        }
+
         if (answer is null)
         {
             return condition.Operator == DynamicOperator.IsNot;
         }
 
-        var value = condition.Value ?? "";
         var order = Compare(type, answer, value);
         return condition.Operator switch
         {
@@ -409,13 +558,18 @@ public sealed class DynamicAnswers : Dictionary<string, DynamicAnswer>
     /// of the options (or of <paramref name="people"/>). <see cref="DynamicFields"/> runs it when its
     /// form validates; run it yourself to check answers that didn't come through one.
     /// </summary>
-    public IReadOnlyList<DynamicError> Validate(IReadOnlyList<DynamicField> fields, IReadOnlyList<DynamicOption>? people = null, IzzyText? text = null)
+    public IReadOnlyList<DynamicError> Validate(IReadOnlyList<DynamicField> fields, IReadOnlyList<DynamicOption>? people = null, IzzyText? text = null) =>
+        Validate(fields, people, text, drawn: false);
+
+    // Drawn: the checks DynamicFields adds to its controls' own (a NumberField's range, a choice among its options, a
+    // part-filled range), so no message shows twice.
+    internal IReadOnlyList<DynamicError> Validate(IReadOnlyList<DynamicField> fields, IReadOnlyList<DynamicOption>? people, IzzyText? text, bool drawn)
     {
         text ??= new IzzyText();
         var errors = new List<DynamicError>();
         foreach (var field in fields.Where(f => f.IsQuestion && Shows(fields, f)))
         {
-            if (Error(field, Of(field.Key), people, text) is { } message)
+            if (Error(field, Of(field.Key), people, text, drawn) is { } message)
             {
                 errors.Add(new(field.Key, message));
             }
@@ -424,12 +578,36 @@ public sealed class DynamicAnswers : Dictionary<string, DynamicAnswer>
         return errors;
     }
 
-    private static string? Error(DynamicField field, DynamicAnswer a, IReadOnlyList<DynamicOption>? people, IzzyText text)
+    private static string? Error(DynamicField field, DynamicAnswer a, IReadOnlyList<DynamicOption>? people, IzzyText text, bool drawn)
     {
+        if (drawn && field.Type == DynamicFieldType.DateRange && a.Range is { IsEmpty: false } && (a.Range.Start is null || a.Range.End is null))
+        {
+            // The range field says it's incomplete itself.
+            return null;
+        }
+
+        if (drawn && field.Type is DynamicFieldType.Number or DynamicFieldType.Money or DynamicFieldType.Choice or DynamicFieldType.Person or DynamicFieldType.MultipleChoice
+            && a.HasValue(field.Type))
+        {
+            // The controls check a number's range and a choice among their options themselves.
+            return null;
+        }
+
         if (!a.HasValue(field.Type))
         {
+            if (!field.Required)
+            {
+                return null;
+            }
+
+            // A question as its label ("Does this hire need a badge?") is kept whole: "Answer: Does this hire need a badge?"
+            if (field.Label.TrimEnd().EndsWith('?'))
+            {
+                return ValidationText.Format(text.ValidationQuestion, field.Label.Trim());
+            }
+
             var format = field.Type == DynamicFieldType.YesNo ? text.ValidationYesNo : Picks(field.Type) ? text.ValidationSelect : text.ValidationEnter;
-            return field.Required ? ValidationText.Format(format, ValidationText.Lower(field.Label)) : null;
+            return ValidationText.Format(format, ValidationText.Lower(field.Label));
         }
 
         var label = field.Label;
@@ -467,6 +645,65 @@ public sealed class DynamicAnswers : Dictionary<string, DynamicAnswer>
         static string Number(decimal n) => n.ToString("G29", CultureInfo.CurrentCulture);
     }
 
+    /// <summary>
+    /// Whether <paramref name="condition"/> holds for these answers: as a field's ShowIf decides, for rules of your own
+    /// such as an approval step that applies over an amount. A condition on a field that doesn't show doesn't hold.
+    /// </summary>
+    public bool Holds(IReadOnlyList<DynamicField> fields, DynamicCondition condition) =>
+        Shows(fields, new DynamicField { Key = "", Label = "", ShowIf = condition });
+
+    /// <summary>
+    /// A field's answer as text, as <see cref="DynamicDetails"/> shows it: a choice's label, money in its currency
+    /// ($2,399.00), a day in full (December 19, 2026), a range (Jan 5–9 written out), Yes or No, a person's name,
+    /// files' names. Null when there's no answer. For titles and summaries made from answers.
+    /// </summary>
+    public string? Display(DynamicField field, IReadOnlyList<DynamicOption>? people = null, string? currency = null, IzzyText? text = null)
+    {
+        if (!TryGetValue(field.Key, out var a) || !a.HasValue(field.Type))
+        {
+            return null;
+        }
+
+        text ??= new IzzyText();
+        var culture = CultureInfo.CurrentCulture;
+        return field.Type switch
+        {
+            DynamicFieldType.Number => a.Number?.ToString("#,##0.##########", culture),
+            DynamicFieldType.Money => a.Number?.ToString("C", Money(currency, culture)),
+            DynamicFieldType.Date => Day(a.Date!.Value, culture),
+            DynamicFieldType.DateRange => a.Range switch
+            {
+                { Start: { } start, End: { } end } when start != end => string.Format(culture, text.FilterBetween, Day(start, culture), Day(end, culture)),
+                { Start: { } start, End: { } } => Day(start, culture),
+                { Start: { } start } => string.Format(culture, text.RangeFrom, Day(start, culture)),
+                _ => string.Format(culture, text.RangeUntil, Day(a.Range!.End!.Value, culture)),
+            },
+            DynamicFieldType.Time => a.Time?.ToString("t", culture),
+            DynamicFieldType.YesNo => a.Flag == true ? text.Yes : text.No,
+            DynamicFieldType.Choice => field.OptionLabel(a.Text!),
+            DynamicFieldType.MultipleChoice => string.Join(", ", a.Choices.Select(field.OptionLabel)),
+            DynamicFieldType.Person => people?.FirstOrDefault(p => p.Value == a.Text)?.Label ?? a.Text,
+            DynamicFieldType.Files => string.Join(", ", a.KeptFiles.Select(f => f.Name)),
+            _ => a.Text?.Trim(),
+        };
+    }
+
+    // A day as the culture writes it in full, without the weekday: December 19, 2026.
+    internal static string Day(DateOnly day, CultureInfo culture) =>
+        day.ToString(culture.DateTimeFormat.LongDatePattern.Replace("dddd", "").Trim(' ', ',', '.'), culture);
+
+    internal static NumberFormatInfo Money(string? currency, CultureInfo culture)
+    {
+        if (currency is not { Length: > 0 } code)
+        {
+            return culture.NumberFormat;
+        }
+
+        var format = (NumberFormatInfo)culture.NumberFormat.Clone();
+        format.CurrencySymbol = DynamicCurrency.Symbol(code, culture);
+        return format;
+    }
+
     /// <summary>Whether a field of this type is picked from choices ("Select …") rather than typed ("Enter …").</summary>
     internal static bool Picks(DynamicFieldType type) => type is DynamicFieldType.Choice or DynamicFieldType.MultipleChoice
         or DynamicFieldType.YesNo or DynamicFieldType.Person or DynamicFieldType.Files;
@@ -479,7 +716,12 @@ internal static class DynamicCurrency
     /// The symbol for <paramref name="code"/>: the culture's own when its region uses it, else that of a
     /// culture in the same language that does (€ for EUR in English), else any culture's, else the code.
     /// </summary>
-    public static string Symbol(string code, CultureInfo culture)
+    public static string Symbol(string code, CultureInfo culture) =>
+        Symbols.GetOrAdd((code, culture.Name), static key => Find(key.Code, CultureInfo.GetCultureInfo(key.Culture)));
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string Code, string Culture), string> Symbols = new();
+
+    private static string Find(string code, CultureInfo culture)
     {
         if (Region(culture)?.ISOCurrencySymbol == code)
         {

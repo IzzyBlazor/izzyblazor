@@ -125,7 +125,13 @@ internal static class FieldNames
         var node = Unwrap(expression.Body);
         while (node is MemberExpression member)
         {
-            names.Add(member.Member.Name);
+            // A lambda that reaches the component through a closure reads it as <>4__this: no part of the name, as
+            // Blazor's own names leave it out.
+            if (!member.Member.Name.StartsWith('<'))
+            {
+                names.Add(member.Member.Name);
+            }
+
             if (Unwrap(member.Expression) is ConstantExpression)
             {
                 names.Reverse();

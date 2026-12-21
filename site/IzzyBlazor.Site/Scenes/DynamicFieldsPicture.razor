@@ -1,5 +1,5 @@
 <Form Model="_input" Class="pic-wide">
-    <DynamicFields Fields="Fields" For="() => _input.Answers" Currency="USD" />
+    <DynamicFields Fields="Fields" @bind-Answers="_input.Answers" Currency="USD" />
 </Form>
 
 @code {

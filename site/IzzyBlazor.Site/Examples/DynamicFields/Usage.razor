@@ -1,6 +1,6 @@
 <Form Model="Model" FormName="new-hire" OnValidSubmit="Save" Grow>
     <FormErrors />
-    <DynamicFields Fields="Fields" For="() => Model!.Answers" People="People" />
+    <DynamicFields Fields="Fields" @bind-Answers="Model!.Answers" People="People" />
     <FormActions><Button Submit>Send to IT</Button></FormActions>
     @if (_saved is { } json)
     {
@@ -21,7 +21,7 @@
         new() { Key = "equipment", Type = DynamicFieldType.Section, Label = "Equipment", Hint = "What IT sets up before day one." },
         new() { Key = "laptop", Type = DynamicFieldType.Choice, Label = "Laptop", Required = true, Options = [new("mac14", "MacBook Pro 14\""), new("mac16", "MacBook Pro 16\""), new("dell", "Dell XPS 15")] },
         new() { Key = "apps", Type = DynamicFieldType.MultipleChoice, Label = "Apps", Hint = "Email and chat are set up for everyone.", Options = [new("figma", "Figma"), new("github", "GitHub"), new("jira", "Jira"), new("salesforce", "Salesforce")] },
-        new() { Key = "badge", Type = DynamicFieldType.YesNo, Label = "Needs an office badge", Required = true },
+        new() { Key = "badge", Type = DynamicFieldType.YesNo, Label = "Does this hire need an office badge?", Required = true },
     ];
 
     private static readonly IReadOnlyList<DynamicOption> People =

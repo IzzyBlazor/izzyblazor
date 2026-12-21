@@ -60,8 +60,11 @@ class DynamicFields extends IzzyElement {
 /** Whether a condition holds for an answer, as DynamicAnswers.Shows decides on the server. */
 function holds(condition: Condition, answer: string[] | null): boolean {
   if (condition.op === "IsSet" || condition.op === "IsNotSet") return (answer !== null) === (condition.op === "IsSet");
+  // The server writes the value in one form for the field's type (1000, 2027-01-05, 09:30, true), or null when it
+  // doesn't fit, which never holds there either.
+  if (condition.value === null || condition.value === undefined) return false;
   if (answer === null) return condition.op === "IsNot";
-  const value = condition.value ?? "";
+  const value = condition.value;
   if (condition.type === "MultipleChoice") {
     const has = answer.includes(value);
     return condition.op === "Is" ? has : condition.op === "IsNot" ? !has : false;
@@ -95,12 +98,14 @@ function compare(type: string | null, answer: string, value: string): number | n
       // yyyy-MM-dd and HH:mm sort as text; a time's seconds don't count.
       return Math.sign(answer.slice(0, type === "Time" ? 5 : 10).localeCompare(value));
     case "YesNo":
-      return answer.toLowerCase() === value.toLowerCase() ? 0 : 1;
+      return answer.toLowerCase() === value ? 0 : 1;
     case "DateRange":
     case "Files":
       return null;
-    default:
-      return answer === value ? 0 : answer < value ? -1 : 1;
+    default: {
+      const text = answer.trim();
+      return text === value ? 0 : text < value ? -1 : 1;
+    }
   }
 }
 

@@ -1,6 +1,6 @@
 <Form Model="Model" FormName="purchase" OnValidSubmit="Save" Grow>
     <FormErrors />
-    <DynamicFields Fields="Fields" For="() => Model!.Answers" Currency="USD" />
+    <DynamicFields Fields="Fields" @bind-Answers="Model!.Answers" Currency="USD" />
     <FormActions><Button Submit>Submit request</Button></FormActions>
     @if (_saved is { } json)
     {

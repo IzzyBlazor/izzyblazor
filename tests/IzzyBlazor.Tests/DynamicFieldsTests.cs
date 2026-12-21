@@ -46,6 +46,7 @@ public class DynamicFieldsTests : BunitContext
         Assert.Contains("Item must be 40 characters or fewer.", errors);
         Assert.Contains("Enter amount.", errors);
         Assert.Contains(errors, e => e.StartsWith("Enter an email address", StringComparison.Ordinal));
+        Assert.Equal(errors.Count, errors.Distinct().Count());
         Assert.Equal(0, form.Instance.Saved);
 
         // Over 1000, the reason shows and is required; answered, the form saves.

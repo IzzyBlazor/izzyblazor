@@ -494,6 +494,18 @@ public class IzzyText
     /// <summary>[Required] on a field you pick from (Select, RadioGroup, Combobox and the like): "Select status."</summary>
     public virtual string ValidationSelect { get; set; } = "Select {0}.";
 
+    /// <summary>DynamicDetails' date range with only a first day: "From January 5, 2027".</summary>
+    public virtual string RangeFrom { get; set; } = "From {0}";
+
+    /// <summary>DynamicDetails' date range with only a last day: "Until January 9, 2027".</summary>
+    public virtual string RangeUntil { get; set; } = "Until {0}";
+
+    /// <summary>DynamicFields' list of a Files field's stored files, each ticked to keep: "Attached files".</summary>
+    public virtual string KeepFiles { get; set; } = "Attached files";
+
+    /// <summary>A required DynamicFields field labeled with a question, with no answer: "Answer: Does this hire need an office badge?"</summary>
+    public virtual string ValidationQuestion { get; set; } = "Answer: {0}";
+
     /// <summary>A DynamicFields Yes/No question with no answer: "Select yes or no for rush order."</summary>
     public virtual string ValidationYesNo { get; set; } = "Select yes or no for {0}.";
 

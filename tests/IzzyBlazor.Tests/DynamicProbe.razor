@@ -1,6 +1,6 @@
 @* A form drawn from data, for DynamicFieldsTests: a purchase request with a condition and a section. *@
 <Form Model="Input" OnValidSubmit="() => Saved++">
-    <DynamicFields Fields="Fields" For="() => Input.Answers" Currency="USD" />
+    <DynamicFields Fields="Fields" @bind-Answers="Input.Answers" Currency="USD" />
     <Button Submit>Submit</Button>
 </Form>
 

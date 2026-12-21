@@ -107,7 +107,6 @@
 
     private RenderFragment Value(DynamicField field, DynamicAnswer a) => builder =>
     {
-        var culture = CultureInfo.CurrentCulture;
         switch (field.Type)
         {
             case DynamicFieldType.Files:
@@ -144,7 +143,7 @@
                 builder.CloseElement();
                 break;
             default:
-                builder.AddContent(16, Text(field, a, culture));
+                builder.AddContent(16, Answers.Display(field, People, Currency, TextDefaults));
                 break;
         }
     };
@@ -157,42 +156,5 @@
         builder.AddComponentParameter(sequence + 2, nameof(Anchor.External), external);
         builder.AddComponentParameter(sequence + 3, nameof(Anchor.ChildContent), (RenderFragment)(b => b.AddContent(0, text)));
         builder.CloseComponent();
-    }
-
-    private string? Text(DynamicField field, DynamicAnswer a, CultureInfo culture) => field.Type switch
-    {
-        DynamicFieldType.Number => a.Number?.ToString("#,##0.##########", culture),
-        DynamicFieldType.Money => a.Number?.ToString("C", Money(culture)),
-        DynamicFieldType.Date => a.Date is { } day ? Day(day, culture) : null,
-        DynamicFieldType.DateRange => a.Range is { } range
-            ? range.Start == range.End || range.End is null ? Day(range.Start!.Value, culture)
-            : range.Start is null ? Day(range.End.Value, culture)
-            : string.Format(culture, TextDefaults.FilterBetween, Day(range.Start.Value, culture), Day(range.End.Value, culture))
-            : null,
-        DynamicFieldType.Time => a.Time?.ToString("t", culture),
-        DynamicFieldType.YesNo => a.Flag == true ? TextDefaults.Yes : TextDefaults.No,
-        DynamicFieldType.Choice => field.OptionLabel(a.Text ?? ""),
-        DynamicFieldType.MultipleChoice => string.Join(", ", a.Choices.Select(field.OptionLabel)),
-        DynamicFieldType.Person => People?.FirstOrDefault(p => p.Value == a.Text)?.Label ?? a.Text,
-        _ => a.Text,
-    };
-
-    // A day as the culture writes it in full, without the weekday: December 19, 2026.
-    private static string Day(DateOnly day, CultureInfo culture)
-    {
-        var pattern = culture.DateTimeFormat.LongDatePattern.Replace("dddd", "").Trim(' ', ',', '.');
-        return day.ToString(pattern, culture);
-    }
-
-    private NumberFormatInfo Money(CultureInfo culture)
-    {
-        if (Currency is not { Length: > 0 } code || DynamicCurrency.Symbol(code, culture) is not { } symbol)
-        {
-            return culture.NumberFormat;
-        }
-
-        var format = (NumberFormatInfo)culture.NumberFormat.Clone();
-        format.CurrencySymbol = symbol;
-        return format;
     }
 }
