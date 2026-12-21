@@ -140,6 +140,9 @@
             case DynamicFieldType.Email:
                 Link(builder, 10, "mailto:" + a.Text, a.Text, false);
                 break;
+            case DynamicFieldType.Phone:
+                Link(builder, 20, "tel:" + new string([.. a.Text!.Trim().Where(c => char.IsAsciiDigit(c) || c == '+')]), a.Text, false);
+                break;
             case DynamicFieldType.LongText:
                 builder.OpenElement(13, "span");
                 builder.AddAttribute(14, "class", "ib-dynamic-details-long");

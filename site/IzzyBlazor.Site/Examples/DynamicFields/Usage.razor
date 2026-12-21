@@ -16,11 +16,13 @@
     [
         new() { Key = "name", Label = "Full name", Required = true, MaxLength = 80 },
         new() { Key = "email", Type = DynamicFieldType.Email, Label = "Work email", Required = true },
-        new() { Key = "start", Type = DynamicFieldType.Date, Label = "Start date", Required = true },
+        new() { Key = "start", Type = DynamicFieldType.Date, Label = "Start date", Required = true, Min = "today" },
         new() { Key = "manager", Type = DynamicFieldType.Person, Label = "Manager", Required = true, Placeholder = "Search people" },
         new() { Key = "equipment", Type = DynamicFieldType.Section, Label = "Equipment", Hint = "What IT sets up before day one." },
-        new() { Key = "laptop", Type = DynamicFieldType.Choice, Label = "Laptop", Required = true, Options = [new("mac14", "MacBook Pro 14\""), new("mac16", "MacBook Pro 16\""), new("dell", "Dell XPS 15")] },
-        new() { Key = "apps", Type = DynamicFieldType.MultipleChoice, Label = "Apps", Hint = "Email and chat are set up for everyone.", Options = [new("figma", "Figma"), new("github", "GitHub"), new("jira", "Jira"), new("salesforce", "Salesforce")] },
+        new() { Key = "laptop", Type = DynamicFieldType.Choice, Label = "Laptop", Required = true, Default = "mac14",
+              Options = [new("mac14", "MacBook Pro 14\"", "For most roles."), new("mac16", "MacBook Pro 16\"", "For design and video work."), new("dell", "Dell XPS 15", "For Windows-only tools.")] },
+        new() { Key = "apps", Type = DynamicFieldType.MultipleChoice, Label = "Apps", Hint = "Email and chat are set up for everyone.", Default = "jira",
+              Options = [new("figma", "Figma"), new("github", "GitHub"), new("jira", "Jira"), new("salesforce", "Salesforce")] },
         new() { Key = "badge", Type = DynamicFieldType.YesNo, Label = "Does this hire need an office badge?", Required = true },
     ];
 
@@ -32,7 +34,7 @@
 
     private string? _saved;
 
-    protected override void OnInitialized() => Model ??= new();
+    protected override void OnInitialized() => Model ??= new() { Answers = DynamicAnswers.New(Fields) };
 
     // Keep the answers as JSON, with a copy of the fields they answer.
     private void Save() => _saved = Model!.Answers.Write(Fields);

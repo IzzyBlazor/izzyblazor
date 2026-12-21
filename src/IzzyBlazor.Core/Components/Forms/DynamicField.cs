@@ -86,7 +86,11 @@ public enum DynamicOperator
 /// <summary>A choice of a Choice, MultipleChoice field: its <paramref name="Value"/> is what's kept, its <paramref name="Label"/> what's shown.</summary>
 /// <param name="Value">What an answer keeps, and conditions name: stable, so a label can change.</param>
 /// <param name="Label">What the form and the answers show.</param>
-public sealed record DynamicOption(string Value, string Label);
+/// <param name="Hint">
+/// A line under the choice, as a field's Hint is under its label. A field with any hinted choice is always radios or
+/// checkboxes, since a list can't show them.
+/// </param>
+public sealed record DynamicOption(string Value, string Label, string? Hint = null);
 
 /// <summary>
 /// When a field shows: another field's answer compared with a value, such as Amount more than 1000. A
@@ -96,6 +100,22 @@ public sealed record DynamicOption(string Value, string Label);
 /// <param name="Operator">How the answer is compared.</param>
 /// <param name="Value">What it's compared with, as text: an option's value, a number, a day (yyyy-MM-dd), a time (HH:mm), "true" or "false". None for IsSet and IsNotSet.</param>
 public sealed record DynamicCondition(string Field, DynamicOperator Operator, string? Value = null);
+
+/// <summary>
+/// When a field shows (or a rule of your own applies): its conditions, all of which must hold, or with
+/// <paramref name="Any"/> at least one. A single condition converts to a rule, so <c>ShowIf = new DynamicCondition(…)</c>
+/// works too. With no conditions it always holds.
+/// </summary>
+/// <param name="Conditions">The conditions, each on a field before the one it shows.</param>
+/// <param name="Any">Whether one condition holding is enough; otherwise all must.</param>
+public sealed record DynamicRule(IReadOnlyList<DynamicCondition> Conditions, bool Any = false)
+{
+    /// <summary>A rule of one condition.</summary>
+    public static implicit operator DynamicRule(DynamicCondition condition) => new([condition]);
+
+    /// <summary>A rule of one condition.</summary>
+    public static DynamicRule FromDynamicCondition(DynamicCondition condition) => condition;
+}
 
 /// <summary>
 /// A question asked by a form made from data, such as one an admin builds in the app: what
@@ -128,20 +148,35 @@ public sealed record DynamicField
     /// <summary>A Choice's or MultipleChoice's choices.</summary>
     public IReadOnlyList<DynamicOption> Options { get; init; } = [];
 
-    /// <summary>A Number's or Money's least value.</summary>
-    public decimal? Min { get; init; }
+    /// <summary>
+    /// The least answer, as text read by the field's type, as HTML's min is: a Number's or Money's number ("0.01"), a
+    /// Date's or DateRange's day ("2027-01-31", "today", "today+90" or "today-1"), a Time's HH:mm ("09:00"). Days from
+    /// today count from the day the form is drawn or checked.
+    /// </summary>
+    public string? Min { get; init; }
 
-    /// <summary>A Number's or Money's greatest value.</summary>
-    public decimal? Max { get; init; }
+    /// <summary>The greatest answer, as <see cref="Min"/>.</summary>
+    public string? Max { get; init; }
+
+    /// <summary>The fewest characters a text field takes, when it's answered.</summary>
+    public int? MinLength { get; init; }
 
     /// <summary>The most characters a text field takes.</summary>
     public int? MaxLength { get; init; }
 
     /// <summary>
-    /// When it shows; null for always. It names a field before this one, as a question's follow-up comes after it: a
-    /// condition on a later field never holds.
+    /// When it shows; null for always. Each condition names a field before this one, as a question's follow-up comes
+    /// after it: a condition on a later field never holds.
     /// </summary>
-    public DynamicCondition? ShowIf { get; init; }
+    public DynamicRule? ShowIf { get; init; }
+
+    /// <summary>
+    /// The answer a new form starts with (<see cref="DynamicAnswers.New"/>), as text in the form a condition's value
+    /// takes: "1000", "2027-01-31" or "today+7" for a day, "09:00", "true", an option's value, or for MultipleChoice
+    /// values separated by commas and for a DateRange its first and last day ("today,today+4"). A saved answer, even
+    /// one cleared, is never replaced by it.
+    /// </summary>
+    public string? Default { get; init; }
 
     /// <summary>The file types a Files field takes, as FileUpload's Accept (".pdf,.png"); null for DynamicFields' Accept.</summary>
     public string? Accept { get; init; }
@@ -183,12 +218,29 @@ public sealed record DynamicField
                 problems.Add($"{f.Label}: add its choices.");
             }
 
-            if (f.Min > f.Max)
+            if (DynamicLimit.Problem(f.Type, f.Min) is { } min)
             {
-                problems.Add($"{f.Label}: its least value is over its greatest.");
+                problems.Add($"{f.Label}: its minimum {min}");
+            }
+            else if (DynamicLimit.Problem(f.Type, f.Max) is { } max)
+            {
+                problems.Add($"{f.Label}: its maximum {max}");
+            }
+            else if (DynamicLimit.Over(f.Type, f.Min, f.Max))
+            {
+                problems.Add($"{f.Label}: its minimum is over its maximum.");
             }
 
-            if (f.ShowIf is { } condition)
+            if (f.MinLength < 0 || f.MaxLength < 1)
+            {
+                problems.Add($"{f.Label}: a length must be more than 0.");
+            }
+            else if (f.MinLength > f.MaxLength)
+            {
+                problems.Add($"{f.Label}: its minimum length is over its maximum.");
+            }
+
+            foreach (var condition in f.ShowIf?.Conditions ?? [])
             {
                 var at = -1;
                 for (var j = 0; j < fields.Count; j++)
@@ -205,6 +257,16 @@ public sealed record DynamicField
                     problems.Add($"{f.Label}: \"{condition.Value}\" isn't a value {fields[at].Label} can have.");
                 }
             }
+
+            if (f.Type == DynamicFieldType.MultipleChoice && f.Options.Any(o => o.Value.Contains(',', StringComparison.Ordinal)))
+            {
+                problems.Add($"{f.Label}: a choice's value can't have a comma.");
+            }
+
+            if (!string.IsNullOrWhiteSpace(f.Default) && DynamicAnswers.Initial(f, new DateOnly(2000, 1, 1)) is null)
+            {
+                problems.Add($"{f.Label}: its default \"{f.Default.Trim()}\" isn't an answer it can have.");
+            }
         }
 
         return problems;
@@ -212,6 +274,73 @@ public sealed record DynamicField
 
     internal static bool IsKey(string? key) =>
         !string.IsNullOrEmpty(key) && key.Length <= 60 && key.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
+}
+
+/// <summary>A field's Min or Max read for its type: a number, a day (fixed or from today) or a time.</summary>
+internal static class DynamicLimit
+{
+    // The most days from today a limit may name: a century either way.
+    private const int Days = 36500;
+
+    public static decimal? Number(string? text) =>
+        decimal.TryParse(text?.Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, out var n) ? n : null;
+
+    public static DateOnly? Day(string? text, DateOnly today)
+    {
+        text = text?.Trim();
+        if (string.IsNullOrEmpty(text))
+        {
+            return null;
+        }
+
+        if (text.StartsWith("today", StringComparison.OrdinalIgnoreCase))
+        {
+            var rest = text[5..].Replace(" ", "", StringComparison.Ordinal);
+            if (rest.Length == 0)
+            {
+                return today;
+            }
+
+            return rest[0] is '+' or '-' && int.TryParse(rest.AsSpan(1), NumberStyles.None, CultureInfo.InvariantCulture, out var days) && days <= Days
+                ? today.AddDays(rest[0] == '+' ? days : -days)
+                : null;
+        }
+
+        return DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) ? day : null;
+    }
+
+    public static TimeOnly? Time(string? text) =>
+        TimeOnly.TryParseExact(text?.Trim(), "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var t) ? t : null;
+
+    // What's wrong with a limit for this type, ending a sentence ("isn't a number."); null when it fits or there's none.
+    public static string? Problem(DynamicFieldType type, string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+
+        return type switch
+        {
+            DynamicFieldType.Number or DynamicFieldType.Money => Number(text) is null ? $"\"{text.Trim()}\" isn't a number, such as 1000." : null,
+            DynamicFieldType.Date or DynamicFieldType.DateRange => Day(text, new DateOnly(2000, 1, 1)) is null ? $"\"{text.Trim()}\" isn't a day, such as 2027-01-31, today or today+30." : null,
+            DynamicFieldType.Time => Time(text) is null ? $"\"{text.Trim()}\" isn't a time, such as 09:00." : null,
+            _ => "is only for numbers, money, dates and times.",
+        };
+    }
+
+    // Whether Min is over Max. Days from today move together, so any pair compares on one day.
+    public static bool Over(DynamicFieldType type, string? min, string? max)
+    {
+        var today = new DateOnly(2000, 1, 1);
+        return type switch
+        {
+            DynamicFieldType.Number or DynamicFieldType.Money => Number(min) > Number(max),
+            DynamicFieldType.Date or DynamicFieldType.DateRange => Day(min, today) > Day(max, today),
+            DynamicFieldType.Time => Time(min) > Time(max),
+            _ => false,
+        };
+    }
 }
 
 /// <summary>A file an answer keeps: the app stores the upload and keeps its own id for it here.</summary>
@@ -302,14 +431,14 @@ public sealed class DynamicAnswer
     };
 }
 
-/// <summary>A message about one field's answer, from <see cref="DynamicAnswers.Validate(IReadOnlyList{DynamicField}, IReadOnlyList{DynamicOption}?, IzzyText?)"/>.</summary>
+/// <summary>A message about one field's answer, from <see cref="DynamicAnswers.Validate(IReadOnlyList{DynamicField}, IReadOnlyList{DynamicOption}?, IzzyText?, DateOnly?)"/>.</summary>
 /// <param name="Key">The field's key.</param>
 /// <param name="Message">What's wrong, as the field shows it: "Enter amount."</param>
 public sealed record DynamicError(string Key, string Message);
 
 /// <summary>
 /// A form's answers, by field key: bind it in your model for <see cref="DynamicFields"/>, read and
-/// write it as JSON, and check it on the server with <see cref="Validate(IReadOnlyList{DynamicField}, IReadOnlyList{DynamicOption}?, IzzyText?)"/>.
+/// write it as JSON, and check it on the server with <see cref="Validate(IReadOnlyList{DynamicField}, IReadOnlyList{DynamicOption}?, IzzyText?, DateOnly?)"/>.
 /// <code>
 /// var answers = DynamicAnswers.Read(fields, request.FieldsJson);  // or new DynamicAnswers()
 /// …
@@ -332,6 +461,70 @@ public sealed class DynamicAnswers : Dictionary<string, DynamicAnswer>
         }
 
         return answer;
+    }
+
+    /// <summary>
+    /// Answers for a new form: each field's <see cref="DynamicField.Default"/>, the rest empty. Start a new request with
+    /// it; one read back with <see cref="Read(IEnumerable{DynamicField}, string?)"/> keeps what was saved.
+    /// </summary>
+    /// <param name="fields">The form's fields.</param>
+    /// <param name="today">The day a default from today ("today+7") counts from; null for the server's.</param>
+    public static DynamicAnswers New(IEnumerable<DynamicField> fields, DateOnly? today = null)
+    {
+        ArgumentNullException.ThrowIfNull(fields);
+        var day = today ?? DateOnly.FromDateTime(DateTime.Now);
+        var answers = new DynamicAnswers();
+        foreach (var field in fields.Where(f => f.IsQuestion))
+        {
+            answers[field.Key] = Initial(field, day) ?? new DynamicAnswer();
+        }
+
+        return answers;
+    }
+
+    // A field's default as an answer; null when it has none or it doesn't fit the field.
+    internal static DynamicAnswer? Initial(DynamicField field, DateOnly today)
+    {
+        if (field.Default?.Trim() is not { Length: > 0 } text)
+        {
+            return null;
+        }
+
+        var answer = new DynamicAnswer();
+        switch (field.Type)
+        {
+            case DynamicFieldType.Number or DynamicFieldType.Money:
+                answer.Number = DynamicLimit.Number(text);
+                break;
+            case DynamicFieldType.Date:
+                answer.Date = DynamicLimit.Day(text, today);
+                break;
+            case DynamicFieldType.DateRange:
+                var days = text.Split(',', StringSplitOptions.TrimEntries);
+                var (start, end) = (DynamicLimit.Day(days[0], today), days.Length == 2 ? DynamicLimit.Day(days[1], today) : null);
+                answer.Range = days.Length == 2 && start is not null && end >= start ? new DateRange(start, end) : null;
+                break;
+            case DynamicFieldType.Time:
+                answer.Time = DynamicLimit.Time(text);
+                break;
+            case DynamicFieldType.YesNo:
+                answer.Flag = bool.TryParse(text, out var flag) ? flag : null;
+                break;
+            case DynamicFieldType.Choice:
+                answer.Text = field.Options.Any(o => o.Value == text) ? text : null;
+                break;
+            case DynamicFieldType.MultipleChoice:
+                var values = text.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+                answer.Choices = values.All(v => field.Options.Any(o => o.Value == v)) ? [.. values.Distinct()] : [];
+                break;
+            case DynamicFieldType.Files or DynamicFieldType.Section:
+                return null;
+            default:
+                answer.Text = text;
+                break;
+        }
+
+        return answer.HasValue(field.Type) ? answer : null;
     }
 
     /// <summary>Answers from <see cref="Write"/>'s JSON. Values for keys no field has are left out, and a value that doesn't fit its field's type is skipped.</summary>
@@ -464,21 +657,27 @@ public sealed class DynamicAnswers : Dictionary<string, DynamicAnswer>
 
     private bool Shows(IReadOnlyList<DynamicField> fields, DynamicField field, int depth)
     {
-        if (field.ShowIf is not { } condition)
+        if (field.ShowIf is not { Conditions.Count: > 0 } rule)
         {
             return true;
         }
 
-        var at = IndexOf(fields, condition.Field);
-        var other = at < 0 ? null : fields[at];
-        // One on a field that isn't there, or isn't before this one (so no loop), never holds.
-        if (other is null || (IndexOf(fields, field.Key) is var self && self >= 0 && at >= self) || depth > fields.Count)
+        var self = IndexOf(fields, field.Key);
+        bool One(DynamicCondition condition)
         {
-            return false;
+            var at = IndexOf(fields, condition.Field);
+            var other = at < 0 ? null : fields[at];
+            // One on a field that isn't there, or isn't before this one (so no loop), never holds.
+            if (other is null || (self >= 0 && at >= self) || depth > fields.Count)
+            {
+                return false;
+            }
+
+            var answer = Shows(fields, other, depth + 1) && TryGetValue(other.Key, out var a) && a.HasValue(other.Type) ? a : null;
+            return Holds(condition, other.Type, answer);
         }
 
-        var answer = Shows(fields, other, depth + 1) && TryGetValue(other.Key, out var a) && a.HasValue(other.Type) ? a : null;
-        return Holds(condition, other.Type, answer);
+        return rule.Any ? rule.Conditions.Any(One) : rule.Conditions.All(One);
     }
 
     private static int IndexOf(IReadOnlyList<DynamicField> fields, string key)
@@ -558,18 +757,22 @@ public sealed class DynamicAnswers : Dictionary<string, DynamicAnswer>
     /// of the options (or of <paramref name="people"/>). <see cref="DynamicFields"/> runs it when its
     /// form validates; run it yourself to check answers that didn't come through one.
     /// </summary>
-    public IReadOnlyList<DynamicError> Validate(IReadOnlyList<DynamicField> fields, IReadOnlyList<DynamicOption>? people = null, IzzyText? text = null) =>
-        Validate(fields, people, text, drawn: false);
+    /// <param name="fields">The form's fields.</param>
+    /// <param name="people">The people a Person field picks from.</param>
+    /// <param name="text">The library's text, for the messages.</param>
+    /// <param name="today">The day a limit from today ("today+90") counts from; null for the server's.</param>
+    public IReadOnlyList<DynamicError> Validate(IReadOnlyList<DynamicField> fields, IReadOnlyList<DynamicOption>? people = null, IzzyText? text = null, DateOnly? today = null) =>
+        Validate(fields, people, text, today ?? DateOnly.FromDateTime(DateTime.Now), drawn: false);
 
     // Drawn: the checks DynamicFields adds to its controls' own (a NumberField's range, a choice among its options, a
     // part-filled range), so no message shows twice.
-    internal IReadOnlyList<DynamicError> Validate(IReadOnlyList<DynamicField> fields, IReadOnlyList<DynamicOption>? people, IzzyText? text, bool drawn)
+    internal IReadOnlyList<DynamicError> Validate(IReadOnlyList<DynamicField> fields, IReadOnlyList<DynamicOption>? people, IzzyText? text, DateOnly today, bool drawn)
     {
         text ??= new IzzyText();
         var errors = new List<DynamicError>();
         foreach (var field in fields.Where(f => f.IsQuestion && Shows(fields, f)))
         {
-            if (Error(field, Of(field.Key), people, text, drawn) is { } message)
+            if (Error(field, Of(field.Key), people, text, today, drawn) is { } message)
             {
                 errors.Add(new(field.Key, message));
             }
@@ -578,7 +781,7 @@ public sealed class DynamicAnswers : Dictionary<string, DynamicAnswer>
         return errors;
     }
 
-    private static string? Error(DynamicField field, DynamicAnswer a, IReadOnlyList<DynamicOption>? people, IzzyText text, bool drawn)
+    private static string? Error(DynamicField field, DynamicAnswer a, IReadOnlyList<DynamicOption>? people, IzzyText text, DateOnly today, bool drawn)
     {
         if (drawn && field.Type == DynamicFieldType.DateRange && a.Range is { IsEmpty: false } && (a.Range.Start is null || a.Range.End is null))
         {
@@ -587,9 +790,9 @@ public sealed class DynamicAnswers : Dictionary<string, DynamicAnswer>
         }
 
         if (drawn && field.Type is DynamicFieldType.Number or DynamicFieldType.Money or DynamicFieldType.Choice or DynamicFieldType.Person or DynamicFieldType.MultipleChoice
-            && a.HasValue(field.Type))
+            or DynamicFieldType.Date or DynamicFieldType.DateRange or DynamicFieldType.Time && a.HasValue(field.Type))
         {
-            // The controls check a number's range and a choice among their options themselves.
+            // The controls check a number's, day's or time's range and a choice among their options themselves.
             return null;
         }
 
@@ -614,11 +817,28 @@ public sealed class DynamicAnswers : Dictionary<string, DynamicAnswer>
         switch (field.Type)
         {
             case DynamicFieldType.Number or DynamicFieldType.Money:
-                return (field.Min, field.Max) switch
+                return (DynamicLimit.Number(field.Min), DynamicLimit.Number(field.Max)) switch
                 {
                     ({ } min, { } max) when a.Number < min || a.Number > max => ValidationText.Format(text.ValidationRange, label, Number(min), Number(max)),
                     ({ } min, null) when a.Number < min => ValidationText.Format(text.NumberTooLow, label, Number(min)),
                     (null, { } max) when a.Number > max => ValidationText.Format(text.NumberTooHigh, label, Number(max)),
+                    _ => null,
+                };
+            case DynamicFieldType.Date or DynamicFieldType.DateRange:
+            {
+                var (first, last) = field.Type == DynamicFieldType.Date ? (a.Date, a.Date) : (a.Range!.Start, a.Range.End);
+                return (DynamicLimit.Day(field.Min, today), DynamicLimit.Day(field.Max, today)) switch
+                {
+                    ({ } min, _) when first < min => string.Format(CultureInfo.CurrentCulture, text.TooEarly, label, Day(min, CultureInfo.CurrentCulture)),
+                    (_, { } max) when last > max => string.Format(CultureInfo.CurrentCulture, text.TooLate, label, Day(max, CultureInfo.CurrentCulture)),
+                    _ => null,
+                };
+            }
+            case DynamicFieldType.Time:
+                return (DynamicLimit.Time(field.Min), DynamicLimit.Time(field.Max)) switch
+                {
+                    ({ } min, _) when a.Time < min => string.Format(CultureInfo.CurrentCulture, text.TooEarly, label, min.ToString("t", CultureInfo.CurrentCulture)),
+                    (_, { } max) when a.Time > max => string.Format(CultureInfo.CurrentCulture, text.TooLate, label, max.ToString("t", CultureInfo.CurrentCulture)),
                     _ => null,
                 };
             case DynamicFieldType.Choice:
@@ -640,17 +860,23 @@ public sealed class DynamicAnswers : Dictionary<string, DynamicAnswer>
             return ValidationText.Format(text.ValidationMaxLength, label, most);
         }
 
+        if (field.MinLength is { } fewest && a.Text is { } shortText && shortText.Trim().Length < fewest)
+        {
+            return ValidationText.Format(text.ValidationMinLength, label, fewest);
+        }
+
         return null;
 
         static string Number(decimal n) => n.ToString("G29", CultureInfo.CurrentCulture);
     }
 
     /// <summary>
-    /// Whether <paramref name="condition"/> holds for these answers: as a field's ShowIf decides, for rules of your own
-    /// such as an approval step that applies over an amount. A condition on a field that doesn't show doesn't hold.
+    /// Whether <paramref name="rule"/> holds for these answers: as a field's ShowIf decides, for rules of your own
+    /// such as an approval step that applies over an amount (a single condition converts to a rule). A condition on a
+    /// field that doesn't show doesn't hold.
     /// </summary>
-    public bool Holds(IReadOnlyList<DynamicField> fields, DynamicCondition condition) =>
-        Shows(fields, new DynamicField { Key = "", Label = "", ShowIf = condition });
+    public bool Holds(IReadOnlyList<DynamicField> fields, DynamicRule rule) =>
+        Shows(fields, new DynamicField { Key = "", Label = "", ShowIf = rule });
 
     /// <summary>
     /// A field's answer as text, as <see cref="DynamicDetails"/> shows it: a choice's label, money in its currency

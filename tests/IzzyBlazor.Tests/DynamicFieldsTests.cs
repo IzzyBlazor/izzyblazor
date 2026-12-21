@@ -83,4 +83,43 @@ public class DynamicFieldsTests : BunitContext
         Assert.Equal(["Laptop", "$900.00", "Lab", "No", "December 19, 2026"], values);
         Assert.Equal("Delivery", details.Find("h3").TextContent.Trim());
     }
+
+    [Fact]
+    public void A_new_form_starts_from_defaults_and_limits_rules_and_lengths_are_checked()
+    {
+        var today = new DateOnly(2027, 3, 10);
+        IReadOnlyList<DynamicField> fields =
+        [
+            new() { Key = "start", Type = DynamicFieldType.Date, Label = "Start date", Required = true, Min = "today", Max = "today+90", Default = "today+7" },
+            new() { Key = "laptop", Type = DynamicFieldType.Choice, Label = "Laptop", Default = "mac14",
+                    Options = [new("mac14", "MacBook Pro 14", "For most roles."), new("dell", "Dell XPS 15")] },
+            new() { Key = "amount", Type = DynamicFieldType.Money, Label = "Amount" },
+            new() { Key = "rush", Type = DynamicFieldType.YesNo, Label = "Rush order" },
+            new()
+            {
+                Key = "reason", Type = DynamicFieldType.LongText, Label = "Reason", Required = true, MinLength = 20,
+                ShowIf = new DynamicRule([new("amount", DynamicOperator.MoreThan, "1000"), new("rush", DynamicOperator.Is, "true")], Any: true),
+            },
+        ];
+        Assert.Empty(DynamicField.Problems(fields));
+
+        var answers = DynamicAnswers.New(fields, today);
+        Assert.Equal(new DateOnly(2027, 3, 17), answers["start"].Date);
+        Assert.Equal("mac14", answers["laptop"].Text);
+
+        // Either condition brings the reason in; it must then be long enough. A start before today is refused.
+        answers["start"].Date = new DateOnly(2027, 3, 1);
+        answers["rush"].Flag = true;
+        answers["reason"].Text = "Broken.";
+        var errors = answers.Validate(fields, today: today).Select(e => e.Message).ToList();
+        Assert.Equal(["Start date must be March 10, 2027 or later.", "Reason must be 20 characters or more."], errors);
+        answers["rush"].Flag = false;
+        Assert.Equal(["start"], answers.Validate(fields, today: today).Select(e => e.Key));
+
+        // A hinted choice stays radios, its hint under it.
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+        var form = Render<DynamicProbe>(p => p.Add(f => f.Shown, fields));
+        Assert.Contains("For most roles.", form.Find(".ib-dynamic-field[data-ib-key=laptop]").TextContent);
+        Assert.Equal(["Start date: its default \"someday\" isn't an answer it can have."], DynamicField.Problems([fields[0] with { Default = "someday" }]));
+    }
 }

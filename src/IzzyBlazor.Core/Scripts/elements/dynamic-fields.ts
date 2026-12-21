@@ -1,6 +1,12 @@
 import { IzzyElement, defineElement } from "../izzy-element";
 
-/** A field's ShowIf, as DynamicFields writes it on the field's wrapper. */
+/** A field's ShowIf, as DynamicFields writes it on the field's wrapper: all its conditions hold, or with any, one. */
+interface Rule {
+  any: boolean;
+  conditions: Condition[];
+}
+
+/** One of a ShowIf's conditions. */
 interface Condition {
   key: string;
   op: "Is" | "IsNot" | "MoreThan" | "LessThan" | "IsSet" | "IsNotSet";
@@ -32,8 +38,9 @@ class DynamicFields extends IzzyElement {
     for (let pass = 0; pass <= whens.length; pass++) {
       let changed = false;
       for (const when of whens) {
-        const condition = JSON.parse(when.dataset.ibShowIf!) as Condition;
-        const shows = holds(condition, this.answer(condition.key));
+        const rule = JSON.parse(when.dataset.ibShowIf!) as Rule;
+        const one = (condition: Condition): boolean => holds(condition, this.answer(condition.key));
+        const shows = rule.conditions.length === 0 || (rule.any ? rule.conditions.some(one) : rule.conditions.every(one));
         if (when.hidden !== !shows) {
           when.hidden = !shows;
           when.disabled = !shows;

@@ -15,15 +15,19 @@
     [
         new() { Key = "item", Label = "Item", Required = true, Placeholder = "What you're buying" },
         new() { Key = "vendor", Label = "Vendor" },
-        new() { Key = "amount", Type = DynamicFieldType.Money, Label = "Amount", Required = true, Min = 1 },
+        new() { Key = "amount", Type = DynamicFieldType.Money, Label = "Amount", Required = true, Min = "1" },
+        new() { Key = "rush", Type = DynamicFieldType.YesNo, Label = "Rush order", Required = true },
         new()
         {
-            Key = "reason", Type = DynamicFieldType.LongText, Label = "Business reason", Required = true,
-            Hint = "Purchases over $1,000 need a reason for Finance.",
-            ShowIf = new("amount", DynamicOperator.MoreThan, "1000"),
+            Key = "by", Type = DynamicFieldType.Date, Label = "Needed by", Required = true, Min = "today", Max = "today+30",
+            ShowIf = new DynamicCondition("rush", DynamicOperator.Is, "true"),
         },
-        new() { Key = "rush", Type = DynamicFieldType.YesNo, Label = "Rush order", Required = true },
-        new() { Key = "by", Type = DynamicFieldType.Date, Label = "Needed by", Required = true, ShowIf = new("rush", DynamicOperator.Is, "true") },
+        new()
+        {
+            Key = "reason", Type = DynamicFieldType.LongText, Label = "Business reason", Required = true, MinLength = 20,
+            Hint = "Finance asks for one over $1,000 or on a rush order.",
+            ShowIf = new DynamicRule([new("amount", DynamicOperator.MoreThan, "1000"), new("rush", DynamicOperator.Is, "true")], Any: true),
+        },
     ];
 
     [SupplyParameterFromForm(FormName = "purchase")]

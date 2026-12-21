@@ -7,9 +7,9 @@
         new() { Key = "item", Label = "Item", Required = true },
         new() { Key = "vendor", Label = "Vendor" },
         new() { Key = "amount", Type = DynamicFieldType.Money, Label = "Amount", Required = true },
-        new() { Key = "reason", Type = DynamicFieldType.LongText, Label = "Business reason", ShowIf = new("amount", DynamicOperator.MoreThan, "1000") },
+        new() { Key = "reason", Type = DynamicFieldType.LongText, Label = "Business reason", ShowIf = new DynamicCondition("amount", DynamicOperator.MoreThan, "1000") },
         new() { Key = "rush", Type = DynamicFieldType.YesNo, Label = "Rush order" },
-        new() { Key = "by", Type = DynamicFieldType.Date, Label = "Needed by", ShowIf = new("rush", DynamicOperator.Is, "true") },
+        new() { Key = "by", Type = DynamicFieldType.Date, Label = "Needed by", ShowIf = new DynamicCondition("rush", DynamicOperator.Is, "true") },
         new() { Key = "quote", Type = DynamicFieldType.Files, Label = "Quote" },
     ];
 

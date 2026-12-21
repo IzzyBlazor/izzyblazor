@@ -99,7 +99,12 @@
     /// </summary>
     [Parameter] public Func<DynamicAnswers, IEnumerable<DynamicError>>? Check { get; set; }
 
+    /// <summary>The day a Min or Max from today ("today+90") counts from. Defaults to the server's.</summary>
+    [Parameter] public DateOnly? Today { get; set; }
+
     [CascadingParameter] private EditContext? EditContext { get; set; }
+
+    private DateOnly Day => Today ?? DateOnly.FromDateTime(DateTime.Now);
 
     private DynamicAnswers _answers = new();
     private string _prefix = "";
@@ -199,7 +204,7 @@
     private RenderFragment When(DynamicField field) => builder =>
     {
         var shows = _answers.Shows(Fields, field);
-        if (field.ShowIf is not { } condition)
+        if (field.ShowIf is not { Conditions.Count: > 0 } rule)
         {
             builder.AddContent(0, Draw(field));
             return;
@@ -215,23 +220,35 @@
             return;
         }
 
-        var on = Fields.FirstOrDefault(f => f.Key == condition.Field);
         builder.OpenElement(2, "fieldset");
         builder.SetKey(_answers.Of(field.Key));
         builder.AddAttribute(3, "class", "ib-dynamic-when");
         builder.AddAttribute(4, "role", "none");
-        builder.AddAttribute(5, "data-ib-show-if", new System.Text.Json.Nodes.JsonObject
-        {
-            ["key"] = condition.Field,
-            ["op"] = condition.Operator.ToString(),
-            ["value"] = on is null ? null : DynamicAnswers.Canonical(on.Type, condition.Value),
-            ["type"] = on?.Type.ToString(),
-        }.ToJsonString());
+        builder.AddAttribute(5, "data-ib-show-if", ShowIfJson(rule));
         builder.AddAttribute(6, "hidden", !shows);
         builder.AddAttribute(7, "disabled", !shows);
         builder.AddContent(8, Draw(field));
         builder.CloseElement();
     };
+
+    // The rule as the page's script reads it: any or all, and each condition's value in its field's one form.
+    private string ShowIfJson(DynamicRule rule)
+    {
+        var conditions = new System.Text.Json.Nodes.JsonArray();
+        foreach (var condition in rule.Conditions)
+        {
+            var on = Fields.FirstOrDefault(f => f.Key == condition.Field);
+            conditions.Add((System.Text.Json.Nodes.JsonNode)new System.Text.Json.Nodes.JsonObject
+            {
+                ["key"] = condition.Field,
+                ["op"] = condition.Operator.ToString(),
+                ["value"] = on is null ? null : DynamicAnswers.Canonical(on.Type, condition.Value),
+                ["type"] = on?.Type.ToString(),
+            });
+        }
+
+        return new System.Text.Json.Nodes.JsonObject { ["any"] = rule.Any, ["conditions"] = conditions }.ToJsonString();
+    }
 
     private RenderFragment Draw(DynamicField field) => builder =>
     {
@@ -253,14 +270,15 @@
                 Bind<string?>(builder, field, answer, nameof(DynamicAnswer.Text), answer.Text, v => answer.Text = v, required);
                 builder.AddComponentParameter(20, nameof(TextArea.Placeholder), field.Placeholder);
                 builder.AddComponentParameter(21, nameof(TextArea.MaxLength), field.MaxLength);
+                builder.AddComponentParameter(22, nameof(TextArea.MinLength), field.MinLength);
                 builder.CloseComponent();
                 break;
             case DynamicFieldType.Number or DynamicFieldType.Money:
                 builder.OpenComponent<NumberField<decimal?>>(0);
                 Bind<decimal?>(builder, field, answer, nameof(DynamicAnswer.Number), answer.Number, v => answer.Number = v, required);
                 builder.AddComponentParameter(20, nameof(NumberField<decimal?>.Placeholder), field.Placeholder);
-                builder.AddComponentParameter(21, nameof(NumberField<decimal?>.Min), (double?)field.Min);
-                builder.AddComponentParameter(22, nameof(NumberField<decimal?>.Max), (double?)field.Max);
+                builder.AddComponentParameter(21, nameof(NumberField<decimal?>.Min), (double?)DynamicLimit.Number(field.Min));
+                builder.AddComponentParameter(22, nameof(NumberField<decimal?>.Max), (double?)DynamicLimit.Number(field.Max));
                 if (field.Type == DynamicFieldType.Money)
                 {
                     builder.AddComponentParameter(23, nameof(NumberField<decimal?>.Step), 0.01);
@@ -274,23 +292,30 @@
             case DynamicFieldType.Date:
                 builder.OpenComponent<DateField<DateOnly?>>(0);
                 Bind<DateOnly?>(builder, field, answer, nameof(DynamicAnswer.Date), answer.Date, v => answer.Date = v, required);
+                builder.AddComponentParameter(20, nameof(DateField<DateOnly?>.Min), DynamicLimit.Day(field.Min, Day));
+                builder.AddComponentParameter(21, nameof(DateField<DateOnly?>.Max), DynamicLimit.Day(field.Max, Day));
                 builder.CloseComponent();
                 break;
             case DynamicFieldType.DateRange:
                 builder.OpenComponent<DateRangeField>(0);
                 Bind<DateRange?>(builder, field, answer, nameof(DynamicAnswer.Range), answer.Range, v => answer.Range = v, required);
+                builder.AddComponentParameter(20, nameof(DateRangeField.Min), DynamicLimit.Day(field.Min, Day));
+                builder.AddComponentParameter(21, nameof(DateRangeField.Max), DynamicLimit.Day(field.Max, Day));
                 builder.CloseComponent();
                 break;
             case DynamicFieldType.Time:
                 builder.OpenComponent<TimeField<TimeOnly?>>(0);
                 Bind<TimeOnly?>(builder, field, answer, nameof(DynamicAnswer.Time), answer.Time, v => answer.Time = v, required);
+                builder.AddComponentParameter(20, nameof(TimeField<TimeOnly?>.Min), DynamicLimit.Time(field.Min));
+                builder.AddComponentParameter(21, nameof(TimeField<TimeOnly?>.Max), DynamicLimit.Time(field.Max));
                 builder.CloseComponent();
                 break;
-            case DynamicFieldType.Choice when field.Options.Count <= 5:
+            case DynamicFieldType.Choice when field.Options.Count <= 5 || Hinted(field):
                 builder.OpenComponent<RadioGroup<string?>>(0);
                 Bind<string?>(builder, field, answer, nameof(DynamicAnswer.Text), answer.Text, v => answer.Text = v, required);
                 builder.AddComponentParameter(20, nameof(RadioGroup<string?>.Items), field.Options.Select(o => (string?)o.Value).ToList());
                 builder.AddComponentParameter(21, nameof(RadioGroup<string?>.ItemText), (Func<string?, string>)(v => field.OptionLabel(v ?? "")));
+                builder.AddComponentParameter(22, nameof(RadioGroup<string?>.ItemDescription), Hinted(field) ? (Func<string?, string?>)(v => OptionHint(field, v)) : null);
                 builder.CloseComponent();
                 break;
             case DynamicFieldType.Choice:
@@ -301,11 +326,12 @@
                 builder.AddComponentParameter(22, nameof(Select<string?>.Placeholder), field.Placeholder);
                 builder.CloseComponent();
                 break;
-            case DynamicFieldType.MultipleChoice when field.Options.Count <= 7:
+            case DynamicFieldType.MultipleChoice when field.Options.Count <= 7 || Hinted(field):
                 builder.OpenComponent<CheckboxGroup<List<string>, string>>(0);
                 Bind<List<string>>(builder, field, answer, nameof(DynamicAnswer.Choices), answer.Choices, v => answer.Choices = v ?? [], required);
                 builder.AddComponentParameter(20, nameof(CheckboxGroup<List<string>, string>.Items), field.Options.Select(o => o.Value).ToList());
                 builder.AddComponentParameter(21, nameof(CheckboxGroup<List<string>, string>.ItemText), (Func<string, string>)field.OptionLabel);
+                builder.AddComponentParameter(22, nameof(CheckboxGroup<List<string>, string>.ItemDescription), Hinted(field) ? (Func<string, string?>)(v => OptionHint(field, v)) : null);
                 builder.CloseComponent();
                 break;
             case DynamicFieldType.MultipleChoice:
@@ -391,6 +417,7 @@
                 Bind<string?>(builder, field, answer, nameof(DynamicAnswer.Text), answer.Text, v => answer.Text = v, required);
                 builder.AddComponentParameter(20, nameof(TextField.Placeholder), field.Placeholder);
                 builder.AddComponentParameter(21, nameof(TextField.MaxLength), field.MaxLength);
+                builder.AddComponentParameter(23, nameof(TextField.MinLength), field.MinLength);
                 builder.AddComponentParameter(22, nameof(TextField.Type), field.Type switch
                 {
                     DynamicFieldType.Email => TextFieldType.Email,
@@ -407,6 +434,11 @@
     };
 
     private static readonly List<bool?> YesNo = [true, false];
+
+    // A choice with a line under it can't be in a list: such a field stays radios or checkboxes.
+    private static bool Hinted(DynamicField field) => field.Options.Any(o => !string.IsNullOrWhiteSpace(o.Hint));
+
+    private static string? OptionHint(DynamicField field, string? value) => field.Options.FirstOrDefault(o => o.Value == value)?.Hint;
 
     // The value, its setter and expression, the posted name, label, hint and whether it's required: what every control takes.
     private void Bind<T>(RenderTreeBuilder builder, DynamicField field, DynamicAnswer answer, string property, T value, Action<T> set, bool required)
@@ -464,7 +496,7 @@
     private void Validate(object? sender, ValidationRequestedEventArgs e)
     {
         _store!.Clear();
-        var errors = _answers.Validate(Fields, People, TextDefaults, drawn: true);
+        var errors = _answers.Validate(Fields, People, TextDefaults, Day, drawn: true);
         // Your own checks speak only to fields that show and have no message of their own yet.
         var own = Check?.Invoke(_answers).Where(c => Fields.Any(f => f.Key == c.Key && f.IsQuestion && _answers.Shows(Fields, f)) && errors.All(x => x.Key != c.Key)) ?? [];
         foreach (var error in errors.Concat(own))
