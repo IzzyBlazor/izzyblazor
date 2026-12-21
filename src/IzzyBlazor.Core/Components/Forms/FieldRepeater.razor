@@ -222,7 +222,8 @@
 
         if (Items is null)
         {
-            throw new InvalidOperationException($"{nameof(FieldRepeater<TItem>)} needs {nameof(Items)}: bind it to the model's list with @bind-Items.");
+            throw new InvalidOperationException($"{nameof(FieldRepeater<TItem>)} needs {nameof(Items)}: bind it to the model's list with @bind-Items. "
+                + "A static post with no rows binds the list as null, so set it after binding too: Model.Lines ??= [] in OnInitialized.");
         }
 
         _key = ItemsExpression is null ? null : FieldNames.Format(ItemsExpression);
@@ -348,7 +349,7 @@
     private RenderFragment? HeadMark(bool required, bool field) => (FormOptions?.RequiredMark ?? RequiredMark.Required) switch
     {
         RequiredMark.Required when required => @<span class="ib-field-required"> *</span>,
-        RequiredMark.Optional when field && !required => @<span class="ib-field-optional"> @TextDefaults.Optional</span>,
+        RequiredMark.Optional when field && !required => @<text>@(" ")<span class="ib-field-optional">@TextDefaults.Optional</span></text>,
         _ => null,
     };
 
