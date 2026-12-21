@@ -256,6 +256,19 @@ public class OutsidePartsTests : BunitContext
     }
 
     [Fact]
+    public void A_headers_only_grid_export_is_a_labeled_outline_button_on_wide_screens()
+    {
+        var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "header-lone-export"));
+
+        // Drawn as the header's buttons are, shown from Sm up; its link is in the More menu below that.
+        var button = cut.Find(".ib-page-header-actions .ib-part a.ib-btn");
+        Assert.Equal("Export CSV", button.TextContent.Trim());
+        Assert.Contains("ib-btn-outline", button.ClassList);
+        Assert.Contains("ib-visible-from-sm", button.ParentElement!.ClassList);
+        Assert.Contains("ib-hidden-from-sm", cut.Find(".ib-page-header-actions > .ib-pop-root").ClassName);
+    }
+
+    [Fact]
     public void On_a_phone_a_header_keeps_its_last_two_buttons_and_moves_the_rest_and_delete_into_more()
     {
         var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "header-more"));

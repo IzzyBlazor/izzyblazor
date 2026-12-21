@@ -150,8 +150,14 @@ public abstract class DataGridToolbarItem : IzzyPartBase, IToolbarItem, IDisposa
     /// <summary>Whether it's in a Tile's or Card's header rather than on the page.</summary>
     private protected bool InHeader => Host is not null;
 
-    /// <summary>Its buttons' size outside the grid's toolbar.</summary>
-    private protected virtual ControlSize OutsideSize => ControlSize.Sm;
+    /// <summary>Whether it's in a <see cref="PageHeader"/>'s actions: drawn as the header's buttons are.</summary>
+    private protected bool InPageHeader => HeaderFloats is not null && !InHeader;
+
+    /// <summary>Its text beside its icon: as <paramref name="show"/> says, or in a page header always, or as the grid's <c>ToolbarLabels</c>.</summary>
+    private protected bool Labeled(bool? show) => show ?? (InPageHeader || Grid.ToolbarLabels);
+
+    /// <summary>Its buttons' size outside the grid's toolbar: a page header's in one, small elsewhere.</summary>
+    private protected virtual ControlSize OutsideSize => InPageHeader ? ControlSize.Md : ControlSize.Sm;
 
     /// <summary>What it draws outside the grid's toolbar.</summary>
     private protected virtual RenderFragment OutsideBar => ItemBar;
@@ -278,8 +284,23 @@ public abstract class DataGridToolbarItem : IzzyPartBase, IToolbarItem, IDisposa
                 LeaveHeaderMenu();
             }
 
-            // As in the grid's own toolbar: neutral, ghost buttons, small unless the item says otherwise.
-            builder.AddContent(0, OutsideParts.Wrap(Grid.PartsId, "data-ib-grid", ButtonGroup.Defaults(Accent.Neutral, ButtonVariant.Ghost, OutsideSize), bar));
+            if (HeaderFloats is not null)
+            {
+                // The part is the header's item (SetMenu), not the buttons it draws: they don't join its places too.
+                var own = bar;
+                bar = b =>
+                {
+                    b.OpenComponent<CascadingValue<PageFloats?>>(0);
+                    b.AddComponentParameter(1, nameof(CascadingValue<PageFloats?>.Value), null);
+                    b.AddComponentParameter(2, nameof(CascadingValue<PageFloats?>.IsFixed), true);
+                    b.AddComponentParameter(3, nameof(CascadingValue<PageFloats?>.ChildContent), own);
+                    b.CloseComponent();
+                };
+            }
+
+            // As in the grid's own toolbar: neutral, ghost buttons, small unless the item says otherwise. In a page
+            // header, as the header's own buttons: outlined, at the page's size, with their labels.
+            builder.AddContent(0, OutsideParts.Wrap(Grid.PartsId, "data-ib-grid", ButtonGroup.Defaults(Accent.Neutral, InPageHeader ? ButtonVariant.Outline : ButtonVariant.Ghost, OutsideSize), bar));
             if (OutsideFloat is { } floating)
             {
                 // Out of the buttons' cascade: a floating button leaves the flow, so it's in no group.
@@ -510,10 +531,10 @@ public sealed class DataGridSearch : DataGridToolbarItem
 [ImportantParameters(nameof(Position), nameof(ShowLabel))]
 public sealed class DataGridFilterBuilder : DataGridToolbarItem
 {
-    /// <summary>Its text beside its icon, or only its icon. Defaults to the grid's <c>ToolbarLabels</c>.</summary>
+    /// <summary>Its text beside its icon, or only its icon. Defaults to shown in a <c>PageHeader</c>, and elsewhere to the grid's <c>ToolbarLabels</c>.</summary>
     [Parameter] public bool? ShowLabel { get; set; }
 
-    private bool Text => ShowLabel ?? Grid.ToolbarLabels;
+    private bool Text => Labeled(ShowLabel);
 
     private protected override bool On => Grid.HasFilterBuilder;
 
@@ -544,7 +565,7 @@ public sealed class DataGridColumnPicker : DataGridToolbarItem
     /// </summary>
     [Parameter] public Responsive<ToolbarOverflow> Overflow { get; set; }
 
-    /// <summary>Its text beside its icon, or only its icon. Defaults to the grid's <c>ToolbarLabels</c>.</summary>
+    /// <summary>Its text beside its icon, or only its icon. Defaults to shown in a <c>PageHeader</c>, and elsewhere to the grid's <c>ToolbarLabels</c>.</summary>
     [Parameter] public bool? ShowLabel { get; set; }
 
     /// <summary>
@@ -554,7 +575,7 @@ public sealed class DataGridColumnPicker : DataGridToolbarItem
     /// </summary>
     [Parameter] public Breakpoint? SheetBelow { get; set; } = Breakpoint.Sm;
 
-    private bool Text => ShowLabel ?? Grid.ToolbarLabels;
+    private bool Text => Labeled(ShowLabel);
 
     private protected override void Tell() => Grid.PickerSheetBelow = SheetBelow;
 
@@ -601,10 +622,10 @@ public sealed class DataGridAdd : DataGridToolbarItem
     /// </summary>
     [Parameter] public Breakpoint? FloatBelow { get; set; }
 
-    /// <summary>Its text beside its icon, or only its icon. Defaults to the grid's <c>ToolbarLabels</c>.</summary>
+    /// <summary>Its text beside its icon, or only its icon. Defaults to shown in a <c>PageHeader</c>, and elsewhere to the grid's <c>ToolbarLabels</c>.</summary>
     [Parameter] public bool? ShowLabel { get; set; }
 
-    private bool Text => ShowLabel ?? Grid.ToolbarLabels;
+    private bool Text => Labeled(ShowLabel);
 
     private protected override bool On => Grid.HasAdd;
 
@@ -705,10 +726,10 @@ public sealed class DataGridExport : DataGridToolbarItem
     /// </summary>
     [Parameter] public Responsive<ToolbarOverflow> Overflow { get; set; }
 
-    /// <summary>Its text beside its icon, or only its icon. Defaults to the grid's <c>ToolbarLabels</c>.</summary>
+    /// <summary>Its text beside its icon, or only its icon. Defaults to shown in a <c>PageHeader</c>, and elsewhere to the grid's <c>ToolbarLabels</c>.</summary>
     [Parameter] public bool? ShowLabel { get; set; }
 
-    private bool Text => ShowLabel ?? Grid.ToolbarLabels;
+    private bool Text => Labeled(ShowLabel);
 
     private protected override bool On => Grid.HasExport;
 

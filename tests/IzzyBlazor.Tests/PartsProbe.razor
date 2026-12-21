@@ -60,6 +60,14 @@
             </PageHeaderActions>
         </PageHeader>
         break;
+    case "header-lone-export":
+        <PageHeader Title="Audit log">
+            <PageHeaderActions>
+                <DataGridExport For="log" Overflow="ToolbarOverflow.Always" />
+            </PageHeaderActions>
+        </PageHeader>
+        <DataGrid id="log" Items="Rows" ExportCsvHref="/audit.csv" />
+        break;
     case "header-back":
         <div id="top-bar"><Microsoft.AspNetCore.Components.Sections.SectionOutlet SectionName="crumbs" /></div>
         <PageHeader Title="Olivia Chen">
