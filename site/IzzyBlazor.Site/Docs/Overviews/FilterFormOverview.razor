@@ -58,6 +58,15 @@
     <ListItem>Name the unit in the <Code>Label</Code>, as in "Total (USD)".</ListItem>
 </List>
 
+<Heading Level="2">Chips</Heading>
+<TextBlock>For a filter with a few choices, often a list's only one, set <Code>Chips</Code> on a <Code>FilterSelect</Code>. Its choices show as chips in the row, "All" first, and a tap applies one.</TextBlock>
+<ExampleViewer Example="filter-form-chips" />
+<List>
+    <ListItem>The chips are radio buttons, named by the <Code>Label</Code>, so screen readers hear one group with one choice.</ListItem>
+    <ListItem>On a phone they stay in the row, out of the sheet, on one line that scrolls sideways.</ListItem>
+    <ListItem>Keep chips for a short list that changes rarely. A list that grows with the data, such as customers, fits a <Code>FilterSelect</Code> or a <Code>FilterCombobox</Code>.</ListItem>
+</List>
+
 <Heading Level="2">Filtering on demand</Heading>
 <TextBlock>An on-demand form applies nothing until the user presses Apply or Enter. It suits filters that are slow to apply, such as a search against a large database, or forms where the user sets several filters before looking at the results. To keep the Apply button with IzzyBlazor's script too, set <Code>Live="false"</Code>.</TextBlock>
 <ExampleViewer Example="filter-form-apply-button" />
@@ -69,7 +78,7 @@
 <TextBlock>The form removes a table's page number with or without a <Code>QueryPrefix</Code>, such as <Code>books-page</Code>.</TextBlock>
 
 <Heading Level="2">Filters in a sheet</Heading>
-<TextBlock>A row of filters takes most of a phone's screen once it wraps, so on a phone the search stays in the row and the other fields go in a bottom sheet. A Filters button opens the sheet and shows how many of its filters are set in a badge after its label. <Code>CollapseBelow</Code> sets the width, <Code>Breakpoint.Sm</Code> by default; null keeps the fields in the row, stacked on a phone.</TextBlock>
+<TextBlock>A row of filters takes most of a phone's screen once it wraps, so on a phone the search stays in the row and the other fields go in a bottom sheet. An icon button opens the sheet, with how many of its filters are set on its corner. Its name is "Filters", or "Filter and sort" when the sheet holds a sort, or <Code>FiltersText</Code>. <Code>CollapseBelow</Code> sets the width, <Code>Breakpoint.Sm</Code> by default; null keeps the fields in the row, stacked on a phone.</TextBlock>
 <ExampleViewer Example="filter-form-collapse" />
 <List>
     <ListItem>In the sheet, each field shows its <Code>Label</Code> above it at the large size, and filters wait for Show results.</ListItem>
