@@ -64,17 +64,18 @@
     border-block-start: 1px solid var(--ib-color-border);
   }
 
-  /* Cancel, set apart from the actions by a rule: a full-width outlined button (MP6), 16px all round, as a
-     sheet's DialogFooter is (overlay.css). */
+  /* Cancel, set apart from the actions by a rule (MP6): a row of its own, borderless and centered, as tall as
+     the rows and inset as they are, in every theme and under every pointer, so it reads as the sheet's last
+     choice and not as a form's button. Under it, the safe area. */
   .ib-action-sheet-foot {
-    padding: var(--ib-space-4) var(--ib-space-4) max(var(--ib-space-4), env(safe-area-inset-bottom));
+    padding: var(--ib-space-1) var(--ib-space-2) max(var(--ib-space-2), env(safe-area-inset-bottom));
     border-block-start: 1px solid var(--ib-color-border);
   }
 
-  /* Cancel is large for its 16px text, 44px tall in every theme and under every pointer (a theme's large
-     button can be taller; the touch floor is 0 for a mouse), as the filter sheet's footer buttons are on a
-     phone (MP5, MP6). */
   .ib-action-sheet-foot > .ib-btn {
-    --ib-btn-h: 2.75rem;
+    --ib-btn-h: 3.25rem;
+    border-radius: var(--ib-radius-md);
+    font-size: var(--ib-text-md);
+    font-weight: var(--ib-weight-medium);
   }
 }
