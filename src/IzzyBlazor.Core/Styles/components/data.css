@@ -1668,6 +1668,7 @@
 
   .ib-grid-toolbar {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     min-height: 2.5rem;
   }
