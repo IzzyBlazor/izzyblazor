@@ -82,7 +82,9 @@
   }
 
   /* IconOnly: each option with an icon a square tile with the icon in its middle, as many to a row as
-     fit (Columns sets a count instead). 48px, 44 at Size Sm (the touch floor), 56 at Lg. */
+     fit; from a breakpoint Columns sets, that many share the row (the ib-cols utilities win there). An
+     option with no icon keeps its text and takes a row of its own. 48px, 44 at Size Sm (the touch
+     floor), 56 at Lg. */
   .ib-check-cards-icons {
     --ib-check-tile: 3rem;
   }
@@ -95,7 +97,7 @@
     --ib-check-tile: 3.5rem;
   }
 
-  .ib-check-cards-icons:not([class*="ib-cols"]) {
+  .ib-check-cards-icons {
     grid-template-columns: repeat(auto-fill, var(--ib-check-tile));
   }
 
@@ -108,6 +110,15 @@
 
   .ib-check-cards-icons .ib-check-card-icon {
     margin-top: 0;
+  }
+
+  .ib-check-cards-icons > .ib-check:not(:has(> .ib-check-card-icon)) {
+    grid-column: 1 / -1;
+  }
+
+  /* A disabled option's icon dims, as its text does: an icon-only tile has nothing else to show it. */
+  .ib-check-cards > .ib-check:has(:disabled) .ib-check-card-icon {
+    color: var(--ib-color-disabled);
   }
 
   .ib-check-cards > .ib-check:has(:disabled) {

@@ -212,8 +212,11 @@
     margin-inline-start: auto;
   }
 
-  .ib-site-nav-top:has(> .ib-site-nav-scheme) .ib-site-nav-close {
-    margin-inline-start: 0;
+  /* With script only: without, the switch is hidden and Close takes the row's end itself. */
+  @media (scripting: enabled) {
+    .ib-site-nav-top:has(> .ib-site-nav-scheme) .ib-site-nav-close {
+      margin-inline-start: 0;
+    }
   }
 
   /* The switch needs script (it's hidden without). */

@@ -121,8 +121,9 @@
 
     /// <summary>
     /// Shows each option with an icon as a square tile with only its icon, as an icon picker does: its text names it for
-    /// screen readers and shows as its tooltip, and the chosen tile is marked by its ring (no checkbox is drawn). The
-    /// tiles fill the row and wrap, unless <see cref="Columns"/> is set. An option without an icon keeps its text.
+    /// screen readers and shows as its tooltip, and the chosen tile is marked by its ring (no checkbox is drawn). As many
+    /// tiles fit in a row as the width allows; from a breakpoint <see cref="Columns"/> sets, that many share the row.
+    /// An option without an icon keeps its text, on a row of its own.
     /// </summary>
     [Parameter] public bool IconOnly { get; set; }
 
