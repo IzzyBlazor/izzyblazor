@@ -63,6 +63,7 @@ public class DynamicFieldsTests : BunitContext
     [Fact]
     public void Answers_keep_as_json_without_the_fields_that_dont_show_and_read_back_as_details()
     {
+        using var culture = new UseCulture();
         var fields = DynamicProbe.Fields;
         var answers = new DynamicAnswers();
         answers.Of("item").Text = "Laptop";
@@ -87,6 +88,7 @@ public class DynamicFieldsTests : BunitContext
     [Fact]
     public void A_new_form_starts_from_defaults_and_limits_rules_and_lengths_are_checked()
     {
+        using var culture = new UseCulture();
         var today = new DateOnly(2027, 3, 10);
         IReadOnlyList<DynamicField> fields =
         [

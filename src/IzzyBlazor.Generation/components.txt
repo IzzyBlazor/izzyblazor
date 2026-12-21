@@ -122,6 +122,8 @@ Drawer
 DropZoneGroup
 DurationField
 DynamicColumn
+DynamicDetails
+DynamicFields
 EditAction
 EditField
 EmptyState

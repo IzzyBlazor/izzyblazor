@@ -1876,7 +1876,7 @@
             "interactive": "The field is checked when it changes, and Rename runs C# and closes the dialog."
           } },
         { "id": "dialog-phone", "title": "A form dialog on a phone", "lead": "On a phone the dialog takes the screen's width, and its form's buttons stack at the full width, the main action on top.", "height": 600, "page": true, "phone": true },
-        { "id": "dialog-parts", "title": "Header, body and footer", "after": ["Put the `DialogFooter` anywhere in the dialog, or in its form. The dialog renders it under the body.", "On a phone the footer's buttons stack at the full width, main action on top. `StackBelow=\"@null\"` keeps them in a row; for every dialog in the app, the library's own confirmations included, set it as a [component default](docs/common/component-defaults)."] },
+        { "id": "dialog-parts", "title": "Header, body and footer", "after": ["Put the `DialogFooter` anywhere in the dialog, or in its form. The dialog renders it under the body.", "On a phone the footer's buttons stack at the full width, main action on top. `StackBelow=\"@null\"` keeps them in a row; for every dialog in the app, the library's own confirmations included, set it as a component default."] },
         { "id": "dialog-placement", "title": "Size and placement" },
         { "id": "dialog-inline", "title": "Shown on the page", "lead": "To show a dialog open, as a theme preview or a help article does, set `Inline`. It sits in the page with no backdrop, isn't modal, and its close button does nothing." },
         { "id": "dialog-service", "title": "Dialogs from code", "modes": ["interactive"] }
@@ -1897,7 +1897,7 @@
             "static": "Confirming posts the form with the pressed button's revoke value.",
             "interactive": "Confirming runs the pressed button's OnClick in C#, and nothing is posted."
           } },
-        { "id": "confirm-dialog-phone", "title": "On a phone", "lead": "Below 640px the dialog takes the screen's width and its buttons stack at the full width, the action on top. To keep them in a row, set `DialogFooter`'s `StackBelow` to `null` as a [component default](docs/common/component-defaults): every confirmation follows it.", "height": 460, "page": true, "phone": true }
+        { "id": "confirm-dialog-phone", "title": "On a phone", "lead": "Below 640px the dialog takes the screen's width and its buttons stack at the full width, the action on top. To keep them in a row, set `DialogFooter`'s `StackBelow` to `null` as a component default: every confirmation follows it.", "height": 460, "page": true, "phone": true }
       ]
     },
 
@@ -2524,7 +2524,7 @@
       "examples": [
         { "id": "empty-state-usage", "title": "Icon, title and actions", "lead": "An empty state tells the user why an area is empty and what to do about it. To explain why, set `Icon`, `Title` and `Description`. To offer the action that fills the area, add `EmptyStateActions`." },
         { "id": "empty-state-bordered", "title": "Bordered and small", "lead": "For an empty area inside a page, set `Bordered`. For a smaller one, set `Size`." },
-        { "id": "empty-state-no-results", "title": "No results", "lead": "When a search or filter finds nothing, keep the search above the empty state, so the user sees what they looked for, and offer one way on: clearing it.", "after": ["For a page that's only a message, such as the end of a flow, no access or an error, use a [Result](docs/components/result)."] }
+        { "id": "empty-state-no-results", "title": "No results", "lead": "When a search or filter finds nothing, keep the search above the empty state, so the user sees what they looked for, and offer one way on: clearing it.", "after": ["For a page that's only a message, such as the end of a flow, no access or an error, use a `Result`."] }
       ]
     },
 

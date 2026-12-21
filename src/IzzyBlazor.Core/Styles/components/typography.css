@@ -465,6 +465,12 @@
     flex: 1 1 12rem;
   }
 
+  /* Actions with no text button (icon buttons, badges, switches) stay beside the text however narrow:
+     the text gives way to them and wraps, rather than dropping a lone icon to a line of its own. */
+  :is(.ib-list-item-row, .ib-list-body) > .ib-list-content:has(+ .ib-list-actions):not(:has(+ .ib-list-actions .ib-btn:not(.ib-btn-icon-only))) {
+    flex-basis: 0;
+  }
+
   .ib-list-description {
     margin: var(--ib-space-1) 0 0;
     color: var(--ib-color-muted);

@@ -2,7 +2,7 @@
     // Null when the texts differ by more lines than Compare looks for.
     var lines = TextDiff.Compare(Before, After);
 }
-<Column Gap="3">
+<Column Gap="3" Grow>
     <Row Gap="2" Align="Align.Center">
         <TextBlock Weight="FontWeight.Medium">Release notes</TextBlock>
         @if (lines is not null)

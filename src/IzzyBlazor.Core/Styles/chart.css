@@ -600,6 +600,14 @@
   }
   .ib-chart:has(.ib-chart-tools) > .ib-chart-label-end { padding-inline: var(--ib-chart-tools) 0; }
   .ib-chart:has(.ib-chart-tools) > .ib-chart-label-center { padding-inline: var(--ib-chart-tools); }
+  /* Narrow, the title keeps the width and the tools take a row above it, as with no title: across
+     from it they'd leave the title a word a line. */
+  @container ib-chart (width < 28rem) {
+    .ib-chart:has(.ib-chart-tools) > :is(.ib-chart-label, .ib-chart-label-end, .ib-chart-label-center) {
+      padding-inline: 0;
+      padding-block-start: 2.75rem;
+    }
+  }
   /* No title of its own (TitledBy, HideTitle): the tools get a row above the chart. */
   .ib-chart:has(.ib-chart-tools):not(:has(> .ib-chart-label)) { padding-block-start: 2.75rem; }
   .ib-chart-tools > .ib-btn:enabled:hover { background-color: color-mix(in oklab, var(--ib-accent) 10%, var(--ib-color-surface)); }

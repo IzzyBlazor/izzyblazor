@@ -294,6 +294,7 @@ public class DataRenderTests : BunitContext
     [Fact]
     public void A_collapsing_filter_form_keeps_the_search_in_its_row_and_counts_the_panels_filters()
     {
+        using var culture = new UseCulture();
         GoTo("/orders?q=ada&status=Paid&large=true&placed=2026-11-01&placed-to=2026-11-30&total=100&total-to=500");
         var cut = Render<FilterForm>(p => p.Add(f => f.ChildContent, FilterFields));
 
