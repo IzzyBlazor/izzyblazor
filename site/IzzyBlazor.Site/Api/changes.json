@@ -125,6 +125,24 @@
         {"of": "component", "name": "ListView", "member": "ChildContent", "note": "An item's content goes in ItemTemplate."},
         {"of": "type", "name": "IzzyText", "member": "MoveCancelled", "to": "MoveCanceled", "instance": true}
       ]
+    },
+    {
+      "version": "0.1.0-alpha.37",
+      "changes": [
+        {"of": "component", "name": "AppSidebar", "member": "SmallScreen", "note": "Delete it: on a phone the sidebar is always a drawer."},
+        {"of": "component", "name": "FilterDateRange", "member": "Presets", "note": "Use Periods, a list of DatePeriod values (DateFilter.Common by default)."},
+        {"of": "component", "name": "FilterSelect", "member": "ShowLabel", "note": "Delete it: the button reads its label, or once set the choice (\"Owner: Me\")."},
+        {"of": "component", "name": "NavLabel", "member": "Icon", "note": "Delete it: a sidebar's section labels have no icon."},
+        {"of": "component", "name": "PageHeaderActions", "member": "FloatLabel", "note": "Delete it: on a phone only the main action floats, with its own label; the rest go in More."},
+        {"of": "component", "name": "SectionHeader", "member": "Size", "note": "Delete it: the title is sized by its heading level. To change the look alone, set TitleSize and DescriptionSize."},
+        {"of": "component", "name": "SidebarToggle", "member": "CloseLabel", "note": "Delete it: the sidebar's Panel form is gone, and its drawer has its own close button."},
+        {"of": "component", "name": "ActionSheetItem", "note": "Use MenuItem: an ActionSheet takes MenuItem, MenuDivider and MenuGroup."},
+        {"of": "component", "name": "RowAction", "note": "Use MenuItem in the ActionColumn: in the row it's an icon button named by its text, in the ⋯ menu an item."},
+        {"of": "component", "name": "RowActionDivider", "to": "MenuDivider"},
+        {"of": "component", "name": "SpeedDialAction", "note": "Use MenuItem, with an Icon: a SpeedDial takes MenuItem as its round actions."},
+        {"of": "type", "name": "IzzyText", "member": "ColumnsShowAll", "to": "ColumnsAll", "instance": true},
+        {"of": "type", "name": "SidebarSmallScreen", "note": "Delete it: on a phone the sidebar is always a drawer."}
+      ]
     }
   ]
 }

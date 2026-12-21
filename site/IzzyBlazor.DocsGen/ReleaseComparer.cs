@@ -99,8 +99,9 @@ public static class ReleaseComparer
         return before.Where(m => !keys.Contains(Key(m))).Select(m => new ApiChange(of, owner, IsMethod(m) ? m.Type[(m.Type.IndexOf(' ') + 1)..] : m.Name));
     }
 
-    // A property by its name; a method by its signature, so a changed or removed overload counts.
-    private static string Key(ApiMember member) => IsMethod(member) ? member.Type : member.Name;
+    // A property by its name; a method by its signature, so a changed or removed overload counts. Without its
+    // nullable marks: a parameter that now takes null (string to string?) is the same method to every call.
+    private static string Key(ApiMember member) => IsMethod(member) ? member.Type.Replace("?", "") : member.Name;
 
     private static bool IsMethod(ApiMember member) =>
         member.Type.Contains($" {member.Name}(", StringComparison.Ordinal) || member.Type.Contains($" {member.Name}<", StringComparison.Ordinal);
