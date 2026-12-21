@@ -124,10 +124,15 @@
     border-radius: var(--ib-radius-md) var(--ib-radius-md) 0 0;
   }
 
-  /* The label in the text color, as most systems set it: the underline carries the accent. */
+  /* The label in the text color, as most systems set it: the underline carries the accent. The line is a
+     background strip, not an inset shadow: on the tab's rounded box, a shadow's sides bleed into faint lines
+     down the tab when the page is scaled by a fraction (Chrome). */
   .ib-tabs-line > .ib-tabs-list > .ib-tab:is(:has(> .ib-tab-input:checked), [aria-current]) {
     color: var(--ib-color-on-surface);
-    box-shadow: inset 0 -2px 0 var(--ib-color-primary);
+    background-image: linear-gradient(var(--ib-color-primary) 0 0);
+    background-repeat: no-repeat;
+    background-position: bottom;
+    background-size: 100% 2px;
   }
 
   /* The selected tab's gray count takes the accent's tint, so the count says which tab it is with the line. */
@@ -244,7 +249,8 @@
     }
 
     .ib-tabs-line.ib-tabs-vertical > .ib-tabs-list > .ib-tab:is(:has(> .ib-tab-input:checked), [aria-current]) {
-      box-shadow: inset -2px 0 0 var(--ib-color-primary);
+      background-position: right;
+      background-size: 2px 100%;
     }
 
     .ib-tabs-line.ib-tabs-vertical:dir(rtl) > .ib-tabs-list {
@@ -256,7 +262,7 @@
     }
 
     .ib-tabs-line.ib-tabs-vertical:dir(rtl) > .ib-tabs-list > .ib-tab:is(:has(> .ib-tab-input:checked), [aria-current]) {
-      box-shadow: inset 2px 0 0 var(--ib-color-primary);
+      background-position: left;
     }
   }
 
@@ -349,6 +355,7 @@
       forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;
+      background-image: none;
       box-shadow: none;
     }
   }
