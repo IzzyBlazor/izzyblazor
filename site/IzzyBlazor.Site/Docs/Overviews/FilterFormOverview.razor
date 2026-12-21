@@ -39,12 +39,12 @@
 </List>
 
 <Heading Level="2">Date ranges</Heading>
-<TextBlock>A date range narrows the list to the days between two dates, both included. Add a <Code>FilterDateRange</Code>. Presets such as Today, Last 7 days and This month sit beside its months, and choosing one applies it.</TextBlock>
+<TextBlock>A date range narrows the list to the days between two dates, both included. Add a <Code>FilterDateRange</Code>. Its button reads "Placed: Last 7 days" once set, and opens Any time, periods that move with today, such as Today, Last 7 days and This month, and Custom range, a first and a last day.</TextBlock>
 <ExampleViewer Example="filter-form-date-range" />
 <List>
-    <ListItem>The URL stores the first and last days as <Code>{Name}</Code> and <Code>{Name}-to</Code>, such as <Code>?placed=2026-11-01&amp;placed-to=2026-11-30</Code>. Either can be left out for no limit.</ListItem>
-    <ListItem>A preset writes its days, so a shared link shows the same orders tomorrow.</ListItem>
-    <ListItem>The presets count from the server's today. Where the user's zone differs, pass <Code>Presets="DateRangePreset.Common(today)"</Code> with their today; an empty list removes them.</ListItem>
+    <ListItem>A period stays a period in the URL, such as <Code>?placed=last-7-days</Code>, so a shared link keeps meaning the last 7 days. A custom range stores its days as <Code>{Name}</Code> and <Code>{Name}-to</Code>, such as <Code>?placed=2026-11-01&amp;placed-to=2026-11-30</Code>; either can be left out for no limit.</ListItem>
+    <ListItem>Read both with <Code>DateFilter.Read</Code>, passing today in the zone your app means, since the server's may not be the user's. It gives the first and last days.</ListItem>
+    <ListItem>To choose the periods offered, set <Code>Periods</Code>; an empty list leaves only the custom range. To leave out the custom range, set <Code>CustomRange</Code> to false.</ListItem>
     <ListItem>To filter a time column, make a <Code>DateRange</Code> from the two days: its <Code>ToUtc(zone)</Code> gives the instants to compare, from the start of the first day to the start of the day after the last.</ListItem>
 </List>
 
@@ -144,13 +144,13 @@
         <thead><tr><th>Field</th><th><Code>Label</Code></th></tr></thead>
         <tbody>
             <tr><td><Code>FilterSearch</Code></td><td>Optional and hidden; names the box for screen readers. Defaults to "Search".</td></tr>
-            <tr><td><Code>FilterSelect</Code></td><td>Required and hidden; names the select. The first option reads "Label: All" unless you set <Code>AllText</Code>. To show it before the select, as a date's is, set <Code>ShowLabel</Code>; the first option then reads "All".</td></tr>
-            <tr><td><Code>FilterCheckbox</Code></td><td>Required; the checkbox's visible text.</td></tr>
-            <tr><td><Code>FilterCombobox</Code></td><td>Required and hidden; names the field. The empty field reads "Label: All" unless you set <Code>AllText</Code>.</td></tr>
-            <tr><td><Code>FilterDate</Code></td><td>Required; shown before the date.</td></tr>
-            <tr><td><Code>FilterDateRange</Code></td><td>Required; shown before the dates, and names the group.</td></tr>
-            <tr><td><Code>FilterNumberRange</Code></td><td>Required; shown before the boxes, and with Min and Max names each one.</td></tr>
-            <tr><td><Code>FilterSort</Code></td><td>Optional; shown before the select. Defaults to "Sort".</td></tr>
+            <tr><td><Code>FilterSelect</Code></td><td>Required; the button reads it, or once set "Owner: Me". With <Code>AllText</Code>, such as "All roles", the button reads that instead while nothing is chosen.</td></tr>
+            <tr><td><Code>FilterCheckbox</Code></td><td>Required; the button's text.</td></tr>
+            <tr><td><Code>FilterCombobox</Code></td><td>Required; the button reads it, or once set "Customer: Fabrikam".</td></tr>
+            <tr><td><Code>FilterDate</Code></td><td>Required; the button reads it, or once set "Due: Dec 9".</td></tr>
+            <tr><td><Code>FilterDateRange</Code></td><td>Required; the button reads it, or once set "Placed: Last 7 days".</td></tr>
+            <tr><td><Code>FilterNumberRange</Code></td><td>Required; the button reads it, or once set "Total: 100 to 500", and with Min and Max it names each box.</td></tr>
+            <tr><td><Code>FilterSort</Code></td><td>Optional; the button reads it with the order, such as "Sort: Newest". Defaults to "Sort".</td></tr>
         </tbody>
     </table>
 </Prose>
