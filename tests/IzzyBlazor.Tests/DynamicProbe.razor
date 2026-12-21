@@ -1,0 +1,28 @@
+@* A form drawn from data, for DynamicFieldsTests: a purchase request with a condition and a section. *@
+<Form Model="Input" OnValidSubmit="() => Saved++">
+    <DynamicFields Fields="Fields" For="() => Input.Answers" Currency="USD" />
+    <Button Submit>Submit</Button>
+</Form>
+
+@code {
+    public static readonly IReadOnlyList<DynamicField> Fields =
+    [
+        new() { Key = "item", Label = "Item", Required = true, MaxLength = 40 },
+        new() { Key = "amount", Type = DynamicFieldType.Money, Label = "Amount", Required = true, Min = 1 },
+        new() { Key = "reason", Type = DynamicFieldType.LongText, Label = "Why it's needed", ShowIf = new("amount", DynamicOperator.MoreThan, "1000"), Required = true },
+        new() { Key = "delivery", Type = DynamicFieldType.Section, Label = "Delivery", Hint = "Where it goes." },
+        new() { Key = "site", Type = DynamicFieldType.Choice, Label = "Site", Options = [new("hq", "Headquarters"), new("lab", "Lab")] },
+        new() { Key = "contact", Type = DynamicFieldType.Email, Label = "Contact" },
+        new() { Key = "rush", Type = DynamicFieldType.YesNo, Label = "Rush order" },
+        new() { Key = "by", Type = DynamicFieldType.Date, Label = "Needed by" },
+    ];
+
+    public InputModel Input { get; } = new();
+
+    public int Saved { get; private set; }
+
+    public sealed class InputModel
+    {
+        public DynamicAnswers Answers { get; set; } = new();
+    }
+}

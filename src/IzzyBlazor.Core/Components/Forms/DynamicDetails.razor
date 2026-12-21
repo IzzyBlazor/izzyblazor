@@ -1,0 +1,198 @@
+@namespace IzzyBlazor
+@inherits StyledComponentBase
+@using System.Globalization
+@attribute [ModeSupport]
+@attribute [ImportantParameters(nameof(Fields), nameof(Answers), nameof(FileHref), nameof(Columns))]
+
+@*
+    The answers to a form made from data (DynamicFields), read only: each answered field's label and
+    its answer in a DescriptionList, choices by their labels, money in its currency, files as links.
+    Fields with no answer, and fields whose ShowIf doesn't hold, are left out. A Section starts a
+    heading over its own list.
+    <DynamicDetails Fields="type.Fields" Answers="DynamicAnswers.Read(type.Fields, request.Fields)"
+                    FileHref="f => $"files/{f.Id}"" />
+    Show the answers with the fields they were given for: keep a copy of the fields with what was
+    answered, so a form changed later still shows old answers as they were asked.
+    On phones:
+    - Its DescriptionList puts each answer under its label below 640px (as DescriptionList does).
+    Accessibility:
+    - A description list (`dl`): screen readers read each label with its answer.
+    - Section headings are real headings, at HeadingLevel.
+    See also: DynamicFields, DescriptionList.
+*@
+<div class="@_class" style="@_style" @attributes="AdditionalAttributes">
+    @foreach (var (section, fields) in Groups())
+    {
+        @if (section is not null)
+        {
+            <Heading Level="HeadingLevel" OnThisPage="false" class="ib-dynamic-details-heading">@section.Label</Heading>
+        }
+        <DescriptionList Columns="Columns" Dividers="Dividers">
+            @foreach (var field in fields)
+            {
+                <DescriptionItem Term="@field.Label">@Value(field, Answers[field.Key])</DescriptionItem>
+            }
+        </DescriptionList>
+    }
+</div>
+
+@code {
+    /// <summary>The fields the answers were given for, in order.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<DynamicField> Fields { get; set; } = [];
+
+    /// <summary>The answers: <c>DynamicAnswers.Read(fields, json)</c>.</summary>
+    [Parameter, EditorRequired] public DynamicAnswers Answers { get; set; } = new();
+
+    /// <summary>The people a Person field picked from, for their names. Without them, the kept value shows.</summary>
+    [Parameter] public IReadOnlyList<DynamicOption>? People { get; set; }
+
+    /// <summary>Money's currency, as an ISO code such as USD. Defaults to the current culture's.</summary>
+    [Parameter] public string? Currency { get; set; }
+
+    /// <summary>A link to a stored file, by its id; without one, a file shows as its name.</summary>
+    [Parameter] public Func<DynamicFile, string?>? FileHref { get; set; }
+
+    /// <summary>Its lists' columns, as DescriptionList's.</summary>
+    [Parameter] public Responsive<int> Columns { get; set; }
+
+    /// <summary>Lines between the answers, as DescriptionList's.</summary>
+    [Parameter] public bool Dividers { get; set; }
+
+    /// <summary>The level of a Section's heading. Defaults to 3.</summary>
+    [Parameter] public int HeadingLevel { get; set; } = 3;
+
+    private string? _class;
+    private string? _style;
+
+    /// <inheritdoc />
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    {
+        classes.Add("ib-dynamic-details");
+        base.BuildAttributes(classes, styles);
+    }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() => (_class, _style) = BuildRootAttributes();
+
+    // The answered fields that show, in runs: those before the first Section, then each Section's. A Section with none is left out.
+    private IEnumerable<(DynamicField? Section, List<DynamicField> Fields)> Groups()
+    {
+        DynamicField? section = null;
+        var run = new List<DynamicField>();
+        foreach (var field in Fields)
+        {
+            if (field.IsQuestion)
+            {
+                if (Answers.TryGetValue(field.Key, out var answer) && answer.HasValue(field.Type) && Answers.Shows(Fields, field))
+                {
+                    run.Add(field);
+                }
+
+                continue;
+            }
+
+            if (run.Count > 0)
+            {
+                yield return (section, run);
+            }
+
+            (section, run) = (field, []);
+        }
+
+        if (run.Count > 0)
+        {
+            yield return (section, run);
+        }
+    }
+
+    private RenderFragment Value(DynamicField field, DynamicAnswer a) => builder =>
+    {
+        var culture = CultureInfo.CurrentCulture;
+        switch (field.Type)
+        {
+            case DynamicFieldType.Files:
+                builder.OpenElement(0, "ul");
+                builder.AddAttribute(1, "class", "ib-dynamic-details-files");
+                foreach (var file in a.Files)
+                {
+                    builder.OpenElement(2, "li");
+                    builder.SetKey(file.Id);
+                    if (FileHref?.Invoke(file) is { } href)
+                    {
+                        Link(builder, 3, href, file.Name, false);
+                    }
+                    else
+                    {
+                        builder.AddContent(6, file.Name);
+                    }
+
+                    builder.CloseElement();
+                }
+
+                builder.CloseElement();
+                break;
+            case DynamicFieldType.Link when Uri.TryCreate(a.Text, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https":
+                Link(builder, 7, uri.ToString(), a.Text, true);
+                break;
+            case DynamicFieldType.Email:
+                Link(builder, 10, "mailto:" + a.Text, a.Text, false);
+                break;
+            case DynamicFieldType.LongText:
+                builder.OpenElement(13, "span");
+                builder.AddAttribute(14, "class", "ib-dynamic-details-long");
+                builder.AddContent(15, a.Text);
+                builder.CloseElement();
+                break;
+            default:
+                builder.AddContent(16, Text(field, a, culture));
+                break;
+        }
+    };
+
+    // The library's link, as the rest of the page's are; a web address opens as an external one.
+    private static void Link(RenderTreeBuilder builder, int sequence, string href, string? text, bool external)
+    {
+        builder.OpenComponent<Anchor>(sequence);
+        builder.AddAttribute(sequence + 1, "href", href);
+        builder.AddComponentParameter(sequence + 2, nameof(Anchor.External), external);
+        builder.AddComponentParameter(sequence + 3, nameof(Anchor.ChildContent), (RenderFragment)(b => b.AddContent(0, text)));
+        builder.CloseComponent();
+    }
+
+    private string? Text(DynamicField field, DynamicAnswer a, CultureInfo culture) => field.Type switch
+    {
+        DynamicFieldType.Number => a.Number?.ToString("#,##0.##########", culture),
+        DynamicFieldType.Money => a.Number?.ToString("C", Money(culture)),
+        DynamicFieldType.Date => a.Date is { } day ? Day(day, culture) : null,
+        DynamicFieldType.DateRange => a.Range is { } range
+            ? range.Start == range.End || range.End is null ? Day(range.Start!.Value, culture)
+            : range.Start is null ? Day(range.End.Value, culture)
+            : string.Format(culture, TextDefaults.FilterBetween, Day(range.Start.Value, culture), Day(range.End.Value, culture))
+            : null,
+        DynamicFieldType.Time => a.Time?.ToString("t", culture),
+        DynamicFieldType.YesNo => a.Flag == true ? TextDefaults.Yes : TextDefaults.No,
+        DynamicFieldType.Choice => field.OptionLabel(a.Text ?? ""),
+        DynamicFieldType.MultipleChoice => string.Join(", ", a.Choices.Select(field.OptionLabel)),
+        DynamicFieldType.Person => People?.FirstOrDefault(p => p.Value == a.Text)?.Label ?? a.Text,
+        _ => a.Text,
+    };
+
+    // A day as the culture writes it in full, without the weekday: December 19, 2026.
+    private static string Day(DateOnly day, CultureInfo culture)
+    {
+        var pattern = culture.DateTimeFormat.LongDatePattern.Replace("dddd", "").Trim(' ', ',', '.');
+        return day.ToString(pattern, culture);
+    }
+
+    private NumberFormatInfo Money(CultureInfo culture)
+    {
+        if (Currency is not { Length: > 0 } code || DynamicCurrency.Symbol(code, culture) is not { } symbol)
+        {
+            return culture.NumberFormat;
+        }
+
+        var format = (NumberFormatInfo)culture.NumberFormat.Clone();
+        format.CurrencySymbol = symbol;
+        return format;
+    }
+}

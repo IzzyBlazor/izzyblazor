@@ -494,6 +494,9 @@ public class IzzyText
     /// <summary>[Required] on a field you pick from (Select, RadioGroup, Combobox and the like): "Select status."</summary>
     public virtual string ValidationSelect { get; set; } = "Select {0}.";
 
+    /// <summary>A DynamicFields Yes/No question with no answer: "Select yes or no for rush order."</summary>
+    public virtual string ValidationYesNo { get; set; } = "Select yes or no for {0}.";
+
     /// <summary>[StringLength] or [MaxLength]: "Name must be 80 characters or fewer." {1} is the most.</summary>
     public virtual string ValidationMaxLength { get; set; } = "{0} must be {1} characters or fewer.";
 

@@ -1,0 +1,44 @@
+<Form Model="Model" FormName="new-hire" OnValidSubmit="Save" Grow>
+    <FormErrors />
+    <DynamicFields Fields="Fields" For="() => Model!.Answers" People="People" />
+    <FormActions><Button Submit>Send to IT</Button></FormActions>
+    @if (_saved is { } json)
+    {
+        <Alert Status="Status.Success" Title="Sent to IT">
+            <Code>@json</Code>
+        </Alert>
+    }
+</Form>
+
+@code {
+    // In an app, an admin builds this list and it's stored as JSON with the form.
+    private static readonly IReadOnlyList<DynamicField> Fields =
+    [
+        new() { Key = "name", Label = "Full name", Required = true, MaxLength = 80 },
+        new() { Key = "email", Type = DynamicFieldType.Email, Label = "Work email", Required = true },
+        new() { Key = "start", Type = DynamicFieldType.Date, Label = "Start date", Required = true },
+        new() { Key = "manager", Type = DynamicFieldType.Person, Label = "Manager", Required = true, Placeholder = "Search people" },
+        new() { Key = "equipment", Type = DynamicFieldType.Section, Label = "Equipment", Hint = "What IT sets up before day one." },
+        new() { Key = "laptop", Type = DynamicFieldType.Choice, Label = "Laptop", Required = true, Options = [new("mac14", "MacBook Pro 14\""), new("mac16", "MacBook Pro 16\""), new("dell", "Dell XPS 15")] },
+        new() { Key = "apps", Type = DynamicFieldType.MultipleChoice, Label = "Apps", Hint = "Email and chat are set up for everyone.", Options = [new("figma", "Figma"), new("github", "GitHub"), new("jira", "Jira"), new("salesforce", "Salesforce")] },
+        new() { Key = "badge", Type = DynamicFieldType.YesNo, Label = "Needs an office badge", Required = true },
+    ];
+
+    private static readonly IReadOnlyList<DynamicOption> People =
+        [new("u1", "Ada Lovelace"), new("u2", "Grace Hopper"), new("u3", "Katherine Johnson"), new("u4", "Margaret Hamilton")];
+
+    [SupplyParameterFromForm(FormName = "new-hire")]
+    private NewHire? Model { get; set; }
+
+    private string? _saved;
+
+    protected override void OnInitialized() => Model ??= new();
+
+    // Keep the answers as JSON, with a copy of the fields they answer.
+    private void Save() => _saved = Model!.Answers.Write(Fields);
+
+    public sealed class NewHire
+    {
+        public DynamicAnswers Answers { get; set; } = new();
+    }
+}

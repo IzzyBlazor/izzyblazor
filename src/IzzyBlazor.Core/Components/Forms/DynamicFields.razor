@@ -1,0 +1,443 @@
+@namespace IzzyBlazor
+@inherits StyledComponentBase
+@implements IDisposable
+@using System.Globalization
+@using System.Linq.Expressions
+@using Microsoft.AspNetCore.Components.Forms
+@attribute [ModeSupport]
+@attribute [ImportantParameters(nameof(Fields), nameof(For), nameof(People), nameof(Currency))]
+
+@*
+    A form's fields drawn from data: a list of DynamicField, such as one an admin builds in the app
+    and you store as JSON. Each field is the library's own control for its type (TextField,
+    NumberField, DateField, RadioGroup, FileUpload and the rest), bound to a DynamicAnswers in your
+    model, and checked when the form validates: required, ranges, lengths, email, phone and link
+    formats, and choices that must be one of the options.
+    <Form Model="Model" FormName="request" OnValidSubmit="Save">
+        <DynamicFields Fields="type.Fields" For="() => Model.Answers" />
+        <FormActions><Button Submit>Submit</Button></FormActions>
+    </Form>
+    @code {
+        [SupplyParameterFromForm(FormName = "request")] Input Model { get; set; } = new();
+        class Input { public DynamicAnswers Answers { get; set; } = new(); }
+        void Save() => request.Fields = Model.Answers.Write(type.Fields);
+    }
+      - Static page, no JavaScript: the fields post with the form and bind to Answers. A field with
+        ShowIf shows as its condition held when the page was drawn; after a post, as the posted
+        answers say. Fields that don't show aren't checked, and Write leaves them out.
+      - Static page with JavaScript: a field with ShowIf appears and goes as its condition's field
+        changes.
+      - Interactive page: the same, as the answers change.
+    Files: a Files field's chosen files bind to its answer's Uploads (IBrowserFile, on a static post
+    too); store them as you save and add each to the answer's Files.
+    A Section field starts a Fieldset, its Label the legend and its Hint the description, that holds
+    the fields after it up to the next Section.
+    On phones:
+    - Choices and checkboxes stack; date pickers open as the library's date fields do.
+    Accessibility:
+    - Every field is the library's control, with its label, hint and errors linked as in any Form.
+    - A Yes/No question is two radios, so it can be required and answered either way.
+    - A field that doesn't show is hidden and disabled, so it's neither read nor posted.
+    See also: DynamicDetails, Form, Fieldset.
+*@
+<ib-dynamic-fields class="@_class" style="@_style" @attributes="AdditionalAttributes" data-ib-interactive="@(RendererInfo.IsInteractive ? "" : null)">
+    @foreach (var (section, fields) in Groups())
+    {
+        if (section is null)
+        {
+            @foreach (var field in fields)
+            {
+                @When(field)
+            }
+        }
+        else
+        {
+            <Fieldset Label="@section.Label" Description="@section.Hint">
+                @foreach (var field in fields)
+                {
+                    @When(field)
+                }
+            </Fieldset>
+        }
+    }
+</ib-dynamic-fields>
+
+@code {
+    /// <summary>The fields, in order. A Section groups the fields after it.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<DynamicField> Fields { get; set; } = [];
+
+    /// <summary>
+    /// The answers in your form's model: <c>() =&gt; Model.Answers</c>. Its path names each field for a
+    /// static post (<c>Model.Answers[amount].Number</c>), so it binds back to the same answers.
+    /// </summary>
+    [Parameter, EditorRequired] public Expression<Func<DynamicAnswers>>? For { get; set; }
+
+    /// <summary>The people a Person field picks from: each one's value (kept) and name (shown).</summary>
+    [Parameter] public IReadOnlyList<DynamicOption>? People { get; set; }
+
+    /// <summary>Money's currency, as an ISO code such as USD or EUR. Defaults to the current culture's.</summary>
+    [Parameter] public string? Currency { get; set; }
+
+    /// <summary>The file types a Files field takes, as FileUpload's Accept: ".pdf,.png,.jpg".</summary>
+    [Parameter] public string? Accept { get; set; }
+
+    /// <summary>The largest file a Files field takes, in bytes.</summary>
+    [Parameter] public long? MaxFileSize { get; set; }
+
+    [CascadingParameter] private EditContext? EditContext { get; set; }
+
+    private DynamicAnswers _answers = new();
+    private string _prefix = "";
+    private string? _class;
+    private string? _style;
+    private EditContext? _listening;
+    private ValidationMessageStore? _store;
+    private readonly Dictionary<(DynamicAnswer, string), LambdaExpression> _expressions = [];
+
+    /// <inheritdoc />
+    private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
+    {
+        classes.Add("ib-dynamic-fields");
+        base.BuildAttributes(classes, styles);
+    }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (For is null)
+        {
+            throw new InvalidOperationException($"{nameof(DynamicFields)} needs {nameof(For)}: the answers in the form's model, as () => Model.Answers.");
+        }
+
+        (_class, _style) = BuildRootAttributes();
+        (_prefix, var answers) = Path(For.Body);
+        var current = answers as DynamicAnswers ?? throw new InvalidOperationException($"{nameof(For)} gave no answers: set the model's {nameof(DynamicAnswers)} (= new()).");
+        if (!ReferenceEquals(current, _answers))
+        {
+            _answers = current;
+            _expressions.Clear();
+        }
+
+        // A post leaves out a field with nothing chosen: every field has an answer to bind to.
+        foreach (var field in Fields.Where(f => f.IsQuestion))
+        {
+            _answers.Of(field.Key);
+        }
+
+        if (!ReferenceEquals(EditContext, _listening))
+        {
+            Stop();
+            if (EditContext is { } context)
+            {
+                _listening = context;
+                _store = new ValidationMessageStore(context);
+                context.OnValidationRequested += Check;
+                context.OnFieldChanged += Changed;
+            }
+        }
+    }
+
+    // The fields in runs: those before the first Section, then each Section's.
+    private IEnumerable<(DynamicField? Section, List<DynamicField> Fields)> Groups()
+    {
+        DynamicField? section = null;
+        var run = new List<DynamicField>();
+        foreach (var field in Fields)
+        {
+            if (field.IsQuestion)
+            {
+                run.Add(field);
+                continue;
+            }
+
+            if (section is not null || run.Count > 0)
+            {
+                yield return (section, run);
+            }
+
+            (section, run) = (field, []);
+        }
+
+        if (section is not null || run.Count > 0)
+        {
+            yield return (section, run);
+        }
+    }
+
+    // A field with a condition, in a wrapper that hides and disables it while the condition doesn't hold
+    // (the element shows it as answers change). On an interactive page, a hidden one isn't drawn.
+    private RenderFragment When(DynamicField field) => builder =>
+    {
+        var shows = _answers.Shows(Fields, field);
+        if (field.ShowIf is not { } condition)
+        {
+            builder.AddContent(0, Draw(field, true));
+            return;
+        }
+
+        if (RendererInfo.IsInteractive)
+        {
+            if (shows)
+            {
+                builder.AddContent(1, Draw(field, true));
+            }
+
+            return;
+        }
+
+        var on = Fields.FirstOrDefault(f => f.Key == condition.Field);
+        builder.OpenElement(2, "fieldset");
+        builder.AddAttribute(3, "class", "ib-dynamic-when");
+        builder.AddAttribute(4, "role", "none");
+        builder.AddAttribute(5, "data-ib-show-if", new System.Text.Json.Nodes.JsonObject
+        {
+            ["key"] = condition.Field,
+            ["op"] = condition.Operator.ToString(),
+            ["value"] = condition.Value,
+            ["type"] = on?.Type.ToString(),
+        }.ToJsonString());
+        builder.AddAttribute(6, "hidden", !shows);
+        builder.AddAttribute(7, "disabled", !shows);
+        builder.AddContent(8, Draw(field, shows));
+        builder.CloseElement();
+    };
+
+    private RenderFragment Draw(DynamicField field, bool shows) => builder =>
+    {
+        var answer = _answers.Of(field.Key);
+        var required = field.Required && shows;
+        // A wrapper that names the field's key, for conditions to read its controls by.
+        builder.OpenElement(0, "div");
+        builder.AddAttribute(1, "class", "ib-dynamic-field");
+        builder.AddAttribute(2, "data-ib-key", field.Key);
+        builder.OpenRegion(3);
+        switch (field.Type)
+        {
+            case DynamicFieldType.LongText:
+                builder.OpenComponent<TextArea>(0);
+                Bind<string?>(builder, field, answer, nameof(DynamicAnswer.Text), answer.Text, v => answer.Text = v, required);
+                builder.AddComponentParameter(20, nameof(TextArea.Placeholder), field.Placeholder);
+                builder.AddComponentParameter(21, nameof(TextArea.MaxLength), field.MaxLength);
+                builder.CloseComponent();
+                break;
+            case DynamicFieldType.Number or DynamicFieldType.Money:
+                builder.OpenComponent<NumberField<decimal?>>(0);
+                Bind<decimal?>(builder, field, answer, nameof(DynamicAnswer.Number), answer.Number, v => answer.Number = v, required);
+                builder.AddComponentParameter(20, nameof(NumberField<decimal?>.Placeholder), field.Placeholder);
+                builder.AddComponentParameter(21, nameof(NumberField<decimal?>.Min), (double?)field.Min);
+                builder.AddComponentParameter(22, nameof(NumberField<decimal?>.Max), (double?)field.Max);
+                if (field.Type == DynamicFieldType.Money)
+                {
+                    builder.AddComponentParameter(23, nameof(NumberField<decimal?>.Step), 0.01);
+                    builder.AddComponentParameter(24, nameof(NumberField<decimal?>.StartAddon), (RenderFragment)(b => b.AddContent(0, CurrencySymbol)));
+                }
+
+                builder.CloseComponent();
+                break;
+            case DynamicFieldType.Date:
+                builder.OpenComponent<DateField<DateOnly?>>(0);
+                Bind<DateOnly?>(builder, field, answer, nameof(DynamicAnswer.Date), answer.Date, v => answer.Date = v, required);
+                builder.CloseComponent();
+                break;
+            case DynamicFieldType.DateRange:
+                builder.OpenComponent<DateRangeField>(0);
+                Bind<DateRange?>(builder, field, answer, nameof(DynamicAnswer.Range), answer.Range, v => answer.Range = v, required);
+                builder.CloseComponent();
+                break;
+            case DynamicFieldType.Time:
+                builder.OpenComponent<TimeField<TimeOnly?>>(0);
+                Bind<TimeOnly?>(builder, field, answer, nameof(DynamicAnswer.Time), answer.Time, v => answer.Time = v, required);
+                builder.CloseComponent();
+                break;
+            case DynamicFieldType.Choice when field.Options.Count <= 5:
+                builder.OpenComponent<RadioGroup<string?>>(0);
+                Bind<string?>(builder, field, answer, nameof(DynamicAnswer.Text), answer.Text, v => answer.Text = v, required);
+                builder.AddComponentParameter(20, nameof(RadioGroup<string?>.Items), field.Options.Select(o => (string?)o.Value).ToList());
+                builder.AddComponentParameter(21, nameof(RadioGroup<string?>.ItemText), (Func<string?, string>)(v => field.OptionLabel(v ?? "")));
+                builder.CloseComponent();
+                break;
+            case DynamicFieldType.Choice:
+                builder.OpenComponent<Select<string?>>(0);
+                Bind<string?>(builder, field, answer, nameof(DynamicAnswer.Text), answer.Text, v => answer.Text = v, required);
+                builder.AddComponentParameter(20, nameof(Select<string?>.Items), field.Options.Select(o => (string?)o.Value).ToList());
+                builder.AddComponentParameter(21, nameof(Select<string?>.ItemText), (Func<string?, string>)(v => field.OptionLabel(v ?? "")));
+                builder.AddComponentParameter(22, nameof(Select<string?>.Placeholder), field.Placeholder);
+                builder.CloseComponent();
+                break;
+            case DynamicFieldType.MultipleChoice when field.Options.Count <= 7:
+                builder.OpenComponent<CheckboxGroup<List<string>, string>>(0);
+                Bind<List<string>>(builder, field, answer, nameof(DynamicAnswer.Choices), answer.Choices, v => answer.Choices = v ?? [], required);
+                builder.AddComponentParameter(20, nameof(CheckboxGroup<List<string>, string>.Items), field.Options.Select(o => o.Value).ToList());
+                builder.AddComponentParameter(21, nameof(CheckboxGroup<List<string>, string>.ItemText), (Func<string, string>)field.OptionLabel);
+                builder.CloseComponent();
+                break;
+            case DynamicFieldType.MultipleChoice:
+                builder.OpenComponent<MultiSelect<List<string>, string>>(0);
+                Bind<List<string>>(builder, field, answer, nameof(DynamicAnswer.Choices), answer.Choices, v => answer.Choices = v ?? [], required);
+                builder.AddComponentParameter(20, nameof(MultiSelect<List<string>, string>.Items), field.Options.Select(o => o.Value).ToList());
+                builder.AddComponentParameter(21, nameof(MultiSelect<List<string>, string>.ItemText), (Func<string, string>)field.OptionLabel);
+                builder.AddComponentParameter(22, nameof(MultiSelect<List<string>, string>.Placeholder), field.Placeholder);
+                builder.CloseComponent();
+                break;
+            case DynamicFieldType.YesNo:
+                builder.OpenComponent<RadioGroup<bool?>>(0);
+                Bind<bool?>(builder, field, answer, nameof(DynamicAnswer.Flag), answer.Flag, v => answer.Flag = v, required);
+                builder.AddComponentParameter(20, nameof(RadioGroup<bool?>.Items), YesNo);
+                builder.AddComponentParameter(21, nameof(RadioGroup<bool?>.ItemText), (Func<bool?, string>)(v => v == true ? TextDefaults.Yes : TextDefaults.No));
+                builder.AddComponentParameter(22, nameof(RadioGroup<bool?>.Orientation), Orientation.Horizontal);
+                builder.CloseComponent();
+                break;
+            case DynamicFieldType.Person:
+                builder.OpenComponent<Combobox<string?>>(0);
+                Bind<string?>(builder, field, answer, nameof(DynamicAnswer.Text), answer.Text, v => answer.Text = v, required);
+                builder.AddComponentParameter(20, nameof(Combobox<string?>.Items), (People ?? []).Select(p => (string?)p.Value).ToList());
+                builder.AddComponentParameter(21, nameof(Combobox<string?>.ItemText), (Func<string?, string>)(v => People?.FirstOrDefault(p => p.Value == v)?.Label ?? v ?? ""));
+                builder.AddComponentParameter(22, nameof(Combobox<string?>.Placeholder), field.Placeholder);
+                builder.CloseComponent();
+                break;
+            case DynamicFieldType.Files:
+                builder.OpenComponent<FileUpload>(0);
+                builder.AddComponentParameter(1, nameof(FileUpload.Name), $"{_prefix}[{field.Key}].{nameof(DynamicAnswer.Uploads)}");
+                builder.AddComponentParameter(2, nameof(FileUpload.Label), field.Label);
+                builder.AddComponentParameter(3, nameof(FileUpload.Hint), field.Hint);
+                builder.AddComponentParameter(4, nameof(FileUpload.Required), required);
+                builder.AddComponentParameter(5, nameof(FileUpload.Multiple), true);
+                builder.AddComponentParameter(6, nameof(FileUpload.Accept), Accept);
+                builder.AddComponentParameter(7, nameof(FileUpload.MaxFileSize), MaxFileSize);
+                builder.AddComponentParameter(8, nameof(FileUpload.Errors), FileErrors(answer));
+                if (RendererInfo.IsInteractive)
+                {
+                    builder.AddComponentParameter(9, nameof(FileUpload.OnChange), EventCallback.Factory.Create<IReadOnlyList<IBrowserFile>>(this, files =>
+                    {
+                        answer.Uploads = files;
+                        EditContext?.NotifyFieldChanged(new FieldIdentifier(answer, nameof(DynamicAnswer.Files)));
+                    }));
+                }
+
+                builder.CloseComponent();
+                break;
+            default:
+                builder.OpenComponent<TextField>(0);
+                Bind<string?>(builder, field, answer, nameof(DynamicAnswer.Text), answer.Text, v => answer.Text = v, required);
+                builder.AddComponentParameter(20, nameof(TextField.Placeholder), field.Placeholder);
+                builder.AddComponentParameter(21, nameof(TextField.MaxLength), field.MaxLength);
+                builder.AddComponentParameter(22, nameof(TextField.Type), field.Type switch
+                {
+                    DynamicFieldType.Email => TextFieldType.Email,
+                    DynamicFieldType.Phone => TextFieldType.Tel,
+                    DynamicFieldType.Link => TextFieldType.Url,
+                    _ => (TextFieldType?)null,
+                });
+                builder.CloseComponent();
+                break;
+        }
+
+        builder.CloseRegion();
+        builder.CloseElement();
+    };
+
+    private static readonly List<bool?> YesNo = [true, false];
+
+    // The value, its setter and expression, the posted name, label, hint and whether it's required: what every control takes.
+    private void Bind<T>(RenderTreeBuilder builder, DynamicField field, DynamicAnswer answer, string property, T value, Action<T> set, bool required)
+    {
+        builder.AddComponentParameter(1, "Value", value);
+        builder.AddComponentParameter(2, "ValueChanged", EventCallback.Factory.Create<T>(this, set));
+        builder.AddComponentParameter(3, "ValueExpression", Expression<T>(answer, property));
+        builder.AddComponentParameter(4, "Label", field.Label);
+        builder.AddComponentParameter(5, "Hint", field.Hint);
+        builder.AddComponentParameter(6, "Required", required);
+        builder.AddAttribute(7, "name", $"{_prefix}[{field.Key}].{property}");
+    }
+
+    // () => answer.Property, kept per answer: a field reads its identity from it (for its errors) when it changes.
+    private Expression<Func<T>> Expression<T>(DynamicAnswer answer, string property)
+    {
+        if (!_expressions.TryGetValue((answer, property), out var expression))
+        {
+            _expressions[(answer, property)] = expression = System.Linq.Expressions.Expression.Lambda<Func<T>>(
+                System.Linq.Expressions.Expression.Property(System.Linq.Expressions.Expression.Constant(answer), Member(property)));
+        }
+
+        return (Expression<Func<T>>)expression;
+    }
+
+    private static System.Reflection.PropertyInfo Member(string property) => property switch
+    {
+        nameof(DynamicAnswer.Number) => typeof(DynamicAnswer).GetProperty(nameof(DynamicAnswer.Number))!,
+        nameof(DynamicAnswer.Date) => typeof(DynamicAnswer).GetProperty(nameof(DynamicAnswer.Date))!,
+        nameof(DynamicAnswer.Range) => typeof(DynamicAnswer).GetProperty(nameof(DynamicAnswer.Range))!,
+        nameof(DynamicAnswer.Time) => typeof(DynamicAnswer).GetProperty(nameof(DynamicAnswer.Time))!,
+        nameof(DynamicAnswer.Flag) => typeof(DynamicAnswer).GetProperty(nameof(DynamicAnswer.Flag))!,
+        nameof(DynamicAnswer.Choices) => typeof(DynamicAnswer).GetProperty(nameof(DynamicAnswer.Choices))!,
+        _ => typeof(DynamicAnswer).GetProperty(nameof(DynamicAnswer.Text))!,
+    };
+
+    private IReadOnlyList<string>? FileErrors(DynamicAnswer answer)
+    {
+        var messages = EditContext?.GetValidationMessages(new FieldIdentifier(answer, nameof(DynamicAnswer.Files))).ToList();
+        return messages is { Count: > 0 } ? messages : null;
+    }
+
+    private string CurrencySymbol => Currency is { Length: > 0 } code
+        ? DynamicCurrency.Symbol(code, CultureInfo.CurrentCulture)
+        : CultureInfo.CurrentCulture.NumberFormat.CurrencySymbol;
+
+    // Runs when the form validates (a static post on the server too): the answers' own checks, as the fields' errors.
+    private void Check(object? sender, ValidationRequestedEventArgs e)
+    {
+        _store!.Clear();
+        foreach (var error in _answers.Validate(Fields, People, TextDefaults))
+        {
+            var field = Fields.First(f => f.Key == error.Key);
+            _store.Add(new FieldIdentifier(_answers.Of(error.Key), DynamicAnswer.Property(field.Type)), error.Message);
+        }
+    }
+
+    private void Changed(object? sender, FieldChangedEventArgs e)
+    {
+        if (e.FieldIdentifier.Model is DynamicAnswer)
+        {
+            _store?.Clear(e.FieldIdentifier);
+        }
+    }
+
+    // The posted-name path of For's body ("Model.Answers") and its value, read along the members from the closure.
+    private static (string Path, object? Value) Path(Expression expression)
+    {
+        switch (expression)
+        {
+            case ConstantExpression constant:
+                return ("", constant.Value);
+            case MemberExpression member:
+                var (path, owner) = member.Expression is null ? ("", null) : Path(member.Expression);
+                var value = member.Member switch
+                {
+                    System.Reflection.PropertyInfo p => p.GetValue(owner),
+                    System.Reflection.FieldInfo f => f.GetValue(owner),
+                    _ => null,
+                };
+                // A closure's captured variable starts the path, as Blazor names it; members after it join with dots.
+                var name = member.Expression is ConstantExpression && member.Member is System.Reflection.FieldInfo && owner?.GetType().IsDefined(typeof(System.Runtime.CompilerServices.CompilerGeneratedAttribute), false) == true
+                    ? member.Member.Name
+                    : path.Length == 0 ? member.Member.Name : path + "." + member.Member.Name;
+                return (name, value);
+            default:
+                throw new NotSupportedException($"{nameof(For)} must be a property path, such as () => Model.Answers.");
+        }
+    }
+
+    private void Stop()
+    {
+        if (_listening is { } context)
+        {
+            context.OnValidationRequested -= Check;
+            context.OnFieldChanged -= Changed;
+            _store?.Clear();
+            _listening = null;
+        }
+    }
+
+    /// <inheritdoc />
+    public void Dispose() => Stop();
+}

@@ -1,0 +1,42 @@
+<Form Model="Model" FormName="purchase" OnValidSubmit="Save" Grow>
+    <FormErrors />
+    <DynamicFields Fields="Fields" For="() => Model!.Answers" Currency="USD" />
+    <FormActions><Button Submit>Submit request</Button></FormActions>
+    @if (_saved is { } json)
+    {
+        <Alert Status="Status.Success" Title="Request submitted">
+            <Code>@json</Code>
+        </Alert>
+    }
+</Form>
+
+@code {
+    private static readonly IReadOnlyList<DynamicField> Fields =
+    [
+        new() { Key = "item", Label = "Item", Required = true, Placeholder = "What you're buying" },
+        new() { Key = "vendor", Label = "Vendor" },
+        new() { Key = "amount", Type = DynamicFieldType.Money, Label = "Amount", Required = true, Min = 1 },
+        new()
+        {
+            Key = "reason", Type = DynamicFieldType.LongText, Label = "Business reason", Required = true,
+            Hint = "Purchases over $1,000 need a reason for Finance.",
+            ShowIf = new("amount", DynamicOperator.MoreThan, "1000"),
+        },
+        new() { Key = "rush", Type = DynamicFieldType.YesNo, Label = "Rush order", Required = true },
+        new() { Key = "by", Type = DynamicFieldType.Date, Label = "Needed by", Required = true, ShowIf = new("rush", DynamicOperator.Is, "true") },
+    ];
+
+    [SupplyParameterFromForm(FormName = "purchase")]
+    private Purchase? Model { get; set; }
+
+    private string? _saved;
+
+    protected override void OnInitialized() => Model ??= new();
+
+    private void Save() => _saved = Model!.Answers.Write(Fields);
+
+    public sealed class Purchase
+    {
+        public DynamicAnswers Answers { get; set; } = new();
+    }
+}

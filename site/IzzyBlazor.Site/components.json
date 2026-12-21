@@ -871,6 +871,32 @@
     },
 
     {
+      "id": "dynamic-fields", "icon": "FileCog", "name": "DynamicFields", "category": "Inputs", "summary": "Draws a form's fields from stored definitions.", "keywords": ["form builder", "dynamic form", "schema form", "custom fields", "conditional fields"],
+      "use": "Dynamic fields suit forms whose questions are data rather than code, such as request types or intake forms an admin builds in the app. For a form you write yourself, use the fields directly.",
+      "examples": [
+        { "id": "dynamic-fields-usage", "title": "A form from stored fields", "lead": "Pass the fields in `Fields`, and bind the answers with `For`: a `DynamicAnswers` in the form's model. Each field is the library's control for its type, and a `Section` groups the fields after it under a heading. `Write` keeps the answers as JSON, and `DynamicAnswers.Read` reads them back.", "after": ["The answers are checked when the form is submitted, on the server too: required fields, number ranges, lengths, and email, phone and link formats. A choice must be one of its options, and a person one of `People`.", "Store a copy of the fields with each set of answers. A form changed later then still shows old answers as they were asked."],
+          "notes": {
+            "noscript": "The fields post with the form and bind back to the answers, and the server's checks show as each field's errors.",
+            "static": "The fields post with the form without a full reload.",
+            "interactive": "The answers update as you type, and are checked on submit."
+          } },
+        { "id": "dynamic-fields-conditions", "title": "Fields that depend on an answer", "lead": "To show a field only after another's answer, set its `ShowIf` to a `DynamicCondition`: the other field's key, a comparison and a value. A field that doesn't show isn't checked, and `Write` leaves out its answer.",
+          "notes": {
+            "noscript": "A field shows as its condition stood when the page was drawn. After a post, it shows as the answers posted say, with its error if it's required.",
+            "static": "A field appears as soon as its condition holds, and goes when it doesn't.",
+            "interactive": "A field appears as soon as its condition holds, and goes when it doesn't."
+          } }
+      ]
+    },
+
+    {
+      "id": "dynamic-details", "icon": "FileText", "name": "DynamicDetails", "category": "Display", "summary": "Shows the answers to a form made from stored fields.", "keywords": ["form answers", "submission", "read only form", "custom fields"],
+      "examples": [
+        { "id": "dynamic-details-usage", "title": "Answers to a request", "lead": "Pass the fields the answers were given for in `Fields`, and the answers in `Answers`. Choices show their labels, money its currency, and files their names, linked with `FileHref`. Fields with no answer, or whose condition doesn't hold, are left out." }
+      ]
+    },
+
+    {
       "id": "field-frame", "icon": "Frame", "name": "FieldFrame", "category": "Inputs", "summary": "Adds the label, hint and errors to a control of your own.", "parts": ["FieldAddons", "FieldError"],
       "examples": [
         { "id": "field-frame-usage", "title": "A control of your own", "lead": "A field frame gives a control of your own the label, hint, required mark and messages of the built-in fields. Put the control in a `FieldFrame`, and point the control's `aria-describedby` at the hint and messages." },

@@ -86,10 +86,10 @@ internal static class ValidationText
         _ => null,
     };
 
-    private static string Format(string format, params object?[] args) => string.Format(CultureInfo.CurrentCulture, format, args);
+    internal static string Format(string format, params object?[] args) => string.Format(CultureInfo.CurrentCulture, format, args);
 
     /// <summary>"Order date" becomes "order date" inside a sentence; "URL" and "VAT number" keep their capitals.</summary>
-    private static string Lower(string label) =>
+    internal static string Lower(string label) =>
         label.Length > 1 && char.IsUpper(label[0]) && !char.IsUpper(label[1])
             ? char.ToLower(label[0], CultureInfo.CurrentCulture) + label[1..]
             : label;

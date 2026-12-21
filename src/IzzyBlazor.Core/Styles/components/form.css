@@ -4053,3 +4053,37 @@
     margin: 0;
   }
 }
+
+@layer izzy.components {
+  /* DynamicFields: its wrappers add no boxes, so each field is spaced as the form's own are. */
+  ib-dynamic-fields,
+  .ib-dynamic-field,
+  .ib-dynamic-when:not([hidden]) {
+    display: contents;
+  }
+
+  /* DynamicDetails: a Section's heading over its list, and answers kept as written. */
+  .ib-dynamic-details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ib-space-4);
+  }
+
+  .ib-dynamic-details-heading {
+    margin: var(--ib-space-2) 0 0;
+  }
+
+  .ib-dynamic-details-heading:first-child {
+    margin-top: 0;
+  }
+
+  .ib-dynamic-details-long {
+    white-space: pre-line;
+  }
+
+  .ib-dynamic-details-files {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}

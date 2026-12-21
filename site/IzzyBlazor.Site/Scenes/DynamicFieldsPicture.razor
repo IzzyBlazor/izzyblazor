@@ -1,0 +1,26 @@
+<Form Model="_input" Class="pic-wide">
+    <DynamicFields Fields="Fields" For="() => _input.Answers" Currency="USD" />
+</Form>
+
+@code {
+    private static readonly IReadOnlyList<DynamicField> Fields =
+    [
+        new() { Key = "item", Label = "Item", Required = true },
+        new() { Key = "amount", Type = DynamicFieldType.Money, Label = "Amount", Required = true },
+        new() { Key = "rush", Type = DynamicFieldType.YesNo, Label = "Rush order" },
+    ];
+
+    private readonly Input _input = new();
+
+    protected override void OnInitialized()
+    {
+        _input.Answers.Of("item").Text = "MacBook Pro 14\"";
+        _input.Answers.Of("amount").Number = 2399;
+        _input.Answers.Of("rush").Flag = true;
+    }
+
+    private sealed class Input
+    {
+        public DynamicAnswers Answers { get; set; } = new();
+    }
+}

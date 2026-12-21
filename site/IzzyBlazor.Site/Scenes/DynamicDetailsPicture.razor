@@ -1,0 +1,13 @@
+<DynamicDetails Fields="Fields" Answers="Answers" Currency="USD" Dividers Class="pic-wide" />
+
+@code {
+    private static readonly IReadOnlyList<DynamicField> Fields =
+    [
+        new() { Key = "item", Label = "Item" },
+        new() { Key = "amount", Type = DynamicFieldType.Money, Label = "Amount" },
+        new() { Key = "rush", Type = DynamicFieldType.YesNo, Label = "Rush order" },
+        new() { Key = "by", Type = DynamicFieldType.Date, Label = "Needed by" },
+    ];
+
+    private static readonly DynamicAnswers Answers = DynamicAnswers.Read(Fields, """{ "item": "MacBook Pro 14\"", "amount": 2399, "rush": true, "by": "2027-01-11" }""");
+}

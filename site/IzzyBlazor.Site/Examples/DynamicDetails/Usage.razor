@@ -1,0 +1,27 @@
+<DynamicDetails Fields="Fields" Answers="Answers" Currency="USD" FileHref="@(f => "#")" Dividers />
+
+@code {
+    // The fields as they were when the request was made, and its answers, both stored as JSON.
+    private static readonly IReadOnlyList<DynamicField> Fields =
+    [
+        new() { Key = "item", Label = "Item", Required = true },
+        new() { Key = "vendor", Label = "Vendor" },
+        new() { Key = "amount", Type = DynamicFieldType.Money, Label = "Amount", Required = true },
+        new() { Key = "reason", Type = DynamicFieldType.LongText, Label = "Business reason", ShowIf = new("amount", DynamicOperator.MoreThan, "1000") },
+        new() { Key = "rush", Type = DynamicFieldType.YesNo, Label = "Rush order" },
+        new() { Key = "by", Type = DynamicFieldType.Date, Label = "Needed by", ShowIf = new("rush", DynamicOperator.Is, "true") },
+        new() { Key = "quote", Type = DynamicFieldType.Files, Label = "Quote" },
+    ];
+
+    private static readonly DynamicAnswers Answers = DynamicAnswers.Read(Fields, """
+        {
+          "item": "MacBook Pro 14\" for the design team",
+          "vendor": "Apple Business",
+          "amount": 2399,
+          "reason": "Replaces a 2019 laptop that can't run the new design tools.\nThe old one goes to IT for recycling.",
+          "rush": true,
+          "by": "2027-01-11",
+          "quote": [{ "id": "q-1042", "name": "apple-quote-1042.pdf", "size": 182044 }]
+        }
+        """);
+}
