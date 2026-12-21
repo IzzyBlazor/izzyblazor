@@ -62,6 +62,9 @@ class Scheduler extends IzzyElement {
       if ((e.target as Element).classList?.contains("ib-sched-scroll")) this.#scrollTop = (e.target as HTMLElement).scrollTop;
     }, { capture: true, signal });
     this.#scroll();
+    // A week on a phone's screen is a list (its columns hidden): turned to landscape, the columns show and
+    // open on the working day then.
+    window.matchMedia("(width < 40rem)").addEventListener("change", () => this.#scroll(), { signal });
 
     this.addEventListener("keydown", (e) => this.#key(e), { signal });
     // Its parts outside it (a tile's header) keep the shortcuts they advertise.
@@ -152,7 +155,8 @@ class Scheduler extends IzzyElement {
   #scroll(): void {
     const scroll = this.querySelector<HTMLElement>(".ib-sched-scroll");
     const grid = this.querySelector<HTMLElement>(".ib-sched-grid");
-    if (!scroll || !grid) return;
+    // Hidden (a week as a list on a phone's screen), it has no height to place the day by: it waits until it shows.
+    if (!scroll || !grid || grid.offsetHeight === 0) return;
     const cols = this.querySelectorAll<HTMLElement>(".ib-sched-col");
     const key = `${cols[0]?.dataset.ibDay}/${cols.length}`;
     if (key !== this.#scrollKey) {
@@ -227,7 +231,10 @@ class Scheduler extends IzzyElement {
       return;
     }
     sessionStorage.removeItem(FOCUS);
-    const item = key && key !== "new" ? this.querySelector<HTMLElement>(`[data-ib-item="${CSS.escape(key)}"]`) : null;
+    // The copy that shows: a week on a phone's screen draws each appointment in its list, its columns hidden.
+    const item = key && key !== "new"
+      ? [...this.querySelectorAll<HTMLElement>(`[data-ib-item="${CSS.escape(key)}"]`)].find((el) => el.getClientRects().length > 0) ?? null
+      : null;
     (item ?? this.querySelector<HTMLElement>(".ib-sched-new") ?? this.#outside(".ib-sched-new"))?.focus();
   }
 
