@@ -257,8 +257,9 @@
             return;
         }
 
-        @* The count at every width when it's asked for (ResultText, ResultCount); otherwise the line is a phone's, below the width. *@
-        <div class="@(total is null || (ResultText is null && ResultCount is null) ? "ib-filter-chips" : "ib-filter-chips ib-filter-chips-counted")">
+        @* The count at every width when it's asked for (ResultText, ResultCount), unless its grid's pager says the total;
+           otherwise the line is a phone's, below the width. *@
+        <div class="@(total is null || (ResultText is null && ResultCount is null) || (ResultCount is null && Grid is { PagerTotal: true }) ? "ib-filter-chips" : "ib-filter-chips ib-filter-chips-counted")">
             @if (total is { } count)
             {
                 <span class="ib-filter-result-count">@(ResultText?.Invoke(count) ?? (count == 1 ? TextDefaults.ResultCountOne : string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ResultCount, count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture))))</span>

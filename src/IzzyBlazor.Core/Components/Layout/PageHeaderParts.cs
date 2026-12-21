@@ -129,6 +129,9 @@ internal sealed class PageFloats
     /// <summary>Below which width a button is in the More menu instead, and whether it's only ever there.</summary>
     public (Breakpoint? Below, bool Only) PlaceOf(object owner) => Places.TryGetValue(owner, out var place) ? place : (null, false);
 
+    /// <summary>Whether <paramref name="owner"/> is the header's only button or part, or would be once it joins.</summary>
+    public bool Lone(object owner) => _items.All(i => ReferenceEquals(i.Owner, owner));
+
     /// <summary>Whether a button is the word on the header's back row on a phone.</summary>
     public bool IsWord(object owner)
     {
@@ -217,7 +220,7 @@ internal sealed class PageFloats
                 case ToolbarOverflow.Always:
                     // The header's only item: a menu of one hides it for nothing, so it's a button from a phone's
                     // width up, in the menu on a phone only, where its ⋯ takes less room than its label.
-                    places[item.Owner] = _items.Count == 1 ? (Breakpoint.Sm, false) : (null, true);
+                    places[item.Owner] = Lone(item.Owner) ? (Breakpoint.Sm, false) : (null, true);
                     break;
                 case ToolbarOverflow.Never:
                     break;

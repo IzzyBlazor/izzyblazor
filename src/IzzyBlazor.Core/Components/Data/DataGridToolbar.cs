@@ -73,6 +73,9 @@ internal interface IDataGridToolbar
 
     /// <summary>How many rows the grid's filters leave, when it knows.</summary>
     int? Total { get; }
+
+    /// <summary>Whether its pager shows the total ("1–12 of 22"): numbered pages, more than one. A count line above would say it twice.</summary>
+    bool PagerTotal { get; }
 }
 
 /// <summary>A grid's sorts for a FilterForm: its sort's query key, each choice's value and text, and the one in effect.</summary>
@@ -167,6 +170,11 @@ public abstract class DataGridToolbarItem : IzzyPartBase, IToolbarItem, IDisposa
 
     private bool _inHeaderMenu;
 
+    // Whether it was the header's only item when it last drew (with Always, a button from Sm up then), and whether
+    // it listens for the header's other buttons coming and going, to draw again when that changes.
+    private bool _lone;
+    private bool _listening;
+
     /// <summary>What the toolbar reckons for it on the first paint.</summary>
     internal double? EstimatedWidth => Target is null ? null : ItemWidth;
 
@@ -239,8 +247,16 @@ public abstract class DataGridToolbarItem : IzzyPartBase, IToolbarItem, IDisposa
                 && (ToolbarOverflows.Always(ItemOverflow) || ToolbarOverflows.MenuBelow(ItemOverflow) is not null))
             {
                 // In the page header's More menu where its Overflow says the menu: at every width, or below one
-                // and its button from there up.
-                var below = ToolbarOverflows.Always(ItemOverflow) ? null : ToolbarOverflows.MenuBelow(ItemOverflow);
+                // and its button from there up. Always, as the header's only item, is below Sm only: a menu of one
+                // item hides it for nothing (as PageFloats places a lone Button).
+                if (!_listening)
+                {
+                    HeaderFloats.Changed += HeaderChanged;
+                    _listening = true;
+                }
+
+                _lone = HeaderFloats.Lone(this);
+                var below = ToolbarOverflows.Always(ItemOverflow) ? (_lone ? Breakpoint.Sm : null) : ToolbarOverflows.MenuBelow(ItemOverflow);
                 HeaderFloats.SetMenu(this, menu, below);
                 _inHeaderMenu = true;
                 if (below is null)
@@ -300,9 +316,23 @@ public abstract class DataGridToolbarItem : IzzyPartBase, IToolbarItem, IDisposa
         }
     }
 
+    // Draws again only when being alone changed: its own SetMenu raises Changed each time it draws.
+    private void HeaderChanged()
+    {
+        if (_inHeaderMenu && HeaderFloats is not null && HeaderFloats.Lone(this) != _lone)
+        {
+            StateHasChanged();
+        }
+    }
+
     /// <inheritdoc />
     public void Dispose()
     {
+        if (_listening && HeaderFloats is not null)
+        {
+            HeaderFloats.Changed -= HeaderChanged;
+        }
+
         Outside(false);
         LeaveHeaderMenu();
         Leave();

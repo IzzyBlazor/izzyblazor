@@ -1327,7 +1327,8 @@
     /// are one icon button, named "Filter and sort" when the grid sorts ("Filters" when not), with how many are set
     /// in a badge on its icon, which opens a bottom sheet of the same name:
     /// the grid's sorts first, then those filters, with Clear and "Show results". Under the toolbar a line starts with
-    /// the count ("12 results", even with no filter set), below the width, or at every width with <see cref="ResultText"/>;
+    /// the count ("12 results", even with no filter set), below the width, or at every width with <see cref="ResultText"/>
+    /// while the rows fit one page (with more, the pager says the total);
     /// below the width the filters that are set follow it, named in the same line ("3 requests · In review"), or as chips
     /// with <see cref="FilterChips"/>. The headers' sort and filter icons hide: sorting and filtering go through
     /// the sheet. Defaults to <c>Breakpoint.Sm</c>, a phone's screen; null keeps the filters in the toolbar at every
@@ -1475,8 +1476,9 @@
             @* The line's look is the sheet's stylesheet, which a grid without one hasn't linked. *@
             <link rel="stylesheet" href="@Assets["_content/IzzyBlazor.Core/filter-sheet.css"]" />
         }
-        @* The count at every width when ResultText names it; otherwise the line is a phone's, below the width. *@
-        <div class="@(_total is null || ResultText is null ? "ib-grid-filter-chips" : "ib-grid-filter-chips ib-filter-chips-counted")">
+        @* The count at every width when ResultText names it, unless the pager says the total (more than one page);
+           otherwise the line is a phone's, below the width, where it names the filters set too. *@
+        <div class="@(_total is null || ResultText is null || ((IDataGridToolbar)this).PagerTotal ? "ib-grid-filter-chips" : "ib-grid-filter-chips ib-filter-chips-counted")">
             @if (_total is { } count)
             {
                 <span class="ib-filter-result-count">@(ResultText?.Invoke(count) ?? (count == 1 ? TextDefaults.ResultCountOne : string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ResultCount, count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture))))</span>
@@ -2732,6 +2734,8 @@
     GridSortChoices? IDataGridToolbar.SortChoices => UseState ? null : SortChoicesFor();
 
     int? IDataGridToolbar.Total => _total;
+
+    bool IDataGridToolbar.PagerTotal => Paging == DataPaging.Pages && PageSize is { } size && _total > size;
 
     // A linked FilterForm that collapses below a width sorts and filters there: the header's icons hide below it.
     private string? SheetToolsBelow => (HasOwnToolbar && HostsFilters ? ToolbarCollapseBelow?.Name() : null)
