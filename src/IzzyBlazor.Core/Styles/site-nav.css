@@ -105,8 +105,8 @@
     }
   }
 
-  /* The top bar, at the header's height and padding, with its line: the close button lands where
-     the menu button was, then the brand; at the end for an end drawer, with the brand at the start. */
+  /* The top bar, at the header's height and padding, with its line: the brand, then at the end the
+     close button, as a sheet's is. */
   .ib-site-nav-top {
     display: flex;
     flex: none;
@@ -118,9 +118,9 @@
     border-bottom: 1px solid var(--ib-shell-divider, var(--ib-color-border));
   }
 
-  .ib-site-nav-end > .ib-site-nav-panel .ib-site-nav-close {
-    order: 1;
-    margin-inline-start: auto;
+  /* Pulled out as the header's icon buttons are: its glyph on the text's end line. */
+  .ib-site-nav-close {
+    margin-inline: auto calc((var(--ib-btn-h) - var(--ib-icon-size, 1.25rem)) / -2);
   }
 
   .ib-site-nav-brand {
@@ -204,7 +204,7 @@
     gap: var(--ib-space-2);
   }
 
-  /* The header's scheme switch at the end of the top row (before Close in an end drawer). */
+  /* The header's scheme switch at the end of the top row, before Close. */
   .ib-site-nav-scheme {
     display: flex;
     flex: none;
@@ -212,7 +212,7 @@
     margin-inline-start: auto;
   }
 
-  .ib-site-nav-end > .ib-site-nav-panel .ib-site-nav-top:has(> .ib-site-nav-scheme) .ib-site-nav-close {
+  .ib-site-nav-top:has(> .ib-site-nav-scheme) .ib-site-nav-close {
     margin-inline-start: 0;
   }
 

@@ -31,7 +31,7 @@ public class ShellSmallScreenTests : BunitContext
     [Theory]
     [InlineData(true, ".ib-shell-sidebar-head > .ib-shell-sidebar-scheme")]
     [InlineData(false, ".ib-site-nav-top > .ib-site-nav-scheme")]
-    public void The_headers_color_scheme_switch_ends_the_drawers_top_row(bool sidebar, string row)
+    public void The_headers_color_scheme_switch_sits_before_the_drawers_close_button(bool sidebar, string row)
     {
         SetRendererInfo(new RendererInfo("Static", false));
         var cut = Render<SchemeShellProbe>(p => p.Add(x => x.Sidebar, sidebar));
@@ -40,12 +40,12 @@ public class ShellSmallScreenTests : BunitContext
         var header = cut.Find("header ib-scheme-switch.ib-scheme-switch-header");
         Assert.Contains("ib-scheme-switch-menu", header.ClassName);
 
-        // The drawer's copy: the same icon button and menu, named as the header's, last in the top row, not marked itself.
+        // The drawer's copy: the same icon button and menu, named as the header's, just before Close at the top row's end, not marked itself.
         var copy = cut.Find($"{row} > ib-scheme-switch");
         Assert.Contains("ib-scheme-switch-menu", copy.ClassName);
         Assert.DoesNotContain("ib-scheme-switch-header", copy.ClassName);
         Assert.Equal("Theme", copy.QuerySelector("button")!.GetAttribute("aria-label"));
-        Assert.Null(cut.Find(row).NextElementSibling);
+        Assert.Equal("Close menu", cut.Find(row).NextElementSibling!.QuerySelector("[aria-label]")?.GetAttribute("aria-label") ?? cut.Find(row).NextElementSibling!.GetAttribute("aria-label"));
         Assert.Equal(2, cut.FindAll("ib-scheme-switch").Count);
     }
 }

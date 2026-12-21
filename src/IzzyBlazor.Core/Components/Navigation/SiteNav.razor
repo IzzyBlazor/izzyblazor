@@ -65,14 +65,9 @@
            reaching the page underneath. *@
         <button type="button" class="ib-site-nav-scrim" popovertarget="@PanelId" popovertargetaction="hide" tabindex="-1" aria-hidden="true"></button>
         <div class="ib-site-nav-sheet">
-            @* The top bar: the close button where the menu button was, the shell's brand, and at its end the
-               header's ColorSchemeSwitch (the header hides its own below the breakpoint). *@
+            @* The top bar: the shell's brand, the header's ColorSchemeSwitch (the header hides its own below the
+               breakpoint), and at its end the close button, as a sheet's is. *@
             <div class="ib-site-nav-top">
-                <button type="button" class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-icon-only ib-site-nav-close"
-                        popovertarget="@PanelId" popovertargetaction="hide"
-                        aria-label="@(CloseLabel ?? TextDefaults.CloseMenu)">
-                    <OwnIcon Purpose="IconPurpose.Close" />
-                </button>
                 @if (Brand?.Brand is { } brand)
                 {
                     <div class="ib-site-nav-brand">@brand.Copy</div>
@@ -81,6 +76,11 @@
                 {
                     <div class="ib-site-nav-scheme">@scheme.DrawerCopy</div>
                 }
+                <button type="button" class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-icon-only ib-site-nav-close"
+                        popovertarget="@PanelId" popovertargetaction="hide"
+                        aria-label="@(CloseLabel ?? TextDefaults.CloseMenu)">
+                    <OwnIcon Purpose="IconPurpose.Close" />
+                </button>
             </div>
             <div class="ib-site-nav-scroll">
                 @if (_scope.Shown<SiteNavHeader>() is { } header)

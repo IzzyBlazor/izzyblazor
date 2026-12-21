@@ -65,10 +65,10 @@
         @if (_scope.Shown<SidebarHeader>() is { } header)
         {
             <div class="ib-shell-sidebar-head">
-                @* First, so on phones (where it's drawn first, where the menu button was) Tab reaches it first too. *@
-                @CloseControl
                 <div class="ib-shell-sidebar-slot">@_scope.Outlet(header)</div>
                 @SchemeControl
+                @* Last, at the row's end as a sheet's close is, so Tab reaches it in the order it's drawn. *@
+                @CloseControl
                 @if (ChevronAt(VerticalPosition.Top))
                 {
                     @CollapseControl
@@ -80,9 +80,9 @@
             @* No SidebarHeader: the drawer's top row shows the shell's brand, as the header does, so it
                never opens on an empty bar. Shown in the drawer only (the header has the brand above it). *@
             <div class="ib-shell-sidebar-head ib-shell-sidebar-head-auto">
-                @CloseControl
                 <div class="ib-shell-sidebar-slot">@brand.Copy</div>
                 @SchemeControl
+                @CloseControl
             </div>
             @if (ChevronAt(VerticalPosition.Top))
             {
@@ -93,9 +93,9 @@
         {
             @* No brand either: the close button and the scheme switch, in the drawer only. *@
             <div class="ib-shell-sidebar-head ib-shell-sidebar-head-auto">
-                @CloseControl
                 <div class="ib-shell-sidebar-slot"></div>
                 @SchemeControl
+                @CloseControl
             </div>
             @if (ChevronAt(VerticalPosition.Top))
             {

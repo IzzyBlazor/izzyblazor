@@ -2846,19 +2846,15 @@
 
 /*
  * On a phone the drawer is the screen less a 56px strip of the dimmed page, which a tap closes, like
- * SiteNav's sheet (Material's modal drawer): its top bar has the close button where the menu button
- * was, and Escape closes it. Every breakpoint's sidebar is a drawer here.
+ * SiteNav's sheet (Material's modal drawer): its top bar has the close button at its end, as a sheet's
+ * is, and Escape closes it. Every breakpoint's sidebar is a drawer here.
  */
 @layer izzy.components {
-  /* The drawer's close button is pulled out as the header's menu button is (MP8, MP9): its glyph where the
-     menu glyph was, on the text's line, and what follows it (the brand) 16px after the glyph. */
+  /* The drawer's close button ends its top row, as a sheet's does, pulled out as the header's icon buttons
+     are: its glyph on the text's end line. The brand starts the row, in line with the items under it. */
   .ib-shell-sidebar-close > .ib-btn {
     /* Its own width: the box around it is narrower by the pulled-out margins, and 100% of it would shrink the button. */
     max-width: none;
-    margin-inline: calc((var(--ib-btn-h) - var(--ib-icon-size, 1.25rem)) / -2) calc(var(--ib-space-2) * -1);
-  }
-
-  .ib-shell-drawer-end .ib-shell-sidebar-close > .ib-btn {
     margin-inline: calc(var(--ib-space-2) * -1) calc((var(--ib-btn-h) - var(--ib-icon-size, 1.25rem)) / -2);
   }
 
@@ -2869,30 +2865,19 @@
       border-inline-width: 0;
     }
 
-    /* The close button lands where the menu button was: at the header's padding, on the drawer's side. */
+    /* With no header row, the close button sits at the top bar's end, at the header's padding. */
     :is(.ib-shell-sidebar-bp-sm, .ib-shell-sidebar-bp-md, .ib-shell-sidebar-bp-lg, .ib-shell-sidebar-bp-xl, .ib-shell-sidebar-bp-xxl) .ib-shell-sidebar-close {
-      justify-content: flex-start;
-      padding-inline: max(var(--ib-space-4), env(safe-area-inset-left, 0px));
-    }
-
-    :is(.ib-shell-sidebar-bp-sm, .ib-shell-sidebar-bp-md, .ib-shell-sidebar-bp-lg, .ib-shell-sidebar-bp-xl, .ib-shell-sidebar-bp-xxl).ib-shell-drawer-end .ib-shell-sidebar-close {
       justify-content: flex-end;
       padding-inline: max(var(--ib-space-4), env(safe-area-inset-right, 0px));
     }
 
-    /* In a SidebarHeader's row the close button comes first (last for an end drawer), where the menu
-       button was, with the header's gap after it, so the brand stays where it was too. */
+    /* In a SidebarHeader's row the close button comes last, with the header's gap before it. */
     :is(.ib-shell-sidebar-bp-sm, .ib-shell-sidebar-bp-md, .ib-shell-sidebar-bp-lg, .ib-shell-sidebar-bp-xl, .ib-shell-sidebar-bp-xxl) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-close) {
       gap: var(--ib-space-3);
       padding-inline: max(var(--ib-space-4), env(safe-area-inset-left, 0px)) max(var(--ib-space-4), env(safe-area-inset-right, 0px));
     }
 
     :is(.ib-shell-sidebar-bp-sm, .ib-shell-sidebar-bp-md, .ib-shell-sidebar-bp-lg, .ib-shell-sidebar-bp-xl, .ib-shell-sidebar-bp-xxl) .ib-shell-sidebar-head > .ib-shell-sidebar-close {
-      order: 0;
-      padding-inline: 0;
-    }
-
-    :is(.ib-shell-sidebar-bp-sm, .ib-shell-sidebar-bp-md, .ib-shell-sidebar-bp-lg, .ib-shell-sidebar-bp-xl, .ib-shell-sidebar-bp-xxl).ib-shell-drawer-end .ib-shell-sidebar-head > .ib-shell-sidebar-close {
       order: 1;
       padding-inline: 0;
     }
