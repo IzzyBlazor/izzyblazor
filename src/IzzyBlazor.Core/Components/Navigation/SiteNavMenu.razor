@@ -57,11 +57,11 @@ else
 {
     @* As a NavGroup draws one: its links are a level of their own, so the group's end shows. *@
     <li @attributes="AdditionalAttributes" class="@($"{LiClass} ib-nav-group {Class}".Trim())" style="@Style">
-        <button type="button" class="@(_active ? "ib-disclosure-trigger ib-nav-item ib-site-nav-menu-section" : "ib-disclosure-trigger ib-nav-item")" aria-expanded="@(_active ? "true" : "false")" aria-controls="@($"{PanelId}-links")">
+        <button type="button" class="@(_active ? "ib-disclosure-trigger ib-nav-item ib-site-nav-menu-section" : "ib-disclosure-trigger ib-nav-item")" aria-expanded="@(_active ? "true" : "false")" aria-controls="@LinksId">
             <span class="ib-nav-text">@Label</span>
             <OwnIcon Purpose="IconPurpose.ChevronRight" Class="ib-nav-chevron" />
         </button>
-        <div id="@($"{PanelId}-links")" hidden="@(_active ? null : "until-found")">
+        <div id="@LinksId" hidden="@(_active ? null : "until-found")">
             <ul class="ib-nav ib-nav-vertical ib-nav-sub">
                 @ChildContent
                 @if (Href is not null)
@@ -109,6 +109,10 @@ else
     internal bool InDropdown => Row is not null;
 
     private string PanelId => Id ?? (_generatedId ??= IdGenerator.Next("ib-site-nav-menu"));
+
+    // A drawer's links: generated, never from Id, since a shell with a sidebar draws the menu in both drawers.
+    private string LinksId => _linksId ??= IdGenerator.Next("ib-site-nav-menu-links");
+    private string? _linksId;
     private string? _generatedId;
 
     private bool _active;

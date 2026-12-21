@@ -127,6 +127,9 @@ public abstract partial class GridViewBase<TItem>
     private bool HasLastCell => HasActionCell || TrailExpander || TrailChevron;
 
     // A link row's chevron, in the last column, when nothing else ends the row.
+    // A row link's chevron column, as data.css's --ib-datagrid-chevron.
+    private const double ChevronRem = 2.5;
+
     private bool TrailChevron => RowHref is not null && !HideRowChevron && !HasActionCell && !TrailExpander;
 
     // That column's width; the button's part is 0 while nothing is hidden.
@@ -213,7 +216,8 @@ public abstract partial class GridViewBase<TItem>
                 + (GripColumn ? GripRem : 0)
                 + leads * LeadRem
                 + (HasActionCell ? ActionWidth(hidden > 0) : 0)
-                + (TrailExpander && hidden > 0 ? (HasActionCell ? LeadRem : ActionWidth(false)) : 0);
+                + (TrailExpander && hidden > 0 ? (HasActionCell ? LeadRem : ActionWidth(false)) : 0)
+                + (TrailChevron ? ChevronRem : 0);
         }
 
         return new HidePlan(levels, widths, allSet);

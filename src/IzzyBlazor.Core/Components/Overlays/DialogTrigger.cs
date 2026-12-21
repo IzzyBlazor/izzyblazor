@@ -35,6 +35,9 @@ public class DialogTrigger : Button
         {
             throw new InvalidOperationException("DialogTrigger needs For: the id of the dialog to open.");
         }
+
+        // Button's, which places it in a page header (the phone row, More) as any header button.
+        base.OnParametersSet();
     }
 }
 

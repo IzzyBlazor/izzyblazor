@@ -62,6 +62,29 @@ public class TableFilterRenderTests : BunitContext
     private static string[] Names(IRenderedComponent<Table<Row>> cut) =>
         cut.FindAll("tbody tr:not(.ib-table-empty)").Select(r => r.Children[0].TextContent).ToArray();
 
+    // A date column and a time column of one property: the same filter key, which isn't a clash.
+    [Fact]
+    public void Two_columns_of_one_property_render()
+    {
+        Nav.NavigateTo("/orders");
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+        RenderFragment columns = builder =>
+        {
+            builder.OpenComponent<PropertyColumn<Row, DateTime>>(0);
+            builder.AddComponentParameter(1, "Property", (Expression<Func<Row, DateTime>>)(r => r.When));
+            builder.AddComponentParameter(2, "Format", "d");
+            builder.CloseComponent();
+            builder.OpenComponent<PropertyColumn<Row, DateTime>>(3);
+            builder.AddComponentParameter(4, "Property", (Expression<Func<Row, DateTime>>)(r => r.When));
+            builder.AddComponentParameter(5, "Format", "t");
+            builder.CloseComponent();
+        };
+
+        var cut = Render<Table<Row>>(p => p.Add(t => t.Items, Rows).Add(t => t.Columns, columns));
+
+        Assert.Equal(3, cut.FindAll("tbody tr").Count);
+    }
+
     [Fact]
     public void Filter_fields_are_joined_to_a_get_form()
     {

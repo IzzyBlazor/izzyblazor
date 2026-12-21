@@ -62,7 +62,7 @@ export function keepPlaceArrived(): void {
  */
 export function refindFragment(): void {
   const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-  const pending = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].filter((link) => !link.sheet);
+  const pending = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].filter((link) => !link.sheet && !link.disabled);
   if (!target || !pending.length) return;
   let moved = false;
   const move = () => (moved = true);
@@ -72,7 +72,9 @@ export function refindFragment(): void {
     new Promise((done) => names.forEach((name) => on.addEventListener(name, done, { once: true })));
   // Blazor scrolls just after this event: its scroll, or a moment without one.
   const scrolled = Promise.race([once(window, "scroll"), new Promise((done) => setTimeout(done, 150))]);
-  Promise.all([...pending.map((link) => once(link, "load", "error")), scrolled]).then(() => {
+  // A link that failed before this ran fires neither again: give up on it after a few seconds.
+  const loaded = Promise.race([Promise.all(pending.map((link) => once(link, "load", "error"))), new Promise((done) => setTimeout(done, 3000))]);
+  Promise.all([loaded, scrolled]).then(() => {
     inputs.forEach((name) => removeEventListener(name, move));
     if (!moved && target.isConnected) target.scrollIntoView();
   });

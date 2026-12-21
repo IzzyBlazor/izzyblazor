@@ -3592,6 +3592,10 @@
         {
             parts.Add(HasActionCell ? "var(--ib-grid-expander, var(--ib-datagrid-group))" : LastWidth);
         }
+        else if (TrailChevron)
+        {
+            parts.Add(LastWidth);
+        }
 
         if (unset.Count > 0)
         {

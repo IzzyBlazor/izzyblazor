@@ -819,13 +819,16 @@
         {
             foreach (var key in FilterQueryKeys(column))
             {
-                if (taken.TryGetValue(key, out var other) && other != column)
+                // Two columns of one property (its date and its time) filter as one: the first's filter is
+                // that property's. Only two that both draw a filter in their headers would post the key twice.
+                if (taken.TryGetValue(key, out var other) && other != column
+                    && (!string.Equals(other.Key, column.Key, StringComparison.OrdinalIgnoreCase) || other.CanFilter && column.CanFilter))
                 {
                     throw new InvalidOperationException(
                         $"The \"{column.FullName}\" and \"{other.FullName}\" columns both filter through ?{key}. Give one a different {nameof(ColumnBase<TItem>.SortKey)}.");
                 }
 
-                taken[key] = column;
+                taken.TryAdd(key, column);
             }
         }
     }

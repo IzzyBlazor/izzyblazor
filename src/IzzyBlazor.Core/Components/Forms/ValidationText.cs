@@ -62,7 +62,15 @@ internal static class ValidationText
 
         // The name DataAnnotations puts in its messages: [Display(Name)], or the property's name.
         var name = info.GetCustomAttribute<DisplayAttribute>()?.GetName() ?? property;
-        return (name, [.. info.GetCustomAttributes<ValidationAttribute>(true).Where(IsDefault)]);
+        // The library's length wording counts characters, so a list's [MinLength] keeps its own message; and an
+        // exclusive [Range]'s says "exclusive", which the library's "between" would lose.
+        var text = info.PropertyType == typeof(string);
+        return (name, [.. info.GetCustomAttributes<ValidationAttribute>(true).Where(IsDefault).Where(a => a switch
+        {
+            MinLengthAttribute or MaxLengthAttribute => text,
+            RangeAttribute range => !range.MinimumIsExclusive && !range.MaximumIsExclusive,
+            _ => true,
+        })]);
     }
 
     private static bool IsDefault(ValidationAttribute attribute) =>

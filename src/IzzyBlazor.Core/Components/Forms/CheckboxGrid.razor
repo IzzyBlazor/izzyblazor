@@ -253,7 +253,8 @@
     /// The boxes that can't be changed, such as an email that's always sent: drawn disabled, checked or
     /// not as the value says. A checked one still posts its value, so the bound collection keeps it; a
     /// row's <see cref="SelectAll"/> box leaves them as they are. Say why nearby, such as in the row's
-    /// description.
+    /// description. As for any disabled field, a crafted post can still change them: where it matters,
+    /// set them again on save.
     /// </summary>
     [Parameter] public Func<TRow, TColumn, bool>? CellDisabled { get; set; }
 

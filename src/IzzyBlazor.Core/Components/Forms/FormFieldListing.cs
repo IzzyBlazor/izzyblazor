@@ -18,13 +18,22 @@ internal sealed class FormFieldListing : ComponentBase, IDisposable
     [CascadingParameter] private EditContext? EditContext { get; set; }
 
     private EditContext? _listedIn;
+    private FieldIdentifier _listedField;
 
+    // Listed again only when the form or the field changes: a new listing goes last, out of the form's order, and
+    // the parent's every render sets these parameters again. The id and label are read when the summary draws.
     protected override void OnParametersSet()
     {
+        if (ReferenceEquals(EditContext, _listedIn) && Field.Equals(_listedField))
+        {
+            return;
+        }
+
         Unlist();
         if (EditContext is { } context)
         {
             _listedIn = context;
+            _listedField = Field;
             FormFieldDirectory.For(context).Add(new(this, Field, () => Id, () => Label, true));
         }
     }

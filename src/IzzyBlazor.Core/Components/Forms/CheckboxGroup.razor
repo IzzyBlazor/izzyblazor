@@ -114,6 +114,17 @@
 @code {
     internal override bool PicksFromOptions => true;
 
+    // Posted values that aren't options are refused on the server: the browser only offers these, but a
+    // crafted post can send anything.
+    /// <inheritdoc />
+    private protected override bool HasOwnRules => true;
+
+    /// <inheritdoc />
+    private protected override string? OwnRuleError(TValue value) =>
+        ChoiceOptions.Of(Items).ToList() is { Count: > 0 } items && ChoiceCollection<TValue, TItem>.Items(value).Any(chosen => !items.Contains(chosen))
+            ? string.Format(System.Globalization.CultureInfo.CurrentCulture, TextDefaults.ValueInvalid, ResolvedLabel ?? FieldIdentifier.FieldName)
+            : null;
+
     /// <inheritdoc />
     internal override string SummaryTargetId => $"{FieldId}-0";
 

@@ -65,9 +65,13 @@ class DialogRoot extends IzzyElement {
     }
 
     dialog.addEventListener("toggle", (event) => {
-      if ((event as ToggleEvent).newState !== "open") return;
+      // Released either way: an open closed in the same task toggles once, to "closed".
       const release = outer;
       outer = null;
+      if ((event as ToggleEvent).newState !== "open") {
+        release?.();
+        return;
+      }
       const modal = dialog.matches(":modal");
       const picked = document.activeElement;
       requestAnimationFrame(() => {

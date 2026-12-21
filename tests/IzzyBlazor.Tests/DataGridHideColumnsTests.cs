@@ -80,8 +80,8 @@ public class DataGridHideColumnsTests : BunitContext
 
         Assert.Empty(cut.FindAll(".ib-grid-expand"));
         Assert.Equal(2, cut.FindAll("a.ib-table-row-link").Count);
-        // With every column but Id hidden (below Id and Customer's 16rem), the header row goes from sight,
-        // kept for screen readers.
-        Assert.Matches(@"@container \(width < 16rem\)\{[^@]*>thead>tr>\*>\*\{position:absolute", cut.Find("style").TextContent);
+        // With every column but Id hidden (below Id and Customer's 16rem and the row link's 2.5rem chevron), the
+        // header row goes from sight, kept for screen readers.
+        Assert.Matches(@"@container \(width < 18.5rem\)\{[^@]*>thead>tr>\*>\*\{position:absolute", cut.Find("style").TextContent);
     }
 }
