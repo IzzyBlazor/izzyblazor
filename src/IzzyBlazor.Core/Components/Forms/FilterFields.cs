@@ -791,10 +791,11 @@ public sealed class FilterSelect : FilterFieldBase
     [Parameter] public string? AllText { get; set; }
 
     /// <summary>
-    /// Show the choices as chips in the row, "All" first, in place of a button that opens them: for a filter
-    /// with a few choices, often a list's only one. One is always chosen, and a tap applies it. The chips stay
-    /// in the row below a form's <c>CollapseBelow</c>, on one line that scrolls sideways, rather than going
-    /// in the sheet. They're radio buttons, heard as such, named by <see cref="FilterFieldBase.Label"/>.
+    /// Show the choices as chips in the row, in place of a button that opens them: for a filter with a few
+    /// choices, often a list's only one. A tap on a chip filters by it, and on the chosen one clears the filter,
+    /// so there's no "All" chip (<see cref="AllText"/> isn't shown). The chips stay in the row below a form's
+    /// <c>CollapseBelow</c>, on one line that scrolls sideways, rather than going in the sheet. They're
+    /// checkboxes, at most one checked, in a group named by <see cref="FilterFieldBase.Label"/>.
     /// </summary>
     [Parameter] public bool Chips { get; set; }
 
@@ -820,27 +821,29 @@ public sealed class FilterSelect : FilterFieldBase
 
     private protected override void DrawInRow(RenderTreeBuilder builder) => DrawChips(builder);
 
-    // The choices as chips: radios in a row, each a pill, the chosen one filled and checked (RadioGroup's Chips).
+    // The choices as chips: checkboxes in a row, each a pill, the chosen one filled and checked (RadioGroup's Chips
+    // look). Checkboxes, so the chosen one unchecks; the script unchecks the rest when one is checked.
     private void DrawChips(RenderTreeBuilder builder)
     {
         builder.OpenElement(0, "div");
         builder.AddAttribute(1, "class", FieldClass("chipset"));
         builder.OpenElement(2, "div");
         builder.AddAttribute(3, "class", "ib-chips ib-filter-chip-options");
-        builder.AddAttribute(4, "role", "radiogroup");
+        builder.AddAttribute(4, "role", "group");
         builder.AddAttribute(5, "aria-label", LabelText);
-        foreach (var (value, text) in Options().Prepend(("", AllText ?? TextDefaults.FilterAll)))
+        foreach (var (value, text) in Options())
         {
             builder.OpenElement(10, "label");
             builder.SetKey(value);
             builder.AddAttribute(11, "class", "ib-check");
             builder.OpenElement(12, "input");
             builder.AddMultipleAttributes(13, InputAttributes);
-            builder.AddAttribute(14, "type", "radio");
+            builder.AddAttribute(14, "type", "checkbox");
             builder.AddAttribute(15, "name", PostName);
             builder.AddAttribute(16, "value", value);
             builder.AddAttribute(17, "class", "ib-check-input");
             builder.AddAttribute(18, "checked", string.Equals(value, CurrentValue ?? "", StringComparison.OrdinalIgnoreCase));
+            builder.AddAttribute(19, "data-ib-one-of", "");
             builder.CloseElement();
             builder.OpenComponent<OwnIcon>(19);
             builder.AddComponentParameter(20, nameof(OwnIcon.Purpose), IconPurpose.Check);

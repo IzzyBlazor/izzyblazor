@@ -1642,10 +1642,10 @@
             "noscript": "Press Enter or Apply to filter.",
             "static": "Filters apply after a pause in typing, without a full reload."
           } },
-        { "id": "filter-form-chips", "title": "Chips", "lead": "For a filter with a few choices, often a list's only one, set `Chips` on a `FilterSelect`. Its choices show as chips in the row, \"All\" first, and a tap applies one. On a phone they stay in the row and scroll sideways.",
+        { "id": "filter-form-chips", "title": "Chips", "lead": "For a filter with a few choices, often a list's only one, set `Chips` on a `FilterSelect`. Its choices show as chips in the row: a tap filters by one, and a tap on the chosen one clears it. On a phone they stay in the row and scroll sideways.",
           "notes": {
-            "noscript": "Choose a chip, then press Apply.",
-            "static": "A tap applies the choice without a full reload."
+            "noscript": "Check a chip, then press Apply. Without JavaScript, checking another doesn't uncheck the first.",
+            "static": "A tap applies or clears the choice without a full reload."
           } },
         { "id": "filter-form-collapse", "title": "On a phone", "height": 460, "page": true, "phone": true,
           "notes": {

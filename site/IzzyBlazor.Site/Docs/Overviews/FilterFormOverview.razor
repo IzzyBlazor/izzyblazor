@@ -59,10 +59,10 @@
 </List>
 
 <Heading Level="2">Chips</Heading>
-<TextBlock>For a filter with a few choices, often a list's only one, set <Code>Chips</Code> on a <Code>FilterSelect</Code>. Its choices show as chips in the row, "All" first, and a tap applies one.</TextBlock>
+<TextBlock>For a filter with a few choices, often a list's only one, set <Code>Chips</Code> on a <Code>FilterSelect</Code>. Its choices show as chips in the row. A tap on a chip filters by it, and a tap on the chosen one clears the filter.</TextBlock>
 <ExampleViewer Example="filter-form-chips" />
 <List>
-    <ListItem>The chips are radio buttons, named by the <Code>Label</Code>, so screen readers hear one group with one choice.</ListItem>
+    <ListItem>Each chip is a checkbox, and checking one unchecks the others. Screen readers hear a group named by the <Code>Label</Code>.</ListItem>
     <ListItem>On a phone they stay in the row, out of the sheet, on one line that scrolls sideways.</ListItem>
     <ListItem>Keep chips for a short list that changes rarely. A list that grows with the data, such as customers, fits a <Code>FilterSelect</Code> or a <Code>FilterCombobox</Code>.</ListItem>
 </List>

@@ -279,10 +279,11 @@ public class DataRenderTests : BunitContext
             builder.CloseComponent();
         })));
 
-        // The chips are the row's radios, "All" first, named by the label; none is in the sheet's fields.
-        var group = cut.Find("form > .ib-filter-chipset [role=radiogroup]");
+        // The chips are the row's checkboxes, one a choice (no "All": unchecking clears it), in a group named by
+        // the label; none is in the sheet's fields.
+        var group = cut.Find("form > .ib-filter-chipset [role=group]");
         Assert.Equal("Status", group.GetAttribute("aria-label"));
-        Assert.Equal(["", "Paid", "Failed"], group.QuerySelectorAll("input[type=radio][name=status]").Select(i => i.GetAttribute("value")));
+        Assert.Equal(["Paid", "Failed"], group.QuerySelectorAll("input[type=checkbox][name=status]").Select(i => i.GetAttribute("value")));
         Assert.True(group.QuerySelector("input[value=Paid]")!.HasAttribute("checked"));
         Assert.Empty(cut.FindAll(".ib-filter-more-fields input[name=status]"));
 

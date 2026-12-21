@@ -87,6 +87,13 @@ class FilterForm extends IzzyElement {
       "change",
       (event) => {
         if (!this.field(event.target)) return;
+        // A FilterSelect's chips are checkboxes of which one at most is checked: checking one unchecks the rest.
+        const one = event.target as HTMLInputElement;
+        if (one.matches("input[data-ib-one-of]") && one.checked) {
+          for (const other of this.querySelectorAll<HTMLInputElement>("input[data-ib-one-of]")) {
+            if (other !== one && other.name === one.name && other.form === one.form) other.checked = false;
+          }
+        }
         // Text boxes apply as they're typed in. A select, checkbox or radio applies when it
         // changes; any other input of your own (a date, a number) after a pause, since typing a
         // date with the keyboard changes it once per part.
