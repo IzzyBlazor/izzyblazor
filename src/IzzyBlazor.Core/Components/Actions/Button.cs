@@ -129,7 +129,8 @@ public class Button : ButtonBase, IDisposable
     /// <see cref="ToolbarOverflow.Never"/> to keep it out, <see cref="ToolbarOverflow.Always"/> for what only
     /// the menu needs, or Always below a width only (<c>new() { Base = ToolbarOverflow.Always, Sm = ToolbarOverflow.Auto }</c>:
     /// in the menu on a phone). Defaults to <see cref="ToolbarOverflow.Auto"/>: in a header, on a phone, a danger button and
-    /// any but the last two move, and every one but a floating main action when it floats.
+    /// any but the last two move, and every one but a floating main action when it floats. Always on a header's only
+    /// button puts it in the menu on a phone only, as a menu of one item would only hide it.
     /// </summary>
     [Parameter] public Responsive<ToolbarOverflow> Overflow { get; set; }
 

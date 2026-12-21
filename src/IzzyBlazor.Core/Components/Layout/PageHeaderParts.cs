@@ -97,7 +97,9 @@ internal sealed record HeaderAction(string Label, IconData? Icon)
 /// (below <see cref="Breakpoint.Sm"/>) the More menu also takes a danger button and any but the last two,
 /// or every button when the main action floats. With a back row (a <see cref="Breadcrumb"/> in the header,
 /// <see cref="Back"/>) the first button that isn't the main action is a word on that row instead, the main
-/// action stays under the title, and the rest go into the More menu. <see cref="Button.Overflow"/> overrides it.
+/// action stays under the title, and the rest go into the More menu. <see cref="Button.Overflow"/> overrides it,
+/// except that a button with Always that's the header's only item is in the menu on a phone only: a menu of one
+/// item hides it for nothing.
 /// </summary>
 internal sealed class PageFloats
 {
@@ -213,7 +215,9 @@ internal sealed class PageFloats
             switch (item.Copy!.Overflow)
             {
                 case ToolbarOverflow.Always:
-                    places[item.Owner] = (null, true);
+                    // The header's only item: a menu of one hides it for nothing, so it's a button from a phone's
+                    // width up, in the menu on a phone only, where its ⋯ takes less room than its label.
+                    places[item.Owner] = _items.Count == 1 ? (Breakpoint.Sm, false) : (null, true);
                     break;
                 case ToolbarOverflow.Never:
                     break;

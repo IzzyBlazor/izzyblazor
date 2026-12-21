@@ -53,6 +53,13 @@
             </PageHeaderActions>
         </PageHeader>
         break;
+    case "header-lone":
+        <PageHeader Title="All requests">
+            <PageHeaderActions>
+                <Button Href="/requests/export" Overflow="ToolbarOverflow.Always">Export CSV</Button>
+            </PageHeaderActions>
+        </PageHeader>
+        break;
     case "header-back":
         <div id="top-bar"><Microsoft.AspNetCore.Components.Sections.SectionOutlet SectionName="crumbs" /></div>
         <PageHeader Title="Olivia Chen">

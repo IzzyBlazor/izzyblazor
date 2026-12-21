@@ -242,6 +242,20 @@ public class OutsidePartsTests : BunitContext
     }
 
     [Fact]
+    public void A_headers_only_button_with_overflow_always_is_a_button_and_in_more_on_a_phone_only()
+    {
+        var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "header-lone"));
+
+        // A menu of one would only hide it: the button shows from Sm up, and the menu holds it below Sm.
+        var button = cut.Find(".ib-page-header-actions > a.ib-btn");
+        Assert.Contains("ib-visible-from-sm", button.ClassList);
+        Assert.DoesNotContain("ib-page-header-more-only", button.ClassList);
+        var more = cut.FindAll(".ib-page-header-actions [popover] .ib-menu-item");
+        Assert.Equal(["Export CSV"], more.Select(i => i.TextContent.Trim()));
+        Assert.Contains("ib-hidden-from-sm", cut.Find(".ib-page-header-actions > .ib-pop-root").ClassName);
+    }
+
+    [Fact]
     public void On_a_phone_a_header_keeps_its_last_two_buttons_and_moves_the_rest_and_delete_into_more()
     {
         var cut = Render<PartsProbe>(p => p.Add(c => c.Kind, "header-more"));
