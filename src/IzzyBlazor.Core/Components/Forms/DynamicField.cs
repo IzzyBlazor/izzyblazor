@@ -198,7 +198,7 @@ public sealed record DynamicField
 
                 if (at < 0 || at >= i || !fields[at].IsQuestion)
                 {
-                    problems.Add($"{f.Label}: it shows after a question that isn't before it.");
+                    problems.Add($"{f.Label}: its condition names a field that isn't above it.");
                 }
                 else if (condition.Operator is not (DynamicOperator.IsSet or DynamicOperator.IsNotSet) && DynamicAnswers.Canonical(fields[at].Type, condition.Value) is null)
                 {
