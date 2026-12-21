@@ -111,6 +111,12 @@
       flex: none;
     }
 
+    /* Alone in the toolbar (every other field went into the sheet), the button sits at its end, where a list's
+       filter icon is, not at the start of an empty row. */
+    .ib-filter-collapse-sm .ib-toolbar-start:not(:has(> :not(.ib-toolbar-unit), > .ib-toolbar-unit > :not(.ib-filter-sheet-field, .ib-filter-more-button))) > .ib-toolbar-unit:has(> .ib-filter-more-button) {
+      margin-inline-start: auto;
+    }
+
     .ib-filter-collapse-sm .ib-filter-row > .ib-filter-more-fields {
       display: none;
     }
@@ -218,6 +224,12 @@
     .ib-filter-collapse-md .ib-filter-more-button {
       display: inline-flex;
       flex: none;
+    }
+
+    /* Alone in the toolbar (every other field went into the sheet), the button sits at its end, where a list's
+       filter icon is, not at the start of an empty row. */
+    .ib-filter-collapse-md .ib-toolbar-start:not(:has(> :not(.ib-toolbar-unit), > .ib-toolbar-unit > :not(.ib-filter-sheet-field, .ib-filter-more-button))) > .ib-toolbar-unit:has(> .ib-filter-more-button) {
+      margin-inline-start: auto;
     }
 
     .ib-filter-collapse-md .ib-filter-row > .ib-filter-more-fields {
@@ -329,6 +341,12 @@
       flex: none;
     }
 
+    /* Alone in the toolbar (every other field went into the sheet), the button sits at its end, where a list's
+       filter icon is, not at the start of an empty row. */
+    .ib-filter-collapse-lg .ib-toolbar-start:not(:has(> :not(.ib-toolbar-unit), > .ib-toolbar-unit > :not(.ib-filter-sheet-field, .ib-filter-more-button))) > .ib-toolbar-unit:has(> .ib-filter-more-button) {
+      margin-inline-start: auto;
+    }
+
     .ib-filter-collapse-lg .ib-filter-row > .ib-filter-more-fields {
       display: none;
     }
@@ -438,6 +456,12 @@
       flex: none;
     }
 
+    /* Alone in the toolbar (every other field went into the sheet), the button sits at its end, where a list's
+       filter icon is, not at the start of an empty row. */
+    .ib-filter-collapse-xl .ib-toolbar-start:not(:has(> :not(.ib-toolbar-unit), > .ib-toolbar-unit > :not(.ib-filter-sheet-field, .ib-filter-more-button))) > .ib-toolbar-unit:has(> .ib-filter-more-button) {
+      margin-inline-start: auto;
+    }
+
     .ib-filter-collapse-xl .ib-filter-row > .ib-filter-more-fields {
       display: none;
     }
@@ -545,6 +569,12 @@
     .ib-filter-collapse-xxl .ib-filter-more-button {
       display: inline-flex;
       flex: none;
+    }
+
+    /* Alone in the toolbar (every other field went into the sheet), the button sits at its end, where a list's
+       filter icon is, not at the start of an empty row. */
+    .ib-filter-collapse-xxl .ib-toolbar-start:not(:has(> :not(.ib-toolbar-unit), > .ib-toolbar-unit > :not(.ib-filter-sheet-field, .ib-filter-more-button))) > .ib-toolbar-unit:has(> .ib-filter-more-button) {
+      margin-inline-start: auto;
     }
 
     .ib-filter-collapse-xxl .ib-filter-row > .ib-filter-more-fields {
