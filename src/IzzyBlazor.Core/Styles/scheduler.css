@@ -513,6 +513,15 @@
   }
   .ib-sched-more:hover { text-decoration: underline; }
 
+  /* A week on a phone's screen (under 640px): the same days as a list, by day, where five or seven
+     columns would leave each appointment a few letters. The list is drawn beside the columns and shows
+     only there. */
+  .ib-sched-phone-list { display: none; }
+  @media (width < 40rem) {
+    .ib-sched > .ib-sched-cols:has(~ .ib-sched-phone-list) { display: none; }
+    .ib-sched > .ib-sched-phone-list { display: block; }
+  }
+
   /* ---- Agenda ---- */
   .ib-sched-agenda {
     margin: 0;

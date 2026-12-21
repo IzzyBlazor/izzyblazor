@@ -50,6 +50,8 @@
     CRM, a booking's in a clinic. Hovering still shows its card.
 
     On phones:
+    - On a screen under 640px, Week and Work week show their days as a list, by day, as Agenda does:
+      the columns would leave each appointment a few letters. The toolbar and the address are the same.
     - Where its space is under 640px the time gutter narrows, weekday names shorten, New keeps only its
       icon, and Today becomes an icon with the day's number. With `Grow`, the hours fill the page's column
       only on a screen 768px or wider; narrower, the page scrolls.
@@ -192,6 +194,7 @@
         </div>
     }
 
+    @{ _phoneList = false; }
     @switch (view)
     {
         case SchedulerView.Month:
@@ -202,6 +205,11 @@
             break;
         default:
             @Columns(entries, first, days, today, culture)
+            @* A week on a phone's screen: the same days as a list, by day (the columns hide there). *@
+            @if (view is SchedulerView.Week or SchedulerView.WorkWeek)
+            {
+                @Agenda(entries, first, days, today, culture, phone: true)
+            }
             break;
     }
     @Editor
@@ -768,6 +776,10 @@
     private ElementReference _view;
     private bool _focusView;
 
+    // A week's list for phones (Agenda with phone), drawn beside its columns: whichever shows takes focus.
+    private ElementReference _list;
+    private bool _phoneList;
+
     private async Task RetryAsync()
     {
         await LoadAsync();
@@ -781,6 +793,11 @@
         if (!_focusView) return;
         _focusView = false;
         await _view.FocusAsync();
+        if (_phoneList)
+        {
+            // Hidden, the columns took no focus: the list, on a phone's screen, takes it.
+            await _list.FocusAsync();
+        }
     }
 
     /// <inheritdoc />
@@ -1128,16 +1145,35 @@
 
     // ---- Agenda: the coming days' appointments, by day. ----
 
-    private RenderFragment Agenda(List<SchedulerEntry> entries, DateOnly first, int days, DateOnly today, CultureInfo culture) => __builder =>
+    // With phone, a week's list for a screen under 640px, where its columns hide: shown only there.
+    private RenderFragment Agenda(List<SchedulerEntry> entries, DateOnly first, int days, DateOnly today, CultureInfo culture, bool phone = false) => __builder =>
     {
-        var any = false;
-        <ol class="ib-sched-agenda" tabindex="-1" aria-busy="@(_loading ? "true" : null)" @ref="_view">
+        var any = Enumerable.Range(0, days).Any(d => SchedulerLayout.OnDay(entries, first.AddDays(d), withBars: true).Count > 0);
+        if (phone)
+        {
+            _phoneList = true;
+            <ol class="ib-sched-agenda ib-sched-phone-list" tabindex="-1" aria-busy="@(_loading ? "true" : null)" @ref="_list">@ListDays(entries, first, days, today, culture)</ol>
+            @if (!any)
+            {
+                <p class="ib-sched-empty ib-sched-phone-list">@TextDefaults.SchedulerEmpty</p>
+            }
+            return;
+        }
+        <ol class="ib-sched-agenda" tabindex="-1" aria-busy="@(_loading ? "true" : null)" @ref="_view">@ListDays(entries, first, days, today, culture)</ol>
+        @if (!any)
+        {
+            <p class="ib-sched-empty">@TextDefaults.SchedulerEmpty</p>
+        }
+    };
+
+    // The days with appointments, each with its date and its appointments' times and titles.
+    private RenderFragment ListDays(List<SchedulerEntry> entries, DateOnly first, int days, DateOnly today, CultureInfo culture) => __builder =>
+    {
             @for (var d = 0; d < days; d++)
             {
                 var day = first.AddDays(d);
                 var own = SchedulerLayout.OnDay(entries, day, withBars: true);
                 if (own.Count == 0) continue;
-                any = true;
                 <li class="@DayClass("ib-sched-agenda-day", day, today)">
                     <div class="ib-sched-agenda-head">
                         <a class="ib-sched-agenda-date" aria-current="@(day == today ? "date" : null)" href="@Href(SchedulerView.Day, day)" @onclick="() => GoAsync(SchedulerView.Day, day)" @onclick:preventDefault="Bound">
@@ -1171,11 +1207,6 @@
                     </ul>
                 </li>
             }
-        </ol>
-        @if (!any)
-        {
-            <p class="ib-sched-empty">@TextDefaults.SchedulerEmpty</p>
-        }
     };
 
     // An appointment's link to its form.
