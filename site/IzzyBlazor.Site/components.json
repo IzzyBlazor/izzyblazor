@@ -1642,6 +1642,11 @@
             "noscript": "Press Enter or Apply to filter.",
             "static": "Filters apply after a pause in typing, without a full reload."
           } },
+        { "id": "filter-form-chips", "title": "Chips", "lead": "For a filter with a few choices, often a list's only one, set `Chips` on a `FilterSelect`. Its choices show as chips in the row, \"All\" first, and a tap applies one. On a phone they stay in the row and scroll sideways.",
+          "notes": {
+            "noscript": "Choose a chip, then press Apply.",
+            "static": "A tap applies the choice without a full reload."
+          } },
         { "id": "filter-form-collapse", "title": "On a phone", "height": 460, "page": true, "phone": true,
           "notes": {
             "noscript": "The sheet opens without its fields, which need JavaScript. The search applies on Enter.",

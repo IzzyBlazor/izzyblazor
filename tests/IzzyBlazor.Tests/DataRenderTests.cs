@@ -262,6 +262,35 @@ public class DataRenderTests : BunitContext
     }
 
     [Fact]
+    public void A_filter_selects_chips_stay_in_a_collapsing_forms_row_with_the_value_chosen()
+    {
+        GoTo("/orders?status=Paid&large=true");
+        var cut = Render<FilterForm>(p => p.Add(f => f.ChildContent, (RenderFragment)(builder =>
+        {
+            builder.OpenComponent<FilterSelect>(0);
+            builder.AddComponentParameter(1, nameof(FilterSelect.Name), "status");
+            builder.AddComponentParameter(2, nameof(FilterSelect.Label), "Status");
+            builder.AddComponentParameter(3, nameof(FilterSelect.Items), new[] { "Paid", "Failed" });
+            builder.AddComponentParameter(4, nameof(FilterSelect.Chips), true);
+            builder.CloseComponent();
+            builder.OpenComponent<FilterCheckbox>(5);
+            builder.AddComponentParameter(6, nameof(FilterCheckbox.Name), "large");
+            builder.AddComponentParameter(7, nameof(FilterCheckbox.Label), "Large orders");
+            builder.CloseComponent();
+        })));
+
+        // The chips are the row's radios, "All" first, named by the label; none is in the sheet's fields.
+        var group = cut.Find("form > .ib-filter-chipset [role=radiogroup]");
+        Assert.Equal("Status", group.GetAttribute("aria-label"));
+        Assert.Equal(["", "Paid", "Failed"], group.QuerySelectorAll("input[type=radio][name=status]").Select(i => i.GetAttribute("value")));
+        Assert.True(group.QuerySelector("input[value=Paid]")!.HasAttribute("checked"));
+        Assert.Empty(cut.FindAll(".ib-filter-more-fields input[name=status]"));
+
+        // The sheet's count is of its own filters: the checkbox, not the chips.
+        Assert.Equal("1", cut.Find(".ib-filter-count").TextContent.Trim());
+    }
+
+    [Fact]
     public void A_collapsing_filter_form_keeps_the_search_in_its_row_and_counts_the_panels_filters()
     {
         GoTo("/orders?q=ada&status=Paid&large=true&placed=2026-11-01&placed-to=2026-11-30&total=100&total-to=500");

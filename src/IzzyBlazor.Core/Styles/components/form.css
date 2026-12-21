@@ -2126,6 +2126,48 @@
     outline-offset: 2px;
   }
 
+  /* A FilterSelect's Chips: one line that scrolls sideways when it doesn't fit (a phone), never wrapping,
+     with room inside for the focus ring. In a toolbar it can shrink to what's left of the row. */
+  .ib-filter-chipset {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .ib-filter-chip-options {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: var(--ib-space-2);
+    margin: -6px -4px;
+    padding: 6px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  /* 32px chips at every density and pointer, as a toolbar's small buttons are drawn; on touch the radio
+     over each reaches 44px tall, unseen (the line's padding gives it room). */
+  .ib-filter-chip-options > .ib-check {
+    flex: none;
+    min-height: 2rem;
+    white-space: nowrap;
+  }
+
+  @media (pointer: coarse) {
+    .ib-filter-chip-options .ib-check-input {
+      inset-block: -6px;
+      height: auto;
+    }
+  }
+
+  .ib-toolbar-item:has(> .ib-filter-chipset) {
+    min-width: 0;
+  }
+
+  /* A toolbar's units keep their size (toolbar.css); the chips' can shrink, so the line scrolls. */
+  .ib-toolbar .ib-toolbar-unit:has(> .ib-toolbar-item > .ib-filter-chipset) {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
   /* Rating: a radio covers each star, unseen. The stars fill up to the checked one, and up to the
      pointer while it's over them. A display fills a copy of the stars to --ib-rating-fill. */
   /* Gold by default: in light, a yellow fill inside an amber edge, which gives the 3:1 against

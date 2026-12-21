@@ -68,7 +68,7 @@
         {
             <input type="hidden" name="@key" value="@value" />
         }
-        @* Collapsing: the searches stay in the row; the other fields are in the row on a wide screen, and
+        @* Collapsing: the searches and chips stay in the row; the other fields are in the row on a wide screen, and
            in the panel the button opens below the width. *@
         @if (CollapseBelow is null)
         {
@@ -79,9 +79,9 @@
         }
         else
         {
-            @foreach (var search in _context.Searches)
+            @foreach (var field in _context.RowFields)
             {
-                @search.Hoisted
+                @field.Hoisted
             }
             @* The fields are the row's, outside the sheet: a dialog around them would be heard on a wide
                screen, and no role can take a dialog's away. Below the width the button opens the sheet, a
@@ -314,7 +314,7 @@
     private GridSortChoices? GridSort => CollapseBelow is not null ? Grid?.SortChoices : null;
 
     // A filter in the sheet: not a search (in the row) or a sort.
-    private bool InPanel(string key) => IsField(key) && !_context.SortNames.Contains(key) && !_context.Searches.Any(s => string.Equals(s.QueryName, key, StringComparison.OrdinalIgnoreCase));
+    private bool InPanel(string key) => IsField(key) && !_context.SortNames.Contains(key) && !_context.RowFields.Any(s => string.Equals(s.QueryName, key, StringComparison.OrdinalIgnoreCase));
 
     private List<string> Names()
     {
@@ -329,7 +329,7 @@
         var chips = new List<(string, string)>();
         foreach (var field in _context.Fields)
         {
-            foreach (var (text, remove) in field.Chips(ValueOf))
+            foreach (var (text, remove) in field.SetChips(ValueOf))
             {
                 var keys = new Dictionary<string, object?>(remove, StringComparer.OrdinalIgnoreCase);
                 foreach (var page in query.Keys.Where(IsPage))

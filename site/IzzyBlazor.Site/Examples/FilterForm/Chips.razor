@@ -1,0 +1,35 @@
+<Stack Gap="4" Grow>
+    <FilterForm Label="Filter tickets">
+        <FilterSelect Name="status" Label="Status" Items="Statuses" AllText="All tickets" Chips />
+    </FilterForm>
+    <Table Items="Found" PageSize="5" Caption="Tickets" QueryPrefix="tickets-" EmptyText="No tickets" Grow>
+        <Columns>
+            <PropertyColumn Property="t => t.Subject" />
+            <PropertyColumn Property="t => t.Customer" />
+            <PropertyColumn Property="t => t.Status" />
+        </Columns>
+    </Table>
+</Stack>
+
+@code {
+    [SupplyParameterFromQuery(Name = "status")] private string? Status { get; set; }
+
+    private IEnumerable<Ticket> Found => All.Where(t => string.IsNullOrEmpty(Status) || t.Status == Status);
+
+    @* hide *@
+    private static readonly string[] Statuses = ["Open", "Pending", "Solved"];
+
+    private static readonly Ticket[] All =
+    [
+        new("Can't reset my password", "Northwind", "Open"),
+        new("Invoice shows the wrong tax rate", "Fabrikam", "Pending"),
+        new("Export to CSV times out", "Contoso", "Open"),
+        new("Add a second admin", "Tailspin", "Solved"),
+        new("Webhook retries twice", "Northwind", "Pending"),
+        new("Refund for a duplicate charge", "Litware", "Solved"),
+        new("SSO login loops", "Contoso", "Open"),
+    ];
+
+    private sealed record Ticket(string Subject, string Customer, string Status);
+    @* /hide *@
+}

@@ -43,21 +43,21 @@ internal sealed class FilterFormContext
     /// <summary>The first of the toolbar's fields that go in the sheet, in the order they joined.</summary>
     public FilterFieldBase? FirstInSheet() => Fields.FirstOrDefault(f => f.SheetItem);
 
-    /// <summary>Whether the form folds its fields into a panel below a width; the searches stay in its row.</summary>
+    /// <summary>Whether the form folds its fields into a panel below a width; the searches and chips stay in its row.</summary>
     public bool Collapses { get; set; }
 
-    /// <summary>The form's searches, which it draws in its row when it collapses.</summary>
-    public List<FilterSearch> Searches { get; } = [];
+    /// <summary>The fields that stay in the form's row when it collapses, which it draws there itself: its searches, and a FilterSelect's chips.</summary>
+    public List<FilterFieldBase> RowFields { get; } = [];
 
-    public void Add(FilterSearch search)
+    public void AddToRow(FilterFieldBase field)
     {
-        Searches.Add(search);
+        RowFields.Add(field);
         Changed?.Invoke();
     }
 
-    public void Remove(FilterSearch search)
+    public void RemoveFromRow(FilterFieldBase field)
     {
-        if (Searches.Remove(search))
+        if (RowFields.Remove(field))
         {
             Changed?.Invoke();
         }
@@ -131,8 +131,21 @@ public abstract class FilterFieldBase : IzzyPartBase, IToolbarItem, IDisposable
     /// <summary>The estimated width in pixels at a 16px root in a toolbar, or null when unknown.</summary>
     private protected virtual double? ToolbarWidth => null;
 
-    /// <summary>Whether it goes in its form's sheet below the form's width: not a search, which stays in the row.</summary>
+    /// <summary>Whether it goes in its form's sheet below the form's width: not a search or chips, which stay in the row.</summary>
     private protected virtual bool InSheet => true;
+
+    /// <summary>A field that stays in the row (<see cref="FilterFormContext.RowFields"/>), drawn by a form that collapses.</summary>
+    internal RenderFragment Hoisted => builder =>
+    {
+        // The form draws before this field's own parameters are set: read the address now.
+        Read();
+        DrawInRow(builder);
+    };
+
+    /// <summary>What a form that collapses draws in its row for a field that stays there.</summary>
+    private protected virtual void DrawInRow(RenderTreeBuilder builder)
+    {
+    }
 
     /// <inheritdoc />
     protected sealed override void BuildRenderTree(RenderTreeBuilder builder)
@@ -166,7 +179,8 @@ public abstract class FilterFieldBase : IzzyPartBase, IToolbarItem, IDisposable
     {
         var sheet = InSheet && Form is { Collapses: true };
         builder.OpenElement(0, "div");
-        builder.AddAttribute(1, "class", sheet ? "ib-toolbar-item ib-filter-tool ib-filter-sheet-field" : InSheet ? "ib-toolbar-item ib-filter-tool" : "ib-toolbar-item ib-filter-tool ib-filter-tool-search");
+        // A search has a search's width; chips, which stay in the row too, have their own.
+        builder.AddAttribute(1, "class", sheet ? "ib-toolbar-item ib-filter-tool ib-filter-sheet-field" : this is FilterSearch ? "ib-toolbar-item ib-filter-tool ib-filter-tool-search" : "ib-toolbar-item ib-filter-tool");
         builder.AddContent(2, Draw);
         builder.CloseElement();
         if (sheet && Form!.FirstInSheet() == this)
@@ -310,7 +324,7 @@ public abstract class FilterFieldBase : IzzyPartBase, IToolbarItem, IDisposable
     /// The chips of this filter, each with the query keys its remove link sets (null drops a key): by
     /// default its one <see cref="Chip"/>, which clears the whole filter.
     /// </summary>
-    internal virtual IEnumerable<(string Text, IReadOnlyDictionary<string, object?> Remove)> Chips(Func<string, string?> valueOf) =>
+    internal virtual IEnumerable<(string Text, IReadOnlyDictionary<string, object?> Remove)> SetChips(Func<string, string?> valueOf) =>
         Chip(valueOf) is { Length: > 0 } text ? [(text, Keys.ToDictionary(k => k, _ => (object?)null))] : [];
 
     /// <summary>
@@ -318,7 +332,7 @@ public abstract class FilterFieldBase : IzzyPartBase, IToolbarItem, IDisposable
     /// text, a toggle's label, and by default its chips' words, where a value alone wouldn't say what it
     /// filters ("Filed: Dec 1 to Dec 5").
     /// </summary>
-    internal virtual IEnumerable<string> Names(Func<string, string?> valueOf) => Chips(valueOf).Select(c => c.Text);
+    internal virtual IEnumerable<string> Names(Func<string, string?> valueOf) => SetChips(valueOf).Select(c => c.Text);
 
     /// <summary>"{Label}: {value}".</summary>
     private protected string ChipOf(string value) =>
@@ -695,22 +709,17 @@ public sealed class FilterSearch : FilterFieldBase
     private protected override void OnResolve() =>
         _searchKey = Name.Length == 0 && Form?.Target?.Invoke() is { FilterColumnsReady: true } view ? view.SearchKey : null;
 
-    /// <summary>The search, drawn by a form that collapses: it stays in the form's row, out of the panel.</summary>
-    internal RenderFragment Hoisted => builder =>
-    {
-        // The form draws before this field's own parameters are set: read the address now.
-        Read();
-        DrawBox(builder);
-    };
+    // The search, drawn by a form that collapses: it stays in the form's row, out of the panel.
+    private protected override void DrawInRow(RenderTreeBuilder builder) => DrawBox(builder);
 
     /// <inheritdoc />
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        Form?.Add(this);
+        Form?.AddToRow(this);
     }
 
-    private protected override void OnDispose() => Form?.Remove(this);
+    private protected override void OnDispose() => Form?.RemoveFromRow(this);
 
     /// <inheritdoc />
     private protected override void Draw(RenderTreeBuilder builder)
@@ -781,11 +790,72 @@ public sealed class FilterSelect : FilterFieldBase
     /// </summary>
     [Parameter] public string? AllText { get; set; }
 
+    /// <summary>
+    /// Show the choices as chips in the row, "All" first, in place of a button that opens them: for a filter
+    /// with a few choices, often a list's only one. One is always chosen, and a tap applies it. The chips stay
+    /// in the row below a form's <c>CollapseBelow</c>, on one line that scrolls sideways, rather than going
+    /// in the sheet. They're radio buttons, heard as such, named by <see cref="FilterFieldBase.Label"/>.
+    /// </summary>
+    [Parameter] public bool Chips { get; set; }
+
     private protected override bool RequiresLabel => true;
 
     private protected override bool ShowsSet => false;
 
     private protected override string? UnsetText => AllText;
+
+    private protected override bool InSheet => !Chips;
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        if (Chips)
+        {
+            Form?.AddToRow(this);
+        }
+    }
+
+    private protected override void OnDispose() => Form?.RemoveFromRow(this);
+
+    private protected override void DrawInRow(RenderTreeBuilder builder) => DrawChips(builder);
+
+    // The choices as chips: radios in a row, each a pill, the chosen one filled and checked (RadioGroup's Chips).
+    private void DrawChips(RenderTreeBuilder builder)
+    {
+        builder.OpenElement(0, "div");
+        builder.AddAttribute(1, "class", FieldClass("chipset"));
+        builder.OpenElement(2, "div");
+        builder.AddAttribute(3, "class", "ib-chips ib-filter-chip-options");
+        builder.AddAttribute(4, "role", "radiogroup");
+        builder.AddAttribute(5, "aria-label", LabelText);
+        foreach (var (value, text) in Options().Prepend(("", AllText ?? TextDefaults.FilterAll)))
+        {
+            builder.OpenElement(10, "label");
+            builder.SetKey(value);
+            builder.AddAttribute(11, "class", "ib-check");
+            builder.OpenElement(12, "input");
+            builder.AddMultipleAttributes(13, InputAttributes);
+            builder.AddAttribute(14, "type", "radio");
+            builder.AddAttribute(15, "name", PostName);
+            builder.AddAttribute(16, "value", value);
+            builder.AddAttribute(17, "class", "ib-check-input");
+            builder.AddAttribute(18, "checked", string.Equals(value, CurrentValue ?? "", StringComparison.OrdinalIgnoreCase));
+            builder.CloseElement();
+            builder.OpenComponent<OwnIcon>(19);
+            builder.AddComponentParameter(20, nameof(OwnIcon.Purpose), IconPurpose.Check);
+            builder.CloseComponent();
+            builder.OpenElement(21, "span");
+            builder.AddAttribute(22, "class", "ib-check-label");
+            builder.AddContent(23, text);
+            builder.CloseElement();
+            builder.CloseElement();
+        }
+
+        builder.AddContent(30, OperatorInput);
+        builder.CloseElement();
+        builder.CloseElement();
+    }
 
     // Each value once: a repeated value would only confuse (and Items plus EnumType can overlap).
     private IEnumerable<(string Value, string Text)> Options() =>
@@ -796,9 +866,22 @@ public sealed class FilterSelect : FilterFieldBase
         : null;
 
     /// <inheritdoc />
-    private protected override void Draw(RenderTreeBuilder builder) =>
+    private protected override void Draw(RenderTreeBuilder builder)
+    {
+        if (Chips)
+        {
+            // A form that collapses draws them in its row itself (Hoisted); a toolbar's are its own item.
+            if (Form is not { Collapses: true } || InToolbar)
+            {
+                DrawChips(builder);
+            }
+
+            return;
+        }
+
         DrawButton(builder, "select", Shown, b => DrawChoices(b, false, Options().Prepend(("", AllText ?? TextDefaults.FilterAll)),
             v => string.Equals(v, CurrentValue ?? "", StringComparison.OrdinalIgnoreCase)));
+    }
 
     internal override string? Chip(Func<string, string?> valueOf) => Shown is { } shown ? ChipOf(shown) : null;
 
@@ -867,7 +950,7 @@ public sealed class FilterMultiSelect : FilterFieldBase
         Options().Where(o => _chosen.Contains(o.Value)).Select(o => o.Text);
 
     // A chip for each value chosen ("Status: Active", "Status: Invited"), each removing only its own.
-    internal override IEnumerable<(string Text, IReadOnlyDictionary<string, object?> Remove)> Chips(Func<string, string?> valueOf)
+    internal override IEnumerable<(string Text, IReadOnlyDictionary<string, object?> Remove)> SetChips(Func<string, string?> valueOf)
     {
         var chosen = Options().Where(o => _chosen.Contains(o.Value)).ToList();
         return chosen.Select(o => (ChipOf(o.Text), (IReadOnlyDictionary<string, object?>)new Dictionary<string, object?>
