@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Components;
+
 namespace IzzyBlazor;
 
 /// <summary>What <see cref="Stepper"/> shares with its <see cref="Step"/>s.</summary>
@@ -10,6 +12,8 @@ internal sealed class StepperContext(Stepper owner)
     public string CompletedLabel => owner.EffectiveCompletedLabel;
 
     public string StepOf => owner.StepOfText;
+
+    public RenderFragment<StepperCount>? CountTemplate => owner.CountTemplate;
 
     /// <summary>The phone's dots form, where a step's link is plain text (StepperSmallScreen.Dots).</summary>
     public bool Dots => owner.Dots;

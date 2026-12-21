@@ -81,6 +81,14 @@
 
     internal string StepOfText => TextDefaults.StepOf;
 
+    /// <summary>
+    /// The line under the dots on a phone (<see cref="StepperSmallScreen.Dots"/>), in place of "Step 2 of 3 ·
+    /// Attachments": for steps that aren't a wizard's, such as a pipeline's stages ("Stage 4 of 5 · Negotiation").
+    /// Its context has the current step's number, how many steps there are and the current step's label.
+    /// Screen readers don't read it: they hear the count from the list.
+    /// </summary>
+    [Parameter] public RenderFragment<StepperCount>? CountTemplate { get; set; }
+
     // StepCount is internal, which markup can't name.
     private static readonly RenderFragment CountLine = builder =>
     {

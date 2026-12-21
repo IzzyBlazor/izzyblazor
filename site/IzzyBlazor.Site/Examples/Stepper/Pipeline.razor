@@ -1,0 +1,11 @@
+@* A deal's stages: the line under the dots on a phone counts stages, not steps. *@
+<Stepper Current="4" Label="Deal stage">
+    <CountTemplate>Stage @context.Current of @context.Total · <strong>@context.Label</strong></CountTemplate>
+    <ChildContent>
+        <Step Label="Discovery" />
+        <Step Label="Qualified" />
+        <Step Label="Proposal" />
+        <Step Label="Negotiation" />
+        <Step Label="Won" />
+    </ChildContent>
+</Stepper>

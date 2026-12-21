@@ -2158,7 +2158,8 @@
         { "id": "stepper-checkout", "title": "Checkout", "height": 680, "page": true },
         { "id": "stepper-vertical", "title": "Vertical, with descriptions", "lead": "To keep the steps in a column on every screen, set `Orientation` to `Orientation.Vertical`. A `Step` can have a `Description`, and an `Icon` that shows until the step is done." },
         { "id": "stepper-sizes", "title": "Sizes", "lead": "To scale the markers and text, set `Size`." },
-        { "id": "stepper-optional", "title": "A step that only sometimes applies", "lead": "To leave out a step that doesn't apply this time, such as a gift message, set `Visible` to false. The steps after it keep their numbers in order." }
+        { "id": "stepper-optional", "title": "A step that only sometimes applies", "lead": "To leave out a step that doesn't apply this time, such as a gift message, set `Visible` to false. The steps after it keep their numbers in order." },
+        { "id": "stepper-pipeline", "title": "A pipeline's stages", "lead": "On a phone the line under the dots says \"Step 2 of 3\". For steps that aren't a wizard's, such as a deal's stages, set `CountTemplate` to say what they are. Its context has the current step's number, the total and the current step's label." }
       ]
     },
 

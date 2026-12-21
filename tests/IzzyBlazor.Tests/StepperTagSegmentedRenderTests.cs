@@ -59,6 +59,19 @@ public class StepperTagSegmentedRenderTests : BunitContext
     }
 
     [Fact]
+    public void Stepper_count_template_draws_the_phone_line()
+    {
+        var cut = Render<Stepper>(p => p
+            .Add(s => s.Current, 2)
+            .Add(s => s.CountTemplate, c => $"Stage {c.Current} of {c.Total} · {c.Label}")
+            .AddChildContent<Step>(s => s.Add(x => x.Label, "Discovery"))
+            .AddChildContent<Step>(s => s.Add(x => x.Label, "Qualified"))
+            .AddChildContent<Step>(s => s.Add(x => x.Label, "Won")));
+
+        Assert.Equal("Stage 2 of 3 · Qualified", cut.Find("li.ib-steps-count").TextContent);
+    }
+
+    [Fact]
     public void Segmented_control_is_a_fieldset_of_radios()
     {
         var context = new EditContext(_model);

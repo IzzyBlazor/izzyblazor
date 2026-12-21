@@ -2,7 +2,7 @@
 
 @* Stepper's Overview, written by hand after the selection Overviews: the current step, a checkout
    (a checkout, in a frame with a phone width), vertical with descriptions, a step that only
-   sometimes applies, sizes, and the ends. Parts, Accessibility and See also come from the metadata
+   sometimes applies, a pipeline's stages (with a phone width), sizes, and the ends. Parts, Accessibility and See also come from the metadata
    and the doc comments. *@
 
 <TextBlock>A stepper shows where the user is in a process, such as a checkout or a setup wizard. It's an ordered list that works <Anchor Href="docs/common/render-modes">with JavaScript off</Anchor>, so it looks the same on every page. Your page sets which step is <Code>Current</Code>.</TextBlock>
@@ -25,6 +25,10 @@
 <TextBlock>Some steps apply only sometimes, such as a gift message. To leave out a step that doesn't apply this time, set its <Code>Visible</Code> to false. The steps after it are numbered to match.</TextBlock>
 <ExampleViewer Example="stepper-optional" />
 <TextBlock>Use <Code>Visible</Code> rather than <Code>@@if</Code>. On interactive pages, Blazor renders a step that appears later after the others, so it would be numbered last.</TextBlock>
+
+<Heading Level="2">A pipeline's stages</Heading>
+<TextBlock>On a phone the line under the dots reads "Step 2 of 3". For steps that aren't a wizard's, such as a deal's stages, set <Code>CountTemplate</Code> to say what they are. Its context has the current step's number, the total and the current step's label.</TextBlock>
+<ExampleViewer Example="stepper-pipeline" WidthSwitch />
 
 <Heading Level="2">Sizes</Heading>
 <TextBlock>The size scales the markers and the text with the buttons and fields around them. To choose one, set <Code>Size</Code>.</TextBlock>
