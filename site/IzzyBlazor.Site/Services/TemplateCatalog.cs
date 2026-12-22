@@ -77,8 +77,11 @@ public sealed class TemplateCatalog
     // plainest. One that isn't named here follows them, A to Z.
     private static readonly string[] Order = ["blazor", "sidebar", "topnav", "rail", "docs", "inbox", "site"];
 
-    /// <summary>Every template: the starters in the design's order (IzzyBlazor App first), then the kits.</summary>
+    /// <summary>Every template: the starters in the design's order (Blazor Web App first), then the kits.</summary>
     public IReadOnlyList<Template> All { get; }
+
+    /// <summary>The starter the others and the kits are made over (Blazor Web App): the gallery shows it apart from them.</summary>
+    public Template? Base => ById("blazor");
 
     /// <summary>How many app starters a free account adds (the open base starter isn't one), for the copy that counts them.</summary>
     public int FreeStarters => All.Count(t => !t.IsKit && t.Account);

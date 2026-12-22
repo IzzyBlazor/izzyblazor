@@ -11,7 +11,7 @@
 // and without accounts an empty AppDbContext. izzy database set swaps these migrations when the provider changes.
 {
   "id": "blazor",
-  "name": "IzzyBlazor App",
+  "name": "Blazor Web App",
   "kind": "starter",
   "tags": ["App shell"],
   "summary": "Microsoft's Blazor Web App, with its options and more, plus IzzyBlazor's components and theme in every render mode.",
@@ -60,7 +60,7 @@
       },
       "Starter": {
         "type": "string", "default": "", "x-hidden": true,
-        "description": "The name of the shell starter made over this one, such as Docs site: it has no sample pages, and the welcome page names it. Empty for IzzyBlazor App itself."
+        "description": "The name of the shell starter made over this one, such as Docs site: it has no sample pages, and the welcome page names it. Empty for Blazor Web App itself."
       },
       "Empty": {
         "title": "Leave out sample pages", "type": "boolean", "default": false,

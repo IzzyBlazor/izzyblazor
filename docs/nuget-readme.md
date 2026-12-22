@@ -41,7 +41,7 @@ Every page starts as working HTML: before IzzyBlazor's script loads, and while a
 
 ## Getting started
 
-For a new app, use the IzzyBlazor App starter (`dotnet new starter-blazor`, in the IzzyBlazor.Templates package). In an app you already have, run `izzy init` (the IzzyBlazor.Cli tool). See [Get started](https://izzyblazor.com/docs/get-started/create-app). To set it up by hand, install the package in your server project:
+For a new app, use the Blazor Web App starter (`dotnet new starter-blazor`, in the IzzyBlazor.Templates package). In an app you already have, run `izzy init` (the IzzyBlazor.Cli tool). See [Get started](https://izzyblazor.com/docs/get-started/create-app). To set it up by hand, install the package in your server project:
 
 ```bash
 dotnet add package IzzyBlazor --prerelease

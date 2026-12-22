@@ -3,7 +3,7 @@
 <!--#if (ShellStarter) -->
 A Blazor Web App made with IzzyBlazor's {{Starter}} starter.
 <!--#else -->
-A Blazor Web App made with the IzzyBlazor App starter.
+A Blazor Web App made with IzzyBlazor's Blazor Web App starter.
 <!--#endif -->
 
 ## Run it

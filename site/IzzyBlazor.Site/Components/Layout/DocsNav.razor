@@ -69,6 +69,10 @@ else
         @* Every template under its kind's heading (Starters, App kits, Pages, Blocks), A to Z: tags filter the
            gallery, and kinds are few enough that no heading holds one item. *@
         <NavItem Href="templates" Match="NavLinkMatch.All">Overview</NavItem>
+        @if (Gallery.Base is { } start)
+        {
+            <NavItem Href="@start.Href">@start.Name</NavItem>
+        }
         @foreach (var kind in Enum.GetValues<TemplateKind>())
         {
             <NavLabel>@TemplateGallery.Heading(kind)</NavLabel>

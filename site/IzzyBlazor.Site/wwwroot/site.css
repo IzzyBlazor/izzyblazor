@@ -1033,6 +1033,10 @@ html:has(> body > .frame) body { margin: 0; }
   border-radius: var(--ib-radius-lg);
   background: var(--ib-color-fill-subtle);
 }
+/* The base starter's row, between how templates work and the gallery's filters. */
+.site-base-app { margin-block-end: var(--ib-space-8); }
+/* On a phone the command goes on to a second line, so its copy button stays in view. */
+@media (width < 640px) { .site-base-app .site-install code { white-space: normal; } }
 .site-blocks-point { display: flex; align-items: flex-start; gap: var(--ib-space-3); }
 .site-blocks-point > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .site-blocks-point-icon {
@@ -1129,6 +1133,8 @@ html:has(> body > .frame) body { margin: 0; }
 /* A block's settings: the choices and a default stay on one line, but for a sentence-long default,
    which wraps at 16rem; the description takes the rest of the width. */
 .site-settings :is(.site-choices, .site-default) { white-space: nowrap; }
+/* Room for the longest choices on their one line (Standard | Compact | Soft | Editorial). */
+.site-settings .site-choices { max-width: 19rem; }
 .site-settings .site-default-long { display: inline-block; width: 16rem; white-space: normal; }
 /* Under 1280px the table is narrower than its four columns: a long run of choices (None | Server | WebAssembly |
    Auto) wraps between them at 9rem and a sentence-long default at 12rem; the other columns stay on one line.

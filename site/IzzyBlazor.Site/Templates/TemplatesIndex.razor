@@ -46,6 +46,28 @@
         </Grid>
     </section>
 
+    @if (Gallery.Base is { } start)
+    {
+        @* The base starter, apart from the layouts below: what dotnet new blazor gives, with IzzyBlazor. *@
+        <Card Class="site-base-app">
+            <Row Gap="5" Justify="Justify.Between" Align="Align.Center" Wrap>
+                <Stack Gap="1">
+                    <Heading Level="2" Size="TextSize.Md" id="@start.Id"><Anchor Href="@start.Href">@start.Name</Anchor></Heading>
+                    <TextBlock Size="TextSize.Sm" Color="Color.Muted">Microsoft's Blazor Web App, rebuilt with IzzyBlazor.</TextBlock>
+                    <TextBlock Size="TextSize.Sm" Color="Color.Muted">Same options as <code>dotnet new blazor</code>. No account needed.</TextBlock>
+                </Stack>
+                <Row Gap="3" Align="Align.Center" Wrap>
+                    <Row Gap="2" Align="Align.Center" Class="site-install">
+                        <TextBlock As="span" Color="Color.Muted" aria-hidden="true">$</TextBlock>
+                        <Code>@BaseCommand(start)</Code>
+                        <CopyButton Text="@BaseCommand(start)" Label="Copy the command" Size="ControlSize.Sm" />
+                    </Row>
+                    <Button Href="docs/get-started/create-app" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Create an app</Button>
+                </Row>
+            </Row>
+        </Card>
+    }
+
     <div class="site-filter-row">
         @* On a phone the three fold behind one Filters button (the phone rule for two or more). *@
         <FilterForm Label="Filter the templates">
@@ -113,6 +135,8 @@
     private static readonly string[] Tiers = ["free", "pro"];
 
     private List<GalleryItem> _shown = [];
+
+    private static string BaseCommand(Template start) => $"dotnet new {IzzyBlazor.Generation.TemplateExport.ShortName(start.Manifest)} -n MyApp";
 
     private string KindText(string slug)
     {

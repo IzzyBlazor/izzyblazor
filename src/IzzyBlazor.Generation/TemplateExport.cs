@@ -165,7 +165,8 @@ public static class TemplateExport
             ["author"] = "IzzyBlazor",
             ["classifications"] = new JsonArray("Web", "Blazor", "IzzyBlazor"),
             ["identity"] = $"IzzyBlazor.Templates.{manifest.Id}",
-            ["name"] = manifest.Name,
+            // Told apart from Microsoft's in dotnet new list and the IDEs: the blazor starter has its template's name.
+            ["name"] = $"{manifest.Name} (IzzyBlazor)",
             ["shortName"] = ShortName(manifest),
             ["preferNameDirectory"] = true,
             ["tags"] = new JsonObject { ["language"] = "C#", ["type"] = "project" },

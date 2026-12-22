@@ -19,7 +19,10 @@
         <Stack Gap="4" Class="site-pagehead">
             <Breadcrumb>
                 <BreadcrumbItem Href="templates">Templates</BreadcrumbItem>
-                <BreadcrumbItem Href="@(_template.IsKit ? "templates?kind=kits" : "templates?kind=starters")">@_template.Group</BreadcrumbItem>
+                @if (!_base)
+                {
+                    <BreadcrumbItem Href="@(_template.IsKit ? "templates?kind=kits" : "templates?kind=starters")">@_template.Group</BreadcrumbItem>
+                }
             </Breadcrumb>
             <Row Gap="3" Align="Align.Center" Wrap>
                 <Heading Level="1" Size="TextSize.Xl3">@_template.Name</Heading>
@@ -35,15 +38,9 @@
             <div class="site-lead">@_template.Manifest.Summary</div>
         </Stack>
 
-        @if (_screens.Count > 0)
+        @if (!_base)
         {
-            <TemplateScreens Name="@_template.Name" Folder="@($"img/templates/{_template.Id}")" Screens="_screens" />
-        }
-        else
-        {
-            <div class="site-block-stage">
-                <TemplatePicture Template="_template" Alt="@($"An app made from {_template.Name}")" />
-            </div>
+            @Pictures
         }
 
         @* The card that creates it, under the pictures, as a block's is under its preview (T3). *@
@@ -115,6 +112,13 @@
             </Table>
         }
 
+        @if (_base)
+        {
+            <Heading Level="2" id="sample-pages">Sample pages</Heading>
+            <TextBlock>Add <code>--empty</code> to leave them out.</TextBlock>
+            @Pictures
+        }
+
         @if (_template.Manifest.Modes.Count > 0)
         {
             <Heading Level="2" id="render-modes">Render modes</Heading>
@@ -145,6 +149,23 @@
 }
 
 @code {
+    // Its screenshots: first on the page, except the base starter's, which show Microsoft's sample pages and follow
+    // its options, the reason to choose it.
+    private RenderFragment Pictures => @<text>
+        @if (_screens.Count > 0)
+        {
+            <TemplateScreens Name="@_template!.Name" Folder="@($"img/templates/{_template!.Id}")" Screens="_screens" />
+        }
+        else
+        {
+            <div class="site-block-stage">
+                <TemplatePicture Template="_template!" Alt="@($"An app made from {_template!.Name}")" />
+            </div>
+        }
+    </text>;
+
+    private bool _base;
+
     [Parameter] public string Id { get; set; } = "";
 
     private Template? _template;
@@ -165,6 +186,7 @@
             return;
         }
 
+        _base = _template == Templates.Base;
         _screens = TemplateCatalog.Screens(_template);
         _options = _template.Options.ToList();
     }

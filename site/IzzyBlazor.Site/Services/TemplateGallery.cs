@@ -89,9 +89,10 @@ public sealed class TemplateGallery
             [.. s.Manifest.Screens.Select(x => new TemplateScreen(x.File, x.Caption, x.Alt, x.Phone))], s.DocsHref, s.DocsTitle, s.Manifest)));
         Screened = shown;
 
+        Base = templates.Base;
         List<GalleryItem> items =
         [
-            .. templates.All.Select(t => new GalleryItem(t.IsKit ? TemplateKind.Kits : TemplateKind.Starters, t.Id, t.Name, t.Manifest.Summary,
+            .. templates.All.Where(t => t != templates.Base).Select(t => new GalleryItem(t.IsKit ? TemplateKind.Kits : TemplateKind.Starters, t.Id, t.Name, t.Manifest.Summary,
                 t.Tags, !t.Free, t.Free && !t.Account, t.Href, t.Picture, t.PictureDark)),
             .. blocks.All.Select(b => new GalleryItem(b.IsPage ? TemplateKind.Pages : TemplateKind.Blocks, b.Id, b.Name, b.Manifest.Summary,
                 b.Tags, !b.Free, b.Free && !b.Account, b.Href, b.Picture, b.PictureDark)),
@@ -109,7 +110,10 @@ public sealed class TemplateGallery
     /// <summary>A page template shown by screens, by its id (users, crud-pages), or null.</summary>
     public ScreenedTemplate? ScreenedById(string id) => Screened.FirstOrDefault(s => s.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>Every item, by kind, then A to Z.</summary>
+    /// <summary>The base starter, in a row of its own above the gallery and not among its items: Microsoft's sample app, not a layout to choose.</summary>
+    public Template? Base { get; }
+
+    /// <summary>Every item but the base starter, by kind, then A to Z.</summary>
     public IReadOnlyList<GalleryItem> All { get; }
 
     /// <summary>Every tag, A to Z.</summary>
