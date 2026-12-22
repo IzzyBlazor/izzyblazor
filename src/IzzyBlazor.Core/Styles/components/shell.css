@@ -319,19 +319,37 @@
   /* A footer whose every item shows only from a larger width (an account menu that moves to the header on a
      phone) is gone below it: no empty band with its line. One block for each width. */
   @media (width < 40rem) {
-    .ib-shell-sidebar-foot:not(:has(> :not(.ib-shell-sidebar-slot, .ib-visible-from-sm), > .ib-shell-sidebar-slot > :not(link, script, style, .ib-visible-from-sm))) { display: none; }
+    .ib-shell-sidebar-foot:not(:has(> :not(.ib-shell-sidebar-slot, .ib-visible-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl), > .ib-shell-sidebar-slot > :not(link, script, style, .ib-visible-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl))) { display: none; }
   }
   @media (width < 48rem) {
-    .ib-shell-sidebar-foot:not(:has(> :not(.ib-shell-sidebar-slot, .ib-visible-from-sm, .ib-visible-from-md), > .ib-shell-sidebar-slot > :not(link, script, style, .ib-visible-from-sm, .ib-visible-from-md))) { display: none; }
+    .ib-shell-sidebar-foot:not(:has(> :not(.ib-shell-sidebar-slot, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl), > .ib-shell-sidebar-slot > :not(link, script, style, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl))) { display: none; }
   }
   @media (width < 64rem) {
-    .ib-shell-sidebar-foot:not(:has(> :not(.ib-shell-sidebar-slot, .ib-visible-from-sm, .ib-visible-from-md, .ib-visible-from-lg), > .ib-shell-sidebar-slot > :not(link, script, style, .ib-visible-from-sm, .ib-visible-from-md, .ib-visible-from-lg))) { display: none; }
+    .ib-shell-sidebar-foot:not(:has(> :not(.ib-shell-sidebar-slot, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl), > .ib-shell-sidebar-slot > :not(link, script, style, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl))) { display: none; }
   }
   @media (width < 80rem) {
-    .ib-shell-sidebar-foot:not(:has(> :not(.ib-shell-sidebar-slot, .ib-visible-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl), > .ib-shell-sidebar-slot > :not(link, script, style, .ib-visible-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl))) { display: none; }
+    .ib-shell-sidebar-foot:not(:has(> :not(.ib-shell-sidebar-slot, .ib-visible-from-xl, .ib-visible-from-xxl), > .ib-shell-sidebar-slot > :not(link, script, style, .ib-visible-from-xl, .ib-visible-from-xxl))) { display: none; }
   }
   @media (width < 96rem) {
-    .ib-shell-sidebar-foot:not(:has(> :not(.ib-shell-sidebar-slot, .ib-visible-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl), > .ib-shell-sidebar-slot > :not(link, script, style, .ib-visible-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl))) { display: none; }
+    .ib-shell-sidebar-foot:not(:has(> :not(.ib-shell-sidebar-slot, .ib-visible-from-xxl), > .ib-shell-sidebar-slot > :not(link, script, style, .ib-visible-from-xxl))) { display: none; }
+  }
+
+  /* And one whose every item is hidden from a width it has reached (the starter's account link, which the header
+     replaces on wider screens). */
+  @media (width >= 40rem) {
+    .ib-shell-sidebar-foot:not(:has(> :not(.ib-shell-sidebar-slot, .ib-hidden-from-sm), > .ib-shell-sidebar-slot > :not(link, script, style, .ib-hidden-from-sm))) { display: none; }
+  }
+  @media (width >= 48rem) {
+    .ib-shell-sidebar-foot:not(:has(> :not(.ib-shell-sidebar-slot, .ib-hidden-from-sm, .ib-hidden-from-md), > .ib-shell-sidebar-slot > :not(link, script, style, .ib-hidden-from-sm, .ib-hidden-from-md))) { display: none; }
+  }
+  @media (width >= 64rem) {
+    .ib-shell-sidebar-foot:not(:has(> :not(.ib-shell-sidebar-slot, .ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg), > .ib-shell-sidebar-slot > :not(link, script, style, .ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg))) { display: none; }
+  }
+  @media (width >= 80rem) {
+    .ib-shell-sidebar-foot:not(:has(> :not(.ib-shell-sidebar-slot, .ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-hidden-from-xl), > .ib-shell-sidebar-slot > :not(link, script, style, .ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-hidden-from-xl))) { display: none; }
+  }
+  @media (width >= 96rem) {
+    .ib-shell-sidebar-foot:not(:has(> :not(.ib-shell-sidebar-slot, .ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-hidden-from-xl, .ib-hidden-from-xxl), > .ib-shell-sidebar-slot > :not(link, script, style, .ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-hidden-from-xl, .ib-hidden-from-xxl))) { display: none; }
   }
 
   .ib-shell-sidebar-head > .ib-shell-collapse,
