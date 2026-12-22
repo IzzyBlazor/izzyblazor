@@ -515,6 +515,12 @@ public class IzzyText
     /// <summary>[MinLength]: "Password must be 8 characters or more." {1} is the fewest.</summary>
     public virtual string ValidationMinLength { get; set; } = "{0} must be {1} characters or more.";
 
+    /// <summary>[MinLength] above 1 on a list: "Reviewers must have 2 or more." (1 reads as required: "Select reviewers.")</summary>
+    public virtual string ValidationMinItems { get; set; } = "{0} must have {1} or more.";
+
+    /// <summary>[MaxLength] on a list: "Tags must have 5 or fewer."</summary>
+    public virtual string ValidationMaxItems { get; set; } = "{0} must have {1} or fewer.";
+
     /// <summary>[StringLength] with a MinimumLength: "Code must be between 4 and 8 characters."</summary>
     public virtual string ValidationLengthBetween { get; set; } = "{0} must be between {1} and {2} characters.";
 

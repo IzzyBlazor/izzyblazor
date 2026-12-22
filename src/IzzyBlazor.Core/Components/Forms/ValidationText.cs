@@ -16,7 +16,7 @@ namespace IzzyBlazor;
 /// </summary>
 internal static class ValidationText
 {
-    private static readonly ConcurrentDictionary<(Type, string), (string Name, ValidationAttribute[] Defaults)> Attributes = new();
+    private static readonly ConcurrentDictionary<(Type, string), (string Name, ValidationAttribute[] Defaults, bool List)> Attributes = new();
 
     /// <summary>
     /// The message to show for <paramref name="message"/> on <paramref name="field"/>: the library's
@@ -34,12 +34,12 @@ internal static class ValidationText
             return message;
         }
 
-        var (name, defaults) = Attributes.GetOrAdd((field.Model.GetType(), field.FieldName), static key => Read(key.Item1, key.Item2));
+        var (name, defaults, list) = Attributes.GetOrAdd((field.Model.GetType(), field.FieldName), static key => Read(key.Item1, key.Item2));
         foreach (var attribute in defaults)
         {
             if (attribute.FormatErrorMessage(name) == message)
             {
-                return Word(attribute, label ?? Label(field.Model.GetType(), field.FieldName) ?? name, choice, text) ?? message;
+                return Word(attribute, label ?? Label(field.Model.GetType(), field.FieldName) ?? name, choice, list, text) ?? message;
             }
         }
 
@@ -52,25 +52,26 @@ internal static class ValidationText
         type.GetProperty(property)?.GetCustomAttribute<DisplayAttribute>()?.GetName() ?? Humanize(property);
 
     [UnconditionalSuppressMessage("Trimming", "IL2070", Justification = "Reads the attributes DataAnnotations validation itself read to make the message; a property the trimmer took has no message to replace, and the message shows as made.")]
-    private static (string, ValidationAttribute[]) Read(Type type, string property)
+    private static (string, ValidationAttribute[], bool) Read(Type type, string property)
     {
         var info = type.GetProperty(property);
         if (info is null)
         {
-            return (property, []);
+            return (property, [], false);
         }
 
         // The name DataAnnotations puts in its messages: [Display(Name)], or the property's name.
         var name = info.GetCustomAttribute<DisplayAttribute>()?.GetName() ?? property;
-        // The library's length wording counts characters, so a list's [MinLength] keeps its own message; and an
-        // exclusive [Range]'s says "exclusive", which the library's "between" would lose.
+        // [MinLength] and [MaxLength] count a text's characters or a list's items, each in its own words. An
+        // exclusive [Range]'s message says "exclusive", which the library's "between" would lose.
         var text = info.PropertyType == typeof(string);
+        var list = !text && typeof(System.Collections.IEnumerable).IsAssignableFrom(info.PropertyType);
         return (name, [.. info.GetCustomAttributes<ValidationAttribute>(true).Where(IsDefault).Where(a => a switch
         {
-            MinLengthAttribute or MaxLengthAttribute => text,
+            MinLengthAttribute or MaxLengthAttribute => text || list,
             RangeAttribute range => !range.MinimumIsExclusive && !range.MaximumIsExclusive,
             _ => true,
-        })]);
+        })], list);
     }
 
     private static bool IsDefault(ValidationAttribute attribute) =>
@@ -80,9 +81,14 @@ internal static class ValidationText
             || attribute is EmailAddressAttribute && attribute.ErrorMessage == new EmailAddressAttribute().ErrorMessage
             || attribute is UrlAttribute && attribute.ErrorMessage == new UrlAttribute().ErrorMessage);
 
-    private static string? Word(ValidationAttribute attribute, string label, bool choice, IzzyText text) => attribute switch
+    private static string? Word(ValidationAttribute attribute, string label, bool choice, bool list, IzzyText text) => attribute switch
     {
         RequiredAttribute => Format(choice ? text.ValidationSelect : text.ValidationEnter, Lower(label)),
+        // A list that needs one item is a required list: "Select tags."
+        MinLengthAttribute { Length: <= 1 } when list => Format(choice ? text.ValidationSelect : text.ValidationEnter, Lower(label)),
+        MinLengthAttribute length when list => Format(text.ValidationMinItems, label, length.Length),
+        MaxLengthAttribute { Length: > 0 } length when list => Format(text.ValidationMaxItems, label, length.Length),
+        MaxLengthAttribute when list => null,
         StringLengthAttribute { MinimumLength: > 0 } length => Format(text.ValidationLengthBetween, label, length.MinimumLength, length.MaximumLength),
         StringLengthAttribute length => Format(text.ValidationMaxLength, label, length.MaximumLength),
         MaxLengthAttribute { Length: > 0 } length => Format(text.ValidationMaxLength, label, length.Length),

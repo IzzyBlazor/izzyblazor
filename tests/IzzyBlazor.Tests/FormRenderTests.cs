@@ -511,6 +511,36 @@ public class FormRenderTests : BunitContext
         Assert.Equal("Say who you are.", Input(() => model.Nickname, "Say who you are.").GetAttribute("data-ib-required"));
     }
 
+    public class ListModel
+    {
+        [MinLength(1)]
+        public string[] Tags { get; set; } = [];
+
+        [MinLength(2), MaxLength(3)]
+        public string[] Reviewers { get; set; } = ["a", "b", "c", "d"];
+    }
+
+    [Fact]
+    public void A_list_s_length_is_worded_as_items_not_characters()
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+        string Error(ListModel model, System.Linq.Expressions.Expression<Func<string[]>> field, string[] value)
+        {
+            var context = new EditContext(model);
+            context.EnableDataAnnotationsValidation(Services);
+            context.Validate();
+            return Render<CheckboxGroup<string[], string>>(p => p.AddCascadingValue(context)
+                .Add(c => c.Value, value).Add(c => c.ValueExpression, field).Add(c => c.Items, ["a", "b", "c", "d"]))
+                .Find(".ib-field-error").TextContent.Trim();
+        }
+
+        var model = new ListModel();
+        Assert.Equal("Select tags.", Error(model, () => model.Tags, model.Tags));
+        Assert.Equal("Reviewers must have 3 or fewer.", Error(model, () => model.Reviewers, model.Reviewers));
+        var few = new ListModel { Reviewers = ["a"] };
+        Assert.Equal("Reviewers must have 2 or more.", Error(few, () => few.Reviewers, few.Reviewers));
+    }
+
     [Fact]
     public void A_read_only_form_s_boxes_and_radios_are_disabled_so_never_block_a_post()
     {

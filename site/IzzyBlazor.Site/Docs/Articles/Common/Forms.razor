@@ -55,7 +55,9 @@
             Without <Code>[Display(Name)]</Code>, the label splits the property name into words ("Zip code"), and so do the
             messages: an attribute without an <Code>ErrorMessage</Code> shows the library's wording, made from the label
             ("Enter zip code.", "Name must be 80 characters or fewer."), in place of DataAnnotations' ("The ZipCode field is
-            required."). An <Code>ErrorMessage</Code> of your own shows as written.
+            required."). On a list, <Code>[MinLength]</Code> and <Code>[MaxLength]</Code> count items: a list that
+            needs one reads as required ("Select tags."), others give the count ("Reviewers must have 3 or fewer."). An
+            <Code>ErrorMessage</Code> of your own shows as written.
         </TextBlock>
 
         <Heading Level="2">Validation before and after a form post</Heading>
