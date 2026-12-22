@@ -34,7 +34,7 @@
                     }
                 </Row>
 
-                <TileLayout Columns="new() { Base = 1, Md = 6, Lg = 12 }" RowHeight="Length.Rem(7)" aria-label="Store overview"
+                <TileLayout Columns="new() { Base = 1, Md = 6, Lg = 12 }" aria-label="Store overview"
                             Editable="_editing" ShowGrid="_editing" Name="tiles" Post="@(_editing ? Posted : null)" @bind-State="_layout">
                     <Tile Id="revenue" Label="Revenue" Col="1" Row="1" ColSpan="3" MinColSpan="2">
                         <Stat Label="Revenue" Value="$84,320" Change="9.4%" Trend="StatTrend.Up" Description="vs last week" />

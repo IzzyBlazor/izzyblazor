@@ -26,7 +26,7 @@
                 }
                 @* /hide *@
             </Row>
-            <TileLayout Columns="new() { Base = 1, Md = 6 }" Rows="3" RowHeight="Length.Rem(7)" aria-label="Support dashboard"
+            <TileLayout Columns="new() { Base = 1, Lg = 6 }" Rows="3" aria-label="Support dashboard"
                         Editable="_editing" ShowGrid="_editing" Name="layout" Post="@(_editing ? Posted : null)" @bind-State="_layout">
                 <Tile Id="open" Label="Open tickets" Col="1" Row="1" ColSpan="2" MinColSpan="2">
                     <Stat Label="Open tickets" Value="42" Change="5" Trend="StatTrend.Down" ChangeStatus="Status.Success" Description="since Monday" />
