@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0-alpha.38",
+  "version": "0.1.0-alpha.39",
   "components": [
     {
       "name": "Accordion",
@@ -14568,12 +14568,18 @@
         "IzzyComponentBase"
       ],
       "important": [
-        "Orientation"
+        "Orientation",
+        "Variant"
       ],
       "properties": [
         {
           "name": "Orientation",
           "type": "Orientation"
+        },
+        {
+          "name": "Variant",
+          "type": "NavMenuVariant",
+          "addedIn": "0.1.0-alpha.39"
         },
         {
           "name": "ChildContent",
@@ -14583,6 +14589,7 @@
       "events": [],
       "methods": [],
       "types": [
+        "NavMenuVariant",
         "Orientation"
       ]
     },
@@ -32981,6 +32988,25 @@
           "type": "string?"
         }
       ]
+    },
+    {
+      "name": "NavMenuVariant",
+      "fullName": "IzzyBlazor.NavMenuVariant",
+      "kind": "enum",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "App",
+          "type": "NavMenuVariant",
+          "addedIn": "0.1.0-alpha.39"
+        },
+        {
+          "name": "Docs",
+          "type": "NavMenuVariant",
+          "addedIn": "0.1.0-alpha.39"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.39"
     },
     {
       "name": "NotFilter",
