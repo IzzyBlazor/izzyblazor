@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0-alpha.36",
+  "version": "0.1.0-alpha.37",
   "components": [
     {
       "name": "Accordion",
@@ -24,6 +24,11 @@
         {
           "name": "Variant",
           "type": "AccordionVariant"
+        },
+        {
+          "name": "FullBleed",
+          "type": "Responsive\u003Cbool\u003E",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "Size",
@@ -135,7 +140,8 @@
       ],
       "bases": [],
       "important": [
-        "Overflow"
+        "Overflow",
+        "HideBelow"
       ],
       "properties": [
         {
@@ -147,11 +153,17 @@
           "name": "Overflow",
           "type": "RowActionOverflow",
           "addedIn": "0.1.0-alpha.20"
+        },
+        {
+          "name": "HideBelow",
+          "type": "Breakpoint?",
+          "addedIn": "0.1.0-alpha.37"
         }
       ],
       "events": [],
       "methods": [],
       "types": [
+        "Breakpoint",
         "RowActionOverflow"
       ],
       "addedIn": "0.1.0-alpha.20"
@@ -186,6 +198,11 @@
           "name": "Description",
           "type": "string?",
           "addedIn": "0.1.0-alpha.24"
+        },
+        {
+          "name": "Header",
+          "type": "RenderFragment?",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "ChildContent",
@@ -227,88 +244,6 @@
       "methods": [],
       "types": [
         "DialogSize"
-      ],
-      "addedIn": "0.1.0-alpha.24"
-    },
-    {
-      "name": "ActionSheetItem",
-      "displayName": "ActionSheetItem",
-      "fullName": "IzzyBlazor.ActionSheetItem",
-      "package": "IzzyBlazor.Core",
-      "tier": "Free",
-      "bases": [
-        "IzzyComponentBase"
-      ],
-      "important": [
-        "Href",
-        "Submit",
-        "Name",
-        "Value",
-        "Icon",
-        "Accent"
-      ],
-      "properties": [
-        {
-          "name": "Href",
-          "type": "string?",
-          "addedIn": "0.1.0-alpha.24"
-        },
-        {
-          "name": "Submit",
-          "type": "bool",
-          "addedIn": "0.1.0-alpha.24"
-        },
-        {
-          "name": "Name",
-          "type": "string?",
-          "addedIn": "0.1.0-alpha.24"
-        },
-        {
-          "name": "Value",
-          "type": "string?",
-          "addedIn": "0.1.0-alpha.24"
-        },
-        {
-          "name": "FormAction",
-          "type": "string?",
-          "addedIn": "0.1.0-alpha.24"
-        },
-        {
-          "name": "Form",
-          "type": "string?",
-          "addedIn": "0.1.0-alpha.24"
-        },
-        {
-          "name": "Icon",
-          "type": "IconData?",
-          "addedIn": "0.1.0-alpha.24"
-        },
-        {
-          "name": "Accent",
-          "type": "Accent",
-          "addedIn": "0.1.0-alpha.24"
-        },
-        {
-          "name": "Disabled",
-          "type": "bool",
-          "addedIn": "0.1.0-alpha.24"
-        },
-        {
-          "name": "ChildContent",
-          "type": "RenderFragment?",
-          "addedIn": "0.1.0-alpha.24"
-        }
-      ],
-      "events": [
-        {
-          "name": "OnClick",
-          "type": "EventCallback\u003CMouseEventArgs\u003E",
-          "addedIn": "0.1.0-alpha.24"
-        }
-      ],
-      "methods": [],
-      "types": [
-        "Accent"
       ],
       "addedIn": "0.1.0-alpha.24"
     },
@@ -786,6 +721,7 @@
       "fullName": "IzzyBlazor.AppShell",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EAn AppSidebar is a drawer below its \u003Ccode\u003EBreakpoint\u003C/code\u003E (768px by default).\u003C/li\u003E\u003Cli\u003EAn AppAside shows beside the main area from its \u003Ccode\u003EBreakpoint\u003C/code\u003E (1024px by default). Below it, its \u003Ccode\u003ESmallScreen\u003C/code\u003E hides it (the default), puts it under the main content, or makes it a drawer.\u003C/li\u003E\u003Cli\u003EAppMain\u0026#39;s \u003Ccode\u003EPadding\u003C/code\u003E takes a value per breakpoint. A page whose top element has \u003Ccode\u003EGrow\u003C/code\u003E fills the main area from 768px; on a smaller screen the whole page scrolls.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "IzzyComponentBase"
       ],
@@ -835,12 +771,12 @@
       "fullName": "IzzyBlazor.AppSidebar",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EBelow \u003Ccode\u003EBreakpoint\u003C/code\u003E (768px by default) the sidebar is a drawer that the header\u0026#39;s menu button opens, with 44px rows and 16px text; on a screen under 480px the drawer leaves a 56px strip of the dimmed page, which a tap closes.\u003C/li\u003E\u003Cli\u003EA ColorSchemeSwitch in the AppHeader moves into the drawer below the same width.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "IzzyComponentBase"
       ],
       "important": [
         "Collapsible",
-        "SmallScreen",
         "Position",
         "Width",
         "FullHeight",
@@ -854,10 +790,6 @@
         {
           "name": "DrawerPosition",
           "type": "SidebarPosition?"
-        },
-        {
-          "name": "SmallScreen",
-          "type": "SidebarSmallScreen"
         },
         {
           "name": "FullHeight",
@@ -904,6 +836,11 @@
           "type": "VerticalPosition"
         },
         {
+          "name": "MainMenuLabel",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "CloseLabel",
           "type": "string?"
         },
@@ -932,7 +869,6 @@
         "ColorScheme",
         "Length",
         "SidebarPosition",
-        "SidebarSmallScreen",
         "VerticalPosition"
       ]
     },
@@ -1596,6 +1532,7 @@
       "fullName": "IzzyBlazor.Breadcrumb",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EOn a screen under 640px only a back link to the parent shows, when the item before the current page is a link, drawn as a back control: the link color at 16px. \u003Ccode\u003ESmallScreen=\u0026quot;BreadcrumbSmallScreen.Full\u0026quot;\u003C/code\u003E keeps the whole trail.\u003C/li\u003E\u003Cli\u003EWritten in a PageHeader, it\u0026#39;s the header\u0026#39;s first line, above the title, and on a phone its back link starts a back row with the header\u0026#39;s buttons (PageHeader explains which go there). The header takes the first one written in it; another draws where it\u0026#39;s written.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
@@ -1678,6 +1615,7 @@
       "fullName": "IzzyBlazor.BrowserFrame",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EWhere its space is under 640px the bar is slimmer.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "StyledComponentBase",
         "LayoutItemBase",
@@ -1866,6 +1804,7 @@
       "fullName": "IzzyBlazor.Button",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EOn a touch screen a medium button is 44px tall and its text 16px, as a field\u0026#39;s is. A small button keeps its 32px look and 13px text, with an invisible 44px tap area; \u003Ca href=\u0022cref:P:IzzyBlazor.ButtonBase.Size\u0022\u003E\u003Ccode\u003ESize\u003C/code\u003E\u003C/a\u003E picks which. A theme sets the medium size\u0026#39;s text with \u003Ccode\u003E--ib-control-font-md\u003C/code\u003E.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
@@ -1945,6 +1884,11 @@
           "addedIn": "0.1.0-alpha.24"
         },
         {
+          "name": "Overflow",
+          "type": "Responsive\u003CToolbarOverflow\u003E",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "Accent",
           "type": "Accent"
         },
@@ -2002,7 +1946,8 @@
         "Accent",
         "Breakpoint",
         "ButtonVariant",
-        "ControlSize"
+        "ControlSize",
+        "ToolbarOverflow"
       ]
     },
     {
@@ -2239,6 +2184,7 @@
       "fullName": "IzzyBlazor.Calendar\u00601",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EOn a touch screen its text is at least 16px.\u003C/li\u003E\u003C/ul\u003E",
       "typeParameters": [
         "TValue"
       ],
@@ -2344,6 +2290,7 @@
         "Variant",
         "Status",
         "Href",
+        "External",
         "Orientation",
         "Dividers"
       ],
@@ -2374,6 +2321,21 @@
           "type": "string?"
         },
         {
+          "name": "External",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "HideChevron",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "NewTabLabel",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "Dividers",
           "type": "bool"
         },
@@ -2385,6 +2347,11 @@
         {
           "name": "Variant",
           "type": "CardVariant"
+        },
+        {
+          "name": "FullBleed",
+          "type": "Responsive\u003Cbool\u003E",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "Status",
@@ -2586,6 +2553,7 @@
       "fullName": "IzzyBlazor.Carousel",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EOn a touch screen a swipe moves it; the arrows and dots still work.\u003C/li\u003E\u003Cli\u003E\u003Ccode\u003EItemsPerView\u003C/code\u003E and \u003Ccode\u003EFullBleed\u003C/code\u003E take a value per breakpoint.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "StyledComponentBase",
         "LayoutItemBase",
@@ -2619,6 +2587,11 @@
           "name": "Gap",
           "type": "Responsive\u003Cint\u003E",
           "addedIn": "0.1.0-alpha.21"
+        },
+        {
+          "name": "FullBleed",
+          "type": "Responsive\u003Cbool\u003E",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "Loop",
@@ -4950,6 +4923,7 @@
       "fullName": "IzzyBlazor.Chart\u00601",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EA chart lays out by its own width: a legend set to Start or End sits beside the plot from 480px and moves above or below it where the chart is narrower, and axis labels thin out or turn as it narrows.\u003C/li\u003E\u003Cli\u003EWith no \u003Ccode\u003EHeight\u003C/code\u003E, the plot is 18rem tall, or 60% of the plot area\u0026#39;s width where that\u0026#39;s less: about 180px on a phone.\u003C/li\u003E\u003Cli\u003EOn a zoomable chart, one finger scrolls the page on a touch screen and two fingers pinch to zoom.\u003C/li\u003E\u003C/ul\u003E",
       "typeParameters": [
         "TItem"
       ],
@@ -5369,6 +5343,7 @@
       "fullName": "IzzyBlazor.Checkbox",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EOn a touch screen the box is drawn 20px at every size, and its label is padded to 44px tall.\u003C/li\u003E\u003Cli\u003EIts label is 16px there, its description 14px; a small field keeps its sizes.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "FieldBase"
       ],
@@ -5469,6 +5444,11 @@
           "addedIn": "0.1.0-alpha.33"
         },
         {
+          "name": "IconOnly",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "ItemIcon",
           "type": "Func\u003CTItem, IconData?\u003E?",
           "addedIn": "0.1.0-alpha.33"
@@ -5502,6 +5482,7 @@
       "fullName": "IzzyBlazor.CheckboxGrid\u00604",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EThe table scrolls sideways when its columns don\u0026#39;t fit.\u003C/li\u003E\u003Cli\u003EWith \u003Ccode\u003ESmallScreen=\u0026quot;CheckboxGridSmallScreen.Cards\u0026quot;\u003C/code\u003E, where its space is under 576px each row becomes a card, its checkboxes in a line under its label; under 272px, two to a line. With \u003Ccode\u003ESmallScreen=\u0026quot;CheckboxGridSmallScreen.List\u0026quot;\u003C/code\u003E the rows stay in one framed list, each box on a line of its own with its column\u0026#39;s text before it.\u003C/li\u003E\u003C/ul\u003E",
       "typeParameters": [
         "TValue",
         "TItem",
@@ -5573,6 +5554,16 @@
           "addedIn": "0.1.0-alpha.33"
         },
         {
+          "name": "CellDisabled",
+          "type": "Func\u003CTRow, TColumn, bool\u003E?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "SmallScreen",
+          "type": "CheckboxGridSmallScreen",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "Value",
           "type": "TValue",
           "addedIn": "0.1.0-alpha.33"
@@ -5585,7 +5576,9 @@
       ],
       "events": [],
       "methods": [],
-      "types": [],
+      "types": [
+        "CheckboxGridSmallScreen"
+      ],
       "addedIn": "0.1.0-alpha.33"
     },
     {
@@ -5594,6 +5587,7 @@
       "fullName": "IzzyBlazor.CheckboxGroup\u00602",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EOn a touch screen each box is drawn 20px at every size, and each option\u0026#39;s label is padded to 44px tall, so options stand 44px apart. Labels are 16px there and descriptions 14px; Small keeps its sizes.\u003C/li\u003E\u003C/ul\u003E",
       "typeParameters": [
         "TValue",
         "TItem"
@@ -5669,6 +5663,7 @@
       "fullName": "IzzyBlazor.Code",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EA code block whose space is under 640px hides its language label; the copy button stays.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
@@ -6051,6 +6046,7 @@
       "fullName": "IzzyBlazor.ColorSchemeSwitch",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EIn an AppHeader it moves into the drawer below its \u003Ccode\u003EBreakpoint\u003C/code\u003E: the AppSidebar\u0026#39;s drawer, or SiteNav\u0026#39;s when there\u0026#39;s no sidebar.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
@@ -6458,6 +6454,11 @@
           "type": "string?"
         },
         {
+          "name": "Overflow",
+          "type": "Responsive\u003CToolbarOverflow\u003E",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "Accent",
           "type": "Accent"
         },
@@ -6508,7 +6509,8 @@
       "types": [
         "Accent",
         "ButtonVariant",
-        "ControlSize"
+        "ControlSize",
+        "ToolbarOverflow"
       ]
     },
     {
@@ -6607,6 +6609,7 @@
       "fullName": "IzzyBlazor.Container",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EIts side padding grows from 16px to 24px on a screen 768px or wider.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "StyledComponentBase",
         "LayoutItemBase",
@@ -6654,6 +6657,7 @@
       "fullName": "IzzyBlazor.ContextMenu",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EOn a touch screen a long press opens it.\u003C/li\u003E\u003Cli\u003EOn a screen under 640px the items open in an ActionSheet across the foot of the screen instead of a panel at the pointer. \u003Ccode\u003ESheetBelow\u003C/code\u003E sets the width; null keeps the panel.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
@@ -6669,6 +6673,11 @@
           "addedIn": "0.1.0-alpha.22"
         },
         {
+          "name": "SheetBelow",
+          "type": "Breakpoint?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "Label",
           "type": "string",
           "addedIn": "0.1.0-alpha.22"
@@ -6677,6 +6686,21 @@
           "name": "PanelWidth",
           "type": "Length?",
           "addedIn": "0.1.0-alpha.22"
+        },
+        {
+          "name": "Title",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Description",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Header",
+          "type": "RenderFragment?",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "ChildContent",
@@ -6703,6 +6727,7 @@
       ],
       "methods": [],
       "types": [
+        "Breakpoint",
         "Length"
       ],
       "addedIn": "0.1.0-alpha.22"
@@ -6870,6 +6895,11 @@
           "addedIn": "0.1.0-alpha.22"
         },
         {
+          "name": "SheetBelow",
+          "type": "Breakpoint?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "Position",
           "type": "ToolbarPosition",
           "addedIn": "0.1.0-alpha.20"
@@ -6883,6 +6913,7 @@
       "events": [],
       "methods": [],
       "types": [
+        "Breakpoint",
         "ToolbarOverflow",
         "ToolbarPosition"
       ],
@@ -7067,6 +7098,7 @@
       "fullName": "IzzyBlazor.DataGrid\u00601",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EWhere its space is under 640px the footer is one row, the range at its start and Previous and Next at its end, instead of page numbers (with one page there\u0026#39;s no footer at any width), the toolbar\u0026#39;s search fills its row, and frozen columns scroll with the rest. Frozen columns also scroll when less than 48px is left beside them.\u003C/li\u003E\u003Cli\u003EToolbar tools move into the toolbar\u0026#39;s \u0026quot;\u2026\u0026quot; menu when the bar runs out of room (their \u003Ccode\u003EOverflow\u003C/code\u003E; \u003Ccode\u003Enew() { Base = ToolbarOverflow.Always, Sm = ToolbarOverflow.Auto }\u003C/code\u003E puts one there on a phone). From the menu, Columns opens as a sheet at the foot of the screen: DataGridColumnPicker\u0026#39;s \u003Ccode\u003ESheetBelow\u003C/code\u003E sets the width, and null keeps a dialog in the middle.\u003C/li\u003E\u003Cli\u003EThe grid is a list (\u003Ccode\u003ESmallScreen\u003C/code\u003E List, the default): once it\u0026#39;s under 640px wide, columns hide, lowest \u003Ccode\u003EPriority\u003C/code\u003E first, and their values show in the row\u0026#39;s detail; on a screen under 640px the header row hides and the rows run edge to edge, except in a card, tile, dialog, popover or aside. \u003Ccode\u003EShowHeader\u003C/code\u003E and \u003Ccode\u003EFullBleed\u003C/code\u003E take a value per breakpoint and win over the list\u0026#39;s; a grid with a \u003Ccode\u003EFilterRow\u003C/code\u003E keeps its header. With no header, the first column takes the room left, the others fit their content, or from 640px up keep the \u003Ccode\u003EWidth\u003C/code\u003E they set, and sit at the row\u0026#39;s end, 12px after the first, unless a column sets \u003Ccode\u003EAlign\u003C/code\u003E. A grid with no \u003Ccode\u003EItemKey\u003C/code\u003E, or with \u003Ccode\u003EVirtualize\u003C/code\u003E, hides columns with no detail. \u003Ccode\u003EHideColumns\u003C/code\u003E hides columns and keeps the header and frame; \u003Ccode\u003EScroll\u003C/code\u003E scrolls sideways. A column\u0026#39;s \u003Ccode\u003EVisibleFrom\u003C/code\u003E or \u003Ccode\u003EHiddenFrom\u003C/code\u003E sets the widths it shows at, such as a Time column a phone\u0026#39;s list leaves out; the first column that shows starts the row. DataGridAdd\u0026#39;s \u003Ccode\u003EFloatBelow\u003C/code\u003E makes Add a floating button.\u003C/li\u003E\u003Cli\u003EThe toolbar\u0026#39;s filters, or with none there the headers\u0026#39;, are one icon button (\u0026quot;Filter and sort\u0026quot; when the grid sorts) that opens a sheet, and the line under the toolbar names the filters that are set after the count (\u0026quot;3 requests \u0026#183; In review\u0026quot;). \u003Ccode\u003EToolbarCollapseBelow\u003C/code\u003E sets the width, \u003Ccode\u003EBreakpoint.Sm\u003C/code\u003E by default, and null keeps them in the toolbar; \u003Ccode\u003EFilterChips\u003C/code\u003E shows each as a chip instead.\u003C/li\u003E\u003Cli\u003EOn a screen under 640px the edit dialog (\u003Ccode\u003EEditMode\u003C/code\u003E Dialog, or a form of your own) fills the screen, and a row\u0026#39;s \u22EF menu opens as a sheet at the screen\u0026#39;s foot, headed by the row.\u003C/li\u003E\u003Cli\u003EOn a touch screen rows are at least 44px tall, their text is 16px except in a small grid, and columns don\u0026#39;t drag to reorder.\u003C/li\u003E\u003C/ul\u003E",
       "typeParameters": [
         "TItem"
       ],
@@ -7196,8 +7228,13 @@
           "addedIn": "0.1.0-alpha.20"
         },
         {
+          "name": "ShowHeader",
+          "type": "Responsive\u003Cbool\u003E",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "ShowHiddenValues",
-          "type": "bool",
+          "type": "bool?",
           "addedIn": "0.1.0-alpha.33"
         },
         {
@@ -7226,6 +7263,11 @@
           "addedIn": "0.1.0-alpha.24"
         },
         {
+          "name": "ItemName",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "ItemEditable",
           "type": "Func\u003CTItem, bool\u003E?",
           "addedIn": "0.1.0-alpha.20"
@@ -7239,6 +7281,11 @@
           "name": "RowActions",
           "type": "bool",
           "addedIn": "0.1.0-alpha.24"
+        },
+        {
+          "name": "HideRowChevron",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "EditKey",
@@ -7351,16 +7398,6 @@
           "addedIn": "0.1.0-alpha.24"
         },
         {
-          "name": "Search",
-          "type": "string?",
-          "addedIn": "0.1.0-alpha.20"
-        },
-        {
-          "name": "SearchLabel",
-          "type": "string?",
-          "addedIn": "0.1.0-alpha.20"
-        },
-        {
           "name": "FilterRow",
           "type": "bool",
           "addedIn": "0.1.0-alpha.20"
@@ -7369,6 +7406,36 @@
           "name": "FilterBuilder",
           "type": "bool",
           "addedIn": "0.1.0-alpha.20"
+        },
+        {
+          "name": "ToolbarCollapseBelow",
+          "type": "Breakpoint?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "FilterChips",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ResultText",
+          "type": "Func\u003Cint, string\u003E?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "RowDescription",
+          "type": "Func\u003CTItem, string?\u003E?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "RowMenuHeader",
+          "type": "RenderFragment\u003CTItem\u003E?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "FooterContent",
+          "type": "RenderFragment?",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "Columns",
@@ -7441,6 +7508,11 @@
           "addedIn": "0.1.0-alpha.20"
         },
         {
+          "name": "FullBleed",
+          "type": "Responsive\u003Cbool\u003E",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "Size",
           "type": "ControlSize",
           "addedIn": "0.1.0-alpha.20"
@@ -7463,6 +7535,16 @@
         {
           "name": "RowLabel",
           "type": "Func\u003CTItem, string\u003E?",
+          "addedIn": "0.1.0-alpha.20"
+        },
+        {
+          "name": "Search",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.20"
+        },
+        {
+          "name": "SearchLabel",
+          "type": "string?",
           "addedIn": "0.1.0-alpha.20"
         },
         {
@@ -7621,6 +7703,7 @@
         }
       ],
       "types": [
+        "Breakpoint",
         "ControlSize",
         "DataGridDelete",
         "DataGridEditFormContext",
@@ -7652,6 +7735,7 @@
       "fullName": "IzzyBlazor.DateField\u00601",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EOn a touch screen it uses the browser\u0026#39;s date input, which opens the phone\u0026#39;s own picker. A field with \u003Ccode\u003EDateDisabled\u003C/code\u003E keeps the library\u0026#39;s calendar, and \u003Ccode\u003EUseNative=\u0026quot;false\u0026quot;\u003C/code\u003E keeps it on every screen.\u003C/li\u003E\u003C/ul\u003E",
       "typeParameters": [
         "TValue"
       ],
@@ -7710,7 +7794,7 @@
         },
         {
           "name": "UseNative",
-          "type": "bool",
+          "type": "bool?",
           "addedIn": "0.1.0-alpha.20"
         },
         {
@@ -7782,6 +7866,7 @@
       "fullName": "IzzyBlazor.DateRangeField",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EOn a touch screen it uses the browser\u0026#39;s date inputs, which open the phone\u0026#39;s own picker. Rules the native picker can\u0026#39;t show (DateDisabled, MinDays, MaxDays, Presets) keep the library\u0026#39;s months, and \u003Ccode\u003EUseNative=\u0026quot;false\u0026quot;\u003C/code\u003E keeps them on every screen.\u003C/li\u003E\u003Cli\u003EOn a screen under 640px one month shows at a time, and the presets move above it.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "FieldBase"
       ],
@@ -7828,7 +7913,7 @@
         },
         {
           "name": "UseNative",
-          "type": "bool",
+          "type": "bool?",
           "addedIn": "0.1.0-alpha.20"
         },
         {
@@ -7956,7 +8041,8 @@
         "IzzyComponentBase"
       ],
       "important": [
-        "Term"
+        "Term",
+        "ColSpan"
       ],
       "properties": [
         {
@@ -7970,6 +8056,11 @@
         {
           "name": "ChildContent",
           "type": "RenderFragment?"
+        },
+        {
+          "name": "ColSpan",
+          "type": "Responsive\u003Cint\u003E",
+          "addedIn": "0.1.0-alpha.37"
         }
       ],
       "events": [],
@@ -7982,6 +8073,7 @@
       "fullName": "IzzyBlazor.DescriptionList",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EA horizontal list puts terms beside their details where its space is 640px or wider, and each term above its detail where it\u0026#39;s narrower.\u003C/li\u003E\u003Cli\u003E\u003Ccode\u003EColumns\u003C/code\u003E is the most columns: each is at least 128px wide, so a narrow list shows fewer. An item with \u003Ccode\u003EColSpan=\u0026quot;GridSpan.Full\u0026quot;\u003C/code\u003E takes the whole row at every width.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "StyledComponentBase",
         "LayoutItemBase",
@@ -8028,6 +8120,7 @@
       "fullName": "IzzyBlazor.Dialog",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EIts content lays out by the dialog\u0026#39;s width, not the page\u0026#39;s: a form or list in it adapts as it would in any space that narrow.\u003C/li\u003E\u003Cli\u003EA DialogFooter stacks its buttons at the full width below 640px (\u003Ccode\u003EStackBelow\u003C/code\u003E, Sm by default), the main action on top. Null keeps them in a row at every width; set it for the whole app, confirmations and the library\u0026#39;s own dialogs included, with \u003Ccode\u003Eo.Defaults\u003Ccode\u003E\u0026lt;DialogFooter\u0026gt;\u003C/code\u003E().Set(f =\u0026gt; f.StackBelow, null)\u003C/code\u003E.\u003C/li\u003E\u003Cli\u003E\u003Ccode\u003EFullscreenBelow\u003C/code\u003E fills the screen below a width. Off by default. Without a Cancel, the X goes before the title there.\u003C/li\u003E\u003Cli\u003EOn a touch screen a bottom sheet (\u003Ccode\u003EPlacement=\u0026quot;DialogPlacement.Bottom\u0026quot;\u003C/code\u003E) has a grab handle, and dragging its header down closes it; Close and a tap outside still do.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
@@ -8037,6 +8130,7 @@
         "Id",
         "Size",
         "Placement",
+        "FullscreenBelow",
         "Open"
       ],
       "properties": [
@@ -8063,6 +8157,11 @@
         {
           "name": "Placement",
           "type": "DialogPlacement"
+        },
+        {
+          "name": "FullscreenBelow",
+          "type": "Breakpoint?",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "CloseOnBackdrop",
@@ -8097,6 +8196,7 @@
       "events": [],
       "methods": [],
       "types": [
+        "Breakpoint",
         "DialogPlacement",
         "DialogSize"
       ]
@@ -8243,6 +8343,11 @@
           "addedIn": "0.1.0-alpha.24"
         },
         {
+          "name": "Overflow",
+          "type": "Responsive\u003CToolbarOverflow\u003E",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "Accent",
           "type": "Accent"
         },
@@ -8300,7 +8405,8 @@
         "Accent",
         "Breakpoint",
         "ButtonVariant",
-        "ControlSize"
+        "ControlSize",
+        "ToolbarOverflow"
       ]
     },
     {
@@ -8476,6 +8582,11 @@
           "addedIn": "0.1.0-alpha.24"
         },
         {
+          "name": "Overflow",
+          "type": "Responsive\u003CToolbarOverflow\u003E",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "Accent",
           "type": "Accent"
         },
@@ -8533,7 +8644,8 @@
         "Accent",
         "Breakpoint",
         "ButtonVariant",
-        "ControlSize"
+        "ControlSize",
+        "ToolbarOverflow"
       ]
     },
     {
@@ -8542,6 +8654,7 @@
       "fullName": "IzzyBlazor.Diff",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EWith \u003Ccode\u003ELayout=\u0026quot;DiffLayout.Split\u0026quot;\u003C/code\u003E the two sides stand side by side where the diff is 720px or wider; narrower, it\u0026#39;s unified.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
@@ -8761,6 +8874,11 @@
           "type": "DialogPlacement"
         },
         {
+          "name": "FullscreenBelow",
+          "type": "Breakpoint?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "CloseOnBackdrop",
           "type": "bool"
         },
@@ -8793,6 +8911,7 @@
       "events": [],
       "methods": [],
       "types": [
+        "Breakpoint",
         "DialogPlacement",
         "DialogSize"
       ]
@@ -8998,6 +9117,11 @@
           "addedIn": "0.1.0-alpha.22"
         },
         {
+          "name": "Searchable",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "FilterOperators",
           "type": "IReadOnlyList\u003CFilterOperator\u003E?",
           "addedIn": "0.1.0-alpha.22"
@@ -9043,6 +9167,11 @@
           "addedIn": "0.1.0-alpha.33"
         },
         {
+          "name": "Description",
+          "type": "Func\u003CTItem, string?\u003E?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "Width",
           "type": "Length?",
           "addedIn": "0.1.0-alpha.22"
@@ -9056,6 +9185,16 @@
           "name": "Frozen",
           "type": "ColumnFrozen",
           "addedIn": "0.1.0-alpha.22"
+        },
+        {
+          "name": "HiddenFrom",
+          "type": "Breakpoint?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "VisibleFrom",
+          "type": "Breakpoint?",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "Priority",
@@ -9181,6 +9320,7 @@
       "events": [],
       "methods": [],
       "types": [
+        "Breakpoint",
         "CellAlign",
         "ColumnFrozen",
         "DataAggregate",
@@ -9194,6 +9334,152 @@
         "Length"
       ],
       "addedIn": "0.1.0-alpha.22"
+    },
+    {
+      "name": "DynamicDetails",
+      "displayName": "DynamicDetails",
+      "fullName": "IzzyBlazor.DynamicDetails",
+      "package": "IzzyBlazor.Core",
+      "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EIts DescriptionList puts each answer under its label below 640px (as DescriptionList does).\u003C/li\u003E\u003C/ul\u003E",
+      "bases": [
+        "StyledComponentBase",
+        "LayoutItemBase",
+        "IzzyComponentBase"
+      ],
+      "important": [
+        "Fields",
+        "Answers",
+        "FileHref",
+        "Columns"
+      ],
+      "properties": [
+        {
+          "name": "Fields",
+          "type": "IReadOnlyList\u003CDynamicField\u003E",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Answers",
+          "type": "DynamicAnswers",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "People",
+          "type": "IReadOnlyList\u003CDynamicOption\u003E?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Currency",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "FileHref",
+          "type": "Func\u003CDynamicFile, string?\u003E?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Orientation",
+          "type": "Orientation",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Columns",
+          "type": "Responsive\u003Cint\u003E",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Dividers",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "HeadingLevel",
+          "type": "int",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "events": [],
+      "methods": [],
+      "types": [
+        "DynamicAnswers",
+        "DynamicField",
+        "DynamicFile",
+        "DynamicOption",
+        "Orientation"
+      ],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
+      "name": "DynamicFields",
+      "displayName": "DynamicFields",
+      "fullName": "IzzyBlazor.DynamicFields",
+      "package": "IzzyBlazor.Core",
+      "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EChoices and checkboxes stack; date pickers open as the library\u0026#39;s date fields do.\u003C/li\u003E\u003C/ul\u003E",
+      "bases": [
+        "StyledComponentBase",
+        "LayoutItemBase",
+        "IzzyComponentBase"
+      ],
+      "important": [
+        "Fields",
+        "Answers",
+        "People",
+        "Currency"
+      ],
+      "properties": [
+        {
+          "name": "Fields",
+          "type": "IReadOnlyList\u003CDynamicField\u003E",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Answers",
+          "type": "DynamicAnswers?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "People",
+          "type": "IReadOnlyList\u003CDynamicOption\u003E?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Currency",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Accept",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "MaxFileSize",
+          "type": "long?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Check",
+          "type": "Func\u003CDynamicAnswers, IEnumerable\u003CDynamicError\u003E\u003E?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Today",
+          "type": "DateOnly?",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "events": [],
+      "methods": [],
+      "types": [
+        "DynamicAnswers",
+        "DynamicError",
+        "DynamicField",
+        "DynamicOption"
+      ],
+      "addedIn": "0.1.0-alpha.37"
     },
     {
       "name": "EditAction",
@@ -9760,6 +10046,7 @@
       "fullName": "IzzyBlazor.FileUpload",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EOn a touch screen, and with JavaScript off, the \u0026quot;or drag it here\u0026quot; text is hidden.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
@@ -9955,7 +10242,7 @@
         },
         {
           "name": "Size",
-          "type": "ControlSize"
+          "type": "ControlSize?"
         }
       ],
       "events": [],
@@ -10019,7 +10306,7 @@
         },
         {
           "name": "Size",
-          "type": "ControlSize",
+          "type": "ControlSize?",
           "addedIn": "0.1.0-alpha.33"
         }
       ],
@@ -10072,7 +10359,7 @@
         },
         {
           "name": "Size",
-          "type": "ControlSize",
+          "type": "ControlSize?",
           "addedIn": "0.1.0-alpha.20"
         }
       ],
@@ -10094,15 +10381,19 @@
       "important": [
         "Name",
         "Label",
-        "Presets",
-        "Min",
-        "Max"
+        "Periods",
+        "CustomRange"
       ],
       "properties": [
         {
-          "name": "Presets",
-          "type": "IReadOnlyList\u003CDateRangePreset\u003E?",
-          "addedIn": "0.1.0-alpha.33"
+          "name": "Periods",
+          "type": "IReadOnlyList\u003CDatePeriod\u003E?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "CustomRange",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "Min",
@@ -10126,7 +10417,7 @@
         },
         {
           "name": "Size",
-          "type": "ControlSize",
+          "type": "ControlSize?",
           "addedIn": "0.1.0-alpha.33"
         }
       ],
@@ -10134,7 +10425,7 @@
       "methods": [],
       "types": [
         "ControlSize",
-        "DateRangePreset"
+        "DatePeriod"
       ],
       "addedIn": "0.1.0-alpha.33"
     },
@@ -10144,13 +10435,15 @@
       "fullName": "IzzyBlazor.FilterForm",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EOn a screen under 640px each field takes the full row, so they stack at one width.\u003C/li\u003E\u003Cli\u003EOn a screen under 640px the fields other than the search are in a Filters sheet (\u003Ccode\u003ECollapseBelow\u003C/code\u003E, \u003Ccode\u003EBreakpoint.Sm\u003C/code\u003E by default; null keeps them in the row, stacked). The line under the row names the filters that are set after the count; \u003Ccode\u003EChips\u003C/code\u003E makes each a chip instead. On a touch screen the sheet has a grab handle and drags down to close.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
       ],
       "important": [
         "Live",
-        "CollapseBelow"
+        "CollapseBelow",
+        "For"
       ],
       "properties": [
         {
@@ -10186,6 +10479,26 @@
           "name": "FiltersText",
           "type": "string?",
           "addedIn": "0.1.0-alpha.24"
+        },
+        {
+          "name": "For",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ResultCount",
+          "type": "int?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ResultText",
+          "type": "Func\u003Cint, string\u003E?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Chips",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.37"
         }
       ],
       "events": [],
@@ -10193,6 +10506,64 @@
       "types": [
         "Breakpoint"
       ]
+    },
+    {
+      "name": "FilterMultiSelect",
+      "displayName": "FilterMultiSelect",
+      "fullName": "IzzyBlazor.FilterMultiSelect",
+      "package": "IzzyBlazor.Core",
+      "tier": "Free",
+      "bases": [],
+      "important": [
+        "Name",
+        "Label",
+        "Items",
+        "EnumType",
+        "AllText"
+      ],
+      "properties": [
+        {
+          "name": "AllText",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Items",
+          "type": "IEnumerable\u003Cstring\u003E?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "EnumType",
+          "type": "Type?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ItemText",
+          "type": "Func\u003Cstring, string\u003E?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Label",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Size",
+          "type": "ControlSize?",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "events": [],
+      "methods": [],
+      "types": [
+        "ControlSize"
+      ],
+      "addedIn": "0.1.0-alpha.37"
     },
     {
       "name": "FilterNumberRange",
@@ -10218,7 +10589,7 @@
         },
         {
           "name": "Size",
-          "type": "ControlSize",
+          "type": "ControlSize?",
           "addedIn": "0.1.0-alpha.33"
         }
       ],
@@ -10255,7 +10626,7 @@
         },
         {
           "name": "Size",
-          "type": "ControlSize"
+          "type": "ControlSize?"
         }
       ],
       "events": [],
@@ -10296,9 +10667,9 @@
           "type": "string?"
         },
         {
-          "name": "ShowLabel",
+          "name": "Chips",
           "type": "bool",
-          "addedIn": "0.1.0-alpha.33"
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "Name",
@@ -10310,7 +10681,7 @@
         },
         {
           "name": "Size",
-          "type": "ControlSize"
+          "type": "ControlSize?"
         }
       ],
       "events": [],
@@ -10318,6 +10689,57 @@
       "types": [
         "ControlSize"
       ]
+    },
+    {
+      "name": "FilterSort",
+      "displayName": "FilterSort",
+      "fullName": "IzzyBlazor.FilterSort",
+      "package": "IzzyBlazor.Core",
+      "tier": "Free",
+      "bases": [],
+      "important": [
+        "Items",
+        "ItemText",
+        "Default"
+      ],
+      "properties": [
+        {
+          "name": "Items",
+          "type": "IEnumerable\u003Cstring\u003E",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ItemText",
+          "type": "Func\u003Cstring, string\u003E?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Default",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Label",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Size",
+          "type": "ControlSize?",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "events": [],
+      "methods": [],
+      "types": [
+        "ControlSize"
+      ],
+      "addedIn": "0.1.0-alpha.37"
     },
     {
       "name": "FloatingButton",
@@ -10429,6 +10851,7 @@
       "fullName": "IzzyBlazor.Form",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EWith \u003Ccode\u003ELayout=\u0026quot;FormLayout.Horizontal\u0026quot;\u003C/code\u003E, labels sit beside their fields where the form\u0026#39;s space is 640px or wider, and above them where it\u0026#39;s narrower.\u003C/li\u003E\u003Cli\u003EWith \u003Ccode\u003EColumns\u003C/code\u003E, fields flow into up to that many columns by the form\u0026#39;s own width: two from 512px, three from 768px, four from 1024px.\u003C/li\u003E\u003Cli\u003EIts FormActions stack the buttons at the full width below 640px (\u003Ccode\u003EStackBelow\u003C/code\u003E, Sm by default), the main action on top. Null keeps them in a row at every width; set it for the whole app with \u003Ccode\u003Eo.Defaults\u003Ccode\u003E\u0026lt;FormActions\u0026gt;\u003C/code\u003E().Set(a =\u0026gt; a.StackBelow, null)\u003C/code\u003E.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
@@ -11483,6 +11906,7 @@
         "Variant",
         "Accent",
         "Href",
+        "Badge",
         "Size"
       ],
       "properties": [
@@ -11493,6 +11917,16 @@
         {
           "name": "Label",
           "type": "string"
+        },
+        {
+          "name": "Badge",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "BadgeStatus",
+          "type": "Status",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "Href",
@@ -11582,7 +12016,8 @@
       "types": [
         "Accent",
         "ButtonVariant",
-        "ControlSize"
+        "ControlSize",
+        "Status"
       ]
     },
     {
@@ -11692,6 +12127,11 @@
           "type": "ThemeScrollbars?"
         },
         {
+          "name": "TouchSizes",
+          "type": "ThemeTouchSizes?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "Nonce",
           "type": "string?"
         },
@@ -11734,7 +12174,8 @@
         "ThemeDensity",
         "ThemePreset",
         "ThemeRadius",
-        "ThemeScrollbars"
+        "ThemeScrollbars",
+        "ThemeTouchSizes"
       ]
     },
     {
@@ -11838,6 +12279,7 @@
       "fullName": "IzzyBlazor.Kanban\u00601",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EWhere the board is under 576px wide, one column shows at a time with the next one\u0026#39;s edge beside it, and the board snaps between them.\u003C/li\u003E\u003Cli\u003EOn a touch screen a long press picks up a card.\u003C/li\u003E\u003Cli\u003EOn a screen under 640px the card form fills the screen, and a card\u0026#39;s \u22EF menu opens as a sheet at the screen\u0026#39;s foot.\u003C/li\u003E\u003Cli\u003E\u003Ccode\u003EFullBleed\u003C/code\u003E takes a value per breakpoint: where it\u0026#39;s on, the columns reach the main area\u0026#39;s edges.\u003C/li\u003E\u003C/ul\u003E",
       "typeParameters": [
         "TItem"
       ],
@@ -11884,6 +12326,11 @@
           "name": "Searchable",
           "type": "bool",
           "addedIn": "0.1.0-alpha.24"
+        },
+        {
+          "name": "FullBleed",
+          "type": "Responsive\u003Cbool\u003E",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "SearchLabel",
@@ -12399,11 +12846,108 @@
       "addedIn": "0.1.0-alpha.23"
     },
     {
+      "name": "LinkList",
+      "displayName": "LinkList",
+      "fullName": "IzzyBlazor.LinkList",
+      "package": "IzzyBlazor.Core",
+      "tier": "Free",
+      "bases": [
+        "StyledComponentBase",
+        "LayoutItemBase",
+        "IzzyComponentBase"
+      ],
+      "important": [
+        "Title",
+        "Columns",
+        "Variant",
+        "Inline"
+      ],
+      "properties": [
+        {
+          "name": "Title",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "TitleLevel",
+          "type": "int",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Columns",
+          "type": "int",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Inline",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Variant",
+          "type": "LinkListVariant",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment?",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "events": [],
+      "methods": [],
+      "types": [
+        "LinkListVariant"
+      ],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
+      "name": "LinkListItem",
+      "displayName": "LinkListItem",
+      "fullName": "IzzyBlazor.LinkListItem",
+      "package": "IzzyBlazor.Core",
+      "tier": "Free",
+      "bases": [
+        "IzzyComponentBase"
+      ],
+      "important": [
+        "Href",
+        "External"
+      ],
+      "properties": [
+        {
+          "name": "Href",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "External",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "NewTabLabel",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment?",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "events": [],
+      "methods": [],
+      "types": [],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
       "name": "List",
       "displayName": "List",
       "fullName": "IzzyBlazor.List",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EWhere its space is under 640px, a list whose actions include a text button puts every item\u0026#39;s actions on their own line under its text.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "StyledComponentBase",
         "LayoutItemBase",
@@ -12521,6 +13065,7 @@
       "fullName": "IzzyBlazor.ListView\u00601",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EWith \u003Ccode\u003EColumns\u003C/code\u003E, the items are one column where the list\u0026#39;s space is under 640px, then the count you set.\u003C/li\u003E\u003Cli\u003EOn a touch screen rows are at least 44px tall, and their text is 16px except in a small list, with a 14px \u003Ccode\u003EItemDescription\u003C/code\u003E, a 24px \u003Ccode\u003EItemIcon\u003C/code\u003E beside it and a 20px chevron. With \u003Ccode\u003EDragWholeItem\u003C/code\u003E, a drag from the item itself starts after a long press, so a swipe still scrolls the page.\u003C/li\u003E\u003Cli\u003E\u003Ccode\u003EFullBleed\u003C/code\u003E takes a value per breakpoint: where it\u0026#39;s on, the list reaches the main area\u0026#39;s edges.\u003C/li\u003E\u003Cli\u003EWhere its space is under 640px the pager is one row: the range at its start and Previous and Next at its end, without page numbers. While everything fits on one page there\u0026#39;s no pager line at all, at any width.\u003C/li\u003E\u003Cli\u003EEach item\u0026#39;s \u22EF menu (\u003Ccode\u003EItemMenu\u003C/code\u003E) opens as a sheet at the screen\u0026#39;s foot on a screen under 640px.\u003C/li\u003E\u003C/ul\u003E",
       "typeParameters": [
         "TItem"
       ],
@@ -12585,6 +13130,11 @@
           "addedIn": "0.1.0-alpha.20"
         },
         {
+          "name": "ItemUnread",
+          "type": "Func\u003CTItem, bool\u003E?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "ItemActions",
           "type": "RenderFragment\u003CTItem\u003E?",
           "addedIn": "0.1.0-alpha.20"
@@ -12628,6 +13178,16 @@
           "name": "Bordered",
           "type": "bool",
           "addedIn": "0.1.0-alpha.20"
+        },
+        {
+          "name": "FullBleed",
+          "type": "Responsive\u003Cbool\u003E",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Chevrons",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "ItemAlign",
@@ -13087,6 +13647,7 @@
       "fullName": "IzzyBlazor.Menu",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EOn a screen under 640px the items open in an ActionSheet across the foot of the screen, in reach of a thumb, instead of a panel by the button. \u003Ccode\u003ESheetBelow\u003C/code\u003E sets the width; null keeps the panel.\u003C/li\u003E\u003Cli\u003EWith a mouse or pen a submenu opens on hover; on a touch screen, on a tap.\u003C/li\u003E\u003Cli\u003EOn a touch screen each item is at least 44px tall.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
@@ -13133,12 +13694,32 @@
           "addedIn": "0.1.0-alpha.31"
         },
         {
+          "name": "SheetBelow",
+          "type": "Breakpoint?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "Placement",
           "type": "Placement"
         },
         {
           "name": "PanelWidth",
           "type": "Length?"
+        },
+        {
+          "name": "Title",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Description",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Header",
+          "type": "RenderFragment?",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "ChildContent",
@@ -13157,6 +13738,7 @@
       "methods": [],
       "types": [
         "Accent",
+        "Breakpoint",
         "ButtonVariant",
         "ControlSize",
         "Length",
@@ -13377,6 +13959,7 @@
       "fullName": "IzzyBlazor.MonthField\u00601",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EOn a touch screen it uses the phone\u0026#39;s own month picker where the browser has one. \u003Ccode\u003EUseNative=\u0026quot;false\u0026quot;\u003C/code\u003E keeps the library\u0026#39;s months on every screen.\u003C/li\u003E\u003C/ul\u003E",
       "typeParameters": [
         "TValue"
       ],
@@ -13418,7 +14001,7 @@
         },
         {
           "name": "UseNative",
-          "type": "bool",
+          "type": "bool?",
           "addedIn": "0.1.0-alpha.22"
         },
         {
@@ -13952,15 +14535,9 @@
         "IzzyComponentBase"
       ],
       "important": [
-        "Icon",
         "Href"
       ],
       "properties": [
-        {
-          "name": "Icon",
-          "type": "IconData?",
-          "addedIn": "0.1.0-alpha.22"
-        },
         {
           "name": "ChildContent",
           "type": "RenderFragment?"
@@ -14153,6 +14730,7 @@
       "fullName": "IzzyBlazor.NumberField\u00601",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EOn a touch screen the step buttons sit side by side, each as tall as the field.\u003C/li\u003E\u003C/ul\u003E",
       "typeParameters": [
         "TValue"
       ],
@@ -14196,6 +14774,11 @@
           "type": "string?"
         },
         {
+          "name": "EnterKeyHint",
+          "type": "EnterKeyHint?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "StartIcon",
           "type": "IconData?"
         },
@@ -14231,6 +14814,7 @@
       "events": [],
       "methods": [],
       "types": [
+        "EnterKeyHint",
         "StepButtons"
       ]
     },
@@ -14278,6 +14862,7 @@
       "fullName": "IzzyBlazor.PageHeader",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EOn a screen under 640px a danger button and all but the last two buttons move into a More menu, and all of them do while one floats. A button\u0026#39;s \u003Ccode\u003EOverflow\u003C/code\u003E keeps it out of the menu or puts it in; \u003Ccode\u003Enew() { Base = ToolbarOverflow.Always, Sm = ToolbarOverflow.Auto }\u003C/code\u003E puts it in on a phone only.\u003C/li\u003E\u003Cli\u003EThe buttons keep their own width. With \u003Ccode\u003EFillBelow\u003C/code\u003E on PageHeaderActions (Sm for phones) they share the row below that width, as wide as each other, with the More menu\u0026#39;s \u22EF square at the end.\u003C/li\u003E\u003Cli\u003EWhen every button left is an IconButton (or the More menu\u0026#39;s \u22EF), they stay at the end of the title\u0026#39;s line, at their own size.\u003C/li\u003E\u003Cli\u003EThe More menu opens as a sheet headed by the page\u0026#39;s title.\u003C/li\u003E\u003Cli\u003EWith a Breadcrumb in the header that\u0026#39;s a back link on a phone (its default), the header starts with a back row: the back link, then the first button that isn\u0026#39;t the main action as a word, then the More menu\u0026#39;s \u22EF with the rest and any danger button. Only the main action (a filled button that isn\u0026#39;t neutral or danger) stays under the title, full width, with any button whose \u003Ccode\u003EOverflow\u003C/code\u003E is Never; Always still puts a button in the menu only.\u003C/li\u003E\u003Cli\u003EA button with \u003Ccode\u003EFloatBelow\u003C/code\u003E floats at the screen\u0026#39;s bottom corner below that width, and the page gets room under its content so the button never covers the last row.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "StyledComponentBase",
         "LayoutItemBase",
@@ -14329,7 +14914,7 @@
         },
         {
           "name": "Size",
-          "type": "ControlSize",
+          "type": "Responsive\u003CControlSize\u003E",
           "addedIn": "0.1.0-alpha.24"
         },
         {
@@ -14355,9 +14940,14 @@
       "bases": [],
       "properties": [
         {
-          "name": "FloatLabel",
+          "name": "MoreLabel",
           "type": "string?",
-          "addedIn": "0.1.0-alpha.24"
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "FillBelow",
+          "type": "Breakpoint?",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "ChildContent",
@@ -14367,7 +14957,9 @@
       ],
       "events": [],
       "methods": [],
-      "types": [],
+      "types": [
+        "Breakpoint"
+      ],
       "addedIn": "0.1.0-alpha.24"
     },
     {
@@ -14395,6 +14987,7 @@
       "fullName": "IzzyBlazor.Pagination",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EWhere its space is under 640px only the current, first and last pages show, with a gap for each run of the others.\u003C/li\u003E\u003Cli\u003EOn a touch screen each page is at least 44px wide.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
@@ -14519,6 +15112,11 @@
           "addedIn": "0.1.0-alpha.22"
         },
         {
+          "name": "EnterKeyHint",
+          "type": "EnterKeyHint?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "MaxLength",
           "type": "int?",
           "addedIn": "0.1.0-alpha.22"
@@ -14557,6 +15155,7 @@
       "events": [],
       "methods": [],
       "types": [
+        "EnterKeyHint",
         "PasswordRules"
       ],
       "addedIn": "0.1.0-alpha.22"
@@ -14567,6 +15166,7 @@
       "fullName": "IzzyBlazor.PickList\u00602",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EWhere its space is under 448px the two lists stack.\u003C/li\u003E\u003Cli\u003EOn a touch screen a long press picks up an item to drag; a tap adds an item to the selection or takes it out.\u003C/li\u003E\u003C/ul\u003E",
       "typeParameters": [
         "TValue",
         "TItem"
@@ -14979,6 +15579,7 @@
       "fullName": "IzzyBlazor.PrevNext",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EThe two links stand side by side where its space is 512px or wider, and stack where it\u0026#39;s narrower.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
@@ -15192,6 +15793,11 @@
           "type": "bool"
         },
         {
+          "name": "Searchable",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "FilterOperators",
           "type": "IReadOnlyList\u003CFilterOperator\u003E?",
           "addedIn": "0.1.0-alpha.20"
@@ -15236,6 +15842,11 @@
           "addedIn": "0.1.0-alpha.33"
         },
         {
+          "name": "Description",
+          "type": "Func\u003CTItem, string?\u003E?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "Width",
           "type": "Length?"
         },
@@ -15248,6 +15859,16 @@
           "name": "Frozen",
           "type": "ColumnFrozen",
           "addedIn": "0.1.0-alpha.20"
+        },
+        {
+          "name": "HiddenFrom",
+          "type": "Breakpoint?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "VisibleFrom",
+          "type": "Breakpoint?",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "Priority",
@@ -15370,6 +15991,7 @@
       "events": [],
       "methods": [],
       "types": [
+        "Breakpoint",
         "CellAlign",
         "ColumnFrozen",
         "DataAggregate",
@@ -15736,6 +16358,11 @@
           "addedIn": "0.1.0-alpha.33"
         },
         {
+          "name": "IconOnly",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "ItemIcon",
           "type": "Func\u003CTValue, IconData?\u003E?",
           "addedIn": "0.1.0-alpha.33"
@@ -15769,6 +16396,7 @@
       "fullName": "IzzyBlazor.RadioGroup\u00601",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EOn a touch screen each circle is drawn 20px at every size, and each option\u0026#39;s label is padded to 44px tall, so options stand 44px apart. Labels are 16px there and descriptions 14px; Small keeps its sizes.\u003C/li\u003E\u003C/ul\u003E",
       "typeParameters": [
         "TValue"
       ],
@@ -16125,6 +16753,69 @@
       "addedIn": "0.1.0-alpha.24"
     },
     {
+      "name": "Result",
+      "displayName": "Result",
+      "fullName": "IzzyBlazor.Result",
+      "package": "IzzyBlazor.Core",
+      "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EThe title is 24px.\u003C/li\u003E\u003Cli\u003EThe buttons keep their own width. With \u003Ccode\u003EStackBelow\u003C/code\u003E (Sm for phones) they fill the column and stack below that screen width, the first on top.\u003C/li\u003E\u003C/ul\u003E\u003Cp\u003EFor an empty list or area inside a page, use EmptyState.\u003C/p\u003E",
+      "bases": [
+        "StyledComponentBase",
+        "LayoutItemBase",
+        "IzzyComponentBase"
+      ],
+      "important": [
+        "Title",
+        "Status",
+        "Description",
+        "Icon"
+      ],
+      "properties": [
+        {
+          "name": "Title",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "TitleLevel",
+          "type": "int",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Description",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Status",
+          "type": "Status",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Icon",
+          "type": "IconData?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "StackBelow",
+          "type": "Breakpoint?",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "events": [],
+      "methods": [],
+      "types": [
+        "Breakpoint",
+        "Status"
+      ],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
       "name": "RichText",
       "displayName": "RichText",
       "fullName": "IzzyBlazor.RichText",
@@ -16387,111 +17078,6 @@
         "Align",
         "Justify"
       ]
-    },
-    {
-      "name": "RowAction",
-      "displayName": "RowAction",
-      "fullName": "IzzyBlazor.RowAction",
-      "package": "IzzyBlazor.Core",
-      "tier": "Free",
-      "bases": [],
-      "important": [
-        "Label",
-        "Icon",
-        "Href",
-        "Accent"
-      ],
-      "properties": [
-        {
-          "name": "Icon",
-          "type": "IconData?",
-          "addedIn": "0.1.0-alpha.20"
-        },
-        {
-          "name": "Label",
-          "type": "string",
-          "addedIn": "0.1.0-alpha.20"
-        },
-        {
-          "name": "Href",
-          "type": "string?",
-          "addedIn": "0.1.0-alpha.20"
-        },
-        {
-          "name": "Name",
-          "type": "string?",
-          "addedIn": "0.1.0-alpha.20"
-        },
-        {
-          "name": "Value",
-          "type": "string?",
-          "addedIn": "0.1.0-alpha.20"
-        },
-        {
-          "name": "Form",
-          "type": "string?",
-          "addedIn": "0.1.0-alpha.20"
-        },
-        {
-          "name": "Disabled",
-          "type": "bool",
-          "addedIn": "0.1.0-alpha.20"
-        },
-        {
-          "name": "Accent",
-          "type": "Accent",
-          "addedIn": "0.1.0-alpha.33"
-        },
-        {
-          "name": "Visible",
-          "type": "bool",
-          "addedIn": "0.1.0-alpha.20"
-        },
-        {
-          "name": "Overflow",
-          "type": "RowActionOverflow?",
-          "addedIn": "0.1.0-alpha.20"
-        }
-      ],
-      "events": [
-        {
-          "name": "OnClick",
-          "type": "EventCallback",
-          "addedIn": "0.1.0-alpha.20"
-        }
-      ],
-      "methods": [],
-      "types": [
-        "Accent",
-        "RowActionOverflow"
-      ],
-      "addedIn": "0.1.0-alpha.20"
-    },
-    {
-      "name": "RowActionDivider",
-      "displayName": "RowActionDivider",
-      "fullName": "IzzyBlazor.RowActionDivider",
-      "package": "IzzyBlazor.Core",
-      "tier": "Free",
-      "bases": [],
-      "properties": [
-        {
-          "name": "Visible",
-          "type": "bool",
-          "addedIn": "0.1.0-alpha.33"
-        },
-        {
-          "name": "Overflow",
-          "type": "RowActionOverflow?",
-          "addedIn": "0.1.0-alpha.33"
-        }
-      ],
-      "events": [],
-      "methods": [],
-      "types": [
-        "RowActionOverflow"
-      ],
-      "addedIn": "0.1.0-alpha.33"
     },
     {
       "name": "SankeyChart",
@@ -16861,6 +17447,7 @@
       "fullName": "IzzyBlazor.Scheduler\u00601",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EOn a screen under 640px, Week and Work week show their days as a list, by day, as Agenda does: the columns would leave each appointment a few letters. The toolbar and the address are the same.\u003C/li\u003E\u003Cli\u003EWhere its space is under 640px the time gutter narrows, weekday names shorten, New keeps only its icon, and Today becomes an icon with the day\u0026#39;s number. With \u003Ccode\u003EGrow\u003C/code\u003E, the hours fill the page\u0026#39;s column only on a screen 768px or wider; narrower, the page scrolls.\u003C/li\u003E\u003Cli\u003EOn a screen under 640px the appointment form fills the screen.\u003C/li\u003E\u003C/ul\u003E",
       "typeParameters": [
         "TItem"
       ],
@@ -17061,6 +17648,7 @@
       "fullName": "IzzyBlazor.Section",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EMedium and large sections have more room above and below on a screen 768px or wider.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "StyledComponentBase",
         "LayoutItemBase",
@@ -17112,7 +17700,8 @@
         "Eyebrow",
         "Align",
         "TitleLevel",
-        "Size"
+        "TitleSize",
+        "DescriptionSize"
       ],
       "properties": [
         {
@@ -17146,9 +17735,14 @@
           "addedIn": "0.1.0-alpha.24"
         },
         {
-          "name": "Size",
-          "type": "ControlSize",
-          "addedIn": "0.1.0-alpha.24"
+          "name": "TitleSize",
+          "type": "Responsive\u003CTextSize\u003E",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "DescriptionSize",
+          "type": "Responsive\u003CTextSize\u003E",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "ChildContent",
@@ -17159,8 +17753,8 @@
       "events": [],
       "methods": [],
       "types": [
-        "ControlSize",
-        "TextAlign"
+        "TextAlign",
+        "TextSize"
       ],
       "addedIn": "0.1.0-alpha.24"
     },
@@ -17224,6 +17818,7 @@
       "fullName": "IzzyBlazor.Select\u00601",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EWhere the browser draws the themed picker (Chrome), a list of 8 options or more opens as a sheet across the foot of a screen under 640px, its rows 52px tall. \u003Ccode\u003ESheetBelow\u003C/code\u003E sets the width; null keeps the list under the field. A shorter list always opens under the field, and other phones show their own picker.\u003C/li\u003E\u003C/ul\u003E",
       "typeParameters": [
         "TValue"
       ],
@@ -17271,6 +17866,11 @@
           "type": "string?"
         },
         {
+          "name": "SheetBelow",
+          "type": "Breakpoint?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "Value",
           "type": "TValue"
         },
@@ -17281,7 +17881,9 @@
       ],
       "events": [],
       "methods": [],
-      "types": []
+      "types": [
+        "Breakpoint"
+      ]
     },
     {
       "name": "ShowMore",
@@ -17481,10 +18083,6 @@
           "type": "ButtonVariant"
         },
         {
-          "name": "CloseLabel",
-          "type": "string?"
-        },
-        {
           "name": "CollapseLabel",
           "type": "string?"
         }
@@ -17501,6 +18099,7 @@
       "fullName": "IzzyBlazor.SiteNav",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EBelow \u003Ccode\u003EBreakpoint\u003C/code\u003E (768px by default) its links move into a drawer that a menu button opens; on a screen under 480px the drawer leaves a 56px strip of the dimmed page, which a tap closes.\u003C/li\u003E\u003Cli\u003EA ColorSchemeSwitch beside it moves into the drawer below the same width.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
@@ -17525,6 +18124,11 @@
         {
           "name": "MenuLabel",
           "type": "string?"
+        },
+        {
+          "name": "CloseLabel",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "MenuButtonPosition",
@@ -17904,6 +18508,7 @@
       "fullName": "IzzyBlazor.SpeedDial",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EWith \u003Ccode\u003EOpenOn=\u0026quot;SpeedDialTrigger.Hover\u0026quot;\u003C/code\u003E, a mouse or pen opens it on hover; a touch screen opens it with a tap.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
@@ -17973,6 +18578,21 @@
           "addedIn": "0.1.0-alpha.22"
         },
         {
+          "name": "Title",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Description",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Header",
+          "type": "RenderFragment?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "ChildContent",
           "type": "RenderFragment?",
           "addedIn": "0.1.0-alpha.22"
@@ -17997,77 +18617,6 @@
         "SpeedDialDirection",
         "SpeedDialTrigger"
       ],
-      "addedIn": "0.1.0-alpha.22"
-    },
-    {
-      "name": "SpeedDialAction",
-      "displayName": "SpeedDialAction",
-      "fullName": "IzzyBlazor.SpeedDialAction",
-      "package": "IzzyBlazor.Core",
-      "tier": "Free",
-      "bases": [],
-      "important": [
-        "Icon",
-        "Label",
-        "Href",
-        "Submit"
-      ],
-      "properties": [
-        {
-          "name": "Icon",
-          "type": "IconData",
-          "addedIn": "0.1.0-alpha.22"
-        },
-        {
-          "name": "Label",
-          "type": "string",
-          "addedIn": "0.1.0-alpha.22"
-        },
-        {
-          "name": "Href",
-          "type": "string?",
-          "addedIn": "0.1.0-alpha.22"
-        },
-        {
-          "name": "Submit",
-          "type": "bool",
-          "addedIn": "0.1.0-alpha.22"
-        },
-        {
-          "name": "Name",
-          "type": "string?",
-          "addedIn": "0.1.0-alpha.22"
-        },
-        {
-          "name": "Value",
-          "type": "string?",
-          "addedIn": "0.1.0-alpha.22"
-        },
-        {
-          "name": "FormAction",
-          "type": "string?",
-          "addedIn": "0.1.0-alpha.22"
-        },
-        {
-          "name": "Form",
-          "type": "string?",
-          "addedIn": "0.1.0-alpha.22"
-        },
-        {
-          "name": "Disabled",
-          "type": "bool",
-          "addedIn": "0.1.0-alpha.22"
-        }
-      ],
-      "events": [
-        {
-          "name": "OnClick",
-          "type": "EventCallback\u003CMouseEventArgs\u003E",
-          "addedIn": "0.1.0-alpha.22"
-        }
-      ],
-      "methods": [],
-      "types": [],
       "addedIn": "0.1.0-alpha.22"
     },
     {
@@ -18552,6 +19101,52 @@
       ]
     },
     {
+      "name": "StatGroup",
+      "displayName": "StatGroup",
+      "fullName": "IzzyBlazor.StatGroup",
+      "package": "IzzyBlazor.Core",
+      "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EBelow 640px the tiles are one list of rows (RowsBelow, Sm by default): the label with its note under it, and the figure at the end. Null keeps tiles, as many to a row as Columns says. A figure of more than eight characters, such as \u0026quot;Not on sale\u0026quot;, is a size smaller there, so it stays on one line.\u003C/li\u003E\u003Cli\u003EEach Stat\u0026#39;s Icon shows in the rows, at the start in a 40px gray tile, and not on the tiles (Icons, Rows by default). StatIcons.Always shows it on the tiles too.\u003C/li\u003E\u003C/ul\u003E",
+      "bases": [
+        "LayoutItemBase",
+        "IzzyComponentBase"
+      ],
+      "important": [
+        "Columns",
+        "RowsBelow",
+        "Icons"
+      ],
+      "properties": [
+        {
+          "name": "Columns",
+          "type": "Responsive\u003Cint\u003E",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "RowsBelow",
+          "type": "Breakpoint?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Icons",
+          "type": "StatIcons",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment?",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "events": [],
+      "methods": [],
+      "types": [
+        "Breakpoint",
+        "StatIcons"
+      ],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
       "name": "Step",
       "displayName": "Step",
       "fullName": "IzzyBlazor.Step",
@@ -18599,6 +19194,7 @@
       "fullName": "IzzyBlazor.Stepper",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EOn a screen under 640px a horizontal stepper is a row of dots (SmallScreen Dots, the default): 8px dots 6px apart, the current step a 24px pill, finished steps in the accent and later ones gray, and \u0026quot;Step 2 of 3 \u0026#183; Attachments\u0026quot; under them. The steps aren\u0026#39;t links there: a finished step goes back through the page\u0026#39;s Back, since dots can\u0026#39;t be tap targets. StepperSmallScreen.Markers keeps the markers form below.\u003C/li\u003E\u003Cli\u003EElsewhere, a horizontal stepper whose space is under 640px shows only the current step\u0026#39;s text; the others are markers joined by lines, and their text stays for screen readers. A finished step\u0026#39;s link covers its marker.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
@@ -18606,6 +19202,7 @@
       "important": [
         "Current",
         "Orientation",
+        "SmallScreen",
         "Size"
       ],
       "properties": [
@@ -18622,12 +19219,22 @@
           "type": "Orientation"
         },
         {
+          "name": "SmallScreen",
+          "type": "StepperSmallScreen",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "Label",
           "type": "string?"
         },
         {
           "name": "CompletedLabel",
           "type": "string?"
+        },
+        {
+          "name": "CountTemplate",
+          "type": "RenderFragment\u003CStepperCount\u003E?",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "Size",
@@ -18638,7 +19245,9 @@
       "methods": [],
       "types": [
         "ControlSize",
-        "Orientation"
+        "Orientation",
+        "StepperCount",
+        "StepperSmallScreen"
       ]
     },
     {
@@ -18877,6 +19486,7 @@
       "fullName": "IzzyBlazor.TabNav",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EOn a touch screen small tabs are 44px tall, and a medium tab\u0026#39;s label is 16px.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
@@ -18897,6 +19507,11 @@
           "name": "Variant",
           "type": "TabsVariant",
           "addedIn": "0.1.0-alpha.22"
+        },
+        {
+          "name": "FullBleed",
+          "type": "Responsive\u003Cbool\u003E",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "Size",
@@ -18933,6 +19548,7 @@
       "fullName": "IzzyBlazor.Table\u00601",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EA table wider than its space scrolls sideways. \u003Ccode\u003ESmallScreen=\u0026quot;TableSmallScreen.Stack\u0026quot;\u003C/code\u003E stacks each row into a card where the table\u0026#39;s box is narrower than \u003Ccode\u003EStackBelow\u003C/code\u003E, by default the width its columns need. Stacked, the header row is hidden, with its sort buttons and select-all: stack a table people read, and use a DataGrid for one they sort or select on a phone.\u003C/li\u003E\u003Cli\u003E\u003Ccode\u003EFullBleed\u003C/code\u003E takes a value per breakpoint: where it\u0026#39;s on, the table loses its frame\u0026#39;s sides and reaches the main area\u0026#39;s edges.\u003C/li\u003E\u003Cli\u003EOn a touch screen rows are at least 44px tall, and their text is 16px except in a small table.\u003C/li\u003E\u003Cli\u003EWhere its space is under 640px the pager is one row: the range at its start and Previous and Next at its end, without page numbers. While everything fits on one page there\u0026#39;s no pager line at all, at any width.\u003C/li\u003E\u003C/ul\u003E",
       "typeParameters": [
         "TItem"
       ],
@@ -18963,6 +19579,11 @@
           "name": "Nonce",
           "type": "string?",
           "addedIn": "0.1.0-alpha.20"
+        },
+        {
+          "name": "FooterContent",
+          "type": "RenderFragment?",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "Columns",
@@ -19027,6 +19648,11 @@
           "type": "bool"
         },
         {
+          "name": "FullBleed",
+          "type": "Responsive\u003Cbool\u003E",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "Size",
           "type": "ControlSize"
         },
@@ -19046,6 +19672,16 @@
         {
           "name": "RowLabel",
           "type": "Func\u003CTItem, string\u003E?"
+        },
+        {
+          "name": "Search",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "SearchLabel",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "FilterFromQuery",
@@ -19188,6 +19824,7 @@
       "fullName": "IzzyBlazor.Tabs",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EVertical tabs are a column beside the panels where their space is 640px or wider; narrower, the tabs are a row above the panels.\u003C/li\u003E\u003Cli\u003EOn a touch screen small tabs are 44px tall, and a medium tab\u0026#39;s label is 16px.\u003C/li\u003E\u003Cli\u003E\u003Ccode\u003EFullBleed\u003C/code\u003E takes a value per breakpoint: where it\u0026#39;s on, the tab strip reaches the main area\u0026#39;s edges and scrolls from them.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
@@ -19234,6 +19871,11 @@
         {
           "name": "Variant",
           "type": "TabsVariant"
+        },
+        {
+          "name": "FullBleed",
+          "type": "Responsive\u003Cbool\u003E",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "Size",
@@ -19402,6 +20044,11 @@
           "type": "bool"
         },
         {
+          "name": "Searchable",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "FilterOperators",
           "type": "IReadOnlyList\u003CFilterOperator\u003E?",
           "addedIn": "0.1.0-alpha.20"
@@ -19446,6 +20093,11 @@
           "addedIn": "0.1.0-alpha.33"
         },
         {
+          "name": "Description",
+          "type": "Func\u003CTItem, string?\u003E?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "Width",
           "type": "Length?"
         },
@@ -19458,6 +20110,16 @@
           "name": "Frozen",
           "type": "ColumnFrozen",
           "addedIn": "0.1.0-alpha.20"
+        },
+        {
+          "name": "HiddenFrom",
+          "type": "Breakpoint?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "VisibleFrom",
+          "type": "Breakpoint?",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "Priority",
@@ -19580,6 +20242,7 @@
       "events": [],
       "methods": [],
       "types": [
+        "Breakpoint",
         "CellAlign",
         "ColumnFrozen",
         "DataAggregate",
@@ -19830,6 +20493,11 @@
           "type": "string?"
         },
         {
+          "name": "EnterKeyHint",
+          "type": "EnterKeyHint?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "MaxLength",
           "type": "int?"
         },
@@ -19861,6 +20529,7 @@
       "events": [],
       "methods": [],
       "types": [
+        "EnterKeyHint",
         "TextFieldType"
       ]
     },
@@ -20064,6 +20733,7 @@
       "fullName": "IzzyBlazor.TileLayout",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003E\u003Ccode\u003EColumns\u003C/code\u003E defaults to one column, then 12 from 768px. Editing works only at the widest count; below it the handles and grips hide.\u003C/li\u003E\u003Cli\u003EOn a touch screen a long press picks up a tile.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
@@ -20154,6 +20824,7 @@
       "fullName": "IzzyBlazor.TimeField\u00601",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EOn a touch screen it uses the browser\u0026#39;s time input, which opens the phone\u0026#39;s own picker. A field with \u003Ccode\u003ETimeDisabled\u003C/code\u003E keeps the library\u0026#39;s list, and \u003Ccode\u003EUseNative=\u0026quot;false\u0026quot;\u003C/code\u003E keeps it on every screen.\u003C/li\u003E\u003C/ul\u003E",
       "typeParameters": [
         "TValue"
       ],
@@ -20202,7 +20873,7 @@
         },
         {
           "name": "UseNative",
-          "type": "bool",
+          "type": "bool?",
           "addedIn": "0.1.0-alpha.20"
         },
         {
@@ -20242,6 +20913,7 @@
       "fullName": "IzzyBlazor.Timeline",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003E\u003Ca href=\u0022cref:P:IzzyBlazor.Timeline.TimePlacement\u0022\u003E\u003Ccode\u003ETimePlacement\u003C/code\u003E\u003C/a\u003E can put the time under the content on a narrow screen and elsewhere from a breakpoint up.\u003C/li\u003E\u003Cli\u003EOnce any item has an Href, on a screen under 640px it\u0026#39;s a list (\u003Ccode\u003ESmallScreen\u003C/code\u003E Auto, the default): no line between the markers, a divider under each item, and a 16px title over 14px content and a 12px time. An item with an Href is a row that opens: the whole row is its link, ending in a chevron, as a ListView\u0026#39;s. \u003Ccode\u003ESmallScreen=\u0026quot;TimelineSmallScreen.Timeline\u0026quot;\u003C/code\u003E keeps the line on a phone; \u003Ccode\u003EList\u003C/code\u003E makes it a list with no links too.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "StyledComponentBase",
         "LayoutItemBase",
@@ -20250,7 +20922,9 @@
       "important": [
         "TimePlacement",
         "Marker",
-        "Size"
+        "Size",
+        "Density",
+        "SmallScreen"
       ],
       "properties": [
         {
@@ -20269,6 +20943,16 @@
           "addedIn": "0.1.0-alpha.24"
         },
         {
+          "name": "Density",
+          "type": "TimelineDensity",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "SmallScreen",
+          "type": "TimelineSmallScreen",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "As",
           "type": "string"
         },
@@ -20281,8 +20965,10 @@
       "methods": [],
       "types": [
         "ControlSize",
+        "TimelineDensity",
         "TimelineMarker",
-        "TimelinePlacement"
+        "TimelinePlacement",
+        "TimelineSmallScreen"
       ]
     },
     {
@@ -20443,6 +21129,7 @@
       "fullName": "IzzyBlazor.ToastRegion",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EOn a touch screen nothing pauses the timers as a mouse\u0026#39;s hover does; focus in the region still pauses them.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [],
       "important": [
         "Placement",
@@ -20623,6 +21310,7 @@
       "fullName": "IzzyBlazor.Toolbar",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
+      "phones": "\u003Cul\u003E\u003Cli\u003EItems that don\u0026#39;t fit the toolbar\u0026#39;s own width move into a \u0026quot;\u2026\u0026quot; menu, lowest \u003Ccode\u003EPriority\u003C/code\u003E first. An item\u0026#39;s \u003Ccode\u003EOverflow\u003C/code\u003E keeps it in the bar, sends it to the menu, or changes per breakpoint.\u003C/li\u003E\u003Cli\u003EA ToolbarButton\u0026#39;s \u003Ccode\u003EFloatBelow\u003C/code\u003E makes it a floating button at the screen\u0026#39;s bottom corner below that width.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
@@ -20732,11 +21420,6 @@
           "addedIn": "0.1.0-alpha.13"
         },
         {
-          "name": "Overflow",
-          "type": "Responsive\u003CToolbarOverflow\u003E",
-          "addedIn": "0.1.0-alpha.13"
-        },
-        {
           "name": "Href",
           "type": "string?",
           "addedIn": "0.1.0-alpha.13"
@@ -20810,6 +21493,11 @@
           "name": "FloatLabel",
           "type": "string?",
           "addedIn": "0.1.0-alpha.24"
+        },
+        {
+          "name": "Overflow",
+          "type": "Responsive\u003CToolbarOverflow\u003E",
+          "addedIn": "0.1.0-alpha.13"
         },
         {
           "name": "Accent",
@@ -21018,6 +21706,16 @@
           "addedIn": "0.1.0-alpha.13"
         },
         {
+          "name": "Badge",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "BadgeStatus",
+          "type": "Status",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "Href",
           "type": "string?",
           "addedIn": "0.1.0-alpha.13"
@@ -21120,6 +21818,7 @@
         "Accent",
         "ButtonVariant",
         "ControlSize",
+        "Status",
         "ToolbarOverflow",
         "ToolbarPosition"
       ],
@@ -21249,6 +21948,11 @@
           "addedIn": "0.1.0-alpha.31"
         },
         {
+          "name": "SheetBelow",
+          "type": "Breakpoint?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "Placement",
           "type": "Placement",
           "addedIn": "0.1.0-alpha.13"
@@ -21257,6 +21961,21 @@
           "name": "PanelWidth",
           "type": "Length?",
           "addedIn": "0.1.0-alpha.13"
+        },
+        {
+          "name": "Title",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Description",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Header",
+          "type": "RenderFragment?",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "ChildContent",
@@ -21278,6 +21997,7 @@
       "methods": [],
       "types": [
         "Accent",
+        "Breakpoint",
         "ButtonVariant",
         "ControlSize",
         "Length",
@@ -21762,8 +22482,13 @@
           "addedIn": "0.1.0-alpha.24"
         },
         {
+          "name": "ShowHeader",
+          "type": "Responsive\u003Cbool\u003E",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "ShowHiddenValues",
-          "type": "bool",
+          "type": "bool?",
           "addedIn": "0.1.0-alpha.33"
         },
         {
@@ -21792,6 +22517,11 @@
           "addedIn": "0.1.0-alpha.24"
         },
         {
+          "name": "ItemName",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "ItemEditable",
           "type": "Func\u003CTItem, bool\u003E?",
           "addedIn": "0.1.0-alpha.24"
@@ -21805,6 +22535,11 @@
           "name": "RowActions",
           "type": "bool",
           "addedIn": "0.1.0-alpha.24"
+        },
+        {
+          "name": "HideRowChevron",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "EditKey",
@@ -21917,16 +22652,6 @@
           "addedIn": "0.1.0-alpha.24"
         },
         {
-          "name": "Search",
-          "type": "string?",
-          "addedIn": "0.1.0-alpha.24"
-        },
-        {
-          "name": "SearchLabel",
-          "type": "string?",
-          "addedIn": "0.1.0-alpha.24"
-        },
-        {
           "name": "FilterRow",
           "type": "bool",
           "addedIn": "0.1.0-alpha.24"
@@ -21935,6 +22660,36 @@
           "name": "FilterBuilder",
           "type": "bool",
           "addedIn": "0.1.0-alpha.24"
+        },
+        {
+          "name": "ToolbarCollapseBelow",
+          "type": "Breakpoint?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "FilterChips",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ResultText",
+          "type": "Func\u003Cint, string\u003E?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "RowDescription",
+          "type": "Func\u003CTItem, string?\u003E?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "RowMenuHeader",
+          "type": "RenderFragment\u003CTItem\u003E?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "FooterContent",
+          "type": "RenderFragment?",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "Columns",
@@ -22007,6 +22762,11 @@
           "addedIn": "0.1.0-alpha.24"
         },
         {
+          "name": "FullBleed",
+          "type": "Responsive\u003Cbool\u003E",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "Size",
           "type": "ControlSize",
           "addedIn": "0.1.0-alpha.24"
@@ -22029,6 +22789,16 @@
         {
           "name": "RowLabel",
           "type": "Func\u003CTItem, string\u003E?",
+          "addedIn": "0.1.0-alpha.24"
+        },
+        {
+          "name": "Search",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.24"
+        },
+        {
+          "name": "SearchLabel",
+          "type": "string?",
           "addedIn": "0.1.0-alpha.24"
         },
         {
@@ -22187,6 +22957,7 @@
         }
       ],
       "types": [
+        "Breakpoint",
         "ControlSize",
         "DataGridDelete",
         "DataGridEditFormContext",
@@ -22835,7 +23606,7 @@
         },
         {
           "name": "UseNative",
-          "type": "bool",
+          "type": "bool?",
           "addedIn": "0.1.0-alpha.22"
         },
         {
@@ -23682,7 +24453,7 @@
       "fullName": "IzzyBlazor.Breakpoint",
       "kind": "enum",
       "package": "IzzyBlazor.Core",
-      "remarks": "\u003Cp\u003EKeep Sm to Xl in sync with \u003Ccode\u003EBREAKPOINTS\u003C/code\u003E in \u003Ccode\u003Ebuild/build-assets.mjs\u003C/code\u003E, which generates the responsive style props; Xxl is written by hand, for AppAside (shell.css) and HiddenFrom/VisibleFrom (layout.css) only.\u003C/p\u003E",
+      "remarks": "\u003Cp\u003EKeep Sm to Xxl in sync with \u003Ccode\u003EBREAKPOINTS\u003C/code\u003E in \u003Ccode\u003Ebuild/build-assets.mjs\u003C/code\u003E, which generates the responsive style props, and with the hand-written per-breakpoint rules in Styles/.\u003C/p\u003E",
       "members": [
         {
           "name": "Sm",
@@ -24485,6 +25256,30 @@
       "addedIn": "0.1.0-alpha.22"
     },
     {
+      "name": "CheckboxGridSmallScreen",
+      "fullName": "IzzyBlazor.CheckboxGridSmallScreen",
+      "kind": "enum",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Scroll",
+          "type": "CheckboxGridSmallScreen",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Cards",
+          "type": "CheckboxGridSmallScreen",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "List",
+          "type": "CheckboxGridSmallScreen",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
       "name": "CodeToken",
       "fullName": "IzzyBlazor.CodeToken",
       "kind": "struct",
@@ -24820,6 +25615,20 @@
         }
       ],
       "addedIn": "0.1.0-alpha.20"
+    },
+    {
+      "name": "ComponentDefaults",
+      "fullName": "IzzyBlazor.ComponentDefaults\u00601",
+      "kind": "class",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Set",
+          "type": "ComponentDefaults\u003CTComponent\u003E Set\u003CTValue\u003E(Expression\u003CFunc\u003CTComponent, TValue\u003E\u003E parameter, TValue value)",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.37"
     },
     {
       "name": "ConfirmOptions",
@@ -25466,12 +26275,17 @@
       "package": "IzzyBlazor.Core",
       "members": [
         {
-          "name": "Scroll",
+          "name": "List",
+          "type": "DataGridSmallScreen",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "HideColumns",
           "type": "DataGridSmallScreen",
           "addedIn": "0.1.0-alpha.20"
         },
         {
-          "name": "HideColumns",
+          "name": "Scroll",
           "type": "DataGridSmallScreen",
           "addedIn": "0.1.0-alpha.20"
         }
@@ -25823,6 +26637,104 @@
       "addedIn": "0.1.0-alpha.20"
     },
     {
+      "name": "DateFilter",
+      "fullName": "IzzyBlazor.DateFilter",
+      "kind": "static class",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Common",
+          "type": "IReadOnlyList\u003CDatePeriod\u003E",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "PeriodOf",
+          "type": "DatePeriod? PeriodOf(string? token)",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "RangeOf",
+          "type": "DateRange RangeOf(DatePeriod period, DateOnly today)",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Read",
+          "type": "ValueTuple\u003CDateOnly?, DateOnly?\u003E? Read(string? value, string? to, DateOnly today)",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Read",
+          "type": "ValueTuple\u003CDateOnly?, DateOnly?\u003E? Read(IEnumerable\u003Cstring?\u003E? values, string? to, DateOnly today)",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Token",
+          "type": "string Token(DatePeriod period)",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
+      "name": "DatePeriod",
+      "fullName": "IzzyBlazor.DatePeriod",
+      "kind": "enum",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Today",
+          "type": "DatePeriod",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Yesterday",
+          "type": "DatePeriod",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Last7Days",
+          "type": "DatePeriod",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Last30Days",
+          "type": "DatePeriod",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Last90Days",
+          "type": "DatePeriod",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Last12Months",
+          "type": "DatePeriod",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ThisMonth",
+          "type": "DatePeriod",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "LastMonth",
+          "type": "DatePeriod",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ThisYear",
+          "type": "DatePeriod",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "LastYear",
+          "type": "DatePeriod",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
       "name": "DateRange",
       "fullName": "IzzyBlazor.DateRange",
       "kind": "record",
@@ -25931,6 +26843,11 @@
         {
           "name": "Placement",
           "type": "DialogPlacement"
+        },
+        {
+          "name": "FullscreenBelow",
+          "type": "Breakpoint?",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "CloseOnBackdrop",
@@ -26206,6 +27123,520 @@
         }
       ],
       "addedIn": "0.1.0-alpha.20"
+    },
+    {
+      "name": "DynamicAnswer",
+      "fullName": "IzzyBlazor.DynamicAnswer",
+      "kind": "class",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Text",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Number",
+          "type": "decimal?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Date",
+          "type": "DateOnly?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Range",
+          "type": "DateRange?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Time",
+          "type": "TimeOnly?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Flag",
+          "type": "bool?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Choices",
+          "type": "List\u003Cstring\u003E",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Files",
+          "type": "List\u003CDynamicFile\u003E",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Keep",
+          "type": "List\u003Cstring\u003E?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "KeptFiles",
+          "type": "IEnumerable\u003CDynamicFile\u003E",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Uploads",
+          "type": "IReadOnlyList\u003CIBrowserFile\u003E?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Attach",
+          "type": "void Attach(DynamicFile file)",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "HasValue",
+          "type": "bool HasValue(DynamicFieldType type)",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
+      "name": "DynamicAnswers",
+      "fullName": "IzzyBlazor.DynamicAnswers",
+      "kind": "class",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "New",
+          "type": "DynamicAnswers New(IEnumerable\u003CDynamicField\u003E fields, DateOnly? today)",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Read",
+          "type": "DynamicAnswers Read(IEnumerable\u003CDynamicField\u003E fields, string? json)",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Display",
+          "type": "string? Display(DynamicField field, IReadOnlyList\u003CDynamicOption\u003E? people, string? currency, IzzyText? text)",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Holds",
+          "type": "bool Holds(IReadOnlyList\u003CDynamicField\u003E fields, DynamicRule rule)",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Of",
+          "type": "DynamicAnswer Of(string key)",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Restore",
+          "type": "void Restore(IReadOnlyList\u003CDynamicField\u003E fields, DynamicAnswers stored)",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Shows",
+          "type": "bool Shows(IReadOnlyList\u003CDynamicField\u003E fields, DynamicField field)",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Validate",
+          "type": "IReadOnlyList\u003CDynamicError\u003E Validate(IReadOnlyList\u003CDynamicField\u003E fields, IReadOnlyList\u003CDynamicOption\u003E? people, IzzyText? text, DateOnly? today)",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Write",
+          "type": "string Write(IReadOnlyList\u003CDynamicField\u003E fields)",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
+      "name": "DynamicCondition",
+      "fullName": "IzzyBlazor.DynamicCondition",
+      "kind": "record",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Field",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Operator",
+          "type": "DynamicOperator",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Value",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
+      "name": "DynamicError",
+      "fullName": "IzzyBlazor.DynamicError",
+      "kind": "record",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Key",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Message",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
+      "name": "DynamicField",
+      "fullName": "IzzyBlazor.DynamicField",
+      "kind": "record",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Problems",
+          "type": "IReadOnlyList\u003Cstring\u003E Problems(IReadOnlyList\u003CDynamicField\u003E fields)",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Key",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Type",
+          "type": "DynamicFieldType",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Hint",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Placeholder",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Required",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Options",
+          "type": "IReadOnlyList\u003CDynamicOption\u003E",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Min",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Max",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "MinLength",
+          "type": "int?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "MaxLength",
+          "type": "int?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ShowIf",
+          "type": "DynamicRule?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Default",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Accept",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "MaxFileSize",
+          "type": "long?",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "IsQuestion",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "OptionLabel",
+          "type": "string OptionLabel(string value)",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
+      "name": "DynamicFieldType",
+      "fullName": "IzzyBlazor.DynamicFieldType",
+      "kind": "enum",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Text",
+          "type": "DynamicFieldType",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "LongText",
+          "type": "DynamicFieldType",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Number",
+          "type": "DynamicFieldType",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Money",
+          "type": "DynamicFieldType",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Date",
+          "type": "DynamicFieldType",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "DateRange",
+          "type": "DynamicFieldType",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Time",
+          "type": "DynamicFieldType",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Email",
+          "type": "DynamicFieldType",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Phone",
+          "type": "DynamicFieldType",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Link",
+          "type": "DynamicFieldType",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Choice",
+          "type": "DynamicFieldType",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "MultipleChoice",
+          "type": "DynamicFieldType",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "YesNo",
+          "type": "DynamicFieldType",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Person",
+          "type": "DynamicFieldType",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Files",
+          "type": "DynamicFieldType",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Section",
+          "type": "DynamicFieldType",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
+      "name": "DynamicFile",
+      "fullName": "IzzyBlazor.DynamicFile",
+      "kind": "record",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Id",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Size",
+          "type": "long",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
+      "name": "DynamicOperator",
+      "fullName": "IzzyBlazor.DynamicOperator",
+      "kind": "enum",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Is",
+          "type": "DynamicOperator",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "IsNot",
+          "type": "DynamicOperator",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "MoreThan",
+          "type": "DynamicOperator",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "LessThan",
+          "type": "DynamicOperator",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "IsSet",
+          "type": "DynamicOperator",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "IsNotSet",
+          "type": "DynamicOperator",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
+      "name": "DynamicOption",
+      "fullName": "IzzyBlazor.DynamicOption",
+      "kind": "record",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Value",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Hint",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
+      "name": "DynamicRule",
+      "fullName": "IzzyBlazor.DynamicRule",
+      "kind": "record",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "FromDynamicCondition",
+          "type": "DynamicRule FromDynamicCondition(DynamicCondition condition)",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Conditions",
+          "type": "IReadOnlyList\u003CDynamicCondition\u003E",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Any",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
+      "name": "EnterKeyHint",
+      "fullName": "IzzyBlazor.EnterKeyHint",
+      "kind": "enum",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Enter",
+          "type": "EnterKeyHint",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Done",
+          "type": "EnterKeyHint",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Go",
+          "type": "EnterKeyHint",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Next",
+          "type": "EnterKeyHint",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Previous",
+          "type": "EnterKeyHint",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Search",
+          "type": "EnterKeyHint",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Send",
+          "type": "EnterKeyHint",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.37"
     },
     {
       "name": "FieldFilter",
@@ -27100,6 +28531,11 @@
           "addedIn": "0.1.0-alpha.22"
         },
         {
+          "name": "FilterSheet",
+          "type": "IconPurpose",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "SchemeLight",
           "type": "IconPurpose",
           "addedIn": "0.1.0-alpha.22"
@@ -27287,6 +28723,11 @@
         {
           "name": "TitleFormat",
           "type": "string"
+        },
+        {
+          "name": "Defaults",
+          "type": "ComponentDefaults\u003CTComponent\u003E Defaults\u003CTComponent\u003E()",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "Title",
@@ -27587,8 +29028,14 @@
           "type": "string"
         },
         {
-          "name": "ColumnsShowAll",
-          "type": "string"
+          "name": "ColumnsAll",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ColumnsWiderOnly",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "ColumnsSearch",
@@ -27943,6 +29390,16 @@
           "type": "string"
         },
         {
+          "name": "DeleteKind",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "AddKind",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "DeleteConfirm",
           "type": "string"
         },
@@ -27989,6 +29446,86 @@
         {
           "name": "FormErrorsOneTitle",
           "type": "string"
+        },
+        {
+          "name": "ValidationEnter",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ValidationSelect",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "RangeFrom",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "RangeUntil",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "KeepFiles",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ValidationQuestion",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ValidationYesNo",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ValidationMaxLength",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ValidationMinLength",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ValidationMinItems",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ValidationMaxItems",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ValidationLengthBetween",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ValidationRange",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ValidationEmail",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ValidationUrl",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ValidationPhone",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "Chosen",
@@ -28247,6 +29784,36 @@
           "type": "string"
         },
         {
+          "name": "PresetYesterday",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "PresetLast90Days",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "PresetLast12Months",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "PresetLastYear",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "FilterAnyTime",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "FilterCustomRange",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "TimeChoose",
           "type": "string"
         },
@@ -28483,6 +30050,11 @@
           "type": "string"
         },
         {
+          "name": "FilterAndSort",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "Search",
           "type": "string"
         },
@@ -28493,6 +30065,46 @@
         {
           "name": "Clear",
           "type": "string"
+        },
+        {
+          "name": "ShowResults",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Sort",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ResultCount",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "ResultCountOne",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "FilterChip",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "FilterChipRange",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "FilterChipFrom",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "FilterChipTo",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "GroupByColumn",
@@ -28793,6 +30405,11 @@
         {
           "name": "TrendFlat",
           "type": "string"
+        },
+        {
+          "name": "UnreadItem",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "ListName",
@@ -29099,6 +30716,16 @@
           "type": "string"
         },
         {
+          "name": "KanbanDeleteCard",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "KanbanDeleteColumn",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "Breadcrumb",
           "type": "string"
         },
@@ -29159,6 +30786,11 @@
           "type": "string"
         },
         {
+          "name": "StepOf",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
           "name": "Current",
           "type": "string",
           "addedIn": "0.1.0-alpha.34"
@@ -29186,6 +30818,11 @@
         {
           "name": "CloseMenu",
           "type": "string"
+        },
+        {
+          "name": "MainMenu",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "CollapseSidebar",
@@ -29418,6 +31055,11 @@
         {
           "name": "SchedulerDeleteTitle",
           "type": "string"
+        },
+        {
+          "name": "SchedulerDeleteAppointment",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "SchedulerCategory",
@@ -31047,6 +32689,25 @@
       "addedIn": "0.1.0-alpha.23"
     },
     {
+      "name": "LinkListVariant",
+      "fullName": "IzzyBlazor.LinkListVariant",
+      "kind": "enum",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Underlined",
+          "type": "LinkListVariant",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Muted",
+          "type": "LinkListVariant",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
       "name": "ListMoveEventArgs",
       "fullName": "IzzyBlazor.ListMoveEventArgs\u00601",
       "kind": "class",
@@ -31240,12 +32901,12 @@
       "package": "IzzyBlazor.Core",
       "members": [
         {
-          "name": "End",
+          "name": "Start",
           "type": "MenuButtonPosition",
           "addedIn": "0.1.0-alpha.16"
         },
         {
-          "name": "Start",
+          "name": "End",
           "type": "MenuButtonPosition",
           "addedIn": "0.1.0-alpha.16"
         },
@@ -31699,6 +33360,11 @@
         {
           "name": "Xl",
           "type": "T"
+        },
+        {
+          "name": "Xxl",
+          "type": "T",
+          "addedIn": "0.1.0-alpha.37"
         },
         {
           "name": "IsEmpty",
@@ -32538,22 +34204,6 @@
       ]
     },
     {
-      "name": "SidebarSmallScreen",
-      "fullName": "IzzyBlazor.SidebarSmallScreen",
-      "kind": "enum",
-      "package": "IzzyBlazor.Core",
-      "members": [
-        {
-          "name": "Drawer",
-          "type": "SidebarSmallScreen"
-        },
-        {
-          "name": "Panel",
-          "type": "SidebarSmallScreen"
-        }
-      ]
-    },
-    {
       "name": "SliderMark",
       "fullName": "IzzyBlazor.SliderMark",
       "kind": "record",
@@ -32728,6 +34378,25 @@
       "addedIn": "0.1.0-alpha.22"
     },
     {
+      "name": "StatIcons",
+      "fullName": "IzzyBlazor.StatIcons",
+      "kind": "enum",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Rows",
+          "type": "StatIcons",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Always",
+          "type": "StatIcons",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
       "name": "StatTrend",
       "fullName": "IzzyBlazor.StatTrend",
       "kind": "enum",
@@ -32798,6 +34467,49 @@
           "type": "StepButtons"
         }
       ]
+    },
+    {
+      "name": "StepperCount",
+      "fullName": "IzzyBlazor.StepperCount",
+      "kind": "record",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Current",
+          "type": "int",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Total",
+          "type": "int",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Label",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
+      "name": "StepperSmallScreen",
+      "fullName": "IzzyBlazor.StepperSmallScreen",
+      "kind": "enum",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Dots",
+          "type": "StepperSmallScreen",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Markers",
+          "type": "StepperSmallScreen",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.37"
     },
     {
       "name": "TableSmallScreen",
@@ -33168,6 +34880,30 @@
       ]
     },
     {
+      "name": "ThemeTouchSizes",
+      "fullName": "IzzyBlazor.ThemeTouchSizes",
+      "kind": "enum",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Auto",
+          "type": "ThemeTouchSizes",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "On",
+          "type": "ThemeTouchSizes",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Off",
+          "type": "ThemeTouchSizes",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
       "name": "TickPlacement",
       "fullName": "IzzyBlazor.TickPlacement",
       "kind": "enum",
@@ -33288,6 +35024,25 @@
       ]
     },
     {
+      "name": "TimelineDensity",
+      "fullName": "IzzyBlazor.TimelineDensity",
+      "kind": "enum",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Standard",
+          "type": "TimelineDensity",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Compact",
+          "type": "TimelineDensity",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
       "name": "TimelineMarker",
       "fullName": "IzzyBlazor.TimelineMarker",
       "kind": "enum",
@@ -33336,6 +35091,30 @@
       "addedIn": "0.1.0-alpha.24"
     },
     {
+      "name": "TimelineSmallScreen",
+      "fullName": "IzzyBlazor.TimelineSmallScreen",
+      "kind": "enum",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Auto",
+          "type": "TimelineSmallScreen",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "Timeline",
+          "type": "TimelineSmallScreen",
+          "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "List",
+          "type": "TimelineSmallScreen",
+          "addedIn": "0.1.0-alpha.37"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.37"
+    },
+    {
       "name": "ToastAction",
       "fullName": "IzzyBlazor.ToastAction",
       "kind": "record",
@@ -33364,7 +35143,7 @@
       "members": [
         {
           "name": "Message",
-          "type": "string"
+          "type": "string?"
         },
         {
           "name": "Status",
@@ -33429,11 +35208,11 @@
         },
         {
           "name": "Error",
-          "type": "void Error(string message, string? title, ToastAction? action)"
+          "type": "void Error(string? message, string? title, ToastAction? action)"
         },
         {
           "name": "Info",
-          "type": "void Info(string message, string? title, ToastAction? action)"
+          "type": "void Info(string? message, string? title, ToastAction? action)"
         },
         {
           "name": "Show",
@@ -33441,15 +35220,15 @@
         },
         {
           "name": "Show",
-          "type": "void Show(string message, Status status, string? title, TimeSpan? duration, ToastAction? action)"
+          "type": "void Show(string? message, Status status, string? title, TimeSpan? duration, ToastAction? action)"
         },
         {
           "name": "Success",
-          "type": "void Success(string message, string? title, ToastAction? action)"
+          "type": "void Success(string? message, string? title, ToastAction? action)"
         },
         {
           "name": "Warning",
-          "type": "void Warning(string message, string? title, ToastAction? action)"
+          "type": "void Warning(string? message, string? title, ToastAction? action)"
         }
       ]
     },
