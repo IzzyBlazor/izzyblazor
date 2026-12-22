@@ -135,6 +135,7 @@
     --ib-stat-text: var(--ib-text-sm);
     --ib-stat-icon: 2.5rem;
     --ib-stat-glyph: 1.25rem;
+    --ib-stat-inset: calc(var(--ib-stat-icon) + var(--ib-space-4));
 
     display: flex;
     align-items: flex-start;
@@ -176,6 +177,13 @@
 
   .ib-stat-body > dd {
     margin: 0;
+  }
+
+  /* The icon is beside the label and value only: the line under them, and a sparkline, run the full width. */
+  .ib-stat-body:has(+ .ib-stat-icon) {
+    margin-inline-end: calc(var(--ib-stat-inset) * -1);
+
+    & > :is(.ib-stat-label, .ib-stat-value) { padding-inline-end: var(--ib-stat-inset); }
   }
 
   .ib-stat-label {
