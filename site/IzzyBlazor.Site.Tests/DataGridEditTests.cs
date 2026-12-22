@@ -106,7 +106,7 @@ public sealed class DataGridEditTests(SiteFixture site) : IClassFixture<SiteFixt
         await using var _ = browser;
         var paid = page.Locator(Grid).Locator(".ib-table-scroll tbody tr", new() { HasText = "Paid" }).First;
         Assert.Equal(0, await paid.Locator("[aria-label^='Delete']").CountAsync());
-        var number = await paid.Locator("td").First.InnerTextAsync();
+        var number = await paid.Locator("td:not(.ib-grid-lead)").First.InnerTextAsync();
 
         await page.GotoAsync($"{page.Url}&edits-delete={number}", new() { WaitUntil = WaitUntilState.NetworkIdle });
         var dialog = page.Locator($"{Grid} dialog[open]");

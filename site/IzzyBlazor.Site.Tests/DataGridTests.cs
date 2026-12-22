@@ -105,7 +105,7 @@ public sealed class DataGridTests(SiteFixture site) : IClassFixture<SiteFixture>
                 () => {
                   const table = document.querySelector(`.ib-datagrid:has(.ib-table-scroll[aria-label='Orders']) table`);
                   const box = table.closest('.ib-table-scroll');
-                  const widths = [...table.querySelectorAll('thead th')].map(th => th.getBoundingClientRect().width);
+                  const widths = [...table.querySelectorAll('thead th:not(.ib-grid-lead)')].map(th => th.getBoundingClientRect().width);
                   return { widths, scrolls: box.scrollWidth > box.clientWidth + 1, rem: parseFloat(getComputedStyle(document.documentElement).fontSize) };
                 }
                 """;
@@ -118,7 +118,8 @@ public sealed class DataGridTests(SiteFixture site) : IClassFixture<SiteFixture>
             Assert.Equal(wide.Widths[2], wide.Widths[4], 0.5);
             Assert.True(wide.Widths[2] > 12 * wide.Rem);
 
-            await page.SetViewportSizeAsync(500, 900);
+            // Past the columns' minimums, down to a phone's 640px: below that, the list form hides columns instead.
+            await page.SetViewportSizeAsync(760, 900);
             var narrow = await page.EvaluateAsync<Measured>(measure);
             Assert.True(narrow.Scrolls);
             Assert.Equal(6 * narrow.Rem, narrow.Widths[1], 0.5);

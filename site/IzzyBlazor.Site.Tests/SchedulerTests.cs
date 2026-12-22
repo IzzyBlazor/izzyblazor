@@ -95,6 +95,7 @@ public sealed class SchedulerTests(SiteFixture site) : IClassFixture<SiteFixture
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
 
         await Assertions.Expect(page.Locator("dialog[open]")).ToHaveCountAsync(0);
-        await Assertions.Expect(example.Locator(".ib-sched-event", new() { HasText = "K. Ito" })).ToHaveCountAsync(1);
+        // Once: the week's phone list holds a copy too, hidden on a wide screen.
+        await Assertions.Expect(example.Locator(".ib-sched-event:visible", new() { HasText = "K. Ito" })).ToHaveCountAsync(1);
     }
 }

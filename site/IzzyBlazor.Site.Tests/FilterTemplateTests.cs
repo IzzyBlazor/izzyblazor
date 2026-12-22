@@ -60,7 +60,7 @@ public sealed class FilterTemplateTests(SiteFixture site) : IClassFixture<SiteFi
 
         await page.WaitForURLAsync("**/*own-f-customer=*");
         await Assertions.Expect(summary).ToHaveTextAsync("Ada Lovelace, Alan Turing");
-        var names = await grid.Locator("tbody tr td:nth-child(2)").AllInnerTextsAsync();
+        var names = await grid.Locator("tbody tr td:nth-child(3)").AllInnerTextsAsync();
         Assert.NotEmpty(names);
         Assert.All(names, name => Assert.Contains(name.Trim(), new[] { "Ada Lovelace", "Alan Turing" }));
     }

@@ -141,11 +141,12 @@ public sealed class FilterRowTests(SiteFixture site) : IClassFixture<SiteFixture
     {
         var (browser, page, grid) = await OpenAsync("static");
         await using var _ = browser;
-        var cell = grid.Locator(".ib-table-filter-row td").Nth(1);
+        var cell = grid.Locator(".ib-table-filter-row td").Nth(2);
         var field = cell.Locator("input[data-ib-row]");
 
-        // From the Customer header, down onto the row's cell, and into its field.
-        await grid.Locator("thead th").Nth(1).Locator("[data-ib-primary]").FocusAsync();
+        // From the Customer header (after the list form's detail button, at no width), down onto the row's cell,
+        // and into its field.
+        await grid.Locator("thead th").Nth(2).Locator("[data-ib-primary]").FocusAsync();
         await page.Keyboard.PressAsync("ArrowDown");
         await Assertions.Expect(cell).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("Enter");
@@ -163,6 +164,6 @@ public sealed class FilterRowTests(SiteFixture site) : IClassFixture<SiteFixture
 
         await page.Keyboard.PressAsync("ArrowUp");
         // The header, or its title's link where that's all it holds.
-        await Assertions.Expect(grid.Locator("thead th:nth-child(2):focus-within, thead th:nth-child(2):focus")).ToHaveCountAsync(1);
+        await Assertions.Expect(grid.Locator("thead th:nth-child(3):focus-within, thead th:nth-child(3):focus")).ToHaveCountAsync(1);
     }
 }

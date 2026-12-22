@@ -44,22 +44,23 @@ public sealed class DataGridKeysTests(SiteFixture site) : IClassFixture<SiteFixt
             // Nor is the scroll box a stop of its own.
             Assert.Equal(-1, await page.Locator(".ib-datagrid:has(.ib-table-scroll[aria-label='Orders']) >> .ib-table-scroll").EvaluateAsync<int>("e => e.tabIndex"));
 
-            // First row's checkbox, then text, and Up reaches the header's sort link.
+            // First row's checkbox, then text, and Up reaches the header's sort link. Cell 1 is the list form's
+            // detail button, at no width while every column fits, so arrows pass it.
             await page.Locator(".ib-datagrid:has(.ib-table-scroll[aria-label='Orders']) >> tbody tr td").First.Locator("input").FocusAsync();
             Assert.Equal("r1c0 input", await FocusAsync(page));
             await PressAsync(page, "ArrowRight");
-            Assert.Equal("r1c1", await FocusAsync(page));
+            Assert.Equal("r1c2", await FocusAsync(page));
             await PressAsync(page, "ArrowDown");
-            Assert.Equal("r2c1", await FocusAsync(page));
+            Assert.Equal("r2c2", await FocusAsync(page));
             await PressAsync(page, "End");
-            Assert.Equal("r2c5", await FocusAsync(page));
+            Assert.Equal("r2c6", await FocusAsync(page));
             // Stops at the edge.
             await PressAsync(page, "ArrowRight");
-            Assert.Equal("r2c5", await FocusAsync(page));
+            Assert.Equal("r2c6", await FocusAsync(page));
             await PressAsync(page, "Home");
             Assert.Equal("r2c0 input", await FocusAsync(page));
             await PressAsync(page, "Control+End");
-            Assert.Equal("r5c5", await FocusAsync(page));
+            Assert.Equal("r5c6", await FocusAsync(page));
             await PressAsync(page, "Control+Home");
             Assert.Equal("r1c0 input", await FocusAsync(page));
 
@@ -67,7 +68,7 @@ public sealed class DataGridKeysTests(SiteFixture site) : IClassFixture<SiteFixt
             await PressAsync(page, "ArrowRight", "ArrowDown", "Tab");
             Assert.StartsWith("outside", await FocusAsync(page));
             await PressAsync(page, "Shift+Tab");
-            Assert.Equal("r2c1", await FocusAsync(page));
+            Assert.Equal("r2c2", await FocusAsync(page));
         }
     }
 
@@ -79,7 +80,7 @@ public sealed class DataGridKeysTests(SiteFixture site) : IClassFixture<SiteFixt
         await using (browser)
         {
             var boxes = page.Locator(".ib-datagrid:has(.ib-table-scroll[aria-label='Orders']) >> tbody .ib-table-select");
-            await page.Locator(".ib-datagrid:has(.ib-table-scroll[aria-label='Orders']) >> tbody tr").First.Locator("td").Nth(1).FocusAsync();
+            await page.Locator(".ib-datagrid:has(.ib-table-scroll[aria-label='Orders']) >> tbody tr").First.Locator("td").Nth(2).FocusAsync();
 
             // Arrows never select.
             await PressAsync(page, "ArrowDown", "ArrowUp");
@@ -93,7 +94,7 @@ public sealed class DataGridKeysTests(SiteFixture site) : IClassFixture<SiteFixt
 
             await PressAsync(page, "Shift+ArrowDown", "Shift+ArrowDown");
             await Assertions.Expect(boxes.Nth(2)).ToBeCheckedAsync();
-            Assert.Equal("r3c1", await FocusAsync(page));
+            Assert.Equal("r3c2", await FocusAsync(page));
             await PressAsync(page, "Shift+ArrowUp");
             await Assertions.Expect(boxes.Nth(2)).Not.ToBeCheckedAsync();
             await Assertions.Expect(boxes.Nth(1)).ToBeCheckedAsync();

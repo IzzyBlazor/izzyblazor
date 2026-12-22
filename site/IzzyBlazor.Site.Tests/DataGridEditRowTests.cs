@@ -65,7 +65,7 @@ public sealed class DataGridEditRowTests(SiteFixture site) : IClassFixture<SiteF
         await Assertions.Expect(FirstRow(page)).ToContainTextAsync("Saved by Enter");
         await Assertions.Expect(page.Locator($"{Grid} tr[data-ib-editing]")).ToHaveCountAsync(0);
 
-        await FirstRow(page).Locator("td").First.ClickAsync();
+        await FirstRow(page).Locator("td:not(.ib-grid-lead)").First.ClickAsync();
         await page.Keyboard.PressAsync("F2");
         await Assertions.Expect(page.Locator($"{Grid} tr[data-ib-editing]").GetByLabel("Customer")).ToBeFocusedAsync();
     }

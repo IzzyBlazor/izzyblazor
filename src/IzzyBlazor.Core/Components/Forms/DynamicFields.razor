@@ -76,7 +76,7 @@
     [Parameter, EditorRequired] public DynamicAnswers? Answers { get; set; }
 
     /// <summary>Raised with new answers when <see cref="Answers"/> was null.</summary>
-    [Parameter] public EventCallback<DynamicAnswers> AnswersChanged { get; set; }
+    [Parameter, ModeSupport(Notes = "Runs on static pages too: it's raised as the fields render, not by a click.")] public EventCallback<DynamicAnswers> AnswersChanged { get; set; }
 
     /// <summary>The answers' expression, set by <c>@bind-Answers</c>: it names the posted fields.</summary>
     [Parameter] public Expression<Func<DynamicAnswers>>? AnswersExpression { get; set; }
