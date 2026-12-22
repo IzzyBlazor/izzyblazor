@@ -100,10 +100,57 @@ public abstract partial class GridViewBase<TItem>
     private string? _hidePlanFor;
 
     // Not with nothing that can hide: the first column and frozen ones stay.
-    internal bool Hiding => HidesColumns && PhoneColumns.Skip(1).Any(c => FrozenOf(c) == ColumnFrozen.None);
+    internal bool Hiding => HidesColumns && HideOrder.Count > 0;
 
-    // The columns that show on a phone, where columns hide to fit: one VisibleFrom a breakpoint takes no part.
+    // The columns that show on a phone. Their first takes the room left as columns hide.
     private List<ColumnBase<TItem>> PhoneColumns => Shown.Where(c => c.ShowsAt(null)).ToList();
+
+    // The screen bands where the same columns show: one, unless a column's VisibleFrom or HiddenFrom
+    // leaves it out of some. Each gets its own widths for hiding, so the columns it shows are the ones counted.
+    private List<(string? Media, List<ColumnBase<TItem>> Columns)> ScreenBands
+    {
+        get
+        {
+            double[] bounds = [0, 40, 48, 64, 80, 96];
+            var bands = new List<(int From, int To, List<ColumnBase<TItem>> Columns)>();
+            for (var i = 0; i < WidthBands.Length; i++)
+            {
+                var columns = Shown.Where(c => c.ShowsAt(WidthBands[i].From)).ToList();
+                if (bands.Count > 0 && bands[^1].Columns.SequenceEqual(columns))
+                {
+                    bands[^1] = (bands[^1].From, i, bands[^1].Columns);
+                }
+                else
+                {
+                    bands.Add((i, i, columns));
+                }
+            }
+
+            static string Rem(double rem) => rem.ToString(CultureInfo.InvariantCulture) + "rem";
+            return bands.Select(b => (
+                bands.Count == 1 ? null
+                : b.From == 0 ? $"width < {Rem(bounds[b.To + 1])}"
+                : b.To == bounds.Length - 1 ? $"width >= {Rem(bounds[b.From])}"
+                : $"{Rem(bounds[b.From])} <= width < {Rem(bounds[b.To + 1])}",
+                b.Columns)).ToList();
+        }
+    }
+
+    // The columns that can hide, first to hide first: not one that starts the row at some width (it names
+    // the row), nor a frozen one (kept in view on purpose).
+    private List<ColumnBase<TItem>> HideOrder
+    {
+        get
+        {
+            var firsts = ScreenBands.Select(b => b.Columns.FirstOrDefault()).ToHashSet();
+            return Shown.Select((column, index) => (column, index))
+                .Where(c => !firsts.Contains(c.column) && FrozenOf(c.column) == ColumnFrozen.None)
+                .OrderBy(c => c.column.Priority)
+                .ThenByDescending(c => c.index)
+                .Select(c => c.column)
+                .ToList();
+        }
+    }
 
     // Hidden columns' values in a row's detail that the row's button opens (ShowHiddenValues).
     private bool ValuesInDetail => Hiding && !NoDetail && (ShowHiddenValues ?? RowHref is null);
@@ -146,11 +193,17 @@ public abstract partial class GridViewBase<TItem>
     /// <inheritdoc />
     internal override string? GridId => Hiding || ColumnsByWidth ? _tableId ??= IdGenerator.Next("ib-grid") : null;
 
-    /// <summary>The order columns hide in, and the grid's width with each one gone.</summary>
+    /// <summary>The order columns hide in, and the grid's width with each one gone, in each band of screens.</summary>
     /// <param name="Levels">Each column that can hide, by its level: 1 hides first.</param>
-    /// <param name="Widths">The grid's width in rem with that many hidden; [0] with none.</param>
+    /// <param name="Bands">The widths in each band of screens that shows other columns.</param>
+    private sealed record HidePlan(Dictionary<ColumnBase<TItem>, int> Levels, List<BandPlan> Bands);
+
+    /// <summary>The grid's widths in one band of screens.</summary>
+    /// <param name="Media">The band's media query; null when every band shows the same columns.</param>
+    /// <param name="Columns">The columns that show there.</param>
+    /// <param name="Widths">The grid's width in rem with that many levels hidden; [0] with none.</param>
     /// <param name="AllSet">With that many hidden, whether every column left has a width.</param>
-    private sealed record HidePlan(Dictionary<ColumnBase<TItem>, int> Levels, double[] Widths, bool[] AllSet);
+    private sealed record BandPlan(string? Media, List<ColumnBase<TItem>> Columns, double[] Widths, bool[] AllSet);
 
     private HidePlan Plan
     {
@@ -158,7 +211,7 @@ public abstract partial class GridViewBase<TItem>
         {
             // Asked for at every cell, so cheap: the rows' actions (the action column's width) are
             // read only when the rows or the edit change.
-            var signature = string.Join('|', Shown.Select(c => $"{KeyOf(c)}:{c.Priority}:{WidthOf(c)}:{c.MinWidth}:{FrozenOf(c)}:{c.VisibleFrom}"))
+            var signature = string.Join('|', Shown.Select(c => $"{KeyOf(c)}:{c.Priority}:{WidthOf(c)}:{c.MinWidth}:{FrozenOf(c)}:{c.VisibleFrom}:{c.HiddenFrom}"))
                 + $"|{SelectColumn}|{GripColumn}|{Grouping.Levels.Count}|{HasDetails}|{HasActionCell}|{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(_items)}:{_items.Count}|{RowEditKey}";
             if (_hidePlan is null || _hidePlanFor != signature)
             {
@@ -171,29 +224,27 @@ public abstract partial class GridViewBase<TItem>
 
     private HidePlan MakePlan()
     {
-        // The first column names the row, and frozen ones are kept in view on purpose.
-        var phone = PhoneColumns;
-        var order = phone.Select((column, index) => (column, index))
-            .Where(c => c.index > 0 && FrozenOf(c.column) == ColumnFrozen.None)
-            .OrderBy(c => c.column.Priority)
-            .ThenByDescending(c => c.index)
-            .Select(c => c.column)
-            .ToList();
-
+        var order = HideOrder;
         var levels = new Dictionary<ColumnBase<TItem>, int>();
         for (var i = 0; i < order.Count; i++)
         {
             levels[order[i]] = i + 1;
         }
 
+        return new HidePlan(levels, ScreenBands.Select(band => MakeBand(band.Media, band.Columns, order)).ToList());
+    }
+
+    private BandPlan MakeBand(string? media, List<ColumnBase<TItem>> shows, List<ColumnBase<TItem>> order)
+    {
         var widths = new double[order.Count + 1];
         var allSet = new bool[order.Count + 1];
         for (var hidden = 0; hidden <= order.Count; hidden++)
         {
-            var gone = order.Take(hidden).ToHashSet();
+            // A column this band leaves out is gone already: hiding it takes no room and opens no detail.
+            var gone = order.Take(hidden).Where(shows.Contains).ToHashSet();
             double set = 0;
             var unset = new List<double>();
-            foreach (var column in phone.Where(c => !gone.Contains(c)))
+            foreach (var column in shows.Where(c => !gone.Contains(c)))
             {
                 if (WidthOf(column) is { } width)
                 {
@@ -209,18 +260,18 @@ public abstract partial class GridViewBase<TItem>
             // As the grid's own width is worked out (GridStyle): the columns without a width share
             // the rest equally, so each needs the largest of their minimums.
             allSet[hidden] = unset.Count == 0;
-            var leads = Grouping.Levels.Count + (HasDetails || (ExpanderComesAndGoes && hidden > 0) ? 1 : 0);
+            var leads = Grouping.Levels.Count + (HasDetails || (ExpanderComesAndGoes && gone.Count > 0) ? 1 : 0);
             widths[hidden] = set
                 + (unset.Count > 0 ? unset.Count * unset.Max() : 0)
                 + (SelectColumn ? SelectRem : 0)
                 + (GripColumn ? GripRem : 0)
                 + leads * LeadRem
-                + (HasActionCell ? ActionWidth(hidden > 0) : 0)
-                + (TrailExpander && hidden > 0 ? (HasActionCell ? LeadRem : ActionWidth(false)) : 0)
+                + (HasActionCell ? ActionWidth(gone.Count > 0) : 0)
+                + (TrailExpander && gone.Count > 0 ? (HasActionCell ? LeadRem : ActionWidth(false)) : 0)
                 + (TrailChevron ? ChevronRem : 0);
         }
 
-        return new HidePlan(levels, widths, allSet);
+        return new BandPlan(media, shows, widths, allSet);
     }
 
     // Widths the stylesheet gives these columns (data.css). A container query can't read a variable.
@@ -244,19 +295,38 @@ public abstract partial class GridViewBase<TItem>
 
     /// <summary>The class of a column's col: its level, or for the first, the one that takes the room left.</summary>
     private string? ColClass(ColumnBase<TItem> column) =>
-        Hiding && column == PhoneColumns[0] ? "ib-grow" : HideClass(column);
+        Hiding && column == PhoneColumns.FirstOrDefault() ? "ib-grow" : HideClass(column);
 
     // How a hidden cell goes: it keeps its place, at no width, and nothing in it shows or takes focus.
     private const string GoneCell = "visibility:hidden;padding:0;border:0;font-size:0;line-height:0";
 
     private string HideCss()
     {
+        var plan = Plan;
+        var css = new StringBuilder("@layer izzy.components{");
+        foreach (var band in plan.Bands)
+        {
+            var rules = BandCss(plan, band);
+            css.Append(band.Media is null ? rules : $"@media ({band.Media}){{{rules}}}");
+        }
+
+        return css.Append('}').ToString();
+    }
+
+    private string BandCss(HidePlan plan, BandPlan band)
+    {
         static string Rems(double rem) => rem.ToString("0.###", CultureInfo.InvariantCulture) + "rem";
 
-        var plan = Plan;
         var t = "#" + GridId;
-        var width = PhoneColumns.Any(c => WidthOf(c) is null) ? "min-width" : "width";
-        var css = new StringBuilder("@layer izzy.components{");
+        var widths = band.Widths;
+        var width = band.Columns.Any(c => WidthOf(c) is null) ? "min-width" : "width";
+        var css = new StringBuilder();
+
+        // A column this band leaves out has no value in the detail either.
+        foreach (var (column, level) in plan.Levels.Where(l => !band.Columns.Contains(l.Key)))
+        {
+            css.Append(CultureInfo.InvariantCulture, $"{t}>*>tr>*>*>dl>.ib-h{level}{{display:none}}");
+        }
 
         // Wide enough for every column: nothing is hidden, so neither are the detail's values, nor,
         // with no template, the buttons, their column and the details.
@@ -280,36 +350,36 @@ public abstract partial class GridViewBase<TItem>
             none.Append(CultureInfo.InvariantCulture, $"{t}>*>tr>td>.ib-grid-actions .ib-fold-off{{display:none}}");
         }
 
-        for (var level = 1; level < plan.Widths.Length; level++)
+        for (var level = 1; level < widths.Length; level++)
         {
             // A column's value in a detail shows only while its column is hidden.
-            css.Append(CultureInfo.InvariantCulture, $"@container (width >= {Rems(Phone(plan.Widths[level - 1]))}){{{t}>*>tr>*>*>dl>.ib-h{level}{{display:none}}}}");
+            css.Append(CultureInfo.InvariantCulture, $"@container (width >= {Rems(Phone(widths[level - 1]))}){{{t}>*>tr>*>*>dl>.ib-h{level}{{display:none}}}}");
             // Once one is hidden, buttons that fold are in the row's menu, and the column narrows.
             var fold = level == 1 && HasActionCell
                 ? $"{t}>*>tr>td>.ib-grid-actions .ib-fold-on{{display:none}}{t}{{--ib-datagrid-menu:{Rems(ActionWidth(true))}!important}}"
                 : "";
             css.Append(CultureInfo.InvariantCulture,
-                $"@container (width < {Rems(Phone(plan.Widths[level - 1]))}){{{fold}{Grow(level)}{t}>colgroup>.ib-h{level}{{width:0!important}}{t}>*>tr>.ib-h{level}{{{GoneCell}}}{t}>*>tr>.ib-h{level}>*{{display:none}}{t}{{{width}:{Rems(plan.Widths[level])}!important}}}}");
+                $"@container (width < {Rems(Phone(widths[level - 1]))}){{{fold}{Grow(level)}{t}>colgroup>.ib-h{level}{{width:0!important}}{t}>*>tr>.ib-h{level}{{{GoneCell}}}{t}>*>tr>.ib-h{level}>*{{display:none}}{t}{{{width}:{Rems(widths[level])}!important}}}}");
         }
 
         // Every column but the first hidden: one column needs no header row (a phone list), so it goes from
         // sight, kept for screen readers. Not with select-all or a filter row in it.
-        var last = plan.Widths.Length - 1;
-        if (last > 0 && last == PhoneColumns.Count - 1 && !SelectColumn && !ShowsFilterRow)
+        var hides = band.Columns.Where(plan.Levels.ContainsKey).Select(c => plan.Levels[c]).ToList();
+        if (hides.Count > 0 && hides.Count == band.Columns.Count - 1 && !SelectColumn && !ShowsFilterRow)
         {
             css.Append(CultureInfo.InvariantCulture,
-                $"@container (width < {Rems(Phone(plan.Widths[last - 1]))}){{{t}>thead>tr>*{{height:0;padding-block:0!important;border-block-width:0!important;line-height:0}}{t}>thead>tr>*>*{{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}}}");
+                $"@container (width < {Rems(Phone(widths[hides.Max() - 1]))}){{{t}>thead>tr>*{{height:0;padding-block:0!important;border-block-width:0!important;line-height:0}}{t}>thead>tr>*>*{{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}}}");
         }
 
-        css.Append(CultureInfo.InvariantCulture, $"@container (width >= {Rems(Phone(plan.Widths[0]))}){{{none}}}");
+        css.Append(CultureInfo.InvariantCulture, $"@container (width >= {Rems(Phone(widths[0]))}){{{none}}}");
         // A column hides only below a phone's width: wider, the grid scrolls (the widths fall, so below 40rem
         // this is the same rule as before, and at or above it nothing hides).
         static double Phone(double width) => Math.Min(width, PhoneRem);
 
         // Once only columns with widths are left, the room they don't need goes to the first, not
         // to all of them (the buttons' columns among them), as fixed layout would share it.
-        string Grow(int level) => plan.AllSet[level] && !plan.AllSet[level - 1] ? $"{t}>colgroup>.ib-grow{{width:auto!important}}" : "";
-        return css.Append('}').ToString();
+        string Grow(int level) => band.AllSet[level] && !band.AllSet[level - 1] ? $"{t}>colgroup>.ib-grow{{width:auto!important}}" : "";
+        return css.ToString();
     }
 
     /// <inheritdoc />

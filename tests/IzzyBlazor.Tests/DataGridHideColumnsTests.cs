@@ -33,7 +33,7 @@ public class DataGridHideColumnsTests : BunitContext
         Column(builder, o => o.Total, 8);
     };
 
-    private IRenderedComponent<DataGrid<Order>> Grid(string address, Action<ComponentParameterCollectionBuilder<DataGrid<Order>>>? more = null)
+    private IRenderedComponent<DataGrid<Order>> Grid(string address, Action<ComponentParameterCollectionBuilder<DataGrid<Order>>>? more = null, RenderFragment? columns = null)
     {
         Services.GetRequiredService<BunitNavigationManager>().NavigateTo(address);
         return Render<DataGrid<Order>>(p =>
@@ -42,7 +42,7 @@ public class DataGridHideColumnsTests : BunitContext
             p.Add(x => x.ItemKey, o => o.Id.ToString());
             p.Add(x => x.RowLabel, o => $"Order {o.Id}");
             p.Add(x => x.SmallScreen, DataGridSmallScreen.HideColumns);
-            p.Add(x => x.Columns, Columns);
+            p.Add(x => x.Columns, columns ?? Columns);
             more?.Invoke(p);
         });
     }
@@ -83,5 +83,29 @@ public class DataGridHideColumnsTests : BunitContext
         // With every column but Id hidden (below Id and Customer's 16rem and the row link's 2.5rem chevron), the
         // header row goes from sight, kept for screen readers.
         Assert.Matches(@"@container \(width < 18.5rem\)\{[^@]*>thead>tr>\*>\*\{position:absolute", cut.Find("style").TextContent);
+    }
+
+    [Fact]
+    public void A_column_that_shows_from_a_breakpoint_hides_to_fit_where_it_shows()
+    {
+        // Total shows from 640px up: in a grid narrower than its columns there (a panel), it hides first, as
+        // its Priority says; on a phone it's left out, its value in the detail too.
+        var cut = Grid("/orders", columns: builder =>
+        {
+            Column(builder, o => o.Id, 6);
+            Column(builder, o => o.Status, 8);
+            Column(builder, o => o.Customer, 10, priority: 1);
+            builder.OpenComponent<PropertyColumn<Order, decimal>>(0);
+            builder.AddComponentParameter(1, "Property", (Expression<Func<Order, decimal>>)(o => o.Total));
+            builder.AddComponentParameter(2, "Width", Length.Rem(8));
+            builder.AddComponentParameter(3, "VisibleFrom", Breakpoint.Sm);
+            builder.CloseComponent();
+        });
+
+        var style = cut.Find("style").TextContent;
+        Assert.Contains("ib-h1", cut.FindAll("thead th").First(th => th.TextContent.Trim() == "Total").ClassName);
+        // From 640px up, all 32rem count: below that, Total goes and the grid needs 26.25rem (its detail button too).
+        Assert.Matches(@"@media \(width >= 40rem\)\{.*?@container \(width < 32rem\)\{[^@]*>colgroup>\.ib-h1\{width:0!important\}[^@]*\{width:26\.25rem!important\}", style);
+        Assert.Matches(@"@media \(width < 40rem\)\{#[\w-]+>\*>tr>\*>\*>dl>\.ib-h1\{display:none\}", style);
     }
 }

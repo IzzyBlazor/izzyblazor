@@ -142,8 +142,9 @@ public abstract class ColumnBase<TItem> : IzzyPartBase, IDisposable
 
     /// <summary>
     /// Shows the column only from this breakpoint up, such as a Time column a phone's list leaves out
-    /// (<c>Breakpoint.Sm</c>). Below it the next column is the row's first. In a grid that hides columns
-    /// to fit (<c>SmallScreen</c> List, the default, or HideColumns), only the columns that show on a phone take part.
+    /// (<c>Breakpoint.Sm</c>). Below it the next column is the row's first. The breakpoint is the screen's; in a
+    /// grid that hides columns to fit (<c>SmallScreen</c> List, the default, or HideColumns), a column hides by its
+    /// <c>Priority</c> where it shows, as in a grid in a narrow panel, and below its breakpoint stays out of the row's detail.
     /// </summary>
     [Parameter] public Breakpoint? VisibleFrom { get; set; }
 
