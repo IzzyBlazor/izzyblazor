@@ -71,7 +71,7 @@ public sealed record Block(ItemDefinition Definition)
     public string ScreenFolder => $"img/blocks/{Id}";
 
     /// <summary>
-    /// Its layouts as its screens show them: the default (null when it has no Layout setting), then each other one,
+    /// Its layouts as its screens show them: its first preview's (null when it has no Layout setting), then each other one,
     /// Pro ones marked, with the name its screens' files take (<c>split</c>; <c>preview</c> with no Layout setting),
     /// then the page it writes, if any (<see cref="ExtraPage"/>, <c>page</c>).
     /// </summary>
@@ -80,7 +80,10 @@ public sealed record Block(ItemDefinition Definition)
         get
         {
             var setting = Manifest.Parameters.FirstOrDefault(p => p.Name == "Layout");
-            var layout = setting?.Default is { Length: > 0 } d ? d : null;
+            // The first preview's layout: the Layout variation's first option, which the hero has as Split though the
+            // setting's default is Centered; with no such variation, the default.
+            var layout = Manifest.Variations.FirstOrDefault(v => v.Setting == "Layout")?.Options.First().Value
+                ?? (setting?.Default is { Length: > 0 } d ? d : null);
             return
             [
                 (layout, layout is null ? "preview" : LayoutSlug(layout), ProLayouts.Contains(layout ?? ""), false),

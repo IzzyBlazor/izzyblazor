@@ -14,6 +14,21 @@
   "summary": "An app where people file requests, approvers decide them step by step, and everyone sees where each stands.",
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "none", "Auto": "none" },
   "modesNote": "The requests kit's pages read the database on the server, so they can't run in the browser as generated.",
+  "screens": [
+    { "file": "home", "caption": "Home", "alt": "Home: the requests waiting on you, oldest first, then your own requests and where each stands" },
+    { "file": "approvals", "caption": "Approvals", "alt": "Approvals: the requests waiting on you, oldest first" },
+    { "file": "request", "caption": "A request", "alt": "A request's page: the decision to make, its approval steps, details, attachment and notes" },
+    { "file": "my-requests", "caption": "My requests", "alt": "My requests: everything you asked for and where each stands" },
+    { "file": "new-request", "caption": "New request", "alt": "New request: a card for each type, with what it's for" },
+    { "file": "details", "caption": "The wizard's details", "alt": "A purchase request's details step: the item, vendor, amount and reason" },
+    { "file": "all-requests", "caption": "All requests", "alt": "All requests: each one's requester, type, status and date, with search and filters" },
+    { "file": "request-types", "caption": "Request types", "alt": "The request types: what each asks for and who approves it" },
+    { "file": "request-type", "caption": "A request type", "alt": "A request type's page: its fields and approval steps" },
+    { "file": "login", "caption": "Log in", "alt": "The login page" },
+    { "file": "phone-home", "caption": "Home on a phone", "alt": "Home at a phone's width", "phone": true },
+    { "file": "phone-approvals", "caption": "Approvals on a phone", "alt": "Approvals at a phone's width", "phone": true },
+    { "file": "phone-request", "caption": "A request on a phone", "alt": "A request's page at a phone's width", "phone": true }
+  ],
   // The Data/SampleData.cs makes, for izzy audit --login sample: the domain and password are the app's Seed settings.
   "sampleUser": { "name": "Ada Lindqvist", "email": "ada@{Seed:Domain}", "password": "{Seed:Password}" },
   "base": {

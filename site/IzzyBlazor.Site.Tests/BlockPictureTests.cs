@@ -33,6 +33,11 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
         {
             var missing = blocks.SelectMany(Pictures).Where(p => !File.Exists(Path.Combine(folder, p))).ToList();
             Assert.True(missing.Count == 0, $"Blocks with no picture; set IZZY_UPDATE_PREVIEWS=1 and run this test: {string.Join(", ", missing)}");
+            // Two layouts with the same picture: one was taken from the other's preview.
+            var same = blocks.SelectMany(b => b.Screens.Select(s => Path.Combine(folder, b.ScreenFolder, s.File + ".webp"))).Where(File.Exists)
+                .GroupBy(p => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(p)))).Where(g => g.Count() > 1)
+                .Select(g => string.Join(" = ", g.Select(p => Path.GetRelativePath(folder, p)))).ToList();
+            Assert.True(same.Count == 0, $"Layouts with the same picture; delete them and retake with IZZY_UPDATE_PREVIEWS=missing: {string.Join(", ", same)}");
             return;
         }
 
