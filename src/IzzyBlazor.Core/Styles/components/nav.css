@@ -48,7 +48,7 @@
     min-height: var(--ib-control-h-md);
     padding: var(--ib-space-1) var(--ib-space-3);
     border-radius: var(--ib-radius-md);
-    color: var(--ib-color-muted);
+    color: var(--ib-nav-link, var(--ib-color-muted));
     font-size: var(--ib-text-sm);
     font-weight: var(--ib-weight-medium);
     text-decoration: none;
@@ -72,8 +72,17 @@
     color: var(--ib-color-primary-text);
   }
 
-  /* Links in a vertical list are regular weight, so a NavLabel over them stands out; the current one
-     is medium. */
+  /* An app's list (the default): links in the text color, their icons and the NavLabels over them
+     muted. A docs list (Variant Docs) is the other way around: muted links under strong labels. */
+  .ib-nav-vertical:not(.ib-nav-sub, .ib-nav-docs) {
+    --ib-nav-link: var(--ib-color-on-surface);
+  }
+
+  .ib-nav-vertical .ib-nav-item:not(.ib-nav-item-active, :hover, .ib-nav-group:has([aria-current]) > *) > .ib-icon {
+    color: var(--ib-color-muted);
+  }
+
+  /* Links in a vertical list are regular weight; the current one is medium. */
   .ib-nav-vertical .ib-nav-item:not(.ib-nav-item-active) {
     font-weight: var(--ib-weight-normal);
   }
@@ -142,8 +151,7 @@
     padding-inline-start: calc(1.125rem + var(--ib-space-2));
   }
 
-  /* More space above than below, so a heading sits with the items it labels, and semibold in the text
-     color over their regular weight and muted color, so it ranks above them. Text only. AppSidebar sets
+  /* More space above than below, so a heading sits with the items it labels, and smaller than they are. Text only. AppSidebar sets
      the --ib-nav-heading-* variables and --ib-nav-group-line (shell.css): its groups are apart by space
      alone. */
   /* A label with no links under it, as when the signed-in user may open none of them (NavItem Policy),
@@ -156,9 +164,14 @@
     position: relative;
     margin-top: var(--ib-nav-heading-mt, var(--ib-space-2));
     padding: var(--ib-nav-heading-pt, calc(var(--ib-space-2) + 1px + var(--ib-space-1))) var(--ib-space-3) var(--ib-nav-heading-pb, var(--ib-space-2));
-    font-size: var(--ib-text-sm);
-    font-weight: var(--ib-weight-semibold);
+    font-size: var(--ib-text-xs);
+    font-weight: var(--ib-weight-medium);
     /* Sentence case, as written: no capitals or tracking (Fluent and Primer set group labels this way). */
+    color: var(--ib-color-muted);
+  }
+
+  .ib-nav-docs > .ib-nav-heading {
+    font-weight: var(--ib-weight-semibold);
     color: var(--ib-color-on-surface);
   }
 

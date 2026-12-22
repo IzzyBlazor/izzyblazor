@@ -1,7 +1,7 @@
 @namespace IzzyBlazor
 @inherits LayoutItemBase
 @attribute [ModeSupport(NoScript = ModeLevel.Partial, NoScriptNotes = "Without script every NavGroup shows open, and its button does nothing.")]
-@attribute [ImportantParameters(nameof(Orientation))]
+@attribute [ImportantParameters(nameof(Orientation), nameof(Variant))]
 
 @*
     A list of navigation links: vertical for sidebars, horizontal for headers.
@@ -28,6 +28,9 @@
     /// <summary>Vertical for sidebars (the default), horizontal for header bars.</summary>
     [Parameter] public Orientation Orientation { get; set; } = Orientation.Vertical;
 
+    /// <summary>What stands out in a vertical menu: the links (<see cref="NavMenuVariant.App"/>, the default), or the labels over them (<see cref="NavMenuVariant.Docs"/>), for a docs sidebar's long lists of text links.</summary>
+    [Parameter] public NavMenuVariant Variant { get; set; }
+
     /// <summary>The items: <see cref="NavItem"/>, <see cref="NavGroup"/>, <see cref="NavLabel"/>, <see cref="NavDivider"/>.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
@@ -42,6 +45,7 @@
     {
         classes.Add("ib-nav");
         classes.Add(Orientation == Orientation.Horizontal ? "ib-nav-horizontal" : "ib-nav-vertical");
+        if (Variant == NavMenuVariant.Docs) classes.Add("ib-nav-docs");
         base.BuildAttributes(classes, styles);
     }
 

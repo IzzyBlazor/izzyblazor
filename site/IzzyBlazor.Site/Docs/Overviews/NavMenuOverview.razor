@@ -1,7 +1,7 @@
 @inject ApiMetadata Api
 
-@* NavMenu's Overview, written by hand after the selection Overviews: organizing a sidebar, the
-   current page (code), badges and counts, a row of links, and the landmark around it. Parts,
+@* NavMenu's Overview, written by hand after the selection Overviews: organizing a sidebar, app and docs
+   sidebars, the current page (code), badges and counts, a row of links, and the landmark around it. Parts,
    Accessibility and See also come from the metadata and the doc comments. *@
 
 <TextBlock>A nav menu is a list of links that marks the link to the current page. It suits a sidebar or a row of section links. The server works out the current page from the URL, so the menu works the same on <Anchor Href="docs/common/render-modes">static and interactive pages</Anchor>, and with JavaScript off.</TextBlock>
@@ -10,6 +10,10 @@
 <TextBlock>A sidebar's links can be organized into sections. To name a section, add a <Code>NavLabel</Code>: after other links, a line runs above it. For a line alone, add a <Code>NavDivider</Code>. To fold some links away, put them in a <Code>NavGroup</Code>.</TextBlock>
 <ExampleViewer Example="nav-menu-usage" />
 <TextBlock>A group opens and closes with IzzyBlazor's script; with JavaScript off, every group shows open. To start a group open, set <Code>Open</Code>; to open it on the pages at or below a path, such as <Code>/projects</Code>, set <Code>ActivePrefix</Code>. With IzzyBlazor's script, a group that contains the current page also opens itself.</TextBlock>
+
+<Heading Level="2">App and docs sidebars</Heading>
+<TextBlock>An app's sidebar is a short list people use all day, so by default its links stand out, under small muted labels. Give each link an <Code>Icon</Code> to set it apart. A docs sidebar is a long list of text links, scanned by its labels. To make the labels stand out instead, set <Code>Variant="NavMenuVariant.Docs"</Code>.</TextBlock>
+<ExampleViewer Example="nav-menu-docs" />
 
 <Heading Level="2">The current page</Heading>
 <TextBlock>By default, an item is current on its own page and the pages below it. To make an item current on its own page only, set <Code>Match="NavLinkMatch.All"</Code>.</TextBlock>

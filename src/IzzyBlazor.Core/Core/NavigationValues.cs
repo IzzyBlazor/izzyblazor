@@ -23,6 +23,16 @@ public enum LinkListVariant
     Muted,
 }
 
+/// <summary>What stands out in a vertical <see cref="NavMenu"/>: its links or its labels.</summary>
+public enum NavMenuVariant
+{
+    /// <summary>Links in the text color under small muted labels (the default): an app's sidebar, where icons set the links apart.</summary>
+    App,
+
+    /// <summary>Muted links under small semibold labels: a docs sidebar, a long list of text links scanned by its labels.</summary>
+    Docs,
+}
+
 internal static class NavigationNames
 {
     public static string Name(this TabsVariant variant) => variant switch

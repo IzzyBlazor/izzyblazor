@@ -1,0 +1,20 @@
+@inject NavigationManager Navigation
+
+@* NavMenuVariant.Docs: small semibold labels over muted links, for a long list with no icons. *@
+<Box As="nav" aria-label="Docs" Width="Length.Rem(16)" MaxWidth="Length.Full">
+    <NavMenu Variant="NavMenuVariant.Docs">
+        <NavLabel>Getting started</NavLabel>
+        <NavItem Href="@To(null)">Introduction</NavItem>
+        <NavItem Href='@To("installation")'>Installation</NavItem>
+        <NavItem Href='@To("first-rule")'>Your first rule</NavItem>
+        <NavLabel>Guides</NavLabel>
+        <NavItem Href='@To("testing")'>Testing rules</NavItem>
+        <NavItem Href='@To("deploying")'>Deploying</NavItem>
+    </NavMenu>
+</Box>
+
+@code {
+    // Links that stay on this page: ?article= in its address (a key of its own: the other examples on
+    // the page use others).
+    private string To(string? page) => Navigation.GetUriWithQueryParameter("article", page);
+}

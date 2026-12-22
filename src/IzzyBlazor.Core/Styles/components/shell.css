@@ -807,7 +807,7 @@
     }
 
     .ib-shell-sidebar-bp-sm .ib-nav-heading {
-      font-size: var(--ib-text-md);
+      font-size: var(--ib-text-sm);
     }
 
     html:has(.ib-shell > .ib-shell-sidebar-bp-sm:is(:target, :has(.ib-shell-sidebar-main:target))),
@@ -937,7 +937,7 @@
     }
 
     .ib-shell-sidebar-bp-md .ib-nav-heading {
-      font-size: var(--ib-text-md);
+      font-size: var(--ib-text-sm);
     }
 
     html:has(.ib-shell > .ib-shell-sidebar-bp-md:is(:target, :has(.ib-shell-sidebar-main:target))),
@@ -1065,7 +1065,7 @@
     }
 
     .ib-shell-sidebar-bp-lg .ib-nav-heading {
-      font-size: var(--ib-text-md);
+      font-size: var(--ib-text-sm);
     }
 
     html:has(.ib-shell > .ib-shell-sidebar-bp-lg:is(:target, :has(.ib-shell-sidebar-main:target))),
@@ -1193,7 +1193,7 @@
     }
 
     .ib-shell-sidebar-bp-xl .ib-nav-heading {
-      font-size: var(--ib-text-md);
+      font-size: var(--ib-text-sm);
     }
 
     html:has(.ib-shell > .ib-shell-sidebar-bp-xl:is(:target, :has(.ib-shell-sidebar-main:target))),
@@ -1307,7 +1307,7 @@
     }
 
     .ib-shell-sidebar-bp-xxl .ib-nav-heading {
-      font-size: var(--ib-text-md);
+      font-size: var(--ib-text-sm);
     }
 
     html:has(.ib-shell > .ib-shell-sidebar-bp-xxl:is(:target, :has(.ib-shell-sidebar-main:target))),
