@@ -4,8 +4,8 @@
  * (ib-stat-group-rows-below-*) one list of rows (MP11): the icon at the start, the label with its
  * note under it, the figure at the end, a rule under each. A worded figure (ib-stat-long) is a size
  * smaller there, so it stays on one line. The row blocks come after the column blocks, so they win.
- * The icon is a row's (Icons Rows, ib-stat-icons-rows): the tiles leave it out, and a row draws it in
- * a gray tile (RQ1, MP11).
+ * A row draws the icon in a gray tile (RQ1, MP11). With Icons Rows (ib-stat-icons-rows) the tiles leave
+ * it out, and a linked one shows its chevron again, as the rows do.
  */
 @layer izzy.components {
   .ib-stat-group {
@@ -36,6 +36,7 @@
   }
 
   .ib-stat-icons-rows .ib-stat-icon { display: none; }
+  .ib-stat-icons-rows .ib-stat-icon + .ib-stat-chevron { display: flex; }
 
   @media (width < 40rem) {
     .ib-stat-group.ib-stat-group-rows-below-sm {
@@ -49,6 +50,7 @@
       & .ib-stat-long .ib-stat-value { font-size: var(--ib-text-lg); }
       & .ib-stat-spark { grid-column: 1 / -1; }
       & .ib-stat-icon { display: grid; order: -1; border-radius: var(--ib-radius-md); background: var(--ib-color-fill); color: var(--ib-color-on-surface); }
+      & .ib-stat-icon + .ib-stat-chevron { display: flex; }
     }
   }
   @media (width < 48rem) {
@@ -63,6 +65,7 @@
       & .ib-stat-long .ib-stat-value { font-size: var(--ib-text-lg); }
       & .ib-stat-spark { grid-column: 1 / -1; }
       & .ib-stat-icon { display: grid; order: -1; border-radius: var(--ib-radius-md); background: var(--ib-color-fill); color: var(--ib-color-on-surface); }
+      & .ib-stat-icon + .ib-stat-chevron { display: flex; }
     }
   }
   @media (width < 64rem) {
@@ -77,6 +80,7 @@
       & .ib-stat-long .ib-stat-value { font-size: var(--ib-text-lg); }
       & .ib-stat-spark { grid-column: 1 / -1; }
       & .ib-stat-icon { display: grid; order: -1; border-radius: var(--ib-radius-md); background: var(--ib-color-fill); color: var(--ib-color-on-surface); }
+      & .ib-stat-icon + .ib-stat-chevron { display: flex; }
     }
   }
   @media (width < 80rem) {
@@ -91,6 +95,7 @@
       & .ib-stat-long .ib-stat-value { font-size: var(--ib-text-lg); }
       & .ib-stat-spark { grid-column: 1 / -1; }
       & .ib-stat-icon { display: grid; order: -1; border-radius: var(--ib-radius-md); background: var(--ib-color-fill); color: var(--ib-color-on-surface); }
+      & .ib-stat-icon + .ib-stat-chevron { display: flex; }
     }
   }
   @media (width < 96rem) {
@@ -105,6 +110,7 @@
       & .ib-stat-long .ib-stat-value { font-size: var(--ib-text-lg); }
       & .ib-stat-spark { grid-column: 1 / -1; }
       & .ib-stat-icon { display: grid; order: -1; border-radius: var(--ib-radius-md); background: var(--ib-color-fill); color: var(--ib-color-on-surface); }
+      & .ib-stat-icon + .ib-stat-chevron { display: flex; }
     }
   }
 }

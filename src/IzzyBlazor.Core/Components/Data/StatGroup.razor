@@ -13,8 +13,8 @@
       under it, and the figure at the end. Null keeps tiles, as many to a row as Columns says. A figure
       of more than eight characters, such as "Not on sale", is a size smaller there, so it stays on one
       line.
-    - Each Stat's Icon shows in the rows, at the start in a 40px gray tile, and not on the tiles
-      (Icons, Rows by default). StatIcons.Always shows it on the tiles too.
+    - Each Stat's Icon is at the row's start in a 40px gray tile (on the tiles, in a tinted square at
+      the end). Set Icons to StatIcons.Rows to leave it off the tiles.
 
     Accessibility:
     - It renders a `div` with no role. Each stat is its own `dl`, so its label names its figure.
@@ -39,10 +39,8 @@
     [Parameter] public Breakpoint? RowsBelow { get; set; } = Breakpoint.Sm;
 
     /// <summary>
-    /// Where each <see cref="Stat.Icon"/> shows: <see cref="StatIcons.Rows"/> (the default), only in the
-    /// rows form below <see cref="RowsBelow"/>, at each row's start; or <see cref="StatIcons.Always"/>,
-    /// on the tiles too. A row's icon tells the rows apart in a phone's list; tiles laid out side by side
-    /// don't need one.
+    /// Where each <see cref="Stat.Icon"/> shows: <see cref="StatIcons.Always"/> (the default), on the tiles
+    /// and in the rows form below <see cref="RowsBelow"/>; or <see cref="StatIcons.Rows"/>, only in the rows.
     /// </summary>
     [Parameter] public StatIcons Icons { get; set; }
 

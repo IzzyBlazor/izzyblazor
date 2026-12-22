@@ -160,8 +160,10 @@
     --ib-stat-glyph: 1.5rem;
   }
 
+  /* It takes the width the icon or chevron leaves, so either one sits at the end. */
   .ib-stat-body {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     gap: var(--ib-space-1);
     min-width: 0;
@@ -288,6 +290,10 @@
     align-self: center;
     color: var(--ib-color-muted);
   }
+
+  /* An icon is at the end already: the two together crowd each other. A StatGroup's rows, with the icon at
+     their start, show both. */
+  .ib-stat-icon + .ib-stat-chevron { display: none; }
 
   .ib-stat-chevron > .ib-icon {
     width: var(--ib-stat-glyph);

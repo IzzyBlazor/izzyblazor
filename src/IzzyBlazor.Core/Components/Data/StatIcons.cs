@@ -4,11 +4,11 @@ namespace IzzyBlazor;
 public enum StatIcons
 {
     /// <summary>
-    /// Only in the rows form (below <see cref="StatGroup.RowsBelow"/>, a phone by default), at the row's
-    /// start in a gray tile, where it tells the rows apart at a glance. The tiles leave it out. The default.
+    /// On the tiles, in a tinted square at each one's end, and in the rows form (below
+    /// <see cref="StatGroup.RowsBelow"/>, a phone by default), at the row's start in a gray tile. The default.
     /// </summary>
-    Rows,
-
-    /// <summary>In the rows form and on the tiles too, in a tinted square at each tile's end.</summary>
     Always,
+
+    /// <summary>Only in the rows form, where it tells the rows apart at a glance. The tiles leave it out.</summary>
+    Rows,
 }
