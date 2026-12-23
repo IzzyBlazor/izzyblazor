@@ -1,10 +1,10 @@
 @inject NavigationManager Navigation
 
 @* Each file's ⋮ menu also opens by right-click, long press or Shift+F10 anywhere on its card. *@
-<form method="post" @onsubmit="Posted" @formname="files" data-enhance>
+<form method="post" @onsubmit="Posted" @formname="files" data-enhance style="width: 100%">
     <AntiforgeryToken />
     <Stack Gap="3" Grow>
-        <Grid MinChildWidth="13.Rem" Gap="3">
+        <Grid MinChildWidth="16.Rem" Gap="3">
             @foreach (var file in Files)
             {
                 <Card id="@($"file-{file.Id}")" Size="ControlSize.Sm">
