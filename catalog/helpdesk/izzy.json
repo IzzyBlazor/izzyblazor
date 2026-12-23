@@ -1,0 +1,100 @@
+// The help desk kit, Pro: a support team's app. Customers ask by form or email, agents answer from shared queues with a
+// reply clock on every ticket, and a public help center answers the common questions first. Over the blazor starter as
+// the requests kit fixes it (Individual accounts, every page static), with Register on, for customers. It runs the
+// commands that make the email sender, the audit log, notifications, notes and the admin pages (its steps); its own
+// files are the tickets and articles (HelpDesk/), the staff's pages (Components/Desk/, under /desk), the help center
+// (Components/HelpCenter/, at /), the shells, the sample data and the README. Design:
+// artifacts/izzyblazor-screen-specs.md section 9, the board's HD sheets.
+{
+  "id": "helpdesk",
+  "name": "Help desk",
+  "kind": "kit",
+  "tier": "pro",
+  "tags": ["Admin"],
+  "summary": "A support team's app: tickets from a form or email, a reply clock on each, and a public help center.",
+  "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "none", "Auto": "none" },
+  "modesNote": "The help desk kit's pages read the database on the server, so they can't run in the browser as generated.",
+  "screens": [
+    { "file": "home", "caption": "Home", "alt": "Home: the tickets to answer, due soon and late, what's up next, and the week's numbers" },
+    { "file": "tickets", "caption": "Tickets", "alt": "Tickets: every open ticket with its status, priority and reply clock, in tabs for yours, unassigned and your teams" },
+    { "file": "ticket", "caption": "A ticket", "alt": "A ticket: the customer's messages, the team's replies and an internal note, beside its clocks, status and assignee" },
+    { "file": "board", "caption": "Board", "alt": "The board: tickets in columns by status, each with its clock and assignee" },
+    { "file": "customer", "caption": "A customer", "alt": "A customer's page: their tickets, contact details and the team's notes" },
+    { "file": "articles", "caption": "Articles", "alt": "The help center's articles: category, status, how many readers found each helpful, and when it was updated" },
+    { "file": "article-editor", "caption": "Writing an article", "alt": "The article editor: its title and text, category, summary and address" },
+    { "file": "reply-times", "caption": "Reply times", "alt": "Help desk settings: how soon each priority is answered and solved, in business hours" },
+    { "file": "help-center", "caption": "Help center", "alt": "The public help center: a search, topics and popular articles" },
+    { "file": "article", "caption": "An article", "alt": "A help center article, with its headings listed beside it" },
+    { "file": "my-ticket", "caption": "A customer's ticket", "alt": "A ticket as its customer sees it: their messages, the team's replies and a reply form" },
+    { "file": "login", "caption": "Log in", "alt": "The login page" },
+    { "file": "phone-tickets", "caption": "Tickets on a phone", "alt": "Your tickets at a phone's width", "phone": true },
+    { "file": "phone-ticket", "caption": "A ticket on a phone", "alt": "A ticket at a phone's width: its status and clock, then the conversation", "phone": true },
+    { "file": "phone-help-center", "caption": "Help center on a phone", "alt": "The help center at a phone's width", "phone": true }
+  ],
+  // The Data/SampleData.cs makes, for izzy audit --login sample: the domain and password are the app's Seed settings.
+  "sampleUser": { "name": "Ada Lindqvist", "email": "ada@{Seed:Domain}", "password": "{Seed:Password}" },
+  "base": {
+    "item": "blazor",
+    "fixed": {
+      "Interactivity": "None", "AllInteractive": "false", "Auth": "Individual", "UseLocalDB": "false", "Database": "Sqlite",
+      "Empty": "false", "Nav": "Sidebar", "UseProgramMain": "false", "NoHttps": "false",
+      "Registration": "true", "Passwords": "true", "Preset": "Standard",
+      // The kit draws its own shell (MainLayout), so the starter's shell style and content width don't apply.
+      "Shell": "Tinted", "ContentWidth": "Auto"
+    }
+  },
+  "exclude": [
+    {
+      "if": "true",
+      "paths": [
+        "{{ProjectName}}/Components/Pages/Counter.*",
+        "{{ProjectName}}/Components/Pages/Weather.*",
+        "{{ProjectName}}/Components/Pages/Contact.*",
+        "{{ProjectName}}/Components/Pages/Auth.*"
+      ]
+    }
+  ],
+  // The kit's own in place of what the steps write: its kinds of notification, and mentions of staff only, since
+  // customers have accounts too.
+  "replaces": ["Notifications/NotificationTypes.cs", "Notes/NotePeople.cs"],
+  "inserts": [
+    { "file": "Program.cs", "pattern": "^", "position": "before", "text": "using {{RootNamespace}}.HelpDesk;\n" },
+    { "file": "Program.cs", "anchor": "var app = builder.Build();", "position": "before", "text": "// The help desk: tickets, their clocks, email in and out, and the help center's articles (HelpDesk/).\nbuilder.Services.AddHelpDesk();\n\n" },
+    { "file": "Program.cs", "anchor": "app.UseAuthentication();", "position": "before", "text": "app.UseStatusCodePagesWithReExecute(\"/not-found\"); // a customer who opens a staff page gets Not found (HelpDesk/HelpDeskServices.cs)\n" },
+    { "file": "Program.cs", "anchor": "app.Run();", "position": "before", "text": "app.MapHelpDesk(); // files' downloads, exports, email coming in\nawait app.SetupAsync(); // what a new app starts with, and the sample data in Development (Data/Setup.cs)\n\n" },
+    {
+      "file": "appsettings.json", "pattern": "^\\{", "position": "after", "unless": "\"HelpDesk\"",
+      "text": "\n  // SupportAddress: where customers write, and what replies come from an answer to (support+code@…). InboundSecret, in\n  // user secrets or HelpDesk__InboundSecret, is the password your mail provider's webhook sends (README, Email in).\n  \"HelpDesk\": {\n    \"SupportAddress\": \"support@example.com\"\n  },"
+    },
+    {
+      "file": "appsettings.Development.json", "anchor": "\"DetailedErrors\": true,", "position": "after", "unless": "\"Seed\"",
+      "text": "  // A new database starts with the sample team, their customers and eight weeks of tickets (Data/SampleData.cs): ada@\n  // (Admin and Agent) and the others at this domain, each with this password. To start empty, set SampleData to\n  // false, delete Data/app.db and name the first Admin in appsettings.json's Users:Admins.\n  \"Seed\": {\n    \"SampleData\": true,\n    \"Domain\": \"example.com\",\n    \"Password\": \"Password123!\"\n  },\n"
+    },
+    {
+      "file": "Data/ApplicationDbContext.cs", "pattern": "^\\{", "position": "after",
+      "text": "    /// <summary>The help desk (HelpDesk/): tickets with their messages and files, customers, teams, settings and articles.</summary>\n    public DbSet<Ticket> Tickets => Set<Ticket>();\n    public DbSet<TicketMessage> TicketMessages => Set<TicketMessage>();\n    public DbSet<TicketFile> TicketFiles => Set<TicketFile>();\n    public DbSet<PendingTicket> PendingTickets => Set<PendingTicket>();\n    public DbSet<MailClaim> MailClaims => Set<MailClaim>();\n    public DbSet<Customer> Customers => Set<Customer>();\n    public DbSet<Team> Teams => Set<Team>();\n    public DbSet<TeamMember> TeamMembers => Set<TeamMember>();\n    public DbSet<Category> Categories => Set<Category>();\n    public DbSet<SavedReply> SavedReplies => Set<SavedReply>();\n    public DbSet<ReplyTarget> ReplyTargets => Set<ReplyTarget>();\n    public DbSet<Holiday> Holidays => Set<Holiday>();\n    public DbSet<DeskSettings> DeskSettings => Set<DeskSettings>();\n    public DbSet<BlockedSender> BlockedSenders => Set<BlockedSender>();\n    public DbSet<MailProblem> MailProblems => Set<MailProblem>();\n    public DbSet<Article> Articles => Set<Article>();\n    public DbSet<ArticleCategory> ArticleCategories => Set<ArticleCategory>();\n\n"
+    },
+    { "file": "Components/Account/IdentityRedirectManager.cs", "anchor": "uri ??= \"\";", "position": "after", "text": "\n        // Logging in with nowhere to go back to: the desk for the team, their tickets for a customer (HelpDesk/HelpDeskServices.cs).\n        if (uri.Length == 0) uri = \"start\";" },
+    { "file": "Components/Account/Shared/AccountPanel.razor", "anchor": "Lucide.Box", "position": "replace", "text": "Lucide.LifeBuoy" },
+    { "file": "Data/ApplicationDbContext.cs", "anchor": "using Microsoft.EntityFrameworkCore;", "position": "after", "text": "\nusing {{RootNamespace}}.HelpDesk;" },
+    {
+      "file": ".config/dotnet-tools.json", "anchor": "\"tools\": {", "position": "after", "unless": "\"dotnet-ef\"",
+      "text": "    \"dotnet-ef\": {\n      \"version\": \"10.0.16\",\n      \"commands\": [\n        \"dotnet-ef\"\n      ],\n      \"rollForward\": false\n    },\n"
+    }
+  ],
+  // The commands that make the rest, in the order they say: email first (notifications send through it), the audit
+  // log before what records to it, notifications before notes (mentions notify), then the admin pages and the
+  // kit's permission. Then the tables they add, made and applied as the commands' notes ask.
+  "steps": [
+    { "run": "email add smtp --from-name= --security starttls" },
+    { "run": "add page audit-log" },
+    { "run": "add page notifications" },
+    { "run": "add page notes" },
+    { "run": "add page roles" },
+    { "run": "add page users --mode pages" },
+    { "run": "policy add WorkTickets --description \"Answer tickets\"" },
+    { "run": "policy add ManageHelpDesk --description \"Change the help desk's settings\"" },
+    { "run": "dotnet ef migrations add HelpDesk --output-dir Data/Migrations" },
+    { "run": "dotnet ef database update" }
+  ]
+}
