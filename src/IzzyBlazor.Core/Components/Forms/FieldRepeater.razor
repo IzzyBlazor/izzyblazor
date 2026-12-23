@@ -44,6 +44,12 @@
     {
         <style nonce="@StyleNonceValue">@((MarkupString)css)</style>
     }
+    @if (!RendererInfo.IsInteractive && (CanAdd || CanRemove))
+    {
+        @* The form's default button, ahead of the rows' buttons: Enter in a field submits the form,
+           rather than pressing the first row's Remove. *@
+        <button type="submit" class="ib-data-default-submit ib-visually-hidden" tabindex="-1" aria-hidden="true"></button>
+    }
     @if (Items is { Count: > 0 })
     {
         <div class="ib-repeat-rows">

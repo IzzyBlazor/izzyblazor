@@ -18,6 +18,9 @@ public class FieldRepeaterTests : BunitContext
         Assert.Equal(["Description *", "Quantity"], form.FindAll(".ib-repeat-th").Select(h => h.TextContent.Trim()).Where(t => t.Length > 0));
         Assert.Equal("Item 1", form.Find(".ib-repeat-row").GetAttribute("aria-label"));
 
+        // Enter in a field presses the form's first submit button: one that only submits, not Remove or Add.
+        Assert.Null(form.Find("button[type=submit]").GetAttribute("name"));
+
         // One row is the minimum: no Remove. Add posts its command and skips the browser's checks.
         Assert.Empty(form.FindAll(".ib-repeat-remove"));
         var add = form.Find(".ib-repeat-foot button");
