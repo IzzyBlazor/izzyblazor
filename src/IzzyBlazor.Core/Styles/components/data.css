@@ -1751,15 +1751,15 @@
   /* Clear filters beside the only filter, the search: the search keeps its width. */
   .ib-grid-toolbar .ib-toolbar-unit:has(> .ib-filter-tool-search + *) {
     flex: 0 1 auto;
-  }
 
-  .ib-grid-toolbar .ib-toolbar-unit > .ib-filter-tool-search:not(:last-child) {
-    flex: 1 1 auto;
-    width: 14rem;
-  }
+    & > * {
+      flex: none;
+    }
 
-  .ib-grid-toolbar .ib-toolbar-unit > .ib-filter-tool-search + * {
-    flex: none;
+    & > .ib-filter-tool-search {
+      flex: 0 1 auto;
+      width: 14rem;
+    }
   }
 
   .ib-grid-toolbar .ib-col-picker {
