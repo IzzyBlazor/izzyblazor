@@ -12,6 +12,9 @@ namespace IzzyBlazor;
 /// the result, so HTML written in the Markdown can't run script on the page. A fenced code block
 /// with a language is highlighted on the server, as <see cref="Code"/> is. For saved HTML, use
 /// <see cref="RichText"/>.
+/// <para>
+/// On a page with an <see cref="IzzyBlazor.OnThisPage"/>, the text's headings get ids and are listed there.
+/// </para>
 /// </remarks>
 /// <accessibility>
 /// <list type="bullet">

@@ -1,0 +1,14 @@
+@* A help article: a heading of the page's own, its body in Markdown and in rich text, and a comment under it. *@
+<AppShell>
+    <AppMain>
+        <Heading>Before you start</Heading>
+        <Markdown Text="@Body" />
+        <RichText Html="<h2>Before <em>you</em> start</h2><p>Text.</p>" />
+        <Markdown Text="## In a comment" OnThisPage="false" />
+    </AppMain>
+    <AppAside><OnThisPage /></AppAside>
+</AppShell>
+
+@code {
+    private const string Body = "## Export & email\n\nText.\n\n### More than 1,000 rows\n\nText.";
+}

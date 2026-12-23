@@ -28,6 +28,19 @@ public class DocsSiteRenderTests : BunitContext
         Assert.Equal("On this page", cut.Find($"#{nav.GetAttribute("aria-labelledby")}").TextContent);
     }
 
+    [Fact]
+    public void OnThisPage_lists_the_headings_of_an_article_written_in_Markdown_or_rich_text()
+    {
+        var cut = Render<ArticleProbe>();
+
+        Assert.Equal(
+            ["Before you start|./#before-you-start", "Export & email|./#export-email", "More than 1,000 rows|./#more-than-1000-rows", "Before you start|./#before-you-start-2"],
+            cut.FindAll(".ib-toc-link").Select(a => $"{a.TextContent}|{a.GetAttribute("href")}"));
+        Assert.Equal("Export & email", cut.Find("#export-email").TextContent);
+        // A comment's headings aren't the page's.
+        Assert.Null(cut.FindAll("h2").Single(h => h.TextContent == "In a comment").GetAttribute("id"));
+    }
+
     [Theory]
     [InlineData("Getting started", "getting-started")]
     [InlineData("  Rows & columns  ", "rows-columns")]

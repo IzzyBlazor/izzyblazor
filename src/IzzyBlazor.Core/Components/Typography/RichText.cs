@@ -14,6 +14,9 @@ namespace IzzyBlazor;
 /// server, as <see cref="Code"/> is, by the same highlighter; the saved HTML keeps only the class.
 /// For Markdown, use <see cref="Markdown"/>. For HTML you wrote yourself and trust, use
 /// <see cref="Prose"/>.
+/// <para>
+/// On a page with an <see cref="IzzyBlazor.OnThisPage"/>, the text's headings get ids and are listed there.
+/// </para>
 /// </remarks>
 /// <accessibility>
 /// <list type="bullet">

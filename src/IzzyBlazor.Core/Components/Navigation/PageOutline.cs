@@ -273,6 +273,9 @@ internal sealed class PageOutline
 #pragma warning restore BL0006
     }
 
+    /// <summary>The words of some HTML: its tags left out, its entities decoded, white space as single spaces.</summary>
+    internal static string TextOf(string html) => CollapseSpaces(WebUtility.HtmlDecode(StripTags(html)));
+
     private static string StripTags(string markup)
     {
         if (!markup.Contains('<'))

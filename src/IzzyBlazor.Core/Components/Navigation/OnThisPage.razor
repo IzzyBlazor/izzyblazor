@@ -9,15 +9,16 @@
 @*
     "On this page": links to the page's sections, for an AppAside.
 
-    Each Heading in AppMain adds itself to the shell's outline while the page renders, so the list
+    Each Heading in AppMain, and each heading in a Markdown or RichText there, adds itself to the
+    shell's outline while the page renders, so the list
     is in the first response and works with JavaScript off; the headings get ids from their text.
     With script, <ib-on-this-page> marks the section in view (aria-current="location") and adds
-    headings the server didn't see: ones in raw HTML (Prose, rendered Markdown) that have ids.
+    headings the server didn't see: ones in raw HTML (Prose) that have ids.
     With no headings it renders hidden, so the script can still fill it in.
 
     Accessibility:
     - It renders a `nav` named by its heading, an `h2` reading "On this page" (`Title`).
-    - Links to `Heading` components are in the server's response, so they work with JavaScript
+    - Links to `Heading` components and to the headings in `Markdown` and `RichText` are in the server's response, so they work with JavaScript
       off; headings inside raw HTML, such as `Prose`, are added by the script.
     - With script, the link to the section in view has `aria-current="location"`.
     - With no headings to list it's hidden, so there's no empty landmark.
