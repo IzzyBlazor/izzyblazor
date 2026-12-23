@@ -136,7 +136,10 @@
     /// </summary>
     [Parameter] public IconData? Icon { get; set; }
 
-    /// <summary>Text size. Defaults to <see cref="ControlSize.Md"/>.</summary>
+    /// <summary>
+    /// Text size. Defaults to <see cref="ControlSize.Md"/>, which a <see cref="StatGroup"/> with icons draws as
+    /// <see cref="ControlSize.Sm"/> while its tiles are narrow.
+    /// </summary>
     [Parameter] public ControlSize Size { get; set; } = ControlSize.Md;
 
     /// <summary>

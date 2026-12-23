@@ -8,6 +8,9 @@
     on a phone one list of rows (RowsBelow). Put the stats directly inside the group, with no Card
     around them: the group draws each one's frame.
 
+    Tiles with icons narrower than 16rem (256px), such as four to a row beside a sidebar, all take the
+    small stat's sizes, so a long figure stays clear of its icon. A Stat set to Sm or Lg keeps that size.
+
     On phones:
     - Below 640px the tiles are one list of rows (RowsBelow, Sm by default): the label with its note
       under it, and the figure at the end. Null keeps tiles, as many to a row as Columns says. A figure
@@ -50,13 +53,18 @@
     private string? _class;
     private string? _style;
 
+    // The number alone: the stylesheet makes the columns of it, and works out how wide a tile is.
+    private static string ColumnCount(int count) => count is >= 1 and <= 12
+        ? count.ToString(System.Globalization.CultureInfo.InvariantCulture)
+        : throw new ArgumentOutOfRangeException(nameof(Columns), count, "A StatGroup has 1 to 12 columns.");
+
     /// <inheritdoc />
     private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-stat-group");
         classes.Add(RowsBelow is { } rows ? $"ib-stat-group-rows-below-{rows.Name()}" : null);
         classes.Add("ib-stat-icons-rows", Icons == StatIcons.Rows);
-        ApplyResponsive(classes, styles, Columns, "ib-stat-cols", "stat-cols", StyleValues.GridColumns);
+        ApplyResponsive(classes, styles, Columns, "ib-stat-cols", "stat-cols", ColumnCount);
         base.BuildAttributes(classes, styles);
     }
 
