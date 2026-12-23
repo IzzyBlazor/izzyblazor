@@ -388,26 +388,11 @@
                                                     <a href="@formClear" class="@EmptyClearLook" data-ib-filter-clear>@TextDefaults.ClearFilters</a>
                                                 </div>
                                             }
-                                            else if (ActiveFilterCount > 0)
+                                            else if (ActiveFilterCount == 0 || !FilterPanel)
                                             {
-                                                @* A filter panel has its own Clear filters, which leaves the search; otherwise the way back is here, and takes the search too. *@
-                                                @if (!FilterPanel)
-                                                {
-                                                    <div class="ib-table-empty-clear">
-                                                        @ClearAction(true, () => words is null ? ClearFiltersHref : ClearAllHref, ClearAllAsync, TextDefaults.ClearFilters, look: EmptyClearLook)
-                                                    </div>
-                                                }
-                                                else if (words is not null)
-                                                {
-                                                    <div class="ib-table-empty-clear">
-                                                        @ClearAction(true, () => ClearSearchHref, ClearSearchAsync, TextDefaults.ClearSearch, look: EmptyClearLook)
-                                                    </div>
-                                                }
-                                            }
-                                            else
-                                            {
+                                                @* A filter panel's row has this button when filters are set. *@
                                                 <div class="ib-table-empty-clear">
-                                                    @ClearAction(true, () => ClearSearchHref, ClearSearchAsync, TextDefaults.ClearSearch, look: EmptyClearLook)
+                                                    @ClearAction(true, () => ClearAllHref, ClearAllAsync, TextDefaults.ClearFilters, look: EmptyClearLook)
                                                 </div>
                                             }
                                         }
@@ -501,10 +486,10 @@
                             {
                                 <button type="button" class="ib-btn ib-btn-neutral ib-btn-ghost ib-btn-sm ib-filter-builder-tool" popovertarget="@panel">@TextDefaults.FilterEdit</button>
                             }
-                            @* Only with something to clear, named for what it clears; the row keeps its place without it. *@
+                            @* Only with something to clear; the row keeps its place without it. It takes the search too. *@
                             @if (count > 0)
                             {
-                                @ClearAction(true, () => ClearFiltersHref, ClearFiltersAsync, TextDefaults.ClearFilters)
+                                @ClearAction(true, () => ClearAllHref, ClearAllAsync, TextDefaults.ClearFilters)
                             }
                         </div>
                     }
@@ -972,20 +957,6 @@
     /// <summary>A grid's search when it matches no rows; null when there's none (a Table has none).</summary>
     internal string? EmptySearch => CurrentSearch;
 
-    /// <summary>The address without the search, back to the first page.</summary>
-    internal string ClearSearchHref => LinkWith(new() { [SearchKey] = null, [PageKey] = null, [CursorKey] = null });
-
-    /// <summary>Clears a bound search.</summary>
-    internal async Task ClearSearchAsync()
-    {
-        _stateSearch = _searchShown = _reportedSearch = null;
-        var (pageWas, cursorWas) = (_statePage, _stateCursor);
-        (_statePage, _stateCursor) = (1, null);
-        await SearchChanged.InvokeAsync(null);
-        await ReportFirstPageAsync(pageWas, cursorWas);
-        await ReloadIfStaleAsync();
-    }
-
     private protected async Task OnSearchAsync(ChangeEventArgs e)
     {
         _stateSearch = string.IsNullOrWhiteSpace(e.Value?.ToString()) ? null : e.Value!.ToString();
@@ -1011,7 +982,7 @@
     // What a grid's toolbar form has set; nothing for one with no such form.
     private protected virtual FormFilters ToolbarSet => FormFilters.None;
 
-    // The filters and the search, gone together: no rows' one way back.
+    // The filters and the search, gone together: a search is one of the filters.
     private string ClearAllHref => LinkWith(
         _columns.Where(c => c.FiltersBy).SelectMany(FilterQueryKeys).Concat(ReadsFilterText ? [FilterTextKey] : []).Append(SearchKey).Append(PageKey).Append(CursorKey).Distinct().ToDictionary(k => k, _ => (object?)null));
 
@@ -1025,9 +996,6 @@
 
         await ClearFiltersAsync();
     }
-
-    private string ClearFiltersHref => LinkWith(
-        _columns.Where(c => c.FiltersBy).SelectMany(FilterQueryKeys).Concat(ReadsFilterText ? [FilterTextKey] : []).Append(PageKey).Append(CursorKey).Distinct().ToDictionary(k => k, _ => (object?)null));
 
     /// <summary>The address's key for a whole filter as text, which a FilterBuilder writes. It's anded with the columns' own.</summary>
     internal string FilterTextKey => $"{QueryPrefix}filter";

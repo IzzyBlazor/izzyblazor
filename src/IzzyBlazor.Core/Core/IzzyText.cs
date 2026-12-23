@@ -563,9 +563,6 @@ public class IzzyText
     /// <summary>A grid whose search matches no rows: "No matches for “{0}”". {0} is what was searched for.</summary>
     public virtual string NoMatchesFor { get; set; } = "No matches for “{0}”";
 
-    /// <summary>The way back from a search that matched no rows.</summary>
-    public virtual string ClearSearch { get; set; } = "Clear search";
-
     /// <summary>The box above a CheckboxGroup's options that checks or clears them all (<c>SelectAll</c>).</summary>
     public virtual string SelectAll { get; set; } = "Select all";
 
