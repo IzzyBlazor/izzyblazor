@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0-alpha.39",
+  "version": "0.1.0-alpha.40",
   "components": [
     {
       "name": "Accordion",
@@ -19113,7 +19113,7 @@
       "fullName": "IzzyBlazor.StatGroup",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
-      "phones": "\u003Cul\u003E\u003Cli\u003EBelow 640px the tiles are one list of rows (RowsBelow, Sm by default): the label with its note under it, and the figure at the end. Null keeps tiles, as many to a row as Columns says. A figure of more than eight characters, such as \u0026quot;Not on sale\u0026quot;, is a size smaller there, so it stays on one line.\u003C/li\u003E\u003Cli\u003EEach Stat\u0026#39;s Icon shows in the rows, at the start in a 40px gray tile, and not on the tiles (Icons, Rows by default). StatIcons.Always shows it on the tiles too.\u003C/li\u003E\u003C/ul\u003E",
+      "phones": "\u003Cul\u003E\u003Cli\u003EBelow 640px the tiles are one list of rows (RowsBelow, Sm by default): the label with its note under it, and the figure at the end. Null keeps tiles, as many to a row as Columns says. A figure of more than eight characters, such as \u0026quot;Not on sale\u0026quot;, is a size smaller there, so it stays on one line.\u003C/li\u003E\u003Cli\u003EEach Stat\u0026#39;s Icon is at the row\u0026#39;s start in a 40px gray tile (on the tiles, in a tinted square at the end). Set Icons to StatIcons.Rows to leave it off the tiles.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
@@ -34410,12 +34410,12 @@
       "package": "IzzyBlazor.Core",
       "members": [
         {
-          "name": "Rows",
+          "name": "Always",
           "type": "StatIcons",
           "addedIn": "0.1.0-alpha.37"
         },
         {
-          "name": "Always",
+          "name": "Rows",
           "type": "StatIcons",
           "addedIn": "0.1.0-alpha.37"
         }
