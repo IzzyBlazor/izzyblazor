@@ -6,9 +6,15 @@ namespace {{RootNamespace}}.Email;
 
 /// <summary>
 /// An email to send: the same words as HTML and as plain text, for mail apps that show only text. FromName is the
-/// name beside the address when Email:FromName isn't set.
+/// name beside the address when Email:FromName isn't set. ReplyTo is where an answer goes, when that isn't the address
+/// it comes from. Automatic marks one no person wrote, such as "we got your message", so that an out-of-office reply
+/// doesn't answer it (RFC 3834).
 /// </summary>
-public sealed record EmailMessage(string To, string Subject, string Html, string Text, string? FromName = null);
+public sealed record EmailMessage(string To, string Subject, string Html, string Text, string? FromName = null,
+    string? ReplyTo = null, bool Automatic = false, IReadOnlyList<EmailFile>? Files = null);
+
+/// <summary>A file attached to an email.</summary>
+public sealed record EmailFile(string Name, string ContentType, byte[] Content);
 
 /// <summary>
 /// Sends the app's email through the SMTP server in <see cref="EmailOptions"/>, one connection per message.
@@ -37,7 +43,11 @@ public sealed class EmailSender(IOptionsMonitor<EmailOptions> options, IHostEnvi
         mail.From.Add(new MailboxAddress(settings.FromName is { Length: > 0 } name ? name : message.FromName ?? "", settings.From));
         mail.To.Add(MailboxAddress.Parse(message.To));
         mail.Subject = message.Subject;
-        mail.Body = new BodyBuilder { HtmlBody = message.Html, TextBody = message.Text }.ToMessageBody();
+        if (message.ReplyTo is not null) mail.ReplyTo.Add(MailboxAddress.Parse(message.ReplyTo));
+        if (message.Automatic) mail.Headers.Add("Auto-Submitted", "auto-generated");
+        var body = new BodyBuilder { HtmlBody = message.Html, TextBody = message.Text };
+        foreach (var file in message.Files ?? []) body.Attachments.Add(file.Name, file.Content, ContentType.Parse(file.ContentType));
+        mail.Body = body.ToMessageBody();
 
         using var client = new SmtpClient();
         await client.ConnectAsync(settings.Host, settings.Port, settings.Security, cancellationToken);

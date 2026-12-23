@@ -105,7 +105,7 @@ sealed partial class Cli
                     // set), so the command's note on that gives way to what the kit does.
                     notes.AddRange(mail.Notes.Where(n => !n.StartsWith("No SMTP server is set", StringComparison.Ordinal)));
                     if (mail.Notes.Any(n => n.StartsWith("No SMTP server is set", StringComparison.Ordinal)))
-                        notes.Add("No SMTP server is set, so the app sends no email: the team page gives the admin each invitation and reset link to pass on, and activity reminders aren't sent. izzy email set --host smtp.example.com --from crm@example.com --user … --password-stdin sends real email; Mailpit on this machine is --host localhost --port 1025 --security none.");
+                        notes.Add("No SMTP server is set, so the app sends no email yet: a person's page gives the admin their invitation or reset link to pass on. izzy email set --host smtp.example.com --from app@example.com --user … --password-stdin sends real email; Mailpit on this machine is --host localhost --port 1025 --security none.");
                     records.Add((email.Manifest, Own(mail.ItemFiles)));
                     change = mail.Changeset;
                     break;
