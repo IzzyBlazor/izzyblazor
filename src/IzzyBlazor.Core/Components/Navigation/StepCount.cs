@@ -7,7 +7,7 @@ namespace IzzyBlazor;
 /// What a <see cref="Stepper"/>'s <see cref="Stepper.CountTemplate"/> draws from: the current step's number among
 /// the steps that show, how many show, and its label.
 /// </summary>
-/// <param name="Current">The current step's number, counting from 1.</param>
+/// <param name="Current">The current step's number, counting from 1; the last step's once every step is done.</param>
 /// <param name="Total">How many steps there are (those with Visible false don't count).</param>
 /// <param name="Label">The current step's label.</param>
 public sealed record StepperCount(int Current, int Total, string? Label);
@@ -44,7 +44,7 @@ internal sealed class StepCount : ComponentBase, IDisposable
 
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        if (Context?.CurrentStep is not { } step)
+        if (Context?.CountedStep is not { } step)
         {
             return;
         }
@@ -54,11 +54,11 @@ internal sealed class StepCount : ComponentBase, IDisposable
         builder.AddAttribute(2, "aria-hidden", "true");
         if (Context.CountTemplate is { } template)
         {
-            builder.AddContent(3, template(new StepperCount(Context.Current, Context.Count, step.Label)));
+            builder.AddContent(3, template(new StepperCount(Context.CountedNumber, Context.Count, step.Label)));
         }
         else
         {
-            builder.AddContent(4, string.Format(System.Globalization.CultureInfo.CurrentCulture, Context.StepOf, Context.Current, Context.Count) + " · ");
+            builder.AddContent(4, string.Format(System.Globalization.CultureInfo.CurrentCulture, Context.StepOf, Context.CountedNumber, Context.Count) + " · ");
             builder.OpenElement(5, "strong");
             builder.AddContent(6, step.Label);
             builder.CloseElement();

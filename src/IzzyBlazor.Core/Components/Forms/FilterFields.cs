@@ -134,6 +134,9 @@ public abstract class FilterFieldBase : IzzyPartBase, IToolbarItem, IDisposable
     /// <summary>Whether it goes in its form's sheet below the form's width: not a search or chips, which stay in the row.</summary>
     private protected virtual bool InSheet => true;
 
+    /// <summary>Whether a form that collapses has something to put in its sheet for it.</summary>
+    internal bool GoesInSheet => InSheet;
+
     /// <summary>A field that stays in the row (<see cref="FilterFormContext.RowFields"/>), drawn by a form that collapses.</summary>
     internal RenderFragment Hoisted => builder =>
     {

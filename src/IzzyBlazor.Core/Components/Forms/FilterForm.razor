@@ -102,16 +102,19 @@
                 </CascadingValue>
                 @Buttons("ib-filter-buttons", "ib-btn ib-btn-neutral ib-btn-outline ib-filter-apply", "ib-btn ib-btn-primary ib-btn-ghost ib-filter-clear ib-filter-clear-inline")
             </div>
-            @SheetButtonOf("ib-btn-outline ib-filter-more-button")
-            <Dialog Id="@PanelId" Title="@SheetName" Placement="DialogPlacement.Bottom" InsideForm QueryKey="@null" Class="ib-filter-more">
-                <DialogFooter StackBelow="@null" Class="ib-filter-panel-foot">
-                    @if (HasValues)
-                    {
-                        <a href="@ClearHref" class="ib-btn ib-btn-neutral ib-btn-outline ib-filter-clear">@(ClearText ?? TextDefaults.Clear)</a>
-                    }
-                    <button type="submit" class="ib-btn ib-btn-primary ib-btn-solid">@(ApplyText ?? TextDefaults.ShowResults)</button>
-                </DialogFooter>
-            </Dialog>
+            @if (!SheetEmpty)
+            {
+                @SheetButtonOf("ib-btn-outline ib-filter-more-button")
+                <Dialog Id="@PanelId" Title="@SheetName" Placement="DialogPlacement.Bottom" InsideForm QueryKey="@null" Class="ib-filter-more">
+                    <DialogFooter StackBelow="@null" Class="ib-filter-panel-foot">
+                        @if (HasValues)
+                        {
+                            <a href="@ClearHref" class="ib-btn ib-btn-neutral ib-btn-outline ib-filter-clear">@(ClearText ?? TextDefaults.Clear)</a>
+                        }
+                        <button type="submit" class="ib-btn ib-btn-primary ib-btn-solid">@(ApplyText ?? TextDefaults.ShowResults)</button>
+                    </DialogFooter>
+                </Dialog>
+            }
         }
     </form>
     @if ((CollapseBelow is not null || ResultText is not null) && CountLine)
@@ -308,6 +311,9 @@
             {<span class="ib-badge ib-badge-sm ib-badge-pill ib-badge-solid ib-btn-badge ib-filter-count">@PanelCount</span>}
         </button>
     };
+
+    // Only fields that stay in the row, such as a lone search: no sheet, and no button that would open an empty one.
+    private bool SheetEmpty => GridSort is null && Fields is not { Count: > 0 } && _context.Fields.Count > 0 && _context.Fields.All(f => !f.GoesInSheet);
 
     // The sheet's name: FiltersText, or "Filter and sort" when it holds a sort as well (a FilterSort, or a grid's).
     private string SheetName => FiltersText ?? (GridSort is not null || _context.SortNames.Count > 0 ? TextDefaults.FilterAndSort : TextDefaults.Filters);

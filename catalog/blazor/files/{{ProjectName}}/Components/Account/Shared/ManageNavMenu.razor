@@ -67,7 +67,7 @@ else
                 user is null ? "" : await UserManager.GetTwoFactorEnabledAsync(user) ? "On" : "Off"),
 @*#endif *@
             new("Passkeys", "Account/Manage/Passkeys", ["Passkeys", "RenamePasskey"], Lucide.KeyRound, user is null ? "" : await PasskeysAsync(user)),
-            new("Personal data", "Account/Manage/PersonalData", ["PersonalData", "DeletePersonalData"], Lucide.Database, "Download or delete"),
+            new("Personal data", "Account/Manage/PersonalData", ["PersonalData", "DeletePersonalData"], Lucide.Database, "What your account holds"),
         ];
         var page = NavigationManager.ToBaseRelativePath(NavigationManager.Uri).Split('?', '#')[0].TrimEnd('/');
         // A page, or one with a key after it (RenamePasskey/{Id}).

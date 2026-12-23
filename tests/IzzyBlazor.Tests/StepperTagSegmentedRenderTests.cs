@@ -69,6 +69,10 @@ public class StepperTagSegmentedRenderTests : BunitContext
             .AddChildContent<Step>(s => s.Add(x => x.Label, "Won")));
 
         Assert.Equal("Stage 2 of 3 · Qualified", cut.Find("li.ib-steps-count").TextContent);
+
+        // Every step done: the line names the last one, which the dots alone can't.
+        cut.Render(p => p.Add(s => s.Current, 4));
+        Assert.Equal("Stage 3 of 3 · Won", cut.Find("li.ib-steps-count").TextContent);
     }
 
     [Fact]

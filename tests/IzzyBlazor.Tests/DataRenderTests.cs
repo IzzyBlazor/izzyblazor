@@ -262,6 +262,19 @@ public class DataRenderTests : BunitContext
     }
 
     [Fact]
+    public void A_filter_form_with_only_a_search_has_no_sheet_and_no_button_for_one()
+    {
+        var cut = Render<FilterForm>(p => p.Add(f => f.ChildContent, (RenderFragment)(builder =>
+        {
+            builder.OpenComponent<FilterSearch>(0);
+            builder.CloseComponent();
+        })));
+
+        Assert.NotNull(cut.Find("form > .ib-filter-search input"));
+        Assert.Empty(cut.FindAll(".ib-filter-more-button, dialog"));
+    }
+
+    [Fact]
     public void A_filter_selects_chips_stay_in_a_collapsing_forms_row_with_the_value_chosen()
     {
         GoTo("/orders?status=Paid&large=true");

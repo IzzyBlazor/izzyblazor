@@ -261,7 +261,15 @@ function keepOuterScroll(): () => void {
 
 function focusDialog(dialog: HTMLDialogElement, picked: Element | null): void {
   if (!dialog.matches(":modal") || document.activeElement !== picked) return;
-  if (picked && picked !== dialog && picked !== document.body) {
+  // A body that scrolls takes focus itself, ahead of what's in it: go to its first control, as in one that doesn't.
+  if (picked instanceof HTMLElement && picked.parentElement === dialog && picked.classList.contains("ib-dialog-body") && !picked.hasAttribute("autofocus")) {
+    const first = [...picked.querySelectorAll<HTMLElement>("input, select, textarea, button, a[href], summary, [tabindex]")]
+      .find((el) => el.tabIndex >= 0 && !el.matches(":disabled") && el.checkVisibility());
+    if (first && !first.matches("button, a[href], summary")) {
+      first.focus();
+      return;
+    }
+  } else if (picked && picked !== dialog && picked !== document.body) {
     if (!dialog.contains(picked) || picked.hasAttribute("autofocus") || !picked.matches("button, a[href], summary")) return;
   }
   if (!dialog.hasAttribute("tabindex")) dialog.tabIndex = -1;

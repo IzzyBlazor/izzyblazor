@@ -23,7 +23,10 @@ internal sealed class StepperContext(Stepper owner)
 
     public int Count => _steps.Count(s => s.Visible);
 
-    public Step? CurrentStep => _steps.Where(s => s.Visible).ElementAtOrDefault(owner.Current - 1);
+    /// <summary>The step the dots' line names: the current one, or the last once every step is done; null before the first.</summary>
+    public Step? CountedStep => _steps.Where(s => s.Visible).ElementAtOrDefault(CountedNumber - 1);
+
+    public int CountedNumber => Math.Min(owner.Current, Count);
 
     /// <summary>
     /// The step's position, counting from 1, among the visible steps in the order they were first
