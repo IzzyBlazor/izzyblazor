@@ -1190,7 +1190,7 @@
      measures (--ib-table-view). Without script it centers across the columns. The cell's padding
      moves onto the message. A grid with columns only some widths show has a spare cell after it. */
   .ib-table .ib-table-grid .ib-table-empty > td:first-child {
-    padding-inline: 0;
+    padding-inline: 0 !important; /* over a flush, full-bleed or headerless grid's first and last cells */
   }
 
   .ib-table-empty-content {
