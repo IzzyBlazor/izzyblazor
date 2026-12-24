@@ -43,7 +43,7 @@ internal sealed class FormNamedErrors : ComponentBase, IDisposable
         _messages!.Clear();
         foreach (var error in Mapping?.GetAllErrors(FormName) ?? [])
         {
-            if (error.Container is { } container)
+            if (error.Container is { } container && FormFieldDirectory.Of(_context!)?.IsHidden(new FieldIdentifier(container, error.Name)) != true)
             {
                 _messages.Add(new FieldIdentifier(container, error.Name), error.ErrorMessages.Select(m => m.ToString()));
             }

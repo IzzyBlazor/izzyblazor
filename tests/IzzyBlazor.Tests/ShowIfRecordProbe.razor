@@ -1,0 +1,38 @@
+@* A saved record opened to edit, for ShowIfTests: one part depends on a field in another, and a hidden list has a rule of its own. *@
+@using System.ComponentModel.DataAnnotations
+<Form Model="Input" OnValidSubmit="() => Saved++">
+    <Checkbox @bind-Value="Input.IsCompany" Label="Company" />
+    <ShowIf Field="() => Input.IsCompany" Is="true">
+        <Checkbox @bind-Value="Input.HasParent" Label="Has a parent company" />
+        <FieldRepeater @bind-Items="Input.Contacts" Label="Contacts" Context="contact">
+            <TextField @bind-Value="contact.Role" Label="Role" />
+            <ShowIf Field="() => contact.Role" Is="@("Other")"><TextField @bind-Value="contact.Title" Label="Title" /></ShowIf>
+            <TextField @bind-Value="contact.Name" Label="Name" />
+        </FieldRepeater>
+    </ShowIf>
+    <ShowIf Field="() => Input.HasParent" Is="true">
+        <TextField @bind-Value="Input.Parent" Label="Parent company" />
+    </ShowIf>
+    <Button Submit>Save</Button>
+</Form>
+
+@code {
+    public InputModel Input { get; } = new();
+
+    public int Saved { get; private set; }
+
+    public sealed class InputModel
+    {
+        public bool IsCompany { get; set; }
+        public bool HasParent { get; set; } = true;
+        [Required] public string? Parent { get; set; }
+        [MinLength(1)] public List<Contact> Contacts { get; set; } = [];
+    }
+
+    public sealed class Contact
+    {
+        public string? Role { get; set; }
+        public string? Title { get; set; }
+        public string? Name { get; set; }
+    }
+}

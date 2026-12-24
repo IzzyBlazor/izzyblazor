@@ -13,7 +13,7 @@ public partial class FieldRepeater<[DynamicallyAccessedMembers(DynamicallyAccess
     private void Validate(object? sender, ValidationRequestedEventArgs e)
     {
         _store!.Clear();
-        if (Items is null || ReadOnly)
+        if (Items is null || ReadOnly || ShowScope?.Hidden == true)
         {
             return;
         }

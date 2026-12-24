@@ -353,7 +353,7 @@
         }
 
         string? target = null;
-        if (_submitPending && context.GetValidationMessages().Any())
+        if (_submitPending && FormFieldDirectory.Messages(context).Count > 0)
         {
             _submitPending = false;
             target = TabToOpen();

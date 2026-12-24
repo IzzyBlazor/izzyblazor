@@ -114,7 +114,10 @@ else
     /// </summary>
     [Parameter] public bool NativeValidation { get; set; }
 
-    /// <summary>Runs on the server after a submit that passes validation.</summary>
+    /// <summary>
+    /// Runs on the server after a submit that passes validation. Fields a <see cref="ShowIf{TValue}"/> hides don't
+    /// count, whichever validator the form has.
+    /// </summary>
     [Parameter] public EventCallback<EditContext> OnValidSubmit { get; set; }
 
     /// <summary>Runs on the server after a submit that fails validation.</summary>
@@ -277,7 +280,7 @@ else
         {
             await Submit.InvokeAsync(context);
         }
-        else if (context.Validate())
+        else if (Validate(context))
         {
             await ValidSubmit.InvokeAsync(context);
         }
@@ -285,6 +288,36 @@ else
         {
             await OnInvalidSubmit.InvokeAsync(context);
         }
+    }
+
+    private FormValidator? _validator;
+
+    // In code: Razor markup doesn't find an internal component.
+    private RenderFragment DefaultValidator => builder =>
+    {
+        builder.OpenComponent<FormValidator>(0);
+        builder.AddComponentReferenceCapture(1, validator => _validator = (FormValidator)validator);
+        builder.CloseComponent();
+    };
+
+    // Every message is about a field a ShowIf hides: the form is valid. The validator drops them, so a submit handler
+    // that adds its own and looks for any finds only those.
+    private bool Validate(EditContext context)
+    {
+        var valid = context.Validate();
+        FormFieldDirectory.Of(context)?.Checked();
+        if (valid)
+        {
+            return true;
+        }
+
+        if (FormFieldDirectory.Messages(context).Count > 0)
+        {
+            return false;
+        }
+
+        _validator?.Reset();
+        return true;
     }
 
     private async Task SubmitValid(EditContext context)
@@ -354,7 +387,7 @@ else
     {
         if (Validator is null)
         {
-            <DataAnnotationsValidator />
+            @DefaultValidator
         }
         else
         {

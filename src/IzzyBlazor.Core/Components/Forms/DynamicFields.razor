@@ -104,6 +104,8 @@
 
     [CascadingParameter] private EditContext? EditContext { get; set; }
 
+    [CascadingParameter] private ShowScope? ShowScope { get; set; }
+
     private DateOnly Day => Today ?? DateOnly.FromDateTime(DateTime.Now);
 
     private DynamicAnswers _answers = new();
@@ -498,6 +500,11 @@
     private void Validate(object? sender, ValidationRequestedEventArgs e)
     {
         _store!.Clear();
+        if (ShowScope?.Hidden == true)
+        {
+            return;
+        }
+
         var errors = _answers.Validate(Fields, People, TextDefaults, Day, drawn: true);
         // Your own checks speak only to fields that show and have no message of their own yet.
         var own = Check?.Invoke(_answers).Where(c => Fields.Any(f => f.Key == c.Key && f.IsQuestion && _answers.Shows(Fields, f)) && errors.All(x => x.Key != c.Key)) ?? [];

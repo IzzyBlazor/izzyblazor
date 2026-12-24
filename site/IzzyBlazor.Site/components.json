@@ -871,6 +871,20 @@
     },
 
     {
+      "id": "show-if", "icon": "Eye", "name": "ShowIf", "category": "Inputs", "summary": "Shows part of a form by another field's answer.", "keywords": ["conditional fields", "dependent fields", "show hide", "visible when", "reveal", "ngIf"],
+      "use": "ShowIf suits a static form whose questions depend on an earlier answer, such as bank details for a supplier paid by transfer. On an interactive page, `@if` takes any C# condition; use ShowIf there when the hidden fields have checks, such as `[Required]`, that would stop the save.",
+      "examples": [
+        { "id": "show-if-usage", "title": "Fields for one answer", "lead": "Put the fields in a `ShowIf`, name the field they depend on in `Field`, and give the answer in `Is`, or several in `In`. It can hold a card or a whole group too.", "after": ["While they're hidden, the fields aren't posted, and their checks don't stop the save. This works with any validator, for IzzyBlazor's fields in a form with `OnValidSubmit`; with `OnSubmit`, you validate yourself.", "When you save, clear the values of a part that's hidden. The model can still hold what a record had before, or, on an interactive page, what was typed.", "For numbers, dates and times there are `MoreThan` and `LessThan`. `IsSet` shows it once the field has any answer; a checkbox always has one, so use `Is`. With more than one of these, all must hold.", "For a field with several answers, such as a MultiSelect, `Is` matches when it's one of them. A field that's hidden itself counts as unanswered.", "On a static page, what was typed in a part that's then hidden is gone after the next post."],
+          "notes": {
+            "noscript": "The fields show as the answer stood when the page was drawn. After a post, they show as the posted answer says.",
+            "static": "The fields appear as soon as the answer changes, without a post.",
+            "interactive": "The fields appear when the answer changes: for a typed one, on leaving the field."
+          } },
+        { "id": "show-if-either", "title": "Either of two answers", "lead": "To show it for another field's answer too, set `Or` to a `ShowRule`: the field, then the answer it needs.", "after": ["Add more with the rule's own `Or`. When both fields must match, put one ShowIf inside another."] }
+      ]
+    },
+
+    {
       "id": "dynamic-fields", "icon": "FileCog", "name": "DynamicFields", "category": "Inputs", "summary": "Draws a form's fields from stored definitions.", "keywords": ["form builder", "dynamic form", "schema form", "custom fields", "conditional fields"],
       "use": "Dynamic fields suit forms whose questions are data rather than code, such as request types or intake forms an admin builds in the app. For a form you write yourself, use the fields directly.",
       "examples": [

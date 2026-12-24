@@ -243,6 +243,7 @@ Section
 SectionHeader
 SegmentedControl
 Select
+ShowIf
 ShowMore
 SidebarAccount
 SidebarBody

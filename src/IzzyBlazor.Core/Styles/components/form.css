@@ -4001,7 +4001,8 @@
     outline-offset: 2px;
   }
 
-  .ib-repeat-row > * {
+  .ib-repeat-row > *,
+  .ib-repeat-row > ib-show-if > .ib-show-if > * {
     grid-column: 1 / -1;
     min-width: 0;
   }
@@ -4066,11 +4067,18 @@
 }
 
 @layer izzy.components {
-  /* DynamicFields: its wrappers add no boxes, so each field is spaced as the form's own are. */
+  /* DynamicFields and ShowIf: their wrappers add no boxes, so each field is spaced as the form's own are. */
   ib-dynamic-fields,
   .ib-dynamic-field,
-  .ib-dynamic-when:not([hidden]) {
+  .ib-dynamic-when:not([hidden]),
+  ib-show-if,
+  .ib-show-if:not([hidden]) {
     display: contents;
+  }
+
+  /* In a form's columns, what a ShowIf shows sits as it would without it. */
+  .ib-form-grid > ib-show-if > .ib-show-if > :not(.ib-field) {
+    grid-column: 1 / -1;
   }
 
   /* DynamicDetails: a Section's heading over its list, and answers kept as written. */

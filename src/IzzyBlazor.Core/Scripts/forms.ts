@@ -212,7 +212,7 @@ export function installDateZones(): void {
       if (!(form instanceof HTMLFormElement)) return;
       const data = (event as FormDataEvent).formData;
       for (const field of form.elements) {
-        if (!(field instanceof HTMLInputElement) || !field.dataset.ibZone || !field.name || field.disabled) continue;
+        if (!(field instanceof HTMLInputElement) || !field.dataset.ibZone || !field.name || field.matches(":disabled")) continue;
         const match = /^(\d{4,})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d)(?::(\d\d)(\.\d+)?)?)?$/.exec(field.value);
         if (!match) continue;
         const [y, mo, d, h, mi, s] = match.slice(1, 7).map((part) => Number(part ?? 0));

@@ -21,7 +21,7 @@
 // index.ts on the first message; relative-time (RelativeTime's updates), by index.ts when a page has one;
 // stack-order (a stacked footer's buttons moved to read as drawn), by loadElementsIn when a page has a footer that stacks.
 const lazyNames =
-  "combobox mentions table grid grid-columns col-picker grid-edit filter-form dynamic-fields chat filter-list filter-builder file-upload color-picker color-panel duration-field calendar period-grid time-slots field-clear rating pin-field video code copy on-this-page toasts toolbar context-menu confirm speed-dial show-more leave-guard form-errors sortable listview kanban tile-layout tree treeselect pick-list rich-text splitter carousel lightbox chart scheduler tooltip dismiss banner site-nav scheme-switch password mask sheet-drag reconnect announce relative-time stack-order".split(" ");
+  "combobox mentions table grid grid-columns col-picker grid-edit filter-form dynamic-fields show-if chat filter-list filter-builder file-upload color-picker color-panel duration-field calendar period-grid time-slots field-clear rating pin-field video code copy on-this-page toasts toolbar context-menu confirm speed-dial show-more leave-guard form-errors sortable listview kanban tile-layout tree treeselect pick-list rich-text splitter carousel lightbox chart scheduler tooltip dismiss banner site-nav scheme-switch password mask sheet-drag reconnect announce relative-time stack-order".split(" ");
 
 const loading = new Map<string, Promise<unknown>>();
 const failures = new Map<string, number>();

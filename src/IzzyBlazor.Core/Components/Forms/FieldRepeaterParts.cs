@@ -31,6 +31,8 @@ public sealed class FieldRepeaterValue : IzzyPartBase
 
     [CascadingParameter] internal FieldRepeaterRow? Row { get; set; }
 
+    [CascadingParameter] private ShowScope? ShowScope { get; set; }
+
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
@@ -39,7 +41,7 @@ public sealed class FieldRepeaterValue : IzzyPartBase
             throw new InvalidOperationException($"{nameof(FieldRepeaterValue)} goes in a {nameof(FieldRepeater<object>)}'s row.");
         }
 
-        Row.Register(Label, Width is { } width ? StyleValues.Length(width) : null, Align, member: null, required: false);
+        Row.Register(Label, Width is { } width ? StyleValues.Length(width) : null, Align, member: null, required: false, ShowScope);
     }
 
     /// <inheritdoc />
@@ -84,8 +86,11 @@ internal sealed class FieldRepeaterRow(object? item, int index, string? prefix, 
     }
 
     /// <summary>A field or value in the row: the first row's make the table's columns.</summary>
-    public void Register(string label, string? width, CellAlign? align, string? member, bool required) =>
-        columns?.Register(label, width, align, member, required);
+    public void Register(string label, string? width, CellAlign? align, string? member, bool required, object? place = null) =>
+        columns?.Register(label, width, align, member, required, place);
+
+    /// <summary>Holds a ShowIf's place among the columns: its fields are drawn, and so registered, after the row's others.</summary>
+    public void Reserve(object place) => columns?.Reserve(place);
 }
 
 /// <summary>The table layout's columns, as the first row's fields and values report them, in order.</summary>
@@ -93,9 +98,14 @@ internal sealed class FieldRepeaterColumns(Action changed)
 {
     private readonly List<(string Label, string? Width, CellAlign? Align, string? Member, bool Required)> _columns = [];
 
+    // Where a ShowIf's columns go: before the column at this index.
+    private readonly List<(object Place, int Index)> _places = [];
+
+    public void Reserve(object place) => _places.Add((place, _columns.Count));
+
     public IReadOnlyList<(string Label, string? Width, CellAlign? Align, string? Member, bool Required)> All => _columns;
 
-    public void Register(string label, string? width, CellAlign? align, string? member, bool required)
+    public void Register(string label, string? width, CellAlign? align, string? member, bool required, object? place = null)
     {
         var at = _columns.FindIndex(c => c.Label == label);
         var column = (label, width, align, member, required);
@@ -110,7 +120,20 @@ internal sealed class FieldRepeaterColumns(Action changed)
             return;
         }
 
-        _columns.Add(column);
+        var held = place is null ? -1 : _places.FindIndex(p => ReferenceEquals(p.Place, place));
+        if (held < 0)
+        {
+            _columns.Add(column);
+        }
+        else
+        {
+            _columns.Insert(_places[held].Index, column);
+            for (var i = held; i < _places.Count; i++)
+            {
+                _places[i] = (_places[i].Place, _places[i].Index + 1);
+            }
+        }
+
         changed();
     }
 }
@@ -164,6 +187,27 @@ internal static class FieldNames
         }
 
         return null;
+    }
+
+    /// <summary>The object that holds the expression's last member, and that member's value; nulls where a step to it is null.</summary>
+    public static (object? Owner, object? Value) Value(LambdaExpression expression)
+    {
+        var node = Unwrap(expression.Body);
+        return node is MemberExpression member && Read(member.Expression) is { } owner ? (owner, Get(member, owner)) : (null, null);
+
+        static object? Read(Expression? node) => Unwrap(node) switch
+        {
+            ConstantExpression constant => constant.Value,
+            MemberExpression member => Read(member.Expression) is { } owner ? Get(member, owner) : null,
+            _ => null,
+        };
+
+        static object? Get(MemberExpression member, object owner) => member.Member switch
+        {
+            System.Reflection.FieldInfo field => field.GetValue(owner),
+            System.Reflection.PropertyInfo property => property.GetValue(owner),
+            _ => null,
+        };
     }
 
     /// <summary>The posted name of a binding expression, or null.</summary>

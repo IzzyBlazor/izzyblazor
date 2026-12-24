@@ -100,7 +100,7 @@
                 return [];
             }
 
-            var left = context.GetValidationMessages().ToList();
+            var left = FormFieldDirectory.Messages(context);
             if (ExceptFields is not null)
             {
                 foreach (var message in ExceptFields.SelectMany(f => context.GetValidationMessages(new FieldIdentifier(context.Model, f))).ToList())
@@ -113,6 +113,11 @@
             var repeater = RepeaterSummaryNames.Of(context)?.Fields.ToList();
             foreach (var listed in FormFieldDirectory.Of(context)?.Entries ?? [])
             {
+                if (FormFieldDirectory.Of(context)!.Skips(listed.Field))
+                {
+                    continue;
+                }
+
                 foreach (var message in context.GetValidationMessages(listed.Field))
                 {
                     if (!left.Remove(message))
@@ -179,7 +184,7 @@
         Unsubscribe();
         // Errors the form already holds when the summary first renders (server errors added as the page loads)
         // show at once, as the prerender drew them, instead of flashing away when the page turns interactive.
-        _submitted = EditContext?.GetValidationMessages().Any() == true;
+        _submitted = EditContext is not null && FormFieldDirectory.Messages(EditContext).Count > 0;
         _subscribed = EditContext;
         if (_subscribed is not null)
         {

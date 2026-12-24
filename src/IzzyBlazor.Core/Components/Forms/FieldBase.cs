@@ -72,6 +72,9 @@ public abstract class FieldBase<[DynamicallyAccessedMembers(DynamicallyAccessedM
     /// <summary>The FieldRepeater row the field is in, which names its input for the list.</summary>
     [CascadingParameter] internal FieldRepeaterRow? RepeaterRow { get; set; }
 
+    /// <summary>The ShowIf it's in: hidden, its checks don't count.</summary>
+    [CascadingParameter] internal ShowScope? ShowScope { get; set; }
+
     private Tab? _registeredTab;
 
     private EditContext? _listedIn;
@@ -132,7 +135,7 @@ public abstract class FieldBase<[DynamicallyAccessedMembers(DynamicallyAccessedM
             _listedIn = EditContext;
             if (_listedIn is not null)
             {
-                FormFieldDirectory.For(_listedIn).Add(new(this, FieldIdentifier, () => SummaryTargetId, () => ResolvedLabel, PicksFromOptions));
+                FormFieldDirectory.For(_listedIn).Add(new(this, FieldIdentifier, () => SummaryTargetId, () => ResolvedLabel, PicksFromOptions, ShowScope));
             }
         }
 
@@ -167,7 +170,7 @@ public abstract class FieldBase<[DynamicallyAccessedMembers(DynamicallyAccessedM
         }
 
         var width = Width.Entries.Where(e => e.Breakpoint is null).Select(e => (Length?)e.Value).FirstOrDefault();
-        row.Register(ResolvedLabel ?? FieldIdentifier.FieldName, width is { } w ? StyleValues.Length(w) : null, null, FieldIdentifier.FieldName, IsRequired);
+        row.Register(ResolvedLabel ?? FieldIdentifier.FieldName, width is { } w ? StyleValues.Length(w) : null, null, FieldIdentifier.FieldName, IsRequired, ShowScope);
     }
 
     private EditContext? _rulesContext;
@@ -199,7 +202,7 @@ public abstract class FieldBase<[DynamicallyAccessedMembers(DynamicallyAccessedM
     private void CheckRules(object? sender, ValidationRequestedEventArgs e)
     {
         _rulesStore!.Clear(FieldIdentifier);
-        if (!IsDisabled && !IsReadOnly && (CurrentValue is not null || RulesCoverEmpty) && OwnRuleError(CurrentValue!) is { } error)
+        if (ShowScope?.Hidden != true && !IsDisabled && !IsReadOnly && (CurrentValue is not null || RulesCoverEmpty) && OwnRuleError(CurrentValue!) is { } error)
         {
             _rulesStore.Add(FieldIdentifier, error);
         }
@@ -445,7 +448,7 @@ public abstract class FieldBase<[DynamicallyAccessedMembers(DynamicallyAccessedM
 
     /// <summary>The current validation messages for this field.</summary>
     protected IReadOnlyList<string> Errors =>
-        EditContext is null ? [] : [.. EditContext.GetValidationMessages(FieldIdentifier).Select(m => ValidationText.Show(FieldIdentifier, m, ResolvedLabel, PicksFromOptions, TextDefaults))];
+        EditContext is null || (ShowScope is not null && FormFieldDirectory.Of(EditContext)?.Skips(FieldIdentifier) == true) ? [] : [.. EditContext.GetValidationMessages(FieldIdentifier).Select(m => ValidationText.Show(FieldIdentifier, m, ResolvedLabel, PicksFromOptions, TextDefaults))];
 
     /// <summary>Whether the value is picked from options, so a missing one reads "Select status." rather than "Enter …".</summary>
     internal virtual bool PicksFromOptions => false;

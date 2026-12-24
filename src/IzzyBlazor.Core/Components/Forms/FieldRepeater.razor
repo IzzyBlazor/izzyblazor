@@ -179,6 +179,8 @@
 
     [CascadingParameter] private FormOptions? FormOptions { get; set; }
 
+    [CascadingParameter] private ShowScope? ShowScope { get; set; }
+
     [Inject] private IServiceProvider Services { get; set; } = default!;
 
     private static CultureInfo Culture => CultureInfo.CurrentCulture;
@@ -387,7 +389,9 @@
                 $"{id}>.ib-repeat-rows>:is(.ib-repeat-head,.ib-repeat-row){{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:start;padding:var(--ib-space-2) 0;border:0;border-block-end:1px solid var(--ib-color-border);border-radius:0;background:none}}" +
                 $"{id}>.ib-repeat-rows>.ib-repeat-row>:is(.ib-repeat-item,.ib-repeat-remove){{grid-row:auto;grid-column:auto}}" +
                 $"{id}>.ib-repeat-rows>.ib-repeat-row>.ib-repeat-item{{display:none}}" +
-                $"{id}>.ib-repeat-rows>.ib-repeat-row>*{{grid-column:auto}}" +
+                $"{id}>.ib-repeat-rows>.ib-repeat-row>*,{id}>.ib-repeat-rows>.ib-repeat-row>ib-show-if>.ib-show-if>*{{grid-column:auto}}" +
+                // A ShowIf's hidden fields keep their cells, so the ones after them stay under their headings.
+                $"{id}>.ib-repeat-rows>.ib-repeat-row>ib-show-if>.ib-show-if[hidden]{{display:contents;visibility:hidden}}" +
                 $"{id} .ib-repeat-row :is(.ib-field-label,.ib-repeat-value-label){{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}";
             if (Layout == RepeaterLayout.Table)
             {
@@ -423,8 +427,22 @@
 
         _store = new ValidationMessageStore(context);
         context.OnValidationRequested += Validate;
+        var directory = FormFieldDirectory.For(context);
+        directory.ValidatorRestarted += ValidateLast;
+        if (ShowScope is not null && ItemsExpression is not null)
+        {
+            directory.AddOther(this, FieldIdentifier.Create(ItemsExpression), ShowScope);
+        }
+
         _names = SummaryNames;
         RepeaterSummaryNames.For(context).Add(_names);
+    }
+
+    // The form's validator started over and would now run after this: go behind it again, to see what it said.
+    private void ValidateLast()
+    {
+        _context!.OnValidationRequested -= Validate;
+        _context.OnValidationRequested += Validate;
     }
 
     private void Unwatch()
@@ -435,6 +453,12 @@
         }
 
         _context.OnValidationRequested -= Validate;
+        if (FormFieldDirectory.Of(_context) is { } directory)
+        {
+            directory.ValidatorRestarted -= ValidateLast;
+            directory.RemoveOther(this);
+        }
+
         if (_names is not null)
         {
             RepeaterSummaryNames.Of(_context)?.Remove(_names);

@@ -1,0 +1,18 @@
+<Form Model="_input" Class="pic-wide">
+    <SegmentedControl @bind-Value="_input.Method" Label="Pay them by" Items="@(["Bank transfer", "Check"])" />
+    <ShowIf Field="() => _input.Method" Is="@("Bank transfer")">
+        <TextField @bind-Value="_input.Routing" Label="Routing number" />
+        <TextField @bind-Value="_input.Account" Label="Account number" />
+    </ShowIf>
+</Form>
+
+@code {
+    private readonly Input _input = new();
+
+    private sealed class Input
+    {
+        public string? Method { get; set; } = "Bank transfer";
+        public string? Routing { get; set; } = "021000021";
+        public string? Account { get; set; } = "4417 0092 18";
+    }
+}

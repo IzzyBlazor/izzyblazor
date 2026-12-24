@@ -107,7 +107,19 @@
     [CascadingParameter] internal FormOwner? FormOwner { get; set; }
 
     /// <inheritdoc />
-    protected override void OnInitialized() => FormOwner?.HasFiles?.Invoke();
+    protected override void OnInitialized()
+    {
+        FormOwner?.HasFiles?.Invoke();
+        // In a ShowIf, a message about its property (Input.Receipt) doesn't count while it's hidden.
+        if (ShowScope is not null && EditContext is not null && Name?.Split('.') is [_, var property])
+        {
+            FormFieldDirectory.For(EditContext).AddOther(this, new FieldIdentifier(EditContext.Model, property), ShowScope);
+        }
+    }
+
+    [CascadingParameter] private EditContext? EditContext { get; set; }
+
+    [CascadingParameter] private ShowScope? ShowScope { get; set; }
 
     // A file can't be read-only, so a read-only form disables the picker.
     private bool IsDisabled => Disabled || FormOptions is { Disabled: true } or { ReadOnly: true };

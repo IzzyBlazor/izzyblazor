@@ -1,0 +1,39 @@
+@* A form with parts that depend on an answer, for ShowIfTests: a supplier's payment details. *@
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Components.Forms
+<Form Model="Input" OnValidSubmit="Save">
+    <FormErrors />
+    <Select @bind-Value="Input.Method" Label="Pay by" Placeholder="Choose" />
+    <ShowIf Field="() => Input.Method" In="[PayBy.Transfer, PayBy.Wire]">
+        <TextField @bind-Value="Input.Account" Label="Account" />
+        <NumberField @bind-Value="Input.Share" Label="Share" Min="1" />
+    </ShowIf>
+    <NumberField @bind-Value="Input.Limit" Label="Limit" />
+    <Checkbox @bind-Value="Input.Rush" Label="Rush" />
+    <ShowIf Field="() => Input.Limit" MoreThan="1000" Or="ShowRule.When(() => Input.Rush).Is(true)">
+        <TextField @bind-Value="Input.Reason" Label="Reason" />
+    </ShowIf>
+    <Button Submit>Save</Button>
+</Form>
+
+@code {
+    public InputModel Input { get; } = new();
+
+    public int Saved { get; private set; }
+
+    public int MessagesOnSave { get; private set; } = -1;
+
+    private void Save(EditContext context) => (Saved, MessagesOnSave) = (Saved + 1, context.GetValidationMessages().Count());
+
+    public enum PayBy { Check, Transfer, Wire }
+
+    public sealed class InputModel
+    {
+        [Required] public PayBy? Method { get; set; }
+        [Required] public string? Account { get; set; }
+        public int Share { get; set; }
+        public decimal? Limit { get; set; }
+        public bool Rush { get; set; }
+        [Required] public string? Reason { get; set; }
+    }
+}

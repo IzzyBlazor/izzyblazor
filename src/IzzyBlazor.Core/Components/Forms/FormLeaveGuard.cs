@@ -54,7 +54,7 @@ internal sealed class FormLeaveGuard : ComponentBase, IDisposable
             _context.OnValidationStateChanged += Changed;
         }
 
-        var unsaved = RendererInfo.IsInteractive ? EditContext.IsModified() : EditContext.GetValidationMessages().Any();
+        var unsaved = RendererInfo.IsInteractive ? EditContext.IsModified() : FormFieldDirectory.Messages(EditContext).Count > 0;
         if (_unsaved && !unsaved)
         {
             _epoch++;

@@ -17,6 +17,8 @@ internal sealed class FormFieldListing : ComponentBase, IDisposable
 
     [CascadingParameter] private EditContext? EditContext { get; set; }
 
+    [CascadingParameter] private ShowScope? ShowScope { get; set; }
+
     private EditContext? _listedIn;
     private FieldIdentifier _listedField;
 
@@ -34,7 +36,7 @@ internal sealed class FormFieldListing : ComponentBase, IDisposable
         {
             _listedIn = context;
             _listedField = Field;
-            FormFieldDirectory.For(context).Add(new(this, Field, () => Id, () => Label, true));
+            FormFieldDirectory.For(context).Add(new(this, Field, () => Id, () => Label, true, ShowScope));
         }
     }
 

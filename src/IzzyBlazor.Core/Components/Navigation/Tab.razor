@@ -121,7 +121,7 @@
     }
 
     /// <summary>The validation messages on this tab's fields.</summary>
-    internal int ErrorCount(EditContext context) => _fields.Keys.Sum(field => context.GetValidationMessages(field).Count());
+    internal int ErrorCount(EditContext context) => _fields.Keys.Where(field => FormFieldDirectory.Of(context)?.Skips(field) != true).Sum(field => context.GetValidationMessages(field).Count());
 
     /// <summary>The value used for ids and selection.</summary>
     internal string Key => Value ?? Slug(Label);
