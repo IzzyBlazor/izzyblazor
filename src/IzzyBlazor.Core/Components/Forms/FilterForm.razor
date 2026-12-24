@@ -87,8 +87,8 @@
                screen, and no role can take a dialog's away. Below the width the button opens the sheet, a
                modal dialog in the form (so its fields post with it), and the script moves the fields into
                it while it's open. Apply and Clear close it before anything navigates, so the page is
-               back as rendered by then. *@
-            <div class="ib-filter-more-fields">
+               back as rendered by then. With no sheet they stay in the row at every width. *@
+            <div class="@(SheetEmpty ? "ib-filter-row-fields" : "ib-filter-more-fields")">
                 <CascadingValue Value="_context" IsFixed="true">
                     @if (GridSort is { } sort)
                     {
@@ -100,8 +100,16 @@
                     }
                     @ChildContent
                 </CascadingValue>
-                @Buttons("ib-filter-buttons", "ib-btn ib-btn-neutral ib-btn-outline ib-filter-apply", "ib-btn ib-btn-primary ib-btn-ghost ib-filter-clear ib-filter-clear-inline")
+                @* A live form applies on its own: with no sheet, its buttons' box would only take a gap below the width. *@
+                @if (!SheetEmpty || !Live)
+                {
+                    @Buttons("ib-filter-buttons", "ib-btn ib-btn-neutral ib-btn-outline ib-filter-apply", "ib-btn ib-btn-primary ib-btn-ghost ib-filter-clear ib-filter-clear-inline")
+                }
             </div>
+            @if (SheetEmpty && Live)
+            {
+                @Buttons("ib-filter-buttons ib-filter-more-fields", "ib-btn ib-btn-neutral ib-btn-outline ib-filter-apply", "ib-btn ib-btn-primary ib-btn-ghost ib-filter-clear ib-filter-clear-inline")
+            }
             @if (!SheetEmpty)
             {
                 @SheetButtonOf("ib-btn-outline ib-filter-more-button")

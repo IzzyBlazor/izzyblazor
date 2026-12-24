@@ -13,7 +13,8 @@
     display: none;
   }
 
-  .ib-filter-more-fields {
+  .ib-filter-more-fields,
+  .ib-filter-row-fields {
     display: contents;
   }
 

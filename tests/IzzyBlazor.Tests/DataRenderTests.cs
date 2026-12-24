@@ -268,10 +268,13 @@ public class DataRenderTests : BunitContext
         {
             builder.OpenComponent<FilterSearch>(0);
             builder.CloseComponent();
+            builder.AddMarkupContent(1, "<input name=\"tag\">");
         })));
 
         Assert.NotNull(cut.Find("form > .ib-filter-search input"));
         Assert.Empty(cut.FindAll(".ib-filter-more-button, dialog"));
+        // An input of the page's own that Fields doesn't name: with no sheet to hold it, it stays in the row.
+        Assert.Null(cut.Find("input[name=tag]").Closest(".ib-filter-more-fields"));
     }
 
     [Fact]
