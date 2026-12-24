@@ -60,7 +60,7 @@ else
                     }
                     else
                     {
-                        <Button Href="Account/Manage/EnableAuthenticator" Size="ControlSize.Sm">Add an authenticator app</Button>
+                        <Button Href="Account/Manage/EnableAuthenticator" Size="ControlSize.Sm" aria-label="Set up an authenticator app">Set up</Button>
                     }
                 </ListItemActions>
             </ListItem>
@@ -69,17 +69,17 @@ else
                 <ListItem Icon="Lucide.LifeBuoy" Description="@(recoveryCodesLeft == 1 ? "1 code left." : $"{recoveryCodesLeft} codes left.")">
                     Recovery codes
                     <ListItemActions>
-                        <Button Href="Account/Manage/GenerateRecoveryCodes" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Generate new codes</Button>
+                        <Button Href="Account/Manage/GenerateRecoveryCodes" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">New codes</Button>
                     </ListItemActions>
                 </ListItem>
                 @if (isMachineRemembered)
                 {
-                    <ListItem Icon="Lucide.Monitor" Description="Remembered: you won't be asked for a code here.">
+                    <ListItem Icon="Lucide.Monitor" Description="You won't be asked for a code here.">
                         This browser
                         <ListItemActions>
                             <form @formname="forget-browser" @onsubmit="OnSubmitForgetBrowserAsync" method="post">
                                 <AntiforgeryToken />
-                                <Button Submit Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Forget this browser</Button>
+                                <Button Submit Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" aria-label="Forget this browser">Forget</Button>
                             </form>
                         </ListItemActions>
                     </ListItem>
@@ -91,7 +91,7 @@ else
             <Divider />
             <List Plain>
                 <ListItem Icon="Lucide.ShieldOff" IconColor="Color.DangerText" Description="You'll log in with your password alone. Your app's key stays.">
-                    Turn off two-factor authentication
+                    Turn off two-factor
                     <ListItemActions>
                         <Button Href="Account/Manage/Disable2fa" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Danger">Turn off</Button>
                     </ListItemActions>
