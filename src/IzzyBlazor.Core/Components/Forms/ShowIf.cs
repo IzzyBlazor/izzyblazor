@@ -10,6 +10,7 @@ namespace IzzyBlazor;
 /// whole group appears as the answer changes.
 /// </summary>
 /// <remarks>
+/// <para>It goes in the same form as the field.</para>
 /// <para>While it's hidden, its fields aren't posted, and their checks don't stop the form's
 /// <see cref="Form.OnValidSubmit"/>. The model can still hold a hidden field's old value: what the record had, or
 /// on an interactive page what was typed. Clear it when you save.</para>

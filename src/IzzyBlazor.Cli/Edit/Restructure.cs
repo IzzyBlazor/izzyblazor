@@ -233,7 +233,7 @@ static partial class Restructure
         var found = new List<(string Component, string Why)>();
         var names = run.Select(e => e.Tag.Name).ToList();
         bool Is(string name, params string[] categories) => library.Options(name) is not null && categories.Contains((string?)library.Find(name)["category"]);
-        var inputs = names.Count(n => n is "input" or "select" or "textarea" || Is(n, "Inputs", "Dropdowns", "Date and time"));
+        var inputs = names.Count(n => n is "input" or "select" or "textarea" || Is(n, "Forms", "Inputs", "Dropdowns", "Date and time"));
 
         if (parent?.Tag.Name == "Grid" && names.Any(n => n != "GridItem"))
             found.Add(("GridItem", "It sits in a Grid: a GridItem says how many columns it spans."));

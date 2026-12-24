@@ -104,7 +104,8 @@ an account for the components, the docs or the starter above.
 - **Layout:** Box, Row, Column, Stack, Grid, Container, PageHeader, SectionHeader, Section, Center, Spacer, Divider, TileLayout, Splitter, AppShell (header, collapsible sidebar, aside, footer), AppSidebar
 - **Typography:** Heading, TextBlock, Prose, RichText, Markdown, Anchor, Code (with syntax highlighting), Diff, CodeExample, Blockquote, Kbd, Highlight
 - **Buttons:** Button, IconButton, ButtonGroup, ToggleButton, ToggleGroup, SplitButton, FloatingButton, SpeedDial, Toolbar, ConfirmButton, CopyButton
-- **Inputs:** Form, Fieldset, FieldRepeater, FieldFrame, TextField (with masks and add-ons), PasswordField, TextArea, RichTextEditor, Mentions, NumberField, PinField, Checkbox, CheckboxGroup, Switch, RadioGroup, SegmentedControl, PickList, Slider, RangeSlider, Rating, ColorPicker, ColorPanel, FileUpload
+- **Forms:** Form, Fieldset, FieldRepeater, ShowIf, DynamicFields, FieldFrame
+- **Inputs:** TextField (with masks and add-ons), PasswordField, TextArea, RichTextEditor, Mentions, NumberField, PinField, Checkbox, CheckboxGroup, Switch, RadioGroup, SegmentedControl, PickList, Slider, RangeSlider, Rating, ColorPicker, ColorPanel, FileUpload
 - **Date and time:** DateField, TimeField, DateRangeField, MultiDateField, MonthField, YearField, DurationField, Calendar
 - **Dropdowns:** Select, Combobox, Autocomplete, MultiSelect, TreeSelect, MultiTreeSelect
 - **Overlays:** Dialog (and DialogService), ConfirmDialog, ActionSheet, Drawer, Menu, ContextMenu, Popover, Tooltip

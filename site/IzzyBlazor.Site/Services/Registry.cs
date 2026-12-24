@@ -117,6 +117,7 @@ public sealed class Registry
         "Layout" => "LayoutGrid",
         "Typography" => "Type",
         "Buttons" => "MousePointerClick",
+        "Forms" => "ClipboardList",
         "Inputs" => "TextCursorInput",
         "Date and time" => "CalendarClock",
         "Dropdowns" => "SquareChevronDown",

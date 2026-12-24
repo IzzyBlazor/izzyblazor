@@ -5,7 +5,7 @@
 //
 // An example's id names its file: "button-multi-submit" is Examples/Button/MultiSubmit.razor.
 {
-  "categories": ["Layout", "Typography", "Buttons", "Inputs", "Date and time", "Dropdowns", "Overlays", "Navigation", "Disclosure", "Feedback", "Data", "Display", "Media", "Conversation & AI", "Charts", "Utilities"],
+  "categories": ["Layout", "Typography", "Buttons", "Forms", "Inputs", "Date and time", "Dropdowns", "Overlays", "Navigation", "Disclosure", "Feedback", "Data", "Display", "Media", "Conversation & AI", "Charts", "Utilities"],
   // Planned and not built: disabled entries, after their group's components, in the sidebar.
   "roadmap": [
     { "name": "FileManager", "category": "Data" },
@@ -789,7 +789,7 @@
     },
 
     {
-      "id": "form", "icon": "ClipboardList", "name": "Form", "category": "Inputs", "summary": "Posts and validates its fields in every render mode.", "keywords": ["unsaved changes", "confirm leave", "exit prompt", "navigation lock", "beforeunload", "dirty form"], "parts": ["FormActions", "FormErrors"],
+      "id": "form", "icon": "ClipboardList", "name": "Form", "category": "Forms", "summary": "Posts and validates its fields in every render mode.", "keywords": ["unsaved changes", "confirm leave", "exit prompt", "navigation lock", "beforeunload", "dirty form"], "parts": ["FormActions", "FormErrors"],
       "examples": [
         { "id": "form-usage", "title": "A settings form, static or interactive",
           "notes": {
@@ -846,7 +846,7 @@
     },
 
     {
-      "id": "fieldset", "icon": "SquareDashed", "name": "Fieldset", "category": "Inputs", "summary": "Groups related fields under a legend.",
+      "id": "fieldset", "icon": "SquareDashed", "name": "Fieldset", "category": "Forms", "summary": "Groups related fields under a legend.",
       "examples": [
         { "id": "fieldset-usage", "title": "Label and description", "lead": "To head the group, set `Label`. For a line under it, set `Description`; screen readers can read it with the group's name." },
         { "id": "fieldset-columns", "title": "Columns", "lead": "To lay the group's fields out side by side, set `Columns`. The columns follow the group's own width." },
@@ -856,7 +856,7 @@
     },
 
     {
-      "id": "field-repeater", "icon": "ListPlus", "name": "FieldRepeater", "category": "Inputs", "summary": "Repeats a row of fields, such as invoice lines.", "keywords": ["repeater", "field array", "line items", "dynamic fields", "add row"], "parts": ["FieldRepeaterValue"],
+      "id": "field-repeater", "icon": "ListPlus", "name": "FieldRepeater", "category": "Forms", "summary": "Repeats a row of fields, such as invoice lines.", "keywords": ["repeater", "field array", "line items", "dynamic fields", "add row"], "parts": ["FieldRepeaterValue"],
       "use": "A field repeater suits a list that's part of a form, such as an invoice's lines, a person's emergency contacts or price tiers. For records the user browses, searches and edits one at a time, use a DataGrid.",
       "examples": [
         { "id": "field-repeater-usage", "title": "Invoice lines", "lead": "Bind `Items` to the model's list with `@bind-Items`, and put one row's fields inside, bound to the row (the `Context`). The rows post with the form as a list, so the model gets them back. `FieldRepeaterValue` shows a value calculated from the row, such as the amount, and `Footer` goes beside Add.", "after": ["When the repeater is wide, the rows are a table with the fields' labels as headings. When it's narrow, each row is a group with its fields one under another. It follows the repeater's own width, not the window's.", "Each row's fields are checked with the form, and the error summary names the row: \"Item 2, Description: Enter a description.\""],
@@ -871,10 +871,10 @@
     },
 
     {
-      "id": "show-if", "icon": "Eye", "name": "ShowIf", "category": "Inputs", "summary": "Shows part of a form by another field's answer.", "keywords": ["conditional fields", "dependent fields", "show hide", "visible when", "reveal", "ngIf"],
+      "id": "show-if", "icon": "Eye", "name": "ShowIf", "category": "Forms", "summary": "Shows part of a form by another field's answer.", "keywords": ["conditional fields", "dependent fields", "show hide", "visible when", "reveal", "ngIf"],
       "use": "ShowIf suits a static form whose questions depend on an earlier answer, such as bank details for a supplier paid by transfer. On an interactive page, `@if` takes any C# condition; use ShowIf there when the hidden fields have checks, such as `[Required]`, that would stop the save.",
       "examples": [
-        { "id": "show-if-usage", "title": "Fields for one answer", "lead": "Put the fields in a `ShowIf`, name the field they depend on in `Field`, and give the answer in `Is`, or several in `In`. It can hold a card or a whole group too.", "after": ["While they're hidden, the fields aren't posted, and their checks don't stop the save. This works with any validator, for IzzyBlazor's fields in a form with `OnValidSubmit`; with `OnSubmit`, you validate yourself.", "When you save, clear the values of a part that's hidden. The model can still hold what a record had before, or, on an interactive page, what was typed.", "For numbers, dates and times there are `MoreThan` and `LessThan`. `IsSet` shows it once the field has any answer; a checkbox always has one, so use `Is`. With more than one of these, all must hold.", "For a field with several answers, such as a MultiSelect, `Is` matches when it's one of them. A field that's hidden itself counts as unanswered.", "On a static page, what was typed in a part that's then hidden is gone after the next post."],
+        { "id": "show-if-usage", "title": "Fields for one answer", "lead": "Put the fields in a `ShowIf`, name the field they depend on in `Field`, and give the answer in `Is`, or several in `In`. It can hold anything, such as a card or an alert, and goes in the same form as the field.", "after": ["While they're hidden, the fields aren't posted, and their checks don't stop the save. This works with any validator, for IzzyBlazor's fields in a form with `OnValidSubmit`; with `OnSubmit`, you validate yourself.", "When you save, clear the values of a part that's hidden. The model can still hold what a record had before, or, on an interactive page, what was typed.", "For numbers, dates and times there are `MoreThan` and `LessThan`. `IsSet` shows it once the field has any answer; a checkbox always has one, so use `Is`. With more than one of these, all must hold.", "For a field with several answers, such as a MultiSelect, `Is` matches when it's one of them. A field that's hidden itself counts as unanswered.", "On a static page, what was typed in a part that's then hidden is gone after the next post."],
           "notes": {
             "noscript": "The fields show as the answer stood when the page was drawn. After a post, they show as the posted answer says.",
             "static": "The fields appear as soon as the answer changes, without a post.",
@@ -885,7 +885,7 @@
     },
 
     {
-      "id": "dynamic-fields", "icon": "FileCog", "name": "DynamicFields", "category": "Inputs", "summary": "Draws a form's fields from stored definitions.", "keywords": ["form builder", "dynamic form", "schema form", "custom fields", "conditional fields"],
+      "id": "dynamic-fields", "icon": "FileCog", "name": "DynamicFields", "category": "Forms", "summary": "Draws a form's fields from stored definitions.", "keywords": ["form builder", "dynamic form", "schema form", "custom fields", "conditional fields"],
       "use": "Dynamic fields suit forms whose questions are data rather than code, such as request types or intake forms an admin builds in the app. For a form you write yourself, use the fields directly.",
       "examples": [
         { "id": "dynamic-fields-usage", "title": "A form from stored fields", "lead": "Pass the fields in `Fields`, and bind a `DynamicAnswers` in the form's model with `@bind-Answers`. Each field is the library's control for its type, and a `Section` groups the fields after it under a heading. `Write` keeps the answers as JSON, and `DynamicAnswers.Read` reads them back.", "after": ["The answers are checked when the form is submitted, on the server too: required fields, ranges, lengths, and email, phone and link formats. A choice must be one of its options, and a person one of `People`.", "`Min` and `Max` are text, read by the field's type as HTML's min and max are: `1000`, `09:00`, or a day such as `2027-01-31`, `today` or `today+90`.", "Start a new form with `DynamicAnswers.New`, which fills in each field's `Default`. A choice's `Hint` shows under it, and keeps the field as radios or checkboxes.", "Store a copy of the fields with each set of answers. A form changed later then still shows old answers as they were asked.", "A `Files` field's chosen files come in its answer's `Uploads`: store each, and add it with `Attach`.", "On an edit form, stored files show as checkboxes to keep. A static post brings back only which to keep, so call `Restore` with the stored answers first.", "Before saving fields an admin built, `DynamicField.Problems` lists what's wrong with them, such as a key used twice or a choice with no options.", "For a rule the fields can't express, such as a first day that can't be in the past, pass `Check`. Its messages show on their fields, on a static post too."],
@@ -911,7 +911,7 @@
     },
 
     {
-      "id": "field-frame", "icon": "Frame", "name": "FieldFrame", "category": "Inputs", "summary": "Adds the label, hint and errors to a control of your own.", "parts": ["FieldAddons", "FieldError"],
+      "id": "field-frame", "icon": "Frame", "name": "FieldFrame", "category": "Forms", "summary": "Adds the label, hint and errors to a control of your own.", "parts": ["FieldAddons", "FieldError"],
       "examples": [
         { "id": "field-frame-usage", "title": "A control of your own", "lead": "A field frame gives a control of your own the label, hint, required mark and messages of the built-in fields. Put the control in a `FieldFrame`, and point the control's `aria-describedby` at the hint and messages." },
         { "id": "field-frame-addons", "title": "Add-ons", "lead": "To attach text or a button to the start or end of your own control, wrap the control in a `FieldAddons` and set `StartAddon` or `EndAddon`." }
