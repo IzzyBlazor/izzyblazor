@@ -1,0 +1,82 @@
+@page "/tools/cli/help-center"
+
+@* izzy add page help-center (src/IzzyBlazor.Cli/Auth/HelpCenter.cs; catalog/help-center, files in the Pro catalog:
+   Articles/, Components/HelpCenter/, Components/Pages/Admin/Article*.razor). Screenshots: img/templates/help-center. *@
+
+<ArticlePage Section="tools" Slug="help-center">
+    <Lead>
+        With IzzyBlazor Pro, izzy adds a help center to your app: public pages where people search and read articles,
+        and an editor where your team writes them.
+    </Lead>
+    <ChildContent>
+        <Heading Level="2">Add a help center</Heading>
+        <Code Block Language="bash">@Add</Code>
+        <Image Src="img/templates/help-center/home.webp" DarkSrc="img/templates/help-center/home-dark.webp" Ratio="16 / 10.0"
+               Alt="The help center: a search under How can we help, then the topics as cards, each with its icon, a line on what it covers and how many articles it has" />
+        <TextBlock>
+            The help center is at <Code>/help</Code>, open to everyone. Your team writes its articles at
+            <Code>/admin/articles</Code>, which asks for the <Code>ManageArticles</Code> policy. The Admin role has it.
+        </TextBlock>
+        <TextBlock>
+            The app needs login and an Entity Framework Core database. izzy adds the articles' tables to your database
+            context, two services to <Code>Program.cs</Code>, the policy, and links to both pages in your menu. Make the
+            tables with <Code>dotnet ef migrations add</Code>.
+        </TextBlock>
+
+        <Heading Level="2">Try it with sample articles</Heading>
+        <Code Block Language="bash">izzy add page help-center --sample</Code>
+        <TextBlock>
+            <Code>--sample</Code> starts with 12 articles in four topics, kept in memory, so it needs no database.
+            Changes last until the app stops. In an app with no login, izzy makes only the public pages. After you add
+            login, run the command again and it adds the editor.
+        </TextBlock>
+        <TextBlock>When you're ready to keep your articles, move to your database, which starts empty:</TextBlock>
+        <Code Block Language="bash">@Move</Code>
+
+        <Heading Level="2">Options</Heading>
+        <Code Block Language="bash">izzy add page help-center --route support --contact support@@example.com --votes false</Code>
+        <List>
+            <ListItem><Code>--route</Code> sets the help center's address, <Code>help</Code> by default.</ListItem>
+            <ListItem><Code>--contact</Code> adds a Contact support card that opens a page, a URL or an email. An email's subject is what the person searched for.</ListItem>
+            <ListItem><Code>--votes false</Code> leaves out "Was this helpful?" under each article.</ListItem>
+        </List>
+        <TextBlock>
+            A run again keeps the options you gave. It updates the files you haven't changed and leaves the others.
+        </TextBlock>
+
+        <Heading Level="2">Write articles</Heading>
+        <Image Src="img/templates/help-center/editor.webp" DarkSrc="img/templates/help-center/editor-dark.webp" Ratio="16 / 10.0"
+               Alt="The article editor: the title and text, and beside them the category, summary and address" />
+        <TextBlock>
+            Every article is in a category, which the help center shows as a topic. Add your categories first, choose an
+            icon for each, and drag them into order. An article is a draft until you publish it. Preview shows the saved
+            draft as readers will see it, and only your team can open it.
+        </TextBlock>
+        <TextBlock>
+            The list shows each article's status, when it changed, and the share of readers who found it helpful. With
+            the audit log in the app, changes to articles in your database are logged.
+        </TextBlock>
+
+        <Heading Level="2">Make it yours</Heading>
+        <List>
+            <ListItem>The pages use your app's layout. To give them another, add <Code>@@layout</Code> to <Code>Components/HelpCenter/_Imports.razor</Code>.</ListItem>
+            <ListItem>To keep articles somewhere else, implement <Code>IArticleStore</Code> and name your class in <Code>Program.cs</Code>.</ListItem>
+            <ListItem>Dates show in the server's time zone. Change it in <Code>Articles/ArticleClock.cs</Code>.</ListItem>
+            <ListItem>The search reads every published article, which suits hundreds of them. For thousands, use your database's full-text search in <Code>Articles/ArticleSearch.cs</Code>.</ListItem>
+        </List>
+    </ChildContent>
+</ArticlePage>
+
+@code {
+    private const string Add = """
+        izzy add page help-center
+        dotnet ef migrations add HelpCenter
+        izzy database update
+        """;
+
+    private const string Move = """
+        izzy add page help-center --sample false
+        dotnet ef migrations add HelpCenter
+        izzy database update
+        """;
+}

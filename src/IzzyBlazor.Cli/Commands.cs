@@ -30,9 +30,9 @@ static class Commands
 {
     /// <summary>
     /// The contract with front ends (the VS Code extension, agents): raised when a command's answer changes shape or
-    /// a front end must do something new. 1 is 0.1.0-alpha.30's, 2 alpha.31's (3: color remove's refusal is exit code 7; 4 alpha.33's; 5 the VS Code hand-off items 40 to 57, alpha.34's; 6 the Dec 6 review of warnings and errors: --diff writes nothing, izzy user add; 8 add page notifications; 9 add page notes; 10 add component puts the tag alone); <see cref="Features"/> says what each raise added.
+    /// a front end must do something new. 1 is 0.1.0-alpha.30's, 2 alpha.31's (3: color remove's refusal is exit code 7; 4 alpha.33's; 5 the VS Code hand-off items 40 to 57, alpha.34's; 6 the Dec 6 review of warnings and errors: --diff writes nothing, izzy user add; 8 add page notifications; 9 add page notes; 10 add component puts the tag alone; 11 add crud --sample; 12 add page help-center); <see cref="Features"/> says what each raise added.
     /// </summary>
-    public const int Contract = 11;
+    public const int Contract = 12;
 
     /// <summary>What a front end can rely on, each with the contract that brought it.</summary>
     public static readonly (string Id, int Contract, string Summary)[] Features =
@@ -137,6 +137,7 @@ static class Commands
         ("add.notes", 9, "izzy add page notes (Pro): a changeset that writes notes on a record (Notes/: Note, NotePeople, whose handles are each email's name, and NoteMentions; Components/Notes/RecordNotes.razor, a section for a details page), the Note DbSet in the accounts' context, Program.cs's lines (NotePeople, NoteMentions, Identity roles), the ManageNotes policy (role Admin), and with notifications the Mentioned kind in NotificationTypes.cs. After it, add crud puts RecordNotes on the record pages it makes; earlier ones get a note with the line. Refused without Individual accounts in EF Core and for the CRM kit. Its JSON adds section, context and notes. MCP: add_item with kind page."),
         ("component.tag-only", 10, "izzy add component puts the component's tag alone (its required options empty); it takes no --tag or --example, and adds no usage example from the docs."),
         ("crud.sample", 11, "izzy add crud --sample (setting Sample; no model's name) makes the pages with no model, database or package: it writes Data/Customer.cs, 25 records in Data/CustomerSamples.cs and the memory store that starts with them, in either mode. With --store http (Pro) the model goes in the .Client project. It is refused with a model's name, with --store ef or dapper, and in an app with a Customer or CustomerStatus of its own (exit 1). A run again keeps both files as they are. MCP add_crud takes Sample in settings, with model left out."),
+        ("add.help-center", 12, "izzy add page help-center [--route help] [--contact <address>] [--votes false] [--sample] (Pro): a changeset that writes a public help center (Components/HelpCenter/: front page with search and topics, topic pages, articles), its editor (Components/Pages/Admin/ArticleList, ArticleEditor and ArticleCategories.razor, at /admin/articles) and its articles (Articles/: Article, ArticleCategory, IArticleStore), the two DbSets in the accounts' context (else the first Program.cs registers), Program.cs's lines, the ManageArticles policy (role Admin) and the nav links. --sample keeps 12 sample articles in memory, with no database; in an app with no login it makes only the public pages. A run again keeps its settings and updates the files still as izzy wrote them; --sample false moves to the database. Refused without login or a DbContext (unless --sample), and with an Article class of the app's own. Its JSON adds route, adminRoute (null with no editor), context (null in memory) and notes. MCP: add_item with kind page."),
     ];
 
     /// <summary>The options every command that answers with a changeset takes.</summary>
@@ -164,6 +165,7 @@ static class Commands
         new("add page audit-log", "izzy add page audit-log [--project <path>] [--dry-run] [--diff] [--json]", "pro", null, null) { Group = "Create", Summary = "An audit log: who changed which record, and when, and every login." },
         new("add page notifications", "izzy add page notifications [--project <path>] [--dry-run] [--diff] [--json]", "pro", null, null) { Group = "Create", Summary = "Notifications in the app and by email, with a bell and preferences." },
         new("add page notes", "izzy add page notes [--project <path>] [--dry-run] [--diff] [--json]", "pro", null, null) { Group = "Create", Summary = "Notes on records for your team, with @mentions." },
+        new("add page help-center", "izzy add page help-center [--route <path>] [--contact <address>] [--votes false] [--sample [true|false]] [--project <path>] [--dry-run] [--diff] [--json]", "pro", null, null) { Group = "Create", Summary = "A public help center with search and topics, and an editor for its articles." },
         new("add razor", "izzy add razor --name <Name> [--folder <folder>] [--parameter <Name:type> ...] [--child-content] [--typeparam <T>] [--item-template] [--code-behind] [--css] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A new component, with no route." },
         new("add component", "izzy add component <Name> [--type <TParam>=<Type> ...] --at <file>:<line>[:<col>] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A component's tag on a page, at a line or the cursor." },
         new("auth add", "izzy auth add individual|google|microsoft|github|entra|oidc [--<setting> <value> ...] [--client-secret-stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "Login: accounts, Google, Microsoft or GitHub logins, Entra ID or OpenID Connect." },
@@ -469,6 +471,16 @@ static class Commands
             by their email's name and, with notifications, tells them. Authors edit and delete their own; the
             Admin role deletes anyone's (ManageNotes). izzy add crud puts it on the record pages it makes after
             this. The notes are a table in the accounts' context: make it with dotnet ef migrations add. Pro.
+            """,
+        ["add page help-center"] = """
+            Adds a help center at /help, open to everyone: a front page with a search and topics, a page for each
+            topic and each article. Your team writes the articles at /admin/articles, with drafts, a preview and
+            the topics' order, for the ManageArticles policy, which the Admin role has. --route gives it another
+            address. --contact shows a Contact support card that goes to a page, a URL or an email address, and
+            --votes false leaves out "Was this helpful?". The articles are tables in the accounts' context (else
+            the app's first): make them with dotnet ef migrations add. With no database yet, --sample starts it
+            with 12 sample articles in memory; with no login either, it makes the public pages alone. Run it again
+            with --sample false to move to the database: your changed files stay as they are. Pro.
             """,
         ["user set"] = """
             Changes an account in the app's database, for Individual accounts: --confirm-email confirms its email,

@@ -15,7 +15,7 @@ sealed partial class Cli
     /// </summary>
     static readonly Dictionary<string, string> AdminPolicies = new()
     {
-        ["users"] = AppUsers.Policy, ["roles"] = AppRoles.Policy, ["audit-log"] = AppAuditLog.Policy,
+        ["users"] = AppUsers.Policy, ["roles"] = AppRoles.Policy, ["audit-log"] = AppAuditLog.Policy, ["help-center"] = AppHelpCenter.Policy,
     };
 
     /// <summary>
@@ -48,6 +48,7 @@ sealed partial class Cli
                 if (!Regex.IsMatch(program, @"\bAddEntityFrameworkStores\b")) missing.Add("ef-database");
                 if (project.ReadFile(project.Host + "Email/EmailSender.cs") is null) missing.Add("email");
                 break;
+            case "help-center":
             case "audit-log":
                 if (!signsIn) missing.Add("sign-in");
                 if (!Regex.IsMatch(program, @"\bAddDbContext(Factory|Pool|PooledFactory)?<")) missing.Add("ef-database");
@@ -56,7 +57,7 @@ sealed partial class Cli
 
         // The admin pages: what their own add says. The rest: what they need, in the words of the add's check.
         string? reason = null;
-        if (m.Id is "users" or "roles" or "audit-log" or "notifications")
+        if (m.Id is "users" or "roles" or "audit-log" or "notifications" or "help-center")
         {
             try
             {
@@ -66,6 +67,7 @@ sealed partial class Cli
                     "users" => (object)AppUsers.Add(project, state, item, []),
                     "roles" => AppRoles.Add(project, state, item),
                     "notifications" => AppNotifications.Add(project, state, item),
+                    "help-center" => AppHelpCenter.Add(project, state, item, new Dictionary<string, string>()),
                     _ => AppAuditLog.Add(project, state, item),
                 };
             }
@@ -119,6 +121,7 @@ sealed partial class Cli
                 "users" => AppUsers.PageOf(project),
                 "roles" => project.ReadFile(project.Host + AppRoles.Page) is not null ? project.Host + AppRoles.Page : null,
                 "audit-log" => AppAuditLog.In(project) && project.ReadFile(project.Host + AppAuditLog.Page) is not null ? project.Host + AppAuditLog.Page : null,
+                "help-center" => AppHelpCenter.In(project) ? project.Host + AppHelpCenter.Page : null,
                 "notifications" => AppNotifications.In(project) && project.ReadFile(project.Host + AppNotifications.Page) is not null ? project.Host + AppNotifications.Page : null,
                 _ => null,
             };

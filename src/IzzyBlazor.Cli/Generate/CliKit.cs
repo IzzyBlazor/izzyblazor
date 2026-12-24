@@ -74,6 +74,15 @@ sealed partial class Cli
                     change = notesMade.Changeset;
                     break;
                 }
+                case ["add", "page", "help-center"]:
+                {
+                    var center = Catalog["help-center"];
+                    var help = AppHelpCenter.Add(made, Auth.Read(made, userSecrets), center, Settings(center.Manifest, args));
+                    notes.AddRange(help.Notes);
+                    records.Add((center.Manifest, Own(help.ItemFiles, help.Changeset.Settings)));
+                    change = help.Changeset;
+                    break;
+                }
                 case ["policy", "add", var name]:
                 {
                     // A permission of the kit's own, such as the Requests kit's ViewAllRequests: Admin has it, and the
@@ -111,7 +120,7 @@ sealed partial class Cli
                     break;
                 }
                 default:
-                    throw new GenerationException($"{item.Manifest.Id}'s step \"{step.Run}\" isn't one a kit can run: add page users|roles|audit-log|notifications|notes, add crud <Model>, policy add <Name>, or email add smtp.");
+                    throw new GenerationException($"{item.Manifest.Id}'s step \"{step.Run}\" isn't one a kit can run: add page users|roles|audit-log|notifications|notes|help-center, add crud <Model>, policy add <Name>, or email add smtp.");
             }
             if (change.Conflicts.Count > 0)
                 throw new GenerationException($"{item.Manifest.Id}'s step \"{step.Run}\" would overwrite {string.Join(", ", change.Conflicts)}.");
@@ -159,9 +168,9 @@ sealed partial class Cli
         [.. System.Text.RegularExpressions.Regex.Matches(line, "\"([^\"]*)\"|(\\S+)").Select(m => m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value)];
 
     // An item's own files, as add page roles and add page audit-log record them.
-    static Changeset Own(List<string> itemFiles) => new()
+    static Changeset Own(List<string> itemFiles, IReadOnlyDictionary<string, string>? settings = null) => new()
     {
-        Creates = [.. itemFiles.Select(p => new FileCreate(p, null, null))], Inserts = [], Packages = [], Conflicts = [], Warnings = [],
+        Creates = [.. itemFiles.Select(p => new FileCreate(p, null, null))], Inserts = [], Packages = [], Conflicts = [], Warnings = [], Settings = settings ?? new Dictionary<string, string>(),
     };
 
     // The new app as its files stand so far, read and listed from memory, for a command that reads the app.

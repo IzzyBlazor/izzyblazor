@@ -64,6 +64,8 @@ public static class Articles
                 "Tell people in the app and by email when something happens, with a bell and their own choices.") { Tool = "cli", Pro = true },
             new("notes", "Notes", "StickyNote",
                 "Let your team leave notes on any record, and @mention the people who need to know.") { Tool = "cli", Pro = true },
+            new("help-center", "Help center", "LifeBuoy",
+                "Answer common questions on a public help center your team writes in the app.") { Tool = "cli", Pro = true },
             new("sign-in", "Login", "LogIn",
                 "Add accounts with passkeys, Google, Microsoft or GitHub logins, Entra ID or OpenID Connect.") { Tool = "cli" },
             new("permissions", "Permissions", "ShieldCheck",

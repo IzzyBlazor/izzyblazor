@@ -26,6 +26,8 @@ static class Pictures
         _ when m.Id == "audit-log" => Site + "tools/cli/permissions#audit-log",
         _ when m.Id == "roles" => Site + "tools/cli/permissions#roles-and-permissions",
         _ when m.Id == "notifications" => Site + "tools/cli/notifications",
+        _ when m.Id == "notes" => Site + "tools/cli/notes",
+        _ when m.Id == "help-center" => Site + "tools/cli/help-center",
         _ => null,
     };
 

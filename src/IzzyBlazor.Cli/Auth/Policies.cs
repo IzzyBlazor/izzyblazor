@@ -493,6 +493,7 @@ static partial class AppPolicies
     {
         ["ManageUsers"] = ("Manage users and roles", "Invite people, change roles, deactivate accounts"),
         ["ViewAudit"] = ("See the audit log", "See who changed what, and when"),
+        ["ManageArticles"] = ("Write help center articles", "Write, publish and delete articles, and change their categories"),
     };
 
     static string Quoted(string text) => "\"" + text.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal) + "\"";

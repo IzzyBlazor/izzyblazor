@@ -1,0 +1,60 @@
+// izzy add page help-center (Pro): a public help center and the pages its team writes it on, written into the project as
+// code you own. The public pages are Components/HelpCenter/ (the front page with its search and topics, a topic, an
+// article), the team's Components/Pages/Admin/Article*.razor, and the articles Articles/, kept through IArticleStore:
+// in the app's database, or in memory with --sample. The CLI (HelpCenter.cs) writes what depends on the app: the
+// context's DbSets, Program.cs's lines, the ManageArticles policy and the nav links, and passes the facts and the
+// Prefix token. The Help desk kit runs it as a step, at / with its own layout. Every file is in the private catalog.
+{
+  "id": "help-center",
+  "name": "Help center",
+  "keywords": ["help center", "knowledge base", "help articles", "support articles", "self-service"],
+  "kind": "page",
+  "tier": "pro",
+  "tags": ["Content", "Records"],
+  "summary": "A public help center with search and topics, and an editor where your team writes its articles.",
+  "requires": ["Login, so your team can write: Individual accounts, Microsoft Entra ID or OpenID Connect.", "An Entity Framework Core database (`izzy database add`). With neither, `--sample` makes the public pages with sample articles."],
+  "considerations": ["The articles are new tables: run `dotnet ef migrations add HelpCenter`, then `izzy database update`.", "`--sample` keeps 12 sample articles in memory, and changes last until the app stops. `izzy add page help-center --sample false` moves to your database, which starts empty.", "The help center is open to everyone, even in an app whose other pages ask for login.", "The search reads every published article, which suits hundreds of them. For thousands, use your database's full-text search in `Articles/ArticleSearch.cs`.", "The pages use your app's layout. For a layout of their own, name it in `Components/HelpCenter/_Imports.razor`.", "The Help desk kit has it already."],
+  "screens": [
+    {"file": "home", "caption": "The front page", "alt": "The help center: a search under How can we help, then the topics as cards, each with its icon, a line on what it covers and how many articles it has"},
+    {"file": "article", "caption": "An article", "alt": "An article, Export all your orders: when it was updated, its steps, and its headings listed beside it"},
+    {"file": "articles", "caption": "The team's articles", "alt": "Articles: a search and filters above every article, with its category, whether it's published, how many readers found it helpful and when it was updated"},
+    {"file": "editor", "caption": "Writing an article", "alt": "The article editor: the title and text, and beside them the category, summary and address"}
+  ],
+  "components": ["Section", "TextField", "Card", "CardMedia", "ListView", "EmptyState", "PageHeader", "Breadcrumb", "RichText", "OnThisPage", "Alert", "DataGrid", "FilterSearch", "FilterSelect", "Badge", "TabNav", "Form", "RichTextEditor", "Select", "TextArea", "Dialog", "Button"],
+  "roles": {
+    "Card": "Each topic, with its icon and color",
+    "ListView": "Articles in a topic or a search, and the topics in the order you drag them to",
+    "RichText": "An article's text, made safe each time it's shown",
+    "OnThisPage": "An article's headings, beside it on wide screens",
+    "Alert": "Marks a draft's preview, and thanks readers for an answer",
+    "DataGrid": "The team's articles, by category and status",
+    "RichTextEditor": "Where an article is written",
+    "Dialog": "Adds and edits a category, and asks before deleting"
+  },
+  "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
+  "modesNote": "The pages are the server's and always static: they read the articles there.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "Route": { "type": "string", "default": "help", "x-priority": "important", "description": "The help center's address, without the leading slash." },
+      "Contact": { "type": "string", "default": "", "x-priority": "important", "description": "Where Contact support goes: a page, a URL or an email address. Empty leaves it out." },
+      "Votes": { "type": "boolean", "default": true, "description": "Asks \"Was this helpful?\" under each article, and shows your team the share who said yes." },
+      "Sample": { "type": "boolean", "default": false, "description": "Starts with 12 sample articles kept in memory, with no database." },
+      "AdminRoute": { "type": "string", "default": "admin/articles", "x-option": "admin-route", "x-hidden": true, "description": "The article editor's address; the Help desk kit puts it with its desk." },
+      "Policy": { "type": "string", "default": "ManageArticles", "x-hidden": true, "description": "The policy the editor asks for; the Help desk kit uses its own." }
+    }
+  },
+  "exclude": [
+    { "if": "Sample", "paths": ["Articles/EfArticleStore.cs"] },
+    { "if": "!Sample", "paths": ["Articles/MemoryArticleStore.cs", "Articles/ArticleSamples.cs"] },
+    { "if": "!HasEditor", "paths": ["Components/Pages/Admin/**"] },
+    { "if": "!HasContact", "paths": ["Components/HelpCenter/HelpCenterContact.razor"] }
+  ],
+  "accessibility": [
+    "The search is a search landmark, and its field is labeled Search the help center.",
+    "Each topic is a level-three heading under Browse by topic, and its card is one link.",
+    "An article's headings are listed in a navigation landmark, which marks the one in view.",
+    "Topics are moved by dragging, or from each one's handle with the keyboard."
+  ],
+  "server": ["Components/**", "Articles/**"]
+}
