@@ -57,7 +57,7 @@
   "inserts": [
     { "file": "Program.cs", "pattern": "^", "position": "before", "text": "using {{RootNamespace}}.Requests;\n" },
     { "file": "Program.cs", "anchor": "var app = builder.Build();", "position": "before", "text": "// The requests: their workflow, and where their attachments are kept (Requests/).\nbuilder.Services.AddRequests();\n\n" },
-    { "file": "Program.cs", "anchor": "app.Run();", "position": "before", "text": "app.MapRequestFiles(); // attachments' downloads, for those who can see the request\nawait app.SetupAsync(); // the sample data in Development (Data/Setup.cs)\n\n" },
+    { "file": "Program.cs", "anchor": "app.Run();", "position": "before", "text": "app.MapRequestFiles(); // attachments' downloads, for those who can see the request\nawait app.SetupAsync(); // the approving roles, the request types and, in Development, the sample data (Data/Setup.cs)\n\n" },
     {
       "file": "appsettings.Development.json", "anchor": "\"DetailedErrors\": true,", "position": "after", "unless": "\"Seed\"",
       "text": "  // A new database starts with the sample team and two weeks of their requests (Data/SampleData.cs): ada@ (Admin\n  // and Manager) and the others at this domain, each with this password. To start empty, set SampleData to false,\n  // delete Data/app.db and name the first Admin in appsettings.json's Users:Admins.\n  \"Seed\": {\n    \"SampleData\": true,\n    \"Domain\": \"example.com\",\n    \"Password\": \"Password123!\"\n  },\n"

@@ -1188,8 +1188,8 @@
   /* With no rows, the message stays in view, centered in the box rather than across columns wider
      than it (a phone): sticky at the box's start and as wide as the box shows, which the script
      measures (--ib-table-view). Without script it centers across the columns. The cell's padding
-     moves onto the message. */
-  .ib-table .ib-table-grid .ib-table-empty > td:only-child {
+     moves onto the message. A grid with columns only some widths show has a spare cell after it. */
+  .ib-table .ib-table-grid .ib-table-empty > td:first-child {
     padding-inline: 0;
   }
 

@@ -30,13 +30,18 @@
             notes. A note's author edits or deletes it from its menu, and an edited note says so. The Admin role
             deletes anyone's note. A deleted note is gone; with the audit log in the app, the log keeps it.
         </TextBlock>
+        <TextBlock>
+            The line beside Add note says only your team sees notes. When customers or others can open the page too, set
+            <Code>Audience</Code> to who sees them. <Code>OnAdded</Code> runs after a note is added, such as to tell the
+            record's owner.
+        </TextBlock>
 
         <Heading Level="2">Mentions</Heading>
         <TextBlock>
             Typing @@ in a note suggests people by name and email. A person's handle is their email's name: @@ada for
             ada@acme.com. When two people share it, each gets their domain too, such as @@ada.acme.
-            <Code>Notes/NotePeople.cs</Code> lists who can be mentioned: everyone with an account. Filter it to mention
-            only those who can see a record.
+            Everyone with an account can be mentioned. When only some people can see a record, pass their account ids
+            as <Code>Readers</Code>, so a mention doesn't send the note to anyone else.
         </TextBlock>
         <TextBlock>
             With notifications in the app, a mention tells the person, as the kind "Someone mentions you", which they

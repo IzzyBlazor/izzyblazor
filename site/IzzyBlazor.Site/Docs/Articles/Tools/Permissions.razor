@@ -157,6 +157,10 @@
             can't be deleted. A change counts from each member's next page, with no new login.
         </TextBlock>
         <TextBlock>
+            When your code asks for a role by name, register it, and the page won't rename or delete it:
+            <Code>builder.Services.AddSingleton(new NamedRole("Finance"))</Code>.
+        </TextBlock>
+        <TextBlock>
             Your policies become permissions. Each policy that asks only for roles is listed in <Code>Policies.All</Code>
             with a title and a description, and the roles it named get it once, at the app's next start; after that, the
             Roles page shows who has it. A policy that requires a claim, or any logged-in user, keeps its rule.
