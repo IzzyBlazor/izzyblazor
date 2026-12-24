@@ -89,6 +89,11 @@
             A link to <Code>ApplicationUser</Code> is a picker of the app's accounts, shown by name, or by email when there's no name.
             It needs the EF store and pages that run on the server.
         </TextBlock>
+        <Alert Status="Status.Warning" Title="Account pickers show your users' names">
+            Anyone who can open a page with an account picker can search every account by name, or by email when there's
+            no name. If anyone can sign up for your app, limit the page to a policy your staff have, such as
+            <Code>--access Staff</Code>.
+        </Alert>
 
         <Heading Level="2">Search and filters</Heading>
         <TextBlock>
