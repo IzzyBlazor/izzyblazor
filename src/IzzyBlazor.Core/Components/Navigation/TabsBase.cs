@@ -21,6 +21,12 @@ public abstract class TabsBase : LayoutItemBase
     [Parameter] public TabsVariant Variant { get; set; } = TabsVariant.Line;
 
     /// <summary>
+    /// The chosen tab's color: the line under it, or its tint and text. Null, the default, is the primary
+    /// color, and gray for <see cref="TabsVariant.Segmented"/>.
+    /// </summary>
+    [Parameter] public Accent? Accent { get; set; }
+
+    /// <summary>
     /// Runs the tab strip, so tabs that don't fit scroll off the screen's edge rather than the padding's, and a line's rule spans the width edge to edge, at each breakpoint: it reaches past the main area's side padding to the
     /// main area's edges, with its content starting in line with the page's. Off by default. A phone page
     /// sets <c>new() { Base = true, Sm = false }</c>. It measures from AppMain, so use it at the page's top
@@ -49,6 +55,15 @@ public abstract class TabsBase : LayoutItemBase
         classes.Add("ib-tabs-lg", Size == ControlSize.Lg);
         classes.Add("ib-tabs-fitted", FullWidth);
         ResponsiveBands.Add(classes, FullBleed, "ib-fullbleed");
+        // A segmented strip is gray already, a step lighter than other tints in light mode.
+        if (Accent is { } accent && (Variant != TabsVariant.Segmented || accent != IzzyBlazor.Accent.Neutral))
+        {
+            var (fill, text) = ColorOverride.Quiet(accent);
+            styles.AddVar("tabs-mark", accent.ToColor().Css);
+            styles.AddVar("tabs-fill", fill);
+            styles.AddVar("tabs-text", text);
+        }
+
         base.BuildAttributes(classes, styles);
     }
 

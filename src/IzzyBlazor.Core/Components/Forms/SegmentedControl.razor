@@ -25,7 +25,7 @@
 
 <FieldFrame Class="@WrapperClass("segmented")" Style="@WrapperStyle" Label="@ResolvedLabel" HideLabel="HideLabel" Required="IsRequired" NoInput="TakesNoInput" Group
             Hint="@Hint" HintStatus="HintStatus" HintId="@HintId" Errors="Errors" ErrorId="@ErrorId">
-    <div class="@SegmentsClass">
+    <div class="@SegmentsClass" style="@SegmentsStyle">
         @foreach (var (item, index) in Options.Select((o, i) => (o, i)))
         {
             var value = FormatValueAsString(item);
@@ -98,6 +98,26 @@
 
     /// <summary>Fills the available width, the segments sharing it equally.</summary>
     [Parameter] public bool FullWidth { get; set; }
+
+    /// <summary>The chosen segment's color, such as <c>Accent.Primary</c>: a tint of it, with its text in the color. Defaults to <see cref="Accent.Neutral"/>, a gray.</summary>
+    [Parameter] public Accent Accent { get; set; } = Accent.Neutral;
+
+    private string? SegmentsStyle
+    {
+        get
+        {
+            if (Accent == Accent.Neutral)
+            {
+                return null;
+            }
+
+            var (fill, text) = ColorOverride.Quiet(Accent);
+            var styles = new StyleBuilder();
+            styles.AddVar("color-segment", fill);
+            styles.AddVar("color-on-segment", text);
+            return styles.Build();
+        }
+    }
 
     private string SegmentsClass => new ClassBuilder()
         .Add("ib-segmented")

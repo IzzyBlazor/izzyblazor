@@ -1285,7 +1285,8 @@
         { "id": "segmented-control-usage", "title": "An enum", "lead": "Bind a `SegmentedControl` to an enum property, and each value is a segment, named by its `[Display(Name)]` or its name in words. It posts with the form like a radio group." },
         { "id": "segmented-control-icons", "title": "Icons", "lead": "To put an icon before each option's text, set `ItemIcon`. To show only the icons, set `IconOnly`; the text becomes a tooltip and stays for screen readers." },
         { "id": "segmented-control-full-width", "title": "Full width, no visible label", "lead": "To share the width equally between the segments, set `FullWidth`. To keep the label for screen readers only, set `HideLabel`." },
-        { "id": "segmented-control-sizes", "title": "Sizes and disabled", "lead": "To match the control to fields and buttons of the same `ControlSize`, set `Size`. A `Disabled` control doesn't post." }
+        { "id": "segmented-control-sizes", "title": "Sizes and disabled", "lead": "To match the control to fields and buttons of the same `ControlSize`, set `Size`. A `Disabled` control doesn't post." },
+        { "id": "segmented-control-chosen-color", "title": "Accent", "lead": "The chosen segment is gray. To show it in a color, set `Accent`, such as `Accent.Primary`." }
       ]
     },
 

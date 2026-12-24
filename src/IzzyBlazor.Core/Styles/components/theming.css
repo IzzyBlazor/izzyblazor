@@ -93,7 +93,7 @@
   .ib-scheme-switch > .ib-segment[aria-pressed="true"] {
     background-color: var(--ib-segment-fill);
     color: var(--ib-color-on-segment, var(--ib-color-on-surface));
-    box-shadow: var(--ib-segment-lift);
+    box-shadow: var(--ib-segment-edge);
   }
 
   .ib-scheme-switch > .ib-segment:focus-visible {

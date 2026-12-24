@@ -29,6 +29,14 @@ internal static class ColorOverride
         styles.AddVar("accent-soft", $"color-mix(in oklab, {color.Css} 16%, var(--ib-color-surface))");
     }
 
+    /// <summary>A chosen item's quiet pair, its tint and the text on it: the role's own where the theme has one.</summary>
+    internal static (string Fill, string Text) Quiet(Accent accent) => accent.Role switch
+    {
+        "neutral" => ("var(--ib-color-fill-strong)", "var(--ib-color-on-surface)"),
+        { } role => ($"var(--ib-color-{role}-soft)", $"var(--ib-color-{role}-text)"),
+        null => ($"color-mix(in oklab, {accent.ToColor().Css} 16%, var(--ib-color-surface))", TextTint(accent.ToColor())),
+    };
+
     /// <summary>
     /// Readable text on the color used as a fill: the token's <c>on-</c> partner, else black
     /// or white by contrast for hex colors, else white.

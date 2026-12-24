@@ -2886,7 +2886,7 @@
   }
 }
 
-/* SegmentedControl: radio buttons drawn as joined segments on a track. The track is the field's
+/* SegmentedControl: radio buttons drawn as joined segments in a box. The box is the field's
    height with 3px padding, so segments are an even 30px (26, 38) and their icons sit on whole
    pixels. The radios cover their segments, invisible, so clicks and arrow keys are native. */
 @layer izzy.components {
@@ -2902,8 +2902,6 @@
     margin-top: var(--ib-space-1);
     padding: 3px;
     border-radius: var(--ib-radius-control, var(--ib-radius-md));
-    /* The field border, so it reads as one control beside inputs and selects. */
-    box-shadow: inset 0 0 0 1px var(--ib-field-border, var(--ib-color-outline));
   }
 
   /* The space above the options is for a shown legend: with HideLabel, they sit at the top, in
@@ -2913,22 +2911,29 @@
   }
 
   /*
-   * The chosen segment is raised off a filled track: the overlay surface (lighter than the track in
-   * dark, where shadows barely show), a soft edge and a small shadow. Shared by SegmentedControl,
-   * ColorSchemeSwitch (both .ib-segmented) and segmented Tabs (tabs.css). Declared on the track,
-   * so the colors are the ones in effect there. For an accent instead: --ib-color-segment and
-   * --ib-color-on-segment (the chosen text), and --ib-color-segment-edge: transparent.
+   * An outlined box, as a text field's, with the chosen segment on a flat gray. Shared by
+   * SegmentedControl, ColorSchemeSwitch and FilterBuilder's and/or (all .ib-segmented) and segmented
+   * Tabs (tabs.css). Declared on the box, so the colors are the ones in effect there. Accent sets
+   * --ib-color-segment and --ib-color-on-segment (the chosen text).
    */
   .ib-segmented,
   .ib-tabs-segmented > .ib-tabs-list {
-    --ib-segment-fill: var(--ib-color-segment, light-dark(var(--ib-color-surface-overlay), color-mix(in oklab, var(--ib-color-on-surface) 16%, var(--ib-color-surface))));
-    --ib-segment-edge: var(--ib-color-segment-edge, light-dark(var(--ib-color-border), rgb(255 255 255 / 0.08)));
-    --ib-segment-lift:
-      inset 0 0 0 1px var(--ib-segment-edge),
-      inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 0.08)),
-      0 1px 2px light-dark(rgb(20 20 19 / 0.12), rgb(0 0 0 / 0.6)),
-      0 1px 1px light-dark(rgb(20 20 19 / 0.06), rgb(0 0 0 / 0.4));
-    background-color: var(--ib-color-segment-track, light-dark(var(--ib-color-fill), var(--ib-color-fill-subtle)));
+    --ib-segment-fill: var(--ib-color-segment, light-dark(var(--ib-color-fill), color-mix(in oklab, var(--ib-color-on-surface) 14%, var(--ib-color-surface))));
+    --ib-segment-edge: inset 0 0 0 1px var(--ib-color-segment-edge, transparent);
+    background-color: var(--ib-color-segment-track, var(--ib-color-surface));
+    box-shadow: inset 0 0 0 1px var(--ib-field-border, var(--ib-color-outline));
+  }
+
+  /* A line between two neighbors when neither is chosen: the chosen one's fill is its own edge. */
+  .ib-segment:not(:has(> :checked), [aria-pressed="true"]) + .ib-segment:not(:has(> :checked), [aria-pressed="true"])::after,
+  .ib-tabs-segmented > .ib-tabs-list > .ib-tab:not(:has(> :checked), [aria-current]) + .ib-tab:not(:has(> :checked), [aria-current])::after {
+    content: "";
+    position: absolute;
+    inset-block: 25%;
+    inset-inline-start: -1.5px;
+    width: 1px;
+    background-color: var(--ib-color-border);
+    pointer-events: none;
   }
 
   .ib-segmented-full {
@@ -3001,7 +3006,7 @@
   .ib-segment:has(.ib-segment-input:checked) {
     background-color: var(--ib-segment-fill);
     color: var(--ib-color-on-segment, var(--ib-color-on-surface));
-    box-shadow: var(--ib-segment-lift);
+    box-shadow: var(--ib-segment-edge);
   }
 
   .ib-segment:has(.ib-segment-input:focus-visible) {
@@ -3014,12 +3019,17 @@
     cursor: default;
   }
 
-  /* Disabled and chosen: its fill, edge and text at half strength, without the shadow, whatever
-     the fill (as a disabled Switch). */
+  /* Disabled: a disabled field's look, the fill with no outline, and the chosen gray a step stronger to show on it. */
+  :is(.ib-field-disabled, fieldset:disabled) .ib-segmented {
+    --ib-segment-fill: var(--ib-color-segment, light-dark(var(--ib-color-fill-strong), color-mix(in oklab, var(--ib-color-on-surface) 18%, var(--ib-color-surface))));
+    background-color: var(--ib-color-fill-subtle);
+  }
+
+  /* Disabled and chosen: its fill and text at half strength, whatever the fill (as a disabled Switch). */
   .ib-segment:has(.ib-segment-input:checked:disabled) {
     color: var(--ib-color-on-segment, var(--ib-color-on-surface));
     opacity: 0.5;
-    box-shadow: inset 0 0 0 1px var(--ib-segment-edge);
+    box-shadow: var(--ib-segment-edge);
   }
 
   .ib-field-invalid .ib-segmented {

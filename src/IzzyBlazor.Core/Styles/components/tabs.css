@@ -14,6 +14,10 @@
     --ib-tab-px: var(--ib-space-3);
     --ib-tab-font: var(--ib-text-sm);
     --ib-icon-size: var(--ib-control-icon-md);
+    /* Accent's colors. Reset here, so tabs in a panel don't take the outer ones'. */
+    --ib-tabs-mark: initial;
+    --ib-tabs-fill: initial;
+    --ib-tabs-text: initial;
 
     display: block;
     min-width: 0;
@@ -129,7 +133,7 @@
      down the tab when the page is scaled by a fraction (Chrome). */
   .ib-tabs-line > .ib-tabs-list > .ib-tab:is(:has(> .ib-tab-input:checked), [aria-current]) {
     color: var(--ib-color-on-surface);
-    background-image: linear-gradient(var(--ib-color-primary) 0 0);
+    background-image: linear-gradient(var(--ib-tabs-mark, var(--ib-color-primary)) 0 0);
     background-repeat: no-repeat;
     background-position: bottom;
     background-size: 100% 2px;
@@ -137,8 +141,8 @@
 
   /* The selected tab's gray count takes the accent's tint, so the count says which tab it is with the line. */
   .ib-tabs-line > .ib-tabs-list > .ib-tab:is(:has(> .ib-tab-input:checked), [aria-current]) .ib-badge-neutral.ib-badge-soft {
-    background-color: var(--ib-color-primary-soft);
-    color: var(--ib-color-primary-text);
+    background-color: var(--ib-tabs-fill, var(--ib-color-primary-soft));
+    color: var(--ib-tabs-text, var(--ib-color-primary-text));
   }
 
   /* Soft: the selected tab gets a tinted background. */
@@ -147,8 +151,8 @@
   }
 
   .ib-tabs-soft > .ib-tabs-list > .ib-tab:is(:has(> .ib-tab-input:checked), [aria-current]) {
-    background-color: var(--ib-color-primary-soft);
-    color: var(--ib-color-primary-text);
+    background-color: var(--ib-tabs-fill, var(--ib-color-primary-soft));
+    color: var(--ib-tabs-text, var(--ib-color-primary-text));
   }
 
   /* Focus rings outside the tab, 2px off, so a focused tab doesn't look selected (a ring inside the
@@ -166,11 +170,10 @@
      color, so it stands out from the tint as it does from the page. A count in a status color keeps it. */
   .ib-tabs-soft > .ib-tabs-list > .ib-tab:is(:has(> .ib-tab-input:checked), [aria-current]) .ib-badge-neutral.ib-badge-soft {
     background-color: var(--ib-color-surface);
-    color: var(--ib-color-primary-text);
+    color: var(--ib-tabs-text, var(--ib-color-primary-text));
   }
 
-  /* Segmented: a filled track with the selected tab raised, as SegmentedControl's (form.css). No
-     outline: that matches a SegmentedControl to the fields beside it, and tabs aren't a field. */
+  /* Segmented: an outlined box with the selected tab filled, as SegmentedControl's (form.css). */
   .ib-tabs-segmented > .ib-tabs-list {
     display: inline-flex;
     max-width: 100%;
@@ -188,18 +191,17 @@
     border-radius: calc(var(--ib-radius-control, var(--ib-radius-md)) - 2px);
   }
 
-  /* On the track a gray count is lost (its soft fill is a step from the track's): on a tab that isn't chosen it
-     takes the raised tab's fill, its edge as the badge's own border (a ring inside it left the fill showing around it), so it reads as a chip in both schemes. A count in a status color keeps it. */
-  .ib-tabs-segmented > .ib-tabs-list > .ib-tab:not(:has(> .ib-tab-input:checked), [aria-current]) .ib-badge-neutral.ib-badge-soft {
-    background-color: var(--ib-segment-fill);
-    border-color: var(--ib-segment-edge);
+  /* Its box and the lines between tabs are set with SegmentedControl's (form.css). */
+  .ib-tabs-segmented > .ib-tabs-list > .ib-tab:is(:has(> .ib-tab-input:checked), [aria-current]) {
+    background-color: var(--ib-tabs-fill, var(--ib-segment-fill));
+    box-shadow: var(--ib-segment-edge);
+    color: var(--ib-tabs-text, var(--ib-color-on-segment, var(--ib-color-on-surface)));
   }
 
-  /* Its track's fill and the raised chosen tab are set with SegmentedControl's (form.css). */
-  .ib-tabs-segmented > .ib-tabs-list > .ib-tab:is(:has(> .ib-tab-input:checked), [aria-current]) {
-    background-color: var(--ib-segment-fill);
-    box-shadow: var(--ib-segment-lift);
-    color: var(--ib-color-on-segment, var(--ib-color-on-surface));
+  /* On the chosen tab's fill a gray count is lost: it takes the surface. */
+  .ib-tabs-segmented > .ib-tabs-list > .ib-tab:is(:has(> .ib-tab-input:checked), [aria-current]) .ib-badge-neutral.ib-badge-soft {
+    background-color: var(--ib-color-surface);
+    color: inherit;
   }
 
   /*

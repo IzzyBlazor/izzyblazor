@@ -1,0 +1,17 @@
+<Form Model="Model" FormName="segmented-control-chosen-color" Grow>
+    <SegmentedControl @bind-Value="Model!.Period" Label="Report period" Accent="Accent.Primary" />
+</Form>
+
+@code {
+    [SupplyParameterFromForm(FormName = "segmented-control-chosen-color")]
+    private Report? Model { get; set; }
+
+    protected override void OnInitialized() => Model ??= new();
+
+    public sealed class Report
+    {
+        public ReportPeriod Period { get; set; } = ReportPeriod.Quarter;
+    }
+
+    public enum ReportPeriod { Month, Quarter, Year }
+}
