@@ -135,6 +135,47 @@ public sealed class CrudTests : IDisposable
     }
 
     [AccountFact]
+    public async Task A_sample_needs_no_model_and_no_database()
+    {
+        Assert.Equal(0, Izzy(_work, "new", "starter", "blazor", "-n", "Acme", "--no-restore").Exit);
+        var app = Path.Combine(_work, "Acme");
+        var project = File.ReadAllText(Path.Combine(app, "Acme.csproj"));
+
+        var made = Izzy(app, "add", "crud", "--sample");
+        Assert.True(made.Exit == 0, made.Error);
+        Assert.Contains("write a class that implements ICustomerStore", made.Error);
+        Assert.Contains("AddSingleton<Acme.Data.ICustomerStore, Acme.Data.MemoryCustomerStore>()", File.ReadAllText(Path.Combine(app, "Program.cs")));
+        Assert.Contains("CustomerSamples.All()", File.ReadAllText(Path.Combine(app, "Data", "MemoryCustomerStore.cs")));
+        Assert.Equal(project, File.ReadAllText(Path.Combine(app, "Acme.csproj")));
+
+        // The model is the developer's once made: a run again leaves it as they have it, with or without --sample.
+        var model = Path.Combine(app, "Data", "Customer.cs");
+        File.WriteAllText(model, File.ReadAllText(model).Replace("A sample customer", "Our customer"));
+        Assert.Contains("Nothing to change", Izzy(app, "add", "crud", "--sample").Out);
+        Assert.Contains("Nothing to change", Izzy(app, "add", "crud", "Customer").Out);
+
+        // A store of the developer's own takes the memory store's place, and later pages use it.
+        var program = Path.Combine(app, "Program.cs");
+        File.WriteAllText(Path.Combine(app, "Data", "ApiCustomerStore.cs"), File.ReadAllText(Path.Combine(app, "Data", "MemoryCustomerStore.cs")).Replace("MemoryCustomerStore", "ApiCustomerStore"));
+        File.Delete(Path.Combine(app, "Data", "MemoryCustomerStore.cs"));
+        File.WriteAllText(program, File.ReadAllText(program).Replace("MemoryCustomerStore", "ApiCustomerStore"));
+        var second = Izzy(app, "add", "crud", "Customer", "--name", "Clients");
+        Assert.True(second.Exit == 0, second.Error);
+        Assert.Contains("ApiCustomerStore>()", File.ReadAllText(program));
+        Assert.False(File.Exists(Path.Combine(app, "Data", "MemoryCustomerStore.cs")));
+
+        ProjectBuild.PointAtRepo(_work);
+        await ProjectBuild.BuildAsync(app, "Acme with sample customers");
+
+        // It takes no model, and an app's own Customer is never touched.
+        Assert.Contains("--sample brings its own model", Izzy(app, "add", "crud", "Customer", "--sample").Error);
+        File.Delete(Path.Combine(app, "Data", "CustomerSamples.cs"));
+        var refused = Izzy(app, "add", "crud", "--sample");
+        Assert.Equal(1, refused.Exit);
+        Assert.Contains("Acme has a Customer already (Data/Customer.cs)", refused.Error);
+    }
+
+    [AccountFact]
     public async Task With_Pro_the_http_store_puts_the_pages_in_the_client_project_over_an_api()
     {
         // An app whose pages run in the browser: crud refuses it, but for the Http store.

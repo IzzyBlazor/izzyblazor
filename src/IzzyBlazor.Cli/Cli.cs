@@ -944,6 +944,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (args.Words.Count >= 3 && args.Words[1].Equals("page", StringComparison.OrdinalIgnoreCase) && args.Words[2].ToLowerInvariant() is "list" or "details" or "form")
         {
             var which = args.Words[2].ToLowerInvariant();
+            if (args.Has("sample")) throw new UsageException($"--sample makes a sample model with its pages: izzy add crud --sample. After it, izzy add page {which} {CrudSample.Model} makes this page for it.");
             if (args.Words.Count != 4) throw new UsageException($"Usage: izzy add page {which} <Model>, such as izzy add page {which} Customer.");
             if (args.Has("mode")) throw new UsageException($"izzy add page {which} makes one page of Pages mode: --mode goes with izzy add crud.");
             if (args.Has("part")) throw new UsageException($"izzy add page {which} has no setting --part.");
@@ -962,9 +963,11 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // izzy add page --name Orders, izzy add razor --name OrderSummary: a new page, or a component with no route.
         var made = args.Words.Count == 2 && args.Words[1].ToLowerInvariant() is "page" or "razor" ? args.Words[1].ToLowerInvariant() : null;
         var isCrud = args.Words.Count > 1 && args.Words[1].Equals("crud", StringComparison.OrdinalIgnoreCase);
+        // izzy add crud --sample: a model of its own, with records, and no database.
+        var sample = isCrud && CrudSample.Asked(args);
         // izzy add crud Customer Order: pages for each model, in one run (Pro).
         var crud = args.Words.Count >= 3 && isCrud;
-        if (args.Words.Count == 2 && isCrud) throw new UsageException("Usage: izzy add crud <Model> [<Model> ...], such as izzy add crud Customer.");
+        if (args.Words.Count == 2 && isCrud) throw new UsageException("Usage: izzy add crud <Model> [<Model> ...], such as izzy add crud Customer. With no model yet, izzy add crud --sample makes one with sample records.");
         var item = crud ? Catalog["crud"] : made is not null ? Catalog[made] : Item(args, "izzy add", "izzy add block <id>");
         if (item.Manifest.Kind == ItemKind.Setup) throw new UsageException("IzzyBlazor's setup runs with izzy init.");
         if (item.Manifest.Kind.MakesProject())
@@ -999,6 +1002,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         }
         var notes = new List<string>();
         var written = new List<string>();
+        var onDisk = project.ReadFile;
         if (crud)
         {
             if (part is not null)
@@ -1036,13 +1040,15 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             if (models.Count > 1) return AddCrudModels(item, project, models, settings, picks, navIcons, flags);
             foreach (var (key, value) in picks.Values.SingleOrDefault() ?? []) settings[key] = value;
             if (navIcons.Count > 0) settings["Icon"] = navIcons.Values.Single();
+            if (sample) project = CrudSample.In(project, item, settings);
             project = Crud.Prepare(project, models[0], settings, notes, written, Plan == ItemTier.Pro);
         }
         // A component named as one of the library's makes its tag mean two things on every page that has both.
         if (made == "razor" && settings.FirstOrDefault(kv => kv.Key.Equals("Name", StringComparison.OrdinalIgnoreCase)).Value is { } razorName && Library.Options(razorName) is not null)
             throw new UsageException($"{razorName} is an IzzyBlazor component's name. Choose another --name.");
         if (made is not null) project = Pages.Prepare(project, made == "page", settings, notes);
-        var changes = Generator.Generate(item, settings, project, at, BlockMerge(project));
+        // The sample's model is read as if it were there, and written since it isn't.
+        var changes = Generator.Generate(item, settings, sample ? project with { ReadFile = onDisk } : project, at, BlockMerge(project));
         if (item.Manifest.Id == "crud") changes = WithRecordPermissions(WithAudited(changes, project, notes), project, notes);
         // What was made is said by the run that makes it, not by one that changes nothing.
         if (changes.Creates.Count > 0 || changes.Inserts.Count > 0 || changes.Packages.Count > 0) notes.InsertRange(0, written);
@@ -1068,7 +1074,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         List<TextInsert> inserts = [.. changes.Inserts];
         if (audited is var (path, text))
         {
-            if (project.ReadFile(path) is { } original) inserts.Add(AppSettings.Replace(path, original, text));
+            if (creates.FindIndex(c => c.Path == path) is >= 0 and var made) creates[made] = creates[made] with { Text = text };
+            else if (project.ReadFile(path) is { } original) inserts.Add(AppSettings.Replace(path, original, text));
             else creates.Add(new FileCreate(path, text, null));
         }
         if (intercept is not null) inserts.Add(intercept);

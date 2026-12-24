@@ -21,6 +21,12 @@ public sealed record ProjectInfo(string Name, string RootNamespace)
     /// </summary>
     public Func<IEnumerable<string>>? ListFiles { get; init; }
 
+    /// <summary>
+    /// C# files being added to the app that aren't on disk yet, by path (izzy add crud --sample's model), which are
+    /// read with the app's own.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> Added { get; init; } = new Dictionary<string, string>();
+
     /// <summary>The folder paths are relative to; null for a project not written yet.</summary>
     public string? Directory { get; init; }
 

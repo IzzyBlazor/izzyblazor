@@ -13,10 +13,12 @@
 // Store Dapper (Pro): Dapper{Model}Store writes SQL with IzzyBlazor.Dapper on a connection by name (Connection), whose
 // DbDataSource Program.cs registers once (AddSqlDataSource); table and column names from [Table] and [Column], else the
 // DbSet's name and the property's.
+// Sample (--sample): no model given. Data/{{Model}}.cs is a Customer the CLI reads as if it were the app's (CrudSample.cs)
+// and {{Model}}Samples.cs the records the memory store starts with. The same customer as the site's CRUD demo and pictures.
 {
   "id": "crud",
   "name": "CRUD",
-  "keywords": ["Pages for a Model", "admin pages", "list and form", "data grid"],
+  "keywords": ["Pages for a Model", "admin pages", "list and form", "data grid", "sample data", "dummy data"],
   "kind": "page",
   "tier": "account",
   "tags": ["Records"],
@@ -25,7 +27,7 @@
     "Data/Http{{Model}}Store.cs", "Data/{{Model}}Api.cs", "Data/Dapper{{Model}}Store.cs"
   ],
   "summary": "Pages to display, add, edit and delete a model's records, made from the model class in your app.",
-  "requires": ["A model class in the project. izzy reads its properties from the source, with no build.", "To keep the records in your database (`--store ef`, the default when there's one), a `DbSet` of the model in a `DbContext`. Without one, `--store memory` keeps them until the app stops.", "For interactive pages (`--render server` or `auto`), interactive server components in `Program.cs`.", "For pages that run in the browser (WebAssembly, or Routes in a .Client project), `--store http` (Pro), which adds an API for them to call."],
+  "requires": ["A model class in the project. izzy reads its properties from the source, with no build. With `--sample` it needs none: it writes a Customer class and sample records.", "To keep the records in your database (`--store ef`, the default when there's one), a `DbSet` of the model in a `DbContext`. Without one, `--store memory` keeps them until the app stops.", "For interactive pages (`--render server` or `auto`), interactive server components in `Program.cs`.", "For pages that run in the browser (WebAssembly, or Routes in a .Client project), `--store http` (Pro), which adds an API for them to call."],
   "considerations": ["The pages are yours once made. A model change goes in by hand; `izzy database pull` lists the pages that are behind.", "With the Roles page, the model gets its own permissions: View, Add, Edit and Delete.", "With the audit log, the model is marked `[Audited]` and its record page shows its history.", "Pages mode (a list, a record's page and a form) is Pro; Grid mode needs a free account."],
   "components": ["PageHeader", "FilterForm", "DataGrid", "EmptyState", "FloatingButton", "Breadcrumb", "DescriptionList", "ConfirmButton", "Form", "FormErrors", "FormActions", "Badge", "Card", "Alert", "Button", "Anchor", "TextBlock", "TextField", "TextArea", "NumberField", "DateField", "TimeField", "Select", "Combobox", "RadioGroup", "Switch"],
   "roles": {
@@ -57,6 +59,10 @@
     "type": "object",
     "properties": {
       "Model": { "type": "string", "default": "", "x-hidden": true, "x-priority": "important", "description": "The model class whose records the pages show, such as Customer." },
+      "Sample": {
+        "type": "boolean", "default": false, "title": "Sample data", "x-priority": "important",
+        "description": "Makes the pages with no model or database: it writes a Customer class and 25 sample customers, kept in memory, for you to replace with your own data. Leave out the model."
+      },
       "Mode": {
         "type": "string", "enum": ["Grid", "Pages"], "default": "Grid", "x-tiers": { "Pages": "pro" }, "x-priority": "important",
         "description": "Grid: one page whose grid adds, edits and deletes in a dialog. Pages: a list with filters, a page for each record and a form page, for records with many fields (Pro)."
@@ -124,7 +130,9 @@
     { "if": "!MakesList", "paths": ["Components/Pages/{{Name}}/Index.razor", "Components/Pages/{{Name}}/Grid.razor", "Data/{{Model}}Export.cs"] },
     { "if": "!MakesDetails", "paths": ["Components/Pages/{{Name}}/Details.razor"] },
     { "if": "!MakesForm", "paths": ["Components/Pages/{{Name}}/Edit.razor"] },
-    { "if": "InEf || InDapper", "paths": ["Data/Memory{{Model}}Store.cs"] },
+    { "if": "!WritesSampleModel", "paths": ["Data/{{Model}}.cs"] },
+    { "if": "!WritesSamples", "paths": ["Data/{{Model}}Samples.cs"] },
+    { "if": "InEf || InDapper || OwnStore", "paths": ["Data/Memory{{Model}}Store.cs"] },
     { "if": "!InEf", "paths": ["Data/Ef{{Model}}Store.cs"] },
     { "if": "!InDapper", "paths": ["Data/Dapper{{Model}}Store.cs"] },
     { "if": "!OverHttp", "paths": ["Data/Http{{Model}}Store.cs", "Data/{{Model}}Api.cs"] }
@@ -138,15 +146,15 @@
   ],
   "rename": [
     { "if": "OverHttp && Mode == \"Grid\"", "paths": { "Components/Pages/{{Name}}/Grid.razor": "{{PagesFolder}}/{{Name}}/Index.razor" } },
-    { "if": "OverHttp", "paths": { "Components/Pages/{{Name}}/": "{{PagesFolder}}/{{Name}}/", "Data/I{{Model}}Store.cs": "{{Client}}Data/I{{Model}}Store.cs", "Data/Http{{Model}}Store.cs": "{{Client}}Data/Http{{Model}}Store.cs" } },
+    { "if": "OverHttp", "paths": { "Components/Pages/{{Name}}/": "{{PagesFolder}}/{{Name}}/", "Data/{{Model}}.cs": "{{Client}}Data/{{Model}}.cs", "Data/I{{Model}}Store.cs": "{{Client}}Data/I{{Model}}Store.cs", "Data/Http{{Model}}Store.cs": "{{Client}}Data/Http{{Model}}Store.cs" } },
     { "if": "Mode == \"Grid\"", "paths": { "Components/Pages/{{Name}}/Grid.razor": "{{PagesFolder}}/{{Name}}/Index.razor" } },
     { "if": "Mode == \"Pages\"", "paths": { "Components/Pages/{{Name}}/": "{{PagesFolder}}/{{Name}}/" } }
   ],
   "inserts": [
     { "if": "InDapper && !HasDataSource", "file": "Program.cs", "anchor": "var app = builder.Build();", "position": "before", "text": "builder.Services.AddSqlDataSource(\"{{Connection}}\", {{DbFactory}}, builder.Configuration.GetConnectionString(\"{{Connection}}\"));\n\n" },
-    { "if": "!HasStoreRegistration", "file": "Program.cs", "anchor": "var app = builder.Build();", "position": "before", "text": "builder.Services.{{StoreLifetime}}<{{StoreNamespace}}.I{{Model}}Store, {{RootNamespace}}.Data.{{StoreClass}}>();\n\n" },
+    { "if": "!HasStoreRegistration && !OwnStore", "file": "Program.cs", "anchor": "var app = builder.Build();", "position": "before", "text": "builder.Services.{{StoreLifetime}}<{{StoreNamespace}}.I{{Model}}Store, {{RootNamespace}}.Data.{{StoreClass}}>();\n\n" },
     {
-      "if": "HasStoreRegistration", "file": "Program.cs", "position": "replace",
+      "if": "HasStoreRegistration && !OwnStore", "file": "Program.cs", "position": "replace",
       "pattern": "builder\\.Services\\.Add\\w+<[\\w.]*\\bI{{Model}}Store,\\s*[\\w.]+>\\(\\);",
       "text": "builder.Services.{{StoreLifetime}}<{{StoreNamespace}}.I{{Model}}Store, {{RootNamespace}}.Data.{{StoreClass}}>();"
     },

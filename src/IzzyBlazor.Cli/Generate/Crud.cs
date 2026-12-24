@@ -231,7 +231,7 @@ static partial class Crud
         project.ListFiles is { } list
             ? [.. list().Where(f => f.EndsWith(".cs", StringComparison.Ordinal) && !Regex.IsMatch(f, @"(^|/)(bin|obj|\.izzy|node_modules|\.git)/"))
                 .Order(StringComparer.Ordinal).Select(f => (f, project.ReadFile(f) ?? ""))]
-            : project.Directory is { } root && Directory.Exists(root) ? SourceFiles(root) : [];
+            : project.Directory is { } root && Directory.Exists(root) ? [.. SourceFiles(root), .. project.Added.Select(f => (f.Key, f.Value))] : [];
 
     internal static List<(string Path, string Text)> SourceFiles(string root) =>
         Pages.AppFiles(root, ".cs").Order(StringComparer.Ordinal)
@@ -289,12 +289,18 @@ static partial class Crud
             if (Given(key) is { Length: > 0 } policyName && policies.Find(policyName) is { } known) settings[settings.Keys.First(k => k.Equals(key, StringComparison.OrdinalIgnoreCase))] = known.Value;
         var inUse = StoreInUse(program, model[(model.LastIndexOf('.') + 1)..]);
         if (Given("Store") is null && inUse is not null) settings["Store"] = inUse.Value.Store;
+        // A store of the developer's own in Program.cs (what the memory store is swapped for) stays: crud makes its pages
+        // over it, and no store. --store ef, memory or dapper, or --context, puts one of crud's in its place.
+        var ownClass = Regex.Match(program, $@"builder\.Services\.Add\w+<[\w.]*\bI{Regex.Escape(modelName)}Store,\s*(?:\w+\.)*(?<store>\w+)>\(\);").Groups["store"].Value;
+        var ownStore = ownClass.Length > 0 && !new[] { "Ef", "Memory", "Dapper" }.Any(k => ownClass == k + modelName + "Store")
+            && (Given("Store") is null || "Http".Equals(Given("Store"), StringComparison.OrdinalIgnoreCase)) && Given("Context") is not { Length: > 0 };
+        if (ownStore && Given("Store") is null && Regex.IsMatch(program, $@"\b{Regex.Escape(modelName)}Api\.Map\(")) settings["Store"] = "Http";
         // A model pulled for Dapper (database pull --store dapper) has no DbContext: its store is Dapper, on the pull's
         // connection; in an app whose pages run in the browser, Http with Dapper behind the API.
         var modelFile = $"{Database.PullFolder}/{model[(model.LastIndexOf('.') + 1)..]}.cs";
         var pulledForDapper = Database.PullRecords(project).FirstOrDefault(r => Database.StoreOf(r) == "Dapper"
             && (r["files"] as JsonArray ?? []).Any(f => (string?)f == project.Host + modelFile || project.Client is { } c && (string?)f == c + modelFile));
-        if (Given("Store") is null && pulledForDapper is not null)
+        if (Given("Store") is null && pulledForDapper is not null && !ownStore)
         {
             if (!pro) throw new UsageException($"{model} was pulled for Dapper (izzy database pull --store dapper), and crud's Dapper store comes with IzzyBlazor Pro. If your account has Pro, run izzy login.");
             settings["Store"] = project.LayoutInBrowser ? "Http" : "Dapper";
@@ -306,7 +312,7 @@ static partial class Crud
         // Dapper (Pro): SQL on a connection of the app's, by name. Behind the API too, for a model pulled for Dapper, one
         // whose store is Dapper already, or with --connection.
         var dapper = "Dapper".Equals(Given("Store"), StringComparison.OrdinalIgnoreCase)
-            || http && (pulledForDapper is not null || Given("Connection") is { Length: > 0 }
+            || http && !ownStore && (pulledForDapper is not null || Given("Connection") is { Length: > 0 }
                 || Regex.IsMatch(program, $@"\bDapper{Regex.Escape(model[(model.LastIndexOf('.') + 1)..])}Store>\(\);")
                 || Sets(project, model[(model.LastIndexOf('.') + 1)..]).Any(s => s["Connection"]?.ToString() is { Length: > 0 }));
         if (!dapper && Given("Connection") is { Length: > 0 })
@@ -411,6 +417,7 @@ static partial class Crud
             contexts = [.. contexts.Where(c => c.Name == wanted)];
             if (contexts.Count == 0) throw new UsageException($"{wanted} has no DbSet<{info.Name}>. Add one, or leave out --context.");
         }
+        if (ownStore) contexts = [];
         var store = http ? "Http" : dapper ? "Dapper" : Given("Store") ?? (contexts.Count > 0 ? "Ef" : "Memory");
         ContextInfo? context = null;
         // For the Dapper store: the DbContext whose DbSets name the tables, and the connection with its provider.
@@ -418,6 +425,10 @@ static partial class Crud
         (string Name, string Provider, IReadOnlyDictionary<string, string> Packages)? dapperDatabase = null;
         // A table by [Table], else its DbSet's name in the context (EF's name for it), else the class's plural.
         string TableName(ModelInfo m) => m.Table ?? m.Contexts.FirstOrDefault(c => tables is null || (c.Name, c.Namespace) == (tables.Name, tables.Namespace))?.SetName ?? Plural(m.Name);
+        // The memory store starts with the sample's records (--sample), on later runs too while their file is there.
+        var sampleAsked = "true".Equals(Given("Sample"), StringComparison.OrdinalIgnoreCase);
+        var hasSamples = project.ReadFile(CrudSample.Records(project, info.Name)) is not null;
+        var sampled = sampleAsked || hasSamples;
         // Behind the API, the store the server's pages would have: the DbContext with a DbSet of the model, else memory.
         if (http && !dapper && contexts.Count > 1)
             throw new UsageException($"{string.Join(" and ", contexts.Select(c => c.Name))} each have a DbSet<{info.Name}>: choose one with --context.");
@@ -426,6 +437,9 @@ static partial class Crud
             context = contexts[0];
             settings["Context"] = context.Name;
         }
+        else if (ownStore) written.Add($"{(http ? "Behind the API, the" : "The")} {modelPlural} are read and written through {ownClass}, the store {project.Host}Program.cs names.");
+        else if (http && !dapper && sampled)
+            written.Add($"The pages start with the sample {modelPlural} in {CrudSample.Records(project, info.Name)}, kept in memory behind the API: changes last until the app stops. To use your own data, write a class that implements I{info.Name}Store and name it in {project.Host}Program.cs in place of Memory{info.Name}Store; the pages and the API stay as they are.");
         else if (http && !dapper) written.Add($"No DbContext has a DbSet<{info.Name}>, so behind the API the {modelPlural} are kept in memory until the app stops: Memory{info.Name}Store. When there's one, run again with --overwrite.");
         else if (dapper)
         {
@@ -457,7 +471,9 @@ static partial class Crud
             context = contexts[0];
             settings["Context"] = context.Name;
         }
-        else written.Add($"The {modelPlural} are kept in memory until the app stops: Memory{info.Name}Store. " + (AppContexts(project) switch
+        else written.Add((sampled
+            ? $"The pages start with the sample {modelPlural} in {CrudSample.Records(project, info.Name)}, kept in memory: changes last until the app stops. To use your own data, write a class that implements I{info.Name}Store and name it in Program.cs in place of Memory{info.Name}Store; the pages stay as they are. "
+            : $"The {modelPlural} are kept in memory until the app stops: Memory{info.Name}Store. ") + (AppContexts(project) switch
         {
             [] => $"To keep them in a database: izzy database add, give its AppDbContext a DbSet<{info.Name}> and make its table ({Database.Ef(project, $"migrations add {Plural(info.Name)}")}, then {Database.Update(project)}), then run again with --store ef --overwrite.",
             [var only] => $"To keep them in a database: give {only} a DbSet<{info.Name}> and make its table ({Database.Ef(project, $"migrations add {Plural(info.Name)}", only)}, then {Database.Update(project, only)}), then run again with --store ef --overwrite.",
@@ -1029,6 +1045,10 @@ static partial class Crud
             ["RefFieldsDoc"] = links.References.Count == 0 ? ""
                 : $", and a link by what the list shows of it ({string.Join(", ", links.References.Select(r => (string)referenceRecords[r.Fk.Name]["SortKey"]))})",
         };
+        facts["OwnStore"] = ownStore;
+        facts["Sampled"] = sampled && context is null && !dapper;
+        facts["WritesSampleModel"] = sampleAsked && project.Added.Count > 0;
+        facts["WritesSamples"] = sampleAsked && !hasSamples;
         if (dapper)
         {
             foreach (var (key, value) in DapperTokens(whole, modelType, links.References, referenceRecords, links.Children, childRecords, storeSearch, TableName,

@@ -33,6 +33,7 @@ The catalog has starters, app kits, pages and blocks (hero, pricing, FAQ, contac
 2. `show_item` gives an item's settings. Pass its `kind` with its id, as `list_items` gives them.
 3. `add_item` with `dryRun: true` shows the changes as a diff. Run it again without `dryRun` to write them.
 4. `add_crud` makes a page that lists, adds, edits and deletes a model class's records.
+   With no model or database yet, leave out `model` and set `Sample` to true for a page with sample records.
    `add_page` makes a new blank page with its route and nav link, or with `component` a component with no route.
 5. `init_app` sets IzzyBlazor up in an app that doesn't have it. `new_app` makes a new app.
 6. `show_item` with `kind: "component"` gives a component's options.
