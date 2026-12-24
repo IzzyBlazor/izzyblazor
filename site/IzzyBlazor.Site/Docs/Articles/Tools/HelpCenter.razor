@@ -41,7 +41,8 @@
             <ListItem><Code>--votes false</Code> leaves out "Was this helpful?" under each article.</ListItem>
         </List>
         <TextBlock>
-            A run again keeps the options you gave. It updates the files you haven't changed and leaves the others.
+            A run again keeps the options you gave. It updates the files you haven't changed and leaves the others. If an
+            option needs a change in a file you've edited, izzy names the file and changes nothing.
         </TextBlock>
 
         <Heading Level="2">Write articles</Heading>
@@ -54,12 +55,13 @@
         </TextBlock>
         <TextBlock>
             The list shows each article's status, when it changed, and the share of readers who found it helpful. With
-            the audit log in the app, changes to articles in your database are logged.
+            the audit log in the app, it records when an article is created, published or deleted, and changes to its title,
+            summary, category and address. It leaves out edits to the text.
         </TextBlock>
 
         <Heading Level="2">Make it yours</Heading>
         <List>
-            <ListItem>The pages use your app's layout. To give them another, add <Code>@@layout</Code> to <Code>Components/HelpCenter/_Imports.razor</Code>.</ListItem>
+            <ListItem>The pages use your app's layout. To give them another, set <Code>@@layout</Code> in <Code>Components/HelpCenter/_Imports.razor</Code>.</ListItem>
             <ListItem>To keep articles somewhere else, implement <Code>IArticleStore</Code> and name your class in <Code>Program.cs</Code>.</ListItem>
             <ListItem>Dates show in the server's time zone. Change it in <Code>Articles/ArticleClock.cs</Code>.</ListItem>
             <ListItem>The search reads every published article, which suits hundreds of them. For thousands, use your database's full-text search in <Code>Articles/ArticleSearch.cs</Code>.</ListItem>

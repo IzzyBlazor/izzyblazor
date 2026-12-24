@@ -32,7 +32,12 @@ static class AppHelpCenter
     public static Change Add(ProjectInfo project, Auth.State auth, ItemDefinition item, IReadOnlyDictionary<string, string> given)
     {
         // What was asked, else what the last run used, else the defaults.
-        var recorded = In(project) ? Recorded(project) : null;
+        var model = project.ReadFile(project.Host + Model);
+        var exists = model is not null && project.ReadFile(project.Host + "Articles/IArticleStore.cs") is not null;
+        var recorded = exists ? Recorded(project) : null;
+        // With no record, the defaults could move its addresses or its articles.
+        if (exists && recorded is null)
+            throw new UsageException($"{project.Name} has a help center, but .izzy/items.json doesn't say which settings it was made with, so izzy can't change it safely. Restore that file from source control, or change the help center's files yourself.");
         string Setting(string name) => given.GetValueOrDefault(name) ?? recorded?.GetValueOrDefault(name) ?? item.Manifest.Parameters.First(p => p.Name == name).Default;
         var settings = Normalized(Setting);
         var (route, adminRoute, contact) = (settings["Route"], settings["AdminRoute"], settings["Contact"]);
@@ -65,19 +70,24 @@ static class AppHelpCenter
         var overlay = project with { ReadFile = path => Text(path) };
 
         var program = Text(programCs) ?? throw new UsageException($"{programCs} isn't there, so izzy can't add the help center.");
+        var sources = Crud.SourceFiles(project);
         var registered = Regex.Match(program, @"builder\.Services\.Add\w+<\s*(?:[\w.]+\.)?IArticleStore\s*,\s*(?:[\w.]+\.)?(?<c>\w+)\s*>\(\);");
         var store = registered.Success ? registered.Groups["c"].Value : null;
+        // A store of the developer's own, however it's registered: izzy leaves where the articles are kept to them.
+        var ownStore = store is not (null or "EfArticleStore" or "MemoryArticleStore")
+            || (store is null && sources.Select(f => f.Text).Append(program).Any(t => Regex.IsMatch(t, @"\bAdd\w+(?:<\s*(?:[\w.]+\.)?IArticleStore\s*[,>]|\(\s*typeof\(\s*(?:[\w.]+\.)?IArticleStore\s*\))")));
         if (sample && store == "EfArticleStore")
             throw new UsageException($"{project.Name}'s help center keeps its articles in the database already. --sample is for trying it with none.");
 
         // A class of the app's own by the same name would be ambiguous in the context's file.
-        var sources = Crud.SourceFiles(project);
-        if (sources.Where(f => !f.Path.StartsWith(project.Host + "Articles/", StringComparison.Ordinal))
+        if (sources.Where(f => !exists || !f.Path.StartsWith(project.Host + "Articles/", StringComparison.Ordinal))
                 .Select(f => (f.Path, Name: Regex.Match(f.Text, @"^[^\S\n]*(?:\w+[^\S\n]+)*(?:class|record|struct)[^\S\n]+(?<name>Article|ArticleCategory)\b", RegexOptions.Multiline).Groups["name"].Value))
                 .FirstOrDefault(f => f.Name.Length > 0) is { Path: not null } own)
             throw new UsageException($"{project.Name} has a {own.Name} already ({own.Path}), and the help center brings its own. Rename yours first.");
 
         var ours = new HashSet<string>(item.Files.Keys.Select(f => project.Host + f), StringComparer.Ordinal);
+        if (editor && (Same(route, adminRoute) || Same(Prefix(route) + "articles", adminRoute)))
+            throw new UsageException($"The help center's pages at /{route} and the article editor at /{adminRoute} would have the same addresses. Give the help center another with --route, such as --route support.");
         foreach (var address in new[] { route, Prefix(route) + "topics/{Slug}", Prefix(route) + "articles/{Slug}" }.Concat(editor ? new[] { adminRoute } : []))
             if (Pages.RouteOf(project, address, ours) is { } taken)
                 throw new UsageException($"{taken} has the address /{address} already. " + (address == adminRoute
@@ -86,7 +96,7 @@ static class AppHelpCenter
 
         // Where the articles are kept: tables in the app's main context (Identity's, else the first Program.cs registers).
         string? main = null, contextNamespace = null;
-        if (!sample)
+        if (!sample && !ownStore)
         {
             var contexts = Regex.Matches(program, @"\bAddDbContext(?:Factory|Pool|PooledFactory)?<\s*(?:[\w.]+\.)?(?<c>\w+)\s*>").Select(m => m.Groups["c"].Value).Distinct().ToList();
             if (contexts.Count == 0)
@@ -134,7 +144,8 @@ static class AppHelpCenter
         var before = program;
         if (auth.Individual) program = AppPolicies.AddIdentityRoles(project, program, programCs, warnings);
         var line = sample ? "builder.Services.AddSingleton<IArticleStore, MemoryArticleStore>();" : "builder.Services.AddScoped<IArticleStore, EfArticleStore>();";
-        if (store is null)
+        if (ownStore) { }
+        else if (store is null)
             program = Auth.Code.BeforeBuild(program,
                 ["// The help center (Articles/, izzy add page help-center): where its articles are kept, and the time zone it shows.", line, "builder.Services.AddScoped<ArticleClock>();"], programCs);
         else if (store == "MemoryArticleStore" && !sample)
@@ -144,24 +155,64 @@ static class AppHelpCenter
         }
         if (program != before) Write(programCs, Auth.Code.Usings(program, [project.RootNamespace + ".Articles"]));
 
-        Link(route, "Lucide.LifeBuoy", "Help", null);
-        if (editor) Link(adminRoute, "Lucide.BookOpen", "Articles", policyName);
+        var past = recorded is null ? null : Normalized(n => recorded.GetValueOrDefault(n) ?? Setting(n));
+        Link(route, past?["Route"], "Lucide.LifeBuoy", "Help", null);
+        if (editor) Link(adminRoute, past?["AdminRoute"], "Lucide.BookOpen", "Articles", policyName);
+        if (past is not null && past["Route"] != route)
+            notes.Add($"The help center moved from /{past["Route"]} to /{route}. Links to its old address outside the menu need changing.");
 
-        // The item's files with the app's names, and as the last run made them: a file still as izzy wrote it moves on
-        // with the app (its first login, a database, the audit log), and one the developer changed is theirs.
-        var made = Files(settings, editor, !sample && AppAuditLog.In(project));
-        var model = project.ReadFile(project.Host + Model);
-        var last = recorded is null ? [] : Files(Normalized(n => recorded.GetValueOrDefault(n) ?? Setting(n)), project.ReadFile(project.Host + Editor) is not null,
-            model?.Contains("[Audited(", StringComparison.Ordinal) == true);
+        // The item's files with the app's names. A file still as izzy wrote it moves on with the app (its first login, a
+        // database, the audit log), and one the developer changed is theirs. What the app was like at the last run isn't
+        // recorded, so a file is izzy's when it's what any such app would have been given.
+        var fallback = AppPolicies.HasFallback(project) || AppRoutes.AuthorizingImports(project, project.Host + Page) is not null;
+        var crumbs = AppUsers.HeaderCrumbs(overlay);
+        var hadSubject = project.ReadFile(project.Host + "Components/HelpCenter/HelpCenterContact.razor")?.Contains("string Link(", StringComparison.Ordinal) == true;
+        var hadEditor = project.ReadFile(project.Host + Editor) is not null;
+        var wasAudited = model?.Contains("[Audited(", StringComparison.Ordinal) == true;
+        var pasts = past is null ? [] : (from f in new[] { fallback, !fallback } from c in new[] { crumbs, !crumbs } select Files(past, hadEditor, wasAudited, hadSubject, f, c)).ToList();
+        bool Changed(string path) => project.ReadFile(path) is { } there && !pasts.Any(was => was.TryGetValue(path, out var text) && Lines(text) == Lines(there));
+
+        var subject = TakesSubject(project, contact);
+        var audited = !sample && AppAuditLog.In(project);
+        var made = Files(settings, editor, audited, subject, fallback, crumbs);
+        if (past is not null)
+        {
+            // Votes and the contact address are in several files that have to agree: with one of them changed by the
+            // developer, updating the rest would leave an app that doesn't build.
+            List<string> Blocking(Dictionary<string, string> with, bool withSubject)
+            {
+                var old = Files(with, editor, audited, withSubject, fallback, crumbs);
+                return [.. made.Keys.Union(old.Keys).Where(f => made.GetValueOrDefault(f) != old.GetValueOrDefault(f) && Changed(f)).Order(StringComparer.Ordinal)];
+            }
+            if (past["Contact"] == contact && subject != hadSubject && Blocking(settings, hadSubject).Count > 0)
+                made = Files(settings, editor, audited, subject = hadSubject, fallback, crumbs);
+            foreach (var name in new[] { "Votes", "Contact" })
+                if (past[name] != settings[name]
+                    && Blocking(new(settings) { [name] = past[name] }, name == "Contact" ? hadSubject : subject) is { Count: > 0 } blocking)
+                    throw new UsageException($"--{name.ToLowerInvariant()} changes {string.Join(" and ", blocking)}, which you've changed, and the rest of the help center has to match. izzy wrote nothing: make this change by hand.");
+        }
+        var itemFiles = made.Keys.ToList();
+        // The samples left from before the database still have to build.
+        if (past is not null && !sample)
+            foreach (var (path, text) in Files(new(settings) { ["Sample"] = "true" }, editor, audited, subject, fallback, crumbs))
+                if (!made.ContainsKey(path) && project.ReadFile(path) is not null)
+                {
+                    foreach (var was in pasts) was.TryAdd(path, Files(new(past) { ["Sample"] = "true" }, hadEditor, wasAudited, hadSubject, fallback, crumbs)[path]);
+                    if (past["Votes"] != settings["Votes"] && Changed(path))
+                        throw new UsageException($"--votes changes {path}, which you've changed. izzy wrote nothing: delete that file if you're done with the samples, then run izzy again.");
+                    made[path] = text;
+                }
         var creates = new List<FileCreate>();
         var inserts = new List<TextInsert>();
         foreach (var (path, text) in made)
         {
+            // With a store of their own, izzy's stores are theirs to keep or delete.
+            if (ownStore && Path.GetFileName(path) is ("EfArticleStore.cs" or "MemoryArticleStore.cs" or "ArticleSamples.cs")) continue;
             if (project.ReadFile(path) is not { } there) creates.Add(new FileCreate(path, text, null));
-            else if (there.ReplaceLineEndings("\n") == text.ReplaceLineEndings("\n")) { }
-            else if (last.TryGetValue(path, out var was) && there.ReplaceLineEndings("\n") == was.ReplaceLineEndings("\n"))
+            else if (Lines(there) == Lines(text)) { }
+            else if (!Changed(path))
                 inserts.Add(AppSettings.Replace(path, there, text.ReplaceLineEndings(there.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n")));
-            else notes.Add($"{path} is there already, with your changes: izzy kept it.");
+            else if (itemFiles.Contains(path)) notes.Add($"{path} isn't as izzy last wrote it, so izzy kept it.");
         }
         foreach (var (path, text) in texts.OrderBy(t => t.Key, StringComparer.Ordinal))
         {
@@ -171,6 +222,9 @@ static class AppHelpCenter
 
         if (main is not null && !(recorded is not null && store == "EfArticleStore"))
             notes.Add($"The articles are new tables in {main}'s database: make them with {Database.Ef(project, "migrations add HelpCenter", main)}, then {Database.Update(project, main)}.");
+        else if (past is not null && past["Votes"] != settings["Votes"])
+            notes.Add(main is null ? $"Your article store has to match IArticleStore, whose votes changed with --votes {settings["Votes"]}."
+                : $"The articles' table changed (Yes and No, the votes): {Database.Ef(project, "migrations add HelpCenterVotes", main)}, then {Database.Update(project, main)}.");
         if (recorded is null)
         {
             notes.Add(editor
@@ -182,10 +236,10 @@ static class AppHelpCenter
         return new Change(new Changeset
         {
             Creates = [.. creates.OrderBy(c => c.Path, StringComparer.Ordinal)], Inserts = inserts, Packages = [], Conflicts = [], Warnings = warnings, Settings = settings,
-        }, notes, [.. made.Keys.OrderBy(k => k != project.Host + Page).ThenBy(k => k, StringComparer.Ordinal)], main, route, editor ? adminRoute : null);
+        }, notes, [.. itemFiles.OrderBy(k => k != project.Host + Page).ThenBy(k => k, StringComparer.Ordinal)], main, route, editor ? adminRoute : null);
 
         // A link in the app's menu, unless it has one there: the public one before the Admin links.
-        void Link(string to, string icon, string label, string? policy)
+        void Link(string to, string? from, string icon, string label, string? policy)
         {
             if (to.Length == 0) return;
             var menu = Pages.Nav(overlay);
@@ -195,6 +249,12 @@ static class AppHelpCenter
                 return;
             }
             if (Regex.IsMatch(nav, $@"<NavItem\b[^>]*\bHref=""/?{Regex.Escape(to)}""", RegexOptions.IgnoreCase)) return;
+            // The address changed: the link it had moves with it.
+            if (from is { Length: > 0 } && Regex.Match(nav, $@"(<NavItem\b[^>]*\bHref=""/?){Regex.Escape(from)}(?="")", RegexOptions.IgnoreCase) is { Success: true } link)
+            {
+                Write(menu.File, nav[..link.Index] + link.Groups[1].Value + to + nav[(link.Index + link.Length)..]);
+                return;
+            }
             var attribute = "";
             if (policy is not null)
             {
@@ -213,7 +273,7 @@ static class AppHelpCenter
             else notes.Add($"izzy couldn't find where {menu.File}'s links end, so no link was added: link to /{to}{(policy is null ? "" : $" with Policy=\"@Policies.{policy}\"")}.");
         }
 
-        Dictionary<string, string> Files(Dictionary<string, string> with, bool hasEditor, bool audited)
+        Dictionary<string, string> Files(Dictionary<string, string> with, bool hasEditor, bool isAudited, bool takesSubject, bool hasFallback, bool headerCrumbs)
         {
             var tokens = new Dictionary<string, string>(project.Tokens)
             {
@@ -225,19 +285,23 @@ static class AppHelpCenter
             var facts = new Dictionary<string, object>(project.Facts)
             {
                 ["HasEditor"] = hasEditor,
-                ["HasAudit"] = audited,
+                ["HasAudit"] = isAudited,
                 ["InDatabase"] = with["Sample"] != "true",
                 ["ContextImported"] = contextNamespace is { Length: > 0 },
                 ["HasContact"] = with["Contact"].Length > 0,
-                ["ContactSubject"] = TakesSubject(project, with["Contact"]),
-                ["Fallback"] = AppPolicies.HasFallback(project),
-                ["HeaderCrumbs"] = AppUsers.HeaderCrumbs(overlay),
+                ["ContactSubject"] = takesSubject,
+                ["Fallback"] = hasFallback,
+                ["HeaderCrumbs"] = headerCrumbs,
             };
             // Nothing there: what's in the way is settled above, file by file.
             return Generator.Generate(item, with, project with { Tokens = tokens, Facts = facts, ReadFile = _ => null }).Creates
                 .Where(c => c.Text is not null).ToDictionary(c => c.Path, c => c.Text!, StringComparer.Ordinal);
         }
     }
+
+    static string Lines(string text) => text.ReplaceLineEndings("\n");
+
+    static bool Same(string a, string b) => a.Equals(b, StringComparison.OrdinalIgnoreCase);
 
     static string Prefix(string route) => route.Length == 0 ? "" : route + "/";
 
@@ -255,14 +319,15 @@ static class AppHelpCenter
         var adminRoute = Address("AdminRoute", "admin-route");
         if (adminRoute.Length == 0) throw new UsageException("--admin-route is an address in the app, such as admin/articles.");
         var contact = setting("Contact").Trim();
-        if (Regex.IsMatch(contact, @"[\s""'<>{}\\]"))
+        if (contact == "/" || Regex.IsMatch(contact, @"[\s""'<>{}\\]") || (Regex.IsMatch(contact, @"^[A-Za-z][A-Za-z0-9+.-]*:") && !Regex.IsMatch(contact, @"^(?:https?|mailto|tel):", RegexOptions.IgnoreCase)))
             throw new UsageException($"--contact is a page's address, a URL or an email address, such as contact or support@example.com, not \"{contact}\".");
-        if (Regex.IsMatch(contact, @"^[^/:?]+@[^/:?]+$")) contact = "mailto:" + contact;
+        if (Regex.IsMatch(contact, @"^[^/:?]+@[^/:?]+(?:\?.*)?$")) contact = "mailto:" + contact;
         else if (contact.StartsWith('/') && !contact.StartsWith("//", StringComparison.Ordinal)) contact = contact.TrimStart('/');
-        static string Flag(string value) => value.Equals("true", StringComparison.OrdinalIgnoreCase) ? "true" : "false";
+        string Flag(string name) => setting(name).ToLowerInvariant() is "true" or "false" ? setting(name).ToLowerInvariant()
+            : throw new UsageException($"--{name.ToLowerInvariant()} is true or false, not \"{setting(name)}\".");
         return new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["Route"] = route, ["Contact"] = contact, ["Votes"] = Flag(setting("Votes")), ["Sample"] = Flag(setting("Sample")), ["AdminRoute"] = adminRoute, ["Policy"] = setting("Policy"),
+            ["Route"] = route, ["Contact"] = contact, ["Votes"] = Flag("Votes"), ["Sample"] = Flag("Sample"), ["AdminRoute"] = adminRoute, ["Policy"] = setting("Policy"),
         };
     }
 

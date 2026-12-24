@@ -55,6 +55,21 @@ public sealed class HelpCenterTests : IDisposable
         Assert.DoesNotContain("MemoryArticleStore", program);
         Assert.Contains("[Index(nameof(Slug), IsUnique = true)]", Read(app, "Articles", "Article.cs"));
 
+        // Votes are in several files that have to agree: they change together, the samples left behind too, or not at all.
+        var article = Path.Combine(app, "Components", "HelpCenter", "ArticlePage.razor");
+        var asMade = File.ReadAllText(article);
+        File.AppendAllText(article, "@* ours *@\n");
+        var blocked = Izzy(app, ItemTier.Pro, "add", "page", "help-center", "--votes", "false");
+        Assert.NotEqual(0, blocked.Exit);
+        Assert.Contains("ArticlePage.razor", blocked.Error);
+        File.WriteAllText(article, asMade);
+        var votes = Izzy(app, ItemTier.Pro, "add", "page", "help-center", "--votes", "false", "--route", "help");
+        Assert.True(votes.Exit == 0, votes.Error);
+        Assert.Contains("migrations add HelpCenterVotes", votes.Out);
+        var menu = Read(app, "Components", "Layout", "MainLayout.razor");
+        Assert.Contains("Href=\"help\"", menu);
+        Assert.DoesNotContain("Href=\"support\"", menu);
+
         ProjectBuild.PointAtRepo(app);
         await ProjectBuild.BuildAsync(app, "help center");
     }

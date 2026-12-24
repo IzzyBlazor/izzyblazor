@@ -230,6 +230,8 @@ public sealed class CliTests : IDisposable
         foreach (var a in args) start.ArgumentList.Add(a);
         // Its own package cache, so the install takes this pack, not a copy of the same version from an earlier run.
         if (program == "tool") start.Environment["NUGET_PACKAGES"] = Path.Combine(directory, "packages");
+        // A build node kept for reuse would hold the output open, and reading it would never end.
+        start.Environment["MSBUILDDISABLENODEREUSE"] = "1";
         using var process = Process.Start(start)!;
         var output = process.StandardOutput.ReadToEndAsync();
         var error = process.StandardError.ReadToEndAsync();
