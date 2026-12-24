@@ -374,5 +374,58 @@ public sealed class CrudTests : IDisposable
         await ProjectBuild.BuildAsync(Path.Combine(app, "Shop"), "Shop, browser pages over an API with Dapper behind it");
     }
 
+    [AccountFact]
+    public async Task With_Pro_a_list_has_views_and_bulk_actions()
+    {
+        Assert.Equal(0, Izzy(_work, "new", "starter", "blazor", "-n", "Shop", "--auth", "Individual", "--no-restore").Exit);
+        var app = Path.Combine(_work, "Shop");
+        File.WriteAllText(Path.Combine(app, "Data", "Order.cs"), """
+            using System.ComponentModel.DataAnnotations;
+
+            namespace Shop.Data;
+
+            public enum OrderStatus { New, Picking, [Display(Name = "On hold")] OnHold, Shipped }
+
+            public class Order
+            {
+                public int Id { get; set; }
+                [Required, StringLength(20)] public string Number { get; set; } = "";
+                public OrderStatus Status { get; set; }
+                public string? AssigneeId { get; set; }
+                public ApplicationUser? Assignee { get; set; }
+                public bool Rush { get; set; }
+            }
+            """);
+        var context = Path.Combine(app, "Data", "ApplicationDbContext.cs");
+        File.WriteAllText(context, File.ReadAllText(context).ReplaceLineEndings("\n").Replace(
+            "IdentityDbContext<ApplicationUser>(options)\n{\n}",
+            "IdentityDbContext<ApplicationUser>(options)\n{\n    public DbSet<Order> Orders => Set<Order>();\n}"));
+        (int Exit, string Out, string Error) Pro(params string[] args)
+        {
+            var (output, error) = (new StringWriter(), new StringWriter());
+            return (new Cli.Cli(Path.Combine(ProjectBuild.RepoRoot, "catalog"), app, output, error, proRoot: ProjectBuild.PrivateCatalog).Run(args), output.ToString(), error.ToString());
+        }
+
+        Assert.Contains("Status takes New, Picking, OnHold, Shipped.", Pro("add", "crud", "Order", "--mode", "pages", "--views", "Late=Status:Late").Error);
+        Assert.Contains("goes with the list of --mode pages", Pro("add", "crud", "Order", "--views", "Status").Error);
+        Assert.Equal(3, Izzy(app, "add", "crud", "Order", "--views", "Status").Exit);
+
+        var made = Pro("add", "crud", "Order", "--mode", "pages", "--views", "Yours=Assignee:me Status:New+OnHold,Unassigned=Assignee:none,All", "--bulk", "Status,Assignee,Rush,Delete");
+        Assert.True(made.Exit == 0, made.Error);
+        var page = File.ReadAllText(Path.Combine(app, "Components", "Pages", "Orders", "Index.razor"));
+        Assert.Contains("\"yours\" => Filter.All(Filter.Where(\"assigneeid\", FilterOperator.Equals, _me), Filter.In(\"status\", [\"New\", \"OnHold\"])),", page);
+        // A run again keeps them.
+        Assert.Contains("Nothing to change", Pro("add", "crud", "Order", "--mode", "pages").Out);
+        // A tab for each status, and bulk actions only for those a policy lets edit.
+        var second = Pro("add", "crud", "Order", "--name", "Dispatch", "--mode", "pages", "--views", "Status", "--bulk", "Status", "--edit-policy", "Clerks");
+        Assert.True(second.Exit == 0, second.Error);
+        var dispatch = File.ReadAllText(Path.Combine(app, "Components", "Pages", "Dispatch", "Index.razor"));
+        Assert.Contains("(\"on-hold\", \"On hold\"),", dispatch);
+        Assert.Contains("if (set.Change is not null && _canEdit", dispatch);
+
+        ProjectBuild.PointAtRepo(_work);
+        await ProjectBuild.BuildAsync(app, "Shop with order views and bulk actions");
+    }
+
     public void Dispose() => Directory.Delete(_work, recursive: true);
 }

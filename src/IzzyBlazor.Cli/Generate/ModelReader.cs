@@ -27,6 +27,12 @@ sealed record ModelField(string Name, string Label, string ShortLabel, FieldKind
     /// <summary>An enum's full name, with its namespace and any class it's in (Shop.Models.Ticket.Kind); empty otherwise.</summary>
     public string EnumFullName { get; init; } = "";
 
+    /// <summary>An enum whose value can be several at once ([Flags]).</summary>
+    public bool Flags { get; init; }
+
+    /// <summary>The field shown in its place where it's empty: an account's email for its name. Null for any other field.</summary>
+    public string? Else { get; init; }
+
     /// <summary>Its column's name from <c>[Column("…")]</c>; null when it's the property's name.</summary>
     public string? Column { get; init; }
 
@@ -61,6 +67,9 @@ sealed record ModelInfo(string Name, string Namespace, string File, ModelField K
 
     /// <summary>The links to a list of another model's records: Customer's Orders.</summary>
     public IReadOnlyList<ModelCollection> Collections { get; init; } = [];
+
+    /// <summary>The app's accounts (its ApplicationUser), read only as what another model links to: <see cref="ModelReader.ReadAccount"/>.</summary>
+    public bool Account { get; init; }
 
     /// <summary>Its table's name from <c>[Table("…")]</c>; null when the model has none.</summary>
     public string? Table { get; init; }
@@ -340,6 +349,33 @@ static partial class ModelReader
         };
     }
 
+    /// <summary>
+    /// The app's account class (ApplicationUser : IdentityUser), as a link to it is shown: by its name where it has a Name,
+    /// DisplayName or FullName, and its email where that's empty. Its key and email are Identity's, which the app's source
+    /// doesn't have. Null when the class isn't one. For links only: accounts themselves are the Users pages'.
+    /// </summary>
+    public static ModelInfo? ReadAccount(IReadOnlyList<(string Path, CompilationUnitSyntax Root)> trees, string name)
+    {
+        var classes = trees.SelectMany(t => t.Root.DescendantNodes().OfType<ClassDeclarationSyntax>().Select(c => (t.Path, Class: c))).ToList();
+        var parts = classes.Where(c => c.Class.Identifier.Text == name && c.Class.Parent is not TypeDeclarationSyntax).ToList();
+        var identity = parts.SelectMany(c => c.Class.BaseList?.Types ?? []).Select(b => b.Type).FirstOrDefault(t => BaseName(t) == "IdentityUser");
+        if (identity is null) return null;
+        var keyType = identity is GenericNameSyntax { TypeArgumentList.Arguments: [var argument] } ? LastName(argument) : "string";
+        var kind = keyType switch { "string" or "String" => FieldKind.Text, "Guid" => FieldKind.Guid, _ => FieldKind.Integer };
+        static ModelField Text(string field, string type) => new(field, Words(field), Words(field), FieldKind.Text, type, false, false, 0, []);
+        var own = parts.SelectMany(c => c.Class.Members.OfType<PropertyDeclarationSyntax>())
+            .Where(p => p.Modifiers.Any(SyntaxKind.PublicKeyword) && p.ExpressionBody is null && !HasAttribute(p.AttributeLists, "NotMapped") && LastName(p.Type) is "string" or "String")
+            .Select(p => Text(p.Identifier.Text, p.Type.ToString())).ToList();
+        var named = new[] { "Name", "DisplayName", "FullName" }.Select(n => own.FirstOrDefault(f => f.Name == n)).FirstOrDefault(f => f is not null);
+        var email = Text("Email", "string?");
+        List<ModelField> fields = named is null ? [email, .. own] : [named with { Else = "Email" }, email, .. own.Where(f => f != named)];
+        // IdentityDbContext<ApplicationUser> has their DbSet, Users.
+        var contexts = classes.Where(c => c.Class.BaseList?.Types.Any(b => b.Type is GenericNameSyntax { Identifier.Text: "IdentityDbContext" or "IdentityUserContext" } g
+                && LastName(g.TypeArgumentList.Arguments[0]) == name) == true)
+            .Select(c => new ContextInfo(c.Class.Identifier.Text, NamespaceOf(c.Class), "Users")).DistinctBy(c => (c.Namespace, c.Name)).ToList();
+        return new ModelInfo(name, NamespaceOf(parts[0].Class), parts[0].Path, new("Id", "ID", "ID", kind, keyType, true, true, 0, []), false, fields, [], contexts, []) { Account = true };
+    }
+
     // A string literal's text ("Customers" is Customers); null for anything else, such as a constant's name.
     // A string literal's value as the compiler reads it: "a\"b", @"a\b" and """a"b""" too.
     static string? Literal(string? written) => written is { Length: >= 2 }
@@ -428,6 +464,7 @@ static partial class ModelReader
         return new ModelField(name, label, DisplayName(attributes, "ShortName") ?? label, kind.Value, written, isRequired, readOnly, MaxLength(attributes), values)
         {
             EnumFullName = declaration is null ? "" : FullName(declaration),
+            Flags = declaration is not null && declaration.AttributeLists.SelectMany(l => l.Attributes).Any(a => a.Name.ToString().Split('.')[^1] is "Flags" or "FlagsAttribute"),
         };
     }
 

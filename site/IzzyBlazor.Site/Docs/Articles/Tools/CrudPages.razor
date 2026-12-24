@@ -86,6 +86,8 @@
             picker on the form that searches the customers on the server. The list and the record's page show the
             customer by their first required text column. To show another column, set
             <Code>--display Customer=CompanyName</Code>. Pickers search the database, so the linked model needs the same DbContext, or the Dapper store.
+            A link to <Code>ApplicationUser</Code> is a picker of the app's accounts, shown by name, or by email when there's no name.
+            It needs the EF store and pages that run on the server.
         </TextBlock>
 
         <Heading Level="2">Search and filters</Heading>
@@ -106,6 +108,34 @@
             a filter in its header.
         </TextBlock>
         <Code Block Language="bash">@Filters</Code>
+
+        <Heading Level="2">Views and bulk actions</Heading>
+        <TextBlock>
+            For a list people work through, such as orders to ship or requests to answer, <Code>--views</Code> adds tabs
+            above it, and <Code>--bulk</Code> lets users change the rows they select.
+        </TextBlock>
+        <Code Block Language="bash">@Views</Code>
+        <TextBlock>
+            Each view is a name, then a field and the values it can have. Put <Code>+</Code> between values, and a space
+            before a second field. <Code>All</Code> is every record. The list opens on the first view, and each tab
+            shows how many records its view has, whatever the filters. To get All and a tab for each status, set
+            <Code>--views Status</Code>.
+        </TextBlock>
+        <List Gap="2">
+            <ListItem>An enum takes the names of its values, and a yes-or-no field takes <Code>yes</Code> or <Code>no</Code>.</ListItem>
+            <ListItem><Code>me</Code> is the logged-in user. Use it with a link to <Code>ApplicationUser</Code>, or with a text field that holds a user's ID.</ListItem>
+            <ListItem><Code>none</Code> finds records where the field is empty.</ListItem>
+        </List>
+        <TextBlock>
+            <Code>--bulk</Code> takes enums, yes-or-no fields, linked records and <Code>Delete</Code>, which asks the user
+            to confirm first. Each record is checked and saved on its own, so one that can't be saved doesn't stop the others, and the
+            audit log records every change. Each view keeps its own selection. Users who
+            can't edit or delete can't select rows. Export downloads the open view, with its filters.
+        </TextBlock>
+        <TextBlock>
+            The views are in the page's <Code>InView</Code> method, one line each. Change them there, for example to add a
+            date.
+        </TextBlock>
 
         <Heading Level="2">Several models in one run</Heading>
         <Code Block Language="bash">@Several</Code>
@@ -162,6 +192,11 @@
         izzy add crud Order --mode pages --filter-style header
         """;
 
+    private const string Views = """
+        izzy add crud Order --mode pages --views "Yours=Assignee:me,Unassigned=Assignee:none,Open=Status:New+Picking,All" --bulk Status,Assignee,Delete
+        izzy add crud --sample --mode pages --views Status --bulk Status,Delete
+        """;
+
     private const string OnePage = """
         izzy add page list Customer --actions view
         izzy add page details Customer
@@ -177,6 +212,8 @@
         new("--mode pages", "Creates the list, a page for each record and the form page. Without it, izzy creates one grid page that edits in a dialog: see CRUD DataGrid."),
         .. CrudDataGrid.Shared,
         new("--filter-style <style>", "Sets where the filters go: bar (the default: in the grid's toolbar), header (in the column headers) or both."),
+        new("--views <views>|none", "Puts the list in tabs with counts, such as --views \"Open=Status:New+Picking,All\", or --views Status for All and a tab for each status. With several models, name the model first: --views Order=Status."),
+        new("--bulk <a,b>|none", "Sets what users can do to the rows they select: change an enum, a yes-or-no field or a linked record, or delete, such as --bulk Status,Assignee,Delete."),
         new("--actions <list>", "Sets what users can do besides view the list: view, add, edit and delete, with commas. Delete needs view, as it's on the record's page. Defaults to all four."),
     ];
 }

@@ -18,7 +18,7 @@
 {
   "id": "crud",
   "name": "CRUD",
-  "keywords": ["Pages for a Model", "admin pages", "list and form", "data grid", "sample data", "dummy data"],
+  "keywords": ["Pages for a Model", "admin pages", "list and form", "data grid", "sample data", "dummy data", "queue", "work queue", "bulk actions", "tabs with counts"],
   "kind": "page",
   "tier": "account",
   "tags": ["Records"],
@@ -29,10 +29,11 @@
   "summary": "Pages to display, add, edit and delete a model's records, made from the model class in your app.",
   "requires": ["A model class in the project. izzy reads its properties from the source, with no build. With `--sample` it needs none: it writes a Customer class and sample records.", "To keep the records in your database (`--store ef`, the default when there's one), a `DbSet` of the model in a `DbContext`. Without one, `--store memory` keeps them until the app stops.", "For interactive pages (`--render server` or `auto`), interactive server components in `Program.cs`.", "For pages that run in the browser (WebAssembly, or Routes in a .Client project), `--store http` (Pro), which adds an API for them to call."],
   "considerations": ["The pages are yours once made. A model change goes in by hand; `izzy database pull` lists the pages that are behind.", "With the Roles page, the model gets its own permissions: View, Add, Edit and Delete.", "With the audit log, the model is marked `[Audited]` and its record page shows its history.", "Pages mode (a list, a record's page and a form) is Pro; Grid mode needs a free account."],
-  "components": ["PageHeader", "FilterForm", "DataGrid", "EmptyState", "FloatingButton", "Breadcrumb", "DescriptionList", "ConfirmButton", "Form", "FormErrors", "FormActions", "Badge", "Card", "Alert", "Button", "Anchor", "TextBlock", "TextField", "TextArea", "NumberField", "DateField", "TimeField", "Select", "Combobox", "RadioGroup", "Switch"],
+  "components": ["PageHeader", "TabNav", "FilterForm", "DataGrid", "EmptyState", "FloatingButton", "Breadcrumb", "DescriptionList", "ConfirmButton", "Menu", "Popover", "Form", "FormErrors", "FormActions", "Badge", "Card", "Alert", "Button", "Anchor", "TextBlock", "TextField", "TextArea", "NumberField", "DateField", "TimeField", "Select", "Combobox", "RadioGroup", "Switch"],
   "roles": {
     "Breadcrumb": "The path back to the list, on a record's pages",
     "PageHeader": "The title, with New on the list and Edit on a record",
+    "TabNav": "The list's views, each with its count (--views, Pro)",
     "FilterForm": "Search and filters in the grid's toolbar, in the address",
     "DataGrid": "The records, sorted and paged in the database",
     "Badge": "Each record's status, as a colored dot",
@@ -96,6 +97,14 @@
       "FilterStyle": {
         "type": "string", "enum": ["Default", "Bar", "Header", "Both"], "default": "Default", "title": "Filter style",
         "description": "Where the filters go. Bar: the search and filters in the grid's toolbar. Header: the filters in their columns' headers, the search in the toolbar. Both: the search and filters in the toolbar, and every other column that can filter in its header. Default is Pages' toolbar and Grid's headers. Kept for later runs."
+      },
+      "Views": {
+        "type": "array", "items": { "type": "string" }, "title": "Views",
+        "description": "Pages mode's list in tabs, each a named view with its count, such as Order=Yours=Assignee:me,Unassigned=Assignee:none,Open=Status:New+Open,All (once a model; the model can be left out when there's one), or none. A view is a name, then a field and the values it can have (+ between them, a space before another field): a choice's names, yes or no, me (the logged-in person's account) or none (empty). All is every record, and a choice alone, such as Status, is All and a tab for each of its values. The first is the one the page opens on. Kept for later runs (Pro)."
+      },
+      "Bulk": {
+        "type": "array", "items": { "type": "string" }, "title": "Bulk actions",
+        "description": "What people can do to the rows they select in Pages mode's list, such as Order=Status,Assignee,Delete (once a model; the model can be left out when there's one), or none: set a choice, a yes-no or a link, or Delete, which asks first. Each record is saved through the store, and only by people who may edit or delete. Kept for later runs (Pro)."
       },
       "Actions": {
         "type": "string", "default": "View,Add,Edit,Delete", "x-suggestions": ["View,Add,Edit,Delete", "View", "View,Edit", "View,Add,Edit"],

@@ -138,7 +138,7 @@ static partial class Crud
         // --filters replace.
         var links = pro ? info.References.Select(r => r.Property).ToHashSet() : [];
         var shape = Shape(info, info, links);
-        var search = DefaultSearch(shape);
+        var search = DefaultSearch(shape, links);
         var filters = DefaultFilters(shape, links);
         foreach (var f in info.Fields)
         {
@@ -179,7 +179,7 @@ static partial class Crud
             ModelInfo? target = null;
             try
             {
-                target = ModelReader.Read(trees, r.Target, nullableEnabled: false);
+                target = ModelReader.ReadAccount(trees, r.Target) ?? ModelReader.Read(trees, r.Target, nullableEnabled: false);
             }
             catch (UsageException)
             {
@@ -188,7 +188,7 @@ static partial class Crud
             {
                 ["name"] = Keyless(r.Property), ["property"] = r.Property, ["navigation"] = r.Navigation, ["target"] = r.Target,
                 // The column it's shown by (--display), and the ones it could be.
-                ["display"] = target is null ? null : Title(target.Fields).Title?.Name,
+                ["display"] = target is null ? null : target.Account ? target.Fields[0].Name : Title(target.Fields).Title?.Name,
                 ["displayChoices"] = target is null ? new JsonArray()
                     : new JsonArray([.. target.Fields.Where(f => f.Kind is FieldKind.Text or FieldKind.Email or FieldKind.Phone).Select(f => (JsonNode)f.Name)]),
             });
@@ -662,13 +662,32 @@ static partial class Crud
         string? Picks(string key) => Given(key) is { Length: > 0 } given ? given
             : Recorded(key) is { Length: > 0 } kept && (pro || IsNone(kept)) ? kept : null;
         var searchPicks = Picks("Search") is { } searchText ? PickSearch(whole, searchText, Given("Search") is { Length: > 0 }, written) : null;
-        var search = searchPicks ?? DefaultSearch(shape);
+        var search = searchPicks ?? DefaultSearch(shape, byKey.Keys);
         // Only picks are recorded: a set by the rule follows it on later runs.
         settings["Search"] = searchPicks is null ? "" : search.Count == 0 ? "none" : string.Join("\n", search.Select(f => f.Name));
         var filterPicks = Picks("Filters") is { } filterText
             ? PickFilters(whole, filterText, Given("Filters") is { Length: > 0 }, links.References.Select(r => r.Fk.Name).ToHashSet(), written) : null;
         var filters = filterPicks ?? DefaultFilters(shape, byKey.Keys);
         settings["Filters"] = filterPicks is null ? "" : filters.Count == 0 ? "none" : string.Join("\n", filters.Select(f => FieldName(whole, f.Field)));
+        // The list's tabs and what its selected rows take (--views, --bulk: Pages mode, Pro), in Crud.Views.cs.
+        var accountLinks = whole.References.Where(r => ModelReader.ReadAccount(trees, r.Target) is not null).Select(r => r.Property).ToHashSet();
+        var makesList = partOf is null or "List";
+        foreach (var option in new[] { "Views", "Bulk" })
+            if (Given(option) is { Length: > 0 } listOption && !IsNone(listOption) && (!pages || !makesList))
+                throw new UsageException(pages ? $"--{option.ToLowerInvariant()} is for the list, which izzy add page {partOf!.ToLowerInvariant()} doesn't make."
+                    : $"--{option.ToLowerInvariant()} goes with the list of --mode pages (Pro): the grid page's dialog posts a form of its own.");
+        // Who "me" is comes from the login's NameIdentifier claim, which the browser gets only when the app sends every claim.
+        var noMe = !SignsIn(program) ? "the app has no login (izzy auth shows what it has)."
+            : http && !Regex.IsMatch(program, @"SerializeAllClaims\s*=\s*true") ? "the pages run in the browser, which isn't told whose account it is: in Program.cs, make it AddAuthenticationStateSerialization(options => options.SerializeAllClaims = true) and run this again."
+            : null;
+        var viewText = pages && makesList && pro ? Picks("Views") : null;
+        var (views, viewPicks) = viewText is null ? ([], []) : PickViews(whole, viewText, Given("Views") is { Length: > 0 }, accountLinks, noMe, written);
+        // A run that makes no such list (a form alone, --mode grid) keeps what an earlier one picked.
+        settings["Views"] = viewText is null ? Recorded("Views") ?? "" : string.Join("\n", viewPicks);
+        var bulkText = pages && makesList && pro ? Picks("Bulk") : null;
+        var (bulkFields, bulkDelete) = bulkText is null ? ([], false)
+            : PickBulk(whole, bulkText, Given("Bulk") is { Length: > 0 }, actions, links.References.Select(r => r.Fk.Name).ToHashSet(), written);
+        settings["Bulk"] = bulkText is null ? Recorded("Bulk") ?? "" : string.Join("\n", bulkFields.Select(f => FieldName(whole, f)).Concat(bulkDelete ? ["Delete"] : []));
         // Where they go (--filter-style, free): the grid's toolbar (bar, Pages' default), the columns' headers (Grid's),
         // or both: the set in the toolbar and every other list column that can filter in its header. The search is in
         // the toolbar.
@@ -708,7 +727,7 @@ static partial class Crud
         var listFiltered = addressReferences.Count > 0;
         // The store's search is the model's, shared by every set of its pages: the rule over the whole model, and each
         // set's picks. A set without a search (none) leaves it, so a second set doesn't change the store.
-        var modelSearch = DefaultSearch(Shape(whole, whole, links.References.Select(r => r.Fk.Name)));
+        var modelSearch = DefaultSearch(Shape(whole, whole, links.References.Select(r => r.Fk.Name)), links.References.Select(r => r.Fk.Name));
         var storeSearch = whole.Fields.Where(f => modelSearch.Contains(f) || search.Contains(f) || others.Any(o => SearchOf(o, whole, links.References.Select(r => r.Fk.Name)).Contains(f))).ToList();
         // Newest first by the last date shown, else by the title.
         var sortDate = list.LastOrDefault(f => f.Kind is FieldKind.Date or FieldKind.DateTime);
@@ -778,9 +797,16 @@ static partial class Crud
             ["HasRecordFilters"] = barFilters.Any(f => f.Kind == FilterKind.Record),
             // Links filtered in their column's header: the names of the records found as people type.
             ["HeaderRecordFilters"] = headerFilters.Where(f => f.Kind == FilterKind.Record).Select(f => (IReadOnlyDictionary<string, object>)referenceRecords[f.Field.Name]).ToList(),
+            ["HasViews"] = views.Count > 0,
+            ["ViewTabs"] = ViewRecords(views),
+            ["HasBulk"] = bulkFields.Count > 0 || bulkDelete,
+            ["BulkFields"] = BulkRecords(bulkFields, Records(bulkFields, status, columns, inName, TypeOf, referenceRecords), noMe is null, accountLinks),
+            ["HasBulkFields"] = bulkFields.Count > 0,
+            ["BulkDelete"] = bulkDelete,
+            // The page asks who is logged in, for a view of theirs or to give them the selected records.
+            ["NeedsMe"] = AsksForMe(views) || noMe is null && bulkFields.Any(f => f.Kind == FieldKind.Text && accountLinks.Contains(f.Name)),
             ["AddressReferences"] = addressReferences.Select(r => (IReadOnlyDictionary<string, object>)referenceRecords[r.Fk.Name]).ToList(),
             ["HasAddressReferences"] = addressReferences.Count > 0,
-            ["HasListFilter"] = listFiltered,
             ["References"] = pageReferences.Select(r => (IReadOnlyDictionary<string, object>)referenceRecords[r.Fk.Name]).ToList(),
             ["HasReferences"] = pageReferences.Count > 0,
             ["Children"] = pageChildren,
@@ -847,6 +873,9 @@ static partial class Crud
             // The pages check it when they change records: read-only pages have nothing for it to guard (the API still does).
             ["CheckEdit"] = settings.GetValueOrDefault("EditPolicy") is { Length: > 0 } && actions.Any(a => a != "View"),
         };
+        facts["AsksWho"] = (bool)facts["NeedsMe"] && !(bool)facts["CheckEdit"];
+        // The list narrows what the grid asks for: to a view, or to the record the address names.
+        facts["HasListFilter"] = listFiltered || views.Count > 0;
         // Adding, editing and deleting each with a policy of its own (record permissions): a flag each on the pages.
         string PolicyOf(string action) => settings.GetValueOrDefault(action + "Policy") ?? "";
         var split = (bool)facts["CheckEdit"] && (PolicyOf("Add") != PolicyOf("Edit") || PolicyOf("Delete") != PolicyOf("Edit"));
@@ -863,6 +892,8 @@ static partial class Crud
             ["AddFlag"] = Flag("Add"),
             ["EditFlag"] = Flag("Edit"),
             ["DeleteFlag"] = Flag("Delete"),
+            // Who can select rows for the list's bulk actions: those who may do any of them.
+            ["BulkMode"] = !(bool)facts["CheckEdit"] ? "SelectionMode.Multiple" : $"@({string.Join(" || ", new[] { bulkFields.Count > 0 ? Flag("Edit") : null, bulkDelete ? Flag("Delete") : null }.OfType<string>().Distinct())} ? SelectionMode.Multiple : SelectionMode.None)",
             // Details' Edit and Delete buttons: shown to those who may do either.
             ["ChangeFlag"] = split ? string.Join(" || ", new[] { "Edit", "Delete" }.Where(actions.Contains).Select(Flag).DefaultIfEmpty("false")) : Flag("Edit"),
             ["ChecksText"] = pageActions.Count == 0 ? "" : Checks(pageActions),
@@ -1194,8 +1225,9 @@ static partial class Crud
     static bool IsNone(string picks) => picks.Trim().Equals("none", StringComparison.OrdinalIgnoreCase);
 
     // The search by rule: the record's name first, then the list's other text and email columns, up to 3.
-    static List<ModelField> DefaultSearch(ListShape shape) =>
-        [.. shape.Columns.Where(f => f.Kind is FieldKind.Text or FieldKind.Email && Searchable(f)).Take(SearchColumns)];
+    // Not a link's key, which the list shows as the record's name.
+    static List<ModelField> DefaultSearch(ListShape shape, IEnumerable<string> links) =>
+        [.. shape.Columns.Where(f => !links.Contains(f.Name) && f.Kind is FieldKind.Text or FieldKind.Email && Searchable(f)).Take(SearchColumns)];
 
     // Dates a record keeps about itself, not what it's about: an order is found by when it was placed, not saved.
     static bool Audit(string name) =>
@@ -1318,7 +1350,7 @@ static partial class Crud
         try
         {
             var shown = PickFields(whole, string.Join("\n", columns.Select(c => c?.ToString())), false, actions, []);
-            return DefaultSearch(Shape(shown, whole, links));
+            return DefaultSearch(Shape(shown, whole, links), links);
         }
         catch (UsageException)
         {
@@ -1459,7 +1491,7 @@ static partial class Crud
         {
             try
             {
-                return ModelReader.Read(trees, name, nullable);
+                return ModelReader.ReadAccount(trees, name) ?? ModelReader.Read(trees, name, nullable);
             }
             catch (UsageException e)
             {
@@ -1479,6 +1511,12 @@ static partial class Crud
         foreach (var r in info.References)
         {
             var fk = info.Fields.First(f => f.Name == r.Property);
+            // Accounts are read only by pages on the server, through EF: their rows hold password hashes, which an API would send.
+            if ((http || dapper) && ModelReader.ReadAccount(trees, r.Target) is not null)
+            {
+                written.Add($"{r.Property} stays text: crud's pickers show the app's accounts only with the EF store, on the server.");
+                continue;
+            }
             if (Read(r.Target, $"{r.Property} stays a number") is not { } target) continue;
             if (SameContext(target) is not { } set)
             {
@@ -1493,7 +1531,7 @@ static partial class Crud
                         + (string.Join(", ", target.Fields.Where(f => f.Kind is FieldKind.Text or FieldKind.Email or FieldKind.Phone).Select(f => f.Name)) is { Length: > 0 } all ? all : "none") + ".");
                 chosen[target.Name] = display.Name;
             }
-            else display = Title(target.Fields).Title;
+            else display = target.Account ? target.Fields[0] : Title(target.Fields).Title;
             references.Add(new Linked(r, fk, target, set, display, RouteOf(target.Name)));
         }
         // With several models, the run says once which --display none of them uses.
@@ -1579,7 +1617,10 @@ static partial class Crud
         var singular = Lower(Words(r.Target.Name));
         var display = r.Display;
         // The display column as text from the target (c) and from the row's navigation (x).
-        string Of(string c) => display is null ? $"\"{Words(r.Target.Name)} \" + {c}.{r.Target.Key.Name}" : display.Required ? $"{c}.{display.Name}" : $"({c}.{display.Name} ?? \"\")";
+        string Of(string c) => display is null ? $"\"{Words(r.Target.Name)} \" + {c}.{r.Target.Key.Name}" : display.Required && display.Else is null ? $"{c}.{display.Name}" : $"({Column(c)} ?? \"\")";
+        // The column, or for an account without a name its email (ReadAccount).
+        // An account's name can be null or empty: then its email.
+        string Column(string c) => display!.Else is { } other ? $"(string.IsNullOrEmpty({c}.{display.Name}) ? {c}.{other} : {c}.{display.Name})" : $"{c}.{display.Name}";
         return new()
         {
             ["Nav"] = nav,
@@ -1591,6 +1632,9 @@ static partial class Crud
             ["KeyType"] = keyType,
             // The filter in the list's address: ?customer=42.
             ["FilterType"] = text ? "string?" : keyType + "?",
+            // The same as a component's TValue in markup, where Razor's code warns about string? (CS8669) and a string takes null anyway.
+            ["PickerType"] = text ? "string" : r.Fk.Type,
+            ["FilterPickerType"] = text ? "string" : keyType + "?",
             ["Query"] = Camel(name),
             ["Type"] = type,
             ["Set"] = r.Set.SetName,
@@ -1602,20 +1646,21 @@ static partial class Crud
             ["TargetArticle"] = Article(singular),
             ["Searchable"] = display is not null,
             ["DisplayField"] = display?.Name ?? r.Target.Key.Name,
+            ["DisplayColumn"] = display is null ? $"c.{r.Target.Key.Name}" : Column("c"),
             ["Choice"] = $"new KeyValuePair<{keyType}, string>(c.{r.Target.Key.Name}, {Of("c")})",
             ["DisplayOf"] = Of("c"),
             // The same from a variable named for the navigation, where several are in one method.
             ["DisplayOfCamel"] = Of(Camel(name) + "Item"),
             // Its text in a list's row (x): the linked record's display column, or its key.
-            ["Text"] = display is not null ? $"x.{nav}?.{display.Name}"
+            ["Text"] = display is { Else: { } other } ? $"string.IsNullOrEmpty(x.{nav}?.{display.Name}) ? x.{nav}?.{other} : x.{nav}.{display.Name}" : display is not null ? $"x.{nav}?.{display.Name}"
                 : r.Fk.Nullable ? $"(x.{r.Fk.Name} is null ? null : $\"{Words(r.Target.Name)} {{x.{r.Fk.Name}}}\")" : $"$\"{Words(r.Target.Name)} {{x.{r.Fk.Name}}}\"",
             // Sorted and filtered by its display column (or its key), named by its navigation: the store's fields name it so,
             // in the server's pages and over the API. Its key property keeps its own name (customerid, or shipvia).
-            ["SortBy"] = display is null ? $"x => x.{r.Fk.Name}" : $"x => x.{nav}!.{display.Name}",
+            ["SortBy"] = display is null ? $"x => x.{r.Fk.Name}" : $"x => {Column($"x.{nav}!")}",
             ["SortKey"] = nav.ToLowerInvariant(),
             // Its column's header filter: the text it filters by, and a found record as a value to tick (its name, or its
             // key when it has no display column).
-            ["FilterBy"] = display is null ? $"x => x.{r.Fk.Name}.ToString()" : $"x => x.{nav}!.{display.Name}",
+            ["FilterBy"] = display is null ? $"x => x.{r.Fk.Name}.ToString()" : $"x => {Column($"x.{nav}!")}",
             ["FilterValue"] = display is null ? "f.Key.ToString(), f.Value" : "f.Value",
             ["FkKey"] = r.Fk.Name.ToLowerInvariant(),
             // Whether a required one is still unchosen, around the field's value: string.IsNullOrEmpty(…), or … == default
@@ -1682,7 +1727,7 @@ static partial class Crud
         "Task", "ValueTask", "Guid", "Enum", "Lock", "List", "IEnumerable", "IQueryable", "StringComparison", "CancellationToken",
         "DbUpdateException", "EF", "IFormattable", "Math", "String", "Object", "Action", "Func", "DateOnly", "DateTime", "TimeOnly",
         "System", "Microsoft", "IzzyBlazor", "Index", "Details", "Edit", "Grid", "EditContext", "ValidationMessageStore",
-        "ToastService", "NavigationManager", "DataResult", "DataRequest", "DataGridSave", "DataGridDelete", "Status", "Accent",
+        "ToastService", "NavigationManager", "DataResult", "DataRequest", "Filter", "Selection", "DataGridSave", "DataGridDelete", "Status", "Accent",
         "Length", "Color", "Orientation", "Justify", "Breakpoint", "ButtonVariant", "ControlSize", "TextSize", "FontWeight",
         "ContainerSize", "ContainerAlign", "RequiredMark", "TextFieldType", "DateFieldType", "DataGridSmallScreen",
         "DataGridEditMode", "RowActionOverflow", "Lucide",
@@ -1877,9 +1922,9 @@ static partial class Crud
     // Every key a reference's record has, with an empty value, so a template can ask a field that isn't one.
     static readonly Dictionary<string, object> Empty = new()
     {
-        ["Nav"] = "", ["Name"] = "", ["Camel"] = "", ["Fk"] = "", ["FkCamel"] = "", ["FkType"] = "", ["KeyType"] = "", ["FilterType"] = "", ["Query"] = "", ["Type"] = "", ["Set"] = "",
+        ["Nav"] = "", ["Name"] = "", ["Camel"] = "", ["Fk"] = "", ["FkCamel"] = "", ["FkType"] = "", ["PickerType"] = "", ["FilterPickerType"] = "", ["KeyType"] = "", ["FilterType"] = "", ["Query"] = "", ["Type"] = "", ["Set"] = "",
         ["TargetKey"] = "", ["Label"] = "", ["LabelLower"] = "", ["Article"] = "", ["TargetSingular"] = "", ["TargetArticle"] = "", ["Searchable"] = false,
-        ["DisplayField"] = "", ["Choice"] = "", ["DisplayOf"] = "", ["DisplayOfCamel"] = "", ["Text"] = "", ["SortBy"] = "", ["SortKey"] = "", ["FilterBy"] = "", ["FilterValue"] = "", ["FkKey"] = "", ["UnsetStart"] = "", ["UnsetEnd"] = "", ["Required"] = false,
+        ["DisplayField"] = "", ["DisplayColumn"] = "", ["Choice"] = "", ["DisplayOf"] = "", ["DisplayOfCamel"] = "", ["Text"] = "", ["SortBy"] = "", ["SortKey"] = "", ["FilterBy"] = "", ["FilterValue"] = "", ["FkKey"] = "", ["UnsetStart"] = "", ["UnsetEnd"] = "", ["Required"] = false,
         ["Choose"] = "", ["Route"] = "", ["HasRoute"] = false, ["EscapeStart"] = "", ["EscapeEnd"] = "",
     };
 

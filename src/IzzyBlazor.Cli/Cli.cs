@@ -1037,7 +1037,14 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             }
             // Each model's picks, by the setting they go in.
             var picks = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
-            foreach (var (key, values) in new[] { ("Columns", picked), ("Search", searched), ("Filters", filtered) }.Concat(words.Select(w => (w.Key, w.Value))))
+            var views = CrudFields(settings, models, "Views", "views");
+            var bulk = CrudFields(settings, models, "Bulk", "bulk");
+            if (!HasPro && views.Count + bulk.Count > 0)
+            {
+                error.WriteLine("The list's views (--views) and bulk actions (--bulk) come with IzzyBlazor Pro, on the list of --mode pages. If your account has Pro, run izzy login.");
+                return 3;
+            }
+            foreach (var (key, values) in new[] { ("Columns", picked), ("Search", searched), ("Filters", filtered), ("Views", views), ("Bulk", bulk) }.Concat(words.Select(w => (w.Key, w.Value))))
                 foreach (var (model, value) in values)
                     (picks.TryGetValue(model, out var own) ? own : picks[model] = [])[key] = value;
             if (models.Count > 1) return AddCrudModels(item, project, models, settings, picks, navIcons, flags);
@@ -1119,6 +1126,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         foreach (var line in given.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
         {
             var equals = line.IndexOf('=');
+            // A view is Name=Field:value itself, so only a model's name before the = is the model.
+            if (key == "Views" && equals >= 0 && !models.Any(m => Simple(m).Equals(Simple(line[..equals].Trim()), StringComparison.OrdinalIgnoreCase))) equals = -1;
             string model;
             if (equals < 0)
             {
