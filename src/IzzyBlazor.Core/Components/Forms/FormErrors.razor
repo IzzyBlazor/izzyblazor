@@ -39,21 +39,26 @@
          autofocus="@(!RendererInfo.IsInteractive)"
          data-ib-autofocus="@(RendererInfo.IsInteractive ? null : "")">
         <p class="ib-form-errors-title" id="@_titleId"><OwnIcon Purpose="IconPurpose.Error" /> @TitleText(entries)</p>
-        <ul>
-            @foreach (var entry in entries)
+        <ib-form-errors>
+            <ul>
+                @foreach (var entry in entries)
+                {
+                    @if (entry.Href is { } href)
+                    {
+                        <li><a class="ib-form-errors-link" href="@href">@entry.Text</a></li>
+                    }
+                    else
+                    {
+                        <li>@entry.Text</li>
+                    }
+                }
+            </ul>
+            @* The messages as sentences: read from the list, they'd run together ("Enter your email Write a message"). *@
+            <span id="@DescriptionId" hidden>@foreach (var entry in entries)
             {
-                @if (entry.Href is { } href)
-                {
-                    <li><a class="ib-form-errors-link" href="@href">@entry.Text</a></li>
-                }
-                else
-                {
-                    <li>@entry.Text</li>
-                }
-            }
-        </ul>
-        @* The messages as sentences: read from the list, they'd run together ("Enter your email Write a message"). *@
-        <span id="@DescriptionId" hidden>@string.Join(" ", entries.Select(e => Sentence(e.Text)))</span>
+                <span>@(Sentence(entry.Text) + " ")</span>
+            }</span>
+        </ib-form-errors>
     </div>
 }
 
@@ -83,7 +88,8 @@
     private sealed record Entry(string Text, string? Href, object Key);
 
     // The form's own messages first (about no field this form shows), then each field's, in the
-    // order the fields render. A FieldRepeater row's field is named by its row
+    // order the fields render, which isn't always the page's (a field inside a Grid renders after a
+    // later one outside it): the script puts them in the page's order (form-errors.ts). A FieldRepeater row's field is named by its row
     // ("Item 3, Quantity").
     private IReadOnlyList<Entry> Entries
     {

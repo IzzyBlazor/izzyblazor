@@ -62,6 +62,7 @@ public sealed class AuditLogTests : IDisposable
         Assert.Contains("public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();", Read(app, "Data", "ApplicationDbContext.cs"));
         var program = Read(app, "Program.cs");
         Assert.Contains("builder.Services.ConfigureDbContext<ApplicationDbContext>((services, options) => options.AddInterceptors(services.GetRequiredService<AuditInterceptor>()));", program);
+        Assert.Contains("options.AddInterceptors(new SqliteText())", program); // on SQLite, the log's search finds É by é
         Assert.Contains(".AddSignInManager<AuditingSignInManager>()", program);
         Assert.Contains("options.AddPolicy(ViewAudit, policy => policy.RequireRole(\"Admin\"));", Read(app, "Security", "Policies.cs"));
         Assert.Contains("<NavItem Href=\"admin/audit\"", Read(app, "Components", "Layout", "MainLayout.razor"));

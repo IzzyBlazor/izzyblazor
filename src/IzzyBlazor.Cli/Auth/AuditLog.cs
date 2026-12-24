@@ -90,6 +90,8 @@ static class AppAuditLog
         // Program.cs: the interceptor on every context, the service, and the login manager that records logins.
         program = Text(programCs)!;
         var before = program;
+        // The log's database is SQLite as far as Program.cs says: its search needs SqliteText.
+        var sqlite = program.Contains("UseSqlite(", StringComparison.Ordinal);
         if (auth.Individual) program = AppPolicies.AddIdentityRoles(project, program, programCs, warnings);
         if (!program.Contains("AddSingleton<AuditInterceptor>", StringComparison.Ordinal))
         {
@@ -101,6 +103,8 @@ static class AppAuditLog
                 "builder.Services.AddScoped<Audit>();",
             ];
             lines.AddRange(contexts.Select(Intercept));
+            if (sqlite)
+                lines.AddRange(["// SQLite's lower() knows only A to Z: this has searches find É by é too (Auditing/SqliteText.cs).", $"builder.Services.ConfigureDbContext<{main}>(options => options.AddInterceptors(new SqliteText()));"]);
             program = Auth.Code.BeforeBuild(program, lines, programCs);
         }
         else
@@ -156,7 +160,7 @@ static class AppAuditLog
             ["UserType"] = userType,
             ["UserNamespace"] = userType == "IdentityUser" ? "Microsoft.AspNetCore.Identity" : AppUsers.Namespace(project, userType) ?? project.RootNamespace + ".Data",
         };
-        var facts = new Dictionary<string, object>(project.Facts) { ["Individual"] = auth.Individual, ["HasClient"] = project.Client is { Length: > 0 }, ["HeaderCrumbs"] = AppUsers.HeaderCrumbs(overlay) };
+        var facts = new Dictionary<string, object>(project.Facts) { ["Individual"] = auth.Individual, ["HasClient"] = project.Client is { Length: > 0 }, ["Sqlite"] = sqlite, ["HeaderCrumbs"] = AppUsers.HeaderCrumbs(overlay) };
         var generated = Generator.Generate(item, new Dictionary<string, string>(), project with { Tokens = tokens, Facts = facts });
 
         foreach (var kept in generated.Conflicts) notes.Add($"{kept} is there already, with your changes: izzy kept it.");

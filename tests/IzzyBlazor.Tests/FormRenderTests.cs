@@ -186,7 +186,7 @@ public class FormRenderTests : BunitContext
         var description = summary.QuerySelector($"#{summary.GetAttribute("aria-describedby")}")!;
         Assert.True(description.HasAttribute("hidden"));
         Assert.All(summary.QuerySelectorAll("li"), li => Assert.Contains(li.TextContent.Trim(), description.TextContent));
-        Assert.Matches(@"[.!?]$", description.TextContent);
+        Assert.Matches(@"[.!?]\s*$", description.TextContent);
     }
 
     [Fact]

@@ -49,7 +49,8 @@
     { "if": "HasClient", "paths": { "Auditing/Audited.cs": "{{Client}}Auditing/Audited.cs" } }
   ],
   "exclude": [
-    { "if": "!Individual", "paths": ["Auditing/AuditingSignInManager.cs"] }
+    { "if": "!Individual", "paths": ["Auditing/AuditingSignInManager.cs"] },
+    { "if": "!Sqlite", "paths": ["Auditing/SqliteText.cs"] }
   ],
   "accessibility": [
     "The log's filters are in the grid's toolbar, named by the grid's caption.",
