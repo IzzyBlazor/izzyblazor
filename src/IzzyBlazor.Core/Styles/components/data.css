@@ -2571,7 +2571,7 @@
   }
 
   /* FullBleed, in each band of widths where it's on: the frame's sides and corners go (a card's top and
-     bottom lines too: it's the page's own content then, as on a phone's screen), the box reaches
+     bottom lines too, and an outlined card's background: it's the page's own content then, as on a phone's screen), the box reaches
      the main area's edges, and its content stays in line with the page's. Only in AppMain's main area or
      an example's preview, which say how far that is, and with no card, tile, accordion panel, dialog,
      popover or aside between: inside one, or anywhere else, there's no edge to reach, so it keeps its frame. */
@@ -2612,6 +2612,11 @@
         --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
         border-block-width: 0;
       }
+
+      :scope .ib-card-outline.ib-fullbleed-base {
+        --ib-timeline-bg: var(--ib-shell-main-bg, var(--ib-shell-tone, var(--ib-color-surface)));
+        background-color: transparent;
+      }
     }
 
     @media (40rem <= width < 48rem) {
@@ -2649,6 +2654,11 @@
       :scope .ib-card.ib-fullbleed-sm {
         --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
         border-block-width: 0;
+      }
+
+      :scope .ib-card-outline.ib-fullbleed-sm {
+        --ib-timeline-bg: var(--ib-shell-main-bg, var(--ib-shell-tone, var(--ib-color-surface)));
+        background-color: transparent;
       }
     }
 
@@ -2688,6 +2698,11 @@
         --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
         border-block-width: 0;
       }
+
+      :scope .ib-card-outline.ib-fullbleed-md {
+        --ib-timeline-bg: var(--ib-shell-main-bg, var(--ib-shell-tone, var(--ib-color-surface)));
+        background-color: transparent;
+      }
     }
 
     @media (64rem <= width < 80rem) {
@@ -2725,6 +2740,11 @@
       :scope .ib-card.ib-fullbleed-lg {
         --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
         border-block-width: 0;
+      }
+
+      :scope .ib-card-outline.ib-fullbleed-lg {
+        --ib-timeline-bg: var(--ib-shell-main-bg, var(--ib-shell-tone, var(--ib-color-surface)));
+        background-color: transparent;
       }
     }
 
@@ -2764,6 +2784,11 @@
         --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
         border-block-width: 0;
       }
+
+      :scope .ib-card-outline.ib-fullbleed-xl {
+        --ib-timeline-bg: var(--ib-shell-main-bg, var(--ib-shell-tone, var(--ib-color-surface)));
+        background-color: transparent;
+      }
     }
 
     @media (width >= 96rem) {
@@ -2801,6 +2826,11 @@
       :scope .ib-card.ib-fullbleed-xxl {
         --ib-card-p: max(var(--ib-fb-s), var(--ib-space-4));
         border-block-width: 0;
+      }
+
+      :scope .ib-card-outline.ib-fullbleed-xxl {
+        --ib-timeline-bg: var(--ib-shell-main-bg, var(--ib-shell-tone, var(--ib-color-surface)));
+        background-color: transparent;
       }
     }
   }

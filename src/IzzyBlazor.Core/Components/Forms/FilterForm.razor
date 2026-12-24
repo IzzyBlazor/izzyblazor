@@ -296,7 +296,7 @@
     private RenderFragment ClearLink => __builder =>
     {
         @* Asked as it's drawn, once the fields have joined: they say which keys are filters. *@
-        @if (HasValues)
+        @if (ShowsClear)
         {
             <a href="@ClearHref" class="ib-btn ib-btn-primary ib-btn-ghost ib-btn-sm ib-filter-clear ib-filter-clear-inline">@(ClearText ?? TextDefaults.ClearFilters)</a>
         }
@@ -373,7 +373,7 @@
 
     private RenderFragment Buttons(string box, string apply, string clear) => @<div class="@box">
         <button type="submit" class="@apply">@(ApplyText ?? TextDefaults.Apply)</button>
-        @if (HasValues)
+        @if (ShowsClear)
         {
             <a href="@ClearHref" class="@clear">@(ClearText ?? TextDefaults.ClearFilters)</a>
         }
@@ -392,6 +392,9 @@
 
     // A value set: not an operator, which only says what a value means.
     private bool HasValues => Query.Any(q => IsFilter(q.Key) && !_context.OperatorKeys.Contains(q.Key) && q.Value.Any(v => !string.IsNullOrEmpty(v)));
+
+    // The link beside the fields. Not for a search alone: its own clear button does the same, at once in a live form.
+    private bool ShowsClear => HasValues && !(Live && Fields is not { Count: > 0 } && _context.Fields is [FilterSearch]);
 
     // The grid around the toolbar hears what's set, for its empty state: no match, and one way back.
     private void ReportToHost()

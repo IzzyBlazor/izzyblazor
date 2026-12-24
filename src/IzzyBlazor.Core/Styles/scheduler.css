@@ -589,7 +589,8 @@
     .ib-sched-dow-short { display: inline; }
     /* New keeps its icon; its name is still "New appointment". */
     .ib-sched-new-text { display: none; }
-    .ib-sched-bar .ib-btn { --ib-btn-pad: var(--ib-space-2); }
+    /* Small text and padding, touch screens too, so the navigation and the view share one row on a phone. */
+    .ib-sched-bar .ib-btn { --ib-btn-pad: var(--ib-space-1); --ib-btn-font: var(--ib-text-sm); }
     /* The menus keep their words, not their icons; New keeps its icon. */
     :is(.ib-sched-cats-btn, .ib-sched-views-btn) > svg:first-child { display: none; }
     /* With the funnel hidden, the dot sits in the corner. */
