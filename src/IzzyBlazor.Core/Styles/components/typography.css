@@ -440,7 +440,8 @@
   }
 
   /* An item with a description or actions is a row: icon, text, actions at the end, which wrap
-     under the text when it's narrower than 12rem, as ListView's do. The text grows, so it holds the
+     under the text when it would be narrower than 9rem. On a phone, a short button stays at the end
+     of the row, where a thumb reaches it. The text grows, so it holds the
      actions at the end of its line; wrapped, they start under the text (with an icon, the text and
      the actions share .ib-list-body beside it, and the icon stays on the first line). */
   .ib-list-item-row,
@@ -462,7 +463,7 @@
   }
 
   :is(.ib-list-item-row, .ib-list-body) > .ib-list-content {
-    flex: 1 1 12rem;
+    flex: 1 1 9rem;
   }
 
   /* Actions with no text button (icon buttons, badges, switches) stay beside the text however narrow:
@@ -482,19 +483,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--ib-space-2);
-  }
-
-  /* Narrow (its space under 40rem), a list whose actions include a text button ("Change", "Add an
-     authenticator app") puts every item's actions on their own line under its text, so no list mixes
-     the two. Icon buttons, badges and switches stay beside the text. */
-  @container (width < 40rem) {
-    .ib-list:has(> .ib-list-item-row > .ib-list-actions .ib-btn:not(.ib-btn-icon-only),
-                 > .ib-list-item-row > .ib-list-body > .ib-list-actions .ib-btn:not(.ib-btn-icon-only)) {
-      & > .ib-list-item-row > .ib-list-actions,
-      & > .ib-list-item-row > .ib-list-body > .ib-list-actions {
-        flex-basis: 100%;
-      }
-    }
   }
 
   /* The line sits in the middle of the gap: the gap above it, the same again below. The gap is

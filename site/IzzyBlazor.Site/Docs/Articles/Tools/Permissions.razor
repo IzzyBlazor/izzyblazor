@@ -99,7 +99,9 @@
         <TextBlock>
             Other roles can manage users too, such as a help desk's: list them in <Code>ManageUsers</Code> beside Admin
             (<Code>policy.RequireRole("Admin", "Support")</Code>), or check the permission for them on the Roles page.
-            Users in those roles can give and take every role but Admin, and can't change Admins' accounts. izzy refuses a
+            Users in those roles can't give the Admin role or change Admins' accounts. With the
+            Roles pages, they give only the roles whose permissions they have, and can't change the account of a user
+            who has more. izzy refuses a
             <Code>ManageUsers</Code> policy without Admin, or one that requires a claim or only a login.
         </TextBlock>
         <TextBlock>

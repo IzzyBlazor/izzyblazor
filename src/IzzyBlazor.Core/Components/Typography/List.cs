@@ -16,7 +16,7 @@ internal sealed record ListContext(IconData? Icon, Color? IconColor);
 /// </summary>
 /// <phones>
 /// <list type="bullet">
-/// <item>Where its space is under 640px, a list whose actions include a text button puts every item's actions on their own line under its text.</item>
+/// <item>An item's actions stay at the end of its row, beside the text. A button too wide to leave the text 144px goes under it, so keep its label short, such as "Change".</item>
 /// </list>
 /// </phones>
 /// <accessibility>
