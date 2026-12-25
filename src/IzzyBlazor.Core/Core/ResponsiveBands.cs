@@ -10,6 +10,21 @@ internal static class ResponsiveBands
     private static readonly (Breakpoint? Breakpoint, string Name)[] Bands =
         [(null, "base"), (Breakpoint.Sm, "sm"), (Breakpoint.Md, "md"), (Breakpoint.Lg, "lg"), (Breakpoint.Xl, "xl"), (Breakpoint.Xxl, "xxl")];
 
+    /// <summary>
+    /// A choice that changes a component's own CSS, such as a RadioGroup's Orientation: its class alone when one value
+    /// holds at every width, else the class of each band where it's <paramref name="when"/>.
+    /// </summary>
+    public static ClassBuilder AddSwitch<T>(this ClassBuilder classes, Responsive<T> value, string name, T when) where T : struct
+    {
+        if (value.IsSingle)
+        {
+            return classes.Add(name, EqualityComparer<T>.Default.Equals(value.Base, when));
+        }
+
+        Add(classes, value, name, when);
+        return classes;
+    }
+
     /// <summary>Adds <c>{prefix}-{band}</c> for each band where the setting is <paramref name="when"/>.</summary>
     public static void Add(ClassBuilder classes, Responsive<bool> value, string prefix, bool when = true) =>
         Add<bool>(classes, value, prefix, when);

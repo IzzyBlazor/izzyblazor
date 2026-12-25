@@ -107,29 +107,17 @@
   .ib-td-underline { text-decoration-line: underline; text-underline-offset: 0.15em; }
   .ib-td-line-through { text-decoration-line: line-through; }
 
-  .ib-tw-wrap { text-wrap: wrap; }
-  .ib-tw-no-wrap { text-wrap: nowrap; }
-  .ib-tw-balance { text-wrap: balance; }
-  .ib-tw-pretty { text-wrap: pretty; }
-
   .ib-italic { font-style: italic; }
   .ib-tabular { font-variant-numeric: tabular-nums; }
 
   .ib-keep-lines { white-space: pre-line; }
 
+  /* Its nowrap is written again after the style props (truncate.css), so it wins over Wrap. */
   .ib-truncate {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     min-width: 0;
-  }
-
-  .ib-clamp {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: var(--ib-clamp);
-    line-clamp: var(--ib-clamp);
-    overflow: hidden;
   }
 }
 

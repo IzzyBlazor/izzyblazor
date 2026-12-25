@@ -422,8 +422,16 @@ Use the same name for the same idea everywhere:
 | `Size` | `ControlSize` for anything that lines up with buttons and fields | Button, fields, Tabs, Table |
 | `{Component}{Region}` parts: `CardHeader`, `DialogFooter`, `SidebarBody`… | Regions written among a component's content instead of named fragments, so the content needs no `<ChildContent>` wrapper. Content outside the parts is the body; an optional `{Component}Body` exists where the body needs something (layout props, `Flush`, filling the space). Parts the host draws in its own place (`CardMedia`, `CardHeader`, `CardActions`, `SidebarHeader`, `SidebarFooter`, `DialogHeader`, `BannerActions`, `EmptyStateActions`, `AccordionHeader`, `SiteNavFooter`) derive from `ComponentPart` and don't see a form they're written inside; parts drawn where they're written (`CardBody`, `CardFooter`, `DialogBody`, `DialogFooter`, `SidebarBody`, `AlertActions`) are ordinary components and do | Card, Dialog/Drawer, AppSidebar, Alert, Banner, EmptyState, AccordionItem, SiteNav |
 
-On/off switches are plain `bool`s so they can be written bare (`<Box Grow>`); anything that changes
-with screen size is `Responsive<T>`. Two-way state follows Blazor's `@bind-X` pattern (`Open`/
+A parameter is `Responsive<T>` when it only changes layout: spacing, direction, alignment, widths, text
+size, how lines wrap. Everything else takes one value: colors and variants, `ControlSize`, where a popover
+opens, anything that changes keys or what screen readers hear (`Tabs.Orientation`, a list's `MaxHeight`),
+and columns that follow the component's own width (`Form.Columns`). A change of form at a width is an
+`XBelow` breakpoint or a `SmallScreen` enum. Showing or hiding by width is always `HiddenFrom` or
+`VisibleFrom`; `Visible` and `Hidden` never depend on width.
+
+On/off switches are plain `bool`s so they can be written bare (`<Box Grow>`). A bare `Responsive<bool>`
+compiles, then throws when it renders: Razor passes it an untyped `true`. The few there are (`FullBleed`,
+`ShowHeader`) are always written with a value. Two-way state follows Blazor's `@bind-X` pattern (`Open`/
 `OpenChanged`, `Selected`/`SelectedChanged`).
 
 Other fixed choices are enums. On a component named like an HTML element (`Button`, `Select`,

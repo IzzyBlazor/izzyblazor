@@ -13,7 +13,7 @@
         <TemplateColumn Title="Status" Width="7.Rem" Priority="1" Context="order">
             <Badge Status="Rows.StatusOf(order.Status)" Dot>@order.Status</Badge>
         </TemplateColumn>
-        <ActionColumn Context="order" HideBelow="Breakpoint.Sm">
+        <ActionColumn Context="order" VisibleFrom="Breakpoint.Sm">
             <MenuItem Icon="Lucide.Pencil" Href="@Navigation.GetUriWithQueryParameter("edit", order.Number)">Edit</MenuItem>
         </ActionColumn>
     </Columns>

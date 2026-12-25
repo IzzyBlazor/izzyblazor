@@ -33,11 +33,17 @@
 
         <Heading Level="2">What's responsive</Heading>
         <TextBlock>
-            Parameters for direction, gap, spacing, columns, sizes and alignment accept a map, so they can change with
-            screen size. So do a few switches that differ on a phone, such as <Code>FullBleed</Code> and a DataGrid's
+            Parameters that only change layout accept a map: spacing, direction, alignment, columns, widths, text size and
+            how lines wrap. So do a few switches that differ on a phone, such as <Code>FullBleed</Code> and a DataGrid's
             <Code>ShowHeader</Code>. Layout switches such as <Code>Grow</Code>, <Code>Shrink</Code>, <Code>Wrap</Code> and
             <Code>Inline</Code> are plain booleans, so you can write them bare, as in <Code>&lt;Row Wrap&gt;</Code>. Each
             component's page in the <Anchor Href="docs/api">API reference</Anchor> marks its responsive parameters.
+        </TextBlock>
+        <TextBlock>
+            Other parameters take one value for every width: colors and variants, a control's <Code>Size</Code>, where a
+            popover opens, and anything that changes keys or what screen readers hear, such as the
+            <Code>Orientation</Code> of <Code>Tabs</Code>. A <Code>MaxHeight</Code> on a list, a table or a code block is one
+            value too, since it makes the box a tab stop.
         </TextBlock>
 
         <Heading Level="2">What changes on its own</Heading>

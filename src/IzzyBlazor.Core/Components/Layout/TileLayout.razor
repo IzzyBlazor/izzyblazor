@@ -97,7 +97,7 @@ else
     [Parameter] public Length RowHeight { get; set; } = Length.Rem(8);
 
     /// <summary>Space between tiles, in spacing steps (0 to 16). Defaults to 4.</summary>
-    [Parameter] public int Gap { get; set; } = 4;
+    [Parameter] public Responsive<int> Gap { get; set; } = 4;
 
     /// <summary>
     /// The layout saved for this person: each tile's place and size by its <see cref="Tile.Id"/>.
@@ -270,7 +270,7 @@ else
         }
 
         styles.AddVar("tiles-row-h", RowHeight.ToString());
-        styles.AddVar("tiles-gap", StyleValues.Spacing(Gap));
+        ApplyResponsive(classes, styles, Gap, "ib-gap", "gap", StyleValues.Spacing);
     }
 
     /// <inheritdoc />

@@ -53,8 +53,12 @@ export const STYLE_PROPS = [
   { cls: "ib-mb", prop: "margin-block-end", v: "mb" },
   { cls: "ib-ms", prop: "margin-inline-start", v: "ms" },
   { cls: "ib-me", prop: "margin-inline-end", v: "me" },
-  { cls: "ib-bg", prop: "background-color", v: "bg" },
-  { cls: "ib-fg", prop: "color", v: "fg" },
+  // one: a single value for every width (a color, a border style), so no class per breakpoint.
+  { cls: "ib-bg", prop: "background-color", v: "bg", one: true },
+  { cls: "ib-fg", prop: "color", v: "fg", one: true },
+  // Text. Before the sizes and overflow, which win over them.
+  { cls: "ib-tw", prop: "text-wrap", v: "tw" },
+  { cls: "ib-clamp", prop: "line-clamp", v: "clamp", extra: "display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; -webkit-line-clamp: {v}; " },
   // Variable names must not clash with tokens: --ib-radius-md is a token, so the
   // Radius prop uses --ib-rounded and --ib-rounded-md. The build checks this.
   { cls: "ib-radius", prop: "border-radius", v: "rounded" },
@@ -79,8 +83,8 @@ export const STYLE_PROPS = [
   { cls: "ib-bb", prop: "border-block-end", v: "bb", tpl: "{v} var(--ib-bst-now, solid) var(--ib-bc-now, var(--ib-color-border))" },
   { cls: "ib-bs", prop: "border-inline-start", v: "bs", tpl: "{v} var(--ib-bst-now, solid) var(--ib-bc-now, var(--ib-color-border))" },
   { cls: "ib-be", prop: "border-inline-end", v: "be", tpl: "{v} var(--ib-bst-now, solid) var(--ib-bc-now, var(--ib-color-border))" },
-  { cls: "ib-bc", prop: "border-color", v: "bc", now: "--ib-bc-now" },
-  { cls: "ib-bst", v: "bst", now: "--ib-bst-now" },
+  { cls: "ib-bc", prop: "border-color", v: "bc", now: "--ib-bc-now", one: true },
+  { cls: "ib-bst", v: "bst", now: "--ib-bst-now", one: true },
   { cls: "ib-grow", prop: "flex-grow", v: "grow" },
   { cls: "ib-shrink", prop: "flex-shrink", v: "shrink" },
   { cls: "ib-basis", prop: "flex-basis", v: "basis" },
@@ -115,8 +119,8 @@ function generateCss() {
     [...readFileSync(join(root, "src/IzzyBlazor.Core/Styles/tokens.css"), "utf8").matchAll(/(--ib-[a-z0-9-]+)\s*:/g)].map((m) => m[1])
   );
   let props = header;
-  for (const { v } of STYLE_PROPS) {
-    for (const name of [v, ...bps.map((bp) => `${v}-${bp}`)]) {
+  for (const { v, one } of STYLE_PROPS) {
+    for (const name of [v, ...(one ? [] : bps.map((bp) => `${v}-${bp}`))]) {
       if (tokens.has(`--ib-${name}`)) {
         throw new Error(`Style prop variable --ib-${name} clashes with a design token of the same name. Rename the prop's variable.`);
       }
@@ -134,12 +138,12 @@ function generateCss() {
   // breakpoints that have a value, so an unset base never overrides a component's
   // default, and a larger breakpoint wins by source order.
   const rules = (bp) =>
-    STYLE_PROPS.map(({ cls, prop, v, tpl, now }) => {
+    STYLE_PROPS.filter((p) => !bp || !p.one).map(({ cls, prop, v, tpl, now, extra }) => {
       const suffix = bp ? `-${bp}` : "";
       const value = `var(--ib-${v}${suffix})`;
       const current = now ? `${now}: ${value}; ` : "";
       const declaration = prop ? `${prop}: ${tpl ? tpl.replace("{v}", value) : value}; ` : "";
-      return `  .${cls}${suffix} { ${current}${declaration}}`;
+      return `  .${cls}${suffix} { ${current}${extra ? extra.replace("{v}", value) : ""}${declaration}}`;
     }).join("\n");
 
   let styleProps = header + "@layer izzy.utilities {\n" + rules(null) + "\n";

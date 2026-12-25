@@ -104,6 +104,9 @@ public readonly struct Responsive<T>
     /// <summary>Whether <see cref="Base"/> was given, so the value at the narrowest widths is this one's.</summary>
     internal bool HasBase => (_set & 1) != 0;
 
+    /// <summary>Whether it's one value for every width: only <see cref="Base"/> is set.</summary>
+    internal bool IsSingle => _set == 1;
+
     /// <inheritdoc />
     public override string ToString() =>
         IsEmpty ? "(empty)" : string.Join(" ", Entries.Select(e => e.Breakpoint is null ? $"{e.Value}" : $"{e.Breakpoint.Value.Name()}:{e.Value}"));

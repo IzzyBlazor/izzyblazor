@@ -5,8 +5,8 @@ namespace IzzyBlazor;
 /// <summary>
 /// Base class for layout and surface components. Adds the surface props (padding, background,
 /// text color, radius, shadow, borders, heights, overflow) to the item props of
-/// <see cref="LayoutItemBase"/>. Every prop takes a single value or a breakpoint map, except the
-/// on/off switches.
+/// <see cref="LayoutItemBase"/>. Every layout prop takes a single value or a breakpoint map;
+/// colors and the border style take one value.
 /// </summary>
 /// <example>
 /// <code>
@@ -50,7 +50,7 @@ public abstract class StyledComponentBase : LayoutItemBase
     [Parameter] public Responsive<int> PaddingEnd { get; set; }
 
     /// <summary>Background color.</summary>
-    [Parameter] public Responsive<Color> Bg { get; set; }
+    [Parameter] public Color? Bg { get; set; }
 
     /// <summary>
     /// Keeps it in view while the page scrolls past it, 24px below any sticky header or banner, as
@@ -70,7 +70,7 @@ public abstract class StyledComponentBase : LayoutItemBase
     /// Text color. When not set and <see cref="Bg"/> is a theme color, the matching contrast color is
     /// used automatically (<c>Bg="Color.Primary"</c> gets <c>Color.OnPrimary</c> text).
     /// </summary>
-    [Parameter] public Responsive<Color> Color { get; set; }
+    [Parameter] public Color? Color { get; set; }
 
     /// <summary>Corner radius.</summary>
     [Parameter] public Responsive<Radius> Radius { get; set; }
@@ -116,14 +116,14 @@ public abstract class StyledComponentBase : LayoutItemBase
     [Parameter] public Responsive<int> BorderEnd { get; set; }
 
     /// <summary>The border color, for borders set here or the component's own. Defaults to <see cref="IzzyBlazor.Color.Border"/>.</summary>
-    [Parameter] public Responsive<Color> BorderColor { get; set; }
+    [Parameter] public Color? BorderColor { get; set; }
 
     /// <summary>
     /// How borders set here are drawn (<see cref="IzzyBlazor.BorderStyle.Dashed"/>,
     /// <see cref="IzzyBlazor.BorderStyle.Dotted"/>), and the own border of a <see cref="Card"/> or a bordered
     /// <see cref="EmptyState"/>. Solid by default (dashed on an EmptyState).
     /// </summary>
-    [Parameter] public Responsive<BorderStyle> BorderStyle { get; set; }
+    [Parameter] public BorderStyle? BorderStyle { get; set; }
 
     /// <inheritdoc />
     private protected override void BuildLayoutAttributes(ClassBuilder classes, StyleBuilder styles, bool itemProps)
@@ -144,9 +144,8 @@ public abstract class StyledComponentBase : LayoutItemBase
 
         classes.Add("ib-sticky", Sticky);
         classes.Add("ib-pinned", Pinned);
-        ApplyResponsive(classes, styles, Bg, "ib-bg", "bg", StyleValues.Color);
-        var textColor = Color.IsEmpty ? Bg.Select(bg => bg.ContrastText) : Color;
-        ApplyResponsive(classes, styles, textColor, "ib-fg", "fg", StyleValues.Color);
+        ApplyOne(classes, styles, Bg, "ib-bg", "bg", StyleValues.Color);
+        ApplyOne(classes, styles, Color ?? Bg?.ContrastText, "ib-fg", "fg", StyleValues.Color);
         ApplyResponsive(classes, styles, Radius, "ib-radius", "rounded", StyleValues.Radius);
         ApplyResponsive(classes, styles, Shadow, "ib-shadow", "elevation", StyleValues.Shadow);
         if (itemProps)
@@ -166,8 +165,8 @@ public abstract class StyledComponentBase : LayoutItemBase
         ApplyResponsive(classes, styles, Overflow, "ib-ov", "ov", StyleValues.Overflow);
         ApplyAxis(classes, styles, Either(BorderX, Border), BorderStart, BorderEnd, "bx", "bs", "be", StyleValues.BorderWidth);
         ApplyAxis(classes, styles, Either(BorderY, Border), BorderTop, BorderBottom, "by", "bt", "bb", StyleValues.BorderWidth);
-        ApplyResponsive(classes, styles, BorderColor, "ib-bc", "bc", StyleValues.Color);
-        ApplyResponsive(classes, styles, BorderStyle, "ib-bst", "bst", StyleValues.BorderStyle);
+        ApplyOne(classes, styles, BorderColor, "ib-bc", "bc", StyleValues.Color);
+        ApplyOne(classes, styles, BorderStyle, "ib-bst", "bst", StyleValues.BorderStyle);
         if (itemProps)
         {
             LayoutItemProps.ApplyFlex(classes, styles, this);

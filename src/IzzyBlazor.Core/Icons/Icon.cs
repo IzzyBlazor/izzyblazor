@@ -33,7 +33,7 @@ public class Icon : IzzyComponentBase
     [Parameter] public IconSize Size { get; set; } = IconSize.Md;
 
     /// <summary>Color. Defaults to the surrounding text color.</summary>
-    [Parameter] public Responsive<Color> Color { get; set; }
+    [Parameter] public Color? Color { get; set; }
 
     /// <summary>
     /// Accessible name. When set, the icon is announced as an image with this label;
@@ -67,7 +67,7 @@ public class Icon : IzzyComponentBase
         classes.Add("ib-icon");
         classes.Add($"ib-icon-{Size.ToString().ToLowerInvariant()}", Size != IconSize.Md);
         classes.Add("ib-icon-spin", Spin);
-        ApplyResponsive(classes, styles, Color, "ib-fg", "fg", StyleValues.Color);
+        ApplyOne(classes, styles, Color, "ib-fg", "fg", StyleValues.Color);
     }
 
     /// <inheritdoc />

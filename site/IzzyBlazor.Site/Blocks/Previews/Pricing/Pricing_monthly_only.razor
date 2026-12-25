@@ -11,7 +11,7 @@
                 @foreach (var tier in Tiers)
                 {
                     <Card Description="@tier.For" Size="ControlSize.Lg"
-                          Border="@(tier.Popular ? 2 : default(Responsive<int>))" BorderColor="@(tier.Popular ? Color.Primary : default(Responsive<Color>))">
+                          Border="@(tier.Popular ? 2 : default(Responsive<int>))" BorderColor="@(tier.Popular ? Color.Primary : null)">
                         @* The badge shares the name's line, so the sentence under it runs the card's full width. *@
                         <CardHeader>
                             <Row Gap="3" Align="Align.Center" Justify="Justify.Between" Wrap MarginBottom="2">

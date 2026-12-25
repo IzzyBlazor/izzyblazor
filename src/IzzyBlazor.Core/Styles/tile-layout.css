@@ -9,7 +9,6 @@
     display: grid;
     grid-template-columns: repeat(var(--ib-tiles-cols), minmax(0, 1fr));
     grid-auto-rows: var(--ib-tiles-row-h);
-    gap: var(--ib-tiles-gap);
     inline-size: 100%;
     min-inline-size: 0;
   }

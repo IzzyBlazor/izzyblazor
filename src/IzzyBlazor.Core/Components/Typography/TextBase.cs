@@ -41,7 +41,7 @@ public abstract class TextBase : Box
     [Parameter] public bool Italic { get; set; }
 
     /// <summary>How lines break: normal, never, balanced or pretty.</summary>
-    [Parameter] public TextWrap? Wrap { get; set; }
+    [Parameter] public Responsive<TextWrap> Wrap { get; set; }
 
     /// <summary>
     /// Keeps the line breaks in the text, for text someone typed into a multi-line field: each new line starts a
@@ -52,8 +52,8 @@ public abstract class TextBase : Box
     /// <summary>Keep to one line and end with an ellipsis when it does not fit.</summary>
     [Parameter] public bool Truncate { get; set; }
 
-    /// <summary>Show at most this many lines, ending with an ellipsis.</summary>
-    [Parameter] public int? LineClamp { get; set; }
+    /// <summary>Show at most this many lines, ending with an ellipsis; 0 shows them all, as in <c>new() { Base = 2, Sm = 0 }</c>.</summary>
+    [Parameter] public Responsive<int> LineClamp { get; set; }
 
     /// <summary>Equal-width digits, so numbers line up in columns and do not jitter when they change.</summary>
     [Parameter] public bool TabularNums { get; set; }
@@ -92,22 +92,18 @@ public abstract class TextBase : Box
         if (LetterSpacing is { } tracking) classes.Add($"ib-ls-{Kebab(tracking)}");
         if (Transform is { } transform) classes.Add($"ib-tt-{Kebab(transform)}");
         if (Decoration is { } decoration) classes.Add($"ib-td-{Kebab(decoration)}");
-        if (Wrap is { } wrap) classes.Add($"ib-tw-{Kebab(wrap)}");
+        ApplyResponsive(classes, styles, Wrap, "ib-tw", "tw", wrap => wrap.ToString().ToLowerInvariant());
         classes.Add("ib-italic", Italic);
         classes.Add("ib-truncate", Truncate);
         classes.Add("ib-keep-lines", KeepLines);
         classes.Add("ib-tabular", TabularNums);
 
-        if (LineClamp is { } lines)
+        ApplyResponsive(classes, styles, LineClamp, "ib-clamp", "clamp", lines => lines switch
         {
-            if (lines < 1)
-            {
-                throw new ArgumentOutOfRangeException(nameof(LineClamp), lines, "LineClamp must be at least 1.");
-            }
-
-            classes.Add("ib-clamp");
-            styles.AddVar("clamp", lines.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        }
+            0 => "none",
+            > 0 => lines.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            _ => throw new ArgumentOutOfRangeException(nameof(LineClamp), lines, "LineClamp must be 0 (no limit) or more."),
+        });
     }
 
     /// <summary><c>LineThrough</c> becomes <c>line-through</c>, <c>NoWrap</c> becomes <c>no-wrap</c>.</summary>

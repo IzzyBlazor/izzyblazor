@@ -1,0 +1,4 @@
+/* Truncate keeps to one line whatever Wrap says, so this comes after the style props. */
+@layer izzy.utilities {
+  .ib-truncate { white-space: nowrap; }
+}

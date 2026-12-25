@@ -58,7 +58,7 @@ public enum RowActionOverflow
 /// &lt;/ActionColumn&gt;
 /// </code>
 /// </example>
-[ImportantParameters(nameof(Overflow), nameof(HideBelow))]
+[ImportantParameters(nameof(Overflow), nameof(VisibleFrom))]
 public sealed class ActionColumn<TItem> : IzzyPartBase
 {
     /// <summary>
@@ -76,11 +76,11 @@ public sealed class ActionColumn<TItem> : IzzyPartBase
     [Parameter] public RowActionOverflow Overflow { get; set; }
 
     /// <summary>
-    /// Below this width, such as <c>Breakpoint.Sm</c> on a phone, the column and its actions leave the grid:
+    /// Shows the column only from this breakpoint up. Below it, such as <c>Breakpoint.Sm</c> on a phone, its actions leave the grid:
     /// for rows that open their record (<c>RowHref</c>), whose page has the same actions, so a tap on a phone
     /// has one meaning. Not while a row is being edited in place. Off by default.
     /// </summary>
-    [Parameter] public Breakpoint? HideBelow { get; set; }
+    [Parameter] public Breakpoint? VisibleFrom { get; set; }
 
     [CascadingParameter] internal TableViewBase<TItem>? Table { get; set; }
 

@@ -104,7 +104,7 @@
     [Parameter] public Func<TValue, string?>? ItemDescription { get; set; }
 
     /// <summary>Stack options vertically (the default) or in a row. Not used with <see cref="Chips"/>, which wrap in a row.</summary>
-    [Parameter] public Orientation Orientation { get; set; } = Orientation.Vertical;
+    [Parameter] public Responsive<Orientation> Orientation { get; set; } = IzzyBlazor.Orientation.Vertical;
 
     /// <summary>
     /// Shows the options as chips in a wrapping row, the chosen one filled with a check. They stay
@@ -112,9 +112,11 @@
     /// </summary>
     [Parameter] public bool Chips { get; set; }
 
-    private string OptionsClass => Chips ? "ib-radio-options ib-chips"
-        : Orientation == Orientation.Horizontal ? "ib-radio-options ib-radio-horizontal"
-        : "ib-radio-options";
+    private string OptionsClass => new ClassBuilder()
+        .Add("ib-radio-options")
+        .AddSwitch(Chips ? default : Orientation, "ib-radio-horizontal", IzzyBlazor.Orientation.Horizontal)
+        .Add("ib-chips", Chips)
+        .Build()!;
 
     private IEnumerable<TValue> Options
     {

@@ -2079,6 +2079,14 @@
     column-gap: var(--ib-space-5);
   }
 
+  /* Orientation by breakpoint: the class of each band of widths where it's Horizontal. */
+  @media (width < 40rem) { .ib-radio-horizontal-base { flex-direction: row; flex-wrap: wrap; column-gap: var(--ib-space-5); } }
+  @media (40rem <= width < 48rem) { .ib-radio-horizontal-sm { flex-direction: row; flex-wrap: wrap; column-gap: var(--ib-space-5); } }
+  @media (48rem <= width < 64rem) { .ib-radio-horizontal-md { flex-direction: row; flex-wrap: wrap; column-gap: var(--ib-space-5); } }
+  @media (64rem <= width < 80rem) { .ib-radio-horizontal-lg { flex-direction: row; flex-wrap: wrap; column-gap: var(--ib-space-5); } }
+  @media (80rem <= width < 96rem) { .ib-radio-horizontal-xl { flex-direction: row; flex-wrap: wrap; column-gap: var(--ib-space-5); } }
+  @media (width >= 96rem) { .ib-radio-horizontal-xxl { flex-direction: row; flex-wrap: wrap; column-gap: var(--ib-space-5); } }
+
   /* Chips: each option a pill; the native input covers it, unseen, so a click anywhere toggles
      it and the ring and fill follow the input's state. The check shows once chosen. */
   .ib-chips {

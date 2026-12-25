@@ -351,7 +351,7 @@
                 Bind<bool?>(builder, field, answer, nameof(DynamicAnswer.Flag), answer.Flag, v => answer.Flag = v, required);
                 builder.AddComponentParameter(20, nameof(RadioGroup<bool?>.Items), YesNo);
                 builder.AddComponentParameter(21, nameof(RadioGroup<bool?>.ItemText), (Func<bool?, string>)(v => v == true ? TextDefaults.Yes : TextDefaults.No));
-                builder.AddComponentParameter(22, nameof(RadioGroup<bool?>.Orientation), Orientation.Horizontal);
+                builder.AddComponentParameter(22, nameof(RadioGroup<bool?>.Orientation), (Responsive<Orientation>)Orientation.Horizontal);
                 builder.CloseComponent();
                 break;
             case DynamicFieldType.Person:

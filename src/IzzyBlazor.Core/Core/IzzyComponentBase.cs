@@ -124,6 +124,12 @@ public abstract partial class IzzyComponentBase : IzzyPartBase
         Func<T, string> map) =>
         LayoutItemProps.Write(classes, styles, value, cssClass, varName, map);
 
+    /// <summary>A style prop with one value for every width, such as a color; nothing when it's null.</summary>
+    private protected static void ApplyOne<T>(ClassBuilder classes, StyleBuilder styles, T? value, string cssClass, string varName, Func<T, string> map) where T : struct
+    {
+        if (value is { } one) LayoutItemProps.Write<T>(classes, styles, one, cssClass, varName, map);
+    }
+
     [GeneratedRegex("^[a-z][a-z0-9-]*$")]
     private static partial Regex TagName();
 }
