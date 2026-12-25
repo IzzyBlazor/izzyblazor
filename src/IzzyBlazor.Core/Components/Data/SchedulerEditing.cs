@@ -129,6 +129,27 @@ public sealed class SchedulerDelete<TItem>
     }
 }
 
+/// <summary>A drag to new times on a <see cref="Scheduler{TItem}"/>, for its <c>OnMove</c>. With an error added, the appointment goes back and the message shows above the view.</summary>
+/// <typeparam name="TItem">The appointments' type.</typeparam>
+public sealed class SchedulerMove<TItem>
+{
+    private readonly Action<string> _error;
+
+    internal SchedulerMove(TItem item, DateTime start, DateTime end, Action<string> error) => (Item, Start, End, _error) = (item, start, end, error);
+
+    /// <summary>The appointment that moved, as loaded: its own times haven't changed.</summary>
+    public TItem Item { get; }
+
+    /// <summary>When it starts now: the same as before when only its end was dragged.</summary>
+    public DateTime Start { get; }
+
+    /// <summary>When it ends now.</summary>
+    public DateTime End { get; }
+
+    /// <summary>Reports why it can't move, shown above the view.</summary>
+    public void AddError(string message) => _error(message);
+}
+
 /// <summary>Gets a static post's values. A part of its own for <see cref="FormMappingScope"/>, which keeps each Scheduler's post to itself.</summary>
 internal sealed class SchedulerEditBinding : ComponentBase
 {

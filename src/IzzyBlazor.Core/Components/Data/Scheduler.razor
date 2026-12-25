@@ -47,7 +47,9 @@
     EditDialogForm puts a form of your own in the dialog instead, for what a use case needs.
 
     With ItemHref, an appointment is a link to a page of its own instead: a meeting's page in a
-    CRM, a booking's in a clinic. Hovering still shows its card.
+    CRM, a booking's in a clinic. Hovering still shows its card. NewHref does the same for a new one:
+    New and a click on empty time go to your page, with the time in its address. OnMove saves a drag
+    without the Scheduler's form, whatever the model keeps, such as a start and a length.
 
     On phones:
     - On a screen under 640px, Week and Work week show their days as a list, by day, as Agenda does:
@@ -96,7 +98,7 @@
 *@
 
 <ib-scheduler @attributes="AdditionalAttributes" class="@_class" style="@_style" role="region" aria-label="@(Label ?? TextDefaults.SchedulerName)"
-              data-ib-view-key="@ViewKey" data-ib-new="@(Editable ? EditHref(NewKey) : null)" data-ib-movable="@(Movable ? "" : null)" data-ib-start-key="@StartKey" data-ib-edit-key="@EditKey" data-ib-day-start="@DayStart" data-ib-scheduler-id="@(_partLinks.Any(l => l.HasParts) ? PartsId : null)">
+              data-ib-view-key="@ViewKey" data-ib-new="@(NewHref ?? (Editable ? EditHref(NewKey) : null))" data-ib-new-start-key="@(NewHref is null ? null : NewStartKey)" data-ib-movable="@(Movable ? "" : null)" data-ib-start-key="@StartKey" data-ib-edit-key="@EditKey" data-ib-day-start="@DayStart" data-ib-scheduler-id="@(_partLinks.Any(l => l.HasParts) ? PartsId : null)">
     <link rel="stylesheet" href="@Assets["_content/IzzyBlazor.Core/scheduler.css"]" />
     @{
         var culture = CalendarGrid.Gregorian(CultureInfo.CurrentCulture);
@@ -457,10 +459,38 @@
     /// </summary>
     [Parameter] public Func<TItem, string?>? ItemHref { get; set; }
 
+    /// <summary>
+    /// The page that adds an appointment, such as <c>bookings/new</c>, in place of the form in a
+    /// dialog: the toolbar's New button goes there, and with script a click on empty time. The time is
+    /// added to its address, <c>bookings/new?start=2026-11-17T09:30</c>, for the page to read with
+    /// <c>[SupplyParameterFromQuery] DateTime? Start</c>. Leave it null for someone who can't add one.
+    /// </summary>
+    [Parameter] public string? NewHref { get; set; }
+
+    /// <summary>
+    /// Saves a drag to new times in the day and week views, on a static page too, in place of
+    /// <see cref="OnSave"/>: with <see cref="ItemHref"/>, appointments that open their own pages can be
+    /// dragged. <c>move.Start</c> and <c>move.End</c> are the new times, for you to set, so
+    /// <see cref="Start"/> and <see cref="End"/> can be worked out from what you keep, such as a start
+    /// and a length. <c>move.AddError</c> puts the appointment back and says why above the view. Needs
+    /// <see cref="ItemKey"/>, and an <see cref="ItemHref"/> or a form where the times can be changed
+    /// without a drag; an appointment with neither doesn't move.
+    /// </summary>
+    [Parameter, ModeSupport] public EventCallback<SchedulerMove<TItem>> OnMove { get; set; }
+
+    // What NewHref's address calls the time: its page has one Scheduler's appointment, so no prefix.
+    private const string NewStartKey = "start";
+
+    // Whether there's a New button, and empty time to click: a page of yours for it, or the form.
+    private bool CanAdd => NewHref is not null || Editable;
+
     private bool Editable => (OnSave.HasDelegate || EditDialogForm is not null) && ItemKey is not null;
 
-    // Dragging saves new times through OnSave, so it needs one.
-    private bool Movable => OnSave.HasDelegate && ItemKey is not null;
+    // Dragging saves new times through OnMove or OnSave, so it needs one.
+    private bool Movable => (OnMove.HasDelegate || OnSave.HasDelegate) && ItemKey is not null;
+
+    // One with no page and no form can't have its times changed from the keyboard, so it isn't dragged either.
+    private bool CanMove(TItem item) => Movable && (Editable || ItemHref?.Invoke(item) is not null);
 
     private string EditKey => Prefix + "appointment";
 
@@ -583,11 +613,11 @@
 
     private bool PlacedOutside(Type part) => _partLinks.Any(l => l.IsPlaced(part));
 
-    // Whether the Scheduler shows a part: Categories with categories, the view menu with more than one view, New when editable.
+    // Whether the Scheduler shows a part: Categories with categories, the view menu with more than one view, New when one can be added.
     private bool PartShows(Type part) =>
         part == typeof(SchedulerCategories) ? Kinds.Count > 0
         : part == typeof(SchedulerViews) ? Views.Count > 1
-        : part != typeof(SchedulerNew) || Editable;
+        : part != typeof(SchedulerNew) || CanAdd;
 
     // Its tile's or card's link, and its id's, unless another Scheduler has it.
     private void ClaimParts()
@@ -659,6 +689,11 @@
         if (OnSave.HasDelegate && ItemKey is null)
         {
             throw new InvalidOperationException("A Scheduler with OnSave needs an ItemKey, such as b => b.Id.ToString(), which names the appointment a link opens.");
+        }
+
+        if (OnMove.HasDelegate && (ItemKey is null || (ItemHref is null && !Editable)))
+        {
+            throw new InvalidOperationException("A Scheduler with OnMove needs an ItemKey, such as b => b.Id.ToString(), which names the appointment that moved, and an ItemHref, an OnSave or an EditDialogForm, where its times can be changed without a drag.");
         }
 
         if (OnSave.HasDelegate)
@@ -866,7 +901,13 @@
         return uri.AbsolutePath + uri.Query;
     }
 
-    private string NewHref(DateOnly day) => EditHref(NewKey, day.ToDateTime(new TimeOnly(Math.Clamp(DayStart, 0, 23), 0)));
+    // Where New goes: NewHref's page, or this one with the form open.
+    private string NewLink(DateOnly day)
+    {
+        var start = day.ToDateTime(new TimeOnly(Math.Clamp(DayStart, 0, 23), 0));
+        return NewHref is null ? EditHref(NewKey, start)
+            : Navigation.GetUriWithQueryParameters(NewHref, new Dictionary<string, object?> { [NewStartKey] = Iso(start) });
+    }
 
     // This page with the form closed.
     private string ClosedHref
@@ -1016,7 +1057,7 @@
                                 var e = entries.First(x => x.Index == box.Index);
                                 var isShort = box.Height < 45.0 / 1440;
                                 var detail = DetailText(e);
-                                var boxData = Editable
+                                var boxData = Editable || CanMove(_items[e.Index])
                                     ? new Dictionary<string, object?> { ["draggable"] = "false", ["data-ib-item"] = ItemKey!(_items[e.Index]), ["data-ib-start"] = Iso(e.Start), ["data-ib-end"] = Iso(e.End), ["data-ib-cut"] = box.StartsBefore || box.EndsAfter ? "" : null }
                                     : null;
                                 RenderFragment boxContent = AppointmentTemplate is { } boxTemplate ? @<text>
@@ -1391,11 +1432,11 @@
         </Menu>
     };
 
-    RenderFragment? ISchedulerToolbar.NewPart => !Editable ? null : __builder =>
+    RenderFragment? ISchedulerToolbar.NewPart => !CanAdd ? null : __builder =>
     {
         // A day the view shows, so the new appointment is where the reader can see it.
         var date = SchedulerLayout.Shown(CurrentView, CurrentDate, FirstDay, AgendaDays);
-            <a class="ib-btn ib-btn-primary ib-btn-solid ib-sched-new" href="@NewHref(date)" data-ib-key="@Key("c")" aria-keyshortcuts="@Key("C")" aria-label="@TextDefaults.SchedulerNew" title="@TextDefaults.SchedulerNew">
+            <a class="ib-btn ib-btn-primary ib-btn-solid ib-sched-new" href="@NewLink(date)" data-ib-key="@Key("c")" aria-keyshortcuts="@Key("C")" aria-label="@TextDefaults.SchedulerNew" title="@TextDefaults.SchedulerNew">
                 <OwnIcon Purpose="IconPurpose.Plus" /><span class="ib-sched-new-text">@TextDefaults.SchedulerNewShort</span>
             </a>
     };
@@ -1410,7 +1451,8 @@
     private bool _saving;
     private bool _ending;
 
-    private string? CurrentEdit => Editable && !_ending ? Query(EditKey) ?? _refused : null;
+    // A new one's form isn't opened by the address when NewHref adds them on a page of its own.
+    private string? CurrentEdit => Editable && !_ending && (Query(EditKey) ?? _refused) is { } key && (NewHref is null || key != NewKey) ? key : null;
 
     private RenderFragment? Editor => CurrentEdit is not { Length: > 0 } key ? null : __builder =>
     {
@@ -1474,7 +1516,7 @@
         </Dialog>
     };
 
-    // Why OnSave refused the last drag, with a form of your own: said above the view.
+    // Why the last drag was refused, by OnMove, or by OnSave with a form of your own: said above the view.
     private List<string>? _moveRefusal;
 
     // The form's model: the appointment's values, a new one's at the time asked, or what was posted.
@@ -1733,14 +1775,14 @@
         </EditForm>
     };
 
-    // A drop: the appointment at its new times, saved through OnSave like the form's. Refused, the
-    // form opens with the new times and the message.
+    // A drop: the appointment at its new times, saved through OnMove, or through OnSave like the form's.
+    // Refused by OnSave, the form opens with the new times and the message.
     private async Task MoveAsync(EditContext context)
     {
         var move = (SchedulerMoveFields)context.Model;
         _moveRefusal = null;
         // A move that isn't made (another still saving, gone, unreadable) draws the box back too.
-        if (_saving || move.Key is not { } key || _items.FirstOrDefault(i => ItemKey!(i) == key) is not { } item)
+        if (_saving || move.Key is not { } key || _items.FirstOrDefault(i => ItemKey!(i) == key) is not { } item || !CanMove(item))
         {
             _moves++;
             return;
@@ -1754,6 +1796,49 @@
             return;
         }
 
+        // The boxes' style changes with each move, so a box the script left where it was dropped is
+        // drawn again where the server has it: refused at once, made once the new times have loaded
+        // (sooner, a provider's load would draw it at its old time first).
+        if (!(OnMove.HasDelegate ? await MoveOwnAsync(item, start, end) : await MoveSavedAsync(key, item, start, end)))
+        {
+            _moves++;
+            return;
+        }
+
+        if (!RendererInfo.IsInteractive)
+        {
+            Navigation.NavigateTo(Navigation.Uri);
+            return;
+        }
+
+        await LoadAsync();
+        _moves++;
+    }
+
+    // A drag through OnMove. False when it was refused.
+    private async Task<bool> MoveOwnAsync(TItem item, DateTime start, DateTime end)
+    {
+        var messages = new List<string>();
+        var move = new SchedulerMove<TItem>(item, start, end, messages.Add);
+        _saving = true;
+        try
+        {
+            await OnMove.InvokeAsync(move);
+        }
+        finally
+        {
+            _saving = false;
+        }
+
+        (_move.Key, _move.Start, _move.End) = (null, null, null);
+        if (messages.Count == 0) return true;
+        _moveRefusal = messages;
+        return false;
+    }
+
+    // A drag through OnSave, which gets everything the form would. False when it was refused.
+    private async Task<bool> MoveSavedAsync(string key, TItem item, DateTime start, DateTime end)
+    {
         var fields = new SchedulerEditFields
         {
             Title = _title!(item)?.ToString(),
@@ -1781,36 +1866,24 @@
         }
 
         (_move.Key, _move.Start, _move.End) = (null, null, null);
-        // The boxes' style changes with each move, so a box the script left where it was dropped is
-        // drawn again where the server has it: refused at once, made once the new times have loaded
-        // (sooner, a provider's load would draw it at its old time first).
         if (save.HasErrors && EditDialogForm is not null)
         {
-            _moves++;
             _moveRefusal = messages;
-            return;
+            return false;
         }
 
         if (save.HasErrors)
         {
-            _moves++;
             // The form, open at the new times, says why.
             (_editFor, _editItem, _model) = (key, item, fields);
             _context = new EditContext(_model);
             _messages = new ValidationMessageStore(_context);
             foreach (var m in messages) _messages.Add(new FieldIdentifier(_model, ""), m);
             _refused = key;
-            return;
+            return false;
         }
 
-        if (!RendererInfo.IsInteractive)
-        {
-            Navigation.NavigateTo(Navigation.Uri);
-            return;
-        }
-
-        await LoadAsync();
-        _moves++;
+        return true;
     }
 
     // A move refused: its form shows though the address doesn't name it.

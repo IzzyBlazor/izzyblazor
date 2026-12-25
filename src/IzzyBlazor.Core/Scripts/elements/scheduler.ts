@@ -26,10 +26,10 @@ const dayDiff = (a: string, b: string) => Math.round((Date.parse(`${b.slice(0, 1
 /**
  * <ib-scheduler> adds to a Scheduler the server drew: the day and week views open scrolled to the
  * working day (DayStart); the toolbar's shortcuts while focus is in it (t today, n and p next and
- * previous, d w x m a the views, c a new appointment), as Google Calendar's; and with OnSave, a
- * click on empty time opens a new appointment there, and in the day and week views an appointment
+ * previous, d w x m a the views, c a new appointment), as Google Calendar's; with a form or NewHref, a
+ * click on empty time opens a new appointment there; and with OnMove or OnSave, in the day and week views an appointment
  * drags to another time or day, or its bottom edge to change its end, by quarter hours. A drop
- * posts the hidden move form (the server saves it through OnSave, on a static page too). Links,
+ * posts the hidden move form (the server saves it through them, on a static page too). Links,
  * the form and the toolbar work without this.
  */
 class Scheduler extends IzzyElement {
@@ -145,8 +145,6 @@ class Scheduler extends IzzyElement {
     }, { capture: true, signal });
     this.#refocus();
 
-    const newHref = this.dataset.ibNew;
-    if (!newHref) return;
     this.addEventListener("pointerdown", (e) => this.#press(e, signal), { signal });
   }
 
@@ -276,10 +274,11 @@ class Scheduler extends IzzyElement {
     }, 200);
   }
 
-  // A new appointment at a day and minute: the form's link with the start set.
+  // A new appointment at a day and minute: the link to its form, or to NewHref's page, with the start set.
   #open(day: string, minutes: number): void {
-    const url = new URL(this.dataset.ibNew!, location.href);
-    url.searchParams.set(this.dataset.ibStartKey!, iso(day, minutes));
+    // NewHref's address may be relative to the app, as its links are.
+    const url = new URL(this.dataset.ibNew!, document.baseURI);
+    url.searchParams.set(this.dataset.ibNewStartKey ?? this.dataset.ibStartKey!, iso(day, minutes));
     const a = document.createElement("a");
     a.href = url.pathname + url.search;
     a.hidden = true;
@@ -307,7 +306,7 @@ class Scheduler extends IzzyElement {
 
     // Empty time: a click opens a new appointment there (to the half hour), a month's day at the working day.
     if (!box) {
-      if (target.closest("a, button")) return;
+      if (!this.dataset.ibNew || target.closest("a, button")) return;
       const up = (u: PointerEvent) => {
         press.abort();
         if (Math.hypot(u.clientX - e.clientX, u.clientY - e.clientY) > DRAG_PX) return;
@@ -324,7 +323,7 @@ class Scheduler extends IzzyElement {
     }
 
     // An appointment: a drag moves it, from its bottom edge resizes it; a click is its link. Not
-    // without OnSave (an EditDialogForm alone), or for one cut by the days shown.
+    // without OnMove or OnSave (an EditDialogForm alone), or for one cut by the days shown.
     if (!this.hasAttribute("data-ib-movable") || box.hasAttribute("data-ib-cut")) return;
     const start = box.dataset.ibStart!;
     const finish = box.dataset.ibEnd!;

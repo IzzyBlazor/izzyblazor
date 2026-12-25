@@ -47,6 +47,49 @@ public class SchedulerRenderTests : BunitContext
     }
 
     [Fact]
+    public void With_pages_of_its_own_New_goes_to_NewHref_and_a_drag_saves_through_OnMove()
+    {
+        var booking = new Booking { Id = 7, Room = "Room 2", Start = new DateTime(2026, 11, 9, 9, 0, 0), End = new DateTime(2026, 11, 9, 10, 0, 0) };
+        var busy = false;
+        var cut = Render<Scheduler<Booking>>(p => p
+            .Add(c => c.Items, [booking])
+            .Add(c => c.Start, b => b.Start)
+            // Worked out, so OnSave would refuse it.
+            .Add(c => c.End, b => b.Start.AddMinutes(60))
+            .Add(c => c.Title, b => b.Room)
+            .Add(c => c.ItemKey, b => b.Id.ToString())
+            .Add(c => c.Date, new DateOnly(2026, 11, 9))
+            .Add(c => c.ItemHref, b => $"bookings/{b.Id}")
+            .Add(c => c.NewHref, "bookings/new?room=2")
+            .Add(c => c.OnMove, (SchedulerMove<Booking> move) =>
+            {
+                if (busy) move.AddError("Room 2 is taken then.");
+                else move.Item.Start = move.Start;
+            }));
+
+        Assert.Equal("bookings/new?room=2&start=2026-11-09T08:00", Uri.UnescapeDataString(cut.Find(".ib-sched-new").GetAttribute("href")!));
+
+        Drag("2026-11-10T14:00", "2026-11-10T15:00");
+        Assert.Equal(new DateTime(2026, 11, 10, 14, 0, 0), booking.Start);
+
+        busy = true;
+        Drag("2026-11-11T14:00", "2026-11-11T15:00");
+        Assert.Equal(new DateTime(2026, 11, 10, 14, 0, 0), booking.Start);
+        Assert.Contains("Room 2 is taken then.", cut.Markup);
+        // The Scheduler's own form stays shut.
+        Assert.Empty(cut.FindAll("[name='ib-sched.Title']"));
+
+        // As the script posts a drop.
+        void Drag(string start, string end)
+        {
+            cut.Find("form.ib-sched-move input[name$='.Key']").Change("7");
+            cut.Find("form.ib-sched-move input[name$='.Start']").Change(start);
+            cut.Find("form.ib-sched-move input[name$='.End']").Change(end);
+            cut.Find("form.ib-sched-move").Submit();
+        }
+    }
+
+    [Fact]
     public void An_appointment_opens_in_the_form_and_a_save_copies_its_new_times_to_it()
     {
         var booking = new Booking { Id = 7, Room = "Room 2", Start = new DateTime(2026, 11, 9, 9, 0, 0), End = new DateTime(2026, 11, 9, 10, 0, 0) };

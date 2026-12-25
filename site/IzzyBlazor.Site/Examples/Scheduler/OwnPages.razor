@@ -1,0 +1,68 @@
+@inject NavigationManager Navigation
+@* A physiotherapy clinic whose visits have pages of their own: each opens its page, New and a click
+   on empty time open the page that books one, and a drag saves at once. A visit keeps its start and
+   its length, so its end is worked out. *@
+<Stack Gap="4" Grow>
+    <Scheduler TItem="Visit" Items="_visits" Start="v => v.Start" End="v => v.Start.AddMinutes(v.Minutes)" Title="v => v.Patient" Detail="v => v.Therapist"
+               ItemKey="v => v.Id.ToString()" ItemHref="@(_ => "#")" NewHref="@NewVisit" OnMove="Move" View="SchedulerView.WorkWeek" QueryPrefix="physio-" />
+    @if (Start is { } start)
+    {
+        <Alert Status="Status.Info">@($"Your page for a new visit opens here, starting {start:dddd, MMMM d} at {start:t}.")</Alert>
+    }
+</Stack>
+
+@code {
+    [CascadingParameter] private HttpContext? Http { get; set; }
+
+    // The time New or a click on empty time asked for. In your app, the visits/new page reads this.
+    [SupplyParameterFromQuery] private DateTime? Start { get; set; }
+
+    // In your app, "visits/new", and ItemHref is v => $"visits/{v.Id}". Here it's this page.
+    private string NewVisit => new Uri(Navigation.Uri).PathAndQuery;
+
+    private List<Visit> _visits = [];
+
+    // Stands in for your database, with a copy of the visits for each visitor to this site.
+    protected override void OnInitialized() => _visits = IzzyBlazor.Site.Examples.DataGrid.ExampleRows.For(Http, "physio-visits", Seed);
+
+    // Sets what a visit keeps from its new times, unless its therapist is busy then.
+    private void Move(SchedulerMove<Visit> move)
+    {
+        var visit = move.Item;
+        if (_visits.Any(v => v != visit && v.Therapist == visit.Therapist && v.Start < move.End && v.Start.AddMinutes(v.Minutes) > move.Start))
+        {
+            move.AddError($"{visit.Therapist} already has a visit then.");
+            return;
+        }
+
+        (visit.Start, visit.Minutes) = (move.Start, (int)(move.End - move.Start).TotalMinutes);
+    }
+
+    private static List<Visit> Seed()
+    {
+        // The Monday of the week shown today, whichever day the culture starts its week on.
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var first = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
+        var monday = today.AddDays(-(((int)today.DayOfWeek - (int)first + 7) % 7)).AddDays(((int)DayOfWeek.Monday - (int)first + 7) % 7);
+        DateTime At(int day, int hour, int minute = 0) => monday.AddDays(day).ToDateTime(new TimeOnly(hour, minute));
+        return
+        [
+            new() { Id = 1, Patient = "R. Okafor", Therapist = "Lena Hart", Start = At(0, 9), Minutes = 45 },
+            new() { Id = 2, Patient = "M. Alvarez", Therapist = "Sam Whitlock", Start = At(0, 11), Minutes = 60 },
+            new() { Id = 3, Patient = "J. Chen", Therapist = "Lena Hart", Start = At(1, 10), Minutes = 45 },
+            new() { Id = 4, Patient = "S. Novak", Therapist = "Sam Whitlock", Start = At(1, 14), Minutes = 60 },
+            new() { Id = 5, Patient = "T. Brooks", Therapist = "Lena Hart", Start = At(2, 9, 30), Minutes = 60 },
+            new() { Id = 6, Patient = "A. Haddad", Therapist = "Lena Hart", Start = At(3, 13), Minutes = 45 },
+            new() { Id = 7, Patient = "L. Moreau", Therapist = "Sam Whitlock", Start = At(4, 10), Minutes = 60 },
+        ];
+    }
+
+    private sealed class Visit
+    {
+        public int Id { get; set; }
+        public string Patient { get; set; } = "";
+        public string Therapist { get; set; } = "";
+        public DateTime Start { get; set; }
+        public int Minutes { get; set; }
+    }
+}
