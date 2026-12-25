@@ -28,6 +28,7 @@ static class Pictures
         _ when m.Id == "notifications" => Site + "tools/cli/notifications",
         _ when m.Id == "notes" => Site + "tools/cli/notes",
         _ when m.Id == "help-center" => Site + "tools/cli/help-center",
+        _ when m.Id == "contact-form" => Site + "tools/cli/contact-form",
         _ => null,
     };
 

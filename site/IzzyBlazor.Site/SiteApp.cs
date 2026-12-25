@@ -206,6 +206,7 @@ public static class SiteApp
                     ("notifications", "tools/cli/notifications", "Notifications"),
                     ("notes", "tools/cli/notes", "Notes"),
                     ("help-center", "tools/cli/help-center", "Help center"),
+                    ("contact-form", "tools/cli/contact-form", "Contact form"),
                 }.Where(s => items.ContainsKey(s.Item1)).Select(s => (items[s.Item1].Manifest, s.Item2, s.Item3)));
         });
         // The Chat examples' stand-in model (canned answers, no API key).

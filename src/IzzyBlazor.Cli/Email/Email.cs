@@ -109,7 +109,7 @@ static class AppEmail
     }
 
     // A value as the app reads it, a number or text.
-    static string? Get(string json, string key)
+    internal static string? Get(string json, string key)
     {
         if (Auth.Settings.Get(json, key) is { } text) return text;
         try

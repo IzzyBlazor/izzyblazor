@@ -939,6 +939,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // izzy add page help-center (Pro): a help center and its editor, which writes the app's context, Program.cs, policy and menu as well as its files.
         if (args.Words.Count == 3 && args.Words[1].Equals("page", StringComparison.OrdinalIgnoreCase) && args.Words[2].Equals("help-center", StringComparison.OrdinalIgnoreCase))
             return AddHelpCenter(args);
+        // izzy add page contact-form (Pro): a contact form that emails a link to confirm, which writes the app's context, Program.cs, settings and menu as well as its files.
+        if (args.Words.Count == 3 && args.Words[1].Equals("page", StringComparison.OrdinalIgnoreCase) && args.Words[2].Equals("contact-form", StringComparison.OrdinalIgnoreCase))
+            return AddContactForm(args);
         // izzy add page notifications (Pro): notifications, which writes the app's context, Program.cs and header as well as its files.
         if (args.Words.Count == 3 && args.Words[1].Equals("page", StringComparison.OrdinalIgnoreCase) && args.Words[2].Equals("notifications", StringComparison.OrdinalIgnoreCase))
             return AddNotifications(args);
@@ -3257,7 +3260,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // Each set of a model's pages (by Name) is recorded once, as its last run made it: running it again replaces its
         // entry, and keeps its key; another set of pages for the model gets its own.
         // The Users page is one per app: a run again replaces its entry.
-        if (id is "users" or "audit-log" or "roles" or "notifications" or "notes" or "help-center")
+        if (id is "users" or "audit-log" or "roles" or "notifications" or "notes" or "help-center" or "contact-form")
             foreach (var earlier in items.Where(i => (string?)i?["id"] == id).ToList())
             {
                 key ??= (string?)earlier?["key"];
@@ -3271,7 +3274,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 items.Remove(earlier);
             }
         var taken = items.Select(i => (string?)i?["key"]).OfType<string>().ToHashSet();
-        while (key is null || (taken.Contains(key) && id is not ("crud" or "users" or "audit-log" or "roles" or "notifications" or "notes" or "help-center")))
+        while (key is null || (taken.Contains(key) && id is not ("crud" or "users" or "audit-log" or "roles" or "notifications" or "notes" or "help-center" or "contact-form")))
             key = Convert.ToHexStringLower(System.Security.Cryptography.RandomNumberGenerator.GetBytes(4));
         var entry = new JsonObject
         {

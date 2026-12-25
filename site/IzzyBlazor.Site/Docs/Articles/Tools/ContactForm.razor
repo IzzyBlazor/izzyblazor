@@ -1,0 +1,102 @@
+@page "/tools/cli/contact-form"
+
+@* izzy add page contact-form (src/IzzyBlazor.Cli/Auth/ContactForm.cs; catalog/contact-form, files in the Pro catalog:
+   ContactMessages/, Components/ContactUs/). Screenshots: img/templates/contact-form. *@
+
+<ArticlePage Section="tools" Slug="contact-form">
+    <Lead>
+        With IzzyBlazor Pro, izzy adds a contact form that people confirm by email. Each message is saved in your
+        database and emailed to your team.
+    </Lead>
+    <ChildContent>
+        <Heading Level="2">Add a contact form</Heading>
+        <TextBlock>
+            The app needs an Entity Framework Core database (<Code>izzy database add</Code>), and
+            <Anchor Href="tools/cli/email">email</Anchor> for the link people open. The Blazor starter has a Contact page
+            at <Code>/contact</Code> already: delete that page first, or give the form another address with
+            <Code>--route contact-us</Code>.
+        </TextBlock>
+        <Code Block Language="bash">@Add</Code>
+        <Image Src="img/templates/contact-form/form.webp" DarkSrc="img/templates/contact-form/form-dark.webp" Ratio="16 / 10.0"
+               Alt="Contact us: name, email, what it's about, subject and message, with a Send button" />
+        <TextBlock>
+            The form is at <Code>/contact</Code>, open to everyone. izzy adds two tables to your database
+            context, the form's services to <Code>Program.cs</Code>, its settings to <Code>appsettings.json</Code> and a link
+            to your menu.
+        </TextBlock>
+
+        <Heading Level="2">How a message is confirmed</Heading>
+        <Image Src="img/templates/contact-form/check-email.webp" DarkSrc="img/templates/contact-form/check-email-dark.webp" Ratio="16 / 10.0"
+               Alt="Check your email: a link was sent to nora@example.com, and it works for 24 hours" />
+        <TextBlock>
+            After someone presses Send, the form emails them a link. The link opens a page with a "Send my message" button, and
+            the message reaches you when they press it. This stops people from writing to you from an address that isn't
+            theirs.
+        </TextBlock>
+        <List>
+            <ListItem>A link works for 24 hours. After that, the page it opens asks them to send the message again.</ListItem>
+            <ListItem>An address gets at most three unopened links an hour, so the form can't fill someone's inbox. After that the page looks the same, but no link is sent and the message isn't kept.</ListItem>
+            <ListItem>A user who is logged in to an Individual account with a confirmed email skips the link.</ListItem>
+        </List>
+        <TextBlock>
+            In production, set <Code>Email:AppUrl</Code> to your app's address, such as
+            <Code>https://www.example.com</Code>, so emailed links always start with it.
+        </TextBlock>
+
+        <Heading Level="2">Options</Heading>
+        <Code Block Language="bash">izzy add page contact-form --to support@@example.com --topics "Sales,Billing,Support"</Code>
+        <List>
+            <ListItem><Code>--to</Code> emails each message to your team. A reply goes to the person who wrote.</ListItem>
+            <ListItem><Code>--topics</Code> asks "What is it about?", with your choices.</ListItem>
+            <ListItem><Code>--confirm false</Code> sends messages at once, from any address a person types.</ListItem>
+            <ListItem><Code>--route</Code> sets the form's address, <Code>contact</Code> by default.</ListItem>
+        </List>
+        <TextBlock>
+            <Code>To</Code>, <Code>Confirm</Code> and <Code>Topics</Code> are in the <Code>ContactForm</Code> section of
+            <Code>appsettings.json</Code>. Change them there, or run the command again. A run again leaves the files you've
+            changed as they are.
+        </TextBlock>
+        <TextBlock>After you add login or email to the app, run the command again so the form uses them.</TextBlock>
+
+        <Heading Level="2">Try it without a database or email</Heading>
+        <Code Block Language="bash">izzy add page contact-form --sample</Code>
+        <TextBlock>
+            <Code>--sample</Code> keeps messages in memory until the app stops. While you develop with no email server, the
+            page shows the link that would be emailed. To move to your database, set up email
+            (<Code>izzy email add smtp</Code>) and a database (<Code>izzy database add</Code>) if the app has neither. Then run
+            <Code>izzy add page contact-form --sample false</Code> and add the migration.
+        </TextBlock>
+
+        <Heading Level="2">Read the messages</Heading>
+        <TextBlock>
+            Every message is a <Code>ContactMessage</Code> in your database. To read them in the app, make pages that only
+            your admins can open. This needs login (<Code>izzy auth add individual</Code>):
+        </TextBlock>
+        <Code Block Language="bash">@ReadThem</Code>
+        <TextBlock>
+            Give yourself the role with <Code>izzy user set you@@example.com --role Admin</Code>, then log in again. If an
+            email to your team can't be sent, the message is still here, and the app's log says why.
+        </TextBlock>
+
+        <Heading Level="2">Make it yours</Heading>
+        <List>
+            <ListItem>To change the emails, edit <Code>ContactMessages/ContactMail.cs</Code>.</ListItem>
+            <ListItem>To keep messages somewhere else, implement <Code>IContactStore</Code> and name your class in <Code>Program.cs</Code>.</ListItem>
+            <ListItem>A link such as <Code>contact?subject=Refund</Code> fills in the subject. The <Anchor Href="tools/cli/help-center">help center</Anchor> does this with a search when you point its <Code>--contact</Code> here.</ListItem>
+        </List>
+    </ChildContent>
+</ArticlePage>
+
+@code {
+    private const string Add = """
+        izzy email add smtp
+        izzy add page contact-form --to support@example.com
+        dotnet ef migrations add ContactForm
+        izzy database update
+        """;
+
+    private const string ReadThem = """
+        izzy policy add ReadMessages --role Admin
+        izzy add crud ContactMessage --mode pages --actions view,delete --access ReadMessages
+        """;
+}

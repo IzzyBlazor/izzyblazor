@@ -48,6 +48,10 @@ sealed partial class Cli
                 if (!Regex.IsMatch(program, @"\bAddEntityFrameworkStores\b")) missing.Add("ef-database");
                 if (project.ReadFile(project.Host + "Email/EmailSender.cs") is null) missing.Add("email");
                 break;
+            case "contact-form":
+                if (!Regex.IsMatch(program, @"\bAddDbContext(Factory|Pool|PooledFactory)?<")) missing.Add("ef-database");
+                if (project.ReadFile(project.Host + "Email/EmailSender.cs") is null) missing.Add("email");
+                break;
             case "help-center":
             case "audit-log":
                 if (!signsIn) missing.Add("sign-in");
@@ -57,7 +61,7 @@ sealed partial class Cli
 
         // The admin pages: what their own add says. The rest: what they need, in the words of the add's check.
         string? reason = null;
-        if (m.Id is "users" or "roles" or "audit-log" or "notifications" or "help-center")
+        if (m.Id is "users" or "roles" or "audit-log" or "notifications" or "help-center" or "contact-form")
         {
             try
             {
@@ -68,6 +72,9 @@ sealed partial class Cli
                     "roles" => AppRoles.Add(project, state, item),
                     "notifications" => AppNotifications.Add(project, state, item),
                     "help-center" => AppHelpCenter.Add(project, state, item, new Dictionary<string, string>()),
+                    // The starter's own Contact page has the default address: that asks for a --route, and doesn't stop the form from fitting.
+                    "contact-form" => AppContactForm.Add(project, state, item, !AppContactForm.In(project) && Pages.RouteOf(project, "contact") is not null
+                        ? new Dictionary<string, string> { ["Route"] = "contact-us" } : []),
                     _ => AppAuditLog.Add(project, state, item),
                 };
             }
@@ -122,6 +129,7 @@ sealed partial class Cli
                 "roles" => project.ReadFile(project.Host + AppRoles.Page) is not null ? project.Host + AppRoles.Page : null,
                 "audit-log" => AppAuditLog.In(project) && project.ReadFile(project.Host + AppAuditLog.Page) is not null ? project.Host + AppAuditLog.Page : null,
                 "help-center" => AppHelpCenter.In(project) ? project.Host + AppHelpCenter.Page : null,
+                "contact-form" => AppContactForm.In(project) ? project.Host + AppContactForm.Page : null,
                 "notifications" => AppNotifications.In(project) && project.ReadFile(project.Host + AppNotifications.Page) is not null ? project.Host + AppNotifications.Page : null,
                 _ => null,
             };

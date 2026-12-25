@@ -1,0 +1,51 @@
+// izzy add page contact-form (Pro): a contact form that emails people a link before their message is sent, written into
+// the project as code you own. The pages are Components/ContactUs/ and the messages ContactMessages/, kept through
+// IContactStore: in the app's database, or in memory with --sample. The CLI (ContactForm.cs) writes what depends on the
+// app: the context's DbSets, Program.cs's lines, the ContactForm section of appsettings.json and the nav link. Every
+// file is in the private catalog. The free contact block is a section with a form alone.
+{
+  "id": "contact-form",
+  "name": "Contact form",
+  "keywords": ["contact form", "contact us", "contact page", "email confirmation", "support form", "message form"],
+  "kind": "page",
+  "tier": "pro",
+  "tags": ["Contact"],
+  "summary": "A contact form that people confirm by email. Each message is saved, and emailed to your team.",
+  "requires": ["Email (`izzy email add smtp`), for the link people open.", "An Entity Framework Core database (`izzy database add`). With neither, `--sample` lets you try the form."],
+  "considerations": ["The messages are new tables: run `dotnet ef migrations add ContactForm`, then `izzy database update`.", "The Blazor starter has a Contact page at `/contact`. Delete it, or give this form another address with `--route`.", "Set `Email:AppUrl` to your app's address in production, so emailed links always start with it.", "`--confirm false` sends messages at once, from any address a person types.", "`--sample` keeps messages in memory until the app stops. In Development, the page shows the link when no email server is set.", "An address gets at most three unopened links an hour. After that the page looks the same, but the message isn't kept.", "The Help desk kit has its own contact form, which starts a ticket."],
+  "screens": [
+    {"file": "form", "caption": "The form", "alt": "Contact us: name, email, what it's about, subject and message, with a Send button"},
+    {"file": "check-email", "caption": "Check your email", "alt": "Check your email: a link was sent to nora@example.com, and it works for 24 hours"},
+    {"file": "confirm", "caption": "The emailed link", "alt": "Send your message? A Send my message button, on the page the emailed link opens"},
+    {"file": "received", "caption": "Message sent", "alt": "We got your message: we'll reply by email"}
+  ],
+  "components": ["PageHeader", "Form", "FormErrors", "TextField", "Select", "TextArea", "FormActions", "Button", "Result", "Alert"],
+  "roles": {
+    "Form": "Sends the message with no circuit, and ignores bots that fill in a hidden field",
+    "Select": "What the message is about, from your topics",
+    "Result": "Check your email, message sent, and a link that has expired",
+    "Alert": "Says when the link couldn't be emailed"
+  },
+  "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
+  "modesNote": "The pages are the server's and always static: they save and email the message there.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "Route": { "type": "string", "default": "contact", "x-priority": "important", "description": "The form's address, without the leading slash." },
+      "To": { "type": "string", "default": "", "x-priority": "important", "description": "Your team's address, which each message is emailed to. Empty only saves them." },
+      "Confirm": { "type": "boolean", "default": true, "description": "Emails people a link, and sends their message when they confirm on the page it opens." },
+      "Topics": { "type": "string", "default": "", "description": "The choices under \"What is it about?\", with commas between them. Empty leaves the question out." },
+      "Sample": { "type": "boolean", "default": false, "description": "Tries the form with messages kept in memory, with no database or email." }
+    }
+  },
+  "exclude": [
+    { "if": "Sample", "paths": ["ContactMessages/EfContactStore.cs"] },
+    { "if": "!Sample", "paths": ["ContactMessages/MemoryContactStore.cs"] }
+  ],
+  "accessibility": [
+    "Every field has a visible label and is announced as required.",
+    "After a post with errors, the summary at the top of the form takes focus and lists them, and each field shows its own message.",
+    "Each step has its own page title and a level-one heading that says what happened, and takes focus after a post."
+  ],
+  "server": ["Components/**", "ContactMessages/**"]
+}
