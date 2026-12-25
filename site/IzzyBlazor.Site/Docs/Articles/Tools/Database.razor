@@ -28,6 +28,11 @@
             <Code>AppDbContext</Code> (or your own DbContext, when it isn't registered yet), adds the provider's package
             at your app's EF Core version, and writes the connection string.
         </TextBlock>
+        <TextBlock>
+            PostgreSQL saves a <Code>DateTime</Code> only when it's marked as UTC, and a time posted by a form isn't. When
+            your pages need it, izzy adds <Code>Data/PostgresDates.cs</Code> and a line in <Code>Program.cs</Code> that
+            mark those times as UTC for the whole DbContext, your own forms included.
+        </TextBlock>
 
         <Heading Level="2">Connect it</Heading>
         <TextBlock>

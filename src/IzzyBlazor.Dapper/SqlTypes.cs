@@ -60,7 +60,9 @@ public static class SqlTypes
             _ => throw new DataException($"A {value.GetType().Name} isn't a DateTimeOffset."),
         };
 
-        public override void SetValue(IDbDataParameter parameter, DateTimeOffset value) => parameter.Value = value;
+        // PostgreSQL keeps the moment alone, and its client refuses an offset that isn't UTC's.
+        public override void SetValue(IDbDataParameter parameter, DateTimeOffset value) =>
+            parameter.Value = parameter.GetType().Name == "NpgsqlParameter" ? value.ToUniversalTime() : value;
     }
 
     private sealed class DecimalHandler : SqlMapper.TypeHandler<decimal>

@@ -895,6 +895,8 @@ static partial class Crud
             ["HasMenu"] = layout is not null,
             ["OverHttp"] = http,
             ["InEf"] = context is not null,
+            // A date and time, which PostgreSQL takes only in UTC (PostgresDates).
+            ["HasDateTime"] = info.Fields.Any(f => Regex.IsMatch(f.Type, @"(^|\.)DateTime(Offset)?\??$")),
             ["InDapper"] = dapper,
             // The connection's data source, registered once for every Dapper store on it.
             ["HasDataSource"] = dapperDatabase is { } source && Database.HasDataSource(program, source.Name),

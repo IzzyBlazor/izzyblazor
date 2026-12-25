@@ -211,6 +211,8 @@ static partial class Crud
 
         var facts = new Dictionary<string, object>(project.Facts)
         {
+            // A date and time, which PostgreSQL takes only in UTC (PostgresDates).
+            ["HasDateTime"] = info.Fields.Any(f => Regex.IsMatch(f.Type, @"(^|\.)DateTime(Offset)?\??$")),
             ["Aliases"] = aliases.Select(a => (IReadOnlyDictionary<string, object>)new Dictionary<string, object> { ["Name"] = a.Key, ["Type"] = a.Value }).ToList(),
             ["InMemory"] = sample,
             ["WritesSample"] = sample && project.Added.Count > 0,
@@ -234,7 +236,10 @@ static partial class Crud
             ["SearchFields"] = Records(search, null, columns, [], f => f.Type, new Dictionary<string, Dictionary<string, object>>()),
             ["StatusValues"] = by is { Kind: FieldKind.Enum } ? Values(by) : [],
         };
-        var day = dateType == "DateTimeOffset" ? ".UtcDateTime.Date" : ".Date";
+        // The day in UTC. PostgreSQL reads a DateTimeOffset as UTC; SQL Server's Date is the day where it was recorded, and
+        // it can't group by UtcDateTime, so its days are counted from 1970.
+        string DayOf(string x) => dateType == "DateTimeOffset" && (context is null ? null : PostgresDates.ProviderOf(project, context.Name)) != "postgres"
+            ? $"DateTime.UnixEpoch.AddDays({x}.ToUnixTimeSeconds() / 86400)" : x + ".Date";
         var value = date.Nullable ? $"x.{date.Name}!.Value" : $"x.{date.Name}";
         var tokens = new Dictionary<string, string>(project.Tokens)
         {
@@ -261,7 +266,7 @@ static partial class Crud
             ["DateField"] = date.Name,
             ["DateLabelLower"] = Lower(date.Label),
             ["DateKey"] = date.Name.ToLowerInvariant(),
-            ["DateDay"] = dateType == "DateOnly" ? value : value + day,
+            ["DateDay"] = dateType == "DateOnly" ? value : DayOf(value),
             // A DateTime is kept in UTC, as crud's pages show and save it.
             ["Today"] = dateType == "DateOnly" ? "DateTime.Today" : "DateTime.UtcNow",
             ["DateStart"] = dateType switch

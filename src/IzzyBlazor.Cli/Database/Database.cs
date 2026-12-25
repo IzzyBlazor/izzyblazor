@@ -47,6 +47,10 @@ static partial class Database
         ["UseSqlite"] = "sqlite", ["UseSqlServer"] = "sqlserver", ["UseAzureSql"] = "sqlserver", ["UseNpgsql"] = "postgres",
     };
 
+    /// <summary>The provider a context is registered with; null when it isn't registered here, or its options name none.</summary>
+    public static string? ProviderOf(ProjectInfo project, string context) =>
+        ServerSources(project).SelectMany(s => Registrations(s.Path, s.Text)).Where(r => r.Context == context && r.Method is not null).Select(r => MethodProviders[r.Method!]).FirstOrDefault();
+
     // The starter's folder of each provider's Identity migrations.
     static string TemplateFolder(string provider) => provider switch { "sqlite" => "SqlLite", "sqlserver" => "SqlServer", _ => "Postgres" };
 
@@ -772,6 +776,9 @@ static partial class Database
             Write(registration.Path, code[..registration.MethodStart] + Method(to) + code[(registration.MethodStart + registration.MethodLength)..]);
             if (registration.MethodArguments > 1)
                 warnings.Add($"{registration.Path}:{registration.Line}'s {registration.Method} has options of its own after the connection: they're {Title(from!)}'s, so check them for {Title(to)}.");
+            // The pages it has already send times with no zone, which PostgreSQL refuses.
+            if (to == "postgres" && Text(state.ProgramCs) is { } main)
+                Write(state.ProgramCs, PostgresDates.AddTo(main, project, registration.Context, creates, warnings));
         }
         if (add && !named)
         {

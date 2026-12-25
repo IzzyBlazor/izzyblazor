@@ -36,7 +36,7 @@ sealed partial class Cli
         var written = new List<string>();
         app = Crud.PrepareReport(app, model, settings, notes, written);
         // The sample's model is read as if it were there, and written since it isn't.
-        var changes = Generator.Generate(item, settings, app with { ReadFile = onDisk }, null, BlockMerge(app));
+        var changes = PostgresDates.Add(Generator.Generate(item, settings, app with { ReadFile = onDisk }, null, BlockMerge(app)), app, notes);
         // What was made is said by the run that makes it, not by one that changes nothing.
         if (changes.Creates.Count > 0 || changes.Inserts.Count > 0) notes.InsertRange(0, written);
         if (notes.Count > 0)

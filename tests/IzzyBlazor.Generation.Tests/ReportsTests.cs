@@ -72,6 +72,11 @@ public sealed class ReportsTests : IDisposable
         // A run again keeps what it was given.
         Assert.Contains("Nothing to change", Izzy(app, ItemTier.Pro, "add", "page", "reports", "Invoice").Out);
 
+        // Moved to PostgreSQL, which refuses a time with no zone: one interceptor, for the pages there and any made after.
+        Assert.Equal(0, Izzy(app, ItemTier.Pro, "database", "set", "--provider", "postgres").Exit);
+        Assert.Equal(0, Izzy(app, ItemTier.Pro, "add", "crud", "Invoice", "--name", "Billing", "--mode", "pages").Exit);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(Read(app, "Program.cs"), @"AddInterceptors\(new Acme\.Data\.PostgresDates\(\)\)"));
+
         ProjectBuild.PointAtRepo(app);
         await ProjectBuild.BuildAsync(app, "reports");
     }

@@ -1079,7 +1079,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (made is not null) project = Pages.Prepare(project, made == "page", settings, notes);
         // The sample's model is read as if it were there, and written since it isn't.
         var changes = Generator.Generate(item, settings, sample ? project with { ReadFile = onDisk } : project, at, BlockMerge(project));
-        if (item.Manifest.Id == "crud") changes = WithRecordPermissions(WithAudited(WithImport(changes, item, settings, project, notes, flags.Overwrite), project, notes), project, notes);
+        if (item.Manifest.Id == "crud") changes = PostgresDates.Add(WithRecordPermissions(WithAudited(WithImport(changes, item, settings, project, notes, flags.Overwrite), project, notes), project, notes), project, notes);
         // What was made is said by the run that makes it, not by one that changes nothing.
         if (changes.Creates.Count > 0 || changes.Inserts.Count > 0 || changes.Packages.Count > 0) notes.InsertRange(0, written);
         if (notes.Count > 0)
@@ -1307,7 +1307,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             foreach (var (key, value) in picks.GetValueOrDefault(model) ?? []) own[key] = value;
             if (navIcons.TryGetValue(model, out var navIcon)) own["Icon"] = navIcon;
             var prepared = Crud.Prepare(current, model, own, notes[model] = [], written[model] = [], Plan == ItemTier.Pro, used);
-            var changes = WithAudited(WithImport(Generator.Generate(item, own, prepared, null, BlockMerge(prepared)), item, own, prepared, notes[model], flags.Overwrite), prepared, notes[model]);
+            var changes = PostgresDates.Add(WithAudited(WithImport(Generator.Generate(item, own, prepared, null, BlockMerge(prepared)), item, own, prepared, notes[model], flags.Overwrite), prepared, notes[model]), prepared, notes[model]);
             made[model] = changes;
             preparedOf[model] = prepared;
             warnings[model] = changes.Warnings;

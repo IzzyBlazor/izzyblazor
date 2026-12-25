@@ -7,6 +7,6 @@ await using var connection = await source.OpenConnectionAsync(request.Cancellati
 return await request.ToResultAsync(Orders.On(connection), (q, ct) => q.CountAsync(ct), (q, ct) => q.ToListAsync(ct));
 ```
 
-It supports SQLite, SQL Server and PostgreSQL, and reads which one from the connection. `AddSqlDataSource` registers a connection's `DbDataSource` by name and the type handlers SQLite needs for `Guid`, `DateTimeOffset` and `decimal`.
+It supports SQLite, SQL Server and PostgreSQL, and reads which one from the connection. `AddSqlDataSource` registers a connection's `DbDataSource` by name and the type handlers SQLite needs for `Guid`, `DateTimeOffset` and `decimal`. A PostgreSQL connection runs in UTC unless its string sets `Timezone`, so a `DateTime` from a form is saved as UTC.
 
 `izzy add crud <Model> --store dapper` creates a store that uses it. Docs: https://izzyblazor.com

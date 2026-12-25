@@ -10,7 +10,8 @@ public static class SqlServiceCollectionExtensions
     /// <summary>
     /// Registers a <see cref="DbDataSource"/> for the connection string, keyed by the connection's
     /// <paramref name="name"/> (a store takes it as <c>[FromKeyedServices("DefaultConnection")] DbDataSource</c>),
-    /// and Dapper's type handlers for SQLite (<see cref="SqlTypes.Register"/>).
+    /// and Dapper's type handlers (<see cref="SqlTypes.Register"/>). A PostgreSQL connection's time zone is UTC unless
+    /// the string names one, so a <see cref="DateTime"/> with no zone, as a form posts it, is saved as UTC.
     /// </summary>
     /// <param name="services">The app's services.</param>
     /// <param name="name">The connection's name in ConnectionStrings.</param>
@@ -26,6 +27,25 @@ public static class SqlServiceCollectionExtensions
 
         SqlTypes.Register();
         // Made by the container, so it's disposed with it.
-        return services.AddKeyedSingleton<DbDataSource>(name, (_, _) => factory.CreateDataSource(connectionString));
+        return services.AddKeyedSingleton<DbDataSource>(name, (_, _) => factory.CreateDataSource(InUtc(factory, connectionString)));
+    }
+
+    // PostgreSQL turns a time with no zone into a timestamptz in the connection's time zone, which is the server's own
+    // unless it's asked for: on a server in New York, 14:30 would be saved as 19:30 UTC.
+    private static string InUtc(DbProviderFactory factory, string connectionString)
+    {
+        if (factory.GetType().Name != "NpgsqlFactory" || factory.CreateConnectionStringBuilder() is not { } builder)
+        {
+            return connectionString;
+        }
+
+        builder.ConnectionString = connectionString;
+        if (builder.TryGetValue("Timezone", out var zone) && zone is string { Length: > 0 })
+        {
+            return connectionString;
+        }
+
+        builder["Timezone"] = "UTC";
+        return builder.ConnectionString;
     }
 }
