@@ -2079,7 +2079,8 @@ static partial class Crud
         FieldKind.Decimal => 7,
         FieldKind.Money => 9,
         FieldKind.Date or FieldKind.Time => 8.5,
-        FieldKind.DateTime => 11,
+        // "Dec 28, 2026 12:08 AM" on one line, at a touch screen's 16px too.
+        FieldKind.DateTime => 13.5,
         _ => null,
     };
 

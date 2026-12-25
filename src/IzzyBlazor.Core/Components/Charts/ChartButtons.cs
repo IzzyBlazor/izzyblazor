@@ -52,7 +52,7 @@ public abstract class ChartButtonBase : IzzyComponentBase, IDisposable
     }
 
     /// <summary>Opens a button of the chart tools' look, with what the script needs to find its chart.</summary>
-    private protected void Open(RenderTreeBuilder builder, string act, string label, bool iconOnly, string? extraClass = null, bool own = true)
+    private protected void Open(RenderTreeBuilder builder, string act, string label, bool iconOnly, string? extraClass = null, bool own = true, bool ghost = false)
     {
         var (cls, _) = BuildRootAttributes();
         builder.OpenElement(0, "button");
@@ -60,7 +60,8 @@ public abstract class ChartButtonBase : IzzyComponentBase, IDisposable
         if (own) builder.AddMultipleAttributes(1, AdditionalAttributes);
         builder.AddAttribute(2, "type", "button");
         builder.AddAttribute(3, "class", new ClassBuilder()
-            .Add("ib-btn ib-btn-neutral ib-btn-outline ib-btn-sm")
+            .Add("ib-btn ib-btn-neutral ib-btn-sm")
+            .Add(ghost ? "ib-btn-ghost" : "ib-btn-outline")
             .Add("ib-btn-icon-only", iconOnly)
             .Add(extraClass)
             .Add(cls)
@@ -107,7 +108,7 @@ public sealed class ChartDownload : ChartButtonBase
     /// <inheritdoc />
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        Open(builder, Act, TextDefaults.ChartDownload, iconOnly: true);
+        Open(builder, Act, TextDefaults.ChartDownload, iconOnly: true, ghost: true);
         // Chart's own download handler (chart.ts) takes it: the chart's id, or empty to find it.
         builder.AddAttribute(10, "data-ib-chart-download", ForId ?? "");
         builder.OpenComponent<OwnIcon>(11);

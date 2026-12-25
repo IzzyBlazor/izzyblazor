@@ -16,7 +16,7 @@ internal static class ChartTools
     {
         builder.OpenElement(0, "button");
         builder.AddAttribute(1, "type", "button");
-        builder.AddAttribute(2, "class", "ib-btn ib-btn-neutral ib-btn-outline ib-btn-sm ib-btn-icon-only ib-chart-download");
+        builder.AddAttribute(2, "class", "ib-btn ib-btn-neutral ib-btn-ghost ib-btn-sm ib-btn-icon-only ib-chart-download");
         builder.AddAttribute(3, "data-ib-script", true);
         builder.AddAttribute(4, "data-ib-chart-download", "");
         builder.AddAttribute(5, "aria-label", text.ChartDownload);
@@ -93,7 +93,7 @@ internal static class ChartTools
                 b.OpenElement(0, "button");
                 b.AddMultipleAttributes(1, wire);
                 b.AddAttribute(2, "type", "button");
-                b.AddAttribute(3, "class", header ? "ib-btn ib-btn-neutral ib-btn-outline ib-btn-sm ib-btn-icon-only" : "ib-btn ib-btn-neutral ib-btn-ghost ib-btn-sm ib-chart-data-button");
+                b.AddAttribute(3, "class", header ? "ib-btn ib-btn-neutral ib-btn-ghost ib-btn-sm ib-btn-icon-only" : "ib-btn ib-btn-neutral ib-btn-ghost ib-btn-sm ib-chart-data-button");
                 if (header) b.AddAttribute(8, "title", text.ChartShowData);
                 b.AddAttribute(4, "aria-labelledby", labelledBy);
                 b.OpenComponent<OwnIcon>(5);

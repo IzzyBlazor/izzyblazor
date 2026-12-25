@@ -9,6 +9,8 @@
  */
 @layer izzy.components {
   .ib-diff {
+    /* Lines start together, whatever the text around it does, such as a stacked table's values. */
+    text-align: start;
     display: block;
     width: 100%;
     min-width: 0;
