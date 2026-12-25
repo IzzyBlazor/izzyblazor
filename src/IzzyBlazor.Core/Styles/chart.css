@@ -358,7 +358,7 @@
   .ib-chart-size-texts { display: grid; margin-inline-start: calc(-1 * var(--ib-space-1)); font-size: var(--ib-text-xs); line-height: 1; color: var(--ib-color-muted); }
   .ib-chart-size-texts > span { grid-area: 1 / 1; align-self: start; position: relative; translate: 0 -50%; white-space: nowrap; }
 
-  /* Value labels (a series' Labels), centered on the spot the server (or the script) worked
+  /* Value labels (a series' Labels), on the spot the server (or the script) worked
      out, in the text color with a halo of the surface so they read on a bar or a grid line. */
   .ib-chart-dl {
     position: absolute;

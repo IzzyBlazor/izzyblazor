@@ -294,10 +294,10 @@ export interface Drawing {
 
 // ---- Value labels (ChartLayout.PlaceLabels), placed at the plot's real size. ----
 
-const GAP = 4, PAD = 2, LINE = 16;
+const GAP = 4, SIDE = 8, PAD = 2, LINE = 16;
 
-/** A spot: the label's center in pixels, and the bar it must stay inside, if any. */
-type Spot = [number, number, [number, number, number, number] | null, boolean?];
+/** A spot: the label's center in pixels, the bar it must stay inside, if any, whether it slides, and the way it runs from its edge beside a bar across (1 right, -1 left). */
+type Spot = [number, number, [number, number, number, number] | null, boolean?, number?];
 
 interface LabelAt {
   s: number;
@@ -315,7 +315,7 @@ function placeLabels(all: LabelAt[], W: number, H: number, slot: (s: number) => 
   // Labels that show overlapping or not go first, so the others step around them.
   const order = [...all].sort((a, b) => Number(b.force) - Number(a.force) || (b.r ?? 0) - (a.r ?? 0));
   for (const { s, text, w, spots, force, faded } of order) {
-    for (const [x, cy, bar, slide] of spots) {
+    for (const [x, cy, bar, slide, side = 0] of spots) {
       // Above or below its mark, a label near a side slides in to stay in the plot.
       const cx = slide ? Math.min(Math.max(x, w / 2 + PAD), Math.max(w / 2 + PAD, W - w / 2 - PAD)) : x;
       const box: [number, number, number, number] = [cx - w / 2 - PAD, cy - LINE / 2, cx + w / 2 + PAD, cy + LINE / 2];
@@ -325,7 +325,7 @@ function placeLabels(all: LabelAt[], W: number, H: number, slot: (s: number) => 
       if (!room) continue;
       if (!force && boxes.some((o) => box[0] < o[2] && o[0] < box[2] && box[1] < o[3] && o[1] < box[3])) break;
       boxes.push(box);
-      html += `<span${bar ? ` class="ib-chart-dl-in ib-chart-s${slot(s)}${faded ? " ib-chart-dl-faded" : ""}"` : ""} style="left:${Math.round(cx * 10) / 10}px;top:${Math.round(cy * 10) / 10}px;${color(s)}" data-ib-series="${s}">${esc(text)}</span>`;
+      html += `<span${bar ? ` class="ib-chart-dl-in ib-chart-s${slot(s)}${faded ? " ib-chart-dl-faded" : ""}"` : ""} style="left:${Math.round((cx - (side * w) / 2) * 10) / 10}px;top:${Math.round(cy * 10) / 10}px;${side ? `translate:${side > 0 ? "0" : "-100%"} -50%;` : ""}${color(s)}" data-ib-series="${s}">${esc(text)}</span>`;
       break;
     }
   }
@@ -599,10 +599,10 @@ export function draw(d: DrawData, hidden: Set<number>, plotPx: { w: number; h: n
       if (d.s[s].lm && text != null) {
         const tw = widthOf(text);
         const b: [number, number, number, number] = [x * W, y * H, (x + w) * W, (y + h) * H];
-        const mx = (b[0] + b[2]) / 2, my = (b[1] + b[3]) / 2, dw = GAP + tw / 2, dh = GAP + LINE / 2;
+        const mx = (b[0] + b[2]) / 2, my = (b[1] + b[3]) / 2, dw = SIDE + tw / 2, dh = GAP + LINE / 2;
         const dir = d.h ? (below ? "l" : "r") : below ? "b" : "t";
-        const out: Spot = dir === "t" ? [mx, b[1] - dh, null, true] : dir === "b" ? [mx, b[3] + dh, null, true] : dir === "r" ? [b[2] + dw, my, null] : [b[0] - dw, my, null];
-        const end: Spot = dir === "t" ? [mx, b[1] + dh, b] : dir === "b" ? [mx, b[3] - dh, b] : dir === "r" ? [b[2] - dw, my, b] : [b[0] + dw, my, b];
+        const out: Spot = dir === "t" ? [mx, b[1] - dh, null, true] : dir === "b" ? [mx, b[3] + dh, null, true] : dir === "r" ? [b[2] + dw, my, null, false, 1] : [b[0] - dw, my, null, false, -1];
+        const end: Spot = dir === "t" ? [mx, b[1] + dh, b] : dir === "b" ? [mx, b[3] - dh, b] : dir === "r" ? [b[2] - dw, my, b, false, -1] : [b[0] + dw, my, b, false, 1];
         const mode = d.s[s].lm;
         labelsAt.push({ s, text, w: tw, force: !!d.s[s].lo, faded, spots: stacked && mode !== 3 ? [[mx, my, b]] : mode === 2 ? [end] : [out, end] });
       }

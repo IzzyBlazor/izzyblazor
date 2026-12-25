@@ -354,6 +354,12 @@ public class ChartLayoutTests
         Assert.All(model.DataLabels, l => Assert.True(!l.Inside && l.DY < 0));
         Assert.True(model.OutsideRoom.Y > 0);
 
+        // Across, a label runs from its edge, so its gap to the bar is the same whatever its width.
+        var across = ChartLayout.Build(new ChartInput(["Shipped", "Refunded"],
+            [new ChartSeriesData("Revenue", ChartType.Bar, [19_913, -40]) { Labels = ChartLabels.Outside }])
+        { Horizontal = true, Culture = CultureInfo.InvariantCulture });
+        Assert.Equal([(8.0, 1), (-8.0, -1)], across.DataLabels.Select(l => (l.DX, l.Side)));
+
         var stacked = ChartLayout.Build(new ChartInput(["Q1"],
         [
             new ChartSeriesData("A", ChartType.Bar, [60]) { Labels = ChartLabels.Auto },

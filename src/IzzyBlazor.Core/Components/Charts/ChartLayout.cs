@@ -257,9 +257,11 @@ internal sealed record BoxMarks(
 /// moved by <c>DX</c>/<c>DY</c> pixels; it shows from the <c>From</c>th of
 /// <see cref="ChartLayout.Widths"/>. <c>Inside</c> is on the bar. <c>Justify</c>, when over 0, is
 /// how far its center keeps from the plot's sides, in pixels: a label above or below a point near
-/// an edge slides in rather than being left out.
+/// an edge slides in rather than being left out. <c>Side</c>, for a label at the end of a bar across,
+/// is the way it runs from <c>AX</c>/<c>DX</c>, which is then its edge and not its center: 1 to the
+/// right, -1 to the left. Its gap to the bar doesn't depend on how wide its text is.
 /// </summary>
-internal sealed record DataLabel(int Series, string Text, double AX, double DX, double AY, double DY, int From, bool Inside, double Justify = 0)
+internal sealed record DataLabel(int Series, string Text, double AX, double DX, double AY, double DY, int From, bool Inside, double Justify = 0, int Side = 0)
 {
     /// <summary>On a waterfall's bar: its kind ("up", "down" or "total"), for the fill its text color is picked against.</summary>
     public string? Change { get; init; }
@@ -1475,7 +1477,11 @@ internal static class ChartLayout
 
     // ---- Data labels. ----
 
-    private const double MarkGapPx = 4, LabelPadPx = 2;
+    // A label's gap to its mark: above or below it, where the line's height adds to it, and beside a bar across.
+    private const double MarkGapPx = 4, SideGapPx = 8, LabelPadPx = 2;
+
+    /// <summary>A value label's width: medium weight, and every digit as wide as the others (tabular), a 1 too.</summary>
+    private static double LabelWidth(string text) => Width(text.Replace('1', '0')) * 1.04;
 
     // An end label's start past the plot (chart.css's --ib-space-3), clear of the last marker.
     private const double EndGapPx = 12;
@@ -1515,7 +1521,7 @@ internal static class ChartLayout
             .SelectMany(s => model.LabelTexts[s] ?? []).OfType<string>().ToList();
         if (texts.Count == 0) return (0, 0);
         return input.Horizontal
-            ? (Math.Ceiling(texts.Max(t => Width(t) * 1.04) + MarkGapPx + LabelPadPx), 0)
+            ? (Math.Ceiling(texts.Max(LabelWidth) + SideGapPx + LabelPadPx), 0)
             : (0, LineHeightPx + MarkGapPx);
     }
 
@@ -1532,9 +1538,9 @@ internal static class ChartLayout
             {
                 if (texts[bar.Index] is not { } text) continue;
                 var (x0, y0, x1, y1) = (bar.X / 100, bar.Y / 100, (bar.X + bar.Width) / 100, (bar.Y + bar.Height) / 100);
-                var w = Width(text) * 1.04;
+                var w = LabelWidth(text);
                 var (mx, my) = ((x0 + x1) / 2, (y0 + y1) / 2);
-                var (dw, dh) = (MarkGapPx + w / 2, MarkGapPx + LineHeightPx / 2);
+                var (dw, dh) = (SideGapPx + w / 2, MarkGapPx + LineHeightPx / 2);
                 (double, double, double, double, (double, double, double, double)?) Out() => bar.Dir switch
                 {
                     't' => (mx, 0, y0, -dh, null),
@@ -1564,7 +1570,7 @@ internal static class ChartLayout
             {
                 var (px, py, i) = (mark.X / 100, mark.Y / 100, mark.Index);
                 if (texts[i] is not { } text) continue;
-                var w = Width(text) * 1.04;
+                var w = LabelWidth(text);
                 var d = (mark.R ?? 6) + MarkGapPx + LineHeightPx / 2;
                 (double, double, double, double, (double, double, double, double)?) above = (px, 0, py, -d, null), below = (px, 0, py, d, null);
                 candidates.Add((shape.Index, text, w, data.Labels == ChartLabels.Inside ? [below, above] : [above, below], null, i));
@@ -1614,7 +1620,8 @@ internal static class ChartLayout
             var from = Enumerable.Range(0, Widths.Length).FirstOrDefault(k => placed[k, c] is not null, -1);
             if (from < 0 || placed[Widths.Length - 1, c] is null) continue;
             var (ax, dx, ay, dy, inside, justify) = placed[from, c]!.Value;
-            model.DataLabels.Add(new DataLabel(candidates[c].S, candidates[c].Text, ax, dx, ay, dy, from, inside, Math.Ceiling(justify)) { Change = candidates[c].Change, Index = candidates[c].Index });
+            var side = Math.Sign(dx);
+            model.DataLabels.Add(new DataLabel(candidates[c].S, candidates[c].Text, ax, side * SideGapPx, ay, dy, from, inside, Math.Ceiling(justify), side) { Change = candidates[c].Change, Index = candidates[c].Index });
         }
     }
 

@@ -1018,7 +1018,7 @@
                         @foreach (var label in model.DataLabels)
                         {
                             var owner = model.Series[label.Series];
-                            <span class="@LabelClass(label, owner, selection)" style="left:@LabelLeft(label);top:calc(@Pct(label.AY) + @Num(label.DY)px);@ColorStyle(owner)" data-ib-series="@label.Series">@label.Text</span>
+                            <span class="@LabelClass(label, owner, selection)" style="left:@LabelLeft(label);top:calc(@Pct(label.AY) + @Num(label.DY)px);@(LabelSide(label) + ColorStyle(owner))" data-ib-series="@label.Series">@label.Text</span>
                         }
                     </div>
                     @if (redraw)
@@ -1825,6 +1825,9 @@
     private static string LabelLeft(DataLabel label) => label.Justify > 0
         ? $"clamp({Num(label.Justify)}px,{Pct(label.AX)},calc(100% - {Num(label.Justify)}px))"
         : $"calc({Pct(label.AX)} + {Num(label.DX)}px)";
+
+    // At the end of a bar across, a label runs from its edge; the rest are centered (chart.css).
+    private static string? LabelSide(DataLabel label) => label.Side switch { > 0 => "translate:0 -50%;", < 0 => "translate:-100% -50%;", _ => null };
 
     // A label on a bar carries its series' slot, for the fill its text color is picked against.
     private static string? LabelClass(DataLabel label, SeriesShape owner, ChartSelection? selection) =>
