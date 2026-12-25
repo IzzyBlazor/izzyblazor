@@ -67,7 +67,7 @@ public sealed class DataField<TItem>
     /// <summary>The operators it takes, of those its type takes (see <see cref="FilterOperator"/>); null for all of them.</summary>
     public IReadOnlyList<FilterOperator>? Operators { get; init; }
 
-    /// <summary>The values to choose from, value and text: an enum's names (with their <c>[Display(Name)]</c>) by default.</summary>
+    /// <summary>The values to choose from, value and text: an enum's names by default, each shown by its <c>[Display(Name)]</c> or in words.</summary>
     public IReadOnlyList<(string Value, string Text)>? Choices { get; init; }
 
     /// <summary>
@@ -245,15 +245,15 @@ public static class DataFields
         };
     }
 
-    /// <summary>An enum's names, with their <c>[Display(Name)]</c> text; null for other types.</summary>
-    [UnconditionalSuppressMessage("Trimming", "IL2070", Justification = "The trimmer keeps every field of an enum it keeps, and their [Display] attributes when DisplayAttribute is kept, which this method's use of it ensures.")]
+    /// <summary>An enum's names, each with its text (<see cref="EnumNames"/>); null for other types.</summary>
     internal static IReadOnlyList<(string Value, string Text)>? EnumChoices(Type type)
     {
         var t = Nullable.GetUnderlyingType(type) ?? type;
-        return t.IsEnum
-            ? t.GetFields(BindingFlags.Public | BindingFlags.Static).Select(f => (f.Name, f.GetCustomAttribute<DisplayAttribute>()?.GetName() ?? f.Name)).ToList()
-            : null;
+        return t.IsEnum ? EnumNames.Of(t).ToList() : null;
     }
+
+    /// <summary>A value with no format, as a cell shows it: an enum's text, as its filter lists it, else its string form.</summary>
+    internal static string? Plain(object? value) => value is Enum e ? EnumNames.Text(e) : value?.ToString();
 
     // "OrderDate" -> "Order date", "CustomerID" -> "Customer ID", "order_date" -> "Order date";
     // "Employee ID" stays as it is.

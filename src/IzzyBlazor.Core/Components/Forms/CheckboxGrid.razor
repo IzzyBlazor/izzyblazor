@@ -210,7 +210,7 @@
     /// <summary>The rows, one for each item. For an enum, pass its values.</summary>
     [Parameter, EditorRequired] public IEnumerable<TRow>? Rows { get; set; }
 
-    /// <summary>Each row's name, in its row header. Defaults to the enum value's <c>[Display(Name)]</c> or its string form.</summary>
+    /// <summary>Each row's name, in its row header. Defaults to the enum value's <c>[Display(Name)]</c> or its name in words, or the item's string form.</summary>
     [Parameter] public Func<TRow, string>? RowText { get; set; }
 
     /// <summary>A line under each row's name, such as what the row covers. Shown in smaller, muted text.</summary>
@@ -222,7 +222,7 @@
     /// <summary>The columns, one for each item. For an enum, pass its values.</summary>
     [Parameter, EditorRequired] public IEnumerable<TColumn>? Columns { get; set; }
 
-    /// <summary>Each column's header. Defaults to the enum value's <c>[Display(Name)]</c> or its string form.</summary>
+    /// <summary>Each column's header. Defaults to the enum value's <c>[Display(Name)]</c> or its name in words, or the item's string form.</summary>
     [Parameter] public Func<TColumn, string>? ColumnText { get; set; }
 
     /// <summary>The value a cell's box adds to the collection and posts, such as <c>"Customers.View"</c>.</summary>

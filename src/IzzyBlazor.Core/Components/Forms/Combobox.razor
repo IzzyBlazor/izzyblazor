@@ -319,7 +319,7 @@
 
     /// <summary>
     /// The text for each option, also what's typed to find it and what the field shows once chosen.
-    /// Defaults to the enum value's <c>[Display(Name)]</c> or its string form. Keep it unique.
+    /// Defaults to the enum value's <c>[Display(Name)]</c> or its name in words, or the item's string form. Keep it unique.
     /// </summary>
     [Parameter] public Func<TValue, string>? ItemText { get; set; }
 

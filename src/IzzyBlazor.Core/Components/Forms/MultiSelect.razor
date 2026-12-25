@@ -254,7 +254,7 @@
     /// </summary>
     [Parameter] public bool AllowCustom { get; set; }
 
-    /// <summary>The text for each option, also what's typed to find it and the chip's text. Defaults to the enum value's <c>[Display(Name)]</c> or its string form.</summary>
+    /// <summary>The text for each option, also what's typed to find it and the chip's text. Defaults to the enum value's <c>[Display(Name)]</c> or its name in words, or the item's string form.</summary>
     [Parameter] public Func<TItem, string>? ItemText { get; set; }
 
     /// <summary>Markup for each option in the list, such as an icon. Chips show <see cref="ItemText"/>.</summary>

@@ -21,6 +21,7 @@ public sealed record DataExportColumn(string Key, string Caption, string? Format
     public string Text(object? value) => value switch
     {
         null => "",
+        Enum e when Format is null => EnumNames.Text(e),
         IFormattable formattable => formattable.ToString(Format, CultureInfo.CurrentCulture),
         _ => value.ToString() ?? "",
     };
@@ -305,6 +306,7 @@ public static class DataExport
     {
         null => "",
         string text => CsvText(text, escapeFormulas),
+        Enum e when format is null => CsvText(EnumNames.Text(e), escapeFormulas),
         // A number can start with a minus sign and stay a number.
         IFormattable formattable => CsvText(formattable.ToString(format, CultureInfo.CurrentCulture), escapeFormulas && formattable is not (sbyte or short or int or long or Int128 or float or double or decimal)),
         _ => CsvText(value.ToString() ?? "", escapeFormulas),
@@ -316,6 +318,7 @@ public static class DataExport
         var text = value switch
         {
             null => "",
+            Enum e when format is null => EnumNames.Text(e),
             IFormattable formattable => formattable.ToString(format, CultureInfo.CurrentCulture),
             _ => value.ToString() ?? "",
         };

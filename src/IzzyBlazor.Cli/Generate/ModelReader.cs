@@ -486,13 +486,14 @@ static partial class ModelReader
 
     /// <summary>
     /// A name in words, first word capitalized: LifetimeValue is "Lifetime value", PostalCode "Postal code", URL
-    /// stays, and a common acronym written as a word reads as one: Vip is "VIP", WebsiteUrl "Website URL".
+    /// and Q1 stay, and a common acronym written as a word reads as one: Vip is "VIP", WebsiteUrl "Website URL".
+    /// The library names an enum's values by the same rules (EnumNames.Words): keep the two in step.
     /// </summary>
     public static string Words(string name)
     {
-        var words = Regex.Matches(name, @"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+").Select(m => m.Value).ToList();
+        var words = Regex.Matches(name, @"[A-Z]+(?![a-z])\d*|[A-Z]?[a-z]+|\d+").Select(m => m.Value).ToList();
         if (words.Count == 0) return name;
-        return string.Join(' ', words.Select((w, i) => Acronyms.Contains(w) ? w.ToUpperInvariant() : i == 0 || w.All(char.IsUpper) ? w : w.ToLowerInvariant()));
+        return string.Join(' ', words.Select((w, i) => Acronyms.Contains(w) ? w.ToUpperInvariant() : i == 0 || !w.Any(char.IsLower) ? w : w.ToLowerInvariant()));
     }
 
     // Acronyms a property name writes as a word (Vip, Url), never words in their own right.

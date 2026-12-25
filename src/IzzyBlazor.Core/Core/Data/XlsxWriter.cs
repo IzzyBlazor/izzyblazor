@@ -264,6 +264,7 @@ internal static class XlsxWriter
                 case DateOnly d: Date(col, row, d.ToDateTime(TimeOnly.MinValue), StyleDate, "yyyy-MM-dd"); break;
                 case DateTime d: Date(col, row, d, StyleDateTime, "yyyy-MM-dd HH:mm:ss"); break;
                 case DateTimeOffset d: Date(col, row, d.DateTime, StyleDateTime, "yyyy-MM-dd HH:mm:ss"); break;
+                case Enum e: Cell(col, row, EnumNames.Text(e), style); break;
                 case IFormattable f: Cell(col, row, f.ToString(null, CultureInfo.InvariantCulture), 0); break;
                 default: Cell(col, row, value.ToString() ?? "", style); break;
             }

@@ -7,7 +7,7 @@
 <TextBlock>For a long list, see <Anchor Href="docs/components/combobox">Combobox</Anchor>, which the user types to filter. For several choices, see <Anchor Href="docs/components/multi-select">MultiSelect</Anchor>.</TextBlock>
 
 <Heading Level="2">Options</Heading>
-<TextBlock>Bound to an enum, a Select shows each value as an option, named by its <Code>[Display(Name)]</Code>. For any other type, pass <Code>Items</Code>, and set <Code>ItemText</Code> for how each option reads. To add an empty first option, set <Code>Placeholder</Code>.</TextBlock>
+<TextBlock>Bound to an enum, a Select shows each value as an option, named by its <Code>[Display(Name)]</Code>, or its name split into words ("In progress" for <Code>InProgress</Code>). For any other type, pass <Code>Items</Code>, and set <Code>ItemText</Code> for how each option reads. To add an empty first option, set <Code>Placeholder</Code>.</TextBlock>
 <ExampleViewer Example="select-usage" />
 <TextBlock>The label and required mark come from the model, as they do for a <Anchor Href="docs/components/text-field">TextField</Anchor>. The label is the <Code>[Display(Name)]</Code>, or the property name in words, and <Code>[Required]</Code> adds the mark. To replace the label, set <Code>Label</Code>; to add help under the field, set <Code>Hint</Code>.</TextBlock>
 

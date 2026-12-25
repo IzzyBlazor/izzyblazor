@@ -20,7 +20,7 @@ internal static class ChoiceOptions
         return type.IsEnum ? Enum.GetValues(type).Cast<object>().Select(v => (T)v) : [];
     }
 
-    /// <summary>An option's text: <paramref name="itemText"/>, an enum value's <c>[Display(Name)]</c>, or its string form.</summary>
+    /// <summary>An option's text: <paramref name="itemText"/>, an enum value's <c>[Display(Name)]</c> or its name in words, or its string form.</summary>
     public static string Text<T>(T item, Func<T, string>? itemText)
     {
         if (itemText is not null)
@@ -31,14 +31,8 @@ internal static class ChoiceOptions
         return item is Enum e ? EnumText(e) : item?.ToString() ?? "";
     }
 
-    /// <summary>An enum value's <c>[Display(Name)]</c>, or its name.</summary>
-    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "The trimmer keeps every field of an enum it keeps, and their [Display] attributes when DisplayAttribute is kept, which this method's use of it ensures.")]
-    public static string EnumText(Enum e)
-    {
-        var member = e.GetType().GetMember(e.ToString()).FirstOrDefault();
-        var display = member?.GetCustomAttributes(typeof(DisplayAttribute), false).OfType<DisplayAttribute>().FirstOrDefault();
-        return display?.GetName() ?? e.ToString();
-    }
+    /// <summary>An enum value's <c>[Display(Name)]</c>, or its name in words.</summary>
+    public static string EnumText(Enum e) => EnumNames.Text(e);
 
     /// <summary>An option's group: <paramref name="itemGroup"/>, or an enum value's <c>[Display(GroupName)]</c>. Null for none.</summary>
     public static string? Group<T>(T item, Func<T, string?>? itemGroup) =>

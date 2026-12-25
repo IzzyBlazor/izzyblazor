@@ -97,7 +97,7 @@
     /// <summary>The options. Not needed for enums, whose values are listed automatically.</summary>
     [Parameter] public IEnumerable<TValue>? Items { get; set; }
 
-    /// <summary>The text for each option. Defaults to the enum value's <c>[Display(Name)]</c> or its string form.</summary>
+    /// <summary>The text for each option. Defaults to the enum value's <c>[Display(Name)]</c> or its name in words, or the item's string form.</summary>
     [Parameter] public Func<TValue, string>? ItemText { get; set; }
 
     /// <summary>A line under each option's name, such as what choosing it means. Screen readers hear it as the radio's description, after its name. Not shown on a chip; screen readers still hear it.</summary>

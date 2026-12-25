@@ -147,6 +147,6 @@ public class DynamicColumn<TItem> : ColumnBase<TItem>
         var value = _read!(item);
         builder.AddContent(0, Format is not null && value is IFormattable formattable
             ? formattable.ToString(Format, CultureInfo.CurrentCulture)
-            : value?.ToString());
+            : DataFields.Plain(value));
     };
 }

@@ -72,7 +72,8 @@
 
         <Heading Level="2">Labels and fields</Heading>
         <TextBlock>
-            Each field's label comes from <Code>[Display(Name)]</Code>, or from the property's name split into words. The
+            Each field's label comes from <Code>[Display(Name)]</Code>, or from the property's name split into words, and so
+            does the text of an enum's values. The
             list's first column is the record's name: its first required text field, or a first and last name together,
             with the first email under it. A <Code>decimal</Code> is money, entered and shown in the app's currency, when
             it has <Code>[DataType(DataType.Currency)]</Code> or a name such as Price, Total or Amount. A <Code>DateTime</Code> with a time is entered and shown in UTC unless the

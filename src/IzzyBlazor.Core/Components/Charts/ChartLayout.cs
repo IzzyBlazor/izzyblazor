@@ -2658,7 +2658,7 @@ internal static class ChartLayout
         DateTime d when format is null => d.TimeOfDay == TimeSpan.Zero ? d.ToString("d", culture) : d.ToString("g", culture),
         DateTimeOffset d when format is null => d.TimeOfDay == TimeSpan.Zero ? d.ToString("d", culture) : d.ToString("g", culture),
         DateOnly d when format is null => d.ToString("d", culture),
-        Enum e => DataFields.EnumChoices(e.GetType())?.FirstOrDefault(c => c.Value == e.ToString()).Text ?? e.ToString(),
+        Enum e => EnumNames.Text(e),
         IFormattable f => f.ToString(format ?? (value is float or double or decimal ? "#,##0.##" : null), culture),
         _ => value.ToString() ?? "",
     };

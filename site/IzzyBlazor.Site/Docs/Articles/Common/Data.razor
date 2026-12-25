@@ -87,10 +87,11 @@
         </TextBlock>
         <TextBlock>
             Every field is sortable, filterable, groupable and aggregatable. Text fields are also searchable, and an enum
-            field's choices are the enum's names.
+            field's choices are the enum's values.
         </TextBlock>
         <List Gap="2">
             <ListItem>The caption comes from <Code>[Display(Name)]</Code>.</ListItem>
+            <ListItem>An enum value reads as its <Code>[Display(Name)]</Code>, or its name split into words ("In progress" for <Code>InProgress</Code>), in cells, filters, groups and exports. Links and filter addresses keep the name.</ListItem>
             <ListItem>The format comes from <Code>[DisplayFormat]</Code> and <Code>[DataType]</Code>.</ListItem>
             <ListItem>Properties with <Code>[ScaffoldColumn(false)]</Code> or <Code>[Display(AutoGenerateField = false)]</Code> are left out.</ListItem>
         </List>

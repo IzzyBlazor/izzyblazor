@@ -770,7 +770,7 @@ public sealed class FilterSearch : FilterFieldBase
 /// <summary>
 /// One value of a filter for a <see cref="FilterForm"/>, such as an owner: a button that reads its
 /// <c>Label</c>, or once set "Owner: Me", and opens the choices, with "All" first for none. Options come
-/// from <see cref="Items"/> or an enum (<see cref="EnumType"/>, using [Display(Name)]); for a column's
+/// from <see cref="Items"/> or an enum (<see cref="EnumType"/>, each value by its [Display(Name)] or its name in words); for a column's
 /// filter they default to the column's enum or boolean values, and it keeps the rows that equal the
 /// chosen one. With script a click applies the choice and closes the list; arrow keys move the choice,
 /// and Enter or closing the list applies it.
@@ -1130,7 +1130,7 @@ public sealed class FilterCombobox<[System.Diagnostics.CodeAnalysis.DynamicallyA
 
     /// <summary>
     /// The text for each option, and what the field shows once one is chosen: for a key, look up its
-    /// record's name. Defaults to an enum's <c>[Display(Name)]</c> or the value's string form.
+    /// record's name. Defaults to an enum's <c>[Display(Name)]</c> or name in words, or the value's string form.
     /// </summary>
     [Parameter] public Func<TValue, string>? ItemText { get; set; }
 
@@ -1403,9 +1403,9 @@ internal static class FilterOptions
 
         if (enumType is { IsEnum: true } type)
         {
-            foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.Static))
+            foreach (var (value, text) in EnumNames.Of(type))
             {
-                yield return (field.Name, itemText?.Invoke(field.Name) ?? field.GetCustomAttribute<DisplayAttribute>()?.GetName() ?? field.Name);
+                yield return (value, itemText?.Invoke(value) ?? text);
             }
         }
 

@@ -314,7 +314,7 @@ public abstract class ColumnBase<TItem> : IzzyPartBase, IDisposable
 
     /// <summary>A group's value for people, in the column's format.</summary>
     internal string? GroupText(object? value) =>
-        value is null ? null : (GroupFormat ?? (GroupBy is null ? ValueFormat : null)) is { } format && value is IFormattable formattable ? formattable.ToString(format, CultureInfo.CurrentCulture) : value.ToString();
+        value is null ? null : (GroupFormat ?? (GroupBy is null ? ValueFormat : null)) is { } format && value is IFormattable formattable ? formattable.ToString(format, CultureInfo.CurrentCulture) : DataFields.Plain(value);
 
     /// <summary>The operators for a request: an open group finds its rows by equality, whatever people can choose.</summary>
     private protected IReadOnlyList<FilterOperator>? RequestOperators(IReadOnlyList<FilterOperator>? operators) =>
@@ -381,7 +381,7 @@ public abstract class ColumnBase<TItem> : IzzyPartBase, IDisposable
     internal string? AggregateText(DataAggregate type, object? value)
     {
         var format = AggregateFormat ?? (type is DataAggregate.Count or DataAggregate.Custom ? null : ValueFormat) ?? (type == DataAggregate.Avg ? "0.##" : null);
-        return format is not null && value is IFormattable formattable ? formattable.ToString(format, CultureInfo.CurrentCulture) : value?.ToString();
+        return format is not null && value is IFormattable formattable ? formattable.ToString(format, CultureInfo.CurrentCulture) : DataFields.Plain(value);
     }
 
     /// <summary>The word before an aggregate.</summary>
@@ -847,7 +847,7 @@ public class PropertyColumn<TItem, [DynamicallyAccessedMembers(DynamicallyAccess
 
         return Format is not null && value is IFormattable formattable
             ? formattable.ToString(Format, CultureInfo.CurrentCulture)
-            : value?.ToString();
+            : DataFields.Plain(value);
     }
 
     private static readonly Type Underlying = Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);

@@ -101,7 +101,7 @@
     /// <summary>The options. For an enum, pass its values: <c>Items="Enum.GetValues&lt;Topping&gt;()"</c>.</summary>
     [Parameter, EditorRequired] public IEnumerable<TItem>? Items { get; set; }
 
-    /// <summary>The text for each option. Defaults to the enum value's <c>[Display(Name)]</c> or its string form.</summary>
+    /// <summary>The text for each option. Defaults to the enum value's <c>[Display(Name)]</c> or its name in words, or the item's string form.</summary>
     [Parameter] public Func<TItem, string>? ItemText { get; set; }
 
     /// <summary>Markup for each option's label, such as an icon or a badge beside its name. All of it names the box; put a description in <c>ItemDescription</c>.</summary>

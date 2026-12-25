@@ -79,7 +79,7 @@ internal static class ColumnFilter
         _ => ColumnFilterKind.None,
     };
 
-    /// <summary>Enum names (with [Display(Name)] text) or true/false.</summary>
+    /// <summary>Enum names (each with its text, EnumNames) or true/false.</summary>
     public static IReadOnlyList<(string Value, string Text)> Choices(Type type, IzzyText text) =>
         (Nullable.GetUnderlyingType(type) ?? type) == typeof(bool)
             ? [("true", text.Yes), ("false", text.No)]

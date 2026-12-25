@@ -123,7 +123,7 @@
     /// <summary>The items to choose from. For an enum, pass its values: <c>Items="Enum.GetValues&lt;Column&gt;()"</c>.</summary>
     [Parameter, EditorRequired] public IEnumerable<TItem>? Items { get; set; }
 
-    /// <summary>Each item's text, also what search matches. Defaults to the enum value's <c>[Display(Name)]</c> or its string form.</summary>
+    /// <summary>Each item's text, also what search matches. Defaults to the enum value's <c>[Display(Name)]</c> or its name in words, or the item's string form.</summary>
     [Parameter] public Func<TItem, string>? ItemText { get; set; }
 
     /// <summary>Markup for each item in the lists, such as an icon.</summary>
