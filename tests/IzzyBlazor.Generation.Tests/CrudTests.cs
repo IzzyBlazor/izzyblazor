@@ -484,5 +484,40 @@ public sealed class CrudTests : IDisposable
         await ProjectBuild.BuildAsync(app, "Shop with a board");
     }
 
+    [AccountFact]
+    public async Task With_Pro_a_list_imports_a_csv_file()
+    {
+        Assert.Equal(0, Izzy(_work, "new", "starter", "blazor", "-n", "Shop", "--no-restore").Exit);
+        var app = Path.Combine(_work, "Shop");
+        Assert.Equal(0, Izzy(app, "add", "crud", "--sample").Exit);
+        (int Exit, string Out, string Error) Pro(params string[] args)
+        {
+            var (output, error) = (new StringWriter(), new StringWriter());
+            return (new Cli.Cli(Path.Combine(ProjectBuild.RepoRoot, "catalog"), app, output, error, proRoot: ProjectBuild.PrivateCatalog).Run(args), output.ToString(), error.ToString());
+        }
+
+        Assert.Equal(3, Izzy(app, "add", "crud", "Customer", "--import", "Email").Exit);
+        Assert.Contains("LifetimeValue can't tell one record from another", Pro("add", "crud", "Customer", "--import", "LifetimeValue").Error);
+
+        // Added to pages someone has changed: their changes stay.
+        var store = Path.Combine(app, "Data", "MemoryCustomerStore.cs");
+        File.AppendAllText(store, "// Ours.\n");
+        var made = Pro("add", "crud", "Customer", "--import", "Email");
+        Assert.True(made.Exit == 0, made.Error);
+        var changed = File.ReadAllText(store);
+        Assert.EndsWith("// Ours.\n", changed);
+        Assert.Contains("Task<bool> ImportAsync(", changed);
+        Assert.Contains("customers/import", File.ReadAllText(Path.Combine(app, "Components", "Pages", "Customers", "Index.razor")));
+
+        // Another set of the model's pages finds a record by two fields.
+        File.WriteAllText(store, changed.Replace("// Ours.\n", ""));
+        var second = Pro("add", "crud", "Customer", "--name", "Members", "--mode", "pages", "--import", "Status+LastName");
+        Assert.True(second.Exit == 0, second.Error);
+        Assert.Contains("Match = [\"Status\", \"LastName\"]", File.ReadAllText(Path.Combine(app, "Data", "MembersImport.cs")));
+
+        ProjectBuild.PointAtRepo(_work);
+        await ProjectBuild.BuildAsync(app, "Shop with imports");
+    }
+
     public void Dispose() => Directory.Delete(_work, recursive: true);
 }

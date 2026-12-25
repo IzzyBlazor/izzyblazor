@@ -1055,7 +1055,13 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 error.WriteLine("The list's views (--views) and bulk actions (--bulk) come with IzzyBlazor Pro, on the list of --mode pages. If your account has Pro, run izzy login.");
                 return 3;
             }
-            foreach (var (key, values) in new[] { ("Columns", picked), ("Search", searched), ("Filters", filtered), ("Views", views), ("Bulk", bulk), ("Board", board), ("BoardAsk", boardAsk), ("BoardCard", boardCard) }.Concat(words.Select(w => (w.Key, w.Value))))
+            var import = CrudFields(settings, models, "Import", "import");
+            if (!HasPro && import.Count > 0)
+            {
+                error.WriteLine("Importing a CSV file (--import) comes with IzzyBlazor Pro. If your account has Pro, run izzy login.");
+                return 3;
+            }
+            foreach (var (key, values) in new[] { ("Import", import), ("Columns", picked), ("Search", searched), ("Filters", filtered), ("Views", views), ("Bulk", bulk), ("Board", board), ("BoardAsk", boardAsk), ("BoardCard", boardCard) }.Concat(words.Select(w => (w.Key, w.Value))))
                 foreach (var (model, value) in values)
                     (picks.TryGetValue(model, out var own) ? own : picks[model] = [])[key] = value;
             if (models.Count > 1) return AddCrudModels(item, project, models, settings, picks, navIcons, flags);
@@ -1070,7 +1076,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (made is not null) project = Pages.Prepare(project, made == "page", settings, notes);
         // The sample's model is read as if it were there, and written since it isn't.
         var changes = Generator.Generate(item, settings, sample ? project with { ReadFile = onDisk } : project, at, BlockMerge(project));
-        if (item.Manifest.Id == "crud") changes = WithRecordPermissions(WithAudited(changes, project, notes), project, notes);
+        if (item.Manifest.Id == "crud") changes = WithRecordPermissions(WithAudited(WithImport(changes, item, settings, project, notes, flags.Overwrite), project, notes), project, notes);
         // What was made is said by the run that makes it, not by one that changes nothing.
         if (changes.Creates.Count > 0 || changes.Inserts.Count > 0 || changes.Packages.Count > 0) notes.InsertRange(0, written);
         if (notes.Count > 0)
@@ -1080,6 +1086,14 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 Warnings = [.. notes, .. changes.Warnings], Settings = changes.Settings, Generated = changes.Generated, Restore = changes.Restore,
             };
         return Finish(item, changes, project, project.Directory!, existing: true, flags);
+    }
+
+    // izzy add crud --import on pages made before without it: the import's lines go into the files that are there.
+    Changeset WithImport(Changeset changes, ItemDefinition item, Dictionary<string, string> settings, ProjectInfo project, List<string> notes, bool overwrite)
+    {
+        if (overwrite || changes.Conflicts.Count == 0 || project.Facts.GetValueOrDefault("ImportAdded") is not true) return changes;
+        var facts = new Dictionary<string, object>(project.Facts) { ["HasImport"] = false, ["StoreImports"] = project.Facts["OthersImport"] };
+        return Crud.WithImportAdded(changes, Generator.Generate(item, settings, project with { Facts = facts }, null, BlockMerge(project)), project, (string)project.Facts["ImportRoute"], notes);
     }
 
     // izzy add crud in an app with the audit log: the model it makes pages for is logged too, [Audited] on it (or on a
@@ -1266,6 +1280,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             var name = own?.GetValueOrDefault("Name") ?? Crud.Plural(model);
             var set = items.OfType<JsonObject>().FirstOrDefault(i => (string?)i["id"] == "crud" && (string?)i["settings"]?["Model"] == model && (string?)i["settings"]?["Name"] == name)?["settings"] as JsonObject;
             if (set is null) items.Add(new JsonObject { ["id"] = "crud", ["settings"] = set = new JsonObject { ["Model"] = model, ["Name"] = name, ["Planned"] = true } });
+            else set["Before"] = set.DeepClone();
             set["Mode"] = mode ?? set["Mode"]?.ToString() ?? "Grid";
             if (own?.GetValueOrDefault("Route") is { } route) set["Route"] = route.Trim('/');
             else set["Route"] ??= Crud.Kebab(name);
@@ -1289,7 +1304,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             foreach (var (key, value) in picks.GetValueOrDefault(model) ?? []) own[key] = value;
             if (navIcons.TryGetValue(model, out var navIcon)) own["Icon"] = navIcon;
             var prepared = Crud.Prepare(current, model, own, notes[model] = [], written[model] = [], Plan == ItemTier.Pro, used);
-            var changes = WithAudited(Generator.Generate(item, own, prepared, null, BlockMerge(prepared)), prepared, notes[model]);
+            var changes = WithAudited(WithImport(Generator.Generate(item, own, prepared, null, BlockMerge(prepared)), item, own, prepared, notes[model], flags.Overwrite), prepared, notes[model]);
             made[model] = changes;
             preparedOf[model] = prepared;
             warnings[model] = changes.Warnings;

@@ -701,6 +701,33 @@ static partial class Crud
         settings["Board"] = boardText is null ? Recorded("Board") ?? "" : board?.Pick ?? "";
         settings["BoardAsk"] = boardText is null ? Recorded("BoardAsk") ?? "" : string.Join("\n", asks.Select(a => $"{a.Column.Name}:{a.Reason.Name}"));
         settings["BoardCard"] = boardText is null ? Recorded("BoardCard") ?? "" : cardPicks is null ? "" : cardPicks.Count == 0 ? "none" : string.Join("\n", cardPicks.Select(f => FieldName(whole, f)));
+        // The list imports a CSV file (--import: either mode, Pro), in Crud.Import.cs.
+        var importGiven = Given("Import") is { Length: > 0 };
+        if (importGiven && !IsNone(Given("Import")!))
+        {
+            if (!makesList) throw new UsageException($"--import is for the list, which izzy add page {partOf!.ToLowerInvariant()} doesn't make.");
+            if (!actions.Contains("Add")) throw new UsageException("--import adds records, and adding is off (--actions has no add).");
+            if (http) throw new UsageException("--import reads the file on the server, and --store http's pages run in the browser: import isn't made for them yet.");
+        }
+        var importText = makesList && pro && !http && actions.Contains("Add") ? Picks("Import") : null;
+        var import = importText is null ? null : PickImport(info, importText, importGiven, keyInput, byKey.Keys.ToHashSet(), written);
+        settings["Import"] = importText is null ? Recorded("Import") ?? "" : import is null ? "" : PickOf(info, import);
+        var storeImports = import is not null || others.Any(Imports);
+        var importFiles = new[] { $"{project.Host}Data/{name}Import.cs", ownFolder + "Import.razor" };
+        if (import is not null)
+        {
+            if (Pages.RouteOf(project, route + "/import", [.. own, importFiles[1]]) is { } importTaken)
+                throw new UsageException($"/{route}/import is already the route of {importTaken}. Choose another --route.");
+            if (ownStore) notes.Add($"{ownClass} needs what an import asks of a store: ImportAsync{(links.References.Count > 0 ? ", and a Match…Async for each link" : "")} (I{info.Name}Store says what each does).");
+            else if (import.Match.Count > 0 && (context is not null || dapper) && !HasUniqueIndex(trees, whole, import.Match))
+                written.Add($"The import finds {modelPlural} by {Them([.. import.Match.Select(f => FieldName(info, f))])}, and nothing seen in the app keeps two from having the same. To have the database refuse one: [Index({string.Join(", ", import.Match.Select(f => $"nameof({f.Name})"))}, IsUnique = true)] on {info.Name}, and a migration.");
+        }
+        else if (importFiles.Where(f => project.ReadFile(f) is not null).ToList() is { Count: > 0 } leftover)
+            notes.Add($"The {Lower(plural)} import is off now: delete {Them(leftover)}, and {name}Import.Map(app) in {project.Host}Program.cs, or the app doesn't build.");
+        // Import added to a set made before without it, and nothing else changed: its lines go into the files that are there.
+        var mine = sets.FirstOrDefault(s => (string?)s["Name"] == name && s["Planned"] is null);
+        // As it was before a run for several models wrote this one's options into it.
+        if (mine?["Before"] is JsonObject was) mine = was;
         // Whose a card is, by their initials: the first link to an account the pages show, unless the card's lines name it.
         var person = board is null ? null : info.Fields.FirstOrDefault(f => accountLinks.Contains(f.Name) && linkKeys.Contains(f.Name) && cardPicks?.Contains(f) != true);
         // By the rule, the first two of the list's columns that the board doesn't say already.
@@ -1115,6 +1142,11 @@ static partial class Crud
             ["RefFieldsDoc"] = links.References.Count == 0 ? ""
                 : $", and a link by what the list shows of it ({string.Join(", ", links.References.Select(r => (string)referenceRecords[r.Fk.Name]["SortKey"]))})",
         };
+        AddImport(facts, tokens, info, name, import, storeImports, form, keyInput, list, pageRecords, TypeOf, actions.Contains("Edit"), split);
+        facts["ImportAdded"] = import is not null && (mine is null ? others.Count > 0 : !Imports(mine)
+            && settings.All(s => s.Key == "Import" || mine[s.Key] is not { } recorded || Recording(recorded).Equals(s.Value, StringComparison.OrdinalIgnoreCase)));
+        facts["ImportRoute"] = route;
+        facts["OthersImport"] = others.Any(Imports);
         facts["OwnStore"] = ownStore;
         facts["Sampled"] = sampled && context is null && !dapper;
         facts["WritesSampleModel"] = sampleAsked && project.Added.Count > 0;
@@ -1685,6 +1717,8 @@ static partial class Crud
             ["TargetArticle"] = Article(singular),
             ["Searchable"] = display is not null,
             ["DisplayField"] = display?.Name ?? r.Target.Key.Name,
+            // An import's cells as keys, for a link shown by its key.
+            ["ParseKeys"] = text ? "some" : $"some.Select(n => {keyType}.TryParse(n, out var key) ? key : ({keyType}?)null).OfType<{keyType}>().ToList()",
             ["DisplayColumn"] = display is null ? $"c.{r.Target.Key.Name}" : Column("c"),
             ["Choice"] = $"new KeyValuePair<{keyType}, string>(c.{r.Target.Key.Name}, {Of("c")})",
             ["DisplayOf"] = Of("c"),
@@ -1773,6 +1807,8 @@ static partial class Crud
         // The API and the store over HTTP.
         "Results", "Validator", "ValidationContext", "ValidationResult", "HttpContext", "HttpClient", "HttpStatusCode", "Uri", "Stream",
         "StatusCodes", "JsonSerializerOptions", "HashSet", "Dictionary", "IResult",
+        // The import.
+        "Match", "Fields", "Labels", "Address", "Check", "CsvImport", "CsvUpload", "CsvUploads", "CsvRow", "CsvFile", "ImportField", "ImportRow", "ImportResult", "Import", "File", "Encoding", "CultureInfo", "ClaimsPrincipal",
     ];
 
     static string Alias(string name, string suffix) => Taken.Contains(name) || Setup.ComponentNames.Contains(name) ? name + suffix : name;

@@ -159,6 +159,35 @@
             the list's default order. Users who can't edit see the board but can't move cards. Phones show the list.
         </TextBlock>
 
+        <Heading Level="2">Import a CSV file</Heading>
+        <TextBlock>
+            <Code>--import</Code> adds an Import button to the list. Users choose a CSV file, match its columns to the
+            model's fields, and see what each row will do before anything is saved. It works in
+            <Anchor Href="tools/cli/crud-datagrid">CRUD DataGrid</Anchor> too.
+        </TextBlock>
+        <Code Block Language="bash">@Import</Code>
+        <List Gap="2">
+            <ListItem><Code>--import Email</Code> finds the record a row belongs to by its email. Capital letters don't matter.</ListItem>
+            <ListItem><Code>--import Order=Customer+Number</Code> finds it by two fields together, and one of them can be a link.</ListItem>
+            <ListItem><Code>--import new</Code> adds every row. Importing a file twice adds its records twice, unless the model has a key users type.</ListItem>
+        </List>
+        <TextBlock>
+            When a record exists already, the user chooses to skip the row or update the record. An empty cell never clears
+            a value. Each row has to pass the same checks as the form, and a linked record is found by its name, or by its key if it has no name. Rows with problems are left
+            out, and the user can download them with the reasons, fix them and import that file. The good rows are saved together: if
+            one can't be saved, none are.
+        </TextBlock>
+        <TextBlock>
+            A file can have 5,000 rows and be up to 1 MB. Only users who can add records can import, and only those who can edit can
+            update. To keep two imports from adding the same record, give the field a unique index: izzy says so when it doesn't
+            find one.
+        </TextBlock>
+        <TextBlock>
+            The fields and checks are in <Code>Data/CustomersImport.cs</Code>. Uploads wait in the server's temp folder for up to a
+            day. If the app runs on several servers, set <Code>Imports:Folder</Code> in <Code>appsettings.json</Code> to a folder they
+            share. Import isn't available with <Code>--store http</Code>.
+        </TextBlock>
+
         <Heading Level="2">Several models in one run</Heading>
         <Code Block Language="bash">@Several</Code>
         <TextBlock>
@@ -217,6 +246,12 @@
     private const string Views = """
         izzy add crud Order --mode pages --views "Yours=Assignee:me,Unassigned=Assignee:none,Open=Status:New+Picking,All" --bulk Status,Assignee,Delete
         izzy add crud --sample --mode pages --views Status --bulk Status,Delete
+        """;
+
+    private const string Import = """
+        izzy add crud Customer --mode pages --import Email
+        izzy add crud Order --mode pages --import Customer+Number
+        izzy add crud --sample --import Email
         """;
 
     private const string Board = """

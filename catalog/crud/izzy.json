@@ -18,18 +18,19 @@
 {
   "id": "crud",
   "name": "CRUD",
-  "keywords": ["Pages for a Model", "admin pages", "list and form", "data grid", "sample data", "dummy data", "queue", "work queue", "bulk actions", "tabs with counts", "kanban", "board"],
+  "keywords": ["Pages for a Model", "admin pages", "list and form", "data grid", "sample data", "dummy data", "queue", "work queue", "bulk actions", "tabs with counts", "kanban", "board", "import", "csv", "upload", "spreadsheet"],
   "kind": "page",
   "tier": "account",
   "tags": ["Records"],
   "proFiles": [
     "Components/Pages/{{Name}}/Index.razor", "Components/Pages/{{Name}}/Details.razor", "Components/Pages/{{Name}}/Edit.razor",
-    "Data/Http{{Model}}Store.cs", "Data/{{Model}}Api.cs", "Data/Dapper{{Model}}Store.cs"
+    "Data/Http{{Model}}Store.cs", "Data/{{Model}}Api.cs", "Data/Dapper{{Model}}Store.cs",
+    "Components/Pages/{{Name}}/Import.razor", "Data/{{Name}}Import.cs", "Data/CsvImport.cs"
   ],
   "summary": "Pages to display, add, edit and delete a model's records, made from the model class in your app.",
   "requires": ["A model class in the project. izzy reads its properties from the source, with no build. With `--sample` it needs none: it writes a Customer class and sample records.", "To keep the records in your database (`--store ef`, the default when there's one), a `DbSet` of the model in a `DbContext`. Without one, `--store memory` keeps them until the app stops.", "For interactive pages (`--render server` or `auto`), interactive server components in `Program.cs`.", "For pages that run in the browser (WebAssembly, or Routes in a .Client project), `--store http` (Pro), which adds an API for them to call."],
   "considerations": ["The pages are yours once made. A model change goes in by hand; `izzy database pull` lists the pages that are behind.", "With the Roles page, the model gets its own permissions: View, Add, Edit and Delete.", "With the audit log, the model is marked `[Audited]` and its record page shows its history.", "Pages mode (a list, a record's page and a form) is Pro; Grid mode needs a free account."],
-  "components": ["PageHeader", "TabNav", "FilterForm", "DataGrid", "EmptyState", "FloatingButton", "Breadcrumb", "DescriptionList", "ConfirmButton", "Menu", "Popover", "Form", "FormErrors", "FormActions", "Badge", "Card", "Alert", "Button", "Anchor", "TextBlock", "TextField", "TextArea", "NumberField", "DateField", "TimeField", "Select", "Combobox", "RadioGroup", "Switch"],
+  "components": ["PageHeader", "TabNav", "FilterForm", "DataGrid", "EmptyState", "FloatingButton", "Breadcrumb", "DescriptionList", "ConfirmButton", "Menu", "Popover", "Form", "FormErrors", "FormActions", "Badge", "Card", "Alert", "Button", "Anchor", "TextBlock", "TextField", "TextArea", "NumberField", "DateField", "TimeField", "Select", "Combobox", "RadioGroup", "Switch", "FileUpload", "Stepper", "StatGroup"],
   "roles": {
     "Breadcrumb": "The path back to the list, on a record's pages",
     "PageHeader": "The title, with New on the list and Edit on a record",
@@ -118,6 +119,10 @@
         "type": "array", "items": { "type": "string" }, "title": "Card fields",
         "description": "What a card shows under its name, such as Order=Total,Due, or none. The default is the first two of the list's columns. A link to an account shows as the person's initials. Kept for later runs (Pro)."
       },
+      "Import": {
+        "type": "array", "items": { "type": "string" }, "title": "CSV import",
+        "description": "Adds Import to the list: people choose a CSV file, match its columns, see what each row does, then import. Give the field that finds a record already here, such as Email, or fields that find it together, such as Warehouse+Sku (Order=Customer+Number names the model; it can be left out when there's one). new adds every row, and none has no import. Problem rows are left out, to download and fix. Not with Store Http. Kept for later runs (Pro)."
+      },
       "Actions": {
         "type": "string", "default": "View,Add,Edit,Delete", "x-suggestions": ["View,Add,Edit,Delete", "View", "View,Edit", "View,Add,Edit"],
         "description": "What people can do besides list the records: View (a page for each record, Pages mode), Add, Edit and Delete, with commas. View alone is a list to read, as a lookup table often needs. Kept for later runs."
@@ -144,6 +149,7 @@
   ],
   "server": ["{{ServerOnly}}"],
   "exclude": [
+    { "if": "!HasImport", "paths": ["Components/Pages/{{Name}}/Import.razor", "Data/{{Name}}Import.cs", "Data/CsvImport.cs"] },
     { "if": "Mode == \"Grid\"", "paths": ["Components/Pages/{{Name}}/Index.razor", "Components/Pages/{{Name}}/Details.razor", "Components/Pages/{{Name}}/Edit.razor"] },
     { "if": "Mode == \"Pages\"", "paths": ["Components/Pages/{{Name}}/Grid.razor"] },
     { "if": "Mode == \"Pages\" && !CanView", "paths": ["Components/Pages/{{Name}}/Details.razor"] },
@@ -157,6 +163,12 @@
     { "if": "!InEf", "paths": ["Data/Ef{{Model}}Store.cs"] },
     { "if": "!InDapper", "paths": ["Data/Dapper{{Model}}Store.cs"] },
     { "if": "!OverHttp", "paths": ["Data/Http{{Model}}Store.cs", "Data/{{Model}}Api.cs"] }
+  ],
+  "checks": [
+    {
+      "if": "HasImport", "file": "Components/App.razor", "pattern": "<Routes\\s+@rendermode=\"Interactive",
+      "message": "App.razor makes every page interactive, so the import, which is a static page to read the file, shows Not found. Give Routes and HeadOutlet a render mode that's null for pages marked [ExcludeFromInteractiveRouting], as izzy new starter blazor does: @rendermode=\"PageRenderMode\" with PageRenderMode => HttpContext.AcceptsInteractiveRouting() ? InteractiveServer : null."
+    }
   ],
   "packages": [
     { "if": "InDapper", "id": "Dapper", "version": "2.1.100" },
@@ -183,6 +195,8 @@
     { "if": "OverHttp && !HasHttpClient", "file": "{{Client}}Program.cs", "anchor": "await builder.Build().RunAsync();", "position": "before", "text": "builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });\n" },
     { "if": "OverHttp", "file": "{{Client}}Program.cs", "anchor": "await builder.Build().RunAsync();", "position": "before", "text": "builder.Services.AddScoped<{{StoreNamespace}}.I{{Model}}Store, {{StoreNamespace}}.Http{{Model}}Store>();\n\n" },
     { "if": "MakesList", "file": "Program.cs", "anchor": "app.Run();", "position": "before", "text": "{{RootNamespace}}.Data.{{Model}}Export.Map(app);\n\n" },
+    { "if": "HasImport", "file": "Program.cs", "anchor": "var app = builder.Build();", "position": "before", "text": "builder.Services.AddSingleton<{{RootNamespace}}.Data.CsvUploads>();\n\n" },
+    { "if": "HasImport", "file": "Program.cs", "anchor": "app.Run();", "position": "before", "text": "{{RootNamespace}}.Data.{{Name}}Import.Map(app);\n\n" },
     { "if": "MakesList && NavRenamed", "file": "{{LayoutFile}}", "position": "replace", "pattern": "{{NavEntry}}", "text": "{{Plural}}" },
     { "if": "MakesList && HasMenu && NavIcons && !HasNavLink", "file": "{{LayoutFile}}", "pattern": "{{NavAnchor}}", "position": "after", "text": "<NavItem Href=\"{{Route}}\" Icon=\"{{NavIcon}}\"{{NavPolicy}}>{{Plural}}</NavItem>\n" },
     { "if": "MakesList && NavIconChanged", "file": "{{LayoutFile}}", "position": "replace", "pattern": "{{NavIconEntry}}", "text": "{{NavIcon}}" },

@@ -248,6 +248,7 @@
         new("--display <Model>=<column>", "Pro. Sets the column a linked model is shown by, such as --display Customer=CompanyName. Defaults to its first required text column."),
         new("--search <a,b>|none", "Sets the text columns the search looks in (Pro), such as --search Order=ShipName, or turns the search off with none (free). Defaults to the record's name and the list's text, up to 3."),
         new("--filters <a,b>|none", "Pro. Sets the list's filters, such as --filters Order=Status,Customer,OrderDate, or none. Defaults to the status, the links and the main date in the toolbar, and every column that isn't text in the headers."),
+        new("--import <field>|new|none", "Pro. Adds an Import button for CSV files. Name the field that finds an existing record, such as --import Email, or several with + between them. new adds every row."),
         new("--access <who>", "Sets who may open the page: Everyone, Authenticated or one of the app's policies, such as Admin, whose nav link shows only to the users it allows. It sets --authorize and --view-policy. Without it, in an app with the Roles page, the pages require the model's own permissions, such as Customers.View. See Permissions."),
         new("--authorize", "Lets only logged-in users open the page. On by default when the app has accounts."),
         new("--view-policy <name>", "Lets only users the authorization policy allows open the page, such as ViewSales."),
