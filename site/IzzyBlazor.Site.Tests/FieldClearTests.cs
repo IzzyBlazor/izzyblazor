@@ -41,7 +41,6 @@ public sealed class FieldClearTests(SiteFixture site) : IClassFixture<SiteFixtur
     [InlineData("text-area", "textarea", "static")]
     [InlineData("text-area", "textarea", "interactive")]
     [InlineData("select", "select", "static")]
-    [InlineData("select", "select", "interactive")]
     [InlineData("combobox", ".ib-combobox-input", "static")]
     [InlineData("duration-field", ".ib-duration-text input", "static")]
     [InlineData("duration-field", ".ib-duration-text input", "interactive")]

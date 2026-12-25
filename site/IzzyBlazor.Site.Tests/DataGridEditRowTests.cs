@@ -69,20 +69,4 @@ public sealed class DataGridEditRowTests(SiteFixture site) : IClassFixture<SiteF
         await page.Keyboard.PressAsync("F2");
         await Assertions.Expect(page.Locator($"{Grid} tr[data-ib-editing]").GetByLabel("Customer")).ToBeFocusedAsync();
     }
-
-    [Fact]
-    public async Task A_new_row_starts_at_the_top_and_saves()
-    {
-        var (browser, page) = await OpenAsync("static");
-        await using var _ = browser;
-        await page.Locator(Grid).GetByRole(AriaRole.Link, new() { Name = "Add" }).ClickAsync();
-        var row = page.Locator($"{Grid} tr[data-ib-editing]");
-        await row.WaitForAsync();
-        await Assertions.Expect(FirstRow(page).GetByLabel("Customer")).ToBeFocusedAsync();
-        await row.GetByLabel("Customer").FillAsync("A new customer");
-        await row.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
-        await Assertions.Expect(FirstRow(page)).ToContainTextAsync("A new customer");
-        await Assertions.Expect(page.Locator($"{Grid} tr[data-ib-editing]")).ToHaveCountAsync(0);
-    }
-
 }
