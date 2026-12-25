@@ -193,10 +193,8 @@ static partial class Crud
         foreach (var record in records.OfType<Dictionary<string, object>>())
         {
             record["IsBy"] = (string)record["Name"] == by?.Name;
-            // The report is by day, so a time isn't shown; and a status takes the width its longest badge needs.
+            // The report is by day, so a time isn't shown.
             if ((string)record["Name"] == date.Name) (record["FormatAttr"], record["WidthAttr"]) = (" Format=\"MMM d, yyyy\"", $" Width=\"Length.Rem({Math.Max(8.5, Math.Ceiling((((string)record["Column"]).Length * 0.55 + 2.75) * 2) / 2).ToString(CultureInfo.InvariantCulture)})\"");
-            if ((bool)record["IsBy"] && by!.Kind == FieldKind.Enum)
-                record["WidthAttr"] = $" Width=\"Length.Rem({Math.Max(7.5, Math.Ceiling((Values(by).Max(v => ((string)v["Label"]).Length) * 0.5 + 3.5) * 2) / 2).ToString(CultureInfo.InvariantCulture)})\"";
             // A name filters by the whole of it, as its bar does: Ann isn't Anna.
             record["ExactAttr"] = (bool)record["IsBy"] && by is { Kind: not (FieldKind.Enum or FieldKind.Bool) } ? " FilterOperators=\"[FilterOperator.Equals]\"" : "";
         }

@@ -1946,7 +1946,7 @@ static partial class Crud
             ["EditableAttr"] = f.ReadOnly || f.Kind == FieldKind.Guid ? " Editable=\"false\"" : "",
             // A filter in the column's header (--filter-style header or both): HeaderFilters sets it.
             ["FilterAttr"] = "",
-            ["WidthAttr"] = WidthAttr(f.Kind, f.ShortLabel + Zone(f), filtered: false),
+            ["WidthAttr"] = WidthAttr(f, f.ShortLabel + Zone(f), filtered: false),
             ["Type"] = f.Type,
             // Its property in the form's own class (the page's Input): the model's type and checks, and a string
             // that can't be null starts empty.
@@ -2034,14 +2034,14 @@ static partial class Crud
 
     // A list column's width by what it holds, as the design sizes them (Status 120px, Orders 90px, Joined 130px),
     // so the grid fits them before hiding any; text takes what's left.
-    static double? Width(FieldKind kind, string title, bool filtered) => ByKind(kind) is { } width
+    static double? Width(ModelField field, string title, bool filtered) => ByKind(field) is { } width
         // Wide enough for the title and its sort arrow too: about 0.55rem a letter, 2.75rem of padding and arrow;
         // a column filtered in its header also has its filter button: 1.5rem and the gap before it.
         ? Math.Max(width, Math.Ceiling((title.Length * 0.55 + 2.75) * 2) / 2) + (filtered ? 2 : 0)
         : null;
 
-    static string WidthAttr(FieldKind kind, string title, bool filtered) =>
-        Width(kind, title, filtered) is { } rem ? $" Width=\"Length.Rem({rem.ToString(CultureInfo.InvariantCulture)})\"" : "";
+    static string WidthAttr(ModelField field, string title, bool filtered) =>
+        Width(field, title, filtered) is { } rem ? $" Width=\"Length.Rem({rem.ToString(CultureInfo.InvariantCulture)})\"" : "";
 
     // Each column filtered in its header: a choice or yes-no as a list to tick, a date or number as a range (both ends
     // included, as the bar's), a link by its record's name, listed from the store's search for it.
@@ -2056,7 +2056,7 @@ static partial class Crud
                 FilterKind.Dates or FilterKind.Numbers => " Filterable FilterOperators=\"[FilterOperator.Between]\"",
                 _ => " Filterable",
             };
-            if (filter.Kind != FilterKind.Record) record["WidthAttr"] = WidthAttr(filter.Field.Kind, (string)record["Column"], filtered: true);
+            if (filter.Kind != FilterKind.Record) record["WidthAttr"] = WidthAttr(filter.Field, (string)record["Column"], filtered: true);
         }
         return records;
     }
@@ -2071,9 +2071,10 @@ static partial class Crud
         _ => throw new UsageException($"--filter-style is bar (the filters above the list), header (in the columns' headers) or both, not \"{given}\"."),
     };
 
-    static double? ByKind(FieldKind kind) => kind switch
+    static double? ByKind(ModelField field) => field.Kind switch
     {
-        FieldKind.Enum => 7.5,
+        // Its longest name in a badge ("Waiting on parts") on one line: about 0.42rem a letter, and 3rem of padding and dot.
+        FieldKind.Enum => Math.Max(7.5, Math.Ceiling((Values(field).Select(v => ((string)v["Label"]).Length).DefaultIfEmpty().Max() * 0.42 + 3) * 2) / 2),
         FieldKind.Bool => 6,
         FieldKind.Integer => 6.5,
         FieldKind.Decimal => 7,

@@ -4,6 +4,7 @@
 @using {{RootNamespace}}.Data
 
 @inject UserManager<ApplicationUser> UserManager
+@inject SignInManager<ApplicationUser> SignInManager
 @inject IdentityRedirectManager RedirectManager
 @inject ILogger<Disable2fa> Logger
 
@@ -40,7 +41,8 @@
 
         if (HttpMethods.IsGet(HttpContext.Request.Method) && !await UserManager.GetTwoFactorEnabledAsync(user))
         {
-            throw new InvalidOperationException("Cannot disable 2FA for user as it's not currently enabled.");
+            // Already off, such as from an old tab.
+            RedirectManager.RedirectTo("Account/Manage/TwoFactorAuthentication");
         }
     }
 
@@ -58,11 +60,14 @@
             throw new InvalidOperationException("Unexpected error occurred disabling 2FA.");
         }
 
+        // Turning it off logs out every session; this one stays.
+        await SignInManager.RefreshSignInAsync(user);
+
         var userId = await UserManager.GetUserIdAsync(user);
         Logger.LogInformation("User with ID '{UserId}' has disabled 2fa.", userId);
         RedirectManager.RedirectToWithStatus(
             "Account/Manage/TwoFactorAuthentication",
-            "2fa has been disabled. You can reenable 2fa when you setup an authenticator app",
+            "Two-factor authentication is off. You can turn it on again here.",
             HttpContext);
     }
 }
