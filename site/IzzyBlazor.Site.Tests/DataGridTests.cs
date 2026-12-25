@@ -96,7 +96,7 @@ public sealed class DataGridTests(SiteFixture site) : IClassFixture<SiteFixture>
     }
 
     [Fact]
-    public async Task Columns_keep_their_widths_share_the_rest_and_scroll_past_their_minimums()
+    public async Task Columns_keep_their_widths_share_the_rest_and_hide_past_their_minimums()
     {
         var (browser, page) = await OpenAsync("static");
         await using (browser)
@@ -118,13 +118,13 @@ public sealed class DataGridTests(SiteFixture site) : IClassFixture<SiteFixture>
             Assert.Equal(wide.Widths[2], wide.Widths[4], 0.5);
             Assert.True(wide.Widths[2] > 12 * wide.Rem);
 
-            // Past the columns' minimums, down to a phone's 640px: below that, the list form hides columns instead.
+            // Past the columns' minimums a column hides, so the rest keep theirs and nothing scrolls.
             await page.SetViewportSizeAsync(760, 900);
             var narrow = await page.EvaluateAsync<Measured>(measure);
-            Assert.True(narrow.Scrolls);
+            Assert.False(narrow.Scrolls);
+            Assert.Contains(narrow.Widths, w => w == 0);
             Assert.Equal(6 * narrow.Rem, narrow.Widths[1], 0.5);
-            // Status shares equally, so it gets Customer's minimum too.
-            Assert.Equal(12 * narrow.Rem, narrow.Widths[4], 0.5);
+            Assert.True(narrow.Widths[2] >= 12 * narrow.Rem - 0.5);
         }
     }
 

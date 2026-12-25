@@ -13,14 +13,14 @@ public enum DataGridSmallScreen
     /// A list on a phone. The default. Columns hide as with <see cref="HideColumns"/>, and on a screen under
     /// 640px the header row hides and the rows run edge to edge, unless <c>ShowHeader</c> or <c>FullBleed</c>
     /// says otherwise. A grid with no <c>ItemKey</c>, or with <c>Virtualize</c>, hides columns with no detail
-    /// to open them in.
+    /// to open them in. From 640px up it scrolls sideways instead if it has a <c>Frozen</c> column or
+    /// <c>ResizableColumns</c>, or if a row has neither a detail nor a <c>RowHref</c> to show the hidden values.
     /// </summary>
     List,
 
     /// <summary>
-    /// It scrolls sideways until it's narrower than a phone's screen (40rem, 640px); then columns hide,
-    /// lowest <c>Priority</c> first, and their values show in the row's detail, opened by the button at
-    /// the row's start. Wider, every column and the row's actions keep their place. The header row stays.
+    /// Columns hide at any width where they don't fit, lowest <c>Priority</c> first, and their values show in
+    /// the row's detail, opened by the button at the row's start. The header row stays.
     /// </summary>
     HideColumns,
 
@@ -36,9 +36,10 @@ public abstract partial class GridViewBase<TItem>
 {
     /// <summary>
     /// What it does when its columns don't fit its width. <see cref="DataGridSmallScreen.List"/> (the
-    /// default) scrolls until the grid is narrower than a phone's screen (40rem), then hides columns by their
-    /// <c>Priority</c> and shows their values in the row's detail; on a screen under 640px it also hides the
-    /// header row and runs the rows edge to edge, so the grid reads as a list. <see cref="DataGridSmallScreen.HideColumns"/>
+    /// default) hides columns by their <c>Priority</c> and shows their values in the row's detail; on a screen
+    /// under 640px it also hides the header row and runs the rows edge to edge, so the grid reads as a list.
+    /// A <c>List</c> grid 640px or wider scrolls instead if it has a <c>Frozen</c> column or <c>ResizableColumns</c>,
+    /// or if a row has neither a detail nor a <c>RowHref</c>. <see cref="DataGridSmallScreen.HideColumns"/>
     /// hides columns and keeps the header, and <see cref="DataGridSmallScreen.Scroll"/> scrolls sideways at
     /// any width. Hiding makes the grid as wide as its space. With <c>HideColumns</c> it needs an <c>ItemKey</c>
     /// and can't be used with <c>Virtualize</c>; a <c>List</c> grid without them hides columns with no detail.
@@ -73,8 +74,13 @@ public abstract partial class GridViewBase<TItem>
     /// </summary>
     [Parameter] public bool? ShowHiddenValues { get; set; }
 
-    // Below this a grid hides columns; wider, it scrolls, so a laptop's grid keeps every column and its actions.
+    // Below this a list always hides columns; wider, one that ScrollsWide scrolls.
     private const double PhoneRem = 40;
+
+    // Where a list scrolls from a phone's width up: a frozen column is for scrolling beside, widening a column
+    // mustn't hide another, and a value that hides must have somewhere to be read (the row's detail or its page).
+    private bool ScrollsWide => SmallScreen == DataGridSmallScreen.List
+        && (ResizableColumns || Shown.Any(c => FrozenOf(c) != ColumnFrozen.None) || (!ValuesInDetail && RowHref is null));
 
     private bool HidesColumns => SmallScreen != DataGridSmallScreen.Scroll;
 
@@ -321,6 +327,7 @@ public abstract partial class GridViewBase<TItem>
         var widths = band.Widths;
         var width = band.Columns.Any(c => WidthOf(c) is null) ? "min-width" : "width";
         var css = new StringBuilder();
+        var wide = ScrollsWide;
 
         // A column this band leaves out has no value in the detail either.
         foreach (var (column, level) in plan.Levels.Where(l => !band.Columns.Contains(l.Key)))
@@ -353,13 +360,13 @@ public abstract partial class GridViewBase<TItem>
         for (var level = 1; level < widths.Length; level++)
         {
             // A column's value in a detail shows only while its column is hidden.
-            css.Append(CultureInfo.InvariantCulture, $"@container (width >= {Rems(Phone(widths[level - 1]))}){{{t}>*>tr>*>*>dl>.ib-h{level}{{display:none}}}}");
+            css.Append(CultureInfo.InvariantCulture, $"@container (width >= {Rems(Fits(widths[level - 1]))}){{{t}>*>tr>*>*>dl>.ib-h{level}{{display:none}}}}");
             // Once one is hidden, buttons that fold are in the row's menu, and the column narrows.
             var fold = level == 1 && HasActionCell
                 ? $"{t}>*>tr>td>.ib-grid-actions .ib-fold-on{{display:none}}{t}{{--ib-datagrid-menu:{Rems(ActionWidth(true))}!important}}"
                 : "";
             css.Append(CultureInfo.InvariantCulture,
-                $"@container (width < {Rems(Phone(widths[level - 1]))}){{{fold}{Grow(level)}{t}>colgroup>.ib-h{level}{{width:0!important}}{t}>*>tr>.ib-h{level}{{{GoneCell}}}{t}>*>tr>.ib-h{level}>*{{display:none}}{t}{{{width}:{Rems(widths[level])}!important}}}}");
+                $"@container (width < {Rems(Fits(widths[level - 1]))}){{{fold}{Grow(level)}{t}>colgroup>.ib-h{level}{{width:0!important}}{t}>*>tr>.ib-h{level}{{{GoneCell}}}{t}>*>tr>.ib-h{level}>*{{display:none}}{t}{{{width}:{Rems(widths[level])}!important}}}}");
         }
 
         // Every column but the first hidden: one column needs no header row (a phone list), so it goes from
@@ -368,13 +375,12 @@ public abstract partial class GridViewBase<TItem>
         if (hides.Count > 0 && hides.Count == band.Columns.Count - 1 && !SelectColumn && !ShowsFilterRow)
         {
             css.Append(CultureInfo.InvariantCulture,
-                $"@container (width < {Rems(Phone(widths[hides.Max() - 1]))}){{{t}>thead>tr>*{{height:0;padding-block:0!important;border-block-width:0!important;line-height:0}}{t}>thead>tr>*>*{{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}}}");
+                $"@container (width < {Rems(Fits(widths[hides.Max() - 1]))}){{{t}>thead>tr>*{{height:0;padding-block:0!important;border-block-width:0!important;line-height:0}}{t}>thead>tr>*>*{{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}}}");
         }
 
-        css.Append(CultureInfo.InvariantCulture, $"@container (width >= {Rems(Phone(widths[0]))}){{{none}}}");
-        // A column hides only below a phone's width: wider, the grid scrolls (the widths fall, so below 40rem
-        // this is the same rule as before, and at or above it nothing hides).
-        static double Phone(double width) => Math.Min(width, PhoneRem);
+        css.Append(CultureInfo.InvariantCulture, $"@container (width >= {Rems(Fits(widths[0]))}){{{none}}}");
+        // The widths fall, so below 40rem a grid that scrolls when wide has the same rules, and from there up hides nothing.
+        double Fits(double width) => wide ? Math.Min(width, PhoneRem) : width;
 
         // Once only columns with widths are left, the room they don't need goes to the first, not
         // to all of them (the buttons' columns among them), as fixed layout would share it.
