@@ -2372,6 +2372,7 @@
         { "id": "badge-usage", "title": "Status", "lead": "Put the label in a `Badge`, and set `Status` for what it means and its color. For a color of your own, set `Accent`." },
         { "id": "badge-variants", "title": "Variants", "lead": "A variant sets how strongly the badge stands out: `Soft` (the default), `Solid`, `Outline` or `Plain`. To choose one, set `Variant`." },
         { "id": "badge-dots-counts", "title": "Dots, counts and icons", "lead": "For a status dot, set `Dot`. For a count, set `Pill`. For an icon before the text, set `StartIcon`." },
+        { "id": "badge-from-enum", "title": "Status from an enum", "lead": "To write an enum value in words, use `EnumText.Of`: its `[Display(Name)]`, or its name split into words, as filters and grids show it." },
         { "id": "badge-inline", "title": "In headings and buttons", "lead": "A badge sits inline, so it fits in a heading. For a count inside a button, set `Size=\"BadgeSize.Sm\"`." }
       ]
     },

@@ -1,0 +1,33 @@
+@using System.ComponentModel.DataAnnotations
+
+<DescriptionList>
+    @foreach (var order in Orders)
+    {
+        <DescriptionItem Term="@order.Number">
+            <Badge Status="Tone(order.Status)" Dot>@EnumText.Of(order.Status)</Badge>
+        </DescriptionItem>
+    }
+</DescriptionList>
+
+@code {
+    private enum OrderStatus
+    {
+        InProgress,
+        [Display(Name = "Out for delivery")] Shipped,
+        Delivered,
+    }
+
+    private static readonly (string Number, OrderStatus Status)[] Orders =
+    [
+        ("Order 1042", OrderStatus.InProgress),
+        ("Order 1041", OrderStatus.Shipped),
+        ("Order 1040", OrderStatus.Delivered),
+    ];
+
+    private static Status Tone(OrderStatus status) => status switch
+    {
+        OrderStatus.InProgress => Status.Warning,
+        OrderStatus.Shipped => Status.Info,
+        _ => Status.Success,
+    };
+}

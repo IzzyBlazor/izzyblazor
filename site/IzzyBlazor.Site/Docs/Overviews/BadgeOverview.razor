@@ -9,6 +9,10 @@
 <TextBlock>The status is what the badge means, and it sets the badge's color: Neutral (the default), Info, Success, Warning or Danger. To choose one, set <Code>Status</Code>. For a color of your own, set <Code>Accent</Code> instead, such as <Code>Accent.Primary</Code> for a brand-colored label or <Code>Accent.Of("#0d9488")</Code>.</TextBlock>
 <ExampleViewer Example="badge-usage" />
 
+<Heading Level="2">Status from an enum</Heading>
+<TextBlock>To write an enum value in words, use <Code>EnumText.Of</Code>. It gives the value's <Code>[Display(Name)]</Code>, or its name split into words ("In progress" for <Code>InProgress</Code>), so the badge matches the library's filters and grids.</TextBlock>
+<ExampleViewer Example="badge-from-enum" />
+
 <Heading Level="2">Variants</Heading>
 <TextBlock>The variant sets how strongly the badge stands out: <Code>Soft</Code> (the default), <Code>Solid</Code>, <Code>Outline</Code> or <Code>Plain</Code>. To choose one, set <Code>Variant</Code>. <Code>Plain</Code> is the text alone, in the color's text shade; it suits quiet counts, such as the totals beside sidebar links.</TextBlock>
 <ExampleViewer Example="badge-variants" />
