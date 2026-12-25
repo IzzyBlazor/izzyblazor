@@ -1,0 +1,76 @@
+@page "/tools/cli/reports"
+
+@* izzy add page reports (src/IzzyBlazor.Cli/Generate/CliReports.cs, Crud.Reports.cs; catalog/reports, files in the Pro
+   catalog). Screenshots: img/templates/reports, artifacts/crm-tools/page-frame/reports.sh. *@
+
+<ArticlePage Section="tools" Slug="reports">
+    <Lead>
+        With IzzyBlazor Pro, izzy adds a page that sums up your orders, invoices or any records with a date: figures,
+        charts and the records behind them.
+    </Lead>
+    <ChildContent>
+        <Heading Level="2">Add a reports page</Heading>
+        <TextBlock>
+            Name the model. izzy reads it from your code and picks its date, its amount and a field to break it down by, then
+            tells you what it picked.
+        </TextBlock>
+        <Code Block Language="bash">izzy add page reports Order</Code>
+        <Image Src="img/templates/reports/year.webp" DarkSrc="img/templates/reports/year-dark.webp" Ratio="16 / 10.0"
+               Alt="Order reports for the year: total, orders and average order, a chart by month and one by status" />
+        <TextBlock>
+            The page is at <Code>/reports/orders</Code>, with a link in your menu. The model needs a date and a
+            <Code>DbSet</Code> in an Entity Framework Core database.
+        </TextBlock>
+
+        <Heading Level="2">What the page shows</Heading>
+        <List>
+            <ListItem>This month, this quarter or this year up to today, compared with the same days of the one before.</ListItem>
+            <ListItem>The total, how many records there were, and the average.</ListItem>
+            <ListItem>A chart by day, week or month, and one by status or another field.</ListItem>
+            <ListItem>The period's records, in a grid people can search and sort.</ListItem>
+        </List>
+        <TextBlock>
+            A click on a bar in the second chart filters the grid, and a second click clears it. The period and the filter are
+            in the page's address, so people can share what they see.
+        </TextBlock>
+        <Image Src="img/templates/reports/selected.webp" DarkSrc="img/templates/reports/selected-dark.webp" Ratio="16 / 10.0"
+               Alt="The Returned bar selected, the other bars faded, and the grid showing returned orders" />
+
+        <Heading Level="2">Choose the fields</Heading>
+        <Code Block Language="bash">izzy add page reports Order --date Placed --amount Total --by Customer</Code>
+        <List>
+            <ListItem><Code>--date</Code> is the date to count by.</ListItem>
+            <ListItem><Code>--amount</Code> is the number to add up. With <Code>none</Code>, the page counts records.</ListItem>
+            <ListItem><Code>--by</Code> is a choice, a yes-no, a link to another model or a text field. With more than 10 values, the chart shows the largest 8 and says what the rest come to. With <Code>none</Code>, there's no second chart.</ListItem>
+            <ListItem><Code>--route</Code> sets the page's address.</ListItem>
+        </List>
+        <TextBlock>
+            To change a field later, run the command again with <Code>--overwrite</Code>. It replaces both files, with any
+            changes you made to them.
+        </TextBlock>
+
+        <Heading Level="2">Who can open it</Heading>
+        <TextBlock>
+            The page asks for the same policy as the model's own pages. If they have none, everyone who logs in can open it.
+            <Code>--access Admin</Code>, or another of your <Anchor Href="tools/cli/permissions">policies</Anchor>, limits
+            it.
+        </TextBlock>
+
+        <Heading Level="2">Try it without a database</Heading>
+        <Code Block Language="bash">izzy add page reports --sample</Code>
+        <TextBlock>
+            <Code>--sample</Code> writes an <Code>Order</Code> class and two years of sample orders, kept in memory.
+        </TextBlock>
+
+        <Heading Level="2">Make it yours</Heading>
+        <List>
+            <ListItem>To leave out some records, such as canceled orders, add a condition to <Code>Between</Code> in <Code>Data/OrderReport.cs</Code>. Every figure, chart and row follows it.</ListItem>
+            <ListItem>To change the figures, the charts or the grid's columns, edit <Code>Components/Pages/Orders/Reports.razor</Code>.</ListItem>
+            <ListItem>To link each row to its record, make the model's pages first: <Code>izzy add crud Order --mode pages</Code>.</ListItem>
+        </List>
+        <TextBlock>
+            A <Code>DateTime</Code> is read as UTC, as in the <Anchor Href="tools/cli/crud-pages">CRUD pages</Anchor>, so a day
+            starts at midnight UTC. On SQLite, use a <Code>DateTime</Code> instead of a <Code>DateTimeOffset</Code>.
+        </TextBlock>
+    </ChildContent>
+</ArticlePage>

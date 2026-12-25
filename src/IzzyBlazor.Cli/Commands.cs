@@ -30,9 +30,9 @@ static class Commands
 {
     /// <summary>
     /// The contract with front ends (the VS Code extension, agents): raised when a command's answer changes shape or
-    /// a front end must do something new. 1 is 0.1.0-alpha.30's, 2 alpha.31's (3: color remove's refusal is exit code 7; 4 alpha.33's; 5 the VS Code hand-off items 40 to 57, alpha.34's; 6 the Dec 6 review of warnings and errors: --diff writes nothing, izzy user add; 8 add page notifications; 9 add page notes; 10 add component puts the tag alone; 11 add crud --sample; 12 add page help-center; 13 add crud --views and --bulk; 14 add crud --board; 15 add page contact-form); <see cref="Features"/> says what each raise added.
+    /// a front end must do something new. 1 is 0.1.0-alpha.30's, 2 alpha.31's (3: color remove's refusal is exit code 7; 4 alpha.33's; 5 the VS Code hand-off items 40 to 57, alpha.34's; 6 the Dec 6 review of warnings and errors: --diff writes nothing, izzy user add; 8 add page notifications; 9 add page notes; 10 add component puts the tag alone; 11 add crud --sample; 12 add page help-center; 13 add crud --views and --bulk; 14 add crud --board; 15 add page contact-form; 16 add crud --import; 17 add page reports); <see cref="Features"/> says what each raise added.
     /// </summary>
-    public const int Contract = 16;
+    public const int Contract = 17;
 
     /// <summary>What a front end can rely on, each with the contract that brought it.</summary>
     public static readonly (string Id, int Contract, string Summary)[] Features =
@@ -142,6 +142,7 @@ static class Commands
         ("crud.board", 14, "izzy add crud <Model> --mode pages (and add page list) takes Board, BoardAsk and BoardCard (Pro), arrays. Board is the choice the columns are, \"Status\" for every value or \"Status:New+Open\" for some, in that order; the page then has a Board / List switch (?show=board), and phones have the list. BoardAsk names the columns that ask for a reason first and the text field that keeps it, \"OnHold:HoldReason\". BoardCard names what a card shows under its name. Each can name its model first (Order=Status), is kept for later runs and takes none."),
         ("add.contact-form", 15, "izzy add page contact-form [--route contact] [--to <email>] [--confirm false] [--topics \"Sales,Support\"] [--sample] (Pro): a changeset that writes a public contact form (Components/ContactUs/: ContactPage and ConfirmMessage.razor, at /contact and /contact/confirm) and its messages (ContactMessages/: ContactMessage, PendingContactMessage, IContactStore), the two DbSets in the accounts' context (else the first Program.cs registers), Program.cs's lines, the ContactForm section of appsettings.json (To, Confirm, Topics) and the nav link. Refused with no DbContext, or with no Email/EmailSender.cs while Confirm is true or To is set (unless --sample), and at an address another page has: the starter's own Contact page is at /contact. A run again keeps its settings and updates the files still as izzy wrote them; --sample false moves to the database. Its JSON adds route, context (null in memory) and notes. MCP: add_item with kind page."),
         ("crud.import", 16, "izzy add crud <Model> (either mode, and add page list) takes Import (Pro), an array: the list imports a CSV file, on a page at /<route>/import that matches its columns, shows what each row does, then saves every good row or none. The value is the field that finds a record already here (\"Email\"), fields that find it together (\"Warehouse+Sku\"), new to add every row, or none; it can name its model first (Order=Customer+Number) and is kept for later runs. Refused with --store http, with no Add action, and for a field that can't tell records apart (exit 1). Added to pages made without it, its lines go into the files there, changed or not; notes name the files left as they are, and give the button when the list's page can't take it."),
+        ("add.reports", 17, "izzy add page reports <Model> [--date <field>] [--amount <field>|none] [--by <field>|none] [--route reports/orders] [--access <who>] [--context <DbContext>] [--nav false], or --sample with no model (Pro): a changeset that writes a page of a model's figures and charts by month, quarter or year (Components/Pages/Orders/Reports.razor) and the class that reads them (Data/OrderReport.cs), Program.cs's line and the nav link. It reads the model as crud does and picks the date, the amount and the breakdown left out; its first warning says which. --sample writes an Order class and two years of orders, in memory. Refused for a model with no date or no DbSet. A run again for the model keeps the settings it isn't given."),
     ];
 
     /// <summary>The options every command that answers with a changeset takes.</summary>
@@ -170,6 +171,7 @@ static class Commands
         new("add page notifications", "izzy add page notifications [--project <path>] [--dry-run] [--diff] [--json]", "pro", null, null) { Group = "Create", Summary = "Notifications in the app and by email, with a bell and preferences." },
         new("add page notes", "izzy add page notes [--project <path>] [--dry-run] [--diff] [--json]", "pro", null, null) { Group = "Create", Summary = "Notes on records for your team, with @mentions." },
         new("add page contact-form", "izzy add page contact-form [--route <path>] [--to <email>] [--confirm [true|false]] [--topics <a,b,c>] [--sample [true|false]] [--project <path>] [--dry-run] [--diff] [--json]", "pro", null, null) { Group = "Create", Summary = "A contact form that people confirm by email, with each message saved and sent to your team." },
+        new("add page reports", "izzy add page reports <Model>|--sample [--date <field>] [--amount <field>|none] [--by <field>|none] [--route <path>] [--access <who>] [--context <DbContext>] [--nav [true|false]] [--project <path>] [--overwrite] [--dry-run] [--diff] [--json]", "pro", null, null) { Group = "Create", Summary = "Figures and charts on a model's records, by month, quarter or year." },
         new("add page help-center", "izzy add page help-center [--route <path>] [--contact <address>] [--votes false] [--sample [true|false]] [--project <path>] [--dry-run] [--diff] [--json]", "pro", null, null) { Group = "Create", Summary = "A public help center with search and topics, and an editor for its articles." },
         new("add razor", "izzy add razor --name <Name> [--folder <folder>] [--parameter <Name:type> ...] [--child-content] [--typeparam <T>] [--item-template] [--code-behind] [--css] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A new component, with no route." },
         new("add component", "izzy add component <Name> [--type <TParam>=<Type> ...] --at <file>:<line>[:<col>] [--stdin] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Create", Summary = "A component's tag on a page, at a line or the cursor." },
@@ -476,6 +478,17 @@ static class Commands
             by their email's name and, with notifications, tells them. Authors edit and delete their own; the
             Admin role deletes anyone's (ManageNotes). izzy add crud puts it on the record pages it makes after
             this. The notes are a table in the accounts' context: make it with dotnet ef migrations add. Pro.
+            """,
+        ["add page reports"] = """
+            Adds a page at /reports/orders that sums up a model's records: this month, this quarter or this year,
+            each compared with the same days of the one before. It has the total, the count and the average, a chart
+            over time, a chart by status or another field, and the period's records in a grid. A click on a bar in
+            the second chart filters the grid. The database does the math. izzy reads the model and picks the date,
+            the amount and the field to break it down by: --date Placed, --amount Total and --by Customer choose
+            others, and --amount none counts records. --access says who may open it; left out, whoever may open the
+            model's own pages, else everyone who logs in. --sample makes the page with its own orders, with no model
+            or database. The page is yours to change. Run again for the same model, it keeps your settings, and
+            --overwrite replaces files you changed. Pro.
             """,
         ["add page contact-form"] = """
             Adds a contact form at /contact, open to everyone. It emails people a link, and their message is sent

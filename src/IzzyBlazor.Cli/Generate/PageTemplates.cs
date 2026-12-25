@@ -52,6 +52,9 @@ sealed partial class Cli
                 if (!Regex.IsMatch(program, @"\bAddDbContext(Factory|Pool|PooledFactory)?<")) missing.Add("ef-database");
                 if (project.ReadFile(project.Host + "Email/EmailSender.cs") is null) missing.Add("email");
                 break;
+            case "reports":
+                if (!Regex.IsMatch(program, @"\bAddDbContext(Factory|Pool|PooledFactory)?<")) missing.Add("ef-database");
+                break;
             case "help-center":
             case "audit-log":
                 if (!signsIn) missing.Add("sign-in");
@@ -83,6 +86,8 @@ sealed partial class Cli
                 reason = e.Message;
             }
         }
+        else if (m.Id == "reports" && missing.Count > 0)
+            reason = $"The reports page reads a model's records from a database, and {project.Name} has none. izzy database add adds one; --sample makes the page with its own orders.";
         else if (missing.Count > 0)
         {
             reason = m.Checks.FirstOrDefault(c => c.If is null && c.File == "Program.cs" && Regex.IsMatch(program, c.Pattern))?.Message

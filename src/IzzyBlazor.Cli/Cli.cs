@@ -945,6 +945,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // izzy add page notifications (Pro): notifications, which writes the app's context, Program.cs and header as well as its files.
         if (args.Words.Count == 3 && args.Words[1].Equals("page", StringComparison.OrdinalIgnoreCase) && args.Words[2].Equals("notifications", StringComparison.OrdinalIgnoreCase))
             return AddNotifications(args);
+        // izzy add page reports <Model> (Pro): a page that sums up a model's records by month, quarter or year.
+        if (args.Words.Count >= 3 && args.Words[1].Equals("page", StringComparison.OrdinalIgnoreCase) && args.Words[2].Equals("reports", StringComparison.OrdinalIgnoreCase))
+            return AddReports(args);
         // izzy add page list|details|form <Model> (Pro): one of crud's Pages-mode pages alone, on crud's engine and options.
         string? part = null;
         if (args.Words.Count >= 3 && args.Words[1].Equals("page", StringComparison.OrdinalIgnoreCase) && args.Words[2].ToLowerInvariant() is "list" or "details" or "form")
@@ -3284,6 +3287,13 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (id == "crud" && settings.TryGetValue("Model", out var model))
             foreach (var earlier in items.Where(i => (string?)i?["id"] == "crud" && (string?)i?["settings"]?["Model"] == model
                 && (string?)i?["settings"]?["Name"] == settings.GetValueOrDefault("Name")).ToList())
+            {
+                key ??= (string?)earlier?["key"];
+                items.Remove(earlier);
+            }
+        // A reports page is one per model.
+        if (id == "reports" && settings.TryGetValue("Model", out var reported))
+            foreach (var earlier in items.Where(i => (string?)i?["id"] == id && (string?)i?["settings"]?["Model"] == reported).ToList())
             {
                 key ??= (string?)earlier?["key"];
                 items.Remove(earlier);

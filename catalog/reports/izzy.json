@@ -1,0 +1,59 @@
+// izzy add page reports <Model> (Pro): a page that sums up a model's records by month, quarter or year, written into
+// the project as code you own. Components/Pages/{Name}/Reports.razor is the page and Data/{Model}Report.cs reads the
+// figures, with the math in the database. The CLI reads the model as crud does and picks the date, the amount and the
+// field to break it down by (Crud.PrepareReport, Generate/Crud.Reports.cs). With --sample, Data/Order.cs and
+// OrderSamples.cs are its model and its records, in memory. Every file is in the private catalog.
+{
+  "id": "reports",
+  "name": "Reports",
+  "keywords": ["reports", "report", "dashboard", "analytics", "charts", "revenue", "totals", "statistics", "kpi", "metrics"],
+  "kind": "page",
+  "tier": "pro",
+  "tags": ["Records"],
+  "summary": "A page of figures and charts on a model's records, by month, quarter or year.",
+  "requires": ["A model with a date, in an Entity Framework Core database (`izzy database add`). With neither, `--sample` brings its own orders."],
+  "considerations": ["`izzy` picks the date, the amount and the breakdown from the model. `--date`, `--amount` and `--by` choose others.", "Without `--access`, the page asks for what the model's own pages ask for.", "A row links to the record's page when the model has one (`izzy add crud <Model> --mode pages`). Make those pages first.", "A `DateTime` is read as UTC, as the CRUD pages do, so a day starts at midnight UTC.", "SQLite can't group a `DateTimeOffset` by day: use a `DateTime` there."],
+  "screens": [
+    {"file": "year", "caption": "This year", "alt": "Order reports: the year's total, orders and average order, each with its change from last year, a bar chart of the total by month, one by status, and the orders"},
+    {"file": "selected", "caption": "A bar selected", "alt": "The bar for Returned selected in the chart by status, the others faded, and the orders under it filtered to Returned"}
+  ],
+  "components": ["PageHeader", "TabNav", "StatGroup", "Stat", "Card", "Chart", "ChartShowData", "DataGrid", "FilterSearch", "FilterSelect", "FilterCombobox", "Badge", "EmptyState"],
+  "roles": {
+    "TabNav": "This month, this quarter or this year, in the address",
+    "Stat": "Each figure, with its change from the period before",
+    "Chart": "The figure over time, and by status or another field",
+    "ChartShowData": "Shows a chart's numbers as a table",
+    "DataGrid": "The period's records, filtered by the bar people select",
+    "EmptyState": "What shows with no records, or none in the period"
+  },
+  "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "partial", "Auto": "partial" },
+  "modesNote": "The page reads the database on the server, so an app whose pages all run in the browser can't have it.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "Model": { "type": "string", "default": "", "x-hidden": true, "x-priority": "important", "description": "The model class the page reports on, such as Order." },
+      "Date": { "type": "string", "default": "", "x-priority": "important", "description": "The date the report counts by, such as Placed. By default the first date a record must have, else when it was created." },
+      "Amount": { "type": "string", "default": "", "x-priority": "important", "description": "The number to add up, such as Total, or none to count records. By default the model's first money property." },
+      "By": { "type": "string", "default": "", "x-priority": "important", "description": "The field to break the figure down by, such as Status or Customer, or none: a choice, a yes-no, a link or text. By default the status, else another choice, else a link." },
+      "Sample": { "type": "boolean", "default": false, "title": "Sample data", "x-priority": "important", "description": "Makes the page with no model or database: it writes an Order class and two years of sample orders, kept in memory. Leave out the model." },
+      "Route": { "type": "string", "default": "", "description": "The page's address, such as sales: reports/ and the model's plural by default (reports/orders)." },
+      "Context": { "type": "string", "default": "", "description": "The DbContext, when more than one has a DbSet of the model." },
+      "Nav": { "type": "boolean", "default": true, "description": "Adds a link to the page in the app's nav." },
+      "Access": { "type": "string", "default": "", "x-suggestions": ["Everyone", "Authenticated"], "description": "Who may open the page: Everyone, Authenticated or one of the app's policies, such as Admin (izzy policy add). By default whoever may open the model's own pages, else everyone who logs in." }
+    }
+  },
+  "accessibility": [
+    "Each chart is named by its card's title, can be read with the arrow keys, and has its numbers as a table.",
+    "A selected bar is marked by its bold name as well as its color, and its link says it's the current one.",
+    "Each change says up or down in words, not by color or arrow alone."
+  ],
+  "server": ["Components/**", "Data/**"],
+  "exclude": [
+    { "if": "!WritesSample", "paths": ["Data/{{Model}}.cs", "Data/{{Model}}Samples.cs"] }
+  ],
+  "inserts": [
+    { "if": "!HasRegistration", "file": "Program.cs", "anchor": "var app = builder.Build();", "position": "before", "text": "builder.Services.AddScoped<{{RootNamespace}}.Data.{{Model}}Report>();\n\n" },
+    { "if": "AddNav && NavIcons", "file": "{{LayoutFile}}", "pattern": "{{NavAnchor}}", "position": "after", "text": "<NavItem Href=\"{{Route}}\" Icon=\"Lucide.ChartColumn\"{{NavPolicy}}>{{Singular}} reports</NavItem>\n" },
+    { "if": "AddNav && !NavIcons", "file": "{{LayoutFile}}", "pattern": "{{NavAnchor}}", "position": "after", "text": "<NavItem Href=\"{{Route}}\"{{NavPolicy}}>{{Singular}} reports</NavItem>\n" }
+  ]
+}
