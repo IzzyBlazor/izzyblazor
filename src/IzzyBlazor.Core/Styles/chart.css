@@ -386,6 +386,9 @@
     :is(.ib-chart-dl > .ib-chart-dl-in, .ib-pie-inside > span) { color: contrast-color(var(--ib-chart-fill)); }
   }
 
+  /* On a bar that fades (Select), nearer the surface than its color. */
+  .ib-chart-dl > .ib-chart-dl-faded { color: var(--ib-color-on-surface); }
+
   /* End labels (a series' EndLabel): past the plot's end, in the frame's padding (or before a
      second axis's labels), clear of a line's last marker, each centered on the height worked out for it; in the series' color
      toward the text's, so the palette's light colors still read. */
@@ -674,6 +677,19 @@
      and the breadcrumb above the chart. */
   .ib-chart-drills > a { position: absolute; z-index: 1; }
   ib-chart[data-ib-zargs] .ib-chart-drills { display: none; }
+
+  /* A selected bar (Select): the others fade, and its name stands out. */
+  .ib-chart-bars > .ib-chart-faded { fill: color-mix(in oklab, var(--ib-chart-fill) 35%, var(--ib-color-surface)); }
+  .ib-chart-ticks > .ib-chart-picked { color: var(--ib-color-on-surface); font-weight: var(--ib-weight-semibold); }
+  /* Names down the side keep the room their bold needs, so selecting one doesn't move the plot. */
+  .ib-chart-ticks > [data-ib-name]::after {
+    content: attr(data-ib-name);
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: var(--ib-weight-semibold);
+  }
   ib-chart[data-ib-deeper][data-ib-tooltips] :is(.ib-pie-plot, .ib-treemap-body) { cursor: pointer; }
   .ib-chart-crumbs { margin-block-end: var(--ib-space-2); }
 
@@ -899,6 +915,8 @@
     overflow-x: auto;
     margin-block-start: var(--ib-space-2);
   }
+  /* Alone in the popover, with no title over it. */
+  .ib-chart-data-pop > .ib-chart-table-scroll:first-child { margin-block-start: 0; }
 
   /* The tooltip's size: it's the same values, and the chart's own text is no larger. */
   .ib-chart-table {

@@ -1,0 +1,21 @@
+@* A dashboard card with its chart's Show data button in the header, beside Download. *@
+<Card Title="New signups, last 7 days" TitleId="data-signups-heading" Description="Trials and paid plans" Width="Length.Full" MaxWidth="32.Rem">
+    <CardActions>
+        <ChartShowData />
+        <ChartDownload />
+    </CardActions>
+    <Chart Items="_days" Argument="d => d.Day" TitledBy="data-signups-heading" Stacking="ChartStacking.Normal" Height="12.Rem">
+        <ChartBarSeries Value="d => d.Trials" Name="Trials" />
+        <ChartBarSeries Value="d => d.Paid" Name="Paid" />
+    </Chart>
+</Card>
+
+@code {
+    private record DaySignups(string Day, int Trials, int Paid);
+
+    private readonly DaySignups[] _days =
+    [
+        new("Mon", 142, 31), new("Tue", 168, 38), new("Wed", 155, 35), new("Thu", 171, 42),
+        new("Fri", 149, 33), new("Sat", 88, 14), new("Sun", 79, 12),
+    ];
+}

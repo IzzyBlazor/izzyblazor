@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 
 namespace IzzyBlazor;
 
@@ -40,7 +41,18 @@ internal static class ChartTools
     /// (<see cref="ChartDataTable.Popover"/>, the default), or a "Show data" disclosure under the
     /// chart (<see cref="ChartDataTable.Collapsed"/>, or open with <see cref="ChartDataTable.Visible"/>).
     /// </summary>
-    public static RenderFragment Data(ChartDataTable mode, string labelId, string? title, string? titledBy, IzzyText text, RenderFragment table) => builder =>
+    public static RenderFragment Data(ChartDataTable mode, string labelId, string? title, string? titledBy, IzzyText text, RenderFragment table, IReadOnlyDictionary<string, object>? attributes) => builder =>
+    {
+        builder.OpenComponent<ChartDataView>(0);
+        builder.AddComponentParameter(1, nameof(ChartDataView.Id), PartLinks.IdOf(attributes));
+        builder.AddComponentParameter(2, nameof(ChartDataView.HasTable), mode != ChartDataTable.None);
+        builder.AddComponentParameter(3, nameof(ChartDataView.Own), Shown(mode, labelId, title, titledBy, text, table, header: false));
+        builder.AddComponentParameter(4, nameof(ChartDataView.Header), Shown(ChartDataTable.Popover, labelId, title, titledBy, text, table, header: true));
+        builder.CloseComponent();
+    };
+
+    // The button (or disclosure) and the table: under the chart, or in a header as an icon (ChartShowData).
+    private static RenderFragment Shown(ChartDataTable mode, string labelId, string? title, string? titledBy, IzzyText text, RenderFragment table, bool header) => builder =>
     {
         if (mode == ChartDataTable.None)
         {
@@ -53,6 +65,7 @@ internal static class ChartTools
         {
             b.OpenElement(0, "span");
             b.AddAttribute(1, "id", $"{labelId}-show");
+            if (header) b.AddAttribute(6, "class", "ib-visually-hidden");
             b.AddContent(2, text.ChartShowData);
             if (title is not null)
             {
@@ -68,7 +81,7 @@ internal static class ChartTools
         if (mode == ChartDataTable.Popover)
         {
             builder.OpenComponent<Popover>(10);
-            builder.AddComponentParameter(11, nameof(Popover.Placement), Placement.TopStart);
+            builder.AddComponentParameter(11, nameof(Popover.Placement), header ? Placement.BottomEnd : Placement.TopStart);
             // Headed by the chart's title. A chart named by a heading on the page (TitledBy) has none to
             // repeat: the popover then has no heading, and takes its name from the button ("Show data, …").
             builder.AddComponentParameter(12, nameof(Popover.Title), title);
@@ -80,7 +93,8 @@ internal static class ChartTools
                 b.OpenElement(0, "button");
                 b.AddMultipleAttributes(1, wire);
                 b.AddAttribute(2, "type", "button");
-                b.AddAttribute(3, "class", "ib-btn ib-btn-neutral ib-btn-ghost ib-btn-sm ib-chart-data-button");
+                b.AddAttribute(3, "class", header ? "ib-btn ib-btn-neutral ib-btn-outline ib-btn-sm ib-btn-icon-only" : "ib-btn ib-btn-neutral ib-btn-ghost ib-btn-sm ib-chart-data-button");
+                if (header) b.AddAttribute(8, "title", text.ChartShowData);
                 b.AddAttribute(4, "aria-labelledby", labelledBy);
                 b.OpenComponent<OwnIcon>(5);
                 b.AddComponentParameter(6, nameof(Icon.Name), Lucide.Table2);
@@ -120,4 +134,68 @@ internal static class ChartTools
         builder.CloseElement();
         builder.CloseElement();
     };
+}
+
+/// <summary>
+/// A chart's table of values, under the chart or in its card's header: a <see cref="ChartShowData"/>
+/// there (or one that names the chart) takes the table, and the chart's own button is left out.
+/// </summary>
+internal sealed class ChartDataView : ComponentBase, IDisposable
+{
+    /// <summary>The chart's <c>id</c>, for a ChartShowData's For.</summary>
+    [Parameter] public string? Id { get; set; }
+
+    /// <summary>False with <see cref="ChartDataTable.None"/>: there's nothing for a button to show.</summary>
+    [Parameter] public bool HasTable { get; set; }
+
+    [Parameter] public RenderFragment? Own { get; set; }
+
+    /// <summary>The icon button and its table, as a ChartShowData draws them.</summary>
+    [Parameter] public RenderFragment? Header { get; set; }
+
+    [CascadingParameter] private HeaderHost? Host { get; set; }
+
+    [Inject] private IServiceProvider Services { get; set; } = default!;
+
+    private readonly List<PartLink> _links = [];
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        var asked = new List<PartLink>();
+        if (HasTable && Host is not null) asked.Add(Host.Parts(typeof(ChartDataView)));
+        if (HasTable && Id is not null && PartLinks.From(Services) is { } links) asked.Add(links.Of(typeof(ChartDataView), Id));
+        foreach (var gone in _links.Except(asked).ToList())
+        {
+            _links.Remove(gone);
+            gone.Release(this);
+        }
+
+        foreach (var link in asked)
+        {
+            if (_links.Contains(link)) link.Drew();
+            else if (link.Claim(this, StateHasChanged, Retry)) _links.Add(link);
+        }
+    }
+
+    private void Retry()
+    {
+        OnParametersSet();
+        StateHasChanged();
+    }
+
+    /// <inheritdoc />
+    protected override void BuildRenderTree(RenderTreeBuilder builder)
+    {
+        if (!_links.Any(l => l.HasParts)) builder.AddContent(0, Own);
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        foreach (var link in _links) link.Release(this);
+        // One still waiting for a link stops waiting.
+        if (Host is not null) Host.Parts(typeof(ChartDataView)).Release(this);
+        if (Id is not null) PartLinks.From(Services)?.Of(typeof(ChartDataView), Id).Release(this);
+    }
 }

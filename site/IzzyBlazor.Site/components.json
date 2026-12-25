@@ -2635,8 +2635,8 @@
     },
 
     {
-      "id": "chart", "icon": "ChartNoAxesCombined", "name": "Chart", "category": "Charts", "base": true, "summary": "Renders a chart on the server, with any series.", "use": "Choose the series by the question. For change over time, use lines or areas. To compare amounts, use bars. To show how two measures relate, use a scatter or bubble chart. To show how values spread, use a histogram, box plot or violin. To explain how a total was reached, use a waterfall. Parts of a whole, flows and targets have components of their own, such as `PieChart`, `SankeyChart` and `BulletChart`.", "keywords": ["graph", "plot", "chart axis", "data labels", "legend", "tooltip", "reference line", "trend line", "zoom", "pan", "drag to zoom", "synchronized charts", "sync", "linked charts", "shared tooltip", "live data", "real-time", "streaming", "auto refresh", "drill-down", "drill down", "breadcrumb"],
-      "parts": ["ChartValueAxis", "ChartArgumentAxis", "ChartTooltip", "ChartReferenceLine", "ChartReferenceBand", "ChartAnnotation", "ChartDrillLevel", "ChartDownload", "ChartResetZoom", "ChartZoom", "ChartPause"],
+      "id": "chart", "icon": "ChartNoAxesCombined", "name": "Chart", "category": "Charts", "base": true, "summary": "Renders a chart on the server, with any series.", "use": "Choose the series by the question. For change over time, use lines or areas. To compare amounts, use bars. To show how two measures relate, use a scatter or bubble chart. To show how values spread, use a histogram, box plot or violin. To explain how a total was reached, use a waterfall. Parts of a whole, flows and targets have components of their own, such as `PieChart`, `SankeyChart` and `BulletChart`.", "keywords": ["graph", "plot", "chart axis", "data labels", "legend", "tooltip", "reference line", "trend line", "zoom", "pan", "drag to zoom", "synchronized charts", "sync", "linked charts", "shared tooltip", "live data", "real-time", "streaming", "auto refresh", "drill-down", "drill down", "breadcrumb", "select a bar", "point selection", "click a bar", "cross-filter", "filter by chart"],
+      "parts": ["ChartValueAxis", "ChartArgumentAxis", "ChartTooltip", "ChartReferenceLine", "ChartReferenceBand", "ChartAnnotation", "ChartDrillLevel", "ChartShowData", "ChartDownload", "ChartResetZoom", "ChartZoom", "ChartPause"],
       "features": [
         { "feature": "Drawn on the server, as wide as its container, with labels that thin out as it narrows" },
         { "feature": "Axis titles, set steps, log scales, grid lines and a second axis" },
@@ -2650,6 +2650,8 @@
         { "feature": "Synchronized charts: a shared `Sync` name zooms them together and shows the same item in each", "member": "Sync", "noscript": "none" },
         { "feature": "Live data read again on an interval, on a static page too, with a Pause button", "member": "Refresh", "noscript": "none" },
         { "feature": "Drill-down by levels, with a breadcrumb back up, from links in the address that work with no script", "member": "ChartDrillLevel" },
+        { "feature": "Bars that select on a click and filter a grid beside them, from links in the address that work with no script", "member": "Select" },
+        { "feature": "A Show data button for a card's or tile's header", "member": "ChartShowData" },
         { "feature": "A button that saves the chart as a PNG, or a button of your own", "member": "Download", "noscript": "none" },
         { "feature": "On a right-to-left page, the plot keeps its direction while the legend, title and tooltip follow the page; `Reverse` on `ChartArgumentAxis` runs the arguments right to left" }
       ],
@@ -2767,6 +2769,21 @@
             { "id": "chart-drill-revenue", "title": "Revenue by year, month and day", "lead": "To drill into a chart, put a `ChartDrillLevel` in it for each level, from the top, in place of the chart's `Argument`. Select a year's bar to see its months, and a month's to see its days.",
               "after": ["The chart groups its items by each level's argument and adds up every series. `Aggregate` on a series sets how: `Sum` by default, or `Avg`, `Min`, `Max` or `Count`.", "The level is in the URL, here `?revenue=2025&revenue=Nov`, so a level can be bookmarked and the browser's Back goes up one. `Drill` names the URL's key; give each chart that drills on a page its own.", "From the keyboard, move to an item and press Enter: the plot keeps focus, and screen readers hear the new level. The data table's first column links each item to its level, with JavaScript off too. The breadcrumb links back up.", "`PieChart`, `FunnelChart` and `TreemapChart` drill the same way."],
               "notes": { "noscript": "Every bar and the data table's rows are links, so drilling works as it does with IzzyBlazor's script, without the Enter key on the plot." } }
+          ]
+        },
+        {
+          "id": "select", "title": "Selecting a bar", "summary": "A click selects a bar and fades the others. The selection is in the URL, so it can filter a grid beside the chart.", "members": ["Select"],
+          "examples": [
+            { "id": "chart-select-filter", "title": "Filtering a grid", "lead": "To filter a `DataGrid` by the bar clicked, set `Select` to the column's filter key: the grid's `QueryPrefix`, then `f-` and the column's name, here `orders-f-status`. Click Shipped to see its orders, and click it again to clear it.",
+              "after": ["The chart and the grid read the same value in the URL, so choosing a status in the grid's filter selects its bar, and Clear filters clears it. The grid starts again at page 1.", "Use the same value for the chart's `Argument` as for the column, such as an enum or a name. A bar that stands for a range, such as a month, can't filter a column of dates.", "`Select` takes any key: read it in your page with `[SupplyParameterFromQuery]` to filter something else.", "From the keyboard, move to a bar and press Enter. Screen readers hear what's selected. The data table's first column links each item too."],
+              "notes": { "noscript": "Every bar and the data table's rows are links, so selecting works, without the Enter key on the plot." } }
+          ]
+        },
+        {
+          "id": "show-data", "title": "Show data", "summary": "Every chart has a table of its values behind a Show data button. The button can go in a card's or tile's header.", "members": ["DataTable", "ChartShowData"],
+          "examples": [
+            { "id": "chart-show-data-button", "title": "In a card's header", "lead": "To put Show data in a card's header, add a `ChartShowData` to its `CardActions`, or to a tile's `HeaderEnd`. The chart then leaves out the button under it.",
+              "after": ["It works with every chart that has a data table, such as `PieChart` and `HeatmapChart`.", "Outside the chart's card, set `For` to the chart's `id`."] }
           ]
         },
         {

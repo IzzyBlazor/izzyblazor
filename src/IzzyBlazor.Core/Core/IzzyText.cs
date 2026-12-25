@@ -1754,6 +1754,18 @@ public class IzzyText
     /// <summary>Added to a drillable chart's keys hint: how the keys open an item's level.</summary>
     public virtual string ChartDrillKeys { get; set; } = "Enter opens the level below.";
 
+    /// <summary>In the tooltip of a chart's selected bar (Select).</summary>
+    public virtual string ChartItemSelected { get; set; } = "Selected";
+
+    /// <summary>Added to the keys hint of a chart whose bars select (Select).</summary>
+    public virtual string ChartSelectKeys { get; set; } = "Enter selects the bar, or clears it.";
+
+    /// <summary>Said after selecting a chart's bar: "{0} selected".</summary>
+    public virtual string ChartSelected { get; set; } = "{0} selected";
+
+    /// <summary>Said after clearing a chart's selected bar.</summary>
+    public virtual string ChartSelectionCleared { get; set; } = "Selection cleared";
+
     /// <summary>A drilled chart's breadcrumb's name: "{0} levels" (the chart's title), or "Levels" with none.</summary>
     public virtual string ChartDrillCrumbs { get; set; } = "{0} levels";
 

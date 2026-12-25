@@ -1,0 +1,49 @@
+@* Revenue by status over the orders themselves: a click on a bar shows that status's orders, by
+   setting the grid's own Status filter in the page's address. *@
+<Stack Gap="4" Grow>
+    <Card Title="Revenue by status" TitleId="status-revenue-heading">
+        <CardActions>
+            <ChartShowData />
+        </CardActions>
+        <Chart id="status-revenue" Items="_statuses" Argument="s => s.Status" TitledBy="status-revenue-heading"
+               Orientation="Orientation.Horizontal" Height="12.Rem" Select="orders-f-status">
+            <ChartValueAxis Format="C0" HideLabels GridLines="false" />
+            <ChartBarSeries Value="s => s.Revenue" Name="Revenue" Labels="ChartLabels.Auto" />
+        </Chart>
+    </Card>
+    <DataGrid Items="_orders" ItemKey="o => o.Number.ToString()" QueryPrefix="orders-" PageSize="5" Caption="Orders">
+        <ToolbarContent>
+            <FilterSelect Name="Status" AllText="All statuses" />
+        </ToolbarContent>
+        <Columns>
+            <PropertyColumn Property="o => o.Number" Title="Order" Align="CellAlign.Start" Width="7.Rem" />
+            <PropertyColumn Property="o => o.Customer" Sortable />
+            <PropertyColumn Property="o => o.Status" Width="9.Rem" />
+            <PropertyColumn Property="o => o.Total" Format="C" Sortable Width="8.Rem" />
+        </Columns>
+    </DataGrid>
+</Stack>
+
+@code {
+    private enum OrderStatus { New, Processing, Shipped, Returned }
+
+    private record Order(int Number, string Customer, OrderStatus Status, decimal Total);
+
+    private record StatusRevenue(OrderStatus Status, decimal Revenue);
+
+    private static readonly string[] _customers =
+        ["Northwind Traders", "Contoso Ltd.", "Fabrikam Inc.", "Tailspin Toys", "Litware Inc.", "Adventure Works", "Wide World Importers"];
+
+    // A month of orders: most have shipped, a few came back, and the latest are still being packed.
+    private static readonly Order[] _orders = Enumerable.Range(0, 84).Select(i => new Order(
+        24_084 - i,
+        _customers[i * 5 % _customers.Length],
+        i < 9 ? OrderStatus.New : i < 22 ? OrderStatus.Processing : i % 11 == 0 ? OrderStatus.Returned : OrderStatus.Shipped,
+        Math.Round(85m + i * 61.35m % 540m, 2))).ToArray();
+
+    private static readonly StatusRevenue[] _statuses = _orders
+        .GroupBy(o => o.Status)
+        .Select(g => new StatusRevenue(g.Key, g.Sum(o => o.Total)))
+        .OrderByDescending(s => s.Revenue)
+        .ToArray();
+}

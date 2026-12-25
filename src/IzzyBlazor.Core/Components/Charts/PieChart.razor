@@ -224,7 +224,7 @@
                         {
                             <tr>
                                 <th scope="row">@if (drilled?.Hrefs?[i] is { } href)
-                                {<a href="@href" data-ib-drill="@i">@names[i]</a>}
+                                {<a class="ib-anchor" href="@href" data-ib-drill="@i">@names[i]</a>}
                                 else
                                 {@names[i]}</th>
                                 <td>@texts[i]</td>
@@ -234,7 +234,7 @@
                     </tbody>
                 </table>
             </div>;
-        @ChartTools.Data(DataTable, _labelId, Title, TitledBy, TextDefaults, dataTable)
+        @ChartTools.Data(DataTable, _labelId, Title, TitledBy, TextDefaults, dataTable, AdditionalAttributes)
     }
     @if (Download)
     {

@@ -58,7 +58,7 @@
     - Left, Up | Show the item before
     - Page Down, Page Up | Move a tenth of the items forward or back
     - Home, End | Go to the first or last item
-    - Enter | Open the item's level below (with ChartDrillLevels)
+    - Enter | Open the item's level below (with ChartDrillLevels), or select its bar or clear it (with Select)
     - Escape | Hide the tooltip
     - Plus, Equals | Zoom in around the item shown (with ChartArgumentAxis Zoom); zoomed in, an arrow
       key to an item out of view pans to it
@@ -259,6 +259,14 @@
     /// give each chart that drills on a page its own.
     /// </summary>
     [Parameter] public string? Drill { get; set; }
+
+    /// <summary>
+    /// For bars that select on a click, to filter what's beside them: the name of the page address's
+    /// query value that holds the selected bar's argument. The other bars fade, and a click on the
+    /// selected one clears it. Give it a grid column's filter key to filter that grid:
+    /// <c>Select="f-status"</c> with a column whose key is <c>status</c>. It works with no script.
+    /// </summary>
+    [Parameter] public string? Select { get; set; }
 
     /// <summary>Leaves out a drilled chart's breadcrumb, for a page that shows the level its own way (read it from the address).</summary>
     [Parameter] public bool HideBreadcrumb { get; set; }
@@ -634,10 +642,12 @@
         }
 
         if (_follow is { } keep && arguments.Count > 0) _view = new ChartView(arguments[Math.Max(0, arguments.Count - keep)], null);
-        var series = ChartTrends.Add(raw.Select(OnAxis).ToList(), arguments, TextDefaults, bands: drill is not null);
+        var selects = Select is { Length: > 0 } && SelectorHost is null;
+        var series = ChartTrends.Add(raw.Select(OnAxis).ToList(), arguments, TextDefaults, bands: drill is not null || selects);
+        if (selects) CheckSelect(series, drill, histogram);
         // Off by default when every series writes its values beside them; labels of other text keep it.
         // On while drilling, whatever the labels: the keys drill from the item they're on.
-        var tooltip = SelectorHost is null && (Tooltip ?? (drill?.Hrefs is not null || !(series.Count > 0 && series.All(s => s.Labels != ChartLabels.None && s.LabelTexts is null))));
+        var tooltip = SelectorHost is null && (Tooltip ?? (drill?.Hrefs is not null || selects || !(series.Count > 0 && series.All(s => s.Labels != ChartLabels.None && s.LabelTexts is null))));
         if (series.Any(s => s.Secondary))
         {
             if (Orientation == Orientation.Horizontal)
@@ -717,7 +727,7 @@
             View = _view is { } ends && clock is { } axisClock ? new ChartView(ChartLayout.AtOffset(ends.From, axisClock), ChartLayout.AtOffset(ends.To, axisClock)) : _view,
             MinZoomSpan = Math.Max(1, _argumentAxis?.MinZoomSpan ?? 2),
             Zoom = zoom,
-            Bands = drill is not null,
+            Bands = drill is not null || selects,
             ValueRight = !horizontal && _valueAxis?.Position == ChartAxisPosition.Right,
             ValueGrid = ValueGrid,
             ArgumentGrid = ArgumentGrid,
@@ -735,6 +745,9 @@
             Crosshair = Crosshair,
         });
         (_drawnArguments, _drawnKind) = (arguments, model.Kind);
+        var selection = selects ? ChartSelection.Of(Navigation, Select!, arguments, model.ArgumentTexts, AdditionalAttributes, TextDefaults) : null;
+        // Drill-down's links and a selection's go over the bars the same way.
+        var links = drill?.Hrefs ?? selection?.Hrefs;
         _zoomOn = model.ZoomPositions is not null && gestures;
         var side = horizontal ? model.ArgumentLabels : model.ValueLabels;
         var bottom = horizontal ? model.ValueLabels : model.ArgumentLabels;
@@ -775,8 +788,9 @@
                   data-ib-sync-view="@(Sync is not null && SyncView && model.ZoomPositions is not null ? "" : null)"
                   data-ib-sync-hover="@(Sync is not null && SyncHover ? "" : null)"
                   data-ib-cross="@(Crosshair ? valueRight ? "r" : "" : null)"
-                  data-ib-sync-at="@(Sync is not null || IsLive || drill is not null ? SyncKeys(model) : null)"
-                  data-ib-drilled="@drill?.Said" data-ib-drill="@(drill is null ? null : DrillKey)"
+                  data-ib-sync-at="@(Sync is not null || IsLive || drill is not null || selects ? SyncKeys(model) : null)"
+                  data-ib-drilled="@(drill?.Said ?? selection?.Said)" data-ib-drill="@(drill is not null ? DrillKey : selects ? Select : null)"
+                  data-ib-select="@(selects ? "" : null)"
                   data-ib-refresh="@(Refresh is { } every && StaticPage ? ((long)every.TotalMilliseconds).ToString(CultureInfo.InvariantCulture) : null)"
                   data-ib-refresh-from="@(Refresh is not null && StaticPage ? RefreshFrom : null)"
                   data-ib-paused="@(Refresh is not null && StaticPage && _paused ? "" : null)"
@@ -785,7 +799,7 @@
                   data-ib-view="@(model.View?.Share is { } share ? $"{Num(share.F0)} {Num(share.F1)}" : null)"
                   data-ib-points="@(model.Series.Any(s => s.Data.IsPoint) ? "" : null)"
                   data-ib-pos="@Positions(model)"
-                  data-ib-draw="@(redraw ? DrawData(model, shape!, horizontal, marks) : null)">
+                  data-ib-draw="@(redraw ? DrawData(model, shape!, horizontal, marks, selection) : null)">
         @{
             var zoomTools = model.ZoomPositions is not null && SelectorHost is null;
             var pause = IsLive && !HidePause && SelectorHost is null && (Refresh is not null || !StaticPage);
@@ -867,7 +881,7 @@
                 {
                     <div class="ib-chart-title ib-chart-title-side">@TitleKey(model, dual, secondary: false)@sideTitle</div>
                 }
-                @FirstSide(side, horizontal, redraw, right: false, zoom: model.ZoomPositions is not null)
+                @FirstSide(model, selection, side, horizontal, redraw, right: false, zoom: model.ZoomPositions is not null)
             }
             <div class="ib-chart-plot">
                 @if (tooltip)
@@ -949,7 +963,7 @@
                             }
                             @foreach (var bar in s.Bars.Where(b => b.Prices is null && b.Box is null))
                             {
-                                <rect class="@BarClass(bar)" x="@Num(bar.X)%" y="@Num(bar.Y)%" width="@Num(bar.Width)%" height="@Num(bar.Height)%">@if (tooltip)
+                                <rect class="@BarClass(bar, selection)" x="@Num(bar.X)%" y="@Num(bar.Y)%" width="@Num(bar.Width)%" height="@Num(bar.Height)%">@if (tooltip)
                                 {<title>@bar.Title</title>}</rect>
                             }
                             @foreach (var t in s.Targets)
@@ -1004,7 +1018,7 @@
                         @foreach (var label in model.DataLabels)
                         {
                             var owner = model.Series[label.Series];
-                            <span class="@LabelClass(label, owner)" style="left:@LabelLeft(label);top:calc(@Pct(label.AY) + @Num(label.DY)px);@ColorStyle(owner)" data-ib-series="@label.Series">@label.Text</span>
+                            <span class="@LabelClass(label, owner, selection)" style="left:@LabelLeft(label);top:calc(@Pct(label.AY) + @Num(label.DY)px);@ColorStyle(owner)" data-ib-series="@label.Series">@label.Text</span>
                         }
                     </div>
                     @if (redraw)
@@ -1028,9 +1042,9 @@
                         <div class="ib-chart-ends ib-chart-js" aria-hidden="true"></div>
                     }
                 }
-                @if (drill?.Hrefs is { } hrefs)
+                @if (links is { } hrefs)
                 {
-                    @* For the pointer: a link over each item to the level below (the data table's links are the ones screen readers and the keys use). *@
+                    @* For the pointer: a link over each item to the level below, or that selects it (the data table's links are the ones screen readers and the keys use). *@
                     <div class="ib-chart-drills" aria-hidden="true">
                         @{
                             // Bands across the view drawn (a zoomed view's items are fewer and wider; those out of it have none).
@@ -1058,7 +1072,7 @@
             </div>
             @if (valueRight)
             {
-                @FirstSide(side, horizontal, redraw, right: true, zoom: model.ZoomPositions is not null)
+                @FirstSide(model, selection, side, horizontal, redraw, right: true, zoom: model.ZoomPositions is not null)
                 @if (sideTitle is not null)
                 {
                     <div class="ib-chart-title ib-chart-title-side2">@TitleKey(model, dual, secondary: false)@sideTitle</div>
@@ -1077,7 +1091,7 @@
                 <div class="@(horizontal ? "ib-chart-ticks ib-chart-values" : "ib-chart-ticks")">
                     @foreach (var label in bottom)
                     {
-                        <span class="@(label.From > 0 ? $"ib-chart-from{label.From}" : null)" style="left:@Pct(label.Pos)" title="@label.Title">@label.Text@if (label.Context is { } context)
+                        <span class="@NameClass(label, model, horizontal ? null : selection)" style="left:@Pct(label.Pos)" title="@label.Title">@label.Text@if (label.Context is { } context)
                             {<span class="ib-chart-context">@context</span>}</span>
                     }
                 </div>
@@ -1164,6 +1178,10 @@
                             {
                                 <div class="ib-chart-tooltip-hint">@hint</div>
                             }
+                            @if (selection?.On[i] == true)
+                            {
+                                <div class="ib-chart-tooltip-hint">@TextDefaults.ChartItemSelected</div>
+                            }
                         }
                     </div>
                 }
@@ -1173,7 +1191,7 @@
         {
             @* What the keys say and do; a chart that zooms has them with no tooltips too. *@
             <div class="ib-visually-hidden" aria-live="polite" aria-atomic="true" data-ib-live></div>
-            <span id="@(_labelId)-keys" class="ib-visually-hidden" data-ib-keys="@TextDefaults.ChartRole">@(!tooltip ? TextDefaults.ChartZoomOnlyKeys : _zoomOn ? TextDefaults.ChartZoomKeys : TextDefaults.ChartKeys)@(drill?.Hrefs is not null ? " " + TextDefaults.ChartDrillKeys : null)</span>
+            <span id="@(_labelId)-keys" class="ib-visually-hidden" data-ib-keys="@TextDefaults.ChartRole">@(!tooltip ? TextDefaults.ChartZoomOnlyKeys : _zoomOn ? TextDefaults.ChartZoomKeys : TextDefaults.ChartKeys)@(drill?.Hrefs is not null ? " " + TextDefaults.ChartDrillKeys : selects ? " " + TextDefaults.ChartSelectKeys : null)</span>
         }
         @if (model.MarkTexts.Count > 0)
         {
@@ -1221,15 +1239,15 @@
                                     {
                                         @* The item's name heads its row; the argument is a value beside it. *@
                                         <th scope="row">@ItemName(model, row)</th>
-                                        <td>@if (drill?.Hrefs?[row] is { } href)
-                                        {<a href="@href">@model.ArgumentTexts[row]</a>}
+                                        <td>@if (links?[row] is { } href)
+                                        {<a class="ib-anchor" href="@href" aria-current="@(selection?.On[row] == true ? "true" : null)">@model.ArgumentTexts[row]</a>}
                                         else
                                         {@model.ArgumentTexts[row]}</td>
                                     }
                                     else
                                     {
-                                    <th scope="row">@if (drill?.Hrefs?[row] is { } href)
-                                    {<a href="@href">@model.ArgumentTexts[row]</a>}
+                                    <th scope="row">@if (links?[row] is { } href)
+                                    {<a class="ib-anchor" href="@href" aria-current="@(selection?.On[row] == true ? "true" : null)">@model.ArgumentTexts[row]</a>}
                                     else
                                     {@model.ArgumentTexts[row]}</th>
                                     }
@@ -1251,7 +1269,7 @@
                         }
                     </table>
                 </div>;
-            @ChartTools.Data(DataTable, _labelId, Title, TitledBy, TextDefaults, dataTable)
+            @ChartTools.Data(DataTable, _labelId, Title, TitledBy, TextDefaults, dataTable, AdditionalAttributes)
         }
     }
 
@@ -1619,8 +1637,8 @@
     </text>;
 
     // A bar's rounded end, and a waterfall bar's color by whether it adds, takes away or totals.
-    private static string? BarClass(BarRect bar) =>
-        ((bar.End is { } end ? $"ib-chart-end-{end}" : "") + (ChangeClass(bar.Change) is { } change ? " " + change : "")).Trim() is { Length: > 0 } c ? c : null;
+    private static string? BarClass(BarRect bar, ChartSelection? selection) =>
+        ((selection?.Faded(bar.Index) == true ? "ib-chart-faded " : "") + (bar.End is { } end ? $"ib-chart-end-{end}" : "") + (ChangeClass(bar.Change) is { } change ? " " + change : "")).Trim() is { Length: > 0 } c ? c : null;
 
     private static string? ChangeClass(string? change) => change switch
     {
@@ -1702,14 +1720,14 @@
     }
 
     // The side labels: values up an upright chart (or names, for bars across), at the left or the right.
-    private RenderFragment FirstSide(List<AxisLabel> side, bool horizontal, bool redraw, bool right, bool zoom) => __builder =>
+    private RenderFragment FirstSide(ChartModel model, ChartSelection? selection, List<AxisLabel> side, bool horizontal, bool redraw, bool right, bool zoom) => __builder =>
     {
         <div class="@((horizontal ? "ib-chart-side ib-chart-names" : "ib-chart-side") + (right ? " ib-chart-side2" : "") + ((horizontal ? HideArgumentAxis : HideValueAxis) ? " ib-chart-off" : ""))"
              style="@(!horizontal && _valueAxis?.LabelWidth is { } w ? $"min-inline-size:{w.Css}" : null)">
             <div class="@(horizontal ? "ib-chart-ticks" : "ib-chart-ticks ib-chart-values")">
                 @foreach (var label in side)
                 {
-                    <span style="top:@Pct(horizontal ? label.Pos : 1 - label.Pos)" title="@label.Title">@label.Text</span>
+                    <span class="@(horizontal ? NameClass(label with { From = 0 }, model, selection) : null)" data-ib-name="@(horizontal && selection is not null ? label.Text : null)" style="top:@Pct(horizontal ? label.Pos : 1 - label.Pos)" title="@label.Title">@label.Text</span>
                 }
             </div>
             @if (redraw && !horizontal)
@@ -1809,8 +1827,8 @@
         : $"calc({Pct(label.AX)} + {Num(label.DX)}px)";
 
     // A label on a bar carries its series' slot, for the fill its text color is picked against.
-    private static string? LabelClass(DataLabel label, SeriesShape owner) =>
-        ((label.Inside ? $"ib-chart-dl-in ib-chart-s{owner.Slot}" + (ChangeClass(label.Change) is { } change ? " " + change : "") : "") + (label.From > 0 ? $" ib-chart-from{label.From}" : "")).Trim() is { Length: > 0 } c ? c : null;
+    private static string? LabelClass(DataLabel label, SeriesShape owner, ChartSelection? selection) =>
+        ((label.Inside ? $"ib-chart-dl-in ib-chart-s{owner.Slot}" + (ChangeClass(label.Change) is { } change ? " " + change : "") + (selection?.Faded(label.Index) == true ? " ib-chart-dl-faded" : "") : "") + (label.From > 0 ? $" ib-chart-from{label.From}" : "")).Trim() is { Length: > 0 } c ? c : null;
 
     private static string SeriesColor(SeriesShape s)
     {
@@ -2095,6 +2113,28 @@
         if (ViewChanged.HasDelegate) await ViewChanged.InvokeAsync(view);
     }
 
+    // ---- Selected bars (ChartSelection). ----
+
+    private static void CheckSelect(IReadOnlyList<ChartSeriesData> series, ChartDrillState<TItem>? drill, bool histogram)
+    {
+        if (drill is not null)
+        {
+            throw new InvalidOperationException("A Chart's bars select or drill down, not both: leave out Select or the ChartDrillLevels.");
+        }
+
+        if (histogram || !series.Any(s => s.Type == ChartType.Bar) || series.Any(s => s.IsWaterfall || s.IsOhlc || s.IsBox))
+        {
+            throw new InvalidOperationException("A Chart's Select is for bars: give it a ChartBarSeries, and no histogram, waterfall, box plot, candlestick or OHLC series.");
+        }
+    }
+
+    // An axis label's class: the selected bar's name stands out.
+    private static string? NameClass(AxisLabel label, ChartModel model, ChartSelection? selection)
+    {
+        var picked = selection is { Any: true } && Enumerable.Range(0, selection.On.Length).Any(i => selection.On[i] && model.ArgumentPositions[i] is { } at && Math.Abs(at - label.Pos) < 1e-6);
+        return ((label.From > 0 ? $"ib-chart-from{label.From}" : "") + (picked ? " ib-chart-picked" : "")).Trim() is { Length: > 0 } c ? c : null;
+    }
+
     // ---- Drill-down (ChartDrill). ----
 
     private string DrillKey => ChartDrill.KeyOf(Drill);
@@ -2125,7 +2165,7 @@
     // Interactive: the address changed (a drill link or Back): draw the level it names.
     private void OnLocation(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
     {
-        if (_context.Levels.Count == 0) return;
+        if (_context.Levels.Count == 0 && string.IsNullOrEmpty(Select)) return;
         var path = string.Join("/", ChartDrill.PathOf(Navigation, DrillKey));
         if (path != _drillPath)
         {
@@ -2231,7 +2271,7 @@
 
     // What the script needs to draw the chart again without a series (chart-draw.ts): each
     // series' values and look, the stacking, the value range and how values read.
-    private string DrawData(ChartModel model, NumberShape shape, bool horizontal, string marks)
+    private string DrawData(ChartModel model, NumberShape shape, bool horizontal, string marks, ChartSelection? selection)
     {
         using var stream = new MemoryStream();
         using (var w = new System.Text.Json.Utf8JsonWriter(stream))
@@ -2244,6 +2284,12 @@
 
             w.WriteStartObject();
             w.WriteBoolean("h", horizontal);
+            if (selection is { Any: true })
+            {
+                w.WriteStartArray("sl");
+                for (var i = 0; i < selection.On.Length; i++) if (selection.On[i]) w.WriteNumberValue(i);
+                w.WriteEndArray();
+            }
             if (_argumentAxis?.Reverse == true) w.WriteBoolean("ar", true);
             if (BarWidth is { } barWidth)
             {

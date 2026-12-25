@@ -263,6 +263,9 @@ internal sealed record DataLabel(int Series, string Text, double AX, double DX, 
 {
     /// <summary>On a waterfall's bar: its kind ("up", "down" or "total"), for the fill its text color is picked against.</summary>
     public string? Change { get; init; }
+
+    /// <summary>The item it's for.</summary>
+    public int Index { get; init; } = -1;
 }
 
 /// <summary>A series' name past the plot's end: its center, 0 to 1 down the plot, nudged clear of the others.</summary>
@@ -1520,7 +1523,7 @@ internal static class ChartLayout
     {
         var stacked = input.Stacked != ChartStacking.None;
         var weights = new List<double>();
-        var candidates = new List<(int S, string Text, double W, (double AX, double DX, double AY, double DY, (double X0, double Y0, double X1, double Y1)? Bar)[] Spots, string? Change)>();
+        var candidates = new List<(int S, string Text, double W, (double AX, double DX, double AY, double DY, (double X0, double Y0, double X1, double Y1)? Bar)[] Spots, string? Change, int Index)>();
         foreach (var shape in model.Series)
         {
             var data = shape.Data;
@@ -1553,7 +1556,7 @@ internal static class ChartLayout
                     (ChartLabels.Inside, false) => [End()],
                     _ => [Out(), End()],
                 };
-                candidates.Add((shape.Index, text, w, spots, bar.Change));
+                candidates.Add((shape.Index, text, w, spots, bar.Change, bar.Index));
                 weights.Add(0);
             }
 
@@ -1564,7 +1567,7 @@ internal static class ChartLayout
                 var w = Width(text) * 1.04;
                 var d = (mark.R ?? 6) + MarkGapPx + LineHeightPx / 2;
                 (double, double, double, double, (double, double, double, double)?) above = (px, 0, py, -d, null), below = (px, 0, py, d, null);
-                candidates.Add((shape.Index, text, w, data.Labels == ChartLabels.Inside ? [below, above] : [above, below], null));
+                candidates.Add((shape.Index, text, w, data.Labels == ChartLabels.Inside ? [below, above] : [above, below], null, i));
                 weights.Add(mark.R ?? 0);
             }
         }
@@ -1582,7 +1585,7 @@ internal static class ChartLayout
             var keep = new List<int>();
             foreach (var c in shown)
             {
-                var (_, _, w, spots, _) = candidates[c];
+                var (_, _, w, spots, _, _) = candidates[c];
                 foreach (var (ax, dx, ay, dy, bar) in spots)
                 {
                     var (cx, cy) = (ax * plotW + dx, ay * plotH + dy);
@@ -1611,7 +1614,7 @@ internal static class ChartLayout
             var from = Enumerable.Range(0, Widths.Length).FirstOrDefault(k => placed[k, c] is not null, -1);
             if (from < 0 || placed[Widths.Length - 1, c] is null) continue;
             var (ax, dx, ay, dy, inside, justify) = placed[from, c]!.Value;
-            model.DataLabels.Add(new DataLabel(candidates[c].S, candidates[c].Text, ax, dx, ay, dy, from, inside, Math.Ceiling(justify)) { Change = candidates[c].Change });
+            model.DataLabels.Add(new DataLabel(candidates[c].S, candidates[c].Text, ax, dx, ay, dy, from, inside, Math.Ceiling(justify)) { Change = candidates[c].Change, Index = candidates[c].Index });
         }
     }
 

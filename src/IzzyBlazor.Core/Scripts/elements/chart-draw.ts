@@ -46,6 +46,7 @@ export interface DrawSeries {
 
 export interface DrawData {
   h: boolean; // horizontal
+  sl?: number[]; // the selected items (Chart.Select): the other bars fade
   ar?: boolean; // the arguments run backward (ChartArgumentAxis Reverse)
   bw?: [number, number]; // Chart.BarWidth: a group's share of its band, and a bar's of its slot
   st: number; // 0 none, 1 stacked, 2 full
@@ -304,6 +305,7 @@ interface LabelAt {
   w: number;
   spots: Spot[];
   force: boolean; // shows even when it overlaps
+  faded?: boolean; // on a bar that fades
   r?: number; // a bubble's radius: larger bubbles are labeled first
 }
 
@@ -312,7 +314,7 @@ function placeLabels(all: LabelAt[], W: number, H: number, slot: (s: number) => 
   let html = "";
   // Labels that show overlapping or not go first, so the others step around them.
   const order = [...all].sort((a, b) => Number(b.force) - Number(a.force) || (b.r ?? 0) - (a.r ?? 0));
-  for (const { s, text, w, spots, force } of order) {
+  for (const { s, text, w, spots, force, faded } of order) {
     for (const [x, cy, bar, slide] of spots) {
       // Above or below its mark, a label near a side slides in to stay in the plot.
       const cx = slide ? Math.min(Math.max(x, w / 2 + PAD), Math.max(w / 2 + PAD, W - w / 2 - PAD)) : x;
@@ -323,7 +325,7 @@ function placeLabels(all: LabelAt[], W: number, H: number, slot: (s: number) => 
       if (!room) continue;
       if (!force && boxes.some((o) => box[0] < o[2] && o[0] < box[2] && box[1] < o[3] && o[1] < box[3])) break;
       boxes.push(box);
-      html += `<span${bar ? ` class="ib-chart-dl-in ib-chart-s${slot(s)}"` : ""} style="left:${Math.round(cx * 10) / 10}px;top:${Math.round(cy * 10) / 10}px;${color(s)}" data-ib-series="${s}">${esc(text)}</span>`;
+      html += `<span${bar ? ` class="ib-chart-dl-in ib-chart-s${slot(s)}${faded ? " ib-chart-dl-faded" : ""}"` : ""} style="left:${Math.round(cx * 10) / 10}px;top:${Math.round(cy * 10) / 10}px;${color(s)}" data-ib-series="${s}">${esc(text)}</span>`;
       break;
     }
   }
@@ -576,9 +578,10 @@ export function draw(d: DrawData, hidden: Set<number>, plotPx: { w: number; h: n
             : `<rect x="${pct(a0)}" y="${y(Math.max(o, c))}" width="${pct(width)}" height="${pct(Math.abs(sc(o) - sc(c)))}"/>`) + "</g>";
         continue;
       }
+      const faded = !!d.sl && !d.sl.includes(i);
       const [x, y, w, h] = d.h ? [lo, a0, hi - lo, width] : [a0, 1 - hi, width, hi - lo];
       const rect = (end: string) =>
-        `<rect${end ? ` class="ib-chart-end-${end}"` : ""} x="${pct(x)}" y="${pct(y)}" width="${pct(w)}" height="${pct(h)}"/>`;
+        `<rect class="${faded ? "ib-chart-faded " : ""}${end ? `ib-chart-end-${end}` : ""}" x="${pct(x)}" y="${pct(y)}" width="${pct(w)}" height="${pct(h)}"/>`;
       // The value end is rounded on the outermost bar: the last segment of a stack each way.
       const below = v1 < v0;
       const outermost = !stacked || !bars.slice(j + 1).some((o) => {
@@ -601,7 +604,7 @@ export function draw(d: DrawData, hidden: Set<number>, plotPx: { w: number; h: n
         const out: Spot = dir === "t" ? [mx, b[1] - dh, null, true] : dir === "b" ? [mx, b[3] + dh, null, true] : dir === "r" ? [b[2] + dw, my, null] : [b[0] - dw, my, null];
         const end: Spot = dir === "t" ? [mx, b[1] + dh, b] : dir === "b" ? [mx, b[3] - dh, b] : dir === "r" ? [b[2] - dw, my, b] : [b[0] + dw, my, b];
         const mode = d.s[s].lm;
-        labelsAt.push({ s, text, w: tw, force: !!d.s[s].lo, spots: stacked && mode !== 3 ? [[mx, my, b]] : mode === 2 ? [end] : [out, end] });
+        labelsAt.push({ s, text, w: tw, force: !!d.s[s].lo, faded, spots: stacked && mode !== 3 ? [[mx, my, b]] : mode === 2 ? [end] : [out, end] });
       }
     }
     barSvg += "</g>";

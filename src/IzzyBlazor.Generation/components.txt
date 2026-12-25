@@ -66,6 +66,7 @@ ChartReferenceBand
 ChartReferenceLine
 ChartResetZoom
 ChartScatterSeries
+ChartShowData
 ChartTooltip
 ChartValueAxis
 ChartViolinSeries

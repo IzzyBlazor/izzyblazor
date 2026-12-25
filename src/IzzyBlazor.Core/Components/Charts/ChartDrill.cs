@@ -249,10 +249,10 @@ internal static class ChartDrill
     /// the site's root (a page's base href is usually the root, not the page). A live chart's
     /// RefreshFrom page draws them for its own address; the script puts the reader's page back.
     /// </summary>
-    public static string Href(NavigationManager navigation, string key, IEnumerable<string> path, string? anchor)
+    public static string Href(NavigationManager navigation, string key, IEnumerable<string> path, string? anchor, IReadOnlyDictionary<string, object?>? also = null)
     {
         var keys = path.ToArray();
-        var uri = new Uri(navigation.GetUriWithQueryParameters(new Dictionary<string, object?> { [key] = keys.Length == 0 ? null : keys }));
+        var uri = new Uri(navigation.GetUriWithQueryParameters(new Dictionary<string, object?>(also ?? new Dictionary<string, object?>()) { [key] = keys.Length == 0 ? null : keys }));
         var local = uri.AbsolutePath + uri.Query;
         return anchor is { Length: > 0 } ? $"{local}#{anchor}" : local;
     }

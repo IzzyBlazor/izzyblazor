@@ -668,6 +668,58 @@ public class ChartRenderTests : BunitContext
         Assert.Equal(["/sales?drill=2025", "/sales?drill=2026"], cut.FindAll(".ib-chart-table tbody a").Select(a => a.GetAttribute("href")));
     }
 
+    private enum Stage { New, Shipped, Returned }
+
+    private record StageTotal(Stage Stage, double Total);
+
+    [Fact]
+    public void Select_fades_the_other_bars_and_each_bar_links_to_the_grids_filter()
+    {
+        StageTotal[] totals = [new(Stage.Shipped, 90), new(Stage.New, 40), new(Stage.Returned, 10)];
+        Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>(Services).NavigateTo("/orders?o-f-stage=Shipped&o-page=3&o-sort=total");
+        var cut = Render<Chart<StageTotal>>(p => p
+            .Add(c => c.Items, totals)
+            .Add(c => c.Argument, t => t.Stage)
+            .Add(c => c.Title, "Revenue")
+            .Add(c => c.Orientation, Orientation.Horizontal)
+            .Add(c => c.Select, "o-f-stage")
+            .AddChildContent<ChartBarSeries<StageTotal>>(s => s.Add(x => x.Value, t => t.Total)));
+
+        Assert.Equal([false, true, true], cut.FindAll(".ib-chart-bars rect").Select(r => r.ClassList.Contains("ib-chart-faded")));
+        Assert.Equal("Shipped", cut.Find(".ib-chart-picked").TextContent.Trim());
+
+        // The selected bar clears the filter, another takes its place; both keep the sort and go to page 1.
+        var links = cut.FindAll(".ib-chart-table tbody a");
+        Assert.Equal(["/orders?o-sort=total", "/orders?o-f-stage=New&o-sort=total", "/orders?o-f-stage=Returned&o-sort=total"], links.Select(a => a.GetAttribute("href")));
+        Assert.Equal(["true", null, null], links.Select(a => a.GetAttribute("aria-current")));
+
+        // Cleared, as the grid's Clear filters does: nothing fades.
+        Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>(Services).NavigateTo("/orders");
+        cut.Render();
+        Assert.Empty(cut.FindAll(".ib-chart-faded, .ib-chart-picked"));
+    }
+
+    [Fact]
+    public void ChartShowData_takes_the_charts_table_into_the_cards_header()
+    {
+        StageTotal[] totals = [new(Stage.New, 4), new(Stage.Shipped, 9)];
+        var cut = Render<Card>(p => p
+            .Add(c => c.Title, "Orders")
+            .Add(c => c.TitleId, "orders-title")
+            .AddChildContent<CardActions>(a => a.AddChildContent<ChartShowData>())
+            .AddChildContent<PieChart<StageTotal>>(c => c
+                .Add(x => x.Items, totals)
+                .Add(x => x.Argument, t => t.Stage)
+                .Add(x => x.Value, t => t.Total)
+                .Add(x => x.TitledBy, "orders-title")));
+
+        // One button, in the header and named with the card's title, that opens the chart's table.
+        var button = Assert.Single(cut.FindAll("button[popovertarget]"));
+        Assert.Empty(cut.FindAll("figure button[popovertarget]"));
+        Assert.EndsWith(" orders-title", button.GetAttribute("aria-labelledby"));
+        Assert.Equal(2, cut.FindAll($"[id='{button.GetAttribute("popovertarget")}'] tbody tr").Count);
+    }
+
     [Fact]
     public void Readings_across_a_clock_change_run_in_the_order_they_happened()
     {

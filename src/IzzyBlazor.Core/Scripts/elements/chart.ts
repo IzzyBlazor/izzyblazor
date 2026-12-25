@@ -703,7 +703,8 @@ class Chart extends IzzyElement {
     try {
       if (this.dataset.ibDrilled && sessionStorage.getItem("ib-drill") === `${location.pathname} ${this.dataset.ibDrill}`) {
         sessionStorage.removeItem("ib-drill");
-        current = this.#current = -1;
+        // A new level starts over; a selected bar is still the item the keys are on.
+        if (!this.hasAttribute("data-ib-select")) current = this.#current = -1;
         frame.focus();
         if (live) live.textContent = this.dataset.ibDrilled;
       }

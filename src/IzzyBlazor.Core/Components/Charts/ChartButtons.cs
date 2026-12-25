@@ -218,3 +218,53 @@ public sealed class ChartPause : ChartButtonBase
         builder.CloseElement();
     }
 }
+
+/// <summary>
+/// Opens a chart's table of values, from outside the chart: an icon button for a tile's or card's
+/// header. The chart leaves out its own Show data button. It works with any chart that has the
+/// table, and with JavaScript off.
+/// </summary>
+/// <example>
+/// <code>
+/// &lt;Card Title="Revenue by status" TitleId="status-title"&gt;
+///     &lt;CardActions&gt;
+///         &lt;ChartShowData /&gt;
+///     &lt;/CardActions&gt;
+///     &lt;Chart TitledBy="status-title" ... /&gt;
+/// &lt;/Card&gt;
+/// </code>
+/// </example>
+[ImportantParameters]
+public sealed class ChartShowData : IzzyPartBase, IDisposable
+{
+    /// <summary>
+    /// The <c>id</c> of the chart whose values it shows. Leave it out in a tile or card with one
+    /// chart: it shows that one's.
+    /// </summary>
+    [Parameter] public string? For { get; set; }
+
+    [CascadingParameter] private HeaderHost? Host { get; set; }
+
+    [Inject] private IServiceProvider Services { get; set; } = default!;
+
+    private PartLink? _link;
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        var link = For is { Length: > 0 } ? PartLinks.For(Services, typeof(ChartDataView), ForTarget.Id(For, nameof(ChartShowData))!, nameof(ChartShowData))
+            : Host?.Parts(typeof(ChartDataView))
+            ?? throw new InvalidOperationException("ChartShowData must be in a Tile or Card with a chart, or name its chart with For.");
+        if (ReferenceEquals(link, _link)) return;
+        _link?.Unplace(typeof(ChartShowData), StateHasChanged);
+        _link = link;
+        link.Place(typeof(ChartShowData), StateHasChanged);
+    }
+
+    /// <inheritdoc />
+    protected override void BuildRenderTree(RenderTreeBuilder builder) => builder.AddContent(0, (_link?.Target as ChartDataView)?.Header);
+
+    /// <inheritdoc />
+    public void Dispose() => _link?.Unplace(typeof(ChartShowData), StateHasChanged);
+}

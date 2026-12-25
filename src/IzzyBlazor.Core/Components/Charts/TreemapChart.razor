@@ -557,7 +557,7 @@
                                             <td>@GroupName(group)</td>
                                         }
                                         <th scope="row">@if (drilled?.Hrefs?[tile.Item] is { } href)
-                                        {<a href="@href" data-ib-drill="@tile.Item">@names[tile.Item]</a>}
+                                        {<a class="ib-anchor" href="@href" data-ib-drill="@tile.Item">@names[tile.Item]</a>}
                                         else
                                         {@names[tile.Item]}</th>
                                         <td>@Format(tile.Value)</td>
@@ -576,7 +576,7 @@
                         </tbody>
                     </table>
                 </div>;
-            @ChartTools.Data(DataTable, _labelId, Title, TitledBy, TextDefaults, dataTable)
+            @ChartTools.Data(DataTable, _labelId, Title, TitledBy, TextDefaults, dataTable, AdditionalAttributes)
         }
     }
 
