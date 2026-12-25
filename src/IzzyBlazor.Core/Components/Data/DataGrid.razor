@@ -12,17 +12,16 @@
     script arrives.
 
     A column with a `Width` keeps it (a fixed length, not a percent). Columns without one share the rest of the space, down to their
-    `MinWidth` (by default 8rem, or wider to fit its header), and then columns hide, or the grid scrolls. If every column has a `Width`, the
+    `MinWidth` (by default 8rem, or wider to fit its header), and then the grid scrolls sideways. If every column has a `Width`, the
     grid is as wide as their sum.
 
     `Frozen` keeps a column in view at the grid's start or end, with no script, and is drawn at that
     edge wherever it's declared. It needs a `Width`. On a phone they scroll like the rest, and so they
     do if the script finds they'd leave too little room for the rows. RowHref can't be used with it.
 
-    Columns that don't fit hide instead of scrolling, at any width, lowest `Priority`
+    On a phone a grid is a list: columns that don't fit hide instead of scrolling, lowest `Priority`
     first, and a button at each row's start shows their values under it; on a screen under 640px the
-    header row hides and the rows run edge to edge. The first column and frozen ones stay. A grid 640px or
-    wider scrolls instead if it has a frozen column or `ResizableColumns`, or if a row has neither a detail nor a `RowHref`. It goes by the
+    header row hides and the rows run edge to edge. The first column and frozen ones stay. It goes by the
     grid's own width, worked out on the server, so it's right at the first paint with no script. The grid
     takes the whole width it's given. `SmallScreen="DataGridSmallScreen.HideColumns"` keeps the header and
     the frame, and `DataGridSmallScreen.Scroll` scrolls sideways at any width.

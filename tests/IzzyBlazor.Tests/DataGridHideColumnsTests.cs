@@ -33,7 +33,7 @@ public class DataGridHideColumnsTests : BunitContext
         Column(builder, o => o.Total, 8);
     };
 
-    private IRenderedComponent<DataGrid<Order>> Grid(string address, Action<ComponentParameterCollectionBuilder<DataGrid<Order>>>? more = null, RenderFragment? columns = null, DataGridSmallScreen mode = DataGridSmallScreen.HideColumns)
+    private IRenderedComponent<DataGrid<Order>> Grid(string address, Action<ComponentParameterCollectionBuilder<DataGrid<Order>>>? more = null, RenderFragment? columns = null)
     {
         Services.GetRequiredService<BunitNavigationManager>().NavigateTo(address);
         return Render<DataGrid<Order>>(p =>
@@ -41,38 +41,10 @@ public class DataGridHideColumnsTests : BunitContext
             p.Add(x => x.Items, Orders);
             p.Add(x => x.ItemKey, o => o.Id.ToString());
             p.Add(x => x.RowLabel, o => $"Order {o.Id}");
-            p.Add(x => x.SmallScreen, mode);
+            p.Add(x => x.SmallScreen, DataGridSmallScreen.HideColumns);
             p.Add(x => x.Columns, columns ?? Columns);
             more?.Invoke(p);
         });
-    }
-
-    [Fact]
-    public void Columns_hide_at_any_width_but_a_wide_list_scrolls_for_a_frozen_or_resizable_column_or_values_with_nowhere_to_show()
-    {
-        // 48rem in all, so wider than a phone.
-        RenderFragment Wide(bool frozen = false) => builder =>
-        {
-            Column(builder, o => o.Id, 12);
-            Column(builder, o => o.Status, 12);
-            Column(builder, o => o.Customer, 12, priority: 1);
-            builder.OpenComponent<PropertyColumn<Order, decimal>>(1);
-            builder.AddComponentParameter(1, "Property", (Expression<Func<Order, decimal>>)(o => o.Total));
-            builder.AddComponentParameter(2, "Width", Length.Rem(12));
-            if (frozen) builder.AddComponentParameter(3, "Frozen", ColumnFrozen.End);
-            builder.CloseComponent();
-        };
-        string List(Action<ComponentParameterCollectionBuilder<DataGrid<Order>>>? more = null, bool frozen = false) =>
-            Grid("/orders", more, Wide(frozen), DataGridSmallScreen.List).Find("style").TextContent;
-
-        Assert.Contains("@container (width < 48rem)", List());
-        // The row link's chevron takes 2.5rem.
-        Assert.Contains("@container (width < 50.5rem)", List(p => p.Add(x => x.ShowHiddenValues, false).Add(x => x.RowHref, o => $"orders/{o.Id}")));
-        foreach (var scrolls in new[] { List(frozen: true), List(p => p.Add(x => x.ResizableColumns, true)), List(p => p.Add(x => x.ShowHiddenValues, false)) })
-        {
-            Assert.Contains("@container (width < 40rem)", scrolls);
-            Assert.DoesNotContain("48rem", scrolls);
-        }
     }
 
     [Fact]
