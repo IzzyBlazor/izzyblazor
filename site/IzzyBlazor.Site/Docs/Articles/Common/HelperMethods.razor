@@ -1,0 +1,155 @@
+@page "/docs/common/helper-methods"
+
+@* Helper methods: the public static classes an app calls from its own code, each with when to use it and a sample.
+   Exports, toasts and dialogs have their own pages, linked at the end. A new public helper gets a section here. *@
+
+<ArticlePage Section="common" Slug="helper-methods">
+    <Lead>
+        IzzyBlazor's components use these methods themselves, and you can call them from your own code. Most are in
+        the <Code>IzzyBlazor</Code> namespace, and there's nothing to register.
+    </Lead>
+    <ChildContent>
+        <Heading Level="2">Enum values in words</Heading>
+        <TextBlock>
+            <Code>EnumText.Of</Code> returns the text that filters, grids and choice fields show for an enum value: its
+            <Code>[Display(Name)]</Code>, or its name split into words. Use it where you write the value yourself, such as
+            in a <Anchor Href="docs/components/badge">Badge</Anchor> or an email:
+        </TextBlock>
+        <Code Block Language="razor">@Enums</Code>
+        <TextBlock>For null, it returns null, so <Code>??</Code> can give the text for an empty value.</TextBlock>
+
+        <Heading Level="2">Markdown to HTML</Heading>
+        <TextBlock>
+            On a page, show Markdown with the <Anchor Href="docs/components/markdown">Markdown</Anchor> component. When you
+            need the HTML itself, such as for an email or an API response, call <Code>RichTextMarkdown.ToHtml</Code>:
+        </TextBlock>
+        <Code Block Language="csharp">@Markdown</Code>
+        <TextBlock>
+            It reads CommonMark, with GitHub's tables, task lists and strikethrough. The HTML it returns is already sanitized.
+        </TextBlock>
+
+        <Heading Level="2">HTML you don't trust</Heading>
+        <TextBlock>
+            HTML from users or another system can contain scripts. The <Anchor Href="docs/components/rich-text">RichText</Anchor>
+            component sanitizes what it shows. To sanitize HTML before you store it, send it or show it yourself, call
+            <Code>RichTextSanitizer.Sanitize</Code>:
+        </TextBlock>
+        <Code Block Language="csharp">@Sanitize</Code>
+        <TextBlock>
+            It keeps the formatting a <Anchor Href="docs/components/rich-text-editor">RichTextEditor</Anchor> can create, such
+            as headings, lists, links, images and tables. It removes scripts, event handlers, <Code>javascript:</Code> links
+            and most styles.
+        </TextBlock>
+
+        <Heading Level="2">Changes between two texts</Heading>
+        <TextBlock>
+            <Code>TextDiff.Compare</Code> compares two texts line by line. Use it to count the changes, or to find out
+            whether there are any:
+        </TextBlock>
+        <Code Block Language="csharp">@Diffs</Code>
+        <TextBlock>
+            It returns null when more than 1,000 lines differ. To change that limit, set <Code>maxChanges</Code>. To show the
+            lines on a page, pass them to <Anchor Href="docs/components/diff">Diff</Anchor>.
+        </TextBlock>
+
+        <Heading Level="2">Date ranges from the URL</Heading>
+        <TextBlock>
+            A <Code>FilterDateRange</Code> puts its value in the URL, either as a period such as <Code>last-7-days</Code> or as
+            a first and last day. <Code>DateFilter.Read</Code> turns both into dates for your query:
+        </TextBlock>
+        <Code Block Language="csharp">@Dates</Code>
+        <TextBlock>
+            Pass today's date in your user's time zone, since the server's can be different. Either date is null when the range
+            has no limit on that side. See <Anchor Href="docs/components/filter-form">FilterForm</Anchor>.
+        </TextBlock>
+
+        <Heading Level="2">Hex colors</Heading>
+        <TextBlock>
+            <Code>ColorValues.NormalizeHex</Code> checks a color someone typed or posted. It returns <Code>#rrggbb</Code> in
+            lowercase, or null when the text isn't a hex color:
+        </TextBlock>
+        <Code Block Language="csharp">@Colors</Code>
+
+        <Heading Level="2">Shorter lengths</Heading>
+        <TextBlock>
+            Sizes such as <Code>Width</Code> take a <Code>Length</Code>. To write <Code>15.Rem</Code> in place of
+            <Code>Length.Rem(15)</Code>, add <Code>@("@using IzzyBlazor.Units")</Code> to the file or to
+            <Code>_Imports.razor</Code>:
+        </TextBlock>
+        <Code Block Language="razor">@Lengths</Code>
+        <TextBlock>The units are <Code>Px</Code>, <Code>Rem</Code>, <Code>Percent</Code>, <Code>Ch</Code>, <Code>Vw</Code> and <Code>Dvh</Code>.</TextBlock>
+
+        <Heading Level="2">Element IDs</Heading>
+        <TextBlock>
+            A component of your own needs a different <Code>id</Code> each time it's on a page, so that attributes such as
+            <Code>for</Code> and <Code>aria-describedby</Code> point to the right element. Get one from
+            <Code>IdGenerator.Next</Code>, and keep it in a field:
+        </TextBlock>
+        <Code Block Language="razor" Title="CouponField.razor">@Ids</Code>
+
+        <Heading Level="2">Next steps</Heading>
+        <List Gap="2">
+            <ListItem><Anchor Href="docs/common/downloads">Downloads</Anchor>: write rows as Excel or CSV with <Code>DataExport</Code>.</ListItem>
+            <ListItem><Anchor Href="docs/common/data">Data and filters</Anchor>: read a type's fields with <Code>DataFields</Code>.</ListItem>
+            <ListItem><Anchor Href="docs/components/toast-region">ToastRegion</Anchor>: show a toast from code.</ListItem>
+            <ListItem><Anchor Href="docs/components/dialog">Dialog</Anchor>: open a dialog from code and wait for the answer.</ListItem>
+        </List>
+    </ChildContent>
+</ArticlePage>
+
+@code {
+    private const string Enums = """
+        <Badge>@(EnumText.Of(order.Status) ?? "Not set")</Badge>
+        """;
+
+    private const string Markdown = """
+        var html = RichTextMarkdown.ToHtml("## Shipped\n\nYour order is **on its way**.");
+        // <h2>Shipped</h2>
+        // <p>Your order is <strong>on its way</strong>.</p>
+        """;
+
+    private const string Sanitize = """
+        product.Description = RichTextSanitizer.Sanitize(supplier.DescriptionHtml);
+        """;
+
+    private const string Diffs = """
+        var lines = TextDiff.Compare(saved.Text, edited.Text);
+        var added = lines?.Count(line => line.Kind == DiffKind.Added);
+        var removed = lines?.Count(line => line.Kind == DiffKind.Removed);
+        """;
+
+    private const string Dates = """
+        [SupplyParameterFromQuery(Name = "placed")] public string[]? Placed { get; set; }
+        [SupplyParameterFromQuery(Name = "placed-to")] public string? PlacedTo { get; set; }
+
+        private IQueryable<Order> Filtered(IQueryable<Order> orders, DateOnly today)
+        {
+            var (from, to) = DateFilter.Read(Placed, PlacedTo, today) ?? default;
+            if (from is { } first) orders = orders.Where(o => o.Placed >= first);
+            if (to is { } last) orders = orders.Where(o => o.Placed <= last);
+            return orders;
+        }
+        """;
+
+    private const string Colors = """
+        ColorValues.NormalizeHex("1D4ED8");  // "#1d4ed8"
+        ColorValues.NormalizeHex("#abc");    // "#aabbcc"
+        ColorValues.NormalizeHex("blue");    // null
+        """;
+
+    private const string Lengths = """
+        @using IzzyBlazor.Units
+
+        <Box MaxWidth="40.Rem">...</Box>
+        """;
+
+    private const string Ids = """
+        <label for="@_id">Coupon code</label>
+        <input id="@_id" name="coupon" aria-describedby="@($"{_id}-hint")" />
+        <p id="@($"{_id}-hint")">It's on your last receipt.</p>
+
+        @code {
+            private readonly string _id = IdGenerator.Next("coupon");
+        }
+        """;
+}

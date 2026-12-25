@@ -110,6 +110,8 @@ public static class Articles
                 "Send a provider's request from the browser to your own API or an OData endpoint, and limit what the server applies."),
             new("downloads", "Downloads", "Download",
                 "Export a grid's rows as Excel, CSV or PDF, save a chart as a PNG, and put a chart in a PDF your server builds."),
+            new("helper-methods", "Helper methods", "Wrench",
+                "Call the library's own methods from your code, such as for an enum's text, safe HTML or a date range."),
             new("text", "Text and other languages", "Languages",
                 "Change the words components use, app-wide or per component, in one language or several."),
             new("component-defaults", "Component defaults", "SlidersVertical",
