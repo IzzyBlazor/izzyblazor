@@ -866,7 +866,8 @@ class Chart extends IzzyElement {
       let fits: boolean;
       if (bands) {
         const room = (parseFloat(style.getPropertyValue(`--ib-chart-w${k}`)) / 100) * width;
-        fits = shown.every((i) => sizes[i] <= room + 0.5);
+        // 6px between names, as between the numbers below.
+        fits = shown.length === 1 || shown.every((i) => sizes[i] + 6 <= room + 0.5);
       } else {
         fits = shown.every((i, j) => j === 0 || centers[i] - sizes[i] / 2 - (centers[shown[j - 1]] + sizes[shown[j - 1]] / 2) >= 6);
       }

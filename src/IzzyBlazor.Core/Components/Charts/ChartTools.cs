@@ -159,12 +159,15 @@ internal sealed class ChartDataView : ComponentBase, IDisposable
 
     private readonly List<PartLink> _links = [];
 
+    // The link its id last asked for. Kept for Dispose, when a static page's services are already gone.
+    private PartLink? _named;
+
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
         var asked = new List<PartLink>();
         if (HasTable && Host is not null) asked.Add(Host.Parts(typeof(ChartDataView)));
-        if (HasTable && Id is not null && PartLinks.From(Services) is { } links) asked.Add(links.Of(typeof(ChartDataView), Id));
+        if (HasTable && Id is not null && PartLinks.From(Services) is { } links) asked.Add(_named = links.Of(typeof(ChartDataView), Id));
         foreach (var gone in _links.Except(asked).ToList())
         {
             _links.Remove(gone);
@@ -196,6 +199,6 @@ internal sealed class ChartDataView : ComponentBase, IDisposable
         foreach (var link in _links) link.Release(this);
         // One still waiting for a link stops waiting.
         if (Host is not null) Host.Parts(typeof(ChartDataView)).Release(this);
-        if (Id is not null) PartLinks.From(Services)?.Of(typeof(ChartDataView), Id).Release(this);
+        _named?.Release(this);
     }
 }
