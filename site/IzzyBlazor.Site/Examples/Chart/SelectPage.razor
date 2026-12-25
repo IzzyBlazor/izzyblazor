@@ -1,0 +1,70 @@
+@* Sales by channel over the figures, a chart by month and the orders: a click on a slice shows that channel in all of
+   them. The donut and the grid read the same value in the page's address, and so does the code below. *@
+<Stack Gap="4" Grow>
+    <StatGroup Columns="new() { Base = 1, Sm = 3 }">
+        <Stat Label="Revenue" Value="@_shown.Sum(o => o.Total).ToString("C0")" />
+        <Stat Label="Orders" Value="@_shown.Length.ToString("N0")" />
+        <Stat Label="Average order" Value="@_shown.Average(o => o.Total).ToString("C")" />
+    </StatGroup>
+    <Grid Columns="new() { Base = 1, Lg = 2 }" Gap="4">
+        <Card Title="Revenue by channel" TitleId="by-channel">
+            <PieChart id="channels" Items="_channels" Argument="c => c.Channel" Value="c => c.Revenue" ValueFormat="C0"
+                      TitledBy="by-channel" Donut Select="sales-f-channel" />
+        </Card>
+        <Card Title="@(_channel is { } name ? $"Revenue by month, {name}" : "Revenue by month")" TitleId="by-month">
+            <Chart Items="_months" Argument="m => m.Month" TitledBy="by-month" Height="14.Rem">
+                <ChartValueAxis Format="C0" />
+                <ChartBarSeries Value="m => m.Revenue" Name="Revenue" />
+            </Chart>
+        </Card>
+    </Grid>
+    <DataGrid Items="_orders" ItemKey="o => o.Number.ToString()" QueryPrefix="sales-" PageSize="5" Caption="Orders">
+        <ToolbarContent>
+            <FilterSelect Name="Channel" AllText="All channels" />
+        </ToolbarContent>
+        <Columns>
+            <PropertyColumn Property="o => o.Number" Title="Order" Align="CellAlign.Start" Width="7.Rem" />
+            <PropertyColumn Property="o => o.Date" Format="MMM d" Width="7.Rem" />
+            <PropertyColumn Property="o => o.Channel" />
+            <PropertyColumn Property="o => o.Total" Format="C" Sortable Width="8.Rem" />
+        </Columns>
+    </DataGrid>
+</Stack>
+
+@code {
+    // The channel selected, by a slice or in the grid's filter: the same key as the donut's Select.
+    [SupplyParameterFromQuery(Name = "sales-f-channel")] private string? Selected { get; set; }
+
+    private Channel? _channel;
+    private Order[] _shown = [];
+    private MonthRevenue[] _months = [];
+
+    protected override void OnParametersSet()
+    {
+        _channel = Enum.TryParse<Channel>(Selected, out var channel) ? channel : null;
+        _shown = [.. _orders.Where(o => _channel is null || o.Channel == _channel)];
+        _months = [.. _shown.GroupBy(o => o.Date.Month).OrderBy(g => g.Key)
+            .Select(g => new MonthRevenue(g.First().Date.ToString("MMM"), g.Sum(o => o.Total)))];
+    }
+
+    private enum Channel { Online, Store, Phone }
+
+    private record Order(int Number, DateOnly Date, Channel Channel, decimal Total);
+
+    private record ChannelRevenue(Channel Channel, decimal Revenue);
+
+    private record MonthRevenue(string Month, decimal Revenue);
+
+    // Half a year of orders: the store's customers move online, and a few still phone.
+    private static readonly Order[] _orders = Enumerable.Range(0, 180).Select(i => new Order(
+        24_180 - i,
+        new DateOnly(2026, 11, 30).AddDays(-i),
+        i % 9 == 4 ? Channel.Phone : i % 5 < 2 + i / 60 ? Channel.Store : Channel.Online,
+        Math.Round(48m + i * 61.35m % 390m, 2))).ToArray();
+
+    private static readonly ChannelRevenue[] _channels = _orders
+        .GroupBy(o => o.Channel)
+        .Select(g => new ChannelRevenue(g.Key, g.Sum(o => o.Total)))
+        .OrderByDescending(c => c.Revenue)
+        .ToArray();
+}

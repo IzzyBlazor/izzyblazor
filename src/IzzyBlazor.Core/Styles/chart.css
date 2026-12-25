@@ -387,7 +387,7 @@
   }
 
   /* On a bar that fades (Select), nearer the surface than its color. */
-  .ib-chart-dl > .ib-chart-dl-faded { color: var(--ib-color-on-surface); }
+  :is(.ib-chart-dl, .ib-pie-inside, .ib-funnel-inside) > .ib-chart-dl-faded { color: var(--ib-color-on-surface); }
 
   /* End labels (a series' EndLabel): past the plot's end, in the frame's padding (or before a
      second axis's labels), clear of a line's last marker, each centered on the height worked out for it; in the series' color
@@ -678,11 +678,11 @@
   .ib-chart-drills > a { position: absolute; z-index: 1; }
   ib-chart[data-ib-zargs] .ib-chart-drills { display: none; }
 
-  /* A selected bar (Select): the others fade, and its name stands out. */
-  .ib-chart-bars > .ib-chart-faded { fill: color-mix(in oklab, var(--ib-chart-fill) 35%, var(--ib-color-surface)); }
-  .ib-chart-ticks > .ib-chart-picked { color: var(--ib-color-on-surface); font-weight: var(--ib-weight-semibold); }
-  /* Names down the side keep the room their bold needs, so selecting one doesn't move the plot. */
-  .ib-chart-ticks > [data-ib-name]::after {
+  /* A selected item (Select): the others fade, and its name stands out. */
+  :is(.ib-chart-bars, .ib-pie-svg, .ib-funnel-svg) .ib-chart-faded:not([data-ib-active]) { fill: color-mix(in oklab, var(--ib-chart-fill) 35%, var(--ib-color-surface)); }
+  :is(.ib-chart-ticks, .ib-pie-toggle, .ib-funnel-text) > .ib-chart-picked { color: var(--ib-color-on-surface); font-weight: var(--ib-weight-semibold); }
+  /* Names keep the room their bold needs, so selecting one doesn't move the plot. */
+  .ib-chart [data-ib-name]::after {
     content: attr(data-ib-name);
     display: block;
     height: 0;

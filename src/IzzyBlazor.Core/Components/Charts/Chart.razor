@@ -789,7 +789,7 @@
                   data-ib-sync-hover="@(Sync is not null && SyncHover ? "" : null)"
                   data-ib-cross="@(Crosshair ? valueRight ? "r" : "" : null)"
                   data-ib-sync-at="@(Sync is not null || IsLive || drill is not null || selects ? SyncKeys(model) : null)"
-                  data-ib-drilled="@(drill?.Said ?? selection?.Said)" data-ib-drill="@(drill is not null ? DrillKey : selects ? Select : null)"
+                  data-ib-drilled="@(drill?.Said ?? selection?.Said)" data-ib-drill="@(drill is not null ? DrillKey : selects ? ChartSelection.ScriptKey(Select!, AdditionalAttributes) : null)"
                   data-ib-select="@(selects ? "" : null)"
                   data-ib-refresh="@(Refresh is { } every && StaticPage ? ((long)every.TotalMilliseconds).ToString(CultureInfo.InvariantCulture) : null)"
                   data-ib-refresh-from="@(Refresh is not null && StaticPage ? RefreshFrom : null)"

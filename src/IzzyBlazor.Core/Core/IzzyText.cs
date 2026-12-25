@@ -1758,7 +1758,7 @@ public class IzzyText
     public virtual string ChartItemSelected { get; set; } = "Selected";
 
     /// <summary>Added to the keys hint of a chart whose bars select (Select).</summary>
-    public virtual string ChartSelectKeys { get; set; } = "Enter selects the bar, or clears it.";
+    public virtual string ChartSelectKeys { get; set; } = "Enter selects the item, or clears it.";
 
     /// <summary>Said after selecting a chart's bar: "{0} selected".</summary>
     public virtual string ChartSelected { get; set; } = "{0} selected";

@@ -28,7 +28,7 @@
     - Right, Down | Show the next slice's tooltip
     - Left, Up | Show the slice before
     - Home, End | Go to the first or last slice
-    - Enter | Open the slice's level below (with ChartDrillLevels)
+    - Enter | Open the slice's level below (with ChartDrillLevels), or select it or clear it (with Select)
     - Escape | Hide the tooltip
     See also: Chart, Gauge.
 *@
@@ -64,6 +64,9 @@
         {
             (items, names, values) = ([], [], []);
         }
+        var selection = !string.IsNullOrEmpty(Select) && drilled is null && _argument is not null
+            ? ChartSelection.Of(Navigation, Select, items.Select(_argument).ToList(), names, AdditionalAttributes, TextDefaults) : null;
+        var links = drilled?.Hrefs ?? selection?.Hrefs;
         var total = values.Sum(v => v is > 0 ? v.Value : 0);
         var slices = ChartShapes.Pie(values, Donut ? ChartShapes.DonutHole : 0, StartTurn, 1, SweepTurn);
         var texts = values.Select(FormatValue).ToArray();
@@ -90,15 +93,12 @@
         @ChartDrill.Crumbs(drilled, TextDefaults.ChartDrillTop, Title, TextDefaults)
     }
     <ib-chart data-ib-box="@BoxData" data-ib-refresh="@_refresh.Every" data-ib-refresh-from="@_refresh.From" style="@((Palette ?? ChartPalette.Colors).Style(items.Count))"
-              data-ib-drilled="@drilled?.Said" data-ib-drill="@drilled?.Key" data-ib-deeper="@(drilled?.Hrefs is not null ? "" : null)"
+              data-ib-drilled="@(drilled?.Said ?? selection?.Said)" data-ib-drill="@(drilled?.Key ?? (selection is null ? null : ChartSelection.ScriptKey(Select!, AdditionalAttributes)))" data-ib-deeper="@(links is not null ? "" : null)" data-ib-select="@(selection is not null ? "" : null)"
               data-ib-pie="@(Donut ? Num(ChartShapes.DonutHole) : "0")"
               data-ib-count="@items.Count"
               data-ib-draw="@(Legend != ChartLegend.None ? DrawData([values], [(Donut ? ChartShapes.DonutHole : 0, 1)], Labels switch { ChartLabels.None => 0, ChartLabels.Inside => 2, _ => 1 }) : null)"
               data-ib-pos="@string.Join(",", Enumerable.Range(0, items.Count).Select(i => slices.FirstOrDefault(s => s.Index == i) is { } s ? $"{Num(s.Start)} {Num(s.End)}" : ""))">
-        @if (drilled is not null)
-        {
-            @ChartDrill.Links(drilled)
-        }
+        @ChartDrill.Links(links)
         <div class="@pieClass">
             @* With labels beside it, the circle keeps room around it for them (chart.css); without,
                this wrapper has no box of its own. *@
@@ -112,8 +112,17 @@
                         }
                         @foreach (var slice in slices)
                         {
-                            <path class="@($"ib-pie-slice {Slot(slice.Index)}")" d="@slice.Path" data-ib-i="@slice.Index">@if (Tooltip)
-                            {<title>@($"{names[slice.Index]}: {texts[slice.Index]} ({shares[slice.Index]})")</title>}</path>
+                            RenderFragment path = @<path class="@($"ib-pie-slice {Slot(slice.Index)}{selection?.FadedClass(slice.Index)}")" d="@slice.Path" data-ib-i="@slice.Index">@if (Tooltip)
+                            {<title>@($"{names[slice.Index]}: {texts[slice.Index]} ({shares[slice.Index]})")</title>}</path>;
+                            @if (selection?.Hrefs[slice.Index] is { } to)
+                            {
+                                @* For the pointer with no script (the data table's links are for the keys). *@
+                                <a href="@to" tabindex="-1">@path</a>
+                            }
+                            else
+                            {
+                                @path
+                            }
                         }
                         @foreach (var label in beside)
                         {
@@ -128,7 +137,7 @@
                         @foreach (var slice in slices.Where(s => s.End - s.Start >= InsideMin))
                         {
                             var (x, y) = ChartShapes.PieInside(slice, Donut ? ChartShapes.DonutHole : 0);
-                            <span class="@Slot(slice.Index)" style="left:@(Left(x))%;top:@(Top(y))%" data-ib-in="@slice.Index">@if (LabelTemplate is not null)
+                            <span class="@(Slot(slice.Index) + (selection?.Faded(slice.Index) == true ? " ib-chart-dl-faded" : ""))" style="left:@(Left(x))%;top:@(Top(y))%" data-ib-in="@slice.Index">@if (LabelTemplate is not null)
                                 {@LabelTemplate(Context(slice.Index, true))}
                                 else
                                 {<span data-ib-share="@slice.Index">@shares[slice.Index]</span>}</span>
@@ -169,7 +178,7 @@
                             @* With script, a button that hides and shows the slice. *@
                             <span class="ib-pie-toggle" data-ib-series="@i">
                                 <span class="ib-pie-key" aria-hidden="true"></span>
-                                <span class="ib-pie-name">@names[i]</span>
+                                <span class="@(selection is { Any: true } && selection.On[i] ? "ib-pie-name ib-chart-picked" : "ib-pie-name")" data-ib-name="@(selection is not null ? names[i] : null)">@names[i]</span>
                                 <span class="ib-pie-number">@texts[i]</span>
                                 <span class="ib-pie-number ib-pie-share" data-ib-share="@i">@shares[i]</span>
                             </span>
@@ -200,11 +209,15 @@
                         {
                             <div class="ib-chart-tooltip-hint">@hint</div>
                         }
+                        @if (selection?.On[i] == true)
+                        {
+                            <div class="ib-chart-tooltip-hint">@TextDefaults.ChartItemSelected</div>
+                        }
                     </div>
                 }
             </div>
             <div class="ib-visually-hidden" aria-live="polite" aria-atomic="true" data-ib-live></div>
-            <span id="@(_labelId)-keys" class="ib-visually-hidden" data-ib-keys="@TextDefaults.ChartRole">@TextDefaults.ChartKeys@(drilled?.Hrefs is not null ? " " + TextDefaults.ChartDrillKeys : null)</span>
+            <span id="@(_labelId)-keys" class="ib-visually-hidden" data-ib-keys="@TextDefaults.ChartRole">@TextDefaults.ChartKeys@(drilled?.Hrefs is not null ? " " + TextDefaults.ChartDrillKeys : selection is not null ? " " + TextDefaults.ChartSelectKeys : null)</span>
         }
     </ib-chart>
 
@@ -223,8 +236,8 @@
                         @for (var i = 0; i < items.Count; i++)
                         {
                             <tr>
-                                <th scope="row">@if (drilled?.Hrefs?[i] is { } href)
-                                {<a class="ib-anchor" href="@href" data-ib-drill="@i">@names[i]</a>}
+                                <th scope="row">@if (links?[i] is { } href)
+                                {<a class="ib-anchor" href="@href" data-ib-drill="@i" aria-current="@(selection?.On[i] == true ? "true" : null)">@names[i]</a>}
                                 else
                                 {@names[i]}</th>
                                 <td>@texts[i]</td>
@@ -251,6 +264,14 @@
     /// their values added up by <see cref="Aggregate"/>, and selecting one shows the next level.
     /// </summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// For slices that select on a click, to filter what's beside them: the name of the page address's
+    /// query value that holds the selected slice's argument. The others fade, and a click on the
+    /// selected one clears it. Charts with the same name select together; with a grid column's filter
+    /// key, such as <c>f-status</c>, it filters that grid. It works with no script.
+    /// </summary>
+    [Parameter] public string? Select { get; set; }
 
     /// <summary>With drill-down levels: the page address's query value that holds the level ("drill" by default; give each chart that drills on a page its own).</summary>
     [Parameter] public string? Drill { get; set; }
@@ -279,7 +300,7 @@
     // Interactive: the address changed (a drill link or Back): draw the level it names.
     private void Moved(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
     {
-        if (_drillLevels is { Levels.Count: > 0 }) _ = InvokeAsync(StateHasChanged);
+        if (_drillLevels is { Levels.Count: > 0 } || !string.IsNullOrEmpty(Select)) _ = InvokeAsync(StateHasChanged);
     }
 
     private protected override void Disposing() => Navigation.LocationChanged -= Moved;
@@ -324,6 +345,7 @@
     protected override void OnParametersSet()
     {
         _drill.BeginPass();
+        ChartSelection.Check("PieChart", Select, _drill.Levels.Count > 0);
         if (Value is null)
         {
             throw new InvalidOperationException("PieChart needs a Value, each slice's size, such as p => p.Customers.");

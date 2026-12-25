@@ -261,9 +261,9 @@ internal static class ChartDrill
     /// The items' links where the chart's script follows them (a click or Enter on a slice or tile),
     /// whether or not the chart shows its data table.
     /// </summary>
-    public static RenderFragment Links<TItem>(ChartDrillState<TItem> state) => builder =>
+    public static RenderFragment Links(IReadOnlyList<string?>? hrefs) => builder =>
     {
-        if (state.Hrefs is not { } hrefs) return;
+        if (hrefs is null) return;
         builder.OpenElement(0, "span");
         builder.AddAttribute(1, "class", "ib-chart-drills");
         builder.AddAttribute(2, "hidden", true);

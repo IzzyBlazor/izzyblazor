@@ -3,13 +3,32 @@ using Microsoft.AspNetCore.Components;
 namespace IzzyBlazor;
 
 /// <summary>
-/// A chart's selected bars, from the page's address: which items they are, and each item's link.
+/// A chart's selected items (bars, slices, stages, tiles), from the page's address: which items they are, and each item's link.
 /// <c>Any</c> is false when the address names none of the chart's items, and nothing fades.
 /// </summary>
 internal sealed record ChartSelection(bool[] On, bool Any, IReadOnlyList<string?> Hrefs, string Said)
 {
-    /// <summary>Whether an item's bars fade: another is selected.</summary>
+    /// <summary>Whether an item fades: another is selected.</summary>
     public bool Faded(int item) => Any && item >= 0 && item < On.Length && !On[item];
+
+    /// <summary>The class an item's mark fades with, after a space, or nothing.</summary>
+    public string FadedClass(int item) => Faded(item) ? " ib-chart-faded" : "";
+
+    /// <summary>
+    /// What a chart's script knows its selection by, to put the focus back after a selection by the
+    /// keys: the key and the chart's id, as charts can share a key.
+    /// </summary>
+    public static string ScriptKey(string key, IReadOnlyDictionary<string, object>? attributes) =>
+        PartLinks.IdOf(attributes) is { Length: > 0 } id ? $"{key} {id}" : key;
+
+    /// <summary>A chart's items select or drill down, not both.</summary>
+    public static void Check(string chart, string? select, bool drills)
+    {
+        if (drills && !string.IsNullOrEmpty(select))
+        {
+            throw new InvalidOperationException($"A {chart} selects or drills down, not both: leave out Select or the ChartDrillLevels.");
+        }
+    }
 
     /// <summary>
     /// Reads the selection from <paramref name="key"/>'s values. An item's link selects it alone, or

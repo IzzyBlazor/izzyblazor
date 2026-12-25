@@ -67,6 +67,8 @@ public sealed class ReportsTests : IDisposable
         Assert.Contains("GroupBy(x => x.Client!.Name)", Read(app, "Data", "InvoiceReport.cs"));
         var page = Read(app, "Components", "Pages", "Invoices", "Reports.razor");
         Assert.Contains("Select=\"f-client\"", page);
+        // The figures and the chart over time follow the bar selected too.
+        Assert.Contains("DaysAsync(start, today, by)", page);
         Assert.Contains("RowHref=\"@(x => $\"invoices/{x.Id}\")\"", page);
         Assert.Contains("Href=\"reports/invoices\"", Read(app, "Components", "Layout", "MainLayout.razor"));
         // A run again keeps what it was given.

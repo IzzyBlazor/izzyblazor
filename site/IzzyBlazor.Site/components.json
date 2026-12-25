@@ -2772,11 +2772,14 @@
           ]
         },
         {
-          "id": "select", "title": "Selecting a bar", "summary": "A click selects a bar and fades the others. The selection is in the URL, so it can filter a grid beside the chart.", "members": ["Select"],
+          "id": "select", "title": "Selecting", "summary": "A click selects a bar, slice, stage or tile and fades the others. The selection is in the URL, so it can filter the grid, charts and figures beside it.", "members": ["Select"],
           "examples": [
             { "id": "chart-select-filter", "title": "Filtering a grid", "lead": "To filter a `DataGrid` by the bar clicked, set `Select` to the column's filter key: the grid's `QueryPrefix`, then `f-` and the column's name, here `orders-f-status`. Click Shipped to see its orders, and click it again to clear it.",
-              "after": ["The chart and the grid read the same value in the URL, so choosing a status in the grid's filter selects its bar, and Clear filters clears it. The grid starts again at page 1.", "Use the same value for the chart's `Argument` as for the column, such as an enum or a name. A bar that stands for a range, such as a month, can't filter a column of dates.", "`Select` takes any key: read it in your page with `[SupplyParameterFromQuery]` to filter something else.", "From the keyboard, move to a bar and press Enter. Screen readers hear what's selected. The data table's first column links each item too."],
-              "notes": { "noscript": "Every bar and the data table's rows are links, so selecting works, without the Enter key on the plot." } }
+              "after": ["The chart and the grid read the same value in the URL, so choosing a status in the grid's filter selects its bar, and Clear filters clears it. The grid starts again at page 1.", "Use the same value for the chart's `Argument` as for the column, such as an enum or a name. A bar that stands for a range, such as a month, can't filter a column of dates.", "From the keyboard, move to a bar and press Enter. Screen readers hear what's selected. The data table's first column links each item too."],
+              "notes": { "noscript": "Every bar and the data table's rows are links, so selecting works, without the Enter key on the plot." } },
+            { "id": "chart-select-page", "title": "Filtering other charts", "lead": "To filter charts and figures too, read the same key in your page with `[SupplyParameterFromQuery]` and give them the matching items. Click Store to see only the store's sales.",
+              "after": ["Give the chart people click all of its items, so the other slices stay to choose from.", "`Select` works on a `Chart` with bars, `PieChart`, `FunnelChart` and `TreemapChart`. Charts with the same key select together: clicking an item in one selects it in the others.", "Without a grid, `Select` takes any name, such as `channel`. Give each chart an `id`, so the page stays at the chart clicked."],
+              "notes": { "noscript": "Every slice and the data table's rows are links, so selecting works, without the Enter key on the plot." } }
           ]
         },
         {
@@ -3045,6 +3048,7 @@
         { "feature": "A pyramid, each level as tall as its share of the total" },
         { "feature": "Each stage named beside the shape with its value and share, joined by a line, or in its stage where it fits" },
         { "feature": "Labels you write with a template" },
+        { "feature": "Stages that select on a click, to filter what's beside the chart" },
         { "feature": "A table of the values, with each stage's share of the one before, in a \"Show data\" disclosure" }
       ],
       "examples": [
@@ -3144,6 +3148,7 @@
         { "feature": "Tiles colored by a second value on a scale, such as the change from last year, with a legend" },
         { "feature": "The same shape at every width, square on a phone, so the tiles stay square" },
         { "feature": "Each tile's name at its top left where it fits, and its value with Values" },
+        { "feature": "Tiles that select on a click, to filter what's beside the chart" },
         { "feature": "A table of every tile and its shares, in a \"Show data\" disclosure" },
         { "feature": "Tooltips on tiles and group names, on hover and from the keyboard", "noscript": "none" }
       ],
@@ -3165,6 +3170,7 @@
         { "feature": "A half circle, or any part of one, that takes only its own height" },
         { "feature": "A legend with each slice's value and share, beside the circle or under it" },
         { "feature": "Legend items that hide and show slices, the rest closing up", "noscript": "none" },
+        { "feature": "Slices that select on a click, to filter what's beside the chart" },
         { "feature": "Labels by their slices with short lines, or in the slices, beside a legend or in its place" },
         { "feature": "Labels you write with a template" },
         { "feature": "A table of the values behind a \"Show data\" button" },

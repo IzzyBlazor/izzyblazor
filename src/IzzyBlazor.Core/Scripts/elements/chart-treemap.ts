@@ -114,12 +114,12 @@ export function treemap(chart: HTMLElement, signal: AbortSignal, keyboard: (fram
     { signal }
   );
   frame.addEventListener("pointerleave", () => byKeys || hide(), { signal });
-  // Drill-down: a tile selected shows the level below it.
+  // Drill-down: a tile clicked shows the level below it, or it's selected.
   frame.addEventListener(
     "click",
     (event) => {
       const el = under(event.clientX, event.clientY);
-      if (el) followDrill(chart, Number(el.dataset.ibTile), false);
+      if (el && !(event.target as Element).closest("a")) followDrill(chart, Number(el.dataset.ibTile), false);
     },
     { signal }
   );
@@ -205,7 +205,7 @@ export function treemap(chart: HTMLElement, signal: AbortSignal, keyboard: (fram
     hide();
   });
   // Arrived by the keys from the level above: focus and the level said, not the tile kept from before.
-  if (arrived(chart, frame, live)) return;
+  if (arrived(chart, frame, live, (i) => (at = tiles.findIndex((t) => t.dataset.ibTile === String(i))))) return;
   if (kept?.focused) {
     byKeys = true;
     frame.focus();

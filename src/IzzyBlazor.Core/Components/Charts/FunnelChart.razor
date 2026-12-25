@@ -60,6 +60,9 @@
         {
             (items, names, values) = ([], [], []);
         }
+        var selection = !string.IsNullOrEmpty(Select) && drilled is null && _argument is not null
+            ? ChartSelection.Of(Navigation, Select, items.Select(_argument).ToList(), names, AdditionalAttributes, TextDefaults) : null;
+        var links = drilled?.Hrefs ?? selection?.Hrefs;
         var texts = values.Select(v => v is { } x ? x.ToString(ValueFormat ?? "#,##0.##", CultureInfo.CurrentCulture) : null).ToArray();
         var first = values.Length > 0 ? values[0] : null;
         var total = values.Sum(v => v is > 0 ? v.Value : 0);
@@ -102,6 +105,7 @@
             names[i], texts[i],
             shares[i] is { } share && (Pyramid || i > 0) ? string.Format(CultureInfo.CurrentCulture, Pyramid ? TextDefaults.FunnelOfTotalText : TextDefaults.FunnelOfFirstText, share) : null,
             steps[i] is { } step ? string.Format(CultureInfo.CurrentCulture, TextDefaults.FunnelOfPreviousText, step) : null,
+            selection?.On[i] == true ? TextDefaults.ChartItemSelected : null,
         }.Where(t => !string.IsNullOrEmpty(t)));
     }
     @if (drilled is { Depth: > 0 } && !HideBreadcrumb)
@@ -114,10 +118,11 @@
                 @foreach (var stage in stages)
                 {
                     var tip = $"{names[stage.Index]}: {texts[stage.Index]}{(shares[stage.Index] is { } s ? $" ({s})" : "")}";
-                    @if (drilled?.Hrefs?[stage.Index] is { } href)
+                    var hint = drilled?.Hint ?? (selection?.On[stage.Index] == true ? TextDefaults.ChartItemSelected : null);
+                    @if (links?[stage.Index] is { } href)
                     {
-                        @* For the pointer, a link to the stage's level below (the data table's links are for the keys). *@
-                        <a href="@href" tabindex="-1"><polygon class="@($"ib-funnel-stage {Slot(stage.Index)}")" points="@stage.Points"><title>@tip. @drilled.Hint</title></polygon></a>
+                        @* For the pointer, a link to the stage's level below, or that selects it (the data table's links are for the keys). *@
+                        <a href="@href" tabindex="-1"><polygon class="@($"ib-funnel-stage {Slot(stage.Index)}{selection?.FadedClass(stage.Index)}")" points="@stage.Points"><title>@(hint is null ? tip : $"{tip}. {hint}")</title></polygon></a>
                     }
                     else
                     {
@@ -135,7 +140,7 @@
                 <div class="ib-funnel-inside" aria-hidden="true">
                     @foreach (var stage in stages.Where(s => inside[s.Index]))
                     {
-                        <div class="@Slot(stage.Index)" style="@($"top:{Num(stage.Y)}%;max-width:{Num(stage.MiddleWidth)}%")">
+                        <div class="@(Slot(stage.Index) + (selection?.Faded(stage.Index) == true ? " ib-chart-dl-faded" : ""))" style="@($"top:{Num(stage.Y)}%;max-width:{Num(stage.MiddleWidth)}%")">
                             @if (LabelTemplate is not null)
                             {
                                 @LabelTemplate(Context(stage.Index))
@@ -164,7 +169,7 @@
                             }
                             else
                             {
-                                <span class="ib-funnel-name">@names[i]</span>
+                                <span class="@(selection is { Any: true } && selection.On[i] ? "ib-funnel-name ib-chart-picked" : "ib-funnel-name")" data-ib-name="@(selection is not null ? names[i] : null)">@names[i]</span>
                                 <span class="ib-funnel-value">@texts[i]</span>
                                 @if (shares[i] is { } share && (Pyramid || i > 0))
                                 {
@@ -198,8 +203,8 @@
                         @for (var i = 0; i < items.Count; i++)
                         {
                             <tr>
-                                <th scope="row">@if (drilled?.Hrefs?[i] is { } href)
-                                {<a class="ib-anchor" href="@href" data-ib-drill="@i">@names[i]</a>}
+                                <th scope="row">@if (links?[i] is { } href)
+                                {<a class="ib-anchor" href="@href" data-ib-drill="@i" aria-current="@(selection?.On[i] == true ? "true" : null)">@names[i]</a>}
                                 else
                                 {@names[i]}</th>
                                 <td>@texts[i]</td>
@@ -266,6 +271,14 @@
     /// </summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>
+    /// For stages that select on a click, to filter what's beside them: the name of the page address's
+    /// query value that holds the selected stage's argument. The others fade, and a click on the
+    /// selected one clears it. Charts with the same name select together; with a grid column's filter
+    /// key, such as <c>f-status</c>, it filters that grid. It works with no script.
+    /// </summary>
+    [Parameter] public string? Select { get; set; }
+
     /// <summary>With drill-down levels: the page address's query value that holds the level ("drill" by default; give each chart that drills on a page its own).</summary>
     [Parameter] public string? Drill { get; set; }
 
@@ -291,7 +304,7 @@
     // Interactive: the address changed (a drill link or Back): draw the level it names.
     private void Moved(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
     {
-        if (_drillLevels is { Levels.Count: > 0 }) _ = InvokeAsync(StateHasChanged);
+        if (_drillLevels is { Levels.Count: > 0 } || !string.IsNullOrEmpty(Select)) _ = InvokeAsync(StateHasChanged);
     }
 
     /// <summary>The items, one stage each, in the order of the process.</summary>
@@ -416,6 +429,7 @@
     {
         _refresh.Check("FunnelChart", Refresh, RefreshFrom, RendererInfo, AssignedRenderMode, AdditionalAttributes, OnRefresh.HasDelegate);
         _drill.BeginPass();
+        ChartSelection.Check("FunnelChart", Select, _drill.Levels.Count > 0);
         if (string.IsNullOrWhiteSpace(Title) == string.IsNullOrWhiteSpace(TitledBy))
         {
             throw new InvalidOperationException(string.IsNullOrWhiteSpace(Title)

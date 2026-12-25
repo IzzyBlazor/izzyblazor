@@ -706,6 +706,33 @@ public class ChartRenderTests : BunitContext
     }
 
     [Fact]
+    public void Select_works_the_same_on_slices_stages_and_tiles()
+    {
+        StageTotal[] totals = [new(Stage.Shipped, 90), new(Stage.New, 40), new(Stage.Returned, 10)];
+        Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>(Services).NavigateTo("/orders?stage=New");
+        var pie = Render<PieChart<StageTotal>>(p => p.Add(c => c.Items, totals).Add(c => c.Argument, t => t.Stage).Add(c => c.Value, t => t.Total).Add(c => c.Title, "Revenue").Add(c => c.Select, "stage"));
+        var funnel = Render<FunnelChart<StageTotal>>(p => p.Add(c => c.Items, totals).Add(c => c.Argument, t => t.Stage).Add(c => c.Value, t => t.Total).Add(c => c.Title, "Revenue").Add(c => c.Select, "stage"));
+        var treemap = Render<TreemapChart<StageTotal>>(p => p.Add(c => c.Items, totals).Add(c => c.Name, t => t.Stage).Add(c => c.Value, t => t.Total).Add(c => c.Title, "Revenue").Add(c => c.Select, "stage"));
+
+        foreach (var (links, faded) in new[]
+        {
+            (pie.FindAll(".ib-pie-svg a"), pie.FindAll(".ib-chart-faded").Count),
+            (funnel.FindAll(".ib-funnel-svg a"), funnel.FindAll(".ib-chart-faded").Count),
+            (treemap.FindAll(".ib-treemap-tile a"), treemap.FindAll(".ib-chart-faded").Count),
+        })
+        {
+            Assert.Equal(["/orders?stage=Shipped", "/orders", "/orders?stage=Returned"], links.Select(a => a.GetAttribute("href")));
+            Assert.Equal(2, faded);
+        }
+
+        // The data tables' links are the keys' and screen readers', and say which is selected.
+        foreach (var rows in new[] { pie.FindAll("tbody a"), funnel.FindAll("tbody a"), treemap.FindAll("tbody a") })
+        {
+            Assert.Equal([null, "true", null], rows.Select(a => a.GetAttribute("aria-current")));
+        }
+    }
+
+    [Fact]
     public void ChartShowData_takes_the_charts_table_into_the_cards_header()
     {
         StageTotal[] totals = [new(Stage.New, 4), new(Stage.Shipped, 9)];

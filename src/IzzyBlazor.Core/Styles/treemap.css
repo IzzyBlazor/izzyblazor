@@ -113,6 +113,15 @@
     .ib-treemap-tile:is(*, .ib-heatmap .ib-i1) { color: contrast-color(var(--ib-heat-bg, var(--ib-treemap-fill))); }
   }
 
+  /* Another tile is selected (Select): most of its color gone, and the surface's own text. */
+  .ib-treemap .ib-treemap-tile.ib-chart-faded {
+    background: color-mix(in oklab, var(--ib-heat-bg, var(--ib-treemap-fill)) 35%, var(--ib-color-surface));
+    color: var(--ib-color-on-surface);
+  }
+
+  /* A scale's strong shades fade further, or they'd still outweigh a light one that's selected. */
+  .ib-heatmap .ib-treemap-tile.ib-chart-faded { background: color-mix(in oklab, var(--ib-heat-bg, transparent) 18%, var(--ib-color-surface)); }
+
   /* The tile or group the tooltip (or the keyboard) is on, outlined and lighter: a third white in light
      mode, which only raises dark text's contrast; 13% in dark, where white text keeps 4.9:1. On a
      ColorValue scale, whose ink flips light on strong shades, a step toward the text's color

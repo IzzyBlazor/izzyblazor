@@ -119,8 +119,8 @@ export function pie(host: HTMLElement, signal: AbortSignal, keyboard: (frame: HT
     // A slice that crosses the top (StartAngle) ends past 1: measure from its start, round the turn.
     return spans.findIndex((s, i) => s !== null && ringOf(i) === ring && (((turn - s[0]) % 1) + 1) % 1 < s[1] - s[0]);
   };
-  // Drill-down: the slice clicked or tapped shows the level below it.
-  plot.addEventListener("click", (event) => followDrill(host, sliceAt(event.clientX, event.clientY), false), { signal });
+  // Drill-down: the slice clicked or tapped shows the level below it; or it's selected (its own link does that with no tooltips over it).
+  plot.addEventListener("click", (event) => (event.target as Element).closest("a") || followDrill(host, sliceAt(event.clientX, event.clientY), false), { signal });
 
   if (!tooltip || tips.length === 0) return;
 
@@ -214,7 +214,7 @@ export function pie(host: HTMLElement, signal: AbortSignal, keyboard: (frame: HT
   frame.addEventListener("blur", hide, { signal });
   // The live region's last value would be read again as page text after the chart.
   frame.addEventListener("blur", () => live && (live.textContent = ""), { signal });
-  if (arrived(host, frame, live)) current = -1;
+  if (arrived(host, frame, live, (i) => (current = spans[i] ? i : -1)) && !host.hasAttribute("data-ib-select")) current = -1;
   frame.addEventListener(
     "keydown",
     (event) => {
