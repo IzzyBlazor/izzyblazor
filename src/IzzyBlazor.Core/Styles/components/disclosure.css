@@ -1,8 +1,9 @@
 /* Accordion, AccordionItem, Collapsible, and NavGroup's trigger: a button with aria-expanded and
    the panel it controls (hidden="until-found"), opened and closed by the script (toggle.ts). */
 @layer izzy.components {
-  /* No specificity, so the component's own trigger styles (.ib-nav-item, .ib-accordion-trigger) win. */
-  :where(.ib-disclosure-trigger) {
+  /* No specificity, so the component's own styles (.ib-nav-item, .ib-accordion-trigger, and TreeView's
+     .ib-tree-item and .ib-tree-toggle) win. */
+  :where(.ib-disclosure-trigger, .ib-tree-branch > button) {
     appearance: none;
     margin: 0;
     border: 0;

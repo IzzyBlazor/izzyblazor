@@ -120,11 +120,11 @@
                                 @(" ")
                                 @if (UseState)
                                 {
-                                    <button type="button" class="ib-link" @onclick="() => ShowMoreAsync(more.Parent)">@TextDefaults.TreeShowMore</button>
+                                    <button type="button" class="ib-anchor" @onclick="() => ShowMoreAsync(more.Parent)">@TextDefaults.TreeShowMore</button>
                                 }
                                 else
                                 {
-                                    <a class="ib-link" href="@TreeMoreLink(more.Parent)">@TextDefaults.TreeShowMore</a>
+                                    <a class="ib-anchor" href="@TreeMoreLink(more.Parent)">@TextDefaults.TreeShowMore</a>
                                 }
                             </span>
                         </span>

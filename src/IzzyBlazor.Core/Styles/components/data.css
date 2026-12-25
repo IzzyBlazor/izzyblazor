@@ -1254,13 +1254,18 @@
     text-decoration: none;
   }
 
-  /* On interactive pages with bound Sort or Page the headers are buttons, drawn like the links. */
-  button.ib-table-sort {
+  /* On interactive pages with bound Sort or Page the headers are buttons, drawn like the links. So
+     is a link in a row of its own: a TreeList's Show more, a group's Show only this group. */
+  button:is(.ib-table-sort, .ib-anchor) {
     border: 0;
     background: none;
     font: inherit;
     line-height: inherit;
     cursor: pointer;
+  }
+
+  button.ib-anchor {
+    padding: 0;
   }
 
   .ib-cell-end > .ib-table-sort,
@@ -3546,18 +3551,7 @@
     padding-inline-start: calc(var(--ib-space-2) * 2 + var(--ib-tree-arrow));
   }
 
-  /* No specificity, so .ib-tree-item and .ib-tree-toggle style the buttons. */
-  :where(.ib-tree-branch > button) {
-    appearance: none;
-    margin: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-align: start;
-    cursor: pointer;
-  }
-
+  /* The buttons lose the browser's own look in disclosure.css, with the disclosure triggers. */
   :where(.ib-tree-branch > button.ib-tree-item) {
     inline-size: 100%;
   }

@@ -1711,11 +1711,11 @@
                             @(" ")
                             if (UseState)
                             {
-                                <button type="button" class="ib-link" @onclick="() => OnlyThisGroupAsync(only)">@TextDefaults.GroupShowOnly</button>
+                                <button type="button" class="ib-anchor" @onclick="() => OnlyThisGroupAsync(only)">@TextDefaults.GroupShowOnly</button>
                             }
                             else
                             {
-                                <a href="@OnlyThisGroupHref(only)">@TextDefaults.GroupShowOnly</a>
+                                <a class="ib-anchor" href="@OnlyThisGroupHref(only)">@TextDefaults.GroupShowOnly</a>
                             }
                         }
                     </td>
