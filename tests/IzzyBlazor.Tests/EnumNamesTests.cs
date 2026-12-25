@@ -29,9 +29,10 @@ public class EnumNamesTests : BunitContext
     [Fact]
     public void Display_wins_flags_read_as_each_one_and_an_unnamed_number_stays()
     {
-        Assert.Equal("Waiting on customer", EnumNames.Text(Stage.Blocked));
+        Assert.Equal("Waiting on customer", EnumText.Of(Stage.Blocked));
         Assert.Equal("Email, In person", EnumNames.Text(Contact.Email | Contact.InPerson));
-        Assert.Equal("7", EnumNames.Text((Stage)7));
+        Assert.Equal("7", EnumText.Of((Stage)7));
+        Assert.Null(EnumText.Of(null));
     }
 
     [Fact]

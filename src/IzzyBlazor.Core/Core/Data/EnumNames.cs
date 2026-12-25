@@ -67,3 +67,17 @@ internal static partial class EnumNames
     private static List<(string Name, DisplayAttribute? Display, string Words)> Values(Type type) => Read.GetValue(type, static t =>
         [.. t.GetFields(BindingFlags.Public | BindingFlags.Static).Select(f => (f.Name, f.GetCustomAttribute<DisplayAttribute>(), Words(f.Name)))]);
 }
+
+/// <summary>
+/// An enum value's text, as the library's own fields, filters and grids show it, for text the app writes itself, such
+/// as a Badge: <c>&lt;Badge&gt;@EnumText.Of(order.Status)&lt;/Badge&gt;</c>.
+/// </summary>
+public static class EnumText
+{
+    /// <summary>
+    /// The value's <c>[Display(Name)]</c>, else its name in words: "In progress" for <c>InProgress</c>. Null for null, so
+    /// <c>EnumText.Of(order.Status) ?? "Not set"</c> works. Flags read as each one's, with commas.
+    /// </summary>
+    [return: NotNullIfNotNull(nameof(value))]
+    public static string? Of(Enum? value) => value is null ? null : EnumNames.Text(value);
+}
