@@ -161,7 +161,7 @@ public abstract class ColumnBase<TItem> : IzzyPartBase, IDisposable
     /// <summary>
     /// In a grid that hides columns to fit (<c>SmallScreen</c> List, the default, or HideColumns), which columns stay longest
     /// when it's narrow: higher stays longer. Defaults to 0; among equals, the last hides first. The
-    /// first column and frozen ones never hide. Not for a Table.
+    /// first column and frozen ones never hide. It does nothing while the grid scrolls instead. Not for a Table.
     /// </summary>
     [Parameter] public int Priority { get; set; }
 
