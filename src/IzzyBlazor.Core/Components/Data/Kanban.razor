@@ -45,6 +45,7 @@
     - The board is a group named by its Label. Each column is a region named by its title, which
       is a heading (TitleLevel, 3 by default), holding a list of its cards.
     - A column's count is read as "Cards: 3", or "Cards: 3 of 5" with a Limit.
+    - A column's "Show more" link is named with the column's title: "Show more (262 left) Done".
     - Every card's ⋯ button is named "Actions for" and the card's label, and its menu moves the
       card, so nothing needs dragging.
     - A move is announced from the column it lands in: "Moved Budget to Done, position 1 of 3".
@@ -357,6 +358,19 @@
             ? _valueOrder.Select(c => KanbanZone.Of(c)).ToList()
             : _laneList.SelectMany(l => _valueOrder.Select(c => KanbanZone.Of(c, l.Value))).ToList();
         _liveGroup?.OrderZones(zones);
+    }
+
+    // Whether a search is hiding cards: the columns count the ones shown.
+    internal bool Searching => _view?.Shows is not null;
+
+    private HashSet<string>? _loadedKeys;
+
+    // The keys of the cards the page gave the board. Another set only when cards come or go, not
+    // when one moves: a column with a Total then works out again how many of its cards aren't here.
+    internal HashSet<string> LoadedCards()
+    {
+        var keys = (Items ?? []).Select(ItemKey!).ToHashSet(StringComparer.Ordinal);
+        return _loadedKeys?.SetEquals(keys) == true ? _loadedKeys : _loadedKeys = keys;
     }
 
     // Cards open a form: the generated one, or the app's own.

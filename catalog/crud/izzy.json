@@ -18,7 +18,7 @@
 {
   "id": "crud",
   "name": "CRUD",
-  "keywords": ["Pages for a Model", "admin pages", "list and form", "data grid", "sample data", "dummy data", "queue", "work queue", "bulk actions", "tabs with counts"],
+  "keywords": ["Pages for a Model", "admin pages", "list and form", "data grid", "sample data", "dummy data", "queue", "work queue", "bulk actions", "tabs with counts", "kanban", "board"],
   "kind": "page",
   "tier": "account",
   "tags": ["Records"],
@@ -105,6 +105,18 @@
       "Bulk": {
         "type": "array", "items": { "type": "string" }, "title": "Bulk actions",
         "description": "What people can do to the rows they select in Pages mode's list, such as Order=Status,Assignee,Delete (once a model; the model can be left out when there's one), or none: set a choice, a yes-no or a link, or Delete, which asks first. Each record is saved through the store, and only by people who may edit or delete. Kept for later runs (Pro)."
+      },
+      "Board": {
+        "type": "array", "items": { "type": "string" }, "title": "Board",
+        "description": "Pages mode's list as a board too, with a Board / List switch: the choice (an enum) its columns are, such as Order=Status for a column for each value, or Order=Status:New+Open for some, in that order (once a model; the model can be left out when there's one), or none. Moving a card saves the choice through the store. Each column loads 50 cards, with a link for more. On phones, the page shows the list. Kept for later runs (Pro)."
+      },
+      "BoardAsk": {
+        "type": "array", "items": { "type": "string" }, "title": "Reasons on the board",
+        "description": "The board's columns that ask for a reason before a card moves there, each with the text field that keeps it, such as Order=OnHold:HoldReason, or none. Cancel leaves the card where it was. Kept for later runs (Pro)."
+      },
+      "BoardCard": {
+        "type": "array", "items": { "type": "string" }, "title": "Card fields",
+        "description": "What a card shows under its name, such as Order=Total,Due, or none. The default is the first two of the list's columns. A link to an account shows as the person's initials. Kept for later runs (Pro)."
       },
       "Actions": {
         "type": "string", "default": "View,Add,Edit,Delete", "x-suggestions": ["View,Add,Edit,Delete", "View", "View,Edit", "View,Add,Edit"],

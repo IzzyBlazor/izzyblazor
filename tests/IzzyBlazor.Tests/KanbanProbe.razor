@@ -3,7 +3,7 @@
     <Columns>
         <KanbanColumn Value="To do" />
         <KanbanColumn Value="In progress" Limit="1" />
-        <KanbanColumn Value="Done" />
+        <KanbanColumn Value="Done" Total="DoneTotal" MoreHref="@(DoneTotal is null ? null : "?done=100")" />
     </Columns>
 </Kanban>
 
@@ -17,6 +17,9 @@
     }
 
     [Parameter] public IReadOnlyList<Job> Cards { get; set; } = [];
+
+    // How many Done has in all, when Cards has only its first ones.
+    [Parameter] public int? DoneTotal { get; set; }
 
     public List<KanbanMoveEventArgs<Job>> Moves { get; } = [];
 

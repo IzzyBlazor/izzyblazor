@@ -13,6 +13,9 @@
     Limit and MinItems are advisory, as on most boards: the count reads "6 / 5" and changes color
     when the column holds more than its Limit or fewer than its MinItems, and cards still move in
     and out. To refuse cards, use Accepts, or cancel the move in the board's OnMove.
+
+    A column with too many cards to load at once takes its first ones in the board's Items and how
+    many it really has in Total: the count shows that, and MoreHref links to the rest at its foot.
 *@
 
 @if (Row?.Lane is { } lane)
@@ -24,11 +27,12 @@
 }
 else
 {
-    var count = _items.Count;
+    var count = _items.Count + (Board.Searching ? 0 : _unloaded);
     var summary = Board.ColumnSummary?.Invoke(_items);
     var addHref = Board.AddHref?.Invoke(Value!);
     <section @attributes="AdditionalAttributes" class="@_class" style="@_style" aria-labelledby="@_titleId" data-ib-column="@_zone"
              data-ib-collapsed="@(IsCollapsed ? "" : null)" data-ib-off="@(Off(count) ? "" : null)"
+             data-ib-unloaded="@(_unloaded > 0 && !Board.Searching ? _unloaded.ToString(CultureInfo.InvariantCulture) : null)"
              data-ib-limit="@Limit?.ToString(CultureInfo.InvariantCulture)" data-ib-min="@MinItems?.ToString(CultureInfo.InvariantCulture)">
         <div class="ib-kanban-header">
             @if (Board.Collapsible && Row is null)
@@ -47,7 +51,7 @@ else
             }
             @Heading
             <span class="ib-kanban-count">
-                <span aria-hidden="true"><span class="ib-kanban-n">@count.ToString(CultureInfo.CurrentCulture)</span>@(Limit is { } limit ? $" / {limit.ToString(CultureInfo.CurrentCulture)}" : null)</span>
+                <span aria-hidden="true"><span class="ib-kanban-n">@count.ToString("N0", CultureInfo.CurrentCulture)</span>@(Limit is { } limit ? $" / {limit.ToString("N0", CultureInfo.CurrentCulture)}" : null)</span>
                 <span class="ib-visually-hidden ib-kanban-count-text">@CountText(count)</span>
             </span>
             @if (Board.ReadOnly)
@@ -107,6 +111,11 @@ else
         {
             @Cards(TitleText)
         }
+        @if (_unloaded > 0 && MoreHref is not null)
+        {
+            @* Named with the column's title too: a board can have one in each column. *@
+            <a class="ib-anchor ib-kanban-more" id="@_moreId" href="@MoreHref" aria-labelledby="@($"{_moreId} {_titleId}")">@string.Format(CultureInfo.CurrentCulture, TextDefaults.KanbanShowMore, _unloaded.ToString("N0", CultureInfo.CurrentCulture))</a>
+        }
     </section>
 }
 
@@ -139,6 +148,22 @@ else
     /// <summary>How many cards the column should hold at least. The count changes color below it.</summary>
     [Parameter] public int? MinItems { get; set; }
 
+    /// <summary>
+    /// How many cards the column has in all, when the board's <c>Items</c> has only its first ones.
+    /// The count shows it, and goes up and down as cards move in and out. Read it with the
+    /// <c>Items</c>, so that both count the same cards, and change it when you add or delete one. A move
+    /// needs no new <c>Total</c>; if you give one, set the card's column first. Defaults to the cards in
+    /// <c>Items</c>.
+    /// </summary>
+    [Parameter] public int? Total { get; set; }
+
+    /// <summary>
+    /// Where a "Show more (262 left)" link at the column's foot goes while its <see cref="Total"/> is
+    /// more than the cards it has: this page with more of them, such as <c>?closed=100</c>, or a list of
+    /// them all.
+    /// </summary>
+    [Parameter] public string? MoreHref { get; set; }
+
     /// <summary>Which cards may move here from other columns, such as <c>t =&gt; t.Reviewed</c>.</summary>
     [Parameter] public Func<TItem, bool>? Accepts { get; set; }
 
@@ -166,8 +191,13 @@ else
     private string? _value;
 
     private readonly string _titleId = IdGenerator.Next("ib-kanban-title");
+    private readonly string _moreId = IdGenerator.Next("ib-kanban-more");
     private Kanban<TItem> Board => Kanban!;
     private string _zone = "";
+    // How many of the Total's cards the board doesn't have, and what that was worked out from. A move
+    // changes the column's cards but not these, so the count follows it without a new Total.
+    private int _unloaded;
+    private (int? Total, string? Value, HashSet<string>? Loaded, HashSet<string>? Mine) _unloadedFrom;
     private bool _collapsed;
     private bool _collapsedParam;
     private bool _subscribed;
@@ -186,8 +216,8 @@ else
     private bool Off(int count) => (Limit is { } limit && count > limit) || (MinItems is { } min && count < min);
 
     private string CountText(int count) => Limit is { } limit
-        ? string.Format(CultureInfo.CurrentCulture, TextDefaults.KanbanCountOfLimit, count, limit)
-        : string.Format(CultureInfo.CurrentCulture, TextDefaults.KanbanCount, count);
+        ? string.Format(CultureInfo.CurrentCulture, TextDefaults.KanbanCountOfLimit, count.ToString("N0", CultureInfo.CurrentCulture), limit.ToString("N0", CultureInfo.CurrentCulture))
+        : string.Format(CultureInfo.CurrentCulture, TextDefaults.KanbanCount, count.ToString("N0", CultureInfo.CurrentCulture));
 
     private RenderFragment Heading => builder =>
     {
@@ -287,6 +317,7 @@ else
         }
 
         _value = Value;
+        SetUnloaded();
 
         _zone = zone;
         if (Collapsed != _collapsedParam)
@@ -297,6 +328,31 @@ else
         SetItemHref();
         (_class, _style) = BuildRootAttributes();
         _items = Counted();
+    }
+
+    // Worked out from the cards' own column, not the ones shown: a search or a move doesn't change it.
+    private void SetUnloaded()
+    {
+        if (Total is not { } total || IsCell)
+        {
+            (_unloaded, _unloadedFrom) = (0, default);
+            return;
+        }
+
+        var loaded = Board.LoadedCards();
+        var mine = (Board.Items ?? []).Where(item => Board.ColumnOf!(item) == Value).Select(Board.ItemKey!).ToHashSet(StringComparer.Ordinal);
+        if ((Total, Value) != (_unloadedFrom.Total, _unloadedFrom.Value) || _unloadedFrom.Loaded is not { } before)
+        {
+            _unloaded = Math.Max(0, total - mine.Count);
+        }
+        else if (before != loaded)
+        {
+            // The same Total with other cards: more of them loaded, or fewer. Only the ones that came
+            // or went count, so the moves since the Total was read stay counted.
+            _unloaded = Math.Max(0, _unloaded - mine.Count(key => !before.Contains(key)) + _unloadedFrom.Mine!.Count(key => !loaded.Contains(key)));
+        }
+
+        _unloadedFrom = (Total, Value, loaded, mine);
     }
 
     // The column's cards: on a board with lanes, in every lane.
@@ -329,6 +385,8 @@ else
     private void GroupChanged() => _ = InvokeAsync(() =>
     {
         SetItemHref();
+        // Other cards may have come with the column's own parameters as they were.
+        SetUnloaded();
         _items = Counted();
         StateHasChanged();
     });

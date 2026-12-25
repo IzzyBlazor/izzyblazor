@@ -672,10 +672,10 @@ static partial class Crud
         // The list's tabs and what its selected rows take (--views, --bulk: Pages mode, Pro), in Crud.Views.cs.
         var accountLinks = whole.References.Where(r => ModelReader.ReadAccount(trees, r.Target) is not null).Select(r => r.Property).ToHashSet();
         var makesList = partOf is null or "List";
-        foreach (var option in new[] { "Views", "Bulk" })
+        foreach (var (option, flag) in new[] { ("Views", "views"), ("Bulk", "bulk"), ("Board", "board"), ("BoardAsk", "board-ask"), ("BoardCard", "board-card") })
             if (Given(option) is { Length: > 0 } listOption && !IsNone(listOption) && (!pages || !makesList))
-                throw new UsageException(pages ? $"--{option.ToLowerInvariant()} is for the list, which izzy add page {partOf!.ToLowerInvariant()} doesn't make."
-                    : $"--{option.ToLowerInvariant()} goes with the list of --mode pages (Pro): the grid page's dialog posts a form of its own.");
+                throw new UsageException(pages ? $"--{flag} is for the list, which izzy add page {partOf!.ToLowerInvariant()} doesn't make."
+                    : $"--{flag} goes with the list of --mode pages (Pro): the grid page's dialog posts a form of its own.");
         // Who "me" is comes from the login's NameIdentifier claim, which the browser gets only when the app sends every claim.
         var noMe = !SignsIn(program) ? "the app has no login (izzy auth shows what it has)."
             : http && !Regex.IsMatch(program, @"SerializeAllClaims\s*=\s*true") ? "the pages run in the browser, which isn't told whose account it is: in Program.cs, make it AddAuthenticationStateSerialization(options => options.SerializeAllClaims = true) and run this again."
@@ -688,6 +688,23 @@ static partial class Crud
         var (bulkFields, bulkDelete) = bulkText is null ? ([], false)
             : PickBulk(whole, bulkText, Given("Bulk") is { Length: > 0 }, actions, links.References.Select(r => r.Fk.Name).ToHashSet(), written);
         settings["Bulk"] = bulkText is null ? Recorded("Bulk") ?? "" : string.Join("\n", bulkFields.Select(f => FieldName(whole, f)).Concat(bulkDelete ? ["Delete"] : []));
+        // The list as a board too (--board, --board-ask, --board-card: the same), in Crud.Board.cs.
+        var linkKeys = links.References.Select(r => r.Fk.Name).ToHashSet();
+        var boardText = pages && makesList && pro ? Picks("Board") : null;
+        var board = boardText is null ? null : PickBoard(whole, boardText, Given("Board") is { Length: > 0 }, written);
+        foreach (var (option, flag) in new[] { ("BoardAsk", "board-ask"), ("BoardCard", "board-card") })
+            if (board is null && Given(option) is { Length: > 0 } boardOption && !IsNone(boardOption))
+                throw new UsageException($"--{flag} is for a board, which this list doesn't have: add --board, {BoardUsage}.");
+        var asks = board is not null && Picks("BoardAsk") is { } askText
+            ? PickBoardAsks(whole, board, askText, Given("BoardAsk") is { Length: > 0 }, actions.Contains("Edit"), written) : [];
+        var cardPicks = board is not null && Picks("BoardCard") is { } cardText ? PickBoardCard(whole, cardText, Given("BoardCard") is { Length: > 0 }, linkKeys, written) : null;
+        settings["Board"] = boardText is null ? Recorded("Board") ?? "" : board?.Pick ?? "";
+        settings["BoardAsk"] = boardText is null ? Recorded("BoardAsk") ?? "" : string.Join("\n", asks.Select(a => $"{a.Column.Name}:{a.Reason.Name}"));
+        settings["BoardCard"] = boardText is null ? Recorded("BoardCard") ?? "" : cardPicks is null ? "" : cardPicks.Count == 0 ? "none" : string.Join("\n", cardPicks.Select(f => FieldName(whole, f)));
+        // Whose a card is, by their initials: the first link to an account the pages show, unless the card's lines name it.
+        var person = board is null ? null : info.Fields.FirstOrDefault(f => accountLinks.Contains(f.Name) && linkKeys.Contains(f.Name) && cardPicks?.Contains(f) != true);
+        // By the rule, the first two of the list's columns that the board doesn't say already.
+        var cardFields = board is null ? [] : cardPicks ?? [.. list.Where(f => f != board.Field && f != person && !f.Flags && (linkKeys.Contains(f.Name) || whole.References.All(r => r.Property != f.Name))).Take(2)];
         // Where they go (--filter-style, free): the grid's toolbar (bar, Pages' default), the columns' headers (Grid's),
         // or both: the set in the toolbar and every other list column that can filter in its header. The search is in
         // the toolbar.
@@ -772,6 +789,8 @@ static partial class Crud
         foreach (var plain in aliases.Where(a => a.Value == "global::" + a.Key).Select(a => a.Key).ToList()) aliases.Remove(plain);
 
         var apiActions = others.SelectMany(ActionsOf).Concat(actions).ToHashSet();
+        var boardDrops = board is null ? [] : list.Append(board.Field).Distinct().Where(f => f == board.Field || barFilters.All(b => b.Field != f))
+            .Select(f => referenceRecords.TryGetValue(f.Name, out var link) ? (string)link["SortKey"] : f.Name.ToLowerInvariant()).ToList();
         var facts = new Dictionary<string, object>(project.Facts)
         {
             ["Aliases"] = aliases.Select(a => (IReadOnlyDictionary<string, object>)new Dictionary<string, object> { ["Name"] = a.Key, ["Type"] = a.Value }).ToList(),
@@ -802,6 +821,16 @@ static partial class Crud
             ["HasBulk"] = bulkFields.Count > 0 || bulkDelete,
             ["BulkFields"] = BulkRecords(bulkFields, Records(bulkFields, status, columns, inName, TypeOf, referenceRecords), noMe is null, accountLinks),
             ["HasBulkFields"] = bulkFields.Count > 0,
+            ["HasBoard"] = board is not null,
+            ["BoardColumns"] = board is null ? [] : BoardColumnRecords(board, TypeOf(board.Field)),
+            ["BoardAsks"] = BoardAskRecords(asks),
+            ["HasBoardAsks"] = asks.Count > 0,
+            ["CardLines"] = BoardCardRecords(cardFields, TypeOf, referenceRecords),
+            ["HasBoardPerson"] = person is not null,
+            // The board's own filters: the toolbar's, but for the one its columns are. The switch to it drops that one
+            // and any set in a header the board doesn't have, so nothing narrows it unseen.
+            ["BoardFilters"] = board is null ? [] : FilterRecords([.. barFilters.Where(f => f.Field != board.Field)], Records(barFilters.Where(f => f.Field != board.Field).Select(f => f.Field), status, columns, inName, TypeOf, referenceRecords)),
+            ["BoardCanMove"] = actions.Contains("Edit"),
             ["BulkDelete"] = bulkDelete,
             // The page asks who is logged in, for a view of theirs or to give them the selected records.
             ["NeedsMe"] = AsksForMe(views) || noMe is null && bulkFields.Any(f => f.Kind == FieldKind.Text && accountLinks.Contains(f.Name)),
@@ -1048,6 +1077,16 @@ static partial class Crud
             ["IdInit"] = info.Key.Kind == FieldKind.Text ? " = \"\";" : "",
             ["TitleLabel"] = last is not null ? "Name" : title?.ShortLabel ?? singular,
             ["TitleSortKey"] = titleKey,
+            // The board: the choice its columns are, how a card's is read, and the list's own first order.
+            ["BoardField"] = board?.Field.Name ?? "",
+            ["BoardKey"] = board?.Field.Name.ToLowerInvariant() ?? "",
+            ["BoardLabelLower"] = board is null ? "" : Lower(board.Field.Label),
+            ["BoardColumnOf"] = board is null ? "" : board.Field.Nullable ? $"x.{board.Field.Name}?.ToString() ?? \"none\"" : $"x.{board.Field.Name}.ToString()",
+            ["BoardSortField"] = (sortDate ?? last ?? title ?? info.Key).Name,
+            ["BoardSortAttr"] = sortDate is null ? "" : " SortDescending",
+            ["KeyMaybe"] = info.Key.Kind == FieldKind.Text ? "string?" : keyType + "?",
+            ["BoardDropKeys"] = string.Join(", ", boardDrops.Select(k => $"\"{k}\"")),
+            ["BoardPerson"] = person is null ? "" : (string)referenceRecords[person.Name]["Text"],
             ["InitialSort"] = sortDate is not null ? "-" + sortDate.Name.ToLowerInvariant() : titleKey,
             ["SubtitleField"] = subtitle?.Name ?? "",
             ["StatusField"] = modelStatus?.Name ?? "",

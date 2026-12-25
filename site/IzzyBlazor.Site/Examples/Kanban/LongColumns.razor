@@ -1,0 +1,58 @@
+@* 48 closed tickets, of which the board loads the last five; Show more loads five more. In an app, each column is
+   a query of its own: its first cards, and a count. *@
+<Stack Grow>
+    <Kanban TItem="Ticket" Items="_shown" ItemKey="t => t.Id" ColumnOf="t => t.Status" ItemText="t => t.Title"
+            ItemDescription="@(t => $"#{t.Id}")" OnMove="Moved" QueryPrefix="long-" Label="Support tickets">
+        <Columns>
+            <KanbanColumn Value="Open" />
+            <KanbanColumn Value="In progress" />
+            <KanbanColumn Value="Closed" Total="_closed" MoreHref="@Navigation.GetUriWithQueryParameter("closed", Loaded + 5)" />
+        </Columns>
+    </Kanban>
+</Stack>
+
+@code {
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+
+    [SupplyParameterFromQuery(Name = "closed")] private int? ClosedCards { get; set; }
+
+    private int Loaded => Math.Clamp(ClosedCards ?? 5, 5, 48);
+
+    private List<Ticket> _shown = [];
+    private int _closed;
+    private int _loaded;
+
+    protected override void OnParametersSet()
+    {
+        if (_loaded == Loaded) return;
+        _loaded = Loaded;
+        var closed = _tickets.Where(t => t.Status == "Closed").ToList();
+        _closed = closed.Count;
+        _shown = [.. _tickets.Where(t => t.Status != "Closed"), .. closed.Take(Loaded)];
+    }
+
+    private void Moved(KanbanMoveEventArgs<Ticket> move) => move.Item.Status = move.ToColumn;
+
+    private readonly List<Ticket> _tickets =
+    [
+        new("1093", "Invoices show the wrong tax rate", "Open"),
+        new("1091", "Add a CSV export to reports", "Open"),
+        new("1088", "Password reset email is slow", "In progress"),
+        new("1085", "Search misses accented names", "In progress"),
+        .. Enumerable.Range(0, 48).Select(n => new Ticket($"{1080 - n}", Subjects[n % Subjects.Length], "Closed")),
+    ];
+    @* hide *@
+    private static readonly string[] Subjects =
+    [
+        "Update the billing address form", "Can't upload a PDF receipt", "Change the account owner", "Dashboard times out on large accounts",
+        "Duplicate charge in November", "Logo is cropped on invoices", "Remove a user from the team", "Webhook retries stop after an hour",
+    ];
+
+    private sealed class Ticket(string id, string title, string status)
+    {
+        public string Id { get; } = id;
+        public string Title { get; } = title;
+        public string Status { get; set; } = status;
+    }
+    @* /hide *@
+}

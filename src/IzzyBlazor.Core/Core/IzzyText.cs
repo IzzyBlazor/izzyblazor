@@ -1364,6 +1364,9 @@ public class IzzyText
     /// <summary>A Kanban column's count against its limit, for screen readers: "Cards: 3 of 5". {0} is the count and {1} the limit.</summary>
     public virtual string KanbanCountOfLimit { get; set; } = "Cards: {0} of {1}";
 
+    /// <summary>The link at the foot of a Kanban column with a Total, to the cards it doesn't show: "Show more (262 left)". {0} is how many.</summary>
+    public virtual string KanbanShowMore { get; set; } = "Show more ({0} left)";
+
     /// <summary>The button that collapses and expands a Kanban column: "Review cards". {0} is the column's title.</summary>
     public virtual string KanbanColumnCards { get; set; } = "{0} cards";
 

@@ -155,6 +155,18 @@
     flex-direction: column;
   }
 
+  /* Under the cards, for a column that has more than the page loaded: right after the last one, not
+     at the foot of a column made tall by its neighbors. The whole column still takes drops. */
+  .ib-kanban-cards:has(+ .ib-kanban-more) {
+    flex: none;
+  }
+
+  .ib-kanban-more {
+    flex: none;
+    align-self: center;
+    font-size: var(--ib-text-sm);
+  }
+
   /* The default card: a title, clear of the ⋯ button, and a muted second line. */
   .ib-kanban-card-text {
     padding-inline-end: var(--ib-space-6);
@@ -210,7 +222,7 @@
     margin-inline-end: 0;
   }
 
-  .ib-kanban-column[data-ib-collapsed] :is(.ib-kanban-summary, .ib-kanban-add, .ib-kanban-cards, .ib-pop-root:has(> .ib-kanban-column-menu)) {
+  .ib-kanban-column[data-ib-collapsed] :is(.ib-kanban-summary, .ib-kanban-add, .ib-kanban-cards, .ib-kanban-more, .ib-pop-root:has(> .ib-kanban-column-menu)) {
     display: none;
   }
 

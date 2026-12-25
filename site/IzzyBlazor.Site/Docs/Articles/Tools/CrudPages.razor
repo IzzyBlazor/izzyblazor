@@ -142,6 +142,23 @@
             date.
         </TextBlock>
 
+        <Heading Level="2">A board</Heading>
+        <TextBlock>
+            For records that move through stages, <Code>--board</Code> adds a board next to the list. It has a column for
+            each value of an enum, and users drag a card, or use its menu, to change the value. A Board and List switch keeps the
+            search, filters and view. Switching to the board clears a filter on the field its columns are for.
+        </TextBlock>
+        <Code Block Language="bash">@Board</Code>
+        <List Gap="2">
+            <ListItem><Code>--board Status</Code> makes a column for every value, in the enum's order, and a Not set column first when the property can be null. For some of them, name them: <Code>--board Status:New+Picking+OnHold</Code>. The list still has the rest.</ListItem>
+            <ListItem><Code>--board-ask OnHold:HoldReason</Code> asks for a reason before a card moves to On hold, and saves it in the model's <Code>HoldReason</Code>, a text field. If the user cancels, the card stays where it was.</ListItem>
+            <ListItem><Code>--board-card Total,Due</Code> sets what a card shows under its name. The default is the next two columns of the list. A link to <Code>ApplicationUser</Code> shows as the user's initials.</ListItem>
+        </List>
+        <TextBlock>
+            Each column loads 50 cards and shows how many it has in all, with a Show more link that goes up to 500. Cards are in
+            the list's default order. Users who can't edit see the board but can't move cards. Phones show the list.
+        </TextBlock>
+
         <Heading Level="2">Several models in one run</Heading>
         <Code Block Language="bash">@Several</Code>
         <TextBlock>
@@ -202,6 +219,11 @@
         izzy add crud --sample --mode pages --views Status --bulk Status,Delete
         """;
 
+    private const string Board = """
+        izzy add crud Order --mode pages --board Status --board-ask OnHold:HoldReason --board-card Total,Due
+        izzy add crud --sample --mode pages --board Status
+        """;
+
     private const string OnePage = """
         izzy add page list Customer --actions view
         izzy add page details Customer
@@ -219,6 +241,9 @@
         new("--filter-style <style>", "Sets where the filters go: bar (the default: in the grid's toolbar), header (in the column headers) or both."),
         new("--views <views>|none", "Puts the list in tabs with counts, such as --views \"Open=Status:New+Picking,All\", or --views Status for All and a tab for each status. With several models, name the model first: --views Order=Status."),
         new("--bulk <a,b>|none", "Sets what users can do to the rows they select: change an enum, a yes-or-no field or a linked record, or delete, such as --bulk Status,Assignee,Delete."),
+        new("--board <enum>|none", "Adds a board next to the list, with a column for each value of an enum, such as --board Status, or for some of them: --board Status:New+Picking."),
+        new("--board-ask <value>:<field>|none", "Asks for a reason before a card moves to a column, and saves it in a text field, such as --board-ask OnHold:HoldReason."),
+        new("--board-card <a,b>|none", "Sets the fields a card shows under its name. Defaults to the next two columns of the list."),
         new("--actions <list>", "Sets what users can do besides view the list: view, add, edit and delete, with commas. Delete needs view, as it's on the record's page. Defaults to all four."),
     ];
 }

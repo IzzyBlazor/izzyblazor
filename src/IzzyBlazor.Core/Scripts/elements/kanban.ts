@@ -65,9 +65,12 @@ class Kanban extends IzzyElement {
   private count(): void {
     // Not a board with lanes, whose headers count every lane's cells: the post that follows a move redraws them.
     for (const column of this.querySelectorAll<HTMLElement>(".ib-kanban-column:not(.ib-kanban-head)")) {
-      const n = column.querySelectorAll(".ib-kanban-cards .ib-listview-list > .ib-sortable-item").length;
+      // With the ones a Total counts that aren't on the page.
+      const n = column.querySelectorAll(".ib-kanban-cards .ib-listview-list > .ib-sortable-item").length + Number(column.dataset.ibUnloaded ?? 0);
       const shown = column.querySelector<HTMLElement>(".ib-kanban-n");
-      const text = n.toLocaleString(document.documentElement.lang || undefined);
+      // Grouped always, as C#'s N0 is: some languages leave four digits alone otherwise.
+      const grouped = (value: number) => value.toLocaleString(document.documentElement.lang || undefined, { useGrouping: "always" } as Intl.NumberFormatOptions);
+      const text = grouped(n);
       if (!shown || shown.textContent === text) continue;
       shown.textContent = text;
       const limit = column.getAttribute("data-ib-limit");
@@ -75,7 +78,7 @@ class Kanban extends IzzyElement {
       column.toggleAttribute("data-ib-off", (limit !== null && n > Number(limit)) || (min !== null && n < Number(min)));
       const spoken = column.querySelector<HTMLElement>(".ib-kanban-count-text");
       const format = this.getAttribute(limit === null ? "data-ib-count" : "data-ib-count-limit");
-      if (spoken && format) spoken.textContent = format.replace("{0}", text).replace("{1}", limit ?? "");
+      if (spoken && format) spoken.textContent = format.replace("{0}", text).replace("{1}", limit === null ? "" : grouped(Number(limit)));
     }
   }
 }

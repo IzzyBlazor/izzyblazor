@@ -427,5 +427,62 @@ public sealed class CrudTests : IDisposable
         await ProjectBuild.BuildAsync(app, "Shop with order views and bulk actions");
     }
 
+    [AccountFact]
+    public async Task With_Pro_a_list_has_a_board_that_asks_for_reasons()
+    {
+        Assert.Equal(0, Izzy(_work, "new", "starter", "blazor", "-n", "Shop", "--no-restore").Exit);
+        var app = Path.Combine(_work, "Shop");
+        Directory.CreateDirectory(Path.Combine(app, "Data"));
+        File.WriteAllText(Path.Combine(app, "Data", "Job.cs"), """
+            using System.ComponentModel.DataAnnotations;
+
+            namespace Shop.Data;
+
+            public enum Stage { None, New, [Display(Name = "On hold")] OnHold, Done }
+            public enum Reason { Repair, Upgrade }
+
+            public class Job
+            {
+                public int Id { get; set; }
+                [Required, StringLength(80)] public string Name { get; set; } = "";
+                public Stage? Stage { get; set; }
+                public DateOnly? Due { get; set; }
+                public decimal Total { get; set; }
+                public bool Rush { get; set; }
+                public TimeOnly Starts { get; set; }
+                public Reason Reason { get; set; }
+                [StringLength(200)] public string? HoldReason { get; set; }
+            }
+            """);
+        (int Exit, string Out, string Error) Pro(params string[] args)
+        {
+            var (output, error) = (new StringWriter(), new StringWriter());
+            return (new Cli.Cli(Path.Combine(ProjectBuild.RepoRoot, "catalog"), app, output, error, proRoot: ProjectBuild.PrivateCatalog).Run(args), output.ToString(), error.ToString());
+        }
+
+        Assert.Equal(3, Izzy(app, "add", "crud", "Job", "--board", "Stage").Exit);
+        Assert.Contains("Its choices: Stage, Reason.", Pro("add", "crud", "Job", "--mode", "pages", "--board", "Name").Error);
+        Assert.Contains("add --board", Pro("add", "crud", "Job", "--mode", "pages", "--board-ask", "OnHold:HoldReason").Error);
+        Assert.Contains("Job has no column Why", Pro("add", "crud", "Job", "--mode", "pages", "--board", "Stage", "--board-ask", "OnHold:Why").Error);
+
+        var made = Pro("add", "crud", "Job", "--mode", "pages", "--board", "Stage", "--board-ask", "OnHold:HoldReason", "--board-card", "Total,Due,Rush,Starts,Reason");
+        Assert.True(made.Exit == 0, made.Error);
+        var page = File.ReadAllText(Path.Combine(app, "Components", "Pages", "Jobs", "Index.razor"));
+        Assert.Contains("(\"none\", \"Not set\"),", page);
+        Assert.Contains("new(\"OnHold\", \"On hold\", \"Hold reason\", 200),", page);
+        // A run again keeps it.
+        Assert.Contains("Nothing to change", Pro("add", "crud", "Job", "--mode", "pages").Out);
+        // Some columns, filters in the headers and no editing: a board to look at.
+        var second = Pro("add", "crud", "Job", "--name", "Queue", "--mode", "pages", "--board", "Stage:none+Done+New", "--filter-style", "header", "--actions", "view");
+        Assert.True(second.Exit == 0, second.Error);
+        var queue = File.ReadAllText(Path.Combine(app, "Components", "Pages", "Queue", "Index.razor"));
+        Assert.DoesNotContain("MoveAsync", queue);
+        Assert.Contains("(\"none\", \"Not set\"),", queue);
+        Assert.DoesNotContain("\"On hold\"),", queue);
+
+        ProjectBuild.PointAtRepo(_work);
+        await ProjectBuild.BuildAsync(app, "Shop with a board");
+    }
+
     public void Dispose() => Directory.Delete(_work, recursive: true);
 }

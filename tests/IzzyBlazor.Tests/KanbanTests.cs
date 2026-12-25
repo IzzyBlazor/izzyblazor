@@ -70,6 +70,37 @@ public class KanbanTests : BunitContext
     }
 
     [Fact]
+    public void A_column_with_a_Total_counts_the_cards_it_did_not_load_through_moves_and_reloads()
+    {
+        SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+        var cards = Cards();
+        var cut = Render<KanbanProbe>(p => p.Add(b => b.Cards, cards).Add(b => b.DoneTotal, 1200));
+
+        // One card of 1,200, and a link to the rest.
+        Assert.Equal("Cards: 1,200", Count(cut, "Done"));
+        var more = Column(cut, "Done").QuerySelector("a.ib-kanban-more")!;
+        Assert.Equal(("Show more (1,199 left)", "?done=100"), (more.TextContent, more.GetAttribute("href")));
+        Assert.Null(Column(cut, "To do").QuerySelector("a.ib-kanban-more"));
+
+        // A move in counts, whether the page gives the old total again or reads the new one.
+        Column(cut, "To do").QuerySelector("button[data-ib-move=to][data-ib-zone='Done']")!.Click();
+        Assert.Equal("Cards: 1,201", Count(cut, "Done"));
+        // A card added to another column leaves the move counted.
+        cut.Render(p => p.Add(b => b.Cards, [.. cards, new Job("f", "Fay", "To do")]));
+        Assert.Equal("Cards: 1,201", Count(cut, "Done"));
+        cut.Render(p => p.Add(b => b.DoneTotal, 1201));
+        Assert.Equal("Cards: 1,201", Count(cut, "Done"));
+
+        // More cards loaded: the same total, and fewer left.
+        cut.Render(p => p.Add(b => b.Cards, [.. cards, new Job("e", "Eve", "Done")]));
+        Assert.Equal("Cards: 1,201", Count(cut, "Done"));
+        Assert.Equal("Show more (1,198 left)", Column(cut, "Done").QuerySelector("a.ib-kanban-more")!.TextContent);
+
+        cut.Render(p => p.Add(b => b.DoneTotal, 3));
+        Assert.Null(Column(cut, "Done").QuerySelector("a.ib-kanban-more"));
+    }
+
+    [Fact]
     public void A_card_opens_the_form_which_saves_its_title_and_column()
     {
         SetRendererInfo(new RendererInfo("Server", isInteractive: true));

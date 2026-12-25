@@ -1039,12 +1039,20 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             var picks = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
             var views = CrudFields(settings, models, "Views", "views");
             var bulk = CrudFields(settings, models, "Bulk", "bulk");
+            var board = CrudFields(settings, models, "Board", "board");
+            var boardAsk = CrudFields(settings, models, "BoardAsk", "board-ask");
+            var boardCard = CrudFields(settings, models, "BoardCard", "board-card");
+            if (!HasPro && board.Count + boardAsk.Count + boardCard.Count > 0)
+            {
+                error.WriteLine("The list as a board (--board) comes with IzzyBlazor Pro, on the list of --mode pages. If your account has Pro, run izzy login.");
+                return 3;
+            }
             if (!HasPro && views.Count + bulk.Count > 0)
             {
                 error.WriteLine("The list's views (--views) and bulk actions (--bulk) come with IzzyBlazor Pro, on the list of --mode pages. If your account has Pro, run izzy login.");
                 return 3;
             }
-            foreach (var (key, values) in new[] { ("Columns", picked), ("Search", searched), ("Filters", filtered), ("Views", views), ("Bulk", bulk) }.Concat(words.Select(w => (w.Key, w.Value))))
+            foreach (var (key, values) in new[] { ("Columns", picked), ("Search", searched), ("Filters", filtered), ("Views", views), ("Bulk", bulk), ("Board", board), ("BoardAsk", boardAsk), ("BoardCard", boardCard) }.Concat(words.Select(w => (w.Key, w.Value))))
                 foreach (var (model, value) in values)
                     (picks.TryGetValue(model, out var own) ? own : picks[model] = [])[key] = value;
             if (models.Count > 1) return AddCrudModels(item, project, models, settings, picks, navIcons, flags);
