@@ -303,7 +303,7 @@ public class AppMain : AppShellPart
         builder.OpenElement(0, "main");
         builder.AddAttribute(1, "id", Id ?? Shell?.MainId ?? "ib-main");
         // With ScrollMode.Main it scrolls on its own, so the keyboard needs to reach it even when
-        // nothing in it takes focus.
+        // nothing in it takes focus. The script makes it "-1" while there is nothing to scroll (shell.ts).
         builder.AddAttribute(2, "tabindex", Shell?.ScrollMode == ShellScroll.Main ? "0" : "-1");
         builder.AddMultipleAttributes(3, AdditionalAttributes);
         builder.AddAttribute(4, "class", cssClass);

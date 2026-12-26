@@ -79,7 +79,7 @@ class Shell extends IzzyElement {
   protected setup(signal: AbortSignal): void {
     this.syncRoles();
     revealActiveNav(this);
-    this.#setupAsideScroll(signal);
+    this.#setupScrollStops(signal);
     this.addEventListener(
       "click",
       (event) => {
@@ -278,22 +278,26 @@ class Shell extends IzzyElement {
 
   /**
    * An aside's scroll box is a Tab stop only while it scrolls (a long panel beside a short page),
-   * so the keyboard can scroll it when nothing in it takes focus. Asides come and go with the page
+   * so the keyboard can scroll it when nothing in it takes focus. So is the main area with
+   * ScrollMode.Main; it stays focusable from script, for the skip link. Asides come and go with the page
    * (an aside written in a page), so the shell's children are watched for new ones.
    */
-  #setupAsideScroll(signal: AbortSignal): void {
+  #setupScrollStops(signal: AbortSignal): void {
     const update = (box: HTMLElement) => {
-      if (box.scrollHeight > box.clientHeight + 1) {
-        if (box.getAttribute("tabindex") !== "0") box.setAttribute("tabindex", "0");
+      const scrolls = box.scrollHeight > box.clientHeight + 1;
+      if (scrolls || box.matches(".ib-shell-main")) {
+        const stop = scrolls ? "0" : "-1";
+        if (box.getAttribute("tabindex") !== stop) box.setAttribute("tabindex", stop);
       } else if (box.hasAttribute("tabindex") && document.activeElement !== box) {
         box.removeAttribute("tabindex");
       }
     };
-    const boxes = () => [...this.querySelectorAll<HTMLElement>(":scope > .ib-shell-aside > .ib-shell-aside-inner")];
+    const all = ":scope > .ib-shell-aside > .ib-shell-aside-inner, :scope.ib-shell-scroll-main > .ib-shell-main";
+    const boxes = () => [...this.querySelectorAll<HTMLElement>(all)];
     // The box resizes with the window; its children with their content.
     const sizes = new ResizeObserver((entries) => {
       for (const { target } of entries) {
-        const box = target.closest<HTMLElement>(".ib-shell-aside-inner");
+        const box = target.closest<HTMLElement>(".ib-shell-aside-inner, .ib-shell-scroll-main > .ib-shell-main");
         if (box) update(box);
       }
     });
@@ -322,7 +326,7 @@ class Shell extends IzzyElement {
       if (this.asideOpen && !this.aside) this.closeAside(false);
       // Toggles Blazor added since setup get their role and aria-expanded.
       if (this.querySelector("a[data-ib-shell-toggle]:not([role]), a[data-ib-shell-close]:not([role])")) this.syncRoles();
-      if (records.some((r) => r.target === this || (r.target as Element).closest?.(".ib-shell-aside"))) scan();
+      if (records.some((r) => r.target === this || (r.target as Element).closest?.(".ib-shell-aside") || (r.target as Element).matches(".ib-shell-main"))) scan();
     });
     changes.observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: ["tabindex"] });
     this.addEventListener(
