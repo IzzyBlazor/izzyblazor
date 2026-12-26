@@ -146,6 +146,12 @@
     text-wrap: balance;
   }
 
+  /* A page's title is as tall as a button, so the page under it starts at the same place with buttons in
+     the header or without. On a phone they float, move into More or take a row of their own. */
+  @media (width >= 40rem) {
+    h1.ib-page-header-title { min-height: var(--ib-control-h-md); align-content: center; }
+  }
+
   /* A title with a status badge beside it, which wraps under a long title. */
   .ib-page-header-title-row {
     display: flex;

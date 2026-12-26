@@ -12,7 +12,7 @@
    rows run edge to edge with no header row; the filters and the sort are in one Filters sheet, and the count line
    names what's set. Sorting and filtering go through the address, so they work on a static page. *@
 <Container Size="ContainerSize.Md" Align="ContainerAlign.Start" Gutters="false">
-    <Column Gap="new() { Base = 6, Md = 8 }">
+    <Column Gap="6">
         <PageHeader Title="Weather" Description="Five days of forecasts." />
         <DataGrid id="forecast" Items="Shown" Loading="forecasts is null" Caption="Forecast" InitialSort="date"
                   ItemKey="@(f => f.Date.ToString("O"))" RowLabel="@(f => f.Date.ToLongDateString())">
