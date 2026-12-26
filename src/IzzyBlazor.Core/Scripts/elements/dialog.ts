@@ -334,8 +334,9 @@ export function installDialogAutoClose(): void {
     }
     const dialog = submitter.closest("dialog");
     if (!dialog?.open) return;
-    // Interactive dialogs: the submit is handled in C#, which decides whether to close.
-    if (dialog.closest("ib-dialog[data-ib-interactive]")) return;
+    // Interactive dialogs: the submit is handled in C#, which decides whether to close. Not a
+    // ConfirmButton's, whose form is outside it: nothing in C# closes it, and it would hide the result.
+    if (dialog.closest("ib-dialog[data-ib-interactive]") && (dialog.role !== "alertdialog" || dialog.contains(form))) return;
     // A form inside the dialog (not one around it, as for a ConfirmButton) may come back with
     // validation errors; reopenAfterPost shows them.
     postedFrom = form.closest("dialog") === dialog && dialog.id ? dialog.id : null;
