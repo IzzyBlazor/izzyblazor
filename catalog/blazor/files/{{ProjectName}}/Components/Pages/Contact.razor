@@ -6,7 +6,7 @@
 <AppTitle>Contact us</AppTitle>
 
 @* A real form posting and validating, with the other ways to reach the business beside it as a
-   quiet aside (above the form on phones). Two columns pair the short fields, so nine fit in about
+   quiet aside (above the form on phones and tablets). Two columns pair the short fields, so nine fit in about
    two-thirds the height. *@
 <Container Size="ContainerSize.Lg" Align="ContainerAlign.Start" Gutters="false">
     <Column Gap="new() { Base = 6, Md = 8 }">
@@ -15,7 +15,7 @@
 @*#else *@
         <PageHeader Title="Contact us" Description="Send us a message. We check it on the server when you send it." />
 @*#endif *@
-        <Grid Template="@(new Responsive<string> { Base = "1fr", Md = "1fr 2fr" })" Gap="new() { Base = 8, Md = 12 }" Align="Align.Start">
+        <Grid Template="@(new Responsive<string> { Base = "1fr", Lg = "1fr 2fr" })" Gap="new() { Base = 8, Md = 12 }" Align="Align.Start">
             <Column Gap="4">
                 <Heading Level="2" Size="TextSize.Md">Other ways to reach us</Heading>
                 <DescriptionList Orientation="Orientation.Vertical">

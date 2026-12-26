@@ -66,7 +66,8 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
                         var dk = dark ? "-dark" : "";
                         var name = Path.Combine(folder, block.ScreenFolder, $"{(phone ? "phone-" : "")}{slug}{dk}");
                         var card = Path.Combine(folder, density == 1 ? (dark ? block.PictureDark : block.Picture) : (dark ? block.PictureDark2x : block.Picture2x));
-                        var takesCard = !phone && !pro && !isPage;
+                        // The card is the first preview's, at twice the pixels too, where every layout is taken.
+                        var takesCard = !phone && !pro && !isPage && slug == block.ScreenLayouts[0].Slug;
                         var takesScreen = density == 2 && block.Free;
                         if (mode == "missing" && (!takesCard || File.Exists(card)) && (!takesScreen || File.Exists(name + ".webp") && File.Exists(name + "-thumb.webp")))
                         {

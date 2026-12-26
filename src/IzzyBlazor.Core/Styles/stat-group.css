@@ -9,6 +9,7 @@
  * Tiles with icons go to the small stat's sizes together once they're narrower than 16rem, so a long
  * figure stays clear of its icon. The group's own width and its number of columns (--ib-stat-n) decide,
  * not each tile's, so a wider tile (ColSpan) stays the size of the rest. A Stat with its own Size keeps it.
+ * Under 12rem there's no room for both, so the icons go and the label and figure take the width.
  */
 @layer izzy.components {
   .ib-stat-group {
@@ -56,8 +57,10 @@
       --ib-stat-fit: calc(((100cqi + var(--ib-space-4)) / var(--ib-stat-n, 1) - var(--ib-space-4) - 16rem) * 999);
       --ib-stat-value: clamp(var(--ib-text-2xl), var(--ib-stat-fit), 2rem);
       --ib-stat-text: clamp(var(--ib-text-xs), var(--ib-stat-fit), var(--ib-text-sm));
-      --ib-stat-icon: clamp(2rem, var(--ib-stat-fit), 2.5rem);
-      --ib-stat-glyph: clamp(1rem, var(--ib-stat-fit), 1.25rem);
+      /* Zero under 12rem to a tile, far above it from there. */
+      --ib-stat-room: max(0rem, calc(((100cqi + var(--ib-space-4)) / var(--ib-stat-n, 1) - var(--ib-space-4) - 12rem) * 999));
+      --ib-stat-icon: min(clamp(2rem, var(--ib-stat-fit), 2.5rem), var(--ib-stat-room));
+      --ib-stat-glyph: min(clamp(1rem, var(--ib-stat-fit), 1.25rem), var(--ib-stat-room));
     }
   }
 

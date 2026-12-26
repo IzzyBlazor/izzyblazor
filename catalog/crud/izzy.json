@@ -54,7 +54,9 @@
     {"file": "pages-list", "caption": "Pages: the list (Pro)", "alt": "The Pages mode's customer list: a search, a status filter, a Joined date range, a count, and each name linking to its page"},
     {"file": "details", "caption": "Pages: a record's page (Pro)", "alt": "One customer's page: their status, every field, and Edit and Delete"},
     {"file": "form", "caption": "Pages: the form (Pro)", "alt": "The Edit customer form page, with Save changes and Cancel"},
-    {"file": "phone-list", "caption": "The grid page on a phone", "alt": "The grid at a phone's width: each customer's name with their email under it", "phone": true}
+    {"file": "import", "caption": "Pages: a CSV import's preview (Pro)", "alt": "Import customers, step 3 of 3: 3 new customers, 2 existing ones and 1 row left out, the Import 5 customers button, and the file's rows, each marked New, Updated or Left out"},
+    {"file": "phone-list", "caption": "The grid page on a phone", "alt": "The grid at a phone's width: each customer's name with their email under it", "phone": true},
+    {"file": "phone-import", "caption": "Pages: an import's preview on a phone (Pro)", "alt": "The import's preview at a phone's width: what will be added, updated and left out, and the Import button", "phone": true}
   ],
   "modesNote": "WebAssembly and Auto need the Http store (Pro): the pages go into the .Client project and call an API that crud adds to the server. Every other store reads the database on the server.",
   "parameters": {
