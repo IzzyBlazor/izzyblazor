@@ -39,7 +39,8 @@
         @* 1. Shell *@
         <Stack As="section" id="shell" data-izzy-section="shell" Gap="3">
             @Head("Shell", "shell", "AppShell · AppHeader · AppSidebar · NavMenu · Avatar")
-            <Card Flush Overflow="Overflow.Hidden" class="ib-theme-sample-shell">
+            <Card Overflow="Overflow.Hidden" class="ib-theme-sample-shell">
+                <CardBody Flush>
                 <AppShell MainId="ib-theme-sample-main">
                     <AppHeader>
                         <AppBrand Label="Relay">
@@ -59,7 +60,8 @@
                         <Button Size="ControlSize.Sm" StartIcon="Lucide.Plus">New project</Button>
                         <Avatar Name="Maya Chen" Size="AvatarSize.Sm" />
                     </AppHeader>
-                    <AppSidebar Width="13.125.Rem" Label="Relay">
+                    @* In place from 768px: the sample has no menu button to open a drawer. *@
+                    <AppSidebar Width="13.125.Rem" Label="Relay" Breakpoint="Breakpoint.Md">
                         <NavMenu>
                             <NavItem Href="#" Icon="Lucide.Inbox" Badge="4" BadgeVariant="BadgeVariant.Plain" Current="false">Inbox</NavItem>
                             <NavItem Href="#" Icon="Lucide.ListChecks" Badge="12" BadgeVariant="BadgeVariant.Plain" Current="true">My tasks</NavItem>
@@ -74,6 +76,7 @@
                         </Stack>
                     </AppMain>
                 </AppShell>
+                </CardBody>
             </Card>
         </Stack>
 

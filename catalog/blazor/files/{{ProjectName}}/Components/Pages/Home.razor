@@ -78,15 +78,9 @@
                 <Heading Level="2" id="welcome-sample" Size="TextSize.Lg">Your theme, in components</Heading>
                 <Badge>Sample data</Badge>
             </Row>
-@*#if (SidebarNav) *@
-            <StatGroup Columns="new() { Sm = 2, Lg = 3 }">
-                <Stat Label="Revenue" Value="$48,210" Change="12%" Trend="StatTrend.Up" ColSpan="new() { Sm = 2, Lg = 1 }"
-                      Sparkline="Revenue" SparklineType="SparklineType.Area" SparklineLabel="Revenue, last 10 weeks" SparklineFormat="C0" />
-@*#else *@
             <StatGroup Columns="new() { Sm = 3 }">
                 <Stat Label="Revenue" Value="$48,210" Change="12%" Trend="StatTrend.Up"
                       Sparkline="Revenue" SparklineType="SparklineType.Area" SparklineLabel="Revenue, last 10 weeks" SparklineFormat="C0" />
-@*#endif *@
                 <Stat Label="Orders" Value="@OrderTotal" Change="4%" Trend="StatTrend.Up" Description="Last 7 days" />
                 <Stat Label="Conversion" Value="3.4%" Description="Last 7 days" />
             </StatGroup>

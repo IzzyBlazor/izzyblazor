@@ -1,12 +1,12 @@
 @inject NavigationManager Navigation
 
-@* An invoice's page: Download PDF and Edit in the header, Duplicate and Delete invoice in its More menu,
+@* An invoice's page: PDF and Edit in the header, Duplicate and Delete invoice in its More menu,
    Delete last in red. Delete invoice asks first. Each is a link that stays on this page. *@
 <Stack Gap="4" Padding="4">
     <PageHeader Title="INV-1042" Description="Northwind Traders · Due Jan 15" Badge="Overdue" BadgeStatus="Status.Danger">
         <PageHeaderActions FillBelow="Breakpoint.Sm">
             <Button Href="@To("duplicated")" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" StartIcon="Lucide.Copy" Overflow="ToolbarOverflow.Always">Duplicate</Button>
-            <Button Href="@To("downloaded")" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" StartIcon="Lucide.Download">Download PDF</Button>
+            <Button Href="@To("downloaded")" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" StartIcon="Lucide.Download">PDF</Button>
             <Button Href="@To("editing")" StartIcon="Lucide.Pencil">Edit</Button>
             <ConfirmButton Href="@To("deleted")" Title="Delete INV-1042?" Message="This can't be undone." ConfirmText="Delete invoice"
                            Variant="ButtonVariant.Outline" Accent="Accent.Danger" StartIcon="Lucide.Trash" Overflow="ToolbarOverflow.Always">Delete invoice</ConfirmButton>

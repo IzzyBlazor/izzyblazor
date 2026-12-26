@@ -179,24 +179,24 @@
       "examples": [
         { "id": "app-shell-usage", "title": "The parts", "height": 600, "page": true,
           "notes": {
-              "noscript": "At phone width the menu button is a link to the sidebar, which opens as a drawer with CSS. Its close button or a tap beside it closes the drawer. Escape doesn't close it, and focus doesn't move.",
-              "static": "At phone width the drawer opens without changing the URL, and focus moves into it. Its close button, Escape or a tap beside it closes the drawer and returns focus to the menu button. Following a link closes it too."
+              "noscript": "Below 1024px the menu button is a link to the sidebar, which opens as a drawer with CSS. Its close button or a tap beside it closes the drawer. Escape doesn't close it, and focus doesn't move.",
+              "static": "Below 1024px the drawer opens without changing the URL, and focus moves into it. Its close button, Escape or a tap beside it closes the drawer and returns focus to the menu button. Following a link closes it too."
             } },
         { "id": "app-shell-variants", "title": "Variants", "height": 400, "page": true },
         { "id": "app-shell-rules-list", "title": "Rules", "height": 620, "page": true,
             "notes": {
-              "noscript": "At phone width the menu button is a link to the sidebar, which opens as a drawer with CSS. Its close button or a tap beside it closes the drawer. Escape doesn't close it, and focus doesn't move.",
-              "static": "At phone width the drawer opens without changing the URL, and focus moves into it. Its close button, Escape or a tap beside it closes the drawer and returns focus to the menu button. Following a link closes it too."
+              "noscript": "Below 1024px the menu button is a link to the sidebar, which opens as a drawer with CSS. Its close button or a tap beside it closes the drawer. Escape doesn't close it, and focus doesn't move.",
+              "static": "Below 1024px the drawer opens without changing the URL, and focus moves into it. Its close button, Escape or a tap beside it closes the drawer and returns focus to the menu button. Following a link closes it too."
             } },
         { "id": "app-shell-dashboard", "title": "Dashboard", "height": 600, "page": true,
             "notes": {
-              "noscript": "At phone width the menu button is a link to the sidebar, which opens as a drawer with CSS. Its close button or a tap beside it closes the drawer. Escape doesn't close it, and focus doesn't move.",
-              "static": "At phone width the drawer opens without changing the URL, and focus moves into it. Its close button, Escape or a tap beside it closes the drawer and returns focus to the menu button. Following a link closes it too."
+              "noscript": "Below 1024px the menu button is a link to the sidebar, which opens as a drawer with CSS. Its close button or a tap beside it closes the drawer. Escape doesn't close it, and focus doesn't move.",
+              "static": "Below 1024px the drawer opens without changing the URL, and focus moves into it. Its close button, Escape or a tap beside it closes the drawer and returns focus to the menu button. Following a link closes it too."
             } },
         { "id": "home-store", "title": "Northwind store", "height": 720, "page": true,
             "notes": {
-              "noscript": "At phone width the menu button is a link to the sidebar, which opens as a drawer with CSS. The range switch, sorting and paging are links and work as they are.",
-              "static": "At phone width the drawer opens without changing the URL, and focus moves into it. The chart's tooltips and the grid's keyboard handling come from IzzyBlazor's script."
+              "noscript": "Below 1024px the menu button is a link to the sidebar, which opens as a drawer with CSS. The range switch, sorting and paging are links and work as they are.",
+              "static": "Below 1024px the drawer opens without changing the URL, and focus moves into it. The chart's tooltips and the grid's keyboard handling come from IzzyBlazor's script."
             } }
       ],
       "topics": [
@@ -211,8 +211,8 @@
             } },
             { "id": "app-shell-inbox", "title": "Inbox", "height": 520, "page": true,
             "notes": {
-              "noscript": "At phone width the menu button is a link to the sidebar, which opens as a drawer with CSS. Its close button or a tap beside it closes the drawer. Escape doesn't close it, and focus doesn't move.",
-              "static": "At phone width the drawer opens without changing the URL, and focus moves into it. Its close button, Escape or a tap beside it closes the drawer and returns focus to the menu button. Following a link closes it too."
+              "noscript": "Below 1024px the menu button is a link to the sidebar, which opens as a drawer with CSS. Its close button or a tap beside it closes the drawer. Escape doesn't close it, and focus doesn't move.",
+              "static": "Below 1024px the drawer opens without changing the URL, and focus moves into it. Its close button, Escape or a tap beside it closes the drawer and returns focus to the menu button. Following a link closes it too."
             } }
           ]
         },
@@ -221,8 +221,8 @@
           "examples": [
             { "id": "app-shell-docs", "title": "Docs article", "height": 640, "page": true,
             "notes": {
-              "noscript": "At phone width the menu button is a link to the sidebar, which opens as a drawer with CSS. Its close button or a tap beside it closes the drawer. Escape doesn't close it, and focus doesn't move.",
-              "static": "At phone width the drawer opens without changing the URL, and focus moves into it. Its close button, Escape or a tap beside it closes the drawer and returns focus to the menu button. Following a link closes it too."
+              "noscript": "Below 1024px the menu button is a link to the sidebar, which opens as a drawer with CSS. Its close button or a tap beside it closes the drawer. Escape doesn't close it, and focus doesn't move.",
+              "static": "Below 1024px the drawer opens without changing the URL, and focus moves into it. Its close button, Escape or a tap beside it closes the drawer and returns focus to the menu button. Following a link closes it too."
             } },
             { "id": "app-shell-detail-panel", "title": "A panel for the chosen row", "height": 520, "page": true },
             { "id": "app-shell-aside-drawer", "title": "A panel the user opens", "height": 420, "page": true,
@@ -236,7 +236,7 @@
     },
 
     {
-      "id": "app-sidebar", "icon": "PanelLeft", "name": "AppSidebar", "category": "Layout", "summary": "Shows a sidebar that becomes a drawer on phones.", "keywords": ["sidebar", "navigation drawer"], "parts": ["SidebarHeader", "SidebarBody", "SidebarFooter", "SidebarAccount", "SidebarToggle"],
+      "id": "app-sidebar", "icon": "PanelLeft", "name": "AppSidebar", "category": "Layout", "summary": "Shows a sidebar that becomes a drawer on phones and tablets.", "keywords": ["sidebar", "navigation drawer"], "parts": ["SidebarHeader", "SidebarBody", "SidebarFooter", "SidebarAccount", "SidebarToggle"],
       "features": [
         { "feature": "A column beside the page, from its breakpoint up" },
         { "feature": "A drawer or panel on phones, opened and closed by the menu button" },
@@ -248,12 +248,12 @@
       "examples": [
         { "id": "app-sidebar-usage", "title": "A drawer on phones and tablets", "height": 460, "page": true,
           "notes": {
-              "noscript": "At phone width the menu button is a link to the sidebar, which opens as a drawer with CSS. Its close button or a tap beside it closes the drawer. Escape doesn't close it, and focus doesn't move.",
-              "static": "At phone width the drawer opens without changing the URL, and focus moves into it. Its close button, Escape or a tap beside it closes the drawer and returns focus to the menu button. Following a link closes it too."
+              "noscript": "Below 1024px the menu button is a link to the sidebar, which opens as a drawer with CSS. Its close button or a tap beside it closes the drawer. Escape doesn't close it, and focus doesn't move.",
+              "static": "Below 1024px the drawer opens without changing the URL, and focus moves into it. Its close button, Escape or a tap beside it closes the drawer and returns focus to the menu button. Following a link closes it too."
             } },
         { "id": "app-sidebar-site-links", "title": "Guide", "height": 580, "page": true,
             "notes": {
-              "noscript": "At phone width the menu button, its close button and the Main menu row are links, so the drawer opens, shows the site's links and closes, but focus doesn't move and Escape does nothing. The color scheme switch needs the script, so it isn't shown.",
+              "noscript": "Below 1024px the menu button, its close button and the Main menu row are links, so the drawer opens, shows the site's links and closes, but focus doesn't move and Escape does nothing. The color scheme switch needs the script, so it isn't shown.",
               "static": "The drawer opens without changing the URL, focus moves into it, and Escape closes it. Main menu shows the site's links and moves focus to the first. Below 1024px the color scheme switch ends the drawer's top row."
             } },
         { "id": "app-sidebar-icon-rail", "title": "Icon rail", "height": 520, "page": true,
@@ -264,8 +264,8 @@
         { "id": "app-sidebar-bound-collapse", "title": "Focus mode", "height": 440, "page": true, "modes": ["interactive"] },
         { "id": "app-sidebar-full-height", "title": "Full-height sidebar", "height": 600, "page": true,
             "notes": {
-              "noscript": "At phone width the menu button is a link to the sidebar, which opens as a drawer with CSS. Its close button or a tap beside it closes the drawer. Escape doesn't close it, and focus doesn't move.",
-              "static": "At phone width the drawer opens without changing the URL, and focus moves into it. Its close button, Escape or a tap beside it closes the drawer and returns focus to the menu button. Following a link closes it too."
+              "noscript": "Below 1024px the menu button is a link to the sidebar, which opens as a drawer with CSS. Its close button or a tap beside it closes the drawer. Escape doesn't close it, and focus doesn't move.",
+              "static": "Below 1024px the drawer opens without changing the URL, and focus moves into it. Its close button, Escape or a tap beside it closes the drawer and returns focus to the menu button. Following a link closes it too."
             } }
       ]
     },

@@ -116,7 +116,7 @@
 
     /// <summary>
     /// Makes each <see cref="CardBody"/> a section, with a line across the card between sections,
-    /// as in a settings page.
+    /// as in a settings page. Each section has the card's padding, so <c>PaddingTop</c> and <c>PaddingBottom</c> change them all.
     /// </summary>
     [Parameter] public bool Dividers { get; set; }
 
@@ -133,7 +133,7 @@
 
     /// <summary>
     /// Runs the card edge to edge, at each breakpoint: its whole frame goes (sides, corners, top and bottom lines), it reaches past the
-    /// main area's side padding to the main area's edges, and its content stays in line with the page's.
+    /// main area's side padding to the main area's edges, and its content stays in line with the page's: there, <c>Padding</c> sets only the top and bottom.
     /// Off by default. A phone page sets <c>new() { Base = true, Sm = false }</c>. Like a full-bleed
     /// Section, it measures from AppMain, so use it at the page's top level, not in a box with padding.
     /// </summary>
