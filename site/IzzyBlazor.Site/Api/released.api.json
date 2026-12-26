@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0-alpha.40",
+  "version": "0.1.0-alpha.41",
   "components": [
     {
       "name": "Accordion",
@@ -141,7 +141,7 @@
       "bases": [],
       "important": [
         "Overflow",
-        "HideBelow"
+        "VisibleFrom"
       ],
       "properties": [
         {
@@ -155,9 +155,9 @@
           "addedIn": "0.1.0-alpha.20"
         },
         {
-          "name": "HideBelow",
+          "name": "VisibleFrom",
           "type": "Breakpoint?",
-          "addedIn": "0.1.0-alpha.37"
+          "addedIn": "0.1.0-alpha.41"
         }
       ],
       "events": [],
@@ -721,7 +721,7 @@
       "fullName": "IzzyBlazor.AppShell",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
-      "phones": "\u003Cul\u003E\u003Cli\u003EAn AppSidebar is a drawer below its \u003Ccode\u003EBreakpoint\u003C/code\u003E (768px by default).\u003C/li\u003E\u003Cli\u003EAn AppAside shows beside the main area from its \u003Ccode\u003EBreakpoint\u003C/code\u003E (1024px by default). Below it, its \u003Ccode\u003ESmallScreen\u003C/code\u003E hides it (the default), puts it under the main content, or makes it a drawer.\u003C/li\u003E\u003Cli\u003EAppMain\u0026#39;s \u003Ccode\u003EPadding\u003C/code\u003E takes a value per breakpoint. A page whose top element has \u003Ccode\u003EGrow\u003C/code\u003E fills the main area from 768px; on a smaller screen the whole page scrolls.\u003C/li\u003E\u003C/ul\u003E",
+      "phones": "\u003Cul\u003E\u003Cli\u003EAn AppSidebar is a drawer below its \u003Ccode\u003EBreakpoint\u003C/code\u003E (1024px by default).\u003C/li\u003E\u003Cli\u003EAn AppAside shows beside the main area from its \u003Ccode\u003EBreakpoint\u003C/code\u003E (1024px by default). Below it, its \u003Ccode\u003ESmallScreen\u003C/code\u003E hides it (the default), puts it under the main content, or makes it a drawer.\u003C/li\u003E\u003Cli\u003EAppMain\u0026#39;s \u003Ccode\u003EPadding\u003C/code\u003E takes a value per breakpoint. A page whose top element has \u003Ccode\u003EGrow\u003C/code\u003E fills the main area from 768px; on a smaller screen the whole page scrolls.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "IzzyComponentBase"
       ],
@@ -771,7 +771,7 @@
       "fullName": "IzzyBlazor.AppSidebar",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
-      "phones": "\u003Cul\u003E\u003Cli\u003EBelow \u003Ccode\u003EBreakpoint\u003C/code\u003E (768px by default) the sidebar is a drawer that the header\u0026#39;s menu button opens, with 44px rows and 16px text; on a screen under 480px the drawer leaves a 56px strip of the dimmed page, which a tap closes.\u003C/li\u003E\u003Cli\u003EA ColorSchemeSwitch in the AppHeader moves into the drawer below the same width.\u003C/li\u003E\u003C/ul\u003E",
+      "phones": "\u003Cul\u003E\u003Cli\u003EBelow \u003Ccode\u003EBreakpoint\u003C/code\u003E (1024px by default, so a tablet held upright too) the sidebar is a drawer that the header\u0026#39;s menu button opens, with 44px rows and 16px text; on a screen under 480px the drawer leaves a 56px strip of the dimmed page, which a tap closes.\u003C/li\u003E\u003Cli\u003EA ColorSchemeSwitch in the AppHeader moves into the drawer below the same width.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "IzzyComponentBase"
       ],
@@ -4558,6 +4558,25 @@
       "addedIn": "0.1.0-alpha.22"
     },
     {
+      "name": "ChartShowData",
+      "displayName": "ChartShowData",
+      "fullName": "IzzyBlazor.ChartShowData",
+      "package": "IzzyBlazor.Core",
+      "tier": "Free",
+      "bases": [],
+      "properties": [
+        {
+          "name": "For",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.41"
+        }
+      ],
+      "events": [],
+      "methods": [],
+      "types": [],
+      "addedIn": "0.1.0-alpha.41"
+    },
+    {
       "name": "ChartTooltip",
       "displayName": "ChartTooltip\u003CTItem\u003E",
       "fullName": "IzzyBlazor.ChartTooltip\u00601",
@@ -5075,6 +5094,11 @@
           "name": "Drill",
           "type": "string?",
           "addedIn": "0.1.0-alpha.22"
+        },
+        {
+          "name": "Select",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.41"
         },
         {
           "name": "HideBreadcrumb",
@@ -5625,7 +5649,7 @@
         },
         {
           "name": "Orientation",
-          "type": "Orientation"
+          "type": "Responsive\u003COrientation\u003E"
         },
         {
           "name": "Chips",
@@ -11058,6 +11082,11 @@
           "addedIn": "0.1.0-alpha.22"
         },
         {
+          "name": "Select",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
           "name": "Drill",
           "type": "string?",
           "addedIn": "0.1.0-alpha.22"
@@ -11505,7 +11534,7 @@
         },
         {
           "name": "Wrap",
-          "type": "TextWrap?"
+          "type": "Responsive\u003CTextWrap\u003E"
         },
         {
           "name": "KeepLines",
@@ -11518,7 +11547,7 @@
         },
         {
           "name": "LineClamp",
-          "type": "int?"
+          "type": "Responsive\u003Cint\u003E"
         },
         {
           "name": "TabularNums",
@@ -11867,7 +11896,7 @@
         },
         {
           "name": "Color",
-          "type": "Responsive\u003CColor\u003E"
+          "type": "Color?"
         },
         {
           "name": "Label",
@@ -12216,6 +12245,16 @@
           "name": "MinItems",
           "type": "int?",
           "addedIn": "0.1.0-alpha.24"
+        },
+        {
+          "name": "Total",
+          "type": "int?",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "MoreHref",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.41"
         },
         {
           "name": "Accepts",
@@ -12947,7 +12986,7 @@
       "fullName": "IzzyBlazor.List",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
-      "phones": "\u003Cul\u003E\u003Cli\u003EWhere its space is under 640px, a list whose actions include a text button puts every item\u0026#39;s actions on their own line under its text.\u003C/li\u003E\u003C/ul\u003E",
+      "phones": "\u003Cul\u003E\u003Cli\u003EAn item\u0026#39;s actions stay at the end of its row, beside the text. A button too wide to leave the text 144px goes under it, so keep its label short, such as \u0026quot;Change\u0026quot;.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "StyledComponentBase",
         "LayoutItemBase",
@@ -13461,6 +13500,11 @@
           "name": "AllowDataImages",
           "type": "bool",
           "addedIn": "0.1.0-alpha.22"
+        },
+        {
+          "name": "OnThisPage",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.41"
         },
         {
           "name": "Size",
@@ -15281,6 +15325,11 @@
           "addedIn": "0.1.0-alpha.22"
         },
         {
+          "name": "Select",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
           "name": "Drill",
           "type": "string?",
           "addedIn": "0.1.0-alpha.22"
@@ -16435,7 +16484,7 @@
         },
         {
           "name": "Orientation",
-          "type": "Orientation"
+          "type": "Responsive\u003COrientation\u003E"
         },
         {
           "name": "Chips",
@@ -16868,6 +16917,11 @@
           "name": "AllowDataImages",
           "type": "bool",
           "addedIn": "0.1.0-alpha.22"
+        },
+        {
+          "name": "OnThisPage",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.41"
         },
         {
           "name": "Size",
@@ -17622,6 +17676,11 @@
           "name": "ItemHref",
           "type": "Func\u003CTItem, string?\u003E?",
           "addedIn": "0.1.0-alpha.24"
+        },
+        {
+          "name": "NewHref",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.41"
         }
       ],
       "events": [
@@ -17634,6 +17693,11 @@
           "name": "OnDelete",
           "type": "EventCallback\u003CSchedulerDelete\u003CTItem\u003E\u003E",
           "addedIn": "0.1.0-alpha.22"
+        },
+        {
+          "name": "OnMove",
+          "type": "EventCallback\u003CSchedulerMove\u003CTItem\u003E\u003E",
+          "addedIn": "0.1.0-alpha.41"
         }
       ],
       "methods": [],
@@ -17643,6 +17707,7 @@
         "SchedulerCategory",
         "SchedulerDelete",
         "SchedulerEditFormContext",
+        "SchedulerMove",
         "SchedulerRequest",
         "SchedulerSave",
         "SchedulerView"
@@ -17807,6 +17872,11 @@
           "type": "bool"
         },
         {
+          "name": "Accent",
+          "type": "Accent",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
           "name": "Value",
           "type": "TValue"
         },
@@ -17817,7 +17887,9 @@
       ],
       "events": [],
       "methods": [],
-      "types": []
+      "types": [
+        "Accent"
+      ]
     },
     {
       "name": "Select",
@@ -17891,6 +17963,83 @@
       "types": [
         "Breakpoint"
       ]
+    },
+    {
+      "name": "ShowIf",
+      "displayName": "ShowIf\u003CTValue\u003E",
+      "fullName": "IzzyBlazor.ShowIf\u00601",
+      "package": "IzzyBlazor.Core",
+      "tier": "Free",
+      "typeParameters": [
+        "TValue"
+      ],
+      "bases": [],
+      "important": [
+        "Field",
+        "Is",
+        "In",
+        "MoreThan",
+        "IsSet",
+        "Or"
+      ],
+      "properties": [
+        {
+          "name": "Field",
+          "type": "Expression\u003CFunc\u003CTValue\u003E\u003E",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "Is",
+          "type": "object?",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "IsNot",
+          "type": "object?",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "In",
+          "type": "IEnumerable\u003Cobject\u003E?",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "NotIn",
+          "type": "IEnumerable\u003Cobject\u003E?",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "MoreThan",
+          "type": "object?",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "LessThan",
+          "type": "object?",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "IsSet",
+          "type": "bool?",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "Or",
+          "type": "ShowRule?",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment?",
+          "addedIn": "0.1.0-alpha.41"
+        }
+      ],
+      "events": [],
+      "methods": [],
+      "types": [
+        "ShowRule"
+      ],
+      "addedIn": "0.1.0-alpha.41"
     },
     {
       "name": "ShowMore",
@@ -18106,7 +18255,7 @@
       "fullName": "IzzyBlazor.SiteNav",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
-      "phones": "\u003Cul\u003E\u003Cli\u003EBelow \u003Ccode\u003EBreakpoint\u003C/code\u003E (768px by default) its links move into a drawer that a menu button opens; on a screen under 480px the drawer leaves a 56px strip of the dimmed page, which a tap closes.\u003C/li\u003E\u003Cli\u003EA ColorSchemeSwitch beside it moves into the drawer below the same width.\u003C/li\u003E\u003C/ul\u003E",
+      "phones": "\u003Cul\u003E\u003Cli\u003EBelow \u003Ccode\u003EBreakpoint\u003C/code\u003E (1024px by default, as an AppSidebar) its links move into a drawer that a menu button opens; on a screen under 480px the drawer leaves a 56px strip of the dimmed page, which a tap closes.\u003C/li\u003E\u003Cli\u003EA ColorSchemeSwitch beside it moves into the drawer below the same width.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
@@ -19516,6 +19665,11 @@
           "addedIn": "0.1.0-alpha.22"
         },
         {
+          "name": "Accent",
+          "type": "Accent?",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
           "name": "FullBleed",
           "type": "Responsive\u003Cbool\u003E",
           "addedIn": "0.1.0-alpha.37"
@@ -19544,6 +19698,7 @@
       "events": [],
       "methods": [],
       "types": [
+        "Accent",
         "ControlSize",
         "TabsVariant"
       ],
@@ -19880,6 +20035,11 @@
           "type": "TabsVariant"
         },
         {
+          "name": "Accent",
+          "type": "Accent?",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
           "name": "FullBleed",
           "type": "Responsive\u003Cbool\u003E",
           "addedIn": "0.1.0-alpha.37"
@@ -19915,6 +20075,7 @@
       ],
       "methods": [],
       "types": [
+        "Accent",
         "ControlSize",
         "Orientation",
         "TabsVariant"
@@ -20387,7 +20548,7 @@
         },
         {
           "name": "Wrap",
-          "type": "TextWrap?"
+          "type": "Responsive\u003CTextWrap\u003E"
         },
         {
           "name": "KeepLines",
@@ -20400,7 +20561,7 @@
         },
         {
           "name": "LineClamp",
-          "type": "int?"
+          "type": "Responsive\u003Cint\u003E"
         },
         {
           "name": "TabularNums",
@@ -20776,7 +20937,7 @@
         },
         {
           "name": "Gap",
-          "type": "int",
+          "type": "Responsive\u003Cint\u003E",
           "addedIn": "0.1.0-alpha.24"
         },
         {
@@ -23317,6 +23478,11 @@
           "addedIn": "0.1.0-alpha.22"
         },
         {
+          "name": "Select",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
           "name": "Drill",
           "type": "string?",
           "addedIn": "0.1.0-alpha.22"
@@ -23781,7 +23947,7 @@
         },
         {
           "name": "Bg",
-          "type": "Responsive\u003CColor\u003E"
+          "type": "Color?"
         },
         {
           "name": "Sticky",
@@ -23795,7 +23961,7 @@
         },
         {
           "name": "Color",
-          "type": "Responsive\u003CColor\u003E"
+          "type": "Color?"
         },
         {
           "name": "Radius",
@@ -23851,11 +24017,11 @@
         },
         {
           "name": "BorderColor",
-          "type": "Responsive\u003CColor\u003E"
+          "type": "Color?"
         },
         {
           "name": "BorderStyle",
-          "type": "Responsive\u003CBorderStyle\u003E"
+          "type": "BorderStyle?"
         }
       ]
     },
@@ -27646,6 +27812,20 @@
       "addedIn": "0.1.0-alpha.37"
     },
     {
+      "name": "EnumText",
+      "fullName": "IzzyBlazor.EnumText",
+      "kind": "static class",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Of",
+          "type": "string? Of(Enum? value)",
+          "addedIn": "0.1.0-alpha.41"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.41"
+    },
+    {
       "name": "FieldFilter",
       "fullName": "IzzyBlazor.FieldFilter",
       "kind": "record",
@@ -29571,10 +29751,6 @@
           "type": "string"
         },
         {
-          "name": "ClearSearch",
-          "type": "string"
-        },
-        {
           "name": "SelectAll",
           "type": "string"
         },
@@ -30647,6 +30823,11 @@
           "type": "string"
         },
         {
+          "name": "KanbanShowMore",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
           "name": "KanbanColumnCards",
           "type": "string"
         },
@@ -31159,6 +31340,26 @@
         {
           "name": "ChartDrillKeys",
           "type": "string"
+        },
+        {
+          "name": "ChartItemSelected",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "ChartSelectKeys",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "ChartSelected",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "ChartSelectionCleared",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.41"
         },
         {
           "name": "ChartDrillCrumbs",
@@ -33861,6 +34062,35 @@
       "addedIn": "0.1.0-alpha.22"
     },
     {
+      "name": "SchedulerMove",
+      "fullName": "IzzyBlazor.SchedulerMove\u00601",
+      "kind": "class",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Item",
+          "type": "TItem",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "Start",
+          "type": "DateTime",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "End",
+          "type": "DateTime",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "AddError",
+          "type": "void AddError(string message)",
+          "addedIn": "0.1.0-alpha.41"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.41"
+    },
+    {
       "name": "SchedulerRequest",
       "fullName": "IzzyBlazor.SchedulerRequest",
       "kind": "record",
@@ -34212,6 +34442,74 @@
           "type": "ShellVariant"
         }
       ]
+    },
+    {
+      "name": "ShowRule",
+      "fullName": "IzzyBlazor.ShowRule",
+      "kind": "class",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "When",
+          "type": "ShowRuleField When\u003CT\u003E(Expression\u003CFunc\u003CT\u003E\u003E field)",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "Or",
+          "type": "ShowRuleField Or\u003CT\u003E(Expression\u003CFunc\u003CT\u003E\u003E field)",
+          "addedIn": "0.1.0-alpha.41"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.41"
+    },
+    {
+      "name": "ShowRuleField",
+      "fullName": "IzzyBlazor.ShowRuleField",
+      "kind": "class",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "In",
+          "type": "ShowRule In(IEnumerable\u003Cobject\u003E values)",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "Is",
+          "type": "ShowRule Is(object value)",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "IsNot",
+          "type": "ShowRule IsNot(object value)",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "IsNotSet",
+          "type": "ShowRule IsNotSet()",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "IsSet",
+          "type": "ShowRule IsSet()",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "LessThan",
+          "type": "ShowRule LessThan(object value)",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "MoreThan",
+          "type": "ShowRule MoreThan(object value)",
+          "addedIn": "0.1.0-alpha.41"
+        },
+        {
+          "name": "NotIn",
+          "type": "ShowRule NotIn(IEnumerable\u003Cobject\u003E values)",
+          "addedIn": "0.1.0-alpha.41"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.41"
     },
     {
       "name": "SidebarPosition",
