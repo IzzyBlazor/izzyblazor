@@ -80,6 +80,10 @@
     gap: var(--ib-space-4);
   }
 
+  /* The room the text keeps before the actions go under it: 16rem on a phone, 12rem from there, so a
+     tablet beside a sidebar keeps a button or two at the end of the title's line. */
+  @media (width >= 40rem) { .ib-page-header { --ib-ph-basis: 12rem; } }
+
   /* Size, in each band of widths it's set for. */
   @media (width < 40rem) {
     .ib-page-header-sm-base { --ib-ph-title: var(--ib-text-md); --ib-ph-text: var(--ib-text-sm); --ib-ph-basis: 8rem; }
