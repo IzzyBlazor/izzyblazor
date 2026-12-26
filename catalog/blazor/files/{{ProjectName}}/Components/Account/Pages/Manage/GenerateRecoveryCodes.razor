@@ -63,6 +63,9 @@ else
             return;
         }
 
+        // Turned off since the page was opened: the redirect above is on its way, and new codes would never be seen.
+        if (!await UserManager.GetTwoFactorEnabledAsync(user)) return;
+
         var userId = await UserManager.GetUserIdAsync(user);
         recoveryCodes = await UserManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10);
         message = "You have generated new recovery codes.";

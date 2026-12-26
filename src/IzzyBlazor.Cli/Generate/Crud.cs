@@ -2037,7 +2037,7 @@ static partial class Crud
     static double? Width(ModelField field, string title, bool filtered) => ByKind(field) is { } width
         // Wide enough for the title and its sort arrow too: about 0.55rem a letter, 2.75rem of padding and arrow;
         // a column filtered in its header also has its filter button: 1.5rem and the gap before it.
-        ? Math.Max(width, Math.Ceiling((title.Length * 0.55 + 2.75) * 2) / 2) + (filtered ? 2 : 0)
+        ? Math.Max(width, Math.Ceiling((title.Length * 0.55 + 2.75) * 2) / 2 + (filtered ? 2 : 0))
         : null;
 
     static string WidthAttr(ModelField field, string title, bool filtered) =>

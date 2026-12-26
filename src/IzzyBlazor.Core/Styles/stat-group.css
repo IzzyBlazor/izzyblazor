@@ -9,7 +9,8 @@
  * Tiles with icons go to the small stat's sizes together once they're narrower than 16rem, so a long
  * figure stays clear of its icon. The group's own width and its number of columns (--ib-stat-n) decide,
  * not each tile's, so a wider tile (ColSpan) stays the size of the rest. A Stat with its own Size keeps it.
- * Under 12rem there's no room for both, so the icons go and the label and figure take the width.
+ * With Columns, tiles under 12rem have no room for both, so the icons go. Without it a tile is never
+ * narrower than that (--ib-stat-least stays 0): the row wraps, and the count is then not the columns.
  */
 @layer izzy.components {
   .ib-stat-group {
@@ -25,12 +26,12 @@
     &:has(> :nth-child(6)) { --ib-stat-n: 6; }
   }
 
-  .ib-stat-group.ib-stat-cols { --ib-stat-n: var(--ib-stat-cols); grid-template-columns: repeat(var(--ib-stat-n), minmax(0, 1fr)); }
-  @media (width >= 40rem) { .ib-stat-group.ib-stat-cols-sm { --ib-stat-n: var(--ib-stat-cols-sm); grid-template-columns: repeat(var(--ib-stat-n), minmax(0, 1fr)); } }
-  @media (width >= 48rem) { .ib-stat-group.ib-stat-cols-md { --ib-stat-n: var(--ib-stat-cols-md); grid-template-columns: repeat(var(--ib-stat-n), minmax(0, 1fr)); } }
-  @media (width >= 64rem) { .ib-stat-group.ib-stat-cols-lg { --ib-stat-n: var(--ib-stat-cols-lg); grid-template-columns: repeat(var(--ib-stat-n), minmax(0, 1fr)); } }
-  @media (width >= 80rem) { .ib-stat-group.ib-stat-cols-xl { --ib-stat-n: var(--ib-stat-cols-xl); grid-template-columns: repeat(var(--ib-stat-n), minmax(0, 1fr)); } }
-  @media (width >= 96rem) { .ib-stat-group.ib-stat-cols-xxl { --ib-stat-n: var(--ib-stat-cols-xxl); grid-template-columns: repeat(var(--ib-stat-n), minmax(0, 1fr)); } }
+  .ib-stat-group.ib-stat-cols { --ib-stat-n: var(--ib-stat-cols); --ib-stat-least: 12rem; grid-template-columns: repeat(var(--ib-stat-n), minmax(0, 1fr)); }
+  @media (width >= 40rem) { .ib-stat-group.ib-stat-cols-sm { --ib-stat-n: var(--ib-stat-cols-sm); --ib-stat-least: 12rem; grid-template-columns: repeat(var(--ib-stat-n), minmax(0, 1fr)); } }
+  @media (width >= 48rem) { .ib-stat-group.ib-stat-cols-md { --ib-stat-n: var(--ib-stat-cols-md); --ib-stat-least: 12rem; grid-template-columns: repeat(var(--ib-stat-n), minmax(0, 1fr)); } }
+  @media (width >= 64rem) { .ib-stat-group.ib-stat-cols-lg { --ib-stat-n: var(--ib-stat-cols-lg); --ib-stat-least: 12rem; grid-template-columns: repeat(var(--ib-stat-n), minmax(0, 1fr)); } }
+  @media (width >= 80rem) { .ib-stat-group.ib-stat-cols-xl { --ib-stat-n: var(--ib-stat-cols-xl); --ib-stat-least: 12rem; grid-template-columns: repeat(var(--ib-stat-n), minmax(0, 1fr)); } }
+  @media (width >= 96rem) { .ib-stat-group.ib-stat-cols-xxl { --ib-stat-n: var(--ib-stat-cols-xxl); --ib-stat-least: 12rem; grid-template-columns: repeat(var(--ib-stat-n), minmax(0, 1fr)); } }
 
   .ib-stat-group > .ib-stat {
     padding: var(--ib-card-padding);
@@ -57,10 +58,12 @@
       --ib-stat-fit: calc(((100cqi + var(--ib-space-4)) / var(--ib-stat-n, 1) - var(--ib-space-4) - 16rem) * 999);
       --ib-stat-value: clamp(var(--ib-text-2xl), var(--ib-stat-fit), 2rem);
       --ib-stat-text: clamp(var(--ib-text-xs), var(--ib-stat-fit), var(--ib-text-sm));
-      /* Zero under 12rem to a tile, far above it from there. */
-      --ib-stat-room: max(0rem, calc(((100cqi + var(--ib-space-4)) / var(--ib-stat-n, 1) - var(--ib-space-4) - 12rem) * 999));
+      /* Zero under --ib-stat-least to a tile, far above it from there. The glyph is cut with its square, so a chevron keeps its size. */
+      --ib-stat-room: max(0rem, calc(((100cqi + var(--ib-space-4)) / var(--ib-stat-n, 1) - var(--ib-space-4) - var(--ib-stat-least, 0rem)) * 999));
       --ib-stat-icon: min(clamp(2rem, var(--ib-stat-fit), 2.5rem), var(--ib-stat-room));
-      --ib-stat-glyph: min(clamp(1rem, var(--ib-stat-fit), 1.25rem), var(--ib-stat-room));
+      --ib-stat-glyph: clamp(1rem, var(--ib-stat-fit), 1.25rem);
+
+      & > .ib-stat-icon { overflow: hidden; }
     }
   }
 

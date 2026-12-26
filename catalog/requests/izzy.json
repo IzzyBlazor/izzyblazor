@@ -23,7 +23,7 @@
     { "file": "details", "caption": "The wizard's details", "alt": "A purchase request's details step: the item, vendor, amount and reason" },
     { "file": "all-requests", "caption": "All requests", "alt": "All requests: each one's requester, type, status and date, with search and filters" },
     { "file": "request-types", "caption": "Request types", "alt": "The request types: what each asks for and who approves it" },
-    { "file": "request-type", "caption": "A request type", "alt": "A request type's page: its fields and approval steps" },
+    { "file": "request-type", "caption": "A request type", "alt": "A request type's page: its name, description, icon and the files it asks for, then what lists show of a request" },
     { "file": "login", "caption": "Log in", "alt": "The login page" },
     { "file": "phone-home", "caption": "Home on a phone", "alt": "Home at a phone's width", "phone": true },
     { "file": "phone-approvals", "caption": "Approvals on a phone", "alt": "Approvals at a phone's width", "phone": true },
