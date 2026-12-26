@@ -246,7 +246,7 @@
         { "feature": "Collapsed bound to C#", "member": "Collapsed" }
       ],
       "examples": [
-        { "id": "app-sidebar-usage", "title": "A drawer on phones", "height": 460, "page": true,
+        { "id": "app-sidebar-usage", "title": "A drawer on phones and tablets", "height": 460, "page": true,
           "notes": {
               "noscript": "At phone width the menu button is a link to the sidebar, which opens as a drawer with CSS. Its close button or a tap beside it closes the drawer. Escape doesn't close it, and focus doesn't move.",
               "static": "At phone width the drawer opens without changing the URL, and focus moves into it. Its close button, Escape or a tap beside it closes the drawer and returns focus to the menu button. Following a link closes it too."

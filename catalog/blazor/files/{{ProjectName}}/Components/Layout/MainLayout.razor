@@ -108,24 +108,24 @@
                         var name = context.User.FindFirst("name")?.Value ?? email ?? "Account";
                     }
                     @*#if (ExternalAuth) *@
-                    <SidebarAccount Name="@name" Description="@(email != name ? email : null)" HiddenFrom="Breakpoint.Md">
+                    <SidebarAccount Name="@name" Description="@(email != name ? email : null)" HiddenFrom="Breakpoint.Lg">
                         <MenuItem Submit Form="logout-form" Icon="Lucide.LogOut">Log out</MenuItem>
                     </SidebarAccount>
                     @*#else *@
                     @* A link to your account settings; Log out is in the header's account menu. *@
-                    <SidebarAccount Name="@name" Description="@(email != name ? email : null)" Href="Account/Manage" HiddenFrom="Breakpoint.Md" />
+                    <SidebarAccount Name="@name" Description="@(email != name ? email : null)" Href="Account/Manage" HiddenFrom="Breakpoint.Lg" />
                     @*#endif *@
                 </Authorized>
                 @*#if (ShellStarter && RegisterPage) *@
                 <NotAuthorized>
-                    <Column Gap="2" HiddenFrom="Breakpoint.Md">
+                    <Column Gap="2" HiddenFrom="Breakpoint.Lg">
                         <TextBlock Size="TextSize.Sm" Color="Color.Muted">New here?</TextBlock>
                         <Button Href="Account/Register" FullWidth>Register</Button>
                     </Column>
                 </NotAuthorized>
                 @*#elif (IndividualLocalAuth && !ShellStarter) *@
                 <NotAuthorized>
-                    <Row Gap="2" HiddenFrom="Breakpoint.Md">
+                    <Row Gap="2" HiddenFrom="Breakpoint.Lg">
                         <Button Href="Account/Login" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Lg" Grow>Log in</Button>
                         @*#if (RegisterPage) *@
                         <Button Href="Account/Register" Size="ControlSize.Lg" Grow>Register</Button>
@@ -134,7 +134,7 @@
                 </NotAuthorized>
                 @*#elif (ExternalAuth && !ShellStarter) *@
                 <NotAuthorized>
-                    <Row Gap="2" HiddenFrom="Breakpoint.Md">
+                    <Row Gap="2" HiddenFrom="Breakpoint.Lg">
                         <Button Href="authentication/login" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Size="ControlSize.Lg" Grow>Log in</Button>
                     </Row>
                 </NotAuthorized>

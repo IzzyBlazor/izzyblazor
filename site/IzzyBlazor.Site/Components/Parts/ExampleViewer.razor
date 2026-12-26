@@ -180,11 +180,11 @@
                 @if (_mode == "noscript")
                 {
                     <iframe class="ex-frame" src="@Src" sandbox="allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
-                            title="@($"{Title}, JavaScript off")" style="@($"height: {_example.Height}px")"></iframe>
+                            title="@($"{Title}, JavaScript off")" style="@($"--ex-frame-h: {_example.Height}px")"></iframe>
                 }
                 else
                 {
-                    <iframe class="ex-frame" src="@Src" title="@($"{Title}, {(_mode == "interactive" ? "interactive page" : "static page")}")" style="@($"height: {_example.Height}px")"></iframe>
+                    <iframe class="ex-frame" src="@Src" title="@($"{Title}, {(_mode == "interactive" ? "interactive page" : "static page")}")" style="@($"--ex-frame-h: {_example.Height}px")"></iframe>
                 }
             </div>
         }

@@ -13,8 +13,8 @@
   :root:has(.site-shell-docs) { overflow-y: scroll; }
 }
 
-/* The docs drawer's foot (Log in) is the drawer's only: from Md the header has Log in. */
-@media (width >= 768px) { .site-shell-docs .ib-shell-sidebar-foot { display: none; } }
+/* The docs drawer's foot (Log in) is the drawer's only: from Lg the header has Log in. */
+@media (width >= 1024px) { .site-shell-docs .ib-shell-sidebar-foot { display: none; } }
 
 /* The home page's band ("Why SSR first"): gray in light mode; in dark mode a shade above the hero's
    Ink, with a hairline, so the two read as separate bands. */
@@ -247,7 +247,8 @@
 
 /*
  * Docs: the sidebar, content and outline centered as one group (as on Chakra's docs),
- * once the sidebar is a column (768px, AppSidebar's Md breakpoint). Widths match SiteWidths.cs.
+ * from 768px. The sidebar is a column from 1024px (AppSidebar's Lg breakpoint) and a drawer below, where its
+ * column here is empty. Widths match SiteWidths.cs.
  */
 @media (min-width: 48rem) {
   .ib-shell.site-shell {
@@ -766,6 +767,21 @@ html:has(.frame-no-scrollbar) { scrollbar-width: none; }
   border: 0;
   background: transparent;
   color-scheme: normal;
+}
+/* A whole page's frame (ex-page) is as tall as components.json says. In a box a little narrower than a desktop
+   window, it's laid out at 1040px and scaled to fit, so an app's sidebar shows beside its page (AppSidebar is a
+   drawer below 1024px) and not as on a tablet. A box under 880px keeps its own width, and the drawer. */
+.ex-page .ex-frame { height: var(--ex-frame-h); }
+.ex-page .ex-window { container: ex-window / inline-size; }
+@container ex-window (55rem <= width < 65rem) {
+  .ex-page .ex-frame {
+    --ex-frame-scale: tan(atan2(100cqw, 65rem));
+    width: 65rem;
+    height: calc(var(--ex-frame-h) / var(--ex-frame-scale));
+    margin-block-end: calc(var(--ex-frame-h) - var(--ex-frame-h) / var(--ex-frame-scale));
+    transform: scale(var(--ex-frame-scale));
+    transform-origin: 0 0;
+  }
 }
 /* A phone width: a demo's window narrows, so the page in it lays out as on a phone, and an example's
    box, for one that lays out by its own width; an example of a phone only (ex-phone, no switch) is

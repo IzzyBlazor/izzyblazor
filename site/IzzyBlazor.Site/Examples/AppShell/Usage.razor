@@ -1,8 +1,8 @@
 @inject NavigationManager Navigation
 
 @* The five parts in their places: the header across the top, the sidebar beside the main area,
-   the aside on the other side and the footer at the bottom. Below 768px the sidebar becomes a
-   drawer behind the menu button, and the aside hides (its Breakpoint, Md here; Lg by default). *@
+   the aside on the other side and the footer at the bottom. Below 1024px the sidebar becomes a
+   drawer behind the menu button, and the aside hides (each below its Breakpoint, Lg by default). *@
 <AppShell>
     <AppHeader>
         <SidebarToggle />
@@ -28,7 +28,7 @@
         </Stack>
     </AppMain>
 
-    <AppAside Breakpoint="Breakpoint.Md" aria-label="Details">
+    <AppAside aria-label="Details">
         <Stack Gap="2">
             <TextBlock Size="TextSize.Sm" Weight="FontWeight.Semibold">Details</TextBlock>
             <TextBlock Size="TextSize.Sm" Color="Color.Muted">The aside sits on the side opposite the sidebar, and stays in view while the page scrolls.</TextBlock>

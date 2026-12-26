@@ -50,19 +50,35 @@
     </Authorized>
     <NotAuthorized>
         @*#if (ExternalAuth && SampleContent && !ShellStarter) *@
+        @*#if (SidebarNav) *@
+        <Button Href="authentication/login" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" VisibleFrom="Breakpoint.Lg">Log in</Button>
+        @*#else *@
         <Button Href="authentication/login" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" VisibleFrom="Breakpoint.Md">Log in</Button>
+        @*#endif *@
         @*#elif (ExternalAuth) *@
         <Button Href="authentication/login" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm">Log in</Button>
         @*#elif (ShellStarter) *@
         @* Log in stays at every width; on phones Register is at the foot of the menu. *@
         <Button Href="Account/Login" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm">Log in</Button>
         @*#if (HeaderRegister) *@
+        @*#if (SidebarNav) *@
+        <Button Href="Account/Register" Size="ControlSize.Sm" VisibleFrom="Breakpoint.Lg">Register</Button>
+        @*#else *@
         <Button Href="Account/Register" Size="ControlSize.Sm" VisibleFrom="Breakpoint.Md">Register</Button>
         @*#endif *@
+        @*#endif *@
         @*#elif (SampleContent) *@
+        @*#if (SidebarNav) *@
+        <Button Href="Account/Login" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" VisibleFrom="Breakpoint.Lg">Log in</Button>
+        @*#else *@
         <Button Href="Account/Login" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" Size="ControlSize.Sm" VisibleFrom="Breakpoint.Md">Log in</Button>
+        @*#endif *@
         @*#if (RegisterPage) *@
+        @*#if (SidebarNav) *@
+        <Button Href="Account/Register" Size="ControlSize.Sm" VisibleFrom="Breakpoint.Lg">Register</Button>
+        @*#else *@
         <Button Href="Account/Register" Size="ControlSize.Sm" VisibleFrom="Breakpoint.Md">Register</Button>
+        @*#endif *@
         @*#endif *@
         @*#else *@
         @* No menu panel in an --empty app, so they stay here at every width. *@

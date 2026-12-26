@@ -168,15 +168,8 @@
     .welcome-knob { position: absolute; inline-size: 112px; block-size: 112px; inset-block-start: -44px; inset-inline-end: -44px; }
     .welcome-wordmark { block-size: 26px; inline-size: auto; }
     @@media (min-width: 768px) {
-        .welcome-wordmark { block-size: 34px; }
-    }
-@*#if (SidebarNav) *@
-    /* Beside the sidebar a tablet's card is as narrow as a phone's, so the knob stays small until there's room. */
-    @@media (min-width: 1024px) {
-@*#else *@
-    @@media (min-width: 768px) {
-@*#endif *@
         .welcome-knob { inline-size: 300px; block-size: 300px; inset-block-start: calc(50% - 150px); inset-inline-end: -90px; }
+        .welcome-wordmark { block-size: 34px; }
     }
 @*#if (SidebarNav) *@
     @@media (min-width: 1280px) {

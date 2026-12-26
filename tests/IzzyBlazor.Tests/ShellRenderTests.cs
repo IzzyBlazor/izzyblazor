@@ -123,7 +123,7 @@ public class ShellRenderTests : BunitContext
         var nav = cut.Find("nav");
         Assert.Equal("ib-sidebar", nav.Id);
         Assert.Equal("Main", nav.GetAttribute("aria-label"));
-        Assert.Equal("ib-shell-sidebar ib-shell-sidebar-bp-md", nav.ClassName);
+        Assert.Equal("ib-shell-sidebar ib-shell-sidebar-bp-lg", nav.ClassName);
         Assert.Equal("--ib-sidebar-w:16rem;", nav.GetAttribute("style"));
         Assert.NotNull(nav.QuerySelector(".ib-shell-sidebar-inner [data-ib-shell-close]"));
         Assert.NotNull(cut.Find(".ib-shell-backdrop"));
