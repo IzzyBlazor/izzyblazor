@@ -35,9 +35,10 @@ static partial class Auth
     /// The changes that add a way to log in, or change the one the app has: the starter's files for it (the
     /// account pages, the login endpoints), Program.cs, the project files, appsettings.json and the client
     /// secret for user secrets. <paramref name="created"/> is izzy new's: the starter has made its files already.
+    /// With <paramref name="preview"/>, an app that gains its login gets Preview as a role too, as izzy preview add writes it.
     /// </summary>
     public static Change Add(State state, Provider p, IReadOnlyDictionary<string, string> given, string? secret, Starter? starter, Func<string, byte[]?> starterFile,
-        Database.State? database, string? databaseProvider, bool created)
+        Database.State? database, string? databaseProvider, bool created, bool preview = false)
     {
         var project = state.Project;
         var host = project.Host;
@@ -527,6 +528,27 @@ static partial class Auth
                 : state.SecretsSet.Contains(secretField.Key!) ? $"The client secret stays in this machine's user secrets ({secretField.Key})."
                 : p.Kind is "external" ? $"Give the client secret with izzy auth add {p.Id} --client-secret-stdin, which reads it from standard input: izzy puts it in user secrets ({secretField.Key}). Until then, logging in with {p.Title} fails in Development, and elsewhere the app stops at its first request." : $"A client secret, when the provider gives one, goes in with izzy auth add {p.Id} --client-secret-stdin, which reads it from standard input ({secretField.Key} in user secrets).");
             notes.Add($"In production, set the {env} environment variable, or keep it in Azure Key Vault. User secrets are for development on this machine: they aren't encrypted, and nothing deploys them.");
+        }
+
+        if (preview && adding && p.Kind != "external")
+        {
+            var made = AppPreview.Read(project with { ReadFile = path => texts.TryGetValue(path, out var t) ? t.Text : creates.FirstOrDefault(c => c.Path == path)?.Text ?? project.ReadFile(path) });
+            if (!made.Installed)
+                try
+                {
+                    // The files made here have their lines already; the ones changed here take them on top.
+                    foreach (var lines in AppPreview.Changes(made).Where(i => !creates.Any(c => c.Path == i.Path)).GroupBy(i => i.Path).ToList())
+                        if (Text(lines.Key) is { } text)
+                        {
+                            foreach (var line in lines.Reverse().OrderByDescending(i => i.Offset)) text = text[..line.Offset] + line.Text + text[(line.Offset + line.Length)..];
+                            Write(lines.Key, text);
+                        }
+                    notes.Add(AppPreview.Added);
+                }
+                catch (UsageException e)
+                {
+                    warnings.Add($"Preview as a role wasn't set up: {e.Message}");
+                }
         }
 
         var inserts = new List<TextInsert>();

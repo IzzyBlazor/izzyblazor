@@ -409,7 +409,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         Run(["user", "list", .. Option("project", project), "--json"]);
 
     [McpServerTool(Name = "show_preview", Title = "Read the app's Preview as a role", ReadOnly = true, Idempotent = true, OpenWorld = false)]
-    [Description("Whether the app has Preview as a role (installed: AddIzzyPreview and UseIzzyPreview in Program.cs), as JSON: the personas it can run as in Development, each with as (the exact X-Izzy-Preview-As value: me, signed-out, role:<Role>, policy:<Policy> or persona:<Name>), roles, claims, user and source; header, tokenHeader, tokenEnv and tokenFile (from the server project's folder), and warnings. To test a page as a persona, send both headers yourself, the token from tokenEnv or tokenFile of the running app, or audit it with audit_page's as.")]
+    [Description("Whether the app has Preview as a role (installed: AddIzzyPreview and UseIzzyPreview in Program.cs), as JSON: the personas it can run as in Development, each with as (the exact X-Izzy-Preview-As value: me, signed-out, role:<Role>, policy:<Policy> or persona:<Name>), roles, claims, user and source; accounts, whether user:<email> runs it as any account list_users gives; header, tokenHeader, tokenEnv and tokenFile (from the server project's folder), and warnings. To test a page as a persona, send both headers yourself, the token from tokenEnv or tokenFile of the running app, or audit it with audit_page's as.")]
     public string ShowPreview(
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) =>
         Run(["preview", "show", .. Option("project", project), "--json"], data: true);

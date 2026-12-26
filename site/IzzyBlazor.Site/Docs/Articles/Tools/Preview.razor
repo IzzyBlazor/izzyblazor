@@ -15,8 +15,9 @@
         <TextBlock>
             <Code>izzy preview add</Code> registers the preview in <Code>Program.cs</Code>. With Identity's accounts,
             it also keeps a persona signed in when the app rechecks the login. New apps from the starters and kits
-            have it already, and <Code>izzy init</Code> sets it up in an app with login. The app needs a login first:
-            run <Code>izzy auth add</Code>, as <Anchor Href="tools/cli/sign-in">Login</Anchor> shows.
+            have it already, <Code>izzy init</Code> sets it up in an app with login, and <Code>izzy auth add</Code> and
+            <Code>izzy upgrade</Code> add it to one that lacks it. The app needs a login first: run
+            <Code>izzy auth add</Code>, as <Anchor Href="tools/cli/sign-in">Login</Anchor> shows.
         </TextBlock>
         <Code Block Language="csharp">@ProgramLines</Code>
         <TextBlock>
@@ -31,6 +32,10 @@
             visitor with no account. Then come your roles and your policies, each by its description, such as Can
             view records. With Identity's accounts, a role's persona is the first account that has the role, so a
             page that loads the current user finds one.
+        </TextBlock>
+        <TextBlock>
+            With Identity's accounts, you can also run the app as any one account: give its email, such as
+            <Code>user:ana@@example.com</Code>. <Code>izzy user</Code> lists the accounts.
         </TextBlock>
         <Code Block Language="bash">@Personas</Code>
         <TextBlock>
@@ -57,8 +62,8 @@
         <Code Block Language="bash">@Audits</Code>
         <TextBlock>
             <Code>izzy audit --as</Code> checks a page as a persona, with no login window. Give a persona's name, or
-            the header's value: <Code>signed-out</Code>, <Code>role:Sales</Code>, <Code>policy:ViewRecords</Code> or
-            <Code>persona:Lead</Code>. With <Code>--run</Code>, izzy starts the app with a token of its own. For an app
+            the header's value: <Code>signed-out</Code>, <Code>role:Sales</Code>, <Code>policy:ViewRecords</Code>,
+            <Code>persona:Lead</Code> or <Code>user:ana@@example.com</Code>. With <Code>--run</Code>, izzy starts the app with a token of its own. For an app
             that's already running, izzy reads the token from <Code>obj/izzy/preview-token</Code>. See
             <Anchor Href="docs/accessibility/audit">Accessibility audit</Anchor>.
         </TextBlock>

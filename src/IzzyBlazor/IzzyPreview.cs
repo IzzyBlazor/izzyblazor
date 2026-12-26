@@ -4,15 +4,15 @@ namespace IzzyBlazor;
 
 /// <summary>
 /// Names and checks for preview as a role: in Development, a request that carries <see cref="AsHeader"/> and
-/// <see cref="TokenHeader"/> runs as a role, a policy's holder, a persona from <see cref="PersonaFile"/>, or signed
-/// out. The VS Code preview and <c>izzy audit --as</c> add the headers; <c>AddIzzyPreview()</c> and
+/// <see cref="TokenHeader"/> runs as a role, a policy's holder, a persona from <see cref="PersonaFile"/>, one of the
+/// app's accounts, or signed out. The VS Code preview and <c>izzy audit --as</c> add the headers; <c>AddIzzyPreview()</c> and
 /// <c>UseIzzyPreview()</c> turn it on.
 /// </summary>
 public static class IzzyPreview
 {
     /// <summary>
     /// The header that names who to preview as: <c>me</c>, <c>signed-out</c>, <c>role:&lt;Role&gt;</c>,
-    /// <c>policy:&lt;Policy&gt;</c> or <c>persona:&lt;Name&gt;</c>.
+    /// <c>policy:&lt;Policy&gt;</c>, <c>persona:&lt;Name&gt;</c> or <c>user:&lt;email&gt;</c>, an account of the app's.
     /// </summary>
     public const string AsHeader = "X-Izzy-Preview-As";
 

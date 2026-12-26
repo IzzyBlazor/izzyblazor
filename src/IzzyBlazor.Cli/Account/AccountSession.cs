@@ -39,6 +39,12 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
     // Pro's copy has more in it than an account's, so each has its folder: when the plan changes, the copy on
     // the machine is the wrong one, and the right one is downloaded in its place.
     string CatalogFolder => Path.Combine(CatalogRoot, Plan == ItemTier.Pro ? $"{version}.pro" : version);
+
+    /// <summary>
+    /// How long another version's catalog stays unused before a download clears it away. Apps pin their izzy, so
+    /// several versions are in use on one machine.
+    /// </summary>
+    static readonly TimeSpan CatalogKept = TimeSpan.FromDays(30);
     DateTimeOffset Now => clock?.Invoke() ?? DateTimeOffset.UtcNow;
 
     /// <summary>The account service from the environment: <c>~/.izzy</c> (or <c>IZZY_HOME</c>) and <c>IZZY_KEY</c>.</summary>
@@ -81,8 +87,8 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
     {
         if (CiKey || ReadKey(out _) is null) return false;
         if (Plan == ItemTier.Pro) return true;
-        if (Renew(File.ReadAllText(KeyPath).Trim()) is not { Length: > 0 } renewed || Plan != ItemTier.Pro) return false;
-        if (!Directory.Exists(CatalogFolder) && Download(renewed) is { } problem) error.WriteLine(problem);
+        if (Renew(KeyText() ?? "") is not { Length: > 0 } renewed || Plan != ItemTier.Pro) return false;
+        if (!AccountBundle.IsWhole(CatalogFolder) && Download(renewed) is { } problem) error.WriteLine(problem);
         return true;
     }
 
@@ -113,7 +119,7 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
         {
             var key = ReadKey(out var state);
             if (key is null) return null;
-            credential = File.ReadAllText(KeyPath).Trim();
+            credential = KeyText() ?? "";
             if (online && (state == AccountKeyState.Expired || Now - key.Issued > RenewAfter))
             {
                 switch (Renew(credential))
@@ -133,13 +139,27 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
             if (state == AccountKeyState.Expired)
                 error.WriteLine("Your IzzyBlazor login needs renewing. izzy renews it the next time this machine is online.");
         }
-        if (!Directory.Exists(CatalogFolder) && online && Download(credential) is { } problem)
+        var folder = CatalogFolder;
+        var whole = AccountBundle.IsWhole(folder);
+        if (!whole && online)
         {
-            error.WriteLine(problem);
-            CatalogMissing = true;
+            if (Download(credential) is { } problem)
+            {
+                error.WriteLine(problem);
+                CatalogMissing = true;
+            }
+            whole = AccountBundle.IsWhole(folder);
         }
-        return Directory.Exists(CatalogFolder) ? CatalogFolder : null;
+        if (!whole) return null;
+        AccountBundle.Used(folder);
+        return folder;
     }
+
+    /// <summary>
+    /// Whether this version's catalog is on this machine, for izzy doctor: true when it's whole, false when files are
+    /// missing from it, null when it isn't there.
+    /// </summary>
+    public bool? CatalogWhole => Directory.Exists(CatalogFolder) ? AccountBundle.IsWhole(CatalogFolder) : null;
 
     /// <summary>
     /// Whether <see cref="Catalog"/> said why the account's templates couldn't be downloaded (not published for
@@ -203,7 +223,11 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
                         error.WriteLine("The login came back with a key this version of izzy can't check. Update izzy and run izzy login again.");
                         return 1;
                     }
-                    Save(text);
+                    if (!Save(text))
+                    {
+                        error.WriteLine($"izzy couldn't write the login to {KeyPath}. Check that you can write to that folder, then run izzy login again.");
+                        return 1;
+                    }
                     if (Download(text) is { } problem)
                     {
                         output.WriteLine("Logged in.");
@@ -245,11 +269,11 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
             output.WriteLine(ciKey is null ? "Not logged in." : "Not logged in. IZZY_KEY is set in the environment: unset it there.");
             return 0;
         }
-        if (File.Exists(KeyPath))
+        if (KeyText() is { Length: > 0 } key)
         {
             try
             {
-                using var request = new HttpRequestMessage(HttpMethod.Post, "v1/logout") { Headers = { Authorization = new AuthenticationHeaderValue("Bearer", File.ReadAllText(KeyPath).Trim()) } };
+                using var request = new HttpRequestMessage(HttpMethod.Post, "v1/logout") { Headers = { Authorization = new AuthenticationHeaderValue("Bearer", key) } };
                 using var cancel = new CancellationTokenSource(RenewLimit);
                 _http.SendAsync(request, cancel.Token).GetAwaiter().GetResult().Dispose();
             }
@@ -258,8 +282,8 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
                 // Offline: the machine stays listed on the account page until its key runs out.
             }
         }
-        Clear();
-        output.WriteLine("Logged out. The account's templates were removed from this machine.");
+        output.WriteLine(Clear() ? "Logged out. The account's templates were removed from this machine."
+            : $"Logged out. Some of the account's templates are in use, so they're still in {CatalogRoot}: delete that folder when no izzy is running.");
         return 0;
     }
 
@@ -321,13 +345,13 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
     /// </summary>
     public (int Exit, string Message) SendFeedback(string text, string? about, string? from)
     {
-        if (!File.Exists(KeyPath)) return (4, "izzy feedback needs your IzzyBlazor account on this machine. Run izzy login.");
+        if (KeyText() is not { Length: > 0 } key) return (4, "izzy feedback needs your IzzyBlazor account on this machine. Run izzy login.");
         const string later = "Nothing was posted. Try again later, or write to support@izzyblazor.com.";
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Post, "v1/feedback")
             {
-                Headers = { Authorization = new AuthenticationHeaderValue("Bearer", File.ReadAllText(KeyPath).Trim()) },
+                Headers = { Authorization = new AuthenticationHeaderValue("Bearer", key) },
                 Content = JsonContent.Create(new JsonObject { ["text"] = text, ["about"] = about, ["version"] = version, ["os"] = Os, ["from"] = from }),
             };
             using var response = _http.SendAsync(request).GetAwaiter().GetResult();
@@ -352,23 +376,85 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
     AccountKey? ReadKey(out AccountKeyState state)
     {
         state = AccountKeyState.Invalid;
-        return File.Exists(KeyPath) ? AccountKey.Read(File.ReadAllText(KeyPath), publicKeys, Now, out state) : null;
+        return KeyText() is { } text ? AccountKey.Read(text, publicKeys, Now, out state) : null;
     }
 
-    void Save(string key)
+    // A renewed key this machine wouldn't save: this command goes on with it, and the next renews again.
+    string? _unsaved;
+
+    // The key as text, or null when there's none. Another izzy may be renewing it: the file is opened so that one
+    // can replace it, and asked for again when it's held for a moment.
+    string? KeyText()
     {
-        Directory.CreateDirectory(home);
-        // The owner's alone from the moment it exists, not made readable and then closed.
-        var options = new FileStreamOptions { Mode = FileMode.Create, Access = FileAccess.Write };
-        if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
-        using var file = new StreamWriter(KeyPath, new System.Text.UTF8Encoding(false), options);
-        file.Write(key + "\n");
+        if (_unsaved is not null) return _unsaved;
+        string? text = null;
+        Briefly(() =>
+        {
+            try
+            {
+                using var file = new StreamReader(new FileStream(KeyPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+                text = file.ReadToEnd().Trim();
+            }
+            catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { }
+        });
+        return text;
     }
 
-    void Clear()
+    // Written beside the key and renamed over it, so an izzy reading it gets the old one or the new one, whole.
+    bool Save(string key)
     {
+        var written = $"{KeyPath}.{Guid.NewGuid():N}.new";
+        try
+        {
+            Directory.CreateDirectory(home);
+            // The owner's alone from the moment it exists, not made readable and then closed.
+            var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write };
+            if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+            using (var file = new StreamWriter(written, new System.Text.UTF8Encoding(false), options)) file.Write(key + "\n");
+            if (Briefly(() => File.Move(written, KeyPath, overwrite: true)))
+            {
+                _unsaved = null;
+                return true;
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        try { File.Delete(written); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        return false;
+    }
+
+    // Tries again for a fifth of a second while another izzy holds the file; false when it still does.
+    static bool Briefly(Action action)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                action();
+                return true;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                if (attempt == 10) return false;
+                Thread.Sleep(20);
+            }
+        }
+    }
+
+    // The login leaves this machine; false when some of the catalog is in use and stays.
+    bool Clear()
+    {
+        _unsaved = null;
         if (File.Exists(KeyPath)) File.Delete(KeyPath);
-        if (Directory.Exists(CatalogRoot)) Directory.Delete(CatalogRoot, recursive: true);
+        try
+        {
+            if (Directory.Exists(CatalogRoot)) Directory.Delete(CatalogRoot, recursive: true);
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
 
     // The new key; "" when the service refuses this one (logged out, or the account is gone); null when it
@@ -384,7 +470,7 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
             if (!response.IsSuccessStatusCode) return null;
             var renewed = (string?)JsonNode.Parse(response.Content.ReadAsStringAsync(cancel.Token).GetAwaiter().GetResult())?["key"];
             if (AccountKey.Read(renewed, publicKeys, Now, out var state) is null || state != AccountKeyState.Valid) return null;
-            Save(renewed!);
+            if (!Save(renewed!)) _unsaved = renewed;
             return renewed;
         }
         catch (Exception e) when (e is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
@@ -410,16 +496,30 @@ sealed class AccountSession(string home, Uri service, IReadOnlyDictionary<string
             var signature = response.Headers.TryGetValues("X-Izzy-Signature", out var values) ? values.FirstOrDefault() : null;
             if (!AccountBundle.Verify(bundle, signature, publicKeys))
                 return "The downloaded templates aren't signed by IzzyBlazor, so they weren't kept. Update izzy and try again.";
-            // One version's catalog at a time: an update replaces the last.
-            if (Directory.Exists(CatalogRoot)) Directory.Delete(CatalogRoot, recursive: true);
             Directory.CreateDirectory(CatalogRoot);
             AccountBundle.Unpack(bundle, CatalogFolder);
+            ClearUnused();
             return null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return $"izzy couldn't save the account's templates in {CatalogRoot}: {e.Message} Close any other izzy that is running, check that you can write to that folder, then run the command again.";
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
         {
             return $"The account's templates for izzy {version} aren't on this machine yet, and izzy couldn't reach {service.Host}. Connect and run the command again.";
         }
+    }
+
+    // Other versions' catalogs nobody has used for a while. One that can't be deleted stays for the next time.
+    void ClearUnused()
+    {
+        try
+        {
+            foreach (var folder in Directory.GetDirectories(CatalogRoot))
+                if (folder != CatalogFolder && DateTime.UtcNow - AccountBundle.LastUsed(folder) > CatalogKept) AccountBundle.Discard(folder);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 
     static void OpenBrowser(string address)

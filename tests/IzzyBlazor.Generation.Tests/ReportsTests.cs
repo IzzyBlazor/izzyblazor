@@ -60,6 +60,13 @@ public sealed class ReportsTests : IDisposable
         File.WriteAllText(context, text[..text.LastIndexOf('}')] + "    public DbSet<Client> Clients => Set<Client>();\n    public DbSet<Invoice> Invoices => Set<Invoice>();\n}\n");
         Assert.Equal(0, Izzy(app, ItemTier.Pro, "add", "crud", "Invoice", "--mode", "pages").Exit);
 
+        // A form asks for the models first: what each option takes, with izzy's own pick, or why a model can't have a report.
+        var models = System.Text.Json.Nodes.JsonNode.Parse(Izzy(app, ItemTier.Pro, "show", "page", "reports", "--json").Out)!["models"]!.AsArray();
+        string Options(string field) => models.Single(m => (string)m!["name"]! == "Invoice")![field] is { } o
+            ? string.Join(" ", o["choices"]!.AsArray().Select(c => (string)c!["name"]!)) + " -> " + (string)o["default"]! : "";
+        Assert.Equal(("CreatedAt IssuedAt -> IssuedAt", "Total -> Total", "Number Status Client -> Status"), (Options("date"), Options("amount"), Options("by")));
+        Assert.Contains("no date", (string)models.Single(m => (string)m!["name"]! == "Client")!["note"]!);
+
         var made = Izzy(app, ItemTier.Pro, "add", "page", "reports", "Invoice", "--by", "Client");
         Assert.True(made.Exit == 0, made.Error);
         // The date it was issued, not when its row was made.

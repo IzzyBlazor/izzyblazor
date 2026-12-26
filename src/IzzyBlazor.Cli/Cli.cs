@@ -878,6 +878,11 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 catch (UsageException) when (projectPath is null) { }
                 if (initProject is not null) described["app"] = AppFoundJson(initProject);
             }
+            if (m.Kind == ItemKind.Page)
+            {
+                described["route"] = TemplateRoute(m);
+                described["migration"] = TemplateMigrations.GetValueOrDefault(m.Id);
+            }
             // The admin pages: the policy each asks for and who has it.
             if (AdminAccess(m.Id, templateProject) is { } adminAccess) described["access"] = adminAccess;
             if (templateProject is not null)
@@ -2293,6 +2298,17 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (account is null) Check("account", "Account", "info", "This izzy has no account service");
         else if (!account.SignedIn) Check("account", "Account", "info", "Not logged in", "Everything open works without an account. A free account adds app starters, blocks, the CRM kit and the audit's verdicts.", "Log in with a free account.", "izzy login");
         else Check("account", "Account", "ok", account.Preview ? "Logged in: Pro preview" : account.Plan == ItemTier.Pro ? "Logged in: Pro" : "Logged in: Free");
+        // The account's copy of the templates: with files missing, a command would work from half of it.
+        if (account is { SignedIn: true })
+            switch (account.CatalogWhole)
+            {
+                case true: Check("templates", "Account templates", "ok", $"On this machine, for izzy {izzy}"); break;
+                case false:
+                    Check("templates", "Account templates", "warn", $"Damaged: files are missing for izzy {izzy}", "izzy doesn't use a damaged copy. It downloads the templates again the next time it adds or makes something.",
+                        "Connect to the internet and run the command you need.");
+                    break;
+                default: Check("templates", "Account templates", "info", $"Not on this machine yet, for izzy {izzy}", "izzy downloads them the first time it adds or makes something."); break;
+            }
 
         string? chrome = null;
         string? wrong = null;
@@ -2661,6 +2677,37 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         return new VersionMove(project, layout, files, inserts, warnings, from, unread || unversioned.Count > 0 && !central);
     }
 
+    // Preview as a role in an app that has a login and was made before the starters had it: what izzy preview add
+    // writes, with its files' paths from the layout's root. None when the app has it, has no login, moves to a release
+    // without it, or said no (--no-preview, or izzy init's own setting).
+    (List<TextInsert> Inserts, string? Warning) PreviewWithMove(ProjectInfo project, AppLayout layout, string target, bool wanted)
+    {
+        if (!wanted || Releases.Compare(target, AppPreview.FirstVersion) < 0 || project.ReadFile(project.Host + "Program.cs") is null) return ([], null);
+        try
+        {
+            if ((JsonNode.Parse(project.ReadFile(".izzy/items.json") ?? "{}")?["items"] as JsonArray ?? [])
+                .Any(i => (string?)i?["id"] == "init" && i?["settings"]?["Preview"]?.ToString() == "false")) return ([], null);
+        }
+        catch (Exception e) when (e is JsonException or InvalidOperationException) { }
+        var state = AppPreview.Read(project);
+        if (!state.Login || state.Installed) return ([], null);
+        try
+        {
+            var folder = Path.GetRelativePath(layout.Root, project.Directory!).Replace('\\', '/');
+            return ([.. AppPreview.Changes(state).Select(i => folder == "." ? i : i with { Path = $"{folder}/{i.Path}" })], null);
+        }
+        catch (UsageException e)
+        {
+            return ([], $"Preview as a role wasn't set up: {e.Message}");
+        }
+    }
+
+    // What a move adds to the app besides versions, for its JSON.
+    static JsonArray Adds(IReadOnlyList<TextInsert> preview) => preview.Count == 0 ? [] :
+        [new JsonObject { ["id"] = "preview", ["paths"] = new JsonArray([.. preview.Select(i => i.Path).Distinct().Select(p => (JsonNode)p)]), ["message"] = PreviewAdded }];
+
+    const string PreviewAdded = "Preview as a role (AddIzzyPreview and UseIzzyPreview), so the VS Code preview and izzy audit --as can show the app as a role, an account or signed out. It runs only in Development. --no-preview leaves it out.";
+
     // izzy upgrade: moves the app to a release (the newest, or --to), with what the releases in between renamed
     // or removed. Without --apply it is the plan and writes nothing: the versions it would move and every use of
     // a renamed or removed name, by file and line, CSS variables too (free). --apply moves the IzzyBlazor packages
@@ -2670,7 +2717,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     // izzy upgrade --plan (Pro): what the move needs before it moves (PlanMove).
     int Upgrade(Args args)
     {
-        const string usage = "izzy upgrade [--to <version>] [--apply] [--from <version>] [--no-build] [--project <path>] [--dry-run] [--diff] [--json], or izzy upgrade --plan [--to <version>] [--no-restore] [--project <path>] [--json]";
+        const string usage = "izzy upgrade [--to <version>] [--apply] [--from <version>] [--no-build] [--no-preview] [--project <path>] [--dry-run] [--diff] [--json], or izzy upgrade --plan [--to <version>] [--no-restore] [--project <path>] [--json]";
         Words(args, 1, usage);
         var from = args.Take("from");
         var to = args.Take("to");
@@ -2679,6 +2726,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var plan = args.Switch("plan");
         var restore = !args.Switch("no-restore");
         var build = !args.Switch("no-build");
+        var previews = !args.Switch("no-preview");
         if (args.Has("global")) throw new UsageException("izzy upgrade moves an app. To update the izzy on this machine: dotnet tool update -g IzzyBlazor.Cli --prerelease");
         var flags = Flags(args);
         NoSettings(args);
@@ -2702,7 +2750,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 error.WriteLine("izzy upgrade --plan comes with IzzyBlazor Pro. izzy upgrade, without it, lists the versions it moves and what the releases renamed or removed. If your account has Pro, run izzy login.");
                 return 3;
             }
-            return PlanMove(app, from, to, restore, flags.Json);
+            return PlanMove(app, from, to, restore, previews, flags.Json);
         }
 
         var target = to ?? (releases ?? Releases.FromEnvironment()).Latest(TimeSpan.FromSeconds(10))
@@ -2739,7 +2787,10 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var fixes = pro ? uses.Where(u => u.Fix is not null).Select(u => u.Fix!).DistinctBy(f => (f.Path, f.Offset)).ToList() : [];
         var found = uses.Where(u => !u.Closing).ToList();
         var byHand = found.Count(u => u.Fix is null || !pro);
-        var changeset = new Changeset { Creates = [], Inserts = [.. move.Inserts, .. fixes], Packages = [], Conflicts = [], Warnings = warnings };
+        // With the library's move, never by itself: an app already on the release keeps what it has.
+        var (preview, noPreview) = PreviewWithMove(project, layout, target, previews && move.Inserts.Any(i => !ToolManifest.Is(i.Path)));
+        if (noPreview is not null) warnings.Add(noPreview);
+        var changeset = new Changeset { Creates = [], Inserts = [.. move.Inserts, .. fixes, .. preview], Packages = [], Conflicts = [], Warnings = warnings };
         Expect(changeset);
         var write = apply && !flags.DryRun && changeset.Inserts.Count > 0;
         // Written first: a file that can't be written ends the command before it says anything was.
@@ -2760,6 +2811,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             json["renamesFrom"] = start;
             json["renamesTo"] = known;
             json["pro"] = pro;
+            json["adds"] = Adds(preview);
+            json["notes"] = new JsonArray(preview.Count > 0 ? [PreviewAdded] : []);
             json["changes"] = new JsonArray(between.Select(c => (JsonNode)c.Json()).ToArray());
             json["uses"] = new JsonArray(found.Select(u =>
             {
@@ -2795,6 +2848,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 ? $"{(write ? "Updated" : "Would update")} {project.Name} {versions}"
                 : $"{(write ? "Updated" : "Would update")} {project.Name}'s izzy to {target}. Set its IzzyBlazor version to {target} by hand: izzy can't read it.");
         }
+        if (preview.Count > 0) output.WriteLine($"{(write ? "Added" : "Would add")} to {preview[0].Path}: {PreviewAdded}");
         // With --diff the renames are in the diff: what's left is listed.
         foreach (var use in found.Where(u => !flags.Diff || !pro || u.Fix is null)) output.WriteLine($"{use.Path}:{use.Line}:{use.Column}  {use.Change.Line}");
         var renamable = found.Count(u => u.Fix is not null);
@@ -2821,7 +2875,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     // the person must change that izzy upgrade --apply doesn't (global.json, Dockerfiles, CI, packages that move with
     // .NET, and what a trial restore refuses); what it couldn't check; and the uses of what the releases in
     // between renamed or removed. Writes nothing.
-    int PlanMove(ProjectInfo project, string? from, string? to, bool restore, bool json)
+    int PlanMove(ProjectInfo project, string? from, string? to, bool restore, bool previews, bool json)
     {
         var layout = AppLayout.Of(project);
         var root = layout.Root;
@@ -2921,6 +2975,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             restored = trial.NeedsYou.Count == 0 && trial.Unchecked.Count == 0;
         }
 
+        var (preview, noPreview) = PreviewWithMove(project, layout, to, previews && from != to);
+        if (noPreview is not null) warnings.Add(noPreview);
         // What the releases in between renamed or removed, and where the app uses it: izzy upgrade's work after the move.
         var between = from is not null && Releases.Compare(from, to) < 0 ? Changes.Between(from, to) : [];
         var uses = new List<ChangeUse>();
@@ -2952,6 +3008,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 ["needsYou"] = new JsonArray(needsYou.Select(n => (JsonNode)n.Json()).ToArray()),
                 ["unchecked"] = new JsonArray(notChecked.Select(n => (JsonNode)n.Json()).ToArray()),
                 ["restored"] = restored,
+                ["adds"] = Adds(preview),
                 ["changes"] = new JsonArray(between.Select(c => (JsonNode)c.Json()).ToArray()),
                 ["uses"] = new JsonArray(uses.Select(u =>
                 {
@@ -2988,6 +3045,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             output.WriteLine("For you to change (izzy upgrade --apply doesn't):");
             foreach (var finding in needsYou) output.WriteLine($"  {Where(finding.Path, finding.Line)}{finding.Message}");
         }
+        if (preview.Count > 0) output.WriteLine($"izzy upgrade --apply adds to {preview[0].Path}: {PreviewAdded}");
         if (notChecked.Count > 0)
         {
             output.WriteLine("Not checked:");

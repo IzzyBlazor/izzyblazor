@@ -34,6 +34,17 @@ static partial class AppPreview
 
     /// <summary>The release Preview as a role came with: the one after 0.1.0-alpha.33.</summary>
     public const string FirstVersion = "0.1.0-alpha.34";
+
+    /// <summary>The release that can preview as any account (user:&lt;email&gt;): the one after 0.1.0-alpha.41.</summary>
+    public const string AccountsVersion = "0.1.0-alpha.42";
+
+    /// <summary>Whether the app can preview as any of its accounts: it has Identity's, registered with the preview, and a release that takes user:&lt;email&gt;.</summary>
+    public static bool Accounts(State state, string? version) => state is { Installed: true, UserType: not null, PlainServices: false }
+        && (version is null || version == Generator.IzzyBlazorVersion || Releases.Compare(version, AccountsVersion) >= 0);
+
+    /// <summary>What izzy upgrade and izzy auth add say when they add it.</summary>
+    public const string Added = "Program.cs has Preview as a role now (AddIzzyPreview and UseIzzyPreview): the VS Code preview and izzy audit --as can show the app as a role, an account or signed out. It runs only in Development.";
+
     const string KeepComment = "// A preview persona (izzy preview) isn't a signed-in account: keep it.";
     const string Keep = "if (IzzyBlazor.IzzyPreview.IsPreview(authenticationState.User)) return true;";
 

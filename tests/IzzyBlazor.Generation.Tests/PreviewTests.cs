@@ -50,6 +50,28 @@ public sealed class PreviewTests : IDisposable
     }
 
     [Fact]
+    public void An_app_gets_Preview_as_with_its_login_or_with_an_upgrade()
+    {
+        Assert.Equal(0, Izzy("new", "starter", "blazor", "-o", ".", "-n", "Shop", "--no-restore").Exit);
+        var added = Izzy("auth", "add", "individual");
+        Assert.True(added.Exit == 0, added.Error);
+        var shown = JsonNode.Parse(Izzy("preview", "--json").Out)!;
+        Assert.True((bool)shown["installed"]!);
+        Assert.True((bool)shown["accounts"]!);
+        Assert.Empty(shown["warnings"]!.AsArray());
+
+        // As an app from before the starters had it, on an older release.
+        File.WriteAllText(Path.Combine(_work, "Program.cs"), Regex.Replace(Read("Program.cs"), @"^.*(izzy preview|IzzyPreview).*\n", "", RegexOptions.Multiline));
+        File.WriteAllText(Path.Combine(_work, "Shop.csproj"), Regex.Replace(Read("Shop.csproj"), @"(Include=""IzzyBlazor"" Version="")[^""]+", "${1}0.1.0-alpha.36"));
+        string[] upgrade = ["upgrade", "--to", Generator.IzzyBlazorVersion, "--apply", "--no-build"];
+        Assert.Empty(JsonNode.Parse(Izzy([.. upgrade, "--no-preview", "--dry-run", "--json"]).Out)!["adds"]!.AsArray());
+        Assert.Equal("preview", (string)JsonNode.Parse(Izzy([.. upgrade, "--dry-run", "--json"]).Out)!["adds"]![0]!["id"]!);
+        var moved = Izzy(upgrade);
+        Assert.True(moved.Exit == 0, moved.Error);
+        Assert.True((bool)JsonNode.Parse(Izzy("preview", "--json").Out)!["installed"]!);
+    }
+
+    [Fact]
     public void Preview_lists_a_persona_for_each_role_and_policy()
     {
         NewApp();

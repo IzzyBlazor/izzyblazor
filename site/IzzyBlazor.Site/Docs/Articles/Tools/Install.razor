@@ -71,6 +71,10 @@
             <Code>--from</Code>.
         </TextBlock>
         <TextBlock>
+            An app with a login also gets <Anchor Href="tools/cli/preview">Preview as a role</Anchor> with the move, if it
+            doesn't have it. <Code>--no-preview</Code> leaves it out.
+        </TextBlock>
+        <TextBlock>
             Before you move, <Code>izzy upgrade --plan</Code> (Pro) shows what else the move requires. It lists the target
             framework and packages the release needs, and what you change yourself: <Code>global.json</Code>,
             Dockerfile images, the .NET version in CI, and packages released with .NET. It then restores a copy of your

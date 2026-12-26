@@ -143,9 +143,20 @@ internal sealed class PreviewMiddleware(
         var colon = value.IndexOf(':');
         var kind = colon < 0 ? value : value[..colon];
         var name = colon < 0 ? "" : value[(colon + 1)..].Trim();
-        if (name.Length == 0 || kind is not ("role" or "policy" or "persona"))
+        if (name.Length == 0 || kind is not ("role" or "policy" or "persona" or "user"))
         {
-            return $"'{value}' isn't a preview value. Use me, signed-out, role:<Role>, policy:<Policy> or persona:<Name>.";
+            return $"'{value}' isn't a preview value. Use me, signed-out, role:<Role>, policy:<Policy>, persona:<Name> or user:<email>.";
+        }
+
+        if (kind == "user")
+        {
+            if (await accounts.FindByEmailAsync(name) is not { } account)
+            {
+                return $"no account {name}.";
+            }
+
+            context.User = Mark(account, marker);
+            return null;
         }
 
         IReadOnlyList<PreviewPersona> personas;

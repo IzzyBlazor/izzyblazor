@@ -86,6 +86,19 @@ public sealed class AccountTests : IDisposable
         Assert.Equal("https://account.test/device?code=WDJB-MJHT", opened);
         Assert.Equal(2, service.TokenRequests);
 
+        // Another version's copy stays, for the app that pins it, until nobody has used it for a month.
+        var catalog = Path.Combine(_home, "catalog");
+        Directory.CreateDirectory(Path.Combine(catalog, "9.9.8"));
+        Directory.CreateDirectory(Path.Combine(catalog, "9.9.0"));
+        Directory.SetLastWriteTimeUtc(Path.Combine(catalog, "9.9.0"), DateTime.UtcNow.AddDays(-40));
+        // A copy with a file missing isn't used as if it were whole: izzy doctor says so, and the next command downloads it.
+        var lost = Directory.GetFiles(Path.Combine(catalog, version), "*.razor", SearchOption.AllDirectories)[0];
+        File.Delete(lost);
+        Assert.Contains("Damaged: files are missing", Izzy("doctor").Out);
+        Assert.Equal(0, Izzy("new", "starter", "sidebar", "-n", "Acme", "--dry-run").Exit);
+        Assert.True(File.Exists(lost));
+        Assert.Equal(["9.9.8", "9.9.9"], Directory.GetDirectories(catalog).Select(Path.GetFileName).Order());
+
         // From here the service isn't needed: the key is a day old at most, the catalog is on the machine.
         service.Down = true;
         var created = Izzy("new", "starter", "sidebar", "-n", "Acme", "--dry-run");

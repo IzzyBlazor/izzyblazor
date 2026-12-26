@@ -28,6 +28,7 @@ sealed partial class Cli
                 ["contract"] = Commands.Contract,
                 ["project"] = new JsonObject { ["name"] = project.Name, ["folder"] = project.Directory, ["server"] = project.Host },
                 ["installed"] = state.Installed,
+                ["accounts"] = AppPreview.Accounts(state, ProjectVersion(_projectFolder)),
                 ["header"] = AppPreview.AsHeader,
                 ["tokenHeader"] = AppPreview.TokenHeader,
                 ["tokenEnv"] = AppPreview.TokenEnvironmentVariable,
@@ -48,6 +49,7 @@ sealed partial class Cli
         {
             output.WriteLine();
             output.WriteLine($"Each request carries {AppPreview.AsHeader} and {AppPreview.TokenHeader}, the run's token ({AppPreview.TokenEnvironmentVariable}, else {project.Host}{AppPreview.TokenFile}).");
+            if (AppPreview.Accounts(state, ProjectVersion(_projectFolder))) output.WriteLine("Any account works too, by its email: user:<email>. izzy user lists them.");
             output.WriteLine("izzy preview persona add <name> --role <Role> adds one of your own; izzy audit <path> --run --as <persona> audits a page as one.");
         }
         foreach (var warning in state.Warnings.Where(w => w != AppPreview.NoLogin)) error.WriteLine($"warning: {warning}");
@@ -271,10 +273,10 @@ sealed partial class Cli
     {
         var value = given.Trim();
         if (value is "me" or "signed-out" || value.StartsWith("role:", StringComparison.Ordinal) || value.StartsWith("policy:", StringComparison.Ordinal)
-            || value.StartsWith("persona:", StringComparison.Ordinal))
+            || value.StartsWith("persona:", StringComparison.Ordinal) || value.StartsWith("user:", StringComparison.Ordinal))
             return value;
         if (project is null)
-            throw new UsageException($"--as {value}: izzy reads the personas from the app's files. Run it in the app's folder or name the app with --project, or give the header's value (me, signed-out, role:<Role>, policy:<Policy>, persona:<Name>).");
+            throw new UsageException($"--as {value}: izzy reads the personas from the app's files. Run it in the app's folder or name the app with --project, or give the header's value (me, signed-out, role:<Role>, policy:<Policy>, persona:<Name>, user:<email>).");
         var personas = PreviewPersonas(project, users: false);
         return (personas.FirstOrDefault(p => p.Source == "custom" && p.Name.Equals(value, StringComparison.OrdinalIgnoreCase))
                 ?? personas.FirstOrDefault(p => p.Name.Equals(value, StringComparison.OrdinalIgnoreCase)))?.As

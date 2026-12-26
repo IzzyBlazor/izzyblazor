@@ -116,15 +116,75 @@ public static partial class AccountBundle
     }
 
     /// <summary>
+    /// The list of a copy's files with their lengths, written last: a copy without it, or with a file missing or
+    /// cut short, isn't whole.
+    /// </summary>
+    const string FileList = ".files";
+
+    /// <summary>
+    /// Whether <paramref name="folder"/> holds a whole copy of a bundle, as <see cref="Unpack"/> left it: every file
+    /// there, at its length.
+    /// </summary>
+    public static bool IsWhole(string folder)
+    {
+        try
+        {
+            var list = File.ReadAllLines(Path.Combine(folder, FileList));
+            return list.Length > 0 && list.All(line => line.Split('\t', 2) is [var length, var name]
+                && new FileInfo(Path.Combine(folder, name)) is { Exists: true } file && file.Length.ToString(System.Globalization.CultureInfo.InvariantCulture) == length);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Marks a copy as used now, for the clean-up of those nobody uses. A failure changes nothing.</summary>
+    public static void Used(string folder)
+    {
+        try
+        {
+            var list = Path.Combine(folder, FileList);
+            if (DateTime.UtcNow - File.GetLastWriteTimeUtc(list) > TimeSpan.FromDays(1)) File.SetLastWriteTimeUtc(list, DateTime.UtcNow);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+
+    /// <summary>When a copy was last used; one from before copies kept a list, when it was made.</summary>
+    public static DateTime LastUsed(string folder) =>
+        Path.Combine(folder, FileList) is var list && File.Exists(list) ? File.GetLastWriteTimeUtc(list) : Directory.GetLastWriteTimeUtc(folder);
+
+    /// <summary>
+    /// Deletes a copy, renamed first so nothing reads it half deleted. One in use (Windows) or that can't be deleted
+    /// is left: false when it's still in place.
+    /// </summary>
+    public static bool Discard(string folder)
+    {
+        try
+        {
+            var old = $"{folder}.{Guid.NewGuid():N}.old";
+            Directory.Move(folder, old);
+            try { Directory.Delete(old, recursive: true); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return !Directory.Exists(folder);
+        }
+    }
+
+    /// <summary>
     /// Unpacks a bundle into <paramref name="folder"/>, replacing what is there. It is unpacked beside the
-    /// folder first, so a command that stops halfway leaves the old copy or none, never half of one.
+    /// folder first, under a name of its own, and renamed into place: a command that stops halfway, or two at
+    /// once, never leave half of one. A whole copy another command put there meanwhile is kept.
     /// </summary>
     public static void Unpack(byte[] bundle, string folder)
     {
         folder = Path.GetFullPath(folder);
-        var staging = folder + ".new";
-        if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true);
+        var staging = $"{folder}.{Guid.NewGuid():N}.new";
         Directory.CreateDirectory(staging);
+        var list = new List<string>();
         using (var zip = new ZipArchive(new MemoryStream(bundle), ZipArchiveMode.Read))
         {
             foreach (var entry in zip.Entries)
@@ -139,10 +199,21 @@ public static partial class AccountBundle
                 }
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                 entry.ExtractToFile(target, overwrite: true);
+                list.Add(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{entry.Length}\t{entry.FullName}"));
             }
         }
-        if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
-        Directory.Move(staging, folder);
+        File.WriteAllLines(Path.Combine(staging, FileList), list);
+        if (Directory.Exists(folder) && !IsWhole(folder) && !Discard(folder))
+        {
+            Discard(staging);
+            throw new IOException($"{folder} is damaged and in use.");
+        }
+        try
+        {
+            if (!Directory.Exists(folder)) Directory.Move(staging, folder);
+        }
+        catch (IOException) when (IsWhole(folder)) { }
+        if (Directory.Exists(staging)) Discard(staging);
     }
 
     // One date for every entry, so the same files make the same bytes and the same signature.

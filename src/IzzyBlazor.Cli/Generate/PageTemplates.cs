@@ -18,6 +18,26 @@ sealed partial class Cli
         ["users"] = AppUsers.Policy, ["roles"] = AppRoles.Policy, ["audit-log"] = AppAuditLog.Policy, ["help-center"] = AppHelpCenter.Policy,
     };
 
+    /// <summary>The name izzy suggests for the migration that makes a page template's tables, by template; the others have none.</summary>
+    static readonly Dictionary<string, string> TemplateMigrations = new()
+    {
+        ["notifications"] = "Notifications", ["notes"] = "Notes", ["contact-form"] = "ContactForm", ["help-center"] = "HelpCenter", ["audit-log"] = "AuditLog", ["users"] = "Users",
+    };
+
+    /// <summary>
+    /// Where a page template goes with its default settings, or null for one with no address of its own: notes is a
+    /// section of other pages, and a reports page's address and a blank page's come from the name they're given.
+    /// </summary>
+    static string? TemplateRoute(ItemManifest m) => m.Id switch
+    {
+        "users" => "/" + AppUsers.Route,
+        "roles" => "/" + AppRoles.Route,
+        "audit-log" => "/" + AppAuditLog.Route,
+        "notifications" => "/" + AppNotifications.Route,
+        "access-denied" => "/Account/AccessDenied",
+        _ => m.Parameters.FirstOrDefault(p => p.Name == "Route")?.Default is { Length: > 0 } route ? "/" + route : null,
+    };
+
     /// <summary>
     /// fits (true, or false with reason: the sentence the add prints), missing (what the template needs that the app
     /// hasn't, by id: individual-accounts, sign-in, ef-database, email) and has (null, or each copy the app has:
@@ -64,22 +84,26 @@ sealed partial class Cli
 
         // The admin pages: what their own add says. The rest: what they need, in the words of the add's check.
         string? reason = null;
-        if (m.Id is "users" or "roles" or "audit-log" or "notifications" or "help-center" or "contact-form")
+        var migration = TemplateMigrations.GetValueOrDefault(m.Id);
+        if (m.Id is "users" or "roles" or "audit-log" or "notifications" or "help-center" or "contact-form" or "notes")
         {
             try
             {
                 var state = auth ?? Auth.Read(project, userSecrets);
-                _ = m.Id switch
+                var notes = m.Id switch
                 {
-                    "users" => (object)AppUsers.Add(project, state, item, []),
-                    "roles" => AppRoles.Add(project, state, item),
-                    "notifications" => AppNotifications.Add(project, state, item),
-                    "help-center" => AppHelpCenter.Add(project, state, item, new Dictionary<string, string>()),
+                    "users" => AppUsers.Add(project, state, item, []).Notes,
+                    "roles" => AppRoles.Add(project, state, item).Notes,
+                    "notifications" => AppNotifications.Add(project, state, item).Notes,
+                    "notes" => AppNotes.Add(project, state, item).Notes,
+                    "help-center" => AppHelpCenter.Add(project, state, item, new Dictionary<string, string>()).Notes,
                     // The starter's own Contact page has the default address: that asks for a --route, and doesn't stop the form from fitting.
                     "contact-form" => AppContactForm.Add(project, state, item, !AppContactForm.In(project) && Pages.RouteOf(project, "contact") is not null
-                        ? new Dictionary<string, string> { ["Route"] = "contact-us" } : []),
-                    _ => AppAuditLog.Add(project, state, item),
+                        ? new Dictionary<string, string> { ["Route"] = "contact-us" } : []).Notes,
+                    _ => AppAuditLog.Add(project, state, item).Notes,
                 };
+                // What this app needs, as the add says it: none when the tables or columns are there already.
+                migration = notes.Select(n => Regex.Match(n, @"\bmigrations add (?<name>\w+)")).FirstOrDefault(n => n.Success)?.Groups["name"].Value;
             }
             catch (Exception e) when (e is UsageException or GenerationException)
             {
@@ -100,7 +124,9 @@ sealed partial class Cli
             ["reason"] = reason,
             ["missing"] = new JsonArray([.. missing.Select(x => (JsonNode)x)]),
             ["has"] = Has(m, project),
+            ["migration"] = migration,
         };
+        if (m.Id == "reports") result["models"] = Crud.ReportModels(project);
         return result;
     }
 

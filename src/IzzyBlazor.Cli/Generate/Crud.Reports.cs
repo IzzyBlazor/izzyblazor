@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -34,6 +35,70 @@ static partial class Crud
         var text = Encoding.UTF8.GetString(bytes).Replace("{{RootNamespace}}", project.RootNamespace, StringComparison.Ordinal);
         var read = project.ReadFile;
         return project with { ReadFile = p => p == path ? text : read(p), Added = new Dictionary<string, string> { [path] = text } };
+    }
+
+    // SQLite can't compare a DateTimeOffset, so a report there can't count by one.
+    static bool NoReportDate(ModelField f, string program) => Regex.IsMatch(f.Type, @"\bDateTimeOffset\??$") && Regex.IsMatch(program, @"\bUseSqlite\b");
+
+    // What --amount takes: the model's numbers, but for a link's key.
+    static List<ModelField> ReportNumbers(ModelInfo info) => [.. info.Fields.Where(f => f.Numeric && !info.References.Any(r => r.Property == f.Name))];
+
+    // What --by takes: a choice, a yes-no, a link people have a name for, or text.
+    static List<ModelField> ReportGroups(ModelInfo info, IReadOnlyList<Linked> links) =>
+        [.. info.Fields.Where(f => f.Kind == FieldKind.Enum && !f.Flags || f.Kind == FieldKind.Bool || links.FirstOrDefault(l => l.Fk.Name == f.Name)?.Display is not null
+            || f.Kind == FieldKind.Text && !info.References.Any(r => r.Property == f.Name) && !f.ReadOnly)];
+
+    /// <summary>
+    /// The models add page reports would take in this app (izzy show page reports --json): each class with a key, where
+    /// it is, what --date, --amount and --by can be with izzy's own pick, its page's address and, when it can't have a
+    /// report, why (note). The picks are the command's own, so the list and the command agree.
+    /// </summary>
+    public static JsonArray ReportModels(ProjectInfo project)
+    {
+        var program = project.ReadFile(project.Host + "Program.cs") ?? "";
+        var nullable = NullableOn(project, false);
+        var trees = ModelReader.Parse(SourceFiles(project));
+        var candidates = ModelReader.Candidates(trees);
+        var list = new JsonArray();
+        foreach (var c in candidates)
+        {
+            var entry = new JsonObject
+            {
+                ["name"] = candidates.Count(o => o.Name == c.Name) > 1 ? c.FullName : c.Name, ["path"] = c.Path, ["line"] = c.Line,
+                ["note"] = null, ["contexts"] = new JsonArray(), ["route"] = null, ["routeTaken"] = null, ["date"] = null, ["amount"] = null, ["by"] = null,
+            };
+            list.Add(entry);
+            try
+            {
+                var info = ModelReader.Read(trees, c.FullName, nullable);
+                var name = Plural(info.Name);
+                var route = "reports/" + Kebab(name);
+                var settings = new Dictionary<string, string>(StringComparer.Ordinal);
+                // Several contexts have it: the person chooses one, and the fields are the same in each.
+                if (info.Contexts.Count > 1) settings["Context"] = info.Contexts[0].Name;
+                var taken = Pages.RouteOf(project, route, [$"{project.Host}Components/Pages/{name}/Reports.razor"]);
+                if (taken is not null) settings["Route"] = $"{route}-{Guid.NewGuid():N}";
+                PrepareReport(project, c.FullName, settings, [], []);
+                var context = info.Contexts.First(x => x.Name == settings["Context"]);
+                var links = Links(project, info, trees, nullable, context, dapper: false, pro: true, http: false, pages: false, [], [], []).References;
+                JsonObject Choice(IEnumerable<ModelField> fields, string pick) => new()
+                {
+                    ["choices"] = new JsonArray([.. fields.Select(f => (JsonNode)new JsonObject { ["name"] = FieldName(info, f), ["label"] = f.Label })]),
+                    ["default"] = pick,
+                };
+                entry["contexts"] = new JsonArray([.. info.Contexts.Select(x => (JsonNode)x.Name)]);
+                entry["route"] = "/" + route;
+                entry["routeTaken"] = taken;
+                entry["date"] = Choice(info.Fields.Where(f => f.Kind is FieldKind.Date or FieldKind.DateTime && !NoReportDate(f, program)), settings["Date"]);
+                entry["amount"] = Choice(ReportNumbers(info), settings["Amount"]);
+                entry["by"] = Choice(ReportGroups(info, links), settings["By"]);
+            }
+            catch (UsageException e)
+            {
+                entry["note"] = e.Message;
+            }
+        }
+        return list;
     }
 
     /// <summary>What the reports page is made from: the settings left out get their defaults here, from the model and the app.</summary>
@@ -85,7 +150,7 @@ static partial class Crud
         ModelField Pick(string option, string given, List<ModelField> from, string what) => FieldNamed(info, given) is { } f && from.Contains(f) ? f
             : throw new UsageException($"--{option} is {what}, and {info.Name} has no {given} that is one. It has: {Names(from)}.");
         // SQLite can't compare a DateTimeOffset: one is picked there only when the model has no other date.
-        bool Unusable(ModelField f) => Regex.IsMatch(f.Type, @"\bDateTimeOffset\??$") && Regex.IsMatch(program, @"\bUseSqlite\b");
+        bool Unusable(ModelField f) => NoReportDate(f, program);
         if (Given("Date") is null && !dates.All(Unusable)) dates.RemoveAll(Unusable);
         var date = Given("Date") is { } dateGiven ? Pick("date", dateGiven, dates, "the date the report counts by")
             : dates.FirstOrDefault(f => f.Required && !Audit(f.Name)) ?? dates.FirstOrDefault(f => !Audit(f.Name)) ?? dates.FirstOrDefault()
@@ -96,14 +161,12 @@ static partial class Crud
             throw new UsageException($"{info.Name}.{date.Name} is a DateTimeOffset, which SQLite can't compare or group by day. Make it a DateTime in UTC, or choose another date with --date.");
 
         // --amount: money first, by its type or name. Any other number only when it's asked for.
-        var numbers = info.Fields.Where(f => f.Numeric && !IsLink(f)).ToList();
+        var numbers = ReportNumbers(info);
         var amount = Given("Amount") is { } amountGiven ? IsNone(amountGiven) ? null : Pick("amount", amountGiven, numbers, "a number to add up, or none")
             : numbers.FirstOrDefault(f => f.Kind == FieldKind.Money);
 
         // --by: the status, else the first choice, else the first link. Text only when it's asked for: it's rarely a short list.
-        bool CanGroup(ModelField f) => f.Kind == FieldKind.Enum && !f.Flags || f.Kind == FieldKind.Bool || LinkOf(f)?.Display is not null
-            || f.Kind == FieldKind.Text && !IsLink(f) && !f.ReadOnly;
-        var groups = info.Fields.Where(CanGroup).ToList();
+        var groups = ReportGroups(info, links);
         var by = Given("By") is { } byGiven ? IsNone(byGiven) ? null : Pick("by", byGiven, groups, "the field the report is broken down by, or none")
             : groups.FirstOrDefault(f => f.Kind == FieldKind.Enum && f.Name == "Status") ?? groups.FirstOrDefault(f => f.Kind == FieldKind.Enum) ?? groups.FirstOrDefault(f => LinkOf(f) is not null);
         var byLink = by is null ? null : LinkOf(by);

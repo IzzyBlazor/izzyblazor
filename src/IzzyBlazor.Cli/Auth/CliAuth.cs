@@ -24,7 +24,7 @@ sealed partial class Cli
         var project = AppProject();
         var state = Auth.Read(project, userSecrets);
         var database = provider.Kind == "individual" && !state.Individual ? Database.Read(project, userSecrets) : null;
-        var change = Auth.Add(state, provider, given, secret, StarterOf(project), StarterFile, database, databaseProvider, created: false);
+        var change = Auth.Add(state, provider, given, secret, StarterOf(project), StarterFile, database, databaseProvider, created: false, preview: AppPreview.TooOld(ProjectVersion(_projectFolder)) is null);
         var changes = change.Changeset;
         Expect(changes);
         var blocked = changes.Conflicts.Count > 0 && !flags.Overwrite;
