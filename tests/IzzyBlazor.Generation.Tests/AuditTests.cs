@@ -207,13 +207,13 @@ public sealed class AuditTests : IDisposable
         File.WriteAllText(Path.Combine(_work, "App.csproj"), "<Project Sdk=\"Microsoft.NET.Sdk.Web\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>");
         Directory.CreateDirectory(Path.Combine(_work, ".izzy"));
         File.WriteAllText(Path.Combine(_work, ".izzy", "items.json"), """{ "items": [ { "id": "crm", "version": "0.1.0-alpha.30", "settings": {} } ] }""");
-        File.WriteAllText(Path.Combine(_work, "appsettings.Development.json"), """{ "Seed": { "SampleData": true, "Domain": "northstar.example", "Password": "Password123!" } }""");
+        File.WriteAllText(Path.Combine(_work, "appsettings.Development.json"), """{ "Seed": { "SampleData": true, "Domain": "example.com", "Password": "Password123!" } }""");
         using var site = new Site((request, response) =>
         {
             if (request.Url!.AbsolutePath == "/Account/Login")
             {
                 if (request.HttpMethod == "POST" && new StreamReader(request.InputStream).ReadToEnd() is var form
-                    && form.Contains("jamie%40northstar.example", StringComparison.Ordinal) && form.Contains("Password123%21", StringComparison.Ordinal))
+                    && form.Contains("jamie%40example.com", StringComparison.Ordinal) && form.Contains("Password123%21", StringComparison.Ordinal))
                 {
                     response.AppendHeader("Set-Cookie", "auth=jamie; Path=/; HttpOnly");
                     response.Redirect(Uri.UnescapeDataString(request.QueryString["ReturnUrl"] ?? "/"));
@@ -245,7 +245,7 @@ public sealed class AuditTests : IDisposable
 
         // As the sample user: the page itself, and the login is kept for the run after.
         var signedIn = Audit("--login", "sample");
-        Assert.Equal("jamie@northstar.example", (string?)signedIn["signIn"]!["as"]);
+        Assert.Equal("jamie@example.com", (string?)signedIn["signIn"]!["as"]);
         Assert.Equal("Orders", (string?)signedIn["pages"]![0]!["title"]);
         Assert.Equal("Orders", (string?)Audit()["pages"]![0]!["title"]);
     }
