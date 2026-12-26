@@ -26,7 +26,7 @@
     "ListView": "Articles in a topic or a search, and the topics in the order you drag them to",
     "RichText": "An article's text, made safe each time it's shown",
     "OnThisPage": "An article's headings, beside it on wide screens",
-    "Alert": "Marks a draft's preview, and thanks readers for an answer",
+    "Alert": "Marks a draft's preview",
     "DataGrid": "The team's articles, by category and status",
     "RichTextEditor": "Where an article is written",
     "Dialog": "Adds and edits a category, and asks before deleting"
