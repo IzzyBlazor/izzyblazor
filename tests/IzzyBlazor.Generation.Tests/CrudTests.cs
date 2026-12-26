@@ -474,6 +474,12 @@ public sealed class CrudTests : IDisposable
         Assert.Contains("new(\"OnHold\", \"On hold\", \"Hold reason\", 200),", page);
         // A run again keeps it.
         Assert.Contains("Nothing to change", Pro("add", "crud", "Job", "--mode", "pages").Out);
+        // A form offers what each option takes, and shows what the pages were made with.
+        var model = System.Text.Json.Nodes.JsonNode.Parse(Pro("add", "crud", "Job", "--help", "--json").Out)!["models"]!.AsArray().Single(m => (string)m!["name"]! == "Job")!;
+        string Can(string use) => string.Join(' ', model["columns"]!.AsArray().Where(c => c![use] is { } v && v.ToString() is not "false").Select(c => (string)c!["name"]!));
+        Assert.Equal(("Stage Rush Reason", "Stage Reason", "Name HoldReason", "Name Stage Due Reason HoldReason"), (Can("bulk"), Can("board"), Can("boardReason"), Can("importKey")));
+        Assert.Equal("None=None New=New OnHold=On hold Done=Done", string.Join(' ', model["columns"]!.AsArray().Single(c => (string)c!["name"]! == "Stage")!["values"]!.AsArray().Select(v => $"{v!["name"]}={v["label"]}")));
+        Assert.Equal(("Pages", "Stage", "OnHold:HoldReason"), ((string)model["made"]!["mode"]!, ((string)model["made"]!["board"]!).Split(':')[0], (string)model["made"]!["boardAsk"]![0]!));
         // Some columns, filters in the headers and no editing: a board to look at.
         var second = Pro("add", "crud", "Job", "--name", "Queue", "--mode", "pages", "--board", "Stage:none+Done+New", "--filter-style", "header", "--actions", "view");
         Assert.True(second.Exit == 0, second.Error);

@@ -50,6 +50,8 @@ static partial class Crud
         var trees = ModelReader.Parse(SourceFiles(project));
         var candidates = ModelReader.Candidates(trees);
         var nullable = NullableOn(project, project.LayoutInBrowser);
+        // Read once for every model's columns: the few files that make a unique index.
+        var indexed = trees.Where(t => t.Root.ToString().Contains("IsUnique", StringComparison.Ordinal)).ToList();
         var list = new JsonArray();
         foreach (var c in candidates)
         {
@@ -81,7 +83,11 @@ static partial class Crud
                 ["note"] = note,
             };
             entry["routeTaken"] = info is not null && modes.Length > 0 ? RoutesTaken(project, info, modes, part) : new JsonArray();
-            if (info is not null && modes.Length > 0) Describe(entry, info, trees, pro);
+            if (info is not null && modes.Length > 0)
+            {
+                Describe(entry, info, trees, pro);
+                DescribeUses(entry, project, info, trees, indexed, nullable);
+            }
             list.Add(entry);
         }
         return list;

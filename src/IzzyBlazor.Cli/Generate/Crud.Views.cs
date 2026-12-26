@@ -98,7 +98,7 @@ static partial class Crud
             // An enum's own None or Me comes first.
             if (field.Values.FirstOrDefault(v => v.Name.Equals(value, StringComparison.OrdinalIgnoreCase)) is { } choice) return choice.Name;
             if (value.Equals("none", StringComparison.OrdinalIgnoreCase))
-                return field.Nullable || !linked && Searchable(field) ? "none"
+                return CanBeEmpty(field, linked) ? "none"
                     : throw new UsageException($"--views {info.Name}: {view} asks for no {FieldName(info, field)}, and every {info.Name} has one: {field.Name} can't be null.");
             if (value.Equals("me", StringComparison.OrdinalIgnoreCase) && (accountLinks.Contains(field.Name) || !linked && field.Kind == FieldKind.Text))
                 return noMe is null ? "me" : throw new UsageException($"--views {info.Name}: {view} asks for the logged-in person's records (me), and {noMe}");
