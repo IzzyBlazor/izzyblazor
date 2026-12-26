@@ -40,4 +40,14 @@ public class LayoutRenderTests : BunitContext
         Assert.Equal("hero", box.Id);
         Assert.Equal("Hero", box.GetAttribute("aria-label"));
     }
+
+    [Fact]
+    public void A_cards_Padding_replaces_its_own()
+    {
+        var card = Render<Card>(p => p.Add(c => c.Padding, 3).AddChildContent("Text")).Find(".ib-card");
+
+        // On the parts (the card's styles read these), never on the root as well.
+        Assert.Superset(new HashSet<string> { "ib-card-ps", "ib-card-pe", "ib-card-pt", "ib-card-pb" }, card.ClassList.ToHashSet());
+        Assert.DoesNotContain(card.ClassList, c => c.StartsWith("ib-p", StringComparison.Ordinal));
+    }
 }

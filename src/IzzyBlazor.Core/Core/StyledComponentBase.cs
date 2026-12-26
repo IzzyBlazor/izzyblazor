@@ -135,8 +135,12 @@ public abstract class StyledComponentBase : LayoutItemBase
             classes.Add(scheme);
         }
 
-        ApplyAxis(classes, styles, Either(PaddingX, Padding), PaddingStart, PaddingEnd, "px", "ps", "pe", StyleValues.Spacing);
-        ApplyAxis(classes, styles, Either(PaddingY, Padding), PaddingTop, PaddingBottom, "py", "pt", "pb", StyleValues.Spacing);
+        if (!PadsItsParts)
+        {
+            ApplyAxis(classes, styles, Either(PaddingX, Padding), PaddingStart, PaddingEnd, "px", "ps", "pe", StyleValues.Spacing);
+            ApplyAxis(classes, styles, Either(PaddingY, Padding), PaddingTop, PaddingBottom, "py", "pt", "pb", StyleValues.Spacing);
+        }
+
         if (itemProps)
         {
             LayoutItemProps.ApplyMargins(classes, styles, this);
@@ -171,6 +175,26 @@ public abstract class StyledComponentBase : LayoutItemBase
         {
             LayoutItemProps.ApplyFlex(classes, styles, this);
             LayoutItemProps.ApplyGrid(classes, styles, this);
+        }
+    }
+
+    /// <summary>
+    /// Whether the component's parts hold its padding, not its root element, as a <see cref="Card"/>'s header and body do.
+    /// It then writes the padding parameters itself (<see cref="ApplyPartPadding"/>), so they replace its own padding, not add to it.
+    /// </summary>
+    private protected virtual bool PadsItsParts => false;
+
+    /// <summary>
+    /// Writes the padding parameters a side at a time, as <c>{prefix}s</c>, <c>{prefix}e</c>, <c>{prefix}t</c> and
+    /// <c>{prefix}b</c> classes and variables, for the component's styles to give its parts.
+    /// </summary>
+    private protected void ApplyPartPadding(ClassBuilder classes, StyleBuilder styles, string prefix)
+    {
+        var x = Either(PaddingX, Padding);
+        var y = Either(PaddingY, Padding);
+        foreach (var (side, value) in new[] { ("s", Either(PaddingStart, x)), ("e", Either(PaddingEnd, x)), ("t", Either(PaddingTop, y)), ("b", Either(PaddingBottom, y)) })
+        {
+            LayoutItemProps.Write(classes, styles, value, $"ib-{prefix}{side}", prefix + side, StyleValues.Spacing);
         }
     }
 

@@ -20,6 +20,11 @@
     --ib-card-gap: var(--ib-space-4);
     /* Titles near body size, semibold, as most systems set a card's (Polaris 13, Fluent 14, Primer 16). */
     --ib-card-title: var(--ib-text-md);
+    /* Each side's padding: the size's, or the Padding parameters' where they're set (below). */
+    --_card-s: var(--ib-card-p);
+    --_card-e: var(--ib-card-p);
+    --_card-t: var(--ib-card-p);
+    --_card-b: var(--ib-card-p);
 
     position: relative;
     --_card: flex;
@@ -49,6 +54,42 @@
     --ib-card-p: var(--ib-space-6);
     --ib-card-gap: var(--ib-space-5);
     --ib-card-title: var(--ib-text-lg);
+  }
+
+  /* The Padding parameters, for the parts that hold the card's padding. */
+  .ib-card-ps { --_card-s: var(--ib-card-ps); }
+  .ib-card-pe { --_card-e: var(--ib-card-pe); }
+  .ib-card-pt { --_card-t: var(--ib-card-pt); }
+  .ib-card-pb { --_card-b: var(--ib-card-pb); }
+  @media (width >= 40rem) {
+    .ib-card-ps-sm { --_card-s: var(--ib-card-ps-sm); }
+    .ib-card-pe-sm { --_card-e: var(--ib-card-pe-sm); }
+    .ib-card-pt-sm { --_card-t: var(--ib-card-pt-sm); }
+    .ib-card-pb-sm { --_card-b: var(--ib-card-pb-sm); }
+  }
+  @media (width >= 48rem) {
+    .ib-card-ps-md { --_card-s: var(--ib-card-ps-md); }
+    .ib-card-pe-md { --_card-e: var(--ib-card-pe-md); }
+    .ib-card-pt-md { --_card-t: var(--ib-card-pt-md); }
+    .ib-card-pb-md { --_card-b: var(--ib-card-pb-md); }
+  }
+  @media (width >= 64rem) {
+    .ib-card-ps-lg { --_card-s: var(--ib-card-ps-lg); }
+    .ib-card-pe-lg { --_card-e: var(--ib-card-pe-lg); }
+    .ib-card-pt-lg { --_card-t: var(--ib-card-pt-lg); }
+    .ib-card-pb-lg { --_card-b: var(--ib-card-pb-lg); }
+  }
+  @media (width >= 80rem) {
+    .ib-card-ps-xl { --_card-s: var(--ib-card-ps-xl); }
+    .ib-card-pe-xl { --_card-e: var(--ib-card-pe-xl); }
+    .ib-card-pt-xl { --_card-t: var(--ib-card-pt-xl); }
+    .ib-card-pb-xl { --_card-b: var(--ib-card-pb-xl); }
+  }
+  @media (width >= 96rem) {
+    .ib-card-ps-xxl { --_card-s: var(--ib-card-ps-xxl); }
+    .ib-card-pe-xxl { --_card-e: var(--ib-card-pe-xxl); }
+    .ib-card-pt-xxl { --_card-t: var(--ib-card-pt-xxl); }
+    .ib-card-pb-xxl { --_card-b: var(--ib-card-pb-xxl); }
   }
 
   /* A hairline border and a whisper of shadow: the card lifts off a tinted page without a heavy edge. */
@@ -84,15 +125,16 @@
   /* Sections share the padding; the space between them is the gap. */
   .ib-card-header,
   .ib-card-body {
-    padding: var(--ib-card-gap) var(--ib-card-p) 0;
+    padding-block: var(--ib-card-gap) 0;
+    padding-inline: var(--_card-s) var(--_card-e);
   }
 
   .ib-card > :first-child:not(.ib-card-media) {
-    padding-top: var(--ib-card-p);
+    padding-top: var(--_card-t);
   }
 
   .ib-card > :last-child:not(.ib-card-media) {
-    padding-bottom: var(--ib-card-p);
+    padding-bottom: var(--_card-b);
   }
 
   /* A body holding only parts drawn elsewhere (CardActions, CardMedia) takes no room. */
@@ -105,7 +147,7 @@
   }
 
   .ib-card-header:has(+ .ib-card-body:last-child:is(:empty, :has(> .ib-card-content:only-child:empty))) {
-    padding-bottom: var(--ib-card-p);
+    padding-bottom: var(--_card-b);
   }
 
   .ib-card-media > :is(img, video, picture, svg) {
@@ -138,33 +180,33 @@
 
   .ib-card-h {
     --_card: grid;
-    --_card-pt: var(--ib-card-p);
+    --_card-pt: var(--_card-t);
     --_card-mh: 100%;
     --_card-mc: size;
   }
 
   @media (width >= 40rem) {
-    .ib-card-h-sm { --_card: grid; --_card-pt: var(--ib-card-p); --_card-mh: 100%; --_card-mc: size; }
+    .ib-card-h-sm { --_card: grid; --_card-pt: var(--_card-t); --_card-mh: 100%; --_card-mc: size; }
     .ib-card-v-sm { --_card: flex; --_card-pt: var(--ib-card-gap); --_card-mh: auto; --_card-mc: none; }
   }
 
   @media (width >= 48rem) {
-    .ib-card-h-md { --_card: grid; --_card-pt: var(--ib-card-p); --_card-mh: 100%; --_card-mc: size; }
+    .ib-card-h-md { --_card: grid; --_card-pt: var(--_card-t); --_card-mh: 100%; --_card-mc: size; }
     .ib-card-v-md { --_card: flex; --_card-pt: var(--ib-card-gap); --_card-mh: auto; --_card-mc: none; }
   }
 
   @media (width >= 64rem) {
-    .ib-card-h-lg { --_card: grid; --_card-pt: var(--ib-card-p); --_card-mh: 100%; --_card-mc: size; }
+    .ib-card-h-lg { --_card: grid; --_card-pt: var(--_card-t); --_card-mh: 100%; --_card-mc: size; }
     .ib-card-v-lg { --_card: flex; --_card-pt: var(--ib-card-gap); --_card-mh: auto; --_card-mc: none; }
   }
 
   @media (width >= 80rem) {
-    .ib-card-h-xl { --_card: grid; --_card-pt: var(--ib-card-p); --_card-mh: 100%; --_card-mc: size; }
+    .ib-card-h-xl { --_card: grid; --_card-pt: var(--_card-t); --_card-mh: 100%; --_card-mc: size; }
     .ib-card-v-xl { --_card: flex; --_card-pt: var(--ib-card-gap); --_card-mh: auto; --_card-mc: none; }
   }
 
   @media (width >= 96rem) {
-    .ib-card-h-xxl { --_card: grid; --_card-pt: var(--ib-card-p); --_card-mh: 100%; --_card-mc: size; }
+    .ib-card-h-xxl { --_card: grid; --_card-pt: var(--_card-t); --_card-mh: 100%; --_card-mc: size; }
     .ib-card-v-xxl { --_card: flex; --_card-pt: var(--ib-card-gap); --_card-mh: auto; --_card-mc: none; }
   }
 
@@ -245,12 +287,12 @@
 
   /* Flush: edge to edge, and to the card's top or bottom edge when nothing is between. */
   .ib-card-body > .ib-card-flush {
-    margin-inline: calc(var(--ib-card-p) * -1);
+    margin-inline: calc(var(--_card-s) * -1) calc(var(--_card-e) * -1);
   }
 
   /* A list's rows keep the card's side padding, so their content lines up with the card's title and actions. */
   .ib-card-flush > .ib-listview {
-    --ib-listview-px: var(--ib-card-p);
+    --ib-listview-px: var(--_card-s);
   }
 
   /* A table's own frame would draw a box inside the card: the card is its frame. */
@@ -273,7 +315,7 @@
 
   /* The pager and filter tags keep the card's padding. */
   .ib-card-flush > .ib-table > :not(.ib-table-scroll) {
-    padding-inline: var(--ib-card-p);
+    padding-inline: var(--_card-s) var(--_card-e);
   }
 
   .ib-card-flush > .ib-table > :last-child:not(.ib-table-scroll) {
@@ -281,11 +323,11 @@
   }
 
   .ib-card-flush > .ib-table :is(th, td):first-child {
-    padding-inline-start: var(--ib-card-p);
+    padding-inline-start: var(--_card-s);
   }
 
   .ib-card-flush > .ib-table :is(th, td):last-child {
-    padding-inline-end: var(--ib-card-p);
+    padding-inline-end: var(--_card-e);
   }
 
   .ib-card > .ib-card-body:first-child:has(> .ib-card-flush:first-child) {
@@ -316,8 +358,10 @@
     gap: var(--ib-space-2);
     /* auto above: still at the bottom of a stretched card when the spacer is missing (a body of
        bare text, which :only-child doesn't see). */
-    margin: auto calc(var(--ib-card-p) * -1) calc(var(--ib-card-p) * -1);
-    padding: 0 var(--ib-card-p) var(--ib-card-p);
+    margin-block: auto calc(var(--_card-b) * -1);
+    margin-inline: calc(var(--_card-s) * -1) calc(var(--_card-e) * -1);
+    padding-block: 0 var(--_card-b);
+    padding-inline: var(--_card-s) var(--_card-e);
     font-size: var(--ib-text-md);
   }
 
@@ -327,12 +371,13 @@
 
   /* Card Dividers: each CardBody is a section, with a line across the card between sections. */
   .ib-card-dividers > .ib-card-body {
-    gap: var(--ib-card-p);
+    gap: var(--_card-b);
   }
 
   .ib-card-dividers > .ib-card-body > .ib-card-content ~ .ib-card-content {
-    margin-inline: calc(var(--ib-card-p) * -1);
-    padding: var(--ib-card-p) var(--ib-card-p) 0;
+    margin-inline: calc(var(--_card-s) * -1) calc(var(--_card-e) * -1);
+    padding-block: var(--_card-t) 0;
+    padding-inline: var(--_card-s) var(--_card-e);
     border-top: 1px solid var(--ib-color-border);
   }
 
@@ -2324,38 +2369,38 @@
 
   /* A column with HiddenFrom or VisibleFrom: where it's gone, the row starts and ends at the cells that show (a flush card's padding, the selected row's mark). */
   @media (width < 40rem) {
-    .ib-card-flush > .ib-table :is(th, td):nth-child(1 of :not([class*="ib-visible-from-"])) { padding-inline-start: var(--ib-card-p); }
-    .ib-card-flush > .ib-table :is(th, td):nth-last-child(1 of :not([class*="ib-visible-from-"])) { padding-inline-end: var(--ib-card-p); }
+    .ib-card-flush > .ib-table :is(th, td):nth-child(1 of :not([class*="ib-visible-from-"])) { padding-inline-start: var(--_card-s); }
+    .ib-card-flush > .ib-table :is(th, td):nth-last-child(1 of :not([class*="ib-visible-from-"])) { padding-inline-end: var(--_card-e); }
     .ib-table-grid > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not([class*="ib-visible-from-"])) { box-shadow: inset 2px 0 0 var(--ib-color-primary); }
     .ib-table-grid:dir(rtl) > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not([class*="ib-visible-from-"])) { box-shadow: inset -2px 0 0 var(--ib-color-primary); }
   }
   @media (40rem <= width < 48rem) {
-    .ib-card-flush > .ib-table :is(th, td):nth-child(1 of :not(.ib-hidden-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { padding-inline-start: var(--ib-card-p); }
-    .ib-card-flush > .ib-table :is(th, td):nth-last-child(1 of :not(.ib-hidden-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { padding-inline-end: var(--ib-card-p); }
+    .ib-card-flush > .ib-table :is(th, td):nth-child(1 of :not(.ib-hidden-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { padding-inline-start: var(--_card-s); }
+    .ib-card-flush > .ib-table :is(th, td):nth-last-child(1 of :not(.ib-hidden-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { padding-inline-end: var(--_card-e); }
     .ib-table-grid > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not(.ib-hidden-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { box-shadow: inset 2px 0 0 var(--ib-color-primary); }
     .ib-table-grid:dir(rtl) > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not(.ib-hidden-from-sm, .ib-visible-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { box-shadow: inset -2px 0 0 var(--ib-color-primary); }
   }
   @media (48rem <= width < 64rem) {
-    .ib-card-flush > .ib-table :is(th, td):nth-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { padding-inline-start: var(--ib-card-p); }
-    .ib-card-flush > .ib-table :is(th, td):nth-last-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { padding-inline-end: var(--ib-card-p); }
+    .ib-card-flush > .ib-table :is(th, td):nth-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { padding-inline-start: var(--_card-s); }
+    .ib-card-flush > .ib-table :is(th, td):nth-last-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { padding-inline-end: var(--_card-e); }
     .ib-table-grid > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { box-shadow: inset 2px 0 0 var(--ib-color-primary); }
     .ib-table-grid:dir(rtl) > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-visible-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { box-shadow: inset -2px 0 0 var(--ib-color-primary); }
   }
   @media (64rem <= width < 80rem) {
-    .ib-card-flush > .ib-table :is(th, td):nth-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { padding-inline-start: var(--ib-card-p); }
-    .ib-card-flush > .ib-table :is(th, td):nth-last-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { padding-inline-end: var(--ib-card-p); }
+    .ib-card-flush > .ib-table :is(th, td):nth-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { padding-inline-start: var(--_card-s); }
+    .ib-card-flush > .ib-table :is(th, td):nth-last-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { padding-inline-end: var(--_card-e); }
     .ib-table-grid > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { box-shadow: inset 2px 0 0 var(--ib-color-primary); }
     .ib-table-grid:dir(rtl) > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not(.ib-hidden-from-sm, .ib-hidden-from-md, .ib-hidden-from-lg, .ib-visible-from-xl, .ib-visible-from-xxl)) { box-shadow: inset -2px 0 0 var(--ib-color-primary); }
   }
   @media (80rem <= width < 96rem) {
-    .ib-card-flush > .ib-table :is(th, td):nth-child(1 of :not(.ib-visible-from-xxl, [class*="ib-hidden-from-"]:not(.ib-hidden-from-xxl))) { padding-inline-start: var(--ib-card-p); }
-    .ib-card-flush > .ib-table :is(th, td):nth-last-child(1 of :not(.ib-visible-from-xxl, [class*="ib-hidden-from-"]:not(.ib-hidden-from-xxl))) { padding-inline-end: var(--ib-card-p); }
+    .ib-card-flush > .ib-table :is(th, td):nth-child(1 of :not(.ib-visible-from-xxl, [class*="ib-hidden-from-"]:not(.ib-hidden-from-xxl))) { padding-inline-start: var(--_card-s); }
+    .ib-card-flush > .ib-table :is(th, td):nth-last-child(1 of :not(.ib-visible-from-xxl, [class*="ib-hidden-from-"]:not(.ib-hidden-from-xxl))) { padding-inline-end: var(--_card-e); }
     .ib-table-grid > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not(.ib-visible-from-xxl, [class*="ib-hidden-from-"]:not(.ib-hidden-from-xxl))) { box-shadow: inset 2px 0 0 var(--ib-color-primary); }
     .ib-table-grid:dir(rtl) > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not(.ib-visible-from-xxl, [class*="ib-hidden-from-"]:not(.ib-hidden-from-xxl))) { box-shadow: inset -2px 0 0 var(--ib-color-primary); }
   }
   @media (width >= 96rem) {
-    .ib-card-flush > .ib-table :is(th, td):nth-child(1 of :not([class*="ib-hidden-from-"])) { padding-inline-start: var(--ib-card-p); }
-    .ib-card-flush > .ib-table :is(th, td):nth-last-child(1 of :not([class*="ib-hidden-from-"])) { padding-inline-end: var(--ib-card-p); }
+    .ib-card-flush > .ib-table :is(th, td):nth-child(1 of :not([class*="ib-hidden-from-"])) { padding-inline-start: var(--_card-s); }
+    .ib-card-flush > .ib-table :is(th, td):nth-last-child(1 of :not([class*="ib-hidden-from-"])) { padding-inline-end: var(--_card-e); }
     .ib-table-grid > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not([class*="ib-hidden-from-"])) { box-shadow: inset 2px 0 0 var(--ib-color-primary); }
     .ib-table-grid:dir(rtl) > tbody > tr:is(:has(> td > .ib-table-select:checked), [aria-current], :has(> td > .ib-table-row-link[aria-current])) > td:nth-child(1 of :not([class*="ib-hidden-from-"])) { box-shadow: inset -2px 0 0 var(--ib-color-primary); }
   }

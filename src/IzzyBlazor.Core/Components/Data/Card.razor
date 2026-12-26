@@ -146,7 +146,7 @@
     /// </summary>
     [Parameter] public Status Status { get; set; }
 
-    /// <summary>Inner spacing and title size. Defaults to <see cref="ControlSize.Md"/>.</summary>
+    /// <summary>Inner spacing and title size. Defaults to <see cref="ControlSize.Md"/>. A <c>Padding</c> replaces its padding, side by side.</summary>
     [Parameter] public ControlSize Size { get; set; } = ControlSize.Md;
 
     private string? _class;
@@ -202,6 +202,9 @@
     /// <inheritdoc />
     protected override void OnInitialized() => _scope = new PartScope(this, OuterScope, StateHasChanged);
 
+    // The header, body and footer hold the padding, so a flush table can reach the card's edges.
+    private protected override bool PadsItsParts => true;
+
     /// <inheritdoc />
     private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
@@ -212,6 +215,7 @@
         classes.Add("ib-card-linked", Href is not null && Title is not null);
         classes.Add("ib-card-dividers", Dividers);
         classes.Add($"ib-card-{Status.ToString().ToLowerInvariant()}", Status != Status.Neutral);
+        ApplyPartPadding(classes, styles, "card-p");
         ResponsiveBands.Add(classes, FullBleed, "ib-fullbleed");
         foreach (var (breakpoint, orientation) in Orientation.Entries)
         {
