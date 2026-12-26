@@ -409,6 +409,8 @@ public sealed class CrudTests : IDisposable
         Assert.Contains("Status takes New, Picking, OnHold, Shipped.", Pro("add", "crud", "Order", "--mode", "pages", "--views", "Late=Status:Late").Error);
         Assert.Contains("goes with the list of --mode pages", Pro("add", "crud", "Order", "--views", "Status").Error);
         Assert.Equal(3, Izzy(app, "add", "crud", "Order", "--views", "Status").Exit);
+        // Alone it was left out of the pages without a word, and anyone could delete.
+        Assert.Contains("needs --edit-policy", Pro("add", "crud", "Order", "--mode", "pages", "--delete-policy", "Admins").Error);
 
         var made = Pro("add", "crud", "Order", "--mode", "pages", "--views", "Yours=Assignee:me Status:New+OnHold,Unassigned=Assignee:none,All", "--bulk", "Status,Assignee,Rush,Delete");
         Assert.True(made.Exit == 0, made.Error);

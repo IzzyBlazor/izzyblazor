@@ -411,6 +411,10 @@ static partial class Crud
         if (Given("EditPolicy") is { Length: > 0 } editPolicy)
             foreach (var key in new[] { "AddPolicy", "DeletePolicy" })
                 if (Given(key) is not { Length: > 0 }) settings[key] = editPolicy;
+        // One alone would be left out of the pages, which check these only when editing has a policy.
+        if (Given("EditPolicy") is not { Length: > 0 }
+            && new[] { (Key: "AddPolicy", Option: "--add-policy"), (Key: "DeletePolicy", Option: "--delete-policy") }.FirstOrDefault(p => Given(p.Key) is { Length: > 0 }) is { Key: not null } alone)
+            throw new UsageException($"{alone.Option} needs --edit-policy too, the policy for the changes it doesn't cover. Add --edit-policy <name>.");
         var contexts = info.Contexts;
         if (Given("Context") is { } wanted)
         {
