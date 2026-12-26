@@ -181,7 +181,7 @@ static partial class Auth
                 // The starter's layout puts Log in at the foot of the phone's menu panel; a layout of the app's own (a stock
                 // app's) has none, so the account menu shows Log in and Register at every width.
                 if (text is not null && path == host + "Components/Layout/AccountMenu.razor" && !StarterLayout(host + "Components/Layout/MainLayout.razor"))
-                    text = text.Replace(" VisibleFrom=\"Breakpoint.Md\"", "", StringComparison.Ordinal).Replace(" VisibleFrom=\"Breakpoint.Lg\"", "", StringComparison.Ordinal);
+                    text = text.Replace(" VisibleFrom=\"Breakpoint.Lg\"", "", StringComparison.Ordinal);
                 // Login links use the accounts' context, which is the app's own AppDbContext when it's reused.
                 if (databaseMode == "reuse" && text is not null && path == host + "Components/Account/SignInLinks.cs")
                     text = text.Replace("ApplicationDbContext", "AppDbContext", StringComparison.Ordinal);

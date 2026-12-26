@@ -21,7 +21,7 @@ internal sealed class ShellHeaderLinks
     public RenderFragment? Links { get; private set; }
 
     /// <summary>Below this width the links show in the sidebar.</summary>
-    public Breakpoint Breakpoint { get; private set; } = Breakpoint.Md;
+    public Breakpoint Breakpoint { get; private set; } = Breakpoint.Lg;
 
     /// <summary>Raised when the links change, so the sidebar renders them.</summary>
     public event Action? Changed;

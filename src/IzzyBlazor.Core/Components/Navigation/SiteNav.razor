@@ -22,7 +22,7 @@
     breakpoint the links show at the top of the sidebar (its drawer on phones), so there is one menu.
 
     On phones:
-    - Below `Breakpoint` (768px by default) its links move into a drawer that a menu button opens; on a
+    - Below `Breakpoint` (1024px by default, as an AppSidebar) its links move into a drawer that a menu button opens; on a
       screen under 480px the drawer leaves a 56px strip of the dimmed page, which a tap closes.
     - A ColorSchemeSwitch beside it moves into the drawer below the same width.
 
@@ -109,8 +109,8 @@
     /// <summary>The links: <see cref="NavItem"/>, plus <see cref="NavDivider"/>, <see cref="NavLabel"/> or <see cref="SiteNavMenu"/>, any <see cref="SiteNavHeader"/>, and any <see cref="SiteNavFooter"/>.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
-    /// <summary>Below this width the links fold into the menu button. Defaults to <see cref="Breakpoint.Md"/>.</summary>
-    [Parameter] public Breakpoint Breakpoint { get; set; } = Breakpoint.Md;
+    /// <summary>Below this width the links fold into the menu button. Defaults to <see cref="Breakpoint.Lg"/> (1024px), as <see cref="AppSidebar"/> does.</summary>
+    [Parameter] public Breakpoint Breakpoint { get; set; } = Breakpoint.Lg;
 
     /// <summary>The navigation landmark's name for screen readers. Defaults to "Site", so it differs from the sidebar's "Main".</summary>
     [Parameter] public string? Label { get; set; }
