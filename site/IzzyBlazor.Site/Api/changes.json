@@ -143,6 +143,20 @@
         {"of": "type", "name": "IzzyText", "member": "ColumnsShowAll", "to": "ColumnsAll", "instance": true},
         {"of": "type", "name": "SidebarSmallScreen", "note": "Delete it: on a phone the sidebar is always a drawer."}
       ]
+    },
+    {
+      "version": "0.1.0-alpha.41",
+      "changes": [
+        {"of": "component", "name": "ActionColumn", "member": "HideBelow", "to": "VisibleFrom"},
+        {"of": "component", "name": "Card", "member": "Padding", "note": "It replaces the card's own padding, where it was added to it. Set the whole padding you want."},
+        {"of": "component", "name": "Card", "member": "PaddingX", "note": "It replaces the card's own padding, where it was added to it. Set the whole padding you want."},
+        {"of": "component", "name": "Card", "member": "PaddingY", "note": "It replaces the card's own padding, where it was added to it. Set the whole padding you want."},
+        {"of": "component", "name": "Card", "member": "PaddingTop", "note": "It replaces the card's own padding, where it was added to it. Set the whole padding you want."},
+        {"of": "component", "name": "Card", "member": "PaddingBottom", "note": "It replaces the card's own padding, where it was added to it. Set the whole padding you want."},
+        {"of": "component", "name": "Card", "member": "PaddingStart", "note": "It replaces the card's own padding, where it was added to it. Set the whole padding you want."},
+        {"of": "component", "name": "Card", "member": "PaddingEnd", "note": "It replaces the card's own padding, where it was added to it. Set the whole padding you want."},
+        {"of": "type", "name": "IzzyText", "member": "ClearSearch", "note": "Delete it: Clear filters takes the search too, and ClearFilters is its text.", "instance": true}
+      ]
     }
   ]
 }
