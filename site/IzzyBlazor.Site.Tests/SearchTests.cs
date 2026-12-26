@@ -17,6 +17,7 @@ public partial class SearchTests(SiteFixture site) : IClassFixture<SiteFixture>
         var missing = site.Registry.Components.Select(Registry.OverviewHref)
             .Concat(site.Registry.Components.SelectMany(c => c.Parts.Select(p => site.Registry.ApiHref(p, null)!)))
             .Concat(Articles.Sections.SelectMany(s => s.Articles.Select(s.HrefOf)))
+            .Concat(TemplateGuides.All.Select(g => g.Href))
             .Where(href => !hrefs.Contains(href))
             .ToList();
 

@@ -31,7 +31,7 @@ public sealed record GalleryItem(
 /// <summary>
 /// A page template shown by screenshots of an app with it rather than a live preview, because it reads the app's
 /// accounts or database (the Users page, the audit log, the Roles pages) or is one of crud's configurations. Its page
-/// is at <c>templates/pages/{Id}</c> like any page template's, and links to the article that says how it works.
+/// is at <c>templates/pages/{Id}</c> like any page template's, and holds the guide to how it works.
 /// </summary>
 public sealed record ScreenedTemplate(
     string Id,
@@ -42,8 +42,7 @@ public sealed record ScreenedTemplate(
     string Command,
     string Folder,
     IReadOnlyList<TemplateScreen> Screens,
-    string DocsHref,
-    string DocsTitle,
+    TemplateGuide Guide,
     ItemManifest Manifest)
 {
     /// <summary>Its page, in Templates.</summary>
@@ -60,11 +59,11 @@ public sealed class TemplateGallery
     /// <summary>
     /// The gallery over the catalog's starters and kits (<paramref name="templates"/>), its blocks and page templates,
     /// crud's two configurations (<paramref name="crud"/>, its manifest; its Pages mode is Pro), and the page
-    /// templates shown by screens (<paramref name="screened"/>: each manifest, and the article and its title that say
-    /// how it works; Pro by its tier).
+    /// templates shown by screens (<paramref name="screened"/>: each manifest and its guide; Pro by
+    /// its tier).
     /// </summary>
     public TemplateGallery(TemplateCatalog templates, BlockCatalog blocks, ItemManifest? crud,
-        IEnumerable<(ItemManifest Manifest, string DocsHref, string DocsTitle)> screened)
+        IEnumerable<(ItemManifest Manifest, TemplateGuide Guide)> screened)
     {
         List<ScreenedTemplate> shown = [];
         if (crud is not null)
@@ -78,15 +77,15 @@ public sealed class TemplateGallery
             shown.Add(new("crud-datagrid", "CRUD DataGrid",
                 "One grid page that lists, adds, edits and deletes a model's records in a dialog, with izzy add crud.",
                 crud.Tier == ItemTier.Pro, crud.Tier == ItemTier.Free, "izzy add crud Customer", "img/templates/crud",
-                [.. screens.Where(s => !OfPages(s))], "tools/cli/crud-datagrid", "CRUD DataGrid", crud));
+                [.. screens.Where(s => !OfPages(s))], TemplateGuides.ById("crud-datagrid")!, crud));
             shown.Add(new("crud-pages", "CRUD Pages",
                 "A list with filters, a page for each record and a form page, for records with many fields.",
                 true, false, "izzy add crud Customer --mode pages", "img/templates/crud",
-                [.. screens.Where(OfPages).Select(Plain)], "tools/cli/crud-pages", "CRUD Pages", crud));
+                [.. screens.Where(OfPages).Select(Plain)], TemplateGuides.ById("crud-pages")!, crud));
         }
         shown.AddRange(screened.Select(s => new ScreenedTemplate(s.Manifest.Id, s.Manifest.Name, s.Manifest.Summary,
             s.Manifest.Tier == ItemTier.Pro, s.Manifest.Tier == ItemTier.Free, s.Manifest.AddCommand(), $"img/templates/{s.Manifest.Id}",
-            [.. s.Manifest.Screens.Select(x => new TemplateScreen(x.File, x.Caption, x.Alt, x.Phone))], s.DocsHref, s.DocsTitle, s.Manifest)));
+            [.. s.Manifest.Screens.Select(x => new TemplateScreen(x.File, x.Caption, x.Alt, x.Phone))], s.Guide, s.Manifest)));
         Screened = shown;
 
         Base = templates.Base;

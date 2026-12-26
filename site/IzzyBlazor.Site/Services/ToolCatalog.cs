@@ -33,10 +33,11 @@ public static class ToolCatalog
     {
         "" or "overview" => "tools",
         "cli" => "tools/cli",
-        "crud" => "tools/cli/crud-datagrid",
+        "crud" => "templates/pages/crud-datagrid",
         "account" or "license" => $"tools/{slug}",
         "ai-assistants" => "tools/mcp/ai-assistants",
         _ when slug.StartsWith("vs-code", StringComparison.Ordinal) => "tools/vscode",
+        _ when TemplateGuides.ById(slug) is { } guide => guide.Href,
         _ => $"tools/cli/{Uri.EscapeDataString(slug)}",
     };
 

@@ -22,13 +22,17 @@ public sealed class PageText(IServiceProvider services, Registry registry, Examp
 
     private readonly ConcurrentDictionary<string, Lazy<Task<string>>> _pages = new(StringComparer.Ordinal);
 
-    /// <summary>The Markdown of an article (<c>docs/common/forms</c>), an Overview (<c>docs/components/button</c>) or a topic (<c>docs/components/data-grid/editing</c>), or null if it isn't one.</summary>
+    /// <summary>The Markdown of an article (<c>docs/common/forms</c>), an Overview (<c>docs/components/button</c>), a topic (<c>docs/components/data-grid/editing</c>) or a page template (<c>templates/pages/users</c>), or null if it isn't one.</summary>
     public async Task<string?> OfAsync(string path)
     {
         RazorComponentResult page;
         if (Routes.TryGetValue(path, out var type) && Articles.Sections.Any(s => s.Articles.Any(a => s.HrefOf(a) == path)))
         {
             page = new RazorComponentResult(type);
+        }
+        else if (TemplateGuides.All.FirstOrDefault(g => g.Href == path) is { } guide)
+        {
+            page = new RazorComponentResult<Blocks.BlockPage>(new { guide.Id });
         }
         else if (registry.Components.FirstOrDefault(c => Registry.OverviewHref(c) == path) is { } component)
         {

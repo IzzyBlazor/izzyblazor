@@ -31,6 +31,12 @@ public static class LlmsTxt
             }
         }
 
+        text.Append("\n## Page templates\n\n");
+        foreach (var guide in TemplateGuides.All)
+        {
+            text.Append($"- [{guide.Title}]({Sitemap.Origin}{guide.Href}): {guide.Summary}\n");
+        }
+
         foreach (var category in registry.Categories)
         {
             text.Append($"\n## Components: {category}\n\n");

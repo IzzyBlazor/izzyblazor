@@ -461,6 +461,7 @@ public sealed partial class McpDocs(ApiMetadata api, Registry registry, ExampleC
         var resolved = ArticlePaths().Concat(registry.Components.SelectMany(c => c.Topics.Select(t => Registry.TopicHref(c, t)))).FirstOrDefault(p => string.Equals(p, wanted, StringComparison.OrdinalIgnoreCase))
             ?? ArticlePaths().FirstOrDefault(p => p.EndsWith("/" + wanted, StringComparison.OrdinalIgnoreCase))
             ?? Articles.Sections.SelectMany(s => s.Articles.Select(a => (Path: s.HrefOf(a), a.Title)))
+                .Concat(TemplateGuides.All.Select(g => (Path: g.Href, g.Title)))
                 .FirstOrDefault(a => string.Equals(a.Title, wanted, StringComparison.OrdinalIgnoreCase)).Path
             ?? (FindComponentOrNull(wanted.Split('/')[^1]) is { } component && (registry.ByName(component.Name) ?? registry.OwnerOfPart(component.Name)) is { } owner
                 ? Registry.OverviewHref(owner) : null);
@@ -488,10 +489,16 @@ public sealed partial class McpDocs(ApiMetadata api, Registry registry, ExampleC
             }
         }
 
+        text.Append("\nPage templates:\n");
+        foreach (var guide in TemplateGuides.All)
+        {
+            text.Append($"- {guide.Href}: {guide.Title}. {guide.Summary}\n");
+        }
+
         return text.Append("\nA component's Overview is docs/components/{id} (docs/components/button). Its Overview names any topics of its own, at docs/components/{id}/{topic}.\n").ToString();
     }
 
-    private static IEnumerable<string> ArticlePaths() => Articles.Sections.SelectMany(s => s.Articles.Select(s.HrefOf));
+    private static IEnumerable<string> ArticlePaths() => Articles.Sections.SelectMany(s => s.Articles.Select(s.HrefOf)).Concat(TemplateGuides.All.Select(g => g.Href));
 
     // ---- Pieces ----
 
@@ -670,6 +677,13 @@ public sealed partial class McpDocs(ApiMetadata api, Registry registry, ExampleC
                 var slug = local[(old.Length + 1)..];
                 return old == "docs/cli" && slug == "overview" ? "tools/cli" : ToolCatalog.NewPath(slug);
             }
+        }
+
+        // The page templates' articles moved to the templates' own pages on Dec 26, 2026.
+        const string Manual = "tools/cli/";
+        if (local.StartsWith(Manual, StringComparison.OrdinalIgnoreCase) && TemplateGuides.ById(local[Manual.Length..]) is { } guide)
+        {
+            return guide.Href;
         }
 
         return local;

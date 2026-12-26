@@ -21,15 +21,9 @@ static class Pictures
         ItemKind.Page when m.Previewed() => Site + "templates/pages/" + m.Id,
         ItemKind.Starter => Site + "templates/starters/" + m.Id,
         ItemKind.Kit => Site + "templates/kits/" + m.Id,
-        _ when m.Id == "crud" => Site + "tools/cli/crud-datagrid",
-        _ when m.Id == "users" => Site + "tools/cli/permissions#users-and-roles",
-        _ when m.Id == "audit-log" => Site + "tools/cli/permissions#audit-log",
-        _ when m.Id == "roles" => Site + "tools/cli/permissions#roles-and-permissions",
-        _ when m.Id == "notifications" => Site + "tools/cli/notifications",
-        _ when m.Id == "notes" => Site + "tools/cli/notes",
-        _ when m.Id == "help-center" => Site + "tools/cli/help-center",
-        _ when m.Id == "contact-form" => Site + "tools/cli/contact-form",
-        _ when m.Id == "reports" => Site + "tools/cli/reports",
+        // crud's own page is its free grid; its Pro pages are templates/pages/crud-pages.
+        _ when m.Id == "crud" => Site + "templates/pages/crud-datagrid",
+        ItemKind.Page when m.Screens.Count > 0 => Site + "templates/pages/" + m.Id,
         _ => null,
     };
 

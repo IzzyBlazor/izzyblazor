@@ -36,6 +36,7 @@ public sealed partial class SearchIndex
         var pages = ReadPages(registry);
         AddComponents(registry, api, pages);
         AddArticles(pages);
+        AddTemplateGuides(pages);
         AddApi(registry, api);
     }
 
@@ -401,6 +402,19 @@ public sealed partial class SearchIndex
         }
     }
 
+    // The page templates' guides, on the templates' own pages.
+    private void AddTemplateGuides(Dictionary<string, SourcePage> pages)
+    {
+        foreach (var guide in TemplateGuides.All)
+        {
+            Add(SearchKind.Article, guide.Title, "Page templates", guide.Summary, guide.Href);
+            if (pages.TryGetValue(guide.Href, out var page))
+            {
+                AddSections(page, guide.Title, SearchGroup.Articles);
+            }
+        }
+    }
+
     private void AddSections(SourcePage page, string context, SearchGroup group)
     {
         foreach (var heading in page.Headings)
@@ -511,6 +525,12 @@ public sealed partial class SearchIndex
             {
                 href = Registry.OverviewHref(component);
                 title = component.Name;
+            }
+            else if (path.StartsWith("Guides/", StringComparison.Ordinal)
+                     && TemplateGuides.All.FirstOrDefault(g => g.Content.Name == path["Guides/".Length..]) is { } guide)
+            {
+                href = guide.Href;
+                title = guide.Title;
             }
             else if (path.StartsWith("Topics/", StringComparison.Ordinal)
                      && registry.Components.SelectMany(c => c.Topics.Select(t => (Component: c, Topic: t)))

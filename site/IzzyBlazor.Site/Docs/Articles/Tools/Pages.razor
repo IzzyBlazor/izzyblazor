@@ -8,7 +8,7 @@
         <Code>izzy add page</Code> adds a new page to your app with its route, its title and a container to start
         in. <Code>izzy add razor</Code> adds a component with no route, for a part you use on several pages.
         Neither needs an account. For a page that lists and edits a model's records, see
-        <Anchor Href="tools/cli/crud-datagrid">CRUD DataGrid</Anchor> and <Anchor Href="tools/cli/crud-pages">CRUD Pages</Anchor>.
+        <Anchor Href="templates/pages/crud-datagrid">CRUD DataGrid</Anchor> and <Anchor Href="templates/pages/crud-pages">CRUD Pages</Anchor>.
     </Lead>
     <ChildContent>
         <Heading Level="2">Add a page</Heading>
@@ -34,6 +34,15 @@
         <TextBlock>
             izzy doesn't replace a page. When the file is already there, or another page has the route, it stops
             and names the file.
+        </TextBlock>
+
+        <Heading Level="2">Add a page template</Heading>
+        <Code Block Language="bash">@FromTemplate</Code>
+        <TextBlock>
+            A page template is a finished page, or a few, with the code behind it, such as a help center or a list of users.
+            <Code>izzy list page</Code> lists them, and <Code>izzy show page</Code> lists one's options. Each has a page
+            in <Anchor Href="templates?kind=pages">Templates</Anchor> that shows it and explains how it works. Some need a
+            free account or Pro.
         </TextBlock>
 
         <Heading Level="2">Render mode</Heading>
@@ -80,6 +89,12 @@
 
 @code {
     private sealed record Row(string Name, string Text);
+
+    private const string FromTemplate = """
+        izzy list page
+        izzy show page help-center
+        izzy add page help-center
+        """;
 
     private const string PageFile = """
         @page "/monthly-reports"

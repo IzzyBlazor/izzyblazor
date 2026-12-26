@@ -1,0 +1,54 @@
+@* izzy add page notes (src/IzzyBlazor.Cli/Auth/Notes.cs; catalog/notes, files in the Pro catalog: Notes/*.cs,
+   Components/Notes/RecordNotes.razor). Screenshots: img/templates/notes. *@
+
+<Heading Level="2">Add notes</Heading>
+<Code Block Language="bash">@Add</Code>
+<TextBlock>
+    The app needs Individual accounts: a note says who wrote it, and mentions name people. izzy adds the notes'
+    table to the accounts' database context, registers two services in <Code>Program.cs</Code>, and adds the
+    <Code>ManageNotes</Code> policy for the Admin role. Make the table with <Code>dotnet ef migrations add</Code>.
+</TextBlock>
+
+<Heading Level="2">On a record's page</Heading>
+<TextBlock>
+    <Code>izzy add crud</Code> puts the notes on each record page it makes after this. For a page made before,
+    or one of your own, izzy prints the line to add, naming the model and the record's key:
+</TextBlock>
+<Code Block Language="razor">@Section</Code>
+<TextBlock>
+    The notes show newest first, 20 at a time, under a box to add one. Everyone who can see the page sees its
+    notes. A note's author edits or deletes it from its menu, and an edited note says so. The Admin role
+    deletes anyone's note. A deleted note is gone; with the audit log in the app, the log keeps it.
+</TextBlock>
+<TextBlock>
+    The line beside Add note says only your team sees notes. When customers or others can open the page too, set
+    <Code>Audience</Code> to who sees them. <Code>OnAdded</Code> runs after a note is added, such as to tell the
+    record's owner.
+    <Code>InDialog</Code> puts an "Add a note" button in place of the box and opens it in a dialog, for a page where notes
+    are the exception.
+</TextBlock>
+
+<Heading Level="2">Mentions</Heading>
+<TextBlock>
+    Typing @@ in a note suggests people by name and email. A person's handle is their email's name: @@ada for
+    ada@acme.com. When two people share it, each gets their domain too, such as @@ada.acme.
+    Everyone with an account can be mentioned. When only some people can see a record, pass their account ids
+    as <Code>Readers</Code>, so a mention doesn't send the note to anyone else.
+</TextBlock>
+<TextBlock>
+    With notifications in the app, a mention tells the person, as the kind "Someone mentions you", which they
+    can turn off on their preferences page. An edit tells only the people it newly mentions.
+    <Code>Notes/NoteMentions.cs</Code> sends it. Without notifications, that's where to send one yourself.
+</TextBlock>
+
+
+@code {
+    private const string Add = """
+        izzy add page notes
+        dotnet ef migrations add Notes
+        """;
+
+    private const string Section = """
+        <RecordNotes Type="Customer" Id="@Id.ToString()" Name="@customer.Name" />
+        """;
+}

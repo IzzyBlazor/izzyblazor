@@ -81,7 +81,7 @@ public partial class McpTests(SiteFixture site) : IClassFixture<SiteFixture>
     public async Task Every_article_and_Overview_answers_as_Markdown_with_its_examples()
     {
         var wrong = new List<string>();
-        foreach (var path in Articles.Sections.SelectMany(s => s.Articles.Select(s.HrefOf)).Concat(site.Registry.Components.Select(Registry.OverviewHref)))
+        foreach (var path in Articles.Sections.SelectMany(s => s.Articles.Select(s.HrefOf)).Concat(TemplateGuides.All.Select(g => g.Href)).Concat(site.Registry.Components.Select(Registry.OverviewHref)))
         {
             var answer = await Docs.GetArticleAsync(path);
             Check(wrong, path, answer);

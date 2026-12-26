@@ -198,17 +198,8 @@ public static class SiteApp
             var items = IzzyBlazor.Generation.Catalog.Load(Path.Combine(AppContext.BaseDirectory, "catalog")).Items;
             return new TemplateGallery(services.GetRequiredService<TemplateCatalog>(), services.GetRequiredService<BlockCatalog>(),
                 items.GetValueOrDefault("crud")?.Manifest,
-                new[]
-                {
-                    ("users", "tools/cli/permissions#users-and-roles", "Users and roles, in Permissions"),
-                    ("audit-log", "tools/cli/permissions#audit-log", "Audit log, in Permissions"),
-                    ("roles", "tools/cli/permissions#roles-and-permissions", "Roles and permissions, in Permissions"),
-                    ("notifications", "tools/cli/notifications", "Notifications"),
-                    ("notes", "tools/cli/notes", "Notes"),
-                    ("help-center", "tools/cli/help-center", "Help center"),
-                    ("contact-form", "tools/cli/contact-form", "Contact form"),
-                    ("reports", "tools/cli/reports", "Reports"),
-                }.Where(s => items.ContainsKey(s.Item1)).Select(s => (items[s.Item1].Manifest, s.Item2, s.Item3)));
+                new[] { "users", "audit-log", "roles", "notifications", "notes", "help-center", "contact-form", "reports" }
+                    .Where(items.ContainsKey).Select(id => (items[id].Manifest, TemplateGuides.ById(id)!)));
         });
         // The Chat examples' stand-in model (canned answers, no API key).
         builder.Services.AddSingleton<Microsoft.Extensions.AI.IChatClient, Services.CannedChatClient>();
@@ -661,6 +652,11 @@ public static class SiteApp
         app.MapGet("/docs/tools", () => Results.Redirect("/tools", permanent: true));
         app.MapGet("/docs/cli/{slug}", (string slug) => Results.Redirect(slug switch { "audit" => "/docs/accessibility/audit", "overview" => "/tools/cli", _ => "/" + ToolCatalog.NewPath(slug) }, permanent: true));
         app.MapGet("/docs/tools/{slug}", (string slug) => Results.Redirect("/" + ToolCatalog.NewPath(slug), permanent: true));
+        // The page templates' articles moved from the CLI's manual to the templates' own pages on Dec 26, 2026.
+        foreach (var guide in TemplateGuides.All)
+        {
+            app.MapGet($"/tools/cli/{guide.Id}", () => Results.Redirect("/" + guide.Href, permanent: true));
+        }
         app.MapGet("/docs/get-started/ai-assistants", () => Results.Redirect("/tools/mcp/ai-assistants", permanent: true));
         // Chart types that were topics on Chart's pages until Nov 7, 2026 have pages of their own.
         foreach (var (topic, page) in new[] { ("bars", "bar-chart"), ("lines", "line-chart"), ("scatter", "scatter-chart") })

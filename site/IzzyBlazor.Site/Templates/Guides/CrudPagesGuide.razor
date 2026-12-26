@@ -1,0 +1,266 @@
+@* izzy add crud <Model> --mode pages (Pro; its templates are the Pro catalog's crud): the list, details and form
+   pages, what each does, and the options. What it shares with the grid page (the store, labels, --store http) is said
+   here too, short, as the two are set up so differently (Israel, Nov 30). Screenshots: img/templates/crud. *@
+
+<Heading Level="2">Add the pages</Heading>
+<TextBlock>
+    Name a class from your app, and izzy reads it from the source. <Code>izzy add crud Customer --mode pages</Code> creates three pages in <Code>Components/Pages/Customers</Code>, and a link to the list in the app's nav:
+</TextBlock>
+<List Gap="2">
+    <ListItem><strong>The list</strong> at <Code>/customers</Code> (<Code>Index.razor</Code>), with search, filters and paging.</ListItem>
+    <ListItem><strong>A customer's page</strong> at <Code>/customers/42</Code> (<Code>Details.razor</Code>): every field, Edit and Delete.</ListItem>
+    <ListItem><strong>The form</strong> at <Code>/customers/new</Code> and <Code>/customers/42/edit</Code> (<Code>Edit.razor</Code>), to add a customer or edit one.</ListItem>
+</List>
+<TextBlock>
+    Every page works on <Anchor Href="docs/common/render-modes">static pages</Anchor>, with no circuit. The list's
+    search and filters are in its URL, and the form and Delete use a form post. When the app has accounts, the
+    user must log in to open them.
+</TextBlock>
+
+<TextBlock>
+    With no model yet, <Code>izzy add crud --sample --mode pages</Code> creates the same pages with a sample
+    <Code>Customer</Code> class and 25 customers kept in memory. See
+    <Anchor Href="templates/pages/crud-datagrid#start-with-sample-data">Start with sample data</Anchor>.
+</TextBlock>
+
+<Heading Level="2">The list</Heading>
+<TextBlock>
+    The search and filters sit in the grid's toolbar. Each record's name links to
+    its page, and each row's menu has View and Edit. New customer is in the page header, and on a phone it floats
+    at the bottom corner. With two filters or more, a phone folds them behind a Filters button.
+</TextBlock>
+
+<Heading Level="2">A record's page</Heading>
+<TextBlock>
+    The page shows every field the model has, with Edit and Delete. Delete asks the user to confirm first. With Pro's linked
+    records, a customer's page lists their newest orders, with a link to all of them: the orders list, filtered
+    to that customer (<Code>/orders?customer=42</Code>).
+</TextBlock>
+
+<Heading Level="2">The form</Heading>
+<TextBlock>
+    One form adds and edits. The server checks it against the model's attributes, and the form shows what to fix
+    at the top and beside each field. After a save, the record's page opens. A key the user types in, such as an invoice
+    number, is asked for when adding a record and shown read-only when editing.
+</TextBlock>
+
+<Heading Level="2">Where the records are kept</Heading>
+<TextBlock>
+    The pages load and save records through an <Code>ICustomerStore</Code>. If one of your DbContexts has a
+    <Code>DbSet&lt;Customer&gt;</Code>, the store uses it. Otherwise the records are kept in memory until the app
+    stops. To choose for yourself, set <Code>--store</Code>. <Code>--store dapper</Code> creates a
+    <Code>DapperCustomerStore</Code> that reads and writes the table in SQL.
+    The store and the export belong to the model, so the grid page and these pages can share them. See
+    <Anchor Href="templates/pages/crud-datagrid#where-the-records-are-kept">CRUD DataGrid</Anchor>.
+</TextBlock>
+
+<Heading Level="2">Labels and fields</Heading>
+<TextBlock>
+    Each field's label comes from <Code>[Display(Name)]</Code>, or from the property's name split into words, and so
+    does the text of an enum's values. The
+    list's first column is the record's name: its first required text field, or a first and last name together,
+    with the first email under it. A <Code>decimal</Code> is money, entered and shown in the app's currency, when
+    it has <Code>[DataType(DataType.Currency)]</Code> or a name such as Price, Total or Amount. A <Code>DateTime</Code> with a time is entered and shown in UTC unless the
+    field has a <Code>TimeZone</Code>. A key the database creates, read-only properties and computed ones get no
+    field, and izzy lists each one it leaves out.
+</TextBlock>
+
+<Heading Level="2">Linked records</Heading>
+<TextBlock>
+    A property that links to another model, such as <Code>Customer</Code> with its <Code>CustomerId</Code>, is a
+    picker on the form that searches the customers on the server. The list and the record's page show the
+    customer by their first required text column. To show another column, set
+    <Code>--display Customer=CompanyName</Code>. Pickers search the database, so the linked model needs the same DbContext, or the Dapper store.
+    A link to <Code>ApplicationUser</Code> is a picker of the app's accounts, shown by name, or by email when there's no name.
+    It needs the EF store and pages that run on the server.
+</TextBlock>
+<Alert Status="Status.Warning" Title="Account pickers show your users' names">
+    Anyone who can open a page with an account picker can search every account by name, or by email when there's
+    no name. If anyone can sign up for your app, limit the page to a policy your staff have, such as
+    <Code>--access Staff</Code>.
+</Alert>
+
+<Heading Level="2">Search and filters</Heading>
+<TextBlock>
+    The search looks in the record's name first, then in the list's other text and email columns, up to three.
+    The toolbar's filters are the status (an enum named <Code>Status</Code>, else the list's first enum), the links
+    the list shows (up to two) and the main date: the first required date that isn't an audit date such as
+    <Code>CreatedAt</Code>. A status filter is a list of its values, and a link filter is a picker. A date filter
+    is a list of periods such as Last 7 days. The filters are in the page's URL, so a filtered list can be
+    bookmarked or shared.
+</TextBlock>
+<TextBlock>
+    <Code>--search</Code> sets the columns the search looks in, and <Code>none</Code> removes the search.
+    <Code>--filters</Code> sets the filters by field name, and a link filter is named by what it links to. It can
+    also add a yes-or-no filter or a number range. To move the filters into the column headers, set
+    <Code>--filter-style header</Code>. Every column that isn't text gets a filter there, and the search stays
+    in the toolbar. <Code>both</Code> keeps the toolbar's filters and gives every other column
+    a filter in its header.
+</TextBlock>
+<Code Block Language="bash">@Filters</Code>
+
+<Heading Level="2">Views and bulk actions</Heading>
+<TextBlock>
+    For a list people work through, such as orders to ship or requests to answer, <Code>--views</Code> adds tabs
+    above it, and <Code>--bulk</Code> lets users change the rows they select.
+</TextBlock>
+<Code Block Language="bash">@Views</Code>
+<TextBlock>
+    Each view is a name, then a field and the values it can have. Put <Code>+</Code> between values, and a space
+    before a second field. <Code>All</Code> is every record. The list opens on the first view, and each tab
+    shows how many records its view has, whatever the filters. To get All and a tab for each status, set
+    <Code>--views Status</Code>.
+</TextBlock>
+<List Gap="2">
+    <ListItem>An enum takes the names of its values, and a yes-or-no field takes <Code>yes</Code> or <Code>no</Code>.</ListItem>
+    <ListItem><Code>me</Code> is the logged-in user. Use it with a link to <Code>ApplicationUser</Code>, or with a text field that holds a user's ID.</ListItem>
+    <ListItem><Code>none</Code> finds records where the field is empty.</ListItem>
+</List>
+<TextBlock>
+    <Code>--bulk</Code> takes enums, yes-or-no fields, linked records and <Code>Delete</Code>, which asks the user
+    to confirm first. Each record is checked and saved on its own, so one that can't be saved doesn't stop the others, and the
+    audit log records every change. Each view keeps its own selection. Users who
+    can't edit or delete can't select rows. Export downloads the open view, with its filters.
+</TextBlock>
+<TextBlock>
+    The views are in the page's <Code>InView</Code> method, one line each. Change them there, for example to add a
+    date.
+</TextBlock>
+
+<Heading Level="2">A board</Heading>
+<TextBlock>
+    For records that move through stages, <Code>--board</Code> adds a board next to the list. It has a column for
+    each value of an enum, and users drag a card, or use its menu, to change the value. A Board and List switch keeps the
+    search, filters and view. Switching to the board clears a filter on the field its columns are for.
+</TextBlock>
+<Code Block Language="bash">@Board</Code>
+<List Gap="2">
+    <ListItem><Code>--board Status</Code> makes a column for every value, in the enum's order, and a Not set column first when the property can be null. For some of them, name them: <Code>--board Status:New+Picking+OnHold</Code>. The list still has the rest.</ListItem>
+    <ListItem><Code>--board-ask OnHold:HoldReason</Code> asks for a reason before a card moves to On hold, and saves it in the model's <Code>HoldReason</Code>, a text field. If the user cancels, the card stays where it was.</ListItem>
+    <ListItem><Code>--board-card Total,Due</Code> sets what a card shows under its name. The default is the next two columns of the list. A link to <Code>ApplicationUser</Code> shows as the user's initials.</ListItem>
+</List>
+<TextBlock>
+    Each column loads 50 cards and shows how many it has in all, with a Show more link that goes up to 500. Cards are in
+    the list's default order. Users who can't edit see the board but can't move cards. Phones show the list.
+</TextBlock>
+
+<Heading Level="2">Import a CSV file</Heading>
+<TextBlock>
+    <Code>--import</Code> adds an Import button to the list. Users choose a CSV file, match its columns to the
+    model's fields, and see what each row will do before anything is saved. It works in
+    <Anchor Href="templates/pages/crud-datagrid">CRUD DataGrid</Anchor> too.
+</TextBlock>
+<Code Block Language="bash">@Import</Code>
+<List Gap="2">
+    <ListItem><Code>--import Email</Code> finds the record a row belongs to by its email. Capital letters don't matter.</ListItem>
+    <ListItem><Code>--import Order=Customer+Number</Code> finds it by two fields together, and one of them can be a link.</ListItem>
+    <ListItem><Code>--import new</Code> adds every row. Importing a file twice adds its records twice, unless the model has a key users type.</ListItem>
+</List>
+<TextBlock>
+    When a record exists already, the user chooses to skip the row or update the record. An empty cell never clears
+    a value. Each row has to pass the same checks as the form, and a linked record is found by its name, or by its key if it has no name. Rows with problems are left
+    out, and the user can download them with the reasons, fix them and import that file. The good rows are saved together: if
+    one can't be saved, none are.
+</TextBlock>
+<TextBlock>
+    A file can have 5,000 rows and be up to 1 MB. Only users who can add records can import, and only those who can edit can
+    update. To keep two imports from adding the same record, give the field a unique index: izzy says so when it doesn't
+    find one.
+</TextBlock>
+<TextBlock>
+    The fields and checks are in <Code>Data/CustomersImport.cs</Code>. Uploads wait in the server's temp folder for up to a
+    day. If the app runs on several servers, set <Code>Imports:Folder</Code> in <Code>appsettings.json</Code> to a folder they
+    share. Import isn't available with <Code>--store http</Code>.
+</TextBlock>
+
+<Heading Level="2">Several models in one run</Heading>
+<Code Block Language="bash">@Several</Code>
+<TextBlock>
+    Name several models to create pages for each one, with the options applying to all of them.
+    <Code>--fields</Code> sets a model's columns, and a link is named by what it links to, such as
+    <Code>Customer</Code>. A field the form has to fill, such as required text, stays in the form.
+    <Code>--actions</Code> sets what users can do besides view the list: view, add, edit and delete.
+    <Code>--actions view</Code> is a list with a page for each record and no form.
+</TextBlock>
+
+<Heading Level="2">One page at a time</Heading>
+<Code Block Language="bash">@OnePage</Code>
+<TextBlock>
+    <Code>izzy add page list</Code>, <Code>details</Code> and <Code>form</Code> create one of these pages for a model,
+    with the same options and the model's store. Each page does only what it's for: the list is a list to read, a
+    record's page is read-only, and the form adds and edits. <Code>--actions</Code> adds the rest, such as
+    <Code>--actions view,add</Code> for a list that links to each record's page and to the form.
+</TextBlock>
+<TextBlock>
+    A page links to the model's other pages at their usual URLs. When one doesn't exist yet, the page gets a
+    <Code>TODO</Code> comment that names the command to make it, and izzy prints the same note.
+</TextBlock>
+
+<Heading Level="2">Options</Heading>
+<Table Items="Options" Caption="izzy add crud --mode pages options" Size="ControlSize.Sm" Class="site-params" Bordered="false">
+    <Columns>
+        <TemplateColumn Title="Option" Width="Length.Rem(14)"><code>@context!.Name</code></TemplateColumn>
+        <TemplateColumn Title="What it does">@context!.Text</TemplateColumn>
+    </Columns>
+</Table>
+
+<Heading Level="2">Pages that run in the browser</Heading>
+<TextBlock>
+    <Code>--store http</Code> puts the pages in an app's <Code>.Client</Code> project, with an API on the server
+    for them to call, as it does for the grid page. See
+    <Anchor Href="templates/pages/crud-datagrid#pages-that-run-in-the-browser-with-pro">CRUD DataGrid</Anchor>.
+</TextBlock>
+
+<Heading Level="2">After the model changes</Heading>
+<TextBlock>
+    Once made, the pages, the store and the export are yours to change, and izzy doesn't make them again. Run
+    the command again and it stops, naming the files that differ from what it would write. To show a field the
+    model gained, add it beside the fields there in the list, the form and the record's page. The EF store needs
+    nothing. The Dapper store names each column in its SQL, so add it to the select, the insert and the update.
+    To start over from the model, run the command with <Code>--overwrite</Code>, which replaces your changes.
+</TextBlock>
+@code {
+    private const string Filters = """
+        izzy add crud Order --mode pages --search Number,ShipName --filters Status,Customer,OrderDate,Freight
+        izzy add crud Order --mode pages --filter-style header
+        """;
+
+    private const string Views = """
+        izzy add crud Order --mode pages --views "Yours=Assignee:me,Unassigned=Assignee:none,Open=Status:New+Picking,All" --bulk Status,Assignee,Delete
+        izzy add crud --sample --mode pages --views Status --bulk Status,Delete
+        """;
+
+    private const string Import = """
+        izzy add crud Customer --mode pages --import Email
+        izzy add crud Order --mode pages --import Customer+Number
+        izzy add crud --sample --import Email
+        """;
+
+    private const string Board = """
+        izzy add crud Order --mode pages --board Status --board-ask OnHold:HoldReason --board-card Total,Due
+        izzy add crud --sample --mode pages --board Status
+        """;
+
+    private const string OnePage = """
+        izzy add page list Customer --actions view
+        izzy add page details Customer
+        """;
+
+    private const string Several = """
+        izzy add crud Customer Order --mode pages --fields Order=OrderDate,Customer,Total --display Customer=CompanyName
+        izzy add crud Shipper --mode pages --actions view
+        """;
+
+    private static readonly CrudDataGridGuide.OptionRow[] Options =
+    [
+        new("--mode pages", "Creates the list, a page for each record and the form page. Without it, izzy creates one grid page that edits in a dialog: see CRUD DataGrid."),
+        .. CrudDataGridGuide.Shared,
+        new("--filter-style <style>", "Sets where the filters go: bar (the default: in the grid's toolbar), header (in the column headers) or both."),
+        new("--views <views>|none", "Puts the list in tabs with counts, such as --views \"Open=Status:New+Picking,All\", or --views Status for All and a tab for each status. With several models, name the model first: --views Order=Status."),
+        new("--bulk <a,b>|none", "Sets what users can do to the rows they select: change an enum, a yes-or-no field or a linked record, or delete, such as --bulk Status,Assignee,Delete."),
+        new("--board <enum>|none", "Adds a board next to the list, with a column for each value of an enum, such as --board Status, or for some of them: --board Status:New+Picking."),
+        new("--board-ask <value>:<field>|none", "Asks for a reason before a card moves to a column, and saves it in a text field, such as --board-ask OnHold:HoldReason."),
+        new("--board-card <a,b>|none", "Sets the fields a card shows under its name. Defaults to the next two columns of the list."),
+        new("--actions <list>", "Sets what users can do besides view the list: view, add, edit and delete, with commas. Delete needs view, as it's on the record's page. Defaults to all four."),
+    ];
+}

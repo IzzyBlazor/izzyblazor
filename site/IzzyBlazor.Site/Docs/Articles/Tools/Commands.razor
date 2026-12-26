@@ -25,6 +25,7 @@
         <TextBlock>
             Run <Code>izzy add</Code> in your app's folder. To see what you can add, run <Code>izzy list</Code>. To see an
             item's settings, run <Code>izzy show</Code> with its kind and id, such as <Code>izzy show block hero</Code>.
+            <Anchor Href="templates">Templates</Anchor> has a page for each starter, kit, page and block.
         </TextBlock>
     </ChildContent>
 </ArticlePage>
@@ -38,11 +39,12 @@
         new("izzy init", "Sets up IzzyBlazor in an app you already have. See Add to an existing app."),
         new("izzy upgrade", "Shows what moving your app to the newest IzzyBlazor requires: the versions it moves, and every use of what the releases renamed or removed. --apply makes the move, and with IzzyBlazor Pro the renames. See Update."),
         new("izzy add block <id>", "Adds a block to your app, such as izzy add block hero."),
+        new("izzy add page <id>", "Adds a page template, such as izzy add page help-center. izzy list page lists them, and each one's page in Templates has its options."),
         new("izzy add page --name <Name>", "Adds a new page with its route and title, and with --nav a link in the app's nav. --access Admin puts it behind a policy. See Pages and components and Permissions."),
         new("izzy add razor --name <Name>", "Adds a component with no route, with its parameters, and the @using its folder needs. See Pages and components."),
         new("izzy add component <Name> --at <file>:<line>", "Adds a component's tag to a page, with its required options empty. See Components."),
-        new("izzy add crud <Model>", "Creates a page to display, add, edit and delete a model's records. See CRUD DataGrid and CRUD Pages."),
-        new("izzy add page list|details|form <Model>", "Creates one page for a model's records: its list, a record's page, or the form to add and edit. With IzzyBlazor Pro. See CRUD Pages."),
+        new("izzy add crud <Model>", "Creates a page to display, add, edit and delete a model's records. See CRUD DataGrid in Templates."),
+        new("izzy add page list|details|form <Model>", "Creates one page for a model's records: its list, a record's page, or the form to add and edit. With IzzyBlazor Pro. See CRUD Pages in Templates."),
         new("izzy wrap, unwrap, extract", "Puts a component around markup, takes one away, or moves markup to a component of its own. Requires a free account. See Wrap, unwrap and extract."),
         new("izzy doctor", "Checks the .NET SDK, your app's versions, your account and the audit's browser, and shows how to fix what is off."),
         new("izzy login", "Logs this machine in to your free IzzyBlazor account, which comes with app starters, blocks, pages and the CRM kit. See Your account."),
@@ -74,12 +76,6 @@
         new("izzy user set <email>", "Confirms an account's email or changes its roles, such as izzy user set you@example.com --role Admin (--remove-role takes one away), straight in your app's database. See Permissions."),
         new("izzy preview", "Lists who your app can run as while you develop: Me, Signed out, each role and policy, and your own personas. See Preview as a role."),
         new("izzy preview add", "Sets up Preview as a role in Program.cs, so the VS Code preview and izzy audit --as run the app as a role or signed out. See Preview as a role."),
-        new("izzy add page users", "Adds a Users page where admins see everyone with an account and give them the app's roles. With IzzyBlazor Pro. See Permissions."),
-        new("izzy add page notifications", "Adds notifications to an app with accounts and email: a bell with the unread count, a page of each person's, and their choices of email and in-app for each kind. With IzzyBlazor Pro. See Notifications."),
-        new("izzy add page notes", "Adds notes to an app with accounts: a section for a record's page where the team writes notes and @mentions people, who are told when the app has notifications. With IzzyBlazor Pro. See Notes."),
-        new("izzy add page help-center", "Adds a public help center with search and topics, and an editor where your team writes its articles. --sample starts it with sample articles and no database. With IzzyBlazor Pro. See Help center."),
-        new("izzy add page contact-form", "Adds a contact form that people confirm by email. Each message is saved, and --to emails it to your team. --sample tries it with no database or email. With IzzyBlazor Pro. See Contact form."),
-        new("izzy add page reports <Model>", "Adds a page of figures and charts on a model's records, by month, quarter or year. --date, --amount and --by choose its fields, and --sample tries it with no model or database. With IzzyBlazor Pro. See Reports."),
         new("izzy email add smtp", "Sets up your app to send email through your provider's SMTP server, with the confirmation and reset emails when it has accounts. izzy email set connects it, and izzy email check tests it. See Email."),
         new("izzy routes", "Lists your app's pages with their routes and who may open each: everyone, anyone logged in, a policy or roles, and the file that says so. See Permissions."),
         new("izzy set <file> --access <who>", "Changes who may open a page, such as izzy set Components/Pages/Reports.razor --access Admin: Everyone, Authenticated or a policy. Its nav link shows only to users who may open it. See Permissions."),

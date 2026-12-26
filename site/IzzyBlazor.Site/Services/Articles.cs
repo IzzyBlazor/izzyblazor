@@ -28,7 +28,8 @@ public static class Articles
         // The Tools section, at tools/ with a sidebar of its own (DocsArea.Tools; since Dec 3, 2026, before that
         // "Developer Tools" at docs/tools, redirected in SiteApp). The tool-wide pages first, then each tool's
         // manual, by Article.Tool: its pages are at tools/{tool}/{slug}, and its landing page (tools/{tool}) is a
-        // page of its own, listed in ToolCatalog. The VS Code extension's pages are held back until it is published
+        // page of its own, listed in ToolCatalog. The CLI's manual is what izzy does for any app: how one template
+        // works is on that template's page (TemplateGuides). The VS Code extension's pages are held back until it is published
         // (Docs/Drafts/VsCode): then they come back here with Tool = "vscode".
         new("tools", "Tools", "Wrench",
         [
@@ -50,26 +51,12 @@ public static class Articles
                 "Put a component's tag on a page, and list every component's options.") { Tool = "cli" },
             new("markup", "Wrap, unwrap and extract", "Group",
                 "Put a component around markup you have, take one away, or move part of a page to its own component.") { Tool = "cli" },
-            new("crud-datagrid", "CRUD DataGrid", "Table2",
-                "Create a grid page to view, add, edit and delete a model's records in a dialog.") { Tool = "cli" },
-            new("crud-pages", "CRUD Pages", "PanelsTopLeft",
-                "Create a list, a page for each record and a form page for a model's records, with Pro.") { Tool = "cli", Pro = true },
             new("database", "Databases", "Database",
                 "Choose SQLite, SQL Server or PostgreSQL, connect it, and keep its password out of your code.") { Tool = "cli" },
             new("database-first", "Database-first", "DatabaseArrowDown",
                 "Pull models and pages from a database you already have, and keep them in step with it.") { Tool = "cli", Pro = true },
             new("email", "Email", "Mail",
                 "Send the app's email through your provider's SMTP server, with Identity's emails when it has accounts.") { Tool = "cli" },
-            new("notifications", "Notifications", "Bell",
-                "Tell people in the app and by email when something happens, with a bell and their own choices.") { Tool = "cli", Pro = true },
-            new("notes", "Notes", "StickyNote",
-                "Let your team leave notes on any record, and @mention the people who need to know.") { Tool = "cli", Pro = true },
-            new("help-center", "Help center", "LifeBuoy",
-                "Answer common questions on a public help center your team writes in the app.") { Tool = "cli", Pro = true },
-            new("contact-form", "Contact form", "Mails",
-                "Take messages from people who confirm their email first, and send each one to your team.") { Tool = "cli", Pro = true },
-            new("reports", "Reports", "ChartColumn",
-                "Add a page of figures and charts on your orders, or any records with a date.") { Tool = "cli", Pro = true },
             new("sign-in", "Login", "LogIn",
                 "Add accounts with passkeys, Google, Microsoft or GitHub logins, Entra ID or OpenID Connect.") { Tool = "cli" },
             new("permissions", "Permissions", "ShieldCheck",

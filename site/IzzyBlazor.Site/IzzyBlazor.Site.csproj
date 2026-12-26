@@ -50,6 +50,8 @@
     <EmbeddedResource Include="Examples\**\*.cs" LogicalName="examplefile:%(RecursiveDir)%(Filename)" />
     <!-- The docs pages' sources, where search reads the headings of articles and Overviews: page:{Path}/{Name}. -->
     <EmbeddedResource Include="Docs\**\*.razor" Exclude="Docs\Drafts\**" LogicalName="page:%(RecursiveDir)%(Filename)" />
+    <!-- The page templates' guides, by their id's component name: page:Guides/UsersGuide. -->
+    <EmbeddedResource Include="Templates\Guides\*.razor" LogicalName="page:Guides/%(Filename)" />
     <InternalsVisibleTo Include="IzzyBlazor.Site.Tests" />
   </ItemGroup>
 

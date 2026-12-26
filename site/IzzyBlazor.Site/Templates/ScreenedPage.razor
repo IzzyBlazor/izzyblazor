@@ -3,8 +3,8 @@
 
 @*
     A page template shown by screens rather than a live preview (/templates/pages/users, /templates/pages/crud-pages):
-    BlockPage renders it for the ids TemplateGallery.Screened has. Its screenshots, the card that adds it, the article
-    that says how it works, its render modes, accessibility and the components it uses, in a block page's order.
+    BlockPage renders it for the ids TemplateGallery.Screened has. Its screenshots, the card that adds it, its guide
+    (Templates/Guides: what it adds, its options, how to change it), its render modes, accessibility and the components it uses, in a block page's order.
 *@
 
 <PageMeta Title="@($"{Template.Name} page · IzzyBlazor")" Description="@(Template.Summary ?? Template.Name)" />
@@ -50,11 +50,7 @@
 
     <BeforeYouAdd Manifest="Template.Manifest" />
 
-    <Heading Level="2" id="how-it-works">How it works</Heading>
-    <TextBlock>
-        <Anchor Href="@Template.DocsHref">@Template.DocsTitle</Anchor> says what it adds to your app, the options it
-        takes and how to change it.
-    </TextBlock>
+    <DynamicComponent Type="Template.Guide.Content" />
 
     @if (Template.Manifest.Modes.Count > 0)
     {

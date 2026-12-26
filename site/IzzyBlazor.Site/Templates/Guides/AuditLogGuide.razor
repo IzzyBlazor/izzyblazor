@@ -1,0 +1,23 @@
+@* izzy add page audit-log (src/IzzyBlazor.Cli/Auth; catalog/audit-log, files in the Pro catalog). Screenshots:
+   img/templates/audit-log. *@
+
+<Heading Level="2">Add the audit log</Heading>
+<TextBlock>
+    With IzzyBlazor Pro, <Code>izzy add page audit-log</Code> records who changed what, and when. Each change to a
+    model marked <Code>[Audited]</Code> is logged as it's saved, with every field's value before and after, and so
+    is each login and failed login with Individual accounts. The log is at <Code>/admin/audit</Code> for the
+    <Code>ViewAudit</Code> policy, which the Admin role has. An event's page shows its changes side by side.
+</TextBlock>
+<Heading Level="2">What it records</Heading>
+<TextBlock>
+    <Code>izzy add crud</Code> marks the models it makes pages for, before or after the log is added, and a
+    record's page ends with its history: the last ten changes, and a link to the rest in the log. A record page
+    made before the log doesn't change; izzy prints the line that adds its history. Secrets, such as password
+    hashes, are never logged.
+</TextBlock>
+<Heading Level="2">Where it's kept</Heading>
+<TextBlock>
+    The log is a table in the app's main database, whichever database a record is in. Add it with
+    <Code>dotnet ef migrations add AuditLog</Code>. Nothing is deleted from it: trim old events yourself when you
+    need to.
+</TextBlock>
