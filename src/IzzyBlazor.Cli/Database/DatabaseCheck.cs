@@ -105,6 +105,10 @@ static partial class Database
             });
             SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_sqlite3());
         }
+        // A lock on each connection, which the systems' builds can leave out (macOS's does). EF Core's schema reader leaves
+        // commands for the garbage collector, whose thread then frees them while the connection is in use: without the
+        // lock that corrupts SQLite's memory and the process crashes. It has to be set before SQLite is first used.
+        SQLitePCL.raw.sqlite3_config(SQLitePCL.raw.SQLITE_CONFIG_SERIALIZED);
         _sqliteReady = true;
     }
 
