@@ -292,7 +292,7 @@ sealed partial class Cli
     {
         var path = given.Replace('\\', '/').TrimStart('.', '/');
         if (Path.IsPathRooted(given)) path = Path.GetRelativePath(project.Directory!, Path.GetFullPath(given)).Replace('\\', '/');
-        if (!path.EndsWith(".razor", StringComparison.OrdinalIgnoreCase)) throw new UsageException($"--access is a page's: give its .razor file, such as Components/Pages/Reports.razor, not \"{given}\".");
+        if (!path.EndsWith(".razor", StringComparison.OrdinalIgnoreCase)) throw new UsageException($"--access and --route are a page's: give its .razor file, such as Components/Pages/Reports.razor, not \"{given}\".");
         foreach (var candidate in new[] { path, project.Host + path, project.Client is { } c ? c + path : null }.OfType<string>())
             if (project.ReadFile(candidate) is not null) return candidate;
         throw new UsageException($"{given} isn't in the project. Give its path from the project's folder, such as Components/Pages/Home.razor.");

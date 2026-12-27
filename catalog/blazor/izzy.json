@@ -239,7 +239,6 @@
         "{{ProjectName}}/Components/Pages/Weather.*",
         "{{ProjectName}}/Components/Pages/Contact.*",
         "{{ProjectName}}/Components/Pages/Auth.*",
-        "{{ProjectName}}/wwwroot/favicon.*",
         "{{ProjectName}}.Client/Pages/**",
         "{{ProjectName}}.Client/wwwroot/**"
       ]

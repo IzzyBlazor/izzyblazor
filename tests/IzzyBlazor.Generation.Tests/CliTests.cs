@@ -251,6 +251,11 @@ public sealed class CliTests : IDisposable
         var screened = Catalog.Load(Path.Combine(ProjectBuild.RepoRoot, "catalog")).Items.Values.Where(i => i.Manifest.Screens.Count > 0).Select(i => i.Manifest.Id).ToHashSet();
         foreach (var item in listed.Where(i => screened.Contains((string)i!["id"]!)))
             { var shown = (string)item!["id"]! == "crud" ? Izzy(_work, "add", "crud", "--help", "--json") : Izzy(_work, "show", (string)item["kind"]!, (string)item["id"]!, "--json"); Assert.True(shown.Exit == 0, $"show {item["kind"]} {item["id"]}: {shown.Error}"); pictures.AddRange(JsonNode.Parse(shown.Out)!["screens"]!.AsArray().OfType<JsonObject>()); }
+        // A block's layouts, each with its own; the block's picture is the default one's.
+        var hero = JsonNode.Parse(Izzy(_work, "show", "block", "hero", "--json").Out)!;
+        var layouts = hero["parameters"]!["properties"]!["Layout"]!;
+        pictures.AddRange(layouts["x-pictures"]!.AsObject().Select(p => p.Value!.AsObject()));
+        Assert.Equal((string)layouts["x-pictures"]![(string)layouts["default"]!]!["light"]!, (string)hero["picture"]!["light"]!);
         Assert.NotEmpty(pictures);
 
         var wrong = new List<string>();

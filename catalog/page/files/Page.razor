@@ -16,3 +16,11 @@
         <PageHeader Title="{{Title}}" />
     </Column>
 </Container>
+@*#if (HasRouteParameters) *@
+
+@code {
+@*#each (P in RouteParameters) *@
+    [Parameter] public {{P.Type}} {{P.Name}} { get; set; }
+@*#endeach *@
+}
+@*#endif *@

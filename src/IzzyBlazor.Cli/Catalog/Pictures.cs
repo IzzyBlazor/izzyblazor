@@ -29,15 +29,25 @@ static class Pictures
 
     /// <summary>
     /// The picture for a list or a card, as <c>{ light, dark, light2x, dark2x, width, height }</c>; null for an item without
-    /// one. A block's or page template's is the page frame, 1280 by 800, taken at both densities (BlockPictureTests); a
+    /// one. A block's (its default layout's) or page template's is the page frame, 1280 by 800, taken at both densities (BlockPictureTests); a
     /// starter's or kit's card is a 1440 by 900 capture shown at 720 by 450, its 1x an exact half of it.
     /// </summary>
     public static JsonNode? Card(ItemManifest m) => Folder(m) switch
     {
+        // A block with layouts: its default layout's, which is what it makes with nothing chosen.
+        "blocks" when m.Parameters.FirstOrDefault(p => p.Name == "Layout") is { Default.Length: > 0 } layout && Choices(m, layout)?[layout.Default] is { } picture => picture.DeepClone(),
         "blocks" => Sizes($"{Site}img/blocks/{m.Id}", "", "-2x", PageWidth, PageHeight),
         "templates" => Sizes($"{Site}img/templates/{m.Id}", "-1x", "", 720, 450),
         _ => null,
     };
+
+    /// <summary>
+    /// A picture for each choice of a setting that has them, by the choice's name, each as <see cref="Card"/>'s: a block's
+    /// Layout (the site's BlockPictureTests takes them); null for the rest.
+    /// </summary>
+    public static JsonObject? Choices(ItemManifest m, ItemParameter p) => m.Kind == ItemKind.Block && m.Tier != ItemTier.Pro && p.Name == "Layout" && p.Choices.Count > 0
+        ? new JsonObject(p.Choices.Select(c => KeyValuePair.Create(c, (JsonNode?)Sizes($"{Site}img/blocks/{m.Id}/{c.ToLowerInvariant()}", "-1x", "", PageWidth, PageHeight))))
+        : null;
 
     /// <summary>A starter's or kit's screens, or the pages crud, users, audit-log, roles or notifications makes, in order, each with its full picture and a thumbnail in both schemes.</summary>
     public static JsonArray Screens(ItemManifest m)

@@ -63,7 +63,7 @@ static class Pages
                 : $"No _Imports.razor in {folder} or above it has @using IzzyBlazor, so IzzyBlazor's tags in {name}.razor won't render. Put it under Components/ (--folder Components/{folder}), or add an _Imports.razor with the lines of Components/_Imports.razor to {folder}.");
         }
 
-        var facts = new Dictionary<string, object>(project.Facts) { ["Routed"] = routed, ["AddNav"] = false, ["NavIcons"] = false, ["HasLayout"] = false, ["SaysRenderMode"] = false, ["AddUsing"] = false };
+        var facts = new Dictionary<string, object>(project.Facts) { ["Routed"] = routed, ["AddNav"] = false, ["NavIcons"] = false, ["HasLayout"] = false, ["SaysRenderMode"] = false, ["AddUsing"] = false, ["HasRouteParameters"] = false, ["RouteParameters"] = new List<IReadOnlyDictionary<string, object>>() };
         var tokens = new Dictionary<string, string>(project.Tokens) { ["File"] = "~/" + file, ["Title"] = ModelReader.Words(name) };
         settings["Name"] = name;
 
@@ -85,12 +85,23 @@ static class Pages
         }
 
         var route = (Given("Route") ?? Kebab(name)).Trim().Trim('/');
-        if (route.Contains('"') || route.Contains(' ') || route.Contains('?'))
-            throw new UsageException($"--route is the page's address, such as orders or orders/{{id:int}}, not \"{Given("Route")}\".");
+        CheckRoute(route, Given("Route"));
+        // The router knows a constraint in any case, but converts the value only for its own spelling.
+        route = Regex.Replace(route, @"(?<=\{[^}]*:)(?:int|long|bool|decimal|double|float|guid|datetime)(?=[:?}])", m => m.Value.ToLowerInvariant(), RegexOptions.IgnoreCase);
+        // One it doesn't know stops every page of the app, not this one alone.
+        if (Regex.Matches(route, @"(?<=\{[^}]*:)[A-Za-z]\w*(?=[:?}(])").FirstOrDefault(m => !Constraints.Contains(m.Value)) is { } strange
+            && project.ReadFile("Program.cs")?.Contains("ConstraintMap", StringComparison.Ordinal) is not true)
+            throw new UsageException($"The router has no constraint {strange.Value}, in /{route}: use int, long, guid, bool, datetime, decimal, double or float, or none for text ({{Id}}).");
         if (RouteOf(project, route) is { } taken) throw new UsageException($"/{route} is already the route of {taken}. Choose another --route.");
         settings["Route"] = route;
         tokens["Route"] = route;
         tokens["NavRoute"] = route;
+        // Blazor gives each {parameter} of the address to a [Parameter] of its name, and the page fails without one.
+        var routeParameters = RouteParameters(route);
+        if (routeParameters.FirstOrDefault(p => p.Name == name) is { Name: not null })
+            throw new UsageException($"The address has a parameter {name}, the page's own name, which C# can't have twice. Choose another --name.");
+        facts["HasRouteParameters"] = routeParameters.Count > 0;
+        facts["RouteParameters"] = routeParameters.Select(p => (IReadOnlyDictionary<string, object>)new Dictionary<string, object> { ["Name"] = p.Name, ["Type"] = p.Type }).ToList();
         // A page in an app that is static unless a page says otherwise says its mode.
         facts["SaysRenderMode"] = !atRoot && !mode.Equals("Static", StringComparison.OrdinalIgnoreCase);
         tokens["RenderMode"] = mode.ToLowerInvariant() switch { "server" => "InteractiveServer", "webassembly" => "InteractiveWebAssembly", "auto" => "InteractiveAuto", _ => "" };
@@ -486,7 +497,38 @@ static class Pages
                 && Regex.Matches(text, @"^\s*@page\s+""(?<r>[^""]*)""\s*$", RegexOptions.Multiline).Any(m => RouteKey(m.Groups["r"].Value) == wanted));
     }
 
-    static string RouteKey(string route) => Regex.Replace(route.Trim().Trim('/'), @"\{[^}]*\}", "{}").ToLowerInvariant();
+    /// <summary>Refuses what isn't a page's address: a quote, a space, a query, or braces that aren't whole segments' parameters.</summary>
+    internal static void CheckRoute(string route, string? given)
+    {
+        if (!Regex.IsMatch(route, @"^(?:(?:[^\s""{}?#\\/]+|\{\*{0,2}[A-Za-z_]\w*(?::[^{}""/\s?]+)*\??\})(?:/|$))*$") || route.EndsWith('/'))
+            throw new UsageException($"--route is the page's address, such as orders or orders/{{id:int}}, not \"{given}\".");
+        var names = RouteParameters(route).Select(p => p.Name).ToList();
+        if (names.Distinct(StringComparer.OrdinalIgnoreCase).Count() < names.Count) throw new UsageException($"--route names a parameter twice: /{route}.");
+        if (Regex.IsMatch(route, @"\{\*[^}]*\?\}")) throw new UsageException($"In /{route}, the last part takes the rest of the address and an empty one already: leave out its ?.");
+        if (Regex.IsMatch(route, @"(\?|\{\*[^}]*)\}/")) throw new UsageException($"In /{route}, only the last part can be left out or take the rest of the address.");
+    }
+
+    /// <summary>
+    /// The properties a page needs for its address's parameters: each one's name with a capital (Blazor matches in any
+    /// case) and the type its constraint gives, as Blazor's router has them; text with none, null when it can be left out.
+    /// </summary>
+    static readonly HashSet<string> Constraints = new(["int", "long", "bool", "decimal", "double", "float", "guid", "datetime", "alpha", "length", "minlength", "maxlength", "min", "max", "range", "regex", "required", "file", "nonfile"], StringComparer.OrdinalIgnoreCase);
+
+    internal static List<(string Name, string Type)> RouteParameters(string route) =>
+        [.. Regex.Matches(route, @"\{(?<all>\*{0,2})(?<n>\w+)(?<c>(?::[^{}?]+)?)(?<o>\??)\}").Select(m =>
+        {
+            var type = m.Groups["c"].Value.Split(':', StringSplitOptions.RemoveEmptyEntries).Select(c => c.ToLowerInvariant() switch
+            {
+                "int" or "long" or "bool" or "decimal" or "double" or "float" => c.ToLowerInvariant(),
+                "guid" => "Guid",
+                "datetime" => "DateTime",
+                _ => null,
+            }).FirstOrDefault(t => t is not null);
+            var name = m.Groups["n"].Value;
+            return (char.ToUpperInvariant(name[0]) + name[1..], type is null || m.Groups["all"].Length > 0 ? "string?" : type + m.Groups["o"].Value);
+        })];
+
+    internal static string RouteKey(string route) => Regex.Replace(route.Trim().Trim('/'), @"\{[^}]*\}", "{}").ToLowerInvariant();
 
     static string Kebab(string name) => Regex.Replace(name, @"(?<=[a-z0-9])(?=[A-Z])", "-").ToLowerInvariant();
 }

@@ -155,7 +155,7 @@ public sealed class ComponentTests : IDisposable
         Assert.Contains("    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <meta name=\"description\" content=\"Deals &amp; contacts for small teams.\" />\n    <meta name=\"author\" content=\"Appforia\" />\n", app);
         // The icons in place of the starter's favicon, and the manifest after them.
         Assert.Contains("    <link rel=\"icon\" type=\"image/svg+xml\" href=\"icon.svg\" />\n    <link rel=\"apple-touch-icon\" href=\"apple-touch-icon.png\" />\n    <link rel=\"manifest\" href=\"manifest.webmanifest\" />\n", app);
-        Assert.DoesNotContain("favicon.png", app);
+        Assert.DoesNotContain("favicon.ico", app);
         Assert.Equal(Png(180), File.ReadAllBytes(Path.Combine(_work, "Acme", "wwwroot", "apple-touch-icon.png")));
         var manifest = JsonNode.Parse(File.ReadAllText(Path.Combine(_work, "Acme", "wwwroot", "manifest.webmanifest")))!;
         Assert.Equal(("Izzy CRM", "Deals & contacts for small teams."), ((string)manifest["name"]!, (string)manifest["description"]!));

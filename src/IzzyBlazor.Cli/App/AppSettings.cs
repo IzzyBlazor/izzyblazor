@@ -105,7 +105,7 @@ static partial class AppSettings
 
         var brands = Brands(project);
         values["BrandIcon"] = brands.Select(b => b.Icon).FirstOrDefault(i => i is not null) ?? "";
-        foreach (var b in brands.Where(b => b.Label is not null && name is not null && b.Label != name))
+        foreach (var b in brands.Where(b => b.Label is not null && name is not null && !Says(b.Label, name)))
             warnings.Add($"{b.Path}:{b.Line}'s AppBrand says \"{b.Label}\", and {files.ProgramCs} names the app \"{name}\".");
         if (name is not null && server?.GetValueOrDefault("AppNameInTitle") is not "false")
         {
@@ -283,11 +283,11 @@ static partial class AppSettings
                 foreach (var brand in group)
                 {
                     var set = new List<(string, string?)>();
-                    if (name is not null && brand.Label is { } label && label != name && (label == oldName || label == project.Name)) set.Add(("Label", name));
+                    if (name is not null && brand.Label is { } label && new[] { name, oldName, project.Name }.Where(n => Says(label, n)).MaxBy(n => n!.Length) is { } said && said != name) set.Add(("Label", name + label[said.Length..]));
                     if (brandIcon is not null && brand.Icon != brandIcon && brand.Logo is false) set.Add(("Icon", brandIcon));
                     if (set.Count > 0) inserts.AddRange(TagEdit.Set(page, group.Key, brand.Tag, library, set));
                 }
-                foreach (var brand in group.Where(b => name is not null && b.Label is { } l && l != name && l != oldName && l != project.Name))
+                foreach (var brand in group.Where(b => name is not null && b.Label is { } l && !Says(l, name) && !Says(l, oldName) && !Says(l, project.Name)))
                     warnings.Add($"{group.Key}:{brand.Line}'s AppBrand says \"{brand.Label}\", which isn't the app's old name: izzy left it.");
             }
             if (brandIcon is not null && brands.Count == 0) warnings.Add("No layout has an AppBrand, so --brand-icon has nowhere to go.");
@@ -655,6 +655,9 @@ static partial class AppSettings
     }
 
     // ---------------------------------------------------------------- AppBrand
+
+    // A part of the app can add its own word after the app's name: "Acme Help" on the help center's layout.
+    static bool Says(string label, string? name) => name is { Length: > 0 } && (label == name || label.StartsWith(name + " ", StringComparison.Ordinal));
 
     sealed record Brand(string Path, int Line, RazorTag Tag, string? Label, string? Icon, bool Logo);
 

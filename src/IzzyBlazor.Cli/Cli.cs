@@ -818,6 +818,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             {
                 var property = schema["properties"]![p.Name]!.AsObject();
                 property["x-option"] = p.Option;
+                if (Pictures.Choices(m, p) is { } pictures) property["x-pictures"] = pictures;
                 // A label for a form: the manifest's own, else the name in words.
                 if (property["title"] is null) property["title"] = Titles.For(p.Name);
                 if (defaults?.GetValueOrDefault(p.Name) is { } value) property["default"] = value is bool b ? JsonValue.Create(b) : JsonValue.Create((string)value);
@@ -2054,7 +2055,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         }
         output.WriteLine();
         output.WriteLine("izzy app set --<setting> <value> changes them, such as izzy app set --name \"Izzy CRM\".");
-        foreach (var warning in state.Warnings) error.WriteLine($"warning: {warning}");
+        foreach (var warning in state.Warnings) error.WriteLine($"{(WarningDetails.Suggests(warning) ? "suggestion" : "warning")}: {warning}");
         return 0;
     }
 
@@ -2066,6 +2067,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (args.Words.Count is 2 or 3 && args.Words[1].Equals("page", StringComparison.OrdinalIgnoreCase))
             throw new UsageException($"izzy set page <file> is izzy set <file> now: izzy set {args.Words.ElementAtOrDefault(2) ?? "<file>"} --access <who>.");
         // izzy set Components/Pages/Orders.razor --access Admin: a file with no position is the page itself.
+        // The same for its address: izzy set Components/Pages/Orders.razor --route sales/orders.
+        if (args.Words.Count == 2 && args.Has("route") && !System.Text.RegularExpressions.Regex.IsMatch(args.Words[1], @":\d+(:\d+)?$"))
+            return args.Has("access") ? throw new UsageException("Change the address and the access one at a time: --route, then --access.") : SetRoute(args);
         if (args.Words.Count == 2 && args.Has("access") && !System.Text.RegularExpressions.Regex.IsMatch(args.Words[1], @":\d+(:\d+)?$"))
         {
             args.Words.Insert(1, "page");
@@ -2336,12 +2340,18 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     }
 
     // A changeset printed, shown or written, as izzy set does: an editor's buffer (--stdin) is never written.
-    int Edited(Changeset changeset, ProjectInfo project, (bool Json, bool DryRun, bool Diff, bool Overwrite) flags, bool stdin)
+    // extra: more for the JSON answer, after the changeset's own (izzy set --route's unsure and under).
+    int Edited(Changeset changeset, ProjectInfo project, (bool Json, bool DryRun, bool Diff, bool Overwrite) flags, bool stdin, JsonObject? extra = null)
     {
         Expect(changeset);
         var write = !flags.DryRun && !stdin;
         if (flags.Diff && !stdin && !flags.Json) _data.Write(MaskedDiff(changeset, project));
-        if (flags.Json) Print(ChangesetJson(changeset, write));
+        if (flags.Json)
+        {
+            var json = ChangesetJson(changeset, write);
+            foreach (var (key, value) in extra ?? []) json[key] = value?.DeepClone();
+            Print(json);
+        }
         foreach (var warning in changeset.Warnings) error.WriteLine($"warning: {warning}");
         if (!write)
         {

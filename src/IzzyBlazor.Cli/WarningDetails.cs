@@ -10,8 +10,8 @@ namespace IzzyBlazor.Cli;
 /// </summary>
 static class WarningDetails
 {
-    /// <summary>One kind of warning: its id, how to know its sentence, its fix from what the sentence names, and docs.</summary>
-    sealed record Kind(string Id, Regex Pattern, Func<Match, (string[] Args, string Label)?>? Fix = null, string? Docs = null);
+    /// <summary>One kind of warning: its id, how to know its sentence, its fix from what the sentence names, and docs; a suggestion is something only the person can add, not something wrong.</summary>
+    sealed record Kind(string Id, Regex Pattern, Func<Match, (string[] Args, string Label)?>? Fix = null, string? Docs = null, bool Suggestion = false);
 
     const string ProxyDocs = "https://learn.microsoft.com/aspnet/core/host-and-deploy/proxy-load-balancer";
 
@@ -57,7 +57,7 @@ static class WarningDetails
             _ => (["app", "set", "--titles", "app"], "Change them to AppTitle")),
         new("app-razor-missing", R(@"isn't there, so izzy can't read the page's head")),
         new("html-lang-missing", R(@"'s <html> has no lang")),
-        new("description-missing", R(@"^The app has no description")),
+        new("description-missing", R(@"^The app has no description"), Suggestion: true),
         new("social-image-relative", R(@"og:image")),
         new("icon-file-missing", R(@" as an icon, and .+ isn't in the project")),
         new("manifest-unreadable", R(@"links the manifest .+, and izzy can't read")),
@@ -88,19 +88,22 @@ static class WarningDetails
     /// <summary>The objects for <paramref name="warnings"/>, in the same order.</summary>
     public static JsonArray Of(IEnumerable<string> warnings) => new([.. warnings.Select(w => (JsonNode)Of(w))]);
 
-    /// <summary>One warning as an object: <c>{ id, message, fix?: { args, label }, docs? }</c>.</summary>
+    /// <summary>Whether a sentence is a suggestion, which a person sees as one too.</summary>
+    public static bool Suggests(string warning) => Kinds.Any(k => k.Suggestion && k.Pattern.IsMatch(warning));
+
+    /// <summary>One warning as an object: <c>{ id, level, message, fix?: { args, label }, docs? }</c>.</summary>
     public static JsonObject Of(string warning)
     {
         foreach (var kind in Kinds)
         {
             var match = kind.Pattern.Match(warning);
             if (!match.Success) continue;
-            var detail = new JsonObject { ["id"] = kind.Id, ["message"] = warning };
+            var detail = new JsonObject { ["id"] = kind.Id, ["level"] = kind.Suggestion ? "suggestion" : "warning", ["message"] = warning };
             if (kind.Fix?.Invoke(match) is { } fix)
                 detail["fix"] = new JsonObject { ["args"] = new JsonArray([.. fix.Args.Select(a => (JsonNode)a)]), ["label"] = fix.Label };
             if (kind.Docs is not null) detail["docs"] = kind.Docs;
             return detail;
         }
-        return new JsonObject { ["id"] = null, ["message"] = warning };
+        return new JsonObject { ["id"] = null, ["level"] = "warning", ["message"] = warning };
     }
 }

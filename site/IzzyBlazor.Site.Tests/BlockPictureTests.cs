@@ -10,7 +10,7 @@ namespace IzzyBlazor.Site.Tests;
 // again at twice the pixels ({id}-2x.webp, 2560 by 1600) for high-density displays.
 // A free block's page shows its screens as a page template does (TemplateScreens, Block.Screens): each layout, its Pro
 // ones too, taken the same way in that frame and in a phone's (375 by 812, from the top, as a page), at twice the pixels, with a thumbnail
-// (1008 by 630; a phone's 375 by 812), in img/blocks/{id}/ (split.webp, phone-split-dark-thumb.webp).
+// (1008 by 630; a phone's 375 by 812) and, for a desktop one, at 1280 by 800 (-1x, izzy's x-pictures), in img/blocks/{id}/ (split.webp, phone-split-dark-thumb.webp).
 // A Pro layout's preview is built only where the private catalog is (BlockPreviewTests writes it where git and Docker don't look).
 // To retake them after changing a block: set IZZY_UPDATE_PREVIEWS=1 and run BlockPreviewTests, build, then run this test.
 // IZZY_UPDATE_PREVIEWS=missing takes only the pictures that aren't there yet, such as a new screen's.
@@ -69,7 +69,7 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
                         // The card is the first preview's, at twice the pixels too, where every layout is taken.
                         var takesCard = !phone && !pro && !isPage && slug == block.ScreenLayouts[0].Slug;
                         var takesScreen = density == 2 && block.Free;
-                        if (mode == "missing" && (!takesCard || File.Exists(card)) && (!takesScreen || File.Exists(name + ".webp") && File.Exists(name + "-thumb.webp")))
+                        if (mode == "missing" && (!takesCard || File.Exists(card)) && (!takesScreen || File.Exists(name + ".webp") && File.Exists(name + "-thumb.webp") && (phone || File.Exists(name + "-1x.webp"))))
                         {
                             continue;
                         }
@@ -79,7 +79,7 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
                         Assert.True(await page.QuerySelectorAsync(".frame-block") is not null, $"{address} has no preview: generate the Pro layouts' previews (BlockPreviewTests) and build");
                         await page.EvaluateAsync("() => document.fonts.ready");
                         // The thumbnail: a desktop screen at 1008 by 630, a phone's at its own pixels.
-                        var (picture, thumb) = await Take(page, width, height, density, phone ? (PhoneWidth, PhoneHeight) : (1008, 630), top: phone);
+                        var (picture, thumb, half) = await Take(page, width, height, density, phone ? (PhoneWidth, PhoneHeight) : (1008, 630), top: phone);
                         if (takesCard && (mode != "missing" || !File.Exists(card)))
                         {
                             await File.WriteAllBytesAsync(card, picture);
@@ -89,6 +89,10 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
                             Directory.CreateDirectory(Path.GetDirectoryName(name)!);
                             await File.WriteAllBytesAsync(name + ".webp", picture);
                             await File.WriteAllBytesAsync(name + "-thumb.webp", thumb);
+                        }
+                        if (takesScreen && !phone && (mode != "missing" || !File.Exists(name + "-1x.webp")))
+                        {
+                            await File.WriteAllBytesAsync(name + "-1x.webp", half);
                         }
                     }
                 }
@@ -100,7 +104,8 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
     // A block's pictures: its card's, and a free block's screens.
     private static IEnumerable<string> Pictures(Block block) =>
         new[] { block.Picture, block.PictureDark, block.Picture2x, block.PictureDark2x }.Concat(block.Free
-            ? block.Screens.SelectMany(screen => new[] { "", "-dark" }.SelectMany(dark => new[] { $"{block.ScreenFolder}/{screen.File}{dark}.webp", $"{block.ScreenFolder}/{screen.File}{dark}-thumb.webp" }))
+            ? block.Screens.SelectMany(screen => new[] { "", "-dark" }.SelectMany(dark => new[] { $"{block.ScreenFolder}/{screen.File}{dark}.webp", $"{block.ScreenFolder}/{screen.File}{dark}-thumb.webp" }
+                .Concat(screen.Phone ? [] : new[] { $"{block.ScreenFolder}/{screen.File}{dark}-1x.webp" })))
             : []);
 
     private const int PhoneWidth = 375;
@@ -108,7 +113,7 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
 
     // A block's picture in a frame of the viewport's size, and the same picture at a thumbnail's size. With top, the
     // block starts a margin below the frame's top, as a page does on a phone (the carousel's thumbnail shows that top).
-    private static async Task<(byte[] Picture, byte[] Thumb)> Take(IPage page, int frameWidth, int frameHeight, int density, (int Width, int Height) thumb, bool top = false)
+    private static async Task<(byte[] Picture, byte[] Thumb, byte[] Half)> Take(IPage page, int frameWidth, int frameHeight, int density, (int Width, int Height) thumb, bool top = false)
     {
         // What the block draws, top to bottom: the boxes of its text, pictures, controls and anything framed (a
         // border, a shadow or a fill narrower than the page), together.
@@ -194,15 +199,18 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
                     context.fillStyle = gradient;
                     context.fillRect(0, height - fade, width, fade);
                 }
-                const small = document.createElement("canvas");
-                [small.width, small.height] = [thumbWidth, thumbHeight];
-                const smallContext = small.getContext("2d");
-                smallContext.imageSmoothingQuality = "high";
-                smallContext.drawImage(canvas, 0, 0, thumbWidth, thumbHeight);
-                return [canvas.toDataURL("image/webp", 0.82).split(",")[1], small.toDataURL("image/webp", 0.82).split(",")[1]];
+                const scaled = (toWidth, toHeight) => {
+                    const small = document.createElement("canvas");
+                    [small.width, small.height] = [toWidth, toHeight];
+                    const smallContext = small.getContext("2d");
+                    smallContext.imageSmoothingQuality = "high";
+                    smallContext.drawImage(canvas, 0, 0, toWidth, toHeight);
+                    return small.toDataURL("image/webp", 0.82).split(",")[1];
+                };
+                return [canvas.toDataURL("image/webp", 0.82).split(",")[1], scaled(thumbWidth, thumbHeight), scaled(width / 2, height / 2)];
             }
             """,
             new object[] { png, frameWidth * density, frameHeight * density, (double)(shotLeft - fromX) * density, (double)(shotTop - from) * density, tall ? Fade * density : 0, thumb.Width, thumb.Height });
-        return (Convert.FromBase64String(webp[0]), Convert.FromBase64String(webp[1]));
+        return (Convert.FromBase64String(webp[0]), Convert.FromBase64String(webp[1]), Convert.FromBase64String(webp[2]));
     }
 }
