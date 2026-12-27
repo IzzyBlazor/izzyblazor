@@ -790,15 +790,15 @@ static partial class Crud
         // The model and its enums by aliases in each file (using Customer = global::Shop.Models.Customer), not
         // their namespace: a model named Task or Tag would clash with what the pages use, and importing its
         // namespace would bring the clash to every page. A name the pages use already gets a suffix.
-        var modelType = Alias(info.Name, "Item");
+        var modelType = Alias(project, info.Name, "Item");
         var aliases = new Dictionary<string, string> { [modelType] = Global(info.Namespace, info.Name) };
         // Each enum by its full name (a nested Ticket.Kind, or two Status enums in different namespaces).
         var enumTypes = new Dictionary<string, string>();
         foreach (var e in whole.Fields.Where(f => f.Kind == FieldKind.Enum))
         {
             if (enumTypes.ContainsKey(e.EnumFullName)) continue;
-            var enumName = Alias(e.EnumFullName[(e.EnumFullName.LastIndexOf('.') + 1)..], "Value");
-            for (var n = 2; aliases.ContainsKey(enumName); n++) enumName = Alias(e.EnumFullName[(e.EnumFullName.LastIndexOf('.') + 1)..], "Value") + n;
+            var enumName = Alias(project, e.EnumFullName[(e.EnumFullName.LastIndexOf('.') + 1)..], "Value");
+            for (var n = 2; aliases.ContainsKey(enumName); n++) enumName = Alias(project, e.EnumFullName[(e.EnumFullName.LastIndexOf('.') + 1)..], "Value") + n;
             enumTypes[e.EnumFullName] = enumName;
             aliases[enumName] = "global::" + e.EnumFullName;
         }
@@ -809,8 +809,8 @@ static partial class Crud
         {
             var full = Global(m.Namespace, m.Name);
             if (linkedTypes.TryGetValue(full, out var known)) return known;
-            var alias = Alias(m.Name, "Item");
-            for (var n = 2; aliases.ContainsKey(alias); n++) alias = Alias(m.Name, "Item") + n;
+            var alias = Alias(project, m.Name, "Item");
+            for (var n = 2; aliases.ContainsKey(alias); n++) alias = Alias(project, m.Name, "Item") + n;
             aliases[alias] = full;
             return linkedTypes[full] = alias;
         }
@@ -854,6 +854,8 @@ static partial class Crud
             // Links filtered in their column's header: the names of the records found as people type.
             ["HeaderRecordFilters"] = headerFilters.Where(f => f.Kind == FilterKind.Record).Select(f => (IReadOnlyDictionary<string, object>)referenceRecords[f.Field.Name]).ToList(),
             ["HasViews"] = views.Count > 0,
+            // Orders pages in an app named Orders: see PagesNamespace.
+            ["NamedAsApp"] = name == (http ? project.ClientNamespace! : project.RootNamespace).Split('.')[0],
             ["ViewTabs"] = ViewRecords(views),
             ["HasBulk"] = bulkFields.Count > 0 || bulkDelete,
             ["BulkFields"] = BulkRecords(bulkFields, Records(bulkFields, status, columns, inName, TypeOf, referenceRecords), noMe is null, accountLinks),
@@ -1064,6 +1066,9 @@ static partial class Crud
             // Auto where the app has circuits too, so the page works before the browser has the app.
             ["RenderMode"] = render switch { "server" => "InteractiveServer", "webassembly" => "InteractiveWebAssembly", "auto" => "InteractiveAuto", _ => circuits ? "InteractiveAuto" : "InteractiveWebAssembly" },
             ["Layout"] = pageLayout ?? "",
+            // In an app named Orders, the folder's own namespace (Orders.Components.Pages.Orders) would hide the app's from
+            // the pages' usings, which Razor puts inside it; the folder's _Imports.razor names another.
+            ["PagesNamespace"] = Setup.FolderNamespace(project, ownFolder + "Index.razor") + "Pages",
             ["PagesFolder"] = pagesFolder ?? (http ? project.Client + "Pages" : "Components/Pages"),
             // A new record's dates start at today, not the type's empty 01/01/0001.
             ["NewItemInit"] = NewItemInit(shown),
@@ -1823,7 +1828,9 @@ static partial class Crud
         "Match", "Fields", "Labels", "Address", "Check", "CsvImport", "CsvUpload", "CsvUploads", "CsvRow", "CsvFile", "ImportField", "ImportRow", "ImportResult", "Import", "File", "Encoding", "CultureInfo", "ClaimsPrincipal",
     ];
 
-    static string Alias(string name, string suffix) => Taken.Contains(name) || Setup.ComponentNames.Contains(name) ? name + suffix : name;
+    // The app's own name too: in an app named Order, an alias Order would clash with the namespace.
+    static string Alias(ProjectInfo project, string name, string suffix) =>
+        Taken.Contains(name) || Setup.ComponentNames.Contains(name) || name == project.RootNamespace.Split('.')[0] ? name + suffix : name;
 
     // The text of the nav entry at the route, when it is these words: a pattern for the manifest's replacement.
     static string NavEntry(string route, string words) =>

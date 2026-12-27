@@ -54,6 +54,19 @@ public sealed record ProjectInfo(string Name, string RootNamespace)
     /// <summary>A new project: the namespace comes from the name, as <c>dotnet new</c> works it out, and no files exist yet.</summary>
     public static ProjectInfo ForNewProject(string name) => new(name, Names.SafeNamespace(name));
 
+    /// <summary>
+    /// A new project whose namespace can't be mistaken for something in it. Razor puts a page's usings inside the
+    /// page's own namespace, so in an app named Docs with a Docs folder, <c>@using Docs.Components</c> looks in
+    /// Docs.Components.Pages.Docs and the app doesn't build. A name among <paramref name="taken"/>
+    /// (<see cref="Catalog.NamesInApps"/>) keeps the project's name and gets App after its namespace: DocsApp.
+    /// </summary>
+    public static ProjectInfo ForNewProject(string name, IReadOnlySet<string> taken)
+    {
+        var parts = Names.SafeNamespace(name).Split('.');
+        while (taken.Contains(parts[0])) parts[0] += "App";
+        return new(name, string.Join('.', parts));
+    }
+
     /// <summary>An existing project, from the folder holding its one .csproj file. See <see cref="FromProject"/>.</summary>
     public static ProjectInfo FromDirectory(string directory)
     {

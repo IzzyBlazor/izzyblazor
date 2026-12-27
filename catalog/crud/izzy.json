@@ -151,6 +151,7 @@
   ],
   "server": ["{{ServerOnly}}"],
   "exclude": [
+    { "if": "!NamedAsApp", "paths": ["Components/Pages/{{Name}}/_Imports.razor"] },
     { "if": "!HasImport", "paths": ["Components/Pages/{{Name}}/Import.razor", "Data/{{Name}}Import.cs", "Data/CsvImport.cs"] },
     { "if": "Mode == \"Grid\"", "paths": ["Components/Pages/{{Name}}/Index.razor", "Components/Pages/{{Name}}/Details.razor", "Components/Pages/{{Name}}/Edit.razor"] },
     { "if": "Mode == \"Pages\"", "paths": ["Components/Pages/{{Name}}/Grid.razor"] },
@@ -182,7 +183,7 @@
   "rename": [
     { "if": "OverHttp && Mode == \"Grid\"", "paths": { "Components/Pages/{{Name}}/Grid.razor": "{{PagesFolder}}/{{Name}}/Index.razor" } },
     { "if": "OverHttp", "paths": { "Components/Pages/{{Name}}/": "{{PagesFolder}}/{{Name}}/", "Data/{{Model}}.cs": "{{Client}}Data/{{Model}}.cs", "Data/I{{Model}}Store.cs": "{{Client}}Data/I{{Model}}Store.cs", "Data/Http{{Model}}Store.cs": "{{Client}}Data/Http{{Model}}Store.cs" } },
-    { "if": "Mode == \"Grid\"", "paths": { "Components/Pages/{{Name}}/Grid.razor": "{{PagesFolder}}/{{Name}}/Index.razor" } },
+    { "if": "Mode == \"Grid\"", "paths": { "Components/Pages/{{Name}}/Grid.razor": "{{PagesFolder}}/{{Name}}/Index.razor", "Components/Pages/{{Name}}/_Imports.razor": "{{PagesFolder}}/{{Name}}/_Imports.razor" } },
     { "if": "Mode == \"Pages\"", "paths": { "Components/Pages/{{Name}}/": "{{PagesFolder}}/{{Name}}/" } }
   ],
   "inserts": [

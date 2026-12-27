@@ -2522,13 +2522,15 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 throw new UsageException($"{Path.GetRelativePath(workingDirectory, directory)} is inside the folder of {Path.GetRelativePath(workingDirectory, outer)}, which would build the new app's files as its own. Make it beside that project: {item.Manifest.NewCommand()} -n {name} -o {beside}");
             }
         var flags = Flags(args);
-        var project = ProjectInfo.ForNewProject(name) with { ReadFile = path => ReadFile(directory, path) };
+        var project = ProjectInfo.ForNewProject(name, Catalog.NamesInApps()) with { ReadFile = path => ReadFile(directory, path) };
         var (authGiven, authSecret) = NewAuthSettings(item.Manifest, args);
         var users = args.Switch("users");
         var admins = Admins(args);
         if (users && !HasPro) return UsersNeedPro();
         var given = NewDatabase(item.Manifest, args);
         var usersNotes = new List<string>();
+        if (project.RootNamespace != Names.SafeNamespace(name))
+            usersNotes.Add($"The app is {name}, and its code is in the {project.RootNamespace} namespace: {name} is also the name of a page or folder izzy makes, and C# would mix the two up.");
         // A kit whose steps add the Users page takes --admin for it, as add page users does.
         var kitUsers = item.Manifest.Steps.Any(t => t.Run.StartsWith("add page users", StringComparison.Ordinal));
         var stepRecords = new List<(ItemManifest Item, Changeset Record)>();

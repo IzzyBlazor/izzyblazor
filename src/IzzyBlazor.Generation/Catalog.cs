@@ -10,6 +10,15 @@ public sealed class Catalog
     public required IReadOnlyDictionary<string, ItemDefinition> Items { get; init; }
 
     /// <summary>
+    /// The folders, pages and classes the items put in an app, by name: what a new app's namespace can't start with
+    /// (<see cref="ProjectInfo.ForNewProject(string, IReadOnlySet{string})"/>), whether the app has the item now or adds it later.
+    /// </summary>
+    public IReadOnlySet<string> NamesInApps() => Items.Values.SelectMany(i => i.Files.Keys)
+        .Where(p => p.EndsWith(".razor", StringComparison.Ordinal) || p.EndsWith(".cs", StringComparison.Ordinal))
+        .SelectMany(p => p[..p.LastIndexOf('.')].Split('/')).Where(n => !n.Contains("{{", StringComparison.Ordinal))
+        .ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>
     /// Loads the free catalog from <paramref name="freeRoot"/>, one folder per item named by its id, and the Pro
     /// catalog from <paramref name="proRoot"/> when given. In the Pro root, a folder with its own
     /// <c>izzy.json</c> is a whole Pro item; one without adds files to the public item of the same id: a

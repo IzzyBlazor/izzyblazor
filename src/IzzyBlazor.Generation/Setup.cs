@@ -166,7 +166,8 @@ public static partial class Setup
         }
     }
 
-    static string FolderNamespace(ProjectInfo project, string path)
+    /// <summary>The namespace of a .razor file at <paramref name="path"/>, from its folder.</summary>
+    public static string FolderNamespace(ProjectInfo project, string path)
     {
         var inClient = project.Client is { } client && path.StartsWith(client, StringComparison.Ordinal);
         var folder = Path.GetDirectoryName(path[(inClient ? project.Client! : project.Host).Length..])?.Replace('\\', '/') ?? "";

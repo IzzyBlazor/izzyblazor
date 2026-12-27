@@ -60,6 +60,32 @@ public sealed class StarterBuildTests : IDisposable
         await ProjectBuild.BuildAsync(_work, $"{id} {settings}");
     }
 
+    // Named as a folder of its own (Docs), the app keeps the name and its code gets another namespace; and in
+    // one named Orders, pages for an Order build beside it.
+    [AccountFact]
+    public async Task An_app_named_as_its_own_pages_builds()
+    {
+        void Izzy(string folder, params string[] args)
+        {
+            var error = new StringWriter();
+            var exit = new Cli.Cli(Path.Combine(ProjectBuild.RepoRoot, "catalog"), folder, new StringWriter(), error, proRoot: ProjectBuild.PrivateCatalog, access: ItemTier.Account).Run(args);
+            Assert.True(exit == 0, error.ToString());
+        }
+        Izzy(_work, "new", "starter", "docs", "-n", "Docs", "--no-restore");
+        var docs = Path.Combine(_work, "Docs");
+        Assert.Contains("<RootNamespace>DocsApp</RootNamespace>", File.ReadAllText(Path.Combine(docs, "Docs.csproj")));
+        ProjectBuild.PointAtRepo(docs);
+        await ProjectBuild.BuildAsync(docs, "a docs starter named Docs");
+
+        Izzy(_work, "new", "starter", "blazor", "-n", "Orders", "--no-restore");
+        var orders = Path.Combine(_work, "Orders");
+        Directory.CreateDirectory(Path.Combine(orders, "Models"));
+        File.WriteAllText(Path.Combine(orders, "Models", "Order.cs"), "namespace Orders.Models;\n\npublic class Order\n{\n    public int Id { get; set; }\n    public string Customer { get; set; } = \"\";\n}\n");
+        Izzy(orders, "add", "crud", "Order", "--store", "memory");
+        ProjectBuild.PointAtRepo(orders);
+        await ProjectBuild.BuildAsync(orders, "Order pages in an app named Orders");
+    }
+
     // izzy new kit crm runs its step, email add smtp, so the kit's mail goes through izzy's sender: izzy email
     // reads it, a second email add smtp is refused, and the app builds.
     [AccountFact]

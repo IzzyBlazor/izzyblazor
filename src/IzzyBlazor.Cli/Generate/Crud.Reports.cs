@@ -239,12 +239,12 @@ static partial class Crud
         var search = plain.Where(f => (f == title || f == last || f.Kind == FieldKind.Email) && Searchable(f)).ToList();
 
         // Types by alias, as crud's files name them.
-        var modelType = Alias(info.Name, "Item");
+        var modelType = Alias(project, info.Name, "Item");
         var aliases = new Dictionary<string, string> { [modelType] = Global(info.Namespace, info.Name) };
         var enumType = "";
         if (by is { Kind: FieldKind.Enum })
         {
-            enumType = Alias(by.EnumFullName[(by.EnumFullName.LastIndexOf('.') + 1)..], "Value");
+            enumType = Alias(project, by.EnumFullName[(by.EnumFullName.LastIndexOf('.') + 1)..], "Value");
             aliases[enumType] = "global::" + by.EnumFullName;
         }
         if (context is not null && context.Namespace != project.RootNamespace + ".Data") aliases[context.Name] = Global(context.Namespace, context.Name);
