@@ -736,7 +736,13 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         _projectFolder = args.Take("project");
         NoSettings(args);
         var project = AppProject();
-        var (tokens, warnings) = AppTokens.List(project);
+        LibraryTheme? theme = null;
+        if (json)
+        {
+            try { theme = LoadTheme(quiet: true); }
+            catch (UsageException) { }
+        }
+        var (tokens, warnings) = AppTokens.List(project, theme is null ? null : theme.Palette);
         if (json)
         {
             Print(new JsonObject
@@ -853,6 +859,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             if (_describedPart is { } describedPart && m.Id == "crud")
             {
                 schema["properties"]!.AsObject().Remove("Mode");
+                // A part is for a model the app has: --sample makes one with all its pages.
+                schema.Remove("x-one-of");
+                schema["required"] = new JsonArray("Model");
                 schema["properties"]!["Actions"]!["default"] = describedPart switch { "Details" => "View", "Form" => "Add,Edit", _ => "" };
             }
             var described = new JsonObject
@@ -1402,14 +1411,14 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         (string Fill, string OnFill, string DarkFill, string DarkOnFill) Palette(string hex) => (theme ??= LoadTheme()).Palette(hex);
         if ((dark is null || on is null) && !AppTokens.IsHex(light))
             throw new UsageException("izzy works out the dark color and the text on it from a hex color (--light #7c3aed). For another CSS color, give --dark and --on too.");
-        var derived = dark is null || on is null ? Palette(light) : default;
+        var derived = dark is null || on is null ? AppTokens.WorkedOut(light, dark is null ? null : Hex(dark), Palette) : default;
         // The palette keeps a color that already shows on the dark surface (3:1), as it does the brand color:
         // said, so the same color in both modes doesn't look like a step left out.
-        if (dark is null && derived.DarkFill == light)
+        if (dark is null && derived.Dark == light)
             warnings.Add($"Dark mode uses {light} too: it already shows on the dark surface, as the brand color would. Give --dark for another.");
-        dark = dark is null ? derived.DarkFill : Hex(dark);
-        var onLight = on is { Length: > 0 } ? Hex(on[0]) : derived.OnFill;
-        var onDark = on is { Length: 2 } ? Hex(on[1]) : on is { Length: 1 } ? onLight : AppTokens.IsHex(dark) && dark != derived.DarkFill ? Palette(dark).OnFill : derived.DarkOnFill;
+        dark = dark is null ? derived.Dark : Hex(dark);
+        var onLight = on is { Length: > 0 } ? Hex(on[0]) : derived.OnLight;
+        var onDark = on is { Length: 2 } ? Hex(on[1]) : on is { Length: 1 } ? onLight : derived.OnDark;
         foreach (var (fill, text, scheme) in new[] { (light, onLight, "light"), (dark, onDark, "dark") })
             if (AppTokens.Contrast(fill, text) is { } ratio && ratio < 4.5)
                 warnings.Add($"Text on {fill} ({text}) is {ratio.ToString("0.0", CultureInfo.InvariantCulture)}:1 in {scheme} mode, under the 4.5:1 text needs."
@@ -1933,7 +1942,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
     // The app's own IzzyTheme where its IzzyBlazor.Core package is restored and loads on this runtime; else this
     // izzy's copy, with a line saying so when the app is on another version. With sample, an older package
     // without the theme sample gives way to this izzy's copy too.
-    LibraryTheme LoadTheme(bool sample = false)
+    LibraryTheme LoadTheme(bool sample = false, bool quiet = false)
     {
         if (PackageFolder() is { } package && LibraryTheme.LibFolder(package) is { } lib
             && LibraryTheme.Load(lib, "package", Path.Combine(package, "staticwebassets")) is { } packaged)
@@ -1943,7 +1952,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         }
         var own = LibraryTheme.Load(Path.Combine(AppContext.BaseDirectory, "library"), "tool", Path.Combine(AppContext.BaseDirectory, "library", "wwwroot"))
             ?? throw new UsageException("This izzy has no copy of the library (library/IzzyBlazor.Core.dll is missing beside it), and no app's IzzyBlazor package is restored here. Restore the app, or reinstall the tool.");
-        if (ProjectVersion(_projectFolder) is { } app && app != own.Version)
+        if (!quiet && ProjectVersion(_projectFolder) is { } app && app != own.Version)
             error.WriteLine($"Using this izzy's IzzyBlazor ({own.Version}); the app is on {app}. Restore the app to use its own.");
         return own;
     }

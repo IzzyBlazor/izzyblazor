@@ -10,6 +10,7 @@
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {
     "type": "object",
+    "required": ["Name"],
     "properties": {
       "Name": { "type": "string", "default": "", "x-priority": "important", "description": "The component's name and its file, such as OrderSummary." },
       "Folder": { "type": "string", "default": "", "x-format": "folder", "x-relative": true, "description": "The folder the file goes in, from the project's folder: Components by default." },

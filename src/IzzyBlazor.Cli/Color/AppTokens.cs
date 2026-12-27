@@ -316,7 +316,8 @@ static partial class AppTokens
     /// The app's own colors (izzy color): each token theme.css declares, with its light and dark values and
     /// the text on it, its members and how many places use it; and warnings for a half-made one.
     /// </summary>
-    public static (List<JsonObject> Tokens, List<string> Warnings) List(ProjectInfo project)
+    /// <param name="palette">The library's BrandPalette, which says whether a color was worked out; null when it can't be read.</param>
+    public static (List<JsonObject> Tokens, List<string> Warnings) List(ProjectInfo project, Func<string, (string Fill, string OnFill, string DarkFill, string DarkOnFill)>? palette = null)
     {
         var path = Stylesheet(project);
         var css = project.ReadFile(path) ?? "";
@@ -341,12 +342,18 @@ static partial class AppTokens
             static string Arg(string? value) => value is null || Regex.IsMatch(value, @"^[\w#.%-]+$") ? value ?? "" : $"\"{value}\"";
             var keep = $"--light {Arg(light)} --dark {Arg(dark)}" + (onLight is null ? IsHex(light!) ? "" : " --on <color>" : $" --on {Arg(onLight == onDark ? onLight : $"{onLight},{onDark}")}");
             if (own.Count == 0) warnings.Add($"--ib-color-{name} in {path} has no Accent or Color member: izzy color add {name} {keep} adds one.");
+            var worked = palette is not null && light is not null && IsHex(light) ? WorkedOut(light, null, palette) : default;
+            var text = palette is not null && light is not null && IsHex(light) && dark is not null ? WorkedOut(light, dark, palette) : default;
+            static bool Same(string? a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
             tokens.Add(new JsonObject
             {
                 ["name"] = name,
                 ["variable"] = $"--ib-color-{name}",
                 ["light"] = light, ["dark"] = dark,
+                // Whether izzy would work them out from the color as it is, so color add can leave them out.
+                ["darkFrom"] = palette is null ? null : Same(dark, worked.Dark) ? "light" : "given",
                 ["on"] = onLight is null ? null : new JsonObject { ["light"] = onLight, ["dark"] = onDark },
+                ["onFrom"] = palette is null || onLight is null ? null : Same(onLight, text.OnLight) && Same(onDark, text.OnDark) ? "color" : "given",
                 ["types"] = new JsonArray(own.Select(m => (JsonNode)m.Type.ToLowerInvariant()).Distinct().ToArray()),
                 ["css"] = new JsonObject { ["path"] = path, ["line"] = css[..declared[name].Start].Count(c => c == '\n') + 1 },
                 ["members"] = new JsonArray(own.Select(m => (JsonNode)new JsonObject { ["write"] = $"{m.Type}.{m.Member}", ["path"] = m.Path, ["line"] = m.Line }).ToArray()),
@@ -359,6 +366,14 @@ static partial class AppTokens
     }
 
     // A Token("promo") in the member that defines it is the definition, not a use.
+    /// <summary>What color add works out from the light color: the dark one, when it isn't given, and the text on each.</summary>
+    public static (string Dark, string OnLight, string OnDark) WorkedOut(string light, string? dark, Func<string, (string Fill, string OnFill, string DarkFill, string DarkOnFill)> palette)
+    {
+        var derived = palette(light);
+        dark ??= derived.DarkFill;
+        return (dark, derived.OnFill, IsHex(dark) && !dark.Equals(derived.DarkFill, StringComparison.OrdinalIgnoreCase) ? palette(dark).OnFill : derived.DarkOnFill);
+    }
+
     static bool IsDefinition(ProjectInfo project, (string Path, int Offset, int Length, string Kind) use, string member)
     {
         if (use.Kind != "token") return false;

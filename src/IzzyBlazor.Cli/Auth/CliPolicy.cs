@@ -187,7 +187,9 @@ sealed partial class Cli
             }
         }
         properties["Description"] = description;
-        return new JsonObject
+        // At least one of each list: who has it. Left out by policy set, the rule stays.
+        string[] who = [.. new[] { "Role", "Authenticated", "Claim" }.Where(properties.ContainsKey)];
+        var schema = new JsonObject
         {
             ["$schema"] = "https://json-schema.org/draft/2020-12/schema",
             ["type"] = "object",
@@ -195,6 +197,8 @@ sealed partial class Cli
             ["properties"] = properties,
             ["x-rule"] = set ? "Role, Authenticated and Claim given together are the whole new rule; left out, the rule stays." : "Give Role, Authenticated or Claim: who has it.",
         };
+        if (!set && who.Length > 0) schema["x-one-of"] = new JsonArray(new JsonArray([.. who.Select(w => (JsonNode)w)]));
+        return schema;
     }
 
     // izzy policy: the app's policies, each with who has it and where it's used, the roles, and policy add's settings.

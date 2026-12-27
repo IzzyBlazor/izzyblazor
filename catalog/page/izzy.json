@@ -10,6 +10,7 @@
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {
     "type": "object",
+    "required": ["Name"],
     "properties": {
       "Name": { "type": "string", "default": "", "description": "The component's name and its file, such as Orders. Its words are the page's title." },
       "Route": { "type": "string", "default": "", "description": "The page's address, such as orders or orders/{id:int}: the name in kebab case by default." },

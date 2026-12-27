@@ -117,6 +117,8 @@ sealed partial class Cli
                 var value = AppEmail.Shown(field, state.Values.GetValueOrDefault(field.Name)) ?? field.Default;
                 property["default"] = field.Name == "Port" && int.TryParse(value, out var port) ? port : value;
                 property["x-option"] = field.Option;
+                // Without them the app sends nothing, though izzy writes the rest.
+                if (field.Name is "Host" or "From") property["x-required-for"] = new JsonArray("smtp");
                 settings[field.Name] = property;
             }
             settings["Password"] = new JsonObject

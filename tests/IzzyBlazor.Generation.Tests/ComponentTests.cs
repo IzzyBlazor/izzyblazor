@@ -114,6 +114,14 @@ public sealed class ComponentTests : IDisposable
         var members = File.ReadAllText(Path.Combine(_work, "Theme", "AppTokens.cs"));
         Assert.Contains("        /// <summary>A user-defined color.</summary>\n        public static Accent Promo => Accent.Token(\"promo\");", members);
         Assert.Contains("public static Color Promo => Color.Token(\"promo\");", members);
+        // Which colors izzy worked out: a lifted dark one is, one given isn't.
+        Assert.Equal(0, Izzy("color", "add", "wine", "--light", "#7a1a1a").Exit);
+        Assert.Equal(0, Izzy("color", "add", "rust", "--light", "#7a1a1a", "--dark", "#ff0000", "--on", "#ffffff").Exit);
+        var own = JsonNode.Parse(Izzy("color", "--json").Out)!["tokens"]!.AsArray().ToDictionary(t => (string)t!["name"]!, t => ((string)t!["darkFrom"]!, (string)t["onFrom"]!));
+        Assert.Equal((("light", "color"), ("given", "given")), (own["wine"], own["rust"]));
+        Assert.Equal(0, Izzy("color", "remove", "wine").Exit);
+        Assert.Equal(0, Izzy("color", "remove", "rust").Exit);
+        members = File.ReadAllText(Path.Combine(_work, "Theme", "AppTokens.cs"));
         // The person's own summary, which color add and rename keep and inspect shows.
         File.WriteAllText(Path.Combine(_work, "Theme", "AppTokens.cs"), members.Replace("/// <summary>A user-defined color.</summary>\n        public static Accent", "/// <summary>The upgrade banner's color.</summary>\n        public static Accent"));
         Assert.Equal(0, Izzy("color", "add", "promo", "--light", "#6d28d9").Exit);

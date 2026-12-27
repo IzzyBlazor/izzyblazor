@@ -61,6 +61,7 @@
   "modesNote": "WebAssembly and Auto need the Http store (Pro): the pages go into the .Client project and call an API that crud adds to the server. Every other store reads the database on the server.",
   "parameters": {
     "type": "object",
+    "x-one-of": [["Model", "Sample"]],
     "properties": {
       "Model": { "type": "string", "default": "", "x-hidden": true, "x-priority": "important", "description": "The model class whose records the pages show, such as Customer." },
       "Sample": {

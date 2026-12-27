@@ -48,6 +48,8 @@ static partial class Database
             if (f.Type == "integer") { o["minimum"] = 1; o["maximum"] = 65535; }
             if (f.Name == "File") { o["x-format"] = "file"; o["x-relative"] = true; }
             if (f.Name is "Host" or "Name") o["x-priority"] = "important";
+            // What a connection of the kind can't do without, when it isn't given whole (ConnectionString).
+            if (f.Name is "Host" or "Name" or "File") o["x-required-for"] = new JsonArray([.. f.For.Select(x => (JsonNode)x)]);
             if (f.Name is "User" or "Password") o["x-auth"] = new JsonArray("sql", "entra-service-principal");
             if (f.Name == "Password")
             {

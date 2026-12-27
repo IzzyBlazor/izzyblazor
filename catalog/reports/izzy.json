@@ -30,6 +30,7 @@
   "modesNote": "The page reads the database on the server, so an app whose pages all run in the browser can't have it.",
   "parameters": {
     "type": "object",
+    "x-one-of": [["Model", "Sample"]],
     "properties": {
       "Model": { "type": "string", "default": "", "x-hidden": true, "x-priority": "important", "description": "The model class the page reports on, such as Order." },
       "Date": { "type": "string", "default": "", "x-priority": "important", "description": "The date the report counts by, such as Placed. By default the first date a record must have, else when it was created." },
