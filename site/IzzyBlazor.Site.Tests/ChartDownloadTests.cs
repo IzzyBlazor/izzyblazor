@@ -30,7 +30,7 @@ public sealed class ChartDownloadTests(SiteFixture site) : IClassFixture<SiteFix
     {
         await using var browser = await TestBrowser.OpenAsync();
         var page = await browser.NewPageAsync(new() { ViewportSize = new() { Width = 1400, Height = 900 } });
-        await page.GotoAsync(new Uri(site.Client.BaseAddress!, "docs/components/chart/download?mode=static").ToString(), new() { WaitUntil = WaitUntilState.NetworkIdle });
+        await page.GotoAsync(new Uri(site.Client.BaseAddress!, "docs/components/chart/download?mode=static").ToString());
         await page.WaitForFunctionAsync("() => customElements.get('ib-chart')");
 
         // The Downloads article's form, for the example chart with an id; the endpoint is the test's.
