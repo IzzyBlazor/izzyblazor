@@ -13,6 +13,17 @@ public class MenuExtrasRenderTests : BunitContext
     private IRenderedComponent<Menu> MenuWith(RenderFragment content) =>
         Render<Menu>(p => p.Add(m => m.Id, "m").Add(m => m.Label, "Menu").Add(m => m.ChildContent, content));
 
+    [Fact]
+    public void FillBelow_fills_the_row_below_a_width_and_loads_its_styles_only_then()
+    {
+        var plain = MenuWith(Item("Tasks"));
+        Assert.DoesNotContain("menu-fill", plain.Markup);
+
+        var filling = Render<Menu>(p => p.Add(m => m.Label, "This month").Add(m => m.FillBelow, Breakpoint.Sm).Add(m => m.ChildContent, Item("This month")));
+        Assert.Contains("ib-menu-fill-sm", filling.Find("ib-popover").ClassList);
+        Assert.Contains("menu-fill.css", filling.Find("ib-popover > link").GetAttribute("href"));
+    }
+
     private static RenderFragment Item(string text, params (string Name, object? Value)[] parameters) => builder =>
     {
         builder.OpenComponent<MenuItem>(0);

@@ -291,6 +291,13 @@ const builds = [
     outfile: join(lib, "wwwroot", "filter-sheet.css"),
   },
   {
+    // A sheet of its own, linked by a Menu with FillBelow.
+    ...common,
+    sourcemap: false,
+    entryPoints: [join(lib, "Styles", "menu-fill.css")],
+    outfile: join(lib, "wwwroot", "menu-fill.css"),
+  },
+  {
     // A sheet of its own, linked by ActionSheet.
     ...common,
     sourcemap: false,

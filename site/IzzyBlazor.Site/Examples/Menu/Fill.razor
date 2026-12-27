@@ -1,0 +1,34 @@
+@* A report's period, picked from a menu. On a phone the menu fills a row under the title; on a wide screen it's a
+   button at the end of the title's line. *@
+<Stack Gap="4" Padding="4">
+    <PageHeader Title="Sales" Description="@Now.About">
+        <PageHeaderActions>
+            <Menu Label="@Now.Name" FillBelow="Breakpoint.Sm">
+                @foreach (var period in Periods)
+                {
+                    <MenuItem Href="@Navigation.GetUriWithQueryParameter("period", period.Key)" Checked="@(period == Now)">@period.Name</MenuItem>
+                }
+            </Menu>
+        </PageHeaderActions>
+    </PageHeader>
+    <StatGroup>
+        <Stat Label="Revenue" Value="@Now.Revenue" />
+        <Stat Label="Orders" Value="@Now.Orders" />
+    </StatGroup>
+</Stack>
+
+@code {
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+    [SupplyParameterFromQuery(Name = "period")] private string? Chosen { get; set; }
+
+    private Period Now => Periods.FirstOrDefault(p => p.Key == Chosen) ?? Periods[0];
+
+    private sealed record Period(string Key, string Name, string About, string Revenue, string Orders);
+
+    private static readonly Period[] Periods =
+    [
+        new("month", "This month", "December 2026", "$48,200", "312"),
+        new("quarter", "This quarter", "Q4 2026", "$139,650", "904"),
+        new("year", "This year", "2026", "$521,400", "3,377"),
+    ];
+}

@@ -33,6 +33,10 @@
             data-ib-interactive="@(IsInteractive ? "" : null)"
             data-ib-seq="@ToggleSeq">
     @TriggerContent
+    @if (FillAt is not null)
+    {
+        <link rel="stylesheet" href="@Assets["_content/IzzyBlazor.Core/menu-fill.css"]" />
+    }
     <div @attributes="AdditionalAttributes"
          id="@ElementId"
          popover="auto"
@@ -120,6 +124,9 @@
     /// <summary>Below this screen width the items open in an <see cref="ActionSheet"/> instead of the panel; null never.</summary>
     private protected virtual Breakpoint? SheetAt => InlinePanel ? null : Breakpoint.Sm;
 
+    /// <summary>Below this screen width the button fills its row (menu-fill.css); null never.</summary>
+    private protected virtual Breakpoint? FillAt => null;
+
     private string SheetId => $"{ElementId}-sheet";
 
     /// <summary>Where the panel opens from the button.</summary>
@@ -182,6 +189,6 @@
             [RendererInfo.IsInteractive ? "aria-haspopup" : "data-ib-haspopup"] = "menu",
         };
         (_class, _style) = BuildRootAttributes();
-        (_outerClass, _outerStyle) = BuildOuterAttributes("ib-pop-root", $"anchor-name:{StyleValues.AnchorName(ElementId)}");
+        (_outerClass, _outerStyle) = BuildOuterAttributes(FillAt is { } fill ? $"ib-pop-root ib-menu-fill-{fill.Name()}" : "ib-pop-root", $"anchor-name:{StyleValues.AnchorName(ElementId)}");
     }
 }

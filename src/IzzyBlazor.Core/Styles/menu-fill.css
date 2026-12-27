@@ -1,0 +1,238 @@
+/*
+ * Menu's FillBelow. Built to wwwroot/menu-fill.css and linked by a Menu that sets it, so other pages
+ * don't pay for it.
+ *
+ * Below the width the menu takes the room its row has left, as a search box does, and its button reads as
+ * a field: the text at the start, the chevron at the end, and a field's height on a touch screen.
+ */
+@layer izzy.components {
+  @media (width < 40rem) {
+    /* The whole width in a column, the room left in a row. The height is its button's in a tall column too. */
+    .ib-menu-fill-sm {
+      flex: 1 1 0;
+      inline-size: 100%;
+      min-inline-size: 0;
+      max-block-size: 3rem;
+
+      & > .ib-btn {
+        --ib-btn-px: var(--ib-space-3);
+
+        flex: 1;
+        min-width: 0;
+        font-weight: var(--ib-weight-normal);
+        text-align: start;
+
+        @media (pointer: coarse) { --ib-btn-h: var(--ib-touch-field); }
+
+        & > .ib-btn-label { flex: 1; }
+      }
+    }
+
+    /* In a page header the actions take a row of their own under the title, rather than staying at the end of its line (layout.css). */
+    .ib-page-header:has(> .ib-page-header-actions > .ib-menu-fill-sm) {
+      flex-wrap: wrap !important;
+      row-gap: var(--ib-space-6);
+
+      & > .ib-page-header-actions { flex: 1 0 100% !important; height: auto !important; }
+    }
+
+    /* In a toolbar its unit grows, except while the script measures what fits. */
+    .ib-toolbar:not([data-ib-measuring]) .ib-toolbar-unit:has(> .ib-menu-fill-sm) {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    /* A FilterForm beside it in the toolbar: its Filters button ends the row, and the line naming the filters
+       that are set goes under both, from the row's start, as under a search box. */
+    .ib-toolbar:not([data-ib-measuring]) > .ib-toolbar-start:has(> .ib-toolbar-unit > .ib-menu-fill-sm) {
+      flex-wrap: wrap;
+      row-gap: 0;
+
+      & > .ib-toolbar-unit:not([data-ib-out]):has(> .ib-toolbar-item > .ib-filter-collapse-sm),
+      & > .ib-toolbar-unit > .ib-toolbar-item:has(> .ib-filter-collapse-sm),
+      & .ib-filter-collapse-sm { display: contents; }
+
+      & .ib-filter-collapse-sm > .ib-filter-chips { flex: 1 0 100%; min-width: 0; }
+    }
+  }
+
+  @media (width < 48rem) {
+    .ib-menu-fill-md {
+      flex: 1 1 0;
+      inline-size: 100%;
+      min-inline-size: 0;
+      max-block-size: 3rem;
+
+      & > .ib-btn {
+        --ib-btn-px: var(--ib-space-3);
+
+        flex: 1;
+        min-width: 0;
+        font-weight: var(--ib-weight-normal);
+        text-align: start;
+
+        @media (pointer: coarse) { --ib-btn-h: var(--ib-touch-field); }
+
+        & > .ib-btn-label { flex: 1; }
+      }
+    }
+
+    .ib-page-header:has(> .ib-page-header-actions > .ib-menu-fill-md) {
+      flex-wrap: wrap !important;
+      row-gap: var(--ib-space-6);
+
+      & > .ib-page-header-actions { flex: 1 0 100% !important; height: auto !important; }
+    }
+
+    .ib-toolbar:not([data-ib-measuring]) .ib-toolbar-unit:has(> .ib-menu-fill-md) {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .ib-toolbar:not([data-ib-measuring]) > .ib-toolbar-start:has(> .ib-toolbar-unit > .ib-menu-fill-md) {
+      flex-wrap: wrap;
+      row-gap: 0;
+
+      & > .ib-toolbar-unit:not([data-ib-out]):has(> .ib-toolbar-item > .ib-filter-collapse-md),
+      & > .ib-toolbar-unit > .ib-toolbar-item:has(> .ib-filter-collapse-md),
+      & .ib-filter-collapse-md { display: contents; }
+
+      & .ib-filter-collapse-md > .ib-filter-chips { flex: 1 0 100%; min-width: 0; }
+    }
+  }
+
+  @media (width < 64rem) {
+    .ib-menu-fill-lg {
+      flex: 1 1 0;
+      inline-size: 100%;
+      min-inline-size: 0;
+      max-block-size: 3rem;
+
+      & > .ib-btn {
+        --ib-btn-px: var(--ib-space-3);
+
+        flex: 1;
+        min-width: 0;
+        font-weight: var(--ib-weight-normal);
+        text-align: start;
+
+        @media (pointer: coarse) { --ib-btn-h: var(--ib-touch-field); }
+
+        & > .ib-btn-label { flex: 1; }
+      }
+    }
+
+    .ib-page-header:has(> .ib-page-header-actions > .ib-menu-fill-lg) {
+      flex-wrap: wrap !important;
+      row-gap: var(--ib-space-6);
+
+      & > .ib-page-header-actions { flex: 1 0 100% !important; height: auto !important; }
+    }
+
+    .ib-toolbar:not([data-ib-measuring]) .ib-toolbar-unit:has(> .ib-menu-fill-lg) {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .ib-toolbar:not([data-ib-measuring]) > .ib-toolbar-start:has(> .ib-toolbar-unit > .ib-menu-fill-lg) {
+      flex-wrap: wrap;
+      row-gap: 0;
+
+      & > .ib-toolbar-unit:not([data-ib-out]):has(> .ib-toolbar-item > .ib-filter-collapse-lg),
+      & > .ib-toolbar-unit > .ib-toolbar-item:has(> .ib-filter-collapse-lg),
+      & .ib-filter-collapse-lg { display: contents; }
+
+      & .ib-filter-collapse-lg > .ib-filter-chips { flex: 1 0 100%; min-width: 0; }
+    }
+  }
+
+  @media (width < 80rem) {
+    .ib-menu-fill-xl {
+      flex: 1 1 0;
+      inline-size: 100%;
+      min-inline-size: 0;
+      max-block-size: 3rem;
+
+      & > .ib-btn {
+        --ib-btn-px: var(--ib-space-3);
+
+        flex: 1;
+        min-width: 0;
+        font-weight: var(--ib-weight-normal);
+        text-align: start;
+
+        @media (pointer: coarse) { --ib-btn-h: var(--ib-touch-field); }
+
+        & > .ib-btn-label { flex: 1; }
+      }
+    }
+
+    .ib-page-header:has(> .ib-page-header-actions > .ib-menu-fill-xl) {
+      flex-wrap: wrap !important;
+      row-gap: var(--ib-space-6);
+
+      & > .ib-page-header-actions { flex: 1 0 100% !important; height: auto !important; }
+    }
+
+    .ib-toolbar:not([data-ib-measuring]) .ib-toolbar-unit:has(> .ib-menu-fill-xl) {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .ib-toolbar:not([data-ib-measuring]) > .ib-toolbar-start:has(> .ib-toolbar-unit > .ib-menu-fill-xl) {
+      flex-wrap: wrap;
+      row-gap: 0;
+
+      & > .ib-toolbar-unit:not([data-ib-out]):has(> .ib-toolbar-item > .ib-filter-collapse-xl),
+      & > .ib-toolbar-unit > .ib-toolbar-item:has(> .ib-filter-collapse-xl),
+      & .ib-filter-collapse-xl { display: contents; }
+
+      & .ib-filter-collapse-xl > .ib-filter-chips { flex: 1 0 100%; min-width: 0; }
+    }
+  }
+
+  @media (width < 96rem) {
+    .ib-menu-fill-xxl {
+      flex: 1 1 0;
+      inline-size: 100%;
+      min-inline-size: 0;
+      max-block-size: 3rem;
+
+      & > .ib-btn {
+        --ib-btn-px: var(--ib-space-3);
+
+        flex: 1;
+        min-width: 0;
+        font-weight: var(--ib-weight-normal);
+        text-align: start;
+
+        @media (pointer: coarse) { --ib-btn-h: var(--ib-touch-field); }
+
+        & > .ib-btn-label { flex: 1; }
+      }
+    }
+
+    .ib-page-header:has(> .ib-page-header-actions > .ib-menu-fill-xxl) {
+      flex-wrap: wrap !important;
+      row-gap: var(--ib-space-6);
+
+      & > .ib-page-header-actions { flex: 1 0 100% !important; height: auto !important; }
+    }
+
+    .ib-toolbar:not([data-ib-measuring]) .ib-toolbar-unit:has(> .ib-menu-fill-xxl) {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .ib-toolbar:not([data-ib-measuring]) > .ib-toolbar-start:has(> .ib-toolbar-unit > .ib-menu-fill-xxl) {
+      flex-wrap: wrap;
+      row-gap: 0;
+
+      & > .ib-toolbar-unit:not([data-ib-out]):has(> .ib-toolbar-item > .ib-filter-collapse-xxl),
+      & > .ib-toolbar-unit > .ib-toolbar-item:has(> .ib-filter-collapse-xxl),
+      & .ib-filter-collapse-xxl { display: contents; }
+
+      & .ib-filter-collapse-xxl > .ib-filter-chips { flex: 1 0 100%; min-width: 0; }
+    }
+  }
+}

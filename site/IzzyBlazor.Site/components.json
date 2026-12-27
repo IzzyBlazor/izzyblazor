@@ -2006,6 +2006,7 @@
             "static": "Hover and the right arrow open a submenu and the left arrow closes it, as on interactive pages."
           } },
         { "id": "menu-phone", "title": "On a phone", "height": 460, "page": true, "phone": true },
+        { "id": "menu-fill", "title": "Filling the row on a phone", "lead": "When a menu picks what a page shows, such as a report's period, set `FillBelow`. On a phone its button then fills the row, as a search box does.", "height": 460, "page": true, "phone": true },
         { "id": "menu-inline", "title": "Shown on the page", "lead": "To show a menu open, as a theme preview or a help article does, set `Inline`. It has no button, and its items are plain links and buttons, with no menu keys. `Label` names it." }
       ]
     },

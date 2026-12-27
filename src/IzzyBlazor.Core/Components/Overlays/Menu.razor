@@ -25,6 +25,8 @@
     On phones:
     - On a screen under 640px the items open in an ActionSheet across the foot of the screen, in reach of
       a thumb, instead of a panel by the button. `SheetBelow` sets the width; null keeps the panel.
+    - With `FillBelow` (Sm for phones) the button fills its row below that width, as a search box does, for a
+      menu that picks what the page shows. In a PageHeader it takes a row under the title.
     - With a mouse or pen a submenu opens on hover; on a touch screen, on a tap.
     - On a touch screen each item is at least 44px tall.
 
@@ -107,6 +109,14 @@
     /// </summary>
     [Parameter] public Breakpoint? SheetBelow { get; set; } = Breakpoint.Sm;
 
+    /// <summary>
+    /// Below this screen width the menu's button takes the room its row has left, as a search box does, with its
+    /// text at the start and its chevron at the end, such as <see cref="Breakpoint.Sm"/> for phones: for a menu
+    /// that picks what a page shows, such as a report's period. In a <see cref="PageHeader"/> it takes a row under
+    /// the title. Defaults to null: the button keeps its own width.
+    /// </summary>
+    [Parameter] public Breakpoint? FillBelow { get; set; }
+
     /// <summary>Where the menu opens. Defaults to <see cref="Placement.BottomStart"/>.</summary>
     [Parameter] public Placement Placement { get; set; } = Placement.BottomStart;
 
@@ -132,6 +142,9 @@
 
     /// <inheritdoc />
     private protected override Breakpoint? SheetAt => Inline ? null : SheetBelow;
+
+    /// <inheritdoc />
+    private protected override Breakpoint? FillAt => Inline ? null : FillBelow;
 
     /// <inheritdoc />
     private protected override string? MenuName => Inline ? Label : null;
