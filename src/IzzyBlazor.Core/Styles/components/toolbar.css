@@ -36,10 +36,16 @@
     flex: none;
   }
 
-  /* An empty end takes no gap after the last item (a grid's Filters button reaches its edge); with a
-     center, it holds the third column. */
-  .ib-toolbar-end:empty:not(.ib-toolbar-center ~ *) {
-    display: none;
+  /* The end takes a gap only for what shows in it, so with nothing there (or all of it hidden at this
+     width) the last item reaches the edge, as a grid's Filters button does: each shown child brings its
+     own gap, and the end takes back the toolbar's. */
+  .ib-toolbar:not(.ib-toolbar-wrap) > .ib-toolbar-end {
+    gap: 0;
+    margin-inline-start: calc(-1 * var(--ib-toolbar-gap));
+  }
+
+  .ib-toolbar:not(.ib-toolbar-wrap) > .ib-toolbar-end > * {
+    margin-inline-start: var(--ib-toolbar-gap);
   }
 
   /* With a center, it stays centered: the start and the end take equal shares around it. */

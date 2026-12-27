@@ -127,4 +127,16 @@ public class ToolbarTests : BunitContext
         Assert.Equal("123", Bar(units, 316));
         Assert.Equal("2…", Bar(units, 315));
     }
+
+    // An item hidden at a width hides its box in the bar too, or the bar keeps a gap for it (a grid's
+    // Filters button stopped short of the edge).
+    [Fact]
+    public void A_hidden_items_box_hides_with_it()
+    {
+        SetRendererInfo(new RendererInfo("Static", false));
+        var cut = Render<Toolbar>(p => p.AddChildContent<ToolbarItem>(i => i
+            .Add(t => t.Position, ToolbarPosition.End).Add(t => t.VisibleFrom, Breakpoint.Lg).AddChildContent("Board")));
+
+        Assert.Contains("ib-visible-from-lg", cut.Find(".ib-toolbar-end > .ib-toolbar-unit").ClassList);
+    }
 }

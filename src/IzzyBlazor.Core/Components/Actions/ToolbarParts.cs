@@ -329,7 +329,9 @@ internal sealed class ToolbarOutlet : ComponentBase, IDisposable
         {
             builder.OpenElement(2, "div");
             builder.SetKey(item);
-            builder.AddAttribute(3, "class", item.Separator ? "ib-toolbar-unit ib-toolbar-sep" : "ib-toolbar-unit");
+            // Its box hides with it (VisibleFrom, HiddenFrom), so the bar leaves no gap for it.
+            var hides = item is IzzyComponentBase c ? LayoutItemProps.VisibilityClasses(c.HiddenFrom, c.VisibleFrom) : null;
+            builder.AddAttribute(3, "class", $"ib-toolbar-unit{(item.Separator ? " ib-toolbar-sep" : null)}{(hides is null ? null : " " + hides)}");
             builder.AddAttribute(4, "data-ib-unit", id.ToString(CultureInfo.InvariantCulture));
             builder.AddAttribute(5, "data-ib-priority", item.Priority == 0 ? null : item.Priority.ToString(CultureInfo.InvariantCulture));
             // Its Overflow at the base width, then at each breakpoint it changes (data-ib-overflow-md), which the script reads.
