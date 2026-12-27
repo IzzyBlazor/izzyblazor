@@ -699,6 +699,12 @@ public sealed class FilterSearch : FilterFieldBase
     /// <summary>Hint text inside the box. Defaults to "Search".</summary>
     [Parameter] public string? Placeholder { get; set; }
 
+    /// <summary>
+    /// The box's width beside the other fields, such as <c>Length.Rem(14)</c>, a grid toolbar's search. It narrows when the
+    /// row is tight, and takes the row on a phone. By default it grows into the row, up to 24rem. In a toolbar, the toolbar sets it.
+    /// </summary>
+    [Parameter] public Length? Width { get; set; }
+
     private protected override bool ShowsSet => false;
 
     private protected override bool NeedsName => false;
@@ -745,7 +751,12 @@ public sealed class FilterSearch : FilterFieldBase
         builder.OpenElement(0, "div");
         builder.SetKey(this);
         builder.AddAttribute(1, "class", FieldClass("search"));
-        builder.AddContent(2, HiddenLabel(Label ?? TextDefaults.Search));
+        if (Width is { } width && !InToolbar)
+        {
+            builder.AddAttribute(3, "style", $"--ib-filter-search-width:{StyleValues.Length(width)}");
+        }
+
+        builder.AddContent(4, HiddenLabel(Label ?? TextDefaults.Search));
         builder.OpenElement(10, "div");
         builder.AddAttribute(11, "class", "ib-field-control ib-has-start");
         builder.OpenComponent<OwnIcon>(12);

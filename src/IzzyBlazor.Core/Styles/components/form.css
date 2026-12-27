@@ -2318,7 +2318,7 @@
 
     .ib-filter-form .ib-filter-row > .ib-filter-search {
       flex: 1 1 10rem !important;
-      max-width: 24rem !important;
+      max-width: var(--ib-filter-search-width, 24rem) !important;
     }
 
     .ib-filter-form .ib-toolbar .ib-filter-sheet-field {
@@ -2736,7 +2736,8 @@
      fields before it wraps: a wrap only when even the small sizes don't fit. */
   .ib-filter-search {
     flex: 1 1 10rem;
-    max-width: 24rem;
+    width: var(--ib-filter-search-width, auto);
+    max-width: var(--ib-filter-search-width, 24rem);
   }
 
   /*
