@@ -43,8 +43,9 @@
 
     /* A toolbar holding a field (a grid's search), and a FilterForm's Filters button: they stand as tall
        as the field, so the row lines up (MP5's Filters beside its search). Buttons elsewhere keep 44px,
-       those in the row's popovers and sheets (a filter's Apply, the column picker's) included. */
-    .ib-toolbar:has(.ib-field:not(.ib-toolbar :is([popover], dialog) *)) .ib-btn:not(.ib-btn-lg, .ib-toolbar :is([popover], dialog) *),
+       those in the row's popovers and sheets (a filter's Apply, the column picker's) included. The Filters
+       button counts as a field: the row's fields are in its sheet while that's open. */
+    .ib-toolbar:has(.ib-filter-more-button, .ib-field:not(.ib-toolbar :is([popover], dialog) *)) .ib-btn:not(.ib-btn-lg, .ib-toolbar :is([popover], dialog) *),
     .ib-filter-form:has(.ib-field) :is(.ib-filter-trigger, .ib-filter-more-button) {
       --ib-btn-h: var(--ib-touch-field);
       /* Drawn as a medium button then: 16px text and its icon, as the Filters button beside a FilterForm's search. */
@@ -52,7 +53,7 @@
     }
 
     /* Its icon beside text is a step under it (18px); an icon alone keeps its full size, as elsewhere. */
-    .ib-toolbar:has(.ib-field:not(.ib-toolbar :is([popover], dialog) *)) .ib-btn:not(.ib-btn-lg, .ib-btn-icon-only, .ib-toolbar :is([popover], dialog) *),
+    .ib-toolbar:has(.ib-filter-more-button, .ib-field:not(.ib-toolbar :is([popover], dialog) *)) .ib-btn:not(.ib-btn-lg, .ib-btn-icon-only, .ib-toolbar :is([popover], dialog) *),
     .ib-filter-form:has(.ib-field) :is(.ib-filter-trigger, .ib-filter-more-button):not(.ib-btn-icon-only) {
       --ib-icon-size: 1.125rem;
     }
