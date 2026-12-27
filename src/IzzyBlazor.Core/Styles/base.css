@@ -236,7 +236,12 @@
   }
 
   /* The page is the background (warm off-white in the default theme); cards, tables and fields
-     are surfaces on it. */
+     are surfaces on it. On the root too: a container's background isn't the window's, so under a page
+     shorter than the window the body's alone would stop where the page does. */
+  :root {
+    background-color: var(--ib-color-background);
+  }
+
   /* The page is a width container, so a component that fits itself to its room (columns, stacking,
      shorter labels) has one to measure on any page: the nearest of the page, the main area, a dialog,
      a toolbar, a grid's box, a form or list with columns. A container's width comes from outside it,

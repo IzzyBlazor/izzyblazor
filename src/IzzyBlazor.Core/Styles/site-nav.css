@@ -21,6 +21,17 @@
 
   .ib-site-nav-start > .ib-site-nav-toggle {
     order: -1;
+    margin-inline: var(--ib-site-nav-pull) calc(var(--ib-space-2) * -1);
+  }
+
+  /* Pulled out by its icon's inset, as the sidebar's menu button is (shell.css), so the glyph lines up with
+     the page's text. */
+  .ib-site-nav-toggle {
+    --ib-site-nav-pull: calc((var(--ib-btn-h) - var(--ib-icon-size, 1.25rem)) / -2);
+  }
+
+  .ib-site-nav-end > .ib-site-nav-toggle {
+    margin-inline-end: var(--ib-site-nav-pull);
   }
 
   /*

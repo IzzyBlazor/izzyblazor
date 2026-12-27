@@ -184,6 +184,11 @@
       --ib-check-indent: calc(1.25rem + var(--ib-space-2));
     }
 
+    /* Its hint stays right under the label's text, as a group's descriptions do, not under the padding. */
+    .ib-field-checkbox > :is(.ib-field-hint, .ib-field-error) {
+      margin-top: -0.625rem;
+    }
+
     /* Its label is 16px, as a row's text and a field's are (MP5), with its description a step under at 14px.
        A small field's keep their look; a chip keeps its own. */
     .ib-check:not(.ib-field-sm .ib-check, .ib-chips > .ib-check) {

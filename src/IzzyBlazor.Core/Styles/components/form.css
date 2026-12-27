@@ -2598,6 +2598,8 @@
 
     display: grid;
     grid-template-columns: repeat(var(--ib-form-cols), minmax(0, 1fr));
+    /* In a taller box (a full-screen dialog's DialogBody with Columns) the rows stay at the top, not spread down it. */
+    align-content: start;
     align-items: start;
   }
 
