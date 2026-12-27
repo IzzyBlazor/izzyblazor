@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0-alpha.43",
+  "version": "0.1.0-alpha.44",
   "components": [
     {
       "name": "Accordion",
@@ -10641,6 +10641,11 @@
           "type": "string?"
         },
         {
+          "name": "Width",
+          "type": "Length?",
+          "addedIn": "0.1.0-alpha.44"
+        },
+        {
           "name": "Name",
           "type": "string"
         },
@@ -10656,7 +10661,8 @@
       "events": [],
       "methods": [],
       "types": [
-        "ControlSize"
+        "ControlSize",
+        "Length"
       ]
     },
     {
@@ -13691,7 +13697,7 @@
       "fullName": "IzzyBlazor.Menu",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
-      "phones": "\u003Cul\u003E\u003Cli\u003EOn a screen under 640px the items open in an ActionSheet across the foot of the screen, in reach of a thumb, instead of a panel by the button. \u003Ccode\u003ESheetBelow\u003C/code\u003E sets the width; null keeps the panel.\u003C/li\u003E\u003Cli\u003EWith a mouse or pen a submenu opens on hover; on a touch screen, on a tap.\u003C/li\u003E\u003Cli\u003EOn a touch screen each item is at least 44px tall.\u003C/li\u003E\u003C/ul\u003E",
+      "phones": "\u003Cul\u003E\u003Cli\u003EOn a screen under 640px the items open in an ActionSheet across the foot of the screen, in reach of a thumb, instead of a panel by the button. \u003Ccode\u003ESheetBelow\u003C/code\u003E sets the width; null keeps the panel.\u003C/li\u003E\u003Cli\u003EWith \u003Ccode\u003EFillBelow\u003C/code\u003E (Sm for phones) the button fills its row below that width, as a search box does, for a menu that picks what the page shows. In a PageHeader it takes a row under the title.\u003C/li\u003E\u003Cli\u003EWith a mouse or pen a submenu opens on hover; on a touch screen, on a tap.\u003C/li\u003E\u003Cli\u003EOn a touch screen each item is at least 44px tall.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
@@ -13741,6 +13747,11 @@
           "name": "SheetBelow",
           "type": "Breakpoint?",
           "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "FillBelow",
+          "type": "Breakpoint?",
+          "addedIn": "0.1.0-alpha.44"
         },
         {
           "name": "Placement",
@@ -22119,6 +22130,11 @@
           "name": "SheetBelow",
           "type": "Breakpoint?",
           "addedIn": "0.1.0-alpha.37"
+        },
+        {
+          "name": "FillBelow",
+          "type": "Breakpoint?",
+          "addedIn": "0.1.0-alpha.44"
         },
         {
           "name": "Placement",
