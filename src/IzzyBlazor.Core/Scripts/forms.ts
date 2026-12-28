@@ -1,3 +1,5 @@
+import { isPageKey, navigateTo } from "./filtering";
+
 /**
  * Submit feedback for IzzyBlazor forms on static pages: the button that submitted the form
  * shows its loading state and blocks a second click while the post is in flight.
@@ -76,6 +78,27 @@ const messageFor: [keyof ValidityState, string][] = [
   ["rangeOverflow", "ibRange"],
   ["typeMismatch", "ibType"],
 ];
+
+/**
+ * A search form (a GET form with role="search") whose results are on this page: emptying its box with the
+ * clear button (the browser's own, or a Clearable field's) or Escape takes the results away too, so the page
+ * doesn't show results for words that are gone. Deleting them with the keyboard waits for Enter, as typing
+ * does. Not in a dialog, whose results may be its own, nor in a live filter, which applies by itself.
+ */
+export function installSearchClear(): void {
+  document.addEventListener("input", (event) => {
+    const box = event.target;
+    // Typing and deleting say how (inputType); clearing in one go doesn't.
+    if (!(box instanceof HTMLInputElement) || box.type !== "search" || box.value || (event as InputEvent).inputType) return;
+    const form = box.form;
+    if (!form?.matches("[role=search]") || form.closest("dialog, ib-filter-form")) return;
+    const url = new URL(location.href);
+    if (!url.searchParams.get(box.name) || new URL(form.getAttribute("action") || url.href, document.baseURI).pathname !== url.pathname) return;
+    url.searchParams.delete(box.name);
+    for (const key of [...url.searchParams.keys()]) if (isPageKey(key)) url.searchParams.delete(key);
+    navigateTo(url, false);
+  });
+}
 
 /**
  * The model's error messages for the browser's checks before posting. Fields render the custom
