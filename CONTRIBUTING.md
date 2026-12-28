@@ -359,6 +359,19 @@ the kit's steps add (Users, Audit log, Notes, Notifications, Help center), needs
 app's name as `{{RootNamespace}}` and the timestamp as `00000000000001`. Admin's Customers table goes in
 `#if (SampleRecords)`. The CRM kit's one migration has all of its tables, Identity's too.
 
+### A template's pages and the database
+
+SQLite answers at once, so a page can look right on it and fail on PostgreSQL or SQL Server. In a kit or a page
+template:
+
+- A page is drawn once while it waits for its data. When it has a form, a grid or a field set by the load, draw
+  nothing until then: `@if (!_loaded) { return; }` above the markup.
+- A `DbContext` takes one query at a time. What loads beside the page (a layout, a dialog over a list, a second
+  list) reads in a scope of its own: `await using var scope = Scopes.CreateAsyncScope();`.
+
+`KitPagesTests` opens every page of the Help desk, Requests and CRM kits with each query yielding first, and fails when
+one breaks either rule.
+
 ### Tests
 
 **A test has to earn its place.** Before adding one, it must pass all of these:

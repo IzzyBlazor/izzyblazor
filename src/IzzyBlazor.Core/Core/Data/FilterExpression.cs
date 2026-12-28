@@ -27,7 +27,8 @@ internal static class FilterExpression
         public T Value { get; } = value;
     }
 
-    private static Expression Capture<T>(T value) =>
+    /// <summary>A value as a query parameter: a constant would be written into the SQL, where PostgreSQL takes no date without a kind.</summary>
+    internal static Expression Capture<T>(T value) =>
         Expression.Property(Expression.Constant(new Captured<T>(value)), typeof(Captured<T>).GetProperty(nameof(Captured<T>.Value))!);
 
     // A value of the field's type, as a query parameter.

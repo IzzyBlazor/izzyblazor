@@ -26,8 +26,8 @@ internal static class SchedulerQuery
         var e = Rebind(end, x);
         // Starts before the last day ends, and ends after the first begins (or is a moment, at or after it).
         Expression touches = Expression.AndAlso(
-            Expression.LessThan(s, Expression.Constant(to)),
-            Expression.OrElse(Expression.GreaterThan(e, Expression.Constant(from)), Expression.GreaterThanOrEqual(s, Expression.Constant(from))));
+            Expression.LessThan(s, FilterExpression.Capture(to)),
+            Expression.OrElse(Expression.GreaterThan(e, FilterExpression.Capture(from)), Expression.GreaterThanOrEqual(s, FilterExpression.Capture(from))));
         if (category is not null && hidden.Count > 0)
         {
             var isHidden = Expression.Call(Expression.Constant(hidden.ToList()), typeof(List<string>).GetMethod(nameof(List<string>.Contains), [typeof(string)])!, Rebind(category, x));
