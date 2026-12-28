@@ -151,11 +151,18 @@ static partial class Database
     {
         var (exit, lines) = RunEf(state, built, efDll, ["database", "update"], "so no migration was applied.");
         if (exit == 0) return null;
-        // --prefix-output marks EF Core's own lines: the failed command's log comes first as error: lines, and the
-        // exception's message last ("SQLite Error 1: 'table "AspNetRoles" already exists'.").
-        var errors = lines.Where(l => l.StartsWith("error:", StringComparison.Ordinal)).Select(l => l["error:".Length..].Trim())
-            .Where(l => l.Length > 0 && !l.StartsWith("at ", StringComparison.Ordinal)).ToList();
-        if (errors.Count > 0) return errors[^1];
+        // --prefix-output marks EF Core's own lines: the failed command's log comes first as error: lines, then its
+        // stack trace, and the exception's message last ("SQLite Error 1: 'table "AspNetRoles" already exists'.").
+        // The message can be several lines: SQL Server's says what's wrong first and ends "See previous errors".
+        var last = lines.FindLastIndex(l => l.StartsWith("error:", StringComparison.Ordinal));
+        if (last >= 0)
+        {
+            var first = last;
+            while (first > 0 && lines[first - 1].StartsWith("error:", StringComparison.Ordinal) && !lines[first - 1].AsSpan("error:".Length).TrimStart().StartsWith("at ")) first--;
+            var message = lines[first..(last + 1)].Select(l => l["error:".Length..].Trim()).Where(l => l.Length > 0).ToList();
+            if (message.Count > 1) message.RemoveAll(l => l.EndsWith("See previous errors.", StringComparison.Ordinal));
+            if (message.Count > 0) return string.Join(" ", message);
+        }
         return string.Join(" ", lines.Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("at ", StringComparison.Ordinal) && !l.StartsWith("info:", StringComparison.Ordinal) && !l.StartsWith("verbose:", StringComparison.Ordinal)).Take(3));
     }
 

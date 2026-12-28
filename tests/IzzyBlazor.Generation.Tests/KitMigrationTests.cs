@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 namespace IzzyBlazor.Generation.Tests;
 
@@ -9,7 +10,7 @@ namespace IzzyBlazor.Generation.Tests;
 /// migration").
 /// </summary>
 [Collection(ProjectBuild.Collection)]
-public sealed class KitMigrationTests : IDisposable
+public sealed partial class KitMigrationTests : IDisposable
 {
     readonly string _work = RealPath(Directory.CreateTempSubdirectory("izzy-kit-migration-").FullName);
 
@@ -47,6 +48,28 @@ public sealed class KitMigrationTests : IDisposable
         Assert.Empty(check["pending"]!.AsArray());
         Assert.False((bool?)check["modelChanges"] ?? true, (string?)check["modelChangesNote"]);
     }
+
+    // The CRM app moves off SQLite with no changes by hand, to tables SQL Server takes: of a table's links to
+    // another, only one may act on a delete (cascade or set null), or it refuses the table.
+    [AccountFact]
+    public void The_CRM_kit_moves_to_SQL_Server()
+    {
+        Environment.SetEnvironmentVariable("SkipAssetBuild", "true");
+        var made = Izzy(_work, ["new", "kit", "crm", "-n", "Acme", "--no-restore"]);
+        Assert.True(made.Exit == 0, made.Error);
+        var app = Path.Combine(_work, "Acme");
+        ProjectBuild.PointAtRepo(app);
+
+        var set = Izzy(app, "database", "set", "--provider", "sqlserver", "--host", "localhost", "--name", "acme", "--auth", "windows", "--new-migrations");
+        Assert.True(set.Exit == 0, set.Out + set.Error);
+        var migration = File.ReadAllText(Directory.EnumerateFiles(Path.Combine(app, "Data", "Migrations"), "*_InitialCreate.cs").Single());
+        var tables = migration.Split("migrationBuilder.CreateTable(")[1..];
+        Assert.Contains(tables, t => t.Contains("name: \"Activities\"", StringComparison.Ordinal));
+        foreach (var table in tables)
+            Assert.DoesNotContain(ActingLink().Matches(table).GroupBy(m => m.Groups[1].Value), links => links.Count() > 1);
+    }
+
+    [GeneratedRegex(@"principalTable: ""(\w+)"",\s*principalColumn: ""\w+"",\s*onDelete: ReferentialAction\.(?:Cascade|SetNull)")] private static partial Regex ActingLink();
 
     public void Dispose()
     {
