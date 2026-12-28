@@ -30,9 +30,9 @@ static class Commands
 {
     /// <summary>
     /// The contract with front ends (the VS Code extension, agents): raised when a command's answer changes shape or
-    /// a front end must do something new. 1 is 0.1.0-alpha.30's, 2 alpha.31's (3: color remove's refusal is exit code 7; 4 alpha.33's; 5 the VS Code hand-off items 40 to 57, alpha.34's; 6 the Dec 6 review of warnings and errors: --diff writes nothing, izzy user add; 8 add page notifications; 9 add page notes; 10 add component puts the tag alone; 11 add crud --sample; 12 add page help-center; 13 add crud --views and --bulk; 14 add crud --board; 15 add page contact-form; 16 add crud --import; 17 add page reports; 18 the VS Code hand-off items 65 to 69: Preview as any account, page templates' route, migration and report models; 19 items 71 to 76: a page's new address and its links, layouts' pictures, suggestions; 20 the models' changes in database check and update, kits' own migrations; 21 database set --new-migrations); <see cref="Features"/> says what each raise added.
+    /// a front end must do something new. 1 is 0.1.0-alpha.30's, 2 alpha.31's (3: color remove's refusal is exit code 7; 4 alpha.33's; 5 the VS Code hand-off items 40 to 57, alpha.34's; 6 the Dec 6 review of warnings and errors: --diff writes nothing, izzy user add; 8 add page notifications; 9 add page notes; 10 add component puts the tag alone; 11 add crud --sample; 12 add page help-center; 13 add crud --views and --bulk; 14 add crud --board; 15 add page contact-form; 16 add crud --import; 17 add page reports; 18 the VS Code hand-off items 65 to 69: Preview as any account, page templates' route, migration and report models; 19 items 71 to 76: a page's new address and its links, layouts' pictures, suggestions; 20 the models' changes in database check and update, kits' own migrations; 21 database set --new-migrations; 22 app set --brand-image, and no icon); <see cref="Features"/> says what each raise added.
     /// </summary>
-    public const int Contract = 21;
+    public const int Contract = 22;
 
     /// <summary>What a front end can rely on, each with the contract that brought it.</summary>
     public static readonly (string Id, int Contract, string Summary)[] Features =
@@ -149,6 +149,7 @@ static class Commands
         ("page.parameters", 19, "izzy add page --route 'deals/{Id:int}' writes a [Parameter] for each parameter in the address, of its constraint's type (string? with none; nullable with ?)."),
         ("database.model-changes", 20, "izzy database check --json's check.migrations has modelChanges: true when the models have changes no migration has (EF Core's HasPendingModelChanges), false when they don't, null when izzy couldn't compare them (the app isn't restored yet or doesn't build), with modelChangesNote saying what to run, or why not. It builds an app that is restored. izzy database update fails with error.kind model-changes and exit 1 in place of saying there's nothing to apply; its message has the command. --dry-run doesn't build, so it doesn't compare."),
         ("database.new-migrations", 21, "izzy database set --provider <p> --new-migrations replaces the migrations of the app's context with one first migration for the new provider, <today>000000_InitialCreate, which EF Core makes from the models in a copy of the app under obj (a build, with --dry-run too): the old files are in deletes, the new ones in creates, the snapshot an insert, so --expect works. Without --provider it replaces migrations another provider made (after --force). Its JSON adds replaced: { migrations: [old ids], migration, custom: [{ path, line, call, text }] } (null without the option); custom is every step of the old migrations' the models can't make again (Sql, data no model has, a helper given the MigrationBuilder), each a warning too (migration-step-dropped). A switch refused for the app's own migrations answers --json with { version, written: false, ok: false, error { kind: own-migrations, message, migrations: [ids], option: new-migrations } }, and a migration that can't be made with kind new-migration (option null), exit 1 with nothing changed; the message is on stderr too. MCP: set_database's newMigrations."),
+        ("app.brand-image", 22, "izzy app set --brand-icon \"\" takes the header's icon out; --brand-image <file> and --brand-image-dark <file> (SVG or PNG, by its bytes) put the app's own logo in each AppBrand's place of it, copied into wwwroot as logo.svg or logo-dark.svg (.png) unless it's there already, and --brand-icon goes back to an icon; --brand-hide-name true|false is HideLabel. izzy app --json has BrandImage and BrandImageDark (x-format file, x-relative true, x-accept) and BrandHideName (boolean); BrandIcon can be empty. An AppBrand with a Logo the person wrote isn't changed: warningsDetail has brand-logo-own."),
         ("new.kit-migrations", 20, "The admin, help desk and requests kits come with the migration of their own tables (Data/Migrations/00000000000001_…), as the CRM kit does, so izzy database update alone makes a new app's database, after --no-restore too. No dotnet ef migrations add in their notes."),
         ("warnings.level", 19, "Every warningsDetail entry has level: warning, or suggestion for one that's only the person's to add (description-missing), the only entry izzy app --json has in a new app: starters and kits come with the whole icon set and a manifest."),
         ("show.block.pictures", 19, "izzy show block <id> --json has x-pictures on a Layout setting: { <choice>: { light, dark, light2x, dark2x, width, height } }, and picture is the default layout's. Every block picture has its 1x file."),
@@ -323,7 +324,7 @@ static class Commands
         ["app"] = """
             Shows what the app is, as izzy app set sets it: its name and whether page titles end with it, the
             short name, description, language, site icons (each read from its file, with its sizes), the header
-            icon, the social image and title, and the project's author, company, copyright, license, repository
+            icon or image, the social image and title, and the project's author, company, copyright, license, repository
             and version. Warnings say what's missing or half done: a layout's AppBrand with another name, pages
             still on <PageTitle>, no 180px icon for an iPhone, no 192 and 512px PNGs for the manifest, no
             description. --json gives the settings as JSON Schema with the app's values as defaults.
@@ -336,7 +337,11 @@ static class Commands
             an SVG, PNG or ICO you have, once per file: izzy copies each into wwwroot (icon.svg, favicon.ico,
             apple-touch-icon.png for a 180px PNG, icon-192.png), links it in App.razor's head in place of the
             old ones and lists the 192 and 512px PNGs and the SVG in manifest.webmanifest; a file there under
-            that name is replaced, and a warning says so. It doesn't make or resize images. --brand-icon Lucide.Handshake is the icon on each AppBrand. --social-image and
+            that name is replaced, and a warning says so. It doesn't make or resize images.
+            --brand-icon Lucide.Handshake is the icon on each AppBrand, and "" none. --brand-image puts your own logo
+            there instead, an SVG or PNG copied into wwwroot as logo.svg or logo.png; --brand-image-dark is the one
+            for the dark scheme, and --brand-hide-name true hides the name beside a logo that spells it. A <Logo>
+            you wrote yourself is left as it is, with a warning. --social-image and
             --social-title write og:image (a path from the site's root), og:title and twitter:card. --author,
             --company, --copyright, --license (an SPDX id), --repository and --version set the server
             project's Authors, Company, Copyright, PackageLicenseExpression, RepositoryUrl and Version. --short-name

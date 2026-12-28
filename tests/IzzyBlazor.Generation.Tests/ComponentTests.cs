@@ -205,6 +205,46 @@ public sealed class ComponentTests : IDisposable
         }
     }
 
+    // The header's icon taken out, the app's own logo put there with one for dark mode, and an icon again; a Logo
+    // the person wrote is left alone.
+    [Fact]
+    public void The_header_shows_no_icon_or_the_apps_own_logo()
+    {
+        ChangesetWriter.Apply(Generator.Generate(ProjectBuild.Item("blazor"), ProjectBuild.StarterSettings(), ProjectInfo.ForNewProject("Acme")), _work);
+        var images = Directory.CreateTempSubdirectory("izzy-images-").FullName;
+        const string svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><circle cx=\"16\" cy=\"16\" r=\"14\" /></svg>";
+        File.WriteAllText(Path.Combine(images, "acme mark.svg"), svg);
+        File.WriteAllText(Path.Combine(images, "acme white.svg"), svg.Replace("<circle", "<circle fill=\"#fff\""));
+        var layout = Path.Combine(_work, "Components", "Layout", "MainLayout.razor");
+        string Layout() => File.ReadAllText(layout).ReplaceLineEndings("\n");
+        var original = Layout();
+        const string icon = "        <AppBrand Href=\"\" Icon=\"Lucide.Box\" Label=\"Acme\" />\n";
+        Assert.Contains(icon, original);
+
+        Assert.Equal(0, Izzy(ItemTier.Free, "app", "set", "--brand-icon", "").Exit);
+        Assert.Equal(original.Replace(icon, "        <AppBrand Href=\"\" Label=\"Acme\" />\n"), Layout());
+
+        var set = Izzy(ItemTier.Free, "app", "set", "--brand-image", Path.Combine(images, "acme mark.svg"), "--brand-image-dark", Path.Combine(images, "acme white.svg"), "--brand-hide-name", "true");
+        Assert.True(set.Exit == 0, set.Error);
+        var logo = "        <AppBrand Href=\"\" Label=\"Acme\" HideLabel>\n            <Logo><Image Src=\"logo.svg\" DarkSrc=\"logo-dark.svg\" Alt=\"\" Lazy=\"false\" Style=\"height: 1.5rem\" /></Logo>\n        </AppBrand>\n";
+        Assert.Equal(original.Replace(icon, logo), Layout());
+        Assert.Equal(svg, File.ReadAllText(Path.Combine(_work, "wwwroot", "logo.svg")));
+        var settings = JsonNode.Parse(Izzy(ItemTier.Free, "app", "--json").Out)!["settings"]!["properties"]!;
+        Assert.Equal(("", "wwwroot/logo.svg", "wwwroot/logo-dark.svg", true), ((string)settings["BrandIcon"]!["default"]!, (string)settings["BrandImage"]!["default"]!, (string)settings["BrandImageDark"]!["default"]!, (bool)settings["BrandHideName"]!["default"]!));
+        // A form sends back what it was given: nothing changes.
+        Assert.Contains("Nothing to change", Izzy(ItemTier.Free, "app", "set", "--brand-icon", "", "--brand-image", "wwwroot/logo.svg", "--brand-image-dark", "wwwroot/logo-dark.svg", "--brand-hide-name", "true").Out);
+
+        // Back to an icon, the files left for the person to delete.
+        var back = Izzy(ItemTier.Free, "app", "set", "--brand-icon", "Lucide.Box", "--brand-hide-name", "false");
+        Assert.Contains("wwwroot/logo.svg is no longer in the header", back.Error);
+        Assert.Equal(original.Replace(icon, "        <AppBrand Href=\"\" Label=\"Acme\" Icon=\"Lucide.Box\" />\n"), Layout());
+
+        File.WriteAllText(layout, original.Replace(icon, "        <AppBrand Href=\"\" Label=\"Acme\">\n            <Logo><b>A</b></Logo>\n        </AppBrand>\n"));
+        var own = Layout();
+        Assert.Contains("has a Logo of its own", Izzy(ItemTier.Free, "app", "set", "--brand-image", Path.Combine(images, "acme mark.svg")).Error);
+        Assert.Equal(own, Layout());
+    }
+
     [Fact]
     public void A_tag_is_inspected_with_an_account_and_its_options_set_with_Pro()
     {

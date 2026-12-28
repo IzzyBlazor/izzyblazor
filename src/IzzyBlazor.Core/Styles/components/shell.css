@@ -1684,29 +1684,41 @@
       display: revert;
     }
 
+    /* A brand with no icon or logo has nothing to show in the rail: no room for it, nor a Tab stop. */
+    .ib-shell-sidebar-bp-sm:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-slot:has(> .ib-shell-brand:only-child > :is(.ib-shell-brand-label, .ib-shell-brand-text):first-child) {
+      display: none;
+    }
+
+    /* A logo wider than the rail is drawn smaller, not cut off. */
+    .ib-shell-sidebar-bp-sm:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-slot .ib-shell-brand-logo > :is(img, svg) {
+      max-width: calc(var(--ib-sidebar-collapsed-w, 3.5rem) - 2 * var(--ib-space-2));
+      object-fit: contain;
+    }
+
     /* The rail's top, with a brand and the button at the top: the brand's mark is the button. The
        button lies over the mark and shows in its place under the pointer or with focus; a tap
-       needs no hover. A button of its own under the mark was a row too many. */
-    .ib-shell-sidebar-bp-sm:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand):has(> .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto)) {
+       needs no hover. A button of its own under the mark was a row too many. A brand with no icon or
+       logo has nothing to show here, so the button shows all the time, where the mark would be. */
+    .ib-shell-sidebar-bp-sm:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)):has(> .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto)) {
       position: relative;
     }
 
-    .ib-shell-sidebar-bp-sm:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) {
+    .ib-shell-sidebar-bp-sm:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) {
       position: absolute;
       inset: 0;
       align-items: center;
       justify-content: center;
     }
 
-    .ib-shell-sidebar-bp-sm:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) > .ib-shell-collapse-btn {
+    .ib-shell-sidebar-bp-sm:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) > .ib-shell-collapse-btn {
       opacity: 0;
     }
 
-    .ib-shell-sidebar-bp-sm:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand):is(:hover, :has(> .ib-shell-collapse > .ib-shell-collapse-input:focus-visible)) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) > .ib-shell-collapse-btn {
+    .ib-shell-sidebar-bp-sm:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)):is(:hover, :has(> .ib-shell-collapse > .ib-shell-collapse-input:focus-visible)) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) > .ib-shell-collapse-btn {
       opacity: 1;
     }
 
-    .ib-shell-sidebar-bp-sm:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand):has(> .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto)):is(:hover, :has(> .ib-shell-collapse > .ib-shell-collapse-input:focus-visible)) > .ib-shell-sidebar-slot .ib-shell-brand {
+    .ib-shell-sidebar-bp-sm:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)):has(> .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto)):is(:hover, :has(> .ib-shell-collapse > .ib-shell-collapse-input:focus-visible)) > .ib-shell-sidebar-slot .ib-shell-brand {
       opacity: 0;
     }
   }
@@ -1928,29 +1940,41 @@
       display: revert;
     }
 
+    /* A brand with no icon or logo has nothing to show in the rail: no room for it, nor a Tab stop. */
+    .ib-shell-sidebar-bp-md:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-slot:has(> .ib-shell-brand:only-child > :is(.ib-shell-brand-label, .ib-shell-brand-text):first-child) {
+      display: none;
+    }
+
+    /* A logo wider than the rail is drawn smaller, not cut off. */
+    .ib-shell-sidebar-bp-md:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-slot .ib-shell-brand-logo > :is(img, svg) {
+      max-width: calc(var(--ib-sidebar-collapsed-w, 3.5rem) - 2 * var(--ib-space-2));
+      object-fit: contain;
+    }
+
     /* The rail's top, with a brand and the button at the top: the brand's mark is the button. The
        button lies over the mark and shows in its place under the pointer or with focus; a tap
-       needs no hover. A button of its own under the mark was a row too many. */
-    .ib-shell-sidebar-bp-md:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand):has(> .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto)) {
+       needs no hover. A button of its own under the mark was a row too many. A brand with no icon or
+       logo has nothing to show here, so the button shows all the time, where the mark would be. */
+    .ib-shell-sidebar-bp-md:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)):has(> .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto)) {
       position: relative;
     }
 
-    .ib-shell-sidebar-bp-md:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) {
+    .ib-shell-sidebar-bp-md:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) {
       position: absolute;
       inset: 0;
       align-items: center;
       justify-content: center;
     }
 
-    .ib-shell-sidebar-bp-md:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) > .ib-shell-collapse-btn {
+    .ib-shell-sidebar-bp-md:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) > .ib-shell-collapse-btn {
       opacity: 0;
     }
 
-    .ib-shell-sidebar-bp-md:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand):is(:hover, :has(> .ib-shell-collapse > .ib-shell-collapse-input:focus-visible)) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) > .ib-shell-collapse-btn {
+    .ib-shell-sidebar-bp-md:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)):is(:hover, :has(> .ib-shell-collapse > .ib-shell-collapse-input:focus-visible)) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) > .ib-shell-collapse-btn {
       opacity: 1;
     }
 
-    .ib-shell-sidebar-bp-md:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand):has(> .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto)):is(:hover, :has(> .ib-shell-collapse > .ib-shell-collapse-input:focus-visible)) > .ib-shell-sidebar-slot .ib-shell-brand {
+    .ib-shell-sidebar-bp-md:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)):has(> .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto)):is(:hover, :has(> .ib-shell-collapse > .ib-shell-collapse-input:focus-visible)) > .ib-shell-sidebar-slot .ib-shell-brand {
       opacity: 0;
     }
   }
@@ -2172,29 +2196,41 @@
       display: revert;
     }
 
+    /* A brand with no icon or logo has nothing to show in the rail: no room for it, nor a Tab stop. */
+    .ib-shell-sidebar-bp-lg:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-slot:has(> .ib-shell-brand:only-child > :is(.ib-shell-brand-label, .ib-shell-brand-text):first-child) {
+      display: none;
+    }
+
+    /* A logo wider than the rail is drawn smaller, not cut off. */
+    .ib-shell-sidebar-bp-lg:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-slot .ib-shell-brand-logo > :is(img, svg) {
+      max-width: calc(var(--ib-sidebar-collapsed-w, 3.5rem) - 2 * var(--ib-space-2));
+      object-fit: contain;
+    }
+
     /* The rail's top, with a brand and the button at the top: the brand's mark is the button. The
        button lies over the mark and shows in its place under the pointer or with focus; a tap
-       needs no hover. A button of its own under the mark was a row too many. */
-    .ib-shell-sidebar-bp-lg:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand):has(> .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto)) {
+       needs no hover. A button of its own under the mark was a row too many. A brand with no icon or
+       logo has nothing to show here, so the button shows all the time, where the mark would be. */
+    .ib-shell-sidebar-bp-lg:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)):has(> .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto)) {
       position: relative;
     }
 
-    .ib-shell-sidebar-bp-lg:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) {
+    .ib-shell-sidebar-bp-lg:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) {
       position: absolute;
       inset: 0;
       align-items: center;
       justify-content: center;
     }
 
-    .ib-shell-sidebar-bp-lg:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) > .ib-shell-collapse-btn {
+    .ib-shell-sidebar-bp-lg:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) > .ib-shell-collapse-btn {
       opacity: 0;
     }
 
-    .ib-shell-sidebar-bp-lg:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand):is(:hover, :has(> .ib-shell-collapse > .ib-shell-collapse-input:focus-visible)) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) > .ib-shell-collapse-btn {
+    .ib-shell-sidebar-bp-lg:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)):is(:hover, :has(> .ib-shell-collapse > .ib-shell-collapse-input:focus-visible)) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) > .ib-shell-collapse-btn {
       opacity: 1;
     }
 
-    .ib-shell-sidebar-bp-lg:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand):has(> .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto)):is(:hover, :has(> .ib-shell-collapse > .ib-shell-collapse-input:focus-visible)) > .ib-shell-sidebar-slot .ib-shell-brand {
+    .ib-shell-sidebar-bp-lg:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)):has(> .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto)):is(:hover, :has(> .ib-shell-collapse > .ib-shell-collapse-input:focus-visible)) > .ib-shell-sidebar-slot .ib-shell-brand {
       opacity: 0;
     }
   }
@@ -2416,29 +2452,41 @@
       display: revert;
     }
 
+    /* A brand with no icon or logo has nothing to show in the rail: no room for it, nor a Tab stop. */
+    .ib-shell-sidebar-bp-xl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-slot:has(> .ib-shell-brand:only-child > :is(.ib-shell-brand-label, .ib-shell-brand-text):first-child) {
+      display: none;
+    }
+
+    /* A logo wider than the rail is drawn smaller, not cut off. */
+    .ib-shell-sidebar-bp-xl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-slot .ib-shell-brand-logo > :is(img, svg) {
+      max-width: calc(var(--ib-sidebar-collapsed-w, 3.5rem) - 2 * var(--ib-space-2));
+      object-fit: contain;
+    }
+
     /* The rail's top, with a brand and the button at the top: the brand's mark is the button. The
        button lies over the mark and shows in its place under the pointer or with focus; a tap
-       needs no hover. A button of its own under the mark was a row too many. */
-    .ib-shell-sidebar-bp-xl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand):has(> .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto)) {
+       needs no hover. A button of its own under the mark was a row too many. A brand with no icon or
+       logo has nothing to show here, so the button shows all the time, where the mark would be. */
+    .ib-shell-sidebar-bp-xl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)):has(> .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto)) {
       position: relative;
     }
 
-    .ib-shell-sidebar-bp-xl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) {
+    .ib-shell-sidebar-bp-xl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) {
       position: absolute;
       inset: 0;
       align-items: center;
       justify-content: center;
     }
 
-    .ib-shell-sidebar-bp-xl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) > .ib-shell-collapse-btn {
+    .ib-shell-sidebar-bp-xl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) > .ib-shell-collapse-btn {
       opacity: 0;
     }
 
-    .ib-shell-sidebar-bp-xl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand):is(:hover, :has(> .ib-shell-collapse > .ib-shell-collapse-input:focus-visible)) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) > .ib-shell-collapse-btn {
+    .ib-shell-sidebar-bp-xl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)):is(:hover, :has(> .ib-shell-collapse > .ib-shell-collapse-input:focus-visible)) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) > .ib-shell-collapse-btn {
       opacity: 1;
     }
 
-    .ib-shell-sidebar-bp-xl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand):has(> .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto)):is(:hover, :has(> .ib-shell-collapse > .ib-shell-collapse-input:focus-visible)) > .ib-shell-sidebar-slot .ib-shell-brand {
+    .ib-shell-sidebar-bp-xl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)):has(> .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto)):is(:hover, :has(> .ib-shell-collapse > .ib-shell-collapse-input:focus-visible)) > .ib-shell-sidebar-slot .ib-shell-brand {
       opacity: 0;
     }
   }
@@ -2660,29 +2708,41 @@
       display: revert;
     }
 
+    /* A brand with no icon or logo has nothing to show in the rail: no room for it, nor a Tab stop. */
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-slot:has(> .ib-shell-brand:only-child > :is(.ib-shell-brand-label, .ib-shell-brand-text):first-child) {
+      display: none;
+    }
+
+    /* A logo wider than the rail is drawn smaller, not cut off. */
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-slot .ib-shell-brand-logo > :is(img, svg) {
+      max-width: calc(var(--ib-sidebar-collapsed-w, 3.5rem) - 2 * var(--ib-space-2));
+      object-fit: contain;
+    }
+
     /* The rail's top, with a brand and the button at the top: the brand's mark is the button. The
        button lies over the mark and shows in its place under the pointer or with focus; a tap
-       needs no hover. A button of its own under the mark was a row too many. */
-    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand):has(> .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto)) {
+       needs no hover. A button of its own under the mark was a row too many. A brand with no icon or
+       logo has nothing to show here, so the button shows all the time, where the mark would be. */
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)):has(> .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto)) {
       position: relative;
     }
 
-    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) {
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) {
       position: absolute;
       inset: 0;
       align-items: center;
       justify-content: center;
     }
 
-    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) > .ib-shell-collapse-btn {
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) > .ib-shell-collapse-btn {
       opacity: 0;
     }
 
-    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand):is(:hover, :has(> .ib-shell-collapse > .ib-shell-collapse-input:focus-visible)) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) > .ib-shell-collapse-btn {
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)):is(:hover, :has(> .ib-shell-collapse > .ib-shell-collapse-input:focus-visible)) > .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto) > .ib-shell-collapse-btn {
       opacity: 1;
     }
 
-    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot .ib-shell-brand):has(> .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto)):is(:hover, :has(> .ib-shell-collapse > .ib-shell-collapse-input:focus-visible)) > .ib-shell-sidebar-slot .ib-shell-brand {
+    .ib-shell-sidebar-bp-xxl:has(.ib-shell-collapse-input:checked) .ib-shell-sidebar-head:has(> .ib-shell-sidebar-slot :is(.ib-shell-brand-icon, .ib-shell-brand-logo)):has(> .ib-shell-collapse:not(.ib-shell-collapse-nobutton, .ib-shell-collapse-auto)):is(:hover, :has(> .ib-shell-collapse > .ib-shell-collapse-input:focus-visible)) > .ib-shell-sidebar-slot .ib-shell-brand {
       opacity: 0;
     }
   }

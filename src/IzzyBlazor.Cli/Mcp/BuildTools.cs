@@ -203,7 +203,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         Run(["list", "icons", Plain(word, "word"), .. Option("set", set), .. Option("project", project)]);
 
     [McpServerTool(Name = "show_app", Title = "Read what the app is", ReadOnly = true, Idempotent = true, OpenWorld = false)]
-    [Description("The app's name, short name, description, language, site icons (with their sizes, read from the files), header icon, social image and title, and the project's author, company, copyright, license, repository and version, as JSON: settings is a JSON schema whose defaults are the app's values, and warnings say what's missing or half done, such as no 180px icon or pages still on PageTitle. set_app changes them.")]
+    [Description("The app's name, short name, description, language, site icons (with their sizes, read from the files), header icon or image, social image and title, and the project's author, company, copyright, license, repository and version, as JSON: settings is a JSON schema whose defaults are the app's values, and warnings say what's missing or half done, such as no 180px icon or pages still on PageTitle. set_app changes them.")]
     public string DescribeApp(
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null) =>
         Run(["app", "show", .. Option("project", project), "--json"], data: true);
@@ -217,7 +217,10 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("What the app is, in a sentence, for search results and link previews.")] string? description = null,
         [Description("The pages' language, as a BCP 47 tag such as en or en-US.")] string? language = null,
         [Description("Every site icon, as paths to image files from the app's folder (as show_app gives them) or full paths: an SVG, a 180px PNG for the iPhone, 192 and 512px PNGs, an ICO.")] string[]? icons = null,
-        [Description("The icon on each layout's AppBrand, such as Lucide.Handshake (find_icons finds one).")] string? brandIcon = null,
+        [Description("The icon on each layout's AppBrand, such as Lucide.Handshake (find_icons finds one); empty for none.")] string? brandIcon = null,
+        [Description("The app's own logo on each layout's AppBrand, in place of the icon: an SVG or PNG, as a path from the app's folder or a full path; empty for none.")] string? brandImage = null,
+        [Description("The logo to show in the dark scheme, when brandImage is hard to see there: an SVG or PNG, as a path from the app's folder or a full path; empty for none.")] string? brandImageDark = null,
+        [Description("True shows only the icon or logo in the header, for a logo that already spells the name.")] bool? brandHideName = null,
         [Description("A picture for link previews (1200×630 is usual): a PNG, JPEG, WebP or GIF, as a path from the app's folder or a full path.")] string? socialImage = null,
         [Description("The title link previews show.")] string? socialTitle = null,
         [Description("The project's Authors, and the page's author meta tag.")] string? author = null,
@@ -230,7 +233,8 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
         Run(["app", "set", .. Value("name", name), .. nameInTitle is { } inTitle ? [$"--name-in-title={(inTitle ? "true" : "false")}"] : Array.Empty<string>(),
             .. Value("short-name", shortName), .. Value("description", description), .. Value("language", language),
-            .. icons is null ? Array.Empty<string>() : icons.Length == 0 ? ["--icon="] : [.. icons.SelectMany(i => Option("icon", i))], .. Value("brand-icon", brandIcon), .. Value("social-image", socialImage),
+            .. icons is null ? Array.Empty<string>() : icons.Length == 0 ? ["--icon="] : [.. icons.SelectMany(i => Option("icon", i))], .. Value("brand-icon", brandIcon),
+            .. Value("brand-image", brandImage), .. Value("brand-image-dark", brandImageDark), .. brandHideName is { } hideName ? [$"--brand-hide-name={(hideName ? "true" : "false")}"] : Array.Empty<string>(), .. Value("social-image", socialImage),
             .. Value("social-title", socialTitle), .. Value("author", author), .. Value("company", company), .. Value("copyright", copyright),
             .. Value("license", license), .. Value("repository", repository), .. Value("version", version), .. Option("project", project), .. Flags(dryRun, false)]);
 

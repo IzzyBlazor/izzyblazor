@@ -53,6 +53,8 @@ static class WarningDetails
         new("client-not-set-up", R(@"doesn't call AddIzzyBlazorCore\(\), so pages the browser renders")),
         new("client-name-differs", R(@"names the app .+: a page's title changes when the browser takes it over")),
         new("brand-name-differs", R(@"'s AppBrand says "".*"", and \S+ names the app")),
+        new("brand-logo-own", R(@"'s AppBrand has a Logo of its own"), Suggestion: true),
+        new("brand-image-missing", R(@"^The header shows .+, which isn't in the project")),
         new("page-titles", R(@"<PageTitle>, so (its title doesn't|their titles don't) end with the app's name"),
             _ => (["app", "set", "--titles", "app"], "Change them to AppTitle")),
         new("app-razor-missing", R(@"isn't there, so izzy can't read the page's head")),

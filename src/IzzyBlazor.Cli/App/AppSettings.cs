@@ -31,7 +31,10 @@ static partial class AppSettings
         new("Description", "description", "Description", "What the app is, in a sentence: <meta name=\"description\">, the manifest's description and og:description. Search results show it under the title."),
         new("Language", "language", "Language", "The language of the app's pages, as a BCP 47 tag such as en or en-US: <html lang>. Screen readers pronounce the pages by it."),
         new("Icons", "icon", "Site icons", "The images the browser shows for the app (SVG, PNG or ICO, once per file), as paths from the app's folder or full paths: copied into wwwroot and linked in App.razor's head, with a 180px PNG as the iPhone's home screen icon and 192 and 512px PNGs and the SVG in the manifest. --icon \"\" takes them all out. izzy doesn't make or resize images."),
-        new("BrandIcon", "brand-icon", "Header icon", "The icon beside the name in each layout's AppBrand, such as Lucide.Handshake."),
+        new("BrandIcon", "brand-icon", "Header icon", "The icon beside the name in each layout's AppBrand, such as Lucide.Handshake. Empty for none; it takes the place of a header image izzy wrote."),
+        new("BrandImage", "brand-image", "Header image", "The app's own logo in each layout's AppBrand in place of the icon, an SVG or PNG as a path from the app's folder or a full path: copied into wwwroot as logo.svg or logo.png (one already in wwwroot is used where it is). Empty for none."),
+        new("BrandImageDark", "brand-image-dark", "Header image, dark mode", "The logo the header shows in the dark scheme, beside a header image: an SVG or PNG as a path from the app's folder or a full path, copied into wwwroot as logo-dark.svg or logo-dark.png. Empty shows the one image in both."),
+        new("BrandHideName", "brand-hide-name", "Hide the name in the header", "Whether each AppBrand shows only its icon or image (HideLabel), for a logo that already spells the name. Screen readers still get the name."),
         new("SocialImage", "social-image", "Social image", "The picture a link to the app shows in chat and social posts (1200×630 is usual), a PNG, JPEG, WebP or GIF as a path from the app's folder or a full path: copied into wwwroot as og:image, with twitter:card summary_large_image."),
         new("SocialTitle", "social-title", "Social title", "The title a link to the app shows in chat and social posts: og:title."),
         new("Author", "author", "Author", "Who made the app: the project's Authors and <meta name=\"author\">."),
@@ -104,7 +107,16 @@ static partial class AppSettings
         }
 
         var brands = Brands(project);
-        values["BrandIcon"] = brands.Select(b => b.Icon).FirstOrDefault(i => i is not null) ?? "";
+        // A Logo is shown in the icon's place, so an icon beside one isn't the header's.
+        values["BrandIcon"] = brands.Where(b => b.Body is BrandBody.None).Select(b => b.Icon).FirstOrDefault(i => i is not null) ?? "";
+        var logo = brands.FirstOrDefault(b => b.Image is not null);
+        string Shown(string? src) => src is null ? "" : Local(files, src) ?? src;
+        values["BrandImage"] = Shown(logo?.Src);
+        values["BrandImageDark"] = Shown(logo?.DarkSrc);
+        values["BrandHideName"] = brands.Any(b => b.HideName);
+        foreach (var b in brands.Where(b => b.Body is BrandBody.Own)) warnings.Add($"{b.Path}:{b.Line}'s AppBrand has a Logo of its own, which izzy app set leaves as it is.");
+        foreach (var path in brands.SelectMany(b => new[] { b.Src, b.DarkSrc }).OfType<string>().Select(s => Local(files, s)).OfType<string>().Distinct().Where(p => ReadBytes(project, p) is null))
+            warnings.Add($"The header shows {path}, which isn't in the project.");
         foreach (var b in brands.Where(b => b.Label is not null && name is not null && !Says(b.Label, name)))
             warnings.Add($"{b.Path}:{b.Line}'s AppBrand says \"{b.Label}\", and {files.ProgramCs} names the app \"{name}\".");
         if (name is not null && server?.GetValueOrDefault("AppNameInTitle") is not "false")
@@ -193,7 +205,7 @@ static partial class AppSettings
         {
             var p = new JsonObject
             {
-                ["type"] = s.Name == "NameInTitle" ? "boolean" : s.Name == "Icons" ? "array" : "string",
+                ["type"] = s.Name is "NameInTitle" or "BrandHideName" ? "boolean" : s.Name == "Icons" ? "array" : "string",
                 ["title"] = s.Title, ["description"] = s.Description, ["x-option"] = s.Option,
             };
             if (s.Name == "Icons")
@@ -204,6 +216,7 @@ static partial class AppSettings
                 p["x-relative"] = true;
             }
             if (s.Name == "SocialImage") { p["x-format"] = "file"; p["x-relative"] = true; p["x-accept"] = new JsonArray(".png", ".jpg", ".jpeg", ".webp", ".gif"); }
+            if (s.Name is "BrandImage" or "BrandImageDark") { p["x-format"] = "file"; p["x-relative"] = true; p["x-accept"] = new JsonArray(".svg", ".png"); }
             if (s.Name == "BrandIcon") p["x-kind"] = "icon";
             if (s.Name == "License") p["x-format"] = "spdx";
             if (s.Name == "Repository") p["x-format"] = "uri";
@@ -216,14 +229,14 @@ static partial class AppSettings
 
     // ---------------------------------------------------------------- Changing it
 
-    /// <summary>An image given for --icon or --social-image: where it is and its bytes.</summary>
+    /// <summary>An image given for --icon, --social-image or --brand-image: where it is and its bytes.</summary>
     public sealed record Image(string Given, string FullPath, byte[] Bytes);
 
     /// <summary>
     /// The changes that set what's given, each where it belongs. <paramref name="values"/> holds the text
     /// settings by name (empty removes a tag or property); <paramref name="icons"/> the site icons, all of them.
     /// </summary>
-    public static Changeset Set(ProjectInfo project, Components library, IReadOnlyDictionary<string, string> values, IReadOnlyList<Image>? icons, Image? socialImage, IReadOnlyCollection<string>? iconNames)
+    public static Changeset Set(ProjectInfo project, Components library, IReadOnlyDictionary<string, string> values, IReadOnlyList<Image>? icons, Image? socialImage, IReadOnlyCollection<string>? iconNames, Image? brandImage = null, Image? brandImageDark = null)
     {
         var files = Locate(project);
         var warnings = new List<string>();
@@ -269,28 +282,74 @@ static partial class AppSettings
             }
         }
 
-        // Each layout's AppBrand: the label that said the old name (or the project's), and the icon.
+        // Each layout's AppBrand: the label that said the old name (or the project's), and what's beside it.
         var brandIcon = Given("BrandIcon");
-        if (brandIcon is { Length: 0 }) throw new UsageException("--brand-icon needs an icon, such as --brand-icon Lucide.Handshake (izzy list icons <word> finds one).");
-        if (brandIcon is not null && iconNames is not null && !iconNames.Contains(brandIcon))
-            throw new UsageException($"IzzyBlazor has no icon {brandIcon}. izzy list icons <word> finds one, written as Lucide.Handshake.");
-        if (name is not null || brandIcon is not null)
+        if (brandIcon is { Length: > 0 } && iconNames is not null && !iconNames.Contains(brandIcon))
+            throw new UsageException($"IzzyBlazor has no icon {brandIcon}. izzy list icons <word> finds one, written as Lucide.Handshake. --brand-image takes an image of your own.");
+        bool? hideName = Given("BrandHideName") is { } t3 ? (bool.TryParse(t3, out var hide) ? hide : throw new UsageException($"--brand-hide-name is true or false, not \"{t3}\".")) : null;
+        if (brandIcon is { Length: > 0 } && (brandImage ?? brandImageDark) is not null) throw new UsageException("The header shows an icon or an image: give --brand-icon or --brand-image, not both.");
+        foreach (var (image, option) in new[] { (brandImage, "brand-image"), (brandImageDark, "brand-image-dark") })
+            if (image is not null && Sniff(image.Bytes).Kind is not ("svg" or "png")) throw new UsageException($"--{option} takes an SVG or PNG file: {image.Given} isn't one.");
+        var noImage = brandImage is null && Given("BrandImage") is { Length: 0 };
+        var noDark = brandImageDark is null && Given("BrandImageDark") is { Length: 0 };
+        if (name is not null || brandIcon is not null || brandImage is not null || brandImageDark is not null || noImage || noDark || hideName is not null)
         {
             var brands = Brands(project);
+            if (brandImageDark is not null && brandImage is null && (noImage || (brands.Count > 0 && !brands.Any(b => b.Image is not null))))
+                throw new UsageException("--brand-image-dark is the dark scheme's version of the header's image: give --brand-image too.");
+            var changesLogo = brandIcon is not null || brandImage is not null || brandImageDark is not null || noImage || noDark;
+            // Copied only when an AppBrand will show it.
+            var takes = brands.Any(b => b.Body is not BrandBody.Own);
+            string? Copied(Image? image, string file) => image is null || !takes ? null
+                : string.Join('/', Place(files, image, $"{file}.{Sniff(image.Bytes).Kind}", project, creates, warnings).Split('/').Select(Uri.EscapeDataString));
+            var src = Copied(brandImage, "logo");
+            var dark = Copied(brandImageDark, "logo-dark");
+            var shown = new HashSet<string>(StringComparer.Ordinal);
+            var hidden = new List<string>();
             foreach (var group in brands.GroupBy(b => b.Path))
             {
-                var page = project.ReadFile(group.Key)!;
-                foreach (var brand in group)
+                var page = Text(group.Key)!;
+                // From the last one up, so an edit doesn't move the ones still to come.
+                foreach (var brand in group.Reverse())
                 {
                     var set = new List<(string, string?)>();
                     if (name is not null && brand.Label is { } label && new[] { name, oldName, project.Name }.Where(n => Says(label, n)).MaxBy(n => n!.Length) is { } said && said != name) set.Add(("Label", name + label[said.Length..]));
-                    if (brandIcon is not null && brand.Icon != brandIcon && brand.Logo is false) set.Add(("Icon", brandIcon));
-                    if (set.Count > 0) inserts.AddRange(TagEdit.Set(page, group.Key, brand.Tag, library, set));
+                    var own = brand.Body is BrandBody.Own;
+                    if (own && changesLogo) warnings.Add($"{group.Key}:{brand.Line}'s AppBrand has a Logo of its own: izzy left it. To let izzy set the header's icon or image, take the <Logo> out.");
+                    // What it has once this is done: a new image, the one it had, or none; and an icon only with no image.
+                    var image = own ? null : src ?? (brandIcon is not null || noImage ? null : brand.Src);
+                    var imageDark = image is null || noDark ? null : dark ?? brand.DarkSrc;
+                    var icon = own ? brand.Icon : image is not null ? null : brandIcon is { Length: > 0 } ? brandIcon : brandIcon is null ? brand.Icon : null;
+                    if (!own && changesLogo)
+                    {
+                        if (icon != brand.Icon) set.Add(("Icon", icon));
+                        if (image != brand.Src || imageDark != brand.DarkSrc) page = WithImage(page, group.Key, brand, library, image, imageDark);
+                        foreach (var old in new[] { brand.Src, brand.DarkSrc })
+                            if (old is not null && Local(files, old) is { } path) hidden.Add(path);
+                        foreach (var now in new[] { image, imageDark })
+                            if (now is not null && Local(files, now) is { } path) shown.Add(path);
+                        if (src is not null && dark is null && imageDark is not null && src != brand.Src)
+                            warnings.Add($"{group.Key}:{brand.Line}'s AppBrand still shows {imageDark} in the dark scheme: --brand-image-dark <file> changes it, and --brand-image-dark \"\" takes it out.");
+                    }
+                    var nothing = !own && icon is null && image is null;
+                    if (nothing && hideName == true) throw new UsageException($"{group.Key}:{brand.Line}'s AppBrand would show nothing with no icon, no image and its name hidden: give --brand-image or --brand-icon, or --brand-hide-name false.");
+                    if (nothing && brand.HideName && hideName is null)
+                    {
+                        set.Add(("HideLabel", null));
+                        warnings.Add($"{group.Key}:{brand.Line}'s AppBrand shows its name again: with no icon or image, a hidden name left it empty.");
+                    }
+                    else if (hideName is { } h && h != brand.HideName) set.Add(("HideLabel", h ? "true" : null));
+                    if (set.Count > 0) page = ChangesetWriter.Merge(page, TagEdit.Set(page, group.Key, RazorPage.TagAt(page, brand.Tag.Start)!, library, set));
                 }
+                Write(group.Key, page);
                 foreach (var brand in group.Where(b => name is not null && b.Label is { } l && !Says(l, name) && !Says(l, oldName) && !Says(l, project.Name)))
                     warnings.Add($"{group.Key}:{brand.Line}'s AppBrand says \"{brand.Label}\", which isn't the app's old name: izzy left it.");
             }
-            if (brandIcon is not null && brands.Count == 0) warnings.Add("No layout has an AppBrand, so --brand-icon has nowhere to go.");
+            foreach (var path in hidden.Distinct().Where(p => !shown.Contains(p) && ReadBytes(project, p) is not null))
+                warnings.Add($"{path} is no longer in the header: delete it if nothing else uses it.");
+            if (brands.Count == 0)
+                foreach (var option in All.Where(s => s.Name.StartsWith("Brand", StringComparison.Ordinal) && Given(s.Name) is not null).Select(s => s.Option))
+                    warnings.Add($"No layout has an AppBrand, so --{option} has nowhere to go.");
         }
 
         // --titles app: every page's <PageTitle> becomes <AppTitle>, its title kept, so it ends with the app's name.
@@ -659,7 +718,11 @@ static partial class AppSettings
     // A part of the app can add its own word after the app's name: "Acme Help" on the help center's layout.
     static bool Says(string label, string? name) => name is { Length: > 0 } && (label == name || label.StartsWith(name + " ", StringComparison.Ordinal));
 
-    sealed record Brand(string Path, int Line, RazorTag Tag, string? Label, string? Icon, bool Logo);
+    // What an AppBrand has inside: nothing, the one Image izzy writes, or a Logo the person wrote.
+    enum BrandBody { None, Image, Own }
+
+    // Image is the <Image> in a Logo izzy can change, with its pictures as written.
+    sealed record Brand(string Path, int Line, RazorTag Tag, string? Label, string? Icon, bool HideName, BrandBody Body, RazorTag? Image, string? Src, string? DarkSrc);
 
     static List<Brand> Brands(ProjectInfo project)
     {
@@ -667,13 +730,41 @@ static partial class AppSettings
         foreach (var (path, text) in AppTokens.Sources(project).Where(s => s.Path.EndsWith(".razor", StringComparison.Ordinal) && s.Text.Contains("<AppBrand", StringComparison.Ordinal)))
             foreach (var tag in RazorPage.Tags(text).Where(t => t.Name == "AppBrand"))
             {
-                string? Value(string name) => tag.Attributes.FirstOrDefault(a => a.Name == name) is { HasValue: true } a ? text.Substring(a.ValueStart, a.ValueLength) : null;
-                var label = Value("Label") is { } l && !l.StartsWith('@') ? WebUtility.HtmlDecode(l.Replace("@@", "@", StringComparison.Ordinal)) : null;
-                var close = tag.SelfClosing ? tag.End : text.IndexOf("</AppBrand>", tag.End, StringComparison.Ordinal);
-                var logo = !tag.SelfClosing && close > tag.End && text[tag.End..close].Contains("<Logo", StringComparison.Ordinal);
-                brands.Add(new Brand(path, text[..tag.Start].Count(c => c == '\n') + 1, tag, label, Value("Icon")?.TrimStart('@'), logo));
+                string? Value(RazorTag of, string name) => of.Attributes.FirstOrDefault(a => a.Name == name) is { HasValue: true } a ? text.Substring(a.ValueStart, a.ValueLength) : null;
+                var label = Value(tag, "Label") is { } l && !l.StartsWith('@') ? WebUtility.HtmlDecode(l.Replace("@@", "@", StringComparison.Ordinal)) : null;
+                var inside = BrandClose(text, tag) is { } close ? text[tag.End..close] : "";
+                var image = Regex.Match(inside, @"^\s*<Logo>\s*(?<image><Image\b)") is { Success: true } m ? RazorPage.TagAt(text, tag.End + m.Groups["image"].Index) : null;
+                // One Image alone, its Src text: anything else in a Logo is the person's.
+                var ours = image is { SelfClosing: true } && Regex.IsMatch(text[image.End..(tag.End + inside.Length)], @"^\s*</Logo>\s*$")
+                    && Value(image, "Src") is { Length: > 0 } s && !s.Contains('@') && Value(image, "DarkSrc")?.Contains('@') != true;
+                var hides = tag.Attributes.Any(a => a.Name == "HideLabel" && (!a.HasValue || Value(tag, "HideLabel")!.TrimStart('@') == "true"));
+                brands.Add(new Brand(path, text[..tag.Start].Count(c => c == '\n') + 1, tag, label, Value(tag, "Icon")?.TrimStart('@'), hides,
+                    ours ? BrandBody.Image : inside.Trim().Length > 0 ? BrandBody.Own : BrandBody.None, ours ? image : null,
+                    ours ? WebUtility.HtmlDecode(Value(image!, "Src")!) : null, ours && Value(image!, "DarkSrc") is { Length: > 0 } d ? WebUtility.HtmlDecode(d) : null));
             }
         return brands;
+    }
+
+    // Where the AppBrand's end tag starts; null when it closes itself.
+    static int? BrandClose(string text, RazorTag tag) =>
+        !tag.SelfClosing && text.IndexOf("</AppBrand>", tag.End, StringComparison.Ordinal) is var close and >= 0 ? close : null;
+
+    // The page with the brand's Logo showing these pictures (hrefs), or with no Logo when src is null. An Image that's
+    // there keeps the rest of what it says, such as a height the person gave it.
+    static string WithImage(string page, string path, Brand brand, Components library, string? src, string? dark)
+    {
+        if (src is not null && brand.Image is { } there)
+            return ChangesetWriter.Merge(page, TagEdit.Set(page, path, there, library, [("Src", src), ("DarkSrc", dark)]));
+        var close = BrandClose(page, brand.Tag);
+        var end = close is { } c ? c + "</AppBrand>".Length : brand.Tag.End;
+        var open = page[brand.Tag.Start..brand.Tag.End];
+        open = open[..^(brand.Tag.SelfClosing ? 2 : 1)].TrimEnd();
+        if (src is null) return page[..brand.Tag.Start] + open + " />" + page[end..];
+        var nl = page.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+        var indent = Indent(page, brand.Tag.Start);
+        // As tall as the docs' logos; the header's name is beside it, so the picture says nothing of its own.
+        var image = $"<Image Src=\"{src}\"{(dark is null ? "" : $" DarkSrc=\"{dark}\"")} Alt=\"\" Lazy=\"false\" Style=\"height: 1.5rem\" />";
+        return page[..brand.Tag.Start] + $"{open}>{nl}{indent}    <Logo>{image}</Logo>{nl}{indent}</AppBrand>" + page[end..];
     }
 
     // ---------------------------------------------------------------- Files and images

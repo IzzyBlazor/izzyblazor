@@ -24,6 +24,11 @@
             A new app's name is its project's. <Code>izzy app set --name "Izzy CRM"</Code> changes it in
             <Code>Program.cs</Code> and in the header's AppBrand, and every page's title follows.
         </TextBlock>
+        <TextBlock>
+            <Code>izzy app set --brand-image logo.svg</Code> puts your own logo in the header in place of the icon. Add
+            <Code>--brand-image-dark</Code> with a version for the dark scheme, and
+            <Code>--brand-hide-name true</Code> when the logo already spells the name.
+        </TextBlock>
         <Code Block Language="razor" Title="Components/Pages/MonthlyReports.razor">@PageFile</Code>
         <Table Items="PageOptions" Caption="Options of izzy add page" Size="ControlSize.Sm" Class="site-params" Bordered="false">
             <Columns>

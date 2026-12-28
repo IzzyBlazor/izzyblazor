@@ -1984,7 +1984,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             else icons.Add(Image(icon, "icon"));
         }
         if (noIcons && icons!.Count > 0) throw new UsageException("--icon \"\" takes every icon out: give it alone, or give only the icons to keep.");
-        AppSettings.Image? social = null;
+        AppSettings.Image? social = null, brand = null, brandDark = null;
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
         // --titles app: an action on the pages, not a value the app keeps.
         if (args.Take("titles") is { } titles) values["Titles"] = titles.Trim();
@@ -1992,8 +1992,10 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         {
             var setting = AppSettings.All.FirstOrDefault(s => s.Option == option || s.Name.Equals(option, StringComparison.OrdinalIgnoreCase))
                 ?? throw new UsageException($"The app has no setting --{option}. Settings: {string.Join(", ", AppSettings.All.Select(s => "--" + s.Option))}, --titles app.");
-            var given = value ?? (setting.Name == "NameInTitle" ? "true" : throw new UsageException($"--{setting.Option} needs a value."));
+            var given = value ?? (setting.Name is "NameInTitle" or "BrandHideName" ? "true" : throw new UsageException($"--{setting.Option} needs a value."));
             if (setting.Name == "SocialImage" && given.Length > 0) social = Image(given, setting.Option);
+            if (setting.Name == "BrandImage" && given.Trim().Length > 0) brand = Image(given, setting.Option);
+            if (setting.Name == "BrandImageDark" && given.Trim().Length > 0) brandDark = Image(given, setting.Option);
             values[setting.Name] = given.Trim();
         }
         if (values.Count == 0 && icons is null) throw new UsageException($"Nothing to set. Usage: {usage}");
@@ -2003,16 +2005,18 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (values.TryGetValue("Repository", out var repository) && repository.Length > 0 && !(Uri.TryCreate(repository, UriKind.Absolute, out var url) && url.Scheme is "https" or "http" or "git" or "ssh"))
             throw new UsageException($"--repository is the repository's address, such as https://github.com/acme/crm, not \"{repository}\".");
         HashSet<string>? names = null;
-        if (values.ContainsKey("BrandIcon"))
+        if (values.GetValueOrDefault("BrandIcon") is { Length: > 0 })
             try { names = [.. LoadTheme().Icons.Sets.SelectMany(s => s.Icons).Select(i => i.Write)]; }
             catch (UsageException) { }
-        var changes = AppSettings.Set(project, Library, values, icons, social, names);
+        var changes = AppSettings.Set(project, Library, values, icons, social, names, brand, brandDark);
         var exit = Edited(changes, project, flags, stdin: false);
         if (changes.Creates.Count == 0 && changes.Inserts.Count == 0 && !flags.Json)
         {
             // A setting with nowhere to go (--brand-icon with no AppBrand) isn't one the app has: the warning said why.
             var now = AppSettings.Read(project).Values;
-            var missed = values.Any(v => now.TryGetValue(v.Key, out var has) && has is JsonValue value && value.TryGetValue<string>(out var text) && text != v.Value);
+            // An image is given as a file and kept as its copy: it's one the app has when it has any.
+            var missed = values.Any(v => now.TryGetValue(v.Key, out var has) && has is JsonValue value && value.TryGetValue<string>(out var text)
+                && (v.Key is "SocialImage" or "BrandImage" or "BrandImageDark" ? (text.Length == 0) != (v.Value.Length == 0) : text != v.Value));
             output.WriteLine(missed ? "Nothing was changed." : "Nothing to change: the app has these settings.");
         }
         return exit;
