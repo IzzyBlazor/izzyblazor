@@ -304,7 +304,7 @@ static partial class Database
         if (source == "environment")
             warnings.Add($"The ConnectionStrings__{name} environment variable is set here, so the app (and izzy's check) read it instead of the project's files.");
         if (snapshotProvider is not null && provider is not null && snapshotProvider != provider)
-            warnings.Add($"The migrations of {registration!.Context} were made for {Title(snapshotProvider)}, and the app is on {Title(provider)}: they won't make the right tables. Make a first migration for {Title(provider)} ({state.Ef("migrations add InitialCreate")}) in place of them.");
+            warnings.Add($"The migrations of {registration!.Context} were made for {Title(snapshotProvider)}, and the app is on {Title(provider)}: they won't make the right tables. izzy database set --new-migrations replaces them with one for {Title(provider)}.");
         return state;
     }
 
@@ -700,6 +700,8 @@ static partial class Database
         /// <summary>The whole connection string, secret and all, for the user secrets. Never printed.</summary>
         public string? Secret { get; init; }
         public required List<string> Notes { get; init; }
+        /// <summary>The migrations --new-migrations replaced, or null.</summary>
+        public Replacement? Replaced { get; init; }
     }
 
     /// <summary>
@@ -708,7 +710,7 @@ static partial class Database
     /// appsettings.json and, with a secret, in user secrets.
     /// </summary>
     /// <param name="starterFile">A file of the blazor starter by its catalog path, for its per-provider migrations and AppDbContext.</param>
-    public static Change Set(State state, bool add, string? provider, string? connectionString, IReadOnlyDictionary<string, string> given, bool force, Func<string, byte[]?> starterFile)
+    public static Change Set(State state, bool add, string? provider, string? connectionString, IReadOnlyDictionary<string, string> given, bool force, Func<string, byte[]?> starterFile, bool newMigrations = false)
     {
         var project = state.Project;
         var warnings = new List<string>();
@@ -753,6 +755,16 @@ static partial class Database
         var from = add ? null : state.Provider;
         var to = provider ?? from ?? "sqlite";
         var switching = from is not null && to != from;
+
+        // Migrations another provider made, left by --force or an edit by hand, can be replaced without a switch.
+        if (newMigrations)
+        {
+            if (named) throw new UsageException("--new-migrations is for the app's own database: another connection's models are pulled from it (izzy database pull).");
+            if (add) throw new UsageException("--new-migrations is izzy database set's: a new database has no migrations to replace.");
+            if (force) throw new UsageException("Give --new-migrations, which replaces the migrations, or --force, which leaves them: not both.");
+            if (!switching && (state.MigrationsProvider is null || state.MigrationsProvider == to))
+                throw new UsageException($"{project.Name}'s migrations are {Title(to)}'s already, so there's nothing for --new-migrations to replace. Give it with --provider, as the app changes its database.");
+        }
 
         // The string: the one given, else the app's (when the provider stays), else the provider's starting one
         // (another connection starts empty: its server and database are the user's to give).
@@ -833,7 +845,7 @@ static partial class Database
         }
         else if (switching)
         {
-            var own = state.Own;
+            var own = newMigrations ? [] : state.Own;
             var template = own.Count == 1 && own[0].Id == IdentityMigration && registration!.Context == "ApplicationDbContext";
             if (template)
             {
@@ -875,9 +887,10 @@ static partial class Database
             {
                 var list = string.Join(", ", own.Take(5).Select(o => o.Id)) + (own.Count > 5 ? ", …" : "");
                 if (!force)
-                    throw new UsageException($"{project.Name}'s migrations ({list}) were made for {Title(from!)}, and they can't make {Title(to)}'s tables. "
-                        + $"With --force izzy switches the provider and leaves them: then delete them and make a first migration for {Title(to)} ({state.Ef("migrations add InitialCreate")}). The data in the {Title(from!)} database isn't moved either way.");
-                warnings.Add($"The migrations ({list}) are still {Title(from!)}'s: delete them and make a first migration for {Title(to)} with {state.Ef("migrations add InitialCreate")}, then {UpdateLine(state)}.");
+                    throw new DatabaseRefusedException("own-migrations", $"{project.Name}'s migrations ({list}) were made for {Title(from!)}, and they can't make {Title(to)}'s tables. "
+                        + $"Add --new-migrations to replace them with one for {Title(to)}, made from the app's models (--dry-run shows it first). --force switches and leaves them for you to replace. The data in the {Title(from!)} database isn't moved either way.")
+                    { Migrations = [.. own.Select(o => o.Id)] };
+                warnings.Add($"The migrations ({list}) are still {Title(from!)}'s: izzy database set --new-migrations replaces them with one for {Title(to)}. Then run {UpdateLine(state)}.");
             }
             // A SQLite file that was never made holds no data to leave behind.
             if (from == "sqlite" && state.Connection is { } old2 && TryParse("sqlite", old2) is SqliteConnectionStringBuilder { DataSource: { Length: > 0 } oldFile })
@@ -927,9 +940,20 @@ static partial class Database
         var settings = new Dictionary<string, string>(StringComparer.Ordinal) { ["Provider"] = to };
         if (named) settings["Connection"] = name;
         foreach (var (key, value) in given.Where(g => g.Key != "Password")) settings[key] = value;
+        var changes = new Changeset { Creates = creates, Inserts = inserts, Packages = [], Conflicts = [], Warnings = warnings, Settings = settings };
+        Replacement? replaced = null;
+        if (newMigrations)
+        {
+            (changes, replaced) = WithNewMigration(state, changes, to, inFile);
+            notes.Insert(0, replaced.Old.Count == 0 ? $"{replaced.New} makes {Title(to)}'s tables from the app's models."
+                : $"{replaced.New} makes {Title(to)}'s tables from the app's models, in place of {replaced.Old.Count} {(replaced.Old.Count == 1 ? "migration" : "migrations")}.");
+            if (!switching) notes.Add($"Make the {Title(to)} database's tables with {UpdateLine(state)}.");
+            foreach (var step in replaced.Custom)
+                warnings.Add($"{step.Path}:{step.Line} has a step of its own that the new migration doesn't: {(Regex.Replace(step.Text, @"\s+", " ") is { Length: > 90 } l ? l[..90] + "…" : Regex.Replace(step.Text, @"\s+", " "))} If the app needs it, add it to {replaced.New}, written for {Title(to)}.");
+        }
         return new Change
         {
-            Changeset = new Changeset { Creates = creates, Inserts = inserts, Packages = [], Conflicts = [], Warnings = warnings, Settings = settings },
+            Changeset = changes, Replaced = replaced,
             Provider = to, Masked = Masked(to, written), ConnectionName = name, SecretsId = secretsId,
             SecretsPath = secret || hadSecret ? secretsPath : null,
             WritesSecret = secret, RemovesSecret = !secret && hadSecret, Secret = secret ? written : null, Notes = notes,

@@ -186,7 +186,7 @@ static partial class Database
     public static bool SaysModelChanges(string error) => error.Contains("has pending changes", StringComparison.Ordinal);
 
     // Runs one of ef.dll's commands in the app's runtime: its exit code and its lines, EF Core's own marked error:, info: ...
-    static (int Exit, List<string> Lines) RunEf(State state, Built built, string efDll, string[] command, string unstarted)
+    static (int Exit, List<string> Lines) RunEf(State state, Built built, string efDll, string[] command, string unstarted, Dictionary<string, string>? environment = null)
     {
         var project = state.Project;
         var dir = Path.GetFullPath(Path.Combine(project.Directory!, project.Host));
@@ -209,7 +209,7 @@ static partial class Database
         // Always the context izzy means: ef.dll also finds contexts the app's source doesn't have (a package's, a
         // referenced project's), and with two it refuses to pick.
         if (state.Registration?.Context is { } context) arguments.AddRange(["--context", context]);
-        using var process = DotnetHost.Start(dir, arguments, unstarted);
+        using var process = DotnetHost.Start(dir, arguments, unstarted, environment);
         var stdout = process.StandardOutput.ReadToEndAsync();
         var stderr = process.StandardError.ReadToEndAsync();
         process.WaitForExit();

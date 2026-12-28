@@ -281,7 +281,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
             .. Option("name", name), .. Option("user", user), .. Option("auth", auth), .. Option("file", file), .. Option("project", project), .. Flags(dryRun, false)]);
 
     [McpServerTool(Name = "set_database", Title = "Change the app's database or its connection", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
-    [Description("Changes the app's database provider or connection, each where it belongs: Program.cs's Use… call, the project's package, appsettings.json, and for another provider the starter's Identity migration for it (the data isn't moved; migrations of the app's own are refused). Give only what changes; an empty string takes a field out. No password or connection string goes through this tool: ask the user to run `izzy database set --password-stdin` in a terminal, which keeps the password in user secrets. With dryRun it writes nothing and answers with a diff: show it to the user before switching providers.")]
+    [Description("Changes the app's database provider or connection, each where it belongs: Program.cs's Use… call, the project's package, appsettings.json, and for another provider the starter's Identity migration for it (the data isn't moved; migrations of the app's own are refused without newMigrations). Give only what changes; an empty string takes a field out. No password or connection string goes through this tool: ask the user to run `izzy database set --password-stdin` in a terminal, which keeps the password in user secrets. With dryRun it writes nothing and answers with a diff: show it to the user before switching providers.")]
     public string SetDatabase(
         [Description("sqlite, sqlserver or postgres.")] string? provider = null,
         [Description("Another connection of the app's, by its name in ConnectionStrings (such as Legacy): a database to pull models from beside the app's own. Leave it out for the app's database.")] string? connection = null,
@@ -294,9 +294,10 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("Trusts SQL Server's certificate whatever it is: for development only.")] bool? trustServerCertificate = null,
         [Description("PostgreSQL's TLS: disable, allow, prefer, require, verify-ca or verify-full.")] string? sslMode = null,
         [Description("The SQLite file, from the server project's folder.")] string? file = null,
+        [Description("Replaces the app's own migrations with one for the new provider, made from its models. It builds the app, so it takes a while, and deletes the old migrations' files: show the user a dryRun first, and the warnings about steps (such as SQL) the new one doesn't have.")] bool newMigrations = false,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
-        Run(["database", "set", .. Option("connection", connection), .. Option("provider", provider), .. Value("host", host), .. Option("port", port?.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+        Run(["database", "set", .. newMigrations ? ["--new-migrations"] : Array.Empty<string>(), .. Option("connection", connection), .. Option("provider", provider), .. Value("host", host), .. Option("port", port?.ToString(System.Globalization.CultureInfo.InvariantCulture)),
             .. Value("name", name), .. Value("user", user), .. Option("auth", auth), .. Option("encrypt", encrypt),
             .. trustServerCertificate is { } trust ? [$"--trust-server-certificate={(trust ? "true" : "false")}"] : Array.Empty<string>(),
             .. Value("ssl-mode", sslMode), .. Value("file", file), .. Option("project", project), .. Flags(dryRun, false)]);

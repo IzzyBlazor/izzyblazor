@@ -82,7 +82,9 @@ static class WarningDetails
         new("localdb-not-here", R(@"^The connection is SQL Server LocalDB")),
         new("trust-server-certificate", R(@"trusts the server's certificate whatever it is \(TrustServerCertificate\)")),
         new("connection-from-environment", R(@"^The ConnectionStrings__\S+ environment variable is set here")),
-        new("migrations-other-provider", R(@"^The migrations (of \S+ were made for|\(.+\) are still)")),
+        new("migrations-other-provider", R(@"^The migrations (of \S+ were made for|\(.+\) are still)"),
+            _ => (["database", "set", "--new-migrations"], "Replace the migrations")),
+        new("migration-step-dropped", R(@"has a step of its own that the new migration doesn't")),
     ];
 
     /// <summary>The objects for <paramref name="warnings"/>, in the same order.</summary>

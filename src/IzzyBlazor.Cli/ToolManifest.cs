@@ -139,7 +139,7 @@ static class DotnetHost
     /// Starts dotnet with its output captured. When it can't be started, says so in a sentence that ends with
     /// <paramref name="left"/>: what wasn't done, and what to run by hand.
     /// </summary>
-    public static System.Diagnostics.Process Start(string directory, IEnumerable<string> arguments, string left)
+    public static System.Diagnostics.Process Start(string directory, IEnumerable<string> arguments, string left, IReadOnlyDictionary<string, string>? environment = null)
     {
         var start = new System.Diagnostics.ProcessStartInfo(Path) { WorkingDirectory = directory, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
         foreach (var argument in arguments) start.ArgumentList.Add(argument);
@@ -147,6 +147,7 @@ static class DotnetHost
         // reading it to its end, would wait until the worker gave up, 15 minutes later.
         start.Environment["MSBUILDDISABLENODEREUSE"] = "1";
         start.Environment["UseSharedCompilation"] = "false";
+        foreach (var (name, value) in environment ?? new Dictionary<string, string>()) start.Environment[name] = value;
         try
         {
             return System.Diagnostics.Process.Start(start) ?? throw new GenerationException($"izzy couldn't start dotnet, {left}");

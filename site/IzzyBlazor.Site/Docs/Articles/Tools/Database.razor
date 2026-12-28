@@ -114,8 +114,18 @@
         </TextBlock>
         <TextBlock>
             When the app has migrations of its own, izzy stops, because they were made for the old provider.
-            <Code>--force</Code> switches anyway and leaves them in place. Then delete them and create a first migration for
-            the new provider with <Code>dotnet ef migrations add InitialCreate</Code>. The CRM kit keeps its data in SQLite.
+            Add <Code>--new-migrations</Code> to replace them with one for the new provider:
+        </TextBlock>
+        <Code Block Language="bash">izzy database set --provider postgres --new-migrations --dry-run</Code>
+        <TextBlock>
+            izzy builds a copy of your app and has EF Core create the migration from your models, so
+            <Code>--dry-run</Code> shows the files it adds and deletes. If the app doesn't build, nothing changes. Run it
+            again without <Code>--dry-run</Code> to switch.
+        </TextBlock>
+        <TextBlock>
+            Your models can't recreate SQL you wrote in a migration, or data you inserted there. izzy lists each of those
+            steps with its file and line, so you can add it to the new migration. To write the migration yourself, switch
+            with <Code>--force</Code>, which leaves the old ones in place. The CRM kit keeps its data in SQLite.
         </TextBlock>
         <TextBlock>
             After a switch, run <Code>izzy database update</Code> to create the tables.
@@ -168,6 +178,7 @@
         new("--ssl-mode <mode>", "PostgreSQL: disable, allow, prefer, require, verify-ca or verify-full. Use verify-full in production."),
         new("--file <path>", "SQLite: the database file, from the project's folder. Defaults to Data/app.db."),
         new("--connection <Name>", "Adds or changes another connection, such as Legacy, in place of the app's database."),
-        new("--force", "Switches the provider even though the app has migrations of its own."),
+        new("--new-migrations", "Replaces the app's own migrations with one for the new provider, made from its models."),
+        new("--force", "Switches the provider and leaves the app's own migrations in place."),
     ];
 }

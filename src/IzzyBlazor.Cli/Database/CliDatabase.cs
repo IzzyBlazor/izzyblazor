@@ -12,7 +12,7 @@ sealed partial class Cli
     Dictionary<string, string> NewDatabase(ItemManifest manifest, Args args)
     {
         if (args.Has("database") && manifest.Fixed.ContainsKey("Database"))
-            throw new UsageException($"{manifest.Name} keeps its data in SQLite: its queries, sample data and migrations are written for it, so it takes no --database. izzy new starter blazor --database sqlserver (or postgres) starts an app on another, and izzy database set moves an app without migrations of its own.");
+            throw new UsageException($"{manifest.Name} keeps its data in SQLite: its queries, sample data and migrations are written for it, so it takes no --database. izzy new starter blazor --database sqlserver (or postgres) starts an app on another, and izzy database set --new-migrations moves an app that has migrations of its own.");
         var settings = Settings(manifest, args);
         if (settings.TryGetValue("UseLocalDB", out var local) && local.Equals("true", StringComparison.OrdinalIgnoreCase)
             && settings.TryGetValue("Database", out var database) && database.ToLowerInvariant() is "sqlite" or "postgres")
@@ -37,6 +37,7 @@ sealed partial class Cli
         var connection = args.Take("connection-string");
         var named = ConnectionOption(args);
         var force = args.Switch("force");
+        var newMigrations = args.Switch("new-migrations");
         var fromStdin = args.Switch("password-stdin");
         var given = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (option, value) in args.Options)
@@ -55,7 +56,27 @@ sealed partial class Cli
         if (connection is not null && provider is null && add) throw new UsageException("Say which database the connection string is for: --provider sqlite, sqlserver or postgres.");
         var project = AppProject();
         var state = Database.Read(project, userSecrets, connectionName: named);
-        var change = Database.Set(state, add, provider, connection, given, force, StarterFile);
+        Database.Change change;
+        try
+        {
+            if (newMigrations && !flags.Json) output.WriteLine("Building a copy of the app to make its migration…");
+            change = Database.Set(state, add, provider, connection, given, force, StarterFile, newMigrations);
+        }
+        catch (DatabaseRefusedException e)
+        {
+            if (flags.Json)
+                Print(new JsonObject
+                {
+                    ["version"] = Generator.IzzyBlazorVersion, ["written"] = false, ["ok"] = false,
+                    ["error"] = new JsonObject
+                    {
+                        ["kind"] = e.Kind, ["message"] = e.Message, ["migrations"] = new JsonArray([.. e.Migrations.Select(m => (JsonNode)m)]),
+                        ["option"] = e.Kind == "own-migrations" ? "new-migrations" : null,
+                    },
+                });
+            error.WriteLine(e.Message);
+            return 1;
+        }
         var changes = change.Changeset;
         Expect(changes);
 
@@ -76,10 +97,16 @@ sealed partial class Cli
                 ["action"] = !secretChanges ? null : change.WritesSecret ? "set" : "remove", ["written"] = write && secretChanges,
             };
             json["notes"] = new JsonArray([.. change.Notes.Select(n => (JsonNode)n)]);
+            json["replaced"] = change.Replaced is not { } replaced ? null : new JsonObject
+            {
+                ["migrations"] = new JsonArray([.. replaced.Old.Select(m => (JsonNode)m)]),
+                ["migration"] = replaced.New,
+                ["custom"] = new JsonArray([.. replaced.Custom.Select(c => (JsonNode)new JsonObject { ["path"] = c.Path, ["line"] = c.Line, ["call"] = c.Call, ["text"] = c.Text })]),
+            };
             Print(json);
         }
         foreach (var warning in changes.Warnings) error.WriteLine($"warning: {warning}");
-        if (changes.Creates.Count == 0 && changes.Inserts.Count == 0 && !secretChanges)
+        if (changes.Creates.Count == 0 && changes.Inserts.Count == 0 && changes.Deletes.Count == 0 && !secretChanges)
         {
             if (!flags.Json) output.WriteLine(state.Named ? $"Nothing to change: {change.ConnectionName} is {Database.Title(change.Provider)} with this connection." : $"Nothing to change: the app's database is {Database.Title(change.Provider)} with this connection.");
             if (!flags.DryRun && state.Named) Database.RecordConnection(project.Directory!, change.ConnectionName, change.Provider, Json);
