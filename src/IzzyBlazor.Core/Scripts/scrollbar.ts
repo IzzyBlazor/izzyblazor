@@ -1,11 +1,12 @@
 /**
- * The width of the page's scrollbar while the page scrolls.
+ * The width of the page's scrollbar.
  *
  * Locking the page (an open dialog, drawer or panel) takes its scrollbar away, which would widen
  * the page and shift it sideways. While the page is locked, CSS pads it by `--ib-scrollbar-w`
  * instead, so nothing moves. This keeps that width current and marks the root with
- * `data-ib-scrollbar` while there is one: none on a page too short to scroll, or with overlay
- * scrollbars. Without script the page reserves the strip with `scrollbar-gutter: stable`.
+ * `data-ib-scrollbar` while there is one. An AppShell page reserves the strip even when it's too
+ * short to scroll (`scrollbar-gutter: stable`), so it has a width there too; other pages have none
+ * then, and no page does with overlay scrollbars.
  */
 
 // The last width measured, which the root keeps while the page is locked.
@@ -14,8 +15,10 @@ let current = "";
 export function measureScrollbar(): void {
   const root = document.documentElement;
   // A locked page has given its scrollbar up and measures 0: keep the last width.
-  if (getComputedStyle(root).overflowY === "hidden") return;
-  const width = window.innerWidth - root.clientWidth;
+  const style = getComputedStyle(root);
+  if (style.overflowY === "hidden") return;
+  // clientWidth counts a reserved strip with no scrollbar in it; the root's own box doesn't.
+  const width = window.innerWidth - (style.scrollbarGutter === "stable" ? Math.min(root.clientWidth, root.offsetWidth) : root.clientWidth);
   current = width > 0 ? `${width}px` : "";
   apply();
 }
