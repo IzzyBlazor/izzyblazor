@@ -149,6 +149,45 @@ static partial class Database
     /// </summary>
     public static string? RunUpdate(State state, Built built, string efDll)
     {
+        var (exit, lines) = RunEf(state, built, efDll, ["database", "update"], "so no migration was applied.");
+        if (exit == 0) return null;
+        // --prefix-output marks EF Core's own lines: the failed command's log comes first as error: lines, and the
+        // exception's message last ("SQLite Error 1: 'table "AspNetRoles" already exists'.").
+        var errors = lines.Where(l => l.StartsWith("error:", StringComparison.Ordinal)).Select(l => l["error:".Length..].Trim())
+            .Where(l => l.Length > 0 && !l.StartsWith("at ", StringComparison.Ordinal)).ToList();
+        if (errors.Count > 0) return errors[^1];
+        return string.Join(" ", lines.Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("at ", StringComparison.Ordinal) && !l.StartsWith("info:", StringComparison.Ordinal) && !l.StartsWith("verbose:", StringComparison.Ordinal)).Take(3));
+    }
+
+    /// <summary>
+    /// Whether the models have changes no migration has, as EF Core says (HasPendingModelChanges): the app is built
+    /// and asked, since only its own model can tell. Null, with why, when it can't be asked: the app doesn't build,
+    /// has no Microsoft.EntityFrameworkCore.Design, or its context can't be made.
+    /// </summary>
+    public static (bool? Changes, string? Why) ModelChanges(State state)
+    {
+        var (built, errors) = Build(state.Project);
+        if (built is null) return (null, $"{state.Project.Name} doesn't build: {string.Join(" ", errors.Take(3))}");
+        var ef = EfDll(built, out var design);
+        if (!design) return (null, $"{state.Project.Name} doesn't reference Microsoft.EntityFrameworkCore.Design.");
+        if (ef is null) return (null, "izzy couldn't find EF Core's ef.dll.");
+        var (exit, lines) = RunEf(state, built, ef, ["migrations", "has-pending-model-changes"], "so the models weren't compared.");
+        if (exit == 0) return (false, null);
+        // EF Core's only way to say it: this error, with the same exit code as any other.
+        if (lines.Any(l => l.Contains("Changes have been made to the model since the last migration", StringComparison.Ordinal))) return (true, null);
+        return (null, lines.LastOrDefault(l => l.StartsWith("error:", StringComparison.Ordinal))?["error:".Length..].Trim() ?? "EF Core couldn't compare them.");
+    }
+
+    /// <summary>What the models' changes need: the command that adds a migration, then the one that applies it.</summary>
+    public static string ModelChangesLine(State state) =>
+        $"{state.Registration!.Context}'s models have changes no migration has, so the database would miss tables or columns the app uses. Add one with {state.Ef("migrations add <Name>")}, then run {UpdateLine(state)}.";
+
+    /// <summary>EF Core's own refusal to update a database while the models have changes no migration has (EF Core 9 and later).</summary>
+    public static bool SaysModelChanges(string error) => error.Contains("has pending changes", StringComparison.Ordinal);
+
+    // Runs one of ef.dll's commands in the app's runtime: its exit code and its lines, EF Core's own marked error:, info: ...
+    static (int Exit, List<string> Lines) RunEf(State state, Built built, string efDll, string[] command, string unstarted)
+    {
         var project = state.Project;
         var dir = Path.GetFullPath(Path.Combine(project.Directory!, project.Host));
         var csproj = Path.Combine(dir, project.Name + ".csproj");
@@ -161,7 +200,7 @@ static partial class Database
                 foreach (var folder in folders) arguments.AddRange(["--additionalprobingpath", folder.Key.TrimEnd('/', '\\')]);
         }
         catch (Exception e) when (e is IOException or System.Text.Json.JsonException) { }
-        arguments.AddRange([efDll, "database", "update",
+        arguments.AddRange([efDll, .. command,
             "--assembly", built.TargetPath, "--project", csproj, "--startup-assembly", built.TargetPath, "--startup-project", csproj,
             "--project-dir", dir + Path.DirectorySeparatorChar, "--language", "C#", "--working-dir", dir, "--no-color", "--prefix-output"]);
         if (built.TargetFramework is { } framework) arguments.AddRange(["--framework", framework]);
@@ -170,17 +209,10 @@ static partial class Database
         // Always the context izzy means: ef.dll also finds contexts the app's source doesn't have (a package's, a
         // referenced project's), and with two it refuses to pick.
         if (state.Registration?.Context is { } context) arguments.AddRange(["--context", context]);
-        using var process = DotnetHost.Start(dir, arguments, "so no migration was applied.");
+        using var process = DotnetHost.Start(dir, arguments, unstarted);
         var stdout = process.StandardOutput.ReadToEndAsync();
         var stderr = process.StandardError.ReadToEndAsync();
         process.WaitForExit();
-        if (process.ExitCode == 0) return null;
-        // --prefix-output marks EF Core's own lines: the failed command's log comes first as error: lines, and the
-        // exception's message last ("SQLite Error 1: 'table "AspNetRoles" already exists'.").
-        var lines = (stdout.Result + "\n" + stderr.Result).Split('\n').Select(l => l.TrimEnd('\r')).ToList();
-        var errors = lines.Where(l => l.StartsWith("error:", StringComparison.Ordinal)).Select(l => l["error:".Length..].Trim())
-            .Where(l => l.Length > 0 && !l.StartsWith("at ", StringComparison.Ordinal)).ToList();
-        if (errors.Count > 0) return errors[^1];
-        return string.Join(" ", lines.Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("at ", StringComparison.Ordinal) && !l.StartsWith("info:", StringComparison.Ordinal) && !l.StartsWith("verbose:", StringComparison.Ordinal)).Take(3));
+        return (process.ExitCode, [.. (stdout.Result + "\n" + stderr.Result).Split('\n').Select(l => l.TrimEnd('\r'))]);
     }
 }

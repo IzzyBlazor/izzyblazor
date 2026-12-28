@@ -348,6 +348,17 @@ Fixed wordings, so pages read alike:
 Define a term before using it. The terms used most (static, interactive, circuit, JavaScript off)
 are defined on Render modes; link there instead of redefining them.
 
+### A kit's migration
+
+The Admin, Help desk and Requests kits come with a migration of the tables their steps and classes add
+(`Data/Migrations/00000000000001_<Name>.cs`, its Designer file and the snapshot, in the private catalog),
+over the blazor starter's Identity one. So a change to a class with a table, in the kit or in a page template
+the kit's steps add (Users, Audit log, Notes, Notifications, Help center), needs the migration made again.
+`KitMigrationTests` fails until it is. Make a new app from the kit without its migration files, run
+`dotnet ef migrations add <Name> --output-dir Data/Migrations` in it, and copy the three files back with the
+app's name as `{{RootNamespace}}` and the timestamp as `00000000000001`. Admin's Customers table goes in
+`#if (SampleRecords)`. The CRM kit's one migration has all of its tables, Identity's too.
+
 ### Tests
 
 **A test has to earn its place.** Before adding one, it must pass all of these:

@@ -40,7 +40,7 @@ public sealed class AdminKitTests : IDisposable
         var recorded = ((JsonArray)JsonNode.Parse(File.ReadAllText(Path.Combine(app, ".izzy", "items.json")))!["items"]!).Select(i => (string)i!["id"]!).ToList();
         Assert.Equal(["admin", "audit-log", "crud", "roles", "users"], recorded.Order());
         // Not run with --no-restore: the note says what to run instead.
-        Assert.Contains("Then, in the app's folder: dotnet ef migrations add AdminPages", output);
+        Assert.Contains("Then, in the app's folder: izzy database update.", output);
 
         ProjectBuild.PointAtRepo(app);
         await ProjectBuild.BuildAsync(app, "admin kit");

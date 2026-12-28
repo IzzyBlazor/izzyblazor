@@ -47,10 +47,14 @@
       "Shell": "Tinted", "ContentWidth": "Auto"
     }
   },
+  // The tables the steps add have a migration of the kit's own (Data/Migrations/00000000000001_AdminPages.cs), after the
+  // starter's Identity one, with its snapshot in place of the starter's. KitMigrationTests says when a step or a class
+  // of the kit's changed and it has to be made again (CONTRIBUTING, "A kit's migration").
   "exclude": [
     {
       "if": "true",
       "paths": [
+        "{{ProjectName}}/Data/SqlLite/ApplicationDbContextModelSnapshot.cs",
         "{{ProjectName}}/Components/Pages/Counter.*",
         "{{ProjectName}}/Components/Pages/Weather.*",
         "{{ProjectName}}/Components/Pages/Contact.*",
@@ -59,8 +63,7 @@
     },
     { "if": "!SampleRecords", "paths": ["{{ProjectName}}/Data/Customer.cs"] }
   ],
-  // The app sets itself up (Data/Setup.cs) once it runs; dotnet-ef comes with the app, for the steps' migration and
-  // the developer's own.
+  // The app sets itself up (Data/Setup.cs) once it runs; dotnet-ef comes with the app, for the developer's own migrations.
   "inserts": [
     { "file": "Program.cs", "anchor": "app.Run();", "position": "before", "text": "await app.SetupAsync(); // the sample data in Development (Data/Setup.cs)\n\n" },
     {
@@ -83,7 +86,6 @@
     { "run": "add page roles" },
     { "run": "add page users --mode pages" },
     { "if": "SampleRecords", "run": "add crud Customer --mode pages" },
-    { "run": "dotnet ef migrations add AdminPages --output-dir Data/Migrations" },
     { "run": "dotnet ef database update" }
   ]
 }

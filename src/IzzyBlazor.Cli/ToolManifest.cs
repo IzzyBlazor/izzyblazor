@@ -143,6 +143,10 @@ static class DotnetHost
     {
         var start = new System.Diagnostics.ProcessStartInfo(Path) { WorkingDirectory = directory, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
         foreach (var argument in arguments) start.ArgumentList.Add(argument);
+        // No MSBuild worker or compiler server left running after a build: it would have this output open, and izzy,
+        // reading it to its end, would wait until the worker gave up, 15 minutes later.
+        start.Environment["MSBUILDDISABLENODEREUSE"] = "1";
+        start.Environment["UseSharedCompilation"] = "false";
         try
         {
             return System.Diagnostics.Process.Start(start) ?? throw new GenerationException($"izzy couldn't start dotnet, {left}");

@@ -41,10 +41,14 @@
       "Shell": "Tinted", "ContentWidth": "Auto"
     }
   },
+  // The tables the steps add have a migration of the kit's own (Data/Migrations/00000000000001_Requests.cs), after the
+  // starter's Identity one, with its snapshot in place of the starter's. KitMigrationTests says when a step or a class
+  // of the kit's changed and it has to be made again (CONTRIBUTING, "A kit's migration").
   "exclude": [
     {
       "if": "true",
       "paths": [
+        "{{ProjectName}}/Data/SqlLite/ApplicationDbContextModelSnapshot.cs",
         "{{ProjectName}}/Components/Pages/Counter.*",
         "{{ProjectName}}/Components/Pages/Weather.*",
         "{{ProjectName}}/Components/Pages/Contact.*",
@@ -84,7 +88,6 @@
     { "run": "add page users --mode pages" },
     { "run": "policy add ViewAllRequests --description \"See every request\"" },
     { "run": "policy add ManageRequestTypes --description \"Change request types\"" },
-    { "run": "dotnet ef migrations add Requests --output-dir Data/Migrations" },
     { "run": "dotnet ef database update" }
   ]
 }

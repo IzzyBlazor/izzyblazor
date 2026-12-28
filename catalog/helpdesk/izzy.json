@@ -43,11 +43,15 @@
       "Shell": "Tinted", "ContentWidth": "Auto"
     }
   },
+  // The tables the steps add have a migration of the kit's own (Data/Migrations/00000000000001_HelpDesk.cs), after the
+  // starter's Identity one, with its snapshot in place of the starter's. KitMigrationTests says when a step or a class
+  // of the kit's changed and it has to be made again (CONTRIBUTING, "A kit's migration").
   "exclude": [
     {
       "if": "true",
       "paths": [
         "{{ProjectName}}/Components/Pages/Home.*",
+        "{{ProjectName}}/Data/SqlLite/ApplicationDbContextModelSnapshot.cs",
         "{{ProjectName}}/Components/Pages/Counter.*",
         "{{ProjectName}}/Components/Pages/Weather.*",
         "{{ProjectName}}/Components/Pages/Contact.*",
@@ -96,7 +100,6 @@
     { "run": "policy add WorkTickets --description \"Answer tickets\"" },
     { "run": "policy add ManageHelpDesk --description \"Change the help desk's settings\"" },
     { "run": "add page help-center --route / --contact support/new --admin-route desk/articles --policy WorkTickets" },
-    { "run": "dotnet ef migrations add HelpDesk --output-dir Data/Migrations" },
     { "run": "dotnet ef database update" }
   ]
 }

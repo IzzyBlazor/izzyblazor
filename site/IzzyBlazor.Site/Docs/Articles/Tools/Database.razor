@@ -96,6 +96,10 @@
             migrations it would apply.
         </TextBlock>
         <TextBlock>
+            When your models have changes no migration has, it stops and gives you the <Code>dotnet ef migrations add</Code>
+            command. <Code>izzy database check</Code> tells you too, once the app is restored.
+        </TextBlock>
+        <TextBlock>
             The CRM kit applies its migrations when the app starts, so its database appears the first time it runs.
             Until then, <Code>izzy database check</Code> says so, and <Code>izzy database update</Code> makes it now.
         </TextBlock>

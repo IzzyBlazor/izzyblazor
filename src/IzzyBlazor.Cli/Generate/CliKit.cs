@@ -23,7 +23,7 @@ sealed partial class Cli
         foreach (var (path, _) in kept) files.Remove(path);
         foreach (var step in steps)
         {
-            // A dotnet command (the first migration) runs in the app once it's written: KitCommands.
+            // A dotnet command (the kit's migrations applied) runs in the app once it's written: KitCommands.
             if (step.Run.StartsWith("dotnet ", StringComparison.Ordinal))
             {
                 afterWrite.Add(step.Run);
@@ -145,9 +145,9 @@ sealed partial class Cli
         };
     }
 
-    // A kit's dotnet steps, run in the new app once its files are written and its packages restored, such as the
-    // migration of the tables the other steps added and its update. Ran, the notes that ask for a migration go;
-    // not run (--dry-run, --no-restore) or failed, one note says what to run in their place.
+    // A kit's dotnet steps, run in the new app once its files are written and its packages restored: its migrations
+    // applied (the kit has one for the tables the other steps add, so the notes that ask for it go). Not run
+    // (--dry-run, --no-restore) or failed, one note says what to run, izzy's own update in place of dotnet ef's.
     void KitCommands(List<string> commands, string directory, bool ran, bool quiet, List<string> notes)
     {
         if (commands.Count == 0) return;
@@ -159,7 +159,7 @@ sealed partial class Cli
         else
         {
             notes.RemoveAll(n => n.Contains("dotnet ef migrations add", StringComparison.Ordinal));
-            notes.Insert(0, $"Then, in the app's folder: {string.Join(", then ", commands)}.");
+            notes.Insert(0, $"Then, in the app's folder: {string.Join(", then ", commands.Select(c => c == "dotnet ef database update" ? "izzy database update" : c))}.");
         }
     }
 

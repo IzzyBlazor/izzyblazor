@@ -269,6 +269,7 @@ sealed partial class Cli
             return 1;
         }
         static JsonObject Error(string message) => new() { ["ok"] = false, ["error"] = new JsonObject { ["kind"] = "other", ["field"] = null, ["message"] = message } };
+        JsonObject ModelChanges() => new() { ["ok"] = false, ["error"] = new JsonObject { ["kind"] = "model-changes", ["field"] = null, ["message"] = Database.ModelChangesLine(state) } };
         static string Migrations(int n) => n == 1 ? "1 migration" : $"{n} migrations";
 
         // What the database has now: a missing database is made; anything else that fails is why nothing is done.
@@ -278,9 +279,18 @@ sealed partial class Cli
         List<string> pending = missing ? [.. own.Select(m => m.Id)] : [.. before["migrations"]!["pending"]!.AsArray().Select(p => (string)p!)];
         if (pending.Count == 0)
         {
-            var nothing = $"Nothing to apply: {label} has all of the app's migrations ({own.Count}).";
-            if (json) Answer(before["database"], [], false, false, [nothing]);
-            else output.WriteLine(nothing);
+            // The database has every migration, but the models can have changes none of them has (a kit's or a page's
+            // tables, no migration added yet): then it isn't up to date. --dry-run doesn't build, so it doesn't ask.
+            List<string> said = [$"Nothing to apply: {label} has all of the app's migrations ({own.Count})."];
+            if (!dryRun)
+            {
+                if (!json) output.WriteLine($"Building {project.Name}…");
+                var (changed, why) = Database.ModelChanges(state);
+                if (changed == true) return Fail(ModelChanges());
+                if (changed is null) said.Add($"izzy couldn't check whether the models have changes no migration has: {why}");
+            }
+            if (json) Answer(before["database"], [], false, false, said);
+            else foreach (var line in said) output.WriteLine(line);
             return 0;
         }
         if (dryRun)
@@ -296,7 +306,7 @@ sealed partial class Cli
         var ef = Database.EfDll(built, out var design);
         if (!design) return Fail(Error($"{project.Name} doesn't reference Microsoft.EntityFrameworkCore.Design, which EF Core needs to apply migrations: dotnet add package Microsoft.EntityFrameworkCore.Design adds it."));
         if (ef is null) return Fail(Error($"izzy couldn't find EF Core's ef.dll beside it ({Path.Combine(AppContext.BaseDirectory, "ef")}) or in the app's packages. Add Microsoft.EntityFrameworkCore.Tools to the app (dotnet add package Microsoft.EntityFrameworkCore.Tools), or install izzy again."));
-        if (Database.RunUpdate(state, built, ef) is { } failed) return Fail(Error(failed));
+        if (Database.RunUpdate(state, built, ef) is { } failed) return Fail(Database.SaysModelChanges(failed) ? ModelChanges() : Error(failed));
 
         // What was applied: what was pending less what still is. EF Core said it applied them, so a check that
         // fails now (the network, a timeout) is a note: the update stands, as pending had it.
@@ -490,6 +500,15 @@ sealed partial class Cli
         var folder = own.Count > 0 ? own[0].Path[..Math.Max(0, own[0].Path.LastIndexOf('/'))] : null;
         var package = state.Provider is { } p ? state.Packages.FirstOrDefault(kv => kv.Key.Equals(Database.PackageOf(p), StringComparison.OrdinalIgnoreCase)) : default;
         var tested = check ? Database.Check(state, timeout) : null;
+        // Whether the models have changes no migration has. That takes a build, so only of an app that's restored
+        // already: a check of a new app doesn't start by downloading its packages.
+        if (tested is not null && (bool)tested["ok"]! && registration is not null && own.Count > 0)
+        {
+            var (changed, why) = File.Exists(Path.Combine(project.Directory!, project.Host, "obj", "project.assets.json"))
+                ? Database.ModelChanges(state) : (null, $"{project.Name} hasn't been restored yet (dotnet restore).");
+            tested["migrations"]!["modelChanges"] = changed;
+            tested["migrations"]!["modelChangesNote"] = changed == true ? Database.ModelChangesLine(state) : why;
+        }
         var values = state.Provider is { } pr && state.Connection is { } cs ? Database.TryValues(pr, cs) : null;
         if (json)
         {
@@ -550,6 +569,8 @@ sealed partial class Cli
                 var pending = tested["migrations"]!["pending"]!.AsArray();
                 output.WriteLine(Row("Check", $"connected ({state.Provider switch { "sqlite" => "SQLite", "sqlserver" => "SQL Server", _ => "PostgreSQL" }} {(string?)tested["serverVersion"]})"
                     + (state.Named ? "" : pending.Count == 0 ? ", migrations applied" : $", {pending.Count} {(pending.Count == 1 ? "migration" : "migrations")} to apply: {Database.UpdateLine(state)}")));
+                if ((string?)tested["migrations"]!["modelChangesNote"] is { } note)
+                    output.WriteLine(Row("Models", (bool?)tested["migrations"]!["modelChanges"] == true ? note : $"not compared with the migrations: {note}"));
             }
             else
             {
