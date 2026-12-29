@@ -896,9 +896,9 @@ static partial class Database
             if (from == "sqlite" && state.Connection is { } old2 && TryParse("sqlite", old2) is SqliteConnectionStringBuilder { DataSource: { Length: > 0 } oldFile })
             {
                 if (File.Exists(Path.Combine(state.ContentRoot, oldFile)))
-                    warnings.Add($"{oldFile} is the SQLite database the app used: its data isn't moved to {Title(to)}. Delete it when you don't need it.");
+                    warnings.Add($"{oldFile} is the SQLite database the app used: its data isn't moved to {Title(to)}. Once the new tables are made, izzy database copy --from \"{oldFile}\" --from-provider sqlite{(state.Named ? " --connection " + state.ConnectionName : "")} copies it.");
             }
-            else warnings.Add($"The data in the {Title(from!)} database isn't moved: the {Title(to)} database starts empty.");
+            else warnings.Add($"The data in the {Title(from!)} database isn't moved: the {Title(to)} database starts empty. Once its tables are made, izzy database copy --from \"<the old connection string>\" --from-provider {from}{(state.Named ? " --connection " + state.ConnectionName : "")} copies it.");
             if (to != "sqlite") notes.Add($"Make the {Title(to)} database's tables with {UpdateLine(state)}.");
         }
 

@@ -361,6 +361,76 @@ sealed partial class Cli
         return 0;
     }
 
+    // izzy database copy --from <connection> --from-provider sqlite: the rows of the database the app used before.
+    int DatabaseCopy(Args args)
+    {
+        const string usage = "izzy database copy --from <file or connection string> --from-provider sqlite|sqlserver|postgres [--password-stdin] [--connection <Name>] [--timeout <seconds>] [--project <path>] [--dry-run] [--json]";
+        Words(args, 2, usage);
+        var json = args.Switch("json");
+        var dryRun = args.Switch("dry-run");
+        var fromStdin = args.Switch("password-stdin");
+        var named = ConnectionOption(args);
+        var text = args.Take("from");
+        var provider = args.Take("from-provider")?.ToLowerInvariant();
+        var timeoutText = args.Take("timeout");
+        _projectFolder = args.Take("project");
+        NoSettings(args);
+        if (string.IsNullOrWhiteSpace(text) || provider is null) throw new UsageException($"Say which database to copy from: {usage}");
+        if (!Database.Providers.Contains(provider)) throw new UsageException($"--from-provider is sqlite, sqlserver or postgres, not \"{provider}\".");
+        var timeout = TimeSpan.FromSeconds(15);
+        if (timeoutText is not null)
+            timeout = int.TryParse(timeoutText, out var s) && s is > 0 and <= 300 ? TimeSpan.FromSeconds(s) : throw new UsageException($"--timeout is a number of seconds from 1 to 300, not \"{timeoutText}\".");
+        string? password = null;
+        if (fromStdin && (password = ReadStdin().TrimEnd('\r', '\n')).Length == 0) throw new UsageException("--password-stdin read no password from standard input.");
+        var project = AppProject();
+        var to = Database.Read(project, userSecrets, connectionName: named);
+        NoConnection(to);
+        if (to.Provider is null) throw new UsageException("The app has no database: izzy database add adds one.");
+        var from = Database.CopySource(to, provider, text, password);
+
+        var label = Database.Label(to) ?? to.ConnectionName;
+        if (!json) output.WriteLine($"{(dryRun ? "Reading" : "Copying")} {Database.Label(from) ?? "the old database"} ({Database.Title(provider)})…");
+        var result = Database.Copy(from, to, timeout, dryRun);
+        if (json)
+        {
+            Print(new JsonObject
+            {
+                ["version"] = Generator.IzzyBlazorVersion,
+                ["project"] = new JsonObject { ["name"] = project.Name, ["folder"] = project.Directory, ["server"] = project.Host },
+                ["from"] = new JsonObject { ["provider"] = provider, ["connection"] = Database.Masked(provider, from.Connection!) },
+                ["to"] = new JsonObject { ["provider"] = to.Provider, ["connection"] = to.ConnectionName, ["database"] = label },
+                ["ok"] = result.Ok,
+                ["written"] = result.Ok && !dryRun,
+                ["tables"] = new JsonArray([.. result.Tables.Select(t => (JsonNode)new JsonObject { ["schema"] = t.Schema, ["name"] = t.Name, ["read"] = t.Read, ["written"] = t.Written })]),
+                ["notes"] = new JsonArray([.. result.Notes.Select(n => (JsonNode)n)]),
+                ["error"] = result.Ok ? null : new JsonObject
+                {
+                    ["kind"] = result.Kind, ["side"] = result.Side, ["field"] = result.Field, ["message"] = result.Message,
+                    ["items"] = new JsonArray([.. result.Items.Select(i => (JsonNode)i)]),
+                },
+            });
+            return result.Ok ? 0 : 1;
+        }
+        if (!result.Ok)
+        {
+            error.WriteLine($"izzy couldn't copy the data{(result.Side == "from" ? " (--from)" : "")}: {result.Message}");
+            return 1;
+        }
+        static string Count(long n, string one, string many) => $"{n.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} {(n == 1 ? one : many)}";
+        var withRows = result.Tables.Where(t => t.Read > 0).ToList();
+        if (withRows.Count == 0) output.WriteLine("Nothing to copy: the app's tables have no rows there.");
+        else
+        {
+            output.WriteLine($"{(dryRun ? "Would copy" : "Copied")} {Count(withRows.Sum(t => t.Read), "row", "rows")} in {Count(withRows.Count, "table", "tables")} to {label} ({Database.Title(to.Provider)}):");
+            var width = withRows.Max(t => t.Name.Length) + 2;
+            foreach (var t in withRows) output.WriteLine($"  {t.Name.PadRight(width)}{t.Read.ToString("N0", System.Globalization.CultureInfo.InvariantCulture),10}");
+            var empty = result.Tables.Count - withRows.Count;
+            if (empty > 0) output.WriteLine($"{Count(empty, "more table has", "more tables have")} no rows.");
+        }
+        foreach (var note in result.Notes) output.WriteLine(note);
+        return 0;
+    }
+
     // izzy database pull (Pro): models and a context for the tables picked, kept in step with the database.
     int DatabasePull(Args args)
     {

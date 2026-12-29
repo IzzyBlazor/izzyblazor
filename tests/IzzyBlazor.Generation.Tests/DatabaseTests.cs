@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using IzzyBlazor.Generation;
+using Microsoft.Data.Sqlite;
 
 namespace IzzyBlazor.Generation.Tests;
 
@@ -40,6 +41,55 @@ public sealed class DatabaseTests : IDisposable
         Assert.Contains("make one with dotnet ef migrations add InitialCreate --project Shop, then izzy database update makes", (string)Missing("Shop")["message"]!);
         Assert.Contains("make one with dotnet ef migrations add InitialCreate, then izzy database update makes", (string)Missing(Path.Combine("Shop", "Shop"))["message"]!);
         Assert.False((bool)Missing("Shop")["migratesOnStart"]!);
+    }
+
+    [Fact]
+    public void The_old_databases_rows_are_copied_into_the_new_one_or_none_are()
+    {
+        // Two SQLite files, with the tables a server's migration would link: a team has a lead, a person a team.
+        Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", ".", "-n", "Shop", "--no-restore").Exit);
+        Cli.Database.UseSystemSqlite();
+        void Run(string file, string sql)
+        {
+            using var connection = new SqliteConnection($"Data Source={Path.Combine(_work, file)};Pooling=False");
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+        string One(string file, string sql)
+        {
+            using var connection = new SqliteConnection($"Data Source={Path.Combine(_work, file)};Pooling=False");
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = sql;
+            return Convert.ToString(command.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture)!;
+        }
+        const string tables = "CREATE TABLE Teams (Id INTEGER PRIMARY KEY AUTOINCREMENT, Name TEXT NOT NULL, LeadId INTEGER REFERENCES People (Id)); CREATE TABLE People (Id INTEGER PRIMARY KEY AUTOINCREMENT, Name TEXT NOT NULL, TeamId INTEGER REFERENCES Teams (Id)); ";
+        Run("old.db", tables + "INSERT INTO Teams VALUES (3, 'Sales', 9); INSERT INTO People VALUES (9, 'Élise', 3), (10, 'Bob', 77);");
+        Run("new.db", tables);
+        Assert.Equal(0, Izzy(null, "database", "add", "--connection", "New", "--provider", "sqlite", "--file", "new.db").Exit);
+        JsonNode Copy(int exit, params string[] more)
+        {
+            var copied = Izzy(null, ["database", "copy", "--from", "old.db", "--from-provider", "sqlite", "--connection", "New", "--json", .. more]);
+            Assert.True(copied.Exit == exit, copied.Out + copied.Error);
+            return JsonNode.Parse(copied.Out)!;
+        }
+
+        // Bob's team isn't there, so nothing is copied.
+        var refused = Copy(1)["error"]!;
+        Assert.Equal(("cannot-copy", "People.TeamId links to a row Teams doesn't have (1 row)."), ((string)refused["kind"]!, (string)refused["items"]![0]!));
+        Run("old.db", "UPDATE People SET TeamId = NULL WHERE Id = 10");
+        Assert.False((bool)Copy(0, "--dry-run")["written"]!);
+        Assert.Equal("0", One("new.db", "SELECT count(*) FROM People"));
+
+        Assert.Equal([("People", 2, 2), ("Teams", 1, 1)], Copy(0)["tables"]!.AsArray().Select(t => ((string)t!["name"]!, (int)t["read"]!, (int)t["written"]!)).Order());
+        Assert.Equal("Élise", One("new.db", "SELECT p.Name FROM Teams t JOIN People p ON p.Id = t.LeadId"));
+        Assert.Equal("11", One("new.db", "INSERT INTO People (Name) VALUES ('Cy') RETURNING Id"));
+
+        // Again, and the rows there now are kept.
+        Assert.Equal("target-rows", (string)Copy(1)["error"]!["kind"]!);
+        Assert.Equal("3", One("new.db", "SELECT count(*) FROM People"));
     }
 
     [Fact]

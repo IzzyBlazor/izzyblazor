@@ -125,10 +125,28 @@
         <TextBlock>
             Your models can't recreate SQL you wrote in a migration, or data you inserted there. izzy lists each of those
             steps with its file and line, so you can add it to the new migration. To write the migration yourself, switch
-            with <Code>--force</Code>, which leaves the old ones in place. The CRM kit keeps its data in SQLite.
+            with <Code>--force</Code>, which leaves the old ones in place.
         </TextBlock>
         <TextBlock>
             After a switch, run <Code>izzy database update</Code> to create the tables.
+        </TextBlock>
+
+        <Heading Level="2">Copy the data</Heading>
+        <Code Block Language="bash">@Copy</Code>
+        <TextBlock>
+            <Code>izzy database copy</Code> copies the rows from the old database into the new one, between SQLite, SQL
+            Server and PostgreSQL in any direction. Run it before you start the app on the new database, because izzy
+            copies only into empty tables, and some apps add rows the first time they run.
+        </TextBlock>
+        <TextBlock>
+            <Code>--dry-run</Code> lists the tables with their row counts and what doesn't fit, such as a text longer
+            than its new column. The copy itself is all or nothing: izzy counts each table's rows in both databases before
+            it saves them. It only reads the old database. Rows keep their IDs, and new ones continue from there.
+        </TextBlock>
+        <TextBlock>
+            For a server, <Code>--from</Code> is a connection string, and <Code>--password-stdin</Code> reads its password
+            from standard input. PostgreSQL stores dates in UTC, so izzy treats dates with no time zone as UTC and
+            lists their columns.
         </TextBlock>
 
         <Heading Level="2">Add a second connection</Heading>
@@ -154,6 +172,11 @@
         printf '%s' "$DB_PASSWORD" | izzy database set --host db.example.com --name shop --user shop_app --password-stdin
         izzy database set --provider sqlserver --host localhost --name Shop --auth sql --user sa --password-stdin --trust-server-certificate
         izzy database set --provider postgres --connection-string "Host=db.example.com;Database=shop;Username=shop_app"
+        """;
+
+    private const string Copy = """
+        izzy database copy --from Data/app.db --from-provider sqlite --dry-run
+        izzy database copy --from Data/app.db --from-provider sqlite
         """;
 
     private const string Second = """

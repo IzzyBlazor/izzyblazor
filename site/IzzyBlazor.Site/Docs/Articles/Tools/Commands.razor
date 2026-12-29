@@ -63,6 +63,7 @@
         new("izzy database", "Shows your app's database: SQLite, SQL Server or PostgreSQL, the DbContext, the connection string with its password masked and where it comes from, and the migrations. See Databases."),
         new("izzy database check", "Connects to the database as your app would and reports which migrations it hasn't applied, or why the connection failed. See Databases."),
         new("izzy database update", "Applies the migrations the database hasn't applied, and makes the database when it isn't there, without the dotnet-ef tool. See Databases."),
+        new("izzy database copy --from <file or connection string> --from-provider <name>", "Copies the rows from the database your app used before into its new one, after a switch between SQLite, SQL Server and PostgreSQL. It copies everything or nothing, and only reads the old database. See Databases."),
         new("izzy database add", "Adds a database to an app that has none, such as izzy database add --provider postgres: an AppDbContext registered in Program.cs, the provider's package and the connection string. See Databases."),
         new("izzy database set --<setting> <value>", "Changes the database or its connection, such as izzy database set --host db.example.com --user app --password-stdin. The password goes to user secrets, never into appsettings.json. See Databases."),
         new("izzy database tables", "Lists the database's tables and views with their columns, keys and foreign keys, and shows which can't be pulled and why. See Database-first."),

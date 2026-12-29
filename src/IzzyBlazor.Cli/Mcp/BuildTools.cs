@@ -259,6 +259,16 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("Applies nothing and answers with the migrations it would apply.")] bool dryRun = false) =>
         Checked(["database", "update", .. Option("connection", connection), .. Option("project", project), .. dryRun ? ["--dry-run"] : Array.Empty<string>(), "--json"]);
 
+    [McpServerTool(Name = "copy_database", Title = "Copy another database's rows into the app's", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = true)]
+    [Description("Copies the rows of the database the app used before into the one it uses now, after set_database changed the provider and update_database made the tables. It only reads the old database, and copies everything or nothing. Answers with tables (each with its rows read and written) and notes, or ok false with error (kind migrations-pending, target-rows, cannot-copy, or a connection's; items names them). It refuses tables that already have rows, so call it before the app runs on the new database. Call it with dryRun first. No password goes through this tool: when the old database needs one, ask the user to run `izzy database copy --from <string> --from-provider <provider> --password-stdin` in a terminal.")]
+    public string CopyDatabase(
+        [Description("The database to copy from: a SQLite file, as a path from the server project's folder, or a connection string without its password.")] string from,
+        [Description("What it is: sqlite, sqlserver or postgres.")] string fromProvider,
+        [Description("Another connection of the app's to copy into, by its name in ConnectionStrings. Leave it out for the app's database.")] string? connection = null,
+        [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
+        [Description("Copies nothing: answers with the tables, their rows and what can't be copied.")] bool dryRun = false) =>
+        Checked(["database", "copy", .. Option("from", from), .. Option("from-provider", fromProvider), .. Option("connection", connection), .. Option("project", project), .. dryRun ? ["--dry-run"] : Array.Empty<string>(), "--json"]);
+
     // A failed check is the answer, not an error: its JSON says why.
     string Checked(string[] arguments)
     {

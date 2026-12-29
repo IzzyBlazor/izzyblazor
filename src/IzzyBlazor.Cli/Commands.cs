@@ -32,7 +32,7 @@ static class Commands
     /// The contract with front ends (the VS Code extension, agents): raised when a command's answer changes shape or
     /// a front end must do something new. 1 is 0.1.0-alpha.30's, 2 alpha.31's (3: color remove's refusal is exit code 7; 4 alpha.33's; 5 the VS Code hand-off items 40 to 57, alpha.34's; 6 the Dec 6 review of warnings and errors: --diff writes nothing, izzy user add; 8 add page notifications; 9 add page notes; 10 add component puts the tag alone; 11 add crud --sample; 12 add page help-center; 13 add crud --views and --bulk; 14 add crud --board; 15 add page contact-form; 16 add crud --import; 17 add page reports; 18 the VS Code hand-off items 65 to 69: Preview as any account, page templates' route, migration and report models; 19 items 71 to 76: a page's new address and its links, layouts' pictures, suggestions; 20 the models' changes in database check and update, kits' own migrations; 21 database set --new-migrations; 22 app set --brand-image, and no icon); <see cref="Features"/> says what each raise added.
     /// </summary>
-    public const int Contract = 22;
+    public const int Contract = 23;
 
     /// <summary>What a front end can rely on, each with the contract that brought it.</summary>
     public static readonly (string Id, int Contract, string Summary)[] Features =
@@ -150,6 +150,7 @@ static class Commands
         ("database.model-changes", 20, "izzy database check --json's check.migrations has modelChanges: true when the models have changes no migration has (EF Core's HasPendingModelChanges), false when they don't, null when izzy couldn't compare them (the app isn't restored yet or doesn't build), with modelChangesNote saying what to run, or why not. It builds an app that is restored. izzy database update fails with error.kind model-changes and exit 1 in place of saying there's nothing to apply; its message has the command. --dry-run doesn't build, so it doesn't compare."),
         ("database.new-migrations", 21, "izzy database set --provider <p> --new-migrations replaces the migrations of the app's context with one first migration for the new provider, <today>000000_InitialCreate, which EF Core makes from the models in a copy of the app under obj (a build, with --dry-run too): the old files are in deletes, the new ones in creates, the snapshot an insert, so --expect works. Without --provider it replaces migrations another provider made (after --force). Its JSON adds replaced: { migrations: [old ids], migration, custom: [{ path, line, call, text }] } (null without the option); custom is every step of the old migrations' the models can't make again (Sql, data no model has, a helper given the MigrationBuilder), each a warning too (migration-step-dropped). A switch refused for the app's own migrations answers --json with { version, written: false, ok: false, error { kind: own-migrations, message, migrations: [ids], option: new-migrations } }, and a migration that can't be made with kind new-migration (option null), exit 1 with nothing changed; the message is on stderr too. MCP: set_database's newMigrations."),
         ("app.brand-image", 22, "izzy app set --brand-icon \"\" takes the header's icon out; --brand-image <file> and --brand-image-dark <file> (SVG or PNG, by its bytes) put the app's own logo in each AppBrand's place of it, copied into wwwroot as logo.svg or logo-dark.svg (.png) unless it's there already, and --brand-icon goes back to an icon; --brand-hide-name true|false is HideLabel. izzy app --json has BrandImage and BrandImageDark (x-format file, x-relative true, x-accept) and BrandHideName (boolean); BrandIcon can be empty. An AppBrand with a Logo the person wrote isn't changed: warningsDetail has brand-logo-own."),
+        ("database.copy", 23, "izzy database copy --from <SQLite file or connection string> --from-provider sqlite|sqlserver|postgres [--password-stdin] [--connection <Name>] [--timeout <seconds>] [--project <path>] [--dry-run] [--json] copies the rows of another database into the app's: { version, project, from { provider, connection (masked) }, to { provider, connection, database }, ok, written, tables: [{ schema, name, read, written }], notes, error }. The tables are the app's database's, matched by name, without EF Core's own. error is null or { kind, side (from, to or null), field, message, items }: migrations-pending (items the ids), target-rows (items the tables), cannot-copy (items what doesn't fit), no-tables, same-database, row-count, or database check's kinds for the side that failed. Everything is copied or nothing; --dry-run reads every value and writes nothing (written 0). Exit 1 when ok is false. database set's warnings about data left behind name it."),
         ("new.kit-migrations", 20, "The admin, help desk and requests kits come with the migration of their own tables (Data/Migrations/00000000000001_…), as the CRM kit does, so izzy database update alone makes a new app's database, after --no-restore too. No dotnet ef migrations add in their notes."),
         ("warnings.level", 19, "Every warningsDetail entry has level: warning, or suggestion for one that's only the person's to add (description-missing), the only entry izzy app --json has in a new app: starters and kits come with the whole icon set and a manifest."),
         ("show.block.pictures", 19, "izzy show block <id> --json has x-pictures on a Layout setting: { <choice>: { light, dark, light2x, dark2x, width, height } }, and picture is the default layout's. Every block picture has its 1x file."),
@@ -204,6 +205,7 @@ static class Commands
         new("database set", "izzy database set [--connection <Name>] [--provider sqlite|sqlserver|postgres] [--<setting> <value> ...] [--connection-string <string>] [--password-stdin] [--new-migrations] [--force] [--project <path>] [--dry-run] [--diff] [--json]", "free", null, null) { Group = "Configure", Summary = "The app's database provider or connection, its password kept out of the code." },
         new("database check", "izzy database check [--connection <Name>] [--timeout <seconds>] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "Opens the database's connection and says which migrations it lacks." },
         new("database update", "izzy database update [--connection <Name>] [--timeout <seconds>] [--project <path>] [--dry-run] [--json]", "free", null, null) { Group = "Configure", Summary = "Applies the app's migrations, making the database when it isn't there." },
+        new("database copy", "izzy database copy --from <file or connection string> --from-provider sqlite|sqlserver|postgres [--password-stdin] [--connection <Name>] [--timeout <seconds>] [--project <path>] [--dry-run] [--json]", "free", null, null) { Group = "Configure", Summary = "Copies another database's rows into the app's, after a switch of provider." },
         new("database tables", "izzy database tables [--connection <Name>] [--schema <schema> ...] [--timeout <seconds>] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "The database's tables, their columns and links, and which can be pulled." },
         new("database pull", "izzy database pull [--table <name> ...] [--all] [--remove <name> ...] [--schema <schema> ...] [--connection <Name>] [--context <Name>] [--store ef|dapper] [--client] [--timeout <seconds>] [--project <path>] [--dry-run] [--diff] [--json] [--overwrite]", "pro", null, null) { Group = "Configure", Summary = "Models of the database's tables, kept in step with it (Pro)." },
         new("email", "izzy email [show] [--project <path>] [--json]", "free", null, null) { Group = "Configure", Summary = "The email the app sends: its SMTP server and whether Identity's emails go through it." },
@@ -370,6 +372,18 @@ static class Commands
             building. A connection that fails (the login, the network, TLS) stops it before the build, with
             database check's reason. When your models have changes no migration has, it says so and exits 1, with
             the dotnet ef command that adds one.
+            """,
+        ["database copy"] = """
+            Copies the rows of the database the app used before into the one it uses now, after database set changed
+            the provider and database update made the tables. --from is a SQLite file (from the app's folder, as in
+            the app's connection string) or a connection string, --from-provider which database that is, and
+            --password-stdin reads its password from standard input. It copies between SQLite, SQL Server and
+            PostgreSQL in every direction, each value as the new column's type, and keeps the rows' own ids. The old
+            database is only read. Copy before the app runs on the new database: it refuses tables that already have
+            rows, and a database that lacks the app's migrations. Everything is copied or nothing, and each table's
+            rows are counted in both before it's saved. Dates with no time zone are taken as UTC where the new
+            column keeps one, and it says which. --dry-run reads every value, lists the tables with their rows, and
+            says what doesn't fit, such as a text longer than its column.
             """,
         ["database tables"] = """
             Lists the database's tables and views as EF Core reads them, which is what database pull makes models
@@ -604,7 +618,8 @@ static class Commands
             --trust-server-certificate is for development only. In production, set the
             ConnectionStrings__DefaultConnection environment variable or use Key Vault; on Azure a managed
             identity needs no password. --provider changes Program.cs's Use… call and the package, and puts the
-            starter's Identity migration for the new provider in place of the old one's; the data isn't moved.
+            starter's Identity migration for the new provider in place of the old one's; the data isn't moved
+            (izzy database copy does that).
             Migrations of the app's own are the old provider's, so it refuses them without --new-migrations, which
             replaces them with one for the new provider, InitialCreate, made from the app's models. izzy builds a copy
             of the app to make it, so --dry-run shows the real one, and an app that doesn't build is left as it was. It
@@ -734,7 +749,7 @@ static class Commands
             list_items, show_item, add_item, add_crud, add_page, new_app and init_app make things;
             inspect_component, set_options, wrap_element, unwrap_element and extract_component change markup on a
             page; show_app and set_app read and change the app's name, icons and description;
-            show_database, check_database, update_database, add_database and set_database the database (never its password),
+            show_database, check_database, update_database, copy_database, add_database and set_database the database (never its password),
             list_tables and pull_models models of a database the app has already; show_auth
             and add_auth the login (never a client secret), add_policy and set_page_access who may open a
             page; find_icons
