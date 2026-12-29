@@ -246,7 +246,7 @@ public enum ItemKind
     /// <summary>A page in an existing project.</summary>
     Page,
     /// <summary>
-    /// A new page with an arrangement of empty cards to build in: the page item with another body
+    /// A new page with an empty arrangement to build in: the page item with another body
     /// (<see cref="ItemManifest.Base"/>), so it takes the settings of <c>izzy add page</c>.
     /// </summary>
     Layout,

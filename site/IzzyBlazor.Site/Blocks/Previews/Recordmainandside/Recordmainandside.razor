@@ -1,0 +1,33 @@
+@* Generated from catalog/record-main-and-side by BlockPreviewTests: don't edit. *@
+<Container Size="ContainerSize.Xl" Gutters="false">
+    <Column Gap="6">
+        <PageHeader Title="Record main and side">
+            @* The list this record is in. On a phone it's the way back. *@
+            <Breadcrumb>
+                <BreadcrumbItem Href="">Records</BreadcrumbItem>
+                <BreadcrumbItem>Record main and side</BreadcrumbItem>
+            </Breadcrumb>
+            <PageHeaderActions>
+                <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Edit</Button>
+            </PageHeaderActions>
+        </PageHeader>
+        <Grid Template='new() { Base = "minmax(0, 1fr)", Lg = "minmax(0, 1fr) 20rem" }' Gap="4" Align="Align.Start">
+            <Column Gap="4">
+                <Card Title="Card 1" TitleLevel="2">
+                    <Grid Columns="new() { Base = 1, Sm = 2 }" Gap="4">
+                        <Skeleton Height="Length.Rem(3)" />
+                        <Skeleton Height="Length.Rem(3)" />
+                        <Skeleton Height="Length.Rem(3)" />
+                        <Skeleton Height="Length.Rem(3)" />
+                    </Grid>
+                </Card>
+                <Card Title="Card 2" TitleLevel="2"><Skeleton Height="Length.Rem(14)" /></Card>
+                <Card Title="Card 3" TitleLevel="2"><Skeleton Height="Length.Rem(8)" /></Card>
+            </Column>
+            <Column Gap="4">
+                <Card Title="Card 4" TitleLevel="2"><Skeleton Height="Length.Rem(6)" /></Card>
+                <Card Title="Card 5" TitleLevel="2"><Skeleton Height="Length.Rem(12)" /></Card>
+            </Column>
+        </Grid>
+    </Column>
+</Container>

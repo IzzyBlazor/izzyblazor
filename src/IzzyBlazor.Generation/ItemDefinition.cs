@@ -119,7 +119,12 @@ public sealed class ItemDefinition
         var text = Encoding.UTF8.GetString(page).ReplaceLineEndings("\n");
         var (start, end) = (text.IndexOf("<Container ", StringComparison.Ordinal), text.IndexOf("</Container>\n", StringComparison.Ordinal));
         if (start < 0 || end < start) throw new GenerationException($"The page item has no <Container> for {id}'s Body.razor to go in place of.");
-        return Encoding.UTF8.GetBytes(text[..start] + Encoding.UTF8.GetString(body).ReplaceLineEndings("\n").TrimEnd() + text[(end + "</Container>".Length)..]);
+        // A body's own directives (@inject) come before its container, and go with the page's, above its title.
+        var markup = Encoding.UTF8.GetString(body).ReplaceLineEndings("\n").TrimEnd();
+        var top = markup.IndexOf("<Container ", StringComparison.Ordinal);
+        if (top < 0) throw new GenerationException($"{id}'s Body.razor has no <Container>.");
+        var title = text.IndexOf("\n<AppTitle>", StringComparison.Ordinal);
+        return Encoding.UTF8.GetBytes(text[..title] + markup[..top].TrimEnd() + (top > 0 ? "\n" : "") + text[title..start] + markup[top..] + text[(end + "</Container>".Length)..]);
     }
 
     // The files under a catalog folder's "files" folder, by path with forward slashes.

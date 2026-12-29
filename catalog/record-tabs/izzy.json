@@ -1,0 +1,11 @@
+// izzy add layout record-tabs --name <Name>: the page izzy add page makes, with this empty arrangement
+// in it (files/Body.razor, in place of the page's empty container). Its settings are the page's.
+{
+  "id": "record-tabs",
+  "name": "Record tabs",
+  "kind": "layout",
+  "base": { "item": "page" },
+  "tags": ["Records"],
+  "summary": "A record's key facts in a row, with the rest of it in tabs below.",
+  "components": ["Container", "PageHeader", "Breadcrumb", "Button", "Column", "Card", "DescriptionList", "Tabs", "Grid", "Skeleton"]
+}

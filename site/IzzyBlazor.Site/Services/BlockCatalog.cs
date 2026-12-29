@@ -20,11 +20,14 @@ public sealed record Block(ItemDefinition Definition)
     /// <summary>A page template, which owns its route, rather than a block.</summary>
     public bool IsPage => Manifest.Kind == ItemKind.Page && !IsBlank;
 
-    /// <summary>A page layout: a new page of empty cards to build in, listed apart from the templates (<see cref="BlockCatalog.Layouts"/>).</summary>
+    /// <summary>A page layout: a new page with an empty arrangement to build in, listed apart from the templates (<see cref="BlockCatalog.Layouts"/>).</summary>
     public bool IsLayout => Manifest.Kind == ItemKind.Layout || IsBlank;
 
     /// <summary>The page <c>izzy add page --name</c> makes, the first page layout. It has no preview or pictures: it is a title on an empty page.</summary>
     public bool IsBlank => Manifest.Id == "page";
+
+    /// <summary>The group a page layout is listed under, such as Records.</summary>
+    public string LayoutGroup => Manifest.Tags.FirstOrDefault() ?? "";
 
     /// <summary>The command that makes a page from this layout.</summary>
     public string LayoutCommand(string name) => $"izzy add {(IsBlank ? "page" : $"layout {Id}")} --name {name} --nav";
@@ -180,13 +183,16 @@ public sealed class BlockCatalog
                 .ToDictionary(b => b.Id, StringComparer.OrdinalIgnoreCase)
             : [];
         All = _byId.Values.Where(b => !b.IsLayout).OrderBy(b => b.Name, StringComparer.OrdinalIgnoreCase).ToList();
-        Layouts = _byId.Values.Where(b => b.IsLayout).OrderByDescending(b => b.IsBlank).ThenBy(b => b.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        Layouts = _byId.Values.Where(b => b.IsLayout).OrderByDescending(b => b.IsBlank).ThenBy(b => Array.IndexOf(LayoutGroups, b.LayoutGroup)).ThenBy(b => b.Name, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
     /// <summary>Every block and page template, A to Z.</summary>
     public IReadOnlyList<Block> All { get; }
 
-    /// <summary>The page layouts, the blank page first, then A to Z: not templates, since a page made from one is yours to fill in.</summary>
+    // The page layouts' groups (each one's first tag), in the order the site lists them.
+    private static readonly string[] LayoutGroups = ["Dashboards", "Records", "Forms and settings", "Browsing"];
+
+    /// <summary>The page layouts, the blank page first, then by group and A to Z: not templates, since a page made from one is yours to fill in.</summary>
     public IReadOnlyList<Block> Layouts { get; }
 
     /// <summary>The blocks, A to Z.</summary>
@@ -285,8 +291,9 @@ public sealed class BlockCatalog
         {
             var name = Variants(block).Single().ComponentName;
             var page = LayoutPage(block, name, block.Name);
+            var injects = string.Concat(page.Split('\n').Where(l => l.StartsWith("@inject ", StringComparison.Ordinal)).Select(l => l + "\n"));
             yield return ($"{PreviewFolder}/{block.TypeName}/{name}.razor", System.Text.Encoding.UTF8.GetBytes(
-                $"@* Generated from catalog/{block.Manifest.Id} by BlockPreviewTests: don't edit. *@\n" + page[page.IndexOf("<Container ", StringComparison.Ordinal)..]));
+                $"@* Generated from catalog/{block.Manifest.Id} by BlockPreviewTests: don't edit. *@\n" + injects + page[page.IndexOf("<Container ", StringComparison.Ordinal)..]));
             yield break;
         }
 

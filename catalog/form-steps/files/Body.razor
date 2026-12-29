@@ -1,0 +1,53 @@
+@inject NavigationManager Navigation
+
+<Container Size="ContainerSize.Md" Align="ContainerAlign.Start" Gutters="false">
+    <Column Gap="6">
+@*#if (HasDescription) *@
+        <PageHeader Title="{{Title}}" Description="{{Description}}" />
+@*#else *@
+        <PageHeader Title="{{Title}}" />
+@*#endif *@
+        <Stepper Current="Current" Label="Steps">
+            @foreach (var (name, index) in _steps.Select((name, index) => (name, index)))
+            {
+                <Step Label="@name" Href="@(index + 1 < Current ? StepHref(index + 1) : null)" />
+            }
+        </Stepper>
+
+        @* Each block is where a field goes. Give each step a Form of its own, and save it before going to the next. *@
+        <Card Title="@_steps[Current - 1]" TitleLevel="2">
+            <Column Gap="4">
+                <Skeleton Height="Length.Rem(2.5)" />
+                <Skeleton Height="Length.Rem(2.5)" />
+                <Skeleton Height="Length.Rem(8)" />
+            </Column>
+        </Card>
+
+        <Row Justify="Justify.Between" Gap="3">
+            @if (Current > 1)
+            {
+                <Button Href="@StepHref(Current - 1)" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral" StartIcon="Lucide.ChevronLeft">Back</Button>
+            }
+            <Spacer />
+            @if (Current < _steps.Length)
+            {
+                <Button Href="@StepHref(Current + 1)">Next</Button>
+            }
+            else
+            {
+                <Button>Submit</Button>
+            }
+        </Row>
+    </Column>
+</Container>
+
+@code {
+    // The step is in the address (?step=2), so the browser's Back goes to the step before.
+    [SupplyParameterFromQuery] private int? Step { get; set; }
+
+    private readonly string[] _steps = ["Step one", "Step two", "Step three", "Step four"];
+
+    private int Current => Math.Clamp(Step ?? 1, 1, _steps.Length);
+
+    private string StepHref(int step) => Navigation.GetUriWithQueryParameter("step", step);
+}

@@ -1,0 +1,11 @@
+// izzy add layout record-main-and-side --name <Name>: the page izzy add page makes, with this empty arrangement
+// in it (files/Body.razor, in place of the page's empty container). Its settings are the page's.
+{
+  "id": "record-main-and-side",
+  "name": "Record main and side",
+  "kind": "layout",
+  "base": { "item": "page" },
+  "tags": ["Records"],
+  "summary": "A wide column for a record's sections, and a narrow one for its status.",
+  "components": ["Container", "PageHeader", "Breadcrumb", "Button", "Column", "Grid", "Card", "Skeleton"]
+}

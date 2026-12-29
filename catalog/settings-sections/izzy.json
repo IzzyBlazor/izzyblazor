@@ -1,0 +1,11 @@
+// izzy add layout settings-sections --name <Name>: the page izzy add page makes, with this empty arrangement
+// in it (files/Body.razor, in place of the page's empty container). Its settings are the page's.
+{
+  "id": "settings-sections",
+  "name": "Settings sections",
+  "kind": "layout",
+  "base": { "item": "page" },
+  "tags": ["Forms and settings"],
+  "summary": "Groups of settings, each with its title and explanation beside its fields.",
+  "components": ["Container", "PageHeader", "Column", "Grid", "Card", "Skeleton", "Divider", "FormActions", "Button"]
+}

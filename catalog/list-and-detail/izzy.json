@@ -1,0 +1,11 @@
+// izzy add layout list-and-detail --name <Name>: the page izzy add page makes, with this empty arrangement
+// in it (files/Body.razor, in place of the page's empty container). Its settings are the page's.
+{
+  "id": "list-and-detail",
+  "name": "List and detail",
+  "kind": "layout",
+  "base": { "item": "page" },
+  "tags": ["Records"],
+  "summary": "A list with the chosen item beside it. On phones the list and the item are two screens.",
+  "components": ["Container", "PageHeader", "Column", "Splitter", "ListView", "Heading", "Button", "Skeleton", "EmptyState", "Center"]
+}

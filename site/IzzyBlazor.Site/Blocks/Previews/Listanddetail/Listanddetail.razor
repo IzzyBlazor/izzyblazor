@@ -1,0 +1,41 @@
+@* Generated from catalog/list-and-detail by BlockPreviewTests: don't edit. *@
+@inject NavigationManager Navigation
+<Container Size="ContainerSize.Xl" Gutters="false">
+    <Column Gap="6">
+        <PageHeader Title="List and detail" />
+        @* The chosen item is in the address (?item=), so each has a link and Back returns to the list. Below 768px one
+           pane shows: the list, then the item with a way back. *@
+        <Splitter OnePaneBelow="Breakpoint.Md" Height="new() { Md = Length.Rem(40) }" Border="1" Radius="Radius.Md">
+            <SplitterPane Label="List" Size="Length.Rem(20)" Min="Length.Rem(14)" Max="Length.Rem(32)" Current="@(Chosen is null)">
+                <ListView Items="_items" ItemKey="i => i" ItemText="i => i" Label="Items" ItemCurrent="i => i == Chosen"
+                          ItemHref="@(i => Navigation.GetUriWithQueryParameter("item", i))" />
+            </SplitterPane>
+            <SplitterPane Label="Item" Current="@(Chosen is not null)">
+                @if (Chosen is not null)
+                {
+                    <Column Gap="5" Padding="new() { Base = 4, Md = 6 }">
+                        <Button Href="@Navigation.GetUriWithQueryParameter("item", (string?)null)" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral"
+                                StartIcon="Lucide.ArrowLeft" AlignSelf="Align.Start" HiddenFrom="Breakpoint.Md">Back to the list</Button>
+                        <Heading Level="2" Size="TextSize.Xl">@Chosen</Heading>
+                        <Skeleton Height="Length.Rem(6)" />
+                        <Skeleton Height="Length.Rem(14)" />
+                    </Column>
+                }
+                else
+                {
+                    <Center Height="Length.Full" Padding="6">
+                        <EmptyState Icon="Lucide.MousePointerClick" Title="Nothing chosen" TitleLevel="2" Description="Choose an item from the list to see it here." />
+                    </Center>
+                }
+            </SplitterPane>
+        </Splitter>
+    </Column>
+</Container>
+
+@code {
+    [SupplyParameterFromQuery] private string? Item { get; set; }
+
+    private string? Chosen => _items.FirstOrDefault(i => i == Item);
+
+    private readonly string[] _items = [.. Enumerable.Range(1, 8).Select(n => $"Item {n}")];
+}

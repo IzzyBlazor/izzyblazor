@@ -2,9 +2,9 @@
 @inject BlockCatalog Blocks
 
 @* The page layouts (catalog items of kind layout), apart from the Templates gallery: a template works when you add
-   it, a layout is a page you build in, blank or with empty cards. Free, no account. *@
+   it, a layout is a page you build in, blank or arranged. Free, no account. *@
 
-<PageMeta Title="Page layouts · IzzyBlazor" Description="Page layouts for Blazor, blank or arranged for a dashboard: add one with izzy and build your own content in it. Free, no account." />
+<PageMeta Title="Page layouts · IzzyBlazor" Description="Page layouts for Blazor: dashboards, records, forms, settings and card grids. Add one with izzy and build your own content in it. Free, no account." />
 
 <article class="site-article site-article-wide">
     <Stack Gap="3" Class="site-pagehead">
@@ -13,8 +13,8 @@
         </Breadcrumb>
         <Heading Level="1" Size="TextSize.Xl3">Page layouts</Heading>
         <div class="site-lead">
-            Start with a blank page, or with empty cards already arranged for a dashboard, and build your own content in
-            it. Every layout fits desktops, tablets and phones, and none needs an account.
+            Start with a blank page, or with one already arranged as a dashboard, a record, a form or a grid of cards, and
+            build your own content in it. Every layout fits desktops, tablets and phones, and none needs an account.
         </div>
     </Stack>
 
@@ -39,16 +39,24 @@
         </Card>
     }
 
-    <Grid Columns="new() { Base = 1, Md = 3 }" Gap="5" Class="site-block-cards">
-        @foreach (var item in Blocks.Layouts.Where(l => !l.IsBlank))
+    <Stack Gap="10">
+        @foreach (var group in Blocks.Layouts.Where(l => !l.IsBlank).GroupBy(l => l.LayoutGroup))
         {
-            <Card Title="@item.Name" TitleLevel="2" Description="@item.Manifest.Summary" Href="@item.Href" Class="site-block-card"
-                  Orientation="new() { Base = Orientation.Horizontal, Md = Orientation.Vertical }">
-                <CardMedia Width="Length.Px(120)">
-                    <Image Src="@item.Picture" Alt="" Ratio="16 / 10.0" Fit="ImageFit.Cover" Class="site-block-picture site-pic-light" />
-                    <Image Src="@item.PictureDark" Alt="" Ratio="16 / 10.0" Fit="ImageFit.Cover" Class="site-block-picture site-pic-dark" />
-                </CardMedia>
-            </Card>
+            <Stack Gap="4">
+                <Heading Level="2" Size="TextSize.Lg">@group.Key</Heading>
+                <Grid Columns="new() { Base = 1, Md = 3 }" Gap="5" Class="site-block-cards">
+                    @foreach (var item in group)
+                    {
+                        <Card Title="@item.Name" TitleLevel="3" Description="@item.Manifest.Summary" Href="@item.Href" Class="site-block-card"
+                              Orientation="new() { Base = Orientation.Horizontal, Md = Orientation.Vertical }">
+                            <CardMedia Width="Length.Px(120)">
+                                <Image Src="@item.Picture" Alt="" Ratio="16 / 10.0" Fit="ImageFit.Cover" Class="site-block-picture site-pic-light" />
+                                <Image Src="@item.PictureDark" Alt="" Ratio="16 / 10.0" Fit="ImageFit.Cover" Class="site-block-picture site-pic-dark" />
+                            </CardMedia>
+                        </Card>
+                    }
+                </Grid>
+            </Stack>
         }
-    </Grid>
+    </Stack>
 </article>

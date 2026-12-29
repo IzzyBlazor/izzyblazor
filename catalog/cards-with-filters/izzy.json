@@ -1,0 +1,11 @@
+// izzy add layout cards-with-filters --name <Name>: the page izzy add page makes, with this empty arrangement
+// in it (files/Body.razor, in place of the page's empty container). Its settings are the page's.
+{
+  "id": "cards-with-filters",
+  "name": "Cards with filters",
+  "kind": "layout",
+  "base": { "item": "page" },
+  "tags": ["Browsing"],
+  "summary": "Filters beside a grid of cards. On tablets and phones the filters open from a button.",
+  "components": ["Container", "PageHeader", "Column", "Grid", "FilterForm", "CheckboxGroup", "Card", "Skeleton"]
+}
