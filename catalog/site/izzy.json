@@ -9,6 +9,20 @@
   "tags": ["Website", "Marketing"],
   "summary": "A website shell with links in the header, a centered page column and a footer, and no sidebar.",
   "components": ["Anchor"],
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "LinkStyle": {
+        "title": "Link style", "type": "string", "enum": ["Line", "Soft"], "default": "Line",
+        "description": "How the header marks the current link: Line underlines it, Soft gives it a tinted background."
+      },
+      "LinkPosition": {
+        "title": "Link position", "type": "string", "enum": ["Center", "Start"], "default": "Center",
+        "description": "Where the header's links go: in the middle, or at the start, after the brand."
+      }
+    }
+  },
+  "computed": { "LinksCentered": "LinkPosition == \"Center\"", "LinksUnderlined": "LinkStyle == \"Line\"" },
   "base": {
     "item": "blazor",
     "fixed": { "Starter": "Content site", "Nav": "Top", "Empty": "false", "Shell": "Flat", "ContentWidth": "72" }

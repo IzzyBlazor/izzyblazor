@@ -12,6 +12,11 @@
 <ExampleViewer Example="site-nav-usage" WidthSwitch />
 <TextBlock>The drawer is a native popover, so it opens and closes with <Anchor Href="docs/common/render-modes">JavaScript off</Anchor>, and Escape, its close button or a tap on the dimmed page closes it. With IzzyBlazor's script, opening the drawer moves focus to its close button and keeps focus in the drawer, and following a link closes it.</TextBlock>
 
+<Heading Level="2">Underlined links in the middle</Heading>
+<TextBlock>By default, the current link has a tinted background, which suits an app's header. For a website, set <Code>Variant</Code> to <Code>Line</Code>: the links are plain text, and the current one is underlined. To put the links in the middle of the header, add a <Anchor Href="docs/components/spacer">Spacer</Anchor> on each side of the <Code>SiteNav</Code>.</TextBlock>
+<ExampleViewer Example="site-nav-line" WidthSwitch />
+<TextBlock>The links are in the middle of the space between the brand and what's at the end of the header, so they never overlap either one. The drawer looks the same with both variants.</TextBlock>
+
 <Heading Level="2">A dropdown of links</Heading>
 <TextBlock>A group of links, such as a site's products, can open from one item in the row. Put their <Code>NavItem</Code>s in a <Code>SiteNavMenu</Code>, give each a <Code>Description</Code>, and set <Code>Href</Code> to the page that lists them all. In the row it's a button that shows a panel of the links, each with its line, and a link to that page. On phones, it's a group in the drawer that opens to show its links, open already on its pages.</TextBlock>
 <ExampleViewer Example="site-nav-dropdown" WidthSwitch />

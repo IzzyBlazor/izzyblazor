@@ -70,6 +70,7 @@ public class SiteFeedbackTests : BunitContext
         // The menu button at the start (the drawer opens from that side), as an app's sidebar button is.
         Assert.Contains("ib-site-nav-start", root.ClassName);
         Assert.DoesNotContain("ib-site-nav-end", root.ClassName);
+        Assert.DoesNotContain("ib-site-nav-line", root.ClassName);
 
         // The same links twice: the row and the drawer, each its own labeled nav.
         var navs = cut.FindAll("nav");
@@ -91,6 +92,9 @@ public class SiteFeedbackTests : BunitContext
         Assert.Equal("Close menu", close.GetAttribute("aria-label"));
         Assert.Equal("Footer", cut.Find(".ib-site-nav-panel .ib-site-nav-foot").TextContent);
         Assert.Single(cut.FindAll(".ib-site-nav-foot"));
+
+        cut.Render(p => p.Add(n => n.Variant, SiteNavVariant.Line));
+        Assert.Contains("ib-site-nav-line", cut.Find("ib-site-nav").ClassName);
     }
 
     [Fact]

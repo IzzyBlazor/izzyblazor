@@ -2,7 +2,7 @@
 @inherits LayoutItemBase
 @implements IDisposable
 @attribute [ModeSupport(NoScript = ModeLevel.Partial, NoScriptNotes = "With JavaScript off, the drawer opens and closes, but focus doesn't move into it and the page behind isn't inert.")]
-@attribute [ImportantParameters(nameof(Breakpoint), nameof(MenuButtonPosition))]
+@attribute [ImportantParameters(nameof(Variant), nameof(Breakpoint), nameof(MenuButtonPosition))]
 
 @*
     A site's links in an AppHeader: a row of links on wide screens and, below Breakpoint, a menu
@@ -112,6 +112,13 @@
     /// <summary>Below this width the links fold into the menu button. Defaults to <see cref="Breakpoint.Lg"/> (1024px), as <see cref="AppSidebar"/> does.</summary>
     [Parameter] public Breakpoint Breakpoint { get; set; } = Breakpoint.Lg;
 
+    /// <summary>
+    /// How the row marks the current link: <see cref="SiteNavVariant.Soft"/> (the default), a tinted
+    /// background, or <see cref="SiteNavVariant.Line"/>, an underline, with no background on hover.
+    /// The drawer looks the same with either.
+    /// </summary>
+    [Parameter] public SiteNavVariant Variant { get; set; } = SiteNavVariant.Soft;
+
     /// <summary>The navigation landmark's name for screen readers. Defaults to "Site", so it differs from the sidebar's "Main".</summary>
     [Parameter] public string? Label { get; set; }
 
@@ -150,6 +157,7 @@
     {
         classes.Add("ib-site-nav");
         classes.Add($"ib-site-nav-bp-{Breakpoint.Name()}");
+        classes.Add("ib-site-nav-line", Variant == SiteNavVariant.Line);
         classes.Add("ib-site-nav-end", MenuButtonPosition == MenuButtonPosition.End);
         classes.Add("ib-site-nav-start", MenuButtonPosition == MenuButtonPosition.Start);
         base.BuildAttributes(classes, styles);

@@ -33,6 +33,16 @@ public enum NavMenuVariant
     Docs,
 }
 
+/// <summary>How a <see cref="SiteNav"/>'s row marks the current link.</summary>
+public enum SiteNavVariant
+{
+    /// <summary>The current link gets a soft accent background (the default): an app's header, beside its buttons.</summary>
+    Soft,
+
+    /// <summary>Plain text links, the current one underlined: a website's header.</summary>
+    Line,
+}
+
 internal static class NavigationNames
 {
     public static string Name(this TabsVariant variant) => variant switch

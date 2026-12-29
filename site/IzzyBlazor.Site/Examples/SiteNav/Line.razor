@@ -1,0 +1,30 @@
+@inject NavigationManager Navigation
+
+@* A company's site: plain links in the middle of the header, with the current one underlined. The Spacers
+   on either side of the SiteNav put it there. *@
+<AppShell Variant="ShellVariant.Flat" ContentWidth="Length.Rem(72)">
+    <AppHeader>
+        <AppBrand Href="@To(null)" Icon="Lucide.Zap" Label="Acme" />
+        <Spacer />
+        <SiteNav Variant="SiteNavVariant.Line">
+            <NavItem Href="@To(null)">Services</NavItem>
+            <NavItem Href='@To("work")'>Our work</NavItem>
+            <NavItem Href='@To("pricing")'>Pricing</NavItem>
+            <NavItem Href='@To("about")'>About</NavItem>
+        </SiteNav>
+        <Spacer />
+        <Button Href="#" Size="ControlSize.Sm">Contact us</Button>
+    </AppHeader>
+
+    <AppMain>
+        <Stack Gap="4" PaddingY="new() { Base = 4, Md = 8 }">
+            <Heading Level="1" Size="TextSize.Xl2">Services</Heading>
+            <TextBlock Color="Color.Muted">We build and look after software for small businesses.</TextBlock>
+        </Stack>
+    </AppMain>
+</AppShell>
+
+@code {
+    // Links within this example: ?view= in its own address, so they stay here.
+    private string To(string? page) => Navigation.GetUriWithQueryParameter("view", page);
+}

@@ -429,6 +429,23 @@
     color: var(--ib-color-primary-text);
   }
 
+  /* Line: plain text links, the current one underlined, as Tabs' Line (tabs.css): the text color, and the
+     accent in the line. The line is as wide as the link's text, and the row has no backgrounds. */
+  .ib-site-nav-line > .ib-site-nav-bar > .ib-nav > .ib-nav-li > .ib-nav-item,
+  .ib-site-nav-line > .ib-site-nav-bar > .ib-nav > .ib-nav-li > .ib-pop-root > .ib-site-nav-menu-trigger {
+    background-color: transparent;
+  }
+
+  .ib-site-nav-line > .ib-site-nav-bar > .ib-nav > .ib-nav-li > .ib-nav-item-active,
+  .ib-site-nav-line > .ib-site-nav-bar > .ib-nav > .ib-nav-li > .ib-pop-root > .ib-nav-item-active,
+  .ib-site-nav-line > .ib-site-nav-bar > .ib-nav > .ib-nav-li > .ib-pop-root:has(> .ib-site-nav-dropdown [aria-current]) > .ib-site-nav-menu-trigger {
+    background-image: linear-gradient(var(--ib-color-primary) 0 0);
+    background-repeat: no-repeat;
+    background-position: bottom;
+    background-size: calc(100% - 2 * var(--ib-space-3)) 2px;
+    color: var(--ib-color-on-surface);
+  }
+
   .ib-site-nav-dropdown {
     padding: var(--ib-space-1);
   }
