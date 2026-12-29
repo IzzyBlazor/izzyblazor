@@ -1,19 +1,21 @@
 @inject NavigationManager Navigation
 
-@* A company's site: plain links in the middle of the header, with the current one underlined. The Spacers
-   on either side of the SiteNav put it there. *@
+@* A company's site: plain links in the middle of the header, with the current one underlined. From
+   1024px up, the rows on either side of them are the same width, which keeps them in the middle. *@
 <AppShell Variant="ShellVariant.Flat" ContentWidth="Length.Rem(72)">
     <AppHeader>
-        <AppBrand Href="@To(null)" Icon="Lucide.Zap" Label="Acme" />
-        <Spacer />
+        <Row Grow Basis="new() { Base = Length.Auto, Lg = Length.Px(0) }" MinWidth="Length.Px(0)">
+            <AppBrand Href="@To(null)" Icon="Lucide.Zap" Label="Acme" />
+        </Row>
         <SiteNav Variant="SiteNavVariant.Line">
             <NavItem Href="@To(null)">Services</NavItem>
             <NavItem Href='@To("work")'>Our work</NavItem>
             <NavItem Href='@To("pricing")'>Pricing</NavItem>
             <NavItem Href='@To("about")'>About</NavItem>
         </SiteNav>
-        <Spacer />
-        <Button Href="#" Size="ControlSize.Sm">Contact us</Button>
+        <Row Gap="3" Align="Align.Center" Justify="Justify.End" Grow Basis="new() { Base = Length.Auto, Lg = Length.Px(0) }">
+            <Button Href="#" Size="ControlSize.Sm">Contact us</Button>
+        </Row>
     </AppHeader>
 
     <AppMain>
