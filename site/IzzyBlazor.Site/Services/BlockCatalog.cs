@@ -23,7 +23,7 @@ public sealed record Block(ItemDefinition Definition)
     /// <summary>A page layout: a new page of empty cards to build in, listed apart from the templates (<see cref="BlockCatalog.Layouts"/>).</summary>
     public bool IsLayout => Manifest.Kind == ItemKind.Layout || IsBlank;
 
-    /// <summary>The page <c>izzy add page --name</c> makes, shown as the first page layout.</summary>
+    /// <summary>The page <c>izzy add page --name</c> makes, the first page layout. It has no preview or pictures: it is a title on an empty page.</summary>
     public bool IsBlank => Manifest.Id == "page";
 
     /// <summary>The command that makes a page from this layout.</summary>
@@ -122,7 +122,7 @@ public sealed record Block(ItemDefinition Definition)
 
     private string Alt(string? layout, bool page, bool phone) => page
         ? $"The {Name} block's {layout} page at a {(phone ? "phone" : "desktop")}'s width"
-        : $"The {Name}{(IsBlank ? "" : IsLayout ? " page layout" : IsPage || Name.EndsWith(" page", StringComparison.OrdinalIgnoreCase) ? "" : " block")}{(layout is null ? "" : $"'s {layout} layout")} at a {(phone ? "phone" : "desktop")}'s width";
+        : $"The {Name}{(IsLayout ? " page layout" : IsPage || Name.EndsWith(" page", StringComparison.OrdinalIgnoreCase) ? "" : " block")}{(layout is null ? "" : $"'s {layout} layout")} at a {(phone ? "phone" : "desktop")}'s width";
 }
 
 /// <summary>

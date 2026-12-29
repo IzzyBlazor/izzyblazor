@@ -26,7 +26,7 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
     {
         var folder = Path.Combine(RegistryTests.SiteFolder(), "wwwroot");
         var catalog = new BlockCatalog(Path.Combine(folder, "..", "..", "..", "catalog"));
-        var blocks = catalog.All.Concat(catalog.Layouts).ToList();
+        var blocks = catalog.All.Concat(catalog.Layouts.Where(l => !l.IsBlank)).ToList();
         Assert.NotEmpty(blocks);
 
         var mode = Environment.GetEnvironmentVariable("IZZY_UPDATE_PREVIEWS");
@@ -166,7 +166,7 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
         var from = top ? (box[8] == 1 ? 0 : box[7] - Margin) : tall ? first - Margin : (first + bottom - frameHeight) / 2;
         // Across, the block's middle at the frame's when it fits with its margins (a block that keeps to one side
         // of a wide page, such as a hero, isn't left against the edge); else, or for a band the width of the page, the page as it lays out.
-        var fromX = !wholePage && box[6] == 0 && right - left + 2 * Margin <= frameWidth ? (left + right - frameWidth) / 2 : 0;
+        var fromX = box[6] == 0 && right - left + 2 * Margin <= frameWidth ? (left + right - frameWidth) / 2 : 0;
         var shotLeft = Math.Max(0, fromX);
         var shotWidth = Math.Min(fromX + frameWidth, pageWidth) - shotLeft;
         var shotTop = Math.Max(0, from);

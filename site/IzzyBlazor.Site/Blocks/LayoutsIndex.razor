@@ -16,11 +16,31 @@
             Start with a blank page, or with empty cards already arranged for a dashboard, and build your own content in
             it. Every layout fits desktops, tablets and phones, and none needs an account.
         </div>
-        <Code Block Language="bash">izzy add layout dashboard-focus --name Sales --nav</Code>
     </Stack>
 
+    @if (Blocks.Layouts.FirstOrDefault(l => l.IsBlank) is { } blank)
+    {
+        @* The blank page, in a row of its own: a picture of it would show nothing. *@
+        <Card Class="site-base-app">
+            <Row Gap="5" Justify="Justify.Between" Align="Align.Center" Wrap>
+                <Stack Gap="1">
+                    <Heading Level="2" Size="TextSize.Md" id="@blank.Id"><Anchor Href="@blank.Href">@blank.Name</Anchor></Heading>
+                    <TextBlock Size="TextSize.Sm" Color="Color.Muted">@blank.Manifest.Summary</TextBlock>
+                </Stack>
+                <Row Gap="3" Align="Align.Center" Wrap>
+                    <Row Gap="2" Align="Align.Center" Class="site-install">
+                        <TextBlock As="span" Color="Color.Muted" aria-hidden="true">$</TextBlock>
+                        <Code>@blank.LayoutCommand("Sales")</Code>
+                        <CopyButton Text="@blank.LayoutCommand("Sales")" Label="Copy the command" Size="ControlSize.Sm" />
+                    </Row>
+                    <Button Href="@blank.Href" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">See the options</Button>
+                </Row>
+            </Row>
+        </Card>
+    }
+
     <Grid Columns="new() { Base = 1, Md = 3 }" Gap="5" Class="site-block-cards">
-        @foreach (var item in Blocks.Layouts)
+        @foreach (var item in Blocks.Layouts.Where(l => !l.IsBlank))
         {
             <Card Title="@item.Name" TitleLevel="2" Description="@item.Manifest.Summary" Href="@item.Href" Class="site-block-card"
                   Orientation="new() { Base = Orientation.Horizontal, Md = Orientation.Vertical }">

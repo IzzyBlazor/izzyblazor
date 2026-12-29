@@ -1,4 +1,5 @@
 @page "/templates/layouts/{Id}"
+@using IzzyBlazor.Generation
 @inject BlockCatalog Blocks
 @inject NavigationManager Navigation
 
@@ -19,7 +20,11 @@
             <div class="site-lead">@_layout.Manifest.Summary</div>
         </Stack>
 
-        <BlockScreens Block="_layout" />
+        @* The blank page is a title on an empty page: nothing to show. *@
+        @if (!_layout.IsBlank)
+        {
+            <BlockScreens Block="_layout" />
+        }
 
         <Heading Level="2">Add it to your project</Heading>
         <Code Block Language="bash">@_layout.LayoutCommand("Sales")</Code>
@@ -28,21 +33,29 @@
             in the app's menu. No account needed.
         </TextBlock>
 
+        <Heading Level="2">Options</Heading>
+        <TextBlock>Give the page its own title and a line under it:</TextBlock>
+        <Code Block Language="bash">@($"{_layout.LayoutCommand("Sales").Replace(" --nav", "")} --title \"Sales performance\" --description \"This quarter\"")</Code>
+        <Table Items="_options" Caption="@($"{_layout.Name} options")" Size="ControlSize.Sm" Class="site-params" Bordered="false">
+            <Columns>
+                <TemplateColumn Title="Option" Width="Length.Rem(14)"><code>--@context!.Option@(context.Type == ParameterType.Bool ? "" : $" <{Value(context)}>")</code></TemplateColumn>
+                <TemplateColumn Title="What it does">@context!.Description</TemplateColumn>
+            </Columns>
+        </Table>
+
         <Heading Level="2">Build your page</Heading>
         @if (_layout.IsBlank)
         {
             <TextBlock>
                 Put your content in the <Anchor Href="docs/components/column">Column</Anchor>, under the
-                <Anchor Href="docs/components/page-header">PageHeader</Anchor>. For the title, the line under it and the
-                rest of the options, see <Anchor Href="tools/cli/pages">Pages and components</Anchor>.
+                <Anchor Href="docs/components/page-header">PageHeader</Anchor>.
             </TextBlock>
         }
         else
         {
         <TextBlock>
             Give each card its title, and replace its <Anchor Href="docs/components/skeleton">Skeleton</Anchor> with your
-            chart, table or figure. Remove the cards you don't need. The page takes the same options as
-            <code>izzy add page</code>: see <Anchor Href="tools/cli/pages">Pages and components</Anchor>.
+            chart, table or figure. Remove the cards you don't need.
         </TextBlock>
         }
         <Code Block Language="razor" Title="Components/Pages/Sales.razor">@_code</Code>
@@ -60,6 +73,11 @@
     private Block? _previous;
     private Block? _next;
     private string _code = "";
+    private List<ItemParameter> _options = [];
+
+    // What an option takes, as izzy's help words it: --name <Name>, --route <path>.
+    private static string Value(ItemParameter p) =>
+        p.Name switch { "Mode" => "mode", "Name" => "Name", "Route" => "path", "Folder" => "folder", "Layout" => "Layout", "Access" => "who", _ => "text" };
 
     protected override void OnParametersSet()
     {
@@ -70,6 +88,7 @@
             return;
         }
 
+        _options = _layout.Manifest.Parameters.Where(p => !p.Hidden).ToList();
         _code = BlockCatalog.LayoutPage(_layout, "Sales", "Sales").TrimEnd();
         var order = Blocks.Layouts.ToList();
         var index = order.IndexOf(_layout);
