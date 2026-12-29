@@ -157,6 +157,13 @@
         {"of": "component", "name": "Card", "member": "PaddingEnd", "note": "It replaces the card's own padding, where it was added to it. Set the whole padding you want."},
         {"of": "type", "name": "IzzyText", "member": "ClearSearch", "note": "Delete it: Clear filters takes the search too, and ClearFilters is its text.", "instance": true}
       ]
+    },
+    {
+      "version": "0.1.0-alpha.48",
+      "changes": [
+        {"of": "component", "name": "SectionHeader", "note": "It starts at the edge by default, where it was centered. To keep one centered, set Align=\"TextAlign.Center\"."},
+        {"of": "component", "name": "SectionHeader", "member": "Eyebrow", "note": "It's small capitals by default, where it was a pill. To keep the pill, set EyebrowVariant=\"EyebrowVariant.Pill\"."}
+      ]
     }
   ]
 }

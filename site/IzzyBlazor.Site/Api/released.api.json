@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0-alpha.47",
+  "version": "0.1.0-alpha.48",
   "components": [
     {
       "name": "Accordion",
@@ -17786,6 +17786,7 @@
         "Title",
         "Description",
         "Eyebrow",
+        "EyebrowVariant",
         "Align",
         "TitleLevel",
         "TitleSize",
@@ -17818,6 +17819,16 @@
           "addedIn": "0.1.0-alpha.24"
         },
         {
+          "name": "EyebrowVariant",
+          "type": "EyebrowVariant",
+          "addedIn": "0.1.0-alpha.48"
+        },
+        {
+          "name": "EyebrowTemplate",
+          "type": "RenderFragment?",
+          "addedIn": "0.1.0-alpha.48"
+        },
+        {
           "name": "Align",
           "type": "Responsive\u003CTextAlign\u003E",
           "addedIn": "0.1.0-alpha.24"
@@ -17841,6 +17852,7 @@
       "events": [],
       "methods": [],
       "types": [
+        "EyebrowVariant",
         "TextAlign",
         "TextSize"
       ],
@@ -27852,6 +27864,25 @@
         }
       ],
       "addedIn": "0.1.0-alpha.41"
+    },
+    {
+      "name": "EyebrowVariant",
+      "fullName": "IzzyBlazor.EyebrowVariant",
+      "kind": "enum",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Text",
+          "type": "EyebrowVariant",
+          "addedIn": "0.1.0-alpha.48"
+        },
+        {
+          "name": "Pill",
+          "type": "EyebrowVariant",
+          "addedIn": "0.1.0-alpha.48"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.48"
     },
     {
       "name": "FieldFilter",
