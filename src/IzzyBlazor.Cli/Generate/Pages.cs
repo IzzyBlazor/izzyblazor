@@ -67,6 +67,11 @@ static class Pages
         var facts = new Dictionary<string, object>(project.Facts) { ["Routed"] = routed, ["AddNav"] = false, ["NavIcons"] = false, ["HasLayout"] = false, ["SaysRenderMode"] = false, ["AddUsing"] = false, ["HasRouteParameters"] = false, ["RouteParameters"] = new List<IReadOnlyDictionary<string, object>>() };
         var tokens = new Dictionary<string, string>(project.Tokens) { ["File"] = "~/" + file, ["Title"] = ModelReader.Words(name) };
         settings["Name"] = name;
+        if (routed)
+        {
+            settings["Title"] = Given("Title")?.Trim() is { Length: > 0 } title ? title : tokens["Title"];
+            settings["Description"] = Given("Description")?.Trim() ?? "";
+        }
 
         if (!routed)
         {

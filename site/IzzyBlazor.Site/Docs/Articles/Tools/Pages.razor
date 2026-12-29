@@ -30,6 +30,8 @@
             <Code>--brand-hide-name true</Code> when the logo already spells the name.
         </TextBlock>
         <Code Block Language="razor" Title="Components/Pages/MonthlyReports.razor">@PageFile</Code>
+        <TextBlock>Give the page a title of its own, and a line under it, with <Code>--title</Code> and <Code>--description</Code>:</TextBlock>
+        <Code Block Language="bash">izzy add page --name Sales --title "Sales performance" --description "Revenue and orders this quarter"</Code>
         <Table Items="PageOptions" Caption="Options of izzy add page" Size="ControlSize.Sm" Class="site-params" Bordered="false">
             <Columns>
                 <TemplateColumn Title="Option" Width="Length.Rem(14)"><code>@context!.Name</code></TemplateColumn>
@@ -155,7 +157,9 @@
 
     private static readonly Row[] PageOptions =
     [
-        new("--name <Name>", "The component's name and its file. Its words are the page's title."),
+        new("--name <Name>", "The component's name and its file. Its words are the page's title, unless you give one."),
+        new("--title <text>", "The page's title, in its heading, the browser tab and its nav link. Without it, the name's words."),
+        new("--description <text>", "A line under the title that says what the page is for. Without it, the page has none."),
         new("--route <path>", "The page's route, such as reports or reports/{year:int}. Without it, the name in kebab case."),
         new("--folder <folder>", "The folder the file goes in, from the project's folder. Without it, Components/Pages."),
         new("--mode Static", "Where the page's C# runs: Static, Server, WebAssembly or Auto."),

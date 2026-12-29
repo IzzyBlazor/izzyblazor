@@ -1,6 +1,10 @@
 <Container Size="ContainerSize.Xl" Gutters="false">
     <Column Gap="6">
+@*#if (HasDescription) *@
+        <PageHeader Title="{{Title}}" Description="{{Description}}" />
+@*#else *@
         <PageHeader Title="{{Title}}" />
+@*#endif *@
         <Column Gap="8">
             <Column Gap="4">
                 <Heading Level="2" Size="TextSize.Lg">Section 1</Heading>

@@ -1,6 +1,10 @@
 <Container Size="ContainerSize.Xl" Gutters="false">
     <Column Gap="6">
+@*#if (HasDescription) *@
+        <PageHeader Title="{{Title}}" Description="{{Description}}" />
+@*#else *@
         <PageHeader Title="{{Title}}" />
+@*#endif *@
         <Grid Template='new() { Base = "minmax(0, 1fr)", Lg = "minmax(0, 2fr) minmax(0, 1fr)" }' Gap="4">
             <Column Gap="4">
                 <Card Title="Card 1" TitleLevel="2"><Skeleton Height="Length.Rem(18)" /></Card>

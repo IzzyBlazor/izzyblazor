@@ -98,6 +98,8 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("The component's name and its file, such as Orders. Its words are a page's title.")] string name,
         [Description("True for a component with no route (izzy add razor). Then only name, folder and project apply.")] bool component = false,
         [Description("The page's address, such as orders or orders/{id:int}. Leave out for the name in kebab case.")] string? route = null,
+        [Description("The page's title, in its heading, the browser's tab and its nav link. Leave out for the name's words.")] string? title = null,
+        [Description("A line under the title that says what the page is for. Leave out for none.")] string? description = null,
         [Description("The folder the file goes in, from the project's folder. Leave out for Components/Pages (a page) or Components (a component).")] string? folder = null,
         [Description("Where the page's C# runs: Static, Server, WebAssembly or Auto. Leave out for Static.")] string? mode = null,
         [Description("The layout component, such as EmptyLayout, when the page doesn't use the app's default.")] string? layout = null,
@@ -106,7 +108,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
         [Description("Writes nothing and answers with the changes as a diff.")] bool dryRun = false) =>
         Run(["add", component ? "razor" : "page", .. Option("name", name), .. Option("folder", folder),
-            .. component ? [] : (string[])[.. Option("route", route), .. Option("mode", mode), .. Option("layout", layout), .. nav ? ["--nav"] : Array.Empty<string>(), .. Option("access", access)],
+            .. component ? [] : (string[])[.. Option("title", title), .. Option("description", description), .. Option("route", route), .. Option("mode", mode), .. Option("layout", layout), .. nav ? ["--nav"] : Array.Empty<string>(), .. Option("access", access)],
             .. Option("project", project), .. Flags(dryRun, false)]);
 
     [McpServerTool(Name = "new_app", Title = "Create a new IzzyBlazor app", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]

@@ -13,7 +13,11 @@
 
 <Container Size="ContainerSize.Md" Align="ContainerAlign.Start" Gutters="false">
     <Column Gap="6">
+@*#if (HasDescription) *@
+        <PageHeader Title="{{Title}}" Description="{{Description}}" />
+@*#else *@
         <PageHeader Title="{{Title}}" />
+@*#endif *@
     </Column>
 </Container>
 @*#if (HasRouteParameters) *@

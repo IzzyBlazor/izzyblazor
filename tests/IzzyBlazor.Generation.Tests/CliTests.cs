@@ -129,6 +129,18 @@ public sealed class CliTests : IDisposable
         }
         Assert.Contains("<NavItem Href=\"sales-page-a\"", File.ReadAllText(Path.Combine(app, "Components", "Layout", "MainLayout.razor")));
         Assert.Contains("--name <Name>", Izzy(app, "add", "layout", layouts[0]).Error);
+        Assert.DoesNotContain("Description=", File.ReadAllText(Path.Combine(app, "Components", "Pages", "SalesPageA.razor")));
+
+        // Its own title, wherever the title goes, and a line under it.
+        foreach (var (name, command) in new[] { ("Quarter", new[] { "add", "page" }), ("Year", ["add", "layout", layouts[0]]) })
+        {
+            var titled = Izzy(app, [.. command, "--name", name, "--title", $"{name} & \"next\"", "--description", "Revenue and orders", "--nav"]);
+            Assert.True(titled.Exit == 0, titled.Error);
+            var page = File.ReadAllText(Path.Combine(app, "Components", "Pages", $"{name}.razor"));
+            Assert.Contains($"<AppTitle>{name} &amp; ", page);
+            Assert.Contains($"<PageHeader Title=\"{name} &amp; &quot;next&quot;\" Description=\"Revenue and orders\" />", page);
+            Assert.Contains($"<NavItem Href=\"{name.ToLowerInvariant()}\" Icon=\"Lucide.File\">{name} &amp; ", File.ReadAllText(Path.Combine(app, "Components", "Layout", "MainLayout.razor")));
+        }
     }
 
     // Words a person writes can hold quotes, an ampersand or an @: they stay text in markup and in C# strings.

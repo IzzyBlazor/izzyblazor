@@ -12,7 +12,9 @@
     "type": "object",
     "required": ["Name"],
     "properties": {
-      "Name": { "type": "string", "default": "", "description": "The component's name and its file, such as Orders. Its words are the page's title." },
+      "Name": { "type": "string", "default": "", "description": "The component's name and its file, such as Orders. Its words are the page's title, unless Title gives another." },
+      "Title": { "type": "string", "default": "", "description": "The page's title, in its heading, the browser's tab and its nav link: the name's words by default." },
+      "Description": { "type": "string", "default": "", "description": "A line under the title that says what the page is for. None by default." },
       "Route": { "type": "string", "default": "", "description": "The page's address, such as orders or orders/{id:int}: the name in kebab case by default." },
       "Folder": { "type": "string", "default": "", "x-format": "folder", "x-relative": true, "description": "The folder the file goes in, from the project's folder: Components/Pages by default." },
       "Mode": {
@@ -30,6 +32,7 @@
   "accessibility": [
     "The page has a title for the browser's tab and one h1 with the same words."
   ],
+  "computed": { "HasDescription": "Description != \"\"" },
   "rename": [
     { "if": "Routed", "paths": { "Page.razor": "{{File}}" } }
   ],

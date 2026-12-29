@@ -1,6 +1,10 @@
 <Container Size="ContainerSize.Xl" Gutters="false">
     <Column Gap="6">
+@*#if (HasDescription) *@
+        <PageHeader Title="{{Title}}" Description="{{Description}}" />
+@*#else *@
         <PageHeader Title="{{Title}}" />
+@*#endif *@
         <Column Gap="4">
             <Grid Columns="new() { Base = 1, Md = 3 }" Gap="4">
                 <GridItem ColSpan="new() { Md = 3, Lg = 2 }" RowSpan="new() { Lg = 3 }">

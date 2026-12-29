@@ -243,9 +243,9 @@ public sealed class BlockCatalog
         var project = ProjectInfo.ForNewProject("MyApp") with
         {
             Facts = new Dictionary<string, object> { ["Routed"] = true, ["AddNav"] = false, ["NavIcons"] = false, ["HasLayout"] = false, ["SaysRenderMode"] = false, ["HasAccess"] = false, ["HasRouteParameters"] = false, ["RouteParameters"] = new List<IReadOnlyDictionary<string, object>>() },
-            Tokens = new Dictionary<string, string> { ["File"] = $"~/Components/Pages/{name}.razor", ["Title"] = title },
+            Tokens = new Dictionary<string, string> { ["File"] = $"~/Components/Pages/{name}.razor" },
         };
-        return Generator.Generate(layout.Definition, new Dictionary<string, string> { ["Name"] = name, ["Route"] = name.ToLowerInvariant() }, project)
+        return Generator.Generate(layout.Definition, new Dictionary<string, string> { ["Name"] = name, ["Title"] = title, ["Route"] = name.ToLowerInvariant() }, project)
             .Creates.Single(c => c.Path.EndsWith(".razor", StringComparison.Ordinal)).Text!.ReplaceLineEndings("\n");
     }
 
