@@ -333,6 +333,16 @@
 
   .ib-section-header > * { max-width: 40rem; margin: 0; }
 
+  .ib-section-header-eyebrow { margin-bottom: var(--ib-space-1); }
+
+  .ib-section-header-eyebrow-text {
+    color: var(--ib-color-primary-text);
+    font-size: var(--ib-text-sm);
+    font-weight: var(--ib-weight-semibold);
+    letter-spacing: var(--ib-tracking-wider);
+    text-transform: uppercase;
+  }
+
   .ib-section-header-title {
     font-family: var(--ib-font-heading);
     font-weight: var(--ib-weight-heading, var(--ib-weight-semibold));

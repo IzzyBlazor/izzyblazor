@@ -94,8 +94,10 @@
     {
       "id": "section-header", "icon": "Heading", "name": "SectionHeader", "category": "Layout", "summary": "Introduces a landing page section with a heading.", "keywords": ["section title", "intro", "landing page", "marketing"],
       "examples": [
-        { "id": "section-header-usage", "title": "Eyebrow, title and description", "lead": "A section header introduces a section of a landing page. Set `Title` and `Description`, and `Eyebrow` for a short line above them. It's an h2 by default: `TitleLevel` sets another level and its size, and `TitleSize` and `DescriptionSize` change the look alone, as for a section in a card." },
-        { "id": "section-header-align", "widthSwitch": true, "title": "Alignment", "lead": "A section header is centered by default. Over content that starts at the edge on phones, such as a list of features, set `Align` per breakpoint, so the section has one left edge on a narrow screen." }
+        { "id": "section-header-usage", "title": "Eyebrow, title and description", "lead": "A section header introduces a section of a landing page. Set `Title` and `Description`, and `Eyebrow` for a word or two above them. It's an h2 by default: `TitleLevel` sets another level and its size, and `TitleSize` and `DescriptionSize` change the look alone, as for a section in a card." },
+        { "id": "section-header-alignment", "widthSwitch": true, "title": "Alignment", "lead": "A section header is centered by default. Over content that starts at the edge on phones, such as a list of features, set `Align` per breakpoint, so the section has one left edge on a narrow screen." },
+        { "id": "section-header-pill", "title": "Pill eyebrow", "lead": "The eyebrow is small capitals by default, quiet enough for every section of a page. To make one section stand out, such as a new feature, set `EyebrowVariant=\"EyebrowVariant.Pill\"`." },
+        { "id": "section-header-eyebrow-template", "title": "Custom eyebrow", "lead": "To draw the eyebrow yourself, such as with a line or an icon beside the text, use `EyebrowTemplate`. It replaces `Eyebrow` and follows `Align`. Content under the description then goes in a `ChildContent` element, as the link does here." }
       ]
     },
 

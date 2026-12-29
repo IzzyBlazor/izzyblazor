@@ -174,6 +174,16 @@ public enum TextWrap
     Pretty,
 }
 
+/// <summary>The look of a <see cref="SectionHeader"/>'s eyebrow.</summary>
+public enum EyebrowVariant
+{
+    /// <summary>Small, spaced capitals in the primary color (the default).</summary>
+    Text,
+
+    /// <summary>A pill with a soft primary tint.</summary>
+    Pill,
+}
+
 /// <summary>A Blockquote's look.</summary>
 public enum BlockquoteVariant
 {

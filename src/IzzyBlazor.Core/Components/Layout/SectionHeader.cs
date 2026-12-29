@@ -17,14 +17,14 @@ namespace IzzyBlazor;
 /// <list type="bullet">
 /// <item><see cref="Title"/> is a heading, an <c>h2</c> by default, so the page's outline goes h1, then a heading per section.</item>
 /// <item>Give the section a name with <c>aria-labelledby</c> pointing at <see cref="TitleId"/>.</item>
-/// <item>The eyebrow is a tag before the heading, read before it.</item>
+/// <item>The eyebrow comes before the heading and is read before it. Its capitals are only a style, so write it in normal case.</item>
 /// </list>
 /// </accessibility>
 /// <seealso cref="Section"/>
 /// <seealso cref="PageHeader"/>
 /// <seealso cref="Heading"/>
 [ModeSupport]
-[ImportantParameters(nameof(Description), nameof(Eyebrow), nameof(Align), nameof(TitleLevel), nameof(TitleSize), nameof(DescriptionSize))]
+[ImportantParameters(nameof(Description), nameof(Eyebrow), nameof(EyebrowVariant), nameof(Align), nameof(TitleLevel), nameof(TitleSize), nameof(DescriptionSize))]
 public class SectionHeader : StyledComponentBase
 {
     /// <summary>The heading, such as "Everything you need to run your work".</summary>
@@ -39,8 +39,20 @@ public class SectionHeader : StyledComponentBase
     /// <summary>A muted sentence under the heading: what the section is about.</summary>
     [Parameter] public string? Description { get; set; }
 
-    /// <summary>A short pill above the heading in the accent color, such as "Pricing". Leave it out on most sections: a pill on every one is noise.</summary>
+    /// <summary>A word or two above the heading in the primary color, such as "Pricing". <see cref="EyebrowVariant"/> sets its look.</summary>
     [Parameter] public string? Eyebrow { get; set; }
+
+    /// <summary>
+    /// How <see cref="Eyebrow"/> looks. Defaults to <see cref="EyebrowVariant.Text"/>, small capitals
+    /// quiet enough for every section of a page. <see cref="EyebrowVariant.Pill"/> stands out more: keep it for one or two.
+    /// </summary>
+    [Parameter] public EyebrowVariant EyebrowVariant { get; set; } = EyebrowVariant.Text;
+
+    /// <summary>
+    /// Your own eyebrow, such as text with an icon or a line beside it. It replaces <see cref="Eyebrow"/>,
+    /// and follows <see cref="Align"/>. With it set, content under the sentence goes in a <c>ChildContent</c> element.
+    /// </summary>
+    [Parameter] public RenderFragment? EyebrowTemplate { get; set; }
 
     /// <summary>
     /// Where the text sits, per breakpoint. Defaults to <see cref="TextAlign.Center"/>. Over
@@ -88,7 +100,21 @@ public class SectionHeader : StyledComponentBase
         builder.AddMultipleAttributes(1, AdditionalAttributes);
         builder.AddAttribute(2, "class", cssClass);
         builder.AddAttribute(3, "style", style);
-        if (!string.IsNullOrEmpty(Eyebrow))
+        if (EyebrowTemplate is not null)
+        {
+            builder.OpenElement(9, "div");
+            builder.AddAttribute(10, "class", "ib-section-header-eyebrow");
+            builder.AddContent(11, EyebrowTemplate);
+            builder.CloseElement();
+        }
+        else if (!string.IsNullOrEmpty(Eyebrow) && EyebrowVariant == EyebrowVariant.Text)
+        {
+            builder.OpenElement(12, "p");
+            builder.AddAttribute(13, "class", "ib-section-header-eyebrow ib-section-header-eyebrow-text");
+            builder.AddContent(14, Eyebrow);
+            builder.CloseElement();
+        }
+        else if (!string.IsNullOrEmpty(Eyebrow))
         {
             builder.OpenComponent<OwnTag>(4);
             builder.AddComponentParameter(5, nameof(Tag.Label), Eyebrow);
