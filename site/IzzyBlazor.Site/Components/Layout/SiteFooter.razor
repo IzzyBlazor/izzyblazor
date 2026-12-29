@@ -1,7 +1,7 @@
 @* The footer every page shares (design board, page A · Access, HF): the wordmark and what IzzyBlazor is, the
    newsletter's form, four columns of links and a closing row. The Newsletter page leaves the form out, since
    the page is the form. *@
-<AppFooter ContentWidth="Length.Rem(SiteWidths.Home)">
+<AppFooter ContentWidth="ContentWidth">
     <div class="site-footer">
         <div class="site-footer-top">
             <div class="site-footer-about">
@@ -39,6 +39,9 @@
 </AppFooter>
 
 @code {
+    /// <summary>How wide its content is: the header's on docs pages, the page's column on the home page's layout.</summary>
+    [Parameter, EditorRequired] public Length ContentWidth { get; set; }
+
     /// <summary>Shows the newsletter's form. Off on the Newsletter page, which is the form.</summary>
     [Parameter] public bool Newsletter { get; set; } = true;
 
