@@ -4,6 +4,7 @@
   "id": "dashboard-focus",
   "name": "Dashboard focus",
   "kind": "layout",
+  "tier": "account",
   "base": { "item": "page" },
   "tags": ["Dashboards"],
   "summary": "One large card with three figures beside it, and a wide section below.",

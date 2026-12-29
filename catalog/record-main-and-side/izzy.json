@@ -4,6 +4,7 @@
   "id": "record-main-and-side",
   "name": "Record main and side",
   "kind": "layout",
+  "tier": "account",
   "base": { "item": "page" },
   "tags": ["Records"],
   "summary": "A wide column for a record's content, and its details in a card beside it.",

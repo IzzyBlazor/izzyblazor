@@ -145,7 +145,7 @@ public sealed class CliTests : IDisposable
     }
 
     // izzy add layout is izzy add page with cards arranged in it: the page's route, title and nav link, and the layout's body.
-    [Fact]
+    [AccountFact]
     public void A_page_layout_makes_a_page_with_its_cards()
     {
         Assert.Equal(0, Izzy(_work, "new", "starter", "blazor", "-n", "Acme", "--no-restore").Exit);

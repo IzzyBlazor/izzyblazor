@@ -4,6 +4,7 @@
   "id": "list-and-detail",
   "name": "List and detail",
   "kind": "layout",
+  "tier": "account",
   "base": { "item": "page" },
   "tags": ["Records"],
   "summary": "A list with the chosen item beside it. On phones the list and the item are two screens.",

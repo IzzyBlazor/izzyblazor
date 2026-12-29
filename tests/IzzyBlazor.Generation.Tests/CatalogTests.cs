@@ -64,7 +64,9 @@ public sealed class CatalogTests : IDisposable
         var account = catalog.Items.Values.Where(i => i.Manifest.Tier == ItemTier.Account).ToList();
         Assert.Contains(account, i => i.Manifest.Id == "crm");
         Assert.Equal(["blazor"], catalog.Items.Values.Where(i => i.Manifest.Kind.MakesProject() && i.Manifest.Tier == ItemTier.Free).Select(i => i.Manifest.Id));
-        Assert.Throws<AccountRequiredException>(() => Generator.Generate(catalog["hero"], new Dictionary<string, string>(), ProjectInfo.ForNewProject("Acme")));
+        // A layout's page is made from the page item's files, which aren't here either.
+        foreach (var id in new[] { "hero", "page", "dashboard-focus" })
+            Assert.Throws<AccountRequiredException>(() => Generator.Generate(catalog[id], new Dictionary<string, string> { ["Name"] = "Sales" }.Where(_ => id != "hero").ToDictionary(), ProjectInfo.ForNewProject("Acme")));
     }
 
     // Pro markup in a free file would ship to everyone: no condition in catalog/ may name a Pro choice.

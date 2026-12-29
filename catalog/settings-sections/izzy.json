@@ -4,6 +4,7 @@
   "id": "settings-sections",
   "name": "Settings sections",
   "kind": "layout",
+  "tier": "account",
   "base": { "item": "page" },
   "tags": ["Settings"],
   "summary": "Groups of settings, each with its title and explanation beside its fields.",

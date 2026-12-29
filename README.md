@@ -93,9 +93,10 @@ To make each setup change yourself, see [Set up by hand](https://izzyblazor.com/
 
 ### Free with an account
 
-A [free account](https://izzyblazor.com/pricing) adds six app starters, 12 blocks, 3 pages and the CRM kit, a
-complete sample app, all generated on your machine as code you own (`izzy login`, then `izzy add block hero`). You don't need
-an account for the components, the docs or the starter above.
+A [free account](https://izzyblazor.com/pricing) adds six app starters, new pages and 11
+page layouts, 13 blocks, 3 page templates, a CRUD DataGrid page for any model and the CRM kit, a complete
+sample app, all generated on your machine as code you own (`izzy login`, then `izzy add block hero`). You
+don't need an account for the components, the docs or the starter above.
 
 ## What's included
 
@@ -166,10 +167,10 @@ MIT. Bundled Lucide icons are ISC licensed. The brand logos (from Tabler Icons, 
 IzzyBlazor) are MIT licensed. The bundled Inter font is under the SIL Open Font License. See
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-The starters, blocks and kits that come with an IzzyBlazor account are not MIT. Their templates are not in this
-repository, and the code generated from them is yours to use in any app under the
+The starters, pages, page layouts, blocks and kits that come with an IzzyBlazor account are not MIT.
+Their templates are not in this repository, and the code generated from them is yours to use in any app under the
 [IzzyBlazor Template License](LICENSE-TEMPLATES), which also covers the block previews and pictures the docs site
 keeps here (`site/IzzyBlazor.Site/Blocks/Previews`, `wwwroot/img/blocks`, `wwwroot/img/templates`). The
-`blazor` starter and the grid page of `izzy add crud` are MIT.
+`blazor` starter is MIT.
 
 IzzyBlazor is an independent project and is not affiliated with Microsoft.

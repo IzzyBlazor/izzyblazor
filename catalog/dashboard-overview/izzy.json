@@ -4,6 +4,7 @@
   "id": "dashboard-overview",
   "name": "Dashboard overview",
   "kind": "layout",
+  "tier": "account",
   "base": { "item": "page" },
   "tags": ["Dashboards"],
   "summary": "Four figures in a row, a wide section under them, then two cards side by side.",

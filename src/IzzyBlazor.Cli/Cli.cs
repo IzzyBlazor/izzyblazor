@@ -2317,7 +2317,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         }
 
         if (account is null) Check("account", "Account", "info", "This izzy has no account service");
-        else if (!account.SignedIn) Check("account", "Account", "info", "Not logged in", "Everything open works without an account. A free account adds app starters, blocks, the CRM kit and the audit's verdicts.", "Log in with a free account.", "izzy login");
+        else if (!account.SignedIn) Check("account", "Account", "info", "Not logged in", "Everything open works without an account. A free account adds app starters, new pages and page layouts, blocks, the CRM kit and the audit's verdicts.", "Log in with a free account.", "izzy login");
         else Check("account", "Account", "ok", account.Preview ? "Logged in: Pro preview" : account.Plan == ItemTier.Pro ? "Logged in: Pro" : "Logged in: Free");
         // The account's copy of the templates: with files missing, a command would work from half of it.
         if (account is { SignedIn: true })

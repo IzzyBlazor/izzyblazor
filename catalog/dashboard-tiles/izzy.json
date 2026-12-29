@@ -4,6 +4,7 @@
   "id": "dashboard-tiles",
   "name": "Dashboard tiles",
   "kind": "layout",
+  "tier": "account",
   "base": { "item": "page" },
   "tags": ["Dashboards"],
   "summary": "Four figures in a row, then six cards of one size, three across on a wide screen.",

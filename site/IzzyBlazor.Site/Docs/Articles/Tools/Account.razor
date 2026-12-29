@@ -92,7 +92,7 @@
 
         <Heading Level="2">Without an account</Heading>
         <TextBlock>
-            The components, the Blazor Web App starter, <Code>izzy init</Code> and <Code>izzy add page</Code> need no
+            The components, the Blazor Web App starter, <Code>izzy init</Code> and <Code>izzy add razor</Code> need no
             account. When an item needs one, izzy tells you to log in and stops with exit code 4.
         </TextBlock>
 
@@ -124,10 +124,16 @@
     [
         new("App starters", "The Blazor Web App starter", $"{Templates.FreeStarters} app starters", "Every app starter"),
         new("App kits", "None", "The CRM kit", "Every app kit"),
-        new("Blocks and pages", "A new page (izzy add page)", $"{Blocks.FreeBlocks} blocks and {Blocks.FreePages} pages", "Every block variant and page"),
+        new("New pages and page layouts (izzy add page, izzy add layout)", "None", "Yes", "Yes"),
+        new("Blocks and page templates", "None", $"{Blocks.FreeBlocks} blocks and {Blocks.FreePages} pages", "Every block variant and page"),
         new("CRUD DataGrid (izzy add crud)", "None", "Yes", "Yes"),
         new("CRUD Pages (izzy add crud)", "None", "None", "Yes"),
         new("Admin pages: users, roles, audit log (izzy add page)", "None", "None", "Yes"),
+        new("Reports page (izzy add page reports)", "None", "None", "Yes"),
+        new("Help center (izzy add page help-center)", "None", "None", "Yes"),
+        new("Contact form (izzy add page contact-form)", "None", "None", "Yes"),
+        new("Notifications (izzy add page notifications)", "None", "None", "Yes"),
+        new("Notes on records (izzy add page notes)", "None", "None", "Yes"),
         new("Models from an existing database (izzy database pull)", "None", "None", "Yes"),
         new("Editing markup", "None", "izzy set, wrap, unwrap and extract", "The same"),
         new("Updates", "izzy upgrade, which moves the app and finds each use of what a release renamed or removed", "The same", "izzy upgrade --apply makes the renames"),

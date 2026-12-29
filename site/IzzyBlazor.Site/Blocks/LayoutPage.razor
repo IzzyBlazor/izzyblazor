@@ -25,12 +25,13 @@
             <BlockScreens Block="_layout" />
         }
 
-        <Heading Level="2">Add it to your project</Heading>
-        <Code Block Language="bash">@_layout.LayoutCommand("Sales")</Code>
-        <TextBlock>
-            izzy creates <Code>Components/Pages/Sales.razor</Code> with the route <Code>/sales</Code>, and adds a link to it
-            in the app's menu. No account needed.
-        </TextBlock>
+        <GetIt Title="Add it to your project" Account Step="Add the page" Command="@_layout.LayoutCommand("Sales")">
+            <LoginNote>The account is free. <Anchor Href="@AccountService.SignIn" InheritColor>Create a free account</Anchor></LoginNote>
+            <StepNote>
+                izzy creates <Code>Components/Pages/Sales.razor</Code> with the route <Code>/sales</Code>, and adds a link to it
+                in the app's menu.
+            </StepNote>
+        </GetIt>
         @if (_layout.IsBlank)
         {
             <TextBlock>

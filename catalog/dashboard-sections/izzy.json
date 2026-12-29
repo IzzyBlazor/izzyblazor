@@ -4,6 +4,7 @@
   "id": "dashboard-sections",
   "name": "Dashboard sections",
   "kind": "layout",
+  "tier": "account",
   "base": { "item": "page" },
   "tags": ["Dashboards"],
   "summary": "Three titled sections: a row of figures, a row of cards and one wide area.",

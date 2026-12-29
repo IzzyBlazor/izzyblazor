@@ -138,7 +138,7 @@ public sealed class AuthTests : IDisposable
         Assert.Equal(secret, (string)JsonNode.Parse(File.ReadAllText(Directory.GetFiles(_secrets, "secrets.json", SearchOption.AllDirectories).Single()))!["Authentication:Oidc:ClientSecret"]!);
     }
 
-    [Fact]
+    [AccountFact]
     public void A_policy_puts_a_page_and_its_nav_link_behind_a_role_on_the_server_and_in_the_browser()
     {
         Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", ".", "-n", "Shop", "--interactivity", "Auto", "--auth", "individual", "--no-restore").Exit);
@@ -173,7 +173,7 @@ public sealed class AuthTests : IDisposable
         Assert.Equal(["confirm-email-no-sender"], described["warningsDetail"]!.AsArray().Select(w => (string?)w!["id"]));
     }
 
-    [Fact]
+    [AccountFact]
     public void A_policy_is_changed_renamed_and_removed_once_no_page_asks_for_it()
     {
         Assert.Equal(0, Izzy(null, "new", "starter", "blazor", "-o", ".", "-n", "Shop", "--auth", "individual", "--no-restore").Exit);

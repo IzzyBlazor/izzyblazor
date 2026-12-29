@@ -4,6 +4,7 @@
   "id": "record-tabs",
   "name": "Record tabs",
   "kind": "layout",
+  "tier": "account",
   "base": { "item": "page" },
   "tags": ["Records"],
   "summary": "A record's key facts in a row, with the rest of it in tabs below.",

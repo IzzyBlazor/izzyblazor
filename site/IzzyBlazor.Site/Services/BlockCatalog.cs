@@ -207,6 +207,9 @@ public sealed class BlockCatalog
     /// <summary>How many page templates a free account adds.</summary>
     public int FreePages => Pages.Count(b => b.Account);
 
+    /// <summary>How many page layouts a free account adds, besides the blank page.</summary>
+    public int FreeLayouts => Layouts.Count(b => b.Account && !b.IsBlank);
+
     /// <summary>A block by its id, or null.</summary>
     public Block? ById(string id) => _byId.GetValueOrDefault(id);
 
@@ -249,7 +252,7 @@ public sealed class BlockCatalog
             .Select(c => c.Path).ToList();
     }
 
-    /// <summary>The page <c>izzy add layout</c> writes for a name, from the public catalog's template: what its preview is made from.</summary>
+    /// <summary>The page <c>izzy add layout</c> writes for a name, from its template: what its preview is made from.</summary>
     public static string LayoutPage(Block layout, string name, string title)
     {
         var project = ProjectInfo.ForNewProject("MyApp") with

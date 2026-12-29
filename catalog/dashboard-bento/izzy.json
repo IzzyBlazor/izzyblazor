@@ -4,6 +4,7 @@
   "id": "dashboard-bento",
   "name": "Dashboard bento",
   "kind": "layout",
+  "tier": "account",
   "base": { "item": "page" },
   "tags": ["Dashboards"],
   "summary": "Cards of different sizes that fit together in one grid.",

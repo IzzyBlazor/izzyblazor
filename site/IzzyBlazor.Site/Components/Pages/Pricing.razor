@@ -8,7 +8,7 @@
 @inject FormLimit Limit
 
 <PageMeta Title="Pricing · IzzyBlazor"
-          Description="Pro adds tools to build faster and maintain with confidence. Every component is free and open source, and a free account adds starters, blocks and a sample app." />
+          Description="Pro adds tools to build faster and maintain with confidence. Every component is free and open source, and a free account adds starters, page layouts, blocks and a sample app." />
 
 @* The pricing page: the plans first (PR1, page A · Access), since people open it for the prices: the three
    levels and the founding price with the form that reserves it. Then why to get Pro (design board, page SB ·
@@ -20,7 +20,7 @@
         <div class="site-pricing-intro">
             <Heading Level="1" Wrap="TextWrap.Balance" Class="site-h2">Everything free stays free.</Heading>
             <TextBlock Color="Color.Muted" Class="site-pricing-lead">
-                Every component is open source under the MIT license, and you don’t need an account to use them. A free account adds app starters, page blocks and a complete sample app. Pro adds tools to build faster and maintain with confidence.
+                Every component is open source under the MIT license, and you don’t need an account to use them. A free account adds app starters, page layouts, blocks and a complete sample app. Pro adds tools to build faster and maintain with confidence.
             </TextBlock>
         </div>
         <div class="site-pricing-preview">
@@ -325,6 +325,7 @@
     // What a free account adds, counted from the catalog, so a new block or starter shows up here.
     private int FreeBlocks => Blocks.FreeBlocks;
     private int FreePages => Blocks.FreePages;
+    private int FreeLayouts => Blocks.FreeLayouts;
     private int FreeStarters => Templates.FreeStarters;
 
     // Each level: who it's for, its price and unit, the line under the price, its action and the line under
@@ -345,7 +346,8 @@
             [
                 "CRUD DataGrid: a grid page for any model, with izzy add crud",
                 $"{FreeStarters} app starters, from a sidebar app to a docs site",
-                $"{FreeBlocks} blocks, such as hero, pricing and FAQ, and {FreePages} pages",
+                $"{FreeBlocks} blocks, such as hero, pricing and FAQ, and {FreePages} page templates",
+                $"{FreeLayouts} page layouts to build in, from dashboards to settings",
                 "The CRM kit, a complete sample app to build on",
                 new("Edit component options, wrap, unwrap and extract markup in your IDE", Planned: true),
             ]),
@@ -356,6 +358,7 @@
                 "All app kits",
                 "CRUD Pages: list, detail and form pages for any model",
                 "Admin pages: users and their roles, and an audit log",
+                "More pages: reports, a help center, a contact form, notifications and notes",
                 "Safe upgrades, with every change shown for review",
                 new("Quick fixes in your IDE", Planned: true),
                 "The accessibility audit for your whole site",
@@ -373,14 +376,21 @@
         new("CRUD DataGrid (izzy add crud)", No, Yes, Yes),
         new("CRUD Pages (izzy add crud)", No, No, Yes),
         new("App starters", No, FreeStarters.ToString(CultureInfo.InvariantCulture), "All"),
-        new("Blocks and pages", No, (FreeBlocks + FreePages).ToString(CultureInfo.InvariantCulture), "All"),
+        new("Blocks and page templates", No, (FreeBlocks + FreePages).ToString(CultureInfo.InvariantCulture), "All"),
+        new("Page layouts", No, FreeLayouts.ToString(CultureInfo.InvariantCulture), "All"),
         new("App kits", No, "CRM", "All"),
         new("Admin pages: users, roles, audit log", No, No, Yes),
+        new("Reports page", No, No, Yes),
+        new("Help center", No, No, Yes),
+        new("Contact form", No, No, Yes),
+        new("Notifications, in the app and by email", No, No, Yes),
+        new("Notes on records, with mentions", No, No, Yes),
         new("Models from an existing database (izzy database pull)", No, No, Yes),
         new("Find renamed names in your code (izzy upgrade)", Yes, Yes, Yes),
         new("Safe upgrades (izzy upgrade)", No, No, Yes),
         new("IDE plugins: inline docs and a live preview", Yes, Yes, Yes, Planned: true),
-        new("Generate and customize with the CLI", Yes, Yes, Yes),
+        new("Set up the database, logins and email with the CLI", Yes, Yes, Yes),
+        new("Edit options and markup with the CLI (izzy set, wrap, extract)", No, Yes, Yes),
         new("Generate and customize with the IDE", "Open items", "Free items", "Everything", Planned: true),
         new("Edit options and markup in the IDE", No, Yes, Yes, Planned: true),
         new("Coding agents (izzy mcp)", No, "Free items", "Everything"),
@@ -390,10 +400,10 @@
     private static readonly (string Question, string Answer)[] Questions =
     [
         ("Are the components really free?", "Yes. Every component is open source under the MIT license, and you can use them in any project, including commercial ones. You don’t need an account or a key, and there are no limits now or later."),
-        ("Why does a free account need an email?", "The account is how izzy knows you can generate starters and blocks, so it doesn’t have to ask every time. You can log in with a link we email you or with your Microsoft or GitHub account. There are no passwords, and from Microsoft or GitHub we only read your name and email address."),
+        ("Why does a free account need an email?", "The account is how izzy knows you can generate starters, pages and blocks, so it doesn’t have to ask every time. You can log in with a link we email you or with your Microsoft or GitHub account. There are no passwords, and from Microsoft or GitHub we only read your name and email address."),
         ("What do you do with my email?", "We use it to run your account: to log you in and, if you buy Pro, to bill you. We only send product news if you ask for it, and you can turn it off at any time. We never sell or share your address."),
         ("Does generated code need a license to run?", "No. izzy adds the code to your project, and it belongs to you. Nothing checks a license when it builds or runs, and the code never contacts us."),
-        ("Can I use it offline?", "Yes. Once you’ve run izzy login, starters and blocks are generated on your own machine without a connection. The components themselves never need one."),
+        ("Can I use it offline?", "Yes. Once you’ve run izzy login, starters, pages and blocks are generated on your own machine without a connection. The components themselves never need one."),
         ("What happens to my code if I stop paying?", "Nothing happens to it. The code you’ve generated is yours and keeps working. Pro’s tools and email support stop, and you keep your free account."),
         ("What support do I get?", "Everyone can ask questions in GitHub Discussions and anyone can report a bug in GitHub Issues, whatever their plan. Pro adds private help by email at support@izzyblazor.com with Pro itself: your key, logging in, and any Pro generator, audit or upgrade that doesn’t work. For guaranteed response times, ask us about Enterprise."),
         ("Is it per developer or per project?", "Per developer. One Pro key covers every project you build, at work and at home."),

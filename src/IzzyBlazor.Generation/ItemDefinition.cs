@@ -74,7 +74,9 @@ public sealed class ItemDefinition
         if (b.Schema["required"] is { } required) schema["required"] = required.DeepClone();
 
         var files = new SortedDictionary<string, byte[]>(based.Files.ToDictionary(), StringComparer.Ordinal);
-        if (layout) files["Page.razor"] = WithBody(k.Id, files["Page.razor"], kit.Files.GetValueOrDefault("Body.razor"));
+        // With no account there are no files, the page's or the layout's: it's listed, and refused when it's asked for.
+        if (layout && k.Tier != ItemTier.Free && kit.Access == ItemTier.Free) { }
+        else if (layout) files["Page.razor"] = WithBody(k.Id, files["Page.razor"], kit.Files.GetValueOrDefault("Body.razor"));
         else foreach (var (path, bytes) in kit.Files) files[path] = bytes;
 
         var computed = new Dictionary<string, string>(b.Computed);

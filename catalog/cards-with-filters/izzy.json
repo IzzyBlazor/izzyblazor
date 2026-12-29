@@ -4,6 +4,7 @@
   "id": "cards-with-filters",
   "name": "Cards with filters",
   "kind": "layout",
+  "tier": "account",
   "base": { "item": "page" },
   "tags": ["Browsing"],
   "summary": "Filters beside a grid of cards. On tablets and phones the filters open from a button.",
