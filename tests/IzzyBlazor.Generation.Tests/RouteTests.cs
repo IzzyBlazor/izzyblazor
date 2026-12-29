@@ -12,7 +12,7 @@ public sealed class RouteTests : IDisposable
     (int Exit, string Out, string Error) Izzy(params string[] args)
     {
         var (output, error) = (new StringWriter(), new StringWriter());
-        var exit = new Cli.Cli(Path.Combine(ProjectBuild.RepoRoot, "catalog"), _work, output, error, ProjectBuild.PrivateCatalog, ItemTier.Account).Run(args);
+        var exit = new Cli.Cli(Path.Combine(ProjectBuild.RepoRoot, "catalog"), _work, output, error).Run(args);
         return (exit, output.ToString(), error.ToString());
     }
 
@@ -20,7 +20,7 @@ public sealed class RouteTests : IDisposable
 
     void Write(string path, string text) => File.WriteAllText(Path.Combine(_work, path), text);
 
-    [AccountFact]
+    [Fact]
     public void A_page_moves_with_the_links_to_it()
     {
         Assert.Equal(0, Izzy("new", "starter", "blazor", "-o", ".", "-n", "Shop", "--no-restore").Exit);

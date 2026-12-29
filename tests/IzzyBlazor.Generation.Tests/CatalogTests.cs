@@ -64,8 +64,8 @@ public sealed class CatalogTests : IDisposable
         var account = catalog.Items.Values.Where(i => i.Manifest.Tier == ItemTier.Account).ToList();
         Assert.Contains(account, i => i.Manifest.Id == "crm");
         Assert.Equal(["blazor"], catalog.Items.Values.Where(i => i.Manifest.Kind.MakesProject() && i.Manifest.Tier == ItemTier.Free).Select(i => i.Manifest.Id));
-        // A layout's page is made from the page item's files, which aren't here either.
-        foreach (var id in new[] { "hero", "page", "dashboard-focus" })
+        // A layout is refused too, though the page it's made over is open.
+        foreach (var id in new[] { "hero", "dashboard-focus" })
             Assert.Throws<AccountRequiredException>(() => Generator.Generate(catalog[id], new Dictionary<string, string> { ["Name"] = "Sales" }.Where(_ => id != "hero").ToDictionary(), ProjectInfo.ForNewProject("Acme")));
     }
 

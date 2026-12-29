@@ -70,6 +70,10 @@
         else
         {
             <Code Block Language="bash">@Command</Code>
+            @if (StepNote is not null)
+            {
+                <TextBlock Size="TextSize.Sm" Color="Color.Muted">@StepNote</TextBlock>
+            }
             @ChildContent
         }
     </CardBody>

@@ -1,11 +1,10 @@
 // izzy add page --name <Name>: a page with a route, a title and a container, written into the project as
 // code you own. The CLI works out where it goes and what it needs (Pages.Prepare): the file, the route,
-// whether the page says its render mode, who may open it (Access), and the nav link. It comes with a free account.
+// whether the page says its render mode, who may open it (Access), and the nav link. Free, with no account.
 {
   "id": "page",
   "name": "Page",
   "kind": "page",
-  "tier": "account",
   "summary": "An empty page with its route and title.",
   "components": ["Container", "Column", "PageHeader"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },

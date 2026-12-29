@@ -25,11 +25,11 @@
             <BlockScreens Block="_layout" />
         }
 
-        <GetIt Title="Add it to your project" Account Step="Add the page" Command="@_layout.LayoutCommand("Sales")">
+        <GetIt Title="Add it to your project" Account="@(!_layout.IsBlank)" Step="Add the page" Command="@_layout.LayoutCommand("Sales")">
             <LoginNote>The account is free. <Anchor Href="@AccountService.SignIn" InheritColor>Create a free account</Anchor></LoginNote>
             <StepNote>
                 izzy creates <Code>Components/Pages/Sales.razor</Code> with the route <Code>/sales</Code>, and adds a link to it
-                in the app's menu.
+                in the app's menu.@(_layout.IsBlank ? " No account needed." : "")
             </StepNote>
         </GetIt>
         @if (_layout.IsBlank)

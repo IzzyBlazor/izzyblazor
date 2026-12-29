@@ -1,0 +1,30 @@
+@page "/{{Route}}"
+@*#if (SaysRenderMode) *@
+@rendermode {{RenderMode}}
+@*#endif *@
+@*#if (HasLayout) *@
+@layout {{Layout}}
+@*#endif *@
+@*#if (HasAccess) *@
+{{AccessLines}}
+@*#endif *@
+
+<AppTitle>{{Title}}</AppTitle>
+
+<Container Size="ContainerSize.Md" Align="ContainerAlign.Start" Gutters="false">
+    <Column Gap="6">
+@*#if (HasDescription) *@
+        <PageHeader Title="{{Title}}" Description="{{Description}}" />
+@*#else *@
+        <PageHeader Title="{{Title}}" />
+@*#endif *@
+    </Column>
+</Container>
+@*#if (HasRouteParameters) *@
+
+@code {
+@*#each (P in RouteParameters) *@
+    [Parameter] public {{P.Type}} {{P.Name}} { get; set; }
+@*#endeach *@
+}
+@*#endif *@

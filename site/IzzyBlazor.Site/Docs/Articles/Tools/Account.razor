@@ -92,8 +92,8 @@
 
         <Heading Level="2">Without an account</Heading>
         <TextBlock>
-            The components, the Blazor Web App starter, <Code>izzy init</Code> and <Code>izzy add razor</Code> need no
-            account. When an item needs one, izzy tells you to log in and stops with exit code 4.
+            The components, the Blazor Web App starter, <Code>izzy init</Code>, a blank page from
+            <Code>izzy add page --name</Code> and a component from <Code>izzy add razor</Code> need no account. When an item needs one, izzy tells you to log in and stops with exit code 4.
         </TextBlock>
 
         <Heading Level="2">What each account gets</Heading>
@@ -124,7 +124,8 @@
     [
         new("App starters", "The Blazor Web App starter", $"{Templates.FreeStarters} app starters", "Every app starter"),
         new("App kits", "None", "The CRM kit", "Every app kit"),
-        new("New pages and page layouts (izzy add page, izzy add layout)", "None", "Yes", "Yes"),
+        new("Blank pages and components (izzy add page --name, izzy add razor)", "Yes", "Yes", "Yes"),
+        new("Page layouts (izzy add layout)", "None", $"{Blocks.FreeLayouts} layouts", "Every layout"),
         new("Blocks and page templates", "None", $"{Blocks.FreeBlocks} blocks and {Blocks.FreePages} pages", "Every block variant and page"),
         new("CRUD DataGrid (izzy add crud)", "None", "Yes", "Yes"),
         new("CRUD Pages (izzy add crud)", "None", "None", "Yes"),

@@ -93,10 +93,10 @@ To make each setup change yourself, see [Set up by hand](https://izzyblazor.com/
 
 ### Free with an account
 
-A [free account](https://izzyblazor.com/pricing) adds six app starters, new pages and 11
-page layouts, 13 blocks, 3 page templates, a CRUD DataGrid page for any model and the CRM kit, a complete
-sample app, all generated on your machine as code you own (`izzy login`, then `izzy add block hero`). You
-don't need an account for the components, the docs or the starter above.
+A [free account](https://izzyblazor.com/pricing) adds six app starters, 11 page layouts, 13 blocks, 3 page
+templates, a CRUD DataGrid page for any model and the CRM kit, a complete sample app, all generated on your
+machine as code you own (`izzy login`, then `izzy add block hero`). You don't need an account for the
+components, the docs, the starter above, or a new blank page or component.
 
 ## What's included
 
@@ -171,6 +171,6 @@ The starters, pages, page layouts, blocks and kits that come with an IzzyBlazor 
 Their templates are not in this repository, and the code generated from them is yours to use in any app under the
 [IzzyBlazor Template License](LICENSE-TEMPLATES), which also covers the block previews and pictures the docs site
 keeps here (`site/IzzyBlazor.Site/Blocks/Previews`, `wwwroot/img/blocks`, `wwwroot/img/templates`). The
-`blazor` starter is MIT.
+`blazor` starter and the blank page and component of `izzy add page` and `izzy add razor` are MIT.
 
 IzzyBlazor is an independent project and is not affiliated with Microsoft.

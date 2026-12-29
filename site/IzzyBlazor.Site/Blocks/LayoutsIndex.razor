@@ -2,7 +2,7 @@
 @inject BlockCatalog Blocks
 
 @* The page layouts (catalog items of kind layout), apart from the Templates gallery: a template works when you add
-   it, a layout is a page you build in, blank or arranged. They come with a free account. *@
+   it, a layout is a page you build in, blank or arranged. The blank page needs no account; the layouts come with a free one. *@
 
 <PageMeta Title="Page layouts · IzzyBlazor" Description="Page layouts for Blazor: dashboards, records, settings and card grids. Add one with izzy and build your own content in it. Free with an account." />
 
@@ -25,7 +25,7 @@
             <Row Gap="5" Justify="Justify.Between" Align="Align.Center" Wrap>
                 <Stack Gap="1">
                     <Heading Level="2" Size="TextSize.Md" id="@blank.Id"><Anchor Href="@blank.Href">@blank.Name</Anchor></Heading>
-                    <TextBlock Size="TextSize.Sm" Color="Color.Muted">@blank.Manifest.Summary</TextBlock>
+                    <TextBlock Size="TextSize.Sm" Color="Color.Muted">@blank.Manifest.Summary No account needed.</TextBlock>
                 </Stack>
                 <Row Gap="3" Align="Align.Center" Wrap>
                     <Row Gap="2" Align="Align.Center" Class="site-install">
