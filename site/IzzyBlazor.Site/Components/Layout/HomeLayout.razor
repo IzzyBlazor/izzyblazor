@@ -9,5 +9,5 @@
         @Body
     </AppMain>
     @* The Newsletter page is the form itself, so its footer leaves the form out. *@
-    <SiteFooter ContentWidth="Length.Rem(SiteWidths.Home)" Newsletter="@(Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0] is not "newsletter")" />
+    <SiteFooter Newsletter="@(Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0] is not "newsletter")" />
 </AppShell>

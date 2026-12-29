@@ -269,13 +269,10 @@
   :is(.site-shell, .site-shell-home) > :is(.ib-shell-header, .ib-shell-footer) {
     padding-inline: max(var(--ib-space-6), round(down, var(--ib-shell-measure-pad), 1px));
   }
-  /* Home on wide screens: 32px at the sides, as the design's column has (D3, D4). The header keeps
-     the docs' inset, so it doesn't move between pages. */
+  /* Home on wide screens: 32px at the sides, as the design's column has (D3, D4). The header and
+     footer keep the docs' inset, so they line up and don't move between pages. */
   @media (min-width: 64rem) {
     .site-shell-home > .ib-shell-main { --ib-bleed-gutter: var(--ib-space-8); }
-    .site-shell-home > .ib-shell-footer {
-      padding-inline: max(var(--ib-space-8), round(down, var(--ib-shell-measure-pad), 1px));
-    }
   }
   /* The outline column comes last in the HTML, after the content; the browser paints before it
      arrives, so an auto track would start empty and the whole group would slide over when it
