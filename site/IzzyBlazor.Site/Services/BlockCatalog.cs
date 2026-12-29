@@ -249,7 +249,7 @@ public sealed class BlockCatalog
             .Select(c => c.Path).ToList();
     }
 
-    /// <summary>The page <c>izzy add layout</c> writes for a name, from the public catalog's template: what a layout's page shows.</summary>
+    /// <summary>The page <c>izzy add layout</c> writes for a name, from the public catalog's template: what its preview is made from.</summary>
     public static string LayoutPage(Block layout, string name, string title)
     {
         var project = ProjectInfo.ForNewProject("MyApp") with

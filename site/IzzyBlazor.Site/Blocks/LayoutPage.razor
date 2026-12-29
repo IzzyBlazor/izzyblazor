@@ -3,8 +3,7 @@
 @inject BlockCatalog Blocks
 @inject NavigationManager Navigation
 
-@* A page layout's page: its screens, the command and the page it writes, generated from the public catalog as
-   izzy generates it, so the code shown is always the code you get. *@
+@* A page layout's page: its screens, the command that adds it and its options. *@
 
 @if (_layout is not null)
 {
@@ -32,6 +31,20 @@
             izzy creates <Code>Components/Pages/Sales.razor</Code> with the route <Code>/sales</Code>, and adds a link to it
             in the app's menu. No account needed.
         </TextBlock>
+        @if (_layout.IsBlank)
+        {
+            <TextBlock>
+                Put your content in the page's <Anchor Href="docs/components/column">Column</Anchor>, under its
+                <Anchor Href="docs/components/page-header">PageHeader</Anchor>.
+            </TextBlock>
+        }
+        else
+        {
+            <TextBlock>
+                In the page, give each part its title, and replace each <Anchor Href="docs/components/skeleton">Skeleton</Anchor>
+                with your own content, such as a chart, a table or a field. Remove the parts you don't need.
+            </TextBlock>
+        }
 
         <Heading Level="2">Options</Heading>
         <TextBlock>Give the page its own title and a line under it:</TextBlock>
@@ -42,23 +55,6 @@
                 <TemplateColumn Title="What it does">@context!.Description</TemplateColumn>
             </Columns>
         </Table>
-
-        <Heading Level="2">Build your page</Heading>
-        @if (_layout.IsBlank)
-        {
-            <TextBlock>
-                Put your content in the <Anchor Href="docs/components/column">Column</Anchor>, under the
-                <Anchor Href="docs/components/page-header">PageHeader</Anchor>.
-            </TextBlock>
-        }
-        else
-        {
-        <TextBlock>
-            Give each part its title, and replace each <Anchor Href="docs/components/skeleton">Skeleton</Anchor> with your
-            own content, such as a chart, a table or a field. Remove the parts you don't need.
-        </TextBlock>
-        }
-        <Code Block Language="razor" Title="Components/Pages/Sales.razor">@_code</Code>
 
         <ComponentsUsed Manifest="_layout.Manifest" />
 
@@ -72,7 +68,6 @@
     private Block? _layout;
     private Block? _previous;
     private Block? _next;
-    private string _code = "";
     private List<ItemParameter> _options = [];
 
     // What an option takes, as izzy's help words it: --name <Name>, --route <path>.
@@ -89,7 +84,6 @@
         }
 
         _options = _layout.Manifest.Parameters.Where(p => !p.Hidden).ToList();
-        _code = BlockCatalog.LayoutPage(_layout, "Sales", "Sales").TrimEnd();
         var order = Blocks.Layouts.ToList();
         var index = order.IndexOf(_layout);
         _previous = index > 0 ? order[index - 1] : null;
