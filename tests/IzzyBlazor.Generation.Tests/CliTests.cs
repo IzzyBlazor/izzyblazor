@@ -110,6 +110,40 @@ public sealed class CliTests : IDisposable
             File.ReadAllText(Path.Combine(_work, "Site", "Components", "Layout", "MainLayout.razor")).ReplaceLineEndings("\n"));
     }
 
+    // The footer is the shell's AppFooter, one to a layout; a layout with no shell has it after the page's body.
+    [AccountFact]
+    public void The_footer_block_is_the_shell_s_footer()
+    {
+        Assert.Equal(0, Izzy(_work, "new", "starter", "sidebar", "-n", "Acme", "--no-restore").Exit);
+        var app = Path.Combine(_work, "Acme");
+        var layout = Path.Combine(app, "Components", "Layout", "MainLayout.razor");
+        string Read() => File.ReadAllText(layout).ReplaceLineEndings("\n");
+        (int Exit, string Out, string Error) Add(string into, params string[] more) => Izzy(app, ["add", "block", "footer", "--into", "Components/Layout/" + into, .. more]);
+
+        Assert.Equal(0, Add("MainLayout.razor").Exit);
+        Assert.Matches(@"\n    </AppMain>\n\n    @\* Footer, [^*]*\*@\n    <AppFooter>\n        <Stack [\s\S]*\n    </AppFooter>\n</AppShell>", Read());
+        Assert.DoesNotContain("<Section", Read());
+
+        // A second one changes nothing, and says why; --overwrite replaces what's in the AppFooter and keeps its parameters.
+        File.WriteAllText(layout, Read().Replace("<AppFooter>", "<AppFooter Sticky>"));
+        var before = Read();
+        var again = Add("MainLayout.razor", "--holder", "Acme Labs");
+        Assert.Equal(2, again.Exit);
+        Assert.Contains("already has an AppFooter", again.Error);
+        Assert.Equal(before, Read());
+        Assert.Equal(0, Add("MainLayout.razor", "--holder", "Acme Labs", "--overwrite").Exit);
+        Assert.Single(Regex.Matches(Read(), "<AppFooter Sticky>"));
+        Assert.Single(Regex.Matches(Read(), "</AppFooter>"));
+        Assert.Single(Regex.Matches(Read(), "from izzy add block footer"));
+        Assert.Contains("Acme Labs</TextBlock>", Read());
+
+        File.WriteAllText(Path.Combine(app, "Components", "Layout", "PlainLayout.razor"), "@inherits LayoutComponentBase\n\n<ErrorGuard>\n    @Body\n</ErrorGuard>\n");
+        Assert.Equal(0, Add("PlainLayout.razor").Exit);
+        var plain = File.ReadAllText(Path.Combine(app, "Components", "Layout", "PlainLayout.razor"));
+        Assert.Contains("<Section ", plain);
+        Assert.DoesNotContain("AppFooter", plain);
+    }
+
     // izzy add layout is izzy add page with cards arranged in it: the page's route, title and nav link, and the layout's body.
     [Fact]
     public void A_page_layout_makes_a_page_with_its_cards()

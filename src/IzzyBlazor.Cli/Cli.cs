@@ -1097,7 +1097,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var layout = item.Manifest.Kind == ItemKind.Layout ? item.Manifest.Id : null;
         if (made is not null || layout is not null) project = Pages.Prepare(project, made != "razor", settings, notes, layout);
         // The sample's model is read as if it were there, and written since it isn't.
-        var changes = Generator.Generate(item, settings, sample ? project with { ReadFile = onDisk } : project, at, BlockMerge(project));
+        var changes = Generator.Generate(item, settings, sample ? project with { ReadFile = onDisk } : project, at, BlockMerge(project), flags.Overwrite);
         if (item.Manifest.Id == "crud") changes = PostgresDates.Add(WithRecordPermissions(WithAudited(WithImport(changes, item, settings, project, notes, flags.Overwrite), project, notes), project, notes), project, notes);
         // What was made is said by the run that makes it, not by one that changes nothing.
         if (changes.Creates.Count > 0 || changes.Inserts.Count > 0 || changes.Packages.Count > 0) notes.InsertRange(0, written);
@@ -3281,6 +3281,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         }
         if (changes.Creates.Count == 0 && changes.Inserts.Count == 0 && changes.Packages.Count == 0)
         {
+            // A block the page has one of already (a layout's footer), as its warning said.
+            if (changes.Warnings.Any(w => w.Contains("so nothing was added", StringComparison.Ordinal))) return 2;
             // An item with no file of its own and no page named (a block with no usual place, without --at) was printed above.
             if (!flags.Json && !changes.Warnings.Any(w => w.Contains("isn't placed on a page", StringComparison.Ordinal)))
                 output.WriteLine(item.Manifest.Kind == ItemKind.Setup

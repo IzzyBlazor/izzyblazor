@@ -63,6 +63,19 @@ internal static class Inserts
         return left.Length == 0 ? (start, "", end - start) : (at, text, length);
     }
 
+    /// <summary>The change that makes <paramref name="before"/> into <paramref name="after"/>, by whole lines; null when they're the same.</summary>
+    public static TextInsert? Between(string before, string after, string path)
+    {
+        if (before == after) return null;
+        var most = Math.Min(before.Length, after.Length);
+        var head = 0;
+        while (head < most && before[head] == after[head]) head++;
+        head = head == 0 ? 0 : before.LastIndexOf('\n', head - 1) + 1;
+        var tail = 0;
+        while (tail < most - head && before[^(tail + 1)] == after[^(tail + 1)]) tail++;
+        return new TextInsert(path, head, after[head..^tail], Hash(before)) { Length = before.Length - tail - head };
+    }
+
     /// <summary>The offset and text for <paramref name="text"/> at the start of a line (from 1), in the file's line endings.</summary>
     public static (int Offset, string Text) AtLine(string file, string path, int line, string text)
     {

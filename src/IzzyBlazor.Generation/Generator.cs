@@ -27,7 +27,8 @@ public static class Generator
     /// How a block's whole source (<c>"textFrom"</c>: directives, markup, <c>@code</c>) goes into the page it's placed on:
     /// the CLI's puts each part where the page has its own and numbers names the page has already. Null puts it in as it is.
     /// </param>
-    public static Changeset Generate(ItemDefinition item, IReadOnlyDictionary<string, string> settings, ProjectInfo project, Placement? at = null, PageMerge? merge = null)
+    /// <param name="overwrite">Whether the run may replace what's there; conditions can ask for it as <c>Overwrite</c>.</param>
+    public static Changeset Generate(ItemDefinition item, IReadOnlyDictionary<string, string> settings, ProjectInfo project, Placement? at = null, PageMerge? merge = null, bool overwrite = false)
     {
         var manifest = item.Manifest;
         var place = manifest.Inserts.FirstOrDefault(i => i.Place);
@@ -49,6 +50,16 @@ public static class Generator
             .Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
         var server = manifest.Server.Select(g => new Glob(TemplateText.ReplaceTokens(g, tokens))).ToList();
         string InApp(string path) => ToApp(path, project, server);
+
+        values["Overwrite"] = overwrite;
+        foreach (var (name, found) in manifest.Found)
+        {
+            var file = TemplateText.ReplaceTokens(found.File, tokens);
+            var match = at is null && file.Length > 0 && project.ReadFile(InApp(file)) is { } content
+                ? Regex.Match(Regex.Replace(content, @"@\*[\s\S]*?\*@", ""), found.Pattern, RegexOptions.None, TimeSpan.FromSeconds(1)) : Match.Empty;
+            values[name] = match.Success;
+            tokens[name] = match.Groups.Count > 1 ? match.Groups[1].Value : "";
+        }
 
         var excluded = new List<Glob>();
         foreach (var rule in manifest.Exclude)
@@ -154,6 +165,23 @@ public static class Generator
             }
             // Made already, and edited since: the file holds what the insert names, not its text.
             if (unless is not null && existing.Contains(unless, StringComparison.Ordinal)) continue;
+            if (whole && merge is not null && spec.Position == InsertPosition.Replace)
+            {
+                if (Inserts.Place(existing, spec, text) is not { } old)
+                {
+                    warnings.Add(Inserts.NoAnchor(manifest.Id, path, spec));
+                    continue;
+                }
+                // The old markup's lines go, and the source is merged into the page without them. One change to the
+                // file: the merge's own offsets are the shorter page's.
+                var start = old.Offset == 0 ? 0 : existing.LastIndexOf('\n', old.Offset - 1) + 1;
+                var newline = existing.IndexOf('\n', old.Offset + old.Length);
+                var without = existing.Remove(start, (newline < 0 ? existing.Length : newline + 1) - start);
+                var (parts, notes) = merge(without, path, start, text.Replace("\r\n", "\n", StringComparison.Ordinal), existing[start..old.Offset]);
+                warnings.AddRange(notes);
+                if (Inserts.Between(existing, ChangesetWriter.Merge(without, parts), path) is { } change) inserts.Add(change);
+                continue;
+            }
             if (whole && merge is not null)
             {
                 // A file with nothing to place it by (a component has no <AppTitle> or <PageTitle>) takes it at its end.

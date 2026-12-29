@@ -1,6 +1,7 @@
 // The free footer: one line with the brand, the copyright and the legal links. It belongs to the
-// layout, so izzy add block footer puts it nowhere unless --at (or Into, a layout) says where: there
-// its markup goes after the page's body and its links in the layout's @code. Its Columns layout is Pro.
+// layout, so izzy add block footer puts it nowhere unless --at (or Into, a layout) says where. In an AppShell's
+// layout it's the shell's AppFooter; in a plain one its markup goes after the page's body, with a width and a line
+// of its own. Its links go in the layout's @code. Its Columns layout is Pro.
 {
   "id": "footer",
   "name": "Footer",
@@ -8,8 +9,12 @@
   "tier": "account",
   "tags": ["Navigation", "Website"],
   "summary": "A site footer with your name, the copyright and the links people look for at the bottom of a page.",
-  "considerations": ["It belongs to a layout, so it goes nowhere unless `--at` names the layout it's added to."],
-  "components": ["Section", "Container", "Stack", "AppBrand", "TextBlock", "Spacer", "LinkList"],
+  "considerations": [
+    "It belongs to a layout, so it goes nowhere unless `--into` names the layout it's added to.",
+    "In a layout with an `AppShell` it's the shell's `AppFooter`, after `AppMain`, so it lines up with the header. In a layout without one it goes after the page's body.",
+    "A layout has one `AppFooter`: when yours has one already, izzy changes nothing unless you add `--overwrite`, which replaces what's in it."
+  ],
+  "components": ["AppFooter", "Section", "Container", "Stack", "AppBrand", "TextBlock", "Spacer", "LinkList"],
   "roles": {
     "Stack": "One row from 768px up, stacked on phones",
     "AppBrand": "Your logo and name, linking home",
@@ -28,7 +33,7 @@
       "Holder": { "type": "string", "default": "{{ProjectName}}, Inc.", "description": "Who holds the copyright. Empty uses the project's name." },
       "LinkBase": { "type": "string", "default": "", "x-hidden": true, "description": "Put before each link's address; the docs previews use it to keep their links on the page." },
       "HomeHref": { "type": "string", "default": "", "x-hidden": true, "description": "Where the brand goes, the home page; the docs previews point it nowhere." },
-      "Into": { "title": "Page to place it on", "type": "string", "default": "", "x-format": "file", "x-relative": true, "description": "The layout it goes in, after the page's body (its ErrorGuard). Empty puts it nowhere: izzy shows it, to put in your layout. Any .razor file, a component with no @page too." }
+      "Into": { "title": "Page to place it on", "type": "string", "default": "", "x-format": "file", "x-relative": true, "description": "The layout it goes in: in an AppShell, as its AppFooter; otherwise after the page's body (its ErrorGuard). Empty puts it nowhere: izzy shows it, to put in your layout. Any .razor file, a component with no @page too." }
     }
   },
   "computed": {
@@ -36,13 +41,28 @@
   },
   "accessibility": [
     "The links are in a navigation landmark named \"Footer\", so screen readers can find them and tell them from the main menu.",
-    "In the layout after the page's main content, the footer reads last. Placed inside an AppFooter, it's the page's contentinfo landmark."
+    "In the layout after the page's main content, the footer reads last. In an AppShell it's in an AppFooter, the page's contentinfo landmark."
   ],
   "variations": [
     { "key": "brand", "label": "Brand", "setting": "ShowBrand", "options": { "On": "true", "Off": "false" } }
   ],
   "preview": { "LinkBase": "#", "HomeHref": "#" },
+  // An AppMain is always in a shell, even when the AppShell is in another layout (the List and detail app's).
+  // ShellFooter's token is the AppFooter's own parameters, kept when what's in it is replaced. This block's own
+  // comment over it goes with it.
+  "found": {
+    "InShell": { "file": "{{Into}}", "pattern": "<AppShell[\\s>]|</AppMain>" },
+    "HasMain": { "file": "{{Into}}", "pattern": "</AppMain>" },
+    "ShellFooter": { "file": "{{Into}}", "pattern": "<AppFooter(\\s[^>]*?)?\\s*/?>" }
+  },
+  "checks": [
+    { "if": "ShellFooter && !Overwrite", "file": "{{Into}}", "pattern": "<AppFooter", "message": "{{Into}} already has an AppFooter, so nothing was added. To replace what's in it with this block, add --overwrite." },
+    { "if": "ShellFooter && Overwrite", "file": "{{Into}}", "pattern": "<AppFooter", "message": "{{Into}} had an AppFooter, and this block replaces what was in it. If the old footer had code in @code, it's still there: remove what nothing uses." }
+  ],
   "inserts": [
-    { "file": "{{Into}}", "pattern": "</ErrorGuard>", "position": "after", "place": true, "textFrom": "layouts/{{Layout}}.razor" }
+    { "if": "!InShell && !ShellFooter", "file": "{{Into}}", "pattern": "</ErrorGuard>", "position": "after", "place": true, "textFrom": "layouts/{{Layout}}.razor" },
+    { "if": "InShell && HasMain && !ShellFooter", "file": "{{Into}}", "pattern": "</AppMain>", "position": "after", "place": true, "textFrom": "layouts/{{Layout}}.razor" },
+    { "if": "InShell && !HasMain && !ShellFooter", "file": "{{Into}}", "pattern": "@Body", "position": "after", "place": true, "textFrom": "layouts/{{Layout}}.razor" },
+    { "if": "ShellFooter && Overwrite", "file": "{{Into}}", "pattern": "(@\\* Footer, from izzy add block footer\\.[^*]*\\*@\\s*)?(<AppFooter[^>]*/>|<AppFooter[\\s\\S]*?</AppFooter>)", "position": "replace", "place": true, "textFrom": "layouts/{{Layout}}.razor" }
   ]
 }

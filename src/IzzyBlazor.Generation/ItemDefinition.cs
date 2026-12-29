@@ -98,6 +98,7 @@ public sealed class ItemDefinition
             Rename = [.. k.Rename, .. b.Rename],
             Server = [.. b.Server, .. k.Server],
             Restore = k.Restore ?? b.Restore,
+            Found = b.Found.Concat(k.Found).ToDictionary(),
             Checks = [.. b.Checks, .. k.Checks],
             Steps = k.Steps,
             Replaces = k.Replaces,

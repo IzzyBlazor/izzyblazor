@@ -115,6 +115,12 @@ public sealed class ItemManifest
     /// </summary>
     public IReadOnlyDictionary<string, object> Fixed { get; init; } = new Dictionary<string, object>();
 
+    /// <summary>
+    /// What to look for in a file the item goes in, by name, such as whether a layout has an <c>AppShell</c>:
+    /// conditions on the item's files, inserts and checks can ask for the name (computed values can't).
+    /// </summary>
+    public IReadOnlyDictionary<string, FoundSpec> Found { get; init; } = new Dictionary<string, FoundSpec>();
+
     /// <summary>Things to tell the user about the project as it is, such as a page that already has an h1.</summary>
     public IReadOnlyList<CheckSpec> Checks { get; init; } = [];
 
@@ -201,6 +207,8 @@ public sealed class ItemManifest
                 (b["defaults"] as JsonObject)?.ToDictionary(p => p.Key, p => Text(p.Value, $"base.defaults.{p.Key}")) ?? new Dictionary<string, string>()) : null,
             Steps = (root["steps"] as JsonArray)?.Select(t => new KitStep((string?)t!["if"], Required(t.AsObject(), "run"))).ToList() ?? [],
             Replaces = (root["replaces"] as JsonArray)?.Select(r => Text(r, "replaces")).ToList() ?? [],
+            Found = (root["found"] as JsonObject)?.ToDictionary(p => p.Key, p => new FoundSpec(
+                Required(p.Value!.AsObject(), "file"), Required(p.Value.AsObject(), "pattern"))) ?? new Dictionary<string, FoundSpec>(),
             Checks = (root["checks"] as JsonArray)?.Select(c => new CheckSpec(
                 (string?)c!["if"], Required(c.AsObject(), "file"), Required(c.AsObject(), "pattern"), Required(c.AsObject(), "message"))).ToList() ?? [],
             Accessibility = (root["accessibility"] as JsonArray)?.Select(a => Text(a, "accessibility")).ToList() ?? [],
@@ -336,6 +344,15 @@ public sealed record KitStep(string? If, string Run);
 /// <param name="If">A condition expression over the settings.</param>
 /// <param name="Paths">Globs over paths in the item's <c>files</c> folder: <c>*</c> within a folder, <c>**</c> across folders.</param>
 public sealed record ExcludeRule(string If, IReadOnlyList<string> Paths);
+
+/// <summary>
+/// Something a file in the project may hold: true for conditions when the pattern matches (outside Razor comments),
+/// and a token of the same name with the text of the pattern's first group, or empty. False, and empty, when there's
+/// no file, or when the item goes at a line that was given (<see cref="Placement"/>), which nothing moves.
+/// </summary>
+/// <param name="File">The file, relative to the project folder; tokens allowed.</param>
+/// <param name="Pattern">A regular expression, matched anywhere in the file.</param>
+public sealed record FoundSpec(string File, string Pattern);
 
 /// <summary>A warning when a file in the project matches a pattern, such as a page that already has an h1.</summary>
 /// <param name="If">A condition expression; checked only when it holds. Null always.</param>
