@@ -70,6 +70,15 @@ public static class Sitemap
             }
         }
 
+        if (blocks is { Layouts.Count: > 0 })
+        {
+            yield return "templates/layouts";
+            foreach (var layout in blocks.Layouts)
+            {
+                yield return layout.Href;
+            }
+        }
+
         if (templates is not null)
         {
             yield return "templates";

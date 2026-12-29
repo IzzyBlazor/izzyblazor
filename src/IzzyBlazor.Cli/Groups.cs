@@ -104,7 +104,7 @@ sealed partial class Cli
             ["add", "page"] or ["add", "razor"] or ["add", "crud", ..] => ["describe", w[1]],
             // izzy add page list Customer --help --json: crud's settings, as the part takes them.
             ["add", "page", "list" or "details" or "form", ..] => ["describe", "crud"],
-            ["add", "block", var id] => ["describe", "block", id],
+            ["add", "block" or "layout", var id] => ["describe", w[1], id],
             // izzy add page legal --help --json: a page template's settings, as show page legal --json gives them.
             ["add", "page", var id] when Catalog.Items.TryGetValue(id, out var template) && template.Manifest.Kind == ItemKind.Page => ["describe", "page", id],
             ["new", "starter" or "kit", var id] => ["describe", w[1], id],
@@ -140,7 +140,7 @@ sealed partial class Cli
     // izzy describe <word>: what to type now.
     static UsageException Described(string word, string? id) => word switch
     {
-        "starter" or "kit" or "block" or "component" => new UsageException($"izzy describe {word} is izzy show {word} now: izzy show {word} {id ?? "<id>"}."),
+        "starter" or "kit" or "layout" or "block" or "component" => new UsageException($"izzy describe {word} is izzy show {word} now: izzy show {word} {id ?? "<id>"}."),
         "tokens" => new UsageException("izzy describe tokens is izzy list tokens now."),
         "icons" => new UsageException($"izzy describe icons is izzy list icons now: izzy list icons {id ?? "<word>"}."),
         "token" => new UsageException("izzy describe token is izzy color add --help --json now."),

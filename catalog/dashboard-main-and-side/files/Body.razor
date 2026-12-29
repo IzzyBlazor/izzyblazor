@@ -1,0 +1,20 @@
+<Container Size="ContainerSize.Xl" Gutters="false">
+    <Column Gap="6">
+        <PageHeader Title="{{Title}}" />
+        <Grid Template='new() { Base = "minmax(0, 1fr)", Lg = "minmax(0, 2fr) minmax(0, 1fr)" }' Gap="4">
+            <Column Gap="4">
+                <Card Title="Card 1" TitleLevel="2"><Skeleton Height="Length.Rem(18)" /></Card>
+                <Grid Columns="new() { Base = 1, Md = 2 }" Gap="4">
+                    <Card Title="Card 2" TitleLevel="2"><Skeleton Height="Length.Rem(10)" /></Card>
+                    <Card Title="Card 3" TitleLevel="2"><Skeleton Height="Length.Rem(10)" /></Card>
+                </Grid>
+                <Card Title="Card 4" TitleLevel="2"><Skeleton Height="Length.Rem(12)" /></Card>
+            </Column>
+            <Column Gap="4">
+                <Card Title="Card 5" TitleLevel="2"><Skeleton Height="Length.Rem(10)" /></Card>
+                <Card Title="Card 6" TitleLevel="2"><Skeleton Height="Length.Rem(18)" /></Card>
+                <Card Title="Card 7" TitleLevel="2"><Skeleton Height="Length.Rem(12)" /></Card>
+            </Column>
+        </Grid>
+    </Column>
+</Container>

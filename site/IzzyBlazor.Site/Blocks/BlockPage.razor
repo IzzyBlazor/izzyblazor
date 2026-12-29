@@ -135,7 +135,8 @@ else if (_block is not null)
 
     protected override void OnParametersSet()
     {
-        _block = Blocks.ById(Id);
+        // A page layout has a page of its own (LayoutPage).
+        _block = Blocks.ById(Id) is { IsLayout: false } found ? found : null;
         // Each at its own kind's address: a page at /templates/pages/legal, never /templates/blocks/legal.
         if (_block is not null && Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("templates/pages/", StringComparison.OrdinalIgnoreCase) != _block.IsPage)
         {

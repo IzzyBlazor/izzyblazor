@@ -53,16 +53,16 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
     }
 
     [McpServerTool(Name = "list_items", Title = "List IzzyBlazor catalog items", ReadOnly = true, Idempotent = true, OpenWorld = false)]
-    [Description("The catalog as JSON: each item's id, kind (starter, kit, page, block, component), tags (what it's for, such as Marketing), summary and tier (free, account for a free account, pro), and any setting choices that are Pro. Call it before writing a page or section by hand. The components are the library's own: show_item gives one's options.")]
+    [Description("The catalog as JSON: each item's id, kind (starter, kit, page, layout, block, component), tags (what it's for, such as Marketing), summary and tier (free, account for a free account, pro), and any setting choices that are Pro. Call it before writing a page or section by hand. The components are the library's own: show_item gives one's options.")]
     public string ListItems(
-        [Description("Only this kind: starter, kit, page, block or component. Leave out for all.")] string? kind = null) =>
+        [Description("Only this kind: starter, kit, page, layout, block or component. Leave out for all.")] string? kind = null) =>
         Run(["list", .. Word(kind), "--json"], data: true);
 
     [McpServerTool(Name = "show_item", Title = "Show an IzzyBlazor catalog item", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("An item as JSON: its summary, the components it uses, render mode support, accessibility notes and its settings as a JSON schema (each with its choices, default and description). The settings' names are what add_item, new_app and init_app take. For a component (kind component, by its name): its options as a JSON schema, its content, events, parts and examples.")]
     public string DescribeItem(
         [Description("The item's id, from list_items.")] string item,
-        [Description("The item's kind, from list_items: starter, kit, page (a page template such as legal), block or component. Leave out only for crud, page, razor and init.")] string? kind = null,
+        [Description("The item's kind, from list_items: starter, kit, page (a page template such as legal), layout (a page of empty cards to build in, such as dashboard-focus), block or component. Leave out only for crud, page, razor and init.")] string? kind = null,
         [Description("For crud, page, razor and init: the app's folder or .csproj file, when it isn't where the server runs. With it, crud lists the app's models (each with routeTaken) and init says what app it found (app).")] string? project = null) =>
         // crud, page, razor and init are commands of their own: their settings are the command's --help --json.
         kind is null && item.ToLowerInvariant() is "crud" or "page" or "razor" ? Run(["add", item.ToLowerInvariant(), "--help", "--json", .. Option("project", project)], data: true)
@@ -70,10 +70,10 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
             : Run(["show", .. Word(kind), item, "--json"], data: true);
 
     [McpServerTool(Name = "add_item", Title = "Add a catalog item to the app", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Adds a block or a page template (kind page, such as legal) to the app. For a block it creates its files, places it on a page and adds the packages it needs. Answers with the files created and changed and any warnings. With dryRun it writes nothing and answers with a diff. Adding the same item again with the same settings changes nothing.")]
+    [Description("Adds a block, a page template (kind page, such as legal: a finished page) or a page layout (kind layout, such as dashboard-focus: a new page with an arrangement of empty cards to build in, whose settings are add_page's, Name required) to the app. For a block it creates its files, places it on a page and adds the packages it needs. Answers with the files created and changed and any warnings. With dryRun it writes nothing and answers with a diff. Adding the same item again with the same settings changes nothing.")]
     public string AddItem(
         [Description("The item's id, from list_items.")] string item,
-        [Description("The item's kind, from list_items: block or page (a page template such as legal, audit-log or roles).")] string kind = "block",
+        [Description("The item's kind, from list_items: block, page (a page template such as legal, audit-log or roles) or layout (such as dashboard-focus).")] string kind = "block",
         [Description("The item's settings by name, as show_item lists them, such as {\"Layout\": \"Split\"}. Leave out for the defaults.")] Dictionary<string, JsonElement>? settings = null,
         [Description("Where to place it, as <file>:<line>, such as Components/Pages/Home.razor:12. Leave out for the item's own place.")] string? at = null,
         [Description("The app's folder or .csproj file, when it isn't where the server runs.")] string? project = null,
@@ -93,7 +93,7 @@ sealed class BuildTools(Func<string[], (int Exit, string Out, string Error)> izz
         Run([.. page is null ? ["add", "crud"] : new[] { "add", "page", Plain(page, "page") }, .. (model ?? "").Split([' ', ','], StringSplitOptions.RemoveEmptyEntries).Select(m => Plain(m, "model")), .. Settings(settings), .. Option("project", project), .. Flags(dryRun, overwrite)]);
 
     [McpServerTool(Name = "add_page", Title = "Add a new page or component", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
-    [Description("Adds a new page to the app with its route, title and a container to start in, or with component a component with no route. For a page that lists or edits a model's records, use add_crud. It stops, naming the file, when the file is there or another page has the route. With dryRun it writes nothing and answers with a diff.")]
+    [Description("Adds a new page to the app with its route, title and a container to start in, or with component a component with no route. For a page that lists or edits a model's records, use add_crud; for a dashboard, add_item with kind layout. It stops, naming the file, when the file is there or another page has the route. With dryRun it writes nothing and answers with a diff.")]
     public string AddPage(
         [Description("The component's name and its file, such as Orders. Its words are a page's title.")] string name,
         [Description("True for a component with no route (izzy add razor). Then only name, folder and project apply.")] bool component = false,

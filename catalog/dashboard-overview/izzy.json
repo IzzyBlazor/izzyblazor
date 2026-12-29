@@ -1,0 +1,11 @@
+// izzy add layout dashboard-overview --name <Name>: the page izzy add page makes, with this arrangement of empty
+// cards in it (files/Body.razor, in place of the page's empty container). Its settings are the page's.
+{
+  "id": "dashboard-overview",
+  "name": "Dashboard overview",
+  "kind": "layout",
+  "base": { "item": "page" },
+  "tags": ["Dashboards"],
+  "summary": "Four figures in a row, a wide card under them, then two cards side by side.",
+  "components": ["Container", "PageHeader", "Column", "Grid", "Card", "Skeleton"]
+}

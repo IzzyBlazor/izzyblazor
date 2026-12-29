@@ -1,0 +1,18 @@
+<Container Size="ContainerSize.Xl" Gutters="false">
+    <Column Gap="6">
+        <PageHeader Title="{{Title}}" />
+        <Column Gap="4">
+            <Grid Columns="new() { Base = 1, Sm = 2, Lg = 4 }" Gap="4">
+                <Card Title="Card 1" TitleLevel="2"><Skeleton Height="Length.Rem(3)" /></Card>
+                <Card Title="Card 2" TitleLevel="2"><Skeleton Height="Length.Rem(3)" /></Card>
+                <Card Title="Card 3" TitleLevel="2"><Skeleton Height="Length.Rem(3)" /></Card>
+                <Card Title="Card 4" TitleLevel="2"><Skeleton Height="Length.Rem(3)" /></Card>
+            </Grid>
+            <Card Title="Card 5" TitleLevel="2"><Skeleton Height="Length.Rem(18)" /></Card>
+            <Grid Columns="new() { Base = 1, Lg = 2 }" Gap="4">
+                <Card Title="Card 6" TitleLevel="2"><Skeleton Height="Length.Rem(14)" /></Card>
+                <Card Title="Card 7" TitleLevel="2"><Skeleton Height="Length.Rem(14)" /></Card>
+            </Grid>
+        </Column>
+    </Column>
+</Container>

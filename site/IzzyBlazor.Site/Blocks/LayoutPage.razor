@@ -1,0 +1,68 @@
+@page "/templates/layouts/{Id}"
+@inject BlockCatalog Blocks
+@inject NavigationManager Navigation
+
+@* A page layout's page: its screens, the command and the page it writes, generated from the public catalog as
+   izzy generates it, so the code shown is always the code you get. *@
+
+@if (_layout is not null)
+{
+    <PageMeta Title="@($"{_layout.Name} page layout · IzzyBlazor")" Description="@(_layout.Manifest.Summary ?? _layout.Name)" />
+
+    <article class="site-article">
+        <Stack Gap="4" Class="site-pagehead">
+            <Breadcrumb>
+                <BreadcrumbItem Href="templates">Templates</BreadcrumbItem>
+                <BreadcrumbItem Href="templates/layouts">Page layouts</BreadcrumbItem>
+            </Breadcrumb>
+            <Heading Level="1" Size="TextSize.Xl3">@_layout.Name</Heading>
+            <div class="site-lead">@_layout.Manifest.Summary</div>
+        </Stack>
+
+        <BlockScreens Block="_layout" />
+
+        <Heading Level="2">Add it to your project</Heading>
+        <Code Block Language="bash">@($"izzy add layout {_layout.Id} --name Sales --nav")</Code>
+        <TextBlock>
+            izzy creates <Code>Components/Pages/Sales.razor</Code> with the route <Code>/sales</Code>, and adds a link to it
+            in the app's menu. No account needed.
+        </TextBlock>
+
+        <Heading Level="2">Build your page</Heading>
+        <TextBlock>
+            Give each card its title, and replace its <Anchor Href="docs/components/skeleton">Skeleton</Anchor> with your
+            chart, table or figure. Remove the cards you don't need. The page takes the same options as
+            <code>izzy add page</code>: see <Anchor Href="tools/cli/pages">Pages and components</Anchor>.
+        </TextBlock>
+        <Code Block Language="razor" Title="Components/Pages/Sales.razor">@_code</Code>
+
+        <ComponentsUsed Manifest="_layout.Manifest" />
+
+        <PrevNext PreviousHref="@_previous?.Href" PreviousTitle="@_previous?.Name" NextHref="@_next?.Href" NextTitle="@_next?.Name" />
+    </article>
+}
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+
+    private Block? _layout;
+    private Block? _previous;
+    private Block? _next;
+    private string _code = "";
+
+    protected override void OnParametersSet()
+    {
+        _layout = Blocks.ById(Id) is { IsLayout: true } found ? found : null;
+        if (_layout is null)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        _code = BlockCatalog.LayoutPage(_layout, "Sales", "Sales").TrimEnd();
+        var order = Blocks.Layouts.ToList();
+        var index = order.IndexOf(_layout);
+        _previous = index > 0 ? order[index - 1] : null;
+        _next = index < order.Count - 1 ? order[index + 1] : null;
+    }
+}

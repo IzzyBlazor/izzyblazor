@@ -110,6 +110,27 @@ public sealed class CliTests : IDisposable
             File.ReadAllText(Path.Combine(_work, "Site", "Components", "Layout", "MainLayout.razor")).ReplaceLineEndings("\n"));
     }
 
+    // izzy add layout is izzy add page with cards arranged in it: the page's route, title and nav link, and the layout's body.
+    [Fact]
+    public void A_page_layout_makes_a_page_with_its_cards()
+    {
+        Assert.Equal(0, Izzy(_work, "new", "starter", "blazor", "-n", "Acme", "--no-restore").Exit);
+        var app = Path.Combine(_work, "Acme");
+        var layouts = JsonNode.Parse(Izzy(_work, "list", "layout", "--json").Out)!.AsArray().Select(l => (string)l!["id"]!).ToList();
+        Assert.NotEmpty(layouts);
+        foreach (var (id, i) in layouts.Select((id, i) => (id, i)))
+        {
+            var made = Izzy(app, "add", "layout", id, "--name", $"SalesPage{(char)('A' + i)}", "--nav");
+            Assert.True(made.Exit == 0, $"{id}: {made.Error}");
+            var page = File.ReadAllText(Path.Combine(app, "Components", "Pages", $"SalesPage{(char)('A' + i)}.razor"));
+            Assert.StartsWith($"@page \"/sales-page-{(char)('a' + i)}\"", page);
+            Assert.Contains("<PageHeader Title=\"Sales page", page);
+            Assert.Contains("<Skeleton ", page);
+        }
+        Assert.Contains("<NavItem Href=\"sales-page-a\"", File.ReadAllText(Path.Combine(app, "Components", "Layout", "MainLayout.razor")));
+        Assert.Contains("--name <Name>", Izzy(app, "add", "layout", layouts[0]).Error);
+    }
+
     // Words a person writes can hold quotes, an ampersand or an @: they stay text in markup and in C# strings.
     [AccountFact]
     public void A_setting_s_words_are_escaped_where_they_land()

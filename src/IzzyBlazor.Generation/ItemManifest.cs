@@ -102,7 +102,8 @@ public sealed class ItemManifest
     public string? Restore { get; init; }
 
     /// <summary>
-    /// The item a kit is made over (<c>"base": { "item": "blazor", "fixed": { … }, "defaults": { … } }</c>):
+    /// The item a page layout or a kit is made over (a layout's is <c>page</c>, whose container its <c>Body.razor</c>
+    /// takes the place of). A kit's is a starter (<c>"base": { "item": "blazor", "fixed": { … }, "defaults": { … } }</c>):
     /// its files, settings and rules come first, and the kit's own files replace any at the same path.
     /// <see cref="Catalog.Load"/> makes the merged item; a manifest read alone still has it.
     /// </summary>
@@ -244,6 +245,11 @@ public enum ItemKind
     Kit,
     /// <summary>A page in an existing project.</summary>
     Page,
+    /// <summary>
+    /// A new page with an arrangement of empty cards to build in: the page item with another body
+    /// (<see cref="ItemManifest.Base"/>), so it takes the settings of <c>izzy add page</c>.
+    /// </summary>
+    Layout,
     /// <summary>A part of a page.</summary>
     Block,
     /// <summary>A part of a page wired to data or services.</summary>
@@ -282,6 +288,7 @@ public static class ItemKinds
             "users" => "izzy add page users",
             "page" => "izzy add page --name <Name>",
             "razor" => "izzy add razor --name <Name>",
+            _ when manifest.Kind == ItemKind.Layout => $"izzy add layout {manifest.Id} --name <Name>",
             _ => $"izzy add {manifest.Kind.ToString().ToLowerInvariant()} {manifest.Id}",
         };
 

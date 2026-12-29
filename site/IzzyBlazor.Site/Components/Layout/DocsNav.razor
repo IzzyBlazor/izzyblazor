@@ -1,6 +1,7 @@
 @using Microsoft.AspNetCore.WebUtilities
 @inject Registry Registry
 @inject TemplateGallery Gallery
+@inject BlockCatalog Blocks
 @inject NavigationManager Navigation
 
 @* The docs sidebar, one of two by the header's area (as ng-zorro's): on the articles, every
@@ -90,6 +91,12 @@ else
                     }
                 </NavItem>
             }
+        }
+        @* Apart from the templates: a page layout is empty, for you to build in. *@
+        <NavLabel Href="templates/layouts" Current="@(Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0] == "templates/layouts")">Page layouts</NavLabel>
+        @foreach (var item in Blocks.Layouts)
+        {
+            <NavItem Href="@item.Href">@item.Name</NavItem>
         }
     }
     else if (_area == DocsArea.Tools)

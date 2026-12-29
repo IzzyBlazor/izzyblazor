@@ -651,7 +651,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (args.Words.Count == 2 && args.Words[1].Equals("tokens", StringComparison.OrdinalIgnoreCase)) return DescribeTokens(args);
         if (args.Words.Count >= 2 && args.Words[1].Equals("icons", StringComparison.OrdinalIgnoreCase)) return DescribeIcons(args);
         // izzy list block: the kind is a word, as it is in izzy add block hero.
-        const string usage = "izzy list [starter|kit|page|block|component|tokens|icons] [--tag <tag>] [--json]";
+        const string usage = "izzy list [starter|kit|page|layout|block|component|tokens|icons] [--tag <tag>] [--json]";
         if (args.Words.Count > 2) throw new UsageException($"Usage: {usage}");
         if (args.Take("kind") is { } option) throw new UsageException($"The kind is a word: izzy list {option.ToLowerInvariant()}.");
         var kind = args.Words.Count == 2 ? args.Words[1] : null;
@@ -696,13 +696,13 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         }
         // A heading a kind when everything is listed (starters, kits, blocks, then the components); one kind is its rows alone.
         var width = items.Count == 0 ? 0 : items.Max(m => m.Id.Length);
-        foreach (var group in items.GroupBy(m => m.Kind).OrderBy(g => g.Key switch { ItemKind.Starter => 0, ItemKind.Kit => 1, ItemKind.Page => 2, ItemKind.Block => 3, _ => 4 }))
+        foreach (var group in items.GroupBy(m => m.Kind).OrderBy(g => g.Key switch { ItemKind.Starter => 0, ItemKind.Kit => 1, ItemKind.Page => 2, ItemKind.Layout => 3, ItemKind.Block => 4, _ => 5 }))
         {
             if (kind is null)
             {
                 // A page template is described as a block is; crud, page and razor by their own command's --help --json.
                 var alone = group.Where(m => m.NamedAlone()).Select(m => m.Id).ToList();
-                var describe = group.Key is ItemKind.Starter or ItemKind.Kit or ItemKind.Block or ItemKind.Page ? $"each described by izzy show {Lower(group.Key)} <id>" : $"each with its settings from izzy add {string.Join("|", group.Select(m => m.Id))} --help --json";
+                var describe = group.Key is ItemKind.Starter or ItemKind.Kit or ItemKind.Block or ItemKind.Page or ItemKind.Layout ? $"each described by izzy show {Lower(group.Key)} <id>" : $"each with its settings from izzy add {string.Join("|", group.Select(m => m.Id))} --help --json";
                 if (group.Key == ItemKind.Page && alone.Count > 0) describe += $" ({string.Join(", ", alone)}: izzy add <command> --help --json)";
                 output.WriteLine($"{group.Key}s ({group.Count()}), {describe}:");
             }
@@ -785,13 +785,13 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
                 "init" => new UsageException("izzy init --help --json gives its settings."),
                 var service => MovedToGroup("describe", service),
             };
-        var item = Item(args, "izzy show", "izzy show starter|kit|page|block <id> [--json]; izzy add crud|page|razor --help --json and izzy init --help --json give those commands' settings");
+        var item = Item(args, "izzy show", "izzy show starter|kit|page|layout|block <id> [--json]; izzy add crud|page|razor --help --json and izzy init --help --json give those commands' settings");
         var json = args.Switch("json");
         var m = item.Manifest;
         // izzy add crud Activity: --help --json the settings' defaults for that model in this app, as add crud works them out.
         var model = m.Id == "crud" ? args.Take("model") : null;
         // add crud --help --json --project: the models; add page --help --json --project: Nav's default is whether the app has a menu for the link to go in.
-        var projectPath = model is not null || m.Id is "crud" or "page" or "razor" or "init" || m.Kind == ItemKind.Page ? args.Take("project") : null;
+        var projectPath = model is not null || m.Id is "crud" or "page" or "razor" or "init" || m.Kind is ItemKind.Page or ItemKind.Layout ? args.Take("project") : null;
         NoSettings(args);
         // A page template, in an app (--project, else the one izzy is run in): whether it fits and whether the app has it.
         ProjectInfo? templateProject = null;
@@ -804,7 +804,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var defaults = model is not null ? Crud.Defaults(crudProject!, model) : null;
         string? navNote = null;
         List<string>? access = null;
-        if (m.Id == "page" && projectPath is not null)
+        if ((m.Id == "page" || m.Kind == ItemKind.Layout) && projectPath is not null)
         {
             var pageProject = ProjectInfo.FromProject(FindProject(projectPath));
             var (navFile, nav) = Pages.Nav(pageProject);
@@ -985,6 +985,8 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             throw MovedToGroup("add", args.Words[1]);
         // izzy add block hero: the kind, then the id. izzy add crud <Model>: the model after it.
         // izzy add page --name Orders, izzy add razor --name OrderSummary: a new page, or a component with no route.
+        if (args.Words.Count == 2 && args.Words[1].Equals("layout", StringComparison.OrdinalIgnoreCase))
+            throw new UsageException("Usage: izzy add layout <id> --name <Name>, such as izzy add layout dashboard-focus --name Sales. izzy list layout lists them.");
         var made = args.Words.Count == 2 && args.Words[1].ToLowerInvariant() is "page" or "razor" ? args.Words[1].ToLowerInvariant() : null;
         var isCrud = args.Words.Count > 1 && args.Words[1].Equals("crud", StringComparison.OrdinalIgnoreCase);
         // izzy add crud --sample: a model of its own, with records, and no database.
@@ -1091,7 +1093,9 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         // A component named as one of the library's makes its tag mean two things on every page that has both.
         if (made == "razor" && settings.FirstOrDefault(kv => kv.Key.Equals("Name", StringComparison.OrdinalIgnoreCase)).Value is { } razorName && Library.Options(razorName) is not null)
             throw new UsageException($"{razorName} is an IzzyBlazor component's name. Choose another --name.");
-        if (made is not null) project = Pages.Prepare(project, made == "page", settings, notes);
+        // izzy add layout dashboard-focus --name Sales: a new page too, with cards arranged in it.
+        var layout = item.Manifest.Kind == ItemKind.Layout ? item.Manifest.Id : null;
+        if (made is not null || layout is not null) project = Pages.Prepare(project, made != "razor", settings, notes, layout);
         // The sample's model is read as if it were there, and written since it isn't.
         var changes = Generator.Generate(item, settings, sample ? project with { ReadFile = onDisk } : project, at, BlockMerge(project));
         if (item.Manifest.Id == "crud") changes = PostgresDates.Add(WithRecordPermissions(WithAudited(WithImport(changes, item, settings, project, notes, flags.Overwrite), project, notes), project, notes), project, notes);
@@ -3461,12 +3465,12 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (!Enum.TryParse<ItemKind>(word, ignoreCase: true, out var kind) || kind is ItemKind.Setup or ItemKind.Service || int.TryParse(word, out _))
             throw new UsageException($"Usage: {usage}");
         var ids = string.Join(", ", Catalog.Items.Values.Where(i => i.Manifest.Kind == kind && !i.Manifest.NamedAlone()).Select(i => i.Manifest.Id).Order(StringComparer.Ordinal));
-        var plural = kind == ItemKind.Page ? "page templates" : word + "s";
+        var plural = kind switch { ItemKind.Page => "page templates", ItemKind.Layout => "page layouts", _ => word + "s" };
         if (kind == ItemKind.Page && command == "izzy add")
             throw new UsageException(asName
                 ? $"A new page named {id} is izzy add page --name {id}. The {plural}: {ids}."
                 : $"No page template \"{id}\". The {plural}: {ids}. A new page is izzy add page --name <Name>.");
-        throw new UsageException($"No {(kind == ItemKind.Page ? "page template" : word)} \"{id}\". The {plural}: {ids}.");
+        throw new UsageException($"No {(kind switch { ItemKind.Page => "page template", ItemKind.Layout => "page layout", _ => word })} \"{id}\". The {plural}: {ids}.");
     }
 
     // A service (email) is set up by its group's command, not added or shown as an item.

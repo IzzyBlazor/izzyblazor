@@ -20,6 +20,9 @@ public sealed record Block(ItemDefinition Definition)
     /// <summary>A page template, which owns its route, rather than a block.</summary>
     public bool IsPage => Manifest.Kind == ItemKind.Page;
 
+    /// <summary>A page layout: a new page of empty cards to build in, listed apart from the templates (<see cref="BlockCatalog.Layouts"/>).</summary>
+    public bool IsLayout => Manifest.Kind == ItemKind.Layout;
+
     /// <summary>What it's for, such as Marketing.</summary>
     public IReadOnlyList<string> Tags => Manifest.Tags;
 
@@ -30,7 +33,7 @@ public sealed record Block(ItemDefinition Definition)
     public bool Account => Manifest.Tier == ItemTier.Account;
 
     /// <summary>Its page.</summary>
-    public string Href => $"templates/{(IsPage ? "pages" : "blocks")}/{Id}";
+    public string Href => $"templates/{(IsLayout ? "layouts" : IsPage ? "pages" : "blocks")}/{Id}";
 
     /// <summary>Its name as a C# identifier, for its previews' folder and namespace, such as <c>FeatureGrid</c>.</summary>
     public string TypeName => BlockCatalog.Identifier(Name.Replace(" ", ""));
@@ -113,7 +116,7 @@ public sealed record Block(ItemDefinition Definition)
 
     private string Alt(string? layout, bool page, bool phone) => page
         ? $"The {Name} block's {layout} page at a {(phone ? "phone" : "desktop")}'s width"
-        : $"The {Name}{(IsPage || Name.EndsWith(" page", StringComparison.OrdinalIgnoreCase) ? "" : " block")}{(layout is null ? "" : $"'s {layout} layout")} at a {(phone ? "phone" : "desktop")}'s width";
+        : $"The {Name}{(IsLayout ? " page layout" : IsPage || Name.EndsWith(" page", StringComparison.OrdinalIgnoreCase) ? "" : " block")}{(layout is null ? "" : $"'s {layout} layout")} at a {(phone ? "phone" : "desktop")}'s width";
 }
 
 /// <summary>
@@ -166,15 +169,19 @@ public sealed class BlockCatalog
     {
         _byId = Directory.Exists(catalogRoot)
             ? Catalog.Load(catalogRoot, privateRoot).Items.Values
-                .Where(d => d.Manifest.Previewed())
+                .Where(d => d.Manifest.Previewed() || d.Manifest.Kind == ItemKind.Layout)
                 .Select(d => new Block(d))
                 .ToDictionary(b => b.Id, StringComparer.OrdinalIgnoreCase)
             : [];
-        All = _byId.Values.OrderBy(b => b.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        All = _byId.Values.Where(b => !b.IsLayout).OrderBy(b => b.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        Layouts = _byId.Values.Where(b => b.IsLayout).OrderBy(b => b.Name, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
     /// <summary>Every block and page template, A to Z.</summary>
     public IReadOnlyList<Block> All { get; }
+
+    /// <summary>The page layouts, A to Z: not templates, since a page made from one is yours to fill in.</summary>
+    public IReadOnlyList<Block> Layouts { get; }
 
     /// <summary>The blocks, A to Z.</summary>
     public IEnumerable<Block> Blocks => All.Where(b => !b.IsPage);
@@ -230,6 +237,18 @@ public sealed class BlockCatalog
             .Select(c => c.Path).ToList();
     }
 
+    /// <summary>The page <c>izzy add layout</c> writes for a name, from the public catalog's template: what a layout's page shows.</summary>
+    public static string LayoutPage(Block layout, string name, string title)
+    {
+        var project = ProjectInfo.ForNewProject("MyApp") with
+        {
+            Facts = new Dictionary<string, object> { ["Routed"] = true, ["AddNav"] = false, ["NavIcons"] = false, ["HasLayout"] = false, ["SaysRenderMode"] = false, ["HasAccess"] = false, ["HasRouteParameters"] = false, ["RouteParameters"] = new List<IReadOnlyDictionary<string, object>>() },
+            Tokens = new Dictionary<string, string> { ["File"] = $"~/Components/Pages/{name}.razor", ["Title"] = title },
+        };
+        return Generator.Generate(layout.Definition, new Dictionary<string, string> { ["Name"] = name, ["Route"] = name.ToLowerInvariant() }, project)
+            .Creates.Single(c => c.Path.EndsWith(".razor", StringComparison.Ordinal)).Text!.ReplaceLineEndings("\n");
+    }
+
     // A recipe's markup, as izzy add --at puts it on a page: generated onto an empty one.
     static string Recipe(Block block, IReadOnlyDictionary<string, string> settings)
     {
@@ -252,6 +271,16 @@ public sealed class BlockCatalog
     {
         if (!block.Free)
         {
+            yield break;
+        }
+
+        // A layout's preview is its page without the route and the browser's title, which would be the site's own.
+        if (block.IsLayout)
+        {
+            var name = Variants(block).Single().ComponentName;
+            var page = LayoutPage(block, name, block.Name);
+            yield return ($"{PreviewFolder}/{block.TypeName}/{name}.razor", System.Text.Encoding.UTF8.GetBytes(
+                $"@* Generated from catalog/{block.Id} by BlockPreviewTests: don't edit. *@\n" + page[page.IndexOf("<Container ", StringComparison.Ordinal)..]));
             yield break;
         }
 

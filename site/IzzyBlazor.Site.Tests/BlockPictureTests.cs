@@ -25,7 +25,8 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
     public async Task Each_block_has_a_picture_taken_from_its_preview()
     {
         var folder = Path.Combine(RegistryTests.SiteFolder(), "wwwroot");
-        var blocks = new BlockCatalog(Path.Combine(folder, "..", "..", "..", "catalog")).All;
+        var catalog = new BlockCatalog(Path.Combine(folder, "..", "..", "..", "catalog"));
+        var blocks = catalog.All.Concat(catalog.Layouts).ToList();
         Assert.NotEmpty(blocks);
 
         var mode = Environment.GetEnvironmentVariable("IZZY_UPDATE_PREVIEWS");
@@ -79,7 +80,7 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
                         Assert.True(await page.QuerySelectorAsync(".frame-block") is not null, $"{address} has no preview: generate the Pro layouts' previews (BlockPreviewTests) and build");
                         await page.EvaluateAsync("() => document.fonts.ready");
                         // The thumbnail: a desktop screen at 1008 by 630, a phone's at its own pixels.
-                        var (picture, thumb, half) = await Take(page, width, height, density, phone ? (PhoneWidth, PhoneHeight) : (1008, 630), top: phone);
+                        var (picture, thumb, half) = await Take(page, width, height, density, phone ? (PhoneWidth, PhoneHeight) : (1008, 630), top: phone || block.IsLayout, wholePage: block.IsLayout);
                         if (takesCard && (mode != "missing" || !File.Exists(card)))
                         {
                             await File.WriteAllBytesAsync(card, picture);
@@ -113,7 +114,7 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
 
     // A block's picture in a frame of the viewport's size, and the same picture at a thumbnail's size. With top, the
     // block starts a margin below the frame's top, as a page does on a phone (the carousel's thumbnail shows that top).
-    private static async Task<(byte[] Picture, byte[] Thumb, byte[] Half)> Take(IPage page, int frameWidth, int frameHeight, int density, (int Width, int Height) thumb, bool top = false)
+    private static async Task<(byte[] Picture, byte[] Thumb, byte[] Half)> Take(IPage page, int frameWidth, int frameHeight, int density, (int Width, int Height) thumb, bool top = false, bool wholePage = false)
     {
         // What the block draws, top to bottom: the boxes of its text, pictures, controls and anything framed (a
         // border, a shadow or a fill narrower than the page), together.
@@ -160,6 +161,8 @@ public sealed class BlockPictureTests(SiteFixture site) : IClassFixture<SiteFixt
         // every block starts the same way down, whatever its section's padding; a block pinned to the screen (a cookie
         // notice) as the screen shows it.
         var tall = bottom - first + 2 * Margin > frameHeight;
+        // A page layout is a page: from its top, and cut where the page runs past the frame.
+        if (wholePage) tall = pageHeight - (box[7] - Margin) > frameHeight;
         var from = top ? (box[8] == 1 ? 0 : box[7] - Margin) : tall ? first - Margin : (first + bottom - frameHeight) / 2;
         // Across, the block's middle at the frame's when it fits with its margins (a block that keeps to one side
         // of a wide page, such as a hero, isn't left against the edge); else, or for a band the width of the page, the page as it lays out.

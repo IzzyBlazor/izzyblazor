@@ -1,0 +1,11 @@
+// izzy add layout dashboard-sections --name <Name>: the page izzy add page makes, with this arrangement of empty
+// cards in it (files/Body.razor, in place of the page's empty container). Its settings are the page's.
+{
+  "id": "dashboard-sections",
+  "name": "Dashboard sections",
+  "kind": "layout",
+  "base": { "item": "page" },
+  "tags": ["Dashboards"],
+  "summary": "Three titled sections, each with its own row of cards.",
+  "components": ["Container", "PageHeader", "Column", "Grid", "Card", "Skeleton", "Heading"]
+}

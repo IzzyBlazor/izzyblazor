@@ -18,6 +18,7 @@ static class Pictures
     public static JsonNode? Docs(ItemManifest m) => m.Kind switch
     {
         ItemKind.Block => Site + "templates/blocks/" + m.Id,
+        ItemKind.Layout => Site + "templates/layouts/" + m.Id,
         ItemKind.Page when m.Previewed() => Site + "templates/pages/" + m.Id,
         ItemKind.Starter => Site + "templates/starters/" + m.Id,
         ItemKind.Kit => Site + "templates/kits/" + m.Id,
@@ -93,7 +94,7 @@ static class Pictures
     static string? Folder(ItemManifest m) => m.Kind switch
     {
         // A page template's picture is taken as a block's is (BlockPictureTests).
-        ItemKind.Block => "blocks",
+        ItemKind.Block or ItemKind.Layout => "blocks",
         ItemKind.Page when m.Previewed() => "blocks",
         ItemKind.Starter or ItemKind.Kit => "templates",
         _ => null,

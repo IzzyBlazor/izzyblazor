@@ -1,0 +1,11 @@
+// izzy add layout dashboard-main-and-side --name <Name>: the page izzy add page makes, with this arrangement of empty
+// cards in it (files/Body.razor, in place of the page's empty container). Its settings are the page's.
+{
+  "id": "dashboard-main-and-side",
+  "name": "Dashboard main and side",
+  "kind": "layout",
+  "base": { "item": "page" },
+  "tags": ["Dashboards"],
+  "summary": "A wide column for the main content and a narrow one beside it, each with its own cards.",
+  "components": ["Container", "PageHeader", "Column", "Grid", "Card", "Skeleton"]
+}

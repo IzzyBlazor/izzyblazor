@@ -1,0 +1,11 @@
+// izzy add layout dashboard-tiles --name <Name>: the page izzy add page makes, with this arrangement of empty
+// cards in it (files/Body.razor, in place of the page's empty container). Its settings are the page's.
+{
+  "id": "dashboard-tiles",
+  "name": "Dashboard tiles",
+  "kind": "layout",
+  "base": { "item": "page" },
+  "tags": ["Dashboards"],
+  "summary": "Four figures in a row, then six cards of one size, three across on a wide screen.",
+  "components": ["Container", "PageHeader", "Column", "Grid", "Card", "Skeleton"]
+}

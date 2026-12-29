@@ -48,7 +48,7 @@ public class BlockPreviewTests
         // for BlockPictureTests to take their pictures. A fresh clone (CI) has no such folder and takes no pictures, so
         // they're checked where the folder is, or when updating makes it.
         var withPro = update || Directory.Exists(Path.Combine(site, BlockCatalog.ProPreviewFolder));
-        var expected = catalog.All.SelectMany(BlockCatalog.PreviewFiles)
+        var expected = catalog.All.Concat(catalog.Layouts).SelectMany(BlockCatalog.PreviewFiles)
             .Concat(withPro ? catalog.All.SelectMany(BlockCatalog.ProPreviewFiles) : []).ToList();
         var stale = new List<string>();
         foreach (var (path, content) in expected)

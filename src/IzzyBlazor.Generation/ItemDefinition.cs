@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json.Nodes;
 
 namespace IzzyBlazor.Generation;
@@ -31,7 +32,8 @@ public sealed class ItemDefinition
     }
 
     /// <summary>
-    /// A kit made over its base (<see cref="ItemManifest.Base"/>): the base's files with the kit's added, a kit
+    /// A page layout made over the page item: its settings and rules, with the layout's <c>Body.razor</c> as the page's body.
+    /// Or a kit made over its base (<see cref="ItemManifest.Base"/>): the base's files with the kit's added, a kit
     /// file replacing the base's at the same path; the kit's settings, then the base's less those it fixes; the
     /// base's rules (excludes, renames, computed values, packages and the rest) before the kit's.
     /// </summary>
@@ -41,7 +43,10 @@ public sealed class ItemDefinition
         var b = based.Manifest;
         var spec = k.Base!;
         if (b.Base is not null) throw new GenerationException($"{k.Id} is made over {b.Id}, which is made over another; a kit's base is a starter.");
-        if (!b.Kind.MakesProject()) throw new GenerationException($"{k.Id} is made over {b.Id}, a {b.Kind.ToString().ToLowerInvariant()}; a kit's base makes a project.");
+        var layout = k.Kind == ItemKind.Layout;
+        if (layout ? b.Id != "page" : !b.Kind.MakesProject()) throw layout
+            ? new GenerationException($"{k.Id} is made over {b.Id}; a layout's base is page.")
+            : new GenerationException($"{k.Id} is made over {b.Id}, a {b.Kind.ToString().ToLowerInvariant()}; a kit's base makes a project.");
 
         var fixedValues = new Dictionary<string, object>(StringComparer.Ordinal);
         foreach (var (name, text) in spec.Fixed)
@@ -66,9 +71,11 @@ public sealed class ItemDefinition
             if (!properties.ContainsKey(name) || k.Schema["properties"]?[name] is not null)
                 throw new GenerationException($"{k.Id} gives \"{name}\" a default, but it isn't an unfixed setting of {b.Id}.");
         var schema = new JsonObject { ["type"] = "object", ["properties"] = properties };
+        if (b.Schema["required"] is { } required) schema["required"] = required.DeepClone();
 
         var files = new SortedDictionary<string, byte[]>(based.Files.ToDictionary(), StringComparer.Ordinal);
-        foreach (var (path, bytes) in kit.Files) files[path] = bytes;
+        if (layout) files["Page.razor"] = WithBody(k.Id, files["Page.razor"], kit.Files.GetValueOrDefault("Body.razor"));
+        else foreach (var (path, bytes) in kit.Files) files[path] = bytes;
 
         var computed = new Dictionary<string, string>(b.Computed);
         foreach (var (name, expression) in k.Computed) computed[name] = expression;
@@ -103,6 +110,16 @@ public sealed class ItemDefinition
             Fixed = fixedValues,
         };
         return new ItemDefinition { Manifest = manifest, Files = files, Access = kit.Access };
+    }
+
+    // The page item's page with a layout's body in place of its container, so what a page starts with is written once.
+    static byte[] WithBody(string id, byte[] page, byte[]? body)
+    {
+        if (body is null) throw new GenerationException($"{id} has no Body.razor, the markup a layout puts in the page.");
+        var text = Encoding.UTF8.GetString(page).ReplaceLineEndings("\n");
+        var (start, end) = (text.IndexOf("<Container ", StringComparison.Ordinal), text.IndexOf("</Container>\n", StringComparison.Ordinal));
+        if (start < 0 || end < start) throw new GenerationException($"The page item has no <Container> for {id}'s Body.razor to go in place of.");
+        return Encoding.UTF8.GetBytes(text[..start] + Encoding.UTF8.GetString(body).ReplaceLineEndings("\n").TrimEnd() + text[(end + "</Container>".Length)..]);
     }
 
     // The files under a catalog folder's "files" folder, by path with forward slashes.

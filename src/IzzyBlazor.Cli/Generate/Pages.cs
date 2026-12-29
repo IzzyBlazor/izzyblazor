@@ -11,11 +11,12 @@ namespace IzzyBlazor.Cli;
 static class Pages
 {
     /// <param name="routed">A page (<c>izzy add page</c>); false for a component with no route.</param>
+    /// <param name="layoutId">The page layout the page is made from (<c>izzy add layout</c>), or null.</param>
     /// <param name="notes">What the person should know, such as a nav that wasn't found.</param>
-    public static ProjectInfo Prepare(ProjectInfo project, bool routed, Dictionary<string, string> settings, List<string> notes)
+    public static ProjectInfo Prepare(ProjectInfo project, bool routed, Dictionary<string, string> settings, List<string> notes, string? layoutId = null)
     {
         string? Given(string name) => settings.FirstOrDefault(s => s.Key.Equals(name, StringComparison.OrdinalIgnoreCase)).Value is { Length: > 0 } value ? value : null;
-        var command = routed ? "izzy add page --name <Name>" : "izzy add razor --name <Name>";
+        var command = layoutId is not null ? $"izzy add layout {layoutId} --name <Name>" : routed ? "izzy add page --name <Name>" : "izzy add razor --name <Name>";
         var name = Given("Name") ?? throw new UsageException($"Give the {(routed ? "page" : "component")} a name: {command}, such as {(routed ? "Orders" : "OrderSummary")}.");
         if (!Regex.IsMatch(name, @"^[A-Z][A-Za-z0-9_]*$"))
             throw new UsageException($"--name is a component's name, such as {(routed ? "Orders" : "OrderSummary")}, not \"{name}\": it starts with a capital letter and has no spaces.");

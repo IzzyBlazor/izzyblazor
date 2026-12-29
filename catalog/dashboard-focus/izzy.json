@@ -1,0 +1,11 @@
+// izzy add layout dashboard-focus --name <Name>: the page izzy add page makes, with this arrangement of empty
+// cards in it (files/Body.razor, in place of the page's empty container). Its settings are the page's.
+{
+  "id": "dashboard-focus",
+  "name": "Dashboard focus",
+  "kind": "layout",
+  "base": { "item": "page" },
+  "tags": ["Dashboards"],
+  "summary": "One large card with three small ones beside it, and a wide card below.",
+  "components": ["Container", "PageHeader", "Column", "Grid", "GridItem", "Card", "Skeleton"]
+}
