@@ -512,6 +512,16 @@
     text-decoration-color: currentColor;
   }
 
+  /* Keeps an external link's icon on the line of its last word: a word joiner, which a browser
+     only honors beside an image where the text doesn't wrap. */
+  .ib-linklist-external {
+    white-space: nowrap;
+  }
+
+  .ib-linklist-external::before {
+    content: "\2060";
+  }
+
   /* A row sizes to its links: no columns to query, so no container (which has no width of its own in a row). */
   .ib-linklist-inline {
     container-type: normal;

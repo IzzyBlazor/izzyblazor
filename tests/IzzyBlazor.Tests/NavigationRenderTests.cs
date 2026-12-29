@@ -175,7 +175,9 @@ public class NavigationRenderTests : BunitContext
         Assert.Equal(2, links.Count);
         Assert.Null(links[0].GetAttribute("target"));
         Assert.Equal("_blank", links[1].GetAttribute("target"));
-        Assert.Contains("opens in a new tab", links[1].TextContent);
+        Assert.Equal("Status (opens in a new tab)", links[1].TextContent);
+        Assert.Empty(links[0].QuerySelectorAll("svg"));
+        Assert.Single(links[1].QuerySelectorAll("svg"));
     }
 
     [Fact]

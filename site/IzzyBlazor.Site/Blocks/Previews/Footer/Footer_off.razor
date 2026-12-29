@@ -8,9 +8,9 @@
             <Spacer />
             <nav aria-label="Footer">
                 <LinkList Variant="LinkListVariant.Muted" Inline>
-                    @foreach (var (text, href) in Links)
+                    @foreach (var link in Links)
                     {
-                        <LinkListItem Href="@href">@text</LinkListItem>
+                        <LinkListItem Href="@link.Href" External="@link.External">@link.Text</LinkListItem>
                     }
                 </LinkList>
             </nav>
@@ -19,12 +19,15 @@
 </Section>
 
 @code {
-    // The links at the end: text and address.
-    private static readonly (string Text, string Href)[] Links =
+    // The links at the end: text and address. For another site, add External: true, which
+    // opens the link in a new tab with an icon.
+    private static readonly FooterLink[] Links =
     [
-        ("Privacy", "#privacy"),
-        ("Terms", "#terms"),
-        ("Cookie settings", "#cookies"),
-        ("Contact", "#contact"),
+        new("Privacy", "#privacy"),
+        new("Terms", "#terms"),
+        new("Cookie settings", "#cookies"),
+        new("Contact", "#contact"),
     ];
+
+    private sealed record FooterLink(string Text, string Href, bool External = false);
 }

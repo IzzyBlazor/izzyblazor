@@ -6,9 +6,17 @@
 
 <li class="ib-linklist-item">
     <a @attributes="AdditionalAttributes" href="@Href" class="@_class" style="@_style"
-       target="@(External ? "_blank" : null)" rel="@(External ? "noopener noreferrer" : null)">@ChildContent@if (External)
+       target="@(External ? "_blank" : null)" rel="@(External ? "noopener noreferrer" : null)">@if (External)
         {
-            <span class="ib-visually-hidden"> @(NewTabLabel ?? TextDefaults.OpensInNewTab)</span>
+            @* One span, so the icon stays after the last word when the link wraps: on touch screens the link is a flex row. *@
+            <span>@ChildContent@if (!HideExternalIcon)
+            {
+                <span class="ib-linklist-external"><OwnIcon Purpose="IconPurpose.ExternalLink" Class="ib-anchor-icon" /></span>
+            }<span class="ib-visually-hidden">@($" {NewTabLabel ?? TextDefaults.OpensInNewTab}")</span></span>
+        }
+        else
+        {
+            @ChildContent
         }</a>
 </li>
 
@@ -16,8 +24,14 @@
     /// <summary>Where it goes.</summary>
     [Parameter, EditorRequired] public string Href { get; set; } = "";
 
-    /// <summary>Opens in a new tab, for a page on another site. It looks the same: screen readers hear <see cref="NewTabLabel"/>.</summary>
+    /// <summary>Opens in a new tab, for a page on another site, with an icon after the text. Screen readers hear <see cref="NewTabLabel"/>.</summary>
     [Parameter] public bool External { get; set; }
+
+    /// <summary>
+    /// Leaves out an external link's icon, for a list where every link is external and the icons
+    /// would be noise. Screen readers still hear <see cref="NewTabLabel"/>.
+    /// </summary>
+    [Parameter] public bool HideExternalIcon { get; set; }
 
     /// <summary>Read to screen readers after an external link's text. Defaults to "(opens in a new tab)".</summary>
     [Parameter] public string? NewTabLabel { get; set; }
