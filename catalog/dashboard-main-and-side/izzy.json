@@ -6,6 +6,6 @@
   "kind": "layout",
   "base": { "item": "page" },
   "tags": ["Dashboards"],
-  "summary": "A wide column for the main content and a narrow one beside it, each with its own cards.",
-  "components": ["Container", "PageHeader", "Column", "Grid", "Card", "Skeleton"]
+  "summary": "A wide column for the main content, and a narrow one for lists.",
+  "components": ["Container", "PageHeader", "Column", "Grid", "Heading", "Card", "Skeleton"]
 }

@@ -5,7 +5,7 @@
   "name": "Settings sections",
   "kind": "layout",
   "base": { "item": "page" },
-  "tags": ["Forms and settings"],
+  "tags": ["Settings"],
   "summary": "Groups of settings, each with its title and explanation beside its fields.",
-  "components": ["Container", "PageHeader", "Column", "Grid", "Card", "Skeleton", "Divider", "FormActions", "Button"]
+  "components": ["Container", "PageHeader", "Column", "Grid", "Skeleton", "Divider", "FormActions", "Button"]
 }

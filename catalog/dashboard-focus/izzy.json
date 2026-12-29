@@ -6,6 +6,6 @@
   "kind": "layout",
   "base": { "item": "page" },
   "tags": ["Dashboards"],
-  "summary": "One large card with three small ones beside it, and a wide card below.",
-  "components": ["Container", "PageHeader", "Column", "Grid", "GridItem", "Card", "Skeleton"]
+  "summary": "One large card with three figures beside it, and a wide section below.",
+  "components": ["Container", "PageHeader", "Column", "Grid", "Card", "Stat", "Heading", "Skeleton"]
 }

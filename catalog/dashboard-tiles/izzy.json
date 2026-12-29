@@ -7,5 +7,5 @@
   "base": { "item": "page" },
   "tags": ["Dashboards"],
   "summary": "Four figures in a row, then six cards of one size, three across on a wide screen.",
-  "components": ["Container", "PageHeader", "Column", "Grid", "Card", "Skeleton"]
+  "components": ["Container", "PageHeader", "Column", "Grid", "Stat", "Card", "Skeleton"]
 }

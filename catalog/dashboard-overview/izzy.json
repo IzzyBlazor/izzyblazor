@@ -6,6 +6,6 @@
   "kind": "layout",
   "base": { "item": "page" },
   "tags": ["Dashboards"],
-  "summary": "Four figures in a row, a wide card under them, then two cards side by side.",
-  "components": ["Container", "PageHeader", "Column", "Grid", "Card", "Skeleton"]
+  "summary": "Four figures in a row, a wide section under them, then two cards side by side.",
+  "components": ["Container", "PageHeader", "Column", "Grid", "Stat", "Heading", "Card", "Skeleton"]
 }

@@ -190,7 +190,7 @@ public sealed class BlockCatalog
     public IReadOnlyList<Block> All { get; }
 
     // The page layouts' groups (each one's first tag), in the order the site lists them.
-    private static readonly string[] LayoutGroups = ["Dashboards", "Records", "Forms and settings", "Browsing"];
+    private static readonly string[] LayoutGroups = ["Dashboards", "Records", "Settings", "Browsing"];
 
     /// <summary>The page layouts, the blank page first, then by group and A to Z: not templates, since a page made from one is yours to fill in.</summary>
     public IReadOnlyList<Block> Layouts { get; }

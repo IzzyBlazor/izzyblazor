@@ -6,6 +6,6 @@
   "kind": "layout",
   "base": { "item": "page" },
   "tags": ["Records"],
-  "summary": "A wide column for a record's sections, and a narrow one for its status.",
-  "components": ["Container", "PageHeader", "Breadcrumb", "Button", "Column", "Grid", "Card", "Skeleton"]
+  "summary": "A wide column for a record's content, and its details in a card beside it.",
+  "components": ["Container", "PageHeader", "Breadcrumb", "Button", "Column", "Grid", "Heading", "Card", "DescriptionList", "Skeleton"]
 }

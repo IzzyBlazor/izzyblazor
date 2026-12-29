@@ -11,30 +11,37 @@
                 <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Edit</Button>
             </PageHeaderActions>
         </PageHeader>
-        <Card>
-            <DescriptionList Orientation="Orientation.Vertical" Columns="new() { Base = 2, Lg = 4 }">
-                <DescriptionItem Term="Fact 1"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
-                <DescriptionItem Term="Fact 2"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
-                <DescriptionItem Term="Fact 3"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
-                <DescriptionItem Term="Fact 4"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
-            </DescriptionList>
-        </Card>
+        <DescriptionList Orientation="Orientation.Vertical" Columns="new() { Base = 2, Lg = 4 }">
+            <DescriptionItem Term="Fact 1"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
+            <DescriptionItem Term="Fact 2"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
+            <DescriptionItem Term="Fact 3"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
+            <DescriptionItem Term="Fact 4"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
+        </DescriptionList>
         @* The open tab is in the address (?tab=), so each has a link. *@
         <Tabs Label="Sections" QueryKey="tab">
             <Tab Label="Tab 1">
-                <Column Gap="4">
-                    <Card Title="Card 1" TitleLevel="2"><Skeleton Height="Length.Rem(12)" /></Card>
-                    <Grid Columns="new() { Base = 1, Md = 2 }" Gap="4">
-                        <Card Title="Card 2" TitleLevel="2"><Skeleton Height="Length.Rem(8)" /></Card>
-                        <Card Title="Card 3" TitleLevel="2"><Skeleton Height="Length.Rem(8)" /></Card>
+                <Column Gap="8">
+                    <Column Gap="3">
+                        <Heading Level="2" Size="TextSize.Md">Section 1</Heading>
+                        <Skeleton Height="Length.Rem(12)" />
+                    </Column>
+                    <Grid Columns="new() { Base = 1, Md = 2 }" Gap="8">
+                        <Column Gap="3">
+                            <Heading Level="2" Size="TextSize.Md">Section 2</Heading>
+                            <Skeleton Height="Length.Rem(8)" />
+                        </Column>
+                        <Column Gap="3">
+                            <Heading Level="2" Size="TextSize.Md">Section 3</Heading>
+                            <Skeleton Height="Length.Rem(8)" />
+                        </Column>
                     </Grid>
                 </Column>
             </Tab>
             <Tab Label="Tab 2">
-                <Card Title="Card 4" TitleLevel="2"><Skeleton Height="Length.Rem(20)" /></Card>
+                <Skeleton Height="Length.Rem(20)" />
             </Tab>
             <Tab Label="Tab 3">
-                <Card Title="Card 5" TitleLevel="2"><Skeleton Height="Length.Rem(20)" /></Card>
+                <Skeleton Height="Length.Rem(20)" />
             </Tab>
         </Tabs>
     </Column>

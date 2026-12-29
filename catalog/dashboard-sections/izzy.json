@@ -6,6 +6,6 @@
   "kind": "layout",
   "base": { "item": "page" },
   "tags": ["Dashboards"],
-  "summary": "Three titled sections, each with its own row of cards.",
-  "components": ["Container", "PageHeader", "Column", "Grid", "Card", "Skeleton", "Heading"]
+  "summary": "Three titled sections: a row of figures, a row of cards and one wide area.",
+  "components": ["Container", "PageHeader", "Column", "Grid", "Heading", "Stat", "Card", "Skeleton"]
 }

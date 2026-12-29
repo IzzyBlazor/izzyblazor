@@ -2,20 +2,20 @@
 <Container Size="ContainerSize.Xl" Gutters="false">
     <Column Gap="6">
         <PageHeader Title="Dashboard tiles" />
-        <Column Gap="4">
-            <Grid Columns="new() { Base = 1, Sm = 2, Lg = 4 }" Gap="4">
-                <Card Title="Card 1" TitleLevel="2"><Skeleton Height="Length.Rem(3)" /></Card>
-                <Card Title="Card 2" TitleLevel="2"><Skeleton Height="Length.Rem(3)" /></Card>
-                <Card Title="Card 3" TitleLevel="2"><Skeleton Height="Length.Rem(3)" /></Card>
-                <Card Title="Card 4" TitleLevel="2"><Skeleton Height="Length.Rem(3)" /></Card>
+        <Column Gap="8">
+            <Grid Columns="new() { Base = 2, Lg = 4 }" Gap="6">
+                <Stat Label="Figure 1"><Skeleton Height="Length.Rem(2.25)" /></Stat>
+                <Stat Label="Figure 2"><Skeleton Height="Length.Rem(2.25)" /></Stat>
+                <Stat Label="Figure 3"><Skeleton Height="Length.Rem(2.25)" /></Stat>
+                <Stat Label="Figure 4"><Skeleton Height="Length.Rem(2.25)" /></Stat>
             </Grid>
             <Grid Columns="new() { Base = 1, Md = 2, Xl = 3 }" Gap="4">
+                <Card Title="Card 1" TitleLevel="2"><Skeleton Height="Length.Rem(12)" /></Card>
+                <Card Title="Card 2" TitleLevel="2"><Skeleton Height="Length.Rem(12)" /></Card>
+                <Card Title="Card 3" TitleLevel="2"><Skeleton Height="Length.Rem(12)" /></Card>
+                <Card Title="Card 4" TitleLevel="2"><Skeleton Height="Length.Rem(12)" /></Card>
                 <Card Title="Card 5" TitleLevel="2"><Skeleton Height="Length.Rem(12)" /></Card>
                 <Card Title="Card 6" TitleLevel="2"><Skeleton Height="Length.Rem(12)" /></Card>
-                <Card Title="Card 7" TitleLevel="2"><Skeleton Height="Length.Rem(12)" /></Card>
-                <Card Title="Card 8" TitleLevel="2"><Skeleton Height="Length.Rem(12)" /></Card>
-                <Card Title="Card 9" TitleLevel="2"><Skeleton Height="Length.Rem(12)" /></Card>
-                <Card Title="Card 10" TitleLevel="2"><Skeleton Height="Length.Rem(12)" /></Card>
             </Grid>
         </Column>
     </Column>

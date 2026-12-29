@@ -2,16 +2,19 @@
 <Container Size="ContainerSize.Xl" Gutters="false">
     <Column Gap="6">
         <PageHeader Title="Dashboard focus" />
-        <Column Gap="4">
-            <Grid Columns="new() { Base = 1, Md = 3 }" Gap="4">
-                <GridItem ColSpan="new() { Md = 3, Lg = 2 }" RowSpan="new() { Lg = 3 }">
-                    <Card Title="Card 1" TitleLevel="2" Height="Length.Full"><Skeleton Height="Length.Rem(18)" Grow /></Card>
-                </GridItem>
-                <Card Title="Card 2" TitleLevel="2"><Skeleton Height="Length.Rem(5)" /></Card>
-                <Card Title="Card 3" TitleLevel="2"><Skeleton Height="Length.Rem(5)" /></Card>
-                <Card Title="Card 4" TitleLevel="2"><Skeleton Height="Length.Rem(5)" /></Card>
+        <Column Gap="8">
+            <Grid Template='new() { Base = "minmax(0, 1fr)", Lg = "minmax(0, 2fr) minmax(0, 1fr)" }' Gap="new() { Base = 6, Lg = 8 }">
+                <Card Title="Card 1" TitleLevel="2"><Skeleton Height="Length.Rem(18)" /></Card>
+                <Grid Columns="new() { Base = 1, Sm = 3, Lg = 1 }" Gap="6">
+                    <Stat Label="Figure 1"><Skeleton Height="Length.Rem(2.25)" /></Stat>
+                    <Stat Label="Figure 2"><Skeleton Height="Length.Rem(2.25)" /></Stat>
+                    <Stat Label="Figure 3"><Skeleton Height="Length.Rem(2.25)" /></Stat>
+                </Grid>
             </Grid>
-            <Card Title="Card 5" TitleLevel="2"><Skeleton Height="Length.Rem(14)" /></Card>
+            <Column Gap="3">
+                <Heading Level="2" Size="TextSize.Md">Section 1</Heading>
+                <Skeleton Height="Length.Rem(14)" />
+            </Column>
         </Column>
     </Column>
 </Container>

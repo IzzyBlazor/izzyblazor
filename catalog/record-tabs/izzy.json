@@ -7,5 +7,5 @@
   "base": { "item": "page" },
   "tags": ["Records"],
   "summary": "A record's key facts in a row, with the rest of it in tabs below.",
-  "components": ["Container", "PageHeader", "Breadcrumb", "Button", "Column", "Card", "DescriptionList", "Tabs", "Grid", "Skeleton"]
+  "components": ["Container", "PageHeader", "Breadcrumb", "Button", "Column", "DescriptionList", "Tabs", "Grid", "Heading", "Skeleton"]
 }

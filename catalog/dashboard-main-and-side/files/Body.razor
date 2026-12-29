@@ -5,19 +5,30 @@
 @*#else *@
         <PageHeader Title="{{Title}}" />
 @*#endif *@
-        <Grid Template='new() { Base = "minmax(0, 1fr)", Lg = "minmax(0, 2fr) minmax(0, 1fr)" }' Gap="4">
-            <Column Gap="4">
-                <Card Title="Card 1" TitleLevel="2"><Skeleton Height="Length.Rem(18)" /></Card>
+        <Grid Template='new() { Base = "minmax(0, 1fr)", Lg = "minmax(0, 2fr) minmax(0, 1fr)" }' Gap="8" Align="Align.Start">
+            <Column Gap="8">
+                <Column Gap="3">
+                    <Heading Level="2" Size="TextSize.Md">Section 1</Heading>
+                    <Skeleton Height="Length.Rem(18)" />
+                </Column>
                 <Grid Columns="new() { Base = 1, Md = 2 }" Gap="4">
+                    <Card Title="Card 1" TitleLevel="2"><Skeleton Height="Length.Rem(10)" /></Card>
                     <Card Title="Card 2" TitleLevel="2"><Skeleton Height="Length.Rem(10)" /></Card>
-                    <Card Title="Card 3" TitleLevel="2"><Skeleton Height="Length.Rem(10)" /></Card>
                 </Grid>
-                <Card Title="Card 4" TitleLevel="2"><Skeleton Height="Length.Rem(12)" /></Card>
+                <Column Gap="3">
+                    <Heading Level="2" Size="TextSize.Md">Section 2</Heading>
+                    <Skeleton Height="Length.Rem(12)" />
+                </Column>
             </Column>
-            <Column Gap="4">
-                <Card Title="Card 5" TitleLevel="2"><Skeleton Height="Length.Rem(10)" /></Card>
-                <Card Title="Card 6" TitleLevel="2"><Skeleton Height="Length.Rem(18)" /></Card>
-                <Card Title="Card 7" TitleLevel="2"><Skeleton Height="Length.Rem(12)" /></Card>
+            <Column Gap="8">
+                <Column Gap="3">
+                    <Heading Level="2" Size="TextSize.Md">Section 3</Heading>
+                    <Skeleton Height="Length.Rem(14)" />
+                </Column>
+                <Column Gap="3">
+                    <Heading Level="2" Size="TextSize.Md">Section 4</Heading>
+                    <Skeleton Height="Length.Rem(20)" />
+                </Column>
             </Column>
         </Grid>
     </Column>

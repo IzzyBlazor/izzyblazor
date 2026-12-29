@@ -14,23 +14,26 @@
                 <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Edit</Button>
             </PageHeaderActions>
         </PageHeader>
-        <Grid Template='new() { Base = "minmax(0, 1fr)", Lg = "minmax(0, 1fr) 20rem" }' Gap="4" Align="Align.Start">
-            <Column Gap="4">
-                <Card Title="Card 1" TitleLevel="2">
-                    <Grid Columns="new() { Base = 1, Sm = 2 }" Gap="4">
-                        <Skeleton Height="Length.Rem(3)" />
-                        <Skeleton Height="Length.Rem(3)" />
-                        <Skeleton Height="Length.Rem(3)" />
-                        <Skeleton Height="Length.Rem(3)" />
-                    </Grid>
-                </Card>
-                <Card Title="Card 2" TitleLevel="2"><Skeleton Height="Length.Rem(14)" /></Card>
-                <Card Title="Card 3" TitleLevel="2"><Skeleton Height="Length.Rem(8)" /></Card>
+        <Grid Template='new() { Base = "minmax(0, 1fr)", Lg = "minmax(0, 1fr) 20rem" }' Gap="new() { Base = 6, Lg = 8 }" Align="Align.Start">
+            <Column Gap="8">
+                <Column Gap="3">
+                    <Heading Level="2" Size="TextSize.Md">Section 1</Heading>
+                    <Skeleton Height="Length.Rem(16)" />
+                </Column>
+                <Column Gap="3">
+                    <Heading Level="2" Size="TextSize.Md">Section 2</Heading>
+                    <Skeleton Height="Length.Rem(12)" />
+                </Column>
             </Column>
-            <Column Gap="4">
-                <Card Title="Card 4" TitleLevel="2"><Skeleton Height="Length.Rem(6)" /></Card>
-                <Card Title="Card 5" TitleLevel="2"><Skeleton Height="Length.Rem(12)" /></Card>
-            </Column>
+            <Card Title="Details" TitleLevel="2">
+                <DescriptionList Orientation="Orientation.Vertical">
+                    <DescriptionItem Term="Fact 1"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
+                    <DescriptionItem Term="Fact 2"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
+                    <DescriptionItem Term="Fact 3"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
+                    <DescriptionItem Term="Fact 4"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
+                    <DescriptionItem Term="Fact 5"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
+                </DescriptionList>
+            </Card>
         </Grid>
     </Column>
 </Container>
