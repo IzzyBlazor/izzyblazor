@@ -5,8 +5,7 @@ namespace IzzyBlazor;
 
 /// <summary>
 /// The top of a section of a landing or marketing page: an optional eyebrow, a heading and a
-/// sentence under it, centered over the section's content by default. For the top of an app
-/// page, with actions at the end, use <see cref="PageHeader"/>.
+/// sentence under it. For the top of an app page, with actions at the end, use <see cref="PageHeader"/>.
 /// </summary>
 /// <example>
 /// <code>
@@ -55,11 +54,12 @@ public class SectionHeader : StyledComponentBase
     [Parameter] public RenderFragment? EyebrowTemplate { get; set; }
 
     /// <summary>
-    /// Where the text sits, per breakpoint. Defaults to <see cref="TextAlign.Center"/>. Over
-    /// content that starts at the edge on phones, such as a list of features, use
+    /// Where the text sits, per breakpoint. Defaults to <see cref="TextAlign.Start"/>, in line with
+    /// the content under it. Over centered content, such as a closing call to action, use
+    /// <see cref="TextAlign.Center"/>; to center it on wide screens only, use
     /// <c>new() { Base = TextAlign.Start, Md = TextAlign.Center }</c>.
     /// </summary>
-    [Parameter] public Responsive<TextAlign> Align { get; set; } = TextAlign.Center;
+    [Parameter] public Responsive<TextAlign> Align { get; set; } = TextAlign.Start;
 
     /// <summary>
     /// The heading's size, when <see cref="TitleLevel"/>'s isn't right. By default the size follows

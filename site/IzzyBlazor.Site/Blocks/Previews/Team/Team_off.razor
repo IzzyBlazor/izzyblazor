@@ -4,7 +4,7 @@
 <Section Spacing="SectionSpacing.Lg" aria-labelledby="team-title">
     <Container Size="ContainerSize.Lg" Align="ContainerAlign.Center" Gutters="false">
         <Column Gap="new() { Base = 10, Md = 12 }" Align="Align.Center">
-            <SectionHeader Title="The people behind MyApp" TitleId="team-title" Description="A small team in four countries, working on one product." AlignSelf="Align.Stretch" />
+            <SectionHeader Title="The people behind MyApp" TitleId="team-title" Description="A small team in four countries, working on one product." Align="TextAlign.Center" AlignSelf="Align.Stretch" />
             <Grid As="ul" Columns="new() { Base = 2, Md = 4 }" Gap="new() { Base = 8, Md = 10 }" AlignSelf="Align.Stretch">
                 @foreach (var (person, i) in People.Select((p, i) => (p, i)))
                 {

@@ -6,7 +6,7 @@
 <Section Spacing="SectionSpacing.Lg" aria-labelledby="pricing-title">
     <Container Size="ContainerSize.Lg" Align="ContainerAlign.Center" Gutters="false">
         <Column Gap="new() { Base = 8, Md = 10 }" Align="Align.Center">
-            <SectionHeader Eyebrow="Pricing" Title="Simple, fair pricing" TitleId="pricing-title" TitleLevel="2" Description="Start free. Upgrade when your team grows." AlignSelf="Align.Stretch" />
+            <SectionHeader Eyebrow="Pricing" Title="Simple, fair pricing" TitleId="pricing-title" TitleLevel="2" Description="Start free. Upgrade when your team grows." Align="TextAlign.Center" AlignSelf="Align.Stretch" />
             @* Links, so the switch works on a static page and a yearly price can be linked to. *@
             <TabNav Label="Billing period" Variant="TabsVariant.Segmented">
                 <TabLink Href="@BillingHref("monthly")" Label="Monthly" Current="!ShowYearly" />
