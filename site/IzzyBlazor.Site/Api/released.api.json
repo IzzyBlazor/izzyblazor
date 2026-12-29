@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0-alpha.46",
+  "version": "0.1.0-alpha.47",
   "components": [
     {
       "name": "Accordion",
@@ -12971,6 +12971,11 @@
           "addedIn": "0.1.0-alpha.37"
         },
         {
+          "name": "HideExternalIcon",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.47"
+        },
+        {
           "name": "NewTabLabel",
           "type": "string?",
           "addedIn": "0.1.0-alpha.37"
@@ -18272,6 +18277,7 @@
         "IzzyComponentBase"
       ],
       "important": [
+        "Variant",
         "Breakpoint",
         "MenuButtonPosition"
       ],
@@ -18283,6 +18289,11 @@
         {
           "name": "Breakpoint",
           "type": "Breakpoint"
+        },
+        {
+          "name": "Variant",
+          "type": "SiteNavVariant",
+          "addedIn": "0.1.0-alpha.47"
         },
         {
           "name": "Label",
@@ -18311,7 +18322,8 @@
       "methods": [],
       "types": [
         "Breakpoint",
-        "MenuButtonPosition"
+        "MenuButtonPosition",
+        "SiteNavVariant"
       ]
     },
     {
@@ -34542,6 +34554,25 @@
           "type": "SidebarPosition"
         }
       ]
+    },
+    {
+      "name": "SiteNavVariant",
+      "fullName": "IzzyBlazor.SiteNavVariant",
+      "kind": "enum",
+      "package": "IzzyBlazor.Core",
+      "members": [
+        {
+          "name": "Soft",
+          "type": "SiteNavVariant",
+          "addedIn": "0.1.0-alpha.47"
+        },
+        {
+          "name": "Line",
+          "type": "SiteNavVariant",
+          "addedIn": "0.1.0-alpha.47"
+        }
+      ],
+      "addedIn": "0.1.0-alpha.47"
     },
     {
       "name": "SliderMark",
