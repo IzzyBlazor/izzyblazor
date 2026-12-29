@@ -110,6 +110,28 @@ public sealed class CliTests : IDisposable
             File.ReadAllText(Path.Combine(_work, "Site", "Components", "Layout", "MainLayout.razor")).ReplaceLineEndings("\n"));
     }
 
+    // Articles' heading starts at the edge from alpha.48 on: an app with an older IzzyBlazor is told, and gets the block.
+    // The Call to action's Banner looks the same with either.
+    [AccountFact]
+    public void A_block_made_for_a_newer_IzzyBlazor_says_what_differs()
+    {
+        Assert.Equal(0, Izzy(_work, "new", "starter", "blazor", "-n", "Acme", "--no-restore").Exit);
+        var app = Path.Combine(_work, "Acme");
+        JsonArray Warnings(string block) => JsonNode.Parse(Izzy(app, "add", "block", block, "--dry-run", "--json").Out)!["warningsDetail"]!.AsArray();
+        Assert.Empty(Warnings("articles"));
+
+        var csproj = Path.Combine(app, "Acme.csproj");
+        File.WriteAllText(csproj, Regex.Replace(File.ReadAllText(csproj), """(Include="IzzyBlazor" Version=")[^"]+""", "${1}0.1.0-alpha.46"));
+        var older = Assert.Single(Warnings("articles"))!;
+        Assert.Equal("package-older", (string)older["id"]!);
+        Assert.Contains("the app has 0.1.0-alpha.46. In an older version the heading is centered.", (string)older["message"]!);
+        Assert.Equal("upgrade", (string)older["fix"]!["args"]![0]!);
+        Assert.Empty(Warnings("cta"));
+        var added = Izzy(app, "add", "block", "articles");
+        Assert.Equal(0, added.Exit);
+        Assert.Contains("warning: articles: it's made for IzzyBlazor", added.Error);
+    }
+
     // The footer is the shell's AppFooter, one to a layout; a layout with no shell has it after the page's body.
     [AccountFact]
     public void The_footer_block_is_the_shell_s_footer()
@@ -131,6 +153,10 @@ public sealed class CliTests : IDisposable
         Assert.Equal(2, again.Exit);
         Assert.Contains("already has an AppFooter", again.Error);
         Assert.Equal(before, Read());
+        // An editor knows both by their ids, and which layout.
+        JsonNode Detail(params string[] more) => Assert.Single(JsonNode.Parse(Add("MainLayout.razor", [.. more, "--dry-run", "--json"]).Out)!["warningsDetail"]!.AsArray())!;
+        Assert.Equal(("footer-exists", "Components/Layout/MainLayout.razor"), ((string)Detail()["id"]!, (string)Detail()["path"]!));
+        Assert.Equal(("footer-replaced", "Components/Layout/MainLayout.razor"), ((string)Detail("--overwrite")["id"]!, (string)Detail("--overwrite")["path"]!));
         Assert.Equal(0, Add("MainLayout.razor", "--holder", "Acme Labs", "--overwrite").Exit);
         Assert.Single(Regex.Matches(Read(), "<AppFooter Sticky>"));
         Assert.Single(Regex.Matches(Read(), "</AppFooter>"));

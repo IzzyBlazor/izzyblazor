@@ -47,6 +47,10 @@
     { "key": "contact", "label": "Contact link", "setting": "ContactText", "options": { "On": "Contact support", "Off": "" } }
   ],
   "preview": { "ContactHref": "#" },
+  // SectionHeader starts at the edge since alpha.48; it was centered.
+  "needs": [
+    { "if": "Layout == \"Split\"", "version": "0.1.0-alpha.48", "message": "In an older version the heading is centered." }
+  ],
   "inserts": [
     { "file": "{{Into}}", "position": "end", "place": true, "textFrom": "layouts/{{Layout}}.razor" }
   ]

@@ -215,6 +215,10 @@ public static class Generator
                 warnings.Add($"{manifest.Id}: {TemplateText.ReplaceTokens(check.Message, tokens).Replace(file, InApp(file), StringComparison.Ordinal)}");
         }
 
+        foreach (var need in manifest.Needs)
+            if ((need.If is null || Condition.Evaluate(need.If, values)) && project.OlderThan(need.Version) is { } older)
+                warnings.Add($"{manifest.Id}: it's made for IzzyBlazor {need.Version} or newer, and the app has {older}. {TemplateText.ReplaceTokens(need.Message, tokens)} Update IzzyBlazor first: izzy upgrade --apply.");
+
         // A component in the server project can't be used from a page in the .Client project, which doesn't
         // reference it. Before files already there are dropped, so adding the item a second time is checked too.
         if (project.Client is { } client)

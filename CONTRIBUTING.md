@@ -515,6 +515,10 @@ that says what to use instead, in a sentence; both when a renamed type's members
 rename whose value changes (a bool that became an enum, an inverted bool) gets a note, not a `"to"`.
 Add by hand what the API file doesn't hold, such as a member of `IzzyText`.
 
+When a release changes how a component looks or behaves and a template relies on the new way, give the
+template's `izzy.json` a `"needs"` entry with the version, the setting it depends on (`"if"`) and what an older
+version does. `izzy add` then warns in an app with an older IzzyBlazor.
+
 For release notes, add `docs/releases/v<version>.md` in the same commit: it heads the GitHub
 release's notes, above the generated list of commits. List every rename, since Razor takes an old
 parameter name silently. Write each paragraph and list item on one line, without wrapping it: GitHub keeps every line

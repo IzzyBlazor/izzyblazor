@@ -999,7 +999,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         if (item.Manifest.Kind.MakesProject())
             throw new UsageException($"{item.Manifest.Id} makes a new project: {item.Manifest.NewCommand()} -n <name>.");
         if (!crud && item.Manifest.Id == "crud") throw new UsageException("Usage: izzy add crud <Model>, such as izzy add crud Customer.");
-        var project = ProjectInfo.FromProject(FindProject(args.Take("project")));
+        var project = WithVersion(ProjectInfo.FromProject(FindProject(args.Take("project"))));
         var host = Path.Combine(project.Directory!, project.Host, project.Name + ".csproj");
         if (!ReferencesIzzyBlazor(File.ReadAllText(host)))
             throw new UsageException($"{Path.GetFileName(host)} doesn't reference IzzyBlazor. Run izzy init first.");
@@ -2653,6 +2653,12 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
             .SelectMany(path => PackageElements(File.ReadAllText(Path.Combine(layout.Root, path))))
             .Select(m => Regex.Match(m.Value, """\sVersion="([^"]*)" """.TrimEnd(), RegexOptions.IgnoreCase).Groups[1].Value).Where(ToolManifest.Exact)
             .Order(Comparer<string>.Create(Releases.Compare)).FirstOrDefault();
+
+    // The app, with its IzzyBlazor version for the warnings of what an item needs.
+    static ProjectInfo WithVersion(ProjectInfo project) => project with
+    {
+        OlderThan = version => AppVersion(AppLayout.Of(project)) is { } has && Releases.Compare(has, version) < 0 ? has : null,
+    };
 
     // The versions izzy upgrade moves: each IzzyBlazor package reference (or central version) to the target, and
     // the app's own izzy in its tool manifest. The oldest version found is where the app comes from.

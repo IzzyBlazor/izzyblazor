@@ -23,7 +23,7 @@ sealed partial class Cli
             throw new UsageException($"--sample brings its own model, {Crud.ReportSample}, so it takes no model's name: izzy add page reports --sample. For reports on a class of yours, leave out --sample.");
         if (!sample && args.Words.Count != 4)
             throw new UsageException("Usage: izzy add page reports <Model>, such as izzy add page reports Order. With no model yet, izzy add page reports --sample brings its own orders.");
-        var app = ProjectInfo.FromProject(FindProject(project));
+        var app = WithVersion(ProjectInfo.FromProject(FindProject(project)));
         if (!ReferencesIzzyBlazor(File.ReadAllText(Path.Combine(app.Directory!, app.Host, app.Name + ".csproj"))))
             throw new UsageException($"{app.Name}.csproj doesn't reference IzzyBlazor. Run izzy init first.");
         var onDisk = app.ReadFile;

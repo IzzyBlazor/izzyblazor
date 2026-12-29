@@ -48,6 +48,10 @@
   "exclude": [
     { "if": "Layout != \"Rows\"", "paths": ["wwwroot/images/feature-screenshot.svg"] }
   ],
+  // SectionHeader starts at the edge since alpha.48; it was centered.
+  "needs": [
+    { "if": "Layout == \"Rows\"", "version": "0.1.0-alpha.48", "message": "In an older version each row's heading is centered." }
+  ],
   "inserts": [
     { "file": "{{Into}}", "position": "end", "place": true, "textFrom": "layouts/{{Layout}}.razor" }
   ]

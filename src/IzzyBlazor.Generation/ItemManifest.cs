@@ -125,6 +125,12 @@ public sealed class ItemManifest
     public IReadOnlyList<CheckSpec> Checks { get; init; } = [];
 
     /// <summary>
+    /// The IzzyBlazor version its markup relies on, where an older one builds but looks or behaves differently: an
+    /// app with an older one gets a warning that says what differs.
+    /// </summary>
+    public IReadOnlyList<NeedSpec> Needs { get; init; } = [];
+
+    /// <summary>
     /// A kit's follow-on commands: <c>izzy new kit</c> runs each, in order, over the new app as it would run in it,
     /// so the kit is made of the pages those commands make (Users, Roles, the audit log, crud pages) rather than
     /// copies of them. Each is an <c>izzy</c> command line without <c>izzy</c>, such as <c>add page users --mode pages</c>.
@@ -211,6 +217,8 @@ public sealed class ItemManifest
                 Required(p.Value!.AsObject(), "file"), Required(p.Value.AsObject(), "pattern"))) ?? new Dictionary<string, FoundSpec>(),
             Checks = (root["checks"] as JsonArray)?.Select(c => new CheckSpec(
                 (string?)c!["if"], Required(c.AsObject(), "file"), Required(c.AsObject(), "pattern"), Required(c.AsObject(), "message"))).ToList() ?? [],
+            Needs = (root["needs"] as JsonArray)?.Select(n => new NeedSpec(
+                (string?)n!["if"], Required(n.AsObject(), "version"), Required(n.AsObject(), "message"))).ToList() ?? [],
             Accessibility = (root["accessibility"] as JsonArray)?.Select(a => Text(a, "accessibility")).ToList() ?? [],
             Requires = (root["requires"] as JsonArray)?.Select(a => Text(a, "requires")).ToList() ?? [],
             Considerations = (root["considerations"] as JsonArray)?.Select(a => Text(a, "considerations")).ToList() ?? [],
@@ -360,6 +368,12 @@ public sealed record FoundSpec(string File, string Pattern);
 /// <param name="Pattern">A regular expression; a match anywhere in the file gives the warning.</param>
 /// <param name="Message">The warning; tokens allowed.</param>
 public sealed record CheckSpec(string? If, string File, string Pattern, string Message);
+
+/// <summary>An IzzyBlazor version the item's markup relies on, for a warning in an app with an older one.</summary>
+/// <param name="If">A condition expression; it's needed only when it holds. Null always.</param>
+/// <param name="Version">The first IzzyBlazor version with what the markup relies on.</param>
+/// <param name="Message">What an older version does, a sentence after the versions ("In an older version the heading is centered."); tokens allowed.</param>
+public sealed record NeedSpec(string? If, string Version, string Message);
 
 /// <summary>Paths moved when <see cref="If"/> holds.</summary>
 /// <param name="If">A condition expression over the settings.</param>

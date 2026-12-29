@@ -1,11 +1,12 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using IzzyBlazor.Generation;
 
 namespace IzzyBlazor.Cli;
 
 /// <summary>
 /// A warning as an object for front ends (<c>warningsDetail</c>, beside the <c>warnings</c> sentences): a stable
-/// <c>id</c>, the sentence, the command that fixes it when izzy can run it with no more input (previewed with
+/// <c>id</c>, the sentence, the file it's about when a front end acts on it, the command that fixes it when izzy can run it with no more input (previewed with
 /// --dry-run --json like any change), and a page to read more. A sentence izzy doesn't know here has a null id.
 /// </summary>
 static class WarningDetails
@@ -19,6 +20,12 @@ static class WarningDetails
 
     static readonly Kind[] Kinds =
     [
+        // izzy add. The update is to this izzy's own version, which every item it has is made for, so the app's izzy stays.
+        new("package-older", R(@"^\S+ it's made for IzzyBlazor \S+ or newer, and the app has \S+\. "),
+            _ => (["upgrade", "--apply", "--to", Generator.IzzyBlazorVersion, "--no-build"], "Update IzzyBlazor")),
+        new("footer-exists", R(@"^footer: (?<path>.+) already has an AppFooter")),
+        new("footer-replaced", R(@"^footer: (?<path>.+) had an AppFooter, and this block replaces")),
+
         // izzy auth
         new("client-secret-in-settings", R(@"appsettings\.json \(or its Development file\) has \S+: anyone with the code has it")),
         new("two-logins", R(@"adds Individual accounts and .+ as the app's login: izzy sets up one of them")),
@@ -95,7 +102,7 @@ static class WarningDetails
     /// <summary>Whether a sentence is a suggestion, which a person sees as one too.</summary>
     public static bool Suggests(string warning) => Kinds.Any(k => k.Suggestion && k.Pattern.IsMatch(warning));
 
-    /// <summary>One warning as an object: <c>{ id, level, message, fix?: { args, label }, docs? }</c>.</summary>
+    /// <summary>One warning as an object: <c>{ id, level, message, path?, fix?: { args, label }, docs? }</c>.</summary>
     public static JsonObject Of(string warning)
     {
         foreach (var kind in Kinds)
@@ -103,6 +110,7 @@ static class WarningDetails
             var match = kind.Pattern.Match(warning);
             if (!match.Success) continue;
             var detail = new JsonObject { ["id"] = kind.Id, ["level"] = kind.Suggestion ? "suggestion" : "warning", ["message"] = warning };
+            if (match.Groups["path"] is { Success: true } path) detail["path"] = path.Value;
             if (kind.Fix?.Invoke(match) is { } fix)
                 detail["fix"] = new JsonObject { ["args"] = new JsonArray([.. fix.Args.Select(a => (JsonNode)a)]), ["label"] = fix.Label };
             if (kind.Docs is not null) detail["docs"] = kind.Docs;

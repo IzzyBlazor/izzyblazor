@@ -60,6 +60,10 @@
     { "key": "consent", "label": "Consent", "setting": "Consent", "options": { "Off": "false", "On": "true" } }
   ],
   "preview": { "PrivacyHref": "#" },
+  // SectionHeader starts at the edge since alpha.48; it was centered.
+  "needs": [
+    { "if": "!Band", "version": "0.1.0-alpha.48", "message": "In an older version the heading is centered." }
+  ],
   "inserts": [
     { "file": "{{Into}}", "position": "end", "place": true, "textFrom": "SignUp.razor" }
   ]

@@ -51,6 +51,12 @@ public sealed record ProjectInfo(string Name, string RootNamespace)
     /// <summary>More tokens, worked out from the project (init's: the layout file, Bootstrap's address).</summary>
     public IReadOnlyDictionary<string, string> Tokens { get; init; } = new Dictionary<string, string>();
 
+    /// <summary>
+    /// The app's IzzyBlazor version when it is older than the one given; null when it isn't, when it can't be read
+    /// (<c>$(IzzyVersion)</c>), and for a new project. For the warnings of <see cref="ItemManifest.Needs"/>.
+    /// </summary>
+    public Func<string, string?> OlderThan { get; init; } = _ => null;
+
     /// <summary>A new project: the namespace comes from the name, as <c>dotnet new</c> works it out, and no files exist yet.</summary>
     public static ProjectInfo ForNewProject(string name) => new(name, Names.SafeNamespace(name));
 

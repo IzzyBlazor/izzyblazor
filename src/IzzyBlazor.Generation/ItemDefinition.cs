@@ -102,6 +102,7 @@ public sealed class ItemDefinition
             Restore = k.Restore ?? b.Restore,
             Found = b.Found.Concat(k.Found).ToDictionary(),
             Checks = [.. b.Checks, .. k.Checks],
+            Needs = [.. b.Needs, .. k.Needs],
             Steps = k.Steps,
             Replaces = k.Replaces,
             Accessibility = k.Accessibility.Count > 0 ? k.Accessibility : b.Accessibility,

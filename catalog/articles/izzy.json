@@ -43,6 +43,10 @@
     { "key": "all", "label": "All posts link", "setting": "AllText", "options": { "On": "All posts", "Off": "" } }
   ],
   "preview": { "AllHref": "#", "LinkBase": "#" },
+  // SectionHeader starts at the edge since alpha.48; it was centered.
+  "needs": [
+    { "version": "0.1.0-alpha.48", "message": "In an older version the heading is centered." }
+  ],
   "inserts": [
     { "file": "{{Into}}", "position": "end", "place": true, "textFrom": "Articles.razor" }
   ]

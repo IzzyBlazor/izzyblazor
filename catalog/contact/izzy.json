@@ -44,6 +44,10 @@
     "The honeypot field is hidden from screen readers and skipped by the Tab key."
   ],
   "preview": { "LinkBase": "#", "PrivacyHref": "#" },
+  // SectionHeader starts at the edge since alpha.48; it was centered.
+  "needs": [
+    { "version": "0.1.0-alpha.48", "message": "In an older version the heading is centered." }
+  ],
   "inserts": [
     { "file": "{{Into}}", "position": "end", "place": true, "textFrom": "Contact.razor" }
   ]

@@ -50,6 +50,10 @@
   "exclude": [
     { "if": "Layout != \"Split\"", "paths": ["wwwroot/images/cta-screenshot.svg"] }
   ],
+  // SectionHeader starts at the edge since alpha.48; it was centered.
+  "needs": [
+    { "if": "Layout == \"Split\"", "version": "0.1.0-alpha.48", "message": "In an older version the heading is centered." }
+  ],
   "inserts": [
     { "file": "{{Into}}", "position": "end", "place": true, "textFrom": "layouts/{{Layout}}.razor" }
   ]
