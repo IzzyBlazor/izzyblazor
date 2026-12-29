@@ -7,7 +7,7 @@
 
 @if (_layout is not null)
 {
-    <PageMeta Title="@($"{_layout.Name} page layout · IzzyBlazor")" Description="@(_layout.Manifest.Summary ?? _layout.Name)" />
+    <PageMeta Title="@($"{_layout.Name}{(_layout.IsBlank ? "" : " page layout")} · IzzyBlazor")" Description="@(_layout.Manifest.Summary ?? _layout.Name)" />
 
     <article class="site-article">
         <Stack Gap="4" Class="site-pagehead">
@@ -22,18 +22,29 @@
         <BlockScreens Block="_layout" />
 
         <Heading Level="2">Add it to your project</Heading>
-        <Code Block Language="bash">@($"izzy add layout {_layout.Id} --name Sales --nav")</Code>
+        <Code Block Language="bash">@_layout.LayoutCommand("Sales")</Code>
         <TextBlock>
             izzy creates <Code>Components/Pages/Sales.razor</Code> with the route <Code>/sales</Code>, and adds a link to it
             in the app's menu. No account needed.
         </TextBlock>
 
         <Heading Level="2">Build your page</Heading>
+        @if (_layout.IsBlank)
+        {
+            <TextBlock>
+                Put your content in the <Anchor Href="docs/components/column">Column</Anchor>, under the
+                <Anchor Href="docs/components/page-header">PageHeader</Anchor>. For the title, the line under it and the
+                rest of the options, see <Anchor Href="tools/cli/pages">Pages and components</Anchor>.
+            </TextBlock>
+        }
+        else
+        {
         <TextBlock>
             Give each card its title, and replace its <Anchor Href="docs/components/skeleton">Skeleton</Anchor> with your
             chart, table or figure. Remove the cards you don't need. The page takes the same options as
             <code>izzy add page</code>: see <Anchor Href="tools/cli/pages">Pages and components</Anchor>.
         </TextBlock>
+        }
         <Code Block Language="razor" Title="Components/Pages/Sales.razor">@_code</Code>
 
         <ComponentsUsed Manifest="_layout.Manifest" />

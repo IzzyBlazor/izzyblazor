@@ -121,8 +121,8 @@ public sealed class TemplateGallery
     /// <summary>A kind's items, A to Z.</summary>
     public IEnumerable<GalleryItem> OfKind(TemplateKind kind) => All.Where(i => i.Kind == kind);
 
-    /// <summary>A kind's heading: Starters, App kits, Pages, Blocks.</summary>
-    public static string Heading(TemplateKind kind) => kind == TemplateKind.Kits ? "App kits" : kind.ToString();
+    /// <summary>A kind's heading: Starters, App kits, Page templates, Blocks.</summary>
+    public static string Heading(TemplateKind kind) => kind switch { TemplateKind.Kits => "App kits", TemplateKind.Pages => "Page templates", _ => kind.ToString() };
 
     /// <summary>A kind's filter value and its address's segment: starters, kits, pages, blocks.</summary>
     public static string Slug(TemplateKind kind) => kind.ToString().ToLowerInvariant();

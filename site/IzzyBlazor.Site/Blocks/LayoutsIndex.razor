@@ -2,9 +2,9 @@
 @inject BlockCatalog Blocks
 
 @* The page layouts (catalog items of kind layout), apart from the Templates gallery: a template works when you add
-   it, a layout is a page of empty cards you build in. Free, no account. *@
+   it, a layout is a page you build in, blank or with empty cards. Free, no account. *@
 
-<PageMeta Title="Page layouts · IzzyBlazor" Description="Responsive page layouts for Blazor dashboards: add one with izzy and build your own content in it. Free, no account." />
+<PageMeta Title="Page layouts · IzzyBlazor" Description="Page layouts for Blazor, blank or arranged for a dashboard: add one with izzy and build your own content in it. Free, no account." />
 
 <article class="site-article site-article-wide">
     <Stack Gap="3" Class="site-pagehead">
@@ -13,28 +13,22 @@
         </Breadcrumb>
         <Heading Level="1" Size="TextSize.Xl3">Page layouts</Heading>
         <div class="site-lead">
-            Start a page from an arrangement of empty cards and build your own content in them. Each layout is already
-            fitted to desktops, tablets and phones. They're free, with no account.
+            Start with a blank page, or with empty cards already arranged for a dashboard, and build your own content in
+            it. Every layout fits desktops, tablets and phones, and none needs an account.
         </div>
         <Code Block Language="bash">izzy add layout dashboard-focus --name Sales --nav</Code>
     </Stack>
 
-    <section class="site-blocks-group" aria-labelledby="dashboards">
-        <div class="site-blocks-group-head">
-            <Heading Level="2" Size="TextSize.Xl" id="dashboards">Dashboards</Heading>
-            <span class="site-blocks-count">@Blocks.Layouts.Count</span>
-        </div>
-        <Grid Columns="new() { Base = 1, Md = 3 }" Gap="5" Class="site-block-cards">
-            @foreach (var item in Blocks.Layouts)
-            {
-                <Card Title="@item.Name" TitleLevel="3" Description="@item.Manifest.Summary" Href="@item.Href" Class="site-block-card"
-                      Orientation="new() { Base = Orientation.Horizontal, Md = Orientation.Vertical }">
-                    <CardMedia Width="Length.Px(120)">
-                        <Image Src="@item.Picture" Alt="" Ratio="16 / 10.0" Fit="ImageFit.Cover" Class="site-block-picture site-pic-light" />
-                        <Image Src="@item.PictureDark" Alt="" Ratio="16 / 10.0" Fit="ImageFit.Cover" Class="site-block-picture site-pic-dark" />
-                    </CardMedia>
-                </Card>
-            }
-        </Grid>
-    </section>
+    <Grid Columns="new() { Base = 1, Md = 3 }" Gap="5" Class="site-block-cards">
+        @foreach (var item in Blocks.Layouts)
+        {
+            <Card Title="@item.Name" TitleLevel="2" Description="@item.Manifest.Summary" Href="@item.Href" Class="site-block-card"
+                  Orientation="new() { Base = Orientation.Horizontal, Md = Orientation.Vertical }">
+                <CardMedia Width="Length.Px(120)">
+                    <Image Src="@item.Picture" Alt="" Ratio="16 / 10.0" Fit="ImageFit.Cover" Class="site-block-picture site-pic-light" />
+                    <Image Src="@item.PictureDark" Alt="" Ratio="16 / 10.0" Fit="ImageFit.Cover" Class="site-block-picture site-pic-dark" />
+                </CardMedia>
+            </Card>
+        }
+    </Grid>
 </article>

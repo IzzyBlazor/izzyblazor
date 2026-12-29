@@ -19,6 +19,8 @@ static class Pictures
     {
         ItemKind.Block => Site + "templates/blocks/" + m.Id,
         ItemKind.Layout => Site + "templates/layouts/" + m.Id,
+        // The page izzy add page --name makes is the first of the page layouts.
+        _ when m.Id == "page" => Site + "templates/layouts/blank",
         ItemKind.Page when m.Previewed() => Site + "templates/pages/" + m.Id,
         ItemKind.Starter => Site + "templates/starters/" + m.Id,
         ItemKind.Kit => Site + "templates/kits/" + m.Id,

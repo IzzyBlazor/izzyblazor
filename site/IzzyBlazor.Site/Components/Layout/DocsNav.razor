@@ -67,7 +67,7 @@ else
 <NavMenu Variant="NavMenuVariant.Docs">
     @if (_area == DocsArea.Templates)
     {
-        @* Every template under its kind's heading (Starters, App kits, Pages, Blocks), A to Z: tags filter the
+        @* Every template under its kind's heading (Starters, App kits, Page templates, Blocks), A to Z: tags filter the
            gallery, and kinds are few enough that no heading holds one item. *@
         <NavItem Href="templates" Match="NavLinkMatch.All">Overview</NavItem>
         @if (Gallery.Base is { } start)
@@ -76,6 +76,15 @@ else
         }
         @foreach (var kind in Enum.GetValues<TemplateKind>())
         {
+            @if (kind == TemplateKind.Pages)
+            {
+                @* Apart from the templates: a page layout is empty, for you to build in. *@
+                <NavLabel Href="templates/layouts" Current="@(Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0] == "templates/layouts")">Page layouts</NavLabel>
+                @foreach (var item in Blocks.Layouts)
+                {
+                    <NavItem Href="@item.Href">@item.Name</NavItem>
+                }
+            }
             <NavLabel>@TemplateGallery.Heading(kind)</NavLabel>
             @foreach (var item in Gallery.OfKind(kind))
             {
@@ -91,12 +100,6 @@ else
                     }
                 </NavItem>
             }
-        }
-        @* Apart from the templates: a page layout is empty, for you to build in. *@
-        <NavLabel Href="templates/layouts" Current="@(Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0] == "templates/layouts")">Page layouts</NavLabel>
-        @foreach (var item in Blocks.Layouts)
-        {
-            <NavItem Href="@item.Href">@item.Name</NavItem>
         }
     }
     else if (_area == DocsArea.Tools)

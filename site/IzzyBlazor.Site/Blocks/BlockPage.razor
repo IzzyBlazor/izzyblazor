@@ -26,7 +26,7 @@ else if (_block is not null)
         <Stack Gap="4" Class="site-pagehead">
             <Breadcrumb>
                 <BreadcrumbItem Href="templates">Templates</BreadcrumbItem>
-                <BreadcrumbItem Href="@(_block.IsPage ? "templates?kind=pages" : "templates?kind=blocks")">@(_block.IsPage ? "Pages" : "Blocks")</BreadcrumbItem>
+                <BreadcrumbItem Href="@(_block.IsPage ? "templates?kind=pages" : "templates?kind=blocks")">@(_block.IsPage ? "Page templates" : "Blocks")</BreadcrumbItem>
             </Breadcrumb>
             <Row Gap="3" Align="Align.Center" Wrap>
                 <Heading Level="1" Size="TextSize.Xl3">@_block.Name</Heading>

@@ -12,16 +12,22 @@ public sealed record Block(ItemDefinition Definition)
     public ItemManifest Manifest => Definition.Manifest;
 
     /// <summary>The id, as in <c>izzy add block hero</c> and <c>/templates/blocks/hero</c>.</summary>
-    public string Id => Manifest.Id;
+    public string Id => IsBlank ? "blank" : Manifest.Id;
 
     /// <summary>The name, such as "Hero".</summary>
-    public string Name => Manifest.Name;
+    public string Name => IsBlank ? "Blank page" : Manifest.Name;
 
     /// <summary>A page template, which owns its route, rather than a block.</summary>
-    public bool IsPage => Manifest.Kind == ItemKind.Page;
+    public bool IsPage => Manifest.Kind == ItemKind.Page && !IsBlank;
 
     /// <summary>A page layout: a new page of empty cards to build in, listed apart from the templates (<see cref="BlockCatalog.Layouts"/>).</summary>
-    public bool IsLayout => Manifest.Kind == ItemKind.Layout;
+    public bool IsLayout => Manifest.Kind == ItemKind.Layout || IsBlank;
+
+    /// <summary>The page <c>izzy add page --name</c> makes, shown as the first page layout.</summary>
+    public bool IsBlank => Manifest.Id == "page";
+
+    /// <summary>The command that makes a page from this layout.</summary>
+    public string LayoutCommand(string name) => $"izzy add {(IsBlank ? "page" : $"layout {Id}")} --name {name} --nav";
 
     /// <summary>What it's for, such as Marketing.</summary>
     public IReadOnlyList<string> Tags => Manifest.Tags;
@@ -116,7 +122,7 @@ public sealed record Block(ItemDefinition Definition)
 
     private string Alt(string? layout, bool page, bool phone) => page
         ? $"The {Name} block's {layout} page at a {(phone ? "phone" : "desktop")}'s width"
-        : $"The {Name}{(IsLayout ? " page layout" : IsPage || Name.EndsWith(" page", StringComparison.OrdinalIgnoreCase) ? "" : " block")}{(layout is null ? "" : $"'s {layout} layout")} at a {(phone ? "phone" : "desktop")}'s width";
+        : $"The {Name}{(IsBlank ? "" : IsLayout ? " page layout" : IsPage || Name.EndsWith(" page", StringComparison.OrdinalIgnoreCase) ? "" : " block")}{(layout is null ? "" : $"'s {layout} layout")} at a {(phone ? "phone" : "desktop")}'s width";
 }
 
 /// <summary>
@@ -169,18 +175,18 @@ public sealed class BlockCatalog
     {
         _byId = Directory.Exists(catalogRoot)
             ? Catalog.Load(catalogRoot, privateRoot).Items.Values
-                .Where(d => d.Manifest.Previewed() || d.Manifest.Kind == ItemKind.Layout)
+                .Where(d => d.Manifest.Previewed() || d.Manifest.Kind == ItemKind.Layout || d.Manifest.Id == "page")
                 .Select(d => new Block(d))
                 .ToDictionary(b => b.Id, StringComparer.OrdinalIgnoreCase)
             : [];
         All = _byId.Values.Where(b => !b.IsLayout).OrderBy(b => b.Name, StringComparer.OrdinalIgnoreCase).ToList();
-        Layouts = _byId.Values.Where(b => b.IsLayout).OrderBy(b => b.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        Layouts = _byId.Values.Where(b => b.IsLayout).OrderByDescending(b => b.IsBlank).ThenBy(b => b.Name, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
     /// <summary>Every block and page template, A to Z.</summary>
     public IReadOnlyList<Block> All { get; }
 
-    /// <summary>The page layouts, A to Z: not templates, since a page made from one is yours to fill in.</summary>
+    /// <summary>The page layouts, the blank page first, then A to Z: not templates, since a page made from one is yours to fill in.</summary>
     public IReadOnlyList<Block> Layouts { get; }
 
     /// <summary>The blocks, A to Z.</summary>
@@ -280,7 +286,7 @@ public sealed class BlockCatalog
             var name = Variants(block).Single().ComponentName;
             var page = LayoutPage(block, name, block.Name);
             yield return ($"{PreviewFolder}/{block.TypeName}/{name}.razor", System.Text.Encoding.UTF8.GetBytes(
-                $"@* Generated from catalog/{block.Id} by BlockPreviewTests: don't edit. *@\n" + page[page.IndexOf("<Container ", StringComparison.Ordinal)..]));
+                $"@* Generated from catalog/{block.Manifest.Id} by BlockPreviewTests: don't edit. *@\n" + page[page.IndexOf("<Container ", StringComparison.Ordinal)..]));
             yield break;
         }
 
