@@ -177,7 +177,8 @@ public abstract partial class DataViewBase<TItem> : IDisposable
 
     // A circuit starts with the address as it was when it set out. A link clicked before it has drawn
     // changes the address with no word to it, so it would draw over what the link opened, while the
-    // address still says otherwise, and the same link then does nothing.
+    // address still says otherwise, and the same link then does nothing. An edit begun in a static grid
+    // on the page is left alone: for that the script gives back the address known here.
     private async Task CatchUpWithAddressAsync()
     {
         if (!CheckedAddress.TryAdd(Navigation, new()))
@@ -187,7 +188,13 @@ public abstract partial class DataViewBase<TItem> : IDisposable
 
         try
         {
-            var address = await JS.InvokeAsync<string>("location.toString");
+            if (await JS.InvokeAsync<string>("location.toString") == Navigation.Uri)
+            {
+                return;
+            }
+
+            await using var script = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/IzzyBlazor.Core/elements/grid-edit.js");
+            var address = await script.InvokeAsync<string>("addressToCatchUp", Navigation.Uri);
             if (address != Navigation.Uri)
             {
                 Navigation.NavigateTo(address, replace: true);

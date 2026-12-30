@@ -6,6 +6,22 @@ const own = <T extends Element = HTMLElement>(root: Element, selector: string): 
   [...root.querySelectorAll<T>(selector)].find((el) => el.closest("ib-table") === root) ?? null;
 
 /**
+ * The address for a circuit to catch up with, given the one it started with (DataViewBase calls this).
+ * The same one when only a static grid's edit has changed since (Edit, Add or Delete opened or closed):
+ * nothing in the circuit reads that, and catching up loads the page again, over the form someone is
+ * filling in or its save.
+ */
+export function addressToCatchUp(known: string): string {
+  const keys = [...document.querySelectorAll<HTMLElement>("ib-table[data-ib-stays-static]")].flatMap((grid) => grid.dataset.ibStaysStatic!.split(" "));
+  const without = (address: string) => {
+    const url = new URL(address);
+    keys.forEach((key) => url.searchParams.delete(key));
+    return url.href;
+  };
+  return without(known) === without(location.href) ? known : location.href;
+}
+
+/**
  * <ib-grid-edit> is an empty element in a DataGrid that can edit or delete rows. It moves focus as an
  * editor comes and goes, and on a static page opens one with no round trip for the whole page. With no
  * script the links and forms work on their own.

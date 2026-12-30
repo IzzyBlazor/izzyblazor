@@ -77,6 +77,43 @@ public sealed class DataGridEditTests(SiteFixture site) : IClassFixture<SiteFixt
         await Assertions.Expect(rows.First).Not.ToContainTextAsync("Brand New");
     }
 
+    // Holds what starts the circuit, with the address as it is then, until __release().
+    private const string HoldTheCircuit = """
+        (() => {
+            const send = WebSocket.prototype.send;
+            window.__held = [];
+            let count = 0, open = false;
+            WebSocket.prototype.send = function (data) {
+                if (!open && ++count > 1) { window.__held.push(() => send.call(this, data)); return; }
+                send.call(this, data);
+            };
+            window.__release = () => { open = true; window.__held.forEach(f => f()); };
+        })()
+        """;
+
+    // The page's interactive grids start after someone has begun an edit in this static one. Catching up
+    // with the address then loaded the page again, over what they'd typed or the save itself.
+    [Fact]
+    public async Task A_circuit_starting_late_leaves_an_edit_in_a_static_grid_alone()
+    {
+        await using var browser = await TestBrowser.OpenAsync();
+        var page = await browser.NewPageAsync(new() { ViewportSize = new() { Width = 1400, Height = 900 } });
+        await page.AddInitScriptAsync(HoldTheCircuit);
+        await page.GotoAsync(new Uri(site.Client.BaseAddress!, "docs/components/data-grid/editing?mode=static").ToString());
+        await page.WaitForFunctionAsync("() => window.__held.length > 0");
+        var dialog = await EditFirstRowAsync(page);
+        var customer = dialog.GetByLabel("Customer");
+        await customer.FillAsync("Typed Early");
+
+        await page.EvaluateAsync("() => window.__release()");
+        await page.Locator(".ib-datagrid[data-ib-interactive]").First.WaitForAsync();
+        // Long enough for a load to come back over it.
+        await page.WaitForTimeoutAsync(1500);
+        await Assertions.Expect(customer).ToHaveValueAsync("Typed Early");
+        await dialog.Locator(".ib-dialog-footer button[type=submit]").ClickAsync();
+        await Assertions.Expect(page.Locator(Grid).Locator(".ib-table-scroll tbody tr").First).ToContainTextAsync("Typed Early");
+    }
+
     // A link from another page opens the dialog with where to go back to; a save goes there, and an
     // address on another site is ignored.
     [Theory]
