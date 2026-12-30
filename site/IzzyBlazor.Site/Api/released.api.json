@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0-alpha.49",
+  "version": "0.1.0-alpha.50",
   "components": [
     {
       "name": "Accordion",
@@ -2361,6 +2361,11 @@
         {
           "name": "Size",
           "type": "ControlSize"
+        },
+        {
+          "name": "Gap",
+          "type": "Responsive\u003Cint\u003E",
+          "addedIn": "0.1.0-alpha.50"
         }
       ],
       "events": [],
@@ -6641,6 +6646,7 @@
       ],
       "important": [
         "Size",
+        "Gap",
         "Align",
         "Gutters"
       ],
@@ -6658,6 +6664,11 @@
           "name": "Gutters",
           "type": "bool",
           "addedIn": "0.1.0-alpha.24"
+        },
+        {
+          "name": "Gap",
+          "type": "Responsive\u003Cint\u003E",
+          "addedIn": "0.1.0-alpha.50"
         },
         {
           "name": "As",
@@ -10881,7 +10892,7 @@
       "fullName": "IzzyBlazor.Form",
       "package": "IzzyBlazor.Core",
       "tier": "Free",
-      "phones": "\u003Cul\u003E\u003Cli\u003EWith \u003Ccode\u003ELayout=\u0026quot;FormLayout.Horizontal\u0026quot;\u003C/code\u003E, labels sit beside their fields where the form\u0026#39;s space is 640px or wider, and above them where it\u0026#39;s narrower.\u003C/li\u003E\u003Cli\u003EWith \u003Ccode\u003EColumns\u003C/code\u003E, fields flow into up to that many columns by the form\u0026#39;s own width: two from 512px, three from 768px, four from 1024px.\u003C/li\u003E\u003Cli\u003EIts FormActions stack the buttons at the full width below 640px (\u003Ccode\u003EStackBelow\u003C/code\u003E, Sm by default), the main action on top. Null keeps them in a row at every width; set it for the whole app with \u003Ccode\u003Eo.Defaults\u003Ccode\u003E\u0026lt;FormActions\u0026gt;\u003C/code\u003E().Set(a =\u0026gt; a.StackBelow, null)\u003C/code\u003E.\u003C/li\u003E\u003C/ul\u003E",
+      "phones": "\u003Cul\u003E\u003Cli\u003EWith \u003Ccode\u003ELayout=\u0026quot;FormLayout.Horizontal\u0026quot;\u003C/code\u003E, labels sit beside their fields where the form\u0026#39;s space is 640px or wider, and above them where it\u0026#39;s narrower.\u003C/li\u003E\u003Cli\u003EWith \u003Ccode\u003EColumns\u003C/code\u003E, fields flow into up to that many columns by the form\u0026#39;s own width: two from 512px, three from 768px, four from 1024px.\u003C/li\u003E\u003Cli\u003EA Button written straight in the form is as wide as its label; \u003Ccode\u003EFullWidth\u003C/code\u003E stretches it, as on a log-in form. FormActions lays out two or more.\u003C/li\u003E\u003Cli\u003EIts FormActions stack the buttons at the full width below 640px (\u003Ccode\u003EStackBelow\u003C/code\u003E, Sm by default), the main action on top. Null keeps them in a row at every width; set it for the whole app with \u003Ccode\u003Eo.Defaults\u003Ccode\u003E\u0026lt;FormActions\u0026gt;\u003C/code\u003E().Set(a =\u0026gt; a.StackBelow, null)\u003C/code\u003E.\u003C/li\u003E\u003C/ul\u003E",
       "bases": [
         "LayoutItemBase",
         "IzzyComponentBase"
@@ -14917,6 +14928,11 @@
         {
           "name": "MaxLevel",
           "type": "int"
+        },
+        {
+          "name": "Sticky",
+          "type": "bool",
+          "addedIn": "0.1.0-alpha.50"
         }
       ],
       "events": [],
@@ -15226,6 +15242,62 @@
         "PasswordRules"
       ],
       "addedIn": "0.1.0-alpha.22"
+    },
+    {
+      "name": "Persona",
+      "displayName": "Persona",
+      "fullName": "IzzyBlazor.Persona",
+      "package": "IzzyBlazor.Core",
+      "tier": "Free",
+      "bases": [
+        "LayoutItemBase",
+        "IzzyComponentBase"
+      ],
+      "important": [
+        "Name",
+        "Description",
+        "Href",
+        "Src",
+        "Size"
+      ],
+      "properties": [
+        {
+          "name": "Name",
+          "type": "string",
+          "addedIn": "0.1.0-alpha.50"
+        },
+        {
+          "name": "Description",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.50"
+        },
+        {
+          "name": "DescriptionTemplate",
+          "type": "RenderFragment?",
+          "addedIn": "0.1.0-alpha.50"
+        },
+        {
+          "name": "Href",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.50"
+        },
+        {
+          "name": "Src",
+          "type": "string?",
+          "addedIn": "0.1.0-alpha.50"
+        },
+        {
+          "name": "Size",
+          "type": "AvatarSize",
+          "addedIn": "0.1.0-alpha.50"
+        }
+      ],
+      "events": [],
+      "methods": [],
+      "types": [
+        "AvatarSize"
+      ],
+      "addedIn": "0.1.0-alpha.50"
     },
     {
       "name": "PickList",
@@ -17744,6 +17816,9 @@
       ],
       "important": [
         "Spacing",
+        "ContentWidth",
+        "Gap",
+        "Align",
         "Bg",
         "FullBleed"
       ],
@@ -17757,6 +17832,21 @@
           "type": "bool"
         },
         {
+          "name": "ContentWidth",
+          "type": "ContainerSize?",
+          "addedIn": "0.1.0-alpha.50"
+        },
+        {
+          "name": "Gap",
+          "type": "Responsive\u003Cint\u003E",
+          "addedIn": "0.1.0-alpha.50"
+        },
+        {
+          "name": "Align",
+          "type": "Responsive\u003CAlign\u003E",
+          "addedIn": "0.1.0-alpha.50"
+        },
+        {
           "name": "As",
           "type": "string"
         },
@@ -17768,6 +17858,8 @@
       "events": [],
       "methods": [],
       "types": [
+        "Align",
+        "ContainerSize",
         "SectionSpacing"
       ]
     },
@@ -35157,6 +35249,11 @@
         {
           "name": "Pretty",
           "type": "TextWrap"
+        },
+        {
+          "name": "Anywhere",
+          "type": "TextWrap",
+          "addedIn": "0.1.0-alpha.50"
         }
       ]
     },
