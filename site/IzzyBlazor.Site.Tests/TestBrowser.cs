@@ -9,12 +9,13 @@ namespace IzzyBlazor.Site.Tests;
 /// <para>
 /// For a test that fails only somewhere else (CI's Linux runners): set IZZY_TRACE to names of test
 /// classes or methods, comma-separated, and each of their contexts saves a Playwright trace to
-/// <c>traces/{test}-{n}.zip</c> beside the tests (open one with <c>playwright show-trace</c>).
+/// <c>traces/{test}-{n}.zip</c>, numbered across the run so none replaces another, beside the tests (open one with <c>playwright show-trace</c>).
 /// </para>
 /// </summary>
 internal sealed class TestBrowser : IAsyncDisposable
 {
     private static readonly Lazy<Task<IBrowser>> Shared = new(StartAsync);
+    private static int _traces;
 
     private readonly IBrowser _browser;
     private readonly List<IBrowserContext> _contexts = [];
@@ -86,7 +87,7 @@ internal sealed class TestBrowser : IAsyncDisposable
         {
             if (_trace is not null)
             {
-                await _contexts[i].Tracing.StopAsync(new() { Path = Path.Combine(AppContext.BaseDirectory, "traces", $"{_trace}-{i + 1}.zip") });
+                await _contexts[i].Tracing.StopAsync(new() { Path = Path.Combine(AppContext.BaseDirectory, "traces", $"{_trace}-{Interlocked.Increment(ref _traces)}.zip") });
             }
 
             await _contexts[i].CloseAsync();
