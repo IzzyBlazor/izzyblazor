@@ -11,28 +11,23 @@
 <PageHeader Title="Personal data" TitleLevel="2" Size="new() { Base = ControlSize.Md, Md = ControlSize.Sm }"
             Description="The data your account holds, from what you've given us." />
 <StatusMessage />
-<Column Gap="5">
-    <List Plain>
-        <ListItem Icon="Lucide.Download" Description="A JSON file of everything your account holds.">
-            Download your data
-            <ListItemActions>
-                <form action="Account/Manage/DownloadPersonalData" method="post">
-                    <AntiforgeryToken />
-                    <Button Submit Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" aria-label="Download your data">Download</Button>
-                </form>
-            </ListItemActions>
-        </ListItem>
-    </List>
-    <Divider />
-    <List Plain>
-        <ListItem Icon="Lucide.Trash" IconColor="Color.DangerText" Description="Removes your account and its data for good.">
-            Delete your account
-            <ListItemActions>
-                <Button Href="Account/Manage/DeletePersonalData" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Danger">Delete account</Button>
-            </ListItemActions>
-        </ListItem>
-    </List>
-</Column>
+<List Plain Dividers Gap="5">
+    <ListItem Icon="Lucide.Download" Description="A JSON file of everything your account holds.">
+        Download your data
+        <ListItemActions>
+            <form action="Account/Manage/DownloadPersonalData" method="post">
+                <AntiforgeryToken />
+                <Button Submit Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" aria-label="Download your data">Download</Button>
+            </form>
+        </ListItemActions>
+    </ListItem>
+    <ListItem Icon="Lucide.Trash" IconColor="Color.DangerText" Description="Removes your account and its data for good.">
+        Delete your account
+        <ListItemActions>
+            <Button Href="Account/Manage/DeletePersonalData" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Danger">Delete account</Button>
+        </ListItemActions>
+    </ListItem>
+</List>
 
 @code {
     [CascadingParameter]

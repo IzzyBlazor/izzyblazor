@@ -210,10 +210,11 @@ public sealed class CliTests : IDisposable
         Assert.Equal(0, Izzy(_work, "new", "starter", "blazor", "-n", "Acme", "--no-restore").Exit);
         var app = Path.Combine(_work, "Acme");
 
-        Assert.Equal(0, Izzy(app, "add", "block", "hero", "--eyebrow", "Say \"hi\" @you", "--headline", "Fast & <simple>").Exit);
+        Assert.Equal(0, Izzy(app, "add", "block", "hero", "--eyebrow", "Say \"hi\" @you", "--headline", "Fast & <simple>", "--primary-text", "Buy & <go>").Exit);
         var hero = File.ReadAllText(Path.Combine(app, "Components", "Pages", "Home.razor"));
-        Assert.Contains("Label=\"Say &quot;hi&quot; &#64;you\"", hero);
-        Assert.Contains(">Fast &amp; &lt;simple&gt;</Heading>", hero);
+        Assert.Contains("Eyebrow=\"Say &quot;hi&quot; &#64;you\"", hero);
+        Assert.Contains("Title=\"Fast &amp; &lt;simple&gt;\"", hero);
+        Assert.Contains(">Buy &amp; &lt;go&gt;</Button>", hero);
 
         Assert.Equal(0, Izzy(app, "add", "block", "articles", "--link-base", "a\"b/").Exit);
         Assert.Contains("new(\"a\\\"b/blog/", File.ReadAllText(Path.Combine(app, "Components", "Pages", "Home.razor")));

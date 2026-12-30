@@ -44,14 +44,7 @@
                         @* Always there, empty or not, so prices and buttons line up across the plans. *@
                         <TextBlock Size="TextSize.Sm" Color="Color.Muted">@(tier.Note ?? " ")</TextBlock>
                     </Column>
-                    @if (tier.Popular)
-                    {
-                        <Button Href="@tier.Href" FullWidth>@tier.Action</Button>
-                    }
-                    else
-                    {
-                        <Button Href="@tier.Href" FullWidth Variant="ButtonVariant.Outline" Accent="Accent.Neutral">@tier.Action</Button>
-                    }
+                    <Button Href="@tier.Href" FullWidth Variant="@(tier.Popular ? ButtonVariant.Solid : ButtonVariant.Outline)" Accent="@(tier.Popular ? Accent.Primary : Accent.Neutral)">@tier.Action</Button>
                     <Divider />
                     @if (tier.Includes is not null)
                     {

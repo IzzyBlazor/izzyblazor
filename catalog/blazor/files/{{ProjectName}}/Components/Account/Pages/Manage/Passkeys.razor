@@ -29,7 +29,7 @@
     <Alert Status="Status.Info">You have the most passkeys allowed. Remove one before adding another.</Alert>
 }
 <ListView Items="currentPasskeys ?? []" ItemKey="@(p => Base64Url.EncodeToString(p.CredentialId))" ItemText="@(p => p.Name ?? "Unnamed passkey")"
-          ItemDescription="@(p => $"Added {p.CreatedAt:d}")" ItemIcon="@(_ => Lucide.FingerprintPattern)" Dividers Context="passkey">
+          ItemDescription="@(p => $"Added {p.CreatedAt:d}")" ItemIcon="@(_ => Lucide.FingerprintPattern)" Context="passkey">
     <ItemMenu>
         @{
             var credentialId = Base64Url.EncodeToString(passkey.CredentialId);

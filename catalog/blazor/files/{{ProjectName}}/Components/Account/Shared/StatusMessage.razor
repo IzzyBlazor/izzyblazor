@@ -2,7 +2,7 @@
 {
     @* Identity's messages start with "Error" when something failed; the alert's status says so. *@
     var error = DisplayMessage.StartsWith("Error");
-    <Alert Status="@(error ? Status.Danger : Status.Success)" Announce>
+    <Alert Status="@(error ? Status.Danger : Status.Success)">
         @(error && DisplayMessage.StartsWith("Error: ") ? DisplayMessage["Error: ".Length..] : DisplayMessage)
     </Alert>
 }

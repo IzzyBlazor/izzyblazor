@@ -17,7 +17,7 @@
     <Form Model="Input" FormName="login-with-2fa" OnValidSubmit="OnValidSubmitAsync" RequiredMark="RequiredMark.Optional">
         <input type="hidden" name="ReturnUrl" value="@ReturnUrl" />
         <input type="hidden" name="RememberMe" value="@RememberMe" />
-        <PinField @bind-Value="Input.TwoFactorCode" Label="Authenticator code" Length="6" AutoComplete="one-time-code" />
+        <PinField @bind-Value="Input.TwoFactorCode" Label="Authenticator code" />
         <Checkbox @bind-Value="Input.RememberMachine" Label="Remember this browser" />
         <Button Submit FullWidth>Log in</Button>
     </Form>

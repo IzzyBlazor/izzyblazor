@@ -39,66 +39,58 @@ else
             Generate new ones before you run out.
         </Alert>
     }
-    <Column Gap="5">
-        <List Plain Dividers Gap="5">
-            @* Three states: no app yet; on; or off with the app's key kept (Turn off keeps it), where setting the
-               app up again is what turns it back on. *@
-            <ListItem Icon="Lucide.Smartphone" Description="@(!hasAuthenticator ? "Not set up yet." : is2faEnabled ? "Codes come from your authenticator app." : "Set up, but not in use. Log in asks only for your password.")">
-                Authenticator app
-                <ListItemActions>
-                    @if (hasAuthenticator)
+    <List Plain Dividers Gap="5">
+        @* Three states: no app yet; on; or off with the app's key kept (Turn off keeps it), where setting the
+           app up again is what turns it back on. *@
+        <ListItem Icon="Lucide.Smartphone" Description="@(!hasAuthenticator ? "Not set up yet." : is2faEnabled ? "Codes come from your authenticator app." : "Set up, but not in use. Log in asks only for your password.")">
+            Authenticator app
+            <ListItemActions>
+                @if (hasAuthenticator)
+                {
+                    @if (is2faEnabled)
                     {
-                        @if (is2faEnabled)
-                        {
-                            <Button Href="Account/Manage/EnableAuthenticator" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Set up again</Button>
-                        }
-                        else
-                        {
-                            <Button Href="Account/Manage/EnableAuthenticator" Size="ControlSize.Sm">Turn on</Button>
-                        }
-                        <Button Href="Account/Manage/ResetAuthenticator" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Reset key</Button>
+                        <Button Href="Account/Manage/EnableAuthenticator" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Set up again</Button>
                     }
                     else
                     {
-                        <Button Href="Account/Manage/EnableAuthenticator" Size="ControlSize.Sm" aria-label="Set up an authenticator app">Set up</Button>
+                        <Button Href="Account/Manage/EnableAuthenticator" Size="ControlSize.Sm">Turn on</Button>
                     }
-                </ListItemActions>
-            </ListItem>
-            @if (is2faEnabled)
-            {
-                <ListItem Icon="Lucide.LifeBuoy" Description="@(recoveryCodesLeft == 1 ? "1 code left." : $"{recoveryCodesLeft} codes left.")">
-                    Recovery codes
-                    <ListItemActions>
-                        <Button Href="Account/Manage/GenerateRecoveryCodes" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">New codes</Button>
-                    </ListItemActions>
-                </ListItem>
-                @if (isMachineRemembered)
-                {
-                    <ListItem Icon="Lucide.Monitor" Description="You won't be asked for a code here.">
-                        This browser
-                        <ListItemActions>
-                            <form @formname="forget-browser" @onsubmit="OnSubmitForgetBrowserAsync" method="post">
-                                <AntiforgeryToken />
-                                <Button Submit Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" aria-label="Forget this browser">Forget</Button>
-                            </form>
-                        </ListItemActions>
-                    </ListItem>
+                    <Button Href="Account/Manage/ResetAuthenticator" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Reset key</Button>
                 }
-            }
-        </List>
+                else
+                {
+                    <Button Href="Account/Manage/EnableAuthenticator" Size="ControlSize.Sm" aria-label="Set up an authenticator app">Set up</Button>
+                }
+            </ListItemActions>
+        </ListItem>
         @if (is2faEnabled)
         {
-            <Divider />
-            <List Plain>
-                <ListItem Icon="Lucide.ShieldOff" IconColor="Color.DangerText" Description="You'll log in with your password alone. Your app's key stays.">
-                    Turn off two-factor
+            <ListItem Icon="Lucide.LifeBuoy" Description="@(recoveryCodesLeft == 1 ? "1 code left." : $"{recoveryCodesLeft} codes left.")">
+                Recovery codes
+                <ListItemActions>
+                    <Button Href="Account/Manage/GenerateRecoveryCodes" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">New codes</Button>
+                </ListItemActions>
+            </ListItem>
+            @if (isMachineRemembered)
+            {
+                <ListItem Icon="Lucide.Monitor" Description="You won't be asked for a code here.">
+                    This browser
                     <ListItemActions>
-                        <Button Href="Account/Manage/Disable2fa" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Danger">Turn off</Button>
+                        <form @formname="forget-browser" @onsubmit="OnSubmitForgetBrowserAsync" method="post">
+                            <AntiforgeryToken />
+                            <Button Submit Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" aria-label="Forget this browser">Forget</Button>
+                        </form>
                     </ListItemActions>
                 </ListItem>
-            </List>
+            }
+            <ListItem Icon="Lucide.ShieldOff" IconColor="Color.DangerText" Description="You'll log in with your password alone. Your app's key stays.">
+                Turn off two-factor
+                <ListItemActions>
+                    <Button Href="Account/Manage/Disable2fa" Size="ControlSize.Sm" Variant="ButtonVariant.Outline" Accent="Accent.Danger">Turn off</Button>
+                </ListItemActions>
+            </ListItem>
         }
-    </Column>
+    </List>
 }
 
 @code {

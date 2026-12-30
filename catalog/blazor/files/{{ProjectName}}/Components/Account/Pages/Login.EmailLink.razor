@@ -33,7 +33,7 @@
         @* The code, for mail read on another device: it logs in this browser, where the link was asked for. *@
         <Form Model="Entered" FormName="code" OnSubmit="EnterCode" RequiredMark="RequiredMark.Optional">
             <input type="hidden" name="CodeAddress" value="@sentTo" />
-            <PinField @bind-Value="Entered.Code" Label="Code from the email" Length="SignInLinks.CodeLength" AutoComplete="one-time-code" />
+            <PinField @bind-Value="Entered.Code" Label="Code from the email" Length="SignInLinks.CodeLength" />
             <Button Submit FullWidth>Log in</Button>
         </Form>
         <Row Gap="4" Align="Align.Center" Justify="Justify.Center" Wrap>

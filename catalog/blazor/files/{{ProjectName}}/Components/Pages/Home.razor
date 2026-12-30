@@ -14,9 +14,9 @@
    its theme, and points at what to do next. It's static, and it's one file: replace it with your own Home. *@
 @* An overview page: up to 80rem wide, centered in the content area. *@
 @*#if (Preset == "Compact") *@
-<Container Size="ContainerSize.Xl" Gutters="false" Gap="8">
+<Container Gutters="false" Gap="8">
 @*#else *@
-<Container Size="ContainerSize.Xl" Gutters="false" Gap="new() { Base = 8, Md = 10 }">
+<Container Gutters="false" Gap="new() { Base = 8, Md = 10 }">
 @*#endif *@
     <Card Overflow="Overflow.Hidden">
         <CardBody Flush Class="welcome-opening" Gap="3" Align="Align.Start" Justify="Justify.Center"
