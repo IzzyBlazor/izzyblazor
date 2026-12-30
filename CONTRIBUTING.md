@@ -514,6 +514,8 @@ plain rename (the new name alone: `"to": "Purpose"`), which `izzy upgrade` then 
 that says what to use instead, in a sentence; both when a renamed type's members changed too. A
 rename whose value changes (a bool that became an enum, an inverted bool) gets a note, not a `"to"`.
 Add by hand what the API file doesn't hold, such as a member of `IzzyText`.
+A changed default goes in the release notes only: its name is still right, and an entry here would tell every
+app that uses it to change it.
 
 When a release changes how a component looks or behaves and a template relies on the new way, give the
 template's `izzy.json` a `"needs"` entry with the version, the setting it depends on (`"if"`) and what an older

@@ -143,6 +143,24 @@ public sealed class UpgradeTests : IDisposable
         Assert.Equal(before, File.ReadAllText(csproj));
     }
 
+    // izzy upgrade tells an app to change every use of a name in this list, so a component or option that still
+    // exists is never in it, such as one whose default changed.
+    [Fact]
+    public void Nothing_that_still_exists_is_listed_as_renamed_or_removed()
+    {
+        JsonNode Read(string file) => JsonNode.Parse(File.ReadAllText(Path.Combine(ProjectBuild.RepoRoot, "site", "IzzyBlazor.Site", "Api", file)))!;
+        var api = Read("released.api.json");
+        IEnumerable<string> Members(JsonNode of) => new[] { "properties", "events" }.SelectMany(k => of[k]?.AsArray() ?? []).Select(m => (string)m!["name"]!);
+        var bases = api["bases"]!.AsArray().ToDictionary(b => (string)b!["name"]!, b => Members(b!).ToList());
+        var components = api["components"]!.AsArray().ToDictionary(c => (string)c!["name"]!,
+            c => Members(c!).Concat(c!["bases"]!.AsArray().SelectMany(b => bases.GetValueOrDefault((string)b!) ?? [])).ToHashSet());
+        Assert.Contains("PaddingTop", components["Card"]);
+        Assert.Empty(Read("changes.json")["releases"]!.AsArray().SelectMany(r => r!["changes"]!.AsArray())
+            .Where(c => (string)c!["of"]! == "component" && components.TryGetValue((string)c["name"]!, out var has)
+                && (c["member"] is null || has.Contains((string)c["member"]!)))
+            .Select(c => $"{c!["name"]}.{c["member"]}"));
+    }
+
     // The record of what each release needs: its newest entry is what the library is built with.
     [Fact]
     public void Requirements_record_matches_the_library()
