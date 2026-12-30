@@ -92,8 +92,7 @@
 </CascadingValue>
 
 @code {
-    private static int _ids;
-    private readonly string _fallbackId = $"ib-confirm-{Interlocked.Increment(ref _ids)}";
+    private readonly string _fallbackId = IdGenerator.Next("ib-confirm");
     private string? _class;
     private string? _style;
 

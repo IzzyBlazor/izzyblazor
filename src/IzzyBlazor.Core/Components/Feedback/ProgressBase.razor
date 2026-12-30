@@ -58,8 +58,7 @@
 </div>
 
 @code {
-    private static int _ids;
-    private readonly string _labelId = $"ib-progress-{Interlocked.Increment(ref _ids)}";
+    private readonly string _labelId = IdGenerator.Next("ib-progress");
     private string? _class;
     private string? _style;
     private string? _ariaLabel;
