@@ -11,28 +11,26 @@
    priority first (Temp. (F), which repeats Temp. (C), then Summary), each row's button shows them under it, and the
    rows run edge to edge with no header row; the filters and the sort are in one Filters sheet, and the count line
    names what's set. Sorting and filtering go through the address, so they work on a static page. *@
-<Container Size="ContainerSize.Md" Align="ContainerAlign.Start" Gutters="false">
-    <Column Gap="6">
-        <PageHeader Title="Weather" Description="Five days of forecasts." />
-        <DataGrid id="forecast" Items="Shown" Loading="forecasts is null" Caption="Forecast" InitialSort="date"
-                  ItemKey="@(f => f.Date.ToString("O"))" RowLabel="@(f => f.Date.ToLongDateString())">
-            <ToolbarContent>
-                <FilterNumberRange Name="temp" Label="Temp. (C)" />
-                <FilterSelect Name="summary" Label="Summary" Items="Summaries" AllText="All summaries" />
-            </ToolbarContent>
-            <EmptyContent>
-                <EmptyState TitleLevel="2" Icon="Lucide.SearchX" Title="No days match" Description="Change or clear the filters.">
-                    <Button Href="weather" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Clear filters</Button>
-                </EmptyState>
-            </EmptyContent>
-            <Columns>
-                <PropertyColumn Property="f => f.Date" Title="Date" Format="ddd, MMM d" Sortable />
-                <PropertyColumn Property="f => f.TemperatureC" Title="Temp. (C)" Format="0 °C" Align="CellAlign.End" Sortable Priority="2" />
-                <PropertyColumn Property="f => f.TemperatureF" Title="Temp. (F)" Format="0 °F" Align="CellAlign.End" Sortable Priority="0" />
-                <PropertyColumn Property="f => f.Summary" Title="Summary" Sortable Priority="1" />
-            </Columns>
-        </DataGrid>
-    </Column>
+<Container Size="ContainerSize.Md" Align="ContainerAlign.Start" Gutters="false" Gap="6">
+    <PageHeader Title="Weather" Description="Five days of forecasts." />
+    <DataGrid id="forecast" Items="Shown" Loading="forecasts is null" Caption="Forecast" InitialSort="date"
+              ItemKey="@(f => f.Date.ToString("O"))" RowLabel="@(f => f.Date.ToLongDateString())">
+        <ToolbarContent>
+            <FilterNumberRange Name="temp" Label="Temp. (C)" />
+            <FilterSelect Name="summary" Label="Summary" Items="Summaries" AllText="All summaries" />
+        </ToolbarContent>
+        <EmptyContent>
+            <EmptyState TitleLevel="2" Icon="Lucide.SearchX" Title="No days match" Description="Change or clear the filters.">
+                <Button Href="weather" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Clear filters</Button>
+            </EmptyState>
+        </EmptyContent>
+        <Columns>
+            <PropertyColumn Property="f => f.Date" Title="Date" Format="ddd, MMM d" Sortable />
+            <PropertyColumn Property="f => f.TemperatureC" Title="Temp. (C)" Format="0 °C" Align="CellAlign.End" Sortable Priority="2" />
+            <PropertyColumn Property="f => f.TemperatureF" Title="Temp. (F)" Format="0 °F" Align="CellAlign.End" Sortable Priority="0" />
+            <PropertyColumn Property="f => f.Summary" Title="Summary" Sortable Priority="1" />
+        </Columns>
+    </DataGrid>
 </Container>
 
 @code {

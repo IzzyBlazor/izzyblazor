@@ -144,6 +144,10 @@
       "Part": { "type": "string", "enum": ["", "List", "Details", "Form"], "default": "", "x-hidden": true, "description": "One of Pages mode's pages alone (izzy add page list|details|form <Model>): the others aren't made, and the store is the model's." }
     }
   },
+  // Container's Gap is new in alpha.50: the form page's (Edit.razor).
+  "needs": [
+    { "if": "Mode == \"Pages\"", "version": "0.1.0-alpha.50", "message": "In an older version there's no space between the form page's header and its fields." }
+  ],
   "accessibility": [
     "Each page has one h1, its title; the list's count is a status region, so a search says how many it found.",
     "A record's name is the link to it, so the row's menu stays a separate stop for keyboard users.",

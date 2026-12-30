@@ -8,39 +8,37 @@
 @* A real form posting and validating, with the other ways to reach the business beside it as a
    quiet aside (above the form on phones). Two columns pair the short fields, so nine fit in about
    two-thirds the height. *@
-<Container Size="ContainerSize.Lg" Align="ContainerAlign.Start" Gutters="false">
-    <Column Gap="6">
+<Container Size="ContainerSize.Lg" Align="ContainerAlign.Start" Gutters="false" Gap="6">
 @*#if (InteractiveAtRoot) *@
-        <PageHeader Title="Contact us" Description="Fields are checked as you type, and again when you send." />
+    <PageHeader Title="Contact us" Description="Fields are checked as you type, and again when you send." />
 @*#else *@
-        <PageHeader Title="Contact us" Description="Send us a message. We check it on the server when you send it." />
+    <PageHeader Title="Contact us" Description="Send us a message. We check it on the server when you send it." />
 @*#endif *@
-        <Grid Template="@(new Responsive<string> { Base = "1fr", Md = "1fr 2fr" })" Gap="new() { Base = 8, Md = 12 }" Align="Align.Start">
-            <Column Gap="4">
-                <Heading Level="2" Size="TextSize.Md">Other ways to reach us</Heading>
-                <DescriptionList Orientation="Orientation.Vertical">
-                    <DescriptionItem Term="Email"><Anchor Href="mailto:hello@example.com">hello@example.com</Anchor></DescriptionItem>
-                    <DescriptionItem Term="Replies">Within one working day</DescriptionItem>
-                    <DescriptionItem Term="Hours">Monday to Friday, 9:00–17:00</DescriptionItem>
-                </DescriptionList>
-            </Column>
-            <Form Model="Model" FormName="contact" RequiredMark="RequiredMark.Optional" OnValidSubmit="Send" Columns="2">
-                <FormErrors />
-                <TextField @bind-Value="Model!.Name" AutoComplete="name" />
-                <TextField @bind-Value="Model!.Email" AutoComplete="email" />
-                <TextField @bind-Value="Model!.Company" AutoComplete="organization" />
-                <TextField @bind-Value="Model!.Phone" AutoComplete="tel" Type="TextFieldType.Tel" />
-                <Select @bind-Value="Model!.Topic" Placeholder="Choose a topic" />
-                <RadioGroup @bind-Value="Model!.Reach" Orientation="Orientation.Horizontal" />
-                <DateField @bind-Value="Model!.CallOn" Min="@Tomorrow" DateDisabled="IsWeekend" Clearable Hint="We call on weekdays." />
-                <TextArea @bind-Value="Model!.Message" Rows="5" ShowCount ColSpan="GridSpan.Full" />
-                <Checkbox @bind-Value="Model!.News" ColSpan="GridSpan.Full" />
-                <FormActions Justify="Justify.Start">
-                    <Button Submit StartIcon="Lucide.Send">Send message</Button>
-                </FormActions>
-            </Form>
-        </Grid>
-    </Column>
+    <Grid Template="@(new Responsive<string> { Base = "1fr", Md = "1fr 2fr" })" Gap="new() { Base = 8, Md = 12 }" Align="Align.Start">
+        <Column Gap="4">
+            <Heading Level="2" Size="TextSize.Md">Other ways to reach us</Heading>
+            <DescriptionList Orientation="Orientation.Vertical">
+                <DescriptionItem Term="Email"><Anchor Href="mailto:hello@example.com">hello@example.com</Anchor></DescriptionItem>
+                <DescriptionItem Term="Replies">Within one working day</DescriptionItem>
+                <DescriptionItem Term="Hours">Monday to Friday, 9:00–17:00</DescriptionItem>
+            </DescriptionList>
+        </Column>
+        <Form Model="Model" FormName="contact" RequiredMark="RequiredMark.Optional" OnValidSubmit="Send" Columns="2">
+            <FormErrors />
+            <TextField @bind-Value="Model!.Name" AutoComplete="name" />
+            <TextField @bind-Value="Model!.Email" AutoComplete="email" />
+            <TextField @bind-Value="Model!.Company" AutoComplete="organization" />
+            <TextField @bind-Value="Model!.Phone" AutoComplete="tel" Type="TextFieldType.Tel" />
+            <Select @bind-Value="Model!.Topic" Placeholder="Choose a topic" />
+            <RadioGroup @bind-Value="Model!.Reach" Orientation="Orientation.Horizontal" />
+            <DateField @bind-Value="Model!.CallOn" Min="@Tomorrow" DateDisabled="IsWeekend" Clearable Hint="We call on weekdays." />
+            <TextArea @bind-Value="Model!.Message" Rows="5" ShowCount ColSpan="GridSpan.Full" />
+            <Checkbox @bind-Value="Model!.News" ColSpan="GridSpan.Full" />
+            <FormActions Justify="Justify.Start">
+                <Button Submit StartIcon="Lucide.Send">Send message</Button>
+            </FormActions>
+        </Form>
+    </Grid>
 </Container>
 
 @code {

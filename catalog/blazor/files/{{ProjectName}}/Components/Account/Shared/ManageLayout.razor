@@ -12,17 +12,13 @@
    section draws in the Medium column (48rem) under it. On phones, /Account/Manage is a list of the
    sections, each its own page (Profile's is /Account/Manage/Profile) with a link back to the list
    above its title. *@
-<Container Size="ContainerSize.Lg" Align="ContainerAlign.Start" Gutters="false">
-    <Column Gap="new() { Base = 4, Md = 6 }">
-        <PageHeader Title="Manage your account" VisibleFrom="@(index ? null : Breakpoint.Md)" />
-        <ManageNavMenu Index="index" />
-        <Container Size="ContainerSize.Md" Align="ContainerAlign.Start" Gutters="false" MarginTop="new() { Base = 0, Md = 2 }"
-                   VisibleFrom="@(index ? Breakpoint.Md : null)">
-            <Column Gap="6">
-                @Body
-            </Column>
-        </Container>
-    </Column>
+<Container Size="ContainerSize.Lg" Align="ContainerAlign.Start" Gutters="false" Gap="new() { Base = 4, Md = 6 }">
+    <PageHeader Title="Manage your account" VisibleFrom="@(index ? null : Breakpoint.Md)" />
+    <ManageNavMenu Index="index" />
+    <Container Size="ContainerSize.Md" Align="ContainerAlign.Start" Gutters="false" MarginTop="new() { Base = 0, Md = 2 }"
+               VisibleFrom="@(index ? Breakpoint.Md : null)" Gap="6">
+        @Body
+    </Container>
 </Container>
 
 @code {

@@ -1478,7 +1478,7 @@ sealed partial class Cli(string catalogRoot, string workingDirectory, TextWriter
         var host = Path.Combine(project.Directory!, project.Host, project.Name + ".csproj");
         if (!ReferencesIzzyBlazor(File.ReadAllText(host)))
             throw new UsageException($"{Path.GetFileName(host)} doesn't reference IzzyBlazor. Run izzy init first.");
-        return project;
+        return WithVersion(project);
     }
 
     // izzy capabilities --json: the commands, options and plans of this izzy, and the contract it keeps with front ends.

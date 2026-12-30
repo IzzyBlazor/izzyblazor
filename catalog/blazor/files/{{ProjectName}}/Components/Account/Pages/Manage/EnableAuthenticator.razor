@@ -53,9 +53,7 @@ else
                     }
                     <Column Gap="2">
                         <Code id="authenticator-key">@sharedKey</Code>
-                        <Row>
-                            <CopyButton For="authenticator-key" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Copy key</CopyButton>
-                        </Row>
+                        <CopyButton For="authenticator-key" Variant="ButtonVariant.Outline" Accent="Accent.Neutral" AlignSelf="Align.Start">Copy key</CopyButton>
                         <TextBlock Size="TextSize.Sm" Color="Color.Muted">Spaces and case don't matter.</TextBlock>
                     </Column>
                 </Row>

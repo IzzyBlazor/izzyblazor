@@ -554,6 +554,9 @@ static partial class Auth
         var inserts = new List<TextInsert>();
         foreach (var (path, (original, text)) in texts.OrderBy(t => t.Key, StringComparer.Ordinal))
             if (text != original) inserts.Add(AppSettings.Replace(path, original, text));
+        // The account pages space themselves with Container's Gap, new in alpha.50.
+        if (creates.Any(c => c.Path.EndsWith("/AccountPanel.razor", StringComparison.Ordinal)) && project.OlderThan("0.1.0-alpha.50") is { } older)
+            warnings.Add($"The account pages are made for IzzyBlazor 0.1.0-alpha.50 or newer, and the app has {older}. In an older version there's no space between a page's header and its form. Update IzzyBlazor first: izzy upgrade --apply.");
         var shown = new Dictionary<string, string>(StringComparer.Ordinal) { ["Provider"] = p.Id };
         foreach (var (key, value) in given) shown[key] = value;
         return new Change

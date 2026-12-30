@@ -59,6 +59,7 @@ static class AppContactForm
         var settings = Normalized(Setting);
         var route = settings["Route"];
         var sample = settings["Sample"] == "true";
+        warnings.AddRange(Generator.NeedWarnings(item.Manifest, settings.ToDictionary(s => s.Key, s => (object)s.Value), new Dictionary<string, string>(), project));
         var senderPath = project.Host + "Email/EmailSender.cs";
         var sender = project.ReadFile(senderPath);
         var email = sender is not null;

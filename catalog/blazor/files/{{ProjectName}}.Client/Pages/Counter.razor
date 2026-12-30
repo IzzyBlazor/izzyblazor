@@ -9,24 +9,22 @@
 
 @* Where the C# runs is the point of the page, so it's the badge beside the title. The demo is in a
    card, apart from the page's text; the line beside the button says what a click just did. *@
-<Container Size="ContainerSize.Md" Align="ContainerAlign.Start" Gutters="false">
-    <Column Gap="6">
-        <PageHeader Title="Counter" Description="Click the button and watch where the C# runs.">
-            <PageHeaderActions>
-                <Badge Status="@Mode.Status" Pill Dot>@Mode.Text</Badge>
-            </PageHeaderActions>
-        </PageHeader>
-        <Card>
-            <CardBody Gap="5">
-                <LinearGauge Label="Count" Value="currentCount" Max="ScaleMax" Step="ScaleMax / 5" ValueFormat="0" Width="Length.Full" MaxWidth="Length.Rem(24)" />
-                <LiveRegion Text="@($"Count: {currentCount}")" />
-                <Row Gap="4" Wrap Align="Align.Center">
-                    <Button OnClick="IncrementCount" StartIcon="Lucide.Plus">Click me</Button>
-                    <TextBlock Size="TextSize.Sm" Color="Color.Muted">@Mode.Note</TextBlock>
-                </Row>
-            </CardBody>
-        </Card>
-    </Column>
+<Container Size="ContainerSize.Md" Align="ContainerAlign.Start" Gutters="false" Gap="6">
+    <PageHeader Title="Counter" Description="Click the button and watch where the C# runs.">
+        <PageHeaderActions>
+            <Badge Status="@Mode.Status" Pill Dot>@Mode.Text</Badge>
+        </PageHeaderActions>
+    </PageHeader>
+    <Card>
+        <CardBody Gap="5">
+            <LinearGauge Label="Count" Value="currentCount" Max="ScaleMax" Step="ScaleMax / 5" ValueFormat="0" Width="Length.Full" MaxWidth="Length.Rem(24)" />
+            <LiveRegion Text="@($"Count: {currentCount}")" />
+            <Row Gap="4" Wrap Align="Align.Center">
+                <Button OnClick="IncrementCount" StartIcon="Lucide.Plus">Click me</Button>
+                <TextBlock Size="TextSize.Sm" Color="Color.Muted">@Mode.Note</TextBlock>
+            </Row>
+        </CardBody>
+    </Card>
 </Container>
 
 @code {

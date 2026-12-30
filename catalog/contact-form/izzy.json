@@ -42,6 +42,10 @@
     { "if": "Sample", "paths": ["ContactMessages/EfContactStore.cs"] },
     { "if": "!Sample", "paths": ["ContactMessages/MemoryContactStore.cs"] }
   ],
+  // Container's Gap is new in alpha.50.
+  "needs": [
+    { "version": "0.1.0-alpha.50", "message": "In an older version there's no space between the page's header and the form." }
+  ],
   "accessibility": [
     "Every field has a visible label and is announced as required.",
     "After a post with errors, the summary at the top of the form takes focus and lists them, and each field shows its own message.",
