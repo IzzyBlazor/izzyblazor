@@ -66,7 +66,8 @@
     }
   },
   "exclude": [
-    { "if": "Mode == \"Grid\"", "paths": ["Components/Pages/Admin/UserList.razor", "Components/Pages/Admin/User.razor", "Components/Pages/Admin/InviteUser.razor"] },
+    { "if": "Mode == \"Grid\"", "paths": ["Components/Pages/Admin/UserList.razor", "Components/Pages/Admin/User.razor", "Components/Pages/Admin/InviteUser.razor", "Components/Pages/Admin/RecentActivity.razor"] },
+    { "if": "!AuditLog", "paths": ["Components/Pages/Admin/RecentActivity.razor"] },
     { "if": "Mode == \"Pages\"", "paths": ["Components/Pages/Admin/Users.razor", "Components/Pages/Admin/UserDialogs.razor"] }
   ],
   "accessibility": [
