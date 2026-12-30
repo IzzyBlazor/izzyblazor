@@ -27,7 +27,7 @@
             @foreach (var (sender, subject, time, unread) in Messages)
             {
                 <Row Gap="3" Align="Align.Center" PaddingX="5" PaddingY="3" BorderBottom="1">
-                    <Avatar Name="@sender" Size="AvatarSize.Sm" />
+                    <Avatar Name="@sender" Size="AvatarSize.Sm" Decorative />
                     <Stack Gap="0" Grow MinWidth="Length.Px(0)">
                         <TextBlock Size="TextSize.Sm" Weight="@(unread ? FontWeight.Semibold : FontWeight.Normal)">@sender</TextBlock>
                         <TextBlock Size="TextSize.Sm" Color="Color.Muted" Truncate>@subject</TextBlock>

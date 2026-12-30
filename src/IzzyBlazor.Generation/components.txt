@@ -208,6 +208,7 @@ PageHeaderActions
 PageHeaderMedia
 Pagination
 PasswordField
+Persona
 PickList
 PieChart
 PinField

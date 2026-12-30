@@ -1,0 +1,19 @@
+<DataGrid Items="Members" Label="Members">
+    <Columns>
+        <PropertyColumn Property="m => m.Name" Title="Member" Sortable Context="member">
+            <Persona Name="@member.Name" Description="@member.Email" Href="#" Size="AvatarSize.Sm" />
+        </PropertyColumn>
+        <PropertyColumn Property="m => m.Role" Width="Length.Rem(8)" Sortable />
+    </Columns>
+</DataGrid>
+
+@code {
+    private sealed record Member(string Name, string Email, string Role);
+
+    private static readonly Member[] Members =
+    [
+        new("Aisha Bello", "aisha.bello@example.com", "Owner"),
+        new("Daniel Kim", "daniel.kim@example.com", "Admin"),
+        new("Mei Chen", "mei.chen@example.com", "Member"),
+    ];
+}

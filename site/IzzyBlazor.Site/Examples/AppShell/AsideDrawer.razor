@@ -25,7 +25,7 @@
             @foreach (var (who, what) in Comments)
             {
                 <Row Gap="3" Align="Align.Start">
-                    <Avatar Name="@who" Size="AvatarSize.Sm" />
+                    <Avatar Name="@who" Size="AvatarSize.Sm" Decorative />
                     <Stack Gap="0">
                         <TextBlock Size="TextSize.Sm" Weight="FontWeight.Semibold">@who</TextBlock>
                         <TextBlock Size="TextSize.Sm" Color="Color.Muted">@what</TextBlock>

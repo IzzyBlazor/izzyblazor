@@ -23,7 +23,10 @@
     {"file": "invite", "caption": "Inviting someone, with --mode grid", "alt": "The Invite user dialog: Email, an optional Name, the roles Admin, Billing, Manager and Viewer as checkboxes, each with what it's for, and a note that the link expires in 7 days, with Cancel and Create invitation link"},
     {"file": "edit", "caption": "Editing a person, with --mode grid", "alt": "The Edit Sara Costa dialog: her email, her name, and the Admin, Billing, Manager and Viewer checkboxes, each with what it's for, with Manager ticked, with Cancel and Save"}
   ],
-  "components": ["PageHeader", "FilterSearch", "FilterSelect", "FilterMultiSelect", "DataGrid", "Avatar", "Anchor", "Badge", "RelativeTime", "EmptyState", "ConfirmDialog", "Dialog", "Form", "FormErrors", "FormActions", "TextField", "PasswordField", "CheckboxCards", "CheckboxGroup", "Alert", "Code", "CopyButton", "Breadcrumb", "Card", "DescriptionList", "List", "Button", "Grid", "TextBlock"],
+  "components": ["PageHeader", "FilterSearch", "FilterSelect", "FilterMultiSelect", "DataGrid", "Avatar", "Persona", "Anchor", "Badge", "RelativeTime", "EmptyState", "ConfirmDialog", "Dialog", "Form", "FormErrors", "FormActions", "TextField", "PasswordField", "CheckboxCards", "CheckboxGroup", "Alert", "Code", "CopyButton", "Breadcrumb", "Card", "DescriptionList", "List", "Button", "Grid", "TextBlock"],
+  "needs": [
+    { "version": "0.1.0-alpha.50", "message": "An older version doesn't have Persona, which shows each person, so the page doesn't build." }
+  ],
   "roles": {
     "Breadcrumb": "The path back to Users, on a person's page",
     "PageHeader": "The title, the lead and Invite user",
@@ -31,7 +34,8 @@
     "FilterSelect": "Filter by role",
     "FilterMultiSelect": "Filter by one or more statuses",
     "DataGrid": "Everyone who can log in, 25 a page",
-    "Avatar": "Each person's initials beside their name",
+    "Avatar": "The person's initials beside their name, on their own page",
+    "Persona": "Each person in the list, with their email address",
     "Anchor": "Each name, which opens that person",
     "Badge": "Each person's roles and status, and You on yours",
     "RelativeTime": "When each person last logged in",

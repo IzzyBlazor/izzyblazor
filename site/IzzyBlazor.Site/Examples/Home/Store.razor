@@ -69,7 +69,7 @@
                     @foreach (var product in _top)
                     {
                         <Row Gap="3" Align="Align.Center">
-                            <Avatar Name="@product.Name" Size="AvatarSize.Sm" />
+                            <Avatar Name="@product.Name" Size="AvatarSize.Sm" Decorative />
                             <Stack Gap="1" Grow>
                                 <TextBlock Size="TextSize.Sm" Weight="FontWeight.Medium">@product.Name</TextBlock>
                                 <Rating Value="product.Rating" ReadOnly HideLabel Size="ControlSize.Sm" Label="@($"{product.Name}: rated {product.Rating} of 5")" />

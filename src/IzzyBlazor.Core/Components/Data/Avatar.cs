@@ -51,6 +51,7 @@ public enum AvatarVariant
 /// </list>
 /// </accessibility>
 /// <seealso cref="AvatarGroup"/>
+/// <seealso cref="Persona"/>
 /// <seealso cref="Badge"/>
 /// <seealso cref="Image"/>
 [ModeSupport]

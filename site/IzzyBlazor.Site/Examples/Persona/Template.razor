@@ -1,0 +1,12 @@
+<Stack Gap="4">
+    <Persona Name="Daniel Kim">
+        <DescriptionTemplate>Deleted the invoice <TextBlock As="span" Color="Color.OnSurface">INV-2041</TextBlock></DescriptionTemplate>
+    </Persona>
+    <Persona Name="Mei Chen">
+        <DescriptionTemplate>Commented <RelativeTime Value="_commented" /></DescriptionTemplate>
+    </Persona>
+</Stack>
+
+@code {
+    private readonly DateTimeOffset _commented = DateTimeOffset.UtcNow.AddHours(-3);
+}

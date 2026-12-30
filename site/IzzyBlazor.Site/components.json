@@ -2362,7 +2362,7 @@
         { "id": "avatar-usage", "title": "Initials and icons", "lead": "Set `Name`, and the avatar shows its initials in a color based on the name; for a photo, set `Src` too. Without a name, the avatar shows a person icon.", "after": ["For teams and companies, set `Square`."] },
         { "id": "avatar-variants", "title": "Colors and variants", "lead": "A variant sets the avatar's fill, `Soft` or `Solid`. To choose one, set `Variant`. For a color other than the one based on `Name`, set `Accent`." },
         { "id": "avatar-sizes", "title": "Sizes and status", "lead": "Avatars come in sizes from `Xs` to `Xl2`. To choose one, set `Size`. For a status dot in the corner, set `Status` with a `StatusLabel`." },
-        { "id": "avatar-beside-name", "title": "Beside a name", "lead": "When the name is written beside the avatar, set `Decorative`, so screen readers don't hear it twice." }
+        { "id": "avatar-beside-name", "title": "Beside a name", "lead": "When the name is written beside the avatar, set `Decorative`, so screen readers don't hear it twice.", "after": ["For a person's name over a second line, use `Persona`, which does this for you."] }
       ]
     },
 
@@ -2371,6 +2371,15 @@
       "examples": [
         { "id": "avatar-group-usage", "title": "Counting the rest", "lead": "Put the `Avatar`s in an `AvatarGroup`, and name the group with `Label`. To show the first few and count the rest in a +N avatar, set `Max`." },
         { "id": "avatar-group-sizes", "title": "Sizes", "lead": "To set the size of every avatar in a group, set `Size` on the group." }
+      ]
+    },
+
+    {
+      "id": "persona", "icon": "Contact", "name": "Persona", "category": "Display", "summary": "Shows a person's avatar, name and a second line.", "keywords": ["user", "person", "profile", "contact", "member"],
+      "examples": [
+        { "id": "persona-usage", "title": "A name and a second line", "lead": "Set `Name`, and `Description` for the line under it, such as an email address or a role. For a photo, set `Src`." },
+        { "id": "persona-table", "title": "In a table", "lead": "For a column of people, set `Size` to `Sm`. To link the name to the person's page, set `Href`.", "after": ["A name or description too long for the column ends in an ellipsis."] },
+        { "id": "persona-template", "title": "Markup in the second line", "lead": "For a second line with a link, a time or a color of its own, use `DescriptionTemplate` in place of `Description`." }
       ]
     },
 

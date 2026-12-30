@@ -8,13 +8,7 @@
     @if (Profile is not null && Team.TryGetValue(Profile, out var person))
     {
         <Card MaxWidth="20.Rem">
-            <Row Gap="3" Align="Align.Center">
-                <Avatar Name="@person.Name" Decorative />
-                <Stack Gap="0">
-                    <TextBlock Weight="FontWeight.Medium">@person.Name</TextBlock>
-                    <TextBlock Size="TextSize.Sm" Color="Color.Muted">@person.Role</TextBlock>
-                </Stack>
-            </Row>
+            <Persona Name="@person.Name" Description="@person.Role" />
         </Card>
     }
 </Stack>

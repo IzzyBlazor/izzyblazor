@@ -25,6 +25,16 @@ public class AvatarRenderTests : BunitContext
     }
 
     [Fact]
+    public void A_persona_reads_its_name_once_and_links_only_the_name()
+    {
+        var persona = Render<Persona>(p => p.Add(x => x.Name, "Grace Hopper").Add(x => x.Description, "grace@example.com").Add(x => x.Href, "people/1"));
+
+        Assert.Equal("true", persona.Find(".ib-avatar").GetAttribute("aria-hidden"));
+        Assert.Equal("Grace Hopper", persona.Find("a[href='people/1']").TextContent);
+        Assert.Equal("grace@example.com", persona.Find(".ib-persona-description").TextContent);
+    }
+
+    [Fact]
     public void Photo_is_a_background_over_the_initials_with_the_url_escaped()
     {
         var avatar = Render<Avatar>(p => p.Add(a => a.Name, "Grace Hopper").Add(a => a.Src, "/img/a\"b.jpg")).Find(".ib-avatar");

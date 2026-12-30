@@ -22,14 +22,17 @@
     {"file": "event", "caption": "One event", "alt": "Customer updated and when: who (Sara Costa), the record (Ava Thompson) and the IP address, then a table of the changes, Company from Northwind to Northwind Traders and Status from Active to Paused"},
     {"file": "history", "caption": "A record's history", "alt": "Ava Thompson's page: her details, then History, a timeline of who changed what, newest first, such as Sara Costa changing Status from Active to Paused"}
   ],
-  "components": ["PageHeader", "FilterSearch", "FilterSelect", "DataGrid", "Avatar", "RelativeTime", "EmptyState", "Breadcrumb", "Card", "DescriptionList", "List", "Table", "Diff", "Timeline", "Button", "Anchor", "TextBlock"],
+  "components": ["PageHeader", "FilterSearch", "FilterSelect", "DataGrid", "Persona", "RelativeTime", "EmptyState", "Breadcrumb", "Card", "DescriptionList", "List", "Table", "Diff", "Timeline", "Button", "Anchor", "TextBlock"],
+  "needs": [
+    { "version": "0.1.0-alpha.50", "message": "An older version doesn't have Persona, which shows each person, so the page doesn't build." }
+  ],
   "roles": {
     "Breadcrumb": "The path back to the log, on an event's page",
     "PageHeader": "The title and its one-line lead",
     "FilterSearch": "Search the records, in the grid's toolbar",
     "FilterSelect": "Filter by who, action and when",
     "DataGrid": "The events, newest first, 25 a page: who and what they did, what changed and when",
-    "Avatar": "Who did it, as initials",
+    "Persona": "Who made each change, over what they did",
     "RelativeTime": "When each event happened",
     "EmptyState": "What shows when nothing is logged or matches",
     "Card": "An event's summary and its changes",

@@ -114,7 +114,7 @@ components, the docs, the starter above, or a new blank page or component.
 - **Disclosure:** Accordion, Collapsible, ShowMore
 - **Feedback:** Alert, Banner, Toast, Spinner, Progress, ProgressCircle, Skeleton, EmptyState
 - **Data:** FilterBuilder, FilterForm, Table, DataGrid (filtering, grouping, editing, column menus, frozen columns, export), TreeList, ListView, DropZoneGroup, Kanban, TreeView, Scheduler
-- **Display:** Icon (all of Lucide, plus brand logos), Card, Stat, Avatar, AvatarGroup, Badge, Tag, Timeline, Barcode, QrCode, List, DescriptionList
+- **Display:** Icon (all of Lucide, plus brand logos), Card, Stat, Avatar, AvatarGroup, Persona, Badge, Tag, Timeline, Barcode, QrCode, List, DescriptionList
 - **Media:** AspectRatio, Image, BrowserFrame, VideoEmbed, Carousel, Lightbox
 - **Conversation & AI:** Chat, Comment, MentionText
 - **Charts:** bar, line, area, range bar and area, scatter, bubble, histogram, box plot, violin, candlestick, OHLC, waterfall, pie and donut, nested donut, funnel, heatmap, calendar heatmap, radar, Sankey, treemap, BulletChart, Sparkline, Gauge, LinearGauge, with zoom, drill-down, live data and a RangeSelector; drawn on the server as SVG
