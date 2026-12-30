@@ -54,4 +54,29 @@ public class DataGridColumnVisibleFromTests : BunitContext
         // A spare column of no width shows where Time is left out, so a full-width row's colspan still fits.
         Assert.Contains("ib-hidden-from-sm", cut.Find("col.ib-datagrid-spare-col").ClassName);
     }
+
+    [Fact]
+    public void Columns_with_widths_fill_the_phone_when_the_one_that_grows_is_left_out()
+    {
+        var cut = Render<DataGrid<Entry>>(p => p
+            .Add(x => x.Items, [new Entry(1, "Now", "Logged in")])
+            .Add(x => x.ItemKey, e => e.Id.ToString())
+            .Add(x => x.Columns, (RenderFragment)(b =>
+            {
+                b.OpenComponent<PropertyColumn<Entry, string>>(0);
+                b.AddComponentParameter(1, "Property", (System.Linq.Expressions.Expression<Func<Entry, string>>)(e => e.Time));
+                b.AddComponentParameter(2, "Width", Length.Rem(9));
+                b.CloseComponent();
+                b.OpenComponent<PropertyColumn<Entry, string>>(3);
+                b.AddComponentParameter(4, "Property", (System.Linq.Expressions.Expression<Func<Entry, string>>)(e => e.Event));
+                b.AddComponentParameter(5, "VisibleFrom", (Breakpoint?)Breakpoint.Sm);
+                b.CloseComponent();
+                b.OpenComponent<PropertyColumn<Entry, int>>(6);
+                b.AddComponentParameter(7, "Property", (System.Linq.Expressions.Expression<Func<Entry, int>>)(e => e.Id));
+                b.AddComponentParameter(8, "Width", Length.Rem(6));
+                b.CloseComponent();
+            })));
+
+        Assert.Contains("width:max(100%, calc(", cut.Find("style").TextContent.Split("@media (width < 40rem)")[1].Split('}')[0]);
+    }
 }

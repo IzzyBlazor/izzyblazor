@@ -320,6 +320,8 @@ public abstract partial class GridViewBase<TItem>
         var t = "#" + GridId;
         var widths = band.Widths;
         var width = band.Columns.Any(c => WidthOf(c) is null) ? "min-width" : "width";
+        // The column that fills the grid is left out at these widths: the others still fill it.
+        var fills = width == "width" && Shown.Any(c => WidthOf(c) is null);
         var css = new StringBuilder();
 
         // A column this band leaves out has no value in the detail either.
@@ -359,7 +361,7 @@ public abstract partial class GridViewBase<TItem>
                 ? $"{t}>*>tr>td>.ib-grid-actions .ib-fold-on{{display:none}}{t}{{--ib-datagrid-menu:{Rems(ActionWidth(true))}!important}}"
                 : "";
             css.Append(CultureInfo.InvariantCulture,
-                $"@container (width < {Rems(Phone(widths[level - 1]))}){{{fold}{Grow(level)}{t}>colgroup>.ib-h{level}{{width:0!important}}{t}>*>tr>.ib-h{level}{{{GoneCell}}}{t}>*>tr>.ib-h{level}>*{{display:none}}{t}{{{width}:{Rems(widths[level])}!important}}}}");
+                $"@container (width < {Rems(Phone(widths[level - 1]))}){{{fold}{Grow(level)}{t}>colgroup>.ib-h{level}{{width:0!important}}{t}>*>tr>.ib-h{level}{{{GoneCell}}}{t}>*>tr>.ib-h{level}>*{{display:none}}{t}{{{width}:{(fills ? $"max(100%, {Rems(widths[level])})" : Rems(widths[level]))}!important}}}}");
         }
 
         // Every column but the first hidden: one column needs no header row (a phone list), so it goes from

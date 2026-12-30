@@ -3631,7 +3631,17 @@
             if (rule.Length > 0)
             {
                 // A set width with no least one: the inline least width of the whole set goes.
-                var least = rule.StartsWith("width", StringComparison.Ordinal) ? ";min-width:0!important" : "";
+                var least = "";
+                if (rule.StartsWith("width:", StringComparison.Ordinal))
+                {
+                    least = ";min-width:0!important";
+                    // The column that fills the grid is the one left out: the others still fill it.
+                    if (Enumerable.Range(0, Shown.Count).Any(i => FixedWidth(i) is null))
+                    {
+                        rule = $"width:max(100%, {rule["width:".Length..]})";
+                    }
+                }
+
                 css.Append($"@media ({media}){{{table}{{{rule}!important{least}{gone}}}}}");
             }
             else if (gone.Length > 0)

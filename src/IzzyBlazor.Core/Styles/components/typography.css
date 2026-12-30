@@ -546,14 +546,15 @@
     margin-block-start: 0;
   }
 
-  .ib-prose :where(a) {
+  /* Not a heading's link to its own section, which looks like the heading. */
+  .ib-prose :where(a:not(.ib-heading-anchor)) {
     color: var(--ib-color-primary-text);
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
   }
 
-  .ib-prose :where(a:hover) {
+  .ib-prose :where(a:not(.ib-heading-anchor):hover) {
     text-decoration-thickness: 2px;
   }
 
