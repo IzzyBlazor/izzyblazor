@@ -28,8 +28,8 @@ public sealed class HeroBlockTests : IDisposable
         var markup = changes.Inserts[0].Text;
         Assert.StartsWith("@* Hero, from izzy add block hero.", markup.TrimStart());
         Assert.Contains("<Grid Columns=", markup);
-        Assert.Contains("<Tag Label=\"New in 2.0\" Accent=\"Accent.Primary\" Pill", markup);
-        Assert.Contains("<Heading Level=\"2\" id=\"hero-title\"", markup);
+        Assert.Contains("Eyebrow=\"New in 2.0\"", markup);
+        Assert.Contains("TitleId=\"hero-title\" TitleLevel=\"2\"", markup);
         Assert.Contains("aria-labelledby=\"hero-title\"", markup);
         Assert.DoesNotContain("#if", markup);
         Assert.DoesNotContain("{{", markup);
@@ -41,11 +41,13 @@ public sealed class HeroBlockTests : IDisposable
         Assert.True(home.IndexOf("@* Hero, from izzy add block hero.", StringComparison.Ordinal) > home.IndexOf("To replace this page", StringComparison.Ordinal));
 
         // Again, with other words: a copy of its own, whose ids don't repeat the first's, and the image is shared.
-        var again = Generator.Generate(hero, new Dictionary<string, string>(settings) { ["Headline"] = "Sales at a glance", ["HeadingLevel"] = "1" }, ProjectInfo.FromDirectory(_work));
+        var again = Generator.Generate(hero, new Dictionary<string, string>(settings) { ["Headline"] = "Sales at a glance", ["HeadingLevel"] = "1", ["EyebrowVariant"] = "Text", ["EyebrowHref"] = "news" }, ProjectInfo.FromDirectory(_work));
         Assert.Empty(again.Creates);
         Assert.Empty(again.Conflicts);
         Assert.Contains("aria-labelledby=\"hero-2-title\"", again.Inserts[0].Text);
-        Assert.Contains("id=\"hero-2-title\" Size=\"TextSize.Xl5\" MinSize=\"TextSize.Xl3\" Wrap=\"TextWrap.Balance\">Sales at a glance</Heading>", again.Inserts[0].Text);
+        Assert.Contains("<SectionHeader Title=\"Sales at a glance\" TitleId=\"hero-2-title\" TitleLevel=\"1\"", again.Inserts[0].Text);
+        Assert.DoesNotContain("<Tag", again.Inserts[0].Text);
+        Assert.Contains("<Anchor Href=\"news\" Size=\"TextSize.Sm\" Weight=\"FontWeight.Semibold\">New in 2.0</Anchor>", again.Inserts[0].Text);
         Assert.Contains(again.Warnings, w => w.Contains("already has a level-1 heading", StringComparison.Ordinal));
         ChangesetWriter.Apply(again, _work);
 

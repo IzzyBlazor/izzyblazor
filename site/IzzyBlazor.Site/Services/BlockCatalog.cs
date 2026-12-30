@@ -133,7 +133,7 @@ public sealed record Block(ItemDefinition Definition)
 /// </summary>
 public sealed record BlockVariant(Block Block, IReadOnlyList<VariationOption> Picks)
 {
-    /// <summary>The generated component's name, such as <c>Hero_split_screenshot_on_off</c>: letters, digits and underscores.</summary>
+    /// <summary>The generated component's name, such as <c>Hero_split_screenshot_pill_off</c>: letters, digits and underscores.</summary>
     public string ComponentName => string.Join('_', Picks.Select(p => BlockCatalog.Identifier(p.Slug)).Prepend(Block.TypeName));
 
     /// <summary>The settings it's generated with: the variations' values over the preview's own.</summary>

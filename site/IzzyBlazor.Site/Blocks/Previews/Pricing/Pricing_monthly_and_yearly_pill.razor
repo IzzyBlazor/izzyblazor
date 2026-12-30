@@ -4,7 +4,14 @@
 @* Pricing, from izzy add block pricing. Change the heading here and the plans in this file's @code. The
    button sits under the price, so buttons line up whatever the lengths of the lists. *@
 <Section Spacing="SectionSpacing.Lg" ContentWidth="ContainerSize.Lg" Gap="new() { Base = 8, Md = 10 }" aria-labelledby="pricing-title">
-    <SectionHeader Eyebrow="Pricing" Title="Simple, fair pricing" TitleId="pricing-title" TitleLevel="2" Description="Start free. Upgrade when your team grows." Align="TextAlign.Center" />
+    <SectionHeader Eyebrow="Pricing"
+                   EyebrowVariant="EyebrowVariant.Pill"
+                   Title="Simple, fair pricing" TitleId="pricing-title" TitleLevel="2" Description="Start free. Upgrade when your team grows." Align="TextAlign.Center" />
+    @* Links, so the switch works on a static page and a yearly price can be linked to. *@
+    <TabNav Label="Billing period" Variant="TabsVariant.Segmented" AlignSelf="Align.Center">
+        <TabLink Href="@BillingHref("monthly")" Label="Monthly" Current="!ShowYearly" />
+        <TabLink Href="@BillingHref("yearly")" Label="Yearly" Badge="2 months free" BadgeStatus="Status.Success" Current="ShowYearly" />
+    </TabNav>
     <Grid Columns="new() { Base = 1, Md = 2, Lg = Tiers.Length }" Gap="5">
         @foreach (var tier in Tiers)
         {

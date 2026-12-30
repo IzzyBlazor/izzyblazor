@@ -31,6 +31,10 @@
         "description": "MonthlyAndYearly adds a switch between the two, kept in the address (?billing=yearly); MonthlyOnly shows monthly prices alone."
       },
       "Eyebrow": { "type": "string", "default": "Pricing", "description": "A word or two above the heading. Empty leaves it out." },
+      "EyebrowVariant": {
+        "type": "string", "enum": ["Text", "Pill"], "default": "Text",
+        "description": "How the eyebrow looks: Text is small capitals; Pill stands out more."
+      },
       "Title": { "type": "string", "default": "Simple, fair pricing", "x-priority": "important", "description": "The section's heading." },
       "Lead": { "type": "string", "default": "Start free. Upgrade when your team grows.", "description": "The sentence under the heading. Empty leaves it out." },
       "HeadingLevel": { "type": "string", "enum": ["2", "1"], "default": "2", "description": "2 under the page's own heading; 1 when the plans are the page, such as /pricing. The plans' names are a level below." },
@@ -42,6 +46,7 @@
   "computed": {
     "HasLead": "Lead != \"\"",
     "Yearly": "Billing == \"MonthlyAndYearly\"",
+    "Pill": "EyebrowVariant == \"Pill\"",
     "HasCompare": "CompareHref != \"\""
   },
   "accessibility": [
@@ -51,7 +56,8 @@
     "The plan to pick is marked by its \"Most popular\" badge and its solid button, not by color alone."
   ],
   "variations": [
-    { "key": "period", "label": "Billing", "setting": "Billing", "options": { "Monthly and yearly": "MonthlyAndYearly", "Monthly only": "MonthlyOnly" } }
+    { "key": "period", "label": "Billing", "setting": "Billing", "options": { "Monthly and yearly": "MonthlyAndYearly", "Monthly only": "MonthlyOnly" } },
+    { "key": "eyebrow", "label": "Eyebrow", "setting": "EyebrowVariant", "options": { "Small capitals": "Text", "Pill": "Pill" } }
   ],
   "preview": { "CompareHref": "#", "LinkBase": "#" },
   // Section's ContentWidth, Gap and Align are new in alpha.50.

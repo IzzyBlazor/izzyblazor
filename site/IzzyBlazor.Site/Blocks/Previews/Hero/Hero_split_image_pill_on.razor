@@ -1,0 +1,17 @@
+@* Generated from catalog/hero by BlockPreviewTests: don't edit. *@
+@* Hero, from izzy add block hero. Change the words, buttons and image here. *@
+<Section ContentWidth="ContainerSize.Lg" Gap="12" aria-labelledby="hero-title">
+    <Grid Columns="new() { Base = 1, Lg = 2 }" Gap="12" Align="Align.Center">
+        <SectionHeader Title="Ship your app with less code" TitleId="hero-title" TitleLevel="2" TitleSize="new() { Base = TextSize.Xl3, Md = TextSize.Xl5 }"
+                       Eyebrow="Now in public beta"
+                       EyebrowVariant="EyebrowVariant.Pill"
+                       Description="MyApp gives your team one place to plan, track and ship work. Start free, with no card needed.">
+            <Stack Direction="new() { Base = Direction.Column, Sm = Direction.Row }" Gap="3" AlignSelf="new() { Base = Align.Stretch, Sm = Align.Start }" MarginTop="6">
+                <Button Href="#" Size="ControlSize.Lg">Get started</Button>
+                <Button Href="#" Size="ControlSize.Lg" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">See how it works</Button>
+            </Stack>
+        </SectionHeader>
+        @* A placeholder, so no alt text: give yours the words for what it shows. *@
+        <Image Src="images/hero-image.svg" Alt="" Lazy="false" Radius="Radius.Lg" Width="Length.Full" Ratio="4 / 3.0" />
+    </Grid>
+</Section>
