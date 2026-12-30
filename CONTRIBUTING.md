@@ -521,6 +521,10 @@ When a release changes how a component looks or behaves and a template relies on
 template's `izzy.json` a `"needs"` entry with the version, the setting it depends on (`"if"`) and what an older
 version does. `izzy add` then warns in an app with an older IzzyBlazor.
 
+Before tagging, check that the docs teach the release, not only its API pages. Go through the release notes and the
+members marked `"addedIn"` with the new version in `Api/released.api.json`: each new parameter needs an example or a
+sentence on its component's page, and each changed default a sentence where a reader would look for it.
+
 For release notes, add `docs/releases/v<version>.md` in the same commit: it heads the GitHub
 release's notes, above the generated list of commits. List every rename, since Razor takes an old
 parameter name silently. Write each paragraph and list item on one line, without wrapping it: GitHub keeps every line

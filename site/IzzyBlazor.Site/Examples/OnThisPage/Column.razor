@@ -1,0 +1,42 @@
+@inject NavigationManager Navigation
+
+@* A policy with its outline beside the text, in the page's own row rather than an AppAside. *@
+<AppShell Variant="ShellVariant.Flat">
+    <AppHeader>
+        <AppBrand Href="@Navigation.GetUriWithQueryParameter("view", (string?)null)" Icon="Lucide.BookOpen" Label="Acme" />
+    </AppHeader>
+
+    <AppMain>
+        <Container Size="ContainerSize.Lg" Gap="6" PaddingY="8">
+            <Heading Level="1">Refund policy</Heading>
+            <Row Gap="10" Align="Align.Start">
+                <Column Gap="6" MinWidth="Length.Px(0)" Grow>
+                    @foreach (var (title, text) in Sections)
+                    {
+                        <Column As="section" Gap="2">
+                            <Heading Level="2" Size="TextSize.Xl">@title</Heading>
+                            @foreach (var paragraph in text)
+                            {
+                                <TextBlock>@paragraph</TextBlock>
+                            }
+                        </Column>
+                    }
+                </Column>
+                <OnThisPage Sticky Width="Length.Rem(12)" Shrink="false" VisibleFrom="Breakpoint.Sm" />
+            </Row>
+        </Container>
+    </AppMain>
+</AppShell>
+@* hide *@
+
+@code {
+    private static readonly (string Title, string[] Text)[] Sections =
+    [
+        ("Who can ask", ["Anyone who bought directly from us can ask for a refund up to 60 days after the order. If you bought from a reseller, ask them first: they hold the payment.", "One person on the account asks for the whole order. We write to the address on the order at each step."]),
+        ("What we refund", ["We refund the price you paid, with tax. Shipping is refunded when an item arrived damaged or wasn't what you ordered.", "Gift cards aren't refunded. Their balance stays on the card and doesn't expire."]),
+        ("How to ask", ["Open the order and choose Ask for a refund. Say what went wrong, and add a photo if the item is damaged.", "We answer within one working day. Refunds over $500 are checked by a second person, which can take one day more."]),
+        ("When the money arrives", ["Refunds go back to the card or account you paid with. Banks usually show them within five working days.", "If it's been longer than ten, write to us with the order number and we'll trace it."]),
+        ("Returning the item", ["We send a prepaid label when an item needs to come back. Use the original packaging if you still have it.", "You have 14 days from the day the label is sent."]),
+    ];
+}
+@* /hide *@

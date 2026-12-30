@@ -30,6 +30,10 @@
     <ListItem>On interactive pages, the form submits to C#, with no form post.</ListItem>
 </List>
 
+<Heading Level="2">A form without a model</Heading>
+<TextBlock>A form that posts an action, such as Mark all as read, has no fields to bind. Leave out <Code>Model</Code>, and <Code>OnValidSubmit</Code> runs when the button is pressed. On a static page, give the form a <Code>FormName</Code>. A <Code>Model</Code> that's set but null is still an error.</TextBlock>
+<ExampleViewer Example="form-no-model" />
+
 <Heading Level="2">Asking before leaving</Heading>
 <TextBlock>To ask before the user leaves with unsaved changes, set <Code>ConfirmLeave</Code>. A link or another form's post opens a dialog; a reload or closing the tab shows the browser's own prompt. A save, or putting the values back, ends the asking.</TextBlock>
 <ExampleViewer Example="form-confirm-leave" />
@@ -47,6 +51,9 @@
 <TextBlock>A form can lay its fields out in columns that fit the form's own width, so one form works on a page, in a dialog and in a drawer. Set <Code>Columns</Code>, up to 4. To give a field the whole row, set <Code>ColSpan="GridSpan.Full"</Code> on it.</TextBlock>
 <ExampleViewer Example="form-columns" />
 <TextBlock>Two columns start at 32rem, three at 48rem and four at 64rem. <Code>FormActions</Code>, <Code>FormErrors</Code> and anything else that isn't a field fill the whole row.</TextBlock>
+
+<Heading Level="2">Buttons</Heading>
+<TextBlock>A button placed straight in a form is as wide as its label. To stretch it across the form, as on a login page, set <Code>FullWidth</Code>. For two or more buttons, put them in <Code>FormActions</Code>.</TextBlock>
 
 <Heading Level="2">Buttons on a phone</Heading>
 <TextBlock>On a phone, a form's buttons stack at the full width, so each is easy to tap, with the main action on top. To stack them below a wider breakpoint, set <Code>StackBelow</Code> on <Code>FormActions</Code>; <Code>null</Code> keeps them in a row. A <Code>DialogFooter</Code> stacks its buttons the same way.</TextBlock>

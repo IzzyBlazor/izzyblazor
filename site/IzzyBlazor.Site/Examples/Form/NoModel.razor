@@ -1,0 +1,17 @@
+<Card Title="Notifications" Description="@(_read ? "You're all caught up." : "3 unread")" Gap="4" MaxWidth="24.Rem" Grow>
+    <List Plain Gap="2">
+        <ListItem>Mei Chen approved the March invoice</ListItem>
+        <ListItem>Daniel Kim commented on the budget</ListItem>
+        <ListItem>The nightly backup finished</ListItem>
+    </List>
+    <Form FormName="form-mark-read" OnValidSubmit="MarkAllRead">
+        <Button Submit Variant="ButtonVariant.Outline" Accent="Accent.Neutral" Disabled="_read">Mark all as read</Button>
+    </Form>
+</Card>
+
+@code {
+    private bool _read;
+
+    // An app saves it here.
+    private void MarkAllRead() => _read = true;
+}

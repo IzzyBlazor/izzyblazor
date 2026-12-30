@@ -377,6 +377,7 @@
         { "id": "text-block-styles", "title": "Weight, family and decoration", "lead": "To style text without CSS, set `Weight`, `Family`, `Italic` and `Decoration`." },
         { "id": "text-block-colors", "title": "Text colors", "lead": "For less emphasis, set `Color` to `Muted`, `Subtle` or `Disabled`. For status text that stays readable, set `Color` to one of the `*Text` accents, such as `SuccessText`." },
         { "id": "text-block-overflow", "title": "Truncate and line clamp", "lead": "To keep text on one line, set `Truncate`. To stop it after a number of lines, set `LineClamp`. Either way, the text ends with an ellipsis." },
+        { "id": "text-block-wrapping", "title": "Long words", "lead": "An email address or a link has no spaces to break at, so in a narrow column it runs past the edge. To let it break anywhere, set `Wrap` to `TextWrap.Anywhere`.", "after": ["For a heading or a short centered line, `Balance` makes its lines about the same length. For a paragraph, `Pretty` avoids a single word on the last line."] },
         { "id": "text-block-numbers", "title": "Tabular numbers", "lead": "To give digits equal widths, so numbers line up in columns, set `TabularNums`." }
       ]
     },
@@ -837,6 +838,13 @@
             "static": "Change a field and choose Projects or Cancel: the dialog asks. Back and forward don't ask on static pages with enhanced navigation.",
             "interactive": "Change a field and choose Projects or Cancel: the dialog asks. NavigateTo asks too, and back and forward do when the whole app is interactive. After Save it doesn't."
           } },
+        { "id": "form-no-model", "title": "A form without a model",
+          "lead": "A form that posts an action, such as Mark all as read, has no fields to bind, so leave out `Model`. On a static page, give it a `FormName`.", "after": ["A `Model` that's set but null is still an error."],
+          "notes": {
+            "noscript": "The button posts the form, and the page reloads with the new state.",
+            "static": "The button posts without a full reload.",
+            "interactive": "The button runs C#, with no form post."
+          } },
         { "id": "form-honeypot", "title": "Keeping bots out",
           "notes": {
             "noscript": "Join, and the count goes up. A post that fills the hidden field gets the same message, and the count stays.",
@@ -881,7 +889,7 @@
       "id": "show-if", "icon": "Eye", "name": "ShowIf", "category": "Forms", "summary": "Shows part of a form by another field's answer.", "keywords": ["conditional fields", "dependent fields", "show hide", "visible when", "reveal", "ngIf"],
       "use": "ShowIf suits a static form whose questions depend on an earlier answer, such as bank details for a supplier paid by transfer. On an interactive page, `@if` takes any C# condition; use ShowIf there when the hidden fields have checks, such as `[Required]`, that would stop the save.",
       "examples": [
-        { "id": "show-if-usage", "title": "Fields for one answer", "lead": "Put the fields in a `ShowIf`, name the field they depend on in `Field`, and give the answer in `Is`, or several in `In`. It can hold anything, such as a card or an alert, and goes in the same form as the field.", "after": ["While they're hidden, the fields aren't posted, and their checks don't stop the save. This works with any validator, for IzzyBlazor's fields in a form with `OnValidSubmit`; with `OnSubmit`, you validate yourself.", "When you save, clear the values of a part that's hidden. The model can still hold what a record had before, or, on an interactive page, what was typed.", "For numbers, dates and times there are `MoreThan` and `LessThan`. `IsSet` shows it once the field has any answer; a checkbox always has one, so use `Is`. With more than one of these, all must hold.", "For a field with several answers, such as a MultiSelect, `Is` matches when it's one of them. A field that's hidden itself counts as unanswered.", "On a static page, what was typed in a part that's then hidden is gone after the next post."],
+        { "id": "show-if-usage", "title": "Fields for one answer", "lead": "Put the fields in a `ShowIf`, name the field they depend on in `Field`, and give the answer in `Is`, or several in `In`. It can hold anything, such as a card or an alert, and goes in the same form as the field.", "after": ["While they're hidden, the fields aren't posted, and their checks don't stop the save. This works with any validator, for IzzyBlazor's fields in a form with `OnValidSubmit`; with `OnSubmit`, you validate yourself.", "When you save, clear the values of a part that's hidden. The model can still hold what a record had before, or, on an interactive page, what was typed.", "To show it for every other answer, use `IsNot`, or `NotIn` for several.", "For numbers, dates and times there are `MoreThan` and `LessThan`. `IsSet` shows it once the field has any answer; a checkbox always has one, so use `Is`. With more than one of these, all must hold.", "For a field with several answers, such as a MultiSelect, `Is` matches when it's one of them. A field that's hidden itself counts as unanswered.", "On a static page, what was typed in a part that's then hidden is gone after the next post."],
           "notes": {
             "noscript": "The fields show as the answer stood when the page was drawn. After a post, they show as the posted answer says.",
             "static": "The fields appear as soon as the answer changes, without a post.",
@@ -2171,7 +2179,9 @@
           "notes": {
             "noscript": "The section in view isn't marked, and the two headings in the Prose block (What's new in 1.4, Upgrading) aren't listed.",
             "static": "Scrolling marks the section in view, and the Prose block's headings are listed."
-          } }
+          } },
+        { "id": "on-this-page-column", "title": "In a column of the page", "height": 520, "page": true,
+          "lead": "To put the outline beside the text without an `AppAside`, put it in a `Row` with the text and set `Sticky`: it stays in view while the page scrolls." }
       ]
     },
 
