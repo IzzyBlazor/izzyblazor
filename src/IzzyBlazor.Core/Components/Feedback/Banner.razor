@@ -276,15 +276,7 @@
         {
             _persist = () =>
             {
-                try
-                {
-                    PersistedState.Persist(state, key, true, PersistedStateJson.Default.Boolean);
-                }
-                catch (ArgumentException)
-                {
-                    // Another banner with the same key already handed it over.
-                }
-
+                PersistedState.Persist(state, key, true, PersistedStateJson.Default.Boolean);
                 return Task.CompletedTask;
             };
             // A method of this component, so Blazor persists by its render mode (and skips a static one);

@@ -16,9 +16,23 @@ internal static class PersistedState
 {
     private const string StringOnly = "Only strings are handed over, which System.Text.Json writes and reads with its built-in converter.";
 
+    /// <summary>
+    /// Hands a value over under a key. Two components may share one, such as a header's
+    /// ColorSchemeSwitch and its copy in the drawer: they read the same cookie, so the first one's value
+    /// stands. The exception let through would cost the page everything it hands over.
+    /// </summary>
     [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = StringOnly)]
-    public static void Persist<T>(PersistentComponentState state, string key, T value, JsonTypeInfo<T> type) =>
-        state.PersistAsJson(key, JsonSerializer.Serialize(value, type));
+    public static void Persist<T>(PersistentComponentState state, string key, T value, JsonTypeInfo<T> type)
+    {
+        try
+        {
+            state.PersistAsJson(key, JsonSerializer.Serialize(value, type));
+        }
+        catch (ArgumentException)
+        {
+            // Already handed over.
+        }
+    }
 
     [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = StringOnly)]
     public static bool TryTake<T>(PersistentComponentState state, string key, JsonTypeInfo<T> type, out T? value)

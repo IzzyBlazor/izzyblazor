@@ -54,6 +54,20 @@ public class ColorSchemeRenderTests : BunitContext
         Assert.Equal(["false", "true", "false"], bound.Select(a => a.GetAttribute("aria-checked")));
     }
 
+    // A header's switch and its copy in the drawer. An error here loses all the page hands over.
+    [Fact]
+    public void Two_switches_hand_the_saved_choice_over_once()
+    {
+        var state = AddBunitPersistentComponentState();
+        UseCookie("ib-scheme=dark");
+        Render<ColorSchemeSwitch>();
+        Render<ColorSchemeSwitch>();
+
+        state.TriggerOnPersisting();
+
+        Assert.True(state.TryTake<string>("ib-scheme", out _));
+    }
+
     [Theory]
     [InlineData(null, ColorScheme.Dark, "dark")]
     [InlineData("ib-scheme=light", ColorScheme.Dark, "light")]
