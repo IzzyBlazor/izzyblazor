@@ -7,7 +7,7 @@
   "tier": "account",
   "tags": ["Marketing", "Content"],
   "summary": "A grid of the people behind the product, each with a photo or initials, a name and a role.",
-  "components": ["Section", "SectionHeader", "Container", "Column", "Grid", "Avatar", "TextBlock", "Anchor", "Icon"],
+  "components": ["Section", "SectionHeader", "Column", "Grid", "Avatar", "TextBlock", "Anchor", "Icon"],
   "roles": {
     "SectionHeader": "The heading and lead",
     "Grid": "Four people per row, two on phones",
@@ -39,6 +39,10 @@
     { "key": "hiring", "label": "Hiring link", "setting": "HiringText", "options": { "On": "We're hiring: see open roles", "Off": "" } }
   ],
   "preview": { "HiringHref": "#" },
+  // Section's ContentWidth, Gap and Align are new in alpha.50.
+  "needs": [
+    { "version": "0.1.0-alpha.50", "message": "In an older version the content isn't held to its width or spaced." }
+  ],
   "inserts": [
     { "file": "{{Into}}", "position": "end", "place": true, "textFrom": "Team.razor" }
   ]

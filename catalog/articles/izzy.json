@@ -7,7 +7,7 @@
   "tier": "account",
   "tags": ["Content", "Marketing"],
   "summary": "A section of your latest posts as cards, each with a cover, its category, a short excerpt and who wrote it.",
-  "components": ["Section", "SectionHeader", "Container", "Stack", "Column", "Grid", "Box", "Image", "AspectRatio", "Heading", "TextBlock", "Anchor", "Icon", "Spacer"],
+  "components": ["Section", "SectionHeader", "Stack", "Column", "Grid", "Box", "Image", "AspectRatio", "Heading", "TextBlock", "Anchor", "Icon", "Spacer"],
   "roles": {
     "SectionHeader": "The section's heading and lead",
     "Grid": "Three posts per row, one on phones",
@@ -43,9 +43,9 @@
     { "key": "all", "label": "All posts link", "setting": "AllText", "options": { "On": "All posts", "Off": "" } }
   ],
   "preview": { "AllHref": "#", "LinkBase": "#" },
-  // SectionHeader starts at the edge since alpha.48; it was centered.
+  // Section's ContentWidth, Gap and Align are new in alpha.50.
   "needs": [
-    { "version": "0.1.0-alpha.48", "message": "In an older version the heading is centered." }
+    { "version": "0.1.0-alpha.50", "message": "In an older version the content isn't held to its width or spaced." }
   ],
   "inserts": [
     { "file": "{{Into}}", "position": "end", "place": true, "textFrom": "Articles.razor" }

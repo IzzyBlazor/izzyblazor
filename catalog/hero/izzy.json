@@ -9,7 +9,7 @@
   "tags": ["Marketing"],
   "summary": "The opening section of a landing page, with a headline, a sentence, two buttons and a screenshot.",
   "considerations": ["It goes at the end of the page; use `--at` to put it first. Its headline is a level-2 heading, under the page's own: set `HeadingLevel` to 1 when the hero is the page's main heading and the page has no other."],
-  "components": ["Section", "Container", "Grid", "Stack", "Box", "Tag", "Heading", "TextBlock", "Button", "BrowserFrame", "Image"],
+  "components": ["Section", "Grid", "Stack", "Tag", "Heading", "TextBlock", "Button", "BrowserFrame", "Image"],
   "roles": {
     "Tag": "The eyebrow pill above the headline",
     "Heading": "The headline, an h2 by default",
@@ -77,6 +77,10 @@
   "exclude": [
     { "if": "!ShotPlaceholder", "paths": ["wwwroot/images/hero-screenshot.svg"] },
     { "if": "!PicturePlaceholder", "paths": ["wwwroot/images/hero-image.svg"] }
+  ],
+  // Section's ContentWidth, Gap and Align are new in alpha.50.
+  "needs": [
+    { "version": "0.1.0-alpha.50", "message": "In an older version the content isn't held to its width or spaced." }
   ],
   "inserts": [
     // At the end of the page, as every block goes; --at puts it anywhere else.

@@ -110,8 +110,8 @@ public sealed class CliTests : IDisposable
             File.ReadAllText(Path.Combine(_work, "Site", "Components", "Layout", "MainLayout.razor")).ReplaceLineEndings("\n"));
     }
 
-    // Articles' heading starts at the edge from alpha.48 on: an app with an older IzzyBlazor is told, and gets the block.
-    // The Call to action's Banner looks the same with either.
+    // Articles relies on Section's ContentWidth, new in alpha.50: an app with an older IzzyBlazor is told, and gets the block.
+    // The empty state looks the same with either.
     [AccountFact]
     public void A_block_made_for_a_newer_IzzyBlazor_says_what_differs()
     {
@@ -124,9 +124,9 @@ public sealed class CliTests : IDisposable
         File.WriteAllText(csproj, Regex.Replace(File.ReadAllText(csproj), """(Include="IzzyBlazor" Version=")[^"]+""", "${1}0.1.0-alpha.46"));
         var older = Assert.Single(Warnings("articles"))!;
         Assert.Equal("package-older", (string)older["id"]!);
-        Assert.Contains("the app has 0.1.0-alpha.46. In an older version the heading is centered.", (string)older["message"]!);
+        Assert.Contains("the app has 0.1.0-alpha.46. In an older version the content isn't held to its width or spaced.", (string)older["message"]!);
         Assert.Equal("upgrade", (string)older["fix"]!["args"]![0]!);
-        Assert.Empty(Warnings("cta"));
+        Assert.DoesNotContain(Warnings("empty-state"), w => (string)w!["id"]! == "package-older");
         var added = Izzy(app, "add", "block", "articles");
         Assert.Equal(0, added.Exit);
         Assert.Contains("warning: articles: it's made for IzzyBlazor", added.Error);

@@ -9,7 +9,7 @@
   "tags": ["Marketing"],
   "summary": "The closing section of a landing page, with a heading, a sentence and the main action.",
   "considerations": ["End a page with this block or the sign-up block, not both: two closing asks in a row compete."],
-  "components": ["Section", "SectionHeader", "Container", "Column", "Stack", "Button"],
+  "components": ["Section", "SectionHeader", "Stack", "Button"],
   "roles": {
     "Section": "A full-width band in the opposite color scheme, dark on a light page",
     "SectionHeader": "The heading and the sentence under it, centered",
@@ -50,9 +50,9 @@
   "exclude": [
     { "if": "Layout != \"Split\"", "paths": ["wwwroot/images/cta-screenshot.svg"] }
   ],
-  // SectionHeader starts at the edge since alpha.48; it was centered.
+  // Section's ContentWidth, Gap and Align are new in alpha.50.
   "needs": [
-    { "if": "Layout == \"Split\"", "version": "0.1.0-alpha.48", "message": "In an older version the heading is centered." }
+    { "version": "0.1.0-alpha.50", "message": "In an older version the content isn't held to its width or spaced." }
   ],
   "inserts": [
     { "file": "{{Into}}", "position": "end", "place": true, "textFrom": "layouts/{{Layout}}.razor" }

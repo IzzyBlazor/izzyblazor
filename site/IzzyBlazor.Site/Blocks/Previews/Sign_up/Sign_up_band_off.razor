@@ -6,23 +6,19 @@
 @* Sign-up, from izzy add block signup: one email address with as little thought as possible. Change the
    words in this file's @code, and store the address in SaveAsync. The form posts with no circuit, is
    checked on the server, has a honeypot for bots, and answers with a toast after a redirect. *@
-<Section Spacing="SectionSpacing.Lg" Bg="Color.FillSubtle" BorderY="1" aria-labelledby="signup-title">
-    <Container Size="ContainerSize.Sm" Align="ContainerAlign.Center" Gutters="false">
-        <Column Gap="6" Align="Align.Center">
-            <SectionHeader Title="@Title" TitleId="signup-title" Description="@Lead" Align="TextAlign.Center" AlignSelf="Align.Stretch" />
-            <Form Model="Model" FormName="signup-form" Honeypot OnValidSubmit="Join" OnSpam="Done" AlignSelf="Align.Stretch" RequiredMark="RequiredMark.Optional">
-                @if (_failed)
-                {
-                    <Alert Status="Status.Danger">We couldn't add you to the list. Please try again.</Alert>
-                }
-                <Stack Direction="new() { Base = Direction.Column, Sm = Direction.Row }" Gap="3" Align="new() { Base = Align.Stretch, Sm = Align.Start }">
-                    <TextField @bind-Value="Model!.Email" Type="TextFieldType.Email" AutoComplete="email" Placeholder="you@example.com" Size="ControlSize.Lg" HideLabel Grow />
-                    <Button Submit Size="ControlSize.Lg">@Action</Button>
-                </Stack>
-                <TextBlock Size="TextSize.Sm" Color="Color.Muted" Align="TextAlign.Center">@Fine <TextBlock As="span" Color="Color.OnSurface" Wrap="TextWrap.NoWrap"><Anchor Href="#" InheritColor>Privacy policy</Anchor></TextBlock></TextBlock>
-            </Form>
-        </Column>
-    </Container>
+<Section Spacing="SectionSpacing.Lg" ContentWidth="ContainerSize.Sm" Gap="6" Bg="Color.FillSubtle" BorderY="1" aria-labelledby="signup-title">
+    <SectionHeader Title="@Title" TitleId="signup-title" Description="@Lead" Align="TextAlign.Center" />
+    <Form Model="Model" FormName="signup-form" Honeypot OnValidSubmit="Join" OnSpam="Done" RequiredMark="RequiredMark.Optional">
+        @if (_failed)
+        {
+            <Alert Status="Status.Danger">We couldn't add you to the list. Please try again.</Alert>
+        }
+        <Stack Direction="new() { Base = Direction.Column, Sm = Direction.Row }" Gap="3" Align="new() { Base = Align.Stretch, Sm = Align.Start }">
+            <TextField @bind-Value="Model!.Email" Type="TextFieldType.Email" AutoComplete="email" Placeholder="you@example.com" Size="ControlSize.Lg" HideLabel Grow />
+            <Button Submit Size="ControlSize.Lg">@Action</Button>
+        </Stack>
+        <TextBlock Size="TextSize.Sm" Color="Color.Muted" Align="TextAlign.Center">@Fine <TextBlock As="span" Color="Color.OnSurface" Wrap="TextWrap.NoWrap"><Anchor Href="#" InheritColor>Privacy policy</Anchor></TextBlock></TextBlock>
+    </Form>
 </Section>
 
 @code {

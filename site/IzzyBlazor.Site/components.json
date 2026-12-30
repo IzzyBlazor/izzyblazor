@@ -70,7 +70,7 @@
     {
       "id": "container", "icon": "RectangleHorizontal", "name": "Container", "category": "Layout", "summary": "Centers content at a readable width.",
       "examples": [
-        { "id": "container-usage", "title": "Content width", "lead": "A container caps the content's width and centers it. To change the cap, set `Size`, from Xs (24rem) for a login form to Xl (80rem, the default). Where the parent is narrower, the container fills it, with padding at the sides." },
+        { "id": "container-usage", "title": "Content width", "lead": "A container caps the content's width and centers it. To change the cap, set `Size`, from Xs (24rem) for a login form to Xl (80rem, the default). Where the parent is narrower, the container fills it, with padding at the sides.", "after": ["To space what's inside, set `Gap`: the container then lays it out in a column."] },
         { "id": "container-bands", "title": "Bands that reach the edges", "lead": "For bands of color that reach the page's edges, put the color on a `Box` around each `Container`. The bands run the full width, and their content keeps the same width and side padding, so the edges line up." },
         { "id": "container-start", "title": "A page column beside a sidebar", "lead": "In an app's main area, a page usually starts at the edge beside the sidebar. To cap its width there, set `Align=\"ContainerAlign.Start\"`. The main area has its own padding, so set `Gutters=\"false\"` to line the content up with the rest of the page." }
       ]
@@ -104,8 +104,8 @@
     {
       "id": "section", "icon": "PanelTop", "name": "Section", "category": "Layout", "summary": "Renders a full-width band of a page, such as a hero.",
       "examples": [
-        { "id": "section-usage", "title": "Bands", "lead": "Put each band of a page in a `Section`, with a `Container` inside to keep its content at a readable width. `Bg` colors the band from edge to edge.", "after": ["A section pads its top and bottom. `Md`, the default, suits most bands; for a slimmer one, such as this sign-up, set `Spacing` to `SectionSpacing.Sm`."] },
-        { "id": "section-hero", "title": "A hero", "lead": "A hero or a closing call to action needs more room. Set `Spacing=\"SectionSpacing.Lg\"` and a `Bg`, and put a `Container` inside to keep the content at a readable width." }
+        { "id": "section-usage", "title": "Bands", "lead": "Put each band of a page in a `Section`. `Bg` colors the band from edge to edge, `ContentWidth` keeps its content at a readable width, and `Gap` spaces it.", "after": ["A section pads its top and bottom. `Md`, the default, suits most bands; for a slimmer one, such as this sign-up, set `Spacing` to `SectionSpacing.Sm`."] },
+        { "id": "section-hero", "title": "A hero", "lead": "A hero or a closing call to action needs more room. Set `Spacing=\"SectionSpacing.Lg\"` and a `Bg`, and set `Align=\"Align.Center\"` to put its content on the middle line." }
       ]
     },
 

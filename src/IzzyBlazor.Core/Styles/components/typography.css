@@ -705,7 +705,8 @@
     --ib-main-ps: var(--ib-example-padding, var(--ib-space-5));
     --ib-main-pe: var(--ib-example-padding, var(--ib-space-5));
     --ib-main-pt: var(--ib-example-padding, var(--ib-space-5));
-    --ib-bleed-pad: 0px;
+    /* Unset, not 0: a Section with a background then keeps its own 24px at the sides. */
+    --ib-bleed-pad: initial;
     min-width: 0;
     padding: var(--ib-example-padding, var(--ib-space-5));
     overflow-x: auto;

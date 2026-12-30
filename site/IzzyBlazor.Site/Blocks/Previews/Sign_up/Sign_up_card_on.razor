@@ -6,24 +6,22 @@
 @* Sign-up, from izzy add block signup: one email address with as little thought as possible. Change the
    words in this file's @code, and store the address in SaveAsync. The form posts with no circuit, is
    checked on the server, has a honeypot for bots, and answers with a toast after a redirect. *@
-<Section Spacing="SectionSpacing.Lg" FullBleed="false" aria-labelledby="signup-title">
-    <Container Size="ContainerSize.Lg" Align="ContainerAlign.Center" Gutters="false">
-        <Card Variant="CardVariant.Outline">
-            <Grid Template="@(new Responsive<string> { Base = "1fr", Md = "1fr 1fr" })" Gap="new() { Base = 6, Md = 10 }" Align="Align.Center">
-                <SectionHeader Title="@Title" TitleId="signup-title" Description="@Lead" TitleSize="TextSize.Xl" DescriptionSize="TextSize.Md" />
-                <Form Model="Model" FormName="signup-form" Honeypot OnValidSubmit="Join" OnSpam="Done" RequiredMark="RequiredMark.Optional">
-                    @if (_failed)
-                    {
-                        <Alert Status="Status.Danger">We couldn't add you to the list. Please try again.</Alert>
-                    }
-                    <TextField @bind-Value="Model!.Email" Type="TextFieldType.Email" AutoComplete="email" Placeholder="you@example.com" />
-                    <Checkbox @bind-Value="Model!.Consent" id="signup-consent" Required />
-                    <Button Submit DisabledUntil="signup-consent">@Action</Button>
-                    <TextBlock Size="TextSize.Sm" Color="Color.Muted">@Fine <TextBlock As="span" Color="Color.OnSurface" Wrap="TextWrap.NoWrap"><Anchor Href="#" InheritColor>Privacy policy</Anchor></TextBlock></TextBlock>
-                </Form>
-            </Grid>
-        </Card>
-    </Container>
+<Section Spacing="SectionSpacing.Lg" ContentWidth="ContainerSize.Lg" FullBleed="false" aria-labelledby="signup-title">
+    <Card>
+        <Grid Columns="new() { Base = 1, Md = 2 }" Gap="new() { Base = 6, Md = 10 }" Align="Align.Center">
+            <SectionHeader Title="@Title" TitleId="signup-title" Description="@Lead" TitleSize="TextSize.Xl" DescriptionSize="TextSize.Md" />
+            <Form Model="Model" FormName="signup-form" Honeypot OnValidSubmit="Join" OnSpam="Done" RequiredMark="RequiredMark.Optional">
+                @if (_failed)
+                {
+                    <Alert Status="Status.Danger">We couldn't add you to the list. Please try again.</Alert>
+                }
+                <TextField @bind-Value="Model!.Email" Type="TextFieldType.Email" AutoComplete="email" Placeholder="you@example.com" />
+                <Checkbox @bind-Value="Model!.Consent" id="signup-consent" Required />
+                <Button Submit DisabledUntil="signup-consent">@Action</Button>
+                <TextBlock Size="TextSize.Sm" Color="Color.Muted">@Fine <TextBlock As="span" Color="Color.OnSurface" Wrap="TextWrap.NoWrap"><Anchor Href="#" InheritColor>Privacy policy</Anchor></TextBlock></TextBlock>
+            </Form>
+        </Grid>
+    </Card>
 </Section>
 
 @code {

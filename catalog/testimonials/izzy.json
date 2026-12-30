@@ -8,7 +8,7 @@
   "tier": "account",
   "tags": ["Marketing"],
   "summary": "A quote from a customer, with their name, role and avatar.",
-  "components": ["Section", "Container", "Blockquote", "Avatar"],
+  "components": ["Section", "Blockquote", "Avatar"],
   "roles": {
     "Blockquote": "The quote, centered, with a large quote mark",
     "Avatar": "The person's photo, or their initials"
@@ -35,6 +35,10 @@
   "accessibility": [
     "The section is a region named \"Customer quote\". The quote is a blockquote in a figure, and the person is its figcaption, so the two are read together.",
     "The quote mark and the avatar are decorative: the name is written beside it."
+  ],
+  // Section's ContentWidth, Gap and Align are new in alpha.50.
+  "needs": [
+    { "version": "0.1.0-alpha.50", "message": "In an older version the content isn't held to its width or spaced." }
   ],
   "inserts": [
     { "file": "{{Into}}", "position": "end", "place": true, "textFrom": "layouts/{{Layout}}.razor" }

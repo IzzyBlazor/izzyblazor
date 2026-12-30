@@ -1,36 +1,34 @@
 @* Generated from catalog/record-main-and-side by BlockPreviewTests: don't edit. *@
-<Container Size="ContainerSize.Xl" Gutters="false">
-    <Column Gap="6">
-        <PageHeader Title="Record main and side">
-            @* The list this record is in. On a phone it's the way back. *@
-            <Breadcrumb>
-                <BreadcrumbItem Href="">Records</BreadcrumbItem>
-                <BreadcrumbItem>Record main and side</BreadcrumbItem>
-            </Breadcrumb>
-            <PageHeaderActions>
-                <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Edit</Button>
-            </PageHeaderActions>
-        </PageHeader>
-        <Grid Template='new() { Base = "minmax(0, 1fr)", Lg = "minmax(0, 1fr) 20rem" }' Gap="new() { Base = 6, Lg = 8 }" Align="Align.Start">
-            <Column Gap="8">
-                <Column Gap="3">
-                    <Heading Level="2" Size="TextSize.Md">Section 1</Heading>
-                    <Skeleton Height="Length.Rem(16)" />
-                </Column>
-                <Column Gap="3">
-                    <Heading Level="2" Size="TextSize.Md">Section 2</Heading>
-                    <Skeleton Height="Length.Rem(12)" />
-                </Column>
+<Container Size="ContainerSize.Xl" Gap="6" Gutters="false">
+    <PageHeader Title="Record main and side">
+        @* The list this record is in. On a phone it's the way back. *@
+        <Breadcrumb>
+            <BreadcrumbItem Href="">Records</BreadcrumbItem>
+            <BreadcrumbItem>Record main and side</BreadcrumbItem>
+        </Breadcrumb>
+        <PageHeaderActions>
+            <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Edit</Button>
+        </PageHeaderActions>
+    </PageHeader>
+    <Grid Template='new() { Base = "minmax(0, 1fr)", Lg = "minmax(0, 1fr) 20rem" }' Gap="new() { Base = 6, Lg = 8 }" Align="Align.Start">
+        <Column Gap="8">
+            <Column Gap="3">
+                <Heading Level="2" Size="TextSize.Md">Section 1</Heading>
+                <Skeleton Height="Length.Rem(16)" />
             </Column>
-            <Card Title="Details" TitleLevel="2">
-                <DescriptionList Orientation="Orientation.Vertical">
-                    <DescriptionItem Term="Fact 1"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
-                    <DescriptionItem Term="Fact 2"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
-                    <DescriptionItem Term="Fact 3"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
-                    <DescriptionItem Term="Fact 4"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
-                    <DescriptionItem Term="Fact 5"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
-                </DescriptionList>
-            </Card>
-        </Grid>
-    </Column>
+            <Column Gap="3">
+                <Heading Level="2" Size="TextSize.Md">Section 2</Heading>
+                <Skeleton Height="Length.Rem(12)" />
+            </Column>
+        </Column>
+        <Card Title="Details" TitleLevel="2">
+            <DescriptionList Orientation="Orientation.Vertical">
+                <DescriptionItem Term="Fact 1"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
+                <DescriptionItem Term="Fact 2"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
+                <DescriptionItem Term="Fact 3"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
+                <DescriptionItem Term="Fact 4"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
+                <DescriptionItem Term="Fact 5"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
+            </DescriptionList>
+        </Card>
+    </Grid>
 </Container>

@@ -1,38 +1,36 @@
 @* Generated from catalog/settings-sections by BlockPreviewTests: don't edit. *@
-<Container Size="ContainerSize.Xl" Gutters="false">
-    <Column Gap="6">
-        <PageHeader Title="Settings sections" />
-        @* Each block is where a field goes. Put the sections in a Form, so Save posts them all. *@
-        <Column Gap="8">
-            <Grid Template='new() { Base = "minmax(0, 1fr)", Lg = "minmax(0, 1fr) minmax(0, 2fr)" }' Gap="new() { Base = 4, Lg = 8 }" Align="Align.Start">
-                <PageHeader Title="Section 1" TitleLevel="2" Size="ControlSize.Sm" Description="What these settings change." />
-                <Column Gap="4">
-                    <Skeleton Height="Length.Rem(2.5)" />
-                    <Skeleton Height="Length.Rem(2.5)" />
-                    <Skeleton Height="Length.Rem(5)" />
-                </Column>
-            </Grid>
-            <Divider />
-            <Grid Template='new() { Base = "minmax(0, 1fr)", Lg = "minmax(0, 1fr) minmax(0, 2fr)" }' Gap="new() { Base = 4, Lg = 8 }" Align="Align.Start">
-                <PageHeader Title="Section 2" TitleLevel="2" Size="ControlSize.Sm" Description="What these settings change." />
-                <Column Gap="4">
-                    <Skeleton Height="Length.Rem(2.5)" />
-                    <Skeleton Height="Length.Rem(2.5)" />
-                </Column>
-            </Grid>
-            <Divider />
-            <Grid Template='new() { Base = "minmax(0, 1fr)", Lg = "minmax(0, 1fr) minmax(0, 2fr)" }' Gap="new() { Base = 4, Lg = 8 }" Align="Align.Start">
-                <PageHeader Title="Section 3" TitleLevel="2" Size="ControlSize.Sm" Description="What these settings change." />
-                <Column Gap="4">
-                    <Skeleton Height="Length.Rem(2.5)" />
-                    <Skeleton Height="Length.Rem(2.5)" />
-                    <Skeleton Height="Length.Rem(2.5)" />
-                </Column>
-            </Grid>
-            <Divider />
-            <FormActions>
-                <Button>Save</Button>
-            </FormActions>
-        </Column>
+<Container Size="ContainerSize.Xl" Gap="6" Gutters="false">
+    <PageHeader Title="Settings sections" />
+    @* Each block is where a field goes. Put the sections in a Form, so Save posts them all. *@
+    <Column Gap="8">
+        <Grid Template='new() { Base = "minmax(0, 1fr)", Lg = "minmax(0, 1fr) minmax(0, 2fr)" }' Gap="new() { Base = 4, Lg = 8 }" Align="Align.Start">
+            <PageHeader Title="Section 1" TitleLevel="2" Size="ControlSize.Sm" Description="What these settings change." />
+            <Column Gap="4">
+                <Skeleton Height="Length.Rem(2.5)" />
+                <Skeleton Height="Length.Rem(2.5)" />
+                <Skeleton Height="Length.Rem(5)" />
+            </Column>
+        </Grid>
+        <Divider />
+        <Grid Template='new() { Base = "minmax(0, 1fr)", Lg = "minmax(0, 1fr) minmax(0, 2fr)" }' Gap="new() { Base = 4, Lg = 8 }" Align="Align.Start">
+            <PageHeader Title="Section 2" TitleLevel="2" Size="ControlSize.Sm" Description="What these settings change." />
+            <Column Gap="4">
+                <Skeleton Height="Length.Rem(2.5)" />
+                <Skeleton Height="Length.Rem(2.5)" />
+            </Column>
+        </Grid>
+        <Divider />
+        <Grid Template='new() { Base = "minmax(0, 1fr)", Lg = "minmax(0, 1fr) minmax(0, 2fr)" }' Gap="new() { Base = 4, Lg = 8 }" Align="Align.Start">
+            <PageHeader Title="Section 3" TitleLevel="2" Size="ControlSize.Sm" Description="What these settings change." />
+            <Column Gap="4">
+                <Skeleton Height="Length.Rem(2.5)" />
+                <Skeleton Height="Length.Rem(2.5)" />
+                <Skeleton Height="Length.Rem(2.5)" />
+            </Column>
+        </Grid>
+        <Divider />
+        <FormActions>
+            <Button>Save</Button>
+        </FormActions>
     </Column>
 </Container>

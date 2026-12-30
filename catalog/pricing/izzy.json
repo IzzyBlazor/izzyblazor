@@ -7,7 +7,7 @@
   "tier": "account",
   "tags": ["Pricing", "Marketing"],
   "summary": "A pricing section that compares your plans side by side, with a monthly or yearly switch.",
-  "components": ["Section", "SectionHeader", "Container", "Column", "TabNav", "Grid", "Card", "Row", "Heading", "Badge", "TextBlock", "VisuallyHidden", "Button", "Divider", "List", "Anchor"],
+  "components": ["Section", "SectionHeader", "Column", "TabNav", "Grid", "Card", "Row", "Heading", "Badge", "TextBlock", "VisuallyHidden", "Button", "Divider", "List", "Anchor"],
   "roles": {
     "SectionHeader": "The eyebrow, heading and lead",
     "TabNav": "Monthly or yearly prices, as links",
@@ -54,6 +54,10 @@
     { "key": "period", "label": "Billing", "setting": "Billing", "options": { "Monthly and yearly": "MonthlyAndYearly", "Monthly only": "MonthlyOnly" } }
   ],
   "preview": { "CompareHref": "#", "LinkBase": "#" },
+  // Section's ContentWidth, Gap and Align are new in alpha.50.
+  "needs": [
+    { "version": "0.1.0-alpha.50", "message": "In an older version the content isn't held to its width or spaced." }
+  ],
   "inserts": [
     { "file": "{{Into}}", "position": "end", "place": true, "textFrom": "Pricing.razor" }
   ]

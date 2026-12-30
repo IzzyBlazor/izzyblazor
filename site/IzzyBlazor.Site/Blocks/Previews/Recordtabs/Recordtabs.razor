@@ -1,48 +1,46 @@
 @* Generated from catalog/record-tabs by BlockPreviewTests: don't edit. *@
-<Container Size="ContainerSize.Xl" Gutters="false">
-    <Column Gap="6">
-        <PageHeader Title="Record tabs">
-            @* The list this record is in. On a phone it's the way back. *@
-            <Breadcrumb>
-                <BreadcrumbItem Href="">Records</BreadcrumbItem>
-                <BreadcrumbItem>Record tabs</BreadcrumbItem>
-            </Breadcrumb>
-            <PageHeaderActions>
-                <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Edit</Button>
-            </PageHeaderActions>
-        </PageHeader>
-        <DescriptionList Orientation="Orientation.Vertical" Columns="new() { Base = 2, Lg = 4 }">
-            <DescriptionItem Term="Fact 1"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
-            <DescriptionItem Term="Fact 2"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
-            <DescriptionItem Term="Fact 3"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
-            <DescriptionItem Term="Fact 4"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
-        </DescriptionList>
-        @* The open tab is in the address (?tab=), so each has a link. *@
-        <Tabs Label="Sections" QueryKey="tab">
-            <Tab Label="Tab 1">
-                <Column Gap="8">
-                    <Column Gap="3">
-                        <Heading Level="2" Size="TextSize.Md">Section 1</Heading>
-                        <Skeleton Height="Length.Rem(12)" />
-                    </Column>
-                    <Grid Columns="new() { Base = 1, Md = 2 }" Gap="8">
-                        <Column Gap="3">
-                            <Heading Level="2" Size="TextSize.Md">Section 2</Heading>
-                            <Skeleton Height="Length.Rem(8)" />
-                        </Column>
-                        <Column Gap="3">
-                            <Heading Level="2" Size="TextSize.Md">Section 3</Heading>
-                            <Skeleton Height="Length.Rem(8)" />
-                        </Column>
-                    </Grid>
+<Container Size="ContainerSize.Xl" Gap="6" Gutters="false">
+    <PageHeader Title="Record tabs">
+        @* The list this record is in. On a phone it's the way back. *@
+        <Breadcrumb>
+            <BreadcrumbItem Href="">Records</BreadcrumbItem>
+            <BreadcrumbItem>Record tabs</BreadcrumbItem>
+        </Breadcrumb>
+        <PageHeaderActions>
+            <Button Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Edit</Button>
+        </PageHeaderActions>
+    </PageHeader>
+    <DescriptionList Orientation="Orientation.Vertical" Columns="new() { Base = 2, Lg = 4 }">
+        <DescriptionItem Term="Fact 1"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
+        <DescriptionItem Term="Fact 2"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
+        <DescriptionItem Term="Fact 3"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
+        <DescriptionItem Term="Fact 4"><Skeleton Height="Length.Rem(1.5)" /></DescriptionItem>
+    </DescriptionList>
+    @* The open tab is in the address (?tab=), so each has a link. *@
+    <Tabs Label="Sections" QueryKey="tab">
+        <Tab Label="Tab 1">
+            <Column Gap="8">
+                <Column Gap="3">
+                    <Heading Level="2" Size="TextSize.Md">Section 1</Heading>
+                    <Skeleton Height="Length.Rem(12)" />
                 </Column>
-            </Tab>
-            <Tab Label="Tab 2">
-                <Skeleton Height="Length.Rem(20)" />
-            </Tab>
-            <Tab Label="Tab 3">
-                <Skeleton Height="Length.Rem(20)" />
-            </Tab>
-        </Tabs>
-    </Column>
+                <Grid Columns="new() { Base = 1, Md = 2 }" Gap="8">
+                    <Column Gap="3">
+                        <Heading Level="2" Size="TextSize.Md">Section 2</Heading>
+                        <Skeleton Height="Length.Rem(8)" />
+                    </Column>
+                    <Column Gap="3">
+                        <Heading Level="2" Size="TextSize.Md">Section 3</Heading>
+                        <Skeleton Height="Length.Rem(8)" />
+                    </Column>
+                </Grid>
+            </Column>
+        </Tab>
+        <Tab Label="Tab 2">
+            <Skeleton Height="Length.Rem(20)" />
+        </Tab>
+        <Tab Label="Tab 3">
+            <Skeleton Height="Length.Rem(20)" />
+        </Tab>
+    </Tabs>
 </Container>

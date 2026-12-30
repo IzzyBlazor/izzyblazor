@@ -11,14 +11,12 @@
 
 <AppTitle>{{Title}}</AppTitle>
 
-<Container Size="ContainerSize.Md" Align="ContainerAlign.Start" Gutters="false">
-    <Column Gap="6">
+<Container Size="ContainerSize.Md" Align="ContainerAlign.Start" Gap="6" Gutters="false">
 @*#if (HasDescription) *@
-        <PageHeader Title="{{Title}}" Description="{{Description}}" />
+    <PageHeader Title="{{Title}}" Description="{{Description}}" />
 @*#else *@
-        <PageHeader Title="{{Title}}" />
+    <PageHeader Title="{{Title}}" />
 @*#endif *@
-    </Column>
 </Container>
 @*#if (HasRouteParameters) *@
 

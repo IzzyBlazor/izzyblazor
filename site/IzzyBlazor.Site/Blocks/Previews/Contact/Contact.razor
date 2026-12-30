@@ -6,45 +6,43 @@
 @* Contact, from izzy add block contact: three ways to reach you beside a form. Change the ways in this
    file's @code, and send or store the message in Send. The form posts with no circuit, is checked on
    the server, and has a honeypot for bots. *@
-<Section Spacing="SectionSpacing.Lg" aria-labelledby="contact-title">
-    <Container Size="ContainerSize.Lg" Align="ContainerAlign.Center" Gutters="false">
-        <Grid Template="@(new Responsive<string> { Base = "1fr", Md = "5fr 6fr" })" Gap="new() { Base = 10, Md = 16 }" Align="Align.Start">
-            <Column Gap="new() { Base = 8, Md = 10 }">
-                <SectionHeader Title="Talk to us" TitleId="contact-title" Description="Questions about plans, a demo for your team, or help with your account. We answer within one working day." />
-                <Column As="ul" Gap="7">
-                    @foreach (var way in Ways)
-                    {
-                        <Row As="li" Gap="4" Align="Align.Start">
-                            <Center Width="Length.Rem(2.75)" Height="Length.Rem(2.75)" Bg="Color.PrimarySoft" Radius="Radius.Md" Shrink="false">
-                                <Icon Name="way.Icon" Size="IconSize.Lg" Color="Color.PrimaryText" />
-                            </Center>
-                            <Column Gap="1">
-                                <Heading Level="3" Size="TextSize.Lg">@way.Title</Heading>
-                                <TextBlock Color="Color.Muted">@way.Text</TextBlock>
-                                <TextBlock Weight="FontWeight.Medium"><Anchor Href="@way.Href" Underline="AnchorUnderline.Hover">@way.Link <Icon Name="Lucide.ArrowRight" /></Anchor></TextBlock>
-                            </Column>
-                        </Row>
-                    }
-                </Column>
+<Section Spacing="SectionSpacing.Lg" ContentWidth="ContainerSize.Lg" aria-labelledby="contact-title">
+    <Grid Template="@(new Responsive<string> { Base = "1fr", Md = "5fr 6fr" })" Gap="new() { Base = 10, Md = 16 }" Align="Align.Start">
+        <Column Gap="new() { Base = 8, Md = 10 }">
+            <SectionHeader Title="Talk to us" TitleId="contact-title" Description="Questions about plans, a demo for your team, or help with your account. We answer within one working day." />
+            <Column As="ul" Gap="7">
+                @foreach (var way in Ways)
+                {
+                    <Row As="li" Gap="4" Align="Align.Start">
+                        <Center Width="Length.Rem(2.75)" Height="Length.Rem(2.75)" Bg="Color.PrimarySoft" Radius="Radius.Md" Shrink="false">
+                            <Icon Name="way.Icon" Size="IconSize.Lg" Color="Color.PrimaryText" />
+                        </Center>
+                        <Column Gap="1">
+                            <Heading Level="3" Size="TextSize.Lg">@way.Title</Heading>
+                            <TextBlock Color="Color.Muted">@way.Text</TextBlock>
+                            <TextBlock Weight="FontWeight.Medium"><Anchor Href="@way.Href" Underline="AnchorUnderline.Hover">@way.Link <Icon Name="Lucide.ArrowRight" /></Anchor></TextBlock>
+                        </Column>
+                    </Row>
+                }
             </Column>
-            @* A bordered panel from 768px up; on phones the form sits in the page's column. *@
-            <Box Border="new() { Base = 0, Md = 1 }" Radius="Radius.Lg" Padding="new() { Base = 0, Md = 8 }">
-                <Form Model="Model" FormName="contact-message" Honeypot OnValidSubmit="Send" OnSpam="Done" RequiredMark="RequiredMark.Optional">
-                    <FormErrors />
-                    <Grid Columns="new() { Base = 1, Sm = 2 }" Gap="4">
-                        <TextField @bind-Value="Model!.Name" AutoComplete="name" />
-                        <TextField @bind-Value="Model!.Email" Type="TextFieldType.Email" AutoComplete="email" />
-                    </Grid>
-                    <TextField @bind-Value="Model!.Company" AutoComplete="organization" />
-                    <TextArea @bind-Value="Model!.Message" Rows="5" />
-                    <Column Gap="3">
-                        <FormActions Justify="Justify.Start"><Button Submit Size="ControlSize.Lg">Send message</Button></FormActions>
-                        <TextBlock Size="TextSize.Sm" Color="Color.Muted">We'll only use your details to reply. <TextBlock As="span" Color="Color.OnSurface" Wrap="TextWrap.NoWrap"><Anchor Href="#" InheritColor>Privacy policy</Anchor></TextBlock></TextBlock>
-                    </Column>
-                </Form>
-            </Box>
-        </Grid>
-    </Container>
+        </Column>
+        @* A bordered panel from 768px up; on phones the form sits in the page's column. *@
+        <Box Border="new() { Base = 0, Md = 1 }" Radius="Radius.Lg" Padding="new() { Base = 0, Md = 8 }">
+            <Form Model="Model" FormName="contact-message" Honeypot OnValidSubmit="Send" OnSpam="Done" RequiredMark="RequiredMark.Optional">
+                <FormErrors />
+                <Grid Columns="new() { Base = 1, Sm = 2 }" Gap="4">
+                    <TextField @bind-Value="Model!.Name" AutoComplete="name" />
+                    <TextField @bind-Value="Model!.Email" Type="TextFieldType.Email" AutoComplete="email" />
+                </Grid>
+                <TextField @bind-Value="Model!.Company" AutoComplete="organization" />
+                <TextArea @bind-Value="Model!.Message" Rows="5" />
+                <Column Gap="3">
+                    <FormActions Justify="Justify.Start"><Button Submit Size="ControlSize.Lg">Send message</Button></FormActions>
+                    <TextBlock Size="TextSize.Sm" Color="Color.Muted">We'll only use your details to reply. <TextBlock As="span" Color="Color.OnSurface" Wrap="TextWrap.NoWrap"><Anchor Href="#" InheritColor>Privacy policy</Anchor></TextBlock></TextBlock>
+                </Column>
+            </Form>
+        </Box>
+    </Grid>
 </Section>
 
 @code {

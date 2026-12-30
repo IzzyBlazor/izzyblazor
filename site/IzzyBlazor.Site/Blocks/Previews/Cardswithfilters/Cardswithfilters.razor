@@ -1,27 +1,25 @@
 @* Generated from catalog/cards-with-filters by BlockPreviewTests: don't edit. *@
-<Container Size="ContainerSize.Xl" Gutters="false">
-    <Column Gap="6">
-        <PageHeader Title="Cards with filters" />
-        <Grid Template='new() { Base = "minmax(0, 1fr)", Lg = "14rem minmax(0, 1fr)" }' Gap="new() { Base = 4, Lg = 8 }" Align="Align.Start">
-            @* What's chosen goes in the address, for the page to filter its data by. Below 1024px the search stays and the
-               rest is in a sheet that a button opens. *@
-            <FilterForm Label="Filter the cards" CollapseBelow="Breakpoint.Lg" Fields="@([nameof(Filter1), nameof(Filter2)])">
-                <FilterSearch />
-                <Column Gap="5" Width="Length.Full" PaddingTop="2">
-                    <CheckboxGroup @bind-Value="Filter1" Items="_options" Label="Filter 1" />
-                    <CheckboxGroup @bind-Value="Filter2" Items="_options" Label="Filter 2" />
-                </Column>
-            </FilterForm>
-            <Grid Columns="new() { Base = 1, Sm = 2, Xl = 3 }" Gap="4">
-                <Card Title="Card 1" TitleLevel="2"><Skeleton Height="Length.Rem(8)" /></Card>
-                <Card Title="Card 2" TitleLevel="2"><Skeleton Height="Length.Rem(8)" /></Card>
-                <Card Title="Card 3" TitleLevel="2"><Skeleton Height="Length.Rem(8)" /></Card>
-                <Card Title="Card 4" TitleLevel="2"><Skeleton Height="Length.Rem(8)" /></Card>
-                <Card Title="Card 5" TitleLevel="2"><Skeleton Height="Length.Rem(8)" /></Card>
-                <Card Title="Card 6" TitleLevel="2"><Skeleton Height="Length.Rem(8)" /></Card>
-            </Grid>
+<Container Size="ContainerSize.Xl" Gap="6" Gutters="false">
+    <PageHeader Title="Cards with filters" />
+    <Grid Template='new() { Base = "minmax(0, 1fr)", Lg = "14rem minmax(0, 1fr)" }' Gap="new() { Base = 4, Lg = 8 }" Align="Align.Start">
+        @* What's chosen goes in the address, for the page to filter its data by. Below 1024px the search stays and the
+           rest is in a sheet that a button opens. *@
+        <FilterForm Label="Filter the cards" CollapseBelow="Breakpoint.Lg" Fields="@([nameof(Filter1), nameof(Filter2)])">
+            <FilterSearch />
+            <Column Gap="5" Width="Length.Full" PaddingTop="2">
+                <CheckboxGroup @bind-Value="Filter1" Items="_options" Label="Filter 1" />
+                <CheckboxGroup @bind-Value="Filter2" Items="_options" Label="Filter 2" />
+            </Column>
+        </FilterForm>
+        <Grid Columns="new() { Base = 1, Sm = 2, Xl = 3 }" Gap="4">
+            <Card Title="Card 1" TitleLevel="2"><Skeleton Height="Length.Rem(8)" /></Card>
+            <Card Title="Card 2" TitleLevel="2"><Skeleton Height="Length.Rem(8)" /></Card>
+            <Card Title="Card 3" TitleLevel="2"><Skeleton Height="Length.Rem(8)" /></Card>
+            <Card Title="Card 4" TitleLevel="2"><Skeleton Height="Length.Rem(8)" /></Card>
+            <Card Title="Card 5" TitleLevel="2"><Skeleton Height="Length.Rem(8)" /></Card>
+            <Card Title="Card 6" TitleLevel="2"><Skeleton Height="Length.Rem(8)" /></Card>
         </Grid>
-    </Column>
+    </Grid>
 </Container>
 
 @code {

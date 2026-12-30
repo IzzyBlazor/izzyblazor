@@ -6,7 +6,7 @@
   "name": "Page",
   "kind": "page",
   "summary": "An empty page with its route and title.",
-  "components": ["Container", "Column", "PageHeader"],
+  "components": ["Container", "PageHeader"],
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {
     "type": "object",
@@ -33,6 +33,10 @@
     "The page has a title for the browser's tab and one h1 with the same words."
   ],
   "computed": { "HasDescription": "Description != \"\"" },
+  // Container's Gap is new in alpha.50. The page layouts take this too.
+  "needs": [
+    { "version": "0.1.0-alpha.50", "message": "In an older version there's no space between the page's header and what's under it." }
+  ],
   "rename": [
     { "if": "Routed", "paths": { "Page.razor": "{{File}}" } }
   ],

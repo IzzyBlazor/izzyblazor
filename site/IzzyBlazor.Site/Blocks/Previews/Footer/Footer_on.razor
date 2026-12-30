@@ -1,22 +1,20 @@
 @* Generated from catalog/footer by BlockPreviewTests: don't edit. *@
 @* Footer, from izzy add block footer. Change the links in this file's @code. It belongs in the layout,
    after the page's body, so every page gets it. *@
-<Section Spacing="SectionSpacing.None" PaddingY="new() { Base = 6, Md = 4 }" BorderTop="1">
-    <Container Size="ContainerSize.Lg" Align="ContainerAlign.Center" Gutters="false">
-        <Stack Direction="new() { Base = Direction.Column, Md = Direction.Row }" Gap="new() { Base = 3, Md = 6 }" Align="new() { Base = Align.Start, Md = Align.Center }">
-            <AppBrand Href="#" Icon="Lucide.Box" Label="MyApp" />
-            <TextBlock Size="TextSize.Sm" Color="Color.Muted">© @DateTime.UtcNow.Year MyApp, Inc.</TextBlock>
-            <Spacer />
-            <nav aria-label="Footer">
-                <LinkList Variant="LinkListVariant.Muted" Inline>
-                    @foreach (var link in Links)
-                    {
-                        <LinkListItem Href="@link.Href" External="@link.External">@link.Text</LinkListItem>
-                    }
-                </LinkList>
-            </nav>
-        </Stack>
-    </Container>
+<Section Spacing="SectionSpacing.None" ContentWidth="ContainerSize.Lg" PaddingY="new() { Base = 6, Md = 4 }" BorderTop="1">
+    <Stack Direction="new() { Base = Direction.Column, Md = Direction.Row }" Gap="new() { Base = 3, Md = 6 }" Align="new() { Base = Align.Start, Md = Align.Center }">
+        <AppBrand Href="#" Icon="Lucide.Box" Label="MyApp" />
+        <TextBlock Size="TextSize.Sm" Color="Color.Muted">© @DateTime.UtcNow.Year MyApp, Inc.</TextBlock>
+        <Spacer />
+        <nav aria-label="Footer">
+            <LinkList Variant="LinkListVariant.Muted" Inline>
+                @foreach (var link in Links)
+                {
+                    <LinkListItem Href="@link.Href" External="@link.External">@link.Text</LinkListItem>
+                }
+            </LinkList>
+        </nav>
+    </Stack>
 </Section>
 
 @code {

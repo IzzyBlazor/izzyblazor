@@ -9,7 +9,7 @@
   "tags": ["Marketing", "Contact"],
   "summary": "An email sign-up for a waitlist or a newsletter, with one field, one button and what people get.",
   "considerations": ["It doesn't store the address or send a confirmation: add both where its `SaveAsync` method says. It answers with a toast either way.", "The form posts with no circuit, so it works on a static page."],
-  "components": ["Section", "SectionHeader", "Container", "Column", "Grid", "Card", "Form", "Alert", "TextField", "Checkbox", "Button", "Stack", "TextBlock", "Anchor"],
+  "components": ["Section", "SectionHeader", "Grid", "Card", "Form", "Alert", "TextField", "Checkbox", "Button", "Stack", "TextBlock", "Anchor"],
   "roles": {
     "SectionHeader": "The heading and the sentence under it",
     "Card": "The outlined panel, in the Card layout",
@@ -60,9 +60,9 @@
     { "key": "consent", "label": "Consent", "setting": "Consent", "options": { "Off": "false", "On": "true" } }
   ],
   "preview": { "PrivacyHref": "#" },
-  // SectionHeader starts at the edge since alpha.48; it was centered.
+  // Section's ContentWidth, Gap and Align are new in alpha.50.
   "needs": [
-    { "if": "!Band", "version": "0.1.0-alpha.48", "message": "In an older version the heading is centered." }
+    { "version": "0.1.0-alpha.50", "message": "In an older version the content isn't held to its width or spaced." }
   ],
   "inserts": [
     { "file": "{{Into}}", "position": "end", "place": true, "textFrom": "SignUp.razor" }

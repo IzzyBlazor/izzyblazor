@@ -9,7 +9,7 @@
   "tags": ["Contact", "Marketing"],
   "summary": "A contact section with a short form beside your email, a demo booking and your help center. The form works on a static page.",
   "considerations": ["It doesn't send or store the message: add that where its `Send` method says. It answers with a toast either way.", "The form posts with no circuit, so it works on a static page."],
-  "components": ["Section", "SectionHeader", "Container", "Grid", "Column", "Row", "Center", "Icon", "Heading", "TextBlock", "Anchor", "Box", "Form", "FormErrors", "TextField", "TextArea", "FormActions", "Button"],
+  "components": ["Section", "SectionHeader", "Grid", "Column", "Row", "Center", "Icon", "Heading", "TextBlock", "Anchor", "Box", "Form", "FormErrors", "TextField", "TextArea", "FormActions", "Button"],
   "roles": {
     "SectionHeader": "The heading and lead above the ways to reach you",
     "Grid": "The ways beside the form from 768px, stacked on phones",
@@ -44,9 +44,9 @@
     "The honeypot field is hidden from screen readers and skipped by the Tab key."
   ],
   "preview": { "LinkBase": "#", "PrivacyHref": "#" },
-  // SectionHeader starts at the edge since alpha.48; it was centered.
+  // Section's ContentWidth, Gap and Align are new in alpha.50.
   "needs": [
-    { "version": "0.1.0-alpha.48", "message": "In an older version the heading is centered." }
+    { "version": "0.1.0-alpha.50", "message": "In an older version the content isn't held to its width or spaced." }
   ],
   "inserts": [
     { "file": "{{Into}}", "position": "end", "place": true, "textFrom": "Contact.razor" }

@@ -8,5 +8,5 @@
   "base": { "item": "page" },
   "tags": ["Dashboards"],
   "summary": "Cards of different sizes that fit together in one grid.",
-  "components": ["Container", "PageHeader", "Column", "Grid", "GridItem", "Card", "Skeleton"]
+  "components": ["Container", "PageHeader", "Grid", "GridItem", "Card", "Skeleton"]
 }

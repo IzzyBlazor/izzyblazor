@@ -14,7 +14,7 @@
     "In a layout with an `AppShell` it's the shell's `AppFooter`, after `AppMain`, so it lines up with the header. In a layout without one it goes after the page's body.",
     "A layout has one `AppFooter`: when yours has one already, izzy changes nothing unless you add `--overwrite`, which replaces what's in it."
   ],
-  "components": ["AppFooter", "Section", "Container", "Stack", "AppBrand", "TextBlock", "Spacer", "LinkList"],
+  "components": ["AppFooter", "Section", "Stack", "AppBrand", "TextBlock", "Spacer", "LinkList"],
   "roles": {
     "Stack": "One row from 768px up, stacked on phones",
     "AppBrand": "Your logo and name, linking home",
@@ -58,6 +58,10 @@
   "checks": [
     { "if": "ShellFooter && !Overwrite", "file": "{{Into}}", "pattern": "<AppFooter", "message": "{{Into}} already has an AppFooter, so nothing was added. To replace what's in it with this block, add --overwrite." },
     { "if": "ShellFooter && Overwrite", "file": "{{Into}}", "pattern": "<AppFooter", "message": "{{Into}} had an AppFooter, and this block replaces what was in it. If the old footer had code in @code, it's still there: remove what nothing uses." }
+  ],
+  // Section's ContentWidth, Gap and Align are new in alpha.50.
+  "needs": [
+    { "if": "!InShell && !ShellFooter", "version": "0.1.0-alpha.50", "message": "In an older version the content isn't held to its width or spaced." }
   ],
   "inserts": [
     { "if": "!InShell && !ShellFooter", "file": "{{Into}}", "pattern": "</ErrorGuard>", "position": "after", "place": true, "textFrom": "layouts/{{Layout}}.razor" },

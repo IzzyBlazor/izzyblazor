@@ -14,35 +14,21 @@
         </TextBlock>
     </Column>
     <Form Model="Model" FormName="cookie-settings" OnValidSubmit="Save" Gap="4" RequiredMark="RequiredMark.Optional">
-        <Card Variant="CardVariant.Outline">
-            <Row Gap="4" Align="Align.Start">
-                <Column Gap="1" Grow>
-                    <Heading Level="2" Size="TextSize.Md">Essential</Heading>
-                    <TextBlock Size="TextSize.Sm" Color="Color.Muted">Keep you logged in, remember your settings and protect the site from abuse. The site can't work without them.</TextBlock>
-                </Column>
-                <Column Gap="1" Align="Align.End" Shrink="false">
-                    <Switch @bind-Value="Model!.Essential" Label="Essential" HideLabel Disabled />
-                    <TextBlock Size="TextSize.Xs" Color="Color.Muted">Always on</TextBlock>
-                </Column>
-            </Row>
+        <Card Title="Essential" TitleLevel="2" Description="Keep you logged in, remember your settings and protect the site from abuse. The site can't work without them.">
+            <CardActions>
+                <TextBlock Size="TextSize.Xs" Color="Color.Muted" MarginEnd="1">Always on</TextBlock>
+                <Switch @bind-Value="Model!.Essential" Label="Essential" HideLabel Disabled />
+            </CardActions>
         </Card>
-        <Card Variant="CardVariant.Outline">
-            <Row Gap="4" Align="Align.Start">
-                <Column Gap="1" Grow>
-                    <Heading Level="2" Size="TextSize.Md">Analytics</Heading>
-                    <TextBlock Size="TextSize.Sm" Color="Color.Muted">Count visits and see which features are used, so we can improve MyApp. No data is sold or used for ads.</TextBlock>
-                </Column>
-                <Switch @bind-Value="Model!.Analytics" Label="Analytics" HideLabel Shrink="false" />
-            </Row>
+        <Card Title="Analytics" TitleLevel="2" Description="Count visits and see which features are used, so we can improve MyApp. No data is sold or used for ads.">
+            <CardActions>
+                <Switch @bind-Value="Model!.Analytics" Label="Analytics" HideLabel />
+            </CardActions>
         </Card>
-        <Card Variant="CardVariant.Outline">
-            <Row Gap="4" Align="Align.Start">
-                <Column Gap="1" Grow>
-                    <Heading Level="2" Size="TextSize.Md">Preferences</Heading>
-                    <TextBlock Size="TextSize.Sm" Color="Color.Muted">Remember choices like your language and color scheme on this device.</TextBlock>
-                </Column>
-                <Switch @bind-Value="Model!.Preferences" Label="Preferences" HideLabel Shrink="false" />
-            </Row>
+        <Card Title="Preferences" TitleLevel="2" Description="Remember choices like your language and color scheme on this device.">
+            <CardActions>
+                <Switch @bind-Value="Model!.Preferences" Label="Preferences" HideLabel />
+            </CardActions>
         </Card>
         @* Phones: full width, Save choices first. *@
         <Stack Direction="new() { Base = Direction.Column, Sm = Direction.Row }" Gap="3" Align="new() { Base = Align.Stretch, Sm = Align.Center }" PaddingTop="2">

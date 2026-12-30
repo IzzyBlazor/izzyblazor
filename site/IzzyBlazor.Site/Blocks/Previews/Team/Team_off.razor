@@ -1,22 +1,18 @@
 @* Generated from catalog/team by BlockPreviewTests: don't edit. *@
 @* Team, from izzy add block team. Change the heading here and the people in this file's @code. A photo
    goes in Photo (from wwwroot); without one, the initials show on a tint. *@
-<Section Spacing="SectionSpacing.Lg" aria-labelledby="team-title">
-    <Container Size="ContainerSize.Lg" Align="ContainerAlign.Center" Gutters="false">
-        <Column Gap="new() { Base = 10, Md = 12 }" Align="Align.Center">
-            <SectionHeader Title="The people behind MyApp" TitleId="team-title" Description="A small team in four countries, working on one product." Align="TextAlign.Center" AlignSelf="Align.Stretch" />
-            <Grid As="ul" Columns="new() { Base = 2, Md = 4 }" Gap="new() { Base = 8, Md = 10 }" AlignSelf="Align.Stretch">
-                @foreach (var (person, i) in People.Select((p, i) => (p, i)))
-                {
-                    <Column As="li" Align="Align.Center">
-                        <Avatar Name="@person.Name" Src="@person.Photo" Size="AvatarSize.Xl2" Accent="@Tints[i % Tints.Length]" Decorative MarginBottom="3" />
-                        <TextBlock Weight="FontWeight.Semibold" Align="TextAlign.Center">@person.Name</TextBlock>
-                        <TextBlock Size="TextSize.Sm" Color="Color.Muted" Align="TextAlign.Center">@person.Role</TextBlock>
-                    </Column>
-                }
-            </Grid>
-        </Column>
-    </Container>
+<Section Spacing="SectionSpacing.Lg" ContentWidth="ContainerSize.Lg" Gap="new() { Base = 10, Md = 12 }" aria-labelledby="team-title">
+    <SectionHeader Title="The people behind MyApp" TitleId="team-title" Description="A small team in four countries, working on one product." Align="TextAlign.Center" />
+    <Grid As="ul" Columns="new() { Base = 2, Md = 4 }" Gap="new() { Base = 8, Md = 10 }">
+        @foreach (var (person, i) in People.Select((p, i) => (p, i)))
+        {
+            <Column As="li" Align="Align.Center">
+                <Avatar Name="@person.Name" Src="@person.Photo" Size="AvatarSize.Xl2" Accent="@Tints[i % Tints.Length]" Decorative MarginBottom="3" />
+                <TextBlock Weight="FontWeight.Semibold" Align="TextAlign.Center">@person.Name</TextBlock>
+                <TextBlock Size="TextSize.Sm" Color="Color.Muted" Align="TextAlign.Center">@person.Role</TextBlock>
+            </Column>
+        }
+    </Grid>
 </Section>
 
 @code {

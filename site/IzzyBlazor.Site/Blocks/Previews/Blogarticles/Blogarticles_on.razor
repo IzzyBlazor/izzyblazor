@@ -1,48 +1,44 @@
 @* Generated from catalog/articles by BlockPreviewTests: don't edit. *@
 @* Articles, from izzy add block articles. Change the heading here and the posts in this file's @code,
    or load them from your blog. A post without a Cover shows a placeholder drawn in its Tint. *@
-<Section Spacing="SectionSpacing.Lg" aria-labelledby="articles-title">
-    <Container Size="ContainerSize.Lg" Align="ContainerAlign.Center" Gutters="false">
-        <Column Gap="new() { Base = 10, Md = 12 }">
-            <Stack Direction="new() { Base = Direction.Column, Md = Direction.Row }" Gap="4" Align="new() { Base = Align.Start, Md = Align.End }" Justify="Justify.Between">
-                <SectionHeader Title="From the blog" TitleId="articles-title" Description="Guides, product news and how we build MyApp." />
-                <TextBlock Weight="FontWeight.Medium"><Anchor Href="#" Underline="AnchorUnderline.Hover">All posts <Icon Name="Lucide.ArrowRight" /></Anchor></TextBlock>
-            </Stack>
-            <Grid As="ul" Columns="new() { Base = 1, Md = 3 }" Gap="new() { Base = 10, Md = 8 }">
-                @foreach (var (post, i) in Posts.Select((p, i) => (p, i)))
-                {
-                    <Column As="li" Gap="2">
-                        @* The cover repeats the title's link, so it's skipped by screen readers and the Tab key. *@
-                        <Box As="a" href="@post.Href" aria-hidden="true" tabindex="-1" MarginBottom="3">
-                            @if (post.Cover is not null)
-                            {
-                                <Image Src="@post.Cover" Alt="" Ratio="1.6" Fit="ImageFit.Cover" Radius="Radius.Lg" />
-                            }
-                            else
-                            {
-                                @* A placeholder in the page's own colors, so it follows light and dark: a circle
-                                   and a card on a tint, arranged differently for each post. *@
-                                var (cx, cy) = Circles[i % Circles.Length];
-                                <AspectRatio Ratio="1.6" Radius="Radius.Lg" Overflow="Overflow.Hidden" Bg="@Color.Token(post.Tint + "-soft")">
-                                    <svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">
-                                        <circle cx="@cx" cy="@cy" r="30" style="@($"fill: color-mix(in oklab, var(--ib-color-{post.Tint}) 40%, var(--ib-color-{post.Tint}-soft))")" />
-                                        <rect x="102" y="44" width="40" height="40" rx="4" style="fill: var(--ib-color-surface); opacity: 0.7" />
-                                    </svg>
-                                </AspectRatio>
-                            }
-                        </Box>
-                        <TextBlock Size="TextSize.Sm" Weight="FontWeight.Medium" Color="Color.PrimaryText">@post.Category</TextBlock>
-                        <Heading Level="3" Size="TextSize.Xl"><Anchor Href="@post.Href" InheritColor Underline="AnchorUnderline.Hover">@post.Title</Anchor></Heading>
-                        <TextBlock Color="Color.Muted" LineClamp="2" MarginTop="1">@post.Excerpt</TextBlock>
-                        <Spacer />
-                        <TextBlock Size="TextSize.Sm" Color="Color.Muted" MarginTop="3">
-                            @post.Author · <time datetime="@post.Date.ToString("yyyy-MM-dd")">@post.Date.ToString("MMM d, yyyy")</time> · @post.Minutes min read
-                        </TextBlock>
-                    </Column>
-                }
-            </Grid>
-        </Column>
-    </Container>
+<Section Spacing="SectionSpacing.Lg" ContentWidth="ContainerSize.Lg" Gap="new() { Base = 10, Md = 12 }" aria-labelledby="articles-title">
+    <Stack Direction="new() { Base = Direction.Column, Md = Direction.Row }" Gap="4" Align="new() { Base = Align.Start, Md = Align.End }" Justify="Justify.Between">
+        <SectionHeader Title="From the blog" TitleId="articles-title" Description="Guides, product news and how we build MyApp." />
+        <TextBlock Weight="FontWeight.Medium"><Anchor Href="#" Underline="AnchorUnderline.Hover">All posts <Icon Name="Lucide.ArrowRight" /></Anchor></TextBlock>
+    </Stack>
+    <Grid As="ul" Columns="new() { Base = 1, Md = 3 }" Gap="new() { Base = 10, Md = 8 }">
+        @foreach (var (post, i) in Posts.Select((p, i) => (p, i)))
+        {
+            <Column As="li" Gap="2">
+                @* The cover repeats the title's link, so it's skipped by screen readers and the Tab key. *@
+                <Box As="a" href="@post.Href" aria-hidden="true" tabindex="-1" MarginBottom="3">
+                    @if (post.Cover is not null)
+                    {
+                        <Image Src="@post.Cover" Alt="" Ratio="1.6" Fit="ImageFit.Cover" Radius="Radius.Lg" />
+                    }
+                    else
+                    {
+                        @* A placeholder in the page's own colors, so it follows light and dark: a circle
+                           and a card on a tint, arranged differently for each post. *@
+                        var (cx, cy) = Circles[i % Circles.Length];
+                        <AspectRatio Ratio="1.6" Radius="Radius.Lg" Overflow="Overflow.Hidden" Bg="@Color.Token(post.Tint + "-soft")">
+                            <svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">
+                                <circle cx="@cx" cy="@cy" r="30" style="@($"fill: color-mix(in oklab, var(--ib-color-{post.Tint}) 40%, var(--ib-color-{post.Tint}-soft))")" />
+                                <rect x="102" y="44" width="40" height="40" rx="4" style="fill: var(--ib-color-surface); opacity: 0.7" />
+                            </svg>
+                        </AspectRatio>
+                    }
+                </Box>
+                <TextBlock Size="TextSize.Sm" Weight="FontWeight.Medium" Color="Color.PrimaryText">@post.Category</TextBlock>
+                <Heading Level="3" Size="TextSize.Xl"><Anchor Href="@post.Href" InheritColor Underline="AnchorUnderline.Hover">@post.Title</Anchor></Heading>
+                <TextBlock Color="Color.Muted" LineClamp="2" MarginTop="1">@post.Excerpt</TextBlock>
+                <Spacer />
+                <TextBlock Size="TextSize.Sm" Color="Color.Muted" MarginTop="3">
+                    @post.Author · <time datetime="@post.Date.ToString("yyyy-MM-dd")">@post.Date.ToString("MMM d, yyyy")</time> · @post.Minutes min read
+                </TextBlock>
+            </Column>
+        }
+    </Grid>
 </Section>
 
 @code {

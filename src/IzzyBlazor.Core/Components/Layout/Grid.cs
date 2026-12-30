@@ -118,6 +118,20 @@ public enum ContainerSize
     Full,
 }
 
+internal static class ContainerSizeExtensions
+{
+    /// <summary>The size's width, as in layout.css's <c>ib-container-*</c>; null for <see cref="ContainerSize.Full"/>.</summary>
+    public static string? Width(this ContainerSize size) => size switch
+    {
+        ContainerSize.Xs => "24rem",
+        ContainerSize.Sm => "40rem",
+        ContainerSize.Md => "48rem",
+        ContainerSize.Lg => "64rem",
+        ContainerSize.Xl => "80rem",
+        _ => null,
+    };
+}
+
 /// <summary>Where a <see cref="Container"/> sits when its parent is wider than it.</summary>
 public enum ContainerAlign
 {
@@ -146,7 +160,7 @@ public enum ContainerAlign
 /// </list>
 /// </phones>
 [ModeSupport]
-[ImportantParameters(nameof(Size), nameof(Align), nameof(Gutters))]
+[ImportantParameters(nameof(Size), nameof(Gap), nameof(Align), nameof(Gutters))]
 public class Container : Box
 {
     /// <summary>The widest it gets. Defaults to <see cref="ContainerSize.Xl"/>.</summary>
@@ -161,6 +175,11 @@ public class Container : Box
     /// </summary>
     [Parameter] public bool Gutters { get; set; } = true;
 
+    /// <summary>
+    /// Space between its children, in spacing steps (0 to 16). Set, they're laid out in a column, as in a <see cref="Column"/>.
+    /// </summary>
+    [Parameter] public Responsive<int> Gap { get; set; }
+
     /// <inheritdoc />
     protected override string BaseClass => "ib-container";
 
@@ -172,6 +191,8 @@ public class Container : Box
         classes.Add("ib-container-start", Align == ContainerAlign.Start);
         classes.Add("ib-container-end", Align == ContainerAlign.End);
         classes.Add("ib-container-flush", !Gutters);
+        classes.Add("ib-stack", !Gap.IsEmpty);
+        ApplyResponsive(classes, styles, Gap, "ib-gap", "gap", StyleValues.Spacing);
     }
 }
 

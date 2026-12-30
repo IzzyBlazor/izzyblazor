@@ -1,34 +1,28 @@
 @* Generated from catalog/faq by BlockPreviewTests: don't edit. *@
 @* FAQ, from izzy add block faq. Change the questions and answers here (links are fine in an answer).
    Five to eight read well. *@
-<Section Spacing="SectionSpacing.Lg" aria-labelledby="faq-title">
-    <Container Size="ContainerSize.Lg" Align="ContainerAlign.Center" Gutters="false">
-        @* Centered from 768px up; on phones everything starts at the edge, like the answers. *@
-        <Column Gap="8" Align="new() { Base = Align.Start, Md = Align.Center }">
-            <SectionHeader Title="Questions, answered" TitleId="faq-title" Description="Everything you might ask before you start." Align="new() { Base = TextAlign.Start, Md = TextAlign.Center }" AlignSelf="Align.Stretch" />
-            <Container Size="ContainerSize.Md" Gutters="false">
-                <Accordion Variant="AccordionVariant.Flush" Size="ControlSize.Lg">
-                    <AccordionItem Title="How does the free plan work?" Open>
-                        <TextBlock Color="Color.Muted">Starter is free for up to three people and one project, for as long as you like. Upgrade when you need more, and your work comes with you.</TextBlock>
-                    </AccordionItem>
-                    <AccordionItem Title="Can I cancel any time?">
-                        <TextBlock Color="Color.Muted">Yes. Cancel from your account settings and you won't be charged again. You keep access until the end of the period you paid for.</TextBlock>
-                    </AccordionItem>
-                    <AccordionItem Title="Do you offer discounts for nonprofits and schools?">
-                        <TextBlock Color="Color.Muted">Yes, 50% off any paid plan. <Anchor Href="#">Contact us</Anchor> with a link to your organization.</TextBlock>
-                    </AccordionItem>
-                    <AccordionItem Title="Where is my data stored?">
-                        <TextBlock Color="Color.Muted">In data centers in the EU or the US, your choice, encrypted at rest and in transit.</TextBlock>
-                    </AccordionItem>
-                    <AccordionItem Title="How do I get help?">
-                        <TextBlock Color="Color.Muted">Email support on every paid plan, usually answered within the hour on weekdays.</TextBlock>
-                    </AccordionItem>
-                </Accordion>
-            </Container>
-            <Column Gap="1" Align="new() { Base = Align.Start, Md = Align.Center }">
-                <TextBlock Color="Color.Muted">Can't find your answer?</TextBlock>
-                <TextBlock Weight="FontWeight.Medium"><Anchor Href="#" Underline="AnchorUnderline.Hover">Contact support <Icon Name="Lucide.ArrowRight" /></Anchor></TextBlock>
-            </Column>
-        </Column>
-    </Container>
+<Section Spacing="SectionSpacing.Lg" ContentWidth="ContainerSize.Lg" Gap="8" aria-labelledby="faq-title">
+    @* Centered from 768px up; on phones everything starts at the edge, like the answers. *@
+    <SectionHeader Title="Questions, answered" TitleId="faq-title" Description="Everything you might ask before you start." Align="new() { Base = TextAlign.Start, Md = TextAlign.Center }" />
+    <Accordion Variant="AccordionVariant.Flush" Size="ControlSize.Lg" Width="Length.Full" MaxWidth="Length.Rem(48)" AlignSelf="Align.Center">
+        <AccordionItem Title="How does the free plan work?" Open>
+            <TextBlock Color="Color.Muted">Starter is free for up to three people and one project, for as long as you like. Upgrade when you need more, and your work comes with you.</TextBlock>
+        </AccordionItem>
+        <AccordionItem Title="Can I cancel any time?">
+            <TextBlock Color="Color.Muted">Yes. Cancel from your account settings and you won't be charged again. You keep access until the end of the period you paid for.</TextBlock>
+        </AccordionItem>
+        <AccordionItem Title="Do you offer discounts for nonprofits and schools?">
+            <TextBlock Color="Color.Muted">Yes, 50% off any paid plan. <Anchor Href="#">Contact us</Anchor> with a link to your organization.</TextBlock>
+        </AccordionItem>
+        <AccordionItem Title="Where is my data stored?">
+            <TextBlock Color="Color.Muted">In data centers in the EU or the US, your choice, encrypted at rest and in transit.</TextBlock>
+        </AccordionItem>
+        <AccordionItem Title="How do I get help?">
+            <TextBlock Color="Color.Muted">Email support on every paid plan, usually answered within the hour on weekdays.</TextBlock>
+        </AccordionItem>
+    </Accordion>
+    <Column Gap="1" Align="new() { Base = Align.Start, Md = Align.Center }">
+        <TextBlock Color="Color.Muted">Can't find your answer?</TextBlock>
+        <TextBlock Weight="FontWeight.Medium"><Anchor Href="#" Underline="AnchorUnderline.Hover">Contact support <Icon Name="Lucide.ArrowRight" /></Anchor></TextBlock>
+    </Column>
 </Section>
