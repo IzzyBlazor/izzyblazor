@@ -255,6 +255,24 @@ public abstract partial class DataViewBase<TItem> : IDisposable
     /// <summary>Whether the items can load yet: a Table waits for its columns to register.</summary>
     internal virtual bool ReadyToLoad => true;
 
+    /// <summary>The keys its links write in the address, which another view on the page may use too (<see cref="SharedKeyCheck"/>).</summary>
+    internal virtual IEnumerable<string> ViewKeys =>
+        EffectivePageSize is null || VirtualRows ? [] : PageSizeOptions is { Count: > 0 } ? [PageKey, SizeKey] : [PageKey];
+
+    // Rendered since it was last checked. On an interactive page it waits for the render to end, by when
+    // the views it took the place of are gone.
+    private bool _keysChecked = true;
+
+    private SharedKeyCheck? _keyCheck;
+
+    private void CheckKeys()
+    {
+        _keysChecked = true;
+        _keyCheck ??= Services.GetService(typeof(SharedKeyCheck)) as SharedKeyCheck;
+        if (_keyCheck is not { On: true }) return;
+        _keyCheck.Add(this, AccessibleName is { Length: > 0 } name ? $"{ViewName} \"{name}\"" : ViewName, [.. ViewKeys], (object?)SourceItems ?? ItemsProvider, new Uri(Navigation.Uri).AbsolutePath);
+    }
+
     /// <summary>A bound parameter of the derived view that also keeps state in the component (a Table's sort or filter).</summary>
     internal virtual bool ExtraBound => false;
 
@@ -697,6 +715,12 @@ public abstract partial class DataViewBase<TItem> : IDisposable
             return;
         }
 
+        if (!UseState)
+        {
+            if (RendererInfo.IsInteractive) _keysChecked = false;
+            else CheckKeys();
+        }
+
         var (sortRaw, pageRaw, cursorRaw) = CurrentState();
         var pageSize = EffectivePageSize;
         // Always reload: the same list may have changed since the last render.
@@ -1064,6 +1088,11 @@ public abstract partial class DataViewBase<TItem> : IDisposable
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (!_keysChecked)
+        {
+            CheckKeys();
+        }
+
         if (firstRender && RendererInfo.IsInteractive && !UseState)
         {
             await CatchUpWithAddressAsync();
@@ -1170,6 +1199,7 @@ public abstract partial class DataViewBase<TItem> : IDisposable
     public virtual void Dispose()
     {
         Navigation.LocationChanged -= OnLocationChanged;
+        _keyCheck?.Remove(this);
         _loadCts?.Cancel();
     }
 }

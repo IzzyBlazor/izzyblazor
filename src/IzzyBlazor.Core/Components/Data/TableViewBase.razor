@@ -647,6 +647,10 @@
     /// <inheritdoc />
     internal override bool ReadyToLoad => _columnsReady;
 
+    /// <inheritdoc />
+    internal override IEnumerable<string> ViewKeys =>
+        _columns.Any(c => c.CanSort && c.Key is not null) ? [SortQueryKey, .. base.ViewKeys] : base.ViewKeys;
+
     // Sort and filters live in the component too (not the URL) on interactive pages that bind them.
     /// <inheritdoc />
     internal override bool ExtraBound => SortChanged.HasDelegate || FilterChanged.HasDelegate || SearchChanged.HasDelegate;

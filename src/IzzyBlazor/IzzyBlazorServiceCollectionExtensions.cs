@@ -1,6 +1,8 @@
 using IzzyBlazor;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
 namespace Microsoft.Extensions.DependencyInjection;
 
@@ -24,6 +26,11 @@ public static class IzzyBlazorServiceCollectionExtensions
         IdGenerator.Current ??= StaticRenderIds.Current;
         services.TryAddScoped<IToastCarrier, CookieToastCarrier>();
         services.TryAddScoped<IRequestCookies, HttpRequestCookies>();
+
+        // In Development, two data views on a page with the same keys in the address are said in the log.
+        services.TryAddScoped(sp => new SharedKeyCheck(sp.GetService<IHostEnvironment>()?.IsDevelopment() == true
+            ? sp.GetService<ILoggerFactory>()?.CreateLogger("IzzyBlazor.QueryPrefix")
+            : null));
 
         // A static page that fails after an ErrorGuard caught an exception renders again with the
         // guard's message (see ErrorGuardRerender).

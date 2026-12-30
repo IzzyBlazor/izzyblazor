@@ -54,7 +54,7 @@
 <TextBlock>The table starts from the URL when the URL has values. A new sort or filter returns to page 1; when your own filters change, set the page back to 1 yourself. To set a filter from code, see <Anchor Href="docs/components/table/filtering#filters-in-code">Filters in code</Anchor>.</TextBlock>
 
 <Heading Level="2">Several tables on a page</Heading>
-<TextBlock>Two tables on one page would share the same <Code>?sort=</Code> and <Code>?page=</Code> keys. To give each table its own keys in the URL, set <Code>QueryPrefix</Code>. Each table then sorts and pages on its own.</TextBlock>
+<TextBlock>Two tables on one page would share the same <Code>?sort=</Code> and <Code>?page=</Code> keys. To give each table its own keys in the URL, set <Code>QueryPrefix</Code>. Each table then sorts and pages on its own. In Development, the app's log warns when two tables, grids or lists on a page share keys.</TextBlock>
 <Code Block Language="razor">@Prefix</Code>
 
 <Heading Level="2">Labels and localization</Heading>

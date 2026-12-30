@@ -205,6 +205,15 @@
 
     private string AddUnderQueryKey => $"{QueryPrefix}addunder";
 
+    /// <inheritdoc />
+    internal override IEnumerable<string> ViewKeys =>
+    [
+        .. base.ViewKeys,
+        .. Searchable ? [SearchKey] : Array.Empty<string>(),
+        .. CanEdit ? [EditQueryKey, AddQueryKey] : Array.Empty<string>(),
+        .. CanDelete ? [DeleteQueryKey] : Array.Empty<string>(),
+    ];
+
     private string? _stateAddUnder;
 
     /// <summary>A TreeList's new row under another: its <c>NewChild</c>, given the row it goes under.</summary>
