@@ -18,14 +18,15 @@
             @* The docs preview has no /consent: its buttons only reload the preview. *@
             <form method="get" action="">
                 <input type="hidden" name="returnUrl" value="@ReturnUrl" />
-                @* Phones: the two choices side by side, then Choose cookies under them at full width. *@
-                <Stack Direction="new() { Base = Direction.ColumnReverse, Sm = Direction.Row }" Gap="2" Align="new() { Base = Align.Stretch, Sm = Align.Center }" MarginTop="1">
+                @* Phones: the two choices share a row, then Choose cookies under them at full width. Each button is at
+                   least as wide as its words: where they don't fit in a row, they wrap onto another. *@
+                <Stack Direction="new() { Base = Direction.ColumnReverse, Sm = Direction.Row }" Gap="2" Align="new() { Base = Align.Stretch, Sm = Align.Center }" Wrap MarginTop="1">
                     <Button Href="@SettingsHref" Variant="ButtonVariant.Ghost" Accent="Accent.Neutral">Choose cookies</Button>
                     <Spacer />
-                    <Grid Columns="2" Gap="2">
-                        <Button Submit Name="choice" Value="reject" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Reject analytics</Button>
-                        <Button Submit Name="choice" Value="accept" Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Accept all</Button>
-                    </Grid>
+                    <Row Gap="2" Wrap>
+                        <Button Submit Name="choice" Value="reject" Grow Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Reject analytics</Button>
+                        <Button Submit Name="choice" Value="accept" Grow Variant="ButtonVariant.Outline" Accent="Accent.Neutral">Accept all</Button>
+                    </Row>
                 </Stack>
             </form>
         </CardBody>
