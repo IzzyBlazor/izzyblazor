@@ -47,7 +47,7 @@ public sealed class HeroBlockTests : IDisposable
         Assert.Contains("aria-labelledby=\"hero-2-title\"", again.Inserts[0].Text);
         Assert.Contains("<SectionHeader Title=\"Sales at a glance\" TitleId=\"hero-2-title\" TitleLevel=\"1\"", again.Inserts[0].Text);
         Assert.DoesNotContain("<Tag", again.Inserts[0].Text);
-        Assert.Contains("<Anchor Href=\"news\" Size=\"TextSize.Sm\" Weight=\"FontWeight.Semibold\">New in 2.0</Anchor>", again.Inserts[0].Text);
+        Assert.Contains("<TextBlock Size=\"TextSize.Sm\" Weight=\"FontWeight.Semibold\"><Anchor Href=\"news\">New in 2.0</Anchor></TextBlock>", again.Inserts[0].Text);
         Assert.Contains(again.Warnings, w => w.Contains("already has a level-1 heading", StringComparison.Ordinal));
         ChangesetWriter.Apply(again, _work);
 

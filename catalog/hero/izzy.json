@@ -9,10 +9,11 @@
   "tags": ["Marketing"],
   "summary": "The opening section of a landing page, with a headline, a sentence, two buttons and a screenshot.",
   "considerations": ["It goes at the end of the page; use `--at` to put it first. Its headline is a level-2 heading, under the page's own: set `HeadingLevel` to 1 when the hero is the page's main heading and the page has no other."],
-  "components": ["Section", "SectionHeader", "Grid", "Stack", "Tag", "Anchor", "Button", "BrowserFrame", "Image"],
+  "components": ["Section", "SectionHeader", "Grid", "Stack", "Tag", "TextBlock", "Anchor", "Button", "BrowserFrame", "Image"],
   "roles": {
     "SectionHeader": "The eyebrow, headline and subhead, with the buttons under them",
     "Tag": "The eyebrow when it's a pill that links",
+    "TextBlock": "Sizes the eyebrow when it's text that links",
     "Anchor": "The eyebrow when it's text that links",
     "Button": "The main action and an optional second one",
     "Stack": "The buttons in a row from 640px, stacked on phones",
