@@ -40,7 +40,7 @@ public abstract class TextBase : Box
     /// <summary>Italic.</summary>
     [Parameter] public bool Italic { get; set; }
 
-    /// <summary>How lines break: normal, never, balanced or pretty.</summary>
+    /// <summary>How lines break: normal, never, balanced, pretty, or inside a long word such as an email address.</summary>
     [Parameter] public Responsive<TextWrap> Wrap { get; set; }
 
     /// <summary>
@@ -92,7 +92,9 @@ public abstract class TextBase : Box
         if (LetterSpacing is { } tracking) classes.Add($"ib-ls-{Kebab(tracking)}");
         if (Transform is { } transform) classes.Add($"ib-tt-{Kebab(transform)}");
         if (Decoration is { } decoration) classes.Add($"ib-td-{Kebab(decoration)}");
-        ApplyResponsive(classes, styles, Wrap, "ib-tw", "tw", wrap => wrap.ToString().ToLowerInvariant());
+        ApplyResponsive(classes, styles, Wrap, "ib-tw", "tw", wrap => wrap == TextWrap.Anywhere ? "wrap" : wrap.ToString().ToLowerInvariant());
+        // Its own property (overflow-wrap). It does nothing at a width where the text fits or doesn't wrap.
+        classes.Add("ib-anywhere", Wrap.Entries.Any(entry => entry.Value == TextWrap.Anywhere));
         classes.Add("ib-italic", Italic);
         classes.Add("ib-truncate", Truncate);
         classes.Add("ib-keep-lines", KeepLines);

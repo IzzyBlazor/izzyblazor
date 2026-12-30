@@ -5,7 +5,7 @@
         <Calendar @bind-Value="Model!.Delivery" Hint="In March 2027." />
         <Calendar @bind-Value="Model!.Pickup" Min="@(new DateOnly(2027, 3, 8))" Max="@(new DateOnly(2027, 3, 19))" Hint="From March 8 to 19." />
     </Row>
-    <Row><Button Submit>Book</Button></Row>
+    <Button Submit>Book</Button>
     @if (_saved is { } saved)
     {
         <Alert Status="Status.Success">Booked: delivery @saved.Delivery, pickup @saved.Pickup.</Alert>

@@ -10,7 +10,7 @@
         <Calendar @bind-Value="Model!.Visit" DateDisabled="IsWeekend" DateDisabledWindow="TimeSpan.FromDays(90)" Hint="On a weekday, within 90 days." />
         <Calendar @bind-Value="Model!.Transfer" DayClass="@(day => day.Day == 15 ? "pay-day" : null)" Hint="Paydays are outlined." />
     </Row>
-    <Row><Button Submit>Save dates</Button></Row>
+    <Button Submit>Save dates</Button>
     @if (_saved is { } saved)
     {
         <Alert Status="Status.Success">Saved: visit on @saved.</Alert>

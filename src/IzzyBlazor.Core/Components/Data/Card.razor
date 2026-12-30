@@ -67,7 +67,7 @@
     @if (ChildContent is not null)
     {
         <CascadingValue Value="_scope" IsFixed="true">
-            <div class="ib-card-body">@ChildContent</div>
+            <div class="@_bodyClass" style="@_bodyStyle">@ChildContent</div>
         </CascadingValue>
     }
 </div>
@@ -149,8 +149,16 @@
     /// <summary>Inner spacing and title size. Defaults to <see cref="ControlSize.Md"/>. A <c>Padding</c> replaces its padding, side by side.</summary>
     [Parameter] public ControlSize Size { get; set; } = ControlSize.Md;
 
+    /// <summary>
+    /// Space between the items of the body, in spacing steps (0 to 16). Defaults to 3. Leave it unset with
+    /// <see cref="Dividers"/>, which spaces its sections evenly around their lines.
+    /// </summary>
+    [Parameter] public Responsive<int> Gap { get; set; }
+
     private string? _class;
     private string? _style;
+    private string? _bodyClass;
+    private string? _bodyStyle;
     private PartScope _scope = null!;
 
     // Which of its chart's buttons are in its CardActions, and its title to name them by (HeaderHost).
@@ -235,6 +243,10 @@
         }
 
         (_class, _style) = BuildRootAttributes();
+        var bodyClasses = new ClassBuilder().Add("ib-card-body");
+        var bodyStyles = new StyleBuilder();
+        ApplyResponsive(bodyClasses, bodyStyles, Gap, "ib-gap", "gap", StyleValues.Spacing);
+        (_bodyClass, _bodyStyle) = (bodyClasses.Build(), bodyStyles.Build());
         _chartButtons.TitleId = Title is not null ? TitleId : null;
     }
 }

@@ -1,7 +1,7 @@
 <Form Model="Model" FormName="date-field-days" OnValidSubmit="Save" MaxWidth="20.Rem" Grow>
     <DateField @bind-Value="Model!.Delivery" Hint="We don't deliver at weekends." DateDisabled="IsWeekend" Min="@First" Max="@Last" Clearable />
     <DateField @bind-Value="Model!.Reminder" UseNative Hint="The browser's calendar." />
-    <Row><Button Submit>Save</Button></Row>
+    <Button Submit>Save</Button>
     @if (_saved is { } saved)
     {
         <Alert Status="Status.Success">Delivery on @saved.ToString("MMM d, yyyy").</Alert>

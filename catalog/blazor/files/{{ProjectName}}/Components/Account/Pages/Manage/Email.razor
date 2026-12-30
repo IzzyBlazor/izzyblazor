@@ -22,23 +22,21 @@
 <StatusMessage Message="@message" />
 @* The current address and the new one are both fields, so the page reads top to bottom; whether
    the current one is verified is its hint. *@
-<Container Size="ContainerSize.Xs" Align="ContainerAlign.Start" Gutters="false">
-    <Form Model="Input" FormName="change-email" RequiredMark="RequiredMark.Optional" OnValidSubmit="OnValidSubmitAsync">
-        <Column Gap="1">
-            <TextField Label="Email" Value="@email" ValueExpression="() => email" ReadOnly Type="TextFieldType.Email"
-                       Hint="@(isEmailConfirmed ? "Verified." : "Not verified yet.")"
-                       HintStatus="@(isEmailConfirmed ? Status.Success : Status.Warning)" />
-            @if (!isEmailConfirmed)
-            {
-                <Button Submit Form="send-verification-form" Variant="ButtonVariant.Link">Send verification email</Button>
-            }
-        </Column>
-        <TextField @bind-Value="Input.NewEmail" AutoComplete="email" />
-        <FormActions Justify="Justify.Start">
-            <Button Submit>Change email</Button>
-        </FormActions>
-    </Form>
-</Container>
+<Form Model="Input" FormName="change-email" RequiredMark="RequiredMark.Optional" OnValidSubmit="OnValidSubmitAsync" MaxWidth="Length.Rem(24)">
+    <Column Gap="1">
+        <TextField Label="Email" Value="@email" ValueExpression="() => email" ReadOnly Type="TextFieldType.Email"
+                   Hint="@(isEmailConfirmed ? "Verified." : "Not verified yet.")"
+                   HintStatus="@(isEmailConfirmed ? Status.Success : Status.Warning)" />
+        @if (!isEmailConfirmed)
+        {
+            <Button Submit Form="send-verification-form" Variant="ButtonVariant.Link">Send verification email</Button>
+        }
+    </Column>
+    <TextField @bind-Value="Input.NewEmail" AutoComplete="email" />
+    <FormActions Justify="Justify.Start">
+        <Button Submit>Change email</Button>
+    </FormActions>
+</Form>
 
 @code {
     private string? message;

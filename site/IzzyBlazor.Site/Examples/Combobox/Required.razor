@@ -4,7 +4,7 @@
     <Combobox @bind-Value="Model!.Country" Items="Countries.Keys"
               ItemText="code => Countries.GetValueOrDefault(code!, code!)"
               Placeholder="Search countries" />
-    <Row><Button Submit>Continue</Button></Row>
+    <Button Submit>Continue</Button>
     @if (_shippingTo is not null)
     {
         <Alert Status="Status.Success">Shipping to @_shippingTo.</Alert>

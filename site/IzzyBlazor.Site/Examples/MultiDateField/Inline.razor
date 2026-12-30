@@ -1,6 +1,6 @@
 <Form Model="Model" FormName="multi-date-field-inline" OnValidSubmit="Save">
     <MultiDateField @bind-Value="Model!.Sessions" Inline />
-    <Row><Button Submit>Save</Button></Row>
+    <Button Submit>Save</Button>
     @if (_saved is { } saved)
     {
         <Alert Status="Status.Success">Sessions saved: @saved.</Alert>

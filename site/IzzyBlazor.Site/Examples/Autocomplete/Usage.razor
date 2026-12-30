@@ -3,7 +3,7 @@
 <Form Model="Model" FormName="autocomplete-usage" OnValidSubmit="Save" MaxWidth="24.Rem" Grow>
     <Autocomplete @bind-Value="Model!.City" Items="CityNames" Placeholder="Start typing a city"
                   Hint="Pick one, or type a city that isn't listed." />
-    <Row><Button Submit>Save</Button></Row>
+    <Button Submit>Save</Button>
     @if (_saved is { } saved)
     {
         <Alert Status="Status.Success">Saved: @(saved.Length == 0 ? "no city" : saved).</Alert>

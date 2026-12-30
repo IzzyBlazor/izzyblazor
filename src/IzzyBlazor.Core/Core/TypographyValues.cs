@@ -172,6 +172,9 @@ public enum TextWrap
 
     /// <summary>Avoids a lone word on the last line; good for paragraphs.</summary>
     Pretty,
+
+    /// <summary>Breaks inside a word that doesn't fit, such as an email address or a link in a narrow column.</summary>
+    Anywhere,
 }
 
 /// <summary>The look of a <see cref="SectionHeader"/>'s eyebrow.</summary>

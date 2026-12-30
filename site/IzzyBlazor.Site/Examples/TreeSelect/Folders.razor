@@ -4,7 +4,7 @@
     <TreeSelect @bind-Value="Model!.FolderId" Items="Drive.Top" ItemValue="f => f.Id" ItemText="f => f.Name"
                 ItemIcon="_ => Lucide.Folder" ItemHasChildren="f => f.HasFolders" ChildrenProvider="LoadFolders"
                 ValueText="id => Drive.PathOf(id)" />
-    <Row><Button Submit>Save file</Button></Row>
+    <Button Submit>Save file</Button>
     @if (_saved is not null)
     {
         <Alert Status="Status.Success">Saved to @_saved.</Alert>

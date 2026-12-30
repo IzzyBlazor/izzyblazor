@@ -3,7 +3,7 @@
 <Form Model="Model" FormName="slider-budget" OnValidSubmit="Save" MaxWidth="24.Rem" Grow>
     <Slider @bind-Value="Model!.Monthly" Step="100" ValueFormat="${0}" ValueTooltip="SliderTooltip.Always" ShowEnds
             Hint="Ads stop for the month once it's spent." />
-    <Row><Button Submit>Save budget</Button></Row>
+    <Button Submit>Save budget</Button>
     @if (_saved is { } saved)
     {
         <Alert Status="Status.Success">Saved: up to $@saved a month.</Alert>

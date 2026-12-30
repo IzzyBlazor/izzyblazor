@@ -10,14 +10,13 @@
   "tags": ["Legal", "Content"],
   "summary": "A privacy policy, terms or any long page of prose, in numbered sections with an \"On this page\" list that follows you down.",
   "considerations": ["The text is a sample: replace it with your own policy or terms, checked by someone who can advise you.", "A Razor Page at the same address (`Pages/Privacy.cshtml`) stops showing: give this one another `--route`, or remove yours."],
-  "components": ["Heading", "TextBlock", "Column", "Row", "Box", "List", "Accordion", "OnThisPage"],
+  "components": ["Heading", "TextBlock", "Column", "Row", "List", "Accordion", "OnThisPage"],
   "roles": {
     "Heading": "The page's title, an h1, and each section's h2",
     "TextBlock": "The last-updated date and each section's text",
     "List": "What's collected, as a bulleted list",
     "Accordion": "Holds On this page below 1024px",
-    "OnThisPage": "The sections, marking the one in view",
-    "Box": "Keeps the section list beside the text as you scroll"
+    "OnThisPage": "The sections, marking the one in view, beside the text as you scroll"
   },
   "modes": { "Static SSR": "full", "Server": "full", "WebAssembly": "full", "Auto": "full" },
   "parameters": {
@@ -34,6 +33,9 @@
     "The page is an article named by its h1; each section is an h2, and \"Last updated\" is a time element.",
     "\"On this page\" is a navigation landmark of its own, so screen-reader users can jump to it wherever it sits. With script, the link to the section in view is marked as the current one.",
     "On narrow screens the list is in a disclosure under the title, closed until opened, so the policy starts at once."
+  ],
+  "needs": [
+    { "version": "0.1.0-alpha.50", "message": "In an older version the list of sections scrolls away with the page." }
   ],
   "preview": { "Routable": "false" },
   "checks": [

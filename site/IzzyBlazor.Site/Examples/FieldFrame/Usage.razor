@@ -10,7 +10,7 @@
                        aria-describedby="@(Errors.Count > 0 ? "due-date-hint due-date-error" : "due-date-hint")" />
         </div>
     </FieldFrame>
-    <Row><Button Submit>Set due date</Button></Row>
+    <Button Submit>Set due date</Button>
     @if (_saved)
     {
         <Alert Status="Status.Success">Due @(Model!.Due?.ToString("MMMM d")).</Alert>

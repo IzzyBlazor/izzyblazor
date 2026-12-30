@@ -21,6 +21,11 @@
     flex-direction: column;
   }
 
+  /* A button straight in a form is as wide as its label, not the form; FullWidth's own width stretches it. */
+  :is(.ib-form, .ib-form-grid) > .ib-btn {
+    place-self: start;
+  }
+
   .ib-field {
     --ib-field-h: var(--ib-control-h-md);
     --ib-field-px: var(--ib-space-3);

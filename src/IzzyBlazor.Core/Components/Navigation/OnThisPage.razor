@@ -55,6 +55,13 @@
     /// <summary>The lowest heading level listed (h3 by default), 1 to 6. Lower levels are indented under higher ones.</summary>
     [Parameter] public int MaxLevel { get; set; } = 3;
 
+    /// <summary>
+    /// Keeps the list in view while the page scrolls past it, 24px below any sticky header, for a list in a column
+    /// of the page's own. In an <see cref="AppAside"/> it stays in view without it. It sticks within its parent, so
+    /// give it a parent taller than itself, such as a grid row.
+    /// </summary>
+    [Parameter] public bool Sticky { get; set; }
+
     [CascadingParameter] private PageOutline? Outline { get; set; }
 
     private readonly string _titleId = IdGenerator.Next("ib-toc");
@@ -67,6 +74,7 @@
     private protected override void BuildAttributes(ClassBuilder classes, StyleBuilder styles)
     {
         classes.Add("ib-toc");
+        classes.Add("ib-sticky", Sticky);
         base.BuildAttributes(classes, styles);
     }
 

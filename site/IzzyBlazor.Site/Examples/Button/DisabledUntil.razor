@@ -5,7 +5,7 @@
 <Form Model="Model" FormName="delete-workspace" OnValidSubmit="Delete" MaxWidth="28.Rem" Grow>
     <TextBlock>Deleting Marketing removes its 14 projects and their files for everyone.</TextBlock>
     <Checkbox @bind-Value="Model!.Understood" id="delete-understood" />
-    <Button Submit Accent="Accent.Danger" DisabledUntil="delete-understood" AlignSelf="Align.Start">Delete workspace</Button>
+    <Button Submit Accent="Accent.Danger" DisabledUntil="delete-understood">Delete workspace</Button>
     @if (_deleted)
     {
         <Alert Status="Status.Success">Marketing would be deleted now. This example keeps it.</Alert>

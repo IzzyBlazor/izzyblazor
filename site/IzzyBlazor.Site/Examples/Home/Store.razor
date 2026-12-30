@@ -65,23 +65,21 @@
                         <ChartBarSeries Value="m => m.Wholesale" Name="Wholesale" />
                     </Chart>
                 </Card>
-                <Card TitleLevel="2" Title="Top products" Description="By units sold this week.">
-                    <Stack Gap="4">
-                        @foreach (var product in _top)
-                        {
-                            <Row Gap="3" Align="Align.Center">
-                                <Avatar Name="@product.Name" Size="AvatarSize.Sm" />
-                                <Stack Gap="1" Grow>
-                                    <TextBlock Size="TextSize.Sm" Weight="FontWeight.Medium">@product.Name</TextBlock>
-                                    <Rating Value="product.Rating" ReadOnly HideLabel Size="ControlSize.Sm" Label="@($"{product.Name}: rated {product.Rating} of 5")" />
-                                </Stack>
-                                <Stack Gap="0" Align="Align.End">
-                                    <TextBlock Size="TextSize.Sm" Weight="FontWeight.Medium" TabularNums>@product.Sold</TextBlock>
-                                    <TextBlock Size="TextSize.Xs" Color="Color.Muted">sold</TextBlock>
-                                </Stack>
-                            </Row>
-                        }
-                    </Stack>
+                <Card TitleLevel="2" Title="Top products" Description="By units sold this week." Gap="4">
+                    @foreach (var product in _top)
+                    {
+                        <Row Gap="3" Align="Align.Center">
+                            <Avatar Name="@product.Name" Size="AvatarSize.Sm" />
+                            <Stack Gap="1" Grow>
+                                <TextBlock Size="TextSize.Sm" Weight="FontWeight.Medium">@product.Name</TextBlock>
+                                <Rating Value="product.Rating" ReadOnly HideLabel Size="ControlSize.Sm" Label="@($"{product.Name}: rated {product.Rating} of 5")" />
+                            </Stack>
+                            <Stack Gap="0" Align="Align.End">
+                                <TextBlock Size="TextSize.Sm" Weight="FontWeight.Medium" TabularNums>@product.Sold</TextBlock>
+                                <TextBlock Size="TextSize.Xs" Color="Color.Muted">sold</TextBlock>
+                            </Stack>
+                        </Row>
+                    }
                 </Card>
             </Grid>
 
@@ -119,7 +117,7 @@
                         <TextField @bind-Value="Discount!.Code" Size="ControlSize.Sm" />
                         <SegmentedControl @bind-Value="Discount!.Kind" FullWidth Size="ControlSize.Sm" />
                         <Slider @bind-Value="Discount!.Amount" Size="ControlSize.Sm" Min="5" Max="50" Step="5" ValueFormat="@(Discount!.Kind == DiscountKind.Percent ? "{0}%" : "${0}")" />
-                        <Row><Button Submit Size="ControlSize.Sm">Create discount</Button></Row>
+                        <Button Submit Size="ControlSize.Sm">Create discount</Button>
                         @if (_created is { } created)
                         {
                             <Alert Status="Status.Success">@created is live.</Alert>

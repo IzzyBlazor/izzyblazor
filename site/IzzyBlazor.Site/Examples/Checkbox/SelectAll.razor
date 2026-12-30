@@ -1,14 +1,12 @@
 @* Interactive pages only: C# sets the dash and all three. On a static page, use a CheckboxGroup's
    SelectAll, which the script runs. *@
-<Form Model="Model" FormName="checkbox-select-all" MaxWidth="24.Rem" Grow>
-    <Column Gap="2">
-        <Checkbox Value="AllOn" ValueChanged="SetAll" ValueExpression="() => Model!.Everything"
-                  Indeterminate="SomeOn" Label="Notify me about everything" />
-        <Column Gap="2" PaddingStart="6">
-            <Checkbox @bind-Value="Model!.Comments" />
-            <Checkbox @bind-Value="Model!.Mentions" />
-            <Checkbox @bind-Value="Model!.Releases" />
-        </Column>
+<Form Model="Model" FormName="checkbox-select-all" MaxWidth="24.Rem" Gap="2" Grow>
+    <Checkbox Value="AllOn" ValueChanged="SetAll" ValueExpression="() => Model!.Everything"
+              Indeterminate="SomeOn" Label="Notify me about everything" />
+    <Column Gap="2" PaddingStart="6">
+        <Checkbox @bind-Value="Model!.Comments" />
+        <Checkbox @bind-Value="Model!.Mentions" />
+        <Checkbox @bind-Value="Model!.Releases" />
     </Column>
 </Form>
 

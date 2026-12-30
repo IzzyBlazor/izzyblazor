@@ -4,7 +4,7 @@
     <TreeSelect @bind-Value="Model!.TeamId" Items="Departments" ItemChildren="d => d.Teams"
                 ItemValue="d => d.Id" ItemText="d => d.Name" ItemSelectable="d => d.Teams.Length == 0"
                 Placeholder="Choose a team" Hint="Departments group the teams." />
-    <Row><Button Submit>Assign</Button></Row>
+    <Button Submit>Assign</Button>
     @if (_saved is not null)
     {
         <Alert Status="Status.Success">Assigned to @_saved.</Alert>

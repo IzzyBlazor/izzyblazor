@@ -37,19 +37,17 @@
                 <Stat Label="Rules live" Value="57" Change="+4" Trend="StatTrend.Up" Icon="Lucide.ListChecks" />
             </StatGroup>
             <Grid Columns="new() { Base = 1, Lg = 3 }" Gap="4">
-                <Card TitleLevel="2" Title="Busiest rules" Description="By decisions, last 7 days." ColSpan="new() { Lg = 2 }">
-                    <Stack Gap="4">
-                        @foreach (var (rule, hits) in Busiest)
-                        {
-                            <Stack Gap="1">
-                                <Row Justify="Justify.Between">
-                                    <TextBlock Size="TextSize.Sm">@rule</TextBlock>
-                                    <TextBlock Size="TextSize.Sm" Color="Color.Muted" TabularNums>@hits.ToString("N0")</TextBlock>
-                                </Row>
-                                <Progress Value="hits" Max="9000" aria-label="@rule" />
-                            </Stack>
-                        }
-                    </Stack>
+                <Card TitleLevel="2" Title="Busiest rules" Description="By decisions, last 7 days." ColSpan="new() { Lg = 2 }" Gap="4">
+                    @foreach (var (rule, hits) in Busiest)
+                    {
+                        <Stack Gap="1">
+                            <Row Justify="Justify.Between">
+                                <TextBlock Size="TextSize.Sm">@rule</TextBlock>
+                                <TextBlock Size="TextSize.Sm" Color="Color.Muted" TabularNums>@hits.ToString("N0")</TextBlock>
+                            </Row>
+                            <Progress Value="hits" Max="9000" aria-label="@rule" />
+                        </Stack>
+                    }
                 </Card>
                 <Card TitleLevel="2" Title="Project">
                     <DescriptionList>

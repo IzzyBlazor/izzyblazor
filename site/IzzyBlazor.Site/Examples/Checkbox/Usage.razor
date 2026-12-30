@@ -4,7 +4,7 @@
     <Checkbox @bind-Value="Model!.AcceptLicense">
         Publish under the <Anchor Href="#" External>MIT license</Anchor>
     </Checkbox>
-    <Row><Button Submit>Publish package</Button></Row>
+    <Button Submit>Publish package</Button>
     @if (_published)
     {
         <Alert Status="Status.Success">Published under the MIT license.</Alert>

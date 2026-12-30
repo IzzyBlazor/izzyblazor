@@ -16,19 +16,17 @@
         @foreach (var scheme in new[] { ColorScheme.Light, ColorScheme.Dark })
         {
             <ThemeScope Brand="@Chosen" ColorScheme="scheme">
-                <Card Title="@(scheme == ColorScheme.Light ? "Light" : "Dark")" Description="@Chosen">
-                    <Stack Gap="4">
-                        <Row Gap="2" Wrap>
-                            <Button>Save</Button>
-                            <Button Variant="ButtonVariant.Soft">Preview</Button>
-                            <Button Variant="ButtonVariant.Outline">Share</Button>
-                        </Row>
-                        <Row Gap="3" Align="Align.Center" Wrap>
-                            <Anchor Href="@Navigation.Uri">A link in the accent</Anchor>
-                            <Badge Accent="Accent.Primary">New</Badge>
-                        </Row>
-                        <Progress Value="64" Label="Upload" />
-                    </Stack>
+                <Card Title="@(scheme == ColorScheme.Light ? "Light" : "Dark")" Description="@Chosen" Gap="4">
+                    <Row Gap="2" Wrap>
+                        <Button>Save</Button>
+                        <Button Variant="ButtonVariant.Soft">Preview</Button>
+                        <Button Variant="ButtonVariant.Outline">Share</Button>
+                    </Row>
+                    <Row Gap="3" Align="Align.Center" Wrap>
+                        <Anchor Href="@Navigation.Uri">A link in the accent</Anchor>
+                        <Badge Accent="Accent.Primary">New</Badge>
+                    </Row>
+                    <Progress Value="64" Label="Upload" />
                 </Card>
             </ThemeScope>
         }

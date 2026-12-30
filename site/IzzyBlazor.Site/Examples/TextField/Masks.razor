@@ -4,9 +4,7 @@
     <TextField @bind-Value="Model!.Telephone" Mask="(000) 000-0000" Placeholder="(000) 000-0000" AutoComplete="tel-national" />
     <TextField @bind-Value="Model!.CardNumber" Mask="0000 0000 0000 0000" Placeholder="0000 0000 0000 0000" AutoComplete="cc-number" />
     <TextField @bind-Value="Model!.Ssn" Mask="000-00-0000" Placeholder="000-00-0000" AutoComplete="off" />
-    <Row>
-        <Button Submit>Save</Button>
-    </Row>
+    <Button Submit>Save</Button>
     @if (_saved)
     {
         <Alert Status="Status.Success">Saved.</Alert>

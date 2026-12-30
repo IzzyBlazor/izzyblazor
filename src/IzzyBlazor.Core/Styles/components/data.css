@@ -348,9 +348,18 @@
   .ib-card-body:has(> .ib-card-footer):not(:has(> .ib-card-footer:only-child))::after {
     content: "";
     order: 1;
-    flex: 1 0 calc(var(--ib-card-gap) - var(--ib-space-3));
-    margin-top: calc(var(--ib-space-3) * -1);
+    flex: 1 0 calc(var(--ib-card-gap) - var(--_card-g, var(--ib-space-3)));
+    margin-top: calc(var(--_card-g, var(--ib-space-3)) * -1);
   }
+
+  /* The card's own Gap, which the spacer takes back twice (before it and after it). Unset first, so a card inside doesn't inherit it. */
+  .ib-card-body { --_card-g: initial; }
+  .ib-card-body.ib-gap { --_card-g: var(--ib-gap); }
+  @media (width >= 40rem) { .ib-card-body.ib-gap-sm { --_card-g: var(--ib-gap-sm); } }
+  @media (width >= 48rem) { .ib-card-body.ib-gap-md { --_card-g: var(--ib-gap-md); } }
+  @media (width >= 64rem) { .ib-card-body.ib-gap-lg { --_card-g: var(--ib-gap-lg); } }
+  @media (width >= 80rem) { .ib-card-body.ib-gap-xl { --_card-g: var(--ib-gap-xl); } }
+  @media (width >= 96rem) { .ib-card-body.ib-gap-xxl { --_card-g: var(--ib-gap-xxl); } }
 
   .ib-card-body > .ib-card-footer {
     order: 2;

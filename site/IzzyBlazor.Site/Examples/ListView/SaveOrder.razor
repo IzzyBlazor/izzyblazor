@@ -1,7 +1,7 @@
 @* On a static page the list posts with its form: Order holds the posted keys and any menu move,
    and the list shows them. Save arranges the steps when the form's own button posted. *@
 <Stack Gap="3" MaxWidth="24.Rem" Grow>
-    <Form Model="this" FormName="list-view-steps" OnValidSubmit="Save">
+    <Form FormName="list-view-steps" OnValidSubmit="Save">
         <ListView @bind-Items="_steps" ItemKey="s => s.Id" ItemText="s => s.Title" Reorderable Name="order" Order="Order" Bordered />
         <FormActions><Button Submit>Save order</Button></FormActions>
     </Form>

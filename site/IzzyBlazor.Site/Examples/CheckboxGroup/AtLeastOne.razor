@@ -3,7 +3,7 @@
 <Form Model="Model" FormName="checkbox-group-at-least-one" OnValidSubmit="Save" OnInvalidSubmit="() => _saved = null" MaxWidth="32.Rem" Grow>
     <CheckboxGroup @bind-Value="Model!.Days" Items="Weekdays" Orientation="Orientation.Horizontal"
                    Hint="Choose at least one." />
-    <Row><Button Submit>Save</Button></Row>
+    <Button Submit>Save</Button>
     @if (_saved is { Length: > 0 })
     {
         <Alert Status="Status.Success">Saved: @_saved.</Alert>

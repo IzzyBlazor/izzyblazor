@@ -3,7 +3,7 @@
 <Form Model="Model" FormName="date-field-usage" OnValidSubmit="Save" MaxWidth="20.Rem" Grow>
     <DateField @bind-Value="Model!.CheckIn" Hint="Bookings open for 2027." />
     <DateField @bind-Value="Model!.CheckOut" Min="Model!.CheckIn" />
-    <Row><Button Submit>Book</Button></Row>
+    <Button Submit>Book</Button>
     @if (_saved is { } saved)
     {
         <Alert Status="Status.Success">Booked @saved.In.ToString("MMM d") to @(saved.Out?.ToString("MMM d") ?? "open").</Alert>

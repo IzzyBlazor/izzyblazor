@@ -183,6 +183,7 @@
 
   /* A form around a button takes no place in the row of its own (nor does a dialog: overlay.css). */
   .ib-page-header-actions > form { display: contents; }
+  .ib-page-header-actions > form > .ib-btn { align-self: auto; }
 
   /* Its buttons that float below a width (in the row or in a part's wrapper, as a grid's Add): fixed at the screen's corner, so their box is out of the
      row, and so is the actions' box while every button in it has left for the corner. Below FillBelow

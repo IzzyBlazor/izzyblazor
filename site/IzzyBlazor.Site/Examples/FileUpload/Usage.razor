@@ -3,7 +3,7 @@
 <Form Model="Model" FormName="file-upload-usage" OnValidSubmit="Save" MaxWidth="26.Rem" Grow>
     <FileUpload Name="Avatar" Label="Profile photo" Accept="image/png,image/jpeg" MaxFileSize="MaxSize"
                 Hint="Square images work best." OnChange="Chosen" />
-    <Row><Button Submit StartIcon="Lucide.Upload">Upload</Button></Row>
+    <Button Submit StartIcon="Lucide.Upload">Upload</Button>
     @if (_result is not null)
     {
         <Alert Status="_status">@_result</Alert>

@@ -1,7 +1,7 @@
 <Form Model="Model" FormName="date-field-time-zones" OnValidSubmit="Save" MaxWidth="22.Rem" Grow>
     <DateField @bind-Value="Model!.Deploy" Label="Deploy at (UTC)" />
     <DateField @bind-Value="Model!.Standup" Label="Standup (New York)" TimeZone="NewYork" />
-    <Row><Button Submit>Schedule</Button></Row>
+    <Button Submit>Schedule</Button>
     @if (_saved is { } saved)
     {
         <Alert Status="Status.Success">Saved @saved.Deploy.ToString("u") and @saved.Standup.ToString("yyyy-MM-dd HH:mm zzz").</Alert>

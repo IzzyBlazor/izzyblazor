@@ -3,7 +3,7 @@
 <Form Model="Model" FormName="duration-field-usage" OnValidSubmit="Save" MaxWidth="24.Rem" Grow>
     <DurationField @bind-Value="Model!.Timeout" Hint="From a second to an hour." />
     <DurationField @bind-Value="Model!.Retention" LargestUnit="DurationUnit.Days" SmallestUnit="DurationUnit.Hours" Max="TimeSpan.FromDays(90)" Hint="Up to 90 days." />
-    <Row><Button Submit>Save settings</Button></Row>
+    <Button Submit>Save settings</Button>
     @if (_saved is { } saved)
     {
         <Alert Status="Status.Success">Saved: time out after @saved.Timeout, keep for @(saved.Retention?.ToString() ?? "no time").</Alert>

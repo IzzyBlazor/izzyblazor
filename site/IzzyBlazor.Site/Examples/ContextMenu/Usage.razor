@@ -8,16 +8,14 @@
         <ToolbarButton Href="@To("upload")" StartIcon="Lucide.Upload">Upload</ToolbarButton>
         <ToolbarButton Href="@To("refresh")" StartIcon="Lucide.RefreshCw">Refresh</ToolbarButton>
     </Toolbar>
-    <Card id="project-files" tabindex="0" role="group" aria-label="Project files" Size="ControlSize.Sm">
-        <Stack Gap="2">
-            @foreach (var (name, icon) in Files)
-            {
-                <Row Gap="2" Align="Align.Center">
-                    <Icon Name="icon" />
-                    <TextBlock>@name</TextBlock>
-                </Row>
-            }
-        </Stack>
+    <Card id="project-files" tabindex="0" role="group" aria-label="Project files" Size="ControlSize.Sm" Gap="2">
+        @foreach (var (name, icon) in Files)
+        {
+            <Row Gap="2" Align="Align.Center">
+                <Icon Name="icon" />
+                <TextBlock>@name</TextBlock>
+            </Row>
+        }
     </Card>
     <ContextMenu For="project-files" Label="Folder actions">
         <MenuItem Href="@To("new-folder")" Icon="Lucide.FolderPlus">New folder</MenuItem>

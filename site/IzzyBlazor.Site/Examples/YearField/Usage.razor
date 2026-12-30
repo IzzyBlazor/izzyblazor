@@ -1,6 +1,6 @@
 <Form Model="Model" FormName="year-field-usage" OnValidSubmit="Save" MaxWidth="20.Rem" Grow>
     <YearField @bind-Value="Model!.Year" Label="Model year" Min="2000" Max="2030" />
-    <Row><Button Submit>Save</Button></Row>
+    <Button Submit>Save</Button>
     @if (_saved)
     {
         <Alert Status="Status.Success">Model year @(_year?.ToString() ?? "unset").</Alert>

@@ -3,7 +3,7 @@
 <Form Model="Model" FormName="combobox-groups" OnValidSubmit="Save" MaxWidth="24.Rem" Grow>
     <Combobox @bind-Value="Model!.OwnerId" Items="People.Keys" ItemText="id => People.GetValueOrDefault(id)?.Name ?? id.ToString()"
               ItemGroup="id => People.GetValueOrDefault(id)?.Team" />
-    <Row><Button Submit>Save</Button></Row>
+    <Button Submit>Save</Button>
     @if (_saved is { } saved)
     {
         <Alert Status="Status.Success">Saved: @(People.GetValueOrDefault(saved)?.Name).</Alert>

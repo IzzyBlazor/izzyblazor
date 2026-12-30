@@ -4,7 +4,7 @@
     <TimeField @bind-Value="Model!.Opens" Hint="Doors open in the morning." />
     <TimeField @bind-Value="Model!.Closes" Min="Model!.Opens" />
     <TimeField @bind-Value="Model!.Night" Label="Night shift starts" Min="new TimeOnly(22, 0)" Max="new TimeOnly(6, 0)" Hint="Between 10 PM and 6 AM." />
-    <Row><Button Submit>Save hours</Button></Row>
+    <Button Submit>Save hours</Button>
     @if (_saved is { } saved)
     {
         <Alert Status="Status.Success">Saved: open @saved.Opens.ToString("HH:mm") to @(saved.Closes?.ToString("HH:mm") ?? "late"), night shift from @(saved.Night?.ToString("HH:mm") ?? "no one").</Alert>

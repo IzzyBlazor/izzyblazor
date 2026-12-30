@@ -16,7 +16,7 @@
     </Row>
     <Form Model="Model" FormName="qr-code-two-factor" OnValidSubmit="Verify">
         <PinField @bind-Value="Model!.Code" />
-        <Row><Button Submit>Verify</Button></Row>
+        <Button Submit>Verify</Button>
         @if (_verified is true)
         {
             <Alert Status="Status.Success">Verified. Two-factor login is on.</Alert>

@@ -3,7 +3,7 @@
 <Form Model="Model" FormName="file-upload-multiple" OnValidSubmit="Send" MaxWidth="26.Rem" Grow>
     <FileUpload Name="Attachments" Label="Attachments" Multiple Accept=".pdf,.docx" MaxFileSize="MaxSize"
                 Hint="Contracts and statements of work." OnChange="Chosen" />
-    <Row><Button Submit StartIcon="Lucide.Paperclip">Attach</Button></Row>
+    <Button Submit StartIcon="Lucide.Paperclip">Attach</Button>
     @if (_result is not null)
     {
         <Alert Status="_status">@_result</Alert>

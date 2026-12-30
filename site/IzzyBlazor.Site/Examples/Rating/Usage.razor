@@ -2,7 +2,7 @@
 
 <Form Model="Model" FormName="rating-usage" OnValidSubmit="Save" MaxWidth="24.Rem" Grow>
     <Rating @bind-Value="Model!.Stars" Hint="Click your rating again to clear it." />
-    <Row><Button Submit>Save</Button></Row>
+    <Button Submit>Save</Button>
     @if (_saved)
     {
         <Alert Status="Status.Success">Saved: @(_stars is { } stars ? $"{stars} of 5 stars" : "no rating").</Alert>

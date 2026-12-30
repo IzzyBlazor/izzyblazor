@@ -5,7 +5,7 @@
         <Preview><Avatar Icon="Lucide.BuildingComplex" Size="AvatarSize.Lg" Accent="Accent.Neutral" Square Decorative /></Preview>
     </FileUpload>
     <TextField @bind-Value="Model!.Name" Label="Company name" />
-    <Row><Button Submit>Save company</Button></Row>
+    <Button Submit>Save company</Button>
     @if (_result is not null)
     {
         <Alert Status="Status.Success">@_result</Alert>

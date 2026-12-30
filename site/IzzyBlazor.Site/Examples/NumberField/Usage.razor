@@ -3,7 +3,7 @@
 <Form Model="Model" FormName="number-field-usage" OnValidSubmit="Save" MaxWidth="20.Rem" Grow>
     <NumberField @bind-Value="Model!.Quantity" Hint="1 to 99 per order." />
     <NumberField @bind-Value="Model!.Seats" Placeholder="No limit" />
-    <Row><Button Submit>Update order</Button></Row>
+    <Button Submit>Update order</Button>
     @if (_saved is { } saved)
     {
         <Alert Status="Status.Success">@saved.Quantity licenses, @(saved.Seats?.ToString() ?? "unlimited") seats.</Alert>

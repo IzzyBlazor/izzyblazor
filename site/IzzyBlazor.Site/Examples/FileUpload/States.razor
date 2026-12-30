@@ -4,7 +4,7 @@
     <FileUpload Name="Resume" Label="Résumé" Required Accept=".pdf" MaxFileSize="5_000_000" OnChange="Chosen" />
     <FileUpload Name="Logo" Label="Company logo" Accept="image/svg+xml" Disabled
                 Hint="Disabled: only the workspace owner can change it." />
-    <Row><Button Submit>Apply</Button></Row>
+    <Button Submit>Apply</Button>
     @if (_result is not null)
     {
         <Alert Status="_status">@_result</Alert>

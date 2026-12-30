@@ -3,7 +3,7 @@
 <Form Model="Model" FormName="tree-select-usage" OnValidSubmit="Save" MaxWidth="24.Rem" Grow>
     <TreeSelect @bind-Value="Model!.CategoryId" Items="Categories" ItemChildren="c => c.Children"
                 ItemValue="c => c.Id" ItemText="c => c.Name" Placeholder="Choose a category" Searchable Clearable />
-    <Row><Button Submit>Save product</Button></Row>
+    <Button Submit>Save product</Button>
     @if (_saved is not null)
     {
         <Alert Status="Status.Success">Filed under @_saved.</Alert>

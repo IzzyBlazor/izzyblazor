@@ -19,6 +19,8 @@
       640px or wider, and above them where it's narrower.
     - With `Columns`, fields flow into up to that many columns by the form's own width: two from 512px,
       three from 768px, four from 1024px.
+    - A Button written straight in the form is as wide as its label; `FullWidth` stretches it, as on a
+      log-in form. FormActions lays out two or more.
     - Its FormActions stack the buttons at the full width below 640px (`StackBelow`, Sm by default), the
       main action on top. Null keeps them in a row at every width; set it for the whole app with
       `o.Defaults<FormActions>().Set(a => a.StackBelow, null)`.
@@ -67,7 +69,7 @@
 }
 else
 {
-    <EditForm Model="Model"
+    <EditForm Model="@(Model ?? _noModel)"
               FormName="@FormName"
               Enhance="Enhance"
               OnSubmit="Dispatch"
@@ -86,7 +88,10 @@ else
 }
 
 @code {
-    /// <summary>The object the form edits. Set this or <see cref="EditContext"/>.</summary>
+    /// <summary>
+    /// The object the form edits. Set this or <see cref="EditContext"/>; leave out both for a form with nothing to
+    /// bind, such as a list that saves its order. A model that's set but null throws.
+    /// </summary>
     [Parameter] public object? Model { get; set; }
 
     /// <summary>An explicit edit context. Set this or <see cref="Model"/>.</summary>
@@ -205,6 +210,8 @@ else
 
     private string? _class;
     private string? _style;
+    // EditForm needs a model: this one, in a form given neither Model nor EditContext.
+    private object? _noModel;
     private string? _gridClass;
     private string? _gridStyle;
     private FormOptions _options = new(false, false, RequiredMark.Required);
@@ -426,6 +433,16 @@ else
         {
             ApplyResponsive(classes, styles, Gap, "ib-gap", "gap", StyleValues.Spacing);
         }
+    }
+
+    /// <inheritdoc />
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        // Left out, not null: a Model that's null is a mistake, which EditForm reports.
+        _noModel = parameters.TryGetValue<object?>(nameof(Model), out _) || parameters.TryGetValue<EditContext?>(nameof(EditContext), out _)
+            ? null
+            : _noModel ?? new object();
+        return base.SetParametersAsync(parameters);
     }
 
     /// <inheritdoc />

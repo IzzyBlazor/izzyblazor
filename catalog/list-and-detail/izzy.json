@@ -8,5 +8,5 @@
   "base": { "item": "page" },
   "tags": ["Records"],
   "summary": "A list with the chosen item beside it. On phones the list and the item are two screens.",
-  "components": ["Container", "PageHeader", "Column", "Splitter", "ListView", "Heading", "Button", "Skeleton", "EmptyState", "Center"]
+  "components": ["Container", "PageHeader", "Column", "Splitter", "ListView", "Heading", "Button", "Skeleton", "EmptyState"]
 }

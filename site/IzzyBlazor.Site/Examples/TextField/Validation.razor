@@ -3,7 +3,7 @@
 <Form Model="Model" FormName="signup" OnValidSubmit="Save" MaxWidth="24.Rem" Grow>
     <TextField @bind-Value="Model!.Username" AutoComplete="username" />
     <TextField @bind-Value="Model!.Email" AutoComplete="email" />
-    <Row><Button Submit>Create account</Button></Row>
+    <Button Submit>Create account</Button>
     @if (_saved)
     {
         <Alert Status="Status.Success">Welcome, @Model!.Username.</Alert>

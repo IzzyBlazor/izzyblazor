@@ -570,4 +570,17 @@ public class FormRenderTests : BunitContext
         Assert.Contains("--ib-rating-fill:86%", display.GetAttribute("style"));
         Assert.Empty(cut.FindAll("input[type=radio]"));
     }
+
+    // A list that saves its order has nothing to bind; a Model that's set but null is still a mistake.
+    [Fact]
+    public async Task A_form_takes_no_model_but_not_a_null_one()
+    {
+        Renderer.SetRendererInfo(new RendererInfo("Server", true));
+        var submitted = 0;
+        var form = Render<Form>(p => p.Add(f => f.OnValidSubmit, () => submitted++));
+        await form.Find("form").SubmitAsync();
+        Assert.Equal(1, submitted);
+
+        Assert.Throws<InvalidOperationException>(() => Render<Form>(p => p.Add(f => f.Model, null)));
+    }
 }

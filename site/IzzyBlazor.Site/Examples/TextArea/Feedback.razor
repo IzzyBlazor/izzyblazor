@@ -3,7 +3,7 @@
 <Form Model="Model" FormName="text-area-feedback" OnValidSubmit="Send" MaxWidth="28.Rem" Grow>
     <TextArea @bind-Value="Model!.Message" Label="What could be better?" Rows="3" AutoGrow ShowCount
               Hint="20 to 500 characters." />
-    <Row><Button Submit>Send feedback</Button></Row>
+    <Button Submit>Send feedback</Button>
     @if (_sent is not null)
     {
         <Alert Status="Status.Success">Thanks: we got your @_sent.Length characters.</Alert>

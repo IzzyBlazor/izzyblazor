@@ -1,6 +1,6 @@
 <Form Model="Model" FormName="calendar-periods" OnValidSubmit="Save">
     <Calendar @bind-Value="Model!.Starts" Type="CalendarType.Month" />
-    <Row><Button Submit>Save</Button></Row>
+    <Button Submit>Save</Button>
     @if (_saved is { } saved)
     {
         <Alert Status="Status.Success">Starts @saved.ToString("MMMM yyyy").</Alert>

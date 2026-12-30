@@ -4,7 +4,7 @@
     <MultiSelect @bind-Value="Model!.ReviewerIds" Items="People.Keys"
                  ItemText="id => People.GetValueOrDefault(id, id.ToString())"
                  Placeholder="Add reviewers" />
-    <Row><Button Submit>Request review</Button></Row>
+    <Button Submit>Request review</Button>
     @if (_requested is { Count: > 0 })
     {
         <Alert Status="Status.Success">Review requested from @string.Join(", ", _requested).</Alert>

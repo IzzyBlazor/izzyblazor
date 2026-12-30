@@ -2,7 +2,7 @@
 
 <Form Model="Model" FormName="project-view" OnValidSubmit="Save" Grow>
     <SegmentedControl @bind-Value="Model!.View" />
-    <Row><Button Submit>Save</Button></Row>
+    <Button Submit>Save</Button>
     @if (_saved is { } saved)
     {
         <Alert Status="Status.Success">Projects open as a @saved.ToString().ToLowerInvariant().</Alert>

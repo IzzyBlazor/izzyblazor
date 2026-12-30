@@ -50,6 +50,9 @@
     { "if": "!HasEditor", "paths": ["Components/Pages/Admin/**"] },
     { "if": "!HasContact", "paths": ["Components/HelpCenter/HelpCenterContact.razor"] }
   ],
+  "needs": [
+    { "version": "0.1.0-alpha.50", "message": "In an older version an article's list of headings scrolls away with the page." }
+  ],
   "accessibility": [
     "The search is a search landmark, and its field is labeled Search the help center.",
     "Each topic is a level-three heading under Browse by topic, and its card is one link.",

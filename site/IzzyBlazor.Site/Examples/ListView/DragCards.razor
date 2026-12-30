@@ -4,7 +4,7 @@
    a link to the tile's report: here it names the tile under the list. *@
 @inject NavigationManager Navigation
 <Stack Gap="3" Grow>
-    <Form Model="this" FormName="list-view-tiles" OnValidSubmit="Save">
+    <Form FormName="list-view-tiles" OnValidSubmit="Save">
         <ListView @bind-Items="_tiles" ItemKey="t => t.Id" ItemLabel="t => t.Title" Reorderable DragWholeItem Name="tiles" Order="Order"
                   Columns="3" Bordered Context="tile">
             <ItemTemplate>

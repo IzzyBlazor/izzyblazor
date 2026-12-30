@@ -2,7 +2,7 @@
 
 <Form Model="Model" FormName="required" OnValidSubmit="Save" MaxWidth="24.Rem" Grow>
     <Select @bind-Value="Model!.Plan" Placeholder="Choose a plan" />
-    <Row><Button Submit>Continue</Button></Row>
+    <Button Submit>Continue</Button>
     @if (_saved)
     {
         <Alert Status="Status.Success">You chose @Model!.Plan.</Alert>

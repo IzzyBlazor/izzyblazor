@@ -3,7 +3,7 @@
 <Form Model="Model" FormName="date-range-limits" OnValidSubmit="Save" MaxWidth="24.Rem" Grow>
     <DateRangeField @bind-Value="Model!.Stay" Min="First" MinDays="2" MaxDays="14" DateDisabled="NoArrivals" AllowDisabledInRange
                     Hint="Two nights to two weeks. No one arrives or leaves on a Sunday." />
-    <Row><Button Submit>Book the stay</Button></Row>
+    <Button Submit>Book the stay</Button>
     @if (_saved is { } saved)
     {
         <Alert Status="Status.Success">Booked: @saved.Start to @saved.End, @saved.Days days.</Alert>

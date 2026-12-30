@@ -2,7 +2,7 @@
 
 <Form Model="Model" FormName="radio-group-required-choice" OnValidSubmit="Save" MaxWidth="28.Rem" Grow>
     <RadioGroup @bind-Value="Model!.Source" />
-    <Row><Button Submit>Send</Button></Row>
+    <Button Submit>Send</Button>
     @if (_sent is not null)
     {
         <Alert Status="Status.Success">Thanks: you heard about us from @_sent.</Alert>

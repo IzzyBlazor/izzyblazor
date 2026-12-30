@@ -2,7 +2,7 @@
 
 <Form Model="Model" FormName="pin-field-usage" OnValidSubmit="Check" MaxWidth="24.Rem" Grow>
     <PinField @bind-Value="Model!.Code" Hint="We sent a code to ada@example.com. This example takes 123456." />
-    <Row><Button Submit>Verify</Button></Row>
+    <Button Submit>Verify</Button>
     @if (_verified is { } verified)
     {
         <Alert Status="@(verified ? Status.Success : Status.Danger)">@(verified ? "Verified." : "That code didn't work. Check the latest email.")</Alert>

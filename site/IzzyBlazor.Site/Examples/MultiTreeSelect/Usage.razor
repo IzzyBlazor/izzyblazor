@@ -3,7 +3,7 @@
 <Form Model="Model" FormName="multi-tree-select-usage" OnValidSubmit="Save" MaxWidth="28.Rem" Grow>
     <MultiTreeSelect @bind-Value="Model!.TeamIds" Items="Departments" ItemChildren="d => d.Teams"
                      ItemValue="d => d.Id" ItemText="d => d.Name" Placeholder="Choose teams" Searchable Clearable />
-    <Row><Button Submit>Share report</Button></Row>
+    <Button Submit>Share report</Button>
     @if (_shared is not null)
     {
         <Alert Status="Status.Success">Shared with @_shared.</Alert>
