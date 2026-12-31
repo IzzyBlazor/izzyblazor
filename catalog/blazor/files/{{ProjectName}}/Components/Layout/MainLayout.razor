@@ -27,9 +27,20 @@
         @*#if (SidebarNav && SampleContent) *@
         <SidebarToggle />
         @*#endif *@
+        @*#if (LinksCentered) *@
+        @* From 1024px up, the rows on either side of the links are the same width, which keeps the links in the middle of the page. *@
+        <Row Grow Basis="new() { Base = Length.Auto, Lg = Length.Px(0) }" MinWidth="Length.Px(0)">
+            <AppBrand Href="" Icon="Lucide.Box" Label="{{ProjectName}}" />
+        </Row>
+        @*#else *@
         <AppBrand Href="" Icon="Lucide.Box" Label="{{ProjectName}}" />
+        @*#endif *@
         @*#if (!SidebarNav && SampleContent) *@
+        @*#if (LinksUnderlined) *@
+        <SiteNav Variant="SiteNavVariant.Line">
+        @*#else *@
         <SiteNav>
+        @*#endif *@
             <NavItem Href="" Match="NavLinkMatch.All">Home</NavItem>
             @*#if (!ShellStarter) *@
             <NavItem Href="counter">Counter</NavItem>
@@ -76,10 +87,19 @@
             @*#endif *@
         </SiteNav>
         @*#endif *@
+        @*#if (LinksCentered) *@
+        <Row Gap="3" Align="Align.Center" Justify="Justify.End" Grow Basis="new() { Base = Length.Auto, Lg = Length.Px(0) }">
+            <ColorSchemeSwitch />
+            @*#if (HasSignIn) *@
+            <AccountMenu />
+            @*#endif *@
+        </Row>
+        @*#else *@
         <Spacer />
         <ColorSchemeSwitch />
         @*#if (HasSignIn) *@
         <AccountMenu />
+        @*#endif *@
         @*#endif *@
     </AppHeader>
     @*#if (SidebarNav && SampleContent) *@

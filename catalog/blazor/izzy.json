@@ -132,6 +132,8 @@
     "ShellStarter": "Starter != \"\"",
     "HeaderRegister": "Registration && Passwords",
     "HeaderTitle": "false",
+    "LinksCentered": "false",
+    "LinksUnderlined": "false",
     "IndividualLocalAuth": "Auth == \"Individual\"",
     "EntraAuth": "Auth == \"Entra\"",
     "OidcAuth": "Auth == \"Oidc\"",

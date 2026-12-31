@@ -7,6 +7,20 @@
   "tier": "account",
   "tags": ["App shell", "Navigation"],
   "summary": "An app shell with its links across the header, folding into a menu on phones, and a centered page column.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "LinkStyle": {
+        "title": "Link style", "type": "string", "enum": ["Soft", "Line"], "default": "Soft",
+        "description": "How the header marks the current link: Soft gives it a tinted background, Line underlines it."
+      },
+      "LinkPosition": {
+        "title": "Link position", "type": "string", "enum": ["Start", "Center"], "default": "Start",
+        "description": "Where the header's links go: at the start, after the brand, or in the middle."
+      }
+    }
+  },
+  "computed": { "LinksCentered": "LinkPosition == \"Center\"", "LinksUnderlined": "LinkStyle == \"Line\"" },
   "base": {
     "item": "blazor",
     "fixed": { "Starter": "Top navigation app", "Nav": "Top", "Empty": "false" }
